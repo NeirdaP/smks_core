@@ -10,7 +10,7 @@ from smks_core.maya.rigging.pymonk.enums.guides_enum import GuideTypes
 
 from smks_core.python.math_tools import is_close
 
-from smks_core.maya.attributes import add_attr
+from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.display import get_rgb_code_from_name
 from smks_core.maya.display import set_color
 from smks_core.maya.shaders import assign_lambert

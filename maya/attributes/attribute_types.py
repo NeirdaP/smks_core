@@ -1,3 +1,5 @@
+from enum import Enum
+
 from smks_core.maya.axes import AXES
 
 DISPLAY_TYPES = ('Normal', 'Template', 'Reference')
@@ -23,7 +25,8 @@ class MayaAttributeTypes:
     STRING_ARRAY = 'stringArray'
     ENUM = 'enum'
 
-class CustomAttributTypes:
+
+class CustomAttributeTypes:
     SEPARATOR = 'separator'
 
 
@@ -48,3 +51,10 @@ XFORM_ATTRIBUTES = tuple([c + a for c in 'trs' for a in AXES])
 XFORM_ATTS_EXTENDED = tuple(list(XFORM_ATTRIBUTES) + list('trs'))
 JOINTS_XFORM_ATTS_EXTENDED = tuple(list(XFORM_ATTS_EXTENDED)
                                    + [f'jo{axis}' for axis in AXES] + ['jo'])
+CHANNELS = tuple('rgb')
+
+
+class JointDisplayModes(Enum):
+    BONE = 0
+    MULTI_CHILD_AS_BOX = 1
+    NONE = 2

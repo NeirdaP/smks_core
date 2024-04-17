@@ -1,6 +1,8 @@
-from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
-from smks_core.maya import attributes
+
+from smks_core.logging import LOGGER, SPACE
+from smks_core.maya.attributes.set import update_attr
+
 from smks_core.pipe import VRAY_ATTR
 
 
@@ -10,7 +12,7 @@ def get_item_vray_user_attr_name(item):
     vrayUserAttribute name
     """
     attr = VRAY_ATTR
-    item_vray_user_attr_name = '{}.{}'.format(item, attr)
+    item_vray_user_attr_name = f'{item}.{attr}'
     return item_vray_user_attr_name
 
 
@@ -34,14 +36,14 @@ def get_vray_attr_value(item):
 
 def update_vray_attr_sub_value(item, searched_key, new_sub_value):
     vray_user_attr = get_item_vray_user_attr(item)
-    LOGGER.info('vray_user_attr: {}'.format(vray_user_attr))
+    LOGGER.info(f'vray_user_attr: {vray_user_attr}')
 
     previous_value = get_vray_attr_value(item)
-    LOGGER.info('previous_value: {}'.format(previous_value))
+    LOGGER.info(f'previous_value: {previous_value}')
 
     value_dict = {}
     for sub_value in previous_value.split(';'):
-        LOGGER.info('{}- {}'.format(SPACE, sub_value))
+        LOGGER.info(f'{SPACE}- {sub_value}')
         split_parts = sub_value.split('=')
         LOGGER.info('{}split_parts: {}'.format(SPACE * 2, split_parts))
         key, value = split_parts
@@ -64,4 +66,4 @@ def update_vray_attr_sub_value(item, searched_key, new_sub_value):
 
     LOGGER.info('Updating vray_user_attr \'{}\' with new_value: {}'.format(
         vray_user_attr, new_value))
-    attributes.update_attr(vray_user_attr, new_value)
+    update_attr(vray_user_attr, new_value)

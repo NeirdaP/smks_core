@@ -1,3 +1,5 @@
+from smks_core.pipe.kabaret.burrow.tasks import (get_current_task,
+                                                 get_asset_from_task, )
 
 FLOW = 'Burrow'
 SUFFIX = f'({FLOW})...'

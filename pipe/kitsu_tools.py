@@ -1,7 +1,8 @@
 import gazu
 
-import smks_core.pipe.kabaret.burrow
-import smks_core.pipe.kabaret.burrow.assets
+from smks_core.pipe.kabaret.burrow import get_asset
+from smks_core.pipe.kabaret.burrow.assets import (get_asset_casting as
+                                                  _get_asset_casting)
 
 ID_ARGS = "supaservice@supamonks.com", "supamonk09,"
 
@@ -17,9 +18,9 @@ def get_kitsu_asset(project_name, asset_name):
 
 def get_asset_casting(asset):
     if not isinstance(asset, dict):
-        asset = smks_core.pipe.kabaret.burrow.get_asset(asset)
+        asset = get_asset(asset)
     casting = []
-    for casted in smks_core.pipe.kabaret.burrow.assets.get_asset_casting(asset):
+    for casted in _get_asset_casting(asset):
         for i in range(casted.get("nb_occurences", 1)):
             casting.append((casted["asset_name"], casted["asset_id"]))
     return casting

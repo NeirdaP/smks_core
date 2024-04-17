@@ -16,7 +16,7 @@ from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attributes impor
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import unlock_model
 from smks_core.maya.rigging.pymonk.pymonk_exceptions import (
     MissingPymelLimbAttributeError, PymelLimbMultiAttributeError, )
-from smks_core.maya.attributes import add_attr
+from smks_core.maya.attributes.add import add_attr
 
 
 class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):

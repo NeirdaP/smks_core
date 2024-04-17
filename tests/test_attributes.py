@@ -34,7 +34,7 @@ def add_test_attr(test_item, attr_type, attr_name):
     :return:
     :rtype:
     """
-    from smks_core.maya.attributes import add_attr
+    from smks_core.maya.attributes.add import add_attr
 
     new_attr_name = '{}.{}'.format(test_item, attr_type)
     if cmds.objExists(new_attr_name):

@@ -4,17 +4,21 @@ import pymel.core as pm
 from smks_core.exceptions import AttributeNameError
 
 from smks_core.maya.attributes.add import add_attr
-from smks_core.maya import attributes, decorators, shapes
-from smks_core.maya.attributes import get_item_attrs
-from smks_core.maya.attributes.connections import check_connectable_attribute
+from smks_core.maya.attributes.get import get_item_attrs, get_inMesh_attr
 
-from smks_core.maya.rigging import naming
-from smks_core.maya.rigging import connections as rig_connections
+from smks_core.maya.attributes.connections import (check_connectable_attribute,
+                                                   disconnect_attr, )
+from smks_core.maya.decorators import undoable
+
+from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
+
+from smks_core.maya.rigging.connections import connect_attribute
+
+from smks_core.maya.shapes import get_shape
+
 from smks_core.python.list_tools import (get_alt_items,
                                          get_mismatching_items,
                                          get_matching_items, )
-
-DEFAULT_NAMING_CONVENTION = naming.DEFAULT_NAMING_CONVENTION
 
 
 def add_scale_attributes(item, use_existing_attributes=False,
@@ -34,7 +38,7 @@ def add_scale_attributes(item, use_existing_attributes=False,
                                      min_value=0.001, dv=1.0)
     except AttributeNameError as e:
         if use_existing_attributes:
-            global_scale_attr = pm.Attribute(f'{item}.{global_scale_attr_name}')
+            global_scale_attr = pm.PyNode(f'{item}.{global_scale_attr_name}')
         else:
             raise e
     try:
@@ -43,7 +47,7 @@ def add_scale_attributes(item, use_existing_attributes=False,
                                     min_value=0.001, dv=1.0)
     except AttributeNameError as e:
         if use_existing_attributes:
-            lineup_size_attr = pm.Attribute(f'{item}.{lineup_size_attr_name}')
+            lineup_size_attr = pm.PyNode(f'{item}.{lineup_size_attr_name}')
         else:
             raise e
 
@@ -104,7 +108,7 @@ def add_scale_attributes(item, use_existing_attributes=False,
 #     pm.connectAttr(add.output, follower_attr)
 
 
-@decorators.undoable
+@undoable
 def reverse_attributes(
         leader_attr, follower_attr,
         naming_convention=DEFAULT_NAMING_CONVENTION):
@@ -122,7 +126,7 @@ def reverse_attributes(
     node_name = leader_attr.nodeName()
     attr_name = leader_attr.attrName()
 
-    side = naming.convention.get_side(node_name)
+    side = naming_convention.get_side(node_name)
 
     reverse = pm.createNode('reverse', name=naming_convention.get_name(
         attr_name, item_type='reverse', side=side))
@@ -137,8 +141,8 @@ def check_connectable_meshs(source_msh, dest_msh):
     attribute and False otherwise
     Raise an Error if dest_msh has more than one shape
     """
-    source_shape = shapes.get_shape(source_msh)
-    return check_connectable_attribute(attributes.get_inMesh_attr(source_shape))
+    source_shape = get_shape(source_msh)
+    return check_connectable_attribute(get_inMesh_attr(source_shape))
 
 
 def shadow_connect_attr(source_attr, dest_attr, force=False):
@@ -171,11 +175,11 @@ def treat_attributes(source_attrs, dest_attrs, action, force=False):
     for source_attr, dest_attr in zip(source_attrs, dest_attrs):
         if pm.objExists(source_attr) and pm.objExists(dest_attr):
             if action == 'connect':
-                rig_connections.connect_attribute(source_attr, dest_attr)
+                connect_attribute(source_attr, dest_attr)
             elif action == 'update':
                 shadow_connect_attr(source_attr, dest_attr, force=force)
             elif action == 'disconnect':
-                rig_connections.disconnect_attr(source_attr, dest_attr)
+                disconnect_attr(source_attr, dest_attr)
             else:
                 raise RuntimeError(f'Unrecognized action \'{action}\'.')
 
@@ -249,32 +253,18 @@ def treat_similar_attributes(
         )
 
 
-def update_similar_attributes(
-        source_item,
-        destination_item,
-        search=(''),
-        replace=('')):
+def update_similar_attributes(source_item, destination_item, search=(''),
+                              replace=('')):
     """Update similar attributes."""
-    treat_similar_attributes(
-        source_item,
-        destination_item,
-        'update',
-        search=search,
-        replace=replace)
+    treat_similar_attributes(source_item, destination_item, 'update',
+                             search=search, replace=replace)
 
 
-def connect_similar_attributes(
-        source_item,
-        destination_item,
-        search=(''),
-        replace=('')):
+def connect_similar_attributes(source_item, destination_item, search=(''),
+                               replace=('')):
     """Connect similar attributes."""
-    treat_similar_attributes(
-        source_item,
-        destination_item,
-        'connect',
-        search=search,
-        replace=replace)
+    treat_similar_attributes(source_item, destination_item, 'connect',
+                             search=search, replace=replace)
 
 
 def create_global_scale_null(pos_anim='position_anim', sys_grp='system_grp'):

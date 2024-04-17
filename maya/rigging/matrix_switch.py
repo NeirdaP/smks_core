@@ -1,7 +1,12 @@
-import smks_core.maya.attributes.add
-from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
-from smks_core.maya import xforms, decorators
+
+from smks_core.logging import LOGGER, SPACE
+
+from smks_core.maya.attributes.add import add_attr, add_separator
+
+from smks_core.maya.decorators import undoable_break
+
+from smks_core.maya.xforms import create_matrix_nodes
 
 
 def get_nice_names_from_exceptions(leader_items, exceptions):
@@ -58,100 +63,90 @@ def add_control_attr(controller, leaders, default_leader_index, prefix=''):
 
     basename = '_'.join([_f for _f in [prefix, 'matrix'] if _f])
 
-    smks_core.maya.attributes.add.add_attr(
-        controller, attr_type='separator', ln='{}_switch'.format(basename))
+    add_separator(controller, f'{basename}_switch')
 
-    control_attr = smks_core.maya.attributes.add.add_attr(
-        controller,
-        attr_type='enum',
-        ln='{}_leader'.format(basename),
-        en=get_enum(leaders),
-        dv=None)
+    control_attr = add_attr(controller, attr_type='enum',
+                            ln=f'{basename}_leader', en=get_enum(leaders),
+                            dv=None)
     mc.setAttr(control_attr, default_leader_index)
     return control_attr
 
 
 def get_attrs(t, r, s, sh):
-    attrs = [
-        attr for option, attr in zip([t, r, s, sh], ['t', 'r', 's', 'sh'])
-        if option]
+    attrs = [attr for option, attr in zip([t, r, s, sh], ['t', 'r', 's', 'sh'])
+             if option]
     LOGGER.debug('attrs:')
     for attr in attrs:
-        LOGGER.debug('{}- {} ({})'.format(SPACE, attr, option))
+        LOGGER.debug(f'{SPACE}- {attr}')
+    return attrs
 
 
-def connect_control_attr(
-        leader_items, follower, control_attr, decompose_matrix_nodes,
-        t=True, r=True, s=True, sh=True, f=True, reset_joint_orient=True):
+def connect_control_attr(leader_items, follower, control_attr,
+                         decompose_matrix_nodes, t=True, r=True, s=True,
+                         sh=True, f=True, reset_joint_orient=True):
 
     follower_short = follower.split('|')[-1]
-    LOGGER.debug('follower_short: {}'.format(follower_short))
+    LOGGER.debug(f'follower_short: {follower_short}')
 
     # Get attrs list
     attrs = get_attrs(t, r, s, sh)
 
     cnds = {}
     for i, leader_item in enumerate(leader_items):
-        LOGGER.debug('{}leader_item ({}): {}'.format(SPACE, i, leader_item))
+        LOGGER.debug(f'{SPACE}leader_item ({i}): {leader_item}')
         decompose_matrix_node = decompose_matrix_nodes.get(leader_item)
         attr_dict = {}
         LOGGER.debug('{}attrs:'.format(SPACE * 2))
         for attr in attrs:
-            LOGGER.debug('{}- {} ({})'.format(SPACE * 3, attr))
+            LOGGER.debug(f'{SPACE * 3}- {attr}')
             # Create network --------------------------------------
             cnd = mc.createNode(
                 'condition',
-                name='{}_{}_{}_switch_cnd'.format(
-                    follower_short, leader_item, attr))
+                name=f'{follower_short}_{leader_item}_{attr}_switch_cnd')
 
             # Set Network nodes values ----------------------------
-            mc.setAttr('{}.firstTerm'.format(cnd), i)
-            mc.connectAttr(control_attr, '{}.secondTerm'.format(cnd))
+            mc.setAttr(f'{cnd}.firstTerm', i)
+            mc.connectAttr(control_attr, f'{cnd}.secondTerm')
 
-            mc.connectAttr(
-                '{}.o{}'.format(decompose_matrix_node, attr),
-                '{}.colorIfTrue'.format(cnd))
+            mc.connectAttr(f'{decompose_matrix_node}.o{attr}',
+                           f'{cnd}.colorIfTrue')
             if i:
                 previous_attr_dict = cnds.get(leader_items[i - 1])
-                LOGGER.debug('{}previous_attr_dict: {}'.format(
-                    SPACE * 4, previous_attr_dict))
-                mc.connectAttr(
-                    '{}.outColor'.format(previous_attr_dict.get(attr)),
-                    '{}.colorIfFalse'.format(cnd))
+                LOGGER.debug(f'{SPACE * 4}previous_attr_dict: '
+                             f'{previous_attr_dict}')
+                mc.connectAttr(f'{previous_attr_dict.get(attr)}.outColor',
+                               f'{cnd}.colorIfFalse')
             else:
-                mc.setAttr('{}.colorIfFalse'.format(cnd), 0, 0, 0)
+                mc.setAttr(f'{cnd}.colorIfFalse', 0, 0, 0)
 
             attr_dict[attr] = cnd
         cnds[leader_item] = attr_dict
 
     for attr in attrs:
         last_cnd = cnds.get(leader_items[-1]).get(attr)
-        mc.connectAttr(
-            '{}.outColor'.format(last_cnd),
-            '{}.{}'.format(follower, attr), f=f)
+        mc.connectAttr(f'{last_cnd}.outColor', f'{follower}.{attr}', f=f)
         if attr == 'r' and reset_joint_orient:
             LOGGER.debug('Resetting joint orient...')
-            jo_attr = ('{}.jo'.format(follower))
+            jo_attr = f'{follower}.jo'
             if mc.objExists(jo_attr):
                 mc.setAttr(jo_attr, 0, 0, 0)
 
 
-@decorators.undoable_break
-def matrix_switch(
-        leaders, follower, controller=None, default_leader_index=0,
-        t=True, r=True, s=True, sh=True, use_prefix=True):
+@undoable_break
+def matrix_switch(leaders, follower, controller=None, default_leader_index=0,
+                  t=True, r=True, s=True, sh=True, use_prefix=True):
     if not leaders:
         raise RuntimeError('No leader provided')
     if not follower:
         raise RuntimeError('No follower provided')
     for leader in leaders:
         if not mc.objExists(leader):
-            raise RuntimeError('leader {} does not exist'.format(leader))
+            raise RuntimeError(f'leader {leader} does not exist')
     if not mc.objExists(follower):
-        raise RuntimeError('follower {} does not exist'.format(follower))
+        raise RuntimeError(f'follower {follower} does not exist')
 
-    LOGGER.debug('{}leaders: {}'.format(SPACE, leaders))
-    LOGGER.debug('{}follower: {}'.format(SPACE, follower))
+    LOGGER.debug(f'{SPACE}leaders: {leaders}')
+    LOGGER.debug(f'{SPACE}follower: {follower}')
 
     if not controller:
         controller = follower
@@ -159,16 +154,14 @@ def matrix_switch(
     prefix = ''
     if use_prefix:
         prefix = follower
-        LOGGER.debug('Using prefix: {}'.format(prefix))
-    control_attr = add_control_attr(
-        controller, leaders, default_leader_index, prefix=prefix)
+        LOGGER.debug(f'Using prefix: {prefix}')
+    control_attr = add_control_attr(controller, leaders, default_leader_index,
+                                    prefix=prefix)
 
     decompose_matrix_nodes = {}
     for leader in leaders:
-        mult_matrix, decompose_matrix = xforms.create_matrix_nodes(
-            leader, follower)
+        mult_matrix, decompose_matrix = create_matrix_nodes(leader, follower)
         decompose_matrix_nodes[leader] = decompose_matrix
 
-    connect_control_attr(
-        leaders, follower, control_attr, decompose_matrix_nodes,
-        t=t, r=r, s=s, sh=sh)
+    connect_control_attr(leaders, follower, control_attr,
+                         decompose_matrix_nodes, t=t, r=r, s=s, sh=sh)

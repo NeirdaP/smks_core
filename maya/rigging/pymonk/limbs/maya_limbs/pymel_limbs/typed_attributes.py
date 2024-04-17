@@ -1,7 +1,7 @@
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attribute import (
     ModelAttribute)
 from smks_core.maya.attributes.attribute_types import (
-    MayaAttributeTypes, CustomAttributTypes)
+    MayaAttributeTypes, CustomAttributeTypes)
 
 
 class BoolAttr(ModelAttribute):
@@ -102,7 +102,7 @@ class StringAttr(ModelAttribute):
 
 
 class SeparatorAttr(ModelAttribute):
-    _TYPE = CustomAttributTypes.SEPARATOR
+    _TYPE = CustomAttributeTypes.SEPARATOR
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 

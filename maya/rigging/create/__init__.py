@@ -2,7 +2,7 @@ import pymel.core as pm
 from smks_core.logging import Indent
 
 from smks_core.maya.axes import AXES
-from smks_core.maya.attributes import add_attr
+from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.xforms import IDENTITY, MayaXforms
 
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION

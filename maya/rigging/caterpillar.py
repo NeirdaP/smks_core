@@ -1,7 +1,8 @@
 import maya.cmds
-import smks_core.maya.rigging.blendshape_tools
-import smks_core.maya.attributes.add
+
 from smks_core.logging import SPACE
+from smks_core.maya.attributes.add import add_attr
+from smks_core.maya.rigging.blendshape_tools import add_input_blendshape
 
 
 def create_aligned_duplicates(number, model, length_ref_attr, instance=True):
@@ -18,39 +19,42 @@ def create_aligned_duplicates(number, model, length_ref_attr, instance=True):
             transform = maya.cmds.instance(model)[0]
         else:
             transform = maya.cmds.duplicate(model, rr=True)[0]
-        print(('{}transform: {}').format(SPACE, transform))
+        print(f'{SPACE}transform: {transform}')
 
-        smks_core.maya.rigging.blendshape_tools.add_input_blendshape([transform, model], front_of_chain=True)
+        add_input_blendshape([transform, model], front_of_chain=True)
 
         # Offset instance
-        mult = maya.cmds.createNode(
-            'multDoubleLinear', n='{}_mult'.format(transform))
-        maya.cmds.connectAttr(length_ref_attr, '{}.input1'.format(mult))
+        mult = maya.cmds.createNode('multDoubleLinear', n=f'{transform}_mult')
+        maya.cmds.connectAttr(length_ref_attr, f'{mult}.input1')
 
-        maya.cmds.setAttr('{}.input2'.format(mult), i)
+        maya.cmds.setAttr(f'{mult}.input2', i)
 
         add = maya.cmds.createNode('addDoubleLinear', n='_add')
-        maya.cmds.connectAttr(
-            '{}.output'.format(mult), '{}.input1'.format(add))
-        maya.cmds.connectAttr(
-            '{}.tx'.format(model), '{}.input2'.format(add))
-        maya.cmds.connectAttr(
-            '{}.output'.format(add), '{}.tx'.format(transform))
+        maya.cmds.connectAttr(f'{mult}.output', f'{add}.input1')
+        maya.cmds.connectAttr(f'{model}.tx', f'{add}.input2')
+        maya.cmds.connectAttr(f'{add}.output', f'{transform}.tx')
 
         transforms.append(transform)
 
-    print(('Created {} items'.format(len(transforms))))
-    print(('transforms: {}').format(transforms))
+    print(f'Created {len(transforms)} items')
+    print(f'transforms: {transforms}')
 
     maya.cmds.parent(transforms, grp)
     return transforms
 
 
-def bind_rotations(perimeter_items=[], global_curve, turn_to_angle_mult):
-    '''
+def bind_rotations(perimeter_items: tuple, global_curve, turn_to_angle_mult):
+    """
     connects jnt_nulls rotation X with a specific ratio depending on given
     perimeter_items  and global_curve
-    '''
+    Args:
+        perimeter_items:
+        global_curve:
+        turn_to_angle_mult:
+
+    Returns:
+
+    """
 
     # input_item ##############################################################
     # perimeter_items = maya.cmds.ls(sl=True)
@@ -63,27 +67,23 @@ def bind_rotations(perimeter_items=[], global_curve, turn_to_angle_mult):
 
     for item in perimeter_items:
         # Perimeter
-        perimeter_attr = smks_core.maya.attributes.add.add_attr(item, 'double', 'perimeter')
+        perimeter_attr = add_attr(item, 'double', 'perimeter')
         curve_info = maya.cmds.arclen(item, ch=True)
-        maya.cmds.connectAttr(
-            '{}.arcLength'.format(curve_info), perimeter_attr)
+        maya.cmds.connectAttr(f'{curve_info}.arcLength', perimeter_attr)
 
         # Turns
-        turn_ratio_attr = smks_core.maya.attributes.add.add_attr(item, 'double', 'turn_ratio')
-        turns_md = maya.cmds.createNode(
-            'multiplyDivide', name='{}_distance_md'.format(item))
-        maya.cmds.setAttr('{}.operation'.format(turns_md), 2)
+        turn_ratio_attr = add_attr(item, 'double', 'turn_ratio')
+        turns_md = maya.cmds.createNode('multiplyDivide',
+                                        name=f'{item}_distance_md')
+        maya.cmds.setAttr(f'{turns_md}.operation', 2)
         global_curve_info = maya.cmds.arclen(global_curve, ch=True)
         print('global_curve_info: {}'.format(global_curve_info))
-        maya.cmds.connectAttr(
-            '{}.arcLength'.format(global_curve_info),
-            '{}.input1X'.format(turns_md))
-        maya.cmds.connectAttr(perimeter_attr, '{}.input2X'.format(turns_md))
-        maya.cmds.connectAttr('{}.outputX'.format(turns_md), turn_ratio_attr)
+        maya.cmds.connectAttr(f'{global_curve_info}.arcLength',
+                              f'{turns_md}.input1X')
+        maya.cmds.connectAttr(perimeter_attr, f'{turns_md}.input2X')
+        maya.cmds.connectAttr(f'{turns_md}.outputX', turn_ratio_attr)
 
         mult = maya.cmds.createNode('multDoubleLinear', n=turns_md_name)
-        maya.cmds.connectAttr(
-            '{}.output'.format(turn_to_angle_mult), '{}.input1'.format(mult))
-        maya.cmds.connectAttr(turn_ratio_attr, '{}.input2'.format(mult))
-        maya.cmds.connectAttr(
-            '{}.output'.format(mult), '{}.rx'.format(jnt_null), force=True)
+        maya.cmds.connectAttr(f'{turn_to_angle_mult}.output', f'{mult}.input1')
+        maya.cmds.connectAttr(turn_ratio_attr, f'{mult}.input2')
+        maya.cmds.connectAttr(f'{mult}.output', f'{jnt_null}.rx', force=True)

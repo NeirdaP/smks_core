@@ -5,10 +5,10 @@ import pprint
 import maya.cmds as mc
 import pymel.core as pm
 
-import smks_core.python
 from smks_core.logging import SPACE
 
 from smks_core.maya.pymel_tools import get_pymel_item
+from smks_core.python import get_current_user
 from smks_core.python.json_tools import write_json_file
 
 
@@ -78,7 +78,7 @@ class MayaItem(object):
             root = get_scene_info('root')
             project = get_scene_info('project')
             asset = get_scene_info('asset')
-            current_user = smks_core.python.get_current_user()
+            current_user = get_current_user()
 
             export_path = os.path.join(root, project, 'AWAY', 'Users',
                                        current_user, asset, 'face_config')
@@ -121,7 +121,7 @@ class MayaItem(object):
             root = get_scene_info('root')
             project = get_scene_info('project')
             asset = get_scene_info('asset')
-            current_user = smks_core.python.get_current_user()
+            current_user = get_current_user()
 
             path = os.path.join(root, project, 'AWAY', 'Users', current_user,
                                 asset, 'face_config')
@@ -213,6 +213,7 @@ def get_all_parents(item, all_parents=[]):
         get_all_parents(parent, all_parents=all_parents)
 
     return all_parents
+
 
 def get_transforms_recursive(items, maya_type='transform'):
     assert isinstance(items, tuple), ('Expected an iterable of type tuple, '

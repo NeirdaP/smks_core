@@ -1,26 +1,21 @@
 """Rivet Module."""
-# import maya.mel
 import pymel.core as pm
-import smks_core.maya.attributes.add
+
 from smks_core.logging import LOGGER, SPACE
-# from smks_core.utils.python import math_tools
+
 from smks_core.maya import xforms, decorators, shapes as maya_shapes
+from smks_core.maya.attributes.add import add_attr
+
 from smks_core.maya.rigging.create import abstract
 from smks_core.maya.rigging import DEFAULT_TRANSFORM_TYPE, DEFAULT_AIM_AXIS
 
 
 @decorators.undoable
-def create_rivet(
-        edges,
-        transform_type=DEFAULT_TRANSFORM_TYPE,
-        shape_type='locator',
-        shape_preset='LocatorThick',
-        shape_direction=DEFAULT_AIM_AXIS,
-        item_ref_position='',
-        check_twist=True,
-        name='new',
-        delete_tmp_curves=True,
-        rivet_suffix='rivet'):
+def create_rivet(edges, transform_type=DEFAULT_TRANSFORM_TYPE,
+                 shape_type='locator', shape_preset='LocatorThick',
+                 shape_direction=DEFAULT_AIM_AXIS, item_ref_position='',
+                 check_twist=True, name='new', delete_tmp_curves=True,
+                 rivet_suffix='rivet'):
     """Create rivet."""
     if len(edges) != 2:
         raise RuntimeError('Please provide 2 edges.')
@@ -220,17 +215,13 @@ def create_rivet(
     LOGGER.debug('{}settings_dict: {}'.format(SPACE, settings_dict))
 
     for key, value in settings_dict.items():
-        new_attr = smks_core.maya.attributes.add.add_attr(
-            rivet_item, 'double', key,
-            min_value=0,
-            max_value=1,
-            dv=value)
-        pm.connectAttr(new_attr, '{}.{}'.format(pointOnSurfaceInfo, key))
+        new_attr = add_attr(rivet_item, 'double', key, min_value=0,
+                            max_value=1, dv=value)
+        pm.connectAttr(new_attr, f'{pointOnSurfaceInfo}.{key}')
         # pm.setAttr('{}.{}'.format(pointOnSurfaceInfo, key), value)
     for source, destination in (('n', 'tg[0].tt'), ('tv', 'wu')):
-        pm.connectAttr(
-            '{}.{}'.format(pointOnSurfaceInfo, source),
-            '{}.{}'.format(aimConstraint, destination))
+        pm.connectAttr(f'{pointOnSurfaceInfo}.{source}',
+                       f'{aimConstraint}.{destination}')
 
     pm.select(rivet_item, replace=True)
 

@@ -1,17 +1,20 @@
 import maya.cmds as mc
 from six import string_types
 import pymel.core as pm
-import smks_core.maya.attributes.add
-from smks_core.maya import constraint, decorators, pymel_tools
-from smks_core.python.list_tools import print_list
+
 from smks_core.logging import LOGGER
+
+from smks_core.maya import constraint, decorators, pymel_tools
+from smks_core.maya.attributes.add import add_attr
+
 from smks_core.maya.rigging.automonk import tools
 from smks_core.maya.rigging.automonk.lib import PROP_OFFSET_ANIM
 from smks_core.maya.rigging.attributes.proxy import add_proxy_attributes
 from smks_core.maya.rigging import create
 from smks_core.maya.attributes.connect import connect_attributes
-from smks_core.maya.attributes.connections import \
-    get_output_connections
+from smks_core.maya.attributes.connections import get_output_connections
+
+from smks_core.python.list_tools import print_list
 
 
 def shoulder(side):
@@ -324,8 +327,8 @@ def eyeball_fade_limit(side, dv=0.01):
         crv = pm.PyNode(crv_name)
 
         attr_name = 'eyeballFadeLimitOffset'
-        ctrl_attr = smks_core.maya.attributes.add.add_attr(
-            anim, 'double', attr_name, min_value=0.0, max_value=1.0, dv=dv)
+        ctrl_attr = add_attr(anim, 'double', attr_name, min_value=0.0,
+                             max_value=1.0, dv=dv)
 
         pm.connectAttr(ctrl_attr, crv.tz)
     else:

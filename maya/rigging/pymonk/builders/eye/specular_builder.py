@@ -5,7 +5,7 @@ from smks_core.maya.rigging.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes
     import (BoolAttr, SeparatorAttr, DoubleAttr)
 
 from smks_core.maya.convert_geometries import convert_nurbs_to_poly
-from smks_core.maya.attributes import add_attr
+from smks_core.maya.attributes.add import add_attr
 from smks_core.exceptions import AttributeNameError
 from smks_core.maya.node_types import NodeTypes
 from smks_core.maya.shapes import MayaShapes

@@ -1,18 +1,26 @@
 import pymel.core as pm
-import smks_core.maya.attributes.add
+
+from smks_core.exceptions import SnapTargetError
+
 from smks_core.logging import LOGGER, Indent
-from smks_core.maya import display, pymel_tools, sets
+
+from smks_core.maya.attributes.add import add_attr
+from smks_core.maya.display import display_hud_message, set_color
+
+from smks_core.maya.pymel_tools import get_pymel_item
+
 from smks_core.maya.rigging import display as rig_display
 from smks_core.maya.rigging import orient
 from smks_core.maya.rigging import reset_attributes
 from smks_core.maya.rigging import rig_tools
+
 from smks_core.maya.rigging.automonk.lib import SNAP_TARGET_ATTR
 from smks_core.maya.rigging.automonk.lib import PROP_CORE_NAME
 from smks_core.maya.rigging.automonk.lib import PROP_OFFSET_CORE_NAME
-# from smks_core.rigging.automonk.lib import PROP_OFFSET_ANIM
 from smks_core.maya.rigging.automonk.lib import ALL_ANIM_SET_NAME
 from smks_core.maya.rigging.automonk import mel_tools
-from smks_core.exceptions import SnapTargetError
+
+from smks_core.maya.sets import get_set_members
 
 
 def reorient_template_joints(input_items):
@@ -60,7 +68,7 @@ def reorient_template_joints(input_items):
 
     message = 'Reoriented {}'.format(joint)
     LOGGER.debug(message)
-    display.display_hud_message(message)
+    display_hud_message(message)
     return True
 
 
@@ -95,7 +103,7 @@ def duplicate_template_joints(
     pm.setAttr('bodyTemplate_root_grp.v', True)
     pm.refresh()
 
-    jnt_root_grp = pymel_tools.get_pymel_item(jnt_root_grp)
+    jnt_root_grp = get_pymel_item(jnt_root_grp)
     LOGGER.debug('jnt_root_grp: {}'.format(jnt_root_grp))
 
     # original_matrix = pm.xform(jnt_root_grp, q=True, ws=True, matrix=True)
@@ -220,10 +228,10 @@ def get_remaining_nodes(indent=0):
 
 def set_snap_target(holder, snap_target, snap_target_attr=SNAP_TARGET_ATTR):
     """Set string attribute value to hold snap_target item name"""
-    py_holder = pymel_tools.get_pymel_item(holder)
+    py_holder = get_pymel_item(holder)
 
-    snap_target_attr = smks_core.maya.attributes.add.add_attr(
-        py_holder, 'string', ln=snap_target_attr, dv=snap_target)
+    snap_target_attr = add_attr(py_holder, 'string',
+                                ln=snap_target_attr, dv=snap_target)
     LOGGER.debug('snap_target_attr: {}'.format(snap_target_attr))
 
     value = snap_target_attr.get()
@@ -238,7 +246,7 @@ def get_snap_target(item, snap_target_attr_name=SNAP_TARGET_ATTR, indent=0):
         raise NameError('Given item \'{}\' does not exist'.format(item))
     LOGGER.debug('{}Yes.'.format(ind.nt(1)))
 
-    item = pymel_tools.get_pymel_item(item)
+    item = get_pymel_item(item)
 
     LOGGER.debug('Checking if attribute exists...')
     full_attr_name = '{}.{}'.format(item, snap_target_attr_name)
@@ -250,7 +258,7 @@ def get_snap_target(item, snap_target_attr_name=SNAP_TARGET_ATTR, indent=0):
                 item, snap_target_attr_name))
     LOGGER.debug('{}Yes.'.format(ind.nt(1)))
 
-    snap_target_attr = pm.Attribute(full_attr_name)
+    snap_target_attr = pm.PyNode(full_attr_name)
 
     LOGGER.debug('Checking if snap_target exists...')
     snap_target = snap_target_attr.get()
@@ -292,7 +300,7 @@ def create_prop_anim(side='center'):
         core_name=PROP_CORE_NAME,
         shape_preset='Cube',
         side=side)
-    display.set_color(prop_anim, 'green')
+    set_color(prop_anim, 'green')
     pm.parent(prop_offset_anim, prop_anim)
     controller_null = rig_tools.add_null(prop_anim)
     LOGGER.debug('Added controller_null: {}'.format(controller_null))
@@ -316,9 +324,9 @@ def rename_exception(item):
 
 
 def store_items_reset_attr_data():
-    all_controllers = sets.get_set_members(ALL_ANIM_SET_NAME)
-    LOGGER.info('Storing {} controllers reset attribute values...'.format(
-        len(all_controllers)))
+    all_controllers = get_set_members(ALL_ANIM_SET_NAME)
+    LOGGER.info(f'Storing {len(all_controllers)} controllers reset attribute '
+                f'values...')
     reset_attributes.store_items_reset_attr_data(all_controllers)
 
 
@@ -327,13 +335,12 @@ def set_limits(controller):
     Enable limits on given controller and set Min and Max limit attributes
     keyable
     """
-    LOGGER.debug('Patching {} limits...'.format(controller))
+    LOGGER.debug(f'Patching {controller} limits...')
     # pm.transformLimits(controller, rx=(0, 0), erx=(1, 1))
     for axis in 'XY':
         for limit in ('min', 'max'):
             # pm.connectAttr(limit_attr, controller.minRotXLimit)
-            limit_attr = pm.Attribute('{}.{}Rot{}Limit'.format(
-                controller, limit, axis))
-            limit_enable_attr = pm.Attribute('{}Enable'.format(limit_attr))
+            limit_attr = pm.PyNode(f'{controller}.{limit}Rot{axis}Limit')
+            limit_enable_attr = pm.PyNode(f'{limit_attr}Enable')
             limit_enable_attr.set(1)
             limit_attr.set(0, keyable=True)

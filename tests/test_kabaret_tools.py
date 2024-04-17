@@ -1,11 +1,22 @@
-import smks_core.pipe.directories
-import smks_core.pipe.kabaret.burrow
-import smks_core.pipe.kabaret.burrow.assets
-import smks_core.pipe.kabaret.burrow.directories
-import smks_core.pipe.kabaret.burrow.projects
-import smks_core.pipe.kabaret.burrow.tasks
+
 from smks_core.logging import LOGGER, Indent
 from smks_core.pipe import kabaret as kbt
+from smks_core.pipe.kabaret.burrow import get_current_task, get_asset
+from smks_core.pipe.kabaret.burrow.assets import (get_project_from_asset,
+                                                  get_project_name_from_asset,
+                                                  get_asset_name,
+                                                  get_asset_type,
+                                                  get_facial_path_from_asset,
+                                                  get_asset_type_name, )
+from smks_core.pipe.kabaret.burrow.directories import (
+    get_project_path, get_asset_path, get_mod_path_from_asset,
+    get_asset_sources_directory_from_asset,
+    get_asset_sources_directory_from_task, )
+from smks_core.pipe.kabaret.burrow.projects import get_project_from_task
+from smks_core.pipe.kabaret.burrow.tasks import (get_task_name,
+                                                 get_maya_task_path,
+                                                 get_path_basename_from_task,
+                                                 get_asset_from_task, )
 
 
 def run(indent=0):
@@ -15,46 +26,38 @@ def run(indent=0):
     successes = []
     fails = []
 
-    tests = [
-        (smks_core.pipe.kabaret_tools.burrow.tasks.get_current_task, None),
-        (smks_core.pipe.kabaret_tools.burrow.projects.get_project_from_task, smks_core.pipe.kabaret_tools.burrow.tasks.get_current_task()),
-        (
-            smks_core.pipe.kabaret.burrow.directories.get_project_path, smks_core.pipe.kabaret_tools.burrow.projects.get_project_from_task(
-            smks_core.pipe.kabaret_tools.burrow.tasks.get_current_task())),
-        (smks_core.pipe.kabaret_tools.burrow.tasks.get_task_name, smks_core.pipe.kabaret_tools.burrow.tasks.get_current_task()),
-        (smks_core.pipe.kabaret_tools.burrow.tasks.get_maya_task_path, smks_core.pipe.kabaret_tools.burrow.tasks.get_current_task()),
-        (kbt.get_path_basename_from_task, smks_core.pipe.kabaret_tools.burrow.tasks.get_current_task()),
-        (smks_core.pipe.kabaret.burrow.tasks.get_asset_from_task, smks_core.pipe.kabaret_tools.burrow.tasks.get_current_task()),
-        (smks_core.pipe.kabaret.burrow.get_asset, None),
-        (kbt.get_project_from_asset, smks_core.pipe.kabaret.burrow.get_asset()),
-        (kbt.get_project_name_from_asset, smks_core.pipe.kabaret.burrow.get_asset()),
-        (smks_core.pipe.kabaret.burrow.assets.get_asset_name, smks_core.pipe.kabaret.burrow.get_asset()),
-        (smks_core.pipe.kabaret.burrow.assets.get_asset_type, smks_core.pipe.kabaret.burrow.get_asset()),
-        (kbt.get_asset_type_name, smks_core.pipe.kabaret.burrow.get_asset()),
-        (kbt.get_bksn_name, smks_core.pipe.kabaret.burrow.get_asset()),
-        (smks_core.pipe.kabaret.burrow.directories.get_asset_path, smks_core.pipe.kabaret.burrow.get_asset()),
-        (smks_core.pipe.kabaret.burrow.directories.get_mod_path_from_asset, smks_core.pipe.kabaret.burrow.get_asset()),
-        (kbt.get_facial_path_from_asset, smks_core.pipe.kabaret.burrow.get_asset()),
-        (
-            smks_core.pipe.kabaret.burrow.directories.get_asset_sources_directory_from_asset, smks_core.pipe.kabaret.burrow.get_asset()),
-        (
-            smks_core.pipe.kabaret.burrow.directories.get_asset_sources_directory_from_task, smks_core.pipe.kabaret_tools.burrow.tasks.get_current_task()),
-    ]
-    for runned, (test, arg) in enumerate(tests):
+    tests = [(get_current_task, None),
+             (get_project_from_task, get_current_task()),
+             (get_project_path, get_project_from_task(get_current_task())),
+             (get_task_name, get_current_task()),
+             (get_maya_task_path, get_current_task()),
+             (get_path_basename_from_task, get_current_task()),
+             (get_asset_from_task, get_current_task()),
+             (get_asset, None),
+             (get_project_from_asset, get_asset()),
+             (get_project_name_from_asset, get_asset()),
+             (get_asset_name, get_asset()),
+             (get_asset_type, get_asset()),
+             (get_asset_type_name, get_asset()),
+             (get_asset_path, get_asset()),
+             (get_mod_path_from_asset, get_asset()),
+             (get_facial_path_from_asset, get_asset()),
+             (get_asset_sources_directory_from_asset, get_asset()),
+             (get_asset_sources_directory_from_task, get_current_task())]
+    ran = 0
+    for ran, (test, arg) in enumerate(tests):
         try:
-            LOGGER.info('Testing {}() ...'.format(test.__name__))
-
+            LOGGER.info(f'Testing {test.__name__}() ...')
             result = test() if arg is None else test(arg)
-            LOGGER.info('{}returned: {}'.format(ind.nt(1), result))
+            LOGGER.info(f'{ind.nt(1)}returned: {result}')
             successes.append([test.__name__, result])
         except Exception as e:
             fails.append([test.__name__, str(e)])
-            LOGGER.error('{}!! {} !!'.format(ind.nt(1), e))
+            LOGGER.error(f'{ind.nt(1)}!! {e} !!')
 
     LOGGER.info('')
-    LOGGER.info(
-        'kabaret_tools_tests Ended with {} successes and {} fails out of {} '
-        'runned tests.'.format(successes, len(fails), runned))
+    LOGGER.info(f'kabaret_tools_tests Ended with {successes} successes and '
+                f'{len(fails)} fails out of {ran} ran tests.')
 
     if successes:
         LOGGER.info('')

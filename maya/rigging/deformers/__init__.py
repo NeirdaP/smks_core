@@ -1,32 +1,32 @@
 """Deformers Module."""
 import os
 
-import pymel.core as pm
 from maya import cmds as mc
-from pymel import core as pm
+import pymel.core as pm
 
 from smks_core.exceptions import HistoryError
+from smks_core.maya.attributes.report import report_attributes
 from smks_core.maya.skinning.create import (create_skin_cluster,
                                             create_extra_skin_cluster, )
 from smks_core.maya.skinning.get import (get_serialized_skin_influences,
                                          get_skin_cluster_weights,
                                          get_skin_cluster, )
-from smks_core.maya.rigging.deformers.weights_data import (DeformerWeightsData,
-                                                           get_deformers_weights_data_from_json_file,
-                                                           DeformerData, )
-from smks_core.maya.rigging.deformers.skinning import (remap_skin_data,
-                                                       get_skin_influences_from_xml, )
+from smks_core.maya.rigging.deformers.weights_data import (
+    DeformerWeightsData, get_deformers_weights_data_from_json_file,
+    DeformerData, )
+from smks_core.maya.rigging.deformers.skinning import (
+    remap_skin_data, get_skin_influences_from_xml, )
 from smks_core.maya.files import get_maya_path
 from smks_core.maya.pymel_tools import get_pymel_item
-from smks_core.pipe.kabaret.burrow.tasks import get_current_task
+from smks_core.pipe.kabaret.burrow.tasks import get_current_task, get_task_name
 from smks_core.pipe.path_tools import prepare_directory
-from smks_core.pipe.directories import get_task_skin_file_path, SKIN_DATA_EXT
+from smks_core.pipe.directories import (get_task_skin_file_path, SKIN_DATA_EXT,
+                                        get_asset_data_directory, )
 
 from smks_core.python.json_tools import write_json_file
 from smks_core.logging import LOGGER, Indent
 
 from smks_core.maya.attributes.add import add_attr
-from smks_core.maya.attributes import report_attributes
 from smks_core.maya.decorators import undoable
 from smks_core.maya.deformers import (PM_DEFORMER_TYPES,
                                       get_history_deformers)
@@ -140,9 +140,9 @@ def report_deformer_attributes(deformer, leader_transform, custom_name='', inden
         LOGGER.info(f'{ind.nt(1)}- {deformer_attribute}')
 
     reported_attributes = report_attributes(source_item=leader_transform,
-                      destination_item=deformer,
-                      attrs=deformer_attributes,
-                      prefix=custom_name)
+                                            destination_item=deformer,
+                                            attrs=deformer_attributes,
+                                            prefix=custom_name)
     return reported_attributes
 
 
@@ -150,7 +150,7 @@ def add_non_linear(geometries, deformer_type, name=None, controller=None,
                    custom_name='', remove_list=tuple(),
                    hide=('envelope', 'highBound', 'lowBound')):
     """
-
+    Add Non-Linear deformer.
     :param geometries:
     :param deformer_type:
     :param name:
@@ -160,11 +160,11 @@ def add_non_linear(geometries, deformer_type, name=None, controller=None,
     :param hide: list of attribute name suffixes that should be hidden.
     :return:
     """
-    """Add Non-Linear."""
     assert geometries, f'Expected geometries, got: {geometries}'
     valid_deformers = (NodeTypes.WAVE, NodeTypes.BEND, NodeTypes.SQUASH)
-    assert deformer_type in valid_deformers, (f'Expected a deformer_type of type: '
-                                              f'{valid_deformers}, got: {deformer_type}.')
+    assert deformer_type in valid_deformers, (
+        f'Expected a deformer_type of type: {valid_deformers}, '
+        f'got: {deformer_type}.')
 
     # Create deformer
     deformer, handle = pm.nonLinear(geometries, type=deformer_type, name=name)
@@ -221,18 +221,18 @@ def add_non_linear(geometries, deformer_type, name=None, controller=None,
     return handle
 
 
-def add_wave_deformer(geometries, name=None, controller=None, remove_list=[]):
+def add_wave_deformer(geometries, name=None, controller=None, remove_list=()):
     """Add Wave Deformer."""
-    return add_non_linear(geometries, deformer_type='wave', name=name, controller=controller,
-                          remove_list=remove_list)
+    return add_non_linear(geometries, deformer_type='wave', name=name,
+                          controller=controller, remove_list=remove_list)
 
 
 # @undoable
 def disable_deformers(item, exclude_types=[]):
     """Disable Deformers."""
     disabled_envelopes = []
-    envelope_attrs = get_history_deformers(
-        item, envelope_attributes=True)
+    deformers = get_history_deformers(item)
+    envelope_attrs = [deformer.envelope for deformer in deformers]
     if envelope_attrs:
         LOGGER.info(f'Found {len(envelope_attrs)} envelope_attrs: {envelope_attrs}')
     for envelope_attr in envelope_attrs:
@@ -333,7 +333,6 @@ def remap_influences_into_new_file(skin_cluster_data, file_path,
     assert length_after_remap == length_before_remap, ('Remape seems to have '
                                                        'changed the skin '
                                                        'data\'s length.')
-
     mc.progressWindow(endProgress=1)
 
     # add a 'remapped' suffix to the file name to save it to a different
@@ -552,6 +551,7 @@ def import_skin_weights_from_file(item, file_path, ext=SKIN_DATA_EXT,
     else:
         raise RuntimeError(f'Unexpected file extension: {_ext}.')
 
+
 def transfer_skin(source_geometry, dest_geometry, remap='.*;$1_glm'):
     """
     transfer skin weights from source_geometry to dest_geometry
@@ -565,8 +565,9 @@ def transfer_skin(source_geometry, dest_geometry, remap='.*;$1_glm'):
     :rtype:
     """
     current_task = get_current_task()
-    skin_export_path = get_task_skin_file_path(source_geometry,
-                                               task=current_task)
-
+    task_name = get_task_name(current_task)
+    asset_data_directory = get_asset_data_directory()
+    skin_export_path = get_task_skin_file_path(asset_data_directory, task_name,
+                                               source_geometry)
     export_skin(source_geometry, skin_export_path)
     import_skin_weights_from_file(dest_geometry, skin_export_path, remap=remap)

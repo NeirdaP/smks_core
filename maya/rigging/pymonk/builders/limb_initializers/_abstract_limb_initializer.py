@@ -1,15 +1,17 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.maya_limb_model_manager import (
     MayaLimbModelManager)
-from smks_core.maya.rigging.pymonk.pymonk_exceptions import \
-    MissingPymelLimbAttributeError
+from smks_core.maya.rigging.pymonk.pymonk_exceptions import (
+    MissingPymelLimbAttributeError)
 
 from smks_core.maya.rigging.pymonk.settings.graph_settings import (
     get_pixels_from_units, )
 
-from smks_core.maya.rigging.pymonk.limbs.settings.limb_exceptions import ColorError
+from smks_core.maya.rigging.pymonk.limbs.settings.limb_exceptions import (
+    ColorError)
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum)
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import (unlock_model, )

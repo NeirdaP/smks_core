@@ -4,7 +4,7 @@ from smks_core.exceptions import AttributeNameError
 
 from smks_core.logging import LOGGER, Indent
 
-from smks_core.maya.attributes import add_attr
+from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.attributes.duplicate import duplicate_attribute
 
 from smks_core.maya.rigging.pymonk.builders.rig_builders.fk_rig_builder import (

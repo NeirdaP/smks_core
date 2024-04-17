@@ -1,12 +1,13 @@
-import smks_core.maya.attributes.add
-from smks_core.logging import LOGGER
 import maya.cmds
-from smks_core.maya import attributes, display
-from smks_core.maya.rigging import attribute_switches
 
-# reload(attributes)
-# reload(attribute_switches)
-# reload(display)
+from smks_core.logging import LOGGER
+
+from smks_core.maya.attributes.add import add_attr, add_separator
+from smks_core.maya.attributes.copy import copy_attributes
+
+from smks_core.maya.display import set_color
+
+from smks_core.maya.rigging.attribute_switches import create_switch_attribute
 
 AXES = ('X', 'Y', 'Z')
 COLORS = ('R', 'G', 'B')
@@ -30,8 +31,8 @@ def _init_group(group_name):
                 return group_name
 
 
-def _create_item_from_ref_item(
-        system, ref_item, name_suffix, item_type='joint'):
+def _create_item_from_ref_item(system, ref_item, name_suffix,
+                               item_type='joint'):
 
     logger = LOGGER.getLogger("smks_core.rigging")
     logger.setLevel(LOGGER.INFO)
@@ -88,27 +89,27 @@ def _create_item_from_ref_item(
     return new_item
 
 
-def _create_rotate_master_axis_switch(system, master_item, input_item):
+def _create_rotate_master_axis_switch(master_item, input_item):
     logger = LOGGER.getLogger("smks_core.rigging")
     logger.setLevel(LOGGER.INFO)
 
     inputs = ['{}.rotate{}'.format(input_item, i) for i in AXES]
     logger.debug('inputs: {}'.format(inputs))
     attr_name = 'master_rotation_axis'
-    axis_switch_attrs = attribute_switches.create_switch_attribute(
-        master_item, attr_name, inputs, labels=AXES)
+    axis_switch_attrs = create_switch_attribute(master_item, attr_name, inputs,
+                                                labels=AXES)
     return axis_switch_attrs
 
 
-def _create_translate_master_axis_switch(system, master_item, input_item):
+def _create_translate_master_axis_switch(master_item, input_item):
     logger = LOGGER.getLogger("smks_core.rigging")
     logger.setLevel(LOGGER.INFO)
 
     inputs = ['{}.translate{}'.format(input_item, i) for i in AXES]
     logger.debug('inputs: {}'.format(inputs))
     attr_name = 'master_translate_axis'
-    axis_switch_attrs = attribute_switches.create_switch_attribute(
-        master_item, attr_name, inputs, labels=AXES)
+    axis_switch_attrs = create_switch_attribute(master_item, attr_name, inputs,
+                                                labels=AXES)
     return axis_switch_attrs
 
 
@@ -119,27 +120,25 @@ def _create_system_grp(system):
     system_grp_name = '_'.join((system.base_name, 'avg', 'system', 'grp'))
     system_grp = maya.cmds.group(em=True, n=system_grp_name)
 
-    smks_core.maya.attributes.add.add_attr(
-        system_grp, attr_type='separator', ln='rotation_settings')
-    rotation_factor_attrs = smks_core.maya.attributes.add.add_attr(
-        system_grp, attr_type='double3', ln='rotation_factor',
-        dv=(0.5, 0.5, 0.5), children=AXES)
+    add_separator(system_grp, 'rotation_settings')
+    rotation_factor_attrs = add_attr(system_grp, attr_type='double3',
+                                     ln='rotation_factor',
+                                     dv=(0.5, 0.5, 0.5), children=AXES)
     rotation_factor_attr = rotation_factor_attrs[0]
 
-    rot_axis_switch_attrs = _create_rotate_master_axis_switch(
-        system, system_grp, system.main_item)
-    master_axis_switch_attr, master_axis_switch_output_attr = \
-        rot_axis_switch_attrs
+    rot_axis_switch_attrs = _create_rotate_master_axis_switch(system_grp,
+                                                              system.main_item)
+    master_axis_switch_attr, master_axis_switch_output_attr = (
+        rot_axis_switch_attrs)
 
-    smks_core.maya.attributes.add.add_attr(
-        system_grp, attr_type='separator', ln='translation_settings')
+    add_attr(system_grp, attr_type='separator', ln='translation_settings')
 
     translate_axis_switch_attrs = _create_translate_master_axis_switch(
-        system, system_grp, system.main_item)
+        system_grp, system.main_item)
     translate_switch_attr, translate_output_attr = translate_axis_switch_attrs
 
-    _average_base_jnt(
-        system, master_axis_switch_output_attr, rotation_factor_attr)
+    _average_base_jnt(system, master_axis_switch_output_attr,
+                      rotation_factor_attr)
 
     system.rot_master_axis_switch_attr = master_axis_switch_attr
     system.rot_master_axis_switch_output_attr = master_axis_switch_output_attr
@@ -147,7 +146,7 @@ def _create_system_grp(system):
     system.translate_master_axis_switch_attr = translate_switch_attr
     system.translate_master_axis_switch_output_attr = translate_output_attr
 
-    logger.debug('system_grp: {}'.format(system_grp))
+    logger.debug(f'system_grp: {system_grp}')
     return system_grp
 
 
@@ -165,12 +164,17 @@ def _create_avg_null(system, setup_grp):
     return avg_null
 
 
-def _average_base_jnt(
-        system, master_axis_switch_output_attr, rotation_factor_attr):
-    '''
-    multiply system.main_item rotation by input rotation_factor_attr
+def _average_base_jnt(system, rotation_factor_attr):
+    """
+        multiply system.main_item rotation by input rotation_factor_attr
     and then feed it into system.base_jnt's rotation
-    '''
+    Args:
+        system:
+        rotation_factor_attr:
+
+    Returns:
+
+    """
     logger = LOGGER.getLogger("smks_core.rigging")
     logger.setLevel(LOGGER.INFO)
 
@@ -181,26 +185,15 @@ def _average_base_jnt(
 
     # Connect avg_md's output to base_jnt's rotation
     # Connect Attr
-    new_connections = [
-        (
-            '{}.rotate'.format(system.main_item),
-            '{}.input1'.format(avg_md)
-        ),
-        (
-            rotation_factor_attr,
-            '{}.input2'.format(avg_md)
-        ),
-        (
-            '{}.output'.format(avg_md),
-            '{}.rotate'.format(system.base_jnt)
-        )
-    ]
+    new_connections = [(f'{system.main_item}.rotate', f'{avg_md}.input1'),
+                       (rotation_factor_attr, f'{avg_md}.input2'),
+                       (f'{avg_md}.output', f'{system.base_jnt}.rotate')]
     for master_attr, slave_attr in new_connections:
         maya.cmds.connectAttr(master_attr, slave_attr)
 
 
 def _duplicate_am_attrs(source_item, destination_item):
-    attributes.copy_attributes(source_item, destination_item, copy_value=True)
+    copy_attributes(source_item, destination_item, copy_value=True)
     return True
 
 
@@ -210,31 +203,24 @@ def _create_rotation_limit_lines(system, avg_null, as_joints=False):
 
     limit_lines = []
     line_length = 3.0
-    settings = (
-        ('default', 'light blue'),
-        ('min', 'green'),
-        ('max', 'red'),
-    )
+    settings = (('default', 'light blue'), ('min', 'green'), ('max', 'red'))
     for name, color in settings:
         line_name = '_'.join((system.base_name, name, 'rotation_line'))
-        crv = maya.cmds.curve(
-            d=1, p=[(0, 0, 0), (line_length, 0, 0)], k=[0, 1], n=line_name)
+        crv = maya.cmds.curve(d=1, p=[(0, 0, 0), (line_length, 0, 0)], k=[0, 1],
+                              n=line_name)
         line = str(crv)
-        logger.info('crv: {}'.format(crv))
+        logger.info(f'crv: {crv}')
         if as_joints:
-            logger.info('crv: {}'.format(crv))
+            logger.info(f'crv: {crv}')
             # parent = maya.cmds.listRelatives(crv, parent=True)[0]
             new_crv_name = '_'.join((crv, 'crv'))
-            logger.info(
-                'Renaming crv: {} into new_crv_name {}...'
-                .format(crv, new_crv_name))
+            logger.info(f'Renaming crv: {crv} into new_crv_name '
+                        f'{new_crv_name}...')
             new_crv = maya.cmds.rename(crv, new_crv_name)
-            logger.info('new_crv: {}'.format(new_crv))
+            logger.info(f'new_crv: {new_crv}')
             maya.cmds.select(cl=True)
             jnt = maya.cmds.joint(n=line_name)
-            logger.info(
-                "Parenting crv '{}' to new_crv '{}'..."
-                .format(crv, new_crv_name))
+            logger.info(f"Parenting crv '{crv}' to new_crv '{new_crv_name}'...")
             maya.cmds.parent(jnt, new_crv, r=True)
             maya.cmds.parent(jnt, world=True)
             # attributes.add_attr(
@@ -253,9 +239,9 @@ def _create_rotation_limit_lines(system, avg_null, as_joints=False):
                     'new_crv {} does not exist'.format(new_crv))
             maya.cmds.delete(new_crv)
 
-        logger.info('line: {}'.format(line))
-        logger.info('color: {}'.format(color))
-        display.set_color(line, color)
+        logger.info(f'line: {line}')
+        logger.info(f'color: {color}')
+        set_color(line, color)
         maya.cmds.parent(line, avg_null, r=True)
         limit_lines.append(line)
 

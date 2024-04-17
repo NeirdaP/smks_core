@@ -1,37 +1,38 @@
 from smks_core.logging import LOGGER, SPACE, Indent
 import pymel.core as pm
 from maya import cmds as mc
+
+from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
+from smks_core.maya.attributes.connections import check_connectable_attribute
 from smks_core.python import json_tools
 from smks_core.maya import decorators, pymel_tools
-from smks_core.maya.attributes import connections, XFORM_ATTRIBUTES
+
 
 RO_ATTR = 'rotateOrder'
 
 
 def get_rotate_orders_table():
 
-    ro_attributes = pm.ls('*.{}'.format(RO_ATTR))
-    LOGGER.info('ro_attributes ({}):'.format(len(ro_attributes)))
+    ro_attributes = pm.ls(f'*.{RO_ATTR}')
+    LOGGER.info(f'ro_attributes ({len(ro_attributes)}):')
 
     rotate_orders = {}
     for ro_attribute in ro_attributes:
         ro_attribute_type = ro_attribute.type()
-        LOGGER.info('{}- {} (type: {})'.format(
-            SPACE, ro_attribute, ro_attribute_type))
+        LOGGER.info(f'{SPACE}- {ro_attribute} (type: {ro_attribute_type})')
 
         rotate_order = mc.getAttr(ro_attribute.name())
-        LOGGER.info('{}- rotate_order: {}'.format(SPACE * 2, rotate_order))
+        LOGGER.info(f'{SPACE * 2}- rotate_order: {rotate_order}')
         node_name = ro_attribute.nodeName()
         if rotate_order:
             # controller_key = str(ro_attribute.nodeName(stripNamespace=True))
             try:
                 key = str(node_name.name(stripNamespace=True))
             except AttributeError:
-                LOGGER.warning(
-                    'node \'{}\' is of type {}. Using it as key.'.format(
-                        node_name, ro_attribute_type))
+                LOGGER.warning(f'node \'{node_name}\' is of type '
+                               f'{ro_attribute_type}. Using it as key.')
                 key = str(node_name)
-            LOGGER.info('{}key: {}'.format(SPACE * 3, key))
+            LOGGER.info(f'{SPACE * 3}key: {key}')
             rotate_orders[key] = rotate_order
 
     rotate_orders = json_tools.clean_dict(rotate_orders)
@@ -43,8 +44,7 @@ def set_item_rotate_order(item_name, ro_value, namespace, indent=0):
 
     item = pymel_tools.get_pymel_item(item_name)
 
-    ro_attribute = pm.Attribute(
-        '{}{}.{}'.format(namespace, item.name(), RO_ATTR))
+    ro_attribute = pm.PyNode(f'{namespace}{item.name()}.{RO_ATTR}')
 
     set_rotate_orders_display([item, ])
 
@@ -70,38 +70,39 @@ def set_item_rotate_order(item_name, ro_value, namespace, indent=0):
     for pre, post in zip(pre_wmtx, post_wmtx):
 
         for attr in XFORM_ATTRIBUTES:
-            xform_attr = pm.Attribute('{}.{}'.format(item.name(), attr))
-            connectable_xforms.append(
-                connections.check_connectable_attribute(xform_attr))
+            xform_attr = pm.PyNode(f'{item.name()}.{attr}')
+            connectable_xforms.append(check_connectable_attribute(xform_attr))
 
         if pre != post:
             matrix_mismatch.append(pre != post)
         i += 1
 
-    # If any value mismatch between pre and post matrix occured
+    # If any value mismatch between pre and post matrix occurred
     if any(matrix_mismatch):
 
-        # If all xform attribures are connectable
+        # If all xform attributes are connectable
         if all(connectable_xforms):
             pm.xform(item, ws=True, matrix=pre_wmtx)
         else:
-            raise ValueError(
-                '{}Values are different and xforms are not connectable!'
-                .format(ind.nt(4)))
+            raise ValueError(f'{ind.nt(4)}Values are different and xforms are '
+                             f'not connectable!')
 
 
 @decorators.undoable
-def set_rotate_orders(rotate_order_table, namespace='', indent=0):
+def set_rotate_orders(rotate_order_table: dict, namespace: str =''):
     """
-    :param rotate_order_table: dict of rotate order values to assign to each
-    given key controller
-    """
-    ind = Indent(indent)
 
+    Args:
+        rotate_order_table: dict of rotate order values to assign to each
+        given key controller
+        namespace:
+
+    Returns:
+
+    """
     if namespace and ':' not in namespace:
-        raise NameError(
-            'Expected a namespace including \':\', got \'{}\''.format(
-                namespace))
+        raise NameError(f"Expected a namespace including ':', "
+                        f"got '{namespace}'.")
 
     missing_items = []
     for item_name, ro_value in rotate_order_table.items():
@@ -112,10 +113,11 @@ def set_rotate_orders(rotate_order_table, namespace='', indent=0):
             # raise e
 
     if missing_items:
-        LOGGER.info('{}/{} items were missing:'.format(
-            len(missing_items), len(list(rotate_order_table.keys()))))
+        LOGGER.info(
+            f'{len(missing_items)}/{len(list(rotate_order_table.keys()))} '
+            f'items were missing:')
         for item, message in missing_items:
-            LOGGER.info('{}- {} ({})'.format(SPACE, item, message))
+            LOGGER.info(f'{SPACE}- {item} ({message})')
 
 
 def set_rotate_orders_display(items):

@@ -6,7 +6,7 @@ from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.rigging.display import AnimTypes, MAYA_RGB_COLORS
 
 from smks_core.maya.node_types import NodeTypes
-from smks_core.maya.attributes import add_attr
+from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.axes import AXES
 
 from smks_core.maya.rigging.blendshape_tools import add_input_blendshape

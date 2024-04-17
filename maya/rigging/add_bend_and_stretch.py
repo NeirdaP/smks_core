@@ -1,11 +1,18 @@
-import smks_core.maya.attributes.add
-from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
-from smks_core.maya import joints, decorators
+
+from smks_core.logging import LOGGER, SPACE
+
+from smks_core.maya.attributes.add import add_attr
+
+from smks_core.maya.decorators import undoable
+
+from smks_core.maya.joints import get_main_axis
+
+from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
+
 from smks_core.maya.rigging import rig_tools
 from smks_core.maya.rigging import create
 from smks_core.maya.rigging.mass_conservation import add_mass_conservation
-from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 
 
 def _get_chain_length(chain_items, indent=0):
@@ -13,10 +20,9 @@ def _get_chain_length(chain_items, indent=0):
     for i, item in enumerate(chain_items):
         if i:
             translate = pm.xform(item, q=True, r=True, t=True)
-            LOGGER.info(
-                '{}translate: {}'.format(SPACE * (indent + 1), translate))
+            LOGGER.info(f'{SPACE * (indent + 1)}translate: {translate}')
             length += translate[0]
-    LOGGER.info('{}length: {}'.format(SPACE * indent, length))
+    LOGGER.info(f'{SPACE * indent}length: {length}')
     return length
 
 
@@ -24,24 +30,23 @@ def _add_splits(chain_items, splits, chain_length, core_name, side,
                 naming_convention=DEFAULT_NAMING_CONVENTION, indent=0):
     # Get max dist from chain length
     if len(chain_items) != 2:
-        raise IndexError('Expected a chain_items list of 2 elements, '
-                         'got {}'.format(len(chain_items)))
+        raise IndexError(f'Expected a chain_items list of 2 elements, '
+                         f'got {len(chain_items)}')
     LOGGER.info('splits: {}'.format(splits))
     segment_length = float(chain_length) / float(splits)
-    LOGGER.info('{}segment_length: {}'.format(SPACE * indent, segment_length))
+    LOGGER.info(f'{SPACE * indent}segment_length: {segment_length}')
     chain_root = chain_items[0]
     chain_end = chain_items[-1]
     if not chain_root:
-        raise RuntimeError('Expected a chain_root, got {}'.format(chain_root))
+        raise RuntimeError(f'Expected a chain_root, got {chain_root}')
     if not chain_end:
-        raise RuntimeError('Expected a chain_end, got {}'.format(chain_end))
+        raise RuntimeError(f'Expected a chain_end, got {chain_end}')
     split_joints = [chain_root, ]
     for split in range(splits):
-        split_name = naming_convention.get_name(
-            core_name=core_name,
-            item_type='skin_joint',
-            side=side,
-            extra_part=str(split + 1))
+        split_name = naming_convention.get_name(core_name=core_name,
+                                                item_type='skin_joint',
+                                                side=side,
+                                                extra_part=str(split + 1))
         split_joint = pm.duplicate(chain_root, po=True, n=split_name)[0]
         # if split:
         #     split_joint = mc.parent(split_joint, split_joints[-1])[0]
@@ -118,8 +123,8 @@ def _create_ratio_nodes(
         controller, null, core_name, side,
         naming_convention=DEFAULT_NAMING_CONVENTION):
     ratio_nodes = {}
-    bend_ratio_attr = smks_core.maya.attributes.add.add_attr(null, 'double', 'bendRatio', dv=1)
-    twist_ratio_attr = smks_core.maya.attributes.add.add_attr(null, 'double', 'twistRatio', dv=1)
+    bend_ratio_attr = add_attr(null, 'double', 'bendRatio', dv=1)
+    twist_ratio_attr = add_attr(null, 'double', 'twistRatio', dv=1)
     for channel in 'xyz':
         ratio_mult = pm.createNode(
             'multDoubleLinear',
@@ -199,7 +204,7 @@ def _connect_chain_items(
         )
         LOGGER.info('mass_comp_output: {}'.format(mass_comp_output))
 
-        mass_comb_blend_attr = smks_core.maya.attributes.add.add_attr(
+        mass_comb_blend_attr = add_attr(
             controller, 'double', 'mass_conservation', dv=1, min_value=0,
             max_value=1)
         mass_comp_blend = pm.createNode(
@@ -255,13 +260,10 @@ def _connect_chain_items(
             pm.connectAttr(mass_comp_blend.output.outputR, item.sz)
 
 
-
-
-@decorators.undoable
-def add_bend_and_stretch(
-        chain_items, splits=5, base_name='', create_proxy=True,
-        mass_compensation=True,
-        naming_convention=DEFAULT_NAMING_CONVENTION):
+@undoable
+def add_bend_and_stretch(chain_items, splits=5, base_name='', create_proxy=True,
+                         mass_compensation=True,
+                         naming_convention=DEFAULT_NAMING_CONVENTION):
 
     # Checks
     if not chain_items:
@@ -287,7 +289,7 @@ def add_bend_and_stretch(
 
     # Get Chain Main Axis
     LOGGER.info('Getting Chain Primary Axis...')
-    chain_main_axis = joints.get_main_axis(*chain_items)
+    chain_main_axis = get_main_axis(*chain_items)
     LOGGER.info('{}chain_main_axis: {}\n'.format(SPACE, chain_main_axis))
 
     core_name = naming_convention.get_core_name(base_name)
@@ -296,14 +298,14 @@ def add_bend_and_stretch(
     # Perform splits if required
     if splits:
         LOGGER.info('Splitting chain into {} splits...'.format(splits))
-        chain_items = _add_splits(
-            chain_items, splits, chain_length, core_name, side, indent=2)
+        chain_items = _add_splits(chain_items, splits, chain_length, core_name,
+                                  side, indent=2)
         LOGGER.info('chain_items: {}\n'.format(chain_items))
 
     # Create controller
     LOGGER.info('Creating controller...')
-    controller = _create_controller(
-        chain_length, chain_main_axis, core_name=core_name, side=side, indent=2)
+    controller = _create_controller(chain_length, chain_main_axis,
+                                    core_name=core_name, side=side, indent=2)
     LOGGER.info('{}controller: {}\n'.format(SPACE, controller))
 
     # Create null
@@ -322,10 +324,9 @@ def add_bend_and_stretch(
         LOGGER.info('Creating Skin Proxy...')
         from smks_core.maya.rigging.pymonk.builders import BUILDERS_MANAGER
         skin_proxy_builder = BUILDERS_MANAGER.get_builder('SkinProxyBuilder')
-        skin_proxy_builder.create_skin_proxy(
-            chain_items,
-            pre_inter=0,
-            post_inter=0,
-            name=base_name,
-            main_axis=chain_main_axis)
+        skin_proxy_builder.create_skin_proxy(chain_items,
+                                             pre_inter=0,
+                                             post_inter=0,
+                                             name=base_name,
+                                             main_axis=chain_main_axis)
     pm.select(controller, r=True)

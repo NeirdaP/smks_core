@@ -2,7 +2,7 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
 
-from smks_core.maya.attributes import lock_attributes
+from smks_core.maya.attributes.lock import lock_attributes
 from smks_core.maya.axes import get_axis_from_vector
 from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
 from smks_core.maya.display import set_color

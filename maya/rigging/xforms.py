@@ -7,20 +7,23 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, Indent
 
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-from .. import decorators, shapes
-from smks_core.maya.attributes import XFORM_ATTRIBUTES, add_attr
-from smks_core.maya.xforms import TRANSFORM_TYPES, get_pivots_center
 
-from . import DEFAULT_AIM_AXIS
-from . import DEFAULT_UP_AXIS
-from smks_core.maya.attributes.attribute_types import MayaAttributeTypes
+from smks_core.maya.attributes.attribute_types import (MayaAttributeTypes,
+                                                       XFORM_ATTRIBUTES, )
+from smks_core.maya.attributes.add import add_attr
+from smks_core.maya.decorators import undoable
+
 from smks_core.maya.node_types import NodeTypes
 
+from smks_core.maya.rigging import DEFAULT_UP_AXIS, DEFAULT_AIM_AXIS
+from smks_core.maya.shapes import get_atomic_components
 
-@decorators.undoable
-def snap_items(items_to_snap=[], target_items=[], indent=0):
+from smks_core.maya.xforms import TRANSFORM_TYPES, get_pivots_center
+
+
+@undoable
+def snap_items(items_to_snap=(), target_items=()):
     """snap given items"""
-    ind = Indent(indent)
 
     if not target_items or not items_to_snap:
         LOGGER.error('Check inputs')
@@ -37,7 +40,7 @@ def snap_items(items_to_snap=[], target_items=[], indent=0):
             target_items, q=True, ws=True, matrix=True)
         targets = list(target_items)
     else:
-        atomic_components = shapes.get_atomic_components(target_items)
+        atomic_components = get_atomic_components(target_items)
         settings['translation'] = get_pivots_center(atomic_components)
         targets = list(atomic_components)
 
@@ -71,7 +74,7 @@ def get_matching_item_to_snap(item, target_suffix='_new_loc'):
     return item_to_snap
 
 
-@decorators.undoable
+@undoable
 def snap_by_name_pattern(
         target_suffix='_new_loc',
         selected_targets=True,

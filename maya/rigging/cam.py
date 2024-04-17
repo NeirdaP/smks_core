@@ -1,11 +1,12 @@
 import pymel.core as pm
 
+from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
 from smks_core.maya.rigging.rig_tools import add_null
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.rigging.actor import add_to_bake_output_set
 
-from smks_core.maya.attributes import (add_attr, lock_attributes,
-                                       XFORM_ATTRIBUTES)
+from smks_core.maya.attributes.add import add_attr
+from smks_core.maya.attributes.lock import lock_attributes
 from smks_core.maya.attributes.connections import break_connections
 from smks_core.maya.decorators import undoable
 from smks_core.maya.xforms import TRANSFORM_TYPES

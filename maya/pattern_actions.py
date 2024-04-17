@@ -1,8 +1,7 @@
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds
 
-
-XFORM_ATTRIBUTES = [c + a for c in 'trs' for a in 'xyz']
+from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
 
 
 def delete_object_from_pattern(prefix='', suffix=''):

@@ -32,9 +32,9 @@ def get_fixed_dv(default_value, min_value, max_value):
     return fixed_dv
 
 
-def add_attr(
-        item, attr_type, ln, nn=None, en=None, min_value=None, max_value=None,
-        dv=None, parent=None, children=[], keyable=True, indent=0):
+def add_attr(item, attr_type, ln, nn=None, en=None, min_value=None,
+             max_value=None, dv=None, parent=None, children=[], keyable=True,
+             indent=0):
     """
     Add a new Maya custom attr to given item.
     :param item: maya item

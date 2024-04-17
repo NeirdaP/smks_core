@@ -7,11 +7,12 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
 from smks_core.exceptions import MissingResetAttributeError
+from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
+from smks_core.maya.attributes.get import get_item_attrs
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 
 from smks_core.maya.decorators import undoable
 from smks_core.maya.attributes.add import add_attr
-from smks_core.maya.attributes import XFORM_ATTRIBUTES, get_item_attrs
 from smks_core.maya.animation import ANIM_CURVE_TYPES
 from smks_core.maya.pymel_tools import get_pymel_item
 

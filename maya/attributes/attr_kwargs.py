@@ -1,7 +1,6 @@
 from smks_core.logging import LOGGER, Indent, SPACE
 import pymel.core as pm
 import maya.cmds as mc
-# import pprint
 
 from smks_core.exceptions import AttributeNameError
 

@@ -7,7 +7,7 @@ from smks_core.maya import convert_geometries, scene
 from smks_core.maya.rigging.pymonk.builders.eye._eye_parts_builder import (
     _EyePartsBuilder)
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import item_limb_property
-from smks_core.maya.attributes import add_attr
+from smks_core.maya.attributes.add import add_attr
 from smks_core.exceptions import AttributeNameError
 from smks_core.maya.shapes import MayaShapes
 

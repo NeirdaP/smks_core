@@ -4,14 +4,14 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, Indent
 
 from smks_core.exceptions import AttributeNameError
+from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
 
 from smks_core.maya.rigging import DEFAULT_WORLD_UP_AXIS
 from smks_core.maya.rigging.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import \
     DoubleAttr
 from smks_core.maya.rigging.pymonk.enums.pymonk_enum import PymonkEnum
 
-from smks_core.maya.attributes import XFORM_ATTRIBUTES, add_attr
-from smks_core.maya.attributes.add import add_separator
+from smks_core.maya.attributes.add import add_separator, add_attr
 from smks_core.maya.attributes.duplicate import duplicate_attribute
 from smks_core.maya.axes import AXES, get_axis_from_vector
 from smks_core.maya.node_types import NodeTypes
@@ -855,7 +855,6 @@ class IkRigBuilder(_BaseRigBuilder):
         from follower to self.ik_anim and then connects them backward,
         from self.ik_anim.attr to follower.attr.
         """
-        ind = Indent(0)
         ik_base_anim = self.ik_base_anim
         ik_pv_anim = self.ik_pv_anim
         switch_anim = self.switch_anim

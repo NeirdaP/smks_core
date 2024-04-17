@@ -2,7 +2,7 @@ from smks_core.logging import LOGGER
 
 
 def get_facial_path_from_asset(asset):
-    from smks_studio.flow.burrow.project.asset.rig import FacialTask
+    from smks_studio.flow.burrow.project.asset.facial import FacialTask
 
     task = asset.get_task_of_type(FacialTask)
     if task:

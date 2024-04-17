@@ -1,37 +1,49 @@
 """Rig Tools Module."""
 from six import string_types
+
 import pymel.core as pm
+
 from smks_core.logging import LOGGER, SPACE
-from smks_core.maya import axes, display, decorators, create_items, naming
-from smks_core.maya.rotate_orders \
-    import set_rotate_orders as _set_rotate_orders
-from smks_core.maya.attributes import JOINT_DISPLAY_NONE
+
+from smks_core.maya.attributes.attribute_types import (JointDisplayModes, )
+from smks_core.maya.axes import hide_items_local_axes
+
+from smks_core.maya.create_items import create_snapped_locators
+
+from smks_core.maya.decorators import undoable
+
+from smks_core.maya.display import set_color
+
 from smks_core.maya.joints import set_draw_style
-from smks_core.maya.xforms import DEFAULT_SCALE, TRANSFORM_TYPES
+from smks_core.maya.naming import resolve_name
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.maya.rigging import attributes as rig_attributes
-from smks_core.maya.rigging import create
+
+from smks_core.maya.rigging import (create, DEFAULT_CONTROLLER,
+                                    DEFAULT_AIM_AXIS,
+                                    RIG_MODES, DEFAULT_TRANSFORM_TYPE, )
 from smks_core.maya.rigging import display as rig_display
-from smks_core.maya.rigging import RIG_MODES, DEFAULT_TRANSFORM_TYPE
-from smks_core.maya.rigging import DEFAULT_CONTROLLER
-from smks_core.maya.rigging import DEFAULT_AIM_AXIS
-from smks_core.maya.rigging import curve_tools
-from smks_core.maya.rigging import shapes_lib
+from smks_core.maya.rigging.attributes import connect_attributes
+from smks_core.maya.rigging.curve_tools import build_curve
+from smks_core.maya.rigging.shapes_lib import get_shape_dicts
+
+from smks_core.maya.rotate_orders import set_rotate_orders as _set_rotate_orders
+
+from smks_core.maya.xforms import DEFAULT_SCALE, TRANSFORM_TYPES
 
 
 def create_controller(shape_type, name='new_controller', suffix='anim',
                       direction=(0, 1, 0), scale=(1, 1, 1),
                       naming_convention=DEFAULT_NAMING_CONVENTION):
     """Create Controller."""
-    shapes_dicts = shapes_lib.get_shape_dicts(shape_type)
+    shapes_dicts = get_shape_dicts(shape_type)
 
     name = naming_convention.get_name(core_name=name, item_type='controller',
                                       side=naming_convention.get_side(name))
-    curve_item = curve_tools.build_curve({shape_type: shapes_dicts},
-                                         direction=direction,
-                                         scale=scale,
-                                         name=name,
-                                         suffix=suffix)
+    curve_item = build_curve({shape_type: shapes_dicts},
+                             direction=direction,
+                             scale=scale,
+                             name=name,
+                             suffix=suffix)
     return curve_item
 
 
@@ -83,7 +95,7 @@ def add_null(item, naming_convention=DEFAULT_NAMING_CONVENTION,
         side=naming_convention.get_side(item.nodeName()),
         # side=None,
         extra_part=smart_extra_part)
-    null_name = naming.resolve_name(null_name)
+    null_name = resolve_name(null_name)
     LOGGER.debug('null_name: {}'.format(null_name))
     # -------------------------------------------------------------------------
 
@@ -99,7 +111,7 @@ def add_null(item, naming_convention=DEFAULT_NAMING_CONVENTION,
     if item.type() == 'joint':
         for channel in ('r', 'jo'):
             for axis in 'xyz':
-                attr = pm.Attribute(f'{item}.{channel}{axis}')
+                attr = pm.PyNode(f'{item}.{channel}{axis}')
                 try:
                     attr.set(0)
                 except RuntimeError as e:
@@ -112,33 +124,32 @@ def add_null(item, naming_convention=DEFAULT_NAMING_CONVENTION,
     return new_null
 
 
-@decorators.undoable
+@undoable
 def add_nulls(items, *args, **kwargs):
     """Add nulls as parent of each given items."""
     return [add_null(item, *args, **kwargs) for item in items]
 
 
-@decorators.undoable
-def add_cancel_null(
-        item, cancel_attrs=('t',),
-        naming_convention=DEFAULT_NAMING_CONVENTION):
+@undoable
+def add_cancel_null(item, cancel_attrs=('t',),
+                    naming_convention=DEFAULT_NAMING_CONVENTION):
     """Add a cancel null as parent of the given item."""
     LOGGER.debug('Adding cancel_null on item {}...'.format(item))
     root_null = None
     # root_null = add_null(item, 'root_null')
     LOGGER.debug('naming_convention: {}'.format(naming_convention))
-    root_null = add_null(
-        item, naming_convention=naming_convention, extra_part='root')
+    root_null = add_null(item, naming_convention=naming_convention,
+                         extra_part='root')
     LOGGER.debug('root_null: {}'.format(root_null))
 
     # cancel_null = add_null(item, 'cancel_null')
-    cancel_null = add_null(
-        item, naming_convention=naming_convention, extra_part='cancel')
+    cancel_null = add_null(item, naming_convention=naming_convention,
+                           extra_part='cancel')
     LOGGER.debug('cancel_null: {}'.format(cancel_null))
 
-    LOGGER.debug('{}connecting {} attrs...'.format(SPACE, len(cancel_attrs)))
+    LOGGER.debug(f'{SPACE}connecting {len(cancel_attrs)} attrs...')
     for attr in cancel_attrs:
-        LOGGER.debug('{}- {}'.format(SPACE * 2, attr))
+        LOGGER.debug(f'{SPACE * 2}- {attr}')
 
         # Create multiplyDivide -------------------------------------------
         md_name = root_null.replace('_null', '_cancel_md')
@@ -152,12 +163,12 @@ def add_cancel_null(
 
         md.input2.set([-1, -1, -1])
 
-        rig_attributes.connect_attributes([item_attr], [md.input1])
-        rig_attributes.connect_attributes([md.output], [cancel_attr])
+        connect_attributes([item_attr], [md.input1])
+        connect_attributes([md.output], [cancel_attr])
     return root_null, item
 
 
-@decorators.undoable
+@undoable
 def add_cancel_nulls(items, cancel_attrs=('t',)):
     """Add cancel nulls as parent of each given items."""
     root_nulls = []
@@ -220,7 +231,7 @@ def parent_items(item, controller):
     for attr in ('r', 'jo'):
         for axis in 'xyz':
             try:
-                full_attr = pm.Attribute(f'{item}.{attr}{axis}')
+                full_attr = pm.PyNode(f'{item}.{attr}{axis}')
                 full_attr.set(0)
             except pm.MayaAttributeError as e:
                 LOGGER.warning(e)
@@ -234,7 +245,7 @@ def connect_items(item, controller, tolerance=0.0001):
     reset_item = False
     for channel in 'trs':
         for axis in 'xyz':
-            attr = pm.Attribute(f'{item}.{channel}{axis}')
+            attr = pm.PyNode(f'{item}.{channel}{axis}')
             value = attr.get()
             if not -tolerance <= value <= tolerance:
                 reset_item = True
@@ -247,7 +258,7 @@ def connect_items(item, controller, tolerance=0.0001):
                            f'{item.nodeName()}.{attr}{axis}')
 
 
-def get_parent(item, last_item, items, last_controller, indent=0):
+def get_parent(item, last_item, items, last_controller):
     LOGGER.info('Getting best parent for ')
     item_parent = item.getParent()
     if last_controller and item_parent == last_item:
@@ -262,7 +273,7 @@ def get_parent(item, last_item, items, last_controller, indent=0):
     return parent
 
 
-@decorators.undoable
+@undoable
 def rig_items(items,
               shape_preset=DEFAULT_CONTROLLER,
               add_nulls=True,
@@ -425,7 +436,7 @@ def rig_curve(
 
 def create_snapped_controller():
     """Create Snapped Controller."""
-    locators = create_items.create_snapped_locators()
+    locators = create_snapped_locators()
     if locators:
         for locator in locators:
             controller = create_controller(
@@ -435,7 +446,7 @@ def create_snapped_controller():
                 direction=(0, 1, 0),
                 scale=(1, 1, 1))
             pm.parent(controller, locator, relative=True)
-            display.set_color(controller, 'light blue')
+            set_color(controller, 'light blue')
     return locators
 
 
@@ -505,17 +516,17 @@ def lock_rig(lock_by_suffix=True):
         items_to_lock = get_shapeless_transforms()
 
     # Hide Rotation Axes
-    axes.hide_items_local_axes(items_to_lock)
+    hide_items_local_axes(items_to_lock)
     lock_items(items_to_lock)
 
     # Set Joint Draw Style to None
     try:
-        set_draw_style(pm.ls(type='joint'), JOINT_DISPLAY_NONE)
+        set_draw_style(pm.ls(type='joint'), JointDisplayModes.NONE)
     except Exception as e:
         print(e)
 
     # Hide Setup grp
-    setup_grp = 'setup_grp'
+    setup_grp = pm.PyNode('setup_grp')
     try:
         # mc.setAttr('.'.join([setup_grp, 'v']), 0)
         setup_grp.v.set(False)
@@ -549,9 +560,7 @@ def set_rotate_orders(items=None):
         pass
 
 
-def create_node(
-        core_name, node_type, side=None,
-        naming_convention=DEFAULT_NAMING_CONVENTION):
-    return pm.createNode(
-        node_type,
-        naming_convention.get_name(core_name, node_type, side=side))
+def create_node(core_name, node_type, side=None,
+                naming_convention=DEFAULT_NAMING_CONVENTION):
+    name = naming_convention.get_name(core_name, node_type, side=side)
+    return pm.createNode(node_type, name)

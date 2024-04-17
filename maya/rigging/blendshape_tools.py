@@ -1,18 +1,27 @@
 """BlendShape Tools Module."""
 import pymel.core as pm
-import smks_core.maya.attributes.add
 
-from smks_core.maya import (naming_conventions, blendshapes, deformers,
-                            decorators, naming as maya_name, )
-from smks_core.logging import LOGGER, SPACE, Indent
-from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.maya.rigging import add_grouped_blendshapes, naming
+from smks_core.logging import LOGGER, SPACE
+
+from smks_core.maya.attributes.add import add_attr
+
+from smks_core.maya.blendshapes import (get_input_blendshapes_from_node,
+                                        get_blendshapes_name_from_node, )
+from smks_core.maya.decorators import undoable
+from smks_core.maya.deformers import get_connected_deformers
+
+from smks_core.maya.naming import get_base_name
+from smks_core.maya.naming_conventions import (DEFAULT_NAMING_CONVENTION,
+                                               check_convention, )
+
+from smks_core.maya.rigging.add_grouped_blendshapes import (get_hierarchy_dict,
+                                                            get_shaped_children)
 from smks_core.maya.rigging import deformers as rig_deformers, safe_duplicate
 
 
 def get_input_blendshapes_from_item(item=''):
     """Return a list of input blendshapes of a given item."""
-    related_blendshape_nodes = deformers.get_connected_deformers(
+    related_blendshape_nodes = get_connected_deformers(
         item=item, deformer_type='blendshape')
     if not related_blendshape_nodes:
         LOGGER.debug(
@@ -29,52 +38,54 @@ def get_input_blendshapes_from_item(item=''):
     return input_targets
 
 
-@decorators.undoable
-def copy_blendshape_node(blendshape_nodes=[], destination_item=''):
-    """Copy Blendshape Node."""
-    # if not pm.objExists(source_item):
-    #     raise RuntimeError(
-    #         "Given source_item '{}' doesn't exist.".format(source_item))
+@undoable
+def copy_blendshape_node(blendshape_nodes=(), destination_item=''):
+    """
+    Copy Blendshape Node.
+    Args:
+        blendshape_nodes:
+        destination_item:
+
+    Returns:
+
+    """
 
     if not pm.objExists(destination_item):
         raise RuntimeError(
             "Given destination_item '{}' doesn't exist.".format(
                 destination_item))
 
-    # get source blendshape node (rename it if necessary)
-    # blendshape_nodes = deformers.get_related_deformer(
-    #     item=source_item, deformer_type='blendshape')
-
     new_blendshape_nodes = []
     for blendshape_node in blendshape_nodes:
         # get source input blendshapes (check if they are all in the scene)
-        input_blendshapes = blendshapes.get_input_blendshapes_from_node(
-            blendshape_node=blendshape_node)
+        input_blendshapes = get_input_blendshapes_from_node(blendshape_node)
 
         destination_item_short = destination_item.split('|')[-1]
-        new_bsNode_name = '{}_bsNode'.format(destination_item_short)
+        new_bsNode_name = f'{destination_item_short}_bsNode'
         if pm.objExists(new_bsNode_name):
-            LOGGER.debug(
-                '{}A blendshape node named "{}" already exists in the scene. '
-                'Renaming it...'.format(SPACE * 3, new_bsNode_name))
+            LOGGER.debug(f'{SPACE * 3}A blendshape node named '
+                         f'"{new_bsNode_name}" already exists in the scene. '
+                         f'Renaming it...')
             pm.rename(new_bsNode_name, '_'.join([new_bsNode_name, 'old']))
             if pm.objExists(new_bsNode_name):
-                raise RuntimeError(
-                    'A blendshape node named "{}" still exists in the scene '
-                    'even after renaming it!'.format(new_bsNode_name))
+                raise RuntimeError(f'A blendshape node named '
+                                   f'"{new_bsNode_name}" still exists in the '
+                                   f'scene even after renaming it!')
 
         # create a new blendshape node on destination_item with
         # all the source input blendshapes
-        LOGGER.debug('Creating a new blendShape node nammed: {}...'.format(
-            new_bsNode_name))
-        new_blendshape_node = pm.blendShape(
-            input_blendshapes, destination_item, tc=False, n=new_bsNode_name)
+        LOGGER.debug(f'Creating a new blendShape node nammed: '
+                     f'{new_bsNode_name}...')
+        new_blendshape_node = pm.blendShape(input_blendshapes,
+                                            destination_item, tc=False,
+                                            n=new_bsNode_name)
         new_blendshape_nodes.append(new_blendshape_node)
 
     return new_blendshape_nodes
 
 
-def add_grouped_attrs(base_item, attrs_hierarchy_dict, search_replace={}):
+def add_grouped_attrs(base_item, attrs_hierarchy_dict: dict,
+                      search_replace: dict):
     """Add Grouped Attrs."""
     attrs = []
     separators = []
@@ -83,29 +94,25 @@ def add_grouped_attrs(base_item, attrs_hierarchy_dict, search_replace={}):
             nice_name = str(attr_name)
             for search, replace in search_replace.items():
                 nice_name = attr_name.replace(search, replace)
-            separators.append(
-                smks_core.maya.attributes.add.add_attr(
-                    base_item, 'separator', attr_name, nn=nice_name))
-            add_grouped_attrs(
-                base_item, children_dict, search_replace=search_replace)
+            separators.append(add_attr(base_item, 'separator',
+                                       attr_name, nn=nice_name))
+            add_grouped_attrs(base_item, children_dict,
+                              search_replace=search_replace)
         else:
-            attrs.append(
-                smks_core.maya.attributes.add.add_attr(
-                    base_item, 'double', attr_name,
-                    min_value=0, max_value=10))
+            attrs.append(add_attr(base_item, 'double', attr_name,
+                                  min_value=0, max_value=10))
     return attrs
 
 
-def remote_blendshapes(
-        bs_node='', bs_grp='', base_item='', remote_item=None,
-        remote_factor=1.0):
+def remote_blendshapes(bs_node='', bs_grp='', base_item='', remote_item=None,
+                       remote_factor=1.0):
     """Remote blendShapes."""
     if (not bs_node and not bs_grp) or (bs_node and bs_grp):
         LOGGER.error('Please provide either a blendShape node or a bs group')
         return False
     elif bs_grp and not bs_node:
-        bs = add_grouped_blendshapes.get_shaped_children(bs_grp)
-        hierarchy_dict = add_grouped_blendshapes.get_hierarchy_dict(bs_grp)
+        bs = get_shaped_children(bs_grp)
+        hierarchy_dict = get_hierarchy_dict(bs_grp)
         bs_node = pm.blendShape(
             bs, base_item, name='{}_bs_node'.format(base_item))[0]
     elif bs_node and not bs_grp:
@@ -125,34 +132,33 @@ def remote_blendshapes(
 
     # Get bs_names --------------------------------------------------------
     LOGGER.debug('Getting bs_names from bs_node {}...'.format(bs_node))
-    bs_names = blendshapes.get_blendshapes_name_from_node(bs_node)
+    bs_names = get_blendshapes_name_from_node(bs_node)
     if not bs_names:
         LOGGER.error('No blendShapes could be found from given node.')
         return False
 
-    add_grouped_attrs(
-        remote_item, hierarchy_dict, search_replace={'_bs_grp': ''})
+    add_grouped_attrs(remote_item, hierarchy_dict,
+                      search_replace={'_bs_grp': ''})
 
     for bs_name in bs_names:
         # Add attr to remotely control the blendshape
-        remote_attr = '{}.{}'.format(remote_item, bs_name)
-        bs_attr = '{}.{}'.format(bs_node, bs_name)
-        LOGGER.debug('bs_attr: {}'.format(bs_attr))
+        remote_attr = pm.PyNode(f'{remote_item}.{bs_name}')
+        bs_attr = pm.PyNode(f'{bs_node}.{bs_name}')
+        LOGGER.debug(f'bs_attr: {bs_attr}')
 
         if remote_factor != 1.0:
             # Create mult double linear
-            mult = pm.createNode(
-                'multDoubleLinear', name='{}_mult'.format(bs_name))
-            pm.connectAttr(remote_attr, '{}.input1'.format(mult))
-            pm.setAttr('{}.input2'.format(mult), remote_factor)
-            pm.connectAttr('{}.output'.format(mult), bs_attr)
+            mult = pm.createNode('multDoubleLinear', name=f'{bs_name}_mult')
+            remote_attr.connect(mult.input1)
+            mult.input2.set(remote_factor)
+            mult.output.connect(bs_attr)
         else:
-            pm.connectAttr(remote_attr, bs_attr)
+            remote_attr.connect(bs_attr)
 
     pm.select(remote_item, replace=True)
 
 
-@decorators.undoable
+@undoable
 def add_smart_input_blendshape(item):
     """
     Create a new safe duplicate (after temporarily disabling all deformers)
@@ -193,14 +199,12 @@ def add_smart_input_blendshape(item):
     return input_bs, bs_node
 
 
-@decorators.undoable
-def add_output_blendshape(item, naming_convention=None):
+@undoable
+def add_output_blendshape(item, naming_convention=DEFAULT_NAMING_CONVENTION):
     """
     Create a new safe duplicate (after temporarily disabling all deformers)
     and connect given item as an active blendshape of this new duplicate.
     """
-    if naming_convention is None:
-        naming_convention = naming.DEFAULT_NAMING_CONVENTION
     pm.select(clear=True)
     output_bs = safe_duplicate.safe_duplicate(item)
     pm.rename(output_bs, naming_convention.get_name(item, 'output_bs'))
@@ -211,7 +215,7 @@ def add_output_blendshape(item, naming_convention=None):
     return output_bs, bs_node
 
 
-@decorators.undoable
+@undoable
 def add_smart_input_blendshapes(items):
     """Add smart Input Blendshapes."""
     selection = pm.ls(sl=True)
@@ -240,25 +244,25 @@ def create_correctiv_blendshape(base_geo, skin_geo, result_bs=None, name=''):
     # Disable all deformations before duplicate
     disabled_envelopes = rig_deformers.disable_deformers(skin_geo)
 
-    base_name = maya_name.get_base_name(base_geo)
+    base_name = get_base_name(base_geo)
     if result_bs:
-        base_name = maya_name.get_base_name(result_bs)
+        base_name = get_base_name(result_bs)
     name_parts = [base_name, ]
     if name:
         name_parts.append(name)
 
     result_name = '_'.join(name_parts + ['bs'])
-    correctiv_name = '_'.join(name_parts + ['correctiv', 'bs'])
+    corrective_name = '_'.join(name_parts + ['correctiv', 'bs'])
     bs_node_name = '_'.join(name_parts + ['correctiv', 'bsNode'])
 
     if not result_bs:
         result_bs = pm.duplicate(base_geo, name=result_name)[0]
-    base_name = maya_name.get_base_name(skin_geo)
+    base_name = get_base_name(skin_geo)
 
     # Duplicate skin_geo
-    correctiv_bs = pm.duplicate(base_geo, name=correctiv_name)[0]
+    corrective_bs = pm.duplicate(base_geo, name=corrective_name)[0]
 
-    # Re-enable enveloppes
+    # Re-enable envelopes
     if disabled_envelopes:
         for envelope_attr in disabled_envelopes:
             LOGGER.debug("Setting '{}' to 1.0".format(envelope_attr))
@@ -266,17 +270,17 @@ def create_correctiv_blendshape(base_geo, skin_geo, result_bs=None, name=''):
 
     # Create a blendShape that starts with skin_geo as the base, and blends
     # in result_bs and correctiv_bs as targets.
-    bsNode = pm.blendShape(
-        skin_geo, result_bs, correctiv_bs, name=bs_node_name)[0]
+    bs_node = pm.blendShape(skin_geo, result_bs, corrective_bs,
+                           name=bs_node_name)[0]
 
-    blendshapes = pm.blendShape(bsNode, q=True, target=True)
+    blendshapes = pm.blendShape(bs_node, q=True, target=True)
 
     # Set blendshapes Weight to 1.0
     weights = (-1.0, 1.0)
     for i, (bs, weight) in enumerate(zip(blendshapes, weights)):
-        pm.blendShape(bsNode, e=True, weight=(i, weight))
+        pm.blendShape(bs_node, e=True, weight=(i, weight))
 
-    return correctiv_bs
+    return corrective_bs
 
 
 def set_blendshape_weight(bs_node, blendshape_weight):
@@ -285,23 +289,21 @@ def set_blendshape_weight(bs_node, blendshape_weight):
     # for target in pm.blendShape(bs_node, q=True, target=True):
     for weight in pm.listAttr(bs_node.w, m=True):
         # target = target.split(':')[-1]
-        bs = pm.Attribute(f'{str(bs_node)}.{weight}')
+        bs = pm.PyNode(f'{str(bs_node)}.{weight}')
         # pm.setAttr(bs, 1)
         bs.set(blendshape_weight)
 
 
-def add_input_blendshape(
-        target_geo, base_geo, front_of_chain=True, prefix='',
-        topology_check=False, naming_convention=None,
-        blendshape_weight=1, indent=0):
+def add_input_blendshape(target_geo, base_geo, front_of_chain=True, prefix='',
+                         topology_check=False, naming_convention=None,
+                         blendshape_weight=1):
     """
     Add last selected item as blendshape target of every other selected item.
     """
-    ind = Indent(indent)
 
     if naming_convention is None:
         naming_convention = DEFAULT_NAMING_CONVENTION
-    naming_conventions.check_convention(naming_convention)
+    check_convention(naming_convention)
 
     # target_geo = pm.PyNode(target_geo)
     if not pm.objExists(target_geo):
@@ -335,7 +337,8 @@ def add_input_blendshape(
         LOGGER.debug(f'pm.blendShape({target_geo}, {base_geo}, '
                      f'frontOfChain={front_of_chain}, '
                      f'topologyCheck={topology_check}, name={bs_node_name})')
-        bs_node = pm.blendShape(target_geo, base_geo, frontOfChain=front_of_chain,
+        bs_node = pm.blendShape(target_geo, base_geo,
+                                frontOfChain=front_of_chain,
                                 topologyCheck=topology_check,
                                 name=bs_node_name)[0]
         LOGGER.info(f'bs_node: {bs_node}')

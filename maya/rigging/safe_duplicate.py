@@ -1,13 +1,16 @@
 from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
-from smks_core.maya import decorators, pymel_tools, shapes
-from smks_core.maya.rigging import deformers
-from smks_core.maya.attributes import XFORM_ATTS_EXTENDED
+from smks_core.maya.attributes.attribute_types import XFORM_ATTS_EXTENDED
+from smks_core.maya.decorators import undoable
+from smks_core.maya.pymel_tools import get_pymel_item
+from smks_core.maya.rigging.deformers import (disable_deformers
+                                              as _disable_deformers)
+from smks_core.maya.shapes import get_ghost_shapes
 
 
-@decorators.undoable
-def safe_duplicate(
-        item, suffix='safe_duplicate', disable_deformers=True, unlock=True):
+@undoable
+def safe_duplicate(item, suffix='safe_duplicate', disable_deformers=True,
+                   unlock=True):
     """
     :rtype: pm.Transform
     """
@@ -16,18 +19,18 @@ def safe_duplicate(
                            f'{item}.')
     if isinstance(item, (list, tuple, dict)):
         raise RuntimeError('Please provide only one input item to duplicate')
-    item = pymel_tools.get_pymel_item(item)
+    item = get_pymel_item(item)
 
     disabled_envelopes = []
     if disable_deformers:
-        disabled_envelopes = deformers.disable_deformers(item)
+        disabled_envelopes = _disable_deformers(item)
 
     # Get item node name to avoid weird names including parents on duplicate
     duplicate_name = f'{item.nodeName(stripNamespace=True)}_{suffix}'
     LOGGER.debug(f'duplicate_name: {duplicate_name}')
 
     duplicate_item = pm.duplicate(item, rr=True, n=duplicate_name)[0]
-    ghost_shapes = shapes.get_ghost_shapes(duplicate_item)
+    ghost_shapes = get_ghost_shapes(duplicate_item)
     if ghost_shapes:
         LOGGER.debug(f'deleting {len(ghost_shapes)} ghost_shapes:')
         for ghost_shape in ghost_shapes:

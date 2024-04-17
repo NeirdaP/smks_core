@@ -1,8 +1,10 @@
 """Facial Tools Module."""
-import smks_core.maya.rigging.blendshape_tools
-from smks_core.logging import LOGGER, SPACE
-# import maya.cmds
 import pymel.core as pm
+
+from smks_core.logging import LOGGER, SPACE
+
+from smks_core.maya.rigging.blendshape_tools import add_input_blendshape
+
 from smks_core.pipe import FACIAL_NS, RESULT_PART, RESULTS_SET_NAME
 from smks_core.pipe import HEAD_CHILDREN_SET_NAME, HIDE_SET_NAME
 
@@ -11,9 +13,8 @@ def connect_facial_result(result, reciever, facial_namespace=FACIAL_NS):
     """Connect Facial Result Geometry."""
     pm.namespace(setNamespace=facial_namespace)
     try:
-        smks_core.maya.rigging.blendshape_tools.add_input_blendshape(
-            result, reciever, prefix='{}:'.format(facial_namespace),
-            topology_check=False)
+        add_input_blendshape(result, reciever, prefix=f'{facial_namespace}:',
+                             topology_check=False)
     finally:
         pm.namespace(setNamespace=':')
 
@@ -21,8 +22,7 @@ def connect_facial_result(result, reciever, facial_namespace=FACIAL_NS):
 def replace_name_part(name, part):
     replace_part = '_{}_'.format(part)
     by_part = '_'
-    LOGGER.info("{}Replacing '{}' by '{}'".format(
-        SPACE * 2, replace_part, by_part))
+    LOGGER.info(f"{SPACE * 2}Replacing '{replace_part}' by '{by_part}'")
     return name.replace(replace_part, by_part)
 
 
@@ -159,19 +159,17 @@ def hide_items(facial_namespace=FACIAL_NS, set_name=HIDE_SET_NAME):
     hide_set_name = ':'.join((facial_namespace, set_name))
 
     if not pm.objExists(hide_set_name):
-        raise NameError("Given set '{}' does not exist.".format(
-            hide_set_name))
+        raise NameError(f"Given set '{hide_set_name}' does not exist.")
 
     # Get items to hide
     items_to_hide = pm.sets(hide_set_name, q=True)
-    LOGGER.debug('items_to_hide ({}):'.format(len(items_to_hide)))
+    LOGGER.debug(f'items_to_hide ({len(items_to_hide)}):')
 
-    if not items_to_hide:
-        raise RuntimeError("No member could be found from set '{}'.".format(
-            hide_set_name))
-
+    assert items_to_hide, (f"Expected items_to_hide, from hide"
+                           f"_set: {hide_set_name}, "
+                           f"got: {items_to_hide}.")
     for item in items_to_hide:
-        pm.setAttr('{}.v'.format(item), 0)
+        pm.setAttr(f'{item}.v', 0)
 
 
 def connect_bs_controller(controller, blendshape_weight):
