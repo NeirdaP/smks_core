@@ -3,8 +3,8 @@ from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.maya.naming_conventions import SUPAMONKS_NAMING_CONVENTION
 
 
-def test_default_naming_convention(
-        naming_convention=DEFAULT_NAMING_CONVENTION, indent=0):
+def test_default_naming_convention(naming_convention=DEFAULT_NAMING_CONVENTION,
+                                   indent=0):
 
     ind = Indent(indent)
     LOGGER.info('Testing {} Naming Convention'.format(naming_convention.name))

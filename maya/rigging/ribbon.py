@@ -9,7 +9,7 @@ from smks_core.maya.decorators import undoable
 
 from smks_core.maya.rigging import create
 from smks_core.maya.rigging import mass_conservation
-from smks_core.maya.rigging.pymonk.builders.rig_builders import (skin_proxy_builder
+from smks_core.pymonk.builders.rig_builders import (skin_proxy_builder
                                                             as skin_proxy_tools)
 
 

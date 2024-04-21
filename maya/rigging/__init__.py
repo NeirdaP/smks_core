@@ -1,4 +1,6 @@
 """Rigging Lib."""
+from enum import Enum
+
 from smks_core.maya.attributes.attribute_types import MULTI_ATTRIBUTE_TYPES
 from smks_core.maya.axes import ALL_AXES_VEC
 from smks_core.maya.display import MayaColorNames
@@ -17,6 +19,12 @@ from smks_core.maya.xforms import TRANSFORM_TYPES
 # |__) | / _` / _` | |\ | / _`
 # |  \ | \__> \__> | | \| \__>
 #
+
+class RigModes:
+    DEFAULT = 0
+    PARENT_CONSTRAINT = 0
+    CONNECTION = 1
+
 
 RIG_MODES = ['hierarchy',
              'connection',

@@ -15,13 +15,17 @@ from smks_core.maya.skinning.get import (get_skin_cluster, get_skin_data,
                                          get_skin_clusters, )
 
 from smks_core.pipe import path_tools
-from smks_core.pipe.directories import SKIN_DATA_EXT
+from smks_core.pipe.config import DataTypesExtensions
 
 from smks_core.maya import decorators, shapes
 from smks_core.maya.attributes.add import add_attr
 
 
 SKIN_ATTR_NAME = DEFAULT_NAMING_CONVENTION.get_attr_name('skin')
+
+
+SKIN_DATA_EXT = DataTypesExtensions.SKIN
+
 
 
 class SurfaceAssociationsEnum:

@@ -3,15 +3,6 @@ from smks_core.logging import LOGGER
 from smks_core.maya.paths import MAYA_PATH_SEPARATOR
 
 
-class DataTypes:
-    SKIN = 'skin'
-    MODEL = 'model'
-    SHAPES = 'shapes'
-    FACIAL = 'facial'
-    GUIDES = 'guides'
-    ASSET_STRUCTURE = 'asset_structure'
-
-
 def split_path(file_path):
     """
     split_path.

@@ -1,0 +1,156 @@
+from abc import abstractmethod
+
+from smks_core.logging import LOGGER
+from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
+from smks_core.pymonk.limbs.settings.limb_exceptions import (
+    ColorError, LimbTypeError)
+
+from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
+
+
+class _AbstractLimbSettings(object):
+    """
+    Provide default settings based on each limbs type
+    """
+
+    @abstractmethod
+    def get_initializer(self):
+        pass
+
+    def __init__(self):
+        super().__init__()
+        # Stores the data (useful nodes, limbs settings)
+        self._asset_name = None
+        self.side = PymonkEnum.CENTER
+        self._global_index = None
+
+        self.limb_sides = 1
+
+        self.increment = 0
+
+        self.radius = 1.0
+        self.segments = 1
+
+        # Behavior
+        self.auto_follow = True
+        self.auto_mirror = True
+
+        self.mirror_vector = [-1, 1, 1]
+
+        # Rig Build Settings
+        self.add_fk = True
+        self.is_fk_chain = False
+        self.add_ik = False
+        self.fk_orient_switch = False
+        self.fk_parent_switch = False
+        self.ik_parent_switch = False
+        self.add_ribbon = False
+        self.add_mid_anims = False
+        self.add_ik_spline = False
+
+        self.sections = 5
+
+        self.naming_convention_name = DEFAULT_NAMING_CONVENTION_NAME
+
+        # Maya scene coordinates
+        self.length = 10
+        self.direction = (0, 1, 0)
+        self.up_direction = (0, 0, -1)
+
+        self.aim_vector = (0, 1, 0)
+        self.up_vector = (0, 0, -1)
+
+        # QGraphicsScene coordinates
+        self.graph_offset = [0, 0]
+        self.graph_position = [0, 0]
+        self.graph_direction = [1, 0]
+        self.secondary_graph_direction = [0, 1]
+
+        self.stretch_amount = 1
+        self.mass_comp_amount = 0
+        self.rig_mode = 0
+
+        self.geometries_visibility_switch = False
+
+    @property
+    def global_index(self):
+        return self._global_index
+
+    @global_index.setter
+    def global_index(self, value):
+        assert isinstance(value, int), ('Expected a value of type int, '
+                                        f'got: {value} of type {type(value)}.')
+        self._global_index = value
+
+    def set_side(self, new_side):
+        side = new_side.lower()
+
+        # Mirror the side if needed
+        if self._should_mirror:
+            self.mirror_side()
+            self.side = side
+        LOGGER.warning(f'No need to mirror (self.side: {self.side} is already '
+                       f'the same as side: {side}.')
+
+    @property
+    def limb_type(self):
+        return self.__class__.__name__.lower()
+
+    def _should_mirror(self, side) -> bool:
+        """
+        Define the condition to decide if mirroring is required
+        Args:
+            side:
+
+        Returns bool:
+            True if mirroring is necessary based on current side attribute's
+            value and given new side argument.
+        """
+        return side in PymonkEnum.MIRROR_SIDES and side != self.side
+
+    @property
+    def color(self):
+        color = PymonkEnum.SIDE_TO_COLOR.get(self.side)
+        if not color:
+            raise ColorError(f'Unable to get color from side {self.side}.')
+        return color
+
+    @property
+    def asset_name(self):
+        return None
+
+    @asset_name.setter
+    def asset_name(self, asset_name):
+        raise LimbTypeError('Asset name can only be set for Limbs of type Root')
+
+
+    def apply_mirror_vector(self, input_vector):
+        return [a * b for a, b in zip(input_vector, self.mirror_vector)]
+
+    def mirror_side(self, mirror_vector=(-1, 1, 1)):
+        """
+        Mirror both direction and up direction of the LimbSettings, according
+        to the given mirror_vector.
+        :param mirror_vector: 3d vector with one negative axis, default is
+        negative x
+        :type mirror_vector: (int, int, int), [int, int, int]
+        """
+        self.mirror_vector = mirror_vector
+
+        self.direction = self.apply_mirror_vector(self.direction)
+        self.up_direction = self.apply_mirror_vector(self.up_direction)
+        self.aim_vector = [-1 * _ for _ in self.aim_vector]
+        self.up_vector = [-1 * _ for _ in self.up_vector]
+        self.graph_offset = self.apply_mirror_vector(self.graph_offset)
+        self.graph_position = self.apply_mirror_vector(self.graph_position)
+
+    def set_config(self, config_dict):
+        """
+        Update object attributes with values from a dictionary.
+        This method updates the attributes of the object with values from the provided
+        `config_dict`. Each key in the dictionary corresponds to an attribute name, and the
+        associated value is assigned to that attribute using the `__dict__.update()` method.
+        Args:
+            config_dict (dict): A dictionary containing attribute-value pairs.
+        """
+        self.__dict__.update(config_dict)

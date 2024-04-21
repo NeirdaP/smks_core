@@ -5,7 +5,7 @@ from smks_core.logging import LOGGER, SPACE
 class AbstractTest(object):
 
     def __init__(self, tests=[]):
-        super(AbstractTest, self).__init__()
+        super().__init__()
         self.tests = tests
         self.successes = []
         self.fails = []

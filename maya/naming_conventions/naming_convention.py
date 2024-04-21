@@ -503,9 +503,10 @@ class SupaSides:
         :return: list of sides with given side as first index.
         :rtype: list
         """
+        _side = side.lower()
         ordered_sides = cls.EXTENDED_SIDES
-        ordered_sides.pop(ordered_sides.index(side))
-        ordered_sides.insert(0, side)
+        ordered_sides.pop(ordered_sides.index(_side))
+        ordered_sides.insert(0, _side)
         return ordered_sides
 
 

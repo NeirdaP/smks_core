@@ -1,0 +1,99 @@
+# Import necessary modules
+from ._fixtures import asset, root_limb_model, root_limb
+from smks_core.tests.maya_tests._maya_fixtures import maya_scene
+
+
+
+def test_asset(maya_scene, asset):
+    # asset = _get_test_asset()
+    from smks_core.pymonk.assets.maya_asset import MayaAsset
+    assert isinstance(asset, MayaAsset), (
+        f'Expected an asset of type MayaAsset, got: {asset} of type: '
+        f'{type(asset)}.')
+
+
+def test_asset_model(maya_scene, asset):
+    from smks_core.pymonk.limbs.maya_limbs.model.maya_limb_model import \
+        MayaLimbModel
+    # asset = _get_test_asset()
+    model = asset.model
+    assert isinstance(model, MayaLimbModel), (
+        f'Expected an asset model of type MayaLimbModel, got:{model} of type: '
+        f'{type(model)}.')
+
+
+def test_root_limb_model_name(maya_scene, root_limb_model):
+    assert root_limb_model == 'root_limb', (
+        f'Expected a root_limb_model named \'root_limb\', got: '
+        f'{root_limb_model}, (type: {type(root_limb_model)}).')
+
+
+def test_root_limb_model_type(maya_scene, root_limb):
+    from smks_core.pymonk.limbs.maya_limbs.model.maya_limb_model \
+        import MayaLimbModel
+    model = root_limb.model
+    assert isinstance(model, MayaLimbModel), f'Expected a root_limb with a ' \
+                                             f'model of type MayaLimbModel, ' \
+                                             f'got: {model} of type ' \
+                                             f'{type(model)}.'
+
+
+def test_asset_root_property(maya_scene, asset):
+    from smks_core.pymonk.limbs import MayaLimb
+    root = asset.root
+    assert isinstance(root, MayaLimb), (
+        f'Expected that asset.root returns a root of type MayaLimb {MayaLimb}, '
+        f'got: {root} (type: {type(root)}).')
+
+
+def test_naming_convention_property(maya_scene, asset):
+    from smks_core.maya.naming_conventions import NamingConvention
+    naming_convention = asset.naming_convention
+    assert isinstance(naming_convention, NamingConvention), (
+        f'Expected that asset\'s naming_convention property returns an '
+        f'instance of type NamingConvention, got: {naming_convention} of type:'
+        f'{type(naming_convention)}.')
+
+def test_build_guides(maya_scene, asset):
+    from maya import cmds
+    cog = asset.add_child_limb(asset, limb_type='cog')
+    asset.build_all_guides()
+    guides = cmds.ls('*guide')
+    assert guides, f'Expected guides, got {len(guides)}: {guides}.'
+
+def test_build_rig(maya_scene, asset):
+    from maya import cmds
+    cog = asset.add_child_limb(asset, limb_type='cog')
+    asset.build_all_guides()
+    asset.build_all_mod()
+    asset.build_all_rig()
+    anims = cmds.ls('*anim')
+    assert anims, f'Expected no anim, got {len(anims)}: {anims}.'
+
+def test_delete_guides(maya_scene, asset):
+    asset.delete_all_guides()
+
+def test_delete_limbs_removes_guides(maya_scene, asset):
+    from maya import cmds
+    cog = asset.add_child_limb(asset, limb_type='cog')
+    asset.build_all_guides()
+    asset.delete_all_limbs()
+    guides = cmds.ls('*guide')
+    assert not guides, f'Expected no guides, got {len(guides)}: {guides}.'
+
+def test_delete_limbs_removes_rig(maya_scene, asset):
+    from maya import cmds
+    cog = asset.add_child_limb(asset, limb_type='cog')
+    asset.build_all_guides()
+    asset.build_all_mod()
+    asset.build_all_rig()
+    asset.delete_all_limbs(protected_groups=True)
+    anims = cmds.ls('*anim')
+    assert not anims, f'Expected no anim, got {len(anims)}: {anims}.'
+
+def test_delete_limbs(maya_scene, asset):
+    from maya import cmds
+    cog = asset.add_child_limb(asset, limb_type='cog')
+    asset.delete_all_limbs()
+    joints = cmds.ls(type='joint')
+    assert not joints, f'Expected no joints, got: {joints}'

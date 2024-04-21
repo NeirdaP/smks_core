@@ -1,5 +1,5 @@
-from smks_core.pipe._abstract_pipe_controller import (
-    AbstractPipeController)
+
+from smks_core.pipe._abstract_pipe_controller import AbstractPipeController
 from smks_core.pipe.kabaret.burrow.assets import get_asset_name
 
 from smks_core.pipe.kabaret.burrow.projects import (get_project_from_task,
@@ -7,12 +7,12 @@ from smks_core.pipe.kabaret.burrow.projects import (get_project_from_task,
 from smks_core.pipe.kabaret.burrow.tasks import (get_current_task,
                                                  get_asset_from_task,
                                                  get_task_name, )
-from smks_core.pipe.directories import (get_skin_data_directory,
-                                        get_task_guides_file_path,
-                                        get_task_shapes_file_path,
-                                        get_task_asset_structure_file_path,
-                                        get_asset_data_directory, )
-from smks_core.pipe.path_tools import DataTypes
+from smks_core.pipe.directories import (get_asset_data_directory,
+                                        _get_typed_data_directory, )
+from smks_core.pipe.file_paths import get_latest_file_path_from_directory
+from smks_core.pipe.config import (TaskTypes, AssetStructureDataType,
+                                   GuidesDataType, ShapesDataType,
+                                   SkinDataType, )
 
 
 class BurrowController(AbstractPipeController):
@@ -21,27 +21,6 @@ class BurrowController(AbstractPipeController):
      - basic maya, selection functionalities (by object type, etc...)
      - naming convention selection
     """
-
-    def get_skin_data_directory(self) -> str:
-        asset_data_directory = get_asset_data_directory()
-        path = get_skin_data_directory(asset_data_directory, self.task_name,
-                                       DataTypes.SKIN)
-        return self.init_directory(path)
-
-    def get_asset_structure_default_directory(self):
-        asset_data_directory = get_asset_data_directory()
-        path = get_task_asset_structure_file_path(asset_data_directory,
-                                                  self.task_name,
-                                                  DataTypes.ASSET_STRUCTURE)
-        return self.init_directory(path)
-
-    @classmethod
-    def get_guides_matrix_default_directory(cls):
-        return cls.init_directory(get_task_guides_file_path())
-
-    @classmethod
-    def get_anim_shapes_data_directory(cls):
-        return cls.init_directory(get_task_shapes_file_path())
 
     def __init__(self):
         super().__init__()
@@ -69,15 +48,46 @@ class BurrowController(AbstractPipeController):
 
     @property
     def project_name(self):
-        return get_project_name(self.project)
+        project = self.project
+        return get_project_name(project) if project else None
 
     @property
     def asset_name(self):
         """
         Get asset name from current Maya Kabaret Scene
         """
-        return get_asset_name(self.asset)
+        asset = self.asset
+        return get_asset_name(asset) if asset else None
 
     @property
     def task_name(self):
-        return get_task_name(self.current_task)
+        current_task = self.current_task
+        return get_task_name(current_task) if current_task else None
+
+    @property
+    def asset_data_directory(self):
+        return get_asset_data_directory()
+
+    def _get_directory(self, data_type):
+        task_name = self.task_name if self.task_name else TaskTypes.RIG
+        typed_data_directory = _get_typed_data_directory(
+            self.asset_data_directory, task_name, data_type)
+        return self.init_directory(typed_data_directory)
+
+    def get_data_file_path(self, data_type):
+        directory = self._get_directory(data_type.name)
+        file_path = get_latest_file_path_from_directory(directory,
+                                                        data_type.ext)
+        return file_path
+
+    def get_asset_structure_data_file_path(self):
+        return self.get_data_file_path(AssetStructureDataType)
+
+    def get_guides_matrix_data_file_path(self):
+        return self.get_data_file_path(GuidesDataType)
+
+    def get_anim_shapes_data_file_path(self):
+        return self.get_data_file_path(ShapesDataType)
+
+    def get_skin_data_file_path(self) -> str:
+        return self.get_data_file_path(SkinDataType)

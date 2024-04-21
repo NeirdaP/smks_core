@@ -2,20 +2,13 @@ from smks_core.logging import LOGGER, Indent
 
 from smks_core.maya.rigging.deformers import (import_skin_weights_from_file,
                                               export_skin)
-from smks_core.pipe.directories import (get_default_file_path,
-                                        get_asset_data_directory, )
-from smks_core.pipe.versioning import increment_path
+from smks_core.pipe.config import SkinActions
+from smks_core.pipe.directories import get_asset_data_directory
+from smks_core.pipe.file_paths import get_incremented_file_path_from_settings
+from smks_core.pipe.kabaret.burrow.burrow_controller import BurrowController
 
 
-class SkinActions:
-    IMPORT = 'import'
-    EXPORT = 'export'
-    RESTORE = 'restore'
-
-    VALID_ACTIONS = (IMPORT, EXPORT, RESTORE)
-
-
-def mass_skin_action(items, action, incremental_export=True, **kwargs):
+def _mass_skin_action(items, action, incremental_export=True, **kwargs):
     """
     mass skin action function
     :param items: list of items
@@ -34,9 +27,10 @@ def mass_skin_action(items, action, incremental_export=True, **kwargs):
     if not items:
         raise RuntimeError('Please provide items.')
 
-    callbacks = {SkinActions.IMPORT: import_skin_weights_from_file,
-                 SkinActions.EXPORT: export_skin,
-                 SkinActions.RESTORE: import_skin_weights_from_file}
+    callbacks = {
+        SkinActions.IMPORT: import_skin_weights_from_file,
+        SkinActions.EXPORT: export_skin,
+        SkinActions.RESTORE: import_skin_weights_from_file}
     if action not in SkinActions.VALID_ACTIONS:
         raise RuntimeError(f'Expected a valid action from: '
                            f'{SkinActions.VALID_ACTIONS}, got: {action}.')
@@ -45,10 +39,12 @@ def mass_skin_action(items, action, incremental_export=True, **kwargs):
     non_treated_items = []
     for item in items:
         asset_data_directory = get_asset_data_directory()
-        file_path = get_default_file_path(asset_data_directory, scene_type,
-                                          item=item)
-        if action == SkinActions.EXPORT and incremental_export:
-            file_path = increment_path(file_path)
+        file_path = get_incremented_file_path_from_settings(
+            asset_data_directory, scene_type, item, action, incremental_export)
+
+        burrow_controller = BurrowController()
+        file_path = burrow_controller.get_skin_data_file_path()
+
         try:
             result = callbacks.get(action)(item, file_path, **kwargs)
         except (NameError, FileNotFoundError) as e:
@@ -70,12 +66,12 @@ def mass_skin_action(items, action, incremental_export=True, **kwargs):
 
 
 def mass_skin_import(items):
-    mass_skin_action(items, SkinActions.IMPORT)
+    _mass_skin_action(items, SkinActions.IMPORT)
 
 
 def mass_skin_export(items):
-    mass_skin_action(items, SkinActions.EXPORT)
+    _mass_skin_action(items, SkinActions.EXPORT)
 
 
 def mass_skin_restore(items, **kwargs):
-    mass_skin_action(items, SkinActions.RESTORE, **kwargs)
+    _mass_skin_action(items, SkinActions.RESTORE, **kwargs)

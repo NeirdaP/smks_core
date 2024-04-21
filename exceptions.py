@@ -136,3 +136,11 @@ class KinematicsSettingsError(SupaException):
 
 class WrongAssetStructureFormatError(SupaException):
     pass
+
+
+class RigModeError(SupaException):
+    pass
+
+
+class DirectoryPathError(SupaException):
+    pass

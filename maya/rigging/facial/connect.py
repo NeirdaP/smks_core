@@ -5,8 +5,8 @@ from smks_core.logging import LOGGER, SPACE
 
 from smks_core.maya.rigging.blendshape_tools import add_input_blendshape
 
-from smks_core.pipe import FACIAL_NS, RESULT_PART, RESULTS_SET_NAME
-from smks_core.pipe import HEAD_CHILDREN_SET_NAME, HIDE_SET_NAME
+from smks_core.pipe.config import (RESULTS_SET_NAME, RESULT_PART, HIDE_SET_NAME,
+                                   HEAD_CHILDREN_SET_NAME, FACIAL_NS, )
 
 
 def connect_facial_result(result, reciever, facial_namespace=FACIAL_NS):

@@ -20,8 +20,10 @@ from smks_core.maya.files import get_maya_path
 from smks_core.maya.pymel_tools import get_pymel_item
 from smks_core.pipe.kabaret.burrow.tasks import get_current_task, get_task_name
 from smks_core.pipe.path_tools import prepare_directory
-from smks_core.pipe.directories import (get_task_skin_file_path, SKIN_DATA_EXT,
-                                        get_asset_data_directory, )
+from smks_core.pipe.directories import (get_asset_data_directory, )
+from smks_core.pipe.file_paths import (get_task_skin_file_path,
+                                       )
+from smks_core.pipe.config import DataTypesExtensions
 
 from smks_core.python.json_tools import write_json_file
 from smks_core.logging import LOGGER, Indent
@@ -34,6 +36,9 @@ from smks_core.maya.node_types import NodeTypes
 
 from smks_core.maya.skinning.skin_weights import normalize_weights
 from smks_core.maya.xforms import PM_TRANSFORM_TYPES
+
+
+SKIN_DATA_EXT = DataTypesExtensions.SKIN
 
 
 def get_handle_shape_attributes(handle_shape, indent=0):

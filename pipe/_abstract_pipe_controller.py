@@ -1,5 +1,7 @@
+import os.path
 from abc import ABC, abstractmethod
 
+from smks_core.exceptions import DirectoryPathError
 from smks_core.pipe.path_tools import prepare_directory
 
 
@@ -10,6 +12,9 @@ class AbstractPipeController(ABC):
     """
     @staticmethod
     def init_directory(directory_path) -> str:
+        if '.' in os.path.basename(directory_path):
+            raise DirectoryPathError(f'Expected a directory with no ., got: '
+                                     f'{directory_path}')
         if directory_path is None:
             raise RuntimeError('No path selected.')
         prepare_directory(directory_path)
@@ -47,24 +52,24 @@ class AbstractPipeController(ABC):
 
     @classmethod
     @abstractmethod
-    def get_asset_structure_default_directory(cls) -> str:
+    def get_asset_structure_data_file_path(cls) -> str:
         """Get the default directory for asset structure save/load actions."""
         ...
 
     @classmethod
     @abstractmethod
-    def get_guides_matrix_default_directory(cls) -> str:
+    def get_guides_matrix_data_file_path(cls) -> str:
         """Get the default directory for guide matrices save/load actions."""
         ...
 
     @classmethod
     @abstractmethod
-    def get_anim_shapes_data_directory(cls) -> str:
+    def get_anim_shapes_data_file_path(cls) -> str:
         """Get the default directory for animation shapes save/load actions."""
         ...
 
     @classmethod
     @abstractmethod
-    def get_skin_data_directory(cls) -> str:
+    def get_skin_data_file_path(cls) -> str:
         """Get the default directory for skin weights save/load actions."""
         ...
