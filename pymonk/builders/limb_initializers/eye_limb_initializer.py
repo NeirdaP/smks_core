@@ -4,7 +4,7 @@ from smks_core.maya.rigging.create.shape import create_axes_locator_shape
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum)
 from smks_core.pymonk.builders.limb_initializers._abstract_limb_initializer import _AbstractLimbInitializer
-from smks_core.pymonk.builders.eye.core_builder import CoreEyeBuilder
+from smks_core.pymonk.builders.eye.core_eye_builder import CoreEyeBuilder
 from smks_core.pymonk.builders.eye.cornea_builder import CorneaBuilder
 from smks_core.pymonk.builders.eye.eyeball_builder import EyeballBuilder
 from smks_core.pymonk.builders.eye.iris_builder import IrisBuilder

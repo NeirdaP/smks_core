@@ -1,8 +1,8 @@
 import gazu
 
-from smks_core.pipe.kabaret.burrow import get_asset
 from smks_core.pipe.kabaret.burrow.assets import (get_asset_casting as
-                                                  _get_asset_casting)
+                                                  _get_asset_casting,
+                                                  get_asset, )
 
 ID_ARGS = "supaservice@supamonks.com", "supamonk09,"
 

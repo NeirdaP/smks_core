@@ -80,6 +80,18 @@ class BurrowController(AbstractPipeController):
                                                         data_type.ext)
         return file_path
 
+    def get_asset_structure_data_directory(self):
+        return self._get_directory(AssetStructureDataType.name)
+
+    def get_guides_matrix_data_directory(self):
+        return self._get_directory(GuidesDataType.name)
+
+    def get_anim_shapes_data_directory(self):
+        return self._get_directory(ShapesDataType.name)
+
+    def get_skin_data_file_directory(self) -> str:
+        return self._get_directory(SkinDataType.name)
+
     def get_asset_structure_data_file_path(self):
         return self.get_data_file_path(AssetStructureDataType)
 

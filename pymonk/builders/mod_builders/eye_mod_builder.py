@@ -5,6 +5,7 @@ from smks_core.pymonk.builders.abstract_eye_builder import (
     AbstractEyeBuilder)
 
 from smks_core.maya.uvs import layout_uvs
+from smks_core.pymonk.builders.eye.core_eye_builder import CoreEyeBuilder
 
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
@@ -34,17 +35,25 @@ class EyeModBuilder(AbstractEyeBuilder):
         LOGGER.info(f'{ind.nt(1)}Creating msh for: {self} ...')
         LOGGER.debug(f'{ind.nt()}Initializing eye_loc_hierarchy...')
 
-        try:
-            self.core.initialize_eye_loc_hierarchy()
-        except NameError as e:
-            raise ExistingModError(f'Mod has already been built on {self}.\n'
-                                   f'Would you like to rebuild it?')
+        buildable_parts = self.buildable_parts
+        LOGGER.info('buildable_parts:')
+        for part in buildable_parts:
+            LOGGER.info(f'part: {part}')
+            if isinstance(part, CoreEyeBuilder):
+                LOGGER.info(f'self.limb_settings: {self.limb_settings}')
+                LOGGER.info(f'part.limb_settings: {part.limb_settings}')
+                try:
+                    part.initialize_eye_loc_hierarchy()
+                except NameError as e:
+                    raise ExistingModError(f'Mod has already been built on '
+                                           f'{self}.\nWould you like to '
+                                           f'rebuild it?')
 
-        for part in self.buildable_parts:
+        for part in buildable_parts:
             part.create_msh()
 
         LOGGER.debug(f'{ind.nt(2)}Setting UVs...')
-        parts_to_map = [part.system_msh.faces for part in self.buildable_parts
+        parts_to_map = [part.system_msh.faces for part in buildable_parts
                         if part.system_msh]
         LOGGER.debug(f'{ind.nt(3)}parts_to_map:')
         for part in parts_to_map:

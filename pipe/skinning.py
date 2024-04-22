@@ -2,10 +2,16 @@ from smks_core.logging import LOGGER, Indent
 
 from smks_core.maya.rigging.deformers import (import_skin_weights_from_file,
                                               export_skin)
-from smks_core.pipe.config import SkinActions
-from smks_core.pipe.directories import get_asset_data_directory
-from smks_core.pipe.file_paths import get_incremented_file_path_from_settings
-from smks_core.pipe.kabaret.burrow.burrow_controller import BurrowController
+from smks_core.pipe.config import (SkinActions, DataTypesExtensions, TaskTypes,
+                                   DataTypes, )
+from smks_core.pipe.directories import (get_asset_data_directory,
+                                        _get_typed_data_directory,
+                                        get_item_data_directory, )
+from smks_core.pipe.file_paths import (get_incremented_file_path,
+                                       get_latest_file_path_from_directory, )
+
+def should_increment(action, incremental_export):
+    return action == SkinActions.EXPORT and incremental_export
 
 
 def _mass_skin_action(items, action, incremental_export=True, **kwargs):
@@ -34,16 +40,22 @@ def _mass_skin_action(items, action, incremental_export=True, **kwargs):
     if action not in SkinActions.VALID_ACTIONS:
         raise RuntimeError(f'Expected a valid action from: '
                            f'{SkinActions.VALID_ACTIONS}, got: {action}.')
-    scene_type = 'skin'
+
+    task_name = TaskTypes.RIG
+    data_type = DataTypes.SKIN
+    ext = DataTypesExtensions.SKIN
+
+    asset_data_directory = get_asset_data_directory()
+    skin_data_directory = _get_typed_data_directory(asset_data_directory,
+                                                    task_name, data_type)
+
     successes = []
     non_treated_items = []
     for item in items:
-        asset_data_directory = get_asset_data_directory()
-        file_path = get_incremented_file_path_from_settings(
-            asset_data_directory, scene_type, item, action, incremental_export)
-
-        burrow_controller = BurrowController()
-        file_path = burrow_controller.get_skin_data_file_path()
+        item_data_dir = get_item_data_directory(skin_data_directory, item)
+        file_path = get_latest_file_path_from_directory(item_data_dir, ext)
+        if should_increment(action, incremental_export):
+            file_path = get_incremented_file_path(item_data_dir, ext)
 
         try:
             result = callbacks.get(action)(item, file_path, **kwargs)

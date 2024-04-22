@@ -7,7 +7,7 @@ from smks_core.maya.pymel_tools import get_pymel_item
 
 from smks_core.pipe.kabaret.burrow.directories import (
     get_best_asset_data_directory)
-from smks_core.pipe.config import TaskTypes, DataTypes
+from smks_core.pipe.config import DataTypes
 
 
 def get_user_directory():
@@ -101,10 +101,16 @@ def get_asset_structure_directory(asset_data_directory, task_name) -> str:
     return asset_structure_directory
 
 
-def get_item_data_directory(asset_data_directory, task_name, data_type, item):
-    typed_data_directory = _get_typed_data_directory(asset_data_directory,
-                                                     task_name, data_type)
-    LOGGER.info(f'typed_data_directory: {typed_data_directory}')
+def get_item_data_directory(item_data_root_directory, item):
+    """
+
+    Args:
+        item_data_root_directory: 'C:/folder'
+        item: 'shirt'
+
+    Returns: 'C:/folder/shirt'
+    """
+    LOGGER.info(f'item_data_root_directory: {item_data_root_directory}')
     item = get_pymel_item(item)
     node_name = item.nodeName(stripNamespace=True)
-    return os.path.join(typed_data_directory, node_name)
+    return os.path.join(item_data_root_directory, node_name)

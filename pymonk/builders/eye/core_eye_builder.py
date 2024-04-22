@@ -35,11 +35,10 @@ class CoreEyeBuilder(AbstractEyeBuilder):
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
-    def __init__(self, global_builder, *args, **kwargs):
+    def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # self._limb_settings = limb_settings
+        self._DELETE_ATTRIBUTES = {Ae.SYSTEM_NODES, }
 
-        # self.radius = self.pymel_limb.radius.get()
         self.center_item = None
 
         # get width axis that is different from aim_vector and up_vector
@@ -47,7 +46,7 @@ class CoreEyeBuilder(AbstractEyeBuilder):
             self.aim_vector_name, self.up_vector_name)][0]
 
         self._system_msh = None
-        self._global_builder = global_builder
+        self._global_builder = None
 
         self._eye_ray_length = None
 
@@ -99,6 +98,9 @@ class CoreEyeBuilder(AbstractEyeBuilder):
     def eye_radius(self):
         return self.get_attribute_value(Ae.EYE_RADIUS)
 
+    def set_global_builder(self, global_builder):
+        self._global_builder = global_builder
+
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
@@ -112,32 +114,28 @@ class CoreEyeBuilder(AbstractEyeBuilder):
     #         pm.parent(self.anim_grp, self.root.get_anims()[-1])
 
     def _create_msh_system_groups(self):
-        self.system_grp = self._create_group('system')
-        self.build_grp = self._create_group('build')
-        self.build_crv_grp = self._create_group('build_crv')
-        self.build_surf_grp = self._create_group('build_surf')
-        self.revolve_build_crv_grp = self._create_group('revolve_build_crv')
-        self.loft_build_crv_grp = self._create_group('loft_build_crv')
-        self.revolved_surf_grp = self._create_group('revolved_surf')
-        self.lofted_surf_grp = self._create_group('lofted_surf')
-        self.msh_grp = self._create_group('msh')
-        self.system_msh_grp = self._create_group('system_msh')
-        self.anim_offset_grp = self._create_group('anim_offset')
+        self.msh_grp = self._create_group('msh', parent=self.global_msh_grp)
 
-    def _parent_msh_system_groups(self):
-        pm.parent(self.build_grp, self.system_grp)
-        pm.parent(self.build_crv_grp, self.build_grp)
-        pm.parent(self.build_surf_grp, self.build_grp)
-        pm.parent(self.revolve_build_crv_grp, self.build_crv_grp)
-        pm.parent(self.loft_build_crv_grp, self.build_crv_grp)
-        pm.parent(self.revolved_surf_grp, self.build_surf_grp)
-        pm.parent(self.lofted_surf_grp, self.build_surf_grp)
-        pm.parent(self.system_msh_grp, self.system_grp)
-        pm.parent(self.anim_offset_grp, self.system_grp)
-
-        # Parent to global groups
-        pm.parent(self.system_grp, self.global_system_grp)
-        pm.parent(self.msh_grp, self.global_msh_grp)
+        self.system_grp = self._create_group('system',
+                                             parent=self.global_system_grp)
+        self.build_grp = self._create_group('build',
+                                            parent=self.system_grp)
+        self.build_crv_grp = self._create_group('build_crv',
+                                                parent=self.build_grp)
+        self.build_surf_grp = self._create_group('build_surf',
+                                                 parent=self.build_grp)
+        self.revolve_build_crv_grp = self._create_group(
+            'revolve_build_crv', parent=self.build_crv_grp)
+        self.loft_build_crv_grp = self._create_group('loft_build_crv',
+                                                     parent=self.build_crv_grp)
+        self.revolved_surf_grp = self._create_group('revolved_surf',
+                                                    parent=self.build_surf_grp)
+        self.lofted_surf_grp = self._create_group('lofted_surf',
+                                                  parent=self.build_surf_grp)
+        self.system_msh_grp = self._create_group('system_msh',
+                                                 parent=self.system_grp)
+        self.anim_offset_grp = self._create_group('anim_offset',
+                                                  parent=self.system_grp)
 
     def _set_groups_visibility(self):
         for _ in (self.system_grp, self.global_system_grp,):
@@ -476,7 +474,6 @@ class CoreEyeBuilder(AbstractEyeBuilder):
         #                            f'Mod system.')
 
         self._create_msh_system_groups()
-        self._parent_msh_system_groups()
         self._set_groups_visibility()
         LOGGER.debug(f'self.side: {self.side}')
         matrix_constraint(self.guide_joint, self.msh_grp, mo=False)

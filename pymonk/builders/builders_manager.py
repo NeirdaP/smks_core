@@ -37,7 +37,7 @@ class BuildersManager(object):
         return builder
 
     def get_builders(self, builder_names):
-        assert isinstance(builder_names, tuple), (
+        assert isinstance(builder_names, (tuple, list)), (
             f'Expected a list of builder_names, got: {builder_names} of type: '
             f'{type(builder_names)}.')
         builders = []

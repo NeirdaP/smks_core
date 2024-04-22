@@ -1,5 +1,5 @@
-from smks_core.pipe.kabaret import (find_closest_parent_of_type,
-                                    find_attr_in_flow, )
+from smks_core.pipe.kabaret.common import (find_closest_parent_of_type,
+                                           find_attr_in_flow, )
 
 
 def get_current_task() -> object:

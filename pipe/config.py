@@ -33,6 +33,7 @@ class FilExtensions:
     MA = 'ma'
     MAYA_ASCII = 'ma'
     OBJ = 'obj'
+    DKANIM = 'dkAnim'
 
 
 class DataTypesExtensions:

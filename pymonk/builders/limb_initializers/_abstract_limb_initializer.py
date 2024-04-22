@@ -4,17 +4,15 @@ from smks_core.logging import LOGGER
 
 from smks_core.pymonk.limbs.maya_limbs.maya_limb_model_manager import (
     MayaLimbModelManager)
-from smks_core.pymonk.pymonk_exceptions import (
-    MissingPymelLimbAttributeError)
+from smks_core.pymonk.pymonk_exceptions import MissingPymelLimbAttributeError
 
-from smks_core.pymonk.settings.graph_settings import (
-    get_pixels_from_units, )
+from smks_core.pymonk.settings.graph_settings import get_pixels_from_units
 
-from smks_core.pymonk.limbs.settings.limb_exceptions import (
-    ColorError)
+from smks_core.pymonk.limbs.settings.limb_exceptions import ColorError
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
-    AttributesEnum)
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import (unlock_model, )
+    AttributesEnum as Ae)
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import(
+    unlock_model, )
 
 
 class _AbstractLimbInitializer(MayaLimbModelManager):
@@ -37,14 +35,14 @@ class _AbstractLimbInitializer(MayaLimbModelManager):
         self.set_post_rig_builder_names(
             limb_settings.conditional_post_rig_builders)
 
-        for attr_name in AttributesEnum.LIMB_SETTINGS:
+        for attr_name in Ae.LIMB_SETTINGS:
             LOGGER.info(f'attr_name: {attr_name}')
             value = limb_settings.__dict__.get(attr_name)
             if value is None:
                 raise ValueError(f'Expected a value from '
                                  f'limb_settings.__dict__.get({attr_name}), '
                                  f'got: {value}.')
-            if attr_name == AttributesEnum.GRAPH_OFFSET:
+            if attr_name == Ae.GRAPH_OFFSET:
                 value = get_pixels_from_units(value)
             try:
                 self.set_attribute(attr_name, value)
@@ -95,7 +93,7 @@ class _AbstractLimbInitializer(MayaLimbModelManager):
         :type value: Any (bool, int, list, tuple)
         """
         # Setting side differently than the rest
-        if attr_name == AttributesEnum.SIDE and isinstance(value, str):
+        if attr_name == Ae.SIDE and isinstance(value, str):
             value = value.capitalize()
             self.set_side(value, lock=True)
         else:
@@ -119,7 +117,7 @@ class _AbstractLimbInitializer(MayaLimbModelManager):
         if global_index is None:
             raise ValueError(f'Expected a global_index of type int, got '
                              f'{global_index}')
-        self.set_attribute(AttributesEnum.GLOBAL_INDEX, global_index)
+        self.set_attribute(Ae.GLOBAL_INDEX, global_index)
 
     def set_limb_sides(self, limb_sides):
         """
@@ -133,4 +131,4 @@ class _AbstractLimbInitializer(MayaLimbModelManager):
         if limb_sides not in (1, 3):
             raise ValueError(f'Expected a limb_sides of either 1 or 3, got '
                              f'{limb_sides}')
-        self.set_attribute(AttributesEnum.LIMB_SIDES, limb_sides)
+        self.set_attribute(Ae.LIMB_SIDES, limb_sides)

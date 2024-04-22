@@ -1,4 +1,5 @@
 import os
+from glob import glob
 
 from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions import LENGTH_PUPPET_NAMESPACE
@@ -6,15 +7,17 @@ from smks_core.maya.paths import get_normalized_maya_path
 from smks_core.pipe.directories import (get_asset_data_directory,
                                         _get_typed_data_directory,
                                         )
-from smks_core.pipe.kabaret.burrow import get_current_task
 from smks_core.pipe.kabaret.burrow.directories import get_facial_file_path
 from smks_core.pipe.kabaret.burrow.tasks import (get_task_name,
-                                                 get_path_basename_from_task, )
+                                                 get_path_basename_from_task,
+                                                 get_current_task, )
 from smks_core.pipe.config import (DataTypes, FilExtensions,
                                    DataTypesExtensions,
                                    SkinActions, )
 from smks_core.pipe.versioning import (get_latest_version, DEFAULT_VERSION,
-                                       increment_path, )
+                                       get_incremented_version, get_sorted_file_names,
+                                       get_three_digits_number,
+                                       )
 
 LENGTH_PUPPET_FILE_NAME = f'{LENGTH_PUPPET_NAMESPACE}.{FilExtensions.MA}'
 LENGTH_PUPPET_FILE_PATH = os.path.join('L:', os.path.sep, 'RIGBANK',
@@ -28,6 +31,24 @@ GUIDES_DATA_EXT = DataTypesExtensions.GUIDES
 ASSET_STRUCTURE_DATA_EXT = DataTypesExtensions.ASSET_STRUCTURE
 
 
+def get_task_file_path(asset_data_directory: str, task_name: str,
+                       data_type: str, item_name: str) -> str:
+    """
+    Args:
+        asset_data_directory (str): asset data directory path (example:
+        'M:/KABARET_PROJECTS/JOBS/ASSETS/CHARS/generic02/sources')
+        task_name: 'Rig'
+        data_type: 'skin', 'asset_structure'
+        item_name: 'body_msh'
+
+    Returns:
+        File path based on given task, sub_folder and item_name.
+    """
+    typed_data_directory = _get_typed_data_directory(asset_data_directory,
+                                                     task_name, data_type)
+    return get_item_skin_file_path_from_root(typed_data_directory, item_name)
+
+
 def get_task_skin_file_path(asset_data_directory, task_name, item_name):
     """Get Skin File Path."""
     return get_task_file_path(asset_data_directory, task_name, DataTypes.SKIN,
@@ -38,48 +59,6 @@ def get_task_model_file_path(asset_data_directory, task_name, item_name):
     """Get Skin File Path."""
     return get_task_file_path(asset_data_directory, task_name, DataTypes.MODEL,
                               item_name)
-
-
-def get_asset_guides_file_path_from_root(root_path, ext=GUIDES_DATA_EXT):
-    """
-    :return: guides data export file path located in asset/sources
-    :rtype: str
-    """
-    latest_version = get_latest_version(root_path, ext)
-    if latest_version is None:
-        latest_version = DEFAULT_VERSION
-
-    basename = '.'.join([latest_version, ext])
-
-    item_skin_export_path = os.path.join(root_path, basename)
-    return item_skin_export_path
-
-
-def get_task_guides_file_path():
-    """Get Guides Matrix File Path."""
-    asset_data_directory = get_asset_data_directory()
-    guides_data_path = os.path.join(asset_data_directory,
-                                    DataTypes.GUIDES)
-    return get_asset_guides_file_path_from_root(guides_data_path,
-                                                ext=GUIDES_DATA_EXT)
-
-
-def get_asset_shapes_file_path_from_root(root_path, ext=SHAPES_DATA_EXT):
-    """
-    :return: shapes data export file path located in asset/sources
-    :rtype: str
-    """
-    # dirname = os.path.join(root_path, asset_name)
-    # LOGGER.info('dirname: {}'.format(dirname))
-
-    latest_version = get_latest_version(root_path, ext)
-    if latest_version is None:
-        latest_version = DEFAULT_VERSION
-
-    basename = '.'.join([latest_version, ext])
-
-    item_shape_export_path = os.path.join(root_path)
-    return item_shape_export_path
 
 
 def get_item_task_file_path(asset_data_directory, scene_type, item):
@@ -154,13 +133,6 @@ def get_file_name_from_settings(scene_type, version, current_task,
     return file_name
 
 
-def get_shapes_file_path(scene_type):
-    """Get shapes file path."""
-    asset = get_scene_info('asset')
-    return os.path.join(get_user_file_path(), asset, 'shapes_data',
-                        f'{scene_type}_shapes_data_export.json')
-
-
 def get_item_skin_file_path_from_root(typed_data_directory, item,
                                       ext=SKIN_DATA_EXT):
     """
@@ -183,35 +155,6 @@ def get_item_skin_file_path_from_root(typed_data_directory, item,
     file_name = '.'.join([latest_version, ext])
     item_skin_export_path = os.path.join(item_directory, file_name)
     return item_skin_export_path
-
-
-def get_task_file_path(asset_data_directory: str, task_name: str,
-                       data_type: str, item_name: str) -> str:
-    """
-    Args:
-        asset_data_directory (str): asset data directory path (example:
-        'M:/KABARET_PROJECTS/JOBS/ASSETS/CHARS/generic02/sources')
-        task_name: 'Rig'
-        data_type: 'skin', 'asset_structure'
-        item_name: 'body_msh'
-
-    Returns:
-        File path based on given task, sub_folder and item_name.
-    """
-    typed_data_directory = _get_typed_data_directory(asset_data_directory,
-                                                     task_name, data_type)
-    return get_item_skin_file_path_from_root(typed_data_directory, item_name)
-
-
-def get_latest_file_path_from_directory(directory_path, ext):
-    latest_version = get_latest_version(directory_path, ext)
-    LOGGER.info(f'latest_version: {latest_version}')
-    if latest_version is None:
-        latest_version = '{:0>3}'.format(1)
-    file_name = f'{latest_version}.{ext}'
-    latest_file_path = os.path.join(directory_path, file_name)
-    LOGGER.info(f'latest_file_path: {latest_file_path}')
-    return latest_file_path
 
 
 def get_file_path_from_settings(asset_data_directory, item, versioned,
@@ -257,6 +200,132 @@ def get_file_path_from_settings(asset_data_directory, item, versioned,
     return directory_path
 
 
+def increment_file_path(file_path):
+    """
+    :param file_path: Input file path
+    (should constrain a digit versioning in the tail)
+    :return: file_path where digit version has been incremented
+    :rtype: str
+    """
+    head, tail = os.path.split(file_path)
+    # Get version from tail
+    version, ext = os.path.splitext(tail)
+    # Increment tail
+    incremented_tail = f'{get_incremented_version(version)}{ext}'
+    # return incremented path
+    return os.path.join(head, incremented_tail)
+
+
+def get_files_from_directory(directory_path: str, ext: str) -> list:
+    """
+    Args:
+        directory_path: path to a directory
+        ext: file extension
+
+    Returns:
+        All files within the specified directory_path with the
+        specified extension.
+    """
+    return glob(f'{directory_path}/*.{ext}')
+
+
+def get_file_name_from_file_path(file_path: str) -> str:
+    """
+    Args:
+        file_path: 'C:/folder/file001.jpg'
+
+    Returns:
+        'file001'
+    """
+    base_name = os.path.basename(file_path)
+    return os.path.splitext(base_name)[0]
+
+
+def get_file_names_from_file_paths(file_paths: list) -> list:
+    """
+    Get rid of dir_names to keep only file name and then keep only file
+    name body and remove extension.
+    Args:
+        file_paths: ['C:/folder/file001.jpg', 'C:/folder/file002.jpg']
+
+    Returns:
+        ['file001', 'file002']
+
+    """
+    return [get_file_name_from_file_path(_) for _ in file_paths]
+
+
+def get_file_path_from_file_name(file_paths: list, file_name: str) -> str:
+    """
+
+    Args:
+        file_paths str: ['C:/folder/file001.jpg', 'C:/folder/file002.jpg']
+        file_name str: 'file002'
+
+    Returns str: 'C:/folder/file002.jpg'
+
+    """
+    found_file_paths = []
+    for file_path in file_paths:
+        tmp_file_name = get_file_name_from_file_path(file_path)
+        if file_name == tmp_file_name:
+            found_file_paths.append(file_path)
+    matches = len(found_file_paths)
+    assert matches == 1, (f'Expected only one match for file_name {file_name}, '
+                          f'got {matches}: {file_paths}')
+    return found_file_paths[0]
+
+
+def get_latest_file_name_from_directory(directory_path, ext):
+    """
+    Last sorted file_path from given directory_path with given file extension.
+    Args:
+        directory_path: 'C:/folder'
+        ext: 'jpg'
+
+    Returns: 'file003'
+    """
+    file_paths = get_files_from_directory(directory_path, ext)
+    file_names = get_file_names_from_file_paths(file_paths)
+    sorted_file_names = get_sorted_file_names(file_names)
+    latest_file_name = get_latest_version(sorted_file_names)
+    return latest_file_name
+
+
+def get_latest_file_path_from_directory(directory_path, ext):
+    """
+    Last sorted file_path from given directory_path with given file extension.
+    Args:
+        directory_path: 'C:/folder'
+        ext: 'jpg'
+
+    Returns: 'C:/folder/file003.jpg'
+    """
+    latest_file_name = get_latest_file_name_from_directory(directory_path, ext)
+    LOGGER.info(f'latest_file_name: {latest_file_name}')
+    if latest_file_name is None:
+        latest_file_name = get_three_digits_number(1)
+    latest_file_path = os.path.join(directory_path, f'{latest_file_name}.{ext}')
+    LOGGER.info(f'latest_file_path: {latest_file_path}')
+    return latest_file_path
+
+
+def get_incremented_file_path(directory, ext):
+    """
+    Args:
+        directory (str): directory path.
+        ext (str): extension without dot ('json').
+
+    Returns: <directory>/<file_name>.<ext>
+    """
+    file_paths = get_files_from_directory(directory, ext)
+    file_names = get_file_names_from_file_paths(file_paths)
+    sorted_file_names = get_sorted_file_names(file_names)
+    new_version = get_three_digits_number(len(sorted_file_names) + 1)
+    incremented_file_path = os.path.join(directory, f'{new_version}.{ext}')
+    return incremented_file_path
+
+
 def get_incremented_file_path_from_settings(asset_data_directory, scene_type, item,
                                             action, incremental_export):
     # file_path = get_default_file_path(asset_data_directory, scene_type,
@@ -269,6 +338,6 @@ def get_incremented_file_path_from_settings(asset_data_directory, scene_type, it
     file_path = get_latest_file_path_from_directory(directory, ext)
 
     if action == SkinActions.EXPORT and incremental_export:
-        file_path = increment_path(file_path)
+        file_path = increment_file_path(file_path)
 
     return file_path

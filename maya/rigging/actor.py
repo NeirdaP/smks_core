@@ -6,25 +6,25 @@ import pymel.core as pm
 from smks_core.exceptions import InputError
 
 from smks_core.logging import LOGGER
+from smks_core.maya.decorators import undoable
+from smks_core.maya.display import set_color
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-
-from smks_core.maya import display, decorators, pymel_tools
+from smks_core.maya.pymel_tools import get_pymel_item
 
 from smks_core.maya.rigging import attributes
 from smks_core.maya.rigging import create
 from smks_core.maya.rigging import ACTOR_DIRECTION, DEFAULT_SIZE
-from smks_core.maya.rigging import rig_tools
-# try:
-#     from smks_core.pipe import kabaret as kbt
-# except Exception:
-#     LOGGER.warning('kabaret could not be imported.')
+from smks_core.maya.rigging.rig_tools import add_null
 
 
 DEFAULT_SHAPE = 'Square'
 DEFAULT_COLOR = 'yellow'
-CONTROLLERS_DICT = {DEFAULT_NAMING_CONVENTION.get_first_controller_name(): {'color': 'green'},
-                    DEFAULT_NAMING_CONVENTION.get_second_controller_name(): {'shape': 'Arrow4'},
-                    DEFAULT_NAMING_CONVENTION.get_third_controller_name(): {'shape': 'Fly'}}
+CONTROLLERS_DICT = {DEFAULT_NAMING_CONVENTION.get_first_controller_name():
+                        {'color': 'green'},
+                    DEFAULT_NAMING_CONVENTION.get_second_controller_name():
+                        {'shape': 'Arrow4'},
+                    DEFAULT_NAMING_CONVENTION.get_third_controller_name():
+                        {'shape': 'Fly'}}
 
 
 def get_size_from_items(items):
@@ -56,7 +56,7 @@ def get_grp(core_name, parent=None,
         homonyms = pm.ls(grp_name)
         if len(homonyms) > 1:
             raise NameError('More than one item is named {}'.format(grp_name))
-        grp = pymel_tools.get_pymel_item(grp_name)
+        grp = get_pymel_item(grp_name)
         if parent != grp.getParent():
             LOGGER.warning(f'Reparenting \'{grp}\' to \'{parent}\'')
             pm.parent(grp, parent)
@@ -83,7 +83,7 @@ def add_to_bake_output_set(items, asset):
         pm.sets(items, name=set_name)
 
 
-@decorators.undoable
+@undoable
 def actorize(items,
              size=-1,
              asset=None,
@@ -131,13 +131,12 @@ def actorize(items,
 
         # Set controller color
         color = ctrl_dict.get('color', DEFAULT_COLOR)
-        display.set_color(anim, color)
+        set_color(anim, color)
 
         anim = pm.PyNode(anim)
         if anims:
             pm.parent(anim, anims[-1])
-            null = rig_tools.add_null(
-                anim, naming_convention=naming_convention)
+            null = add_null(anim, naming_convention=naming_convention)
             nulls.append(null)
         else:
             if anim_grp:
@@ -161,10 +160,10 @@ def actorize(items,
 
     asset_name = None
     if add_bake_output_set:
-        from smks_core.pipe.kabaret import get_asset_name
         if asset is None:
             try:
-                from smks_core.pipe.kabaret.burrow import get_asset
+                from smks_core.pipe.kabaret.burrow.assets import get_asset
+                from smks_core.pipe.kabaret.burrow.assets import get_asset_name
                 asset = get_asset()
                 asset_name = get_asset_name(asset)
                 if not asset_name and raise_error:

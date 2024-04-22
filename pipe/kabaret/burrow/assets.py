@@ -1,4 +1,6 @@
 from smks_core.logging import LOGGER
+from smks_core.pipe.kabaret.burrow.tasks import (get_current_task,
+                                                 get_asset_from_task, )
 
 
 def get_facial_path_from_asset(asset):
@@ -12,14 +14,6 @@ def get_facial_path_from_asset(asset):
 
 def get_asset_type_name(asset):
     return asset.ASSET_TYPE
-
-
-def get_project_from_asset(asset):
-    raise NotImplementedError(ERROR_MESSAGE)
-
-
-def get_project_name_from_asset(asset):
-    raise NotImplementedError(ERROR_MESSAGE)
 
 
 def get_asset_type(asset):
@@ -94,3 +88,35 @@ def get_asset_casting(asset_name):
 
 def get_bake_output_name(asset):
     return asset.get_bake_output_set_name()
+
+
+def get_asset(flow_shad_anim=None):
+    """
+    Return current asset instance based on either current_task if inside a
+    maya task scene or from the optional flow_shad_anim argument.
+    Note: flow_shad_anim is mandatory when outside Maya (e.g.: hook script)
+
+    Args:
+        flow_shad_anim: flow_shad_anim instance, defaults to None (optional)
+
+    Returns:
+        Asset instance
+    """
+    asset = None
+    if flow_shad_anim is None:
+        current_task = get_current_task()
+        return get_asset_from_task(current_task)
+    else:
+        return get_asset_from_flow_shad_anim(flow_shad_anim)
+
+
+def get_asset_from_flow_shad_anim(flow_shad_anim):
+    """
+    Return current asset from Kabaret flow_shad_anim instance.
+    :param flow_shad_anim: (MayaAnimActor)
+    :return:
+    """
+    # assert isinstance(flow_shad_anim, MayaAnimActor),
+    asset = flow_shad_anim.asset()
+    LOGGER.info(f'asset : {asset}')
+    return asset

@@ -1,19 +1,19 @@
 from abc import abstractmethod
 
+from smks_core.logging import LOGGER
+
 from smks_core.pymonk.builders.abstract_builder import AbstractBuilder
-from smks_core.pymonk.limbs.maya_limbs.model.maya_limb_model import \
-    MayaLimbModel
+
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import item_limb_property
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import(
+    item_limb_property)
+
 from smks_core.pymonk.limbs.settings.body_limbs import Eye
 
 
 class AbstractEyeBuilder(AbstractBuilder):
     def __init__(self, model, limb_settings):
-        assert isinstance(model, MayaLimbModel), (
-            f'Expected a model of type MayaLimbModel, got: {model} of type: '
-            f'{type(model)}.')
         assert isinstance(limb_settings, Eye), (
             f'Expected limb_settings of type LimbSettings, got: '
             f'{limb_settings} of type: {type(limb_settings)}.')
@@ -55,7 +55,7 @@ class AbstractEyeBuilder(AbstractBuilder):
 
         self.center_item = model
 
-        self.core = 'CoreBuilder'
+        self.core = 'CoreEyeBuilder'
         self.cornea = 'CorneaBuilder'
         self.eyeball = 'EyeballBuilder'
         self.iris = 'IrisBuilder'
@@ -119,7 +119,11 @@ class AbstractEyeBuilder(AbstractBuilder):
         :rtype: list
         """
         names = self.buildable_part_names
-        return self._get_builder_instances(names)
+        LOGGER.info(f'names: {names}')
+        builder_instances = self._get_builder_instances(names)
+        for builder_instance in builder_instances:
+            builder_instance.set_global_builder(self)
+        return builder_instances
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`

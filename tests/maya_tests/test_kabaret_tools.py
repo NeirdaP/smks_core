@@ -1,13 +1,10 @@
 
 from smks_core.logging import LOGGER, Indent
-from smks_core.pipe import kabaret as kbt
-from smks_core.pipe.kabaret.burrow import get_current_task, get_asset
-from smks_core.pipe.kabaret.burrow.assets import (get_project_from_asset,
-                                                  get_project_name_from_asset,
-                                                  get_asset_name,
+from smks_core.pipe.kabaret.burrow.assets import (get_asset_name,
                                                   get_asset_type,
                                                   get_facial_path_from_asset,
-                                                  get_asset_type_name, )
+                                                  get_asset_type_name,
+                                                  get_asset, )
 from smks_core.pipe.kabaret.burrow.directories import (
     get_project_path, get_asset_path, get_mod_path_from_asset,
     get_asset_sources_directory_from_asset,
@@ -16,7 +13,8 @@ from smks_core.pipe.kabaret.burrow.projects import get_project_from_task
 from smks_core.pipe.kabaret.burrow.tasks import (get_task_name,
                                                  get_maya_task_path,
                                                  get_path_basename_from_task,
-                                                 get_asset_from_task, )
+                                                 get_asset_from_task,
+                                                 get_current_task, )
 
 
 def run(indent=0):
@@ -34,8 +32,6 @@ def run(indent=0):
              (get_path_basename_from_task, get_current_task()),
              (get_asset_from_task, get_current_task()),
              (get_asset, None),
-             (get_project_from_asset, get_asset()),
-             (get_project_name_from_asset, get_asset()),
              (get_asset_name, get_asset()),
              (get_asset_type, get_asset()),
              (get_asset_type_name, get_asset()),
