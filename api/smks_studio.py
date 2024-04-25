@@ -17,7 +17,6 @@ objects.
 - Rigging: Functions for rigging cameras, actors, and creating preset curves.
 """
 
-
 from smks_core.maya.surfacing.shading import (
     get_shaders_from_objects,
     get_shaders_assignations,
@@ -47,3 +46,5 @@ from smks_core.maya.rigging.cam import rig_cams
 from smks_core.maya.rigging.actor import actorize
 
 from smks_core.maya.rigging.create import preset_curve
+
+from smks_core.maya.rigging.elements import RigElements
