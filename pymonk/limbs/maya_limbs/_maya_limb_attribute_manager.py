@@ -3,20 +3,23 @@ import json
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+
+from smks_core.maya.attributes.add import add_attr
+
+from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
+from smks_core.pymonk.exceptions import (MissingPymelLimbAttributeError,
+                                         PymelLimbMultiAttributeError, )
+
 from smks_core.pymonk.limbs.maya_limbs.model.model_attribute import (
     ModelAttribute)
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import \
-    MultiAttr
-from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-
-from smks_core.pymonk.limbs.maya_limbs._maya_limb_hierarchy_manager \
-    import _MayaLimbHierarchyManager
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import (
+    MultiAttr)
+from smks_core.pymonk.limbs.maya_limbs._maya_limb_hierarchy_manager import (
+    _MayaLimbHierarchyManager)
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import unlock_model
-from smks_core.pymonk.pymonk_exceptions import (
-    MissingPymelLimbAttributeError, PymelLimbMultiAttributeError, )
-from smks_core.maya.attributes.add import add_attr
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import(
+    unlock_model)
 
 
 class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):

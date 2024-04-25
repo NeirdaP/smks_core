@@ -2,10 +2,10 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
 
-from smks_core.pymonk.pymonk_exceptions import (SolePlacementError,
-                                                LimbTypeError,
-                                                NoFootError,
-                                                BuilderError, )
+from smks_core.pymonk.exceptions import (SolePlacementError,
+                                         LimbTypeError,
+                                         NoFootError,
+                                         BuilderError, )
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import item_limb_property
 from smks_core.maya.rigging.shapes_lib import ShapePresets
 from smks_core.maya.attributes.add import add_attr

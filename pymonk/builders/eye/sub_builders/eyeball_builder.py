@@ -4,7 +4,7 @@ import pymel.core as pm
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes \
     import (BoolAttr, SeparatorAttr, DoubleAttr, )
 from smks_core.maya import convert_geometries, scene
-from smks_core.pymonk.builders.eye._eye_parts_builder import (
+from smks_core.pymonk.builders.eye.sub_builders._eye_parts_builder import (
     _EyePartsBuilder)
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import item_limb_property
 from smks_core.maya.attributes.add import add_attr

@@ -10,12 +10,9 @@ from smks_core.maya.rigging import curve_tools
 from smks_core.maya.rigging import shapes_lib
 
 
-def create_curve_shape(
-        shape_dict=dict(),
-        transform=DEFAULT_TRANSFORM_TYPE,
-        shape_direction=DEFAULT_AIM_AXIS,
-        scale=DEFAULT_SCALE,
-        name='new_curve_shape#'):
+def create_curve_shape(shape_dict=dict(), transform=DEFAULT_TRANSFORM_TYPE,
+                       shape_direction=DEFAULT_AIM_AXIS, scale=DEFAULT_SCALE,
+                       name='new_curve_shape#'):
     """Create a curve shape."""
 
     transform_name = f'{name}_tmp'

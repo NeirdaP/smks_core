@@ -11,7 +11,7 @@ from smks_core.pymonk.builders.rig_builders._base_rig_builder import (
 from smks_core.maya.skinning.create import create_skin_cluster
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
-from smks_core.pymonk.pymonk_exceptions import MissingPymelLimbAttributeError
+from smks_core.pymonk.exceptions import MissingPymelLimbAttributeError
 
 
 class SkinRigBuilder(_BaseRigBuilder):

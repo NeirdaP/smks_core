@@ -11,7 +11,7 @@ from smks_core.maya.naming_conventions.rigging_node_types import RiggingNodeType
 from smks_core.pymonk.limbs.maya_limbs.model.model_attribute import (
     ModelAttribute)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.pymonk.pymonk_exceptions import (
+from smks_core.pymonk.exceptions import (
     FollowerError, BaseGuideError, UpGuideError, TipGuideError,
     PymelLimbMultiAttributeError, MissingPymelLimbAttributeError,
     BaseGuideJointError, NoGuidesJointsError)

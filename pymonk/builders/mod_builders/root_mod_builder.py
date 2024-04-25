@@ -6,7 +6,7 @@ from smks_core.pymonk.builders.mod_builders._base_mod_builder import (
     _BaseModBuilder)
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
-from smks_core.pymonk.pymonk_exceptions import \
+from smks_core.pymonk.exceptions import \
     (MissingPymelLimbAttributeError, PymelLimbMultiAttributeError, )
 
 

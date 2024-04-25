@@ -1,7 +1,7 @@
 from smks_core.pymonk.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
-from smks_core.pymonk.pymonk_exceptions import (NoGuidesError,
-                                                ExistingRigError)
+from smks_core.pymonk.exceptions import (NoGuidesError,
+                                         ExistingRigError)
 
 
 class PreRigBuilder(_BaseRigBuilder):

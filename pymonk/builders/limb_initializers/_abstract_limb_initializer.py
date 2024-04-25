@@ -4,7 +4,7 @@ from smks_core.logging import LOGGER
 
 from smks_core.pymonk.limbs.maya_limbs.maya_limb_model_manager import (
     MayaLimbModelManager)
-from smks_core.pymonk.pymonk_exceptions import MissingPymelLimbAttributeError
+from smks_core.pymonk.exceptions import MissingPymelLimbAttributeError
 
 from smks_core.pymonk.settings.graph_settings import get_pixels_from_units
 

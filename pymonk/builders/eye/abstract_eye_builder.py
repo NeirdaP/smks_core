@@ -13,54 +13,52 @@ from smks_core.pymonk.limbs.settings.body_limbs import Eye
 
 
 class AbstractEyeBuilder(AbstractBuilder):
-    def __init__(self, model, limb_settings):
-        assert isinstance(limb_settings, Eye), (
-            f'Expected limb_settings of type LimbSettings, got: '
-            f'{limb_settings} of type: {type(limb_settings)}.')
-        super().__init__(model, limb_settings)
+    def __init__(self, model=None, limb_settings=None):
+        super().__init__(model=model, limb_settings=limb_settings)
 
-        # self.radius = self.pymel_limb.radius.get()
-        self.definition = limb_settings.definition
-        # Eye
-        self.default_radius = limb_settings.default_radius
-        # Eyeball
-        self.default_eyeball_sections = limb_settings.default_eyeball_sections
-        self.default_eyeball_ratio = limb_settings.default_eyeball_ratio
-        # Iris
-        self.default_iris_radius = limb_settings.default_iris_radius
-        self.default_iris_fade = limb_settings.default_iris_fade
-        self.default_iris_radius_offset = \
-            limb_settings.default_iris_radius_offset
-        self.default_iris_inner_depth = limb_settings.default_iris_inner_depth
-        self.default_iris_outer_depth = limb_settings.default_iris_outer_depth
-        self.default_iris_width = limb_settings.default_iris_width
-        self.default_iris_height = limb_settings.default_iris_height
-        # Pupil
-        self.default_pupil_radius = limb_settings.default_pupil_radius
-        self.default_pupil_depth = limb_settings.default_pupil_depth
-        self.default_pupil_width = limb_settings.default_pupil_width
-        self.default_pupil_height = limb_settings.default_pupil_height
-        # Specular
-        self.default_specular_radius = limb_settings.default_specular_radius
-        self.default_specular_depth_ratio = \
-            limb_settings.default_specular_depth_ratio
-        self.default_specular_voffset = limb_settings.default_specular_voffset
-        self.default_specular_hoffset = limb_settings.default_specular_hoffset
+        if limb_settings:
+            assert isinstance(limb_settings, Eye), (
+                f'Expected limb_settings of type LimbSettings, got: '
+                f'{limb_settings} of type: {type(limb_settings)}.')
+            self.definition = limb_settings.definition
+            # Eye
+            self.default_radius = limb_settings.default_radius
+            # Eyeball
+            self.default_eyeball_sections = (
+                limb_settings.default_eyeball_sections)
+            self.default_eyeball_ratio = limb_settings.default_eyeball_ratio
+            # Iris
+            self.default_iris_radius = limb_settings.default_iris_radius
+            self.default_iris_fade = limb_settings.default_iris_fade
+            self.default_iris_radius_offset = (
+                limb_settings.default_iris_radius_offset)
+            self.default_iris_inner_depth = (
+                limb_settings.default_iris_inner_depth)
+            self.default_iris_outer_depth = (
+                limb_settings.default_iris_outer_depth)
+            self.default_iris_width = limb_settings.default_iris_width
+            self.default_iris_height = limb_settings.default_iris_height
+            # Pupil
+            self.default_pupil_radius = limb_settings.default_pupil_radius
+            self.default_pupil_depth = limb_settings.default_pupil_depth
+            self.default_pupil_width = limb_settings.default_pupil_width
+            self.default_pupil_height = limb_settings.default_pupil_height
+            # Specular
+            self.default_specular_radius = limb_settings.default_specular_radius
+            self.default_specular_depth_ratio = (
+                limb_settings.default_specular_depth_ratio)
+            self.default_specular_voffset = (
+                limb_settings.default_specular_voffset)
+            self.default_specular_hoffset = (
+                limb_settings.default_specular_hoffset)
 
-        # Default Colors
-        self.cornea_transparency = limb_settings.cornea_transparency
+            # Default Colors
+            self.cornea_transparency = limb_settings.cornea_transparency
 
-        # Shader Colors
-        self.colors = limb_settings.colors
+            # Shader Colors
+            self.colors = limb_settings.colors
 
         self.center_item = model
-
-        self.core = 'CoreEyeBuilder'
-        self.cornea = 'CorneaBuilder'
-        self.eyeball = 'EyeballBuilder'
-        self.iris = 'IrisBuilder'
-        self.pupil = 'PupilBuilder'
-        self.specular = 'SpecularBuilder'
 
         self.parts = (self.core,
                       self.cornea,
@@ -103,6 +101,30 @@ class AbstractEyeBuilder(AbstractBuilder):
     ffd = item_limb_property(Ae.FFD, None)
 
     @property
+    def core(self):
+        return None
+
+    @property
+    def cornea(self):
+        return None
+
+    @property
+    def eyeball(self):
+        return None
+
+    @property
+    def iris(self):
+        return None
+
+    @property
+    def pupil(self):
+        return None
+
+    @property
+    def specular(self):
+        return None
+
+    @property
     def name(self):
         return self.__class__.__name__.lower()
 
@@ -111,7 +133,7 @@ class AbstractEyeBuilder(AbstractBuilder):
         return [part for part in self.parts if self.build_filter.get(part)]
 
     @property
-    def buildable_parts(self):
+    def sub_builders(self):
         """
         buildable parts
 
@@ -121,8 +143,6 @@ class AbstractEyeBuilder(AbstractBuilder):
         names = self.buildable_part_names
         LOGGER.info(f'names: {names}')
         builder_instances = self._get_builder_instances(names)
-        for builder_instance in builder_instances:
-            builder_instance.set_global_builder(self)
         return builder_instances
 
     #  __        __          __            ___ ___       __   __   __

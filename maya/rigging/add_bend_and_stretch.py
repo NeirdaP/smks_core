@@ -322,7 +322,7 @@ def add_bend_and_stretch(chain_items, splits=5, base_name='', create_proxy=True,
 
     if create_proxy:
         LOGGER.info('Creating Skin Proxy...')
-        from smks_core.pymonk.builders import BUILDERS_MANAGER
+        from smks_core.pymonk.builders.config import BUILDERS_MANAGER
         skin_proxy_builder = BUILDERS_MANAGER.get_builder('SkinProxyBuilder')
         skin_proxy_builder.create_skin_proxy(chain_items,
                                              pre_inter=0,

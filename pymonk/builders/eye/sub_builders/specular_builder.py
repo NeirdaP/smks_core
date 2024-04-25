@@ -9,7 +9,7 @@ from smks_core.maya.attributes.add import add_attr
 from smks_core.exceptions import AttributeNameError
 from smks_core.maya.node_types import NodeTypes
 from smks_core.maya.shapes import MayaShapes
-from smks_core.pymonk.builders.eye._eye_parts_builder import (
+from smks_core.pymonk.builders.eye.sub_builders._eye_parts_builder import (
     _EyePartsBuilder)
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import item_limb_property
 

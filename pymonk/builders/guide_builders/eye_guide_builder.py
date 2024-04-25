@@ -10,7 +10,7 @@ from smks_core.pymonk.builders.guide_builders._base_guide_builder \
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 
-from smks_core.pymonk.pymonk_exceptions import MissingGuideParentError
+from smks_core.pymonk.exceptions import MissingGuideParentError
 from smks_core.maya.node_types import NodeTypes
 
 

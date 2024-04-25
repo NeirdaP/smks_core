@@ -7,12 +7,12 @@ from smks_core.pymonk.limbs.maya_limbs.model.maya_limb_model import MayaLimbMode
 from smks_core.maya.xforms import get_local_normalized_vector, \
     get_distance_between_items
 from smks_core.python.math_tools import is_close
-from smks_core.pymonk.pymonk_exceptions import NoGuidesError
-from smks_core.pymonk.pymonk_exceptions import NotDeletedError
-from smks_core.pymonk.pymonk_exceptions import TipGuideError
-from smks_core.pymonk.pymonk_exceptions import UpGuideError
-from smks_core.pymonk.pymonk_exceptions import BaseGuideError
-from smks_core.pymonk.pymonk_exceptions import MissingPymelLimbAttributeError
+from smks_core.pymonk.exceptions import NoGuidesError
+from smks_core.pymonk.exceptions import NotDeletedError
+from smks_core.pymonk.exceptions import TipGuideError
+from smks_core.pymonk.exceptions import UpGuideError
+from smks_core.pymonk.exceptions import BaseGuideError
+from smks_core.pymonk.exceptions import MissingPymelLimbAttributeError
 
 from smks_core.pymonk.limbs.settings import LimbSettingsManager
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import AttributesEnum

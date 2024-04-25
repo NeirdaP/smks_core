@@ -18,20 +18,23 @@ from smks_core.maya.rigging import DEFAULT_FK_CONTROLLER
 from smks_core.maya.rigging.elements import RigElements
 from smks_core.maya.rigging.shapes_lib import ShapePresets
 
-from smks_core.pymonk.limbs.maya_limbs.maya_limb_model_manager import \
-    MayaLimbModelManager
-from smks_core.pymonk.limbs.maya_limbs.model.model_attribute import \
-    ModelAttribute
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import unlock_model
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import item_root_limb_property
+from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
+
+from smks_core.pymonk.limbs.maya_limbs.maya_limb_model_manager import (
+    MayaLimbModelManager)
+from smks_core.pymonk.limbs.maya_limbs.model.model_attribute import (
+    ModelAttribute)
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import(
+    unlock_model)
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import(
+    item_root_limb_property)
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 
-from smks_core.pymonk.pymonk_exceptions import (
+from smks_core.pymonk.exceptions import (
     MultipleChildrenLimbsError, NoAllSkinSetError, ExistingGlobalGroupError,
     NodeOperationError, MissingPymelLimbAttributeError,
     PymelLimbMultiAttributeError, )
-from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 
 class NodeOperations:
@@ -42,7 +45,6 @@ class NodeOperations:
 class AbstractBuilder(MayaLimbModelManager):
     """
     Common maya items creation methods such as:
-    - create_node
     - create_locator
     - create_pole_vector
     Every builder should at least inherit from BaseBuilder if it's
@@ -870,6 +872,24 @@ class AbstractBuilder(MayaLimbModelManager):
         for node_tuple in node_tuples:
             for node in node_tuple:
                 self.connect_multi_element(node, Ae.SYSTEM_NODES)
+
+    def _add_two_attributes(self, attribute1, attribute2, extra_part):
+        """
+        Create an addDoubleLinear node and connects the two given attributes as
+        inputs, then returns the output result attribute.
+        :param attribute1: first attribute to multiply
+        :type attribute1: pm.Attribute
+        :param attribute2: second attribute to multiply
+        :type attribute2: pm.Attribute
+        :param extra_part: name string to identify the node
+        :type extra_part: str
+        :return: addDoubleLinear output attribute
+        :rtype: pm.Attribute
+        """
+        add = self._create_node('addDoubleLinear', extra_part)
+        pm.connectAttr(attribute1, add.input1)
+        pm.connectAttr(attribute2, add.input2)
+        return add.output
 
     def _operate_two_attributes(self, attribute1, attribute2, extra_part,
                                 operation='+'):

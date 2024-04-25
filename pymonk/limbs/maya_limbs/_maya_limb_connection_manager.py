@@ -2,17 +2,18 @@ import pymel.core as pm
 
 from smks_core.maya.attributes.add import add_attr
 
-from smks_core.pymonk.limbs.maya_limbs._maya_limb_attribute_manager \
-    import _MayaLimbAttributeManager
-from smks_core.pymonk.limbs.maya_limbs.model.model_attribute \
-    import ModelAttribute
+from smks_core.pymonk.limbs.maya_limbs._maya_limb_attribute_manager import (
+    _MayaLimbAttributeManager)
+from smks_core.pymonk.limbs.maya_limbs.model.model_attribute import (
+    ModelAttribute)
 from smks_core.pymonk.limbs.maya_limbs.model.maya_limb_model import (
     MayaLimbModel)
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import unlock_model
-from smks_core.pymonk.pymonk_exceptions import (
-    MissingPymelLimbAttributeError, PymelLimbMultiAttributeError)
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import(
+    unlock_model)
+from smks_core.pymonk.exceptions import (MissingPymelLimbAttributeError,
+                                         PymelLimbMultiAttributeError)
 
 
 class _MayaLimbConnectionManager(_MayaLimbAttributeManager):

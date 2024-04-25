@@ -1,12 +1,14 @@
 import pymel.core as pm
 
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import \
-    BoolAttr
 from smks_core.maya import convert_geometries
 from smks_core.maya.shapes import MayaShapes
-from smks_core.pymonk.builders.eye._eye_parts_builder import (
-    _EyePartsBuilder)
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import item_limb_property
+
+from smks_core.pymonk.builders.eye.sub_builders._eye_parts_builder import _EyePartsBuilder
+
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import(
+    item_limb_property)
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import (
+    BoolAttr)
 
 
 class CorneaBuilder(_EyePartsBuilder):

@@ -8,7 +8,7 @@ from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 from smks_core.pymonk.assets.asset_properties import AssetProperties
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
-from smks_core.pymonk.pymonk_exceptions import NoMirrorLimbError, MissingRootError
+from smks_core.pymonk.exceptions import NoMirrorLimbError, MissingRootError
 from smks_core.pymonk.limbs.settings import LimbSettingsManager
 
 

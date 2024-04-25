@@ -2,26 +2,28 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 
-from smks_core.python.list_tools import string_as_list
+from smks_core.maya.naming_conventions.rigging_node_types import (
+    RiggingNodeTypes)
 
 from smks_core.maya.xforms import (get_local_normalized_vector,
                                    get_distance_between_items)
 
-from smks_core.maya.naming_conventions.rigging_node_types import RiggingNodeTypes
+from smks_core.pymonk.builders.config import BUILDERS_MANAGER
+from smks_core.pymonk.exceptions import (NoGuidesError, BaseGuideError,
+                                         TipGuideError, UpGuideError,
+                                         MissingPymelLimbAttributeError, )
 
-from smks_core.pymonk.builders import BUILDERS_MANAGER
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import \
-    StringAttr
-from smks_core.pymonk.pymonk_exceptions import (
-    NoGuidesError, BaseGuideError, TipGuideError, UpGuideError,
-    MissingPymelLimbAttributeError, )
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import (
+    StringAttr)
 from smks_core.pymonk.limbs.maya_limbs.maya_limb_model_manager import (
     MayaLimbModelManager)
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import \
-    unlock_model
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import(
+    unlock_model)
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
+
+from smks_core.python.list_tools import string_as_list
 
 
 class _MayaLimbGuidesBuilderManager(MayaLimbModelManager):
@@ -130,13 +132,15 @@ class _MayaLimbGuidesBuilderManager(MayaLimbModelManager):
 
         if up_guide:
             try:
-                self.up_direction = get_local_normalized_vector(base_guide, up_guide)
+                self.up_direction = get_local_normalized_vector(base_guide,
+                                                                up_guide)
             except ZeroDivisionError as e:
                 LOGGER.warning(str(e))
 
         if tip_guide:
             try:
-                self.direction = get_local_normalized_vector(base_guide, tip_guide)
+                self.direction = get_local_normalized_vector(base_guide,
+                                                             tip_guide)
             except ZeroDivisionError as e:
                 LOGGER.warning(str(e))
 
@@ -149,7 +153,8 @@ class _MayaLimbGuidesBuilderManager(MayaLimbModelManager):
         """
         model = self.model
         if not self.guides:
-            raise NoGuidesError(f'Limb {model} does not have any guide to delete.')
+            raise NoGuidesError(f'Limb {model} does not have any guide to '
+                                f'delete.')
 
         self.unparent_child_limbs()
 

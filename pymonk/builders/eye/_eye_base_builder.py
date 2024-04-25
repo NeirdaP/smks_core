@@ -1,5 +1,5 @@
 from abc import abstractmethod
-from smks_core.pymonk.builders.abstract_eye_builder import (
+from smks_core.pymonk.builders.eye.abstract_eye_builder import (
     AbstractEyeBuilder)
 
 

@@ -14,11 +14,11 @@ from smks_core.pymonk.builders.guide_builders._abstract_guide_builder \
     import _AbstractGuideBuilder
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
-from smks_core.pymonk.pymonk_exceptions import (MirrorPymelLimbError,
-                                                NoGuidesError,
-                                                GuidesMismatchError,
-                                                TipGuideError,
-                                                UpGuideError)
+from smks_core.pymonk.exceptions import (MirrorPymelLimbError,
+                                         NoGuidesError,
+                                         GuidesMismatchError,
+                                         TipGuideError,
+                                         UpGuideError)
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.maya.rigging.shapes_lib import ShapePresets

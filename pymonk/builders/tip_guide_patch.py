@@ -1,7 +1,8 @@
 import pymel.core as pm
 from smks_core.logging import LOGGER
 from smks_core.pymonk.assets.asset_controller import AssetController
-from smks_core.pymonk.pymonk_exceptions import TipGuideError, MissingPymelLimbAttributeError
+from smks_core.pymonk.exceptions import (TipGuideError,
+                                         MissingPymelLimbAttributeError)
 
 
 def run():

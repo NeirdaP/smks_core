@@ -2,9 +2,9 @@ from smks_core.logging import LOGGER
 
 import pymel.core as pm
 
-from smks_core.pymonk.pymonk_exceptions import (MirrorPymelLimbError,
-                                                NoGuidesError,
-                                                GuidesMismatchError)
+from smks_core.pymonk.exceptions import (MirrorPymelLimbError,
+                                         NoGuidesError,
+                                         GuidesMismatchError)
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import item_limb_property
 
 from smks_core.maya.axes import show_local_axes

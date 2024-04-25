@@ -1,15 +1,15 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
-from smks_core.pymonk.builders.abstract_eye_builder import (
+from smks_core.pymonk.builders.eye.abstract_eye_builder import (
     AbstractEyeBuilder)
 
 from smks_core.maya.uvs import layout_uvs
-from smks_core.pymonk.builders.eye.core_eye_builder import CoreEyeBuilder
+from smks_core.pymonk.builders.eye.sub_builders.core_eye_builder import CoreEyeBuilder
 
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
-from smks_core.pymonk.pymonk_exceptions import ExistingModError
+from smks_core.pymonk.exceptions import ExistingModError
 
 
 class EyeModBuilder(AbstractEyeBuilder):
@@ -17,6 +17,30 @@ class EyeModBuilder(AbstractEyeBuilder):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+
+    @property
+    def core(self):
+        return 'EyeCoreModBuilder'
+
+    @property
+    def cornea(self):
+        return 'CorneaBuilder'
+
+    @property
+    def eyeball(self):
+        return 'EyeballBuilder'
+
+    @property
+    def iris(self):
+        return 'IrisBuilder'
+
+    @property
+    def pupil(self):
+        return 'PupilBuilder'
+
+    @property
+    def specular(self):
+        return 'SpecularBuilder'
 
     # @property
     # def builders(self):
@@ -32,28 +56,30 @@ class EyeModBuilder(AbstractEyeBuilder):
 
     def build(self):
         ind = Indent(0)
-        LOGGER.info(f'{ind.nt(1)}Creating msh for: {self} ...')
+        LOGGER.info(f'{ind.nt(1)}Building rig for: {self} ...')
         LOGGER.debug(f'{ind.nt()}Initializing eye_loc_hierarchy...')
 
-        buildable_parts = self.buildable_parts
-        LOGGER.info('buildable_parts:')
-        for part in buildable_parts:
-            LOGGER.info(f'part: {part}')
-            if isinstance(part, CoreEyeBuilder):
+        sub_builders = self.sub_builders
+        LOGGER.info('sub_builders:')
+        for i, sub_builder in enumerate(sub_builders):
+            LOGGER.info(f'sub_builder: {sub_builder}')
+            if i == 0:
                 LOGGER.info(f'self.limb_settings: {self.limb_settings}')
-                LOGGER.info(f'part.limb_settings: {part.limb_settings}')
-                try:
-                    part.initialize_eye_loc_hierarchy()
-                except NameError as e:
-                    raise ExistingModError(f'Mod has already been built on '
-                                           f'{self}.\nWould you like to '
-                                           f'rebuild it?')
+                LOGGER.info(f'part.limb_settings: {sub_builder.limb_settings}')
+                # try:
+                #     part.initialize_eye_loc_hierarchy()
+                # except NameError as e:
+                #     raise ExistingModError(f'Mod has already been built on '
+                #                            f'{self}.\nWould you like to '
+                #                            f'rebuild it?')
 
-        for part in buildable_parts:
-            part.create_msh()
+                sub_builder.initialize_eye_loc_hierarchy()
+
+        for part in sub_builders:
+            part.build()
 
         LOGGER.debug(f'{ind.nt(2)}Setting UVs...')
-        parts_to_map = [part.system_msh.faces for part in buildable_parts
+        parts_to_map = [part.system_msh.faces for part in sub_builders
                         if part.system_msh]
         LOGGER.debug(f'{ind.nt(3)}parts_to_map:')
         for part in parts_to_map:

@@ -9,7 +9,7 @@ from smks_core.maya.naming_conventions.naming_convention import \
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
-from smks_core.pymonk.pymonk_exceptions import (
+from smks_core.pymonk.exceptions import (
     MissingPymelLimbAttributeError, NoMirrorLimbError, )
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)

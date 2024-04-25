@@ -4,8 +4,8 @@ from smks_core.pymonk.builders.rig_builders._abstract_rig_builder \
     import _AbstractRigBuilder
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
-from smks_core.pymonk.pymonk_exceptions import (ShapePresetError,
-                                                ShapeTypeError)
+from smks_core.pymonk.exceptions import (ShapePresetError,
+                                         ShapeTypeError)
 from smks_core.maya import decorators
 from smks_core.maya.rigging.shapes_lib import ShapePresets
 from smks_core.maya.shapes import MayaShapes

@@ -5,7 +5,7 @@ from smks_core.pymonk.limbs.maya_limbs._maya_limb_rig_builder_manager \
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 
-from smks_core.pymonk.pymonk_exceptions import (
+from smks_core.pymonk.exceptions import (
     PymelLimbMultiAttributeError, MissingPymelLimbAttributeError)
 
 from smks_core.pymonk.limbs.settings import LimbSettingsManager

@@ -4,7 +4,7 @@ from smks_core.maya import convert_geometries
 from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.shapes import MayaShapes
 
-from smks_core.pymonk.builders.eye._eye_parts_builder import (
+from smks_core.pymonk.builders.eye.sub_builders._eye_parts_builder import (
     _EyePartsBuilder)
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)

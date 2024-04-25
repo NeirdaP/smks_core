@@ -14,7 +14,7 @@ from smks_core.python.math_tools import (similar_float_lists,
 from smks_core.maya.rigging.shapes_lib import ShapePresets
 from smks_core.maya.rigging.xforms import position_to_matrix
 
-from smks_core.pymonk.pymonk_exceptions import (
+from smks_core.pymonk.exceptions import (
     ExistingTipJointError, MissingPymelLimbAttributeError)
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import item_limb_property
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (

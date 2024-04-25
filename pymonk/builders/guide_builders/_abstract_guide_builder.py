@@ -26,7 +26,7 @@ from smks_core.pymonk.builders.abstract_builder import\
     AbstractBuilder
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
-from smks_core.pymonk.pymonk_exceptions import (
+from smks_core.pymonk.exceptions import (
     ExistingGuidesError, FollowerError, TipGuideError, UpGuideError,
     BaseGuideError, MissingPymelLimbAttributeError, MissingGuideParentError,
     SegmentsError, PymelLimbMultiAttributeError, )

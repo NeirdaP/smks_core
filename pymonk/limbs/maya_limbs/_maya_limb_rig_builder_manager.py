@@ -5,7 +5,7 @@ from smks_core.logging import LOGGER
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import(
     unlock_model)
 
-from smks_core.pymonk.pymonk_exceptions import NotDeletedError
+from smks_core.pymonk.exceptions import NotDeletedError
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.limbs.maya_limbs._maya_limb_mod_builder_manager import (

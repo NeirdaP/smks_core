@@ -11,12 +11,13 @@ from smks_core.maya.rigging.script_curve import get_curve_scripts
 from smks_core.maya.rigging.update_item_shape import add_shape_to_item
 from smks_core.maya.joints import get_joint_radius
 
-from smks_core.maya.naming_conventions.naming_convention import \
-    (get_mirror_side_name, get_ordered_sides, )
+from smks_core.maya.naming_conventions.naming_convention import (
+    get_mirror_side_name, get_ordered_sides, )
 from smks_core.maya.pymel_tools import (list_virtual_instances,
                                         get_virtual_instance_from_name, )
 
-from smks_core.maya.naming_conventions.rigging_node_types import RiggingNodeTypes
+from smks_core.maya.naming_conventions.rigging_node_types import (
+    RiggingNodeTypes)
 
 from smks_core.maya.xforms import get_world_matrix, set_world_matrix
 
@@ -24,13 +25,13 @@ from smks_core.python.decorators import measure_elapsed_time
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
-from smks_core.pymonk.pymonk_exceptions import (NotDeletedError,
-                                                NoMirrorLimbError,
-                                                ExistingRootError,
-                                                FollowerError,
-                                                FollowerCycleError,
-                                                NoGuidesError,
-                                                BaseGuideError)
+from smks_core.pymonk.exceptions import (NotDeletedError,
+                                         NoMirrorLimbError,
+                                         ExistingRootError,
+                                         FollowerError,
+                                         FollowerCycleError,
+                                         NoGuidesError,
+                                         BaseGuideError)
 
 from smks_core.pymonk.limbs.maya_limbs._maya_limb_progress_manager import (
     _MayaLimbProgressManager)
@@ -768,8 +769,8 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
             for child in self.children:
                 child.set_guides_matrix(matrix_dict, recursive=recursive)
 
-    def _get_builder_instances(self,  builder_names):
-        from smks_core.pymonk.builders import BUILDERS_MANAGER
+    def _get_builder_instances(self,  builder_names: (tuple, list) ) -> list:
+        from smks_core.pymonk.builders.config import BUILDERS_MANAGER
         builder_types = BUILDERS_MANAGER.get_builders(builder_names)
         return [builder(self.model, self.limb_settings)
                 for builder in builder_types]

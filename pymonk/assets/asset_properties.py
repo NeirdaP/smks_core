@@ -6,7 +6,7 @@ from smks_core.pymonk.limbs.settings.limb_settings \
     import LimbSettings
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import AttributesEnum
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_controller import PymelLimbController
-from smks_core.pymonk.pymonk_exceptions import MultipleRootsError, ExistingRootError
+from smks_core.pymonk.exceptions import MultipleRootsError, ExistingRootError
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 

@@ -12,7 +12,7 @@ from smks_core.pymonk.limbs.maya_limbs._maya_limb_connection_manager \
     import _MayaLimbConnectionManager
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
-from smks_core.pymonk.pymonk_exceptions import (
+from smks_core.pymonk.exceptions import (
     PymelLimbMultiAttributeError, MissingPymelLimbAttributeError,
     BaseGuideError)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
@@ -60,7 +60,12 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
     @property
     def parent(self):
         parent_model = self.get_parent_model()
-        return self._LIMB_TYPE(parent_model) if parent_model else None
+        LOGGER.info(f'parent_model: {parent_model}')
+        LOGGER.info(f'type(parent_model): {type(parent_model)}')
+        LOGGER.info(f'self._LIMB_TYPE): {self._LIMB_TYPE}')
+        limb_instance = self._LIMB_TYPE(parent_model) if parent_model else None
+        LOGGER.info('limb_instance: {limb_instance}')
+        return limb_instance
 
     @property
     def children(self):

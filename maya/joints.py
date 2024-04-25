@@ -257,3 +257,25 @@ def get_joint_type_index(type_name):
 #     LOGGER.warning('Unable to find type_name {} in limb_types'.format(
 #         type_name))
 #     return LIMB_TYPE_LABELS.index('Other')
+
+
+def add_circle_shape_to_joint(joint):
+    """
+    Add a NurbsCircle shape to given joint.
+    Args:
+        joint:
+
+    Returns:
+
+    """
+    assert isinstance(joint, pm.nt.Joint), f'Expected joint, got: {joint}.'
+    shape = pm.createNode('nurbsCurve', p=joint, n=f'{joint}Shape')
+    circle_node = pm.createNode('makeNurbCircle', n=f'{joint}_mnc')
+    circle_node.outputCurve.connect(shape.create)
+    joint.radius.connect(circle_node.radius)
+    shape.lineWidth.set(8)
+
+
+def add_circle_shape_to_joints(joints):
+    for joint in joints:
+        add_circle_shape_to_joint(joint)

@@ -4,6 +4,7 @@ from .arm_ik_spline_rig_builder import (ArmIkSplineRigBuilder
                                         as _ArmIkSplineRigBuilder)
 from .chest_rig_builder import ChestRigBuilder as _ChestRigBuilder
 from .ear_fk_rig_builder import EarFkRigBuilder as _EarFkRigBuilder
+from .eye_core_rig_builder import EyeCoreRigBuilder as _EyeCoreRigBuilder
 from .eye_rig_builder import EyeRigBuilder as _EyeRigBuilder
 from .eyes_post_rig_builder import EyesPostRigBuilder as _EyesPostRigBuilder
 from .finger_ik_rig_builder import FingerIkRigBuilder as _FingerIkRigBuilder
@@ -63,6 +64,7 @@ from .toes_rig_builder import ToesRigBuilder as _ToesRigBuilder
 
 RIG_BUILDERS = (_PreRigBuilder,
                 _EyeRigBuilder,
+                _EyeCoreRigBuilder,
                 _FingerIkRigBuilder,
                 _FkOrientSwitchRigBuilder,
                 _FkParentSwitchRigBuilder,

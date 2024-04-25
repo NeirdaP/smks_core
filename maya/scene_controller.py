@@ -1,9 +1,11 @@
+from maya import cmds
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+
 from smks_core.maya.animation import get_selected_time_range
 
-from smks_core.maya.display import display_hud_message
+from smks_core.maya.display import display_hud_message, focus
 from smks_core.maya.dialogs import file_dialog
 
 from smks_core.exceptions import SelectionError
@@ -33,6 +35,10 @@ class MayaSceneController(object):
      - basic maya, selection functionalities (by object type, etc...)
      - naming convention selection
     """
+    @staticmethod
+    def view_fit(items):
+        focus(items)
+
     def __init__(self):
         super().__init__()
         self.ordered = False
@@ -171,3 +177,7 @@ class MayaSceneController(object):
             'component': get_selected_components}
         callback = callback_dict.get(item_type, get_selected_items)
         return callback()
+
+    @staticmethod
+    def uv_editor():
+        cmds.TextureViewWindow()

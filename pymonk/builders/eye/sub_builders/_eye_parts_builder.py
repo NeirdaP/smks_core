@@ -7,7 +7,7 @@ from smks_core.logging import LOGGER
 from smks_core.maya import uvs
 
 from smks_core.maya.rigging import safe_duplicate
-from smks_core.pymonk.builders.eye.core_eye_builder import CoreEyeBuilder
+from smks_core.pymonk.builders.eye.sub_builders.core_eye_builder import CoreEyeBuilder
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import item_limb_property
