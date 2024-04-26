@@ -39,7 +39,7 @@ def test_root_limb_model_type(maya_scene, root_limb):
 
 
 def test_asset_root_property(maya_scene, asset):
-    from smks_core.pymonk.limbs import MayaLimb
+    from smks_core.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
     root = asset.root
     assert isinstance(root, MayaLimb), (
         f'Expected that asset.root returns a root of type MayaLimb {MayaLimb}, '
@@ -54,12 +54,14 @@ def test_naming_convention_property(maya_scene, asset):
         f'instance of type NamingConvention, got: {naming_convention} of type:'
         f'{type(naming_convention)}.')
 
+
 def test_build_guides(maya_scene, asset):
     from maya import cmds
     cog = asset.add_child_limb(asset, limb_type='cog')
     asset.build_all_guides()
     guides = cmds.ls('*guide')
     assert guides, f'Expected guides, got {len(guides)}: {guides}.'
+
 
 def test_build_rig(maya_scene, asset):
     from maya import cmds
@@ -70,8 +72,10 @@ def test_build_rig(maya_scene, asset):
     anims = cmds.ls('*anim')
     assert anims, f'Expected no anim, got {len(anims)}: {anims}.'
 
+
 def test_delete_guides(maya_scene, asset):
     asset.delete_all_guides()
+
 
 def test_delete_limbs_removes_guides(maya_scene, asset):
     from maya import cmds
@@ -80,6 +84,7 @@ def test_delete_limbs_removes_guides(maya_scene, asset):
     asset.delete_all_limbs()
     guides = cmds.ls('*guide')
     assert not guides, f'Expected no guides, got {len(guides)}: {guides}.'
+
 
 def test_delete_limbs_removes_rig(maya_scene, asset):
     from maya import cmds
@@ -90,6 +95,7 @@ def test_delete_limbs_removes_rig(maya_scene, asset):
     asset.delete_all_limbs(protected_groups=True)
     anims = cmds.ls('*anim')
     assert not anims, f'Expected no anim, got {len(anims)}: {anims}.'
+
 
 def test_delete_limbs(maya_scene, asset):
     from maya import cmds

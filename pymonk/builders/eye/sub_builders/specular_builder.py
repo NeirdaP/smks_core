@@ -1,16 +1,19 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes \
-    import (BoolAttr, SeparatorAttr, DoubleAttr)
+
+from smks_core.exceptions import AttributeNameError
 
 from smks_core.maya.convert_geometries import convert_nurbs_to_poly
 from smks_core.maya.attributes.add import add_attr
-from smks_core.exceptions import AttributeNameError
 from smks_core.maya.node_types import NodeTypes
 from smks_core.maya.shapes import MayaShapes
+
 from smks_core.pymonk.builders.eye.sub_builders._eye_parts_builder import (
     _EyePartsBuilder)
+
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import (
+    BoolAttr)
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import item_limb_property
 
 
@@ -48,19 +51,22 @@ class SpecularBuilder(_EyePartsBuilder):
         pm.parent(self.specular_revolve_crv, self.revolve_build_crv_grp)
 
     def create_control_attributes(self):
-        # create control attribute
-        self.add_attribute(SeparatorAttr(f'{self._name}_controls'))
-        settings = (
-            ('radius', self.default_specular_radius, (0.001, 10)),
-            ('depth_ratio', self.default_specular_depth_ratio, (-10, 10)),
-            ('vertical_offset', self.default_specular_voffset, (-10, 10)),
-            ('horizontal_offset', self.default_specular_hoffset, (-10, 10)),
-        )
-        attributes = []
-        for label, default_value, (min_value, max_value) in settings:
-            model_attr = DoubleAttr(f'{self._name}_{label}', dv=default_value,
-                                    min_value=min_value, max_value=max_value)
-            attributes.append(self.add_attribute(model_attr))
+        raise DeprecationWarning(
+            'Please use EyeSpecularLimbInit.create_control_attributes() '
+            'method from now on.')
+        # # create control attribute
+        # self.add_attribute(SeparatorAttr(f'{self._name}_controls'))
+        # settings = (
+        #     ('radius', self.default_specular_radius, (0.001, 10)),
+        #     ('depth_ratio', self.default_specular_depth_ratio, (-10, 10)),
+        #     ('vertical_offset', self.default_specular_voffset, (-10, 10)),
+        #     ('horizontal_offset', self.default_specular_hoffset, (-10, 10)),
+        # )
+        # attributes = []
+        # for label, default_value, (min_value, max_value) in settings:
+        #     model_attr = DoubleAttr(f'{self._name}_{label}', dv=default_value,
+        #                             min_value=min_value, max_value=max_value)
+        #     attributes.append(self.add_attribute(model_attr))
 
     def _create_system_attributes(self):
         specular_depth_attr = add_attr(self.system_grp, 'double',

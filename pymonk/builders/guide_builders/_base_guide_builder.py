@@ -1,31 +1,28 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
-from smks_core.maya.rigging.curve_tools import add_shape_scale_factor_attribute
 
 from smks_core.maya.axes import show_local_axes
-
 from smks_core.maya.display import set_color
-
-from smks_core.maya.rigging import DEFAULT_TRANSFORM_TYPE
-from smks_core.maya.rigging import create
-
-from smks_core.pymonk.builders.guide_builders._abstract_guide_builder \
-    import _AbstractGuideBuilder
-from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
-    AttributesEnum as Ae)
-from smks_core.pymonk.exceptions import (MirrorPymelLimbError,
-                                         NoGuidesError,
-                                         GuidesMismatchError,
-                                         TipGuideError,
-                                         UpGuideError)
-
-from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.maya.rigging.shapes_lib import ShapePresets
 from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.rigging.curve_tools import add_shape_scale_factor_attribute
+
+from smks_core.maya.rigging import create
+from smks_core.maya.rigging import DEFAULT_TRANSFORM_TYPE
+from smks_core.maya.rigging.shapes_lib import ShapePresets
 from smks_core.maya.xforms import (check_item_matrix,
                                    get_local_normalized_vector,
                                    get_distance_between_items, )
+
+from smks_core.pymonk.builders.guide_builders._abstract_guide_builder import (
+    _AbstractGuideBuilder)
+from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum as Ae)
+from smks_core.pymonk.exceptions import (MirrorPymelLimbError, NoGuidesError,
+                                         GuidesMismatchError, TipGuideError,
+                                         UpGuideError)
+
+from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 
 class _BaseGuideBuilder(_AbstractGuideBuilder):
@@ -44,6 +41,19 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
     @property
     def guides_memory(self):
         return self.get_elements(Ae.GUIDES_MEMORY)
+
+    @property
+    def shape_preset(self):
+        return PymonkEnum.DEFAULT_FK_CONTROLLER
+
+    @property
+    def parent_guide_joints(self):
+        return self.parent.guide_joints
+
+    @property
+    def parent_last_guide_joint(self):
+        parent_last_guide_joint = self.parent_guide_joints[-1]
+        return parent_last_guide_joint
 
     def _get_default_split_position(self, i, splits_amount):
         """
@@ -78,19 +88,6 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
             return pm.xform(guide_memory, q=True, ws=True, t=True)
         else:
             return self._get_default_split_position(i, splits_amount)
-
-    @property
-    def shape_preset(self):
-        return PymonkEnum.DEFAULT_FK_CONTROLLER
-
-    @property
-    def parent_guide_joints(self):
-        return self.parent.guide_joints
-
-    @property
-    def parent_last_guide_joint(self):
-        parent_last_guide_joint = self.parent_guide_joints[-1]
-        return parent_last_guide_joint
 
     def _get_parent_limb_guide_joint(self):
         """
@@ -204,11 +201,11 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
         constraints = set(pm.listConnections(s=True, d=False,
                                              type='constraint'))
 
-        source_connections = set(
-            pm.listConnections(constraints, s=True, d=False, type='transform'))
+        source_connections = set(pm.listConnections(constraints, s=True,
+                                                    d=False, type='transform'))
         LOGGER.info(f'source_connections: {source_connections}')
-        dest_connections = set(
-            pm.listConnections(constraints, s=False, d=True, type='transform'))
+        dest_connections = set(pm.listConnections(constraints, s=False,
+                                                  d=True, type='transform'))
         LOGGER.info(f'dest_connections: {dest_connections}')
         transform = source_connections.difference(dest_connections)
         LOGGER.info(f'transform: {transform}')

@@ -1,16 +1,23 @@
-from smks_core.logging import LOGGER
 from smks_core.maya.rigging.create.shape import create_axes_locator_shape
+
+from smks_core.pymonk.builders.limb_initializers._eye_core_limb_init import (
+    EyeCoreLimbInit)
+from smks_core.pymonk.builders.limb_initializers._eye_cornea_limb_init import (
+    EyeCorneaLimbInit)
+from smks_core.pymonk.builders.limb_initializers._eye_eyeball_limb_init import (
+    EyeEyeballLimbInit)
+from smks_core.pymonk.builders.limb_initializers._eye_iris_limb_init import (
+    EyeIrisLimbInit)
+from smks_core.pymonk.builders.limb_initializers._eye_pupil_limb_init import (
+    EyePupilLimbInit)
+from smks_core.pymonk.builders.limb_initializers._eye_specular_limb_init import(
+    EyeSpecularLimbInit)
 
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum)
-from smks_core.pymonk.builders.limb_initializers._abstract_limb_initializer import _AbstractLimbInitializer
-from smks_core.pymonk.builders.eye.sub_builders.core_eye_builder import CoreEyeBuilder
-from smks_core.pymonk.builders.eye.sub_builders.cornea_builder import CorneaBuilder
-from smks_core.pymonk.builders.eye.sub_builders.eyeball_builder import EyeballBuilder
-from smks_core.pymonk.builders.eye.sub_builders.iris_builder import IrisBuilder
-from smks_core.pymonk.builders.eye.sub_builders.pupil_builder import PupilBuilder
-from smks_core.pymonk.builders.eye.sub_builders.specular_builder import (
-    SpecularBuilder)
+from smks_core.pymonk.builders.limb_initializers._abstract_limb_initializer\
+    import _AbstractLimbInitializer
+
 
 
 class EyeLimbInitializer(_AbstractLimbInitializer):
@@ -30,15 +37,15 @@ class EyeLimbInitializer(_AbstractLimbInitializer):
         #     AttributesEnum.DEFINITION, attributeType='short',
         #     hasMinValue=True, minValue=1, dv=definition)
 
-    @property
-    def buildable_parts(self):
-        """
-        buildable parts
-
-        :return: every part than can be built including core
-        :rtype: list
-        """
-        return [part for part in self.parts if self.build_filter.get(part)]
+    # @property
+    # def buildable_parts(self):
+    #     """
+    #     buildable parts
+    #
+    #     :return: every part than can be built including core
+    #     :rtype: list
+    #     """
+    #     return [part for part in self.parts if self.build_filter.get(part)]
 
     def __init__(self, model, limb_settings):
         super().__init__(model, limb_settings)
@@ -46,31 +53,42 @@ class EyeLimbInitializer(_AbstractLimbInitializer):
         self._set_eye_shape()
         self._set_definition(limb_settings.definition)
 
-        self.core = CoreEyeBuilder(self, model, limb_settings)
-        self.cornea = CorneaBuilder(self, model, limb_settings)
-        self.eyeball = EyeballBuilder(self, model, limb_settings)
-        self.iris = IrisBuilder(self, model, limb_settings)
-        self.pupil = PupilBuilder(self, model, limb_settings)
-        self.specular = SpecularBuilder(self, model, limb_settings)
+        parts = (EyeCoreLimbInit,
+                 EyeCorneaLimbInit,
+                 EyeEyeballLimbInit,
+                 EyeIrisLimbInit,
+                 EyePupilLimbInit,
+                 EyeSpecularLimbInit)
 
-        self.parts = (self.core,
-                      self.cornea,
-                      self.eyeball,
-                      self.iris,
-                      self.pupil,
-                      self.specular,
-                      # self.eyelid,
-                      )
-
-        self.build_filter = {self.core: True,
-                             self.cornea: True,
-                             self.eyeball: True,
-                             self.iris: True,
-                             self.pupil: True,
-                             self.specular: True,
-                             #self.eyelid: True,
-                            }
-
-        for part in self.buildable_parts:
-            LOGGER.debug(f'Creating control attribute for part {part}')
+        for part_class in parts:
+            part = part_class(model, limb_settings)
             part.create_control_attributes()
+
+        # self.core = CoreEyeBuilder(self, model, limb_settings)
+        # self.cornea = CorneaBuilder(self, model, limb_settings)
+        # self.eyeball = EyeballBuilder(self, model, limb_settings)
+        # self.iris = IrisBuilder(self, model, limb_settings)
+        # self.pupil = PupilBuilder(self, model, limb_settings)
+        # self.specular = SpecularBuilder(self, model, limb_settings)
+        #
+        # self.parts = (self.core,
+        #               self.cornea,
+        #               self.eyeball,
+        #               self.iris,
+        #               self.pupil,
+        #               self.specular,
+        #               # self.eyelid,
+        #               )
+        #
+        # self.build_filter = {self.core: True,
+        #                      self.cornea: True,
+        #                      self.eyeball: True,
+        #                      self.iris: True,
+        #                      self.pupil: True,
+        #                      self.specular: True,
+        #                      #self.eyelid: True,
+        #                     }
+        #
+        # for part in self.buildable_parts:
+        #     LOGGER.debug(f'Creating control attribute for part {part}')
+        #     part.create_control_attributes()

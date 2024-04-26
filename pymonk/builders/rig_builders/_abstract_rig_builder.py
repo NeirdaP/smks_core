@@ -30,7 +30,7 @@ class _AbstractRigBuilder(AbstractBuilder):
 
     all_anim_set = item_root_limb_property(Ae.ALL_ANIM_SET, None)
     limb_anim_set = item_limb_property(Ae.LIMB_ANIM_SET, None)
-    system_grp = item_limb_property(Ae.SYSTEM_GRP, None)
+
 
     @property
     def controller_sets(self):

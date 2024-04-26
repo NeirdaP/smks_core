@@ -1,0 +1,59 @@
+import pprint
+
+from smks_core.logging import LOGGER
+from smks_core.maya.decorators import undoable
+from smks_core.pipe.config import DataTypesExtensions
+from smks_core.pipe.file_paths import get_incremented_file_path
+from smks_core.pymonk.controller._pymonk_sub_controllers_manager import (
+    _PymonkSubControllersManager)
+from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
+from smks_core.python.json_tools import write_json_file
+
+
+class _PymonkAssetController(_PymonkSubControllersManager):
+    _CHILDREN_KEY = PymonkEnum.CHILDREN_KEY
+
+    def __init__(self):
+        super().__init__()
+
+    @undoable
+    def reparent_limb(self, limb, parent_limb):
+        """
+        parent given limb to new given parent_limb
+        :param limb: limb to parent
+        :type limb: PymelLimb
+        :param parent_limb: new parent of limb
+        :type parent_limb: PymelLimb
+        """
+        limb.set_parent(parent_limb)
+
+    def export_asset_structure(self, auto=False,
+                               ext=DataTypesExtensions.ASSET_STRUCTURE) -> None:
+        """Export asset structure"""
+        directory = self.pipe_controller.get_asset_structure_data_directory()
+        if auto:
+            file_path = get_incremented_file_path(directory, ext)
+        else:
+            file_path = self.maya_controller.get_user_file_path(False,
+                                                                directory)
+        LOGGER.info(f'file_path: {file_path}')
+        data = self.asset.get_structure_dict(config=True)
+        write_json_file(data, file_path)
+
+    def export_preset_from_asset_structure(self):
+        """
+        Export a new preset from current asset structure.
+        """
+        directory = self.pipe_controller.get_asset_structure_data_file_path()
+        # user_file_path = self._get_asset_structure_export_file_path(load=False)
+        user_file_path = self.maya_controller.get_user_file_path(False,
+                                                                 directory)
+        LOGGER.info(f'user_file_path: {user_file_path}')
+        write_json_file(self.asset.get_structure_dict(config=False),
+                        user_file_path)
+
+    def print_asset_structure(self):
+        """
+        Print asset structure dict
+        """
+        pprint.pprint(self.asset.get_structure_dict(config=True))

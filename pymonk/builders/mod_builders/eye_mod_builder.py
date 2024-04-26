@@ -5,11 +5,9 @@ from smks_core.pymonk.builders.eye.abstract_eye_builder import (
     AbstractEyeBuilder)
 
 from smks_core.maya.uvs import layout_uvs
-from smks_core.pymonk.builders.eye.sub_builders.core_eye_builder import CoreEyeBuilder
 
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
-from smks_core.pymonk.exceptions import ExistingModError
 
 
 class EyeModBuilder(AbstractEyeBuilder):
@@ -24,23 +22,23 @@ class EyeModBuilder(AbstractEyeBuilder):
 
     @property
     def cornea(self):
-        return 'CorneaBuilder'
+        return 'EyeCorneaModBuilder'
 
     @property
     def eyeball(self):
-        return 'EyeballBuilder'
+        return 'EyeEyeballModBuilder'
 
     @property
     def iris(self):
-        return 'IrisBuilder'
+        return 'EyeIrisModBuilder'
 
     @property
     def pupil(self):
-        return 'PupilBuilder'
+        return 'EyePupilModBuilder'
 
     @property
     def specular(self):
-        return 'SpecularBuilder'
+        return 'EyeSpecularModBuilder'
 
     # @property
     # def builders(self):

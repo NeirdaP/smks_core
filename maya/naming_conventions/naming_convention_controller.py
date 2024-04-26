@@ -1,5 +1,3 @@
-from six import string_types
-
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 from smks_core.maya.naming_conventions import get_convention
 from smks_core.maya.naming_conventions import get_convention_index
@@ -9,9 +7,37 @@ from smks_core.python.properties import model_property
 
 class NamingConventionController(object):
     """
-    Generic controller with:
-     - naming convention selection
-     - side selection
+    A controller class for managing naming conventions in Autodesk Maya.
+    This class provides functionality for selecting a naming convention
+    and a side (e.g., left or right).
+
+    Attributes:
+    - model: The model associated with this controller, provided at
+    initialization.
+
+    Properties:
+    - model: Returns the model associated with the controller.
+    - ui_naming_convention_name: Property to get or set the current naming
+    convention's name.
+    - ui_side: Property to get or set the selected side
+    (e.g., left, right, etc.).
+    - ui_naming_convention: Returns the naming convention instance based on the
+    current naming convention name.
+    - naming_convention_index: Returns the index of the current naming
+    convention.
+
+    Methods:
+    - set_naming_convention_name(naming_convention_name): Sets a new naming
+    convention name.
+      - Parameters:
+        - naming_convention_name (str): The name of a registered naming
+        convention.
+      - Raises:
+        - TypeError: If the given naming convention name is not a string.
+
+    This class provides a simple interface for managing naming conventions
+    and includes utility methods for updating the naming convention name
+    and retrieving the corresponding instance and index.
     """
     def __init__(self, model):
         super().__init__()
@@ -36,7 +62,7 @@ class NamingConventionController(object):
         :raise TypeError: if given naming_convention_name is not in string_types
         :rtype:
         """
-        if not isinstance(naming_convention_name, string_types):
+        if not isinstance(naming_convention_name, str):
             raise TypeError(f'Expected a naming_convention_name, got '
                             f'{type(naming_convention_name)}')
         self.ui_naming_convention_name = naming_convention_name

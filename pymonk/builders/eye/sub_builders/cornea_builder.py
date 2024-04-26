@@ -57,6 +57,9 @@ class CorneaBuilder(_EyePartsBuilder):
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
     def create_control_attributes(self):
+        raise DeprecationWarning(
+            'Please use EyeCorneaLimbInit.create_control_attributes() '
+            'method from now on.')
         pass
 
     def create_msh(self):

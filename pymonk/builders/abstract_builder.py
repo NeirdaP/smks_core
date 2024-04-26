@@ -1,6 +1,7 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
+from smks_core.maya.attributes.duplicate import duplicate_attribute
 
 from smks_core.maya.attributes.lock import lock_attributes
 from smks_core.maya.axes import get_axis_from_vector
@@ -26,8 +27,8 @@ from smks_core.pymonk.limbs.maya_limbs.model.model_attribute import (
     ModelAttribute)
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import(
     unlock_model)
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import(
-    item_root_limb_property)
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import (
+    item_root_limb_property, item_limb_property, )
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 
@@ -96,6 +97,7 @@ class AbstractBuilder(MayaLimbModelManager):
         self.name_args = {'core_name': self.label, 'side': self.side}
 
     # protected elements
+    system_grp = item_limb_property(Ae.SYSTEM_GRP, None)
     global_rig_root_grp = item_root_limb_property(Ae.RIG_ROOT_GRP, None)
     global_limbs_grp = item_root_limb_property(Ae.LIMBS_GRP, None)
     # global guide groups
@@ -1117,3 +1119,62 @@ class AbstractBuilder(MayaLimbModelManager):
     def show_items(cls, items):
         for item in items:
             cls.show_item(item)
+
+    def _get_dv(self, operation):
+        if operation.startswith('+'):
+            return 0
+        elif operation.startswith('*'):
+            factor = self._get_operation_value(operation)
+            if factor:
+                return 1/factor
+            return 1
+        else:
+            raise NodeOperationError(f'Expected + or * as an operator, got '
+                                     f'{operation[0]}')
+
+    @staticmethod
+    def _get_has_min_value(operation):
+        if operation.startswith('+'):
+            return False
+        elif operation.startswith('*'):
+            return True
+        else:
+            raise NodeOperationError(f'Expected + or * as an operator, got '
+                                     f'{operation[0]}')
+
+    def _add_clone_attrs(self, pymel_limb_attr, operation='+'):
+        """
+        Duplicate given pymel_limb_attr both onto self.anim_offset_grp and
+        self.system_grp.
+        original pymel_limb_attr and anim_offset_attr's values are then
+        connected to an addDoubleLinear node to sum up their values and then
+        connected into the system_grp_attr
+        :param pymel_limb_attr: PymelLimb attribute to clone and connect.
+        :type pymel_limb_attr: pm.Attribute
+        :param operation: add or mult depending on the desired operation.
+        :type operation: str
+        :return: system_grp_attr
+        :rtype: pm.Attribute
+        """
+        ind = Indent(0)
+        LOGGER.info(f'{ind.nt(1)}pymel_limb_attr: {pymel_limb_attr}')
+        ln = pymel_limb_attr.attrName()
+
+        dv = self._get_dv(operation)
+        kwargs_override = {'hasMinValue': self._get_has_min_value(operation),
+                           'hasMaxValue': False, 'dv': dv}
+
+        anim_offset_attr = duplicate_attribute(pymel_limb_attr,
+                                               self.anim_offset_grp, prefix='',
+                                               kwargs_override=kwargs_override)
+        anim_offset_attr.set(dv)
+        system_grp_attr = duplicate_attribute(pymel_limb_attr, self.system_grp,
+                                              prefix='')
+        LOGGER.info(f'{ind.nt(1)}anim_offset_attr: {anim_offset_attr}')
+        LOGGER.info(f'{ind.nt(1)}system_grp_attr: {system_grp_attr}')
+
+        output_attr = self._operate_two_attributes(pymel_limb_attr,
+                                                   anim_offset_attr, ln,
+                                                   operation=operation)
+        pm.connectAttr(output_attr, system_grp_attr)
+        return system_grp_attr

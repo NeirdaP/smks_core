@@ -1,7 +1,7 @@
 import pymel.core as pm
-# import maya.cmds
 
 from smks_core.logging import LOGGER, SPACE
+from smks_core.maya.attributes.attribute_types import MayaAttributeTypes
 
 from smks_core.maya.decorators import undoable
 from smks_core.maya.attributes.add import add_attr
@@ -10,10 +10,27 @@ AXES = ('X', 'Y', 'Z')
 COLORS = ('R', 'G', 'B')
 
 
+def get_switch_attr(name_particles: list, master_item, attr_name: str,
+                    attr_type=MayaAttributeTypes.ENUM, dv=0):
+    """Add either an enum or a short attribute to given master item."""
+    args = (master_item, attr_type, attr_name)
+    kwargs = {'dv': dv}
+    if attr_type==MayaAttributeTypes.ENUM:
+        str_name_particles = [_.nodeName() for _ in name_particles]
+        kwargs['en'] = ':'.join(str_name_particles)
+    elif attr_type==MayaAttributeTypes.SHORT:
+        kwargs['min_value'] = 0
+        kwargs['max_value'] = len(name_particles) - 1
+    else:
+        raise TypeError(f'Unexpected attr_type: {attr_type}.')
+    switch_attr = add_attr(*args, **kwargs)
+    return switch_attr
+
+
 @undoable
 def create_switch_attribute(master_item, attr_name, inputs,
-                            add_output_attr=True,
-                            cascade=False, labels=None):
+                            add_switch_attr=True, cascade=False, labels=None,
+                            dv=0):
 
     # check master_item input *********************************************
     master_item_msg = f"Given master item '{master_item}' doesn't exist."
@@ -29,6 +46,11 @@ def create_switch_attribute(master_item, attr_name, inputs,
     if len(inputs) < 2:
         LOGGER.error(msg)
         raise RuntimeError(msg)
+
+    for _input in inputs:
+        assert isinstance(_input, pm.Attribute), ('Expected pm.Attribute, '
+                                                  f'got: {_input} of type ('
+                                                  f'{type(_input)}).')
 
     # check attr_name input ***********************************************
     if not attr_name:
@@ -55,17 +77,17 @@ def create_switch_attribute(master_item, attr_name, inputs,
     else:
         name_particles = list(inputs)
 
-    # Create switch_attr
-    en = ':'.join(name_particles)
-    switch_attr = add_attr(master_item, 'enum', f'{attr_name}_switch', en=en,
-                           dv=None)
-    LOGGER.debug(f'Created switch_attr: {switch_attr}')
+    LOGGER.info(f'name_particles: {name_particles}')
 
-    output_attr = None
-    if add_output_attr:
-        # Create output attr
-        output_attr = add_attr(master_item, 'double', f'{attr_name}_output')
-        LOGGER.debug(f'Created output_attr: {output_attr}')
+    index_attr = get_switch_attr(name_particles, master_item,
+                                 f'{attr_name}_index',
+                                  attr_type=MayaAttributeTypes.SHORT, dv=dv)
+
+    switch_attr = None
+    if add_switch_attr:
+        switch_attr = get_switch_attr(name_particles, master_item,
+                                      f'{attr_name}_switch',
+                                      attr_type=MayaAttributeTypes.ENUM, dv=dv)
 
     cnds = []
     index = 0
@@ -79,26 +101,20 @@ def create_switch_attribute(master_item, attr_name, inputs,
         LOGGER.debug(f'{SPACE * 2}input_name: {input_name}')
 
         # Define condition node name
-        cnd_name = '_'.join(
-            (short_master_name, attr_name, 'switch', name_particle, 'cnd'))
+        cnd_name = f'{short_master_name}_{attr_name}_switch_{name_particle}_cnd'
 
         # Create condition node
         cnd = pm.createNode('condition', n=cnd_name)
         LOGGER.debug(f'{SPACE * 2}cnd: {cnd}')
 
         # Condition settings
-        # attributes.connect_attribute(switch_attr, '.'.join((cnd, 'firstTerm')))
-        pm.connectAttr(switch_attr, cnd.firstTerm)
-        # pm.setAttr('.'.join((cnd, 'secondTerm')), index)
+        pm.connectAttr(index_attr, cnd.firstTerm)
         cnd.secondTerm.set(index)
 
         # Connect condition nodes together in cascade
-
-        # attributes.connect_attribute('.'.join((cnd, 'outColorR')), input_name)
         LOGGER.info(f'cnd.outColorR: {cnd.outColorR}')
         LOGGER.info(f'input_name: {input_name}')
-        pm.connectAttr(cnd.outColorR, input_name)
-        # pm.setAttr('{}.colorIfTrue'.format(cnd), 1, 1, 1)
+        cnd.outColorR.connect(input_name)
         cnd.colorIfTrue.set([1, 1, 1])
 
         if not index:
@@ -107,26 +123,17 @@ def create_switch_attribute(master_item, attr_name, inputs,
             cnd.colorIfFalse.set([0, 0, 0])
         else:
             if cascade:
-                # Connect condition nodes together in cascade
-                # attributes.connect_attribute(
-                #     '.'.join((cnds[-1], 'outColor')),
-                #     '.'.join((cnd, 'colorIfFalse')))
                 pm.connectAttr(cnds[-1].outColor, cnd.colorIfFalse)
             else:
-                # pm.setAttr('{}.colorIfFalse'.format(cnd), 0, 0, 0)
                 cnd.colorIfFalse.set([0, 0, 0])
 
         cnds.append(cnd)
         index += 1
 
-    # Use last condition node's outColor as function output
-    # attributes.connect_attribute(
-    #     '.'.join((cnds[-1], 'outColorR')), output_attr)
+    if switch_attr:
+        switch_attr.connect(index_attr)
 
-    if output_attr:
-        pm.connectAttr(cnds[-1].outColorR, output_attr)
-
-    return switch_attr, output_attr
+    return switch_attr, index_attr
 
 
 def create_unswitch_attribute(master_item, attr_name, input_name, labels=None):
@@ -159,8 +166,8 @@ def create_unswitch_attribute(master_item, attr_name, input_name, labels=None):
     # Core Script *************************************************************
     # Use label if exists
     if not labels:
-        labels_msg = ('Please provide labels for each desired output '
-                      f'attribute. {len(labels)}')
+        labels_msg = ('Please provide labels for each desired output attribute.'
+                      f' {len(labels)}')
         LOGGER.error(labels_msg)
         raise RuntimeError(labels_msg)
 
@@ -205,8 +212,8 @@ def create_unswitch_attribute(master_item, attr_name, input_name, labels=None):
         index += 1
 
     # Create output attr
-    output_attrs = add_attr(master_item, 'double3', f'{attr_name}_output',
-                            children=AXES)
+    output_attrs = add_attr(master_item, 'double3',
+                            f'{attr_name}_output', children=AXES)
     sub_attrs = list(output_attrs[1:])
     for attr, color in zip(sub_attrs, COLORS):
         pm.connectAttr(f'{cnds[-1]}.outColor{color}', attr)

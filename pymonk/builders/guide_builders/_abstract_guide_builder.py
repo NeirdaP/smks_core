@@ -4,12 +4,9 @@ from abc import abstractmethod
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+
 from smks_core.maya.naming_conventions.rigging_node_types import RiggingNodeTypes
 from smks_core.maya.node_types import NodeTypes
-from smks_core.pymonk.enums.guides_enum import GuideTypes
-
-from smks_core.python.math_tools import is_close
-
 from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.display import get_rgb_code_from_name
 from smks_core.maya.display import set_color
@@ -22,15 +19,18 @@ from smks_core.maya.xforms import get_end_position
 from smks_core.maya.rigging import create
 from smks_core.maya.rigging.script_curve import get_curve_dict_from_transforms
 
-from smks_core.pymonk.builders.abstract_builder import\
-    AbstractBuilder
-from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.builders.abstract_builder import AbstractBuilder
+from smks_core.pymonk.enums.guides_enum import GuideTypes
 from smks_core.pymonk.exceptions import (
     ExistingGuidesError, FollowerError, TipGuideError, UpGuideError,
     BaseGuideError, MissingPymelLimbAttributeError, MissingGuideParentError,
     SegmentsError, PymelLimbMultiAttributeError, )
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import (item_limb_property, item_root_limb_property, )
+from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum as Ae)
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import(
+    item_limb_property, item_root_limb_property, )
+
+from smks_core.python.math_tools import is_close
 
 
 class _AbstractGuideBuilder(AbstractBuilder):

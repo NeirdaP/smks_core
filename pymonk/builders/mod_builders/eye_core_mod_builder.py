@@ -1,16 +1,17 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+
 from smks_core.maya.xforms import matrix_constraint
 
-from smks_core.pymonk.builders.mod_builders._base_mod_builder import (
-    _BaseModBuilder)
+from smks_core.pymonk.builders.mod_builders._abstract_eye_mod_builder import \
+    _AbstractEyeModBuilder
 from smks_core.pymonk.exceptions import ExistingModError
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 
 
-class EyeCoreModBuilder(_BaseModBuilder):
+class EyeCoreModBuilder(_AbstractEyeModBuilder):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._DELETE_ATTRIBUTES = {Ae.SYSTEM_NODES, Ae.GLOBAL_GROUPS}

@@ -1,0 +1,132 @@
+from smks_core.logging import LOGGER
+from smks_core.maya.decorators import undoable
+from smks_core.pipe.config import DataTypesExtensions
+from smks_core.pipe.file_paths import get_incremented_file_path
+from smks_core.pymonk.controller._pymonk_asset_controller import \
+    _PymonkAssetController
+from smks_core.pymonk.exceptions import NoGuidesError
+from smks_core.python.json_tools import (get_ordered_dict_from_file,
+                                         write_json_file, )
+
+
+class _PymonkGuidesController(_PymonkAssetController):
+    def __init__(self):
+        super().__init__()
+
+    @property
+    def constraint_msh_grp(self):
+        return False
+
+    @undoable
+    def import_guides_placement(self):
+        """
+        Import guides placement
+        """
+        directory = self.pipe_controller.get_guides_matrix_data_file_path()
+        user_file_path = self.maya_controller.get_user_file_path(True,
+                                                                 directory)
+        LOGGER.info(f'user_file_path: {user_file_path}')
+        guides_matrix_dict = get_ordered_dict_from_file(user_file_path)
+
+        try:
+            self.asset.set_guides_matrix(guides_matrix_dict, recursive=True)
+        except NoGuidesError as e:
+            raise NoGuidesError(f'{str(e)}.\nPlease build all guides before '
+                                f'importing guides placement data.')
+        self.message('Guides placements have been successfully imported.')
+
+    @undoable
+    def lock_selected_guides(self):
+        """
+        Lock selected guides
+        """
+        selected_guides = self.maya_controller.selected_guides
+        LOGGER.info(f'Locking {len(selected_guides)} selected guides...')
+        for guide in selected_guides:
+            self.asset.guide_builder.lock_guide(guide)
+
+    @undoable
+    def unlock_selected_guides(self):
+        """
+        Unlock selected guides
+        """
+        selected_guides = self.maya_controller.selected_guides
+        selected_guide_locks = self.maya_controller.selected_guide_locks
+        selected_guides.extend(self.maya_controller.get_guides_from_locks(
+            selected_guide_locks))
+        selected_guides = set(selected_guides)
+        LOGGER.info(f'Unlocking {len(selected_guides)} selected guides...')
+        for guide in selected_guides:
+            self.asset.guide_builder.unlock_guide(guide)
+
+    def export_guides_matrix(self, auto: bool=False,
+                             ext: str=DataTypesExtensions.GUIDES) -> None:
+        """Export guides position"""
+        directory = self.pipe_controller.get_guides_matrix_data_directory()
+        if auto:
+            file_path = get_incremented_file_path(directory, ext)
+        else:
+            file_path = self.maya_controller.get_user_file_path(False,
+                                                                directory)
+        LOGGER.info(f'file_path: {file_path}')
+        data = self.asset.get_guides_matrix(recursive=True)
+        write_json_file(data, file_path)
+
+    def export_anim_shapes(self, auto: bool=False,
+                           ext: str=DataTypesExtensions.GUIDES) -> None:
+        """
+        Export guide_joints shape data into a json file
+        Args:
+            auto: if set to True, define an incremented file_path and export
+            the custom anim shapes as a json file to this location.
+            ext: file extension
+
+        Returns: None
+        """
+        directory = self.pipe_controller.get_anim_shapes_data_directory()
+        if auto:
+            file_path = get_incremented_file_path(directory, ext)
+        else:
+            file_path = self.maya_controller.get_user_file_path(False,
+                                                                directory)
+        LOGGER.info(f'file_path: {file_path}')
+        shape_data = self.asset.get_guide_joints_shape_data(recursive=True)
+        if shape_data:
+            write_json_file(shape_data, file_path)
+            return
+        LOGGER.info(f'No shape_data to write for {self.asset}. File writing '
+                    f'aborted.')
+
+    @undoable
+    def import_anim_shapes(self):
+        """
+        Import shape data from a json file.
+        """
+        directory = self.pipe_controller.get_anim_shapes_data_file_path()
+        user_file_path = self.maya_controller.get_user_file_path(True,
+                                                                 directory)
+        LOGGER.info(f'user_file_path: {user_file_path}')
+        shape_data_dict = get_ordered_dict_from_file(user_file_path)
+
+        try:
+            self.asset.set_guide_joints_shape_data(shape_data_dict,
+                                                   recursive=True)
+        except NoGuidesError as e:
+            raise NoGuidesError(f'{str(e)}.\nPlease build all guides before '
+                                f'importing guide joints shape data.')
+        self.message('Guides joints shapes have been successfully updated.')
+
+    @staticmethod
+    @undoable
+    def delete_limb_guides(limb):
+        limb.delete_guides()
+
+    @undoable
+    def delete_asset_guides(self):
+        """
+        Delete all asset guides
+        """
+        self.asset.delete_all_guides()
+        message = 'Delete asset guides complete'
+        LOGGER.info(message)
+        return message

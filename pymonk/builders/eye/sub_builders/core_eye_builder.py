@@ -12,12 +12,9 @@ from smks_core.maya.rigging.blendshape_tools import add_output_blendshape
 from smks_core.maya.shaders import assign_lambert
 from smks_core.maya.shapes import MayaShapes
 
-from smks_core.maya.xforms import (matrix_constraint, )
-
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import (
-    SeparatorAttr)
+
 from smks_core.pymonk.builders.eye.abstract_eye_builder import (
     AbstractEyeBuilder)
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import(
@@ -65,13 +62,13 @@ class CoreEyeBuilder(AbstractEyeBuilder):
     def system_msh(self, system_msh):
         self._system_msh = system_msh
 
-    @property
-    def eye_radius_attr(self):
-        return self.get_attribute(Ae.EYE_RADIUS)
+    # @property
+    # def eye_radius_attr(self):
+    #     return self.get_attribute(Ae.EYE_RADIUS)
 
-    @property
-    def eye_radius(self):
-        return self.get_attribute_value(Ae.EYE_RADIUS)
+    # @property
+    # def eye_radius(self):
+    #     return self.get_attribute_value(Ae.EYE_RADIUS)
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -86,89 +83,20 @@ class CoreEyeBuilder(AbstractEyeBuilder):
     #         pm.parent(self.anim_grp, self.root.get_anims()[-1])
 
 
-
-
-    def _get_dv(self, operation):
-        if operation.startswith('+'):
-            return 0
-        elif operation.startswith('*'):
-            factor = self._get_operation_value(operation)
-            if factor:
-                return 1/factor
-            return 1
-        else:
-            raise NodeOperationError(f'Expected + or * as an operator, got '
-                                     f'{operation[0]}')
-
-    @staticmethod
-    def _get_has_min_value(operation):
-        if operation.startswith('+'):
-            return False
-        elif operation.startswith('*'):
-            return True
-        else:
-            raise NodeOperationError(f'Expected + or * as an operator, got '
-                                     f'{operation[0]}')
-
-    def _add_clone_attrs(self, pymel_limb_attr, operation='+'):
-        """
-        Duplicate given pymel_limb_attr both onto self.anim_offset_grp and
-        self.system_grp.
-        original pymel_limb_attr and anim_offset_attr's values are then
-        connected to an addDoubleLinear node to sum up their values and then
-        connected into the system_grp_attr
-        :param pymel_limb_attr: PymelLimb attribute to clone and connect.
-        :type pymel_limb_attr: pm.Attribute
-        :param operation: add or mult depending on the desired operation.
-        :type operation: str
-        :return: system_grp_attr
-        :rtype: pm.Attribute
-        """
-        ind = Indent(0)
-        LOGGER.info(f'{ind.nt(1)}pymel_limb_attr: {pymel_limb_attr}')
-        ln = pymel_limb_attr.attrName()
-
-        dv = self._get_dv(operation)
-        kwargs_override = {'hasMinValue': self._get_has_min_value(operation),
-                           'hasMaxValue': False, 'dv': dv}
-
-        anim_offset_attr = duplicate_attribute(pymel_limb_attr,
-                                               self.anim_offset_grp, prefix='',
-                                               kwargs_override=kwargs_override)
-        anim_offset_attr.set(dv)
-        system_grp_attr = duplicate_attribute(pymel_limb_attr, self.system_grp,
-                                              prefix='')
-        LOGGER.info(f'{ind.nt(1)}anim_offset_attr: {anim_offset_attr}')
-        LOGGER.info(f'{ind.nt(1)}system_grp_attr: {system_grp_attr}')
-
-        output_attr = self._operate_two_attributes(pymel_limb_attr,
-                                                   anim_offset_attr, ln,
-                                                   operation=operation)
-        pm.connectAttr(output_attr, system_grp_attr)
-        return system_grp_attr
-
-    def _check_eye_radius_attr(self, eye_radius_attr):
-        """
-        TODO - Remove later
-        :param eye_radius_attr:
-        :return:
-        """
-        if eye_radius_attr != self.eye_radius_attr:
-            raise AttributeError(
-                f'Expected {eye_radius_attr} as self.pymel_limbs.eye_radius, '
-                f'got {self.eye_radius}')
-
     def create_control_attributes(self):
         """
         Create eye radius and locator size control attributes on eye_loc
         """
-        self.add_attribute(SeparatorAttr('eye_controls'))
-        eye_radius_model_attribute = Ae.EYE_RADIUS
-        eye_radius_model_attribute.dv = self.radius
-        eye_radius_attr = self.add_attribute(eye_radius_model_attribute)
-        self._check_eye_radius_attr(eye_radius_attr)
-        pm.connectAttr(self.radius_attr, self.eye_radius_attr)
-        self.add_attribute(Ae.LOC_SIZE)
+        raise DeprecationWarning(
+            'Please use EyeCoreLimbInit.create_control_attributes() '
+            'method from now on.')
+        # self.add_attribute(SeparatorAttr('eye_controls'))
+        # eye_radius_model_attribute = Ae.EYE_RADIUS
+        # eye_radius_model_attribute.dv = self.radius
+        # eye_radius_attr = self.add_attribute(eye_radius_model_attribute)
+        # self._check_eye_radius_attr(eye_radius_attr)
+        # pm.connectAttr(self.radius_attr, self.eye_radius_attr)
+        # self.add_attribute(Ae.LOC_SIZE)
 
     def _create_render_msh(self):
         self.msh, bs_node = add_output_blendshape(self.system_msh)
