@@ -109,22 +109,6 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         return f'{self.__class__.__name__}({self.model})'
 
     @property
-    def limb_settings(self):
-        if not self._limb_settings:
-            self._init_limb_settings()
-        # if not self._limb_settings:
-        #     raise LimbModelError(f'Please specify settings for {self}.')
-        # return self._limb_settings
-        return self._limb_settings
-
-    @limb_settings.setter
-    def limb_settings(self, limb_settings):
-        assert isinstance(limb_settings, LimbSettings), (
-            f'Expected settings of type LimbSettings, got: {limb_settings} of '
-            f'type {type(limb_settings)}.')
-        self._limb_settings = limb_settings
-
-    @property
     def namespace(self):
         return self.model.namespace()
 

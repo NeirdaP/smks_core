@@ -1,4 +1,5 @@
 from smks_core.logging import LOGGER
+from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
 
 from smks_core.pymonk.limbs.settings.side_limb_settings import \
     SideLimbSettings
@@ -46,7 +47,7 @@ class LimbSettingsManager(object):
         return cls.LIMB_CLASSES
 
     @classmethod
-    def get_from_name(cls, limb_type):
+    def get_from_name(cls, limb_type) -> LimbSettings:
         report = f'got: {limb_type} (type: {type(limb_type)}).'
         assert isinstance(limb_type, str), (f'Expected a limb_Type of type '
                                             f'str, {report}')

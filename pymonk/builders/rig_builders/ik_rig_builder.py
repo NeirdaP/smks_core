@@ -126,7 +126,7 @@ class IkRigBuilder(_BaseRigBuilder):
             return parent_ik_joints[-1]
         return self._get_best_skin_joint_parent()
 
-    def _get_parent_ik_anim_grp(self):
+    def _get_parent_ik_anim_grp(self) -> pm.nt.Transform:
         """
         Recursively return the first ik_anim_grp found from self.pymel_limbs,
         up all of its ancestors.
@@ -134,7 +134,10 @@ class IkRigBuilder(_BaseRigBuilder):
         :rtype: pm.nt.Transform
         """
         parent_ik_anim_grp = self.parent.ik_anim_grp
-        return parent_ik_anim_grp if parent_ik_anim_grp else self.fly_controller
+        if parent_ik_anim_grp:
+            return parent_ik_anim_grp
+        else:
+            return self.root.fk_anims[-1]
 
     def _create_groups(self):
         """
@@ -352,7 +355,7 @@ class IkRigBuilder(_BaseRigBuilder):
         radius = joint.radius.get()
         matrix = pm.xform(joint, q=True, ws=True, matrix=True)
         ik_tip_anim_null = self._create_null('ik_tip',
-                                             parent=self.fly_controller,
+                                             parent=self.last_root_controller,
                                              matrix=matrix)
         self.ik_tip_anim = self._create_ik_anim(
             'ik', shape_preset=ShapePresets.SQUARE, parent=ik_tip_anim_null,

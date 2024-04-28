@@ -1,11 +1,11 @@
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, SPACE
 from smks_core.pipe.skinning import mass_skin_restore
 from smks_core.pymonk.assets._maya_asset_animation_manager import (
     _MayaAssetAnimationManager)
 
 from smks_core.maya.xforms import get_mirror_position
-from smks_core.maya.naming_conventions.naming_convention import \
-    get_mirror_side_name
+from smks_core.maya.naming_conventions.naming_convention import (
+    get_mirror_side_name)
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
@@ -285,6 +285,27 @@ class MayaAsset(_MayaAssetAnimationManager):
         self.root.delete_mod(recursive=True)
         self.root.delete_guides(memory_locs=memory_locs, recursive=True)
         self.root.delete(protected_groups=protected_groups, recursive=True)
+
+    def delete_limbs(self, limbs):
+        """
+        Sort the limb through their global index and then reverts the order
+        to get a deletable list where children are deleted before their
+        parent to minimize the risks of raising an exception.
+        Args:
+            limbs:
+
+        Returns:
+
+        """
+        sorted_limbs = self.sort_limbs(limbs)
+        sorted_limbs.reverse()
+        deleted_limbs = []
+        for limb in sorted_limbs:
+            limb_name = limb.nice_name
+            limb.delete()
+            LOGGER.info(f'{SPACE}Deleted {limb_name}.')
+            deleted_limbs.append(limb_name)
+        LOGGER.info(f'Deleted {len(deleted_limbs)} limbs.')
 
     def add_msh_grp_content(self, transforms):
         import pymel.core as pm

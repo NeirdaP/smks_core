@@ -74,15 +74,15 @@ class RootRigBuilder(_BaseRigBuilder):
         self.connect_multi_element(all_anim_set, Ae.SYSTEM_NODES)
         self.all_anim_set = all_anim_set
 
-    def _add_fly_to_gpu_controller_set(self):
+    def _add_last_root_anim_to_gpu_controller_set(self):
         selection = pm.ls(sl=True)
-        pm.select(self.fly_controller, r=True)
+        pm.select(self.last_root_controller, r=True)
         add_selected_to_gpu_controller_set()
         pm.select(selection, r=True)
 
     def actorize_msh_grp(self):
-        self._matrix_constraint(self.fly_controller, [self.global_msh_grp,],
-                                mo=True)
+        self._matrix_constraint(self.last_root_controller,
+                                [self.global_msh_grp,], mo=True)
 
     def unactorize_msh_grp(self):
         """
@@ -112,7 +112,7 @@ class RootRigBuilder(_BaseRigBuilder):
         self._set_anim_display_mode()
         self._create_or_update_limb_anim_set()
         try:
-            self._add_fly_to_gpu_controller_set()
+            self._add_last_root_anim_to_gpu_controller_set()
         except Exception as e:
             LOGGER.warning(str(e))
         self._post_build()

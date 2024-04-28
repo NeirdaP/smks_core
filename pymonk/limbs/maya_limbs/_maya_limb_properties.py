@@ -6,17 +6,20 @@ from smks_core.logging import LOGGER
 
 from smks_core.maya.naming_conventions import get_convention
 
-from smks_core.maya.naming_conventions.naming_convention import SupaSides
+from smks_core.maya.naming_conventions.naming_convention import (
+    SupaSides, NamingConvention, )
 
-from smks_core.pymonk.limbs.maya_limbs._maya_limb_connection_manager \
-    import _MayaLimbConnectionManager
+from smks_core.pymonk.limbs.maya_limbs._maya_limb_connection_manager import (
+    _MayaLimbConnectionManager)
+from smks_core.pymonk.limbs.maya_limbs.model.maya_limb_model import (
+    MayaLimbModel)
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 from smks_core.pymonk.exceptions import (
     PymelLimbMultiAttributeError, MissingPymelLimbAttributeError,
     BaseGuideError)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-
+from smks_core.pymonk.limbs.settings import LimbSettings
 
 
 class _MayaLimbProperties(_MayaLimbConnectionManager):
@@ -60,24 +63,24 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
     @property
     def parent(self):
         parent_model = self.get_parent_model()
-        LOGGER.info(f'parent_model: {parent_model}')
-        LOGGER.info(f'type(parent_model): {type(parent_model)}')
-        LOGGER.info(f'self._LIMB_TYPE): {self._LIMB_TYPE}')
+        # LOGGER.info(f'parent_model: {parent_model}')
+        # LOGGER.info(f'type(parent_model): {type(parent_model)}')
+        # LOGGER.info(f'self._LIMB_TYPE): {self._LIMB_TYPE}')
         limb_instance = self._LIMB_TYPE(parent_model) if parent_model else None
-        LOGGER.info('limb_instance: {limb_instance}')
+        # LOGGER.info('limb_instance: {limb_instance}')
         return limb_instance
 
     @property
-    def children(self):
+    def children(self) -> tuple:
         return tuple(self._LIMB_TYPE(model_child)
                      for model_child in self.get_models_children())
 
     @property
-    def global_index(self):
+    def global_index(self) -> int:
         return self.get_attribute_value(Ae.GLOBAL_INDEX)
 
     @property
-    def segments(self):
+    def segments(self) -> int:
         return self.get_attribute_or_default_value(Ae.SEGMENTS)
 
     @segments.setter
@@ -89,7 +92,7 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
         self.model.set_locked_attribute(Ae.SEGMENTS, value)
 
     @property
-    def side(self):
+    def side(self) -> str:
         """
         Return Enum label associated with current side enum index
         :return: Side Name (Left, Right, Center, None)
@@ -102,11 +105,11 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
         return side_name.lower() if side_name != 'None' else None
 
     @property
-    def limb_sides(self):
+    def limb_sides(self) -> int:
         return self.get_attribute_value(Ae.LIMB_SIDES)
 
     @property
-    def side_names(self):
+    def side_names(self) -> tuple:
         limb_sides = self.limb_sides
         if limb_sides == 1:
             side_names = (self.side, )
@@ -120,7 +123,7 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
         return side_names
 
     @property
-    def increment(self):
+    def increment(self) -> int:
         return self.get_attribute_value(Ae.INCREMENT)
 
     @increment.setter
@@ -128,26 +131,36 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
         self.model.set_locked_attribute(Ae.INCREMENT, value)
 
     @property
-    def label(self):
+    def label(self) -> str:
+        """
+        Returns: <core_name><increment>
+        """
         core_name = self.type
         increment = self.increment
         increment = str(increment) if increment else ''
         return f'{core_name}{increment}'
 
     @property
-    def radius_attr(self):
+    def nice_name(self) -> str:
+        """
+        Returns: <side>_<label>
+        """
+        return f'{self.side}_{self.label}'
+
+    @property
+    def radius_attr(self) -> pm.Attribute:
         return self.get_attribute(Ae.RADIUS)
 
     @property
-    def radius(self):
+    def radius(self) -> float:
         return self.get_attribute_value(Ae.RADIUS)
 
     @property
-    def parent_radius(self):
+    def parent_radius(self) -> float:
         return self.parent.radius
 
     @property
-    def direction(self):
+    def direction(self) -> tuple:
         return self.get_attribute_or_default_value(Ae.DIRECTION)
 
     @direction.setter
@@ -155,7 +168,7 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
         self.model.set_locked_attribute(Ae.DIRECTION, value)
 
     @property
-    def up_direction(self):
+    def up_direction(self) -> tuple:
         return self.get_attribute_or_default_value(Ae.UP_DIRECTION)
 
     @up_direction.setter
@@ -163,7 +176,7 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
         self.model.set_locked_attribute(Ae.UP_DIRECTION, value)
 
     @property
-    def length(self):
+    def length(self) -> float:
         return self.get_attribute_or_default_value(Ae.LENGTH)
 
     @length.setter
@@ -171,7 +184,7 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
         self.model.set_locked_attribute(Ae.LENGTH, value)
 
     @property
-    def graph_position(self):
+    def graph_position(self) -> tuple:
         return self.get_attribute_or_default_value(Ae.GRAPH_POSITION)
 
     @graph_position.setter
@@ -179,7 +192,7 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
         self.model.set_locked_attribute(Ae.GRAPH_POSITION, value)
 
     @property
-    def graph_offset(self):
+    def graph_offset(self) -> tuple:
         return self.get_attribute_or_default_value(Ae.GRAPH_OFFSET)
 
     @graph_offset.setter
@@ -187,7 +200,7 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
         self.model.set_locked_attribute(Ae.GRAPH_OFFSET, value)
 
     @property
-    def graph_direction(self):
+    def graph_direction(self) -> tuple:
         return self.get_attribute_or_default_value(Ae.GRAPH_DIRECTION)
 
     @graph_direction.setter
@@ -195,72 +208,72 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
         self.model.set_locked_attribute(Ae.GRAPH_DIRECTION, value)
 
     @property
-    def secondary_graph_direction(self):
+    def secondary_graph_direction(self) -> tuple:
         return self.get_attribute_or_default_value(Ae.SECONDARY_GRAPH_DIRECTION)
 
     @property
-    def add_fk_attr(self):
+    def add_fk_attr(self) -> pm.Attribute:
         return self.get_attribute(Ae.ADD_FK)
 
     @property
-    def add_ik_attr(self):
+    def add_ik_attr(self) -> pm.Attribute:
         return self.get_attribute(Ae.ADD_IK)
 
     @property
-    def add_fk(self):
+    def add_fk(self) -> bool:
         return self.get_attribute_or_default_value(Ae.ADD_FK)
 
     @property
-    def add_ik(self):
+    def add_ik(self) -> bool:
         return self.get_attribute_or_default_value(Ae.ADD_IK)
 
     @property
-    def add_ribbon(self):
+    def add_ribbon(self) -> bool:
         return self.get_attribute_or_default_value(Ae.ADD_RIBBON)
 
     @property
-    def add_ik_spline(self):
+    def add_ik_spline(self) -> bool:
         return self.get_attribute_or_default_value(Ae.ADD_IK_SPLINE)
 
     @property
-    def naming_convention_name(self):
+    def naming_convention_name(self) -> str:
         return self.model.naming_convention_name.get()
 
     @property
-    def naming_convention(self):
+    def naming_convention(self) -> NamingConvention:
         return get_convention(self.naming_convention_name)
 
     @property
-    def follower_models(self):
+    def follower_models(self) -> list:
         try:
             return  self.get_elements(Ae.FOLLOWERS)
         except PymelLimbMultiAttributeError as e:
             return []
 
     @property
-    def followers(self):
+    def followers(self) -> list:
         return list(map(self._LIMB_TYPE, self.follower_models))
 
     @property
-    def leader_model(self):
+    def leader_model(self) -> MayaLimbModel:
         return self.get_element(Ae.LEADER)
 
     @property
-    def leader(self):
+    def leader(self) -> object:
         if self.leader_model:
             return self._LIMB_TYPE(self.leader_model)
         return None
 
     @property
-    def fk_attr(self):
+    def fk_attr(self) -> pm.Attribute:
         return self.get_attribute(Ae.FK)
 
     @property
-    def ik_attr(self):
+    def ik_attr(self) -> pm.Attribute:
         return self.get_attribute(Ae.IK)
 
     @property
-    def ik_anim_attr(self):
+    def ik_anim_attr(self) -> pm.Attribute:
         input_connections = pm.listConnections(self.ik_attr, p=True, s=True,
                                                d=False)
         if not input_connections:
@@ -275,28 +288,27 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
         return leader_attr
 
     @property
-    def options_table(self):
+    def options_table(self) -> OrderedDict:
         return OrderedDict([(Ae.FK, self.add_fk),
                             (Ae.IK, self.add_ik),
                             (Ae.RIBBON, self.add_ribbon),
                             (Ae.IK_SPLINE, self.add_ik_spline)])
 
     @property
-    def options(self):
+    def options(self) -> object:
         return self.options_table.values()
 
     @property
-    def true_options(self):
+    def true_options(self) -> dict:
         """
-        :return: dict with only the limb options that are set to True.
-        :rtype: dict
+        Returns: dict with only the limb options that are set to True.
         """
         true_options = {key: value for key, value
                         in self.options_table.items() if value is True}
         return true_options
 
     @property
-    def sub_parts(self):
+    def sub_parts(self) -> OrderedDict:
         """
         Return the actual sub parts that emanates from the true_options.
         For instance when Ribbon is True, then both leader and follower
@@ -335,27 +347,27 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
     # / _` |  | | |  \ |__  /__`
     # \__> \__/ | |__/ |___ .__/
     @property
-    def guides_grp(self):
+    def guides_grp(self) -> pm.nt.Transform:
         return self.root.get_element(Ae.GUIDES_GRP)
 
     @property
-    def up_guide(self):
+    def up_guide(self) -> pm.nt.Transform:
         return self.get_element(Ae.UP_GUIDE)
 
     @property
-    def tip_guide(self):
+    def tip_guide(self) -> pm.nt.Transform:
         return self.get_element(Ae.TIP_GUIDE)
 
     @property
-    def guides(self):
+    def guides(self) -> list:
         return self.get_elements(Ae.GUIDES)
 
     @property
-    def guide_joints(self):
+    def guide_joints(self) -> list:
         return self.get_elements(Ae.GUIDE_JOINTS)
 
     @property
-    def base_guide(self):
+    def base_guide(self) -> pm.nt.Transform:
         try:
             base_guide = self.get_element(Ae.BASE_GUIDE)
             if not base_guide:
@@ -367,7 +379,7 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
             raise BaseGuideError(str(e))
 
     @property
-    def split_guides(self):
+    def split_guides(self) -> list:
         base_guide = self.base_guide
         tip_guide = self.tip_guide
         up_guide = self.up_guide
@@ -378,31 +390,31 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
     # |__) | / _`
     # |  \ | \__>
     @property
-    def tip_joint(self):
+    def tip_joint(self) -> pm.nt.Transform:
         return self.get_element(Ae.TIP_JOINT)
 
     @property
-    def fk_anims(self):
+    def fk_anims(self) -> list:
         return self.get_elements(Ae.FK_ANIMS)
 
     @property
-    def ik_anims(self):
+    def ik_anims(self) -> list:
         return self.get_elements(Ae.IK_ANIMS)
 
     @property
-    def bend_anims(self):
+    def bend_anims(self) -> list:
         return self.get_elements(Ae.BEND_ANIMS)
 
     @property
-    def bend_extreme_anims(self):
+    def bend_extreme_anims(self) -> list:
         return self.get_elements(Ae.BEND_EXTREME_ANIMS)
 
     @property
-    def micro_anims(self):
+    def micro_anims(self) -> list:
         return self.get_elements(Ae.MICRO_ANIMS)
 
     @property
-    def anims(self):
+    def anims(self) -> list:
         anims = []
         for anim_group in (self.fk_anims,
                            self.ik_anims,
@@ -414,7 +426,7 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
         return anims
 
     @property
-    def leader_anims(self):
+    def leader_anims(self) -> list:
         # return self.get_elements(Ae.LEADER_ANIMS)
         bend_extreme_anims = self.bend_extreme_anims
         bend_anims = self.bend_anims
@@ -429,14 +441,14 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
         return leader_anims
 
     @property
-    def graph_direction_x(self):
+    def graph_direction_x(self) -> int:
         return self.graph_direction[0]
 
     @property
-    def graph_direction_y(self):
+    def graph_direction_y(self) -> int:
         return self.graph_direction[1]
 
-    def get_children(self, recursive=False):
+    def get_children(self, recursive=False) -> tuple:
         children = self.children
         if not recursive:
             return children
@@ -585,13 +597,27 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
     @property
     def limb_settings(self):
         if not self._limb_settings:
-            self._init_limb_settings()
+            self._limb_settings = self._init_limb_settings(self.type)
         return self._limb_settings
 
-    def _init_limb_settings(self):
+    @limb_settings.setter
+    def limb_settings(self, limb_settings):
+        assert isinstance(limb_settings, LimbSettings), (
+            f'Expected settings of type LimbSettings, got: {limb_settings} of '
+            f'type {type(limb_settings)}.')
+        self._limb_settings = limb_settings
+
+    @staticmethod
+    def _init_limb_settings(limb_type: str):
+        """
+        Args:
+            limb_type: name of the limb type.
+
+        Returns: LimbSettings instance
+        """
         from smks_core.pymonk.limbs.settings import LimbSettingsManager
         limb_settings_manager = LimbSettingsManager()
-        self._limb_settings = limb_settings_manager.get_from_name(self.type)
+        return limb_settings_manager.get_from_name(limb_type)
 
     def get_attribute_or_default_value(self, attribute_model):
         """
@@ -609,7 +635,7 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
             self.add_limb_attribute(attribute_model)
             return self.get_attribute_value(attribute_model)
 
-    def get_guides_for_placement(self):
+    def get_guides_for_placement(self) -> list:
         """
         Return guides in a specific order for placement accuracy (base needs
         to be placed first, then tip, then up, so that split guide can

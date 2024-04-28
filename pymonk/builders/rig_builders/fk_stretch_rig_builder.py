@@ -148,7 +148,7 @@ class FkStretchRigBuilder(FkRigBuilder):
         matrix = pm.xform(tip_joint, q=True, ws=True, matrix=True)
         self.children_anims_anchor = self._create_null(
             Ae.CHILDREN_ANIMS_ANCHOR,
-            parent=self.fly_controller,
+            parent=self.last_root_controller,
             matrix=matrix)
         pm.parentConstraint(tip_joint, self.children_anims_anchor)
         pm.connectAttr(tip_joint.s, self.children_anims_anchor.s)

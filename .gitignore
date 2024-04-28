@@ -5,3 +5,6 @@
 .idea
 .ssh_key
 .ssh_key.pub
+/tests/maya_tests/pymonk_tests/.pytest_cache/CACHEDIR.TAG
+/tests/maya_tests/pymonk_tests/.pytest_cache/.gitignore
+/tests/maya_tests/pymonk_tests/.pytest_cache/README.md

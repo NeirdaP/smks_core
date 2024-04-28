@@ -177,6 +177,10 @@ class AbstractBuilder(MayaLimbModelManager):
         return self.root.fk_anims[2]
 
     @property
+    def last_root_controller(self):
+        return self.root.fk_anims[-1]
+
+    @property
     def aim_vector_name(self):
         return get_axis_from_vector(self.aim_vector)
 
