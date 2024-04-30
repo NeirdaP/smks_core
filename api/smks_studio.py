@@ -48,3 +48,6 @@ from smks_core.maya.rigging.actor import actorize
 from smks_core.maya.rigging.create import preset_curve
 
 from smks_core.maya.rigging.elements import RigElements
+
+from smks_core.maya.naming_conventions import (DEFAULT_NAMING_CONVENTION,
+                                               get_convention)
