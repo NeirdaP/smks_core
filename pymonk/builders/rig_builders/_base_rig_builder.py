@@ -204,6 +204,10 @@ class _BaseRigBuilder(_AbstractRigBuilder):
     def stretch_amount_attr(self):
         return self.get_attribute(Ae.STRETCH_AMOUNT)
 
+    @property
+    def guide_joint(self):
+        return self.guide_joints[0]
+
     def get_switch_anim_recursive(self, return_limb=False):
         """
         Return item connected into given pymel_limbs's switch_anim, or

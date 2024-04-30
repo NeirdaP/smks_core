@@ -4,17 +4,18 @@ from smks_core.maya import convert_geometries
 from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.shapes import MayaShapes
 
-from smks_core.pymonk.builders.eye.sub_builders._eye_parts_builder import (
-    _EyePartsBuilder)
+from smks_core.pymonk.builders.eye._deprecated_builders._eye_parts_builder\
+    import _EyePartsBuilder
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes \
-    import (BoolAttr, SeparatorAttr, DoubleAttr, )
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import item_limb_property
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import (
+    BoolAttr)
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties\
+    import item_limb_property
 
 
 
-class IrisBuilder(_EyePartsBuilder):
+class DeprecatedIrisBuilder(_EyePartsBuilder):
     _name = 'iris'
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
@@ -67,68 +68,13 @@ class IrisBuilder(_EyePartsBuilder):
         #                             dv=default_value)
         #     self.add_attribute(model_attr)
 
-    def _connect_control_attributes(self):
-        system_iris_radius_attr = self._add_clone_attrs(
-            self.iris_radius_pymel_limb_attr)
 
-        # connect attributes
-        set_range = self._create_node('setRange', 'iris_revolve')
 
-        # Iris Radius (X channel)
-        pm.connectAttr(system_iris_radius_attr, set_range.valueX)
-        set_range.oldMinX.set(0)
-        set_range.oldMaxX.set(10)
-        set_range.minX.set(180)
-        set_range.maxX.set(90)
-        pm.connectAttr(set_range.outValueX, self.eyeball_revolve_crv_node.sweep)
 
-    def _create_system_attributes(self):
-        iris_depth_min_attr = add_attr(self.system_grp, 'double',
-                                       'iris_depth_min')
-        iris_depth_max_attr = add_attr(self.system_grp, 'double',
-                                       'iris_depth_max')
 
-    def _connect_system_attributes(self):
-        # Min
-        iris_depth_min_add = self._create_node('addDoubleLinear',
-                                               'iris_depth_min')
-        iris_depth_min_mult = self._create_node('multDoubleLinear',
-                                                'iris_depth_min')
 
-        pm.connectAttr(self.system_grp.eyeball_tip, iris_depth_min_add.input1)
-        iris_depth_min_mult.input1.set(-.5)
-        pm.connectAttr(self.system_grp.real_eyeball_radius,
-                       iris_depth_min_mult.input2)
-        pm.connectAttr(iris_depth_min_mult.output, iris_depth_min_add.input2)
-        pm.connectAttr(iris_depth_min_add.output,
-                       self.system_grp.iris_depth_min)
 
-        # Max
-        iris_depth_max_add = self._create_node('addDoubleLinear',
-                                               'iris_depth_max')
-        iris_depth_max_mult = self._create_node('multDoubleLinear',
-                                                'iris_depth_max')
-        pm.connectAttr(self.system_grp.eyeball_tip, iris_depth_max_add.input1)
 
-        iris_depth_max_mult.input1.set(.5)
-        pm.connectAttr(self.system_grp.real_eyeball_radius,
-                       iris_depth_max_mult.input2)
-        pm.connectAttr(iris_depth_max_mult.output, iris_depth_max_add.input2)
-        pm.connectAttr(iris_depth_max_add.output,
-                       self.system_grp.iris_depth_max)
-
-    def _create_iris_system_outer_loft_build_curve(self):
-        """Create iris outer curve so that a loft can be applied on it."""
-        crv, node = pm.duplicateCurve(
-            self.eyeball_revolve_surf.u[0.0], ch=True, rn=0, local=0,
-            n=self._get_name(
-                MayaShapes.NURBS_CURVE, 'iris_system_outer_loft_build'))
-        self.iris_system_outer_loft_build_crv = pm.PyNode(crv)
-        self.iris_system_outer_loft_build_crv_node = pm.PyNode(node)
-
-        self.iris_system_outer_loft_build_crv_node.relativeValue.set(True)
-        pm.parent(
-            self.iris_system_outer_loft_build_crv, self.loft_build_crv_grp)
 
     def _create_iris_inner_loft_build_curve(self):
         """
@@ -273,50 +219,12 @@ class IrisBuilder(_EyePartsBuilder):
         pm.connectAttr(iris_fade_mdl.output,
                        self.iris_fade_crv_node.isoparmValue)
 
-    def _create_part_anim(self):
-        self.anim, self.anim_node = pm.circle(normal=self.aim_vector,
-                                              n=self._get_name('controller',
-                                                               self.name))
-        pm.parent(self.anim, self.aim_anim, relative=True)
-        pm.connectAttr(self.system_grp.eyeball_aperture,
-                       self.anim_node.radius)
-        self.anim.t.set(lock=True)
-        self.anim.r.set(lock=True)
-        self.anim.sy.set(lock=True)
 
-        settings = (('width', self.anim.scaleX,
-                     self.anim_offset_grp.iris_width),
-                    ('height', self.anim.scaleZ,
-                     self.anim_offset_grp.iris_height))
-        for label, anim_attr, offset_grp_attr in settings:
-            pm.connectAttr(anim_attr, offset_grp_attr)
-
-        pm.transformLimits(self.anim, enableScaleX=(True, True), sx=(0, 1),
-                           enableScaleZ=(True, True), sz=(0, 1))
-
-        iris_radius_attr = add_attr(self.anim, 'double', 'radius')
-        iris_radius_offset_attr = add_attr(self.anim, 'double', 'radius_offset')
-        iris_inner_depth_attr = add_attr(self.anim, 'double', 'inner_depth')
-        iris_outer_depth_attr = add_attr(self.anim, 'double', 'outer_depth')
-        iris_fade_attr = add_attr(self.anim, 'double', 'fade')
-
-        pm.connectAttr(iris_radius_attr, self.anim_offset_grp.iris_radius)
-        pm.connectAttr(iris_radius_offset_attr,
-                       self.anim_offset_grp.iris_radius_offset)
-        pm.connectAttr(iris_inner_depth_attr,
-                       self.anim_offset_grp.iris_inner_depth)
-        pm.connectAttr(iris_outer_depth_attr,
-                       self.anim_offset_grp.iris_outer_depth)
-        pm.connectAttr(iris_fade_attr, self.anim_offset_grp.iris_fade)
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    def create_msh(self):
-        self._connect_control_attributes()
-        self._create_system_attributes()
-        self._connect_system_attributes()
-        self._create_iris_system_outer_loft_build_curve()
+
 
     def finish_creation(self):
         self._create_iris_inner_loft_build_curve()

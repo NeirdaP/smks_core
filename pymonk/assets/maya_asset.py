@@ -144,10 +144,6 @@ class MayaAsset(_MayaAssetAnimationManager):
             LOGGER.info(f'attr2: {attr}')
         attr.set(pos)
 
-    @property
-    def msh_grp(self):
-        return self.get_element(Ae.MSH_GRP)
-
     def add_mirror_limb(self, original_limb, mirror_side, original_parent,
                         mirror_vector=(-1, 1, 1)):
         """

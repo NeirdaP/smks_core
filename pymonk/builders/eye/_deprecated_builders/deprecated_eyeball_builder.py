@@ -1,17 +1,18 @@
 from smks_core.logging import LOGGER
 import pymel.core as pm
 
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes \
-    import (BoolAttr, SeparatorAttr, DoubleAttr, )
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import (
+    BoolAttr)
 from smks_core.maya import convert_geometries, scene
-from smks_core.pymonk.builders.eye.sub_builders._eye_parts_builder import (
-    _EyePartsBuilder)
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import item_limb_property
+from smks_core.pymonk.builders.eye._deprecated_builders._eye_parts_builder\
+    import _EyePartsBuilder
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties\
+    import item_limb_property
 from smks_core.maya.attributes.add import add_attr
 from smks_core.exceptions import AttributeNameError
 from smks_core.maya.shapes import MayaShapes
 
-class EyeballBuilder(_EyePartsBuilder):
+class DeprecatedEyeballBuilder(_EyePartsBuilder):
     _name = 'eyeball'
 
     msh = item_limb_property(BoolAttr(f'{_name}_msh'), None)
@@ -40,99 +41,15 @@ class EyeballBuilder(_EyePartsBuilder):
         #     dv=self.default_eyeball_ratio)
         # self.add_attribute(default_eyeball_ratio_model_attr)
 
-    def _create_build_curves(self):
-        # create circle arc curve
-        circle_nodes = pm.circle(
-            sw=180, normal=self.up_vector,
-            n=self._get_name(MayaShapes.NURBS_CURVE, '{}_revolve'.format(
-                self.name)))
-        self.eyeball_revolve_crv = circle_nodes[0]
-        self.eyeball_revolve_crv_node = circle_nodes[1]
 
-        # Apply 90 degrees rotation on Y to get the correct portion of the arc
-        # for the eyeball revolve
-        # self.eyeball_revolve_crv.rotate.set(90, 90, 0)
 
-        pm.parent(self.eyeball_revolve_crv, self.revolve_build_crv_grp)
-        LOGGER.debug('self.eyeball_revolve_crv: {self.eyeball_revolve_crv}')
 
-    def _create_nurbs_geometry(self):
-        # generate nurbs geometry
-        LOGGER.debug(f'self.aim_vector : {self.aim_vector}')
-        LOGGER.debug(f'self.default_eyeball_sections : '
-                     f'{self.default_eyeball_sections}')
-        revolve_nodes = pm.revolve(
-            self.eyeball_revolve_crv, axis=self.aim_vector,
-            sections=self.default_eyeball_sections,
-            n=self._get_name(MayaShapes.NURBS_SURFACE, self.name))
-        self.eyeball_revolve_surf = revolve_nodes[0]
-        self.eyeball_revolve_surf_node = revolve_nodes[1]
 
-        pm.parent(self.eyeball_revolve_surf, self.revolved_surf_grp)
 
-    def _create_loft_build_curves(self):
-        _eyeball_loft_build_crvs = []
-        for u in range(21):
-            crv, node = pm.duplicateCurve(
-                self.eyeball_revolve_surf.u[float(u) / 20],
-                ch=True,
-                rn=0,
-                local=0,
-                n=self._get_name(MayaShapes.NURBS_CURVE,
-                                 f'eyeball_loft{u + 1}'))
-            crv = pm.PyNode(crv)
-            node = pm.PyNode(node)
-            pm.parent(crv, self.loft_build_crv_grp)
-            pm.setAttr(f'{node}.relativeValue', True)
-            self.connect_multi_element(crv, 'eyeball_loft_build_crvs')
 
-    def _create_system_attributes(self):
-        """
-        Add the 3 following attributes to self.system_grp:
-            - eyeball_radius
-            - eyeball_aperture
-            - eyeball_tip on system_grp
-        """
-        for base_name in (f'real_{self.name}_radius',
-                          f'{self.name}_aperture',
-                          f'{self.name}_tip'):
-            add_attr(self.system_grp, 'double', base_name)
 
-    def _connect_system_attributes(self):
-        try:
-            system_grp_eye_radius_attr = self._add_clone_attrs(
-                self.eye_radius_attr)
-        except AttributeNameError as e:
-            LOGGER.warning(str(e))
-        system_grp_eyeball_ratio_attr = self._add_clone_attrs(
-            self.model.eyeball_ratio)
 
-        # Eyeball Radius Attribute
-        real_eyeball_radius_mdl = self._create_node('multDoubleLinear',
-                                                    'real_eyeball_radius')
-        pm.connectAttr(self.system_grp.eye_radius,
-                       real_eyeball_radius_mdl.input1)
-        pm.connectAttr(self.system_grp.eyeball_ratio,
-                       real_eyeball_radius_mdl.input2)
-        pm.connectAttr(real_eyeball_radius_mdl.output,
-                       self.system_grp.real_eyeball_radius)
 
-        # Output
-        pm.connectAttr(self.system_grp.real_eyeball_radius,
-                       self.eyeball_revolve_crv_node.radius)
-        self.eyeball_revolve_crv_info = self._create_node('curveInfo',
-                                                          'eyeball_revolve_crv')
-        pm.connectAttr(self.eyeball_revolve_crv.getShape().worldSpace[0],
-                       self.eyeball_revolve_crv_info.inputCurve)
-        LOGGER.debug(f'self.aim_vector_name: {self.aim_vector_name}')
-        LOGGER.debug(f'self.abs_aim_vector_name: {self.abs_aim_vector_name}')
-        pm.connectAttr(f'{self.eyeball_revolve_crv_info}.controlPoints[10].'
-                       f'{self.abs_aim_vector_name}Value',
-                       self.system_grp.eyeball_tip)
-
-        pm.connectAttr(f'{self.eyeball_revolve_crv_info}.controlPoints[10].'
-                       f'{self.width_axis_name}Value',
-                       self.system_grp.eyeball_aperture)
 
     def _create_lofted_surface(self):
         loft_nodes = pm.loft(self.eyeball_loft_build_crvs, d=1, ch=True,
@@ -258,12 +175,7 @@ class EyeballBuilder(_EyePartsBuilder):
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    def create_msh(self):
-        self._create_build_curves()
-        self._create_nurbs_geometry()
-        self._create_loft_build_curves()
-        self._create_system_attributes()
-        self._connect_system_attributes()
+
 
     def finish_creation(self):
         self._create_lofted_surface()

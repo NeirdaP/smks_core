@@ -1,7 +1,7 @@
 import pymel.core as pm
 
-from smks_core.pymonk.builders.limb_initializers._abstract_limb_initializer import \
-    _AbstractLimbInitializer
+from smks_core.pymonk.builders.limb_initializers._abstract_limb_initializer\
+    import _AbstractLimbInitializer
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import (
@@ -11,10 +11,6 @@ from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import (
 class EyeCoreLimbInit(_AbstractLimbInitializer):
     def __init__(self, model, limb_settings):
         super().__init__(model, limb_settings)
-
-    @property
-    def eye_radius_attr(self):
-        return self.get_attribute(Ae.EYE_RADIUS)
 
     @property
     def eye_radius(self):

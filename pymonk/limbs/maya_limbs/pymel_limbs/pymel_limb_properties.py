@@ -12,6 +12,8 @@
 # def is_maya_limb(limb):
 #     assert isinstance(limb, MayaLimb), (f'Expected a limb of type: MayaLimb, '
 #                                         f'got: {limb} of type: {type(limb)}.')
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import (
+    BoolAttr)
 
 
 def root_model_is_valid(limb):
@@ -40,7 +42,8 @@ def item_limb_property(attribute_name, item=None):
     def pro(self, item):
         # is_maya_limb(self)  # TODO - Remove Later
         if item is None:
-            self.add_attribute(attribute_name, multi=False)
+            model_attribute = BoolAttr(attribute_name)
+            self.add_attribute(model_attribute)
         else:
             self.connect_single_element(item, attribute_name)
     return pro

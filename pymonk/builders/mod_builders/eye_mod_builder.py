@@ -58,9 +58,10 @@ class EyeModBuilder(AbstractEyeBuilder):
         LOGGER.debug(f'{ind.nt()}Initializing eye_loc_hierarchy...')
 
         sub_builders = self.sub_builders
-        LOGGER.info('sub_builders:')
+        LOGGER.info('_deprecated_builders:')
         for i, sub_builder in enumerate(sub_builders):
             LOGGER.info(f'sub_builder: {sub_builder}')
+            sub_builder.set_global_builder(self)
             if i == 0:
                 LOGGER.info(f'self.limb_settings: {self.limb_settings}')
                 LOGGER.info(f'part.limb_settings: {sub_builder.limb_settings}')

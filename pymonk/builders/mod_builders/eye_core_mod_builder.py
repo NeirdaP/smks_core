@@ -4,8 +4,8 @@ from smks_core.logging import LOGGER
 
 from smks_core.maya.xforms import matrix_constraint
 
-from smks_core.pymonk.builders.mod_builders._abstract_eye_mod_builder import \
-    _AbstractEyeModBuilder
+from smks_core.pymonk.builders.mod_builders._abstract_eye_mod_builder import (
+    _AbstractEyeModBuilder)
 from smks_core.pymonk.exceptions import ExistingModError
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)

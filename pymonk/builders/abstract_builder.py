@@ -229,6 +229,16 @@ class AbstractBuilder(MayaLimbModelManager):
         :rtype: str
         """
         LOGGER.debug(f'self.name_args: {self.name_args}')
+        kwargs_extra_part = self.name_args.get('extra_part')
+        assert kwargs_extra_part is None, (
+            f'Clashing extra_part {extra_part} with already existing '
+            f'kwargs_extra_part: {kwargs_extra_part}.')
+
+        kwargs_item_type = self.name_args.get('item_type')
+        assert kwargs_item_type is None, (
+            f'Clashing item_type {item_type} with already existing '
+            f'kwargs_item_type: {kwargs_item_type}.')
+
         name = self.naming_convention.get_name(item_type=item_type,
                                                extra_part=extra_part,
                                                **self.name_args)
@@ -1182,3 +1192,12 @@ class AbstractBuilder(MayaLimbModelManager):
                                                    operation=operation)
         pm.connectAttr(output_attr, system_grp_attr)
         return system_grp_attr
+
+    def _remap_attr(self, input_attr, in_min, in_max, out_min, out_max):
+        rv = self._create_node(NodeTypes.REMAP_VALUE)
+        input_attr.connect(rv.inputValue)
+        rv.inputMin.set(in_min)
+        rv.inputMax.set(in_max)
+        rv.outputMin.set(out_min)
+        rv.outputMax.set(out_max)
+        return rv.outValue

@@ -13,24 +13,23 @@ class EyeRigBuilder(AbstractEyeBuilder):
 
     @property
     def cornea(self):
-        return 'CorneaBuilder'
+        return 'EyeCorneaRigBuilder'
 
     @property
     def eyeball(self):
-        return 'EyeballBuilder'
+        return 'EyeEyeballRigBuilder'
 
     @property
     def iris(self):
-        return 'IrisBuilder'
+        return 'EyeIrisRigBuilder'
 
     @property
     def pupil(self):
-        return 'PupilBuilder'
+        return 'EyePupilRigBuilder'
 
     @property
     def specular(self):
-        return 'SpecularBuilder'
-
+        return 'EyeSpecularRigBuilder'
 
     def build(self):
         ind = Indent(0)

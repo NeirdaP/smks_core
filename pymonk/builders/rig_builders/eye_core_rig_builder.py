@@ -9,14 +9,13 @@ from smks_core.maya.rigging.elements import RigElements
 from smks_core.maya.rigging.shapes_lib import ShapePresets
 
 from smks_core.maya.xforms import get_lines_intersection_point
-
-from smks_core.pymonk.builders.rig_builders._base_rig_builder import (
-    _BaseRigBuilder)
+from smks_core.pymonk.builders.rig_builders._base_eye_part_rig_builder import (
+    _BaseEyePartRigBuilder)
 
 from smks_core.python.math_tools import get_distance_between_positions
 
 
-class EyeCoreRigBuilder(_BaseRigBuilder):
+class EyeCoreRigBuilder(_BaseEyePartRigBuilder):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -25,10 +24,6 @@ class EyeCoreRigBuilder(_BaseRigBuilder):
     @property
     def eye_ray_length(self):
         return self._eye_ray_length
-
-    @property
-    def guide_joint(self):
-        return self.guide_joints[0]
 
     def calculate_eye_ray_length(self):
         eyes_anim = self._get_first_anim_parent()
@@ -154,35 +149,7 @@ class EyeCoreRigBuilder(_BaseRigBuilder):
                          worldUpType='object',
                          worldUpObject=self.up_loc)
 
-    def _create_ffd_system(self):
-        self.ffd_system_grp = self._create_group('ffd_system')
-        self.ffd_null = self._create_null('ffd')
-        pm.select(clear=True)
-        name = self.naming_convention.get_name(self.label, 'lattice',
-                                               side=self.side)
-        lattice_nodes = pm.lattice(divisions=(3, ) * 3, ldivisions=(3, ) * 3,
-                                   name=name)
-        LOGGER.debug(f'lattice_nodes: {lattice_nodes}')
-        ffd = lattice_nodes[0]
-        LOGGER.debug(f'ffd: {ffd}')
-        ffd.outsideLattice.set(1)  # set to all
 
-        self.ffd = lattice_nodes[0]
-        LOGGER.debug('self.ffd: {}'.format(self.ffd))
-        self.lattice = lattice_nodes[1]
-        self.lattice_base = lattice_nodes[2]
-        LOGGER.debug(f'self.lattice: {self.lattice}')
-        LOGGER.debug(f'self.lattice_base: {self.lattice_base}')
-        pm.parent(self.lattice, self.ffd_null)
-        pm.parent(self.lattice_base, self.ffd_null)
-        pm.parent(self.ffd_null, self.ffd_system_grp)
-        pm.parent(self.ffd_system_grp, self.system_grp)
-
-        pm.xform(self.ffd_null, matrix=pm.xform(
-            self.guide_joint, q=True, ws=True, matrix=True))
-        self.ffd_null.s.set((self.radius * 2, ) * 3)
-
-        self._add_geometries_to_skin_set((self.lattice, ))
 
     def _add_skin_system(self):
         self._create_skin_system_grp()
@@ -196,11 +163,15 @@ class EyeCoreRigBuilder(_BaseRigBuilder):
         self._create_up_loc()
         self._connect_aim_system()
 
+    def _create_part_anim(self):
+        pass
+
     def build(self):
         LOGGER.debug(f'Creating rig base on self.model: {self.model}')
         self._add_skin_system()
         self._add_aim_system()
 
     def add_ffd(self):
-        self._create_ffd_system()
-
+        raise DeprecationWarning('Please use _BaseEyePartRigBuilder.add_ffd() '
+                                 'method from now on.')
+        # self._create_ffd_system()

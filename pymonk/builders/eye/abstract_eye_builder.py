@@ -20,7 +20,7 @@ class AbstractEyeBuilder(AbstractBuilder):
             assert isinstance(limb_settings, Eye), (
                 f'Expected limb_settings of type LimbSettings, got: '
                 f'{limb_settings} of type: {type(limb_settings)}.')
-            self.definition = limb_settings.definition
+
             # Eye
             self.default_radius = limb_settings.default_radius
             # Eyeball
@@ -55,9 +55,6 @@ class AbstractEyeBuilder(AbstractBuilder):
             # Default Colors
             self.cornea_transparency = limb_settings.cornea_transparency
 
-            # Shader Colors
-            self.colors = limb_settings.colors
-
         self.center_item = model
 
         self.parts = (self.core,
@@ -79,23 +76,21 @@ class AbstractEyeBuilder(AbstractBuilder):
             # self.eyelid: True,
         }
 
-    revolve_build_crv_grp = item_limb_property(Ae.REVOLVE_BUILD_CRV_GRP, None)
-    revolved_surf_grp = item_limb_property(Ae.REVOLVE_SURF_GRP, None)
-    loft_build_crv_grp = item_limb_property(Ae.LOFT_BUILD_CRV_GRP, None)
+
     system_grp = item_limb_property(Ae.SYSTEM_GRP, None)
-    system_msh_grp = item_limb_property(Ae.SYSTEM_MSH_GRP, None)
-    anim_offset_grp = item_limb_property(Ae.ANIM_OFFSET_GRP, None)
+
+
     msh_grp = item_limb_property(Ae.MSH_GRP, None)
     eye_placement_null = item_limb_property(Ae.EYE_PLACEMENT_NULL, None)
-    aim_anim = item_limb_property(Ae.AIM_ANIM, None)
+
     anim_grp = item_limb_property(Ae.ANIM_GRP, None)
     skin_grp = item_limb_property(Ae.SKIN_GRP, None)
     build_grp = item_limb_property(Ae.BUILD_GRP, None)
     build_crv_grp = item_limb_property(Ae.BUILD_CRV_GRP, None)
-    build_surf_grp = item_limb_property(Ae.BUILD_SURF_GRP, None)
+
     lofted_surf_grp = item_limb_property(Ae.LOFTED_SURF_GRP, None)
     uv_msh_grp = item_limb_property(Ae.UV_MSH_GRP, None)
-    eye_skin = item_limb_property(Ae.EYE_SKIN, None)
+
 
     # rigging nodes
     ffd = item_limb_property(Ae.FFD, None)
@@ -124,9 +119,7 @@ class AbstractEyeBuilder(AbstractBuilder):
     def specular(self):
         return None
 
-    @property
-    def name(self):
-        return self.__class__.__name__.lower()
+
 
     @property
     def buildable_part_names(self):

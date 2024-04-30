@@ -11,8 +11,8 @@ from smks_core.pymonk.settings.graph_settings import get_pixels_from_units
 from smks_core.pymonk.limbs.settings.limb_exceptions import ColorError
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import(
-    unlock_model, )
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators\
+    import unlock_model
 
 
 class _AbstractLimbInitializer(MayaLimbModelManager):

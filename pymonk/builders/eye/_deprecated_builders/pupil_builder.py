@@ -1,14 +1,13 @@
 import pymel.core as pm
 
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes \
-    import (BoolAttr, )
-from smks_core.maya import convert_geometries
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import (
+    BoolAttr, )
 from smks_core.maya.attributes.add import add_attr
 
-from smks_core.maya.shapes import MayaShapes
-from smks_core.pymonk.builders.eye.sub_builders._eye_parts_builder import (
-    _EyePartsBuilder)
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import item_limb_property
+from smks_core.pymonk.builders.eye._deprecated_builders._eye_parts_builder\
+    import _EyePartsBuilder
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties\
+    import item_limb_property
 
 
 class PupilBuilder(_EyePartsBuilder):
@@ -31,10 +30,6 @@ class PupilBuilder(_EyePartsBuilder):
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
-
-
-
-
     def create_control_attributes(self):
         """
         Create pupil control attribute

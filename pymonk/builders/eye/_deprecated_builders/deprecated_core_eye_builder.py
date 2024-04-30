@@ -1,8 +1,7 @@
 import pymel.core as pm
 
-from smks_core.logging import LOGGER, Indent
+from smks_core.logging import LOGGER
 
-from smks_core.maya.attributes.duplicate import duplicate_attribute
 from smks_core.maya.attributes.report import report_attributes
 
 from smks_core.maya.axes import AXES
@@ -19,11 +18,10 @@ from smks_core.pymonk.builders.eye.abstract_eye_builder import (
     AbstractEyeBuilder)
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import(
     unlock_model)
-from smks_core.pymonk.exceptions import (NodeOperationError,
-                                         EditUvAlreadyActiveError, )
+from smks_core.pymonk.exceptions import EditUvAlreadyActiveError
 
 
-class CoreEyeBuilder(AbstractEyeBuilder):
+class DeprecatedCoreEyeBuilder(AbstractEyeBuilder):
 
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
@@ -35,10 +33,9 @@ class CoreEyeBuilder(AbstractEyeBuilder):
         self.center_item = None
 
         # get width axis that is different from aim_vector and up_vector
-        self.width_axis_name = [axis for axis in AXES if axis not in (
-            self.aim_vector_name, self.up_vector_name)][0]
 
-        self._system_msh = None
+
+
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
@@ -54,13 +51,7 @@ class CoreEyeBuilder(AbstractEyeBuilder):
     #       __   __
     # |    /  \ /  `  /\  |
     # |___ \__/ \__, /~~\ |___
-    @property
-    def system_msh(self):
-        return self._system_msh
 
-    @system_msh.setter
-    def system_msh(self, system_msh):
-        self._system_msh = system_msh
 
     # @property
     # def eye_radius_attr(self):
@@ -102,19 +93,6 @@ class CoreEyeBuilder(AbstractEyeBuilder):
         self.msh, bs_node = add_output_blendshape(self.system_msh)
         pm.rename(self.msh, self._get_name(MayaShapes.MESH, self.name))
         pm.parent(self.msh, self.msh_grp, r=True)
-
-    def _assign_shader(self):
-        shader_name = f'{self.name}_lambert'
-        if not pm.objExists(shader_name):
-            shader_color = self.colors.get(self.name)
-            self.shader = assign_lambert(
-                self.msh, shader_name, use_existing=True)
-            self.shader.color.set(shader_color)
-            return True
-        else:
-            self.shader = assign_lambert(
-                self.msh, shader_name, use_existing=True)
-        return False
 
     @unlock_model
     def _report_pymel_limb_attributes(self):
@@ -175,6 +153,3 @@ class CoreEyeBuilder(AbstractEyeBuilder):
 
     def build(self):
         pass
-
-    def delete_mod(self):
-        pm.delete(self.msh)

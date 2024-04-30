@@ -7,13 +7,15 @@ from smks_core.logging import LOGGER
 from smks_core.maya import uvs
 
 from smks_core.maya.rigging import safe_duplicate
-from smks_core.pymonk.builders.eye.sub_builders.core_eye_builder import CoreEyeBuilder
+from smks_core.pymonk.builders.eye._deprecated_builders.deprecated_core_eye_builder import(
+    DeprecatedCoreEyeBuilder)
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import item_limb_property
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import(
+    item_limb_property)
 
 
-class _EyePartsBuilder(CoreEyeBuilder):
+class _EyePartsBuilder(DeprecatedCoreEyeBuilder):
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
@@ -36,9 +38,7 @@ class _EyePartsBuilder(CoreEyeBuilder):
     def pupil_height_pymel_limb_attr(self):
         return self.model.pupil_height
 
-    @property
-    def iris_radius_pymel_limb_attr(self):
-        return self.model.iris_radius
+
 
     @property
     def iris_radius_offset_pymel_limb_attr(self):
@@ -66,17 +66,11 @@ class _EyePartsBuilder(CoreEyeBuilder):
         return self.get_elements('eyeball_loft_build_crvs')
 
     @property
-    def eyeball_aperture_system_grp_attr(self):
-        return self.system_grp.eyeball_aperture
-
-    @property
     def real_specular_radius_system_grp_attr(self):
         return self.system_grp.specular_radius
 
     eyeball_revolve_crv = item_limb_property(Ae.EYEBALL_REVOLVE_CRV, None)
-    eyeball_revolve_crv_node = item_limb_property(
-        Ae.EYEBALL_REVOLVE_CRV_NODE, None)
-    eyeball_revolve_surf = item_limb_property(Ae.EYEBALL_REVOLVE_SURF, None)
+
     system_msh = item_limb_property(Ae.SYSTEM_MSH, None)
 
     pupil_revolve_surf = item_limb_property(Ae.PUPIL_REVOLVE_SURF, None)
@@ -94,10 +88,6 @@ class _EyePartsBuilder(CoreEyeBuilder):
     def _assign_ffd(self):
         pm.lattice(self.ffd, e=True, g=self.msh)
 
-    def _bind_skin(self):
-        pm.skinCluster(self.eye_skin, self.system_msh,
-                       maximumInfluences=1, obeyMaxInfluences=True)
-
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
@@ -105,8 +95,10 @@ class _EyePartsBuilder(CoreEyeBuilder):
         return self.colors.get(name)
 
     def create_rig(self):
-        self._bind_skin()
-        self._create_part_anim()
+        raise DeprecationWarning('please use _BaseEyePartRigBuilder.build() '
+                                 'method from now on.')
+        # self._bind_skin()
+        # self._create_part_anim()
 
     def add_ffd(self):
         self._assign_ffd()
@@ -132,14 +124,3 @@ class _EyePartsBuilder(CoreEyeBuilder):
             LOGGER.info(f'{self.name} uv_msh deleted.')
         finally:
             self.uv_msh = ''
-
-    @abstractmethod
-    def _create_part_anim(self):
-        self.anim, self.anim_node = pm.circle(
-            normal=self.aim_vector,
-            n=self._get_name('controller', self.name))
-        pm.parent(self.anim, self.aim_anim, relative=True)
-        pm.connectAttr(self.eyeball_aperture_system_grp_attr,
-                       self.anim_node.radius)
-        # self.anim.overrideEnabled.set(True)
-        # self.anim.overrideDisplayType.set(1)
