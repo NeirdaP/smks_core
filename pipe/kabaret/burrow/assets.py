@@ -117,6 +117,7 @@ def get_asset_from_flow_shad_anim(flow_shad_anim):
     :return:
     """
     # assert isinstance(flow_shad_anim, MayaAnimActor),
-    asset = flow_shad_anim.asset()
+    # asset = flow_shad_anim.asset()
+    asset = flow_shad_anim.get_entity()
     LOGGER.info(f'asset : {asset}')
     return asset
