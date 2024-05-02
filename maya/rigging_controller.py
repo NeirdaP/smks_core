@@ -6,7 +6,7 @@ from smks_core.logging import LOGGER
 
 from smks_core.maya.animation.helpers import mirror_items_attrs
 from smks_core.maya.decorators import undoable
-from smks_core.maya.naming_conventions import (DEFAULT_SKIN_PROXY_SUFFIX, )
+from smks_core.maya.naming_conventions import DEFAULT_SKIN_PROXY_SUFFIX
 from smks_core.maya.node_types import NodeTypes
 
 from smks_core.maya.rigging.connections import (select_in_msh, select_out_msh,

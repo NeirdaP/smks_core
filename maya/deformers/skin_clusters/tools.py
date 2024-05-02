@@ -3,7 +3,7 @@ import os
 from maya import cmds as mc
 from pymel import core as pm
 
-from smks_core.exceptions import HistoryError
+from smks_core.exceptions import HistoryError, MissingInfluenceError
 
 from smks_core.logging import Indent, LOGGER, BALISE, SPACE
 
@@ -436,21 +436,14 @@ def get_initialized_skin_cluster(skin_cluster_data, item=None, **kwargs):
                    f'{kwargs}.')
 
     if not skin_cluster:
-        try:
-            skin_cluster = create_skin_cluster(*args, **kwargs)
-        except Exception as e:
-            LOGGER.warning(str(e))
-            LOGGER.warning('Unable to create any skinCluster with args: '
-                           f'{args} and kwargs: {kwargs}.')
-            skin_cluster = None
+        LOGGER.info(f'Trying to create skinCluster node from args: {args}')
+        skin_cluster = create_skin_cluster(*args, **kwargs)
 
     if not skin_cluster:
-        try:
-            skin_cluster = create_extra_skin_cluster(*args, **kwargs)
-        except Exception as e:
-            LOGGER.warning(str(e))
-            LOGGER.warning('Unable to create any extra skinCluster with args: '
-                           f'{args} and kwargs: {kwargs}.')
+
+        LOGGER.info(f'Trying to create extra skinCluster node from args:'
+                    f' {args}')
+        skin_cluster = create_extra_skin_cluster(*args, **kwargs)
 
     if not skin_cluster:
         raise RuntimeError(f'Unable to initialize skin cluster from '

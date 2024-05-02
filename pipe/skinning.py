@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER, Indent
 
-from smks_core.maya.deformers.skin_clusters.tools import (export_skin,
-                                                          import_skin_weights_from_file)
+from smks_core.maya.deformers.skin_clusters.tools import (
+    export_skin, import_skin_weights_from_file)
 from smks_core.pipe.config import (SkinActions, DataTypesExtensions, TaskTypes,
                                    DataTypes, )
 from smks_core.pipe.directories import (get_asset_data_directory,
@@ -9,6 +9,7 @@ from smks_core.pipe.directories import (get_asset_data_directory,
                                         get_item_data_directory, )
 from smks_core.pipe.file_paths import (get_incremented_file_path,
                                        get_latest_file_path_from_directory, )
+
 
 def should_increment(action, incremental_export):
     return action == SkinActions.EXPORT and incremental_export
@@ -33,10 +34,9 @@ def _mass_skin_action(items, action, incremental_export=True, **kwargs):
     if not items:
         raise RuntimeError('Please provide items.')
 
-    callbacks = {
-        SkinActions.IMPORT: import_skin_weights_from_file,
-        SkinActions.EXPORT: export_skin,
-        SkinActions.RESTORE: import_skin_weights_from_file}
+    callbacks = {SkinActions.IMPORT: import_skin_weights_from_file,
+                 SkinActions.EXPORT: export_skin,
+                 SkinActions.RESTORE: import_skin_weights_from_file}
     if action not in SkinActions.VALID_ACTIONS:
         raise RuntimeError(f'Expected a valid action from: '
                            f'{SkinActions.VALID_ACTIONS}, got: {action}.')
