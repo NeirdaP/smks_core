@@ -3,8 +3,8 @@ import pymel.core as pm
 from smks_core.maya.attributes.attribute_types import XFORM_ATTS_EXTENDED
 from smks_core.maya.decorators import undoable
 from smks_core.maya.pymel_tools import get_pymel_item
-from smks_core.maya.rigging.deformers import (disable_deformers
-                                              as _disable_deformers)
+from smks_core.maya.deformers.tools import \
+    disable_deformers as _disable_deformers
 from smks_core.maya.shapes import get_ghost_shapes
 
 

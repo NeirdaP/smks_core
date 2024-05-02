@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER, Indent
 
-from smks_core.maya.rigging.deformers import (import_skin_weights_from_file,
-                                              export_skin)
+from smks_core.maya.deformers.skin_clusters.tools import (export_skin,
+                                                          import_skin_weights_from_file)
 from smks_core.pipe.config import (SkinActions, DataTypesExtensions, TaskTypes,
                                    DataTypes, )
 from smks_core.pipe.directories import (get_asset_data_directory,

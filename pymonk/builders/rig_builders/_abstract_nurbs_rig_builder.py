@@ -22,7 +22,7 @@ from smks_core.pymonk.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
 from smks_core.pymonk.builders.rig_builders.skin_proxy_builder import (
     SkinProxyBuilder)
-from smks_core.maya.skinning.get import get_skin_cluster
+from smks_core.maya.deformers.skin_clusters.get import get_skin_cluster
 from smks_core.python.math_tools import SIGNS
 
 

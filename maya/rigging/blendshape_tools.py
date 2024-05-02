@@ -8,7 +8,8 @@ from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.blendshapes import (get_input_blendshapes_from_node,
                                         get_blendshapes_name_from_node, )
 from smks_core.maya.decorators import undoable
-from smks_core.maya.deformers import get_connected_deformers
+from smks_core.maya.deformers.get import get_connected_deformers
+from smks_core.maya.deformers.tools import disable_deformers
 
 from smks_core.maya.naming import get_base_name
 from smks_core.maya.naming_conventions import (DEFAULT_NAMING_CONVENTION,
@@ -16,7 +17,7 @@ from smks_core.maya.naming_conventions import (DEFAULT_NAMING_CONVENTION,
 
 from smks_core.maya.rigging.add_grouped_blendshapes import (get_hierarchy_dict,
                                                             get_shaped_children)
-from smks_core.maya.rigging import deformers as rig_deformers, safe_duplicate
+from smks_core.maya.rigging.safe_duplicate import safe_duplicate
 
 
 def get_input_blendshapes_from_item(item=''):
@@ -192,7 +193,7 @@ def add_smart_input_blendshape(item):
     #     item, rr=True, n='{}_input_bs'.format(short_name))[0]
     # LOGGER.debug('{}input_bs: {}'.format(SPACE, input_bs))
     pm.select(clear=True)
-    input_bs = safe_duplicate.safe_duplicate(item, 'input_bs')
+    input_bs = safe_duplicate(item, 'input_bs')
     bs_node = add_input_blendshape(input_bs, item)
     # for attr in envelope_attrs:
     #     pm.setAttr(attr, 1)
@@ -206,7 +207,7 @@ def add_output_blendshape(item, naming_convention=DEFAULT_NAMING_CONVENTION):
     and connect given item as an active blendshape of this new duplicate.
     """
     pm.select(clear=True)
-    output_bs = safe_duplicate.safe_duplicate(item)
+    output_bs = safe_duplicate(item)
     pm.rename(output_bs, naming_convention.get_name(item, 'output_bs'))
     LOGGER.debug('output_bs: {}'.format(output_bs))
     LOGGER.debug('item: {}'.format(item))
@@ -242,7 +243,7 @@ def create_correctiv_blendshape(base_geo, skin_geo, result_bs=None, name=''):
     will be used as a result_bs to later be modified by user.
     """
     # Disable all deformations before duplicate
-    disabled_envelopes = rig_deformers.disable_deformers(skin_geo)
+    disabled_envelopes = disable_deformers(skin_geo)
 
     base_name = get_base_name(base_geo)
     if result_bs:

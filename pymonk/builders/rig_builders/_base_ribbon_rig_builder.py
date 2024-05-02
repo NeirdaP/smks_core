@@ -6,7 +6,8 @@ from smks_core.pymonk.builders.rig_builders._abstract_nurbs_rig_builder \
 from smks_core.maya.rigging.ribbon_tools import attach_ribbon
 from smks_core.maya.node_types import NodeTypes
 
-from smks_core.maya.rigging.deformers.skinning import copy_skin, prune_skin_weights
+from smks_core.maya.deformers.skin_clusters.tools import (copy_skin,
+                                                          prune_skin_weights)
 
 from smks_core.python.math_tools import (similar_float_lists,
                                          compare_list_values)

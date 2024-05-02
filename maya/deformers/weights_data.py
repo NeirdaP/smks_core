@@ -1,7 +1,4 @@
-from smks_core.maya.rigging.deformers.skinning import \
-    get_skin_influences_from_xml
 from smks_core.python.json_tools import get_json_content
-from smks_core.logging import LOGGER
 
 
 class DeformerWeightsData:

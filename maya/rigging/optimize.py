@@ -1,8 +1,8 @@
 from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 
-from smks_core.maya.skinning.get import (get_single_influenced_items,
-                                         get_skin_cluster, )
+from smks_core.maya.deformers.get import get_single_influenced_items
+from smks_core.maya.deformers.skin_clusters.get import get_skin_cluster
 
 
 def get_single_influence_items(items):

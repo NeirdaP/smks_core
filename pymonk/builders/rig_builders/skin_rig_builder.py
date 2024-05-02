@@ -2,13 +2,13 @@ import pymel.core as pm
 
 from smks_core.exceptions import RigModeError
 from smks_core.logging import LOGGER
-from smks_core.maya.deformers import check_skinnable_geometries
+from smks_core.maya.deformers.get import check_skinnable_geometries
 from smks_core.maya.rigging import RigModes
 from smks_core.maya.xforms import get_world_matrix
 
 from smks_core.pymonk.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
-from smks_core.maya.skinning.create import create_skin_cluster
+from smks_core.maya.deformers.skin_clusters.create import create_skin_cluster
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 from smks_core.pymonk.exceptions import MissingPymelLimbAttributeError

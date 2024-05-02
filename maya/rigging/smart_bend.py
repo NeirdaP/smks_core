@@ -1,9 +1,9 @@
 import pymel.core as pm
 
 from smks_core.maya.bounding_boxes import get_dimensions, get_items_bounding_box
-from smks_core.maya.deformers import get_deformer_from_handle
+from smks_core.maya.deformers.non_linears.get import get_deformer_from_handle
 
-from smks_core.maya.rigging.deformers import add_non_linear
+from smks_core.maya.deformers.add import add_non_linear
 from smks_core.maya.rigging.rig_tools import add_null
 from smks_core.maya.xforms import PM_TRANSFORM_TYPES
 

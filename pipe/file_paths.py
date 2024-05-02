@@ -5,19 +5,18 @@ from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions import LENGTH_PUPPET_NAMESPACE
 from smks_core.maya.paths import get_normalized_maya_path
 from smks_core.pipe.directories import (get_asset_data_directory,
-                                        _get_typed_data_directory,
-                                        )
+                                        _get_typed_data_directory)
 from smks_core.pipe.kabaret.burrow.directories import get_facial_file_path
 from smks_core.pipe.kabaret.burrow.tasks import (get_task_name,
                                                  get_path_basename_from_task,
-                                                 get_current_task, )
+                                                 get_current_task)
 from smks_core.pipe.config import (DataTypes, FilExtensions,
-                                   DataTypesExtensions,
-                                   SkinActions, )
-from smks_core.pipe.versioning import (get_latest_version, DEFAULT_VERSION,
-                                       get_incremented_version, get_sorted_file_names,
-                                       get_three_digits_number,
-                                       )
+                                   DataTypesExtensions, SkinActions)
+from smks_core.pipe.versioning import (get_latest_version,
+                                       get_incremented_version,
+                                       get_sorted_file_names,
+                                       get_three_digits_number)
+
 
 LENGTH_PUPPET_FILE_NAME = f'{LENGTH_PUPPET_NAMESPACE}.{FilExtensions.MA}'
 LENGTH_PUPPET_FILE_PATH = os.path.join('L:', os.path.sep, 'RIGBANK',
@@ -91,13 +90,9 @@ def get_default_file_path(asset_data_directory, scene_type: DataTypes,
     current_task_name = get_task_name(current_task)
     LOGGER.info(f'current_task_name: {current_task_name}')
 
-    directory_path = get_file_path_from_settings(asset_data_directory,
-                                                 item, versioned,
-                                                 scene_type, current_task,
-                                                 current_task_name)
-    file_name = get_file_name_from_settings(scene_type, version, current_task,
-                                            current_task_name)
-    file_path = os.path.join(directory_path, file_name)
+    file_path = get_file_path_from_settings(asset_data_directory, item,
+                                            versioned, scene_type,
+                                            current_task, current_task_name)
     return get_normalized_maya_path(file_path)
 
 
@@ -108,29 +103,6 @@ def get_default_versioned_file_path(asset_data_directory, scene_type,
     LOGGER.info(f'item: {item}')
     return get_default_file_path(asset_data_directory, scene_type, version,
                                  item, versioned=True)
-
-
-def get_file_name_from_settings(scene_type, version, current_task,
-                                current_task_name):
-    """
-
-    Args:
-        scene_type:
-        version:
-        current_task:
-        current_task_name:
-
-    Returns:
-        File name (example 001.xml)
-
-    """
-    current_file_name = get_path_basename_from_task(current_task)
-    file_name = current_file_name.replace(current_task_name, scene_type)
-    valid_prefix = f'{version}=' if version else ''
-    if valid_prefix not in file_name:
-        file_name = f'{valid_prefix}{file_name}'
-    LOGGER.info(f'file_name: {file_name}')
-    return file_name
 
 
 def get_item_skin_file_path_from_root(typed_data_directory, item,
@@ -148,13 +120,14 @@ def get_item_skin_file_path_from_root(typed_data_directory, item,
     item_directory = os.path.join(typed_data_directory, item)
     LOGGER.info(f'item_directory: {item_directory}')
 
-    latest_version = get_latest_version(item_directory, ext)
-    if latest_version is None:
-        latest_version = DEFAULT_VERSION
-
-    file_name = '.'.join([latest_version, ext])
-    item_skin_export_path = os.path.join(item_directory, file_name)
-    return item_skin_export_path
+    # latest_version = get_latest_version(item_directory, ext)
+    # if latest_version is None:
+    #     latest_version = DEFAULT_VERSION
+    #
+    # file_name = '.'.join([latest_version, ext])
+    # item_skin_export_path = os.path.join(item_directory, file_name)
+    # return item_skin_export_path
+    return get_latest_file_path_from_directory(item_directory, ext)
 
 
 def get_file_path_from_settings(asset_data_directory, item, versioned,
@@ -188,11 +161,13 @@ def get_file_path_from_settings(asset_data_directory, item, versioned,
     elif scene_type == DataTypes.SHAPES:
         LOGGER.info(f'current_scene_type == {DataTypes.SHAPES}, returning '
                     f'shapes_file_path...')
-        raise NotImplementedError('PLease use file_paths.get_shapes_file_path() '
+        raise NotImplementedError('PLease use '
+                                  'file_paths.get_shapes_file_path() '
                                   'function instead.')
         # return get_shapes_file_path(current_task_name)
 
-    directory_path = asset_data_directory.replace(current_task_name, scene_type)
+    directory_path = asset_data_directory.replace(current_task_name,
+                                                  scene_type)
     if scene_type == DataTypes.FACIAL:
         directory_path = get_facial_file_path(current_task)
 
@@ -271,8 +246,8 @@ def get_file_path_from_file_name(file_paths: list, file_name: str) -> str:
         if file_name == tmp_file_name:
             found_file_paths.append(file_path)
     matches = len(found_file_paths)
-    assert matches == 1, (f'Expected only one match for file_name {file_name}, '
-                          f'got {matches}: {file_paths}')
+    assert matches == 1, (f'Expected only one match for file_name {file_name},'
+                          f' got {matches}: {file_paths}')
     return found_file_paths[0]
 
 
@@ -305,7 +280,8 @@ def get_latest_file_path_from_directory(directory_path, ext):
     LOGGER.info(f'latest_file_name: {latest_file_name}')
     if latest_file_name is None:
         latest_file_name = get_three_digits_number(1)
-    latest_file_path = os.path.join(directory_path, f'{latest_file_name}.{ext}')
+    latest_file_path = os.path.join(directory_path,
+                                    f'{latest_file_name}.{ext}')
     LOGGER.info(f'latest_file_path: {latest_file_path}')
     return latest_file_path
 

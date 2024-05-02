@@ -75,7 +75,7 @@ def get_history(item):
 def get_history_deformers(item, envelope_attributes=False):
     """
     Return a list of every item in the history that has an enveloppe attribute.
-    Optionnally returns directly the enveloppe attributes
+    Optionally returns directly the enveloppe attributes
     """
     envelope_attrs = []
     deformers = []

@@ -1,6 +1,7 @@
-import pymel.core as pm
-from smks_core.logging import LOGGER, Indent
-from smks_core.exceptions import MissingInfluenceError, MissingInfluencesError
+from pymel import core as pm
+
+from smks_core.exceptions import MissingInfluencesError, MissingInfluenceError
+from smks_core.logging import Indent, LOGGER
 from smks_core.maya.pymel_tools import get_pymel_item
 from smks_core.maya.shapes import get_pymel_deformable
 
@@ -82,6 +83,50 @@ def create_skin_cluster(item, joints, name='', ignore_missing=False, indent=0,
     return skin_cluster
 
 
+def create_extra_skin_cluster(*args, **kwargs):
+    """
+    - Store existing connection into the given item's inMesh attribute
+    - disconnect it to allow the creation of a new skinCluster without Maya
+    issuing an error
+    - reconnect this existing connection to the new
+    shapeOrig's inMesh attribute to allow multiple skinCluster deformations
+    on a single Mesh.
+    Args:
+        *args:
+        **kwargs:
+
+    Returns:
+
+    """
+    item_name = args[0]
+    assert item_name, f'Expected an item_name, got: {item_name}.'
+    item = get_pymel_deformable(item_name)
+
+    stored_connection = get_in_mesh_connection(item)
+    disconnect_input_connections(item)
+
+    kwargs['extra_part'] = '_extra'
+    extra_skin_cluster = create_skin_cluster(*args, **kwargs)
+
+    orig_shape = get_orig_shape_from_skin_cluster(extra_skin_cluster)
+    connect_stored_connection_to_new_skin_cluster(stored_connection,
+                                                  extra_skin_cluster)
+    delete_ghost_shape(orig_shape)
+
+    return extra_skin_cluster
+
+
+def disconnect_input_connections(item):
+    """
+    # disconnect it to allow the creation of a new skinCluster without Maya
+    # issuing an error
+    Returns:
+
+    """
+    pm.refresh()
+    item.getShape().inMesh.disconnect()
+
+
 def get_in_mesh_connection(item):
     """
     Store existing connection into the given item's inMesh attribute
@@ -97,17 +142,6 @@ def get_in_mesh_connection(item):
                          f' got: {amount}.')
     stored_connection = previous_in_mesh_connections[0]
     return stored_connection
-
-
-def disconnect_input_connections(item):
-    """
-    # disconnect it to allow the creation of a new skinCluster without Maya
-    # issuing an error
-    Returns:
-
-    """
-    pm.refresh()
-    item.getShape().inMesh.disconnect()
 
 
 def get_orig_shape_from_skin_cluster(extra_skin_cluster):
@@ -166,36 +200,3 @@ def delete_ghost_shape(orig_shape):
     assert not orig_shape.listConnections(), ('Expected a shape without '
                                               f'connections, got: {orig_shape}')
     pm.delete(orig_shape)
-
-
-def create_extra_skin_cluster(*args, **kwargs):
-    """
-    - Store existing connection into the given item's inMesh attribute
-    - disconnect it to allow the creation of a new skinCluster without Maya
-    issuing an error
-    - reconnect this existing connection to the new
-    shapeOrig's inMesh attribute to allow multiple skinCluster deformations
-    on a single Mesh.
-    Args:
-        *args:
-        **kwargs:
-
-    Returns:
-
-    """
-    item_name = args[0]
-    assert item_name, f'Expected an item_name, got: {item_name}.'
-    item = get_pymel_deformable(item_name)
-
-    stored_connection = get_in_mesh_connection(item)
-    disconnect_input_connections(item)
-
-    kwargs['extra_part'] = '_extra'
-    extra_skin_cluster = create_skin_cluster(*args, **kwargs)
-
-    orig_shape = get_orig_shape_from_skin_cluster(extra_skin_cluster)
-    connect_stored_connection_to_new_skin_cluster(stored_connection,
-                                                  extra_skin_cluster)
-    delete_ghost_shape(orig_shape)
-
-    return extra_skin_cluster

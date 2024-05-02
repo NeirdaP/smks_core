@@ -37,7 +37,7 @@ class FilExtensions:
 
 
 class DataTypesExtensions:
-    SKIN = FilExtensions.XML
+    SKIN = FilExtensions.JSON
     SHAPES = FilExtensions.JSON
     GUIDES = FilExtensions.JSON
     ASSET_STRUCTURE = FilExtensions.JSON

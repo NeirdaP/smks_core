@@ -2,7 +2,7 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 
-from smks_core.maya.rigging.deformers import add_non_linear
+from smks_core.maya.deformers.add import add_non_linear
 from smks_core.pymonk.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (

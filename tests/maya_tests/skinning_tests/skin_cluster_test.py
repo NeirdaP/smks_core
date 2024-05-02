@@ -3,7 +3,7 @@ from smks_core.tests.maya_tests._maya_fixtures import maya_scene
 
 
 def test_create_skin_cluster(maya_scene):
-    from smks_core.maya.rigging.deformers.skinning import export_skin
+    from smks_core.maya.deformers.skin_clusters.tools import export_skin
     from smks_core.maya.rigging import restore_skin
 
     transform, node = pm.polyCube()

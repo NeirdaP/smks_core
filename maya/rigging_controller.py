@@ -18,7 +18,7 @@ from smks_core.maya.rigging.squash import create_squash
 
 from smks_core.maya.scene_controller import MayaSceneController
 from smks_core.pipe.skinning import mass_skin_export, mass_skin_import
-from smks_core.maya.skinning.get import get_skin_clusters
+from smks_core.maya.deformers.skin_clusters.get import get_skin_clusters
 
 from smks_core.python.list_tools import plural
 
@@ -61,12 +61,16 @@ class MayaRiggingController(MayaSceneController):
         """
         skinned_items = []
         non_skinned_items = []
+        LOGGER.info(f'items: {items}')
         for item in items:
             try:
                 cls.is_skinned(item)
                 skinned_items.append(item)
             except NoSkinClusterError:
                 non_skinned_items.append(item)
+
+        LOGGER.info(f'skinned_items: {skinned_items}')
+        LOGGER.info(f'non_skinned_items: {non_skinned_items}')
         return skinned_items, non_skinned_items
 
     @classmethod
@@ -80,6 +84,8 @@ class MayaRiggingController(MayaSceneController):
         :rtype: list
         """
         skinned, non_skinned = (cls.sort_skinned_and_non_skinned_items(items))
+        LOGGER.info(f'skinned: {skinned}')
+        LOGGER.info(f'non_skinned: {non_skinned}')
         return skinned
 
     def __init__(self):
@@ -100,7 +106,9 @@ class MayaRiggingController(MayaSceneController):
 
     @property
     def skinned_item(self):
-        return self.get_only_skinned_items([self.deformable_item, ])[0]
+        skinned_item = self.get_only_skinned_items([self.deformable_item, ])[0]
+        LOGGER.info(f'skinned_item: {skinned_item}')
+        return skinned_item
 
     def get_skin_proxy_items(self):
         return pm.ls(f'*{self.skin_proxy_suffix}', type='transform')

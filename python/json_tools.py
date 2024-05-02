@@ -5,6 +5,7 @@ import pprint
 
 from smks_core.logging import LOGGER
 from smks_core.exceptions import FileTypeError
+from smks_core.python.decorators import measure_elapsed_time
 
 
 def _byteify(data, ignore_dicts=False):
@@ -90,7 +91,7 @@ def get_key_value_fom_file(json_file_path, key, warning=True):
     value = json_dictionnary.get(key, None)
     return value
 
-
+@measure_elapsed_time
 def write_json_file(data_dict, json_file_path, progress_callback=None):
     """
     :param data_dict: Python dictionary to write as a json file (dict)
@@ -112,7 +113,7 @@ def write_json_file(data_dict, json_file_path, progress_callback=None):
         progress = progress_callback(query='progress')
 
     # progress step 1 ---------------------------------------------------------
-    pprint.pprint(data_dict)
+    # pprint.pprint(data_dict)
     json_content = json.dumps(data_dict, sort_keys=True, indent=4,
                               separators=(',', ': '))
     if progress_callback:

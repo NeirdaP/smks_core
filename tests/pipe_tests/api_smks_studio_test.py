@@ -17,4 +17,7 @@ def test_smks_studio_api():
                                            dependencies_of,
                                            rig_cams,
                                            actorize,
-                                           preset_curve)
+                                           preset_curve,
+                                           RigElements,
+                                           DEFAULT_NAMING_CONVENTION,
+                                           get_convention)
