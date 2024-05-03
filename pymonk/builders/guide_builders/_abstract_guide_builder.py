@@ -10,7 +10,9 @@ from smks_core.maya.node_types import NodeTypes
 from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.display import get_rgb_code_from_name
 from smks_core.maya.display import set_color
-from smks_core.maya.rigging.create.rig_elements import create_guide
+from smks_core.maya.rigging.create.rig_elements import (create_guide,
+                                                        create_locator)
+from smks_core.maya.rigging.create.transforms import create_base_joint
 from smks_core.maya.shaders import assign_lambert
 from smks_core.maya.shaders import create_shader
 from smks_core.maya.shapes import MayaShapes
@@ -427,8 +429,8 @@ class _AbstractGuideBuilder(AbstractBuilder):
             i, side_override=side_override)
         LOGGER.info(f'extra_part: {extra_part}')
 
-        guide_joint = smks_core.maya.rigging.create.transforms.create_base_joint(matrix=matrix, extra_part=extra_part,
-                                                                                 parent=parent, **_name_args)
+        guide_joint = create_base_joint(matrix=matrix, extra_part=extra_part,
+                                        parent=parent, **_name_args)
         # set_joint_side(guide_joint, side_override)
 
         self.connect_multi_element(guide_joint, pymonk_type)
@@ -755,7 +757,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
                                    poly_shape.pnts[i])
                 else:
                     extra_part = f'{extra_part}square_corner{i}'
-                    square_locator = smks_core.maya.rigging.create.rig_elements.create_locator(
+                    square_locator = create_locator(
                         core_name=self.label,
                         side=self.side,
                         parent=self.base_guide,

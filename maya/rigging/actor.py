@@ -15,6 +15,9 @@ from smks_core.maya.rigging import ACTOR_DIRECTION, DEFAULT_SIZE
 from smks_core.maya.rigging.actor_config import (DEFAULT_SHAPE, DEFAULT_COLOR,
                                                  CONTROLLERS_DICT)
 from smks_core.maya.rigging.attributes import add_scale_attributes
+from smks_core.maya.rigging.create.animation_controllers import (
+    create_controller)
+from smks_core.maya.rigging.create.transforms import create_group
 from smks_core.maya.rigging.rig_tools import add_null
 
 
@@ -54,7 +57,7 @@ def get_grp(core_name, parent=None,
         return grp
     else:
         return create_group(core_name=core_name, parent=parent,
-                                                              naming_convention=naming_convention)
+                            naming_convention=naming_convention)
 
 
 def get_settings(add_fly, naming_convention):
@@ -113,12 +116,11 @@ def actorize(items,
         ctrl_dict = CONTROLLERS_DICT.get(core_name)
         shape_preset = ctrl_dict.get('shape', DEFAULT_SHAPE)
 
-        anim = smks_core.maya.rigging.create.animation_controllers.create_controller(core_name=core_name,
-                                                                                     naming_convention=naming_convention,
-                                                                                     side='center',
-                                                                                     scale=(size, ) * 3,
-                                                                                     shape_direction=tuple(ACTOR_DIRECTION),
-                                                                                     shape_preset=shape_preset)
+        anim = create_controller(core_name=core_name,
+                                 naming_convention=naming_convention,
+                                 side='center', scale=(size,) * 3,
+                                 shape_direction=tuple(ACTOR_DIRECTION),
+                                 shape_preset=shape_preset)
 
         # Set controller color
         color = ctrl_dict.get('color', DEFAULT_COLOR)
