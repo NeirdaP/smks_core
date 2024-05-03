@@ -4,15 +4,17 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 
-from smks_core.maya import constraint, decorators, pymel_tools
 from smks_core.maya.attributes.add import add_attr
+from smks_core.maya.constraint import create_constraint
+from smks_core.maya.decorators import undoable
+from smks_core.maya.pymel_tools import get_pymel_item
 
-from smks_core.maya.rigging.automonk import tools
 from smks_core.maya.rigging.automonk.lib import PROP_OFFSET_ANIM
 from smks_core.maya.rigging.attributes.proxy import add_proxy_attributes
-from smks_core.maya.rigging import create
 from smks_core.maya.attributes.connect import connect_attributes
 from smks_core.maya.attributes.connections import get_output_connections
+from smks_core.maya.rigging.automonk.tools import set_limits, set_snap_target
+from smks_core.maya.rigging.create.rig_elements import create_add_double_linear
 
 from smks_core.python.list_tools import print_list
 
@@ -203,32 +205,18 @@ def eye_attributes(item_name=None, side=None):
 
     print_list(proxy_attributes, 'proxy_attributes')
 
-    attributes_to_add = [
-        'eyeballFadeLength',
-        'irisHScale',
-        'irisInDepth',
-        'irisOutDepthOffset',
-        'irisOutSizeOffset',
-        'irisRadius',
-        'irisVScale',
-        'pupilDepth',
-        'pupilHScale',
-        'pupilRadius',
-        'pupilVScale',
-        'specularHOffset',
-        'specularHScale',
-        'specularRadius',
-        'specularVOffset',
-        'specularVScale',
-    ]
+    attributes_to_add = ['eyeballFadeLength', 'irisHScale', 'irisInDepth',
+                         'irisOutDepthOffset', 'irisOutSizeOffset',
+                         'irisRadius', 'irisVScale', 'pupilDepth',
+                         'pupilHScale', 'pupilRadius', 'pupilVScale',
+                         'specularHOffset', 'specularHScale', 'specularRadius',
+                         'specularVOffset', 'specularVScale', ]
     kwargs = {'force': True, 'lock': False}
     for attribute_name in attributes_to_add:
-        original_attribute = pm.Attribute(
-            '{}.{}'.format(source_item.name(), attribute_name))
-        proxy_attribute = pm.Attribute(
-            '{}.{}'.format(parent_item, attribute_name))
+        original_attribute = pm.PyNode(f'{source_item.name()}.{attribute_name}')
+        proxy_attribute = pm.PyNode(f'{parent_item}.{attribute_name}')
         output_connections = get_output_connections(proxy_attribute)
-        proxy_adl = create.add_double_linear('{}_proxy'.format(attribute_name))
+        proxy_adl = create_add_double_linear('{}_proxy'.format(attribute_name))
         connect_attributes(original_attribute, proxy_adl.input1, **kwargs)
         connect_attributes(proxy_attribute, proxy_adl.input2, **kwargs)
         final_proxy_attribute = proxy_adl.output
@@ -236,46 +224,41 @@ def eye_attributes(item_name=None, side=None):
             connect_attributes(final_proxy_attribute, connection, **kwargs)
         pm.disconnectAttr(original_attribute, proxy_attribute)
         # Disable attributes' min/max
-        pm.addAttr(
-            original_attribute, e=True, hasMinValue=False, hasMaxValue=False)
+        pm.addAttr(original_attribute, e=True, hasMinValue=False,
+                   hasMaxValue=False)
         original_attribute.set(0)
 
 
 def create_super_master_from_offset_anim(offset_anim):
     """."""
     short_name = offset_anim.split('|')[-1]
-    super_master = mc.spaceLocator(
-        p=[0, 0, 0], name='{}_super_master'.format(short_name))[0]
+    super_master = mc.spaceLocator(p=[0, 0, 0],
+                                   name=f'{short_name}_super_master')[0]
     matrix = mc.xform(offset_anim, q=True, ws=True, matrix=True)
     mc.xform(super_master, ws=True, matrix=matrix)
     return super_master
 
 
-@decorators.undoable
-def patch_eye(
-        offset_anim='joint1__offset_anim',
-        lattice='joint1__ffdLattice',
-        aim_pos_off_nulll='joint1__aim_position_offset_null',
-        anim_grp='joint1__anim_grp'):
+@undoable
+def patch_eye(offset_anim='joint1__offset_anim', lattice='joint1__ffdLattice',
+              aim_pos_off_nulll='joint1__aim_position_offset_null',
+              anim_grp='joint1__anim_grp'):
     """Patch an eye gneerated with amNurbsEye (MEL)."""
     super_master = create_super_master_from_offset_anim(offset_anim)
     for follower in (lattice, aim_pos_off_nulll, anim_grp):
         for constraint_type in ('parent', 'scale'):
-            constraint.create_constraint(
-                [super_master],
-                follower,
-                constraint_type,
-                maintain_offset=True)
+            create_constraint([super_master], follower, constraint_type,
+                              maintain_offset=True)
 
 
-@decorators.undoable
+@undoable
 def all_limits():
     for side in 'lr':
         for limb in ('arm', 'leg'):
             try:
                 controller = pm.PyNode('{}_{}_2_fk_anim'.format(side, limb))
                 LOGGER.debug('Patching {} limits...'.format(controller))
-                tools.set_limits(controller)
+                set_limits(controller)
             except Exception as e:
                 LOGGER.error('An exception occurred during '
                              'patch.all_limits() function ({})'.format(str(e)))
@@ -295,7 +278,7 @@ def hand_jnt_shape(hand_jnt='l_hand_jnt'):
     function that creates a shiftedCube as shape of the body Template hand
     joint
     """
-    hand_jnt = pymel_tools.get_pymel_item(hand_jnt)
+    hand_jnt = get_pymel_item(hand_jnt)
 
 
 def snap_targets(update_snaps=True):
@@ -316,7 +299,7 @@ def snap_targets(update_snaps=True):
                     q=True, ws=True, matrix=True))
         holder = '{}_foot_ik_anim'.format(side)
         snap_target = '{}_foot_ik_snap'.format(side)
-        tools.set_snap_target(holder, snap_target)
+        set_snap_target(holder, snap_target)
 
 
 def eyeball_fade_limit(side, dv=0.01):

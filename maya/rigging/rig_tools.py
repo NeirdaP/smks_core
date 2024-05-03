@@ -5,7 +5,7 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER, SPACE
 
-from smks_core.maya.attributes.attribute_types import (JointDisplayModes, )
+from smks_core.maya.attributes.attribute_types import JointDisplayModes
 from smks_core.maya.axes import hide_items_local_axes
 
 from smks_core.maya.create_items import create_snapped_locators
@@ -18,12 +18,13 @@ from smks_core.maya.joints import set_draw_style
 from smks_core.maya.naming import resolve_name
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 
-from smks_core.maya.rigging import (create, DEFAULT_CONTROLLER,
-                                    DEFAULT_AIM_AXIS,
+from smks_core.maya.rigging import (DEFAULT_CONTROLLER, DEFAULT_AIM_AXIS,
                                     RIG_MODES, DEFAULT_TRANSFORM_TYPE, )
-from smks_core.maya.rigging import display as rig_display
 from smks_core.maya.rigging.attributes import connect_attributes
+from smks_core.maya.rigging.create.animation_controllers import (
+    create_controller as _create_controller)
 from smks_core.maya.rigging.curve_tools import build_curve
+from smks_core.maya.rigging.display import set_auto_color
 from smks_core.maya.rigging.shapes_lib import get_shape_dicts
 
 from smks_core.maya.rotate_orders import set_rotate_orders as _set_rotate_orders
@@ -320,18 +321,14 @@ def rig_items(items,
         side = naming_convention.get_side(item_name)
 
         # Create controller ---------------------------------------------------
-        controller = create.controller(
-            core_name=core_name,
-            matrix=matrix,
-            naming_convention=naming_convention,
-            parent=controller_parent,
-            # ref_transform=None,
-            side=side,
-            scale=scale,
-            shape_direction=direction,
-            shape_preset=shape_preset,
-            transform_type=DEFAULT_TRANSFORM_TYPE
-        )
+        controller = _create_controller(core_name=core_name,
+                                        matrix=matrix,
+                                        naming_convention=naming_convention,
+                                        parent=controller_parent,
+                                        side=side, scale=scale,
+                                        shape_direction=direction,
+                                        shape_preset=shape_preset,
+                                        transform_type=DEFAULT_TRANSFORM_TYPE)
         controller_parents[item.name()] = controller
         # -----------------------------------------------------------------
 
@@ -372,7 +369,7 @@ def rig_items(items,
         followers.append(item_long)
 
     if auto_color and controllers:
-        rig_display.set_auto_color(controllers)
+        set_auto_color(controllers)
 
     return controllers
     # return controllers, followers
@@ -439,12 +436,11 @@ def create_snapped_controller():
     locators = create_snapped_locators()
     if locators:
         for locator in locators:
-            controller = create_controller(
-                'LocatorThick',
-                name=locator,
-                suffix='anim',
-                direction=(0, 1, 0),
-                scale=(1, 1, 1))
+            controller = create_controller('LocatorThick',
+                                            name=locator,
+                                            suffix='anim',
+                                            direction=(0, 1, 0),
+                                            scale=(1, 1, 1))
             pm.parent(controller, locator, relative=True)
             set_color(controller, 'light blue')
     return locators

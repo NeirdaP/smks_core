@@ -9,16 +9,17 @@ from smks_core.maya.display import display_hud_message, set_color
 
 from smks_core.maya.pymel_tools import get_pymel_item
 
-from smks_core.maya.rigging import display as rig_display
-from smks_core.maya.rigging import orient
-from smks_core.maya.rigging import reset_attributes
-from smks_core.maya.rigging import rig_tools
-
 from smks_core.maya.rigging.automonk.lib import SNAP_TARGET_ATTR
 from smks_core.maya.rigging.automonk.lib import PROP_CORE_NAME
 from smks_core.maya.rigging.automonk.lib import PROP_OFFSET_CORE_NAME
 from smks_core.maya.rigging.automonk.lib import ALL_ANIM_SET_NAME
 from smks_core.maya.rigging.automonk import mel_tools
+from smks_core.maya.rigging.create.animation_controllers import (
+    create_controller)
+from smks_core.maya.rigging.display import set_auto_color as _set_auto_color
+from smks_core.maya.rigging.orient import reorient_items
+from smks_core.maya.rigging.rig_tools import add_null
+from smks_core.maya.rigging.shapes_lib import ShapePresets
 
 from smks_core.maya.sets import get_set_members
 
@@ -42,7 +43,7 @@ def reorient_template_joints(input_items):
         duplicate = pm.duplicate(joint, po=True)[0]
         duplicates.append(duplicate)
 
-    orient.reorient_items(duplicates)
+    reorient_items(duplicates)
 
     joint = template_joints[0]
     duplicate = duplicates[0]
@@ -292,17 +293,13 @@ def check_snap_targets(items_to_snap):
 
 def create_prop_anim(side='center'):
     from smks_core.maya.rigging import create
-    prop_offset_anim = create.controller(
-        core_name=PROP_OFFSET_CORE_NAME,
-        shape_preset='Sphere',
-        side=side)
-    prop_anim = create.controller(
-        core_name=PROP_CORE_NAME,
-        shape_preset='Cube',
-        side=side)
+    prop_offset_anim = create_controller(core_name=PROP_OFFSET_CORE_NAME,
+                                         shape_preset='Sphere', side=side)
+    prop_anim = create_controller(core_name=PROP_CORE_NAME,
+                                  shape_preset=ShapePresets.CUBE, side=side)
     set_color(prop_anim, 'green')
     pm.parent(prop_offset_anim, prop_anim)
-    controller_null = rig_tools.add_null(prop_anim)
+    controller_null = add_null(prop_anim)
     LOGGER.debug('Added controller_null: {}'.format(controller_null))
 
 
@@ -313,9 +310,8 @@ def get_all_controllers():
     """
     return pm.ls('*_anim')
 
-
 def set_auto_color():
-    rig_display.set_auto_color(get_all_controllers())
+    _set_auto_color(get_all_controllers())
 
 
 def rename_exception(item):
@@ -327,7 +323,7 @@ def store_items_reset_attr_data():
     all_controllers = get_set_members(ALL_ANIM_SET_NAME)
     LOGGER.info(f'Storing {len(all_controllers)} controllers reset attribute '
                 f'values...')
-    reset_attributes.store_items_reset_attr_data(all_controllers)
+    store_items_reset_attr_data(all_controllers)
 
 
 def set_limits(controller):

@@ -11,20 +11,11 @@ from smks_core.maya.display import set_color
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.maya.pymel_tools import get_pymel_item
 
-from smks_core.maya.rigging import attributes
-from smks_core.maya.rigging import create
 from smks_core.maya.rigging import ACTOR_DIRECTION, DEFAULT_SIZE
+from smks_core.maya.rigging.actor_config import (DEFAULT_SHAPE, DEFAULT_COLOR,
+                                                 CONTROLLERS_DICT)
+from smks_core.maya.rigging.attributes import add_scale_attributes
 from smks_core.maya.rigging.rig_tools import add_null
-
-
-DEFAULT_SHAPE = 'Square'
-DEFAULT_COLOR = 'yellow'
-CONTROLLERS_DICT = {DEFAULT_NAMING_CONVENTION.get_first_controller_name():
-                        {'color': 'green'},
-                    DEFAULT_NAMING_CONVENTION.get_second_controller_name():
-                        {'shape': 'Arrow4'},
-                    DEFAULT_NAMING_CONVENTION.get_third_controller_name():
-                        {'shape': 'Fly'}}
 
 
 def get_size_from_items(items):
@@ -62,8 +53,8 @@ def get_grp(core_name, parent=None,
             pm.parent(grp, parent)
         return grp
     else:
-        return create.group(core_name=core_name, parent=parent,
-                            naming_convention=naming_convention)
+        return create_group(core_name=core_name, parent=parent,
+                                                              naming_convention=naming_convention)
 
 
 def get_settings(add_fly, naming_convention):
@@ -122,12 +113,12 @@ def actorize(items,
         ctrl_dict = CONTROLLERS_DICT.get(core_name)
         shape_preset = ctrl_dict.get('shape', DEFAULT_SHAPE)
 
-        anim = create.controller(core_name=core_name,
-                                 naming_convention=naming_convention,
-                                 side='center',
-                                 scale=(size, ) * 3,
-                                 shape_direction=tuple(ACTOR_DIRECTION),
-                                 shape_preset=shape_preset)
+        anim = smks_core.maya.rigging.create.animation_controllers.create_controller(core_name=core_name,
+                                                                                     naming_convention=naming_convention,
+                                                                                     side='center',
+                                                                                     scale=(size, ) * 3,
+                                                                                     shape_direction=tuple(ACTOR_DIRECTION),
+                                                                                     shape_preset=shape_preset)
 
         # Set controller color
         color = ctrl_dict.get('color', DEFAULT_COLOR)
@@ -150,7 +141,7 @@ def actorize(items,
 
     root_controller = anims[0]
 
-    attributes.add_scale_attributes(root_controller)
+    add_scale_attributes(root_controller)
 
     root_sub_controller = anims[1]
 

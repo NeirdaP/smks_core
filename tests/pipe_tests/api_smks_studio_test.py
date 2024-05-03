@@ -16,8 +16,8 @@ def test_smks_studio_api():
                                            get_children_shapes,
                                            dependencies_of,
                                            rig_cams,
-                                           actorize,
-                                           preset_curve,
-                                           RigElements,
+                                           actorize, RigElements,
                                            DEFAULT_NAMING_CONVENTION,
                                            get_convention)
+    from smks_core.maya.rigging.create.animation_controllers import \
+        create_preset_curve

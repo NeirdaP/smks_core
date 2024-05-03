@@ -1,9 +1,13 @@
 import pprint
 import pymel.core as pm
+
 from smks_core.logging import LOGGER, Indent
+from smks_core.maya.decorators import undoable
+
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.maya.rigging import create
-from smks_core.maya import decorators
+
+from smks_core.maya.rigging.create.rig_elements import create_rig_node
+from smks_core.maya.rigging.model_loc import create_new_model_loc
 
 # from smks_core.rigging.facial.parts import HeadRoot
 # from smks_core.rigging.facial.parts import Brow, BrowIn, BrowMid, BrowOut
@@ -183,7 +187,7 @@ def create_facial_set(
 
 
 def create_rig_node(rig_node_type, core_name, naming_convention, parent, side):
-    new_node = create.rig_node(
+    new_node = create_rig_node(
         rig_node_type=rig_node_type,
         core_name=core_name,
         # matrix=list(IDENTITY),
@@ -248,7 +252,7 @@ def bs_duplicate(
     return bs
 
 
-@decorators.undoable
+@undoable
 def shape_network(
         geometry, naming_convention=DEFAULT_NAMING_CONVENTION, indent=0):
     """
@@ -258,7 +262,7 @@ def shape_network(
 
     core_name = geometry.nodeName()
 
-    bs_grp = create.rig_node(
+    bs_grp = create_rig_node(
         rig_node_type='group',
         core_name=core_name,
         # matrix=list(IDENTITY),

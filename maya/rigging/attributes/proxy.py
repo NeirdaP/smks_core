@@ -1,22 +1,23 @@
 from smks_core.logging import LOGGER, Indent
-from six import string_types
-from smks_core.maya.pymel_tools import get_pymel_attribute
-from smks_core.maya.attributes.duplicate import duplicate_attribute
+
+from smks_core.maya.attributes.connections import (get_input_connections,
+                                                   get_output_connections)
 from smks_core.maya.attributes.connect import connect_attributes
+from smks_core.maya.attributes.duplicate import duplicate_attribute
+
+from smks_core.maya.pymel_tools import get_pymel_attribute
+
+from smks_core.maya.rigging.create.rig_elements import create_add_double_linear
+
 from smks_core.maya.xforms import PM_TRANSFORM_TYPES
-from smks_core.maya.attributes.connections import get_input_connections
-from smks_core.maya.attributes.connections import get_output_connections
-from .. import create
 
 
 REPORT_ATTRIBUTE_IGNORE_TYPES = ('TdataCompound',)
 
 
-def add_proxy_attribute(
-        original_item, proxy_item, attribute_name,
-        prefix='', force=True, lock=False, input=False, output=True, add=False,
-        indent=0
-):
+def add_proxy_attribute(original_item, proxy_item, attribute_name, prefix='',
+                        force=True, lock=False, input=False, output=True,
+                        add=False, indent=0):
     """
     Add Proxy attribute named attribute_name from source_item into
     destination_item
@@ -58,8 +59,8 @@ def add_proxy_attribute(
     if not isinstance(proxy_item, PM_TRANSFORM_TYPES):
         raise TypeError(f'Expected a destination_item of type '
                         f'{PM_TRANSFORM_TYPES}, got {type(proxy_item)}')
-    if not isinstance(attribute_name, string_types):
-        raise TypeError(f'Expected an attribute_name of type {string_types}, '
+    if not isinstance(attribute_name, str):
+        raise TypeError(f'Expected an attribute_name of type {str}, '
                         f'got {type(attribute_name)}')
 
     ind = Indent(indent)
@@ -98,7 +99,7 @@ def add_proxy_attribute(
             # existing input connection as input1 and new proxy attribute as
             # input 2, then plug output attribute (the sum result) back into
             # original_attribute (input + proxy > original)
-            proxy_adl = create.add_double_linear(f'{attribute_name}_proxy')
+            proxy_adl = create_add_double_linear(f'{attribute_name}_proxy')
             connect_attributes(input_connection, proxy_adl.input1, **kwargs)
             connect_attributes(proxy_attribute, proxy_adl.input2, **kwargs)
             connect_attributes(proxy_adl.output, original_attribute)
@@ -116,7 +117,7 @@ def add_proxy_attribute(
                     f'original_attribute {original_attribute}')
 
         if add:
-            proxy_adl = create.add_double_linear(f'{attribute_name}_proxy')
+            proxy_adl = create_add_double_linear(f'{attribute_name}_proxy')
             connect_attributes(original_attribute, proxy_adl.input1, **kwargs)
             connect_attributes(proxy_attribute, proxy_adl.input2, **kwargs)
             final_proxy_attribute = proxy_adl.output
@@ -177,8 +178,7 @@ def add_proxy_attributes(source_item, destination_item, attrs, prefix='',
         raise TypeError(f'Expected a destination_item of type '
                         f'{PM_TRANSFORM_TYPES}, got {type(destination_item)}')
     if not isinstance(attrs, (list, tuple)):
-        raise TypeError(f'Expected a list of attrs, got {string_types} '
-                        f'{type(attrs)}')
+        raise TypeError(f'Expected a list of attrs, got {str} {type(attrs)}')
 
     ind = Indent(indent)
     LOGGER.debug(f'{ind.nt()}attrs ({attrs}): {len(attrs)}')

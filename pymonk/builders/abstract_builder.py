@@ -8,11 +8,15 @@ from smks_core.maya.axes import get_axis_from_vector
 from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
 from smks_core.maya.display import set_color
 from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.rigging.create.animation_controllers import (
+    create_controller, create_preset_curve, create_sys_controller)
+from smks_core.maya.rigging.create.rig_elements import (create_locator,
+                                                        create_pole_vector)
+from smks_core.maya.rigging.create.transforms import create_joint
 from smks_core.maya.shapes import MayaShapes
 from smks_core.maya.xforms import IDENTITY, matrix_constraint
 
 from smks_core.maya.rigging import DEFAULT_SCALE, DEFAULT_TRANSFORM_TYPE
-from smks_core.maya.rigging import create
 from smks_core.maya.rigging.create.shape import create_shape
 from smks_core.maya.rigging import DEFAULT_AIM_AXIS
 from smks_core.maya.rigging import DEFAULT_FK_CONTROLLER
@@ -25,17 +29,20 @@ from smks_core.pymonk.limbs.maya_limbs.maya_limb_model_manager import (
     MayaLimbModelManager)
 from smks_core.pymonk.limbs.maya_limbs.model.model_attribute import (
     ModelAttribute)
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import(
-    unlock_model)
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import (
-    item_root_limb_property, item_limb_property, )
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators\
+    import unlock_model
+
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 
-from smks_core.pymonk.exceptions import (
-    MultipleChildrenLimbsError, NoAllSkinSetError, ExistingGlobalGroupError,
-    NodeOperationError, MissingPymelLimbAttributeError,
-    PymelLimbMultiAttributeError, )
+from smks_core.pymonk.exceptions import (MultipleChildrenLimbsError,
+                                         NoAllSkinSetError,
+                                         ExistingGlobalGroupError,
+                                         NodeOperationError,
+                                         MissingPymelLimbAttributeError,
+                                         PymelLimbMultiAttributeError, )
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import (
+    item_limb_property, item_root_limb_property)
 
 
 class NodeOperations:
@@ -53,7 +60,6 @@ class AbstractBuilder(MayaLimbModelManager):
     PymelLimb
     """
 
-
     def __init__(self, model=None, limb_settings=None):
         super().__init__(model=model, limb_settings=limb_settings)
         self._LIMB_TYPE = self.__class__
@@ -67,14 +73,12 @@ class AbstractBuilder(MayaLimbModelManager):
         self.third_controller_name = mc.get_third_controller_name()
 
         self.controller_settings = {
-            self.first_controller_name: {'color': 'green'},
+            self.first_controller_name : {'color': 'green'},
             self.second_controller_name: {'shape': 'Arrow4'},
-            self.third_controller_name: {'shape': 'Fly'}}
+            self.third_controller_name : {'shape': 'Fly'}}
         self.controller_names = [self.first_controller_name,
                                  self.second_controller_name,
-                                 self.third_controller_name,
-                                 'tip',
-                                 'up']
+                                 self.third_controller_name, 'tip', 'up']
 
         self.base_position = pm.xform(self.model, q=True, ws=True, t=True)
 
@@ -169,8 +173,8 @@ class AbstractBuilder(MayaLimbModelManager):
 
     @property
     def split_guide_joints(self):
-        return [guide_joint for guide_joint in self.guide_joints
-                if guide_joint not in (self.base_guide_joint,)]
+        return [guide_joint for guide_joint in self.guide_joints if
+                guide_joint not in (self.base_guide_joint,)]
 
     @property
     def fly_controller(self):
@@ -202,7 +206,8 @@ class AbstractBuilder(MayaLimbModelManager):
         if not children:
             return None
         if len(children) > 1:
-            raise MultipleChildrenLimbsError(f'{self} has more than one child.')
+            raise MultipleChildrenLimbsError(
+                f'{self} has more than one child.')
         return children[0]
 
     @property
@@ -245,8 +250,7 @@ class AbstractBuilder(MayaLimbModelManager):
         return name
 
     def _create_node(self, item_type, extra_part='', parent=None,
-                     name_override=None,
-                     pymonk_type=Ae.SYSTEM_NODES):
+                     name_override=None, pymonk_type=Ae.SYSTEM_NODES):
         """
         Creates a transform node with the given name and type.
         :param item_type: type of node to create.
@@ -264,15 +268,16 @@ class AbstractBuilder(MayaLimbModelManager):
         :rtype:
         """
         if name_override:
-            assert isinstance(name_override, str), f'Expected a name override '\
-                                                   f'of type str, got: ' \
-                                                   f'{type(name_override)}.'
+            assert isinstance(name_override, str), (f'Expected a name '
+                                                    f'override '
+                                                   f'of type str, got: '
+                                                   f'{type(name_override)}.')
             node_name = name_override
         else:
             node_name = self._get_name(item_type, extra_part)
 
-        if item_type in MayaShapes.get_all_types() \
-                and not node_name.endswith('Shape'):
+        if item_type in MayaShapes.get_all_types() and not node_name.endswith(
+                'Shape'):
             node_name = f'{node_name}Shape'
 
         if pm.objExists(node_name):
@@ -319,8 +324,9 @@ class AbstractBuilder(MayaLimbModelManager):
             destination_attr = pm.PyNode(f'{joint}.{attr_name}')
             destination_attr.set(source_attr.get())
 
-    def _create_joint(self, name, parent=None, radius=1.0, matrix=IDENTITY,
-                      pymonk_type=Ae.SKIN_JOINTS):
+    def _create_joint(
+            self, name, parent=None, radius=1.0, matrix=IDENTITY,
+            pymonk_type=Ae.SKIN_JOINTS):
         """
         Create a joint named after self.label and self.side
         :param name: extra string to be added to the name after side and
@@ -337,7 +343,7 @@ class AbstractBuilder(MayaLimbModelManager):
         :return: joint node
         :rtype: pm.nt.Joint
         """
-        joint = create.joint(matrix=matrix, extra_part=name, parent=parent,
+        joint = create_joint(matrix=matrix, extra_part=name, parent=parent,
                              radius=radius, **self.naming_args)
         try:
             if isinstance(parent, pm.nt.Joint):
@@ -360,13 +366,10 @@ class AbstractBuilder(MayaLimbModelManager):
         """
         size = joint.radius.get() * PymonkEnum.CONTROLLER_SCALE_RATIO
         shapes = create_shape(
-            shape_type=RigElements.shape_type(RigElements.CONTROLLER),
-            transform=joint,
-            shape_preset=shape_preset,
-            shape_direction=self.shape_direction,
-            scale=(size,) * 3,
-            name=joint,
-            line_width=PymonkEnum.CONTROLLER_WIDTH)
+                shape_type=RigElements.shape_type(RigElements.CONTROLLER),
+                transform=joint, shape_preset=shape_preset,
+                shape_direction=self.shape_direction, scale=(size,) * 3,
+                name=joint, line_width=PymonkEnum.CONTROLLER_WIDTH)
         for shape in shapes:
             set_color(shape, color if color else self.color)
         return shapes
@@ -381,12 +384,10 @@ class AbstractBuilder(MayaLimbModelManager):
 
         """
         shapes = create_shape(
-            shape_type=RigElements.shape_type(RigElements.CONTROLLER),
-            transform=transform,
-            shape_preset=shape_preset,
-            shape_direction=self.aim_vector,
-            name=transform,
-            line_width=PymonkEnum.CONTROLLER_WIDTH)
+                shape_type=RigElements.shape_type(RigElements.CONTROLLER),
+                transform=transform, shape_preset=shape_preset,
+                shape_direction=self.aim_vector, name=transform,
+                line_width=PymonkEnum.CONTROLLER_WIDTH)
         for shape in shapes:
             set_color(shape, color if color else self.color)
         return shapes
@@ -399,8 +400,9 @@ class AbstractBuilder(MayaLimbModelManager):
         pm.connectAttr(circle_node.outputCurve, anim.getShape().create)
         return anim, circle_node
 
-    def _create_locator(self, name, parent=None, matrix=IDENTITY,
-                        pymonk_type=Ae.SYSTEM_NODES):
+    def _create_locator(
+            self, name, parent=None, matrix=IDENTITY,
+            pymonk_type=Ae.SYSTEM_NODES):
         """
         Create a locator named after self.label and self.side
         :param name: extra string to be added to the name after side and
@@ -414,20 +416,21 @@ class AbstractBuilder(MayaLimbModelManager):
         :return: transform node
         :rtype: pm.nt.Transform
         """
-        locator = create.locator(extra_part=name, parent=parent, matrix=matrix,
+        locator = create_locator(extra_part=name, parent=parent, matrix=matrix,
                                  **self.naming_args)
         self.connect_multi_element(locator, pymonk_type)
         return locator
 
-    def _create_pole_vector(self, name, parent=None,
-                            pymonk_type=Ae.SYSTEM_NODES):
-        pole_vector = create.pole_vector(extra_part=name, parent=parent,
+    def _create_pole_vector(
+            self, name, parent=None, pymonk_type=Ae.SYSTEM_NODES):
+        pole_vector = create_pole_vector(extra_part=name, parent=parent,
                                          **self.naming_args)
         self.connect_multi_element(pole_vector, pymonk_type)
         return pole_vector
 
-    def _create_curve(self, name, degree=1, periodic=False,
-                      pymonk_type=Ae.SYSTEM_NODES, **curve_kwargs):
+    def _create_curve(
+            self, name, degree=1, periodic=False, pymonk_type=Ae.SYSTEM_NODES,
+            **curve_kwargs):
         """
         Create a nurbs curve and connects it in the pymel_limbs's system_nodes
         :param name: name extra part
@@ -441,19 +444,20 @@ class AbstractBuilder(MayaLimbModelManager):
         :rtype:
         """
         curve_name = self.naming_convention.get_name(
-            self.name_args.get('core_name'), RigElements.NURBS_CURVE,
-            side=self.name_args.get('side'), extra_part=name)
+                self.name_args.get('core_name'), RigElements.NURBS_CURVE,
+                side=self.name_args.get('side'), extra_part=name)
         nurbs_curve = pm.curve(n=curve_name, d=degree, periodic=periodic,
                                **curve_kwargs)
         self.connect_multi_element(nurbs_curve, pymonk_type)
         return nurbs_curve
 
-    def _create_anim(self, name, shape_direction=DEFAULT_AIM_AXIS,
-                     shape_preset=DEFAULT_FK_CONTROLLER, scale=DEFAULT_SCALE,
-                     line_width=PymonkEnum.CONTROLLER_WIDTH, parent=None,
-                     parent_controller=None, matrix=IDENTITY,
-                     transform_type=DEFAULT_TRANSFORM_TYPE,
-                     pymonk_type=Ae.FK_ANIMS, **kwargs):
+    def _create_anim(
+            self, name, shape_direction=DEFAULT_AIM_AXIS,
+            shape_preset=DEFAULT_FK_CONTROLLER, scale=DEFAULT_SCALE,
+            line_width=PymonkEnum.CONTROLLER_WIDTH, parent=None,
+            parent_controller=None, matrix=IDENTITY,
+            transform_type=DEFAULT_TRANSFORM_TYPE, pymonk_type=Ae.FK_ANIMS,
+            **kwargs):
         """
         Create a locator named after label and side
         :param name: extra string to be added to the name after side and
@@ -461,7 +465,8 @@ class AbstractBuilder(MayaLimbModelManager):
         :type name: str
         :param shape_direction:
         :type shape_direction: tuple, list
-        :param shape_preset: name of the shape preset ('Circle', 'Cube', etc...)
+        :param shape_preset: name of the shape preset ('Circle', 'Cube',
+        etc...)
         :type shape_preset: str
         :param line_width: thickness of the nurbs lines
         :type line_width: float
@@ -475,7 +480,7 @@ class AbstractBuilder(MayaLimbModelManager):
         :rtype: pm.nt.Transform
         """
         self.naming_args.update(kwargs)
-        controller = create.controller(extra_part=name,
+        controller = create_controller(extra_part=name,
                                        shape_direction=shape_direction,
                                        shape_preset=shape_preset, scale=scale,
                                        parent=parent, matrix=matrix,
@@ -492,21 +497,20 @@ class AbstractBuilder(MayaLimbModelManager):
         pm.controller(controller)
         if parent_controller:
             pm.controller(controller, parent_controller, parent=True)
-            controller_tags = set(pm.listConnections(controller,
-                                                     type='controller'))
+            controller_tags = set(
+                pm.listConnections(controller, type='controller'))
             for controller_tag in controller_tags:
                 self.connect_multi_element(controller_tag, Ae.SYSTEM_NODES)
         controller.rotateOrder.set(k=False, cb=True, lock=False)
         controller.visibility.set(lock=True)
         return controller
 
-    def _create_sys_controller(self, name, shape_direction=DEFAULT_AIM_AXIS,
-                               shape_preset=DEFAULT_FK_CONTROLLER,
-                               scale=DEFAULT_SCALE,
-                               line_width=PymonkEnum.CONTROLLER_WIDTH,
-                               parent=None, matrix=IDENTITY,
-                               transform_type=DEFAULT_TRANSFORM_TYPE,
-                               pymonk_type=Ae.FK_ANIMS, **kwargs):
+    def _create_sys_controller(
+            self, name, shape_direction=DEFAULT_AIM_AXIS,
+            shape_preset=DEFAULT_FK_CONTROLLER, scale=DEFAULT_SCALE,
+            line_width=PymonkEnum.CONTROLLER_WIDTH, parent=None,
+            matrix=IDENTITY, transform_type=DEFAULT_TRANSFORM_TYPE,
+            pymonk_type=Ae.FK_ANIMS, **kwargs):
         """
         Create a locator named after label and side
         :param name: extra string to be added to the name after side and
@@ -514,7 +518,8 @@ class AbstractBuilder(MayaLimbModelManager):
         :type name: str
         :param shape_direction:
         :type shape_direction: tuple, list
-        :param shape_preset: name of the shape preset ('Circle', 'Cube', etc...)
+        :param shape_preset: name of the shape preset ('Circle', 'Cube',
+        etc...)
         :type shape_preset: str
         :param line_width: thickness of the nurbs lines
         :type line_width: float
@@ -528,11 +533,11 @@ class AbstractBuilder(MayaLimbModelManager):
         :rtype: pm.nt.Transform
         """
         self.naming_args.update(kwargs)
-        controller = create.sys_controller(extra_part=name,
+        controller = create_sys_controller(extra_part=name,
                                            shape_direction=shape_direction,
                                            shape_preset=shape_preset,
-                                           scale=scale,
-                                           parent=parent, matrix=matrix,
+                                           scale=scale, parent=parent,
+                                           matrix=matrix,
                                            line_width=line_width,
                                            transform_type=transform_type,
                                            **self.naming_args)
@@ -554,10 +559,10 @@ class AbstractBuilder(MayaLimbModelManager):
         # controller.visibility.set(lock=True)
         return controller
 
-    def _create_preset_curve(self, name, shape_direction=DEFAULT_AIM_AXIS,
-                             shape_preset=DEFAULT_FK_CONTROLLER, parent=None,
-                             matrix=IDENTITY,
-                             pymonk_type=Ae.SYSTEM_NODES, **kwargs):
+    def _create_preset_curve(
+            self, name, shape_direction=DEFAULT_AIM_AXIS,
+            shape_preset=DEFAULT_FK_CONTROLLER, parent=None, matrix=IDENTITY,
+            pymonk_type=Ae.SYSTEM_NODES, **kwargs):
         """
         Create a locator named after self.label and self.side
         :param name: extra string to be added to the name after side and
@@ -565,7 +570,8 @@ class AbstractBuilder(MayaLimbModelManager):
         :type name: str
         :param shape_direction:
         :type shape_direction: tuple, list
-        :param shape_preset: name of the shape preset ('Circle', 'Cube', etc...)
+        :param shape_preset: name of the shape preset ('Circle', 'Cube',
+        etc...)
         :type shape_preset: str
         :param parent: optional transform parent (optional)
         :type parent: pm.nt.Transform
@@ -577,7 +583,7 @@ class AbstractBuilder(MayaLimbModelManager):
         :rtype: pm.nt.Transform
         """
         self.naming_args.update(kwargs)
-        preset_curve = create.preset_curve(extra_part=name,
+        preset_curve = create_preset_curve(extra_part=name,
                                            shape_direction=shape_direction,
                                            shape_preset=shape_preset,
                                            parent=parent, matrix=matrix,
@@ -586,8 +592,9 @@ class AbstractBuilder(MayaLimbModelManager):
         pm.select(clear=True)
         return preset_curve
 
-    def _create_global_group(self, name, extra_part=None, parent=None,
-                             pymonk_type=Ae.GLOBAL_GROUPS):
+    def _create_global_group(
+            self, name, extra_part=None, parent=None,
+            pymonk_type=Ae.GLOBAL_GROUPS):
         """
         Create a single group that does not automatically hold the
         limbs name
@@ -602,16 +609,15 @@ class AbstractBuilder(MayaLimbModelManager):
         :rtype: pm.nt.Transform
         """
         # group_name = self._get_name(name, 'group')
-        group_name = self.naming_convention.get_name(
-            core_name=name,
-            item_type='group',
-            extra_part=extra_part)
+        group_name = self.naming_convention.get_name(core_name=name,
+                item_type='group', extra_part=extra_part)
         global_group = None
         try:
             global_group = pm.PyNode(group_name)
-            raise ExistingGlobalGroupError(f'A node named {group_name} already '
-                                           f'exists: {global_group} '
-                                           f'({type(global_group)}).')
+            raise ExistingGlobalGroupError(
+                f'A node named {group_name} already '
+                f'exists: {global_group} '
+                f'({type(global_group)}).')
         except pm.MayaNodeError:
             global_group = pm.createNode('transform', n=group_name,
                                          parent=parent)
@@ -623,8 +629,9 @@ class AbstractBuilder(MayaLimbModelManager):
         self.root.connect_multi_element(global_group, pymonk_type)
         return global_group
 
-    def _create_group(self, name, parent=None, name_override=None,
-                      pymonk_type=Ae.SYSTEM_NODES):
+    def _create_group(
+            self, name, parent=None, name_override=None,
+            pymonk_type=Ae.SYSTEM_NODES):
         """
         Create a group named after self.side and self.label with given
         name as extra_part string.
@@ -648,8 +655,9 @@ class AbstractBuilder(MayaLimbModelManager):
                                       pymonk_type=pymonk_type)
         return new_group
 
-    def _create_null(self, name, parent=None, matrix=IDENTITY,
-                     pymonk_type=Ae.SYSTEM_NODES):
+    def _create_null(
+            self, name, parent=None, matrix=IDENTITY,
+            pymonk_type=Ae.SYSTEM_NODES):
         """
         Create a null named after self.side and self.label with given
         name as extra_part string.
@@ -669,8 +677,8 @@ class AbstractBuilder(MayaLimbModelManager):
         pm.xform(new_null, ws=True, matrix=matrix)
         return new_null
 
-    def _create_anim_type_set(self, attr_name,
-                              pymonk_type=Ae.ANIM_SETS):
+    def _create_anim_type_set(
+            self, attr_name, pymonk_type=Ae.ANIM_SETS):
         """
         Create a selection set based on given pymonk_type
         :param pymonk_type: PymelLimb multi attribute name
@@ -680,8 +688,7 @@ class AbstractBuilder(MayaLimbModelManager):
         core_name = self.label
         side = self.name_args.get('side')
         name = self.naming_convention.get_name(core_name, NodeTypes.SET,
-                                               side=side,
-                                               extra_part=attr_name)
+                                               side=side, extra_part=attr_name)
         anims = self.get_elements(attr_name)
         anim_set = pm.sets(anims, n=name)
         self.connect_multi_element(anim_set, pymonk_type)
@@ -699,9 +706,8 @@ class AbstractBuilder(MayaLimbModelManager):
         return protected_grp
 
     def _init_global_rig_root_grp(self, core_name='rig_root'):
-        rig_root_grp_name = self.naming_convention.get_name(core_name=core_name,
-                                                            item_type='group',
-                                                            extra_part=None)
+        rig_root_grp_name = self.naming_convention.get_name(
+            core_name=core_name, item_type='group', extra_part=None)
         if not pm.objExists(rig_root_grp_name):
             self.global_rig_root_grp = self._create_protected_group(core_name,
                                                                     parent=None)
@@ -717,12 +723,13 @@ class AbstractBuilder(MayaLimbModelManager):
                                                          item_type='group',
                                                          extra_part=None)
         if not pm.objExists(limbs_grp_name):
-            self.global_limbs_grp = self._create_protected_group(
-                core_name, parent=self.global_rig_root_grp)
+            self.global_limbs_grp = self._create_protected_group(core_name,
+                    parent=self.global_rig_root_grp)
         elif pm.objExists(limbs_grp_name) and not self.global_limbs_grp:
             self.global_limbs_grp = pm.PyNode(limbs_grp_name)
-        assert pm.objExists(self.global_limbs_grp), (f'Expected an existing limbs_grp,'
-                                              f' got: {self.global_limbs_grp}.')
+        assert pm.objExists(self.global_limbs_grp), (
+            f'Expected an existing limbs_grp,'
+            f' got: {self.global_limbs_grp}.')
         LOGGER.info(f'self.global_limbs_grp: {self.global_limbs_grp}')
 
     @unlock_model
@@ -730,21 +737,24 @@ class AbstractBuilder(MayaLimbModelManager):
         """
         Parent root model as a child of limb_grp
         """
-        assert self.is_root, (f'Invalid call to parent_root_model() method for '
-                              f'non root limb {self}.')
-        LOGGER.info(f'Parenting model {self.model} to {self.global_limbs_grp}...')
+        assert self.is_root, (
+            f'Invalid call to parent_root_model() method for '
+            f'non root limb {self}.')
+        LOGGER.info(
+            f'Parenting model {self.model} to {self.global_limbs_grp}...')
         pm.parent(self.model, self.global_limbs_grp)
         new_parent = self.model.getParent()
         LOGGER.info(f'{self.model}\'s new_parent: {new_parent}')
-        assert new_parent == self.global_limbs_grp, (f'Expected {self.global_limbs_grp} to '
-                                              f'be parent, got: {new_parent}.')
+        assert new_parent == self.global_limbs_grp, (
+            f'Expected {self.global_limbs_grp} to '
+            f'be parent, got: {new_parent}.')
 
     def _init_global_msh_grp(self):
         if not self.global_msh_grp:
-            self.global_msh_grp = self._create_global_group(
-                'msh', parent=self.global_rig_root_grp,
-                pymonk_type=Ae.GLOBAL_MOD_GRPS)
-            # pm.lockNode(self.global_msh_grp, lock=True)
+            self.global_msh_grp = self._create_global_group('msh',
+                    parent=self.global_rig_root_grp,
+                    pymonk_type=Ae.GLOBAL_MOD_GRPS)  # pm.lockNode(
+            # self.global_msh_grp, lock=True)
         msh_grp = self.global_msh_grp
         rig_root_grp = self.global_rig_root_grp
         if not msh_grp.getParent() == rig_root_grp:
@@ -753,23 +763,24 @@ class AbstractBuilder(MayaLimbModelManager):
 
     def _init_global_system_grp(self):
         if not self.global_system_grp:
-            self.global_system_grp = self._create_global_group(
-                'system', parent=self.global_rig_root_grp)
-            pm.hide(self.global_system_grp)
-            # pm.lockNode(self.global_system_grp, lock=True)
+            self.global_system_grp = self._create_global_group('system',
+                    parent=self.global_rig_root_grp)
+            pm.hide(
+                self.global_system_grp)  # pm.lockNode(
+            # self.global_system_grp, lock=True)
         LOGGER.info(f'self.global_system_grp: {self.global_system_grp}')
 
     def _init_global_skin_grp(self):
         if not self.global_skin_grp:
-            self.global_skin_grp = self._create_global_group(
-                'skin', parent=self.global_system_grp)
-            # pm.lockNode(self.global_skin_grp, lock=True)
+            self.global_skin_grp = self._create_global_group('skin',
+                    parent=self.global_system_grp)  # pm.lockNode(
+            # self.global_skin_grp, lock=True)
 
     def _init_global_anim_grp(self):
         if not self.global_anim_grp:
-            self.global_anim_grp = self._create_global_group(
-                'anim', parent=self.global_rig_root_grp)
-            # pm.lockNode(self.global_anim_grp, lock=True)
+            self.global_anim_grp = self._create_global_group('anim',
+                    parent=self.global_rig_root_grp)  # pm.lockNode(
+            # self.global_anim_grp, lock=True)
 
     def _init_attributes(self):
         self.add_attribute(Ae.IK)
@@ -907,8 +918,8 @@ class AbstractBuilder(MayaLimbModelManager):
         pm.connectAttr(attribute2, add.input2)
         return add.output
 
-    def _operate_two_attributes(self, attribute1, attribute2, extra_part,
-                                operation='+'):
+    def _operate_two_attributes(
+            self, attribute1, attribute2, extra_part, operation='+'):
         """
         Create a multDoubleLinear node and connects the two given attributes as
         inputs, then returns the output result attribute.
@@ -980,7 +991,7 @@ class AbstractBuilder(MayaLimbModelManager):
         for child in children:
             if pm.hasAttr(child, Ae.LIMB_PART_TYPE):
                 connections = pm.listConnections(
-                    f'{child}.{Ae.LIMB_PART_TYPE}', s=True)
+                        f'{child}.{Ae.LIMB_PART_TYPE}', s=True)
                 if connections:
                     child_limb = connections[0]
                     if child_limb != self:
@@ -1007,8 +1018,8 @@ class AbstractBuilder(MayaLimbModelManager):
                         connected_nodes = pm.listConnections(connections)
                         if isinstance(connected_nodes, (list, tuple)):
                             if system_grp in connected_nodes:
-                                connected_nodes.pop(connected_nodes.index(
-                                    system_grp))
+                                connected_nodes.pop(
+                                        connected_nodes.index(system_grp))
                                 pm.delete(connected_nodes)
                             elif connected_nodes == system_grp:
                                 continue
@@ -1029,7 +1040,8 @@ class AbstractBuilder(MayaLimbModelManager):
 
     def delete_limb_elements(self, attribute_name):
         """
-        Delete limbs elements connected to an attribute with given attribute_name
+        Delete limbs elements connected to an attribute with given
+        attribute_name
         :param attribute_name: name of the attribute to delete connections from
         :type attribute_name: str
         :raises:
@@ -1041,17 +1053,19 @@ class AbstractBuilder(MayaLimbModelManager):
         if attribute_name in Ae.DELETABLE_ATTRIBUTES:
             self.delete_simple_attr(attribute_name)
         if not is_multi:
-            raise PymelLimbMultiAttributeError(f'Only attributes of type multi '
-                                               f'should be deleted. {attribute}'
-                                               f' should be skipped.')
+            raise PymelLimbMultiAttributeError(
+                f'Only attributes of type multi '
+                f'should be deleted. {attribute}'
+                f' should be skipped.')
         elements = self.get_elements(attribute_name)
         elements_amount = len(elements)
         pm.delete(elements)
         self.reset_multi_attr(attribute_name)
         return elements_amount
 
-    def connect_multi_element(self, element, attribute_model,
-                              element_plug_attribute_name=Ae.LIMB_PART_TYPE):
+    def connect_multi_element(
+            self, element, attribute_model,
+            element_plug_attribute_name=Ae.LIMB_PART_TYPE):
         if attribute_model != Ae.PROTECTED_ELEMENTS:
             if element_plug_attribute_name == Ae.LIMB_PART_TYPE:
                 assert attribute_model in self._valid_attributes, (
@@ -1066,25 +1080,25 @@ class AbstractBuilder(MayaLimbModelManager):
         for attribute_name in self._DELETE_ATTRIBUTES:
             try:
                 self.delete_limb_elements(attribute_name)
-            except (MissingPymelLimbAttributeError,
-                    PymelLimbMultiAttributeError) as e:
+            except (
+            MissingPymelLimbAttributeError, PymelLimbMultiAttributeError) as e:
                 continue
 
     def set_limbs_mode(self):
-        self.hide_items((self.global_guides_grp,
-                         self.global_system_grp,
+        self.hide_items((self.global_guides_grp, self.global_system_grp,
                          self.global_anim_grp))
         self.show_item(self.global_limbs_grp)
 
     def _check_root_model_parent(self, sign=''):
         root_model_parent = self.root.model.getParent()
         assert root_model_parent == self.global_limbs_grp, (
-            f'{sign}Expected {self.global_limbs_grp} to be {self.root.model}\'s '
-            f'parent, got: {root_model_parent}.')
-        # LOGGER.info(f'self.root_model.parent: {root_model_parent}.')
+            f'{sign}Expected {self.global_limbs_grp} to be '
+            f'{self.root.model}\'s '
+            f'parent, got: {root_model_parent}.')  # LOGGER.info(
+        # f'self.root_model.parent: {root_model_parent}.')
 
-    def _offset_item_along_axis(self, item, local_axis, offset_value,
-                                offset_blend_attr=None):
+    def _offset_item_along_axis(
+            self, item, local_axis, offset_value, offset_blend_attr=None):
         """
         offset given item along it's local axis
         Args:
@@ -1140,7 +1154,7 @@ class AbstractBuilder(MayaLimbModelManager):
         elif operation.startswith('*'):
             factor = self._get_operation_value(operation)
             if factor:
-                return 1/factor
+                return 1 / factor
             return 1
         else:
             raise NodeOperationError(f'Expected + or * as an operator, got '
@@ -1175,8 +1189,9 @@ class AbstractBuilder(MayaLimbModelManager):
         ln = pymel_limb_attr.attrName()
 
         dv = self._get_dv(operation)
-        kwargs_override = {'hasMinValue': self._get_has_min_value(operation),
-                           'hasMaxValue': False, 'dv': dv}
+        kwargs_override = {
+            'hasMinValue': self._get_has_min_value(operation),
+            'hasMaxValue': False, 'dv': dv}
 
         anim_offset_attr = duplicate_attribute(pymel_limb_attr,
                                                self.anim_offset_grp, prefix='',

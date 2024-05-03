@@ -11,8 +11,8 @@ from smks_core.pymonk.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
-from smks_core.pymonk.exceptions import (
-    MissingPymelLimbAttributeError,)
+from smks_core.pymonk.exceptions import (MissingPymelLimbAttributeError,
+                                         ActorizeModeError, )
 
 
 class RootRigBuilder(_BaseRigBuilder):
@@ -80,9 +80,13 @@ class RootRigBuilder(_BaseRigBuilder):
         add_selected_to_gpu_controller_set()
         pm.select(selection, r=True)
 
-    def actorize_msh_grp(self):
-        self._matrix_constraint(self.last_root_controller,
-                                [self.global_msh_grp,], mo=True)
+    def actorize_msh_grp(self, mode=None):
+        if mode is None:
+            raise ActorizeModeError(f'Expected an actorize Mode, got: {mode}')
+
+        if mode is ActorizeModes.MATRIX:
+            self._matrix_constraint(self.last_root_controller,
+                                    [self.global_msh_grp,], mo=True)
 
     def unactorize_msh_grp(self):
         """

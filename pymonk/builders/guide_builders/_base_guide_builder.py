@@ -5,9 +5,9 @@ from smks_core.logging import LOGGER
 from smks_core.maya.axes import show_local_axes
 from smks_core.maya.display import set_color
 from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.rigging.create.rig_elements import create_guide_lock
 from smks_core.maya.rigging.curve_tools import add_shape_scale_factor_attribute
 
-from smks_core.maya.rigging import create
 from smks_core.maya.rigging import DEFAULT_TRANSFORM_TYPE
 from smks_core.maya.rigging.shapes_lib import ShapePresets
 from smks_core.maya.xforms import (check_item_matrix,
@@ -175,7 +175,7 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
         #                            parent=None,
         #                            extra_part='lock',
         #                            transform_type=DEFAULT_TRANSFORM_TYPE)
-        lock_item = create.guide_lock(
+        lock_item = create_guide_lock(
             guide, matrix=pm.xform(guide, q=True, ws=True, matrix=True),
             parent=self.guide_locks_grp,
             # extra_part='lock',
@@ -410,4 +410,3 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
 
         # TODO : to remove later (optimize)
         check_item_matrix(model, matrix)
-

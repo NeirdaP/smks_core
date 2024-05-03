@@ -261,7 +261,7 @@ class MayaAsset(_MayaAssetAnimationManager):
         self.root.build_rig(recursive=True)
         self.root.build_post_rig(recursive=True)
         if actorize_msh_grp:
-            self.root.actorize_msh_grp()
+            self.root.actorize_msh_grp(matrix=False)
         if auto_skin:
             import pymel.core as pm
             try:

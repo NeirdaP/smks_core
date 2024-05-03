@@ -13,7 +13,8 @@ from smks_core.maya.display import (set_color_index, get_color_targets)
 from smks_core.maya.shapes import MayaShapes
 from smks_core.maya.xforms import IDENTITY
 
-from smks_core.maya.rigging.create import base_joint, fk_joint, ik_joint
+from smks_core.maya.rigging.create.transforms import (create_base_joint, create_fk_joint,
+                                                      create_ik_joint)
 from smks_core.maya.rigging.curve_tools import copy_curve_shape
 from smks_core.maya.rigging.display import (set_auto_color, MAYA_RGB_COLORS,
                                             AnimTypes)
@@ -258,8 +259,8 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         :return: joint node
         :rtype: pm.nt.Joint
         """
-        joint = fk_joint(matrix=matrix, extra_part=name, parent=parent,
-                         radius=radius, **self.naming_args)
+        joint = create_fk_joint(matrix=matrix, extra_part=name, parent=parent,
+                                radius=radius, **self.naming_args)
         self.connect_multi_element(joint, pymonk_type)
         return joint
 
@@ -344,8 +345,8 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         """
         LOGGER.debug('Creating ik joint...')
         LOGGER.debug(f'radius: {radius}')
-        joint = ik_joint(matrix=matrix, extra_part=name, parent=parent,
-                         radius=radius, **self.naming_args)
+        joint = create_ik_joint(matrix=matrix, extra_part=name, parent=parent,
+                                radius=radius, **self.naming_args)
 
         self._initialize_joint_from_maya_limb_model(joint)
 
@@ -371,8 +372,8 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         :return: joint node
         :rtype: pm.nt.Joint
         """
-        joint = base_joint(matrix=matrix, extra_part=name, parent=parent,
-                           radius=radius, **self.naming_args)
+        joint = create_base_joint(matrix=matrix, extra_part=name, parent=parent,
+                                  radius=radius, **self.naming_args)
         self._initialize_joint_from_maya_limb_model(joint)
         self.connect_multi_element(joint, pymonk_type)
         return joint

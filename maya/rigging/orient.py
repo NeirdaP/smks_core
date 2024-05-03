@@ -1,32 +1,26 @@
 from smks_core.logging import LOGGER
 import maya.cmds as mc
 import pymel.core as pm
-from .. import decorators
 from . import DEFAULT_AIM_AXIS, DEFAULT_UP_AXIS
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-from . import create
+from .create.rig_elements import create_locator
+from ..decorators import undoable
 
 
-def create_auto_up(
-        item, auto_up_axis=(0, 1, 0),
-        naming_convention=DEFAULT_NAMING_CONVENTION):
+def create_auto_up(item, auto_up_axis=(0, 1, 0),
+                   naming_convention=DEFAULT_NAMING_CONVENTION):
     # up_item = pm.createNode('locator', n='tmp_auto_up_loc')
-    up_item = create.locator(
-        core_name='auto_up',
-        matrix=pm.xform(item, q=True, ws=True, matrix=True),
-        naming_convention=naming_convention,
-        parent=item,
-        extra_part='tmp',
-        # scale=DEFAULT_SCALE,
-        side=None,
-        # transform_type=DEFAULT_TRANSFORM_TYPE
-    )
+    matrix = pm.xform(item, q=True, ws=True, matrix=True)
+    up_item = create_locator(core_name='auto_up',
+                             matrix=matrix,
+                             naming_convention=naming_convention, parent=item,
+                             extra_part='tmp', side=None)
     up_item.translate.set([_ * 10 for _ in auto_up_axis])
     pm.parent(up_item, world=True)
     return up_item
 
 
-@decorators.undoable
+@undoable
 def reorient_items(items,
                    aim_axis=DEFAULT_AIM_AXIS,
                    up_axis=DEFAULT_UP_AXIS,
@@ -240,7 +234,7 @@ def reorient_items(items,
 #     pm.select(stored_selection, replace=True)
 
 
-@decorators.undoable
+@undoable
 def create_3_points_plane(items):
     """create a polyplane from 3 given items."""
 
@@ -254,8 +248,8 @@ def create_3_points_plane(items):
         if i == 0:
             matrix = mc.xform(item, q=True, ws=True, matrix=True)
             plane_tr, plane_shape = mc.polyPlane(sx=1, sy=1)
-            mc.polyMergeVertex(
-                '{}.vtx[2:3]'.format(plane_tr), alwaysMergeTwoVertices=True)
+            mc.polyMergeVertex('{}.vtx[2:3]'.format(plane_tr),
+                               alwaysMergeTwoVertices=True)
             mc.xform(plane_tr, ws=True, matrix=matrix)
         pos = mc.xform(item, q=True, ws=True, t=True)
 

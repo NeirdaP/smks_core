@@ -1,24 +1,30 @@
 import pymel.core as pm
 
-from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
-from smks_core.maya.rigging.rig_tools import add_null
 from smks_core.logging import LOGGER, SPACE
-from smks_core.maya.rigging.actor import add_to_bake_output_set
 
 from smks_core.maya.attributes.add import add_attr
-from smks_core.maya.attributes.lock import lock_attributes
+from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
 from smks_core.maya.attributes.connections import break_connections
+from smks_core.maya.attributes.lock import lock_attributes
+
 from smks_core.maya.decorators import undoable
-from smks_core.maya.xforms import TRANSFORM_TYPES
 from smks_core.maya.display import set_color
+from smks_core.maya.rigging.constraint_switches import add_constraint_switch
+from smks_core.maya.xforms import TRANSFORM_TYPES
+
+from smks_core.maya.rigging.actor import add_to_bake_output_set
+from smks_core.maya.rigging.create.abstract import dag_node
+
+from smks_core.maya.rigging.create.animation_controllers import (
+    create_controller)
+from smks_core.maya.rigging.create.rig_elements import create_locator
 
 from smks_core.maya.rigging import DEFAULT_TRANSFORM_TYPE
-from smks_core.maya.rigging import create
-from smks_core.maya.rigging.create import abstract
-from smks_core.maya.rigging import rig_tools
-from smks_core.maya.rigging import constraint_switches
-from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.maya import naming_conventions as nc
+
+from smks_core.maya.rigging.rig_tools import add_null
+
+from smks_core.maya.naming_conventions import (DEFAULT_NAMING_CONVENTION,
+                                               check_convention)
 
 
 class CamRigger(object):
@@ -55,13 +61,12 @@ class CamRigger(object):
         for parent, children in input_dict.items():
             pm.parent(children, parent)
 
-    def __init__(
-            self, asset=None, cam=None, scale=15, aim_system=False,
-            naming_convention=DEFAULT_NAMING_CONVENTION, *args, **kwargs):
+    def __init__(self, asset=None, cam=None, scale=15, aim_system=False,
+                 naming_convention=DEFAULT_NAMING_CONVENTION, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
         self._asset = asset
-        nc.check_convention(naming_convention)
+        check_convention(naming_convention)
         self.naming_convention = DEFAULT_NAMING_CONVENTION
 
         self.transform_type = DEFAULT_TRANSFORM_TYPE
@@ -176,28 +181,21 @@ class CamRigger(object):
 
     def create_cam(self):
         LOGGER.debug('{}Creating new cam...'.format(SPACE))
-        self.cam = abstract.dag_node(
-            transform_type=self.transform_type,
-            shape_type='camera',
-            name=self.default_cam_name)
+        self.cam = dag_node(transform_type=self.transform_type,
+                            shape_type='camera', name=self.default_cam_name)
         pm.setAttr(self.cam_shape.locatorScale, self.scale_ratio)
 
     def add_aim(self):
-        settings = (
-            ('aim', 'Circle', 'green', 1),
-            ('up', 'Focus', 'red', .3)
-        )
+        settings = (('aim', 'Circle', 'green', 1), ('up', 'Focus', 'red', .3))
         anims = []
         for name, preset, color, scale_factor in settings:
             LOGGER.debug('{}- name'.format(SPACE))
             anim_scale = [_ * scale_factor for _ in self.scale]
-            anim = create.controller(
-                core_name=name,
-                naming_convention=DEFAULT_NAMING_CONVENTION,
-                scale=anim_scale,
-                shape_direction=(0, 0, 1),
-                shape_preset=preset,
-                transform_type=self.transform_type)
+            anim = create_controller(
+                    core_name=name,
+                    naming_convention=DEFAULT_NAMING_CONVENTION,
+                    scale=anim_scale, shape_direction=(0, 0, 1),
+                    shape_preset=preset, transform_type=self.transform_type)
             set_color(anim, color)
             anims.append(anim)
         self.aim_anim = anims[0]
@@ -238,7 +236,7 @@ class CamRigger(object):
 
         LOGGER.debug('{}self.cam: {}'.format(SPACE, self.cam))
 
-        self.constraint_null = rig_tools.add_null(self.pan_anim)
+        self.constraint_null = add_null(self.pan_anim)
 
         aim_constraints = pm.aimConstraint(
             self.aim_anim,
@@ -257,7 +255,7 @@ class CamRigger(object):
 
         for anim, null in (
                 (self.aim_anim, self.aim_null), (self.up_anim, self.up_null)):
-            constraint_switches.add_constraint_switch(
+            add_constraint_switch(
                 constraint_types=['parent'],
                 leader_items=[
                     'World', self.position_anim, self.offset_anim],
@@ -280,25 +278,24 @@ class CamRigger(object):
     def add_focus(self):
         pm.xform(self.focus_anim, ws=True, t=self.focus_point)
 
-        focus_system_grp = pm.createNode(
-            'transform', name='focus_distance_system_grp')
+        focus_system_grp = pm.createNode('transform',
+                                         name='focus_distance_system_grp')
         # focus_system_grp = pm.parent(focus_system_grp, self.cam)[0]
         pm.setAttr('{}.v'.format(focus_system_grp), False)
 
         locators = []
         for point in ('center', 'focus'):
             # locator = create_items.create_locator(name=point + '_loc')
-            locator = create.locator(
-                core_name=point,
-                naming_convention=self.naming_convention,
-                parent=self.cam,)
+            locator = create_locator(core_name=point,
+                                     naming_convention=self.naming_convention,
+                                     parent=self.cam)
             # pm.parent(locator, self.cam)
             locators.append(locator)
         self.center_loc, self.focus_loc = locators
         # pm.setAttr('{}.visibility'.format(self.focus_loc), False)
         self.focus_loc.visibility.set(False)
         pm.parent(self.focus_loc, self.focus_anim, r=True)
-        self.focus_null = rig_tools.add_null(self.focus_anim)
+        self.focus_null = add_null(self.focus_anim)
 
         # pm.setAttr('{}.localScaleZ'.format(self.focus_loc_shape), 0)
         self.focus_loc_shape.localScaleZ.set(0)
@@ -393,7 +390,7 @@ class CamRigger(object):
         for name, preset, color, scale_factor in settings:
             LOGGER.debug('{}- name'.format(SPACE))
             anim_scale = [_ * scale_factor for _ in self.scale]
-            anim = create.controller(
+            anim = create_controller(
                 core_name=name,
                 naming_convention=DEFAULT_NAMING_CONVENTION,
                 scale=anim_scale,
@@ -430,7 +427,7 @@ class CamRigger(object):
 
         # Hierarchy
         LOGGER.debug('Adding null to position_anim...')
-        self.position_null = rig_tools.add_null(self.position_anim)
+        self.position_null = add_null(self.position_anim)
         # raise RuntimeError('tmp stop')
 
         # Applying cam matrix to position_null

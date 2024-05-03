@@ -3,19 +3,20 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE
 
 from smks_core.maya.attributes.add import add_attr
-from .. import display, constraint, decorators
+from smks_core.maya.rigging.create.rig_elements import (create_guide as
+                                                        _create_guide)
 from smks_core.maya.xforms import get_chain_length
 from smks_core.maya.xforms import TRANSFORM_TYPES
 from smks_core.maya.shaders import assign_lambert
-from . import create
 from .create.shape import create_shape
+from ..constraint import remove_constraints
+from ..decorators import undoable
+from ..display import set_color
 
 
 def create_guide(name, increment, segments, size=1.0):
     scale = [size, ] * 3
-    guide = create.guide(
-        scale=scale
-    )
+    guide = _create_guide(scale=scale)
     shader = assign_lambert(guide, 'root_guide_lambert')
     LOGGER.info('shader: {}'.format(shader))
 
@@ -50,7 +51,7 @@ def set_inbetween(aim_null, guide, i, items, guides, smart_offset=False):
     root_guide = guides[items[0]]
     tip_guide = guides[items[-1]]
     segments_amount = len(items) - 1
-    display.set_color(guide, 'light blue')
+    set_color(guide, 'light blue')
     pt_const = pm.pointConstraint(root_guide, tip_guide, guide, mo=False)[0]
     LOGGER.info('{}pt_const: {}'.format(SPACE * 3, pt_const))
 
@@ -97,8 +98,7 @@ def set_inbetween(aim_null, guide, i, items, guides, smart_offset=False):
     # pm.connectAttr(slide_out_attr, '{}.tx'.format(guide))
 
     for attr_name, axis in (['offset', 'Y'], ['break_offset', 'Z']):
-        offset_attr = smks_core.utils.maya.attributes.add.add_attr(
-            guide, attr_type='double', ln=attr_name)
+        offset_attr = add_attr(guide, attr_type='double', ln=attr_name)
         attr = '{}.offset{}'.format(pt_const, axis)
         pm.connectAttr(offset_attr, attr)
         pm.setAttr(attr, lock=True)
@@ -181,12 +181,12 @@ def guide_items(items, aim_axis=(1, 0, 0), up_axis=(0, 1, 0), radius=1.0,
         null = pm.createNode('transform', n=f'{item}_guide_null')
         guide, guide_sphere_node = pm.sphere(r=radius, n=f'{item}_guide')
         guide = pm.parent(guide, null)[0]
-        display.set_color(guide, 'green')
+        set_color(guide, 'green')
         if i == 0:
             guide_up, guide_up_sphere_node = pm.sphere(r=radius * 0.25,
                                                        n=f'{item}_guide_up')
             guide_up = pm.parent(guide_up, guide)[0]
-            display.set_color(guide_up, 'orange')
+            set_color(guide_up, 'orange')
             up_offset = [_ * length for _ in up_axis]
             pm.setAttr('{}.t'.format(guide_up), *up_offset)
             # Share the same up for entire limbs
@@ -267,17 +267,17 @@ def guide_items(items, aim_axis=(1, 0, 0), up_axis=(0, 1, 0), radius=1.0,
     return result
 
 
-@decorators.undoable
+@undoable
 def guide_item(item, aim_target, aim_axis=(1, 0, 0), up_axis=(0, 1, 0)):
     guide_items(
         [item], aim_target=aim_target, aim_axis=aim_axis, up_axis=up_axis)
 
 
-@decorators.undoable
+@undoable
 def unguide_items(items):
     # Release items from guide constraints and reset their rotations
     for item in items:
-        constraint.remove_constraints(item)
+        remove_constraints(item)
 
     for item in items:
         pm.makeIdentity(item, apply=True, t=False, r=True, s=False)

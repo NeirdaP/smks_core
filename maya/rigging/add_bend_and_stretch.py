@@ -9,10 +9,12 @@ from smks_core.maya.decorators import undoable
 from smks_core.maya.joints import get_main_axis
 
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core.maya.rigging.create.animation_controllers import (
+    create_controller)
 
-from smks_core.maya.rigging import rig_tools
-from smks_core.maya.rigging import create
 from smks_core.maya.rigging.mass_conservation import add_mass_conservation
+from smks_core.maya.rigging.rig_tools import add_null
+from smks_core.maya.rigging.shapes_lib import ShapePresets
 
 
 def _get_chain_length(chain_items, indent=0):
@@ -161,17 +163,12 @@ def _create_controller(chain_length, chain_main_axis, core_name, side=None,
     #     shape_direction=chain_main_axis,
     #     scale=(scale_value,) * 3,
     #     name=controller_name)
-    controller = create.controller(
-        core_name=core_name,
-        # matrix=IDENTITY,
-        naming_convention=naming_convention,
-        # parent=None,
-        side=side,
-        extra_part='bend_and_stretch',
-        scale=(scale_value,) * 3,
-        shape_direction=chain_main_axis,
-        shape_preset='Arrow4'
-    )
+    controller = create_controller(core_name=core_name,
+                                   naming_convention=naming_convention,
+                                   side=side, extra_part='bend_and_stretch',
+                                   scale=(scale_value,) * 3,
+                                   shape_direction=chain_main_axis,
+                                   shape_preset=ShapePresets.ARROW4)
     return controller
 
 
@@ -310,7 +307,7 @@ def add_bend_and_stretch(chain_items, splits=5, base_name='', create_proxy=True,
 
     # Create null
     LOGGER.info("Creating controller's null...")
-    null = rig_tools.add_null(controller)
+    null = add_null(controller)
     matrix = pm.xform(chain_items[-1], q=True, ws=True, matrix=True)
     pm.xform(null, ws=True, matrix=matrix)
 

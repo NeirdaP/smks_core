@@ -45,7 +45,7 @@ from smks_core.maya.rigging.cam import rig_cams
 
 from smks_core.maya.rigging.actor import actorize
 
-from smks_core.maya.rigging.create import preset_curve
+from smks_core.maya.rigging.create.animation_controllers import create_preset_curve
 
 from smks_core.maya.rigging.elements import RigElements
 

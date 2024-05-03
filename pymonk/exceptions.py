@@ -210,3 +210,6 @@ class BuilderError(PymonkException):
 
 class UnexpectedRigStructureError(PymonkException):
     pass
+
+class ActorizeModeError(PymonkException):
+    pass

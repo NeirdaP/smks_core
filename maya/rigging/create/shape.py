@@ -1,16 +1,19 @@
 import pymel.core as pm
 
 from smks_core.maya.display import set_color
-from smks_core.maya.shapes import SHAPE_TYPES, scale_shapes
+from smks_core.maya.node_types import NodeTypes
 
 from smks_core.maya.rigging import DEFAULT_TRANSFORM_TYPE, DEFAULT_CONTROLLER
 from smks_core.maya.rigging import DEFAULT_AIM_AXIS
 from smks_core.maya.rigging import DEFAULT_SCALE
 from smks_core.maya.rigging import curve_tools
-from smks_core.maya.rigging import shapes_lib
+
+from smks_core.maya.rigging.shapes_lib import get_shape_dicts
+
+from smks_core.maya.shapes import SHAPE_TYPES, scale_shapes
 
 
-def create_curve_shape(shape_dict=dict(), transform=DEFAULT_TRANSFORM_TYPE,
+def create_curve_shape(shape_dict: dict, transform=DEFAULT_TRANSFORM_TYPE,
                        shape_direction=DEFAULT_AIM_AXIS, scale=DEFAULT_SCALE,
                        name='new_curve_shape#'):
     """Create a curve shape."""
@@ -35,7 +38,6 @@ def create_curve_shape(shape_dict=dict(), transform=DEFAULT_TRANSFORM_TYPE,
     pm.delete(tmp_transform)
 
     return shapes
-
 
 def create_surface_shape(shape, shape_preset, scale=DEFAULT_SCALE):
     nodes_dict = {'sphere': 'makeNurbSphere'}
@@ -65,42 +67,33 @@ def create_shape(shape_type, transform, shape_preset=DEFAULT_CONTROLLER,
 
     shape_name = f'{name}Shape'
     # Get shape Amount (from shape_preset if nurbsCurve shape type si required)
-    if 'nurbs' in shape_type:
-        if not shape_preset:
-            raise ValueError(
-                "A shape preset is mandatory with '{}' shape type.".format(
-                    shape_type))
-    if shape_type == 'nurbsCurve':
-        shape_dicts = shapes_lib.get_shape_dicts(shape_preset)
+    if 'nurbs' in shape_type and not shape_preset:
+        raise ValueError(f"A shape preset is mandatory with '{shape_type}' "
+                             f"shape type.")
+    if shape_type == NodeTypes.NURBS_CURVE:
+        shape_dicts = get_shape_dicts(shape_preset)
         if not shape_dicts:
-            raise NameError(f'No shape_dict were found from shape_preset name: '
-                            f'{shape_preset}')
+            raise NameError(f'No shape_dict were found from shape_preset name:'
+                            f' {shape_preset}')
         for i, shape_dict in enumerate(shape_dicts):
-            shapes = create_curve_shape(
-                shape_dict=shape_dict,
-                transform=transform,
-                shape_direction=shape_direction,
-                scale=scale,
-                name=f'{name}_{i + 1}')
+            shapes = create_curve_shape(shape_dict=shape_dict,
+                                        transform=transform,
+                                        shape_direction=shape_direction,
+                                        scale=scale, name=f'{name}_{i + 1}')
             new_shapes.extend(shapes)
             for shape in shapes:
                 shape.lineWidth.set(line_width)
     else:
-        new_shape = pm.createNode(
-            shape_type, p=transform, name=shape_name)
+        new_shape = pm.createNode(shape_type, p=transform, name=shape_name)
         new_shapes.append(new_shape)
 
-    if shape_type == 'nurbsSurface':
+    if shape_type == NodeTypes.NURBS_SURFACE:
         create_surface_shape(shape=new_shape, shape_preset=shape_preset,
                              scale=scale)
     return new_shapes
 
 
-def create_axes_locator_shape(
-        transform,
-        scale=DEFAULT_SCALE,
-        # name='new_shape#'
-):
+def create_axes_locator_shape(transform, scale=DEFAULT_SCALE):
     """
      Create and parent a triple coloured locator shape to given transform
      :param transform: transform that will be parent of the new shapes
@@ -113,11 +106,9 @@ def create_axes_locator_shape(
     color_dict = {'x': 'red', 'y': 'green', 'z': 'blue'}
     new_shapes = []
     for axis in 'xyz':
-        new_axis_shapes = create_shape(
-            shape_type='locator',
-            transform=transform,
-            scale=scale,
-            name=f'{transform.shortName()}_{axis}')
+        new_axis_shapes = create_shape(shape_type='locator',
+                                       transform=transform, scale=scale,
+                                       name=f'{transform.shortName()}_{axis}')
         if len(new_axis_shapes) > 1:
             raise IndexError(f'Expected only one new_axis_shape, got '
                              f'{len(new_axis_shapes)}.')

@@ -4,9 +4,10 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 
 from smks_core.maya.decorators import undoable
+from smks_core.maya.rigging.create.animation_controllers import create_preset_curve
+from smks_core.maya.rigging.create.transforms import create_transform
 from smks_core.maya.xforms import IDENTITY
 
-from smks_core.maya.rigging import create
 from smks_core.maya.rigging import DEFAULT_SCALE, DEFAULT_AIM_AXIS
 from smks_core.maya.rigging import DEFAULT_CONTROLLER, DEFAULT_TRANSFORM_TYPE
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
@@ -67,7 +68,7 @@ def transform(
             matrix = matrices[i]
         else:
             matrix = list(IDENTITY)
-        new_transform = create.transform(
+        new_transform = create_transform(
             core_name=core_name,
             matrix=matrix,
             naming_convention=naming_convention,
@@ -86,6 +87,7 @@ def get_core_name(i, core_names):
     else:
         core_name = core_names[i]
     LOGGER.info('returning core_name: {}'.format(core_name))
+    return core_name
 
 
 @undoable
@@ -119,17 +121,14 @@ def preset_curves(
 
         # Looping on matrices
         for i, matrix in enumerate(matrices):
-            new_transform = create.preset_curve(
-                core_name=get_core_name(i, core_names),
-                matrix=matrix,
-                naming_convention=naming_convention,
-                parent=None,
-                # ref_transform=None,
-                side=side,
-                scale=scale,
-                shape_direction=shape_direction,
-                shape_preset=shape_preset,
-                transform_type=DEFAULT_TRANSFORM_TYPE)
+            core_name = get_core_name(i, core_names)
+            new_transform = create_preset_curve(core_name=core_name,
+                                                matrix=matrix,
+                                                naming_convention=naming_convention,
+                                                parent=None, side=side, scale=scale,
+                                                shape_direction=shape_direction,
+                                                shape_preset=shape_preset,
+                                                transform_type=DEFAULT_TRANSFORM_TYPE)
             transforms.append(new_transform)
     else:
         if transform_type is None:
@@ -138,22 +137,21 @@ def preset_curves(
             # Creating new transforms and shapes
             # Looping on parents
             for i, parent in enumerate(parents):
-                new_transform = create.preset_curve(
-                    core_name=get_core_name(i, core_names),
-                    matrix=list(IDENTITY),
-                    naming_convention=naming_convention,
-                    parent=parent,
-                    side=side,
-                    scale=scale,
-                    shape_direction=shape_direction,
-                    shape_preset=shape_preset,
-                    transform_type=transform_type)
+                core_name = get_core_name(i, core_names)
+                new_transform = create_preset_curve(core_name=core_name,
+                                                    matrix=list(IDENTITY),
+                                                    naming_convention=naming_convention,
+                                                    parent=parent, side=side,
+                                                    scale=scale,
+                                                    shape_direction=shape_direction,
+                                                    shape_preset=shape_preset,
+                                                    transform_type=transform_type)
                 transforms.append(new_transform)
         else:
             LOGGER.warning('parents: {}'.format(parents))
             if core_names:
                 for i, core_name in enumerate(core_names):
-                    new_transform = create.preset_curve(
+                    new_transform = create_preset_curve(
                         core_name=core_name,
                         matrix=list(IDENTITY),
                         naming_convention=naming_convention,

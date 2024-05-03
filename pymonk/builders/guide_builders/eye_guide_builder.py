@@ -1,8 +1,8 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.maya.rigging.create.rig_elements import create_eye_guide
 
-from smks_core.maya.rigging import create
 from smks_core.maya.rigging.curve_tools import add_shape_scale_factor_attribute
 from smks_core.pymonk.builders.guide_builders._base_guide_builder \
     import _BaseGuideBuilder
@@ -33,7 +33,7 @@ class EyeGuideBuilder(_BaseGuideBuilder):
         side_override = self._get_side_override(i)
         extra_part = self._get_base_or_split_node_extra_part(i, side_override)
         naming_kwargs['extra_part'] = extra_part
-        guide = create.eye_guide(parent=parent, scale=[1, ] * 3,
+        guide = create_eye_guide(parent=parent, scale=[1, ] * 3,
                                  **naming_kwargs)
         # Connect new guide to limb_loc specific attribute
         self.connect_multi_element(guide, Ae.GUIDES)

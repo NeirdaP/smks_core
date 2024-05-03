@@ -7,10 +7,12 @@ from smks_core.maya import axes
 from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.decorators import undoable
 
-from smks_core.maya.rigging import create
 from smks_core.maya.rigging import mass_conservation
+from smks_core.maya.rigging.create.animation_controllers import (
+    create_controller)
+from smks_core.maya.rigging.create.transforms import create_group
 from smks_core.pymonk.builders.rig_builders import (skin_proxy_builder
-                                                            as skin_proxy_tools)
+                                                    as skin_proxy_tools)
 
 
 class Ribbon(object):
@@ -371,10 +373,12 @@ class Ribbon(object):
             # )
             for i, joint in enumerate(joints):
                 matrix = pm.xform(joint, q=True, ws=True, matrix=True)
-                null = create.group(core_name=core_name, extra_part=str(i), parent=anim_grp)
-                controller = create.controller(core_name=core_name, extra_part=str(i), parent=null,
-                                               shape_preset=shape_type, shape_direction=self.aim_vector,
-                                               scale=scale)
+                null = create_group(core_name=core_name, extra_part=str(i),
+                                    parent=anim_grp)
+                controller = create_controller(core_name=core_name,
+                                               extra_part=str(i), parent=null,
+                                                                                                   shape_preset=shape_type, shape_direction=self.aim_vector,
+                                                                                                   scale=scale)
                 pm.xform(null, ws=True, matrix=matrix)
                 pm.parentConstraint(controller, joint)
                 if label == 'follower':
@@ -409,7 +413,7 @@ class Ribbon(object):
 
     @undoable
     def create(self):
-        """Create a n subdivisions nurbs plane with sticky joints on it."""
+        """Create an n subdivisions nurbs plane with sticky joints on it."""
         self._create_system_grp()
         self._create_build_curves()
         self._create_geometry()
@@ -427,6 +431,6 @@ class Ribbon(object):
         self.add_skin_proxy()
         pm.select(self.system_grp, replace=True)
 
-    def attach_ribbon():
+    def attach_ribbon(self):
         """Constrain Ribbon."""
-        pass
+        raise NotImplementedError('Please implement first.')

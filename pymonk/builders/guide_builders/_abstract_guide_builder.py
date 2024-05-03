@@ -10,13 +10,13 @@ from smks_core.maya.node_types import NodeTypes
 from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.display import get_rgb_code_from_name
 from smks_core.maya.display import set_color
+from smks_core.maya.rigging.create.rig_elements import create_guide
 from smks_core.maya.shaders import assign_lambert
 from smks_core.maya.shaders import create_shader
 from smks_core.maya.shapes import MayaShapes
 from smks_core.maya.xforms import get_distance_between_items, IDENTITY
 from smks_core.maya.xforms import get_end_position
 
-from smks_core.maya.rigging import create
 from smks_core.maya.rigging.script_curve import get_curve_dict_from_transforms
 
 from smks_core.pymonk.builders.abstract_builder import AbstractBuilder
@@ -318,7 +318,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
         name_kwargs['extra_part'] = extra_part
         if side_override:
             name_kwargs['side'] = side_override
-        guide = create.guide(parent=parent, scale=[1, ] * 3, **name_kwargs)
+        guide = create_guide(parent=parent, scale=[1, ] * 3, **name_kwargs)
         guide.radius.set(radius)
         # Connect new guide to limb_loc specific attribute
         self.connect_multi_element(guide, Ae.GUIDES)
@@ -427,8 +427,8 @@ class _AbstractGuideBuilder(AbstractBuilder):
             i, side_override=side_override)
         LOGGER.info(f'extra_part: {extra_part}')
 
-        guide_joint = create.base_joint(matrix=matrix, extra_part=extra_part,
-                                        parent=parent, **_name_args)
+        guide_joint = smks_core.maya.rigging.create.transforms.create_base_joint(matrix=matrix, extra_part=extra_part,
+                                                                                 parent=parent, **_name_args)
         # set_joint_side(guide_joint, side_override)
 
         self.connect_multi_element(guide_joint, pymonk_type)
@@ -755,7 +755,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
                                    poly_shape.pnts[i])
                 else:
                     extra_part = f'{extra_part}square_corner{i}'
-                    square_locator = create.locator(
+                    square_locator = smks_core.maya.rigging.create.rig_elements.create_locator(
                         core_name=self.label,
                         side=self.side,
                         parent=self.base_guide,
