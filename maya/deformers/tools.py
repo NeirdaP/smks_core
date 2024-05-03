@@ -44,7 +44,7 @@ def force_eval():
     """
     Force Maya to Reevaluate SkinClusters deformation.
 
-    by settings all the scene skinCluster's enveloppe to 0 and then back to 1.
+    by settings all the scene skinCluster's envelope to 0 and then back to 1.
     """
     skinClusters = mc.ls(type='skinCluster')
     if not skinClusters:

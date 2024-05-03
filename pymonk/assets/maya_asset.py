@@ -1,4 +1,5 @@
 from smks_core.logging import LOGGER, SPACE
+from smks_core.maya.rigging.actor_config import ActorizeModes
 from smks_core.pipe.skinning import mass_skin_restore
 from smks_core.pymonk.assets._maya_asset_animation_manager import (
     _MayaAssetAnimationManager)
@@ -261,7 +262,7 @@ class MayaAsset(_MayaAssetAnimationManager):
         self.root.build_rig(recursive=True)
         self.root.build_post_rig(recursive=True)
         if actorize_msh_grp:
-            self.root.actorize_msh_grp(matrix=False)
+            self.root.actorize_msh_grp(mode=ActorizeModes.CONSTRAINTS)
         if auto_skin:
             import pymel.core as pm
             try:

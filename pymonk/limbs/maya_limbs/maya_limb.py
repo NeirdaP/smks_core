@@ -158,14 +158,14 @@ class MayaLimb(_MayaLimbRigBuilderManager):
             for child in self.children:
                 child.set_level_of_detail(level, recursive=recursive)
 
-    def actorize_msh_grp(self):
+    def actorize_msh_grp(self, mode=None):
         """
         Find a RigBuilder holding an actorize_msn_grp attribute (usually a
         RootRigBuilder) and execute it as a method.
         """
         for builder in self.rig_builders:
             if hasattr(builder, 'actorize_msh_grp'):
-                builder.actorize_msh_grp()
+                builder.actorize_msh_grp(mode=mode)
 
     def unactorize_msh_grp(self):
         for builder in self.rig_builders:

@@ -1,6 +1,7 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
+from smks_core.maya.rigging.actor_config import ActorizeModes
 
 from smks_core.pipe.kabaret.burrow.tasks.rig import \
     add_selected_to_gpu_controller_set
@@ -85,8 +86,14 @@ class RootRigBuilder(_BaseRigBuilder):
             raise ActorizeModeError(f'Expected an actorize Mode, got: {mode}')
 
         if mode is ActorizeModes.MATRIX:
+            LOGGER.info('Actorizing msh grp with matrix connections...')
             self._matrix_constraint(self.last_root_controller,
                                     [self.global_msh_grp,], mo=True)
+        elif mode is ActorizeModes.CONSTRAINTS:
+            LOGGER.info('Actorizing msh grp with constraints...')
+            args = (self.last_root_controller, self.global_msh_grp)
+            pm.parentConstraint(*args, maintainOffset=True)
+            pm.scaleConstraint(*args, maintainOffset=True)
 
     def unactorize_msh_grp(self):
         """
