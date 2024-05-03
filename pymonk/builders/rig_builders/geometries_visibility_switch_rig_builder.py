@@ -46,6 +46,6 @@ class GeometriesVisibilitySwitchRigBuilder(_BaseRigBuilder):
         pymel_anim_ctrl = pm.PyNode(anim_ctrl)
         create_switch_attribute(master_item=pymel_anim_ctrl,
                                 attr_name=Ae.GEOMETRY_VISIBILITY,
-                                inputs=visibility_attrs,
-                                labels=labels, add_output_attr=False)
+                                inputs=visibility_attrs, add_switch_attr=True,
+                                labels=labels)
         LOGGER.info('Successfully created switch_attribute:')

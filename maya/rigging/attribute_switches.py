@@ -16,7 +16,7 @@ def get_switch_attr(name_particles: list, master_item, attr_name: str,
     args = (master_item, attr_type, attr_name)
     kwargs = {'dv': dv}
     if attr_type==MayaAttributeTypes.ENUM:
-        str_name_particles = [_.nodeName() for _ in name_particles]
+        str_name_particles = [_.split('|')[-1] for _ in name_particles]
         kwargs['en'] = ':'.join(str_name_particles)
     elif attr_type==MayaAttributeTypes.SHORT:
         kwargs['min_value'] = 0
