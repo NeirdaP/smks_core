@@ -68,7 +68,7 @@ class _MayaAssetAnimationManager(_MayaAssetStructureManager):
         LOGGER.info('Connection did not pass the filter. Returning False.')
         return False
 
-    def get_limb_from_anim(self, anim, attr_filter=()):
+    def get_limb_from_anim(self, anim, attr_filter=()) -> tuple:
         """
         get limb from anim by following the Ae.LIMB_PART_TYPE attribute.
         Optionally filter

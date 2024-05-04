@@ -15,7 +15,9 @@ class DeformerWeightsData:
 class DeformerData(object):
     def __init__(self, deformer_data):
         super().__init__()
-        assert isinstance(deformer_data, dict)
+        assert isinstance(deformer_data, dict), (
+            f'Expected dict, got: {deformer_data} of type: '
+            f'{type(deformer_data)}')
         self._name = deformer_data.get(DeformerWeightsData.NAME)
         self._weights = deformer_data.get(DeformerWeightsData.WEIGHTS)
         self._type = deformer_data.get(DeformerWeightsData.TYPE)

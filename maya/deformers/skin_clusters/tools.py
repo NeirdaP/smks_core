@@ -360,7 +360,8 @@ def _import_skin_weights_from_json_file(item, file_path, ext=SKIN_DATA_EXT,
         LOGGER.info(f'raw_skin_cluster_data: {raw_skin_cluster_data}')
         skin_cluster_data = DeformerData(raw_skin_cluster_data)
         LOGGER.info(f'skin_cluster_data.name: {skin_cluster_data.name}')
-        skin_cluster = get_initialized_skin_cluster(skin_cluster_data, item)
+        skin_cluster = get_initialized_skin_cluster(skin_cluster_data,
+                                                    item=item)
         LOGGER.info(f'skin_cluster: {skin_cluster}')
 
         # influences = skin_cluster_data.influences
@@ -452,9 +453,10 @@ def get_initialized_skin_cluster(skin_cluster_data, item=None, **kwargs):
 
     _influences = pm.skinCluster(skin_cluster, q=True, inf=True)
     LOGGER.info(f'_influences: {_influences}')
-    assert influences == _influences, (f'Expected influences'
-                                       f' {influences}, got '
-                                       f'_influences: {_influences}.')
+    _influences_set = set([_.name() for _ in _influences])
+    influences_set = set(influences)
+    assert influences_set == _influences_set, (f'Expected influences {influences_set}, '
+                                       f'got _influences: {_influences_set}.')
     return skin_cluster
 
 

@@ -21,7 +21,7 @@ class PymonkBaseController(_PymonkGuidesController):
         """
         pprint.pprint(self.asset.get_guides_matrix())
 
-    def _select_all_asset_controllers(self, asset):
+    def select_all_asset_controllers(self, asset):
         assert asset, f'Expected an asset, got: {asset}'
         all_asset_controllers = asset.recursive_child_anims
         self.maya_controller.select_items(all_asset_controllers)
@@ -32,4 +32,4 @@ class PymonkBaseController(_PymonkGuidesController):
         """
         Select all asset's controllers
         """
-        self._select_all_asset_controllers(self.asset)
+        self.select_all_asset_controllers(self.asset)

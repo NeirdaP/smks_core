@@ -14,7 +14,7 @@ class SimpleGuideBuilder(_BaseGuideBuilder):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.name_args = {'core_name': self.label, 'side': self.side_name}
+        self.name_args = {'core_name': self.label, 'side': self.side}
         self._guides = []
 
         self.tip = False
