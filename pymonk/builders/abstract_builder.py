@@ -16,12 +16,12 @@ from smks_core.maya.rigging.create.transforms import create_joint
 from smks_core.maya.shapes import MayaShapes
 from smks_core.maya.xforms import IDENTITY, matrix_constraint
 
-from smks_core.maya.rigging import DEFAULT_SCALE, DEFAULT_TRANSFORM_TYPE
+from smks_core.maya.rigging.config import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
+                                           DEFAULT_TRANSFORM_TYPE,
+                                           DEFAULT_FK_CONTROLLER)
 from smks_core.maya.rigging.create.shape import create_shape
-from smks_core.maya.rigging import DEFAULT_AIM_AXIS
-from smks_core.maya.rigging import DEFAULT_FK_CONTROLLER
 from smks_core.maya.rigging.elements import RigElements
-from smks_core.maya.rigging.shapes_lib import ShapePresets
+from smks_core.maya.rigging.shapes_lib.config import ShapePresets
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 

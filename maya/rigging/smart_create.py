@@ -4,10 +4,8 @@ from smks_core.maya.xforms import IDENTITY, get_pivots_center, \
     get_item_position
 
 from smks_core.maya.rigging.create.abstract import dag_node
-from . import DEFAULT_TRANSFORM_TYPE
-from . import DEFAULT_CONTROLLER
-from . import DEFAULT_AIM_AXIS
-
+from .config import (DEFAULT_AIM_AXIS, DEFAULT_TRANSFORM_TYPE,
+                     DEFAULT_CONTROLLER)
 
 DEFAULT_MATRICES = [list(IDENTITY), ]
 DEFAULT_CREATION_MODE = 1

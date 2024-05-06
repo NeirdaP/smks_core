@@ -6,6 +6,8 @@ from smks_core.maya.rigging.automonk import character_sets
 from smks_core.maya.rigging.automonk import pickers, rotate_orders_tools, tools
 from smks_core.maya.rigging.automonk import patch
 from smks_core.logging import LOGGER
+from smks_core.maya.rigging.automonk.rotate_orders_tools import (
+    set_automonk_rotate_orders)
 
 
 def pass_exceptions(func):
@@ -34,7 +36,7 @@ def duplicate_template_joints(*args, **kwargs):
 
 @pass_exceptions
 def set_rotate_orders():
-    rotate_orders_tools.set_rotate_orders()
+    set_automonk_rotate_orders()
 
 
 @pass_exceptions

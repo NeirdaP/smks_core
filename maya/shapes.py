@@ -6,22 +6,18 @@ from maya import mel
 
 from smks_core.exceptions import NoShapeError
 from smks_core.logging import LOGGER
+from smks_core.maya.decorators import undoable
+from smks_core.maya.naming import check_homonyms
 
-from smks_core.maya import decorators, naming
-from smks_core.maya.xforms import PM_TRANSFORM_TYPES
-from smks_core.maya.pymel_tools import get_pm_types
-from smks_core.maya.pymel_tools import get_pymel_item
-from smks_core.maya.xforms import TRANSFORM_TYPES
+from smks_core.maya.pymel_tools import get_pymel_item, get_pm_types
+from smks_core.maya.xforms import TRANSFORM_TYPES, PM_TRANSFORM_TYPES
 from smks_core.python.class_tools import get_class_public_attrs_value
 
+
 DEFAULT_MAYA_SHAPE_SUFFIX = 'Shape'
-COMPONENT_NAMES = {
-    'mesh': 'vtx[*]',
-    'lattice': 'pt[*][*][*]',
-    'nurbsCurve': 'cv[*]',
-    'nurbsSurface': 'cv[*][*]',
-    'bezierCurve': 'cv[*]',
-}
+COMPONENT_NAMES = {'mesh': 'vtx[*]', 'lattice': 'pt[*][*][*]',
+                   'nurbsCurve': 'cv[*]', 'nurbsSurface': 'cv[*][*]',
+                   'bezierCurve': 'cv[*]'}
 COMPONENT_TYPES = ('', '')
 PM_COMPONENT_TYPES = tuple([
     pm.MeshFace,
@@ -247,7 +243,7 @@ def add_locator_shape(item):
     return True
 
 
-@decorators.undoable
+@undoable
 def add_locator_shape_to_items(items=None):
     """If no items are provided, then the current selection will be used."""
     if not items:
@@ -335,7 +331,7 @@ def optimize_smooth(items):
 def get_shape_atomic_components(shape):
     """Get Shape Atomic Componnet."""
 
-    if not naming.check_homonyms(shape):
+    if not check_homonyms(shape):
         return []
 
     component_name = COMPONENT_NAMES.get(pm.objectType(shape))

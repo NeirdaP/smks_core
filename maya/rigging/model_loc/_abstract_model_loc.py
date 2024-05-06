@@ -1,17 +1,13 @@
-from smks_core.maya import pymel_tools
+from smks_core.maya.pymel_tools import CustomPymelTransform
 
 
-class AbstractModelLoc(pymel_tools.CustomPymelTransform):
+class AbstractModelLoc(CustomPymelTransform):
     """
     Class that holds model specific attributes defined through Pymel specific
     _postCreateVirtual method.
     """
     _transformClassID = 'model_loc'
-    _registered_models = [
-        '_{}_model'.format(_) for _ in (
-            # 'raw',
-            'safe',
-            'type')]
+    _registered_models = [f'_{_}_model' for _ in ('safe', 'type')]
 
     #  __             __   __            ___ ___       __   __   __
     # /  ` |     /\  /__` /__`     |\/| |__   |  |__| /  \ |  \ /__`

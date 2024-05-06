@@ -2,12 +2,12 @@
 from maya import cmds as mc
 import pymel.core as pm
 from smks_core.logging import LOGGER, Indent
-from smks_core.maya import naming
-from smks_core.maya.rigging import selection_sets
+from smks_core.maya.naming import get_items_from_name_pattern
 from smks_core.maya.rigging.automonk.lib import EXCEPTIONS
 from smks_core.maya.rigging.automonk.lib import ALL_ANIM_SET_NAME
 from smks_core.maya.rigging.automonk.lib import ADDITIONNAL_SET_NAME
-from smks_core.maya.rigging.automonk import tools
+from smks_core.maya.rigging.automonk.tools import rename_exception
+from smks_core.maya.rigging.selection_sets import create_set
 
 
 def create_character_sets(type_suffix, indent=0):
@@ -79,23 +79,21 @@ def create_character_sets(type_suffix, indent=0):
                 set_name = '{}_{}_set'.format(sided_sub_part, type_suffix)
                 remove_name_pattern = '{}*_tip_{}'.format(
                     sided_sub_part, type_suffix)
-                items = naming.get_items_from_name_pattern(name_pattern)
+                items = get_items_from_name_pattern(name_pattern)
                 if items:
                     every_part.append(sided_sub_part)
-                    sub_set = selection_sets.create_set(
-                        name_pattern, set_name, remove_name_pattern)
+                    sub_set = create_set(name_pattern, set_name,
+                                         remove_name_pattern)
                     sub_sets.append(sub_set)
                     registered_items.extend(mc.sets(set_name, q=True))
             if sub_sets:
-                body_set_name = '{}_{}_set'.format(
-                    sided_body_part, type_suffix)
-                body_set = selection_sets.create_set(sub_sets, body_set_name)
+                body_set_name = (f'{sided_body_part}_{type_suffix}_set')
+                body_set = create_set(sub_sets, body_set_name)
                 body_sets.append(body_set)
 
     if body_sets:
         # Create full body set
-        full_body_set = selection_sets.create_set(
-            body_sets, 'all_{}_set'.format(type_suffix))
+        full_body_set = create_set(body_sets, 'all_{}_set'.format(type_suffix))
 
         # Add every missing items to the all_anim_set
         all_items = mc.ls('*{}'.format(type_suffix), sn=True)
@@ -151,7 +149,7 @@ def additionnal_set(pattern='*_anim', parent_set='all_anim_set'):
     additionnals = []
     for item in pm.ls(sl=True):
         if item.nodeName() in EXCEPTIONS:
-            tools.rename_exception(item)
+            rename_exception(item)
         else:
             additionnals.append(item)
     if additionnals:

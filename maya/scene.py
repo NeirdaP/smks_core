@@ -5,15 +5,15 @@ import maya.cmds as mc
 import pymel.core as pm
 import maya.mel
 from smks_core.logging import LOGGER
-from smks_core.python import list_tools
-from smks_core.maya import decorators
+from smks_core.maya.decorators import undoable
+from smks_core.python.list_tools import as_list
 
 
 #                             ___  __   __     __
 # |\/|  /\  \ /  /\     \  / |__  |__) /__` | /  \ |\ |
 # |  | /~~\  |  /~~\     \/  |___ |  \ .__/ | \__/ | \|
 #
-def maya_version():
+def get_maya_version():
     return int(mc.about(version=True).split(' ', 1)[0])
 
 
@@ -41,7 +41,7 @@ def load_plugin(plugin_list):
     if not plugin_list:
         raise RuntimeError(
             'Expected plugin list argument, got: {}'.format(plugin_list))
-    plugin_list = list_tools.as_list(plugin_list)
+    plugin_list = as_list(plugin_list)
     for plugin in plugin_list:
         if not mc.pluginInfo(plugin, q=True, loaded=True):
             try:
@@ -99,13 +99,10 @@ def delete_namespace(namespace):
 #  |  |  |\/| |__
 #  |  |  |  | |___
 #
-@decorators.undoable
+@undoable
 def offset_time_range(offset_value):
-    for param in (
-            'minTime',
-            'maxTime',
-            'animationStartTime',
-            'animationEndTime'):
+    for param in ('minTime', 'maxTime', 'animationStartTime',
+                  'animationEndTime'):
         value = mc.playbackOptions(**{'query': True, param: True})
         mc.playbackOptions(**{param: value + offset_value})
 

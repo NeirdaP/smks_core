@@ -1,7 +1,7 @@
 """Joints Module."""
 import pymel.core as pm
 
-from smks_core.logging import LOGGER, SPACE
+from smks_core.logging import LOGGER
 
 
 LIMB_TYPE_LABELS = (None,

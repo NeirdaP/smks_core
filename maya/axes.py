@@ -1,8 +1,6 @@
 """Axes."""
 from smks_core.logging import LOGGER, SPACE
-# import maya.cmds
 import pymel.core as pm
-# from . import lib
 
 
 # 2D -------------------------------------------------------------------------

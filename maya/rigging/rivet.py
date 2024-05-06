@@ -3,14 +3,17 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER, SPACE
 
-from smks_core.maya import xforms, decorators, shapes as maya_shapes
 from smks_core.maya.attributes.add import add_attr
+from smks_core.maya.decorators import undoable
 
 from smks_core.maya.rigging.create import abstract
-from smks_core.maya.rigging import DEFAULT_TRANSFORM_TYPE, DEFAULT_AIM_AXIS
+from smks_core.maya.rigging.config import (DEFAULT_AIM_AXIS,
+                                           DEFAULT_TRANSFORM_TYPE)
+from smks_core.maya.shapes import get_geometry_nearest_uv
+from smks_core.maya.xforms import get_distance_between_items
 
 
-@decorators.undoable
+@undoable
 def create_rivet(edges, transform_type=DEFAULT_TRANSFORM_TYPE,
                  shape_type='locator', shape_preset='LocatorThick',
                  shape_direction=DEFAULT_AIM_AXIS, item_ref_position='',
@@ -105,14 +108,12 @@ def create_rivet(edges, transform_type=DEFAULT_TRANSFORM_TYPE,
                 for j in range(2):
                     side_cvs = (cvs[j], cvs[1 - j])
                     diag_cvs = (cvs[j], l_cvs[j])
-                    side_length = xforms.get_distance_between_items(
-                        *side_cvs)
+                    side_length = get_distance_between_items(*side_cvs)
                     LOGGER.debug(
                         '{}side {} ({}) length: {}'.format(
                             SPACE * 7, j, side_cvs, side_length))
 
-                    diagonal_length = xforms.get_distance_between_items(
-                        *diag_cvs)
+                    diagonal_length = get_distance_between_items(*diag_cvs)
                     LOGGER.debug(
                         '{}diag {} ({}) length: {}'.format(
                             SPACE * 7,
@@ -202,17 +203,12 @@ def create_rivet(edges, transform_type=DEFAULT_TRANSFORM_TYPE,
         'turnOnPercentage': 1,
     }
     if item_ref_position:
-        u_value, v_value = maya_shapes.get_geometry_nearest_uv(
-            input_geometry=loft,
-            item_ref_position=item_ref_position)
-        LOGGER.debug('nearest uv position: {}, {}'.format(
-            u_value, v_value))
-        settings_dict = {
-            'parameterU': u_value,
-            'parameterV': v_value,
-            'turnOnPercentage': 0,
-        }
-    LOGGER.debug('{}settings_dict: {}'.format(SPACE, settings_dict))
+        u_value, v_value = get_geometry_nearest_uv(
+                input_geometry=loft, item_ref_position=item_ref_position)
+        LOGGER.debug(f'nearest uv position: {u_value}, {v_value}')
+        settings_dict = {'parameterU': u_value, 'parameterV': v_value,
+                         'turnOnPercentage': 0}
+    LOGGER.debug(f'{SPACE}settings_dict: {settings_dict}')
 
     for key, value in settings_dict.items():
         new_attr = add_attr(rivet_item, 'double', key, min_value=0,

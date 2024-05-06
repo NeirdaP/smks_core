@@ -2,7 +2,7 @@
 import maya.cmds as mc
 import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE
-from smks_core.maya import lib
+from smks_core.maya.lib import SHARED_REF_NODE, ROOT_NS
 
 
 def node_is_referenced(node):
@@ -20,8 +20,8 @@ def get_ref_nodes(ignore_shared_ref_node=True, top_only=True, indent=0):
     """Return every ref node from the current scene."""
     ref_nodes = mc.ls(type='reference')
     if ignore_shared_ref_node:
-        if lib.SHARED_REF_NODE in ref_nodes:
-            ref_nodes.remove(lib.SHARED_REF_NODE)
+        if SHARED_REF_NODE in ref_nodes:
+            ref_nodes.remove(SHARED_REF_NODE)
 
     if top_only:
         top_ref_nodes = []
@@ -78,7 +78,7 @@ def get_references(mode=0):
     loaded_ref_nodes = []
     namespaces = []
     for ref_node in ref_nodes:
-        if ref_node == lib.SHARED_REF_NODE:
+        if ref_node == SHARED_REF_NODE:
             continue
         if mc.referenceQuery(ref_node, isNodeReferenced=True):
             continue
@@ -149,7 +149,7 @@ def import_reference(ref_node, indent=0):
     current_namespace = mc.namespaceInfo(currentNamespace=True)
 
     if current_namespace == reference_namespace:
-        mc.namespace(setNamespace=lib.ROOT_NS)
+        mc.namespace(setNamespace=ROOT_NS)
 
     # LOGGER.debug(
     #     "{}Moving reference_namespace ({})'s content to "

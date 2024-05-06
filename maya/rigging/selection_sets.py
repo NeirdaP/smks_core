@@ -1,8 +1,8 @@
 import maya.cmds as mc
 from smks_core.logging import LOGGER, SPACE
-from smks_core.maya import get_type_objects, naming
-from smks_core.python import list_tools
-
+from smks_core.maya.get_type_objects import get_items_of_type
+from smks_core.maya.naming import get_items_from_name_pattern
+from smks_core.python.list_tools import plural
 
 GLOBAL_ANIM_SELECTION_SET = 'all_anim_set'
 
@@ -60,14 +60,13 @@ def create_pattern_set(
     LOGGER.debug("{}remove_name_pattern '{}'".format(
         SPACE * (indent + 1), remove_name_pattern))
 
-    items_from_pattern = naming.get_items_from_name_pattern(name_pattern)
+    items_from_pattern = get_items_from_name_pattern(name_pattern)
 
     LOGGER.debug('{}{} limbs found from name_pattern'.format(
         SPACE * (indent + 1), len(items_from_pattern)))
     set_limbs = list(items_from_pattern)
     if remove_name_pattern:
-        unwanted_items = naming.get_items_from_name_pattern(
-            remove_name_pattern)
+        unwanted_items = get_items_from_name_pattern(remove_name_pattern)
         if unwanted_items:
             LOGGER.debug(
                 '{}{} unwanted_items found from remove_name_pattern.'.format(
@@ -116,7 +115,7 @@ def create_suffix_sets(suffixes=[], global_set=False, indent=0):
                 "deleted.".format(SPACE * indent, new_set))
             mc.delete(new_set)
     LOGGER.debug('{}Created {} new set{}'.format(
-        SPACE * indent, len(suffix_sets), list_tools.plural(suffix_sets)))
+        SPACE * indent, len(suffix_sets), plural(suffix_sets)))
 
     # if global_set:
     #     all_anim_set = mc.sets(new_sets, name=lib.GLOBAL_ANIM_SELECTION_SET)
@@ -134,8 +133,7 @@ def create_type_set(
     LOGGER.debug("{}remove_name_pattern '{}'".format(
         SPACE, remove_name_pattern))
 
-    items_from_pattern = get_type_objects.get_items_of_type(
-        object_type=item_type)
+    items_from_pattern = get_items_of_type(object_type=item_type)
 
     LOGGER.debug(
         '{} limbs found from item_type'.format(len(items_from_pattern)))
@@ -152,9 +150,9 @@ def create_type_set(
     return new_set
 
 
-class SelectionSets(object):
+class SelectionSetsBuilder(object):
     def __init__(self, *args, **kwargs):
-        super(SelectionSets, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._sides = ('clr')
         self._suffixes = ('anim', )
         self._patterns_dict = {

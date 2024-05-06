@@ -1,20 +1,21 @@
 import copy
+
+from smks_core.exceptions import NormalError
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 import maya.mel as mel
-from smks_core import exceptions
-from smks_core.maya import xforms
-from smks_core.python import math_tools
-from smks_core.maya.rigging import ribbon_tools
-from smks_core.maya.rigging import UP_DICT
+from smks_core.maya.rigging.ribbon_tools import get_uv_coordinates
+from smks_core.maya.xforms import get_distance_between_items
+from smks_core.maya.rigging.config import UP_DICT
+from smks_core.python.math_tools import get_coordinates_average
 
 
 class ReverseRibbon(object):
     """docstring for ClassName"""
     @staticmethod
     def _get_average_position(item1, item2):
-        """ Return an avergae position."""
-        return math_tools.get_coordinates_average([
+        """ Return an average position."""
+        return get_coordinates_average([
             mc.xform(item1, q=True, ws=True, t=True),
             mc.xform(item2, q=True, ws=True, t=True)])
 
@@ -71,8 +72,7 @@ class ReverseRibbon(object):
     def up(self):
         up_dict = copy.deepcopy(UP_DICT)
         if self.normal not in up_dict:
-            raise exceptions.NormalError(
-                'Given normal has no definition in up_dict.')
+            raise NormalError('Given normal has no definition in up_dict.')
         return up_dict.get(self.normal)
 
     @property
@@ -102,6 +102,7 @@ class ReverseRibbon(object):
         merge_squences = [(1, 0), (3, 2)]
         height = 0.02
         for i, item in enumerate(self.items):
+
             LOGGER.debug("{}- {}: {}".format(SPACE, i, item))
             item_short = item.split('|')[-1]
             LOGGER.debug("{}item_short: {}".format(SPACE * 2, item_short))
@@ -119,19 +120,16 @@ class ReverseRibbon(object):
             LOGGER.debug('{}last_item: {}'.format(SPACE * 2, last_item))
             LOGGER.debug('{}next_item: {}'.format(SPACE * 2, next_item))
 
-            plane_size = xforms.get_distance_between_items(
-                self.items[last_index], self.items[next_index])
+            plane_size = get_distance_between_items(last_item, next_item)
             LOGGER.debug('{}plane_size: {}'.format(SPACE * 3, plane_size))
             if sizes and not plane_size:
                 plane_size = sizes[-1]
 
             matrix = mc.xform(item, q=True, ws=True, matrix=True)
-
-            new_plane, plane_node = mc.polyPlane(
-                w=plane_size,
-                h=height,
-                sx=1, sy=1, ax=self.normal,
-                cuv=2, ch=1, n='_'.join([item_short, 'geo']))
+            name = f'{item_short}_geo'
+            new_plane, plane_node = mc.polyPlane(w=plane_size, h=height,
+                                                 sx=1, sy=1, ax=self.normal,
+                                                 cuv=2, ch=1, n=name)
             mc.xform(new_plane, ws=True, matrix=matrix)
 
             if i:
@@ -214,8 +212,9 @@ class ReverseRibbon(object):
             mc.connectAttr(
                 '.'.join([self.ribbon_shape, 'worldMatrix[0]']),
                 '.'.join([follicle_shape, 'inputWorldMatrix']), f=True)
-            uv_values = ribbon_tools.get_uv_coordinates(
-                self.ribbon_shape, mc.xform(item, q=True, ws=True, t=True))
+            uv_values = get_uv_coordinates(self.ribbon_shape,
+                                           mc.xform(item, q=True, ws=True,
+                                                    t=True))
             for param, val in zip('UV', uv_values):
                 min_val = mc.getAttr('{}.minValue{}'.format(
                     self.ribbon_shape, param))

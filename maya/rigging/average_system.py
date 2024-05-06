@@ -1,25 +1,27 @@
 from smks_core.logging import LOGGER
 import maya.cmds
-from smks_core.python import math_tools
-from smks_core.utils.maya import name
-from smks_core.utils.maya import average_lib as lib
-from smks_core.maya import xforms, display, joints
-from smks_core.maya.rigging import attribute_switches
 
-
-# reload(math_tools)
-# reload(name)
-# reload(attributes)
-# reload(joints)
-# reload(display)
-# reload(lib)
-# reload(attribute_switches)
+from smks_core.maya.axes import AXES
+from smks_core.maya.display import set_color
+from smks_core.maya.joints import get_radius, get_smart_main_axis
+from smks_core.maya.naming import get_base_name
+from smks_core.maya.rigging.attribute_switches import (create_switch_attribute,
+                                                       create_unswitch_attribute)
+from smks_core.maya.rigging.average_lib import (_create_item_from_ref_item,
+                                                _init_group,
+                                                _create_system_grp,
+                                                _create_avg_null,
+                                                _create_rotation_limit_lines,
+                                                _duplicate_am_attrs)
+from smks_core.maya.rigging.display import COLORS
+from smks_core.maya.xforms import get_distance_between_items
+from smks_core.python.math_tools import get_sign
 
 
 class AverageSystem(object):
 
     def __init__(self, main_item, ref_item):
-        super(AverageSystem, self).__init__()
+        super().__init__()
 
         # Args
         self.main_item = main_item
@@ -32,14 +34,13 @@ class AverageSystem(object):
         self.logger = LOGGER.getLogger("smks_core.rigging")
         self.logger.setLevel(LOGGER.INFO)
 
-        self.axes = lib.AXES
-        self.colors = lib.COLORS
-        self.base_name = name.get_base_name(self.main_item)
-        self.main_axis = joints.get_smart_main_axis(
-            self.main_item, self.ref_item)
+        self.axes = AXES
+        self.colors = COLORS
+        self.base_name = get_base_name(self.main_item)
+        self.main_axis = get_smart_main_axis(self.main_item, self.ref_item)
 
-        self.axis_sign = math_tools.get_sign(self.main_axis)
-        self.base_radius = joints.get_radius(self.main_item) * 1.1
+        self.axis_sign = get_sign(self.main_axis)
+        self.base_radius = get_radius(self.main_item) * 1.1
         self.radius = self.base_radius * 1.2
 
         self.logger.debug('self.base_name: {}'.format(self.base_name))
@@ -173,10 +174,10 @@ class AverageSystem(object):
     def update_radii_from_template(self):
         if not self.template:
             return False
-        self.center_jnt_radius = xforms.get_distance_between_items(
-            self.template_joints[0], self.template_joints[4])
+        self.center_jnt_radius = get_distance_between_items(
+                self.template_joints[0], self.template_joints[4])
         self.base_jnt_radius = self.center_jnt_radius / 2
-        self.direction_jnt_radius = xforms.get_distance_between_items(
+        self.direction_jnt_radius = get_distance_between_items(
             self.template_joints[6], self.template_joints[5])
         return True
 
@@ -325,26 +326,25 @@ class AverageSystem(object):
         maya.cmds.select(clear=True)
 
         # Create base_jnt and radius
-        self.base_jnt = lib._create_item_from_ref_item(
+        self.base_jnt = _create_item_from_ref_item(
             self, self.main_item, 'avg_base_jnt')
         logger.debug('self.base_jnt: {}'.format(self.base_jnt))
 
         # Init SetupGrp (if does not exist yet)
-        setup_grp = lib._init_group('setup_grp')
+        setup_grp = _init_group('setup_grp')
         logger.debug('setup_grp: {}'.format(setup_grp))
 
         # Create system_grp
-        system_grp = lib._create_system_grp(self)
+        system_grp = _create_system_grp(self)
         logger.debug('system_grp: {}'.format(system_grp))
         maya.cmds.parent(system_grp, setup_grp)
 
         # Create self.avg_null
-        self.avg_null = lib._create_avg_null(self, system_grp)
+        self.avg_null = _create_avg_null(self, system_grp)
         logger.debug('self.avg_null: {}'.format(self.avg_null))
 
         # Create rotation limit lines
-        limit_lines = lib._create_rotation_limit_lines(
-            self, self.avg_null)
+        limit_lines = _create_rotation_limit_lines(self, self.avg_null)
         self.default_rot_limit, self.min_rot_limit, self.max_rot_limit \
             = limit_lines
         # Create switch attributes for them
@@ -354,11 +354,8 @@ class AverageSystem(object):
                 '{}.rotate{}'.format(limit_line, axis) for axis in self.axes]
             switch_attr = 'master_rotation_axis'
             limit_line_switch_attr, limit_line_switch_out_attr = \
-                attribute_switches.create_switch_attribute(
-                    limit_line,
-                    switch_attr,
-                    inputs,
-                    labels=self.axes)
+                create_switch_attribute(limit_line, switch_attr, inputs,
+                                        labels=self.axes)
             # connect system_grp.switch_attribute to each loc switch_attribute
             maya.cmds.connectAttr(
                 self.rot_master_axis_switch_attr, limit_line_switch_attr)
@@ -367,23 +364,20 @@ class AverageSystem(object):
 
         # Create self.center_jnt
         self.center_jnt = maya.cmds.duplicate(
-            self.base_jnt, po=True, n='{}_avg_center_skin'
-            .format(self.base_name))[0]
+                self.base_jnt, po=True,
+                n=f'{self.base_name}_avg_center_skin')[0]
         maya.cmds.parentConstraint(self.base_jnt, self.center_jnt)
         maya.cmds.scaleConstraint(self.base_jnt, self.center_jnt)
-        display.set_color(self.center_jnt, 'yellow')
-        logger.debug('self.center_jnt: {}'.format(self.center_jnt))
+        set_color(self.center_jnt, 'yellow')
+        logger.debug(f'self.center_jnt: {self.center_jnt}')
 
         maya.cmds.parent(self.center_jnt, self.avg_null)
 
         # Create self.orient_offset_loc
-        self.orient_offset_loc = lib._create_item_from_ref_item(
-            self,
-            self.center_jnt,
-            'avg_orient_offset_loc',
-            item_type='locator')
-        logger.debug(
-            'self.orient_offset_loc: {}'.format(self.orient_offset_loc))
+        self.orient_offset_loc = _create_item_from_ref_item(
+                self, self.center_jnt,'avg_orient_offset_loc',
+                item_type='locator')
+        logger.debug(f'self.orient_offset_loc: {self.orient_offset_loc}')
 
         default_offset = self.radius
         for direction in ('positive', 'negative'):
@@ -405,8 +399,7 @@ class AverageSystem(object):
             inputs = [
                 '{}.translate{}'.format(dir_default_loc, axis)
                 for axis in self.axes]
-            loc_switch_attr, loc_switch_out_attr = \
-                attribute_switches.create_switch_attribute(
+            loc_switch_attr, loc_switch_out_attr = create_switch_attribute(
                     dir_default_loc,
                     'translation_switch_axis',
                     inputs,
@@ -419,7 +412,7 @@ class AverageSystem(object):
                 maya.cmds.setAttr(
                     '{}.localScale{}'.format(dir_default_loc_shape, axis),
                     default_offset / 8)
-            display.set_color(dir_default_loc, 'light blue')
+            set_color(dir_default_loc, 'light blue')
 
             maya.cmds.parent(dir_default_loc, self.orient_offset_loc, r=True)
             # offset = default_offset * self.axis_sign * sign
@@ -434,8 +427,8 @@ class AverageSystem(object):
                 self.negative_default_loc = dir_default_loc
                 self.negative_default_jnt = dir_default_jnt
 
-            maya.cmds.connectAttr(
-                self.translate_master_axis_switch_attr, loc_switch_attr)
+            maya.cmds.connectAttr(self.translate_master_axis_switch_attr,
+                                  loc_switch_attr)
 
             # Create setRange
             direction_setRange_name = '_'.join(
@@ -487,8 +480,7 @@ class AverageSystem(object):
             # maya.cmds.connectAttr(
             #     '.'.join((direction_cnd, 'outColorR')),
             #     '.'.join((dir_default_jnt, 'ty')))
-            switch_attr, output_attrs = \
-                attribute_switches.create_unswitch_attribute(
+            switch_attr, output_attrs = create_unswitch_attribute(
                     dir_default_jnt, 'unswitch_attribute',
                     '.'.join((direction_cnd, 'outColorR')), self.axes)
             output_attr = output_attrs[0]
@@ -519,14 +511,11 @@ class AverageSystem(object):
                     '{}.translate{}'.format(limit_null, axis)
                     for axis in self.axes]
                 limit_loc_switch_attr, limit_loc_switch_out_attr = \
-                    attribute_switches.create_switch_attribute(
-                        limit_null,
-                        'translation_switch_axis',
-                        inputs,
-                        labels=self.axes)
-                maya.cmds.connectAttr(
-                    self.translate_master_axis_switch_attr,
-                    limit_loc_switch_attr)
+                    create_switch_attribute(limit_null,
+                                            'translation_switch_axis',
+                                            inputs, labels=self.axes)
+                maya.cmds.connectAttr(self.translate_master_axis_switch_attr,
+                                      limit_loc_switch_attr)
                 logger.debug('        limit_null: {}'.format(limit_null))
 
                 # Create limit_loc
@@ -547,7 +536,7 @@ class AverageSystem(object):
                         '{}.localScale{}'.format(limit_loc_shape, axis),
                         (default_offset / 12))
                 if limit == 'min':
-                    display.set_color(limit_loc, 'green')
+                    set_color(limit_loc, 'green')
                     maya.cmds.connectAttr(
                         limit_loc_switch_out_attr,
                         '.'.join((direction_setRange, 'minZ')))
@@ -556,10 +545,9 @@ class AverageSystem(object):
                     elif direction == 'negative':
                         self.negative_min_loc = limit_loc
                 elif limit == 'max':
-                    display.set_color(limit_loc, 'red')
-                    maya.cmds.connectAttr(
-                        limit_loc_switch_out_attr,
-                        '.'.join((direction_setRange, 'maxX')))
+                    set_color(limit_loc, 'red')
+                    maya.cmds.connectAttr(limit_loc_switch_out_attr,
+                                          f'{direction_setRange}.maxX')
                     if direction == 'positive':
                         self.positive_max_loc = limit_loc
                     elif direction == 'negative':
@@ -573,13 +561,13 @@ class AverageSystem(object):
         self.logger.info(
             'Creating orient_template on parent_item {}...'
             .format(parent_item))
-        limit_lines = lib._create_rotation_limit_lines(
+        limit_lines = _create_rotation_limit_lines(
             self, parent_item, as_joints=True)
         self.default_rot_limit, self.min_rot_limit, self.max_rot_limit \
             = limit_lines
         for limit_line in limit_lines:
-            lib._duplicate_am_attrs(
-                source_item=parent_item, destination_item=limit_line)
+            _duplicate_am_attrs(source_item=parent_item,
+                                destination_item=limit_line)
             anim_radius_attr = '{}.animRadius'.format(limit_line)
             if maya.cmds.objExists(anim_radius_attr):
                 radius = maya.cmds.getAttr('{}.radius'.format(limit_line))

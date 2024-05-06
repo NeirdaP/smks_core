@@ -1,6 +1,6 @@
 import maya.cmds as mc
+from smks_core.maya.rigging.rivet import create_rivet
 
-from smks_core.maya.rigging import rivet
 
 
 def get_closest_face(ref_item, geometry):
@@ -75,7 +75,7 @@ def create_closest_rivet(ref_item, geometry, auto_parent=False):
 
     closest_edges = get_closest_edges(ref_item, geometry)
 
-    new_rivet = rivet.create(closest_edges, f'{ref_item}_rivet')
+    new_rivet = create_rivet(closest_edges, f'{ref_item}_rivet')
 
     auto_parent = True  # tmp
     if auto_parent:

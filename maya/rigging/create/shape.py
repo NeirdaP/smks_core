@@ -3,12 +3,12 @@ import pymel.core as pm
 from smks_core.maya.display import set_color
 from smks_core.maya.node_types import NodeTypes
 
-from smks_core.maya.rigging import DEFAULT_TRANSFORM_TYPE, DEFAULT_CONTROLLER
-from smks_core.maya.rigging import DEFAULT_AIM_AXIS
-from smks_core.maya.rigging import DEFAULT_SCALE
-from smks_core.maya.rigging import curve_tools
+from smks_core.maya.rigging.config import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
+                                           DEFAULT_TRANSFORM_TYPE,
+                                           DEFAULT_CONTROLLER)
+from smks_core.maya.rigging.curve_tools import set_lib_curve_direction
 
-from smks_core.maya.rigging.shapes_lib import get_shape_dicts
+from smks_core.maya.rigging.shapes_lib.shapes_managment import get_shape_dicts
 
 from smks_core.maya.shapes import SHAPE_TYPES, scale_shapes
 
@@ -24,7 +24,7 @@ def create_curve_shape(shape_dict: dict, transform=DEFAULT_TRANSFORM_TYPE,
     override_color = shape_dict.pop('overrideColor', None)
 
     tmp_transform = pm.curve(name=transform_name, **shape_dict)
-    curve_tools.set_lib_curve_direction(tmp_transform, shape_direction)
+    set_lib_curve_direction(tmp_transform, shape_direction)
 
     scale_shapes(tmp_transform, scale)
     # shapes = pm.listRelatives(tmp_transform, c=True, shapes=True)

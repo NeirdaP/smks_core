@@ -16,13 +16,12 @@ from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.animation import ANIM_CURVE_TYPES
 from smks_core.maya.pymel_tools import get_pymel_item
 
-from smks_core.maya.rigging import naming
-from smks_core.maya.rigging import NON_RESETABLE_ATTRIBUTE_TYPES
-from smks_core.maya.rigging import PM_NON_RESETABLE_ATTRIBUTE_TYPES
-from smks_core.maya.rigging import connections as rig_connections
+from smks_core.maya.rigging.config import (PM_NON_RESETABLE_ATTRIBUTE_TYPES,
+                                           NON_RESETABLE_ATTRIBUTE_TYPES)
+from smks_core.maya.rigging.connections import get_incoming_connections
+from smks_core.maya.rigging.naming import get_reset_attr_name
 
-
-RESET_ATTR_NAME = naming.get_reset_attr_name()
+RESET_ATTR_NAME = get_reset_attr_name()
 
 
 STORE_TABLE = {'translateX': 'tx',
@@ -126,7 +125,7 @@ def get_stored_reset_attr_data(
     :rtype: dict
     """
     ind = Indent(indent)
-    reset_attr_name = naming.get_reset_attr_name(naming_convention)
+    reset_attr_name = get_reset_attr_name(naming_convention)
     result = {}
     full_name_attr = '{}.{}'.format(item, reset_attr_name)
     if not pm.objExists(full_name_attr):
@@ -198,7 +197,7 @@ def get_reset_attr_data(item, type_exceptions=('string',),
         return reset_attr_data
 
     # get string store attribute
-    reset_attr_name = naming.get_reset_attr_name(naming_convention)
+    reset_attr_name = get_reset_attr_name(naming_convention)
 
     # remove reset_attr_name from attrs
     if reset_attr_name in attrs:
@@ -230,7 +229,7 @@ def relock_reset_data_attr(reset_data_attr):
 
 
 def get_reset_data_attr(item, naming_convention=DEFAULT_NAMING_CONVENTION):
-    reset_attr_name = naming.get_reset_attr_name(naming_convention)
+    reset_attr_name = get_reset_attr_name(naming_convention)
     reset_data_attr_name = '{}.{}'.format(item.name(), reset_attr_name)
     if not mc.objExists(reset_data_attr_name):
         reset_data_attr = add_reset_data_attr(item, reset_attr_name)
@@ -446,8 +445,7 @@ def reset_item_attrs(
                         raise RuntimeError('{} is locked.'.format(attr))
 
                 # connections = pm.listConnections(full_attr)
-                connections = rig_connections.get_incoming_connections(
-                    full_attr)
+                connections = get_incoming_connections(full_attr)
                 if connections:
                     for source_plug, dest_plug in connections:
                         source_type = source_plug.node().type()

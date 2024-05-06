@@ -47,3 +47,4 @@ class NodeTypes:
     DECOMPOSE_MATRIX = 'decomposeMatrix'
     BLEND_MATRIX = 'blendMatrix'
     OBJECT_SET = 'objectSet'
+    NURBS_TESSELATE = 'nurbsTessellate'

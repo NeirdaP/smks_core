@@ -5,20 +5,21 @@ from smks_core.logging import LOGGER, Indent
 
 from smks_core.exceptions import AttributeNameError
 from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
+from smks_core.maya.rigging.config import DEFAULT_WORLD_UP_AXIS
 
-from smks_core.maya.rigging import DEFAULT_WORLD_UP_AXIS
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import \
     DoubleAttr
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.maya.attributes.add import add_separator, add_attr
 from smks_core.maya.attributes.duplicate import duplicate_attribute
-from smks_core.maya.axes import AXES, get_axis_from_vector
+from smks_core.maya.axes import get_axis_from_vector
+from smks_core.maya.axes import AXES
 from smks_core.maya.node_types import NodeTypes
 from smks_core.maya.xforms import get_distance_between_items
 
 from smks_core.maya.rigging.smart_create import get_matrix_from_position
-from smks_core.maya.rigging.shapes_lib import ShapePresets
+from smks_core.maya.rigging.shapes_lib.config import ShapePresets
 
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import unlock_model
 from smks_core.pymonk.exceptions import (

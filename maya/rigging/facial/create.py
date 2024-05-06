@@ -225,7 +225,7 @@ def create_items(
     pprint.pprint(nodes)
 
 
-@decorators.undoable
+@undoable
 def base_rig(naming_convention=DEFAULT_NAMING_CONVENTION, indent=0):
     """
     Create a group of facial controllers based on given naming_convention

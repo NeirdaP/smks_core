@@ -34,13 +34,12 @@ from smks_core.maya.cameras import create_default_camera
 
 from smks_core.maya.bounding_boxes import get_node_dimensions
 
-from smks_core.maya.attributes.connections import get_available_attr_from_multi
+from smks_core.maya.attributes.connections import (
+    get_available_attr_from_multi, dependencies_of)
 
 from smks_core.maya.axes import ALL_AXES
 
 from smks_core.maya.shapes import get_children_shapes
-
-from smks_core.maya import dependencies_of
 
 from smks_core.maya.rigging.cam import rig_cams
 

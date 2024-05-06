@@ -5,7 +5,7 @@ from smks_core.pymonk.builders.rig_builders.ik_rig_builder import (
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import item_limb_property
-from smks_core.maya.rigging.shapes_lib import ShapePresets
+from smks_core.maya.rigging.shapes_lib.config import ShapePresets
 from smks_core.maya.rigging.smart_create import get_matrix_from_position
 from smks_core.maya.xforms import MayaXforms
 

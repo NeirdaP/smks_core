@@ -1,8 +1,9 @@
 import pymel.core as pm
 from maya import mel
-from smks_core.maya import bounding_boxes, decorators
-# from smks_core.rigging import bounding_boxes as rig_bbox
 from smks_core.logging import LOGGER, SPACE
+from smks_core.maya.bounding_boxes import (get_node_dimensions, get_b_box,
+                                           get_bounding_box_center)
+from smks_core.maya.decorators import undoable
 
 
 def get_root_node(item):
@@ -25,7 +26,7 @@ def get_asset_info(item):
 
 
 def get_size(item):
-    size = bounding_boxes.get_node_dimensions(item)
+    size = get_node_dimensions(item)
     return size
 
 
@@ -61,14 +62,14 @@ def set_key(item, frame, v=None, at=None, itt='flat', ott='step'):
 
 
 def set_cam_position(camera, item, margin_factor=1):
-    bbox = bounding_boxes.get_b_box(item)
+    bbox = get_b_box(item)
     position = [_ * margin_factor for _ in bbox[3:]]
     LOGGER.info("pm.xform('{}', ws=True, t={}".format(camera, position))
     pm.xform(camera, ws=True, t=position)
 
 
 def set_aim_position(aim, item):
-    center = bounding_boxes.get_bounding_box_center(item)
+    center = get_bounding_box_center(item)
     LOGGER.info("pm.xform('{}', ws=True, t={}".format(aim, center))
     pm.xform(aim, ws=True, t=center)
 
@@ -280,9 +281,9 @@ def animate_camera(
     pm.progressWindow(endProgress=1)
 
 
-@decorators.undoable
-def create_showroom(
-        camera=None, items=None, name_patterns=[], biggest_ref_frame=False):
+@undoable
+def create_showroom(camera=None, items=None, name_patterns=[],
+                    biggest_ref_frame=False):
 
     if items is None:
         # Get default items
@@ -303,5 +304,5 @@ def create_showroom(
         camera = get_camera()
     LOGGER.info('camera: {}'.format(camera))
 
-    animate_camera(
-        camera, items, biggest_item, biggest_ref_frame=biggest_ref_frame)
+    animate_camera(camera, items, biggest_item,
+                   biggest_ref_frame=biggest_ref_frame)

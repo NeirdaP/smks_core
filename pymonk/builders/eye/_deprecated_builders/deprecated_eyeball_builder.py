@@ -1,15 +1,15 @@
 from smks_core.logging import LOGGER
 import pymel.core as pm
 
+from smks_core.maya.convert_geometries import convert_nurbs_to_poly
+from smks_core.maya.scene import load_plugin
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import (
     BoolAttr)
-from smks_core.maya import convert_geometries, scene
 from smks_core.pymonk.builders.eye._deprecated_builders._eye_parts_builder\
     import _EyePartsBuilder
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties\
     import item_limb_property
 from smks_core.maya.attributes.add import add_attr
-from smks_core.exceptions import AttributeNameError
 from smks_core.maya.shapes import MayaShapes
 
 class DeprecatedEyeballBuilder(_EyePartsBuilder):
@@ -65,9 +65,9 @@ class DeprecatedEyeballBuilder(_EyePartsBuilder):
 
     def _create_system_msh(self):
         # generate poly geometry
-        self.system_msh = convert_geometries.convert_nurbs_to_poly(
-            self.eyeball_lofted_surf,
-            name=self._get_name(MayaShapes.MESH, f'{self.name}_system'))
+        name = self._get_name(MayaShapes.MESH, f'{self.name}_system')
+        self.system_msh = convert_nurbs_to_poly(self.eyeball_lofted_surf,
+                                                name=name)
         pm.parent(self.system_msh, self.system_msh_grp)
         LOGGER.debug(f'self.system_msh: {self.system_msh} '
                      f'({repr(self.system_msh)})')
@@ -140,7 +140,7 @@ class DeprecatedEyeballBuilder(_EyePartsBuilder):
         # l: 0:191 + 352:367 back
 
         # Unfold
-        scene.load_plugin('Unfold3D')
+        load_plugin('Unfold3D')
         shells = [[self.system_msh.map[192:351], ],
                   [self.system_msh.map[0:191], self.system_msh.map[352:364]]]
         shell = shells[1] if sum(self.aim_vector) > 0 else shells[0]

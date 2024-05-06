@@ -6,7 +6,7 @@ from smks_core.maya.bounding_boxes import (get_dimensions_from_transforms,
                                            )
 from smks_core.maya.node_types import NodeTypes
 
-from smks_core.maya.rigging.shapes_lib import ShapePresets
+from smks_core.maya.rigging.shapes_lib.config import ShapePresets
 
 from smks_core.pymonk.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)

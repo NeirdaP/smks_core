@@ -1,6 +1,6 @@
 import pymel.core as pm
 from smks_core.logging import LOGGER, Indent
-from smks_core.maya import rotate_orders
+from smks_core.maya.rotate_orders import set_rotate_orders
 
 ROTATE_ORDERS_TABLE = {
     'l_eye_ffd_offset_null': 4,
@@ -75,10 +75,10 @@ ROTATE_ORDERS_TABLE = {
 }
 
 
-def set_rotate_orders():
+def set_automonk_rotate_orders():
     LOGGER.info('Setting Automonk\'s rotate orders..')
     try:
-        rotate_orders.set_rotate_orders(ROTATE_ORDERS_TABLE)
+        set_rotate_orders(ROTATE_ORDERS_TABLE)
     except Exception as e:
         LOGGER.error('set_rotate_orders() function failed ({})'.format(str(e)))
 

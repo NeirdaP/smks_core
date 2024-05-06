@@ -3,11 +3,11 @@ import ast
 import json
 import traceback
 import pymel.core as pm
-from six import string_types
-from smks_core import serialization
-from smks_core.maya import naming_conventions
+
 from smks_core.logging import LOGGER, Indent
-from smks_core.maya.naming_conventions import supamonks
+from smks_core.maya.naming_conventions import (Supamonks,
+                                               get_convention_name_dict)
+from smks_core.serialization import serialize_dict, unserialize_dict
 
 BALISE = '=' * 80
 
@@ -27,7 +27,7 @@ class Static(object):
         if val is None:
             return None
 
-        if isinstance(val, string_types):
+        if isinstance(val, str):
             LOGGER.debug(
                 '{}val is a subtype of basestring hence already safe'
                 .format(ind.nt(2)))
@@ -36,27 +36,24 @@ class Static(object):
         safe_val = None
         while safe_val is None:
             try:
-                LOGGER.debug(
-                    '{}Trying serialization through json.dumps...'.format(
-                        ind.nt(2)))
+                LOGGER.debug(f'{ind.nt(2)}Trying serialization through '
+                             f'json.dumps...')
                 safe_val = json.dumps(val)
                 break
             except TypeError:
                 traceback.print_exc()
                 # LOGGER.debug('{}{}'.format(ind.nt(3), e))
             try:
-                LOGGER.debug(
-                    '{}Trying to get name() method from val...'.format(
-                        ind.nt(2)))
+                LOGGER.debug(f'{ind.nt(2)}Trying to get name() method from '
+                             f'val...')
                 safe_val = val.name()
                 break
             except (AttributeError, TypeError):
                 traceback.print_exc()
                 # LOGGER.error('{}{}'.format(ind.nt(3), e))
             try:
-                LOGGER.debug(
-                    '{}Trying to get name attribute from val...'.format(
-                        ind.nt(2)))
+                LOGGER.debug(f'{ind.nt(2)}Trying to get name attribute from '
+                             f'val...')
                 safe_val = val.name
                 break
             except AttributeError:
@@ -88,21 +85,15 @@ class Static(object):
         LOGGER.debug('{}input_value: {} ({})'.format(
             ind.nt(1), input_value, type(input_value)))
 
-        entry_types = {
-            str: 'str',
-            str: 'str',
-            float: 'float',
-            tuple: 'tuple',
-            list: 'list',
-            bool: 'bool',
-        }
+        entry_types = {str : 'str', float: 'float', tuple: 'tuple',
+                       list: 'list', bool: 'bool', }
         LOGGER.debug('{}entry_types:'.format(ind.nt(1)))
         cls._print_dict(entry_types)
         for key, value in entry_types.items():
             LOGGER.debug('{}- {}: {}'.format(ind.nt(2), key, value))
 
         # Catch naming convention instance
-        convention_name_dict = naming_conventions.get_convention_name_dict()
+        convention_name_dict = get_convention_name_dict()
         LOGGER.debug('{}convention_name_dict:'.format(ind.nt(1)))
         for key, value in convention_name_dict.items():
             LOGGER.debug('{}{}: {}'.format(ind.nt(2), key, value))
@@ -185,13 +176,17 @@ class Static(object):
         return valid_pymel_instance
 
     @classmethod
-    def _get_unserialized_value(cls, serialized_packed_value, ns='', indent=0):
+    def _get_unserialized_value(cls, serialized_packed_value: str, ns: str='',
+                                indent=0):
         """
-        :param serialized_value: safe value representation (string, unicode)
-        :param serialized_type_value: safe type representation (str, unicode)
-        :return: typed value according to both serialized_value and
+
+        Args:
+            serialized_packed_value: safe value representation
+            ns: namespace
+            indent:
+
+        Returns: typed value according to both serialized_value and
         serialized_type_value args
-        :rtype: various types depending on type name
         """
         ind = Indent(indent)
 
@@ -216,15 +211,12 @@ class Static(object):
         pymel_types = {
             'double': pm.Attribute,
             'attribute': pm.Attribute,
-            'transform': pm.PyNode,
             'transform': pm.nt.Transform,
             'joint': pm.nt.Joint,
             'ffd': pm.nt.Ffd,
         }
 
-        naming_convention_types = {
-            'Supamonks': supamonks.Supamonks,
-        }
+        naming_convention_types = {'Supamonks': Supamonks, }
         LOGGER.debug('{}naming_convention_types:'.format(ind.nt(1)))
         for key, value in naming_convention_types.items():
             LOGGER.debug('{}- key: {}'.format(ind.nt(2), key))
@@ -314,7 +306,7 @@ class Static(object):
         :return: unicode representation of given input_dict
         :rtype: unicode
         """
-        return serialization.serialize_dict(input_dict)
+        return serialize_dict(input_dict)
 
     @staticmethod
     def _unserialize_dict(input_string):
@@ -327,7 +319,7 @@ class Static(object):
             raise TypeError(
                 'Expected an input_string of type {}, got {}'.format(
                     str, type(input_string)))
-        return serialization.unserialize_dict(input_string)
+        return unserialize_dict(input_string)
 
     @staticmethod
     def _print_dict(input_dict, indent=0):

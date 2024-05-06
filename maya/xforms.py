@@ -6,6 +6,7 @@ import maya.api.OpenMaya as om
 
 from smks_core.logging import LOGGER, Indent
 from smks_core.exceptions import ParallelError
+from smks_core.maya.scene import load_plugin
 
 from smks_core.python.list_tools import as_list, is_empty_list_of_lists
 from smks_core.python.math_tools import (get_normalized_vector,
@@ -15,7 +16,6 @@ from smks_core.python.math_tools import get_dot_product
 from smks_core.python.math_tools import get_coordinates_average
 from smks_core.python.math_tools import get_max_distance
 
-from smks_core.maya import scene
 from smks_core.maya.pymel_tools import get_pm_types
 
 
@@ -229,7 +229,7 @@ def create_matrix_nodes(leader, follower, mo=True, suffix='mx_const'):
     """
     Set mo=True if you want to maintain offset default if True
     """
-    scene.load_plugin('matrixNodes')
+    load_plugin('matrixNodes')
 
     if type(leader) is not pm.nodetypes.Transform:
         leader = pm.PyNode(leader)

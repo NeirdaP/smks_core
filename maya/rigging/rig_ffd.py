@@ -1,17 +1,21 @@
 """Rig Ffd Module."""
-from smks_core.logging import LOGGER, SPACE, Indent
 import pymel.core as pm
-from smks_core.maya import axes, decorators, shapes as maya_shapes
-from smks_core.maya.rigging import create_placed_item
-from smks_core.maya.rigging import display
+
+from smks_core.logging import LOGGER, SPACE, Indent
+
+from smks_core.maya.axes import show_local_axes
+from smks_core.maya.decorators import undoable
+from smks_core.maya.rigging.create_placed_item import create_placed_item
+from smks_core.maya.rigging.display import set_auto_color
 from smks_core.maya.rigging.rig_tools import add_null, rig_items
-from smks_core.maya.rigging import DEFAULT_AIM_AXIS
-from smks_core.maya.rigging import DEFAULT_FFD_CONTROLLER
-from smks_core.maya.rigging import DEFAULT_FFD_RIG_MODE
+from smks_core.maya.rigging.config import (DEFAULT_FFD_RIG_MODE,
+                                           DEFAULT_AIM_AXIS,
+                                           DEFAULT_FFD_CONTROLLER)
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core.maya.shapes import get_atomic_components
 
 
-@decorators.undoable
+@undoable
 def get_sided_points_from_ffd(lattice_transform, axis=(1, 0, 0)):
     """Return a dict with 3 side keys 'l', 'r' and 'c' including points."""
 
@@ -39,7 +43,7 @@ def get_sided_points_from_ffd(lattice_transform, axis=(1, 0, 0)):
     for shape in lattice_shapes:
         LOGGER.info('{}- {}'.format(SPACE, shape))
         # Get lattice points
-        lattice_points = maya_shapes.get_atomic_components([shape])
+        lattice_points = get_atomic_components([shape])
         if lattice_points:
             LOGGER.info(
                 "{}lattice_points ({}): {}".format(
@@ -144,10 +148,10 @@ def get_sided_points_from_ffd(lattice_transform, axis=(1, 0, 0)):
     return points
 
 
-@decorators.undoable
-def create_sided_joints_from_ffd(
-        lattice_transform, axis=DEFAULT_AIM_AXIS, base_name='',
-        naming_convention=DEFAULT_NAMING_CONVENTION):
+@undoable
+def create_sided_joints_from_ffd(lattice_transform, axis=DEFAULT_AIM_AXIS,
+                                 base_name='',
+                                 naming_convention=DEFAULT_NAMING_CONVENTION):
     """Create joints with side prefixe from given lattice and axis."""
     lattice_points = get_sided_points_from_ffd(lattice_transform, axis=axis)
 
@@ -167,18 +171,14 @@ def create_sided_joints_from_ffd(
         core_name = base_name
 
     orientation = pm.xform(lattice_transform, q=True, ws=True, ro=True)
-    root_joint = create_placed_item.create_placed_item(
-        center_points,
-        transform_type='joint',
-        shape_type='locator',
-        # shape_preset=DEFAULT_TRANSFORM_TYPE,
-        aim_target_position=(),
-        up_target_position=(),
-        local_axis=True,
-        name='c_{}_root_jnt'.format(core_name),
-        naming_convention=naming_convention,
-        item_type='skin_joint',
-    )
+    root_joint = create_placed_item(center_points, transform_type='joint',
+                                    shape_type='locator',
+                                    # shape_preset=DEFAULT_TRANSFORM_TYPE,
+                                    aim_target_position=(),
+                                    up_target_position=(), local_axis=True,
+                                    name='c_{}_root_jnt'.format(core_name),
+                                    naming_convention=naming_convention,
+                                    item_type='skin_joint', )
     pm.xform(root_joint, ws=True, ro=orientation)
     sided_joints['root'] = root_joint
     # ---------------------------------------------------------------------
@@ -209,14 +209,13 @@ def create_sided_joints_from_ffd(
             LOGGER.debug('{}count: {}'.format(SPACE * 2, count))
 
             position = pm.xform(point, q=True, ws=True, t=True)
-            orientation = pm.xform(
-                lattice_transform, q=True, ws=True, ro=True)
+            orientation = pm.xform(lattice_transform, q=True, ws=True, ro=True)
             pm.select(cl=True)
             joint = pm.joint(
                 p=position,
                 name='_'.join((side_prefix, core_name, count, 'skin')))
             pm.xform(joint, ro=orientation, ws=True)
-            axes.show_local_axes(joint)
+            show_local_axes(joint)
             sided_joints[side_prefix].append(joint)
 
     # pprint.pprint(sided_joints)
@@ -224,7 +223,7 @@ def create_sided_joints_from_ffd(
     return sided_joints
 
 
-@decorators.undoable
+@undoable
 def joints_from_ffd(
         lattice_transform,
         axis=DEFAULT_AIM_AXIS,
@@ -303,19 +302,12 @@ def joints_from_ffd(
     return joints
 
 
-@decorators.undoable
-def rig_ffd(
-        lattice_transform,
-        axis=DEFAULT_AIM_AXIS,
-        shape_aspect=DEFAULT_FFD_CONTROLLER,
-        shape_direction=DEFAULT_AIM_AXIS,
-        add_nulls=True,
-        auto_skin=True,
-        auto_rig=False,
-        auto_color=True,
-        rig_mode=DEFAULT_FFD_RIG_MODE,
-        base_name='',
-        indent=0):
+@undoable
+def rig_ffd(lattice_transform, axis=DEFAULT_AIM_AXIS,
+            shape_aspect=DEFAULT_FFD_CONTROLLER,
+            shape_direction=DEFAULT_AIM_AXIS, add_nulls=True,
+            auto_skin=True, auto_rig=False, auto_color=True,
+            rig_mode=DEFAULT_FFD_RIG_MODE, base_name='', indent=0):
     """
     Rig Ffd.
 
@@ -356,8 +348,10 @@ def rig_ffd(
         LOGGER.debug('{}scale: {}'.format(ind.nt(1), scale))
         LOGGER.debug('{}rig_mode: {}'.format(ind.nt(1), rig_mode))
 
-        controllers = rig_items(joints, shape_preset=shape_aspect, add_nulls=add_nulls,
-                                direction=shape_direction, scale=scale, rig_mode=rig_mode)
+        controllers = rig_items(joints, shape_preset=shape_aspect,
+                                add_nulls=add_nulls,
+                                direction=shape_direction, scale=scale,
+                                rig_mode=rig_mode)
 
         LOGGER.debug('controllers:')
         for controller in controllers:
@@ -366,7 +360,7 @@ def rig_ffd(
         if controllers and auto_color:
             LOGGER.debug('Applying auto_color on {} controllers...'.format(
                 len(controllers)))
-            display.set_auto_color(controllers)
+            set_auto_color(controllers)
         return controllers
     else:
         return joints

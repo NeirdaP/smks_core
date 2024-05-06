@@ -18,14 +18,15 @@ from smks_core.maya.joints import set_draw_style
 from smks_core.maya.naming import resolve_name
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 
-from smks_core.maya.rigging import (DEFAULT_CONTROLLER, DEFAULT_AIM_AXIS,
-                                    RIG_MODES, DEFAULT_TRANSFORM_TYPE, )
+from smks_core.maya.rigging.config import (DEFAULT_AIM_AXIS,
+                                           DEFAULT_TRANSFORM_TYPE,
+                                           DEFAULT_CONTROLLER, RIG_MODES)
 from smks_core.maya.rigging.attributes import connect_attributes
 from smks_core.maya.rigging.create.animation_controllers import (
     create_controller as _create_controller)
 from smks_core.maya.rigging.curve_tools import build_curve
 from smks_core.maya.rigging.display import set_auto_color
-from smks_core.maya.rigging.shapes_lib import get_shape_dicts
+from smks_core.maya.rigging.shapes_lib.shapes_managment import get_shape_dicts
 
 from smks_core.maya.rotate_orders import set_rotate_orders as _set_rotate_orders
 

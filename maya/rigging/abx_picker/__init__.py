@@ -1,8 +1,8 @@
 # Picker Functions
 from maya import cmds
 from smks_core.logging import LOGGER
-from smks_core.maya.rigging import switch_kinematics as sk
 from smks_core.maya.rigging.reset_attributes import reset_items_attrs
+from smks_core.maya.rigging.switch_kinematics import switch_kinematics
 from smks_core.pipe.config import FACIAL_NS
 
 ABX_SUFFIX = '_PIKR'
@@ -86,23 +86,23 @@ def select_patterns(
 # | . \| | | | |  __/ | | | | | (_| | |_| | (__\__ \
 # |_|\_\_|_| |_|\___|_| |_| |_|\__,_|\__|_|\___|___/
 def switch_l_arm_kinematics(picker_prefix, switch_anim='l_arm_switch_anim'):
-    sk.switch_kinematics('{}{}'.format(picker_prefix, switch_anim))
+    switch_kinematics('{}{}'.format(picker_prefix, switch_anim))
 
 
 def switch_r_arm_kinematics(picker_prefix, switch_anim='r_arm_switch_anim'):
-    sk.switch_kinematics('{}{}'.format(picker_prefix, switch_anim))
+    switch_kinematics('{}{}'.format(picker_prefix, switch_anim))
 
 
 def switch_l_leg_kinematics(picker_prefix, switch_anim='l_leg_switch_anim'):
-    sk.switch_kinematics('{}{}'.format(picker_prefix, switch_anim))
+    switch_kinematics('{}{}'.format(picker_prefix, switch_anim))
 
 
 def switch_r_leg_kinematics(picker_prefix, switch_anim='r_leg_switch_anim'):
-    sk.switch_kinematics('{}{}'.format(picker_prefix, switch_anim))
+    switch_kinematics('{}{}'.format(picker_prefix, switch_anim))
 
 
 def switch_kinematics_on_selected():
-    sk.switch_kinematics_on_selected()
+    switch_kinematics_on_selected()
 
 
 #  ____                _        _   _   _

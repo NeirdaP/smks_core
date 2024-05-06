@@ -1,7 +1,7 @@
 import traceback
 import pymel.core as pm
 
-from smks_core.logging import LOGGER, SPACE
+from smks_core.logging import LOGGER
 
 
 def undoable(func):

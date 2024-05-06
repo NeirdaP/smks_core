@@ -1,20 +1,17 @@
 """Squash Module."""
 from smks_core.logging import LOGGER, SPACE
-# import maya.mel
-# import maya.cmds as mc
 import pymel.core as pm
-from smks_core.maya import attributes, display, decorators
 from smks_core.maya.attributes import connections
-from smks_core.maya.rigging import naming
-from smks_core.maya.rigging import rig_tools
+from smks_core.maya.attributes.connect import connect_attributes
+from smks_core.maya.decorators import undoable
+from smks_core.maya.display import set_color
+from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core.maya.rigging.rig_tools import create_controller
 
 
-DEFAULT_NAMING_CONVENTION = naming.DEFAULT_NAMING_CONVENTION
-
-
-@decorators.undoable
-def create_squash(
-        item, scale=(1, ) * 3, naming_convention=DEFAULT_NAMING_CONVENTION):
+@undoable
+def create_squash(item, scale=(1, ) * 3,
+                  naming_convention=DEFAULT_NAMING_CONVENTION):
     """Add a Squash Controller."""
     if not pm.objExists(item):
         raise NameError("Input item '{}' doesn't exist.".format(item))
@@ -30,8 +27,8 @@ def create_squash(
     LOGGER.debug('base_name: {}'.format(base_name))
 
     # Create squash_null
-    squash_null = pm.group(em=True, n=naming_convention.get_name(
-        base_name, 'transform'))
+    squash_null = pm.group(em=True, n=naming_convention.get_name(base_name,
+                                                                 'transform'))
     pm.parent(squash_null, item, relative=True)
 
     # get item_parent
@@ -53,15 +50,12 @@ def create_squash(
     # print mel_cmd
     # squash_anim = maya.mel.eval(mel_cmd)
 
-    squash_anim = rig_tools.create_controller(
-        'Cube',
-        name=base_name,
-        suffix=None,
-        # direction=(0, 1, 0),
-        scale=scale,
-        naming_convention=naming_convention)
+    squash_anim = create_controller('Cube', name=base_name, suffix=None,
+                                    # direction=(0, 1, 0),
+                                    scale=scale,
+                                    naming_convention=naming_convention)
 
-    display.set_color(squash_anim, 'orange')
+    set_color(squash_anim, 'orange')
     pm.parent(squash_anim, squash_null, relative=True)
     LOGGER.debug('squash_anim: {}'.format(squash_anim))
 
@@ -132,30 +126,25 @@ def create_squash(
         src = '.'.join([str(_) for _ in src_parts])
         dest = '.'.join([str(_) for _ in dest_parts])
         LOGGER.debug('{}- {} -> {}'.format(SPACE * 2, src, dest))
-        attributes.connect_attributes([src], [dest])
+        connect_attributes([src], [dest])
 
     return item_null
 
 
-def patch_squash(
-        anim_jnt_null='c_head_anim_jnt_null',
-        squash_null='c_head_squash_null',
-        squash_anim='c_head_squash_anim',
-        pvt_null='c_head_pvt_null',
-        null='c_head_null',
-        anim='c_head_anim'):
+def patch_squash(anim_jnt_null='c_head_anim_jnt_null',
+                 squash_null='c_head_squash_null',
+                 squash_anim='c_head_squash_anim',
+                 pvt_null='c_head_pvt_null',
+                 null='c_head_null',
+                 anim='c_head_anim'):
     """Patch Squash."""
     # get children
     children = pm.listRelatives(anim, c=True)
 
-    settings = (
-        (children, pvt_null),
-        (anim, anim_jnt_null),
-        (squash_null, anim),
-        # (squash_anim, squash_null),
-        (pvt_null, anim),
-        # (null, pvt_null),
-    )
+    settings = ((children, pvt_null), (anim, anim_jnt_null),
+                (squash_null, anim), # (squash_anim, squash_null),
+                (pvt_null, anim),# (null, pvt_null),
+                )
     for child, parent in settings:
         LOGGER.debug('parenting {} to {}...'.format(child, parent))
         pm.parent(child, parent)

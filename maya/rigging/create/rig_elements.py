@@ -1,21 +1,21 @@
 from pymel import core as pm
 
 from smks_core.maya.attributes.add import add_attr
-
 from smks_core.maya.axes import AXES
 
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 
 from smks_core.maya.node_types import NodeTypes
 
-from smks_core.maya.rigging import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
-                                    DEFAULT_CONTROLLER, DEFAULT_TRANSFORM_TYPE,
-                                    DEFAULT_FRAME, DEFAULT_GUIDE_RADIUS)
+from smks_core.maya.rigging.config import (DEFAULT_SCALE, DEFAULT_GUIDE_RADIUS,
+                                           DEFAULT_AIM_AXIS,
+                                           DEFAULT_TRANSFORM_TYPE,
+                                           DEFAULT_CONTROLLER, DEFAULT_FRAME)
 from smks_core.maya.rigging.create.abstract import dag_node, dg_node
 from smks_core.maya.rigging.create.config import MIN_RADIUS
 from smks_core.maya.rigging.create.shape import create_axes_locator_shape
 from smks_core.maya.rigging.elements import RigElements
-from smks_core.maya.rigging.shapes_lib import ShapePresets
+from smks_core.maya.rigging.shapes_lib.config import ShapePresets
 
 from smks_core.maya.xforms import IDENTITY
 

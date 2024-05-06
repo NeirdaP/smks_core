@@ -1,11 +1,11 @@
-# import maya.cmds
 import pymel.core as pm
-from smks_core.maya.rigging import naming
+
+from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core.maya.node_types import NodeTypes
 
 
-def get_stretch_ratio_attr(
-        input_attr, base_name, global_scale_attr=None,
-        naming_convention=naming.DEFAULT_NAMING_CONVENTION):
+def get_stretch_ratio_attr(input_attr, base_name, global_scale_attr=None,
+                           naming_convention=DEFAULT_NAMING_CONVENTION):
     """
     Return an attribute that reflects the stretchiness or squashiness of the
     given input_attr, based on its original value (considered its rest value).
@@ -36,9 +36,8 @@ def get_stretch_ratio_attr(
     return mass_comp_ratio_md.outputX
 
 
-def add_mass_conservation(
-        stretch_ratio_attr, core_name, side,
-        naming_convention=naming.DEFAULT_NAMING_CONVENTION):
+def add_mass_conservation(stretch_ratio_attr, core_name, side,
+                          naming_convention=DEFAULT_NAMING_CONVENTION):
     """
     Return an attribute that allows mass conservation when used in combination
     with input stretch_ratio_attr
@@ -52,15 +51,11 @@ def add_mass_conservation(
     :return:
     :rtype:
     """
-    inv_sqrt_md = pm.createNode(
-        'multiplyDivide',
-        name=naming_convention.get_name(
-            core_name=core_name,
-            side=side,
-            item_type='multiplyDivide',
-            extra_part='inv_sqrt'
-        )
-    )
+    name = naming_convention.get_name(core_name=core_name, side=side,
+                                      item_type=NodeTypes.MULTIPLY_DIVIDE,
+                                      extra_part='inv_sqrt')
+    inv_sqrt_md = pm.createNode(NodeTypes.MULTIPLY_DIVIDE,
+                                name=name)
     inv_sqrt_md.operation.set(3)
     inv_sqrt_md.input2X.set(-0.5)
     pm.connectAttr(stretch_ratio_attr, inv_sqrt_md.input1X)

@@ -8,8 +8,8 @@ from smks_core.maya.node_types import NodeTypes
 from smks_core.maya.rigging.create.rig_elements import create_guide_lock
 from smks_core.maya.rigging.curve_tools import add_shape_scale_factor_attribute
 
-from smks_core.maya.rigging import DEFAULT_TRANSFORM_TYPE
-from smks_core.maya.rigging.shapes_lib import ShapePresets
+from smks_core.maya.rigging.config import DEFAULT_TRANSFORM_TYPE
+from smks_core.maya.rigging.shapes_lib.config import ShapePresets
 from smks_core.maya.xforms import (check_item_matrix,
                                    get_local_normalized_vector,
                                    get_distance_between_items, )

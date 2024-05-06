@@ -12,7 +12,7 @@ from smks_core.maya.axes import AXES
 from smks_core.maya.rigging.blendshape_tools import add_input_blendshape
 from smks_core.maya.rigging.mass_conservation import add_mass_conservation
 from smks_core.maya.rigging.script_curve import get_curve_dict_from_transforms
-from smks_core.maya.rigging.shapes_lib import ShapePresets
+from smks_core.maya.rigging.shapes_lib.config import ShapePresets
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import item_limb_property

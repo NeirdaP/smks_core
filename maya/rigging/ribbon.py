@@ -3,14 +3,15 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER, SPACE
 
-from smks_core.maya import axes
 from smks_core.maya.attributes.add import add_attr
+from smks_core.maya.axes import get_axis_from_vector
 from smks_core.maya.decorators import undoable
+from smks_core.maya.node_types import NodeTypes
 
-from smks_core.maya.rigging import mass_conservation
 from smks_core.maya.rigging.create.animation_controllers import (
     create_controller)
 from smks_core.maya.rigging.create.transforms import create_group
+from smks_core.maya.rigging.mass_conservation import add_mass_conservation
 from smks_core.pymonk.builders.rig_builders import (skin_proxy_builder
                                                     as skin_proxy_tools)
 
@@ -287,14 +288,15 @@ class Ribbon(object):
 
         # stretch_ratio_attr = mass_conservation.get_stretch_ratio_attr(self.base_name)
 
-        mass_comp_output = mass_conservation.add_mass_conservation(
-            stretch_ratio_attr, core_name=self.base_name, side=self.side)
+        mass_comp_output = add_mass_conservation(stretch_ratio_attr,
+                                                 core_name=self.base_name,
+                                                 side=self.side)
         # pm.connectAttr(mass_comp_output, mass_comp_attr)
         mass_comp_output.connect(mass_comp_attr)
 
         for joint in self.follower_joints:
             for axis in 'xyz':
-                if axis == axes.get_axis_from_vector(self.aim_vector):
+                if axis == get_axis_from_vector(self.aim_vector):
                     source = stretch_ratio_attr
                 else:
                     source = mass_comp_attr
@@ -302,14 +304,14 @@ class Ribbon(object):
                 connections = pm.listConnections(destination, p=True)
                 if connections:
                     for connection in connections:
-                        mult = pm.createNode('multDoubleLinear',
-                                             name='_'.join([self.base_name, 'mass', 'comp', 'mult']))
+                        mult = pm.createNode(
+                                NodeTypes.MULT_DOUBLE_LINEAR,
+                                name=f'{self.base_name}_mass_comp_mult')
                         # pm.connectAttr(connection, f'{mult}.input1')
                         connection.connect(mult.input1)
                         # pm.connectAttr(f'{mult}.output', destination, force=True)
                         mult.output.connect(destination, force=True)
-                        destination = f'{mult}.input2'
-                # pm.connectAttr(source, destination)
+                        destination = mult.input2
                 source.connect(destination)
 
         for i in range(2):

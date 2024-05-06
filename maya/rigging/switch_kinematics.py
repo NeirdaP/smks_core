@@ -4,15 +4,16 @@ from smks_core.logging import LOGGER, Indent
 
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 
-from smks_core.maya import pymel_tools
-from smks_core.python import math_tools
 from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
+from smks_core.maya.pymel_tools import get_pymel_item
+from smks_core.maya.rigging.automonk.tools import (check_snap_targets,
+                                                   get_snap_target)
 
-from smks_core.maya.rigging.automonk import tools
+from smks_core.python.math_tools import is_close
 
 
-def get_switch_attr(
-        switch_anim, naming_convention=DEFAULT_NAMING_CONVENTION, indent=0):
+def get_switch_attr(switch_anim, naming_convention=DEFAULT_NAMING_CONVENTION,
+                    indent=0):
     """
     Get Switch Attribute PyMel instance, base on given switch_anim and
     Naming Convention
@@ -53,8 +54,8 @@ def get_namespace(switch_anim, indent=0):
     return namespace
 
 
-def get_side(
-        switch_anim, naming_convention=DEFAULT_NAMING_CONVENTION, indent=0):
+def get_side(switch_anim, naming_convention=DEFAULT_NAMING_CONVENTION,
+             indent=0):
     """
     Get Side based on given Switch Anim controller name and Naming Convention
     :param switch_anim: PyMel Transform of an Anim Switch Controller
@@ -262,7 +263,7 @@ def get_items_to_snap(
     LOGGER.debug('{}kinematics_mode: {}'.format(ind.nt(1), kinematics_mode))
 
     try:
-        tools.check_snap_targets(items_to_snap)
+        check_snap_targets(items_to_snap)
     except Exception as e:
         ok = 'Ok'
         pm.confirmDialog(
@@ -309,7 +310,7 @@ def check_foot_attributes(
             value = pm.getAttr(full_name_attribute)
             LOGGER.debug("{}value: '{}'".format(ind.nt(4), value))
 
-            if math_tools.is_close(value, 0, abs_tol=0.0001):
+            if is_close(value, 0, abs_tol=0.0001):
                 LOGGER.debug("{}Value '{}' is considered null.".format(
                     ind.nt(5), value))
             else:
@@ -356,9 +357,8 @@ def snap_items(
     ind = Indent(indent)
     LOGGER.debug("{}Snapping {} items...".format(ind.nt(), len(items_to_snap)))
     for item_to_snap in items_to_snap:
-        snap_target = tools.get_snap_target(item_to_snap)
-        LOGGER.debug('{}- {} -> {}'.format(
-            ind.nt(1), item_to_snap, snap_target))
+        snap_target = get_snap_target(item_to_snap)
+        LOGGER.debug(f'{ind.nt(1)}- {item_to_snap} -> {snap_target}')
         if set_values:
             snap_item(item_to_snap, snap_target)
     set_value(switch_attr)
@@ -379,7 +379,7 @@ def switch_kinematics(
     ind = Indent(indent)
 
     # Get Switch item
-    switch_anim = pymel_tools.get_pymel_item(switch_anim)
+    switch_anim = get_pymel_item(switch_anim)
     LOGGER.debug("{}switching kinematics on: '{}'...".format(
         ind.nt(), switch_anim))
 
@@ -412,7 +412,7 @@ def get_switch_anim(item, indent=0):
     namespace = get_namespace(item)
 
     if pm.objExists('{}.ik'.format(item)):
-        switch_anim = pymel_tools.get_pymel_item(item)
+        switch_anim = get_pymel_item(item)
     else:
         LOGGER.warning(
             "{}item '{}' doesn't have any 'ik' attribute. Looking "

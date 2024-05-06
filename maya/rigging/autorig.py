@@ -1,12 +1,19 @@
 
 import os
-from smks_core.logging import LOGGER, SPACE
 import datetime
-# import pprint
-# import maya.cmds as mc
+
 import pymel.core as pm
-from smks_core.maya import axes, xforms, joints, lib
-from smks_core.maya.rigging import constraint_switches, rig_tools
+
+from smks_core.logging import LOGGER, SPACE
+from smks_core.maya.attributes.attribute_types import JointDisplayModes
+
+from smks_core.maya.axes import hide_items_local_axes
+from smks_core.maya.joints import set_draw_style
+from smks_core.maya.rigging.constraint_switches import add_constraint_switch
+from smks_core.maya.rigging.rig_tools import (create_controller,
+                                              get_suffix_items, lock_items)
+from smks_core.maya.xforms import matrix_constraint
+
 from supa.lib.py_tools.projects.HPS import hps_tools, hps_rigging
 from supa.lib.py_tools.projects.HPS import hps_display, hps_lib
 
@@ -306,9 +313,10 @@ class AutoRig(AbstractAutorig):
                             SPACE * 4, ik_fingers_jnt))
                 LOGGER.debug('{}ik_jnt: {}'.format(SPACE * 4, ik_jnt))
 
-            anim = rig_tools.create_controller(
-                'Circle', name=jnt, suffix='anim', direction=self.primary_axis,
-                scale=(scale_factor,) * 3)
+            anim = create_controller('Circle', name=jnt,
+                                     suffix='anim',
+                                     direction=self.primary_axis,
+                                     scale=(scale_factor,) * 3)
 
             # anim = mc.parent(anim, anim_null)[0]
             pm.parent(anim, anim_null)
@@ -372,13 +380,12 @@ class AutoRig(AbstractAutorig):
                 LOGGER.debug('{}leader_items:'.format(SPACE * 2))
                 for item in leader_items:
                     LOGGER.debug('{}- {}'.format(SPACE * 3, item))
-                constraint_switches.add_constraint_switch(
-                    constraint_types=['orient', 'scale'],
-                    leader_items=leader_items,
-                    constrained_items=[anim_null, ],
-                    control_object=anim,
-                    default_leader_index=0,
-                    maintain_offset=True)
+                add_constraint_switch(constraint_types=['orient', 'scale'],
+                                      leader_items=leader_items,
+                                      constrained_items=[anim_null, ],
+                                      control_object=anim,
+                                      default_leader_index=0,
+                                      maintain_offset=True)
                 if not pm.objExists('world_parent_grp'):
                     raise RuntimeError('world_parent_grp does not exist.')
 
@@ -533,25 +540,25 @@ class AutoRig(AbstractAutorig):
                             LOGGER.debug('{}- {}'.format(SPACE * 3, item))
                         # anim_null = mc.listRelatives(anim, p=True)[0]
                         anim_null = anim.getParent()
-                        constraint_switches.add_constraint_switch(
-                            constraint_types=['parent', 'scale'],
-                            leader_items=leader_items,
-                            constrained_items=[anim_null, ],
-                            control_object=anim,
-                            default_leader_index=len(leader_items) - 2,
-                            maintain_offset=True)
+                        add_constraint_switch(
+                                constraint_types=['parent', 'scale'],
+                                leader_items=leader_items,
+                                constrained_items=[anim_null, ],
+                                control_object=anim,
+                                default_leader_index=len(leader_items) - 2,
+                                maintain_offset=True)
 
                         # Constrain Ik
                         # ik_pv_null = mc.listRelatives(ik_pv, p=True)[0]
                         ik_pv_null = ik_pv.getParent()
                         leader_items.append(anim)
-                        constraint_switches.add_constraint_switch(
-                            constraint_types=['parent', 'scale'],
-                            leader_items=leader_items,
-                            constrained_items=[ik_pv_null, ],
-                            control_object=ik_pv,
-                            default_leader_index=len(leader_items) - 1,
-                            maintain_offset=True)
+                        add_constraint_switch(
+                                constraint_types=['parent', 'scale'],
+                                leader_items=leader_items,
+                                constrained_items=[ik_pv_null, ],
+                                control_object=ik_pv,
+                                default_leader_index=len(leader_items) - 1,
+                                maintain_offset=True)
 
                 self.ik_anims.append(anim)
 
@@ -581,14 +588,13 @@ class AutoRig(AbstractAutorig):
                 child_anim = pm.PyNode(self.anims.get(child.name()))
                 LOGGER.debug('{}Constraining child {} by anim {}...'.format(
                     SPACE * 3, child, child_anim))
-                xforms.matrix_constraint(
-                    child_anim, child, chn=(1, 1, 1, 1), mo=True,
-                    suffix='matrix')
+                matrix_constraint(child_anim, child, chn=(1, 1, 1, 1), mo=True,
+                                  suffix='matrix')
 
     def _set_display(self):
-        for anims in (
-                list(self.anims.values()), self.ik_anims, list(self.ik_pvs.values())):
-            LOGGER.debug('{}anims: {}'.format(SPACE, anims))
+        for anims in (list(self.anims.values()), self.ik_anims,
+                      list(self.ik_pvs.values())):
+            LOGGER.debug(f'{SPACE}anims: {anims}')
             if not anims:
                 continue
             for _ in anims:
@@ -620,15 +626,14 @@ class AutoRig(AbstractAutorig):
             pm.parent(items, hps_tools.get_system_grp(grp))
 
         # Lock items
-        items_to_lock = rig_tools.get_suffix_items(
-            ['skin', 'grp', 'null', 'ik_handle'])
-        axes.hide_items_local_axes(items_to_lock)
-        rig_tools.lock_items(items_to_lock)
+        items_to_lock = get_suffix_items(['skin', 'grp', 'null', 'ik_handle'])
+        hide_items_local_axes(items_to_lock)
+        lock_items(items_to_lock)
 
         # Set Joint Draw Style to None
-        joints.set_draw_style(
+        set_draw_style(
             list(self.anim_input_nulls.values()) + list(self.anim_nulls.values()),
-            lib.JOINT_DISPLAY_NONE)
+            JointDisplayModes.NONE)
         pm.select(clear=True)
 
     def _store_data(self, data_type, data, position='left'):

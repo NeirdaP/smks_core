@@ -27,10 +27,10 @@ def log_end(logger):
     log_balise('End', logger)
 
 
-def remove_all_anim_curves(logger):
-    from smks_core.maya import animation
+def hook_remove_all_anim_curves(logger):
+    from smks_core.maya.animation import remove_all_anim_curves
     logger.info('Removing All Anim Curves...')
-    animation.remove_all_anim_curves()
+    remove_all_anim_curves()
 
 
 def get_asset_name(flow_object, logger):
@@ -87,8 +87,8 @@ def update_automonk_pickers():
 
 
 def reset_attributes(logger):
-    from smks_core.maya.rigging import reset_attributes
     from smks_core.logging import SPACE
+    from smks_core.maya.rigging.reset_attributes import store_reset_attr_data
     for side in 'lr':
         for limb, value in (['arm', 0], ['leg', 1]):
             switch_controller = '{}_{}_switch_anim'.format(side, limb)
@@ -97,28 +97,27 @@ def reset_attributes(logger):
             cmds.setAttr('{}.ik'.format(switch_controller), value)
             logger.info('{}Storing {} default values'.format(
                 SPACE, switch_controller))
-            reset_attributes.store_reset_attr_data(switch_controller)
+            store_reset_attr_data(switch_controller)
 
 
-def lock_eyelids(
-        logger, patterns=(
-            'facial:*lidLow_skin_anim', 'facial:*lidHigh_skin_anim')):
+def lock_eyelids(logger,
+                 patterns=('facial:*lidLow_skin_anim',
+                           'facial:*lidHigh_skin_anim')):
     from smks_core.logging import SPACE
     logger.info('Locking eyelid controllers...')
     lid_anims = cmds.ls(patterns)
     if len(lid_anims) != 4:
-        raise IndexError('Expected 4 lid controllers, found {}'.format(
-            len(lid_anims)))
+        raise IndexError(f'Expected 4 lid controllers, found {len(lid_anims)}')
     for lid_anim in lid_anims:
-        logger.info('{}- \'{}\''.format(SPACE, lid_anim))
+        logger.info(f'{SPACE}- \'{lid_anim}\'')
         for channel in ('ts'):
             for axis in ('xyz'):
                 attr = '{}.{}{}'.format(lid_anim, channel, axis)
-                logger.info('{}- Locking \'{}\''.format(SPACE * 2, attr))
+                logger.info(f'{SPACE * 2}- Locking \'{attr}\'')
                 cmds.setAttr(attr, lock=True)
 
 
 def patch_eyes(default_value=0.01):
-    from smks_core.maya.rigging.automonk import patch
+    from smks_core.maya.rigging.automonk.patch import eyeball_fade_limit
     for side in 'lr':
-        patch.eyeball_fade_limit(side, default_value)
+        eyeball_fade_limit(side, default_value)

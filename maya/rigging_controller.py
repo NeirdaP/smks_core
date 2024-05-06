@@ -50,7 +50,7 @@ class MayaRiggingController(MayaSceneController):
         LOGGER.info('Successfully imported skin.')
 
     @classmethod
-    def sort_skinned_and_non_skinned_items(cls, items):
+    def sort_skinned_and_non_skinned_items(cls, items: list) -> tuple:
         """
         Filter given items list to return only those whose shapes are directly
         deformed by a skinCluster node.
@@ -74,7 +74,7 @@ class MayaRiggingController(MayaSceneController):
         return skinned_items, non_skinned_items
 
     @classmethod
-    def get_only_skinned_items(cls, items):
+    def get_only_skinned_items(cls, items) -> list:
         """
         Filter given items list to return only those who's shapes are directly
         deformed by a skinCluster node.
@@ -83,7 +83,7 @@ class MayaRiggingController(MayaSceneController):
         :return: list of items deformed by a skinCluster.
         :rtype: list
         """
-        skinned, non_skinned = (cls.sort_skinned_and_non_skinned_items(items))
+        skinned, non_skinned = cls.sort_skinned_and_non_skinned_items(items)
         LOGGER.info(f'skinned: {skinned}')
         LOGGER.info(f'non_skinned: {non_skinned}')
         return skinned

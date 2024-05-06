@@ -19,7 +19,7 @@ from smks_core.maya.rigging.create.animation_controllers import (
     create_controller)
 from smks_core.maya.rigging.create.rig_elements import create_locator
 
-from smks_core.maya.rigging import DEFAULT_TRANSFORM_TYPE
+from smks_core.maya.rigging.config import DEFAULT_TRANSFORM_TYPE
 
 from smks_core.maya.rigging.rig_tools import add_null
 

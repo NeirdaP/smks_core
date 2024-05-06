@@ -1,7 +1,7 @@
 import pymel.core as pm
 
-from smks_core.maya import convert_geometries
-from smks_core.maya.attributes.add import add_attr
+from smks_core.maya.convert_geometries import convert_nurbs_to_poly
+from smks_core.maya.node_types import NodeTypes
 from smks_core.maya.shapes import MayaShapes
 
 from smks_core.pymonk.builders.eye._deprecated_builders._eye_parts_builder\
@@ -12,7 +12,6 @@ from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import (
     BoolAttr)
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties\
     import item_limb_property
-
 
 
 class DeprecatedIrisBuilder(_EyePartsBuilder):
@@ -67,14 +66,6 @@ class DeprecatedIrisBuilder(_EyePartsBuilder):
         #                             min_value=min_value, max_value=max_value,
         #                             dv=default_value)
         #     self.add_attribute(model_attr)
-
-
-
-
-
-
-
-
 
     def _create_iris_inner_loft_build_curve(self):
         """
@@ -131,9 +122,9 @@ class DeprecatedIrisBuilder(_EyePartsBuilder):
         pm.parent(self.iris_lofted_surf, self.lofted_surf_grp)
 
     def _create_system_msh(self):
-        self.system_msh = convert_geometries.convert_nurbs_to_poly(
-            self.iris_lofted_surf,
-            name=self._get_name(MayaShapes.MESH, '{}_system'.format(self.name)))
+        name = self._get_name(MayaShapes.MESH, '{}_system'.format(self.name))
+        self.system_msh = convert_nurbs_to_poly(self.iris_lofted_surf,
+                                                name=name)
         pm.parent(self.system_msh, self.system_msh_grp)
 
     def _unfold_uvs(self):
@@ -213,19 +204,16 @@ class DeprecatedIrisBuilder(_EyePartsBuilder):
 
     def _connect_iris_fade_attribute(self):
         iris_fade_system_grp_attr = self._add_clone_attrs(self.model.iris_fade)
-        iris_fade_mdl = self._create_node('multDoubleLinear', 'iris_fade')
+        iris_fade_mdl = self._create_node(NodeTypes.MULT_DOUBLE_LINEAR,
+                                          'iris_fade')
         pm.connectAttr(self.system_grp.iris_fade, iris_fade_mdl.input1)
         iris_fade_mdl.input2.set(0.1)
         pm.connectAttr(iris_fade_mdl.output,
                        self.iris_fade_crv_node.isoparmValue)
 
-
-
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-
-
     def finish_creation(self):
         self._create_iris_inner_loft_build_curve()
         self._create_system_lofted_surface()

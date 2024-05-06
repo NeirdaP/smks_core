@@ -14,7 +14,7 @@ from smks_core.maya.rigging.create.animation_controllers import (
 
 from smks_core.maya.rigging.mass_conservation import add_mass_conservation
 from smks_core.maya.rigging.rig_tools import add_null
-from smks_core.maya.rigging.shapes_lib import ShapePresets
+from smks_core.maya.rigging.shapes_lib.config import ShapePresets
 
 
 def _get_chain_length(chain_items, indent=0):

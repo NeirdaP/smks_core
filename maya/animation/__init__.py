@@ -3,9 +3,8 @@ import maya.cmds as mc
 from maya import mel
 
 from smks_core.logging import LOGGER, SPACE
-from smks_core.maya import display
 from smks_core.maya.decorators import undoable
-
+from smks_core.maya.display import display_hud_message
 
 ANIM_CURVE_TYPES = tuple([f'animCurve{_}' for _ in ('TL', 'TU', 'TA', 'TT')])
 
@@ -537,5 +536,5 @@ def toggleManipTool(mode='Move'):
     manip_command, modes = cmd_dict.get(mode)
     val = manip_command(mode, q=True, mode=True)
     val = 0 if val == 2 else val + 1
-    display.display_hud_message(f'{mode} { modes[val]}')
+    display_hud_message(f'{mode} { modes[val]}')
     manip_command(mode, e=True, mode=val)

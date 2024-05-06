@@ -4,8 +4,8 @@ from smks_core.logging import LOGGER, SPACE
 from smks_core.tests import AbstractTest
 from smks_core.maya.xforms import IDENTITY, TRANSFORM_TYPES
 from smks_core.maya.shapes import SHAPE_TYPES
-from smks_core.maya.rigging import DEFAULT_AIM_AXIS, DEFAULT_SCALE
-from smks_core.maya.rigging import DEFAULT_CONTROLLER
+from smks_core.maya.rigging.config import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
+                                           DEFAULT_CONTROLLER)
 from smks_core.maya.rigging.create import abstract
 from smks_core.exceptions import HierarchyError
 

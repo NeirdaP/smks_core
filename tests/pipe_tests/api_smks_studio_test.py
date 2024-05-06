@@ -13,11 +13,10 @@ def test_smks_studio_api():
                                            get_node_dimensions,
                                            get_available_attr_from_multi,
                                            ALL_AXES,
-                                           get_children_shapes,
-                                           dependencies_of,
-                                           rig_cams,
+                                           get_children_shapes, rig_cams,
                                            actorize, RigElements,
                                            DEFAULT_NAMING_CONVENTION,
                                            get_convention)
+    from smks_core.maya.attributes.connections import dependencies_of
     from smks_core.maya.rigging.create.animation_controllers import \
         create_preset_curve

@@ -1,26 +1,27 @@
-# import maya.cmds
 from smks_core.logging import LOGGER
-import pymel_core as pm
-# from smks_core.utils.maya import naming as maya_name
-from smks_core.maya import attributes, pymel_tools
-from smks_core.maya.rigging import naming
+import pymel.core as pm
 
-
-DEFAULT_NAMING_CONVENTION = naming.DEFAULT_NAMING_CONVENTION
+from smks_core.maya.attributes.connect import connect_attributes
+from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core.maya.pymel_tools import get_pymel_item
 
 
 def create_switchable_duplicate(
-        source_a, source_b, attrs=['t', 'r', 's', 'ro'], switch_attr,
-        naming_convention=DEFAULT_NAMING_CONVENTION):
+        source_a, source_b, switch_attr, attrs: tuple=('t', 'r', 's', 'ro'),
+        naming_convention=DEFAULT_NAMING_CONVENTION) -> pm.nt.Transform:
     """
-    :param source_a: first item that should be alternative lead for duplicate
-    :param source_b: second item that should be alternative lead for duplicate
-    :param attrs: list of attributs that should be switched. Defaut is
-    ['t', 'r', 's', 'ro'] for translate, rotate, scale and rotateOrder
-    :param switch_attr: Maya attribute that should trigger the switch
-    :return: switchable_duplicate
-    :rtype: pm.nt.Transform
+
+    Args:
+        source_a: first item that should be alternative lead for duplicate
+        source_b: second item that should be alternative lead for duplicate
+        switch_attr: Maya attribute that should trigger the switch
+        attrs: list of attributes that should be switched. Default is ('t',
+        'r', 's', 'ro') for translate, rotate, scale and rotateOrder
+        naming_convention:
+
+    Returns: switchable_duplicate
     """
+
     # Check inputs
     wrong_attrs = []
     for attr in attrs:
@@ -53,13 +54,12 @@ def create_switchable_duplicate(
 
     core_name = core_name_a
     item_type = source_a.type()
-    switchable_duplicate = pm.duplicate(
-        source_a, po=True, n=naming.convention.get_name(
-            core_name, item_type))[0]
+    name = naming_convention.get_name(core_name, item_type)
+    switchable_duplicate = pm.duplicate(source_a, po=True, n=name)[0]
 
     for attr in attrs:
-        make_switchable(
-            switchable_duplicate, source_a, source_b, attr, switch_attr)
+        make_switchable(switchable_duplicate, source_a, source_b, attr,
+                        switch_attr)
 
     return switchable_duplicate
 
@@ -78,19 +78,14 @@ def make_switchable(switchable, source_a, source_b, attr, switch_attr):
     if not isinstance(attr, str):
         raise TypeError('Expected an attr of type basestring, got {}'.format(
             type(attr)))
-    switchable = pymel_tools.get_pymel_item(switchable)
+    switchable = get_pymel_item(switchable)
 
-    blend = pm.createNode('blendColors', name='{}_{}_switch_blend'.format(
-        switchable.nodeName(), attr))
+    blend = pm.createNode('blendColors',
+                          name=f'{switchable.nodeName()}_{attr}_switch_blend')
 
     pm.connectAttr(switch_attr, blend.blender)
 
-    pairs = (
-        (source_a, 'input1'),
-        (source_b, 'input2'),
-        ('output', switchable)
-    )
+    pairs = (source_a, 'input1'), (source_b, 'input2'), ('output', switchable)
     for src, dest in pairs:
-        attributes.connect_attributes(
-            '.'.join((src.name(), attr)),
-            '.'.join((blend.name(), dest)))
+        connect_attributes('.'.join((src.name(), attr)),
+                           '.'.join((blend.name(), dest)))

@@ -15,7 +15,7 @@ from smks_core.maya.decorators import undoable
 
 from smks_core.maya.node_types import NodeTypes
 
-from smks_core.maya.rigging import DEFAULT_UP_AXIS, DEFAULT_AIM_AXIS
+from smks_core.maya.rigging.config import DEFAULT_AIM_AXIS, DEFAULT_UP_AXIS
 from smks_core.maya.shapes import get_atomic_components
 
 from smks_core.maya.xforms import TRANSFORM_TYPES, get_pivots_center

@@ -1,11 +1,13 @@
 import pymel.core as pm
 
-from smks_core.maya import pymel_tools
 from smks_core.logging import LOGGER, Indent
+from smks_core.maya.pymel_tools import (get_virtual_instance_from_name,
+                                        list_virtual_instances)
 
-from smks_core.pymonk.limbs.maya_limbs.model.maya_limb_model import MayaLimbModel
-from smks_core.maya.xforms import get_local_normalized_vector, \
-    get_distance_between_items
+from smks_core.pymonk.limbs.maya_limbs.model.maya_limb_model import (
+    MayaLimbModel)
+from smks_core.maya.xforms import (get_local_normalized_vector,
+                                   get_distance_between_items)
 from smks_core.python.math_tools import is_close
 from smks_core.pymonk.exceptions import NoGuidesError
 from smks_core.pymonk.exceptions import NotDeletedError
@@ -15,7 +17,8 @@ from smks_core.pymonk.exceptions import BaseGuideError
 from smks_core.pymonk.exceptions import MissingPymelLimbAttributeError
 
 from smks_core.pymonk.limbs.settings import LimbSettingsManager
-from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import AttributesEnum
+from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum)
 
 
 class PymelLimbController(object):
@@ -44,8 +47,7 @@ class PymelLimbController(object):
         LOGGER.warning('DEPRECATED - please use MayaLimb instead')
         LOGGER.debug(f'Getting new or existing pymel_limbs from name'
                     f' {pymel_limb_name}...')
-        return pymel_tools.get_virtual_instance_from_name(
-            pymel_limb_name, MayaLimbModel)
+        return get_virtual_instance_from_name(pymel_limb_name, MayaLimbModel)
 
     # Get methods
     @staticmethod
@@ -57,7 +59,7 @@ class PymelLimbController(object):
         """
         LOGGER.warning('DEPRECATED - please use '
                        'MayaLimbModelManager.get_limb_models() method instead')
-        return pymel_tools.list_virtual_instances(MayaLimbModel)
+        return list_virtual_instances(MayaLimbModel)
 
     @classmethod
     def get_pymel_limb_from_element(cls, element):
@@ -69,7 +71,7 @@ class PymelLimbController(object):
         :rtype: MayaLimbModel
         """
         connections = pm.listConnections(
-            f'{element}.{AttributesEnum.LIMB_PART_TYPE}', d=False, s=True)
+                f'{element}.{AttributesEnum.LIMB_PART_TYPE}', d=False, s=True)
         for pymel_limb in cls.get_pymel_limbs():
             if pymel_limb in connections:
                 return pymel_limb

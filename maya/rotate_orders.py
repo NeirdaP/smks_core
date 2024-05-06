@@ -4,9 +4,9 @@ from maya import cmds as mc
 
 from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
 from smks_core.maya.attributes.connections import check_connectable_attribute
-from smks_core.python import json_tools
-from smks_core.maya import decorators, pymel_tools
-
+from smks_core.maya.decorators import undoable
+from smks_core.maya.pymel_tools import get_pymel_item
+from smks_core.python.json_tools import clean_dict
 
 RO_ATTR = 'rotateOrder'
 
@@ -35,14 +35,14 @@ def get_rotate_orders_table():
             LOGGER.info(f'{SPACE * 3}key: {key}')
             rotate_orders[key] = rotate_order
 
-    rotate_orders = json_tools.clean_dict(rotate_orders)
+    rotate_orders = clean_dict(rotate_orders)
     return rotate_orders
 
 
 def set_item_rotate_order(item_name, ro_value, namespace, indent=0):
     ind = Indent(indent)
 
-    item = pymel_tools.get_pymel_item(item_name)
+    item = get_pymel_item(item_name)
 
     ro_attribute = pm.PyNode(f'{namespace}{item.name()}.{RO_ATTR}')
 
@@ -88,7 +88,7 @@ def set_item_rotate_order(item_name, ro_value, namespace, indent=0):
                              f'not connectable!')
 
 
-@decorators.undoable
+@undoable
 def set_rotate_orders(rotate_order_table: dict, namespace: str =''):
     """
 
@@ -126,5 +126,5 @@ def set_rotate_orders_display(items):
     non-keyable.
     """
     for item in items:
-        pymel_item = pymel_tools.get_pymel_item(item)
+        pymel_item = get_pymel_item(item)
         pymel_item.rotateOrder.set(k=False, cb=True, lock=False)

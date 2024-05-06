@@ -1,13 +1,12 @@
 import sys
 import pymel.core as pm
 
-from smks_core.exceptions import NoComponentsShapeError, NoShapeError, \
-    TooManyShapesError
+from smks_core.exceptions import (NoComponentsShapeError, NoShapeError,
+                                  TooManyShapesError)
 from smks_core.logging import LOGGER, Indent
-from smks_core.python import list_tools
 from smks_core.maya.xforms import PM_TRANSFORM_TYPES
-from smks_core.maya import shapes as maya_shapes
-from smks_core.maya.shapes import MayaShapes
+from smks_core.maya.shapes import MayaShapes, get_shape_atomic_components
+from smks_core.python.list_tools import print_list
 
 
 class SampleSpaceEnum:
@@ -84,7 +83,7 @@ def get_source_shapes_dict(source_msh):
     source_shapes = {}
     for shape_type in ('orig', 'deformed'):
         shapes = get_sorted_shapes_dict(source_msh, shape_type=shape_type)
-        list_tools.print_list(shapes, 'source_{}_shapes'.format(shape_type), 2)
+        print_list(shapes, 'source_{}_shapes'.format(shape_type), 2)
         source_shapes[shape_type] = shapes
     return source_shapes
 
@@ -97,7 +96,7 @@ def get_destination_shapes_dict(dest_msh):
     dest_shapes = {}
     for shape_type in ('orig', 'deformed'):
         shapes = get_sorted_shapes_dict(dest_msh, shape_type=shape_type)
-        list_tools.print_list(shapes, 'dest_{}_shapes'.format(shape_type), 2)
+        print_list(shapes, 'dest_{}_shapes'.format(shape_type), 2)
         if shapes:
             dest_shapes[shape_type] = shapes
     return dest_shapes
@@ -117,7 +116,7 @@ def get_destination_shapes_dict(dest_msh):
 
 def check_shape_has_components(shape):
     """Check if given shape has components to detect empty shapes."""
-    if not maya_shapes.get_shape_atomic_components(shape):
+    if not get_shape_atomic_components(shape):
         raise NoComponentsShapeError(f"shape '{shape}' has no "
                                                 f"components.")
 

@@ -8,8 +8,9 @@ from smks_core.maya.rigging.create.animation_controllers import create_preset_cu
 from smks_core.maya.rigging.create.transforms import create_transform
 from smks_core.maya.xforms import IDENTITY
 
-from smks_core.maya.rigging import DEFAULT_SCALE, DEFAULT_AIM_AXIS
-from smks_core.maya.rigging import DEFAULT_CONTROLLER, DEFAULT_TRANSFORM_TYPE
+from smks_core.maya.rigging.config import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
+                                           DEFAULT_TRANSFORM_TYPE,
+                                           DEFAULT_CONTROLLER)
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 
 
@@ -91,16 +92,12 @@ def get_core_name(i, core_names):
 
 
 @undoable
-def preset_curves(
-        core_names=[],
-        matrices=[],
-        naming_convention=DEFAULT_NAMING_CONVENTION,
-        parents=[],
-        side=None,
-        scale=DEFAULT_SCALE,
-        shape_direction=DEFAULT_AIM_AXIS,
-        shape_preset=DEFAULT_CONTROLLER,
-        transform_type=DEFAULT_TRANSFORM_TYPE):
+def preset_curves(core_names=[], matrices=[],
+                  naming_convention=DEFAULT_NAMING_CONVENTION, parents=[],
+                  side=None, scale=DEFAULT_SCALE,
+                  shape_direction=DEFAULT_AIM_AXIS,
+                  shape_preset=DEFAULT_CONTROLLER,
+                  transform_type=DEFAULT_TRANSFORM_TYPE):
     """
     Return a new nurbsCurve item
     """

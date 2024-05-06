@@ -4,8 +4,8 @@ import operator
 import maya.cmds as mc
 import pymel.core as pm
 
-from smks_core.maya import decorators
 from smks_core.logging import LOGGER, SPACE
+from smks_core.maya.decorators import undoable
 
 
 class MayaColorNames:
@@ -261,10 +261,9 @@ def set_item_display_type(
             mc.setAttr(_, lock=True)
 
 
-@decorators.undoable
-def set_items_display_type(
-        items, value=0, ignore_disabled=True, force=False,
-        ignore_connected=False):
+@undoable
+def set_items_display_type(items, value=0, ignore_disabled=True, force=False,
+                           ignore_connected=False):
     """Set given items' display type to new_value."""
     for item in items:
         LOGGER.debug(f'{SPACE}- {item}')

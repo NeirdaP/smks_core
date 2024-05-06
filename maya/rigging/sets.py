@@ -1,9 +1,11 @@
 import maya.cmds as mc
 import traceback
-from smks_core.maya import display, decorators
+
+from smks_core.maya.decorators import undoable
+from smks_core.maya.display import display_shapes
 
 
-@decorators.undoable
+@undoable
 def toggle_shapes_from_set_visibility(selected_set=None, state=False):
     mc.undoInfo(openChunk=True)
     try:
@@ -17,7 +19,7 @@ def toggle_shapes_from_set_visibility(selected_set=None, state=False):
         for selected_set in selected_sets:
             items = mc.sets(selected_set, query=True)
             if type(items) in (list, str, str):
-                success = display.display_shapes(items=items, state=state)
+                success = display_shapes(items=items, state=state)
             else:
                 print("Unrecognized items {}".format(items))
         return success

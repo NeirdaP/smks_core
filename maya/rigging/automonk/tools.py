@@ -13,13 +13,14 @@ from smks_core.maya.rigging.automonk.lib import SNAP_TARGET_ATTR
 from smks_core.maya.rigging.automonk.lib import PROP_CORE_NAME
 from smks_core.maya.rigging.automonk.lib import PROP_OFFSET_CORE_NAME
 from smks_core.maya.rigging.automonk.lib import ALL_ANIM_SET_NAME
-from smks_core.maya.rigging.automonk import mel_tools
+from smks_core.maya.rigging.automonk.mel_tools import (build_rig,
+                                                       delete_built_rig)
 from smks_core.maya.rigging.create.animation_controllers import (
     create_controller)
 from smks_core.maya.rigging.display import set_auto_color as _set_auto_color
 from smks_core.maya.rigging.orient import reorient_items
 from smks_core.maya.rigging.rig_tools import add_null
-from smks_core.maya.rigging.shapes_lib import ShapePresets
+from smks_core.maya.rigging.shapes_lib.config import ShapePresets
 
 from smks_core.maya.sets import get_set_members
 
@@ -200,9 +201,9 @@ def list_nodes():
 def get_remaining_nodes(indent=0):
     ind = Indent(indent)
     before_nodes = list_nodes()
-    mel_tools.build_rig()
+    build_rig()
     built_nodes = list_nodes()
-    mel_tools.delete_built_rig()
+    delete_built_rig()
     after_nodes = list_nodes()
 
     LOGGER.info('')
@@ -292,7 +293,6 @@ def check_snap_targets(items_to_snap):
 
 
 def create_prop_anim(side='center'):
-    from smks_core.maya.rigging import create
     prop_offset_anim = create_controller(core_name=PROP_OFFSET_CORE_NAME,
                                          shape_preset='Sphere', side=side)
     prop_anim = create_controller(core_name=PROP_CORE_NAME,

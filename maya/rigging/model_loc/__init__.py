@@ -6,11 +6,11 @@ from ._main import ModelLoc
 
 from smks_core.logging import LOGGER, BALISE, Indent
 
-from smks_core.maya.rigging import naming
 
-from smks_core.maya.pymel_tools import (
-    list_virtual_instances, register_virtual_class,
-    create_new_unique_virtual_instance, )
+from smks_core.maya.pymel_tools import (list_virtual_instances,
+                                        register_virtual_class,
+                                        create_new_unique_virtual_instance)
+from ...naming_conventions import DEFAULT_NAMING_CONVENTION
 
 
 #  __        __          __      ___            __  ___    __        __
@@ -32,7 +32,7 @@ def create_new_model_loc(name):
     """
     Create a new ModelLoc Pymel instance using
     create_new_unique_virtual_instance() function.
-    This function needs to be decorated with registrer_virtual_class decorator.
+    This function needs to be decorated with register_virtual_class decorator.
     :return: new ModelLoc instance
     :rtype: ModelLoc
     """
@@ -58,7 +58,7 @@ def test():
         'int_tuple': (1, 0, 1),
         'int_list': [1, 1, 1],
         'name_str': 'my_node_name',
-        'naming_convention': naming.DEFAULT_NAMING_CONVENTION,
+        'naming_convention': DEFAULT_NAMING_CONVENTION,
         'pymel_instance': test_pymel_instance,
     }
 

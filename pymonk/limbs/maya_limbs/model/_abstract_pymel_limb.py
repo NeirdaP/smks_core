@@ -1,7 +1,7 @@
-from smks_core.maya import pymel_tools
+from smks_core.maya.pymel_tools import CustomPymelJoint
 
 
-class _AbstractPymelLimb(pymel_tools.CustomPymelJoint):
+class _AbstractPymelLimb(CustomPymelJoint):
     """
     Pymel Virtual Instance that stores every important data necessary during
     the guiding and building process of any limbs.

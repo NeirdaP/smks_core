@@ -1,5 +1,5 @@
 from smks_core.logging import LOGGER
-from smks_core.maya import scene
+from smks_core.maya.scene import get_selection
 
 FLOW = 'Organ'
 SUFFIX = f'({FLOW})...'
@@ -137,7 +137,7 @@ def get_selected_assets(get_ids=False):
     Returns the asset_name of selected objects
     (if asset_smart_split can identify it).
     """
-    selected_items = scene.get_selection(long_name=False)
+    selected_items = get_selection(long_name=False)
 
     asset_names = []
     asset_ids = []

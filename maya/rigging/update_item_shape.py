@@ -1,12 +1,16 @@
 """Update Item Shape."""
 from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
-from smks_core.maya import display, selection, decorators, naming
+
+from smks_core.maya.decorators import undoable
+from smks_core.maya.display import set_color_index
+from smks_core.maya.naming import check_homonyms
 from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.selection import get_selected_items, select_items
 from smks_core.maya.shapes import (get_shape_atomic_components,
                                    scale_shapes, get_shapes, )
 from smks_core.maya.xforms import get_pivots_size
-from smks_core.maya.rigging import DEFAULT_SIZE
+from smks_core.maya.rigging.config import DEFAULT_SIZE
 
 
 def _get_shape_color(shape, indent=0):
@@ -29,7 +33,7 @@ def _set_shape_color(ref_shape, i, color_indexes, indent=0):
         color_index = color_indexes[-1]
     LOGGER.info("{}Applying color index '{}' from 'color_indexes'...".format(
         SPACE * indent, color_index))
-    display.set_color_index(ref_shape, color_index)
+    set_color_index(ref_shape, color_index)
 
 
 def _get_shape_scale(size, ref_size, scale, indent=0):
@@ -70,13 +74,9 @@ def _parent_shape(ref_shape, item, indent=0):
     return ref_shape
 
 
-@decorators.undoable
-def add_shape_to_item(
-        item, ref_shape_item,
-        replace_shape=False,
-        scale=(1, 1, 1),
-        smart_resize=True,
-        line_width=None):
+@undoable
+def add_shape_to_item(item, ref_shape_item, replace_shape=False,
+                      scale=(1, 1, 1), smart_resize=True, line_width=None):
     """Add Shape To Item."""
     shapes = get_shapes(item)
 
@@ -85,7 +85,7 @@ def add_shape_to_item(
     sizes = []
     if shapes:
         for shape in shapes:
-            if not naming.check_homonyms(shape):
+            if not check_homonyms(shape):
                 raise RuntimeError('shape is not valid. Please check script '
                                    'editor.')
 
@@ -157,7 +157,7 @@ def add_shape_to_item(
     pm.delete(ref_duplicate)
 
 
-@decorators.undoable
+@undoable
 def add_shape_to_items(items, ref_shape_item, replace_shape=False):
     """Add Shape To Items."""
     for item in items:
@@ -170,14 +170,14 @@ def update_items_shape(
         items, shape_ref_item, replace_shape=True, mirror_axis='None',
         scale=(1, 1, 1), line_width=-1):
     """Update Items Shape."""
-    selected_items = selection.get_selected_items()
+    selected_items = get_selected_items()
     for item in items:
-        shape_ref_duplicate = pm.duplicate(
-            shape_ref_item, rr=True, rc=True)[0]
+        shape_ref_duplicate = pm.duplicate(shape_ref_item, rr=True,
+                                           rc=True)[0]
         if scale != (1, 1, 1):
             scale_shapes(shape_ref_duplicate, scale=scale)
         add_shape_to_item(
             item, shape_ref_duplicate, replace_shape=replace_shape,
             line_width=line_width)
         pm.delete(shape_ref_duplicate)
-    selection.select_items(selected_items, replace=True)
+    select_items(selected_items, replace=True)

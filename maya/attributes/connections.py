@@ -1,3 +1,5 @@
+from maya import cmds as cmds
+
 from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
 import maya.cmds as mc
@@ -100,3 +102,81 @@ def break_connections(attr, source=True, destination=False, silent=False):
             LOGGER.debug(
                 '{}connection_type {} != from {}.'.format(
                     SPACE * 3, connection_type, 'animCurveTL'))
+
+
+def dependencies_of(objects, level=-1):
+    """
+    Find dependencies for a list of objects up to a specified depth.
+
+    This function traverses the input list of objects and gathers all unique
+    upstream dependencies. It uses a stack-based approach to avoid processing
+    the same object more than once. The `level` parameter controls the maximum
+    depth to traverse.
+
+    Parameters:
+    - objects (list): A list of objects to find dependencies for.
+    - level (int, optional): Maximum depth to traverse. If -1, traverses all
+      levels. Default is -1.
+
+    Returns:
+    - list: A list of all unique dependencies found up to the specified depth.
+
+    Notes:
+    - This function uses a set to track visited objects, avoiding cycles and
+      duplicate processing.
+    - The function fetches dependencies using a function `cmds.listConnections`.
+      Ensure this function is defined and available in the environment where
+      this code runs.
+    - A `level` of zero means only the given objects are considered, so no
+      additional dependencies are added.
+    - The function operates in breadth-first fashion.
+
+    Example:
+    >>> deps = dependencies_of(['node1', 'node2'], level=2)
+    >>> print(deps)
+    ['dep1', 'dep2', 'dep3']
+
+    """
+    dependencies = []
+    visited = set()
+    for obj in objects:
+        stack = [obj]
+        current_level = level
+        while stack:
+            if current_level == 0:
+                break
+            current = stack.pop(0)
+            if current in visited:
+                continue
+            visited.add(current)
+            connections = cmds.listConnections(current, d=False, s=True)
+            if connections:
+                dependencies += connections
+                for connection in connections:
+                    if connection not in visited:
+                        stack.append(connection)
+            current_level -= 1
+    return dependencies
+
+
+def dependent_of(objects, level=-1):
+    dependencies = []
+    visited = set()
+    for obj in objects:
+        stack = [obj]
+        current_level = level
+        while stack:
+            if current_level == 0:
+                break
+            current = stack.pop(0)
+            if current in visited:
+                continue
+            visited.add(current)
+            connections = cmds.listConnections(current, d=True, s=False)
+            if connections:
+                dependencies += connections
+                for connection in connections:
+                    if connection not in visited:
+                        stack.append(connection)
+            current_level -= 1
+    return dependencies

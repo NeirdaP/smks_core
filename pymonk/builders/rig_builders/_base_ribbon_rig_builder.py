@@ -12,7 +12,7 @@ from smks_core.maya.deformers.skin_clusters.tools import (copy_skin,
 from smks_core.python.math_tools import (similar_float_lists,
                                          compare_list_values)
 
-from smks_core.maya.rigging.shapes_lib import ShapePresets
+from smks_core.maya.rigging.shapes_lib.config import ShapePresets
 from smks_core.maya.rigging.xforms import position_to_matrix
 
 from smks_core.pymonk.exceptions import (

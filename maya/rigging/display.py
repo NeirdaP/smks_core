@@ -4,13 +4,13 @@ import pymel.core as pm
 from collections import OrderedDict
 
 from smks_core.logging import LOGGER, SPACE
+from smks_core.maya.decorators import undoable
 
-from smks_core.maya import display, decorators
+from smks_core.maya.display import MayaColorNames, set_color
 
-from smks_core.maya.rigging import COLORS, DEFAULT_COLOR, COLOR_SPECIALS
 from smks_core.maya.naming_conventions.naming_convention import SupaSides
+from smks_core.maya.rigging.naming import get_item_side
 from smks_core.maya.sides import SIDES
-from smks_core.maya.rigging import naming as rigging_name
 
 
 class AnimTypes:
@@ -97,7 +97,7 @@ def get_rgb_color(side, anim_type):
     return MAYA_RGB_COLORS[anim_type][side]
 
 
-@decorators.undoable
+@undoable
 def set_auto_color(items):
     """Set auto color."""
     if not items:
@@ -109,7 +109,7 @@ def set_auto_color(items):
         LOGGER.debug(f'{SPACE}- {item}')
 
         LOGGER.debug(f"{SPACE * 2}Getting item's side...")
-        side = rigging_name.get_item_side(item)
+        side = get_item_side(item)
         if side not in SIDES:
             LOGGER.debug(f'{SPACE * 3}Unrecognized side {side}')
             LOGGER.warning(f'Unrecognized side {side}')
@@ -122,4 +122,18 @@ def set_auto_color(items):
         LOGGER.debug(f"{SPACE * 2}Getting corresponding color...")
         color = COLORS.get(side, DEFAULT_COLOR)
         LOGGER.debug(f"{SPACE * 3}Setting color: '{color}'")
-        display.set_color(item, color)
+        set_color(item, color)
+
+
+DEFAULT_COLOR = MayaColorNames.YELLOW
+COLORS = {'l': MayaColorNames.BLUE,
+          'r': MayaColorNames.RED,
+          'c': DEFAULT_COLOR,
+          'f': DEFAULT_COLOR,
+          'b': DEFAULT_COLOR,
+          SupaSides.LEFT: MayaColorNames.BLUE,
+          SupaSides.RIGHT: MayaColorNames.RED,
+          SupaSides.CENTER: DEFAULT_COLOR,
+          SupaSides.EXPLICIT_CENTER: DEFAULT_COLOR,
+          SupaSides.SPECIAL_CENTER: MayaColorNames.GREEN}
+COLOR_SPECIALS = ('_root_', '_head_', '_prop_')

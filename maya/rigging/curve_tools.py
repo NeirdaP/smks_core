@@ -3,24 +3,25 @@ import os
 import copy
 import pprint
 
-from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 import pymel.core as pm
 
-from smks_core.maya.rigging.script_curve import get_curve_scripts
-from smks_core.maya import decorators, shapes as maya_shapes
+from smks_core.logging import LOGGER, SPACE
+from smks_core.maya.decorators import undoable
+
+from smks_core.maya.rigging import shapes_lib
+from smks_core.maya.rigging.script_curve import (get_curve_scripts,
+                                                 get_curve_script_from_items)
 from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.axes import AXES
+from smks_core.maya.rigging.update_item_shape import add_shape_to_item
+from smks_core.maya.shapes import rotate_shapes
 from smks_core.python import json_tools
-from smks_core.maya.rigging import shapes_lib
-from smks_core.maya.rigging import script_curve
-from smks_core.maya.rigging import update_item_shape
 
 
-@decorators.undoable
-def curve_from_vertices(
-        transform_ref=None, components_selection=None,
-        delete_original_shapes=False, scale=(1, 1.1, 1.1)):
+@undoable
+def curve_from_vertices(transform_ref=None, components_selection=None,
+                        delete_original_shapes=False, scale=(1, 1.1, 1.1)):
     scale = (1, ) * 3
     """old: shape_from_vertices."""
     LOGGER.debug('transform_ref: {}'.format(transform_ref))
@@ -116,7 +117,7 @@ def curve_from_vertices(
 
 def create_curve_from_transforms(transforms, name='curve_from_transforms#'):
     """Create and return a curve generated from given transforms."""
-    curve_script = script_curve.get_curve_script_from_items(transforms)
+    curve_script = get_curve_script_from_items(transforms)
     return build_curve(curve_script, name=name)
 
 
@@ -125,12 +126,11 @@ def set_lib_curve_direction(transform, direction):
     LOGGER.debug('direction: {}'.format(direction))
     rotation_dict = shapes_lib.get('ROTATION_DICT')
     LOGGER.debug('rotation_dict: {}'.format(rotation_dict))
-    maya_shapes.rotate_shapes(
-        item=transform,
-        rotation=rotation_dict.get(tuple(direction), (0, 0, 0)))
+    rotate_shapes(item=transform,
+                  rotation=rotation_dict.get(tuple(direction), (0, 0, 0)))
 
 
-@decorators.undoable
+@undoable
 def build_curve(curve_script, direction=(0, 1, 0), scale=(1, 1, 1), name='',
                 suffix='scripted#'):
     """Build curve."""
@@ -200,7 +200,7 @@ def build_curve(curve_script, direction=(0, 1, 0), scale=(1, 1, 1), name='',
     return root_transform
 
 
-@decorators.undoable
+@undoable
 def export_curve_scripts(items, destination_file_path=None,
                          progress_callback=None):
     """Export Curve Scripts."""
@@ -257,7 +257,7 @@ def export_curve_scripts(items, destination_file_path=None,
         return False
 
 
-@decorators.undoable
+@undoable
 def import_curve_scripts(items, source_file_path=None, progress_callback=None):
     """Import curve scripts."""
     # Verify that source_file_path is not empty
@@ -286,15 +286,10 @@ def import_curve_scripts(items, source_file_path=None, progress_callback=None):
                 suffix='import#')
 
             LOGGER.debug('ref_shape_item: {}'.format(ref_shape_item))
-            update_item_shape.add_shape_to_item(
-                item,
-                ref_shape_item,
-                replace_shape=True,
-                scale=(1, 1, 1),
-                smart_resize=False)
+            add_shape_to_item(item, ref_shape_item, replace_shape=True,
+                              scale=(1, 1, 1), smart_resize=False)
 
-            LOGGER.debug(
-                "Deleting ref_shape_item '{}'...".format(ref_shape_item))
+            LOGGER.debug(f"Deleting ref_shape_item '{ref_shape_item}'...")
             pm.delete(ref_shape_item)
         else:
             LOGGER.debug('{}Unable to find item: {}'.format(SPACE, item))
@@ -303,7 +298,7 @@ def import_curve_scripts(items, source_file_path=None, progress_callback=None):
         'Found {}/{} shape data.'.format(found_shape_data, len(items)))
 
 
-@decorators.undoable
+@undoable
 def copy_cv_position(curves):
     """
     Copy cv position.

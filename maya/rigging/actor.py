@@ -11,7 +11,7 @@ from smks_core.maya.display import set_color
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.maya.pymel_tools import get_pymel_item
 
-from smks_core.maya.rigging import ACTOR_DIRECTION, DEFAULT_SIZE
+from smks_core.maya.rigging.config import ACTOR_DIRECTION, DEFAULT_SIZE
 from smks_core.maya.rigging.actor_config import (DEFAULT_SHAPE, DEFAULT_COLOR,
                                                  CONTROLLERS_DICT)
 from smks_core.maya.rigging.attributes import add_scale_attributes

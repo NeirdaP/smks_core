@@ -1,15 +1,16 @@
-from smks_core.logging import LOGGER, SPACE
 from maya import cmds as mc
-# from smks_core.utils.maya import attributes
+
+from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.attributes import connections
-from smks_core.maya import decorators
+from smks_core.maya.decorators import undoable
+from smks_core.maya.node_types import NodeTypes
 
 
-@decorators.undoable
+@undoable
 def create_motion_path_loft(locators, n=30):
-    '''
-        Creates n linear curves of length loc1 - loc2 with decreasing uValue
-    '''
+    """
+    Creates n linear curves of length loc1 - loc2 with decreasing uValue
+    """
     LOGGER.info('Creating motion_path_loft...')
 
     # get motion path nodes
@@ -21,9 +22,8 @@ def create_motion_path_loft(locators, n=30):
     for locator in locators:
         LOGGER.info('{}- {}'.format(SPACE * 2, locator))
         mo_paths = set(
-            mc.ls(
-                mc.listConnections(locator, s=True, d=False),
-                type='motionPath'))
+            mc.ls(mc.listConnections(locator, s=True, d=False),
+                  type='motionPath'))
         LOGGER.debug('{}mo_paths: {}'.format(SPACE * 3, mo_paths))
         nodes_amount = len(mo_paths)
         if nodes_amount != 1:
@@ -95,54 +95,38 @@ def create_motion_path_loft(locators, n=30):
                 '{}Gathering parameters from mo_path_node...'.format(
                     SPACE * 2))
             params = {}
-            for param in (
-                    'curve',
-                    'worldUpType',
-                    'worldUpObject',
-            ):
+            for param in ('curve', 'worldUpType', 'worldUpObject'):
                 LOGGER.info('{}- {}'.format(SPACE * 3, param))
                 params[param] = mc.pathAnimation(
-                    mo_path, **{'query': True, param: True})
+                        mo_path, **{'query': True, param: True})
                 LOGGER.info('{}{}'.format(SPACE * 4, params[param]))
             LOGGER.info('params: {}'.format(params))
 
-            LOGGER.info('{}Creating motionPath node {}...'.format(
-                SPACE * 2, mo_path_name))
+            LOGGER.info(f'{SPACE * 2}Creating motionPath node {mo_path_name}...')
 
-            command = (
-                "mc.pathAnimation('{}', name='{}', **{})".format(
-                    loft_joint, mo_path_name, params))
+            command = (f"mc.pathAnimation('{loft_joint}', "
+                       f"name='{mo_path_name}', **{params})")
             LOGGER.info("{}command: {}".format(SPACE * 3, command))
 
-            loft_mo_path = mc.pathAnimation(
-                loft_joint, name=mo_path_name, **params)
-            LOGGER.info(
-                '{}loft_mo_path: {}'.format(SPACE * 3, loft_mo_path))
+            loft_mo_path = mc.pathAnimation(loft_joint, name=mo_path_name,
+                                            **params)
+            LOGGER.info(f'{SPACE * 3}loft_mo_path: {loft_mo_path}')
 
-            connections.break_connections(
-                '.'.join([loft_mo_path, 'uValue']))
+            connections.break_connections('.'.join([loft_mo_path, 'uValue']))
 
             # Create multDoubleLinear node
-            LOGGER.info('{}Creating multDoubleLinear node {}...'.format(
-                SPACE * 2, mo_path_name))
-            md = mc.createNode('multDoubleLinear', name=md_name)
-            LOGGER.info(
-                '{}md: {}'.format(SPACE * 3, md))
-            mc.connectAttr(
-                '.'.join([mo_path, 'uValue']),
-                '.'.join([md, 'input1']))
-            mc.setAttr(
-                '.'.join([md, 'input2']), i * 1.0/n)
-            mc.connectAttr(
-                '.'.join([md, 'output']),
-                '.'.join([loft_mo_path, 'uValue']))
+            LOGGER.info(f'{SPACE * 2}Creating multDoubleLinear node '
+                        f'{mo_path_name}...')
+            md = mc.createNode(NodeTypes.MULT_DOUBLE_LINEAR, name=md_name)
+            LOGGER.info('{}md: {}'.format(SPACE * 3, md))
+            mc.connectAttr('.'.join([mo_path, 'uValue']),
+                           '.'.join([md, 'input1']))
+            mc.setAttr('.'.join([md, 'input2']), i * 1.0/n)
+            mc.connectAttr('.'.join([md, 'output']),
+                           '.'.join([loft_mo_path, 'uValue']))
 
-        mc.skinCluster(
-            loft_curve,
-            loft_joints,
-            # tsb=True,
-            maximumInfluences=1,
-            name=skin_cluster_name)
+        mc.skinCluster(loft_curve, loft_joints, maximumInfluences=1,
+                       name=skin_cluster_name)
 
     return True
 

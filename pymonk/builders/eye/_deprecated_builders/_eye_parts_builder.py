@@ -1,18 +1,16 @@
-from abc import abstractmethod
-
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
 
-from smks_core.maya import uvs
+from smks_core.maya.rigging.safe_duplicate import safe_duplicate
+from smks_core.maya.uvs import transferUV
 
-from smks_core.maya.rigging import safe_duplicate
-from smks_core.pymonk.builders.eye._deprecated_builders.deprecated_core_eye_builder import(
-    DeprecatedCoreEyeBuilder)
+from smks_core.pymonk.builders.eye._deprecated_builders.\
+    deprecated_core_eye_builder import DeprecatedCoreEyeBuilder
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import(
-    item_limb_property)
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties\
+    import item_limb_property
 
 
 class _EyePartsBuilder(DeprecatedCoreEyeBuilder):
@@ -104,18 +102,17 @@ class _EyePartsBuilder(DeprecatedCoreEyeBuilder):
         self._assign_ffd()
 
     def edit_uvs(self):
-        self.uv_msh = safe_duplicate.safe_duplicate(self.msh, suffix='uv_msh')
+        self.uv_msh = safe_duplicate(self.msh, suffix='uv_msh')
         pm.parent(self.uv_msh, self.uv_msh_grp)
 
     def update_uvs(self, sample_space=4, transfer_uvs=1):
         source_msh, dest_meshes = self._check_uv_geometies()
         self.delete_history = True
-        uvs.transferUV(
-            source_transform=self.get_source_shape(source_msh),
-            dest_transforms=self.anim.get_destination_shapes(dest_meshes),
-            transferUVs=transfer_uvs,
-            sample_space=sample_space,
-            delete_history=self.delete_history)
+        transferUV(
+                source_transform=self.get_source_shape(source_msh),
+                dest_transforms=self.anim.get_destination_shapes(dest_meshes),
+                transferUVs=transfer_uvs, sample_space=sample_space,
+                delete_history=self.delete_history)
 
     def delete_uv_msh(self):
         try:

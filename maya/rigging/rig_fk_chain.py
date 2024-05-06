@@ -5,23 +5,25 @@ import maya.cmds as mc
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.attributes.connections import break_connections
 from smks_core.maya.attributes.get import split_attr
+from smks_core.maya.decorators import undoable
+from smks_core.maya.naming import get_item_short_name
 
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core.maya.rigging.config import DEFAULT_AIM_AXIS
+from smks_core.maya.rigging.display import set_auto_color
+from smks_core.maya.rigging.maya_abstract import MayaAbstract
+from smks_core.maya.rigging.naming import get_mult_attr_name
 
-from smks_core.maya.rigging.shapes_lib import ShapePresets
+from smks_core.maya.rigging.shapes_lib.config import ShapePresets
 
-from smks_core.maya import decorators, naming as maya_name
 from smks_core.maya.axes import AXES
 from smks_core.maya.attributes.add import add_attr, add_separator
 
-from smks_core.maya.rigging import (display, maya_abstract, naming,
-                                    DEFAULT_AIM_AXIS)
 from smks_core.maya.rigging.rig_tools import add_nulls, add_null, rig_items
 from smks_core.maya.rigging.shapes import update_with_nurbs
 
 
-def rig_fk_chain(leader=None, anims=tuple(),
-                 shape_direction=DEFAULT_AIM_AXIS,
+def rig_fk_chain(leader=None, anims=tuple(), shape_direction=DEFAULT_AIM_AXIS,
                  shape_preset=ShapePresets.SPHERE):
     """
     Grants similar results as Pymonk FkChainRigBuilder starting from an
@@ -90,13 +92,13 @@ def add_remote_skin_connect_nulls(joints):
 
 
 
-class RigFkChain(maya_abstract.MayaAbstract):
+class RigFkChain(MayaAbstract):
     """RigFkChain Class."""
 
     DEFAULT_TYPE = 'joint'
     DEFAULT_ATTRS = (1,) * 3
-    MULT_ATTR = str(naming.get_mult_attr_name(
-        naming_convention=DEFAULT_NAMING_CONVENTION))
+    MULT_ATTR = str(get_mult_attr_name(
+            naming_convention=DEFAULT_NAMING_CONVENTION))
 
     @staticmethod
     def _get_callback_name(callback_name):
@@ -238,7 +240,7 @@ class RigFkChain(maya_abstract.MayaAbstract):
             self.controllers = list(self.masters)
 
         LOGGER.info(f'{SPACE}Settings auto color on controllers...')
-        display.set_auto_color(self.controllers)
+        set_auto_color(self.controllers)
 
         # self._update_masters()
         LOGGER.info(f'{SPACE}self.controllers:')
@@ -424,7 +426,7 @@ class RigFkChain(maya_abstract.MayaAbstract):
         LOGGER.info('{}multiplying attr {} on item {}...'.format(
             SPACE * (0 + indent), attr, item))
         caps_axes = [a.capitalize() for a in AXES]
-        item_short = maya_name.get_item_short_name(item)
+        item_short = get_item_short_name(item)
 
         # Create Custom Attributes
         LOGGER.info('{}creating custom attributes...'.format(
@@ -531,12 +533,10 @@ class RigFkChain(maya_abstract.MayaAbstract):
                 item,
                 self.attr_names, prev_master, smart_next_master, indent=3)
             self.progress += step
-            mc.progressWindow(
-                edit=True,
-                progress=self.progress,
-                status='Connecting attributes...')
+            mc.progressWindow(edit=True, progress=self.progress,
+                              status='Connecting attributes...')
 
-    @decorators.undoable
+    @undoable
     def run(self):
         """Rig Fk Chain."""
         selected_items = pm.ls(sl=True)

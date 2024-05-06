@@ -8,10 +8,9 @@ from smks_core.maya.xforms import TRANSFORM_TYPES, get_pivots_center, \
 
 from smks_core.maya.rigging.create import abstract
 from smks_core.maya.rigging.xforms import get_lookat_matrix
-from smks_core.maya.rigging import DEFAULT_TRANSFORM_TYPE
-from smks_core.maya.rigging import DEFAULT_CONTROLLER
-from smks_core.maya.rigging import DEFAULT_AIM_AXIS
-from smks_core.maya.rigging import DEFAULT_UP_AXIS
+from smks_core.maya.rigging.config import (DEFAULT_AIM_AXIS, DEFAULT_UP_AXIS,
+                                           DEFAULT_TRANSFORM_TYPE,
+                                           DEFAULT_CONTROLLER)
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 
 

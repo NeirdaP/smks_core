@@ -1,5 +1,5 @@
 from smks_core.logging import LOGGER
-from smks_core.maya import xforms
+from smks_core.maya.xforms import get_facing_ratios
 
 
 def get_closest_axis(item, ignore_axis=(0, 0, 0), target_world_axis=(0, 0, 1)):
@@ -8,7 +8,7 @@ def get_closest_axis(item, ignore_axis=(0, 0, 0), target_world_axis=(0, 0, 1)):
      not ignore_axis.
     """
 
-    facing_ratios = xforms.get_facing_ratios(item, target_world_axis)
+    facing_ratios = get_facing_ratios(item, target_world_axis)
     LOGGER.debug('facing_ratios: {}'.format(facing_ratios))
 
     up_axis_ratios = []

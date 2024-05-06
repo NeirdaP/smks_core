@@ -2,8 +2,8 @@
 import os
 import pymel.core as pm
 import maya.mel as mel
-from smks_core.maya import scene
 from smks_core.logging import LOGGER
+from smks_core.maya.scene import load_plugin
 
 
 def get_scene_path(startingDirectory):
@@ -52,7 +52,7 @@ def export_obj(file_path):
     Export selected as obj file
     Note: mel.eval allows to specify options to avoid exporting materials
     """
-    scene.load_plugin('objExport')
+    load_plugin('objExport')
     dirname = os.path.dirname(file_path)
     if not os.path.isdir(dirname):
         message = ('Required dirname: {} does not exist'.format(dirname))
