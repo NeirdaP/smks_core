@@ -1,14 +1,15 @@
+from enum import Enum
+
 import maya.cmds
 
-from smks_core.maya.xforms import IDENTITY, get_pivots_center, \
-    get_item_position
+from smks_core.maya.xforms import (IDENTITY, get_pivots_center,
+                                   get_item_position)
 
 from smks_core.maya.rigging.create.abstract import dag_node
 from .config import (DEFAULT_AIM_AXIS, DEFAULT_TRANSFORM_TYPE,
                      DEFAULT_CONTROLLER)
 
 DEFAULT_MATRICES = [list(IDENTITY), ]
-DEFAULT_CREATION_MODE = 1
 
 
 def get_matrix_from_position(position, base_matrix=tuple(IDENTITY)):
@@ -47,58 +48,76 @@ def get_create_for_each_matrices(selected_items):
     return matrices
 
 
-def get_matrices_and_ref_transforms(
-        transform_type=DEFAULT_TRANSFORM_TYPE,
-        shape_type=DEFAULT_CONTROLLER,
-        selected_items=[],
-        ref_transforms=[],
-        mode=DEFAULT_CREATION_MODE):
-    """
-    mode 1 = ignore_selection_matrices
-    mode 2 = create_at_center_matrices
-    mode 3 = create_for_each_matrices
-    """
-    callbacks = (get_ignore_selection_matrices, get_create_at_center_matrices,
-                 get_create_for_each_matrices)
+class Mode(Enum):
+    IGNORE_SELECTION_MATRICES = 0
+    CREATE_AT_CENTER_MATRICES = 1
+    CREATE_FOR_EACH_MATRICES = 2
 
+
+MODE_TO_MATRICES_FUNCTION = {
+    Mode.IGNORE_SELECTION_MATRICES: get_ignore_selection_matrices,
+    Mode.CREATE_AT_CENTER_MATRICES: get_create_at_center_matrices,
+    Mode.CREATE_FOR_EACH_MATRICES: get_create_for_each_matrices,
+    Mode.IGNORE_SELECTION_MATRICES.value: get_ignore_selection_matrices,
+    Mode.CREATE_AT_CENTER_MATRICES.value: get_create_at_center_matrices,
+    Mode.CREATE_FOR_EACH_MATRICES.value : get_create_for_each_matrices}
+
+
+def get_matrices_from_mode(mode, selected_items):
+    if mode in MODE_TO_MATRICES_FUNCTION:
+        return MODE_TO_MATRICES_FUNCTION[mode](selected_items)
+    else:
+        raise RuntimeError(f"Unrecognized mode: {mode}")
+
+
+def get_matrices_and_ref_transforms(transform_type=DEFAULT_TRANSFORM_TYPE,
+                                    shape_type=DEFAULT_CONTROLLER,
+                                    selected_items: list = None,
+                                    ref_transforms: list = None,
+                                    mode=Mode.IGNORE_SELECTION_MATRICES):
+    """
+    Args:
+        transform_type:
+        shape_type:
+        selected_items:
+        ref_transforms:
+        mode:
+
+    Returns:
+
+    """
     matrices = list(DEFAULT_MATRICES)
 
     if selected_items and mode:
-        if mode == 1:
-            ''' If ignore selection '''
+        if mode is Mode.IGNORE_SELECTION_MATRICES:
             ref_transforms = []
-        elif mode == 2 and not transform_type:
+        elif mode is Mode.CREATE_AT_CENTER_MATRICES and not transform_type:
             ref_transforms = []
-        matrices = callbacks[mode - 1](selected_items)
-    # if matrices:
-    #     pprint.pprint(matrices)
+        matrices = get_matrices_from_mode(mode, selected_items)
 
     if not transform_type and not shape_type:
-        raise RuntimeError(
-            "Please specify at least a transform or a shape type")
+        raise RuntimeError("Please specify at least a transform or a shape "
+                           "type")
 
     if all([not transform_type, not ref_transforms]) and shape_type:
-        raise RuntimeError(
-            "Please specify a transform type or select transforms to create "
-            "new shapes on")
+        raise RuntimeError("Please specify a transform type or select "
+                           "transforms to create new shapes on")
     return {'matrices': matrices, 'ref_transforms': ref_transforms}
 
 
-def smart_create_items(
-        transform_type=DEFAULT_TRANSFORM_TYPE,
-        shape_type=DEFAULT_CONTROLLER,
-        shape_preset=DEFAULT_CONTROLLER,
-        shape_direction=DEFAULT_AIM_AXIS,
-        ref_transforms=[],
-        selected_items=[],
-        mode=DEFAULT_CREATION_MODE):
+def smart_create_items(transform_type=DEFAULT_TRANSFORM_TYPE,
+                       shape_type: str=DEFAULT_CONTROLLER,
+                       shape_preset: str=DEFAULT_CONTROLLER,
+                       shape_direction: tuple=DEFAULT_AIM_AXIS,
+                       ref_transforms: list = None,
+                       selected_items: list = None,
+                       mode=Mode.IGNORE_SELECTION_MATRICES):
 
-    mode_data = get_matrices_and_ref_transforms(
-        transform_type=transform_type,
-        shape_type=shape_type,
-        ref_transforms=ref_transforms,
-        selected_items=selected_items,
-        mode=mode,)
+    mode_data = get_matrices_and_ref_transforms(transform_type=transform_type,
+                                                shape_type=shape_type,
+                                                ref_transforms=ref_transforms,
+                                                selected_items=selected_items,
+                                                mode=mode)
 
     # Get Matrices
     matrices = mode_data.get('matrices')

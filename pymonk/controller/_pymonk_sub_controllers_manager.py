@@ -1,5 +1,6 @@
 import pymel.core as pm
 
+from smks_core.logging import LOGGER
 from smks_core.pymonk.assets.maya_asset import MayaAsset
 from smks_core.pymonk.limbs.maya_limbs.maya_limb_model_manager import (
     MayaLimbModelManager)
@@ -179,4 +180,7 @@ class _PymonkSubControllersManager(object):
             updater = MayaLimbModelUpdater(pymel_limb)
             updater.check_missing_attributes()
             updater.run()
-            updater.add_missing_guide_attributes()
+            try:
+                updater.add_missing_guide_attributes()
+            except Exception as e:
+                LOGGER.warning(str(e))

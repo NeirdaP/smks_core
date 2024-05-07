@@ -46,20 +46,20 @@ class DataTypesExtension:
     ASSET_STRUCTURE = FilExtension.JSON
 
 
-class PymonkDataType(object):
-    def __init__(self, name, ext):
-        self._name = name
-        self._ext = ext
+# class PymonkDataType(object):
+#     def __init__(self, name, ext):
+#         self._name = name
+#         self._ext = ext
+#
+#     @property
+#     def name(self):
+#         return self._name
+#
+#     @property
+#     def ext(self):
+#         return self._ext
 
-    @property
-    def name(self):
-        return self._name
-
-    @property
-    def ext(self):
-        return self._ext
-
-
+PymonkDataType = namedtuple('PymonkDataType', ['name', 'ext'])
 SKIN_DATA_TYPE = PymonkDataType(name=DataType.SKIN,
                                 ext=DataTypesExtension.SKIN)
 SHAPES_DATA_TYPE = PymonkDataType(name=DataType.SHAPES,

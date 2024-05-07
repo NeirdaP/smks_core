@@ -182,6 +182,10 @@ class MayaRiggingController(MayaSceneController):
         except pm.MayaNodeError as e:
             return pm.createNode(NodeTypes.OBJECT_SET, n=name)
 
+    @property
+    def all_skin_set_members(self):
+        return self.all_skin_set.members()
+
     def select_in_mesh(self):
         select_in_msh(self.selected_transforms)
 
@@ -200,6 +204,14 @@ class MayaRiggingController(MayaSceneController):
     def add_geometries_to_all_skin_set(self, geometries):
         for geometry in geometries:
             self.all_skin_set.add(geometry)
+
+    def export_all_skin_set_members_skin_weights(self):
+        """
+        Export skin weights from all the selected deformable items into a
+        corresponding Json file.
+        Note: Shapeless transforms such as groups will be Automatically ignored.
+        """
+        self.mass_skin_export(self.all_skin_set_members)
 
     def mass_skin_export_from_selected(self):
         """

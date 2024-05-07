@@ -67,12 +67,12 @@ class BurrowController(AbstractPipeController):
     def asset_data_directory(self):
         return get_asset_data_directory()
 
-    def _get_directory(self, data_type):
-        assert isinstance(data_type, str), (f'Expected str, got : '
-                                            f'{type(data_type)}')
+    def _get_directory(self, data_type_name: str):
+        assert isinstance(data_type_name, str), (f'Expected str, got : '
+                                                 f'{type(data_type_name)}')
         task_name = self.task_name if self.task_name else TaskType.RIG
         typed_data_directory = _get_typed_data_directory(
-            self.asset_data_directory, task_name, data_type)
+            self.asset_data_directory, task_name, data_type_name)
         return self.init_directory(typed_data_directory)
 
     def get_data_file_path(self, data_type: PymonkDataType):
@@ -94,13 +94,13 @@ class BurrowController(AbstractPipeController):
         return self._get_directory(SKIN_DATA_TYPE.name)
 
     def get_asset_structure_data_file_path(self):
-        return self.get_data_file_path(ASSET_STRUCTURE_DATA_TYPE.name)
+        return self.get_data_file_path(ASSET_STRUCTURE_DATA_TYPE)
 
     def get_guides_matrix_data_file_path(self):
-        return self.get_data_file_path(GUIDES_DATA_TYPE.name)
+        return self.get_data_file_path(GUIDES_DATA_TYPE)
 
     def get_anim_shapes_data_file_path(self):
-        return self.get_data_file_path(SHAPES_DATA_TYPE.name)
+        return self.get_data_file_path(SHAPES_DATA_TYPE)
 
     def get_skin_data_file_path(self) -> str:
-        return self.get_data_file_path(SKIN_DATA_TYPE.name)
+        return self.get_data_file_path(SKIN_DATA_TYPE)
