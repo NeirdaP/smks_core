@@ -364,11 +364,20 @@ def import_skin(item: object, file_path: str, ext: str=SKIN_DATA_EXT,
 
 
 def get_initialized_skin_cluster(skin_cluster_data, item, i):
+    LOGGER.info('Getting initialized skinCluster...')
+    LOGGER.info(f'item: {item}')
+    LOGGER.info(f'i: {i}')
     skin_cluster_name = skin_cluster_data.name
+    LOGGER.info(f'skin_cluster_name: {skin_cluster_name}')
+
     skin_cluster = get_existing_skin_cluster(skin_cluster_name, item, i)
+    LOGGER.info(f'skin_cluster: {skin_cluster}')
 
     influences = skin_cluster_data.influences
-    skin_cluster_name = skin_cluster_data
+
+    if skin_cluster:
+        check_skin_cluster_influences(skin_cluster, influences)
+
     args = (item, influences)
     kwargs = {'name': skin_cluster_name}
 

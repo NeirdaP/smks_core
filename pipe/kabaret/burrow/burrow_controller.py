@@ -1,5 +1,3 @@
-from collections import namedtuple
-
 from smks_core.pipe._abstract_pipe_controller import AbstractPipeController
 from smks_core.pipe.kabaret.burrow.assets import get_asset_name
 
@@ -13,7 +11,7 @@ from smks_core.pipe.directories import (get_asset_data_directory,
 from smks_core.pipe.file_paths import get_latest_file_path_from_directory
 from smks_core.pipe.config import (TaskType, ASSET_STRUCTURE_DATA_TYPE,
                                    GUIDES_DATA_TYPE, SHAPES_DATA_TYPE,
-                                   SKIN_DATA_TYPE, )
+                                   SKIN_DATA_TYPE, PymonkDataType, )
 
 
 class BurrowController(AbstractPipeController):
@@ -77,7 +75,7 @@ class BurrowController(AbstractPipeController):
             self.asset_data_directory, task_name, data_type)
         return self.init_directory(typed_data_directory)
 
-    def get_data_file_path(self, data_type: namedtuple):
+    def get_data_file_path(self, data_type: PymonkDataType):
         directory = self._get_directory(data_type.name)
         file_path = get_latest_file_path_from_directory(directory,
                                                         data_type.ext)

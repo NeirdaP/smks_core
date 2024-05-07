@@ -15,13 +15,13 @@ FACIAL_NS = 'facial'
 MINUS_NS = project_settings.get('minus').get('NS')
 
 
-class TaskType(Enum):
+class TaskType:
     MOD = 'Mod'
     RIG = 'Rig'
     FACIAL = 'Facial'
 
 
-class DataType(Enum):
+class DataType:
     SKIN = 'skin'
     MODEL = 'model'
     SHAPES = 'shapes'
@@ -30,7 +30,7 @@ class DataType(Enum):
     ASSET_STRUCTURE = 'asset_structure'
 
 
-class FilExtension(Enum):
+class FilExtension:
     XML = 'xml'
     JSON = 'json'
     MA = 'ma'
@@ -39,11 +39,11 @@ class FilExtension(Enum):
     DKANIM = 'dkAnim'
 
 
-class DataTypesExtension(Enum):
-    SKIN = FilExtension.JSON.value
-    SHAPES = FilExtension.JSON.value
-    GUIDES = FilExtension.JSON.value
-    ASSET_STRUCTURE = FilExtension.JSON.value
+class DataTypesExtension:
+    SKIN = FilExtension.JSON
+    SHAPES = FilExtension.JSON
+    GUIDES = FilExtension.JSON
+    ASSET_STRUCTURE = FilExtension.JSON
 
 
 class PymonkDataType(object):
@@ -60,28 +60,28 @@ class PymonkDataType(object):
         return self._ext
 
 
-SKIN_DATA_TYPE = PymonkDataType(name=DataType.SKIN.value,
-                                ext=DataTypesExtension.SKIN.value)
-SHAPES_DATA_TYPE = PymonkDataType(name=DataType.SHAPES.value,
-                                  ext=DataTypesExtension.SHAPES.value)
-GUIDES_DATA_TYPE = PymonkDataType(name=DataType.GUIDES.value,
-                                  ext=DataTypesExtension.GUIDES.value)
+SKIN_DATA_TYPE = PymonkDataType(name=DataType.SKIN,
+                                ext=DataTypesExtension.SKIN)
+SHAPES_DATA_TYPE = PymonkDataType(name=DataType.SHAPES,
+                                  ext=DataTypesExtension.SHAPES)
+GUIDES_DATA_TYPE = PymonkDataType(name=DataType.GUIDES,
+                                  ext=DataTypesExtension.GUIDES)
 ASSET_STRUCTURE_DATA_TYPE = PymonkDataType(
-        name=DataType.ASSET_STRUCTURE.value,
-        ext=DataTypesExtension.ASSET_STRUCTURE.value)
+        name=DataType.ASSET_STRUCTURE, ext=DataTypesExtension.ASSET_STRUCTURE)
 
 
-class SkinAction(Enum):
+class SkinAction:
     IMPORT = 'import'
     EXPORT = 'export'
     RESTORE = 'restore'
 
-    VALID_ACTIONS = (IMPORT, EXPORT, RESTORE)
+VALID_ACTIONS = (SkinAction.IMPORT, SkinAction.EXPORT, SkinAction.RESTORE)
 
 
 def get_data_type_from_name(name):
-    data_types_dict = {DataType.SKIN           : SKIN_DATA_TYPE,
-                       DataType.SHAPES         : SHAPES_DATA_TYPE,
-                       DataType.GUIDES         : GUIDES_DATA_TYPE,
-                       DataType.ASSET_STRUCTURE: ASSET_STRUCTURE_DATA_TYPE}
+    data_types_dict = {
+        DataType.SKIN                 : SKIN_DATA_TYPE,
+        DataType.SHAPES               : SHAPES_DATA_TYPE,
+        DataType.GUIDES               : GUIDES_DATA_TYPE,
+        DataType.ASSET_STRUCTURE      : ASSET_STRUCTURE_DATA_TYPE}
     return data_types_dict.get(name)

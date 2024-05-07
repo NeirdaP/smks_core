@@ -24,10 +24,10 @@ LENGTH_PUPPET_FILE_PATH = os.path.join('L:', os.path.sep, 'RIGBANK',
                                        LENGTH_PUPPET_FILE_NAME)
 
 
-SKIN_DATA_EXT = DataTypesExtension.SKIN.value
-SHAPES_DATA_EXT = DataTypesExtension.SHAPES.value
-GUIDES_DATA_EXT = DataTypesExtension.GUIDES.value
-ASSET_STRUCTURE_DATA_EXT = DataTypesExtension.ASSET_STRUCTURE.value
+SKIN_DATA_EXT = DataTypesExtension.SKIN
+SHAPES_DATA_EXT = DataTypesExtension.SHAPES
+GUIDES_DATA_EXT = DataTypesExtension.GUIDES
+ASSET_STRUCTURE_DATA_EXT = DataTypesExtension.ASSET_STRUCTURE
 
 
 def get_task_file_path(asset_data_directory: str, task_name: str,

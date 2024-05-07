@@ -71,8 +71,6 @@ def create_skin_cluster(item, joints, name='', ignore_missing=False, indent=0,
 
     pm.select(clear=True)
     LOGGER.debug(f'skin_influences: {skin_influences}')
-    LOGGER.info(f"pm.skinCluster({[j.name() for j in skin_influences]}, "
-                f"'{item}', tsb=True, name='{name}', **{kwargs})")
     if not skin_influences:
         raise MissingInfluenceError(f'Expected at least 1 joint to create a '
                                     f'new skinCluster \'{name}\', got '

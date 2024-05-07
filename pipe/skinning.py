@@ -6,7 +6,7 @@ from smks_core.logging.reports import MassSkinActionReport
 from smks_core.maya.deformers.skin_clusters.tools import (
     export_skin, import_skin_weights_from_file)
 from smks_core.pipe.config import (SkinAction, DataTypesExtension, TaskType,
-                                   DataType)
+                                   DataType, VALID_ACTIONS)
 from smks_core.pipe.directories import (get_item_data_directory,
                                         get_skin_data_directory)
 from smks_core.pipe.file_paths import (get_incremented_file_path,
@@ -17,14 +17,14 @@ def should_increment(action, incremental_export):
     return action is SkinAction.EXPORT and incremental_export
 
 
-def get_function_from_skin_action(skin_action: SkinAction):
+def get_function_from_skin_action(skin_action: str):
     skin_functions = {SkinAction.IMPORT : import_skin_weights_from_file,
                       SkinAction.EXPORT : export_skin,
                       SkinAction.RESTORE: import_skin_weights_from_file}
     return skin_functions.get(skin_action)
 
 
-def _mass_skin_action(items: list, action: SkinAction,
+def _mass_skin_action(items: list, action: str,
                       incremental_export: bool=True, **kwargs):
     """
     Perform a skin action (import, export, restore skin weights) on several
@@ -46,21 +46,20 @@ def _mass_skin_action(items: list, action: SkinAction,
     """
     assert items, f'Expected items, got: {items}.'
 
-    if action not in SkinAction:
+    if action not in VALID_ACTIONS:
         raise RuntimeError(f'Expected a valid action from: {SkinAction}, got: '
                            f'{action}.')
 
-    skin_data_directory = get_skin_data_directory(TaskType.RIG.value,
-                                                  DataType.SKIN.value)
+    skin_data_directory = get_skin_data_directory(TaskType.RIG, DataType.SKIN)
     LOGGER.info(f'skin_data_directory: {skin_data_directory}')
 
     skin_function = get_function_from_skin_action(action)
 
-    ext = DataTypesExtension.SKIN.value
+    ext = DataTypesExtension.SKIN
     assert isinstance(ext, str), ('Expected an extension of type str, got: '
                                   f'{ext} of type (type: {type(ext)})')
 
-    report = MassSkinActionReport(len(items), action.value)
+    report = MassSkinActionReport(len(items), action)
     for item in items:
         item_data_dir = get_item_data_directory(skin_data_directory, item)
         file_path = get_latest_file_path_from_directory(item_data_dir, ext)
