@@ -2,7 +2,7 @@ import pprint
 
 from smks_core.logging import LOGGER
 from smks_core.maya.decorators import undoable
-from smks_core.pipe.config import DataTypesExtensions
+from smks_core.pipe.config import DataTypesExtension
 from smks_core.pipe.file_paths import get_incremented_file_path
 from smks_core.pymonk.controller._pymonk_sub_controllers_manager import (
     _PymonkSubControllersManager)
@@ -28,7 +28,7 @@ class _PymonkAssetController(_PymonkSubControllersManager):
         limb.set_parent(parent_limb)
 
     def export_asset_structure(self, auto=False,
-                               ext=DataTypesExtensions.ASSET_STRUCTURE) -> None:
+                               ext=DataTypesExtension.ASSET_STRUCTURE) -> None:
         """Export asset structure"""
         directory = self.pipe_controller.get_asset_structure_data_directory()
         if auto:

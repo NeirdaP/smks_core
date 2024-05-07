@@ -2,7 +2,7 @@ import pytest
 import os
 
 from smks_core.pipe.directories import get_asset_structure_directory
-from smks_core.pipe.config import DataTypes
+from smks_core.pipe.config import DataType
 from smks_core.tests.pipe_tests import TASK_NAME, DATA_TYPE, ITEM, EXT
 
 
@@ -44,7 +44,7 @@ def test_get_item_skin_file_path_from_root(asset_data_directory):
                                               f'{item_skin_file_path}.')
 
 def test_get_asset_structure_directory(asset_data_directory):
-    data_type = DataTypes.ASSET_STRUCTURE
+    data_type = DataType.ASSET_STRUCTURE
     ext = 'json'
     file_name = f'asset_structure_001.{ext}'
     asset_structure_directory = get_asset_structure_directory(

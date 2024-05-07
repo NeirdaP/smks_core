@@ -1,6 +1,7 @@
 from xml.etree.ElementTree import ElementTree
 
 from pymel import core as pm
+from pymel.core.nodetypes import Transform
 
 from smks_core.logging import Indent, LOGGER
 from smks_core.maya.pymel_tools import get_pymel_item
@@ -151,4 +152,18 @@ def get_skin_cluster(item):
         return skin_clusters[0]
     else:
         LOGGER.info(f'Found {amount} skinCluster deforming {item} shapes.')
+        return None
+
+
+def get_existing_skin_cluster(skin_cluster_name: str, item: Transform, i: int):
+    assert skin_cluster_name, (f'Expected a skin_cluster_name, got: '
+                               f'{skin_cluster_name}')
+
+    skin_clusters = get_skin_clusters(item)
+    try:
+        skin_cluster = skin_clusters[i]
+        if skin_cluster.name() != skin_cluster_name:
+            pm.rename(skin_cluster, skin_cluster_name)
+    except IndexError as e:
+        LOGGER.warning(str(e))
         return None

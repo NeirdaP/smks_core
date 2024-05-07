@@ -7,7 +7,7 @@ from smks_core.maya.pymel_tools import get_pymel_item
 
 from smks_core.pipe.kabaret.burrow.directories import (
     get_best_asset_data_directory)
-from smks_core.pipe.config import DataTypes
+from smks_core.pipe.config import DataType, ASSET_STRUCTURE_DATA_TYPE
 
 
 def get_user_directory():
@@ -76,6 +76,7 @@ def _get_typed_data_directory(asset_data_directory: str, task_name: str,
                                   f'got: {asset_data_directory}')
     assert task_name, f'Expected a task_name, got: {task_name}.'
     assert data_type, f'Expected a data_type, got: {data_type}.'
+    assert isinstance(data_type, str), f'Expected str, got: {type(data_type)}.'
     task_data_directory = get_task_data_directory(asset_data_directory,
                                                   task_name)
     typed_data_directory = os.path.join(task_data_directory, data_type)
@@ -96,9 +97,17 @@ def get_asset_structure_directory(asset_data_directory, task_name) -> str:
                                   f'got: {asset_data_directory}')
     assert task_name, f'Expected a task_name, got: {task_name}.'
     asset_structure_directory = _get_typed_data_directory(
-        asset_data_directory, task_name, DataTypes.ASSET_STRUCTURE)
+        asset_data_directory, task_name, ASSET_STRUCTURE_DATA_TYPE)
     LOGGER.info(f'asset_structure_directory: {asset_structure_directory}')
     return asset_structure_directory
+
+
+def get_skin_data_directory(task_name: str, data_type: str):
+    """This function does not require any asset_data_directory."""
+    asset_data_directory = get_asset_data_directory()
+    skin_data_directory = _get_typed_data_directory(asset_data_directory,
+                                                    task_name, data_type)
+    return skin_data_directory
 
 
 def get_item_data_directory(item_data_root_directory, item):

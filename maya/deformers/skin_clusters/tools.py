@@ -3,7 +3,8 @@ import os
 from maya import cmds as mc
 from pymel import core as pm
 
-from smks_core.exceptions import HistoryError, MissingInfluenceError
+from smks_core.exceptions import HistoryError
+from smks_core.file.exceptions import FileExtensionError
 
 from smks_core.logging import Indent, LOGGER, BALISE, SPACE
 
@@ -12,8 +13,9 @@ from smks_core.maya.deformers.get import get_deformers_weights
 
 from smks_core.maya.deformers.skin_clusters.config import (
     SurfaceAssociationsEnum)
-from smks_core.maya.deformers.skin_clusters.create import (
-    create_skin_cluster, create_extra_skin_cluster)
+from smks_core.maya.deformers.skin_clusters.create import (create_skin_cluster,
+                                                           create_extra_skin_cluster,
+                                                           check_skin_cluster_influences)
 
 from smks_core.maya.deformers.skin_clusters.data.tools import (
     remap_influences_into_new_file)
@@ -24,7 +26,7 @@ from smks_core.maya.deformers.skin_clusters.get import (_check_geo,
                                                         get_skin_cluster,
                                                         get_skin_clusters,
                                                         get_skin_influences_from_xml,
-                                                        get_skin_cluster_weights)
+                                                        get_existing_skin_cluster)
 
 from smks_core.maya.deformers.skin_clusters.set import (
     set_skin_cluster_weights, normalize_weights)
@@ -252,6 +254,16 @@ def export_skin(item, file_path):
     # weights_data = get_deformers_weights(item)
     # skin_clusters = get_skin_clusters(item)
     # weights_data = get_skin_cluster_weights(item, )
+    skin_clusters = get_skin_clusters(item)
+    for skin_cluster in skin_clusters:
+        pre_influences = pm.skinCluster(skin_cluster, q=True, inf=True)
+        pre_amount = len(pre_influences)
+        LOGGER.info(f'pre_amount: {pre_amount}')
+        remove_unused_influences(skin_cluster, pre_influences)
+        post_influences = pm.skinCluster(skin_cluster, q=True, inf=True)
+        post_amount = len(post_influences)
+        LOGGER.info(f'post_amount: {post_amount}')
+
     weights_data = get_deformers_weights(item)
 
     head, tail = os.path.split(file_path)
@@ -313,7 +325,7 @@ def import_skin_weights_from_file(item, file_path, ext=SKIN_DATA_EXT,
         return _import_skin_weights_from_xml_file(item, file_path,
                                                   ignore_missing=False)
     else:
-        raise RuntimeError(f'Unexpected file extension: {_ext}.')
+        raise FileExtensionError(f'Unexpected file extension: {_ext}.')
 
 
 def import_skin(item: object, file_path: str, ext: str=SKIN_DATA_EXT,
@@ -351,20 +363,39 @@ def import_skin(item: object, file_path: str, ext: str=SKIN_DATA_EXT,
     return result
 
 
-def _import_skin_weights_from_json_file(item, file_path, ext=SKIN_DATA_EXT,
+def get_initialized_skin_cluster(skin_cluster_data, item, i):
+    skin_cluster_name = skin_cluster_data.name
+    skin_cluster = get_existing_skin_cluster(skin_cluster_name, item, i)
+
+    influences = skin_cluster_data.influences
+    skin_cluster_name = skin_cluster_data
+    args = (item, influences)
+    kwargs = {'name': skin_cluster_name}
+
+    if i == 0:
+        skin_cluster = create_skin_cluster(*args, **kwargs)
+    else:
+        skin_cluster = create_extra_skin_cluster(*args, **kwargs)
+
+    if not skin_cluster:
+        raise RuntimeError(f'Unable to initialize any skin cluster from '
+                           f'skin_cluster_data: {skin_cluster_data}, on item: '
+                           f'{item}.')
+
+    check_skin_cluster_influences(skin_cluster, influences)
+
+    return skin_cluster
+
+
+def _import_skin_weights_from_json_file(item, file_path: str,
+                                        ext: str=SKIN_DATA_EXT,
                                         remap=None):
     deformers_data = get_deformers_weights_data_from_json_file(file_path)
     if not deformers_data:
         return False
-    for raw_skin_cluster_data in deformers_data:
-        LOGGER.info(f'raw_skin_cluster_data: {raw_skin_cluster_data}')
+    for i, raw_skin_cluster_data in enumerate(deformers_data):
         skin_cluster_data = DeformerData(raw_skin_cluster_data)
-        LOGGER.info(f'skin_cluster_data.name: {skin_cluster_data.name}')
-        skin_cluster = get_initialized_skin_cluster(skin_cluster_data,
-                                                    item=item)
-        LOGGER.info(f'skin_cluster: {skin_cluster}')
-
-        # influences = skin_cluster_data.influences
+        skin_cluster = get_initialized_skin_cluster(skin_cluster_data, item, i)
         if remap:
             remap_influences_into_new_file(raw_skin_cluster_data, file_path,
                                            ext=ext)
@@ -404,60 +435,6 @@ def export_skin_through_deformer_weights_command(item, file_path,
                                      # format=ext,
                                      path=dirname)
     return export_path
-
-
-def get_initialized_skin_cluster(skin_cluster_data, item=None, **kwargs):
-    """
-    Returns a skin cluster, weather it exists or not.
-    Args:
-        skin_cluster_data:
-        item:
-        **kwargs:
-
-    Returns:
-
-    """
-    skin_cluster_name = skin_cluster_data.name
-
-    assert skin_cluster_name, (f'Expected a skin_cluster_name, got: '
-                               f'{skin_cluster_name}')
-    skin_cluster = None
-    try:
-        skin_cluster = pm.PyNode(skin_cluster_name)
-    except pm.MayaNodeError as e:
-        LOGGER.warning(str(e))
-        LOGGER.warning('Unable to find any existing skinCluster node named: '
-                       f'{skin_cluster_name}.')
-        skin_cluster = None
-
-    influences = skin_cluster_data.influences
-    args = (item, influences)
-    kwargs = {'name': skin_cluster_name}
-    LOGGER.warning(f'Creating skinCluster with args: {args} and kwargs: '
-                   f'{kwargs}.')
-
-    if not skin_cluster:
-        LOGGER.info(f'Trying to create skinCluster node from args: {args}')
-        skin_cluster = create_skin_cluster(*args, **kwargs)
-
-    if not skin_cluster:
-
-        LOGGER.info(f'Trying to create extra skinCluster node from args:'
-                    f' {args}')
-        skin_cluster = create_extra_skin_cluster(*args, **kwargs)
-
-    if not skin_cluster:
-        raise RuntimeError(f'Unable to initialize skin cluster from '
-                           f'skin_cluster_data: {skin_cluster_data}, item: '
-                           f'{item}.')
-
-    _influences = pm.skinCluster(skin_cluster, q=True, inf=True)
-    LOGGER.info(f'_influences: {_influences}')
-    _influences_set = set([_.name() for _ in _influences])
-    influences_set = set(influences)
-    assert influences_set == _influences_set, (f'Expected influences {influences_set}, '
-                                       f'got _influences: {_influences_set}.')
-    return skin_cluster
 
 
 def reset_skin(deform=None, color_mode='seq_idx', fromsel=True):
@@ -534,29 +511,26 @@ def reset_skin(deform=None, color_mode='seq_idx', fromsel=True):
     mc.select(sel, r=1)
 
 
-def remove_unused_influences(item, target_influences: list):
+def remove_unused_influences(skin_cluster, target_influences: list):
     """
     removeUnusedInfluences from given skin_cluster.
     The MEL version runs slowly, over every influence one at a time.
     Args:
-        item:
+        skin_cluster:
         target_influences: target_influences (optional) allows to look for
         unused influences only in this list instead of all the skin
         cluster's influence
 
     Returns: list of removed influences
     """
-    skin_cluster = get_skin_cluster(item)
     all_influences = pm.skinCluster(skin_cluster, q=True, inf=True)
     weighted_influences = pm.skinCluster(skin_cluster, q=True, wi=True)
     unused_influences = [
         inf for inf in all_influences if inf not in weighted_influences]
     if target_influences:
-        unused_influences = [
-            inf for inf in all_influences
-            if inf in target_influences
-            if inf not in weighted_influences
-        ]
+        unused_influences = [inf for inf in all_influences
+                             if all([inf in target_influences,
+                                    inf not in weighted_influences])]
     LOGGER.info('{}/{} influences appear to be unused.'.format(
         len(unused_influences), len(all_influences)))
     LOGGER.info('unused_influences')

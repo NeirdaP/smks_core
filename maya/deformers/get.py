@@ -126,8 +126,8 @@ def get_deformers_weights(item):
             DeformerWeightsData.NAME: deformer.nodeName(),
             DeformerWeightsData.TYPE: deformer.type()}
         if is_skin_cluster(deformer):
-            deformer_weights_dict[DeformerWeightsData.INFLUENCES] = (
-                get_serialized_skin_influences(deformer))
+            influences = get_serialized_skin_influences(deformer)
+            deformer_weights_dict[DeformerWeightsData.INFLUENCES] = influences
             deformer_weights_dict[DeformerWeightsData.WEIGHTS] = (
                 get_skin_cluster_weights(item, deformer))
         else:

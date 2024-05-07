@@ -1,6 +1,6 @@
 from smks_core.logging import LOGGER
 from smks_core.maya.decorators import undoable
-from smks_core.pipe.config import DataTypesExtensions
+from smks_core.pipe.config import DataTypesExtension
 from smks_core.pipe.file_paths import get_incremented_file_path
 from smks_core.pymonk.controller._pymonk_asset_controller import \
     _PymonkAssetController
@@ -60,7 +60,7 @@ class _PymonkGuidesController(_PymonkAssetController):
             self.asset.guide_builder.unlock_guide(guide)
 
     def export_guides_matrix(self, auto: bool=False,
-                             ext: str=DataTypesExtensions.GUIDES) -> None:
+                             ext: str=DataTypesExtension.GUIDES) -> None:
         """Export guides position"""
         directory = self.pipe_controller.get_guides_matrix_data_directory()
         if auto:
@@ -73,7 +73,7 @@ class _PymonkGuidesController(_PymonkAssetController):
         write_json_file(data, file_path)
 
     def export_anim_shapes(self, auto: bool=False,
-                           ext: str=DataTypesExtensions.GUIDES) -> None:
+                           ext: str=DataTypesExtension.GUIDES) -> None:
         """
         Export guide_joints shape data into a json file
         Args:

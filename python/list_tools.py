@@ -157,15 +157,33 @@ def as_list(obj):
 #     for _ in input_list:
 #         LOGGER.info('{}- {}'.format(SPACE * (1 + indent), _))
 
-def plural(input_list):
+def get_length(input_value) -> int:
     """
-    :return: 's' only if input_list has a two or more length
-    :rtype: str
+    Args:
+        input_value: input value that could either be an iterable or an int.
+
+    Returns:
+        An int corresponding to the length of input_value if it is an
+        iterable, or the input_value itself if it is an int.
     """
-    assert type(input_list) in (list, tuple), (f'Expected an input_list of '
-                                               f'type: {list}, {tuple}, got: '
-                                               f'{type(input_list)}.')
-    return 's' * (len(input_list) > 1)
+    if isinstance(input_value, (list, tuple, set)):
+        return len(input_value)
+    elif type(input_value) is int:
+        return input_value
+    else:
+        raise TypeError(f'Expected an input_value of type: '
+                        f'{list, tuple, set, int},'
+                        f' got: {type(input_value)}.')
+
+def plural(input_value) -> str:
+    """
+    Args:
+        input_value: input value that could either be an iterable or an int.
+
+    Returns: 's' only if the input_value has a two or more length
+    """
+    length = get_length(input_value)
+    return 's' * (length > 1)
 
 
 def print_list(input_list, list_name, indent=0):

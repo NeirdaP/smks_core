@@ -47,7 +47,6 @@ class MayaRiggingController(MayaSceneController):
     def mass_skin_import(cls, selected_skinned_items):
         mass_skin_import(selected_skinned_items)
         cls.select_items(selected_skinned_items)
-        LOGGER.info('Successfully imported skin.')
 
     @classmethod
     def sort_skinned_and_non_skinned_items(cls, items: list) -> tuple:

@@ -4,7 +4,6 @@ from pymel import core as pm
 from smks_core.logging import LOGGER
 from smks_core.maya.pymel_tools import get_pymel_item
 from smks_core.python.decorators import measure_elapsed_time
-from smks_core.python.list_tools import print_list
 
 
 @measure_elapsed_time
@@ -36,6 +35,7 @@ def set_skin_cluster_weights(item: object, influences: list,
         if not vertex_weights:
             continue
         mc.progressWindow(edit=True, progress=v, status=get_status(v))
+        assert v >= 0,f'Expected vertex index, got: {v}'
         vertex = shape.vtx[v]
         transform_values = [(i, w) for w, i in zip(vertex_weights, influences)]
         pm.skinPercent(skin_cluster, vertex, transformValue=transform_values)

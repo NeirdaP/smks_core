@@ -59,9 +59,9 @@ def get_ordered_shapes_list(default):
 def get_shape_dicts(shape_name):
     if not shape_name:
         raise NameError('shape_name cannot be empty.')
-    if not isinstance(shape_name, string_types):
-        raise RuntimeError(f'shape_name input should be a of type '
-                           f'{string_types}. Given {type(shape_name)}')
+    if not isinstance(shape_name, str):
+        raise RuntimeError(f'shape_name input should be a of type {str}. '
+                           f'Given {type(shape_name)}')
     shapes_lib = get_shapes_lib_dict()
     if shape_name not in shapes_lib:
         raise NameError(f"shape_name '{shape_name}' has no shape_dicts "

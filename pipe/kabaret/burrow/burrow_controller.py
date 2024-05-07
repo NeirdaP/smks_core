@@ -1,3 +1,4 @@
+from collections import namedtuple
 
 from smks_core.pipe._abstract_pipe_controller import AbstractPipeController
 from smks_core.pipe.kabaret.burrow.assets import get_asset_name
@@ -10,9 +11,9 @@ from smks_core.pipe.kabaret.burrow.tasks import (get_current_task,
 from smks_core.pipe.directories import (get_asset_data_directory,
                                         _get_typed_data_directory, )
 from smks_core.pipe.file_paths import get_latest_file_path_from_directory
-from smks_core.pipe.config import (TaskTypes, AssetStructureDataType,
-                                   GuidesDataType, ShapesDataType,
-                                   SkinDataType, )
+from smks_core.pipe.config import (TaskType, ASSET_STRUCTURE_DATA_TYPE,
+                                   GUIDES_DATA_TYPE, SHAPES_DATA_TYPE,
+                                   SKIN_DATA_TYPE, )
 
 
 class BurrowController(AbstractPipeController):
@@ -69,37 +70,39 @@ class BurrowController(AbstractPipeController):
         return get_asset_data_directory()
 
     def _get_directory(self, data_type):
-        task_name = self.task_name if self.task_name else TaskTypes.RIG
+        assert isinstance(data_type, str), (f'Expected str, got : '
+                                            f'{type(data_type)}')
+        task_name = self.task_name if self.task_name else TaskType.RIG
         typed_data_directory = _get_typed_data_directory(
             self.asset_data_directory, task_name, data_type)
         return self.init_directory(typed_data_directory)
 
-    def get_data_file_path(self, data_type):
+    def get_data_file_path(self, data_type: namedtuple):
         directory = self._get_directory(data_type.name)
         file_path = get_latest_file_path_from_directory(directory,
                                                         data_type.ext)
         return file_path
 
     def get_asset_structure_data_directory(self):
-        return self._get_directory(AssetStructureDataType.name)
+        return self._get_directory(ASSET_STRUCTURE_DATA_TYPE.name)
 
     def get_guides_matrix_data_directory(self):
-        return self._get_directory(GuidesDataType.name)
+        return self._get_directory(GUIDES_DATA_TYPE.name)
 
     def get_anim_shapes_data_directory(self):
-        return self._get_directory(ShapesDataType.name)
+        return self._get_directory(SHAPES_DATA_TYPE.name)
 
     def get_skin_data_file_directory(self) -> str:
-        return self._get_directory(SkinDataType.name)
+        return self._get_directory(SKIN_DATA_TYPE.name)
 
     def get_asset_structure_data_file_path(self):
-        return self.get_data_file_path(AssetStructureDataType)
+        return self.get_data_file_path(ASSET_STRUCTURE_DATA_TYPE.name)
 
     def get_guides_matrix_data_file_path(self):
-        return self.get_data_file_path(GuidesDataType)
+        return self.get_data_file_path(GUIDES_DATA_TYPE.name)
 
     def get_anim_shapes_data_file_path(self):
-        return self.get_data_file_path(ShapesDataType)
+        return self.get_data_file_path(SHAPES_DATA_TYPE.name)
 
     def get_skin_data_file_path(self) -> str:
-        return self.get_data_file_path(SkinDataType)
+        return self.get_data_file_path(SKIN_DATA_TYPE.name)
