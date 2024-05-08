@@ -3,7 +3,7 @@ import pymel.core as pm
 from smks_core.exceptions import AttributeNameError
 from smks_core.logging import LOGGER
 from smks_core.maya.attributes.add import add_attr
-from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.nodes import NodeType
 from smks_core.maya.shapes import MayaShapes
 from smks_core.pymonk.builders.mod_builders._abstract_eye_mod_builder import (
     _AbstractEyeModBuilder)
@@ -82,7 +82,7 @@ class EyeEyeballModBuilder(_AbstractEyeModBuilder):
 
         # Eyeball Radius Attribute
         real_eyeball_radius_mdl = self._create_node(
-                NodeTypes.MULT_DOUBLE_LINEAR, extra_part='real_eyeball_radius')
+                NodeType.MULT_DOUBLE_LINEAR, extra_part='real_eyeball_radius')
 
         self.system_grp.eye_radius.connect(real_eyeball_radius_mdl.input1)
         self.system_grp.eyeball_ratio.connect(real_eyeball_radius_mdl.input2)
@@ -94,7 +94,7 @@ class EyeEyeballModBuilder(_AbstractEyeModBuilder):
                 self.eyeball_revolve_crv_node.radius)
 
         self.eyeball_revolve_crv_info = self._create_node(
-                NodeTypes.CURVE_INFO, 'eyeball_revolve_crv')
+                NodeType.CURVE_INFO, 'eyeball_revolve_crv')
         self.eyeball_revolve_crv.getShape().worldSpace[0].connect(
                 self.eyeball_revolve_crv_info.inputCurve)
         LOGGER.debug(f'self.aim_vector_name: {self.aim_vector_name}')

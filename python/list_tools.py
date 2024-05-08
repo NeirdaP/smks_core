@@ -175,24 +175,24 @@ def get_length(input_value) -> int:
                         f'{list, tuple, set, int},'
                         f' got: {type(input_value)}.')
 
-def plural(input_value) -> str:
+def plural(input_value, suffix='s') -> str:
     """
     Args:
         input_value: input value that could either be an iterable or an int.
+        suffix: plural suffix. Default is 's', but can sometimes be 'es'.
 
     Returns: 's' only if the input_value has a two or more length
     """
     length = get_length(input_value)
-    return 's' * (length > 1)
+    return suffix * (length > 1)
 
 
 def print_list(input_list, list_name, indent=0):
     """
     print a list using LOGGER.info and indents for clarity
     """
-    LOGGER.info(
-        f'{SPACE * indent}- {len(input_list)} {list_name}{plural(input_list)}: '
-        f'{input_list}')
+    LOGGER.info(f'{SPACE * indent}- {len(input_list)} '
+                f'{list_name}{plural(input_list)}: {input_list}')
 
 
 def string_as_list(string_input):

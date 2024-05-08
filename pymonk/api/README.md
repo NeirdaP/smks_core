@@ -18,15 +18,19 @@ There are basically 3 types of entities you can use during animation:
 ## Usecase
 
 ```python
-from smks_core.pymonk.api.picker import (set_asset_lod_from_namespace, 
-                                     switch_limb_to_ik, switch_limb_to_fk, 
-                                     reset_selected)
+from smks_core.pymonk.api.picker import (set_asset_lod_from_namespace,
+                                         reset_selected)
+from smks_core.pymonk.api._private import _switch_limb_to_ik,
+  _switch_limb_to_fk
+
 NAMESPACE = 'bernard_id1:'
 ANIMATION_CONTROLLER = f'{NAMESPACE}l_littlefinger_2_anim'
 
-switch_limb_to_ik(ANIMATION_CONTROLLER)  # snap ik from fk and set to ik Mode
+set_asset_lod_from_namespace(NAMESPACE, 2)
 
-switch_limb_to_fk(ANIMATION_CONTROLLER)  # snap fk from ik and set to fk Mode
+_switch_limb_to_ik(ANIMATION_CONTROLLER)  # snap ik from fk and set to ik Mode
+
+_switch_limb_to_fk(ANIMATION_CONTROLLER)  # snap fk from ik and set to fk Mode
 
 reset_selected()  # reset all selected transforms' attributes including custom
 ```

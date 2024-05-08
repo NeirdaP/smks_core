@@ -7,7 +7,7 @@ from smks_core.maya.attributes.lock import lock_attributes
 from smks_core.maya.axes import get_axis_from_vector
 from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
 from smks_core.maya.display import set_color
-from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.nodes import NodeType
 from smks_core.maya.rigging.create.animation_controllers import (
     create_controller, create_preset_curve, create_sys_controller)
 from smks_core.maya.rigging.create.rig_elements import (create_locator,
@@ -395,7 +395,7 @@ class AbstractBuilder(MayaLimbModelManager):
     def _create_circle_anim(self, name, *args, **kwargs):
         kwargs.update({'shape_preset': ShapePresets.CIRCLE})
         anim = self._create_anim(name, *args, **kwargs)
-        circle_node = self._create_node(NodeTypes.MAKE_NURB_CIRCLE,
+        circle_node = self._create_node(NodeType.MAKE_NURB_CIRCLE,
                                         extra_part=f'{name}_anim')
         pm.connectAttr(circle_node.outputCurve, anim.getShape().create)
         return anim, circle_node
@@ -687,7 +687,7 @@ class AbstractBuilder(MayaLimbModelManager):
         ind = Indent(0)
         core_name = self.label
         side = self.name_args.get('side')
-        name = self.naming_convention.get_name(core_name, NodeTypes.SET,
+        name = self.naming_convention.get_name(core_name, NodeType.SET,
                                                side=side, extra_part=attr_name)
         anims = self.get_elements(attr_name)
         anim_set = pm.sets(anims, n=name)
@@ -698,7 +698,7 @@ class AbstractBuilder(MayaLimbModelManager):
         group_name = self.naming_convention.get_name(core_name=name,
                                                      item_type='group',
                                                      extra_part=None)
-        protected_grp = pm.createNode(NodeTypes.TRANSFORM, n=group_name,
+        protected_grp = pm.createNode(NodeType.TRANSFORM, n=group_name,
                                       parent=parent)
         self.root.connect_multi_element(protected_grp, Ae.PROTECTED_ELEMENTS)
         if lock:
@@ -1117,7 +1117,7 @@ class AbstractBuilder(MayaLimbModelManager):
         offset = [a * offset_value for a in local_axis]
         pm.move(*offset, item, objectSpace=True, relative=True)
         if offset_blend_attr:
-            blend_md = self._create_node(NodeTypes.MULTIPLY_DIVIDE,
+            blend_md = self._create_node(NodeType.MULTIPLY_DIVIDE,
                                          extra_part=f'{item}_offset_blend')
             blend_md.input1.set(offset)
             pm.connectAttr(offset_blend_attr, blend_md.input2X)
@@ -1209,7 +1209,7 @@ class AbstractBuilder(MayaLimbModelManager):
         return system_grp_attr
 
     def _remap_attr(self, input_attr, in_min, in_max, out_min, out_max):
-        rv = self._create_node(NodeTypes.REMAP_VALUE)
+        rv = self._create_node(NodeType.REMAP_VALUE)
         input_attr.connect(rv.inputValue)
         rv.inputMin.set(in_min)
         rv.inputMax.set(in_max)

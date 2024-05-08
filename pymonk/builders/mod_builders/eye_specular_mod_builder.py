@@ -4,7 +4,7 @@ from smks_core.exceptions import AttributeNameError
 from smks_core.logging import LOGGER
 from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.convert_geometries import convert_nurbs_to_poly
-from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.nodes import NodeType
 from smks_core.maya.shapes import MayaShapes
 
 from smks_core.pymonk.builders.mod_builders._abstract_eye_mod_builder import (
@@ -45,13 +45,13 @@ class EyeSpecularModBuilder(_AbstractEyeModBuilder):
             self.model.specular_depth_ratio)
 
         specular_depth_ratio_mdl = self._create_node(
-                NodeTypes.MULT_DOUBLE_LINEAR, extra_part='depth_ratio')
+                NodeType.MULT_DOUBLE_LINEAR, extra_part='depth_ratio')
         self.system_grp.eye_radius.connect(specular_depth_ratio_mdl.input1)
         self.system_grp.specular_depth_ratio.connect(
                 specular_depth_ratio_mdl.input2)
         specular_depth_ratio_mdl.output.connect(self.system_grp.specular_depth)
 
-        specular_depth_mdl = self._create_node(NodeTypes.MULT_DOUBLE_LINEAR,
+        specular_depth_mdl = self._create_node(NodeType.MULT_DOUBLE_LINEAR,
                                                extra_part='depth')
         self.system_grp.specular_depth.connect(specular_depth_mdl.input1)
         specular_depth_mdl.input2.set(0.1)
@@ -79,7 +79,7 @@ class EyeSpecularModBuilder(_AbstractEyeModBuilder):
                        crv_from_surf.inputSurface)
         arc_length_transform = self._create_null('system_radius',
                                                  parent=self.system_grp)
-        arc_length = self._create_node(NodeTypes.ARC_LENGTH_DIMENSION,
+        arc_length = self._create_node(NodeType.ARC_LENGTH_DIMENSION,
                                        'system_radius',
                                        parent=arc_length_transform)
         arc_length.uParamValue.set(self.default_eyeball_sections * .5)

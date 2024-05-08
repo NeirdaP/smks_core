@@ -11,7 +11,7 @@ from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 
 from smks_core.pymonk.exceptions import MissingGuideParentError
-from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.nodes import NodeType
 
 
 class EyeGuideBuilder(_BaseGuideBuilder):
@@ -57,7 +57,7 @@ class EyeGuideBuilder(_BaseGuideBuilder):
         guide and connect the distance in the eye_radius attribute
         """
         LOGGER.info(f'Guiding {self.model} radius...')
-        dist_between_node = self._create_node(NodeTypes.DISTANCE_BETWEEN,
+        dist_between_node = self._create_node(NodeType.DISTANCE_BETWEEN,
                                               extra_part='',
                                               pymonk_type=Ae.GUIDE_SYSTEM_NODES)
         for i, guide in enumerate([self.base_guide, self.tip_guide]):

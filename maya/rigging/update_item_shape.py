@@ -5,7 +5,7 @@ import pymel.core as pm
 from smks_core.maya.decorators import undoable
 from smks_core.maya.display import set_color_index
 from smks_core.maya.naming import check_homonyms
-from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.nodes import NodeType
 from smks_core.maya.selection import get_selected_items, select_items
 from smks_core.maya.shapes import (get_shape_atomic_components,
                                    scale_shapes, get_shapes, )
@@ -120,7 +120,7 @@ def add_shape_to_item(item, ref_shape_item, replace_shape=False,
 
     # store line width ---------------------------------------------------
     line_widths = [shape.lineWidth.get() for shape in
-                   ref_shape_item.getShapes(type=NodeTypes.NURBS_CURVE)]
+                   ref_shape_item.getShapes(type=NodeType.NURBS_CURVE)]
 
     # Create ref_shapes ---------------------------------------------------
 

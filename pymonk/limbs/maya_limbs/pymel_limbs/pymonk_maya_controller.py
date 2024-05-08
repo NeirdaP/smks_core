@@ -3,7 +3,7 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, Indent
 from smks_core.maya.rigging_controller import (
     MayaRiggingController)
-from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.nodes import NodeType
 
 from smks_core.maya.display import get_rgb_code_from_index
 
@@ -78,7 +78,7 @@ class PymonkMayaController(MayaRiggingController):
     @property
     def anim_controllers(self, recursive=True):
         transforms_ending_with_anim = pm.ls('*_anim',
-                                            type=NodeTypes.TRANSFORM,
+                                            type=NodeType.TRANSFORM,
                                             recursive=recursive)
         LOGGER.info(f'Found {len(transforms_ending_with_anim)} '
                     f'transforms_ending_with_anim.')

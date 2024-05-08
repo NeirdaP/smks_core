@@ -7,7 +7,7 @@ from smks_core.maya.decorators import undoable
 from smks_core.maya.naming_conventions import DEFAULT_WHEEL_BLEND_ATTR_NAME
 
 from smks_core.maya.attributes.add import add_attr
-from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.nodes import NodeType
 
 
 def _rig_wheel(radius_value, translate_input, rotation_attr, blend_controller,
@@ -41,19 +41,19 @@ def _rig_wheel(radius_value, translate_input, rotation_attr, blend_controller,
                                               f' got: {blend_attr_name}.')
 
     nice_name = str(rotation_attr).replace('.', '_')
-    perimeter_mult = pm.createNode(NodeTypes.MULT_DOUBLE_LINEAR,
+    perimeter_mult = pm.createNode(NodeType.MULT_DOUBLE_LINEAR,
                                    name=f'{nice_name}_perimeter_mult')
 
     # Calculate the amount of turns to apply with a multiplyDivide node
-    turns_md = pm.createNode(NodeTypes.MULTIPLY_DIVIDE,
+    turns_md = pm.createNode(NodeType.MULTIPLY_DIVIDE,
                              name=f'{nice_name}_turns_md')
 
     # Add a blending mult node
-    rotation_mult = pm.createNode(NodeTypes.MULT_DOUBLE_LINEAR,
+    rotation_mult = pm.createNode(NodeType.MULT_DOUBLE_LINEAR,
                                   name=f'{nice_name}_rotation_mult')
 
     # Add a blending mult node
-    blend_mult = pm.createNode(NodeTypes.MULT_DOUBLE_LINEAR,
+    blend_mult = pm.createNode(NodeType.MULT_DOUBLE_LINEAR,
                                name=f'{nice_name}_blend_mult')
 
     LOGGER.debug(f'blend_controller: {blend_controller}')

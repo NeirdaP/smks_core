@@ -1,7 +1,7 @@
 import pymel.core as pm
 
 from smks_core.maya.display import set_color
-from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.nodes import NodeType
 
 from smks_core.maya.rigging.config import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
                                            DEFAULT_TRANSFORM_TYPE,
@@ -70,7 +70,7 @@ def create_shape(shape_type, transform, shape_preset=DEFAULT_CONTROLLER,
     if 'nurbs' in shape_type and not shape_preset:
         raise ValueError(f"A shape preset is mandatory with '{shape_type}' "
                              f"shape type.")
-    if shape_type == NodeTypes.NURBS_CURVE:
+    if shape_type == NodeType.NURBS_CURVE:
         shape_dicts = get_shape_dicts(shape_preset)
         if not shape_dicts:
             raise NameError(f'No shape_dict were found from shape_preset name:'
@@ -87,7 +87,7 @@ def create_shape(shape_type, transform, shape_preset=DEFAULT_CONTROLLER,
         new_shape = pm.createNode(shape_type, p=transform, name=shape_name)
         new_shapes.append(new_shape)
 
-    if shape_type == NodeTypes.NURBS_SURFACE:
+    if shape_type == NodeType.NURBS_SURFACE:
         create_surface_shape(shape=new_shape, shape_preset=shape_preset,
                              scale=scale)
     return new_shapes

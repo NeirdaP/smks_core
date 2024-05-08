@@ -6,7 +6,7 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 
 from smks_core.maya.naming_conventions.rigging_node_types import RiggingNodeTypes
-from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.nodes import NodeType
 from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.display import get_rgb_code_from_name
 from smks_core.maya.display import set_color
@@ -632,7 +632,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
         LOGGER.debug(f'curve_transform {curve_transform}')
         LOGGER.debug(f'curve_shape {curve_shape}')
         arc_length = self._create_node(
-            NodeTypes.ARC_LENGTH_DIMENSION, extra_part=f'{i}',
+            NodeType.ARC_LENGTH_DIMENSION, extra_part=f'{i}',
             parent=curve_transform,
             pymonk_type=Ae.GUIDE_SYSTEM_NODES)
         arc_length.uParamValue.set(i)
@@ -672,13 +672,13 @@ class _AbstractGuideBuilder(AbstractBuilder):
             for i, arc_length_node in enumerate(arc_length_nodes[:-1]):
                 extra_part = f'length{i}'
                 md = self._create_node(
-                    NodeTypes.MULTIPLY_DIVIDE, extra_part=extra_part,
+                    NodeType.MULTIPLY_DIVIDE, extra_part=extra_part,
                     pymonk_type=Ae.GUIDE_SYSTEM_NODES)
                 md.operation.set(2)
                 guide = guides[i + 1]
                 length_ratio_attr = add_attr(guide, 'double', ln='length_ratio')
                 mdl = self._create_node(
-                    NodeTypes.MULT_DOUBLE_LINEAR, extra_part=extra_part,
+                    NodeType.MULT_DOUBLE_LINEAR, extra_part=extra_part,
                     pymonk_type=Ae.GUIDE_SYSTEM_NODES)
                 pm.connectAttr(arc_length_node.arcLength, md.input1X)
                 pm.connectAttr(total_length.arcLength, md.input2X)
@@ -737,11 +737,11 @@ class _AbstractGuideBuilder(AbstractBuilder):
             n=plane_name, p=plane_points)
         poly_plane = pm.PyNode(poly_plane)
         poly_create_node = pm.PyNode(poly_create_node)
-        poly_shape = poly_plane.getShape(type=NodeTypes.MESH)
+        poly_shape = poly_plane.getShape(type=NodeType.MESH)
         if vertices == 3:
             for i, guide in enumerate([self.base_guide, self.tip_guide,
                                        self.up_guide]):
-                locator_shape = guide.getShape(type=NodeTypes.LOCATOR)
+                locator_shape = guide.getShape(type=NodeType.LOCATOR)
                 pm.connectAttr(locator_shape.worldPosition[0],
                                poly_shape.pnts[i])
         elif vertices == 4:
@@ -752,7 +752,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
             for i, factors in enumerate(settings):
                 if i == 0:
                     locator_shape = self.up_guide.getShape(
-                        type=NodeTypes.LOCATOR)
+                        type=NodeType.LOCATOR)
                     pm.connectAttr(locator_shape.worldPosition[0],
                                    poly_shape.pnts[i])
                 else:
@@ -766,7 +766,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
                     square_locator_shape = square_locator.getShape()
                     pm.connectAttr(square_locator_shape.worldPosition[0],
                                    poly_shape.pnts[i])
-                    md_type = NodeTypes.MULTIPLY_DIVIDE
+                    md_type = NodeType.MULTIPLY_DIVIDE
                     square_md = pm.createNode(
                         md_type, n=self.naming_convention.get_name(
                             core_name=self.label,

@@ -2,7 +2,7 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 
-from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.nodes import NodeType
 
 from smks_core.pymonk.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
@@ -119,7 +119,7 @@ class MetacarpalFkRigBuilder(FkRigBuilder):
         spread_attr = pm.Attribute(f'{fingers_anim_null}.{Ae.SPREAD}')
 
         # Multiply Spread by spread factor (little finger has a -1 factor)
-        spread_mdl = self._create_node(NodeTypes.MULT_DOUBLE_LINEAR,
+        spread_mdl = self._create_node(NodeType.MULT_DOUBLE_LINEAR,
                                        extra_part=Ae.SPREAD)
         pm.connectAttr(spread_attr, spread_mdl.input1)
         pm.connectAttr(self.spread_factor_attr, spread_mdl.input2)
@@ -157,7 +157,7 @@ class MetacarpalFkRigBuilder(FkRigBuilder):
         cup_attr = pm.Attribute(f'{fingers_anim_null}.{Ae.CUP}')
 
         # Multiply Spread by spread factor (little finger has a -1 factor)
-        cup_mdl = self._create_node(NodeTypes.MULT_DOUBLE_LINEAR,
+        cup_mdl = self._create_node(NodeType.MULT_DOUBLE_LINEAR,
                                     extra_part=Ae.CUP)
         pm.connectAttr(cup_attr, cup_mdl.input1)
         pm.connectAttr(self.cup_factor_attr, cup_mdl.input2)
@@ -235,7 +235,7 @@ class MetacarpalFkRigBuilder(FkRigBuilder):
     def _get_normalized_curl_attr(
             self, i, curl_attr, curl_min_attr, curl_max_attr):
         # Remap Value
-        rv = self._create_node(NodeTypes.REMAP_VALUE,
+        rv = self._create_node(NodeType.REMAP_VALUE,
                                extra_part=f'{i}_{Ae.CURL}')
         pm.connectAttr(curl_attr, rv.inputValue)
         rv.inputMin.set(Ae.CURL.min_value)

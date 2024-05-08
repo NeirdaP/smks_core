@@ -5,7 +5,7 @@ from smks_core.maya.axes import AXES
 
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 
-from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.nodes import NodeType
 
 from smks_core.maya.rigging.config import (DEFAULT_SCALE, DEFAULT_GUIDE_RADIUS,
                                            DEFAULT_AIM_AXIS,
@@ -252,7 +252,7 @@ def create_add_double_linear(core_name, side=None,
     :return: new addDoubleLinear node pymel instance
     :rtype: pm.AddDoubleLinear
     """
-    item_type = NodeTypes.ADD_DOUBLE_LINEAR
+    item_type = NodeType.ADD_DOUBLE_LINEAR
     name = naming_convention.get_name(core_name=core_name, item_type=item_type,
                                       side=side)
     new_node = dg_node(item_type, name=name)

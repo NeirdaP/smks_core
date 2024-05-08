@@ -2,7 +2,7 @@ import pymel.core as pm
 
 from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.convert_geometries import convert_nurbs_to_poly
-from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.nodes import NodeType
 from smks_core.maya.shapes import MayaShapes
 from smks_core.pymonk.builders.mod_builders._abstract_eye_mod_builder import (
     _AbstractEyeModBuilder)
@@ -35,7 +35,7 @@ class EyePupilModBuilder(_AbstractEyeModBuilder):
         pupil_revolve_surf_node = revolve_nodes[1]
 
         # Reverse Surface
-        reverse_surf = self._create_node(NodeTypes.REVERSE_SURFACE)
+        reverse_surf = self._create_node(NodeType.REVERSE_SURFACE)
         pupil_revolve_surf_node.outputSurface.connect(
                 reverse_surf.inputSurface)
         surf_shape = self.pupil_revolve_surf.getShape()
@@ -63,7 +63,7 @@ class EyePupilModBuilder(_AbstractEyeModBuilder):
 
         # Revolve Curve Set Range
         self.pupil_revolve_crv_set_range = self._create_node(
-                NodeTypes.SET_RANGE, 'revolve_crv')
+                NodeType.SET_RANGE, 'revolve_crv')
 
         # negate_mdl = self._create_node(
         #     'pupil_revolve_crv_negate', node_type='multDoubleLinear')
@@ -117,7 +117,7 @@ class EyePupilModBuilder(_AbstractEyeModBuilder):
 
         # Revolve Surf Set Range
         self.pupil_revolve_surf_set_range = self._create_node(
-            NodeTypes.SET_RANGE, 'revolve_surf')
+            NodeType.SET_RANGE, 'revolve_surf')
 
         # Pupil Height (Z channel)
         self.system_grp.pupil_height.connect(

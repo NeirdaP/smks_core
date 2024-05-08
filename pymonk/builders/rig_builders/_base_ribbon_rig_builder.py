@@ -4,7 +4,7 @@ from smks_core.logging import LOGGER, Indent
 from smks_core.pymonk.builders.rig_builders._abstract_nurbs_rig_builder \
     import _AbstractNurbsRigBuilder
 from smks_core.maya.rigging.ribbon_tools import attach_ribbon
-from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.nodes import NodeType
 
 from smks_core.maya.deformers.skin_clusters.tools import (copy_skin,
                                                           prune_skin_weights)
@@ -103,7 +103,7 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         Create a loft surface
         """
         name = self.naming_convention.get_name(self.name_args.get('core_name'),
-                                               NodeTypes.LOFT,
+                                               NodeType.LOFT,
                                                side=self.name_args.get('side'))
         self.ribbon_geometry, loft_node = pm.loft(self.curves, degree=1,
                                                   autoReverse=False, name=name)
@@ -184,7 +184,7 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
     def _get_length_curve_from_ribbon_geometry(self):
         ind = Indent(0)
         curve_from_surf_node = self._create_node(
-            NodeTypes.CURVE_FROM_SURFACE_ISO)
+            NodeType.CURVE_FROM_SURFACE_ISO)
         LOGGER.debug(f'{ind.nt(1)}curve_from_surf_node: {curve_from_surf_node}')
         pm.connectAttr(self.ribbon_geometry.getShape().worldSpace[0],
                        curve_from_surf_node.inputSurface)

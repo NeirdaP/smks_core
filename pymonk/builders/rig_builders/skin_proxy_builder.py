@@ -1,7 +1,7 @@
 import pymel.core as pm
 from smks_core.logging import LOGGER, Indent
 from smks_core.maya.decorators import undoable
-from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.nodes import NodeType
 from smks_core.pymonk.builders.rig_builders._abstract_rig_builder import (
     _AbstractRigBuilder)
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
@@ -214,9 +214,9 @@ class SkinProxyBuilder(_AbstractRigBuilder):
         self.connect_multi_element(self.skin_proxy, Ae.SYSTEM_NODES)
         LOGGER.debug(f'{ind.nt(2)}nodes: {nodes}')
         for node in nodes:
-            if pm.objectType(node) == NodeTypes.LOFT:
+            if pm.objectType(node) == NodeType.LOFT:
                 connections = pm.listConnections(
-                        node.outputSurface, type=NodeTypes.NURBS_TESSELATE)
+                        node.outputSurface, type=NodeType.NURBS_TESSELATE)
                 for nurbs_tessellate in connections:
                     pm.setAttr(f'{nurbs_tessellate}.format', 3)
         pm.parent(self.skin_proxy, self.skin_proxy_system_grp)

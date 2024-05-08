@@ -68,7 +68,8 @@ def _mass_skin_action(items: list, action: str,
 
         try:
             skin_function(item, file_path, **kwargs)
-            report.add_success(item, file_path)
+            success_message = (item, file_path)
+            report.add_success(success_message)
         except (NameError, FileNotFoundError, IndexError,
                 MissingInfluencesError, FileExtensionError, Exception) as e:
             LOGGER.error(str(e))

@@ -16,7 +16,7 @@ from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.pymonk.builders.rig_builders.ik_rig_builder import (
     IkRigBuilder)
-from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.nodes import NodeType
 
 
 class SoleRigBuilder(IkRigBuilder):
@@ -493,7 +493,7 @@ class SoleRigBuilder(IkRigBuilder):
     def _create_and_connect_set_range(self, name, old_range, new_range, attr):
         old_min, old_max = old_range
         new_min, new_max = new_range
-        set_range = self._create_node(NodeTypes.SET_RANGE, extra_part=name)
+        set_range = self._create_node(NodeType.SET_RANGE, extra_part=name)
         set_range.oldMinX.set(old_min)
         set_range.oldMaxX.set(old_max)
         set_range.minX.set(new_min)
@@ -518,7 +518,7 @@ class SoleRigBuilder(IkRigBuilder):
         LOGGER.debug(f'positive: {positive}')
         LOGGER.debug(f'target: {target}')
         sign = 'posi' if positive else 'nega'
-        condition = self._create_node(NodeTypes.CONDITION,
+        condition = self._create_node(NodeType.CONDITION,
                                       extra_part=f'{attr_name}_{sign}tive')
         pm.connectAttr(input_angle_attr, condition.firstTerm)
         condition.secondTerm.set(0)
@@ -541,7 +541,7 @@ class SoleRigBuilder(IkRigBuilder):
         attr_name = input_attr.attrName()
         LOGGER.debug(f'positive: {positive}')
         sign = 'posi' if positive else 'nega'
-        condition = self._create_node(NodeTypes.CONDITION,
+        condition = self._create_node(NodeType.CONDITION,
                                       extra_part=f'{attr_name}_{sign}tive')
         pm.connectAttr(input_attr, condition.firstTerm)
         condition.secondTerm.set(0)
@@ -612,7 +612,7 @@ class SoleRigBuilder(IkRigBuilder):
         :return: -1 * break angle
         :rtype: pm.Attribute
         """
-        mdl = self._create_node(NodeTypes.MULT_DOUBLE_LINEAR,
+        mdl = self._create_node(NodeType.MULT_DOUBLE_LINEAR,
                                 extra_part='negate_break_angle')
         mdl.input1.set(-1)
         pm.connectAttr(self.roll_break_angle_attr, mdl.input2)
@@ -624,7 +624,7 @@ class SoleRigBuilder(IkRigBuilder):
         :rtype: pm.Attribute
         """
         attr_name = input_attr.attrName()
-        mdl = self._create_node(NodeTypes.MULT_DOUBLE_LINEAR,
+        mdl = self._create_node(NodeType.MULT_DOUBLE_LINEAR,
                                 extra_part=f'negated_{attr_name}')
         mdl.input1.set(-1)
         pm.connectAttr(input_attr, mdl.input2)
@@ -635,7 +635,7 @@ class SoleRigBuilder(IkRigBuilder):
         self.roll_offset_attr to an addDoubleLinear node to get the sum of
         them, then connects the output value to the self.roll_attr"""
 
-        add = self._create_node(NodeTypes.ADD_DOUBLE_LINEAR,
+        add = self._create_node(NodeType.ADD_DOUBLE_LINEAR,
                                 extra_part='foot_roll_compute')
         pm.connectAttr(self.roll_anim_attr, add.input1)
         pm.connectAttr(self.roll_offset_attr, add.input2)
@@ -643,7 +643,7 @@ class SoleRigBuilder(IkRigBuilder):
 
     def _get_roll_minus_break_angle_attr(self):
         negate_break_angle_attr = self._get_negate_break_angle_attr()
-        add = self._create_node(NodeTypes.ADD_DOUBLE_LINEAR,
+        add = self._create_node(NodeType.ADD_DOUBLE_LINEAR,
                                 extra_part='foot_roll_minus_break_angle')
         pm.connectAttr(self.roll_attr, add.input1)
         pm.connectAttr(negate_break_angle_attr, add.input2)
@@ -653,7 +653,7 @@ class SoleRigBuilder(IkRigBuilder):
         roll_attr = self.roll_attr
         roll_break_angle_attr = self.roll_break_angle_attr
         roll_break_decrease_limit_attr = self.roll_break_decrease_limit_attr
-        remap = self._create_node(NodeTypes.REMAP_VALUE,
+        remap = self._create_node(NodeType.REMAP_VALUE,
                                   extra_part='roll_break_decrease')
         pm.connectAttr(roll_attr, remap.inputValue)
         pm.connectAttr(roll_break_angle_attr, remap.inputMin)
@@ -670,7 +670,7 @@ class SoleRigBuilder(IkRigBuilder):
         degrees, as roll progressively goes over the break angle value.
         :rtype: pm.Attribute
         """
-        cnd = self._create_node(NodeTypes.CONDITION,
+        cnd = self._create_node(NodeType.CONDITION,
                                 extra_part='toes_break_angle')
         cnd.operation.set(4)  # set to Less Than
         pm.connectAttr(self.roll_attr, cnd.firstTerm)
@@ -686,7 +686,7 @@ class SoleRigBuilder(IkRigBuilder):
         :return: foot tip rotation value based on foot roll and break angle.
         :rtype: pm.Attribute
         """
-        cnd = self._create_node(NodeTypes.CONDITION,
+        cnd = self._create_node(NodeType.CONDITION,
                                 extra_part='tip_break_angle')
         cnd.operation.set(2)  # set to Greater Than
         pm.connectAttr(self.roll_attr, cnd.firstTerm)

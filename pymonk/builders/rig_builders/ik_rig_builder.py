@@ -15,7 +15,7 @@ from smks_core.maya.attributes.add import add_separator, add_attr
 from smks_core.maya.attributes.duplicate import duplicate_attribute
 from smks_core.maya.axes import get_axis_from_vector
 from smks_core.maya.axes import AXES
-from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.nodes import NodeType
 from smks_core.maya.xforms import get_distance_between_items
 
 from smks_core.maya.rigging.smart_create import get_matrix_from_position
@@ -535,7 +535,7 @@ class IkRigBuilder(_BaseRigBuilder):
         :rtype: pm.Attribute
         """
 
-        mult = self._create_node(NodeTypes.MULT_DOUBLE_LINEAR,
+        mult = self._create_node(NodeType.MULT_DOUBLE_LINEAR,
                                  extra_part=extra_part)
         length_value = get_distance_between_items(start_item, end_item)
         mult.input1.set(length_value)
@@ -551,7 +551,7 @@ class IkRigBuilder(_BaseRigBuilder):
         stretch_mode)
         :rtype: pm.Attribute
         """
-        cnd = self._create_node(NodeTypes.CONDITION, extra_part='flex_stretch')
+        cnd = self._create_node(NodeType.CONDITION, extra_part='flex_stretch')
         pm.connectAttr(stretch_ratio_attr, cnd.firstTerm)
         cnd.secondTerm.set(1.0)
         cnd.operation.set(3)
@@ -569,7 +569,7 @@ class IkRigBuilder(_BaseRigBuilder):
         :return: blended attribute
         :rtype: pm.Attribute
         """
-        blend = self._create_node(NodeTypes.BLEND_COLORS,
+        blend = self._create_node(NodeType.BLEND_COLORS,
                                   extra_part='flex_stretch')
         self.connect_attr(self.stretch_amount_attr, blend.blender)
         pm.connectAttr(flex_stretch_attr, blend.color1R)
@@ -590,7 +590,7 @@ class IkRigBuilder(_BaseRigBuilder):
         :return: blended pin attributes
         :rtype: (pm.Attribute, pm.Attribute)
         """
-        blend = self._create_node(NodeTypes.BLEND_COLORS, extra_part='pin')
+        blend = self._create_node(NodeType.BLEND_COLORS, extra_part='pin')
         pm.connectAttr(self.pin_amount_attr, blend.blender)
         pm.connectAttr(pin_ratio_attrs[0], blend.color1R)
         pm.connectAttr(pin_ratio_attrs[1], blend.color1G)
@@ -608,7 +608,7 @@ class IkRigBuilder(_BaseRigBuilder):
         :raises:
             IndexError: if if is not in (1, 2)
         """
-        add = self._create_node(NodeTypes.ADD_DOUBLE_LINEAR,
+        add = self._create_node(NodeType.ADD_DOUBLE_LINEAR,
                                 extra_part=f'length{extra_part}_offset')
         pm.connectAttr(length_offset_attr, add.input1)
         add.input2.set(1.0)
@@ -628,7 +628,7 @@ class IkRigBuilder(_BaseRigBuilder):
         :return: blended_pin_attr * length_offset_attr.
         :rtype: pm.Attribute
         """
-        mdl = self._create_node(NodeTypes.MULT_DOUBLE_LINEAR,
+        mdl = self._create_node(NodeType.MULT_DOUBLE_LINEAR,
                                 extra_part=f'length{extra_part}_offset')
         pm.connectAttr(blended_pin_attr, mdl.input1)
         pm.connectAttr(length_offset_attr, mdl.input2)
@@ -689,7 +689,7 @@ class IkRigBuilder(_BaseRigBuilder):
         """
         # get sqrt
         sqrt_extra_part = self._get_extra_part('sqrt', i)
-        sqrt_md = self._create_node(NodeTypes.MULTIPLY_DIVIDE,
+        sqrt_md = self._create_node(NodeType.MULTIPLY_DIVIDE,
                                     extra_part=sqrt_extra_part)
         sqrt_md.operation.set(3)  # set to power
         pm.connectAttr(stretch_ratio_attr, sqrt_md.input1X)
@@ -697,7 +697,7 @@ class IkRigBuilder(_BaseRigBuilder):
 
         # get inverse
         inv_extra_part = self._get_extra_part('inv', i)
-        inv_md = self._create_node(NodeTypes.MULTIPLY_DIVIDE,
+        inv_md = self._create_node(NodeType.MULTIPLY_DIVIDE,
                                    extra_part=inv_extra_part)
         inv_md.operation.set(2)  # set to divide
         inv_md.input1X.set(1)  # 1/x for inverse
@@ -717,7 +717,7 @@ class IkRigBuilder(_BaseRigBuilder):
         :return: sum attribute of length_attr1 + length_attr2
         :rtype: pm.Attribute
         """
-        adl = self._create_node(NodeTypes.ADD_DOUBLE_LINEAR,
+        adl = self._create_node(NodeType.ADD_DOUBLE_LINEAR,
                                 extra_part='total_length')
         pm.connectAttr(length_attr1, adl.input1)
         pm.connectAttr(length_attr2, adl.input2)
@@ -735,7 +735,7 @@ class IkRigBuilder(_BaseRigBuilder):
         assert length and type(length) is float, ('Expected a strictly '
                                                   'positive float length, '
                                                   f'got: {length}.')
-        adl = self._create_node(NodeTypes.ADD_DOUBLE_LINEAR,
+        adl = self._create_node(NodeType.ADD_DOUBLE_LINEAR,
                                 extra_part='total_length')
         adl.input1.set(length)
         adl.input2.set(1.0)

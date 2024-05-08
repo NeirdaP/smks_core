@@ -1,7 +1,7 @@
 import pymel.core as pm
 
 from smks_core.maya.convert_geometries import convert_nurbs_to_poly
-from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.nodes import NodeType
 from smks_core.maya.shapes import MayaShapes
 
 from smks_core.pymonk.builders.eye._deprecated_builders._eye_parts_builder\
@@ -204,7 +204,7 @@ class DeprecatedIrisBuilder(_EyePartsBuilder):
 
     def _connect_iris_fade_attribute(self):
         iris_fade_system_grp_attr = self._add_clone_attrs(self.model.iris_fade)
-        iris_fade_mdl = self._create_node(NodeTypes.MULT_DOUBLE_LINEAR,
+        iris_fade_mdl = self._create_node(NodeType.MULT_DOUBLE_LINEAR,
                                           'iris_fade')
         pm.connectAttr(self.system_grp.iris_fade, iris_fade_mdl.input1)
         iris_fade_mdl.input2.set(0.1)

@@ -1,6 +1,6 @@
 
 
-class NodeTypes:
+class NodeType:
     # Transforms
     TRANSFORM = 'transform'
     JOINT = 'joint'

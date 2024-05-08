@@ -5,7 +5,7 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.rigging.display import AnimTypes, MAYA_RGB_COLORS
 
-from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.nodes import NodeType
 from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.axes import AXES
 
@@ -404,7 +404,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         LOGGER.info(f'aim_sign: {aim_sign}')
         final_sign = sign * aim_sign
         label = self.segment_labels[end]
-        mdl = self._create_node(NodeTypes.MULT_DOUBLE_LINEAR,
+        mdl = self._create_node(NodeType.MULT_DOUBLE_LINEAR,
                                 extra_part=f'{label}_tangent')
         if isinstance(length, pm.Attribute):
             pm.connectAttr(length, mdl.input1)
@@ -488,7 +488,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                                          f'{length_curve} of type: ' \
                                          f'{type(length_curve)}'
 
-        curve_info_node = self._create_node(NodeTypes.CURVE_INFO)
+        curve_info_node = self._create_node(NodeType.CURVE_INFO)
 
         pm.connectAttr(length_curve, curve_info_node.inputCurve)
 
@@ -538,7 +538,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         if connections:
             for i, connection in enumerate(connections):
                 name = f'{joint}{i + 1}_scale{axis}_mass_comp'
-                mult = self._create_node(NodeTypes.MULT_DOUBLE_LINEAR,
+                mult = self._create_node(NodeType.MULT_DOUBLE_LINEAR,
                                          extra_part=name)
                 pm.connectAttr(connection, mult.input1)
                 pm.connectAttr(mult.output, destination, force=True)

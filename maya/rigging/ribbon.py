@@ -6,7 +6,7 @@ from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.axes import get_axis_from_vector
 from smks_core.maya.decorators import undoable
-from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.nodes import NodeType
 
 from smks_core.maya.rigging.create.animation_controllers import (
     create_controller)
@@ -305,7 +305,7 @@ class Ribbon(object):
                 if connections:
                     for connection in connections:
                         mult = pm.createNode(
-                                NodeTypes.MULT_DOUBLE_LINEAR,
+                                NodeType.MULT_DOUBLE_LINEAR,
                                 name=f'{self.base_name}_mass_comp_mult')
                         # pm.connectAttr(connection, f'{mult}.input1')
                         connection.connect(mult.input1)

@@ -4,7 +4,7 @@ from smks_core.logging import LOGGER
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.maya.axes import AXES
-from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.nodes import NodeType
 from smks_core.maya.xforms import (update_matrix_position, IDENTITY,
                                    get_distance_between_items, )
 
@@ -371,7 +371,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         #                                        extra_part='half_roundness')
         # pm.connectAttr(self.roundness_attr, half_roundness_mdl.input1)
         # half_roundness_mdl.input2.set(0.5)
-        half_roundness_rv = self._create_node(NodeTypes.REMAP_VALUE,
+        half_roundness_rv = self._create_node(NodeType.REMAP_VALUE,
                                               extra_part='half_roundness')
         pm.connectAttr(self.roundness_attr, half_roundness_rv.inputValue)
         half_roundness_rv.inputMin.set(0)
@@ -663,7 +663,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         core_name = self.name_args.get('core_name')
         side = self.name_args.get('side')
         name = self.naming_convention.get_name(core_name=core_name,
-                                               item_type=NodeTypes.IK_HANDLE,
+                                               item_type=NodeType.IK_HANDLE,
                                                side=side,
                                                extra_part='')
         ik_handle, effector = pm.ikHandle(sj=ik_joints[0], ee=ik_joints[-1],
@@ -784,7 +784,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                                                         radii,
                                                         parent=start_joint)
 
-        name = self._get_name(NodeTypes.SKIN_CLUSTER, 'bend_crv')
+        name = self._get_name(NodeType.SKIN_CLUSTER, 'bend_crv')
         skin_cluster = pm.skinCluster(leader_curve, leader_joints, tsb=True,
                                       bindMethod=0, maximumInfluences=1,
                                       obeyMaxInfluences=True, n=name)
@@ -835,7 +835,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         start_dm = self._get_decompose_matrix_node(start_xform)
         end_dm = self._get_decompose_matrix_node(end_xform)
 
-        node_type = NodeTypes.DISTANCE_BETWEEN
+        node_type = NodeType.DISTANCE_BETWEEN
         magnitude_db = self._create_node(item_type=node_type,
                                          extra_part=extra_part)
         pm.connectAttr(start_dm.outputTranslate, magnitude_db.point1)
@@ -861,11 +861,11 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             transforms[1], transforms[2], extra_part='length2')
 
         total_length_add = self._create_node(
-            item_type=NodeTypes.ADD_DOUBLE_LINEAR, extra_part='total_length')
+            item_type=NodeType.ADD_DOUBLE_LINEAR, extra_part='total_length')
         pm.connectAttr(length1_attr, total_length_add.input1)
         pm.connectAttr(length2_attr, total_length_add.input2)
 
-        tension_md = self._create_node(item_type=NodeTypes.MULTIPLY_DIVIDE,
+        tension_md = self._create_node(item_type=NodeType.MULTIPLY_DIVIDE,
                                        extra_part='tension')
         tension_md.operation.set(2)
         pm.connectAttr(total_length_attr, tension_md.input1X)

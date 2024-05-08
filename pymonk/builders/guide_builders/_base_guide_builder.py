@@ -4,7 +4,7 @@ from smks_core.logging import LOGGER
 
 from smks_core.maya.axes import show_local_axes
 from smks_core.maya.display import set_color
-from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.nodes import NodeType
 from smks_core.maya.rigging.create.rig_elements import create_guide_lock
 from smks_core.maya.rigging.curve_tools import add_shape_scale_factor_attribute
 
@@ -140,7 +140,7 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
             for j, shape in enumerate(shapes):
                 if self.shape_preset == ShapePresets.CIRCLE:
                     make_circle_node = self._create_node(
-                        NodeTypes.MAKE_NURB_CIRCLE,
+                        NodeType.MAKE_NURB_CIRCLE,
                         extra_part=f'{i + 1}_jntSha{j}',
                         pymonk_type=Ae.GUIDE_SYSTEM_NODES)
                     pm.connectAttr(make_circle_node.outputCurve, shape.create)

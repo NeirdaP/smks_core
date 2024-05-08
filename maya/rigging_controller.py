@@ -1,13 +1,13 @@
 import pymel.core as pm
 
-from smks_core.exceptions import NoSkinClusterError
+from smks_core.exceptions import NoSkinClusterError, NoAllSkinSetMembersError
 
 from smks_core.logging import LOGGER
 
 from smks_core.maya.animation.helpers import mirror_items_attrs
 from smks_core.maya.decorators import undoable
 from smks_core.maya.naming_conventions import DEFAULT_SKIN_PROXY_SUFFIX
-from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.nodes import NodeType
 
 from smks_core.maya.rigging.connections import (select_in_msh, select_out_msh,
                                                 connect_meshes, )
@@ -180,7 +180,7 @@ class MayaRiggingController(MayaSceneController):
         try:
             return pm.PyNode(name)
         except pm.MayaNodeError as e:
-            return pm.createNode(NodeTypes.OBJECT_SET, n=name)
+            return pm.createNode(NodeType.OBJECT_SET, n=name)
 
     @property
     def all_skin_set_members(self):
@@ -211,6 +211,10 @@ class MayaRiggingController(MayaSceneController):
         corresponding Json file.
         Note: Shapeless transforms such as groups will be Automatically ignored.
         """
+        all_skin_set_members = self.all_skin_set_members
+        if not all_skin_set_members:
+            raise NoAllSkinSetMembersError('The all_skin_set is empty. Skin '
+                                           'weights export canceled.')
         self.mass_skin_export(self.all_skin_set_members)
 
     def mass_skin_export_from_selected(self):

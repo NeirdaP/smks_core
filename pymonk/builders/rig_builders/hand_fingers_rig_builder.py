@@ -4,7 +4,7 @@ from smks_core.logging import LOGGER
 
 from smks_core.maya.bounding_boxes import (get_dimensions_from_transforms,
                                            )
-from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.nodes import NodeType
 
 from smks_core.maya.rigging.shapes_lib.config import ShapePresets
 
@@ -38,7 +38,7 @@ class HandFingersRigBuilder(FkRigBuilder):
         spread_max_attr = self._add_model_attribute(fingers_null, Ae.SPREAD_MAX)
 
         # Remap Value
-        rv = self._create_node(NodeTypes.REMAP_VALUE,
+        rv = self._create_node(NodeType.REMAP_VALUE,
                                extra_part=f'{Ae.SPREAD}_remap')
         pm.connectAttr(spread_anim_attr, rv.inputValue)
         rv.inputMin.set(Ae.SPREAD.min_value)
@@ -56,7 +56,7 @@ class HandFingersRigBuilder(FkRigBuilder):
         cup_max_attr = self._add_model_attribute(fingers_null, Ae.CUP_MAX)
 
         # Remap Value
-        rv = self._create_node(NodeTypes.REMAP_VALUE,
+        rv = self._create_node(NodeType.REMAP_VALUE,
                                extra_part=f'{Ae.CUP}_remap')
         pm.connectAttr(cup_anim_attr, rv.inputValue)
         rv.inputMin.set(Ae.CUP.min_value)

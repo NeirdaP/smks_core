@@ -3,7 +3,7 @@ from pymel import core as pm
 
 from smks_core.logging import LOGGER
 from smks_core.maya.deformers.tools import report_deformer_attributes
-from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.nodes import NodeType
 
 
 def add_wrap(deformed_geo, name='new_wrap#'):
@@ -39,7 +39,7 @@ def add_non_linear(geometries, deformer_type, name=None, controller=None,
     :return:
     """
     assert geometries, f'Expected geometries, got: {geometries}'
-    valid_deformers = (NodeTypes.WAVE, NodeTypes.BEND, NodeTypes.SQUASH)
+    valid_deformers = (NodeType.WAVE, NodeType.BEND, NodeType.SQUASH)
     assert deformer_type in valid_deformers, (
         f'Expected a deformer_type of type: {valid_deformers}, '
         f'got: {deformer_type}.')

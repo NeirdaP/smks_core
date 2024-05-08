@@ -4,7 +4,7 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 from smks_core.maya.rigging.reset_attributes import store_reset_attr_data
-from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.nodes import NodeType
 
 from smks_core.python.math_tools import (compare_list_values,
                                          similar_float_lists)
@@ -465,7 +465,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
                                               extra_part=f'{i}_{mixed_name}')
 
         # blend matrices
-        bm = self._create_node(NodeTypes.BLEND_MATRIX,
+        bm = self._create_node(NodeType.BLEND_MATRIX,
                                extra_part=f'blend_{i}_{mixed_name}_orient')
         pm.connectAttr(mixed_matrix, bm.inputMatrix)
         added_index = self._add_target_to_blend_matrix_node(bm)
@@ -639,7 +639,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             AssertionError: If multiple DecomposeMatrix nodes are found for the
                             given transform.
         """
-        node_type = NodeTypes.DECOMPOSE_MATRIX
+        node_type = NodeType.DECOMPOSE_MATRIX
         connections = pm.listConnections(transform.worldMatrix, type=node_type,
                                          d=True, s=False)
         if connections:
@@ -657,7 +657,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
 
     def _get_mixed_matrix(self, dm_a, dm_b, extra_part=''):
         # use translate from item b and rotate scale from item a
-        cm = self._create_node(NodeTypes.COMPOSE_MATRIX,
+        cm = self._create_node(NodeType.COMPOSE_MATRIX,
                                extra_part=f'mixed_{extra_part}')
         pm.connectAttr(dm_b.outputTranslate, cm.inputTranslate)
         pm.connectAttr(dm_a.outputRotate, cm.inputRotate)
@@ -675,7 +675,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         Returns:
 
         """
-        dm_c = self._create_node(NodeTypes.DECOMPOSE_MATRIX,
+        dm_c = self._create_node(NodeType.DECOMPOSE_MATRIX,
                                  extra_part=extra_part)
         pm.connectAttr(input_matrix, dm_c.inputMatrix)
         pm.connectAttr(dm_c.outputTranslate, transform.translate)
@@ -698,7 +698,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
                          space positions.
         """
         delta_pma = self._create_node(
-            item_type=NodeTypes.PLUS_MINUS_AVERAGE,
+            item_type=NodeType.PLUS_MINUS_AVERAGE,
             extra_part=f'{ws_pos_a_attr}_{ws_pos_b_attr}_delta')
         delta_pma.operation.set(2)
 
@@ -726,7 +726,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             str: The name of the output vector attribute from the Multiply/Divide
             node.
         """
-        blend_md = self._create_node(item_type=NodeTypes.MULTIPLY_DIVIDE,
+        blend_md = self._create_node(item_type=NodeType.MULTIPLY_DIVIDE,
                                      extra_part=f'{core_name}_blend_vector')
         pm.connectAttr(delta_vector, blend_md.input1)
         if scale_attr:
@@ -762,7 +762,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             Returns the name of the output 3D vector attribute representing
             the offset between the world positions of transformA and transformB.
         """
-        sum_pma = self._create_node(item_type=NodeTypes.PLUS_MINUS_AVERAGE,
+        sum_pma = self._create_node(item_type=NodeType.PLUS_MINUS_AVERAGE,
                                     extra_part=f'{core_name}_origin_offset')
         sum_pma.operation.set(1)  # set to sum
 
@@ -853,7 +853,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         Returns:
             (pm.nt.Attribute): multiplication result attribute
         """
-        mdl = self._create_node(NodeTypes.MULT_DOUBLE_LINEAR,
+        mdl = self._create_node(NodeType.MULT_DOUBLE_LINEAR,
                                 extra_part=extra_part)
         for input_obj, mdl_input in ((attr_1, mdl.input1),
                                      (attr_2, mdl.input2)):
@@ -875,7 +875,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         Returns:
             (pm.nt.Attribute): multiplication result attribute
         """
-        md = self._create_node(NodeTypes.MULTIPLY_DIVIDE, extra_part=extra_part)
+        md = self._create_node(NodeType.MULTIPLY_DIVIDE, extra_part=extra_part)
         for input_obj, md_input in ((attr_1, md.input1),
                                      (attr_2, md.input2)):
             if isinstance(input_obj, pm.Attribute):
@@ -899,7 +899,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         Returns:
             (pm.nt.Attribute): multiplication result attribute
         """
-        blend_colors = self._create_node(NodeTypes.BLEND_COLORS,
+        blend_colors = self._create_node(NodeType.BLEND_COLORS,
                                          extra_part=extra_part)
         for src, dest in ((attr_1, blend_colors.color1R),
                           (attr_2, blend_colors.color2R),
@@ -925,7 +925,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         Returns (pm.Attribute): blended value double3 attributes
 
         """
-        blend = self._create_node(NodeTypes.BLEND_COLORS, extra_part=extra_part)
+        blend = self._create_node(NodeType.BLEND_COLORS, extra_part=extra_part)
         pm.connectAttr(f'{item_a}.{attr}', blend.color1)
         pm.connectAttr(f'{item_b}.{attr}', blend.color2)
         if isinstance(blender, pm.Attribute):
@@ -978,7 +978,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
                                 the distance between start_transform and
                                 end_transform.
         """
-        distance_node = self._create_node(NodeTypes.DISTANCE_BETWEEN,
+        distance_node = self._create_node(NodeType.DISTANCE_BETWEEN,
                                           extra_part=extra_part)
         pm.connectAttr(start_transform.worldMatrix[0], distance_node.inMatrix1)
         pm.connectAttr(end_transform.worldMatrix[0], distance_node.inMatrix2)
@@ -999,7 +999,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         :rtype: pm.Attribute
         """
 
-        md = self._create_node(NodeTypes.MULTIPLY_DIVIDE, extra_part=extra_part)
+        md = self._create_node(NodeType.MULTIPLY_DIVIDE, extra_part=extra_part)
         md.operation.set(2)  # set to divide mode
         pm.connectAttr(length_attr, md.input1X)
         pm.connectAttr(default_length_attr, md.input2X)
@@ -1016,7 +1016,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         Returns:
 
         """
-        inv_sqrt_md = self._create_node(NodeTypes.MULTIPLY_DIVIDE,
+        inv_sqrt_md = self._create_node(NodeType.MULTIPLY_DIVIDE,
                                         extra_part='inv_sqrt')
         inv_sqrt_md.operation.set(3)
         inv_sqrt_md.input2X.set(-0.5)
@@ -1034,7 +1034,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         Returns (pm.Attribute): multiplied attribute
 
         """
-        mdl = self._create_node(NodeTypes.MULT_DOUBLE_LINEAR,
+        mdl = self._create_node(NodeType.MULT_DOUBLE_LINEAR,
                                 extra_part='global_scaled_length')
         pm.connectAttr(default_length_attr, mdl.input1)
         pm.connectAttr(global_scale_attr, mdl.input2)
@@ -1049,7 +1049,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         - mass_comp_system if mass_comp_anim == 1.
         """
         default_value = 1.0
-        blend_colors = self._create_node(NodeTypes.BLEND_COLORS,
+        blend_colors = self._create_node(NodeType.BLEND_COLORS,
                                          extra_part='mass_comp')
         pm.connectAttr(mass_comp_system_attr, blend_colors.color1R)
         # pm.connectAttr(, bend_colors.color2R)
@@ -1069,8 +1069,8 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         - stretch_ratio_system if stretch_ratio_anim == 1.
         """
         default_stretch_value = 1.0
-        blend_colors = self._create_node(NodeTypes.BLEND_COLORS,
-                              extra_part='stretch_ratio')
+        blend_colors = self._create_node(NodeType.BLEND_COLORS,
+                                         extra_part='stretch_ratio')
         pm.connectAttr(stretch_ratio_system_attr, blend_colors.color1R)
         # pm.connectAttr(, bend_colors.color2R)
         blend_colors.color2R.set(default_stretch_value)

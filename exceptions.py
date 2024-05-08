@@ -144,3 +144,6 @@ class RigModeError(SupaException):
 
 class DirectoryPathError(SupaException):
     pass
+
+class NoAllSkinSetMembersError(SupaException):
+    pass

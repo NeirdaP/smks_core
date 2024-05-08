@@ -11,7 +11,7 @@ from smks_core.pymonk.exceptions import (MissingPymelLimbAttributeError,
                                          NoLimbAnimSetError)
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import(
     item_root_limb_property, item_limb_property)
-from smks_core.maya.node_types import NodeTypes
+from smks_core.maya.nodes import NodeType
 
 
 class _AbstractRigBuilder(AbstractBuilder):
@@ -149,7 +149,7 @@ class _AbstractRigBuilder(AbstractBuilder):
             if not isinstance(anim_type_set, pm.nt.ObjectSet):
                 raise TypeError(f'Expected an ObjectSet, got: '
                                 f'{type(anim_type_set)}')
-        name = self._get_name(NodeTypes.SET, 'anim')
+        name = self._get_name(NodeType.SET, 'anim')
         self.limb_anim_set = pm.sets(anim_type_sets, n=name)
 
     def _update_limb_anim_set(self, anim_type_sets):
