@@ -93,14 +93,20 @@ def get_skin_cluster_weights(geo_transform, skin_cluster):
     return skin_cluster_weights
 
 
-def get_skin_clusters(item):
+def get_skin_clusters(item: Transform) -> list:
     """
-    Return the skinCluster deforming given item's shape.
-    :param item: item transform to get skinCluster node from.
-    :type item: pm.nt.Transform
-    :return: skinCluster deforming given item.
-    :rtype: pm.nt.SkinCluster, None
+    Return the skinCluster deforming given item's shape in build order:
+    - item at index 0 in the list is the first skinCluster in the
+    deformation pile and the lowest in the shape's history.
+    - item at last index in the list is the last skinCluster in the
+    deformation pile and the highest in the shape's history.
+    Args:
+        item: item transform to get skinCluster node from.
+
+    Returns: list of skinClusters deforming given item.
+
     """
+
     pymel_item = get_pymel_item(item)
     if not isinstance(pymel_item, PM_DEFORMABLE_TYPES):
         shapes = pymel_item.getShapes()
@@ -121,8 +127,12 @@ def get_skin_clusters(item):
                 if shape in pm.skinCluster(connection_skin_cluster, query=True,
                                            geometry=True):
                     skin_clusters.append(connection_skin_cluster)
-    LOGGER.info(f'returning skin_clusters: {skin_clusters}')
-    return skin_clusters
+    LOGGER.info(f'skin_clusters: {skin_clusters}')
+
+    skin_clusters_build_order = list(reversed(skin_clusters))
+    LOGGER.info(f'skin_clusters_build_order: {skin_clusters_build_order}')
+
+    return skin_clusters_build_order
 
 
 def get_skin_influences(skin_cluster):

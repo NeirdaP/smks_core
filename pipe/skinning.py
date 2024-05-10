@@ -1,10 +1,12 @@
+from typing import Callable
+
 from smks_core.exceptions import MissingInfluencesError
 from smks_core.file.exceptions import FileExtensionError
 from smks_core.logging import LOGGER
 from smks_core.logging.reports import MassSkinActionReport
 
 from smks_core.maya.deformers.skin_clusters.tools import (
-    export_skin, import_skin_weights_from_file)
+    export_skin_weights_to_file, import_skin_weights_from_file)
 from smks_core.pipe.config import (SkinAction, DataTypesExtension, TaskType,
                                    DataType, VALID_ACTIONS)
 from smks_core.pipe.directories import (get_item_data_directory,
@@ -17,11 +19,23 @@ def should_increment(action, incremental_export):
     return action is SkinAction.EXPORT and incremental_export
 
 
-def get_function_from_skin_action(skin_action: str):
-    skin_functions = {SkinAction.IMPORT : import_skin_weights_from_file,
-                      SkinAction.EXPORT : export_skin,
-                      SkinAction.RESTORE: import_skin_weights_from_file}
-    return skin_functions.get(skin_action)
+def get_function_from_skin_action(skin_action: str) -> Callable:
+    """
+
+    Args:
+        skin_action:
+
+    Returns: either an import or export skin weights function.
+
+    """
+
+    action_to_function = {SkinAction.IMPORT : import_skin_weights_from_file,
+                          SkinAction.EXPORT : export_skin_weights_to_file,
+                          SkinAction.RESTORE: import_skin_weights_from_file}
+    if not action_to_function:
+        raise RuntimeError(f'Expected a function from skin_action: '
+                           f'{skin_action}, got: {action_to_function}')
+    return action_to_function.get(skin_action)
 
 
 def _mass_skin_action(items: list, action: str,
@@ -71,7 +85,7 @@ def _mass_skin_action(items: list, action: str,
             success_message = (item, file_path)
             report.add_success(success_message)
         except (NameError, FileNotFoundError, IndexError,
-                MissingInfluencesError, FileExtensionError, Exception) as e:
+                MissingInfluencesError, FileExtensionError) as e:
             LOGGER.error(str(e))
             report.add_exception(item, file_path, message=str(e))
 

@@ -119,6 +119,7 @@ def get_deformers_weights(item):
     """
     # deformers = get_history_deformers(item)  # TODO - DEBUG
     deformers = get_skin_clusters(item)
+    LOGGER.info(f'deformers2: {deformers}')
     deformers_weights = []
     for deformer in deformers:
         LOGGER.info(f'Getting skin weights from deformer: {deformer}...')

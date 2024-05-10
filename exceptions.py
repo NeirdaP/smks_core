@@ -147,3 +147,9 @@ class DirectoryPathError(SupaException):
 
 class NoAllSkinSetMembersError(SupaException):
     pass
+
+class NoInMeshConnectionError(SupaException):
+    pass
+
+class TooManyInMeshConnectionsError(SupaException):
+    pass

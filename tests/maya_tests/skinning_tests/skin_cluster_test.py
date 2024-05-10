@@ -3,7 +3,7 @@ from smks_core.tests.maya_tests._maya_fixtures import maya_scene
 
 
 def test_create_skin_cluster(maya_scene):
-    from smks_core.maya.deformers.skin_clusters.tools import export_skin
+    from smks_core.maya.deformers.skin_clusters.tools import export_skin_weights_to_file
 
     transform, node = pm.polyCube()
     print(f'transform: {transform}')
@@ -38,7 +38,7 @@ def test_create_skin_cluster(maya_scene):
                       [7, (center, 1.0)]))
 
     path = r'C:\Users\simon.reynaud\Documents\tmp\skin_weights.xml'
-    export_skin(transform, path)
+    export_skin_weights_to_file(transform, path)
     pm.delete(skin_cluster)
     skin_cluster = restore_skin(transform, path)
 

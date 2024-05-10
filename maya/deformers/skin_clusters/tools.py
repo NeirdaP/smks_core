@@ -1,4 +1,5 @@
 import os
+import pprint
 
 from maya import cmds as mc
 from pymel import core as pm
@@ -240,7 +241,17 @@ def copy_skin_vertices(source_geo, destination_items):
         copy_skin(source_geo, geo, component_selection=components)
 
 
-def export_skin(item, file_path):
+def optimize_skin_cluster_weights_export_data(skin_cluster):
+    pre_influences = pm.skinCluster(skin_cluster, q=True, inf=True)
+    pre_amount = len(pre_influences)
+    LOGGER.info(f'pre_amount: {pre_amount}')
+    remove_unused_influences(skin_cluster, pre_influences)
+    post_influences = pm.skinCluster(skin_cluster, q=True, inf=True)
+    post_amount = len(post_influences)
+    LOGGER.info(f'post_amount: {post_amount}')
+
+
+def export_skin_weights_to_file(item, file_path):
     """
     Export skin data as a json_file.
     Note: Supports several skinClusters on a single mesh.
@@ -251,18 +262,10 @@ def export_skin(item, file_path):
     Returns:
 
     """
-    # weights_data = get_deformers_weights(item)
-    # skin_clusters = get_skin_clusters(item)
-    # weights_data = get_skin_cluster_weights(item, )
     skin_clusters = get_skin_clusters(item)
+    LOGGER.info(f'skin_clusters1: {skin_clusters}')
     for skin_cluster in skin_clusters:
-        pre_influences = pm.skinCluster(skin_cluster, q=True, inf=True)
-        pre_amount = len(pre_influences)
-        LOGGER.info(f'pre_amount: {pre_amount}')
-        remove_unused_influences(skin_cluster, pre_influences)
-        post_influences = pm.skinCluster(skin_cluster, q=True, inf=True)
-        post_amount = len(post_influences)
-        LOGGER.info(f'post_amount: {post_amount}')
+        optimize_skin_cluster_weights_export_data(skin_cluster)
 
     weights_data = get_deformers_weights(item)
 
@@ -288,7 +291,7 @@ def transfer_skin(source_geometry, dest_geometry, remap='.*;$1_glm'):
     asset_data_directory = get_asset_data_directory()
     skin_export_path = get_task_skin_file_path(asset_data_directory, task_name,
                                                source_geometry)
-    export_skin(source_geometry, skin_export_path)
+    export_skin_weights_to_file(source_geometry, skin_export_path)
     import_skin_weights_from_file(dest_geometry, skin_export_path, remap=remap)
 
 
@@ -403,6 +406,8 @@ def _import_skin_weights_from_json_file(item, file_path: str,
     if not deformers_data:
         return False
     for i, raw_skin_cluster_data in enumerate(deformers_data):
+        LOGGER.info('raw_skin_cluster_data')
+        pprint.pprint(raw_skin_cluster_data)
         skin_cluster_data = DeformerData(raw_skin_cluster_data)
         skin_cluster = get_initialized_skin_cluster(skin_cluster_data, item, i)
         if remap:

@@ -1,7 +1,11 @@
 from pymel import core as pm
-from pymel.core.nodetypes import SkinCluster
+from pymel.core import Attribute
+from pymel.core.nodetypes import SkinCluster, Transform, Shape
 
-from smks_core.exceptions import MissingInfluencesError, MissingInfluenceError
+from smks_core.exceptions import (MissingInfluencesError,
+                                  MissingInfluenceError,
+                                  NoInMeshConnectionError,
+                                  TooManyInMeshConnectionsError)
 from smks_core.logging import Indent, LOGGER
 from smks_core.maya.deformers.skin_clusters.get import \
     get_existing_skin_cluster
@@ -80,10 +84,9 @@ def create_skin_cluster(item, joints, name='', ignore_missing=False, indent=0,
                 f"name='{name}', removeUnusedInfluence=False, **{kwargs})")
     skin_cluster = pm.skinCluster(skin_influences, item, tsb=True, name=name,
                                   removeUnusedInfluence=False, **kwargs)
-    post_influences = pm.skinCluster(skin_cluster, q=True, inf=True)
-    check_skin_cluster_influences(skin_influences, post_influences)
+    check_skin_cluster_influences(skin_cluster, skin_influences)
 
-    LOGGER.debug(f'Created sinCluster node: {skin_cluster}')
+    LOGGER.debug(f'Created skinCluster node: {skin_cluster}')
     if ignored_influences:
         LOGGER.warning(f'{len(ignored_influences)}/{len(joints)} missing '
                        f'influences have been ignored when creating '
@@ -91,9 +94,26 @@ def create_skin_cluster(item, joints, name='', ignore_missing=False, indent=0,
     return skin_cluster
 
 
+def check_remaining_connections(attribute: Attribute):
+    connections = attribute.listConnections(destination=True, source=False)
+    assert not connections, (f'Expected no connection to attribute '
+                             f'{attribute}, got: {connections}.')
+
+
+def disconnect_input_connections(attribute: Attribute):
+    """
+    disconnect the connection between the skinCluster and the shape's
+    inMesh attribute to allow the creation of a new skinCluster without Maya
+    issuing any error.
+    """
+    pm.refresh()
+    attribute.disconnect()
+    check_remaining_connections(attribute)
+
+
 def create_extra_skin_cluster(*args, **kwargs):
     """
-    - Store existing connection into the given item's inMesh attribute
+    - Store existing connection into the given item shape's inMesh attribute
     - disconnect it to allow the creation of a new skinCluster without Maya
     issuing an error
     - reconnect this existing connection to the new
@@ -110,8 +130,10 @@ def create_extra_skin_cluster(*args, **kwargs):
     assert item_name, f'Expected an item_name, got: {item_name}.'
     item = get_pymel_deformable(item_name)
 
-    stored_connection = get_in_mesh_connection(item)
-    disconnect_input_connections(item)
+    pm.refresh()
+    shape = item.getShape(noIntermediate=True)
+    stored_connection = get_in_mesh_connection(shape)
+    disconnect_input_connections(shape.inMesh)
 
     kwargs['extra_part'] = '_extra'
     extra_skin_cluster = create_skin_cluster(*args, **kwargs)
@@ -124,30 +146,30 @@ def create_extra_skin_cluster(*args, **kwargs):
     return extra_skin_cluster
 
 
-def disconnect_input_connections(item):
-    """
-    # disconnect it to allow the creation of a new skinCluster without Maya
-    # issuing an error
-    Returns:
-
-    """
-    pm.refresh()
-    item.getShape().inMesh.disconnect()
-
-
-def get_in_mesh_connection(item):
+def get_in_mesh_connection(shape: Shape):
     """
     Store existing connection into the given item's inMesh attribute
     Args:
-        item:
+        shape:
 
     Returns:
 
+    Raises:
+        NoInMeshConnectionError: if no connection can be found in the inMesh
+        attribute.
+        TooManyInMeshConnectionsError: if more than one connection has been
+        found in the inMesh attribute.
+
     """
-    previous_in_mesh_connections = item.inMesh.listConnections(p=True)
+    previous_in_mesh_connections = shape.inMesh.listConnections(p=True)
     amount = len(previous_in_mesh_connections)
-    assert amount == 1, (f'Expected a single input connection to {item.inMesh},'
-                         f' got: {amount}.')
+    if amount != 1:
+        message = f'input connection to {shape.inMesh}, got: {amount}.'
+        if amount < 1:
+            raise NoInMeshConnectionError(f'Expected an {message}')
+        elif amount > 1:
+            raise TooManyInMeshConnectionsError(f'Expected a single {message}')
+
     stored_connection = previous_in_mesh_connections[0]
     return stored_connection
 
@@ -210,6 +232,18 @@ def delete_ghost_shape(orig_shape):
     pm.delete(orig_shape)
 
 
+def get_names_set(input_list: list):
+    names_set = set()
+    for item in input_list:
+        if isinstance(item, pm.PyNode):
+            names_set.add(item.name())
+        elif isinstance(item, str):
+            names_set.add(item)
+        else:
+            raise TypeError(f'Unexpected item {item} of type: {type(item)}.')
+    return names_set
+
+
 def check_skin_cluster_influences(skin_cluster: SkinCluster,
                                   pre_influences: list):
     """
@@ -222,13 +256,23 @@ def check_skin_cluster_influences(skin_cluster: SkinCluster,
         MissingInfluencesError: if pre_influences and post_influences are not
         the same.
     """
+    selection = pm.ls(sl=True)
+    pm.select(clear=True)
+    LOGGER.info(f'skin_cluster: {skin_cluster}')
+    assert isinstance(skin_cluster, SkinCluster), (
+        f'Expected a skin_cluster, got: {skin_cluster} of type '
+        f'{type(skin_cluster)}')
     post_influences = pm.skinCluster(skin_cluster, q=True, inf=True)
 
     print_list(pre_influences, 'pre_influences')
     print_list(post_influences, 'post_influences')
 
-    pre_influences_set = set(pre_influences)
-    post_influences_set = set([_.name() for _ in post_influences])
+    pre_influences_set = get_names_set(pre_influences)
+    post_influences_set = get_names_set(post_influences)
+
+    print_list(pre_influences_set, 'pre_influences_set')
+    print_list(post_influences_set, 'post_influences_set')
+
     missing_influences = pre_influences_set - post_influences_set  # difference
     print_list(missing_influences, 'missing_influences')
     if missing_influences:
