@@ -1,8 +1,8 @@
 import os
-import pprint
 
 from maya import cmds as mc
 from pymel import core as pm
+from pymel.core.nodetypes import Transform
 
 from smks_core.exceptions import HistoryError
 from smks_core.file.exceptions import FileExtensionError
@@ -12,22 +12,16 @@ from smks_core.logging import Indent, LOGGER, BALISE, SPACE
 from smks_core.maya.decorators import undoable
 from smks_core.maya.deformers.get import get_deformers_weights
 
-from smks_core.maya.deformers.skin_clusters.config import (
-    SurfaceAssociationsEnum)
-from smks_core.maya.deformers.skin_clusters.create import (create_skin_cluster,
-                                                           create_extra_skin_cluster,
-                                                           check_skin_cluster_influences)
+from smks_core.maya.deformers.skin_clusters.config import (SurfaceAssociation,
+                                                           InfluenceAssociation)
+from smks_core.maya.deformers.skin_clusters.create import (
+    create_skin_cluster, create_extra_skin_cluster,
+    check_skin_cluster_influences)
 
-from smks_core.maya.deformers.skin_clusters.data.tools import (
-    remap_influences_into_new_file)
-
-from smks_core.maya.deformers.skin_clusters.get import (_check_geo,
-                                                        _get_skin_cluster_config_dict,
-                                                        _get_mirror_influences,
-                                                        get_skin_cluster,
-                                                        get_skin_clusters,
-                                                        get_skin_influences_from_xml,
-                                                        get_existing_skin_cluster)
+from smks_core.maya.deformers.skin_clusters.get import (
+    _check_geo, _get_skin_cluster_config_dict, _get_mirror_influences,
+    get_skin_cluster, get_skin_clusters, get_skin_influences_from_xml,
+    get_existing_skin_cluster)
 
 from smks_core.maya.deformers.skin_clusters.set import (
     set_skin_cluster_weights, normalize_weights)
@@ -64,29 +58,30 @@ def _import_skin_weights_from_xml_file(item, file_path, ignore_missing=False):
 
 
 @undoable
-def copy_skin(source_geo, destination_geo, component_selection=(),
-              mirror=None,
-              surface_association=SurfaceAssociationsEnum.CLOSEST_POINT,
-              influence_association=('label', 'oneToOne')):
+def copy_skin(
+        source_geo, destination_geo, component_selection: list=None,
+        mirror: list=None,
+        surface_association: SurfaceAssociation=SurfaceAssociation.CLOSEST_POINT,
+        influence_association: tuple=(InfluenceAssociation.LABEL,
+                                      InfluenceAssociation.ONE_TO_ONE)):
     """
     Copy Skin form source geometry to destination geometry.
-    :param source_geo: Skinned geometry
-    :param destination_geo: Geometry to copy skin weights onto
-    :param component_selection: optional destination geometry components to
-    copy skin weights onto.
-    :param mirror: Tuple or List of (search, replace) strings
-    :param surface_association: The surfaceAssociation flag controls how the
-    weights are transferred between the surfaces: "closestPoint", "rayCast",
-    or "closestComponent". The default is closestComponent.
-    :type surface_association: str
-    :param influence_association: The influenceAssociation flag controls how the
-    influences on the source and target skins are matched up. The flag can be
-    included multiple times to specify multiple association schemes that will be
-    invoked one after the other until all influences have been matched up.
-    Supported values are "closestJoint", "closestBone", "label", "name",
-    "oneToOne". The default is closestJoint.
-    :type influence_association: tuple
-    :return: None
+    Args:
+        source_geo: Skinned geometry
+        destination_geo: Geometry to copy skin weights onto
+        component_selection: optional destination geometry components to
+        copy skin weights onto.
+        mirror: Tuple or List of (search, replace) strings
+        surface_association: The surfaceAssociation flag controls how the
+        weights are transferred between the surfaces: "closestPoint",
+        "rayCast", or "closestComponent". The default is closestComponent.
+        influence_association: The influenceAssociation flag controls how
+        the influences on the source and target skins are matched up. The
+        flag can be included multiple times to specify multiple association
+        schemes that will be invoked one after the other until all
+        influences have been matched up. Supported values are
+        "closestJoint", "closestBone", "label", "name", "oneToOne". The
+        default is closestJoint.
     """
     ind = Indent(0)
     LOGGER.info(BALISE)
@@ -274,6 +269,40 @@ def export_skin_weights_to_file(item, file_path):
     write_json_file(weights_data, file_path)
 
 
+def import_skin_weights_from_file(item: Transform, file_path: str,
+                                  remap_dict: dict=None):
+    """
+    Import skin weights on given item
+    Args:
+        item:
+        file_path:
+        remap_dict:
+
+    Returns:
+
+    """
+
+    # skin_clusters = get_skin_clusters(item)
+    # if not skin_clusters:
+    #     raise HistoryError('Given item has no skinCluster input.')
+
+    file_name, file_extension = os.path.splitext(file_path)
+    _ext = file_extension.lower()
+    assert _ext.startswith('.'), ('Expected an extension starting with ., '
+                                  f'got: {_ext}')
+
+    _ext = _ext[1:]
+    assert _ext in ('xml', 'json'), f'Expected xml or json, got: {_ext}'
+    if _ext == 'json':
+        return _import_skin_weights_from_json_file(item, file_path,
+                                                   remap_dict=remap_dict)
+    elif _ext == 'xml':
+        return _import_skin_weights_from_xml_file(item, file_path,
+                                                  ignore_missing=False)
+    else:
+        raise FileExtensionError(f'Unexpected file extension: {_ext}.')
+
+
 def transfer_skin(source_geometry, dest_geometry, remap='.*;$1_glm'):
     """
     transfer skin weights from source_geometry to dest_geometry
@@ -292,43 +321,15 @@ def transfer_skin(source_geometry, dest_geometry, remap='.*;$1_glm'):
     skin_export_path = get_task_skin_file_path(asset_data_directory, task_name,
                                                source_geometry)
     export_skin_weights_to_file(source_geometry, skin_export_path)
-    import_skin_weights_from_file(dest_geometry, skin_export_path, remap=remap)
 
+    if remap:
+        # TODO - Implement
+        raise NotImplementedError('Please implement a function to convert '
+                                  'remap regex into a proper remap_dict to '
+                                  'be passed to '
+                                  'import_skin_weights_from_file function.')
 
-def import_skin_weights_from_file(item, file_path, ext=SKIN_DATA_EXT,
-                                  remap=None):
-    """
-    Import skin weight on selected item
-    :param item: maya deformable item
-    :type item: pm.nt.Transform
-    :param file_path:
-    :type file_path: Path
-    :param ext: file extension
-    :type ext: str
-    :param remap:
-    :type remap:
-    :return:
-    :rtype:
-    """
-    # skin_clusters = get_skin_clusters(item)
-    # if not skin_clusters:
-    #     raise HistoryError('Given item has no skinCluster input.')
-
-    file_name, file_extension = os.path.splitext(file_path)
-    _ext = file_extension.lower()
-    assert _ext.startswith('.'), ('Expected an extension starting with ., '
-                                  f'got: {_ext}')
-
-    _ext = _ext[1:]
-    assert _ext in ('xml', 'json'), f'Expected xml or json, got: {_ext}'
-    if _ext == 'json':
-        return _import_skin_weights_from_json_file(item, file_path, ext=ext,
-                                                   remap=remap)
-    elif _ext == 'xml':
-        return _import_skin_weights_from_xml_file(item, file_path,
-                                                  ignore_missing=False)
-    else:
-        raise FileExtensionError(f'Unexpected file extension: {_ext}.')
+    import_skin_weights_from_file(dest_geometry, skin_export_path)
 
 
 def import_skin(item: object, file_path: str, ext: str=SKIN_DATA_EXT,
@@ -400,20 +401,18 @@ def get_initialized_skin_cluster(skin_cluster_data, item, i):
 
 
 def _import_skin_weights_from_json_file(item, file_path: str,
-                                        ext: str=SKIN_DATA_EXT,
-                                        remap=None):
+                                        remap_dict: dict=None):
     deformers_data = get_deformers_weights_data_from_json_file(file_path)
     if not deformers_data:
         return False
     for i, raw_skin_cluster_data in enumerate(deformers_data):
-        LOGGER.info('raw_skin_cluster_data')
-        pprint.pprint(raw_skin_cluster_data)
         skin_cluster_data = DeformerData(raw_skin_cluster_data)
         skin_cluster = get_initialized_skin_cluster(skin_cluster_data, item, i)
-        if remap:
-            remap_influences_into_new_file(raw_skin_cluster_data, file_path,
-                                           ext=ext)
         influences = skin_cluster_data.influences
+        if remap_dict:
+            influences = [remap_dict.get(influence, influence) for
+                          influence in remap_dict]
+
         weights = skin_cluster_data.weights
         pm.refresh()
         set_skin_cluster_weights(item, influences, weights, skin_cluster)

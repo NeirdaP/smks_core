@@ -4,18 +4,18 @@ from smks_core.maya.shapes import DEFORMABLE_TYPES
 from smks_core.maya.xforms import TRANSFORM_TYPES, PM_TRANSFORM_TYPES
 
 
-class SurfaceAssociationsEnum:
+class SurfaceAssociation:
     CLOSEST_POINT = "closestPoint"
     RAY_CAST = "rayCast"
     CLOSEST_COMPONENT = "closestComponent"
 
 
-SURFACE_ASSOCIATIONS = (SurfaceAssociationsEnum.CLOSEST_POINT,
-                        SurfaceAssociationsEnum.RAY_CAST,
-                        SurfaceAssociationsEnum.CLOSEST_COMPONENT)
+SURFACE_ASSOCIATIONS = (SurfaceAssociation.CLOSEST_POINT,
+                        SurfaceAssociation.RAY_CAST,
+                        SurfaceAssociation.CLOSEST_COMPONENT)
 
 
-class InfluenceAssociationsEnum:
+class InfluenceAssociation:
     CLOSEST_JOINT = "closestJoint"
     CLOSEST_BONE = "closestBone"
     LABEL = "label"
@@ -24,11 +24,11 @@ class InfluenceAssociationsEnum:
 
 
 INFLUENCE_ASSOCIATIONS = (None,
-                          InfluenceAssociationsEnum.CLOSEST_JOINT,
-                          InfluenceAssociationsEnum.CLOSEST_BONE,
-                          InfluenceAssociationsEnum.LABEL,
-                          InfluenceAssociationsEnum.NAME,
-                          InfluenceAssociationsEnum.ONE_TO_ONE)
+                          InfluenceAssociation.CLOSEST_JOINT,
+                          InfluenceAssociation.CLOSEST_BONE,
+                          InfluenceAssociation.LABEL,
+                          InfluenceAssociation.NAME,
+                          InfluenceAssociation.ONE_TO_ONE)
 
 SKIN_ATTR_NAME = DEFAULT_NAMING_CONVENTION.get_attr_name('skin')
 

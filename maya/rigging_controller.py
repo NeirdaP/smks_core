@@ -1,8 +1,11 @@
 import pymel.core as pm
+from pymel.core.nodetypes import Transform
 
-from smks_core.exceptions import NoSkinClusterError, NoAllSkinSetMembersError
+from smks_core.exceptions import (NoSkinClusterError, NoAllSkinSetMembersError,
+                                  MissingInfluencesError)
 
 from smks_core.logging import LOGGER
+from smks_core.logging.reports import MassSkinActionReport
 
 from smks_core.maya.animation.helpers import mirror_items_attrs
 from smks_core.maya.decorators import undoable
@@ -17,7 +20,13 @@ from smks_core.maya.rigging.rig_tools import add_nulls, add_cancel_nulls
 from smks_core.maya.rigging.squash import create_squash
 
 from smks_core.maya.scene_controller import MayaSceneController
-from smks_core.pipe.skinning import mass_skin_export, mass_skin_import
+from smks_core.pipe.config import (SkinAction, TaskType, DataType,
+                                   DataTypesExtension)
+from smks_core.pipe.directories import get_skin_data_directory
+from smks_core.pipe.skinning import (_mass_skin_action,
+                                     _get_best_item_file_path, _skin_action,
+                                     get_function_from_skin_action,
+                                     should_increment)
 from smks_core.maya.deformers.skin_clusters.get import get_skin_clusters
 
 from smks_core.python.list_tools import plural
@@ -38,15 +47,53 @@ class MayaRiggingController(MayaSceneController):
                                      f'skinCluster.')
 
     @classmethod
-    def mass_skin_export(cls, selected_skinned_items):
-        mass_skin_export(selected_skinned_items)
+    def export_skin_weights_from_items(cls, selected_skinned_items: list):
+        _mass_skin_action(selected_skinned_items, SkinAction.EXPORT)
         cls.select_items(selected_skinned_items)
         LOGGER.info('Successfully exported skin.')
 
-    @classmethod
-    def mass_skin_import(cls, selected_skinned_items):
-        mass_skin_import(selected_skinned_items)
-        cls.select_items(selected_skinned_items)
+    @staticmethod
+    def _import_skin_weights_on_item(
+            skin_data_directory: str,
+            item: Transform,
+            ext: str,
+            skin_function,
+            report: MassSkinActionReport,
+            remap_dict=None):
+        file_path = _get_best_item_file_path(skin_data_directory, item, ext,
+                                             increment_state=False)
+        _skin_action(item, skin_function, file_path, report,
+                     remap_dict=remap_dict)
+
+    def import_skin_weights_on_item(self, skin_data_directory: str, item,
+                                    ext: str,
+                                    skin_function,
+                                    report: MassSkinActionReport,
+                                    remap_dict=None):
+        self._import_skin_weights_on_item(skin_data_directory, item, ext,
+                                          skin_function, report,
+                                          remap_dict=remap_dict)
+
+    def import_skin_weight_on_items(self, items: list):
+
+        # ----------
+        assert items, f'Expected items, got: {items}.'
+
+        skin_data_directory = get_skin_data_directory(TaskType.RIG,
+                                                      DataType.SKIN)
+        ext = DataTypesExtension.SKIN
+
+        action = SkinAction.IMPORT
+        skin_function = get_function_from_skin_action(action)
+
+        report = MassSkinActionReport(len(items), action)
+        for item in items:
+            self.import_skin_weights_on_item(skin_data_directory, item, ext,
+                                            skin_function, report)
+        report.print_final_report()
+        # ----------
+
+        LOGGER.info('Successfully imported skin weights.')
 
     @classmethod
     def sort_skinned_and_non_skinned_items(cls, items: list) -> tuple:
@@ -215,22 +262,24 @@ class MayaRiggingController(MayaSceneController):
         if not all_skin_set_members:
             raise NoAllSkinSetMembersError('The all_skin_set is empty. Skin '
                                            'weights export canceled.')
-        self.mass_skin_export(self.all_skin_set_members)
+        self.export_skin_weights_from_items(self.all_skin_set_members)
 
-    def mass_skin_export_from_selected(self):
+    def export_skin_weights_from_selected(self):
         """
-        Export skin weights from all the selected deformable items into a
+        Export skin weights from all the selected deformable items to a
         corresponding Json file.
         Note: Shapeless transforms such as groups will be Automatically ignored.
         """
-        self.mass_skin_export(self.selected_skinned_items)
+        self.export_skin_weights_from_items(self.selected_skinned_items)
         self.add_geometries_to_all_skin_set(self.selected_skinned_items)
 
-    def mass_skin_import_from_selected(self):
+    def import_skin_weight_on_selected(self):
         """
         Import skin weights from all the selected deformable items into a
         corresponding Json file.
         Note: Shapeless transforms such as groups will be Automatically ignored.
         """
-        self.mass_skin_import(self.selected_skinned_items)
+        items = self.selected_skinned_items
+        self.import_skin_weight_on_items(items)
+        self.select_items(items)
         # self.add_geometries_to_all_skin_set(self.selected_skinned_items)

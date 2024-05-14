@@ -1,6 +1,7 @@
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.rigging.actor_config import ActorizeModes
-from smks_core.pipe.skinning import mass_skin_restore
+from smks_core.pipe.config import SkinAction
+from smks_core.pipe.skinning import _mass_skin_action
 from smks_core.pymonk.assets._maya_asset_animation_manager import (
     _MayaAssetAnimationManager)
 
@@ -268,7 +269,7 @@ class MayaAsset(_MayaAssetAnimationManager):
             try:
                 all_skin_set = pm.PyNode('all_skin_set')
                 set_members = pm.sets(all_skin_set, q=True)
-                mass_skin_restore(set_members)
+                _mass_skin_action(set_members, SkinAction.RESTORE)
             except Exception as e:
                 LOGGER.warning(str(e))
 

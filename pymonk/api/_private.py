@@ -7,7 +7,7 @@ from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.limbs.maya_limbs.maya_limb_model_manager import (
     MayaLimbModelManager)
 from smks_core.python.list_tools import plural
-from supa.lib.py_tools.features.pymonk.controller.pycoeur_controller import (
+from smks_core.pymonk.controller.pycoeur_limb_controller import (
     PycoeurLimbController)
 
 

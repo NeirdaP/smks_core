@@ -1,4 +1,7 @@
+import os
 from typing import Callable
+
+from pymel.core.nodetypes import Transform
 
 from smks_core.exceptions import MissingInfluencesError
 from smks_core.file.exceptions import FileExtensionError
@@ -13,6 +16,8 @@ from smks_core.pipe.directories import (get_item_data_directory,
                                         get_skin_data_directory)
 from smks_core.pipe.file_paths import (get_incremented_file_path,
                                        get_latest_file_path_from_directory)
+from smks_core.pipe.path_tools import prepare_directory
+from smks_core.python.json_tools import write_json_file
 
 
 def should_increment(action, incremental_export):
@@ -36,6 +41,56 @@ def get_function_from_skin_action(skin_action: str) -> Callable:
         raise RuntimeError(f'Expected a function from skin_action: '
                            f'{skin_action}, got: {action_to_function}')
     return action_to_function.get(skin_action)
+
+
+def _get_best_item_file_path(skin_data_directory, item,
+                             ext: str,
+                             increment_state: bool=False):
+    item_data_dir = get_item_data_directory(skin_data_directory, item)
+    if increment_state:
+        return get_incremented_file_path(item_data_dir, ext)
+    return get_latest_file_path_from_directory(item_data_dir, ext)
+
+
+def _skin_action(item: Transform, skin_function, file_path, report,
+                 remap_dict=None, **kwargs):
+    """
+    Perform a skin_action on a unique item.
+    Args:
+        item:
+        skin_function:
+        file_path:
+        report:
+        **kwargs:
+
+    Returns:
+
+    Raises:
+        MissingInfluencesError: If some influences
+
+    """
+    try:
+        skin_function(item, file_path, remap_dict=remap_dict, **kwargs)
+        success_message = (item, file_path)
+        report.add_success(success_message)
+    except (NameError, FileNotFoundError, IndexError, FileExtensionError) as e:
+        LOGGER.error(str(e))
+        report.add_exception(item, file_path, message=str(e))
+    except MissingInfluencesError as e:
+        report.add_exception(item, file_path, message=str(e))
+        raise e
+
+def save_remap_dict_to_json_file(item, remap_dict, increment_state=True,
+                                 ext=DataTypesExtension.SKIN):
+    skin_data_directory = get_skin_data_directory(TaskType.RIG, DataType.SKIN)
+    LOGGER.info(f'skin_data_directory: {skin_data_directory}')
+
+    file_path =  _get_best_item_file_path(skin_data_directory, item, ext,
+                                          increment_state)
+
+    head, tail = os.path.split(file_path)
+    prepare_directory(head)
+    write_json_file(remap_dict, file_path)
 
 
 def _mass_skin_action(items: list, action: str,
@@ -68,6 +123,7 @@ def _mass_skin_action(items: list, action: str,
     LOGGER.info(f'skin_data_directory: {skin_data_directory}')
 
     skin_function = get_function_from_skin_action(action)
+    increment_state = should_increment(action, incremental_export)
 
     ext = DataTypesExtension.SKIN
     assert isinstance(ext, str), ('Expected an extension of type str, got: '
@@ -75,30 +131,7 @@ def _mass_skin_action(items: list, action: str,
 
     report = MassSkinActionReport(len(items), action)
     for item in items:
-        item_data_dir = get_item_data_directory(skin_data_directory, item)
-        file_path = get_latest_file_path_from_directory(item_data_dir, ext)
-        if should_increment(action, incremental_export):
-            file_path = get_incremented_file_path(item_data_dir, ext)
-
-        try:
-            skin_function(item, file_path, **kwargs)
-            success_message = (item, file_path)
-            report.add_success(success_message)
-        except (NameError, FileNotFoundError, IndexError,
-                MissingInfluencesError, FileExtensionError) as e:
-            LOGGER.error(str(e))
-            report.add_exception(item, file_path, message=str(e))
-
+        file_path = _get_best_item_file_path(skin_data_directory, item, ext,
+                                             increment_state)
+        _skin_action(item, skin_function, file_path, report, **kwargs)
     report.print_final_report()
-
-
-def mass_skin_import(items):
-    _mass_skin_action(items, SkinAction.IMPORT)
-
-
-def mass_skin_export(items):
-    _mass_skin_action(items, SkinAction.EXPORT)
-
-
-def mass_skin_restore(items, **kwargs):
-    _mass_skin_action(items, SkinAction.RESTORE, **kwargs)

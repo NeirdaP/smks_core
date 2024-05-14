@@ -4,8 +4,8 @@ from smks_core.pymonk.api._private import (_switch_limb_to_fk,
                                            _get_asset_from_namespace,
                                            _switch_limb_to_ik)
 from smks_core.pymonk.controller.pymonk_controller import PymonkBaseController
-from supa.lib.py_tools.features.pymonk.controller.pycoeur_controller import (
-    PycoeurAnimController)
+from smks_core.pymonk.controller.pycoeur_anim_controller import \
+    PycoeurAnimController
 
 PYMONK_CONTROLLER = PymonkBaseController()
 

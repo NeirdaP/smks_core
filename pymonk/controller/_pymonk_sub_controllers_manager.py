@@ -90,7 +90,8 @@ class _PymonkSubControllersManager(object):
     @property
     def assets(self):
         """
-        Return all the scenes assets, based on existing LimbModels of type root.
+        Return all the scenes assets, based on existing LimbModels of type
+        root.
         :return: list of Asset instances for each root LimbModel in the scene.
         :rtype: list
         """
@@ -175,7 +176,9 @@ class _PymonkSubControllersManager(object):
         self.maya_controller.display_hud_message(message)
 
     def update_pymel_limbs(self):
-        """Run a check and a convert action on every pymel limbs in the scene"""
+        """
+        Run a check and a convert action on every pymel limbs in the scene
+        """
         for pymel_limb in self.asset.get_limb_models(ignore_referenced=True):
             updater = MayaLimbModelUpdater(pymel_limb)
             updater.check_missing_attributes()

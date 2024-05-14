@@ -107,6 +107,7 @@ def get_serialized_skin_influences(skin_cluster):
     """
     return [_.name() for _ in get_skin_influences(skin_cluster)]
 
+
 @measure_elapsed_time
 def get_deformers_weights(item):
     """
