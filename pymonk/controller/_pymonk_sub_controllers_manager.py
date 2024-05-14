@@ -13,7 +13,8 @@ from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymonk_maya_controller \
     import PymonkMayaController
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.assets.asset_controller import AssetController
-from smks_core.pymonk.exceptions import MultipleRootsError
+from smks_core.pymonk.exceptions import (MultipleRootsError,
+                                         UndeclaredPipeControllerError)
 
 
 class _PymonkSubControllersManager(object):
@@ -34,7 +35,8 @@ class _PymonkSubControllersManager(object):
         # self._asset_properties = AssetProperties()
         self._asset_controller = AssetController()
         self._maya_controller = PymonkMayaController()
-        self._pipe_controller = BurrowController()
+        # self._pipe_controller = BurrowController()
+        self._pipe_controller = None
 
     # @property
     # def asset_properties(self):
@@ -46,6 +48,16 @@ class _PymonkSubControllersManager(object):
 
     @property
     def pipe_controller(self):
+        """
+        The pipe conttroller needs to be declared later on by classes that
+        truly requires the associated functionalities.
+        Returns:
+
+        """
+        if self._pipe_controller is None:
+            UndeclaredPipeControllerError('Please declare a pipe_controller '
+                                          'using the set_pipe_controller '
+                                          'method.')
         return self._pipe_controller
 
     @property
@@ -55,6 +67,9 @@ class _PymonkSubControllersManager(object):
     @property
     def selected_fk_anims(self):
         return self.maya_controller.selected_controllers
+
+    def set_pipe_controller(self, pipe_controller: BurrowController):
+        self._pipe_controller = pipe_controller
 
     def get_item_color(self, item):
         """

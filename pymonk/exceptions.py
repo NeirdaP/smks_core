@@ -213,3 +213,6 @@ class UnexpectedRigStructureError(PymonkException):
 
 class ActorizeModeError(PymonkException):
     pass
+
+class UndeclaredPipeControllerError(PymonkException):
+    pass

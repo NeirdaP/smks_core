@@ -27,8 +27,8 @@ def _get_root_from_namespace(ns, root=PymonkEnum.ROOT):
 
 def _get_asset_from_namespace(ns):
     root_limbs = _get_root_from_namespace(ns)
-    assert len(root_limbs) == 1, (f'Expected only one root_limb from namespace'
-                                  f': {ns}, got: {root_limbs}')
+    assert len(root_limbs) == 1, (f'Expected exactly one root_limb from '
+                                  f'namespace: {ns}, got: {root_limbs}')
     return MayaAsset(model=root_limbs[0])
 
 
