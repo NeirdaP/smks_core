@@ -2,7 +2,7 @@ import maya.cmds as mc
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.get_type_objects import get_items_of_type
 from smks_core.maya.naming import get_items_from_name_pattern
-from smks_core.python.list_tools import plural
+from smks_core.python.lists import plural
 
 GLOBAL_ANIM_SELECTION_SET = 'all_anim_set'
 

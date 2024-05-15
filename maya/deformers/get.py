@@ -10,7 +10,7 @@ from smks_core.maya.deformers.skin_clusters.get import (is_skin_cluster,
 
 from smks_core.maya.deformers.weights_data import DeformerWeightsData
 
-from smks_core.python.decorators import measure_elapsed_time
+from smks_core.python.time import measure_elapsed_time
 
 
 def get_connected_deformers(item='', deformer_type='') -> list:

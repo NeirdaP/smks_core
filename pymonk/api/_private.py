@@ -6,8 +6,8 @@ from smks_core.pymonk.assets.maya_asset import MayaAsset
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.limbs.maya_limbs.maya_limb_model_manager import (
     MayaLimbModelManager)
-from smks_core.python.list_tools import plural
-from smks_core.pymonk.controller.pycoeur_limb_controller import (
+from smks_core.python.lists import plural
+from smks_core.pymonk.controllers.pycoeur_limb_controller import (
     PycoeurLimbController)
 
 

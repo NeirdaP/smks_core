@@ -7,7 +7,8 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, Indent
 from smks_core.maya.naming_conventions import (Supamonks,
                                                get_convention_name_dict)
-from smks_core.serialization import serialize_dict, unserialize_dict
+from smks_core.python.serialization import serialize_dict, deserialize_dict
+
 
 BALISE = '=' * 80
 
@@ -319,7 +320,7 @@ class Static(object):
             raise TypeError(
                 'Expected an input_string of type {}, got {}'.format(
                     str, type(input_string)))
-        return unserialize_dict(input_string)
+        return deserialize_dict(input_string)
 
     @staticmethod
     def _print_dict(input_dict, indent=0):

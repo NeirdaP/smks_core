@@ -8,7 +8,7 @@ import pymel.core as pm
 from smks_core.logging import SPACE
 
 from smks_core.maya.pymel_tools import get_pymel_item
-from smks_core.python import get_current_user
+from smks_core.python.environments import get_current_user
 from smks_core.python.json_tools import write_json_file
 
 

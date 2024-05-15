@@ -16,7 +16,7 @@ from smks_core.maya.attributes.connections import get_output_connections
 from smks_core.maya.rigging.automonk.tools import set_limits, set_snap_target
 from smks_core.maya.rigging.create.rig_elements import create_add_double_linear
 
-from smks_core.python.list_tools import print_list
+from smks_core.python.lists import print_list
 
 
 def shoulder(side):

@@ -1,4 +1,16 @@
 import os
+import getpass
+
+
+def get_current_user():
+    """
+    Return the current user using getpass.getuser().
+    :return: current user
+    :rtype: str
+    """
+    current_user = getpass.getuser()
+    assert current_user, f'Expected current user name, got: {current_user}.'
+    return current_user
 
 
 def add_path_to_env_var(new_path, environment_variable_name):
@@ -13,14 +25,11 @@ def add_path_to_env_var(new_path, environment_variable_name):
     :raise ValueError: if given new_path already exists in environment variable
     """
     abs_path = os.path.abspath(new_path)
-    paths = [
-        os.path.abspath(_)
-        for _ in os.environ[environment_variable_name].split(';')
-    ]
+    paths = [os.path.abspath(_)
+             for _ in os.environ[environment_variable_name].split(';')]
     if abs_path in paths:
-        raise ValueError('Path {} already is in {} environment variable'.format(
-            abs_path, environment_variable_name))
+        raise ValueError(f'Path {abs_path} already is in '
+                         f'{environment_variable_name} environment variable')
 
     os.environ[environment_variable_name] += ';{}'.format(new_path)
-    print('Adding {} to os.environ[{}] ...'.format(
-        new_path, environment_variable_name))
+    print(f'Adding {new_path} to os.environ[{environment_variable_name}] ...')

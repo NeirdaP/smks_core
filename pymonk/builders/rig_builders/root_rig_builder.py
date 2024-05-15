@@ -3,9 +3,6 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, Indent
 from smks_core.maya.rigging.actor_config import ActorizeModes
 
-from smks_core.pipe.kabaret.burrow.tasks.rig import \
-    add_selected_to_gpu_controller_set
-
 from smks_core.maya.rigging.attributes import add_scale_attributes
 from smks_core.maya.rigging.connections import get_xform_incoming_connection_nodes
 from smks_core.pymonk.builders.rig_builders._base_rig_builder import (
@@ -78,7 +75,13 @@ class RootRigBuilder(_BaseRigBuilder):
     def _add_last_root_anim_to_gpu_controller_set(self):
         selection = pm.ls(sl=True)
         pm.select(self.last_root_controller, r=True)
-        add_selected_to_gpu_controller_set()
+        try:
+            from smks_core.pipe.kabaret.burrow.tasks.rig import (
+                add_selected_to_gpu_controller_set)
+            add_selected_to_gpu_controller_set()
+        except Exception as e:
+            LOGGER.error(f'Unable to add last root anim to gpu controller set '
+                         f'because: {str(e)}.')
         pm.select(selection, r=True)
 
     def actorize_msh_grp(self, mode=None):

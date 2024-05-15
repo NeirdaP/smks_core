@@ -1,22 +1,17 @@
 import time
+from datetime import datetime
 from functools import wraps
 
 
-# def perf_counter(func):
-#     # Record the starting time
-#     start_time = time.perf_counter()
-#
-#     # Call your function
-#     result = func()
-#
-#     # Record the ending time
-#     end_time = time.perf_counter()
-#
-#     # Calculate the elapsed time
-#     elapsed_time = end_time - start_time
-#
-#     print(f"Elapsed time: {elapsed_time:.4f} seconds")
-#     return result
+def get_timestamp():
+    """return current time as a timestamp yyyymmddhhmmss."""
+    # datetime object containing current date and time
+    now = datetime.now()
+    print(("now =", now))
+    # dd/mm/YY H:M:S
+    timestamp = now.strftime("%Y-%m-%d_%H-%M-%S")
+    print(("date and time: ".format(timestamp)))
+    return timestamp
 
 
 def measure_elapsed_time(func):

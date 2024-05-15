@@ -11,7 +11,7 @@ from smks_core.maya.naming import check_homonyms
 
 from smks_core.maya.pymel_tools import get_pymel_item, get_pm_types
 from smks_core.maya.xforms import TRANSFORM_TYPES, PM_TRANSFORM_TYPES
-from smks_core.python.class_tools import get_class_public_attrs_value
+from smks_core.python.classes import get_class_public_attrs_value
 
 
 DEFAULT_MAYA_SHAPE_SUFFIX = 'Shape'

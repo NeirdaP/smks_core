@@ -4,7 +4,7 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 from smks_core.maya.shapes import DEFAULT_MAYA_SHAPE_SUFFIX
-from smks_core.python import time_tools
+from smks_core.python import time
 from smks_core.pipe.config import CLEAN_BACKUP_GRP
 from smks_core.pipe.directories import get_obj_export_temp_directory
 

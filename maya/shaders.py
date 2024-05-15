@@ -7,7 +7,7 @@ import pymel.core as pm
 from smks_core.exceptions import ReferencedShadingError
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.scene import mPrint
-from smks_core.python import list_tools
+from smks_core.python import lists
 from smks_core.maya.pymel_tools import get_pm_types
 
 

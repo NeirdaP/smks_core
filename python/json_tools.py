@@ -1,11 +1,10 @@
 import os
 import json
 import sys
-import pprint
 
 from smks_core.logging import LOGGER
 from smks_core.exceptions import FileTypeError
-from smks_core.python.decorators import measure_elapsed_time
+from smks_core.python.time import measure_elapsed_time
 
 
 def _byteify(data, ignore_dicts=False):

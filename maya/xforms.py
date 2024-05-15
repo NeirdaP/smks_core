@@ -8,7 +8,7 @@ from smks_core.logging import LOGGER, Indent
 from smks_core.exceptions import ParallelError
 from smks_core.maya.scene import load_plugin
 
-from smks_core.python.list_tools import as_list, is_empty_list_of_lists
+from smks_core.python.lists import as_list, is_empty_list_of_lists
 from smks_core.python.math_tools import (get_normalized_vector,
                                          similar_float_lists)
 from smks_core.python.math_tools import get_difference_vector

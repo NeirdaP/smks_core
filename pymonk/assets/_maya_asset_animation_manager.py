@@ -9,7 +9,7 @@ from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
 
 from smks_core.pymonk.assets._maya_asset_structure_manager import (
     _MayaAssetStructureManager)
-from smks_core.python.decorators import measure_elapsed_time
+from smks_core.python.time import measure_elapsed_time
 
 
 class _MayaAssetAnimationManager(_MayaAssetStructureManager):

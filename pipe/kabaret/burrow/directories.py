@@ -5,24 +5,9 @@ from smks_core.pipe.kabaret.burrow.assets import get_facial_path_from_asset
 from smks_core.pipe.kabaret.burrow.projects import get_project_from_task
 
 from smks_core.pipe.kabaret.burrow.tasks import (get_asset_from_task,
-                                                 get_current_task)
-from smks_core.python import get_current_user
-
-
-def normpath(func):
-    """
-    Decorator that normalizes paths.
-    Args:
-        func:
-
-    Returns:
-
-    """
-    def wrapper(*args, **kwargs):
-        path = func(*args, **kwargs)
-        normalized_path = os.path.normpath(path)
-        return normalized_path
-    return wrapper
+                                                 get_current_burrow_task)
+from smks_core.python.environments import get_current_user
+from smks_core.python.file_paths import normpath
 
 
 @normpath
@@ -111,7 +96,7 @@ def get_asset_sources_directory_from_task(task):
     return asset_sources_directory
 
 
-def get_best_asset_data_directory(task: object=None) -> str:
+def get_best_burrow_asset_data_directory(task: object=None) -> str:
     """
     Args:
         task:
@@ -124,7 +109,7 @@ def get_best_asset_data_directory(task: object=None) -> str:
         M:/KABARET_PROJECTS/JOBS/USERS/simonk
     """
     LOGGER.info(f'Getting task_root_path from task: {task}...')
-    task = get_current_task() if task is None else task
+    task = get_current_burrow_task() if task is None else task
     LOGGER.info(f'task: {task}')
     try:
         asset_sources_directory = get_asset_sources_directory_from_task(task)

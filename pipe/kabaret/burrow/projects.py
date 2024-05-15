@@ -4,5 +4,5 @@ def get_project_from_task(task):
     return task.root().project()
 
 
-def get_project_name(project):
+def get_burrow_project_name(project) -> str:
     return project.name()

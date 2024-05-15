@@ -4,7 +4,7 @@ from smks_core.logging import LOGGER
 from smks_core.maya.decorators import undoable
 from smks_core.pipe.config import DataTypesExtension
 from smks_core.pipe.file_paths import get_incremented_file_path
-from smks_core.pymonk.controller._pymonk_sub_controllers_manager import (
+from smks_core.pymonk.controllers._pymonk_sub_controllers_manager import (
     _PymonkSubControllersManager)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.python.json_tools import write_json_file

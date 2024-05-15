@@ -3,13 +3,11 @@ from glob import glob
 
 from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions import LENGTH_PUPPET_NAMESPACE
-from smks_core.maya.paths import get_normalized_maya_path
+from smks_core.maya.paths import get_normalized_maya_path, MAYA_PATH_SEPARATOR
 from smks_core.pipe.directories import (get_asset_data_directory,
-                                        _get_typed_data_directory)
-from smks_core.pipe.kabaret.burrow.directories import get_facial_file_path
-from smks_core.pipe.kabaret.burrow.tasks import (get_task_name,
-                                                 get_path_basename_from_task,
-                                                 get_current_task)
+                                        get_typed_data_directory,
+                                        init_directory)
+
 from smks_core.pipe.config import (DataType, FilExtension,
                                    DataTypesExtension, SkinAction)
 from smks_core.pipe.versioning import (get_latest_version,
@@ -43,8 +41,8 @@ def get_task_file_path(asset_data_directory: str, task_name: str,
     Returns:
         File path based on given task, sub_folder and item_name.
     """
-    typed_data_directory = _get_typed_data_directory(asset_data_directory,
-                                                     task_name, data_type)
+    typed_data_directory = get_typed_data_directory(asset_data_directory,
+                                                    task_name, data_type)
     return get_item_skin_file_path_from_root(typed_data_directory, item_name)
 
 
@@ -61,13 +59,15 @@ def get_task_model_file_path(asset_data_directory, task_name, item_name):
 
 
 def get_item_task_file_path(asset_data_directory, scene_type, item):
+    from smks_core.pipe.kabaret.burrow.tasks import (get_burrow_task_name,
+                                                     get_current_burrow_task)
     try:
         node_name = item.nodeName(stripNamespace=True)
     except AttributeError:
         node_name = item.split(':')[-1].split('.')[0]
 
-    current_task = get_current_task()
-    task_name = get_task_name(current_task)
+    current_task = get_current_burrow_task()
+    task_name = get_burrow_task_name(current_task)
 
     if scene_type == DataType.SKIN:
         return get_task_skin_file_path(asset_data_directory, task_name,
@@ -80,14 +80,16 @@ def get_item_task_file_path(asset_data_directory, scene_type, item):
 def get_default_file_path(asset_data_directory, scene_type: DataType,
                           version='VALID', item=None, versioned=False):
     """Get Default File Path."""
+    from smks_core.pipe.kabaret.burrow.tasks import (get_burrow_task_name,
+                                                     get_current_burrow_task)
     LOGGER.info(f"get_default_file_path('{scene_type}', version='{version}', "
                 f"item='{item}', versioned={versioned})")
     LOGGER.info(f'asset_data_directory: {asset_data_directory}')
 
-    current_task = get_current_task()
+    current_task = get_current_burrow_task()
     LOGGER.info(f'current_task: {current_task}')
 
-    current_task_name = get_task_name(current_task)
+    current_task_name = get_burrow_task_name(current_task)
     LOGGER.info(f'current_task_name: {current_task_name}')
 
     file_path = get_file_path_from_settings(asset_data_directory, item,
@@ -147,6 +149,7 @@ def get_file_path_from_settings(asset_data_directory, item, versioned,
         Directory path (example: )
 
     """
+    from smks_core.pipe.kabaret.burrow.directories import get_facial_file_path
     if item or versioned:
         item_task_file_path = get_item_task_file_path(asset_data_directory,
                                                       scene_type, item)
@@ -304,13 +307,13 @@ def get_incremented_file_path(directory_path: str, ext: str):
     return incremented_file_path
 
 
-def get_incremented_file_path_from_settings(asset_data_directory, scene_type, item,
-                                            action, incremental_export):
+def get_incremented_file_path_from_settings(asset_data_directory, scene_type,
+                                            item, action, incremental_export):
     # file_path = get_default_file_path(asset_data_directory, scene_type,
     #                                   item=item)
     asset_data_directory = get_asset_data_directory()
-    typed_data_directory = _get_typed_data_directory(asset_data_directory,
-                                                     task_name, data_type)
+    typed_data_directory = get_typed_data_directory(asset_data_directory,
+                                                    task_name, data_type)
     return init_directory(typed_data_directory)
 
     file_path = get_latest_file_path_from_directory(directory, ext)
@@ -319,3 +322,17 @@ def get_incremented_file_path_from_settings(asset_data_directory, scene_type, it
         file_path = increment_file_path(file_path)
 
     return file_path
+
+
+def split_path(file_path):
+    """
+    split_path.
+
+    Return a list of split path parts whatever separator has been provided.
+    """
+    split_parts = []
+    for separator in (MAYA_PATH_SEPARATOR, '\\'):
+        path_parts = file_path.split(separator)
+        if len(path_parts) > len(split_parts):
+            split_parts = list(path_parts)
+    return split_parts

@@ -35,8 +35,7 @@ from smks_core.maya.shapes import get_atomic_components
 
 from smks_core.pipe.directories import get_asset_data_directory
 from smks_core.pipe.file_paths import get_task_skin_file_path, SKIN_DATA_EXT
-from smks_core.pipe.kabaret.burrow.tasks import get_current_task, get_task_name
-from smks_core.pipe.path_tools import prepare_directory
+from smks_core.python.file_paths import prepare_directory
 
 from smks_core.python.json_tools import write_json_file
 
@@ -315,8 +314,10 @@ def transfer_skin(source_geometry, dest_geometry, remap='.*;$1_glm'):
     :return:
     :rtype:
     """
-    current_task = get_current_task()
-    task_name = get_task_name(current_task)
+    from smks_core.pipe.kabaret.burrow.tasks import get_current_burrow_task, \
+        get_burrow_task_name
+    current_task = get_current_burrow_task()
+    task_name = get_burrow_task_name(current_task)
     asset_data_directory = get_asset_data_directory()
     skin_export_path = get_task_skin_file_path(asset_data_directory, task_name,
                                                source_geometry)

@@ -6,7 +6,7 @@ import pymel.core as pm
 import maya.mel
 from smks_core.logging import LOGGER
 from smks_core.maya.decorators import undoable
-from smks_core.python.list_tools import as_list
+from smks_core.python.lists import as_list
 
 
 #                             ___  __   __     __

@@ -16,9 +16,9 @@ from smks_core.maya.rigging.connections import connect_attribute
 
 from smks_core.maya.shapes import get_shape
 
-from smks_core.python.list_tools import (get_alt_items,
-                                         get_mismatching_items,
-                                         get_matching_items, )
+from smks_core.python.lists import (get_alt_items,
+                                    get_mismatching_items,
+                                    get_matching_items, )
 
 
 def add_scale_attributes(item, use_existing_attributes=False,

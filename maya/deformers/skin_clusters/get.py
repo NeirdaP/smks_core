@@ -6,7 +6,7 @@ from pymel.core.nodetypes import Transform
 from smks_core.logging import Indent, LOGGER
 from smks_core.maya.pymel_tools import get_pymel_item
 from smks_core.maya.shapes import PM_DEFORMABLE_TYPES
-from smks_core.python.decorators import measure_elapsed_time
+from smks_core.python.time import measure_elapsed_time
 
 
 def _check_geo(geo, indent=0):

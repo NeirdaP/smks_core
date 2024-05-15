@@ -1,7 +1,7 @@
 from abc import ABC
 
 from smks_core.logging import LOGGER, SPACE
-from smks_core.python.list_tools import plural
+from smks_core.python.lists import plural
 
 
 class AbstractReport(ABC):

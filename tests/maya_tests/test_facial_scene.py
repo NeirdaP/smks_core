@@ -3,14 +3,14 @@ from smks_core.logging import LOGGER
 from smks_core.pipe.config import (RESULTS_SET_NAME, )
 from smks_core.pipe.exceptions import (NoResultSetError, EmptyResultSetError,
                                        SceneTypeError, )
-from smks_core.pipe.kabaret.burrow.tasks import get_current_task
+from smks_core.pipe.kabaret.burrow.tasks import get_current_burrow_task
 from smks_core.tests import AbstractTest
 
 
 def test_scene_name(valid_facial_scene_types=('facial', )):
     LOGGER.info('Testing scene name...')
     # Check scene name
-    current_task = get_current_task()
+    current_task = get_current_burrow_task()
     LOGGER.info('current_task: {}'.format(current_task))
 
     maya_task_name = current_task.name()

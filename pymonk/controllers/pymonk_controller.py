@@ -1,6 +1,6 @@
 import pprint
 
-from smks_core.pymonk.controller._pymonk_guides_controller import (
+from smks_core.pymonk.controllers._pymonk_guides_controller import (
     _PymonkGuidesController)
 
 

@@ -16,7 +16,7 @@ from smks_core.pipe.directories import (get_item_data_directory,
                                         get_skin_data_directory)
 from smks_core.pipe.file_paths import (get_incremented_file_path,
                                        get_latest_file_path_from_directory)
-from smks_core.pipe.path_tools import prepare_directory
+from smks_core.python.file_paths import prepare_directory
 from smks_core.python.json_tools import write_json_file
 
 

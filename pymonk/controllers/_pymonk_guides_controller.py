@@ -2,8 +2,8 @@ from smks_core.logging import LOGGER
 from smks_core.maya.decorators import undoable
 from smks_core.pipe.config import DataTypesExtension
 from smks_core.pipe.file_paths import get_incremented_file_path
-from smks_core.pymonk.controller._pymonk_asset_controller import \
-    _PymonkAssetController
+from smks_core.pymonk.controllers._pymonk_asset_controller import (
+    _PymonkAssetController)
 from smks_core.pymonk.exceptions import NoGuidesError
 from smks_core.python.json_tools import (get_ordered_dict_from_file,
                                          write_json_file, )

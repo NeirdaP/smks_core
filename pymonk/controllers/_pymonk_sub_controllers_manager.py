@@ -2,12 +2,12 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 from smks_core.pymonk.assets.maya_asset import MayaAsset
+from smks_core.pymonk.controllers.pymonk_pipe_controller import (
+    PymonkPipeController)
 from smks_core.pymonk.limbs.maya_limbs.maya_limb_model_manager import (
     MayaLimbModelManager)
 from smks_core.pymonk.limbs.maya_limbs.maya_limb_model_updater import (
     MayaLimbModelUpdater)
-
-from smks_core.pipe.kabaret.burrow.burrow_controller import BurrowController
 
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymonk_maya_controller \
     import PymonkMayaController
@@ -35,8 +35,7 @@ class _PymonkSubControllersManager(object):
         # self._asset_properties = AssetProperties()
         self._asset_controller = AssetController()
         self._maya_controller = PymonkMayaController()
-        # self._pipe_controller = BurrowController()
-        self._pipe_controller = None
+        self._pipe_controller = PymonkPipeController()
 
     # @property
     # def asset_properties(self):
@@ -49,7 +48,7 @@ class _PymonkSubControllersManager(object):
     @property
     def pipe_controller(self):
         """
-        The pipe conttroller needs to be declared later on by classes that
+        The pipe controller needs to be declared later on by classes that
         truly requires the associated functionalities.
         Returns:
 
@@ -67,9 +66,6 @@ class _PymonkSubControllersManager(object):
     @property
     def selected_fk_anims(self):
         return self.maya_controller.selected_controllers
-
-    def set_pipe_controller(self, pipe_controller: BurrowController):
-        self._pipe_controller = pipe_controller
 
     def get_item_color(self, item):
         """

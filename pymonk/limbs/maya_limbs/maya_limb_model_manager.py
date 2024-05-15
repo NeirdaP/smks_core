@@ -21,7 +21,7 @@ from smks_core.maya.naming_conventions.rigging_node_types import (
 
 from smks_core.maya.xforms import get_world_matrix, set_world_matrix
 
-from smks_core.python.decorators import measure_elapsed_time
+from smks_core.python.time import measure_elapsed_time
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 

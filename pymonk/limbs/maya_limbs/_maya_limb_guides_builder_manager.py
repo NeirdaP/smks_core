@@ -23,7 +23,7 @@ from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
-from smks_core.python.list_tools import string_as_list
+from smks_core.python.lists import string_as_list
 
 
 class _MayaLimbGuidesBuilderManager(MayaLimbModelManager):

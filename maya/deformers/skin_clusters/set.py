@@ -3,7 +3,7 @@ from pymel import core as pm
 
 from smks_core.logging import LOGGER
 from smks_core.maya.pymel_tools import get_pymel_item
-from smks_core.python.decorators import measure_elapsed_time
+from smks_core.python.time import measure_elapsed_time
 
 
 @measure_elapsed_time

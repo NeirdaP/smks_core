@@ -1,7 +1,7 @@
 import os
 from smks_core.pipe.directories import get_asset_structure_directory
 from smks_core.pipe.config import DataType, DataTypesExtension
-from smks_core.tests.pipe_tests import TASK_NAME
+from smks_core.tests.pipe_tests.config import TASK_NAME
 
 
 def test_get_asset_structure_default_directory(asset_data_directory):

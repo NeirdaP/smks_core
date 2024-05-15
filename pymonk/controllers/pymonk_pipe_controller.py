@@ -1,0 +1,82 @@
+from smks_core.pipe.config import TaskType
+from smks_core.pipe.directories import (get_typed_data_directory,
+                                        init_directory,
+                                        get_asset_data_directory)
+from smks_core.pipe.file_paths import get_latest_file_path_from_directory
+from smks_core.pipe.tools import get_project_name, get_task_name
+from smks_core.pymonk.config import (PymonkDataType, SKIN_DATA_TYPE,
+                                     SHAPES_DATA_TYPE, GUIDES_DATA_TYPE,
+                                     ASSET_STRUCTURE_DATA_TYPE)
+
+
+class PymonkPipeController(object):
+    """
+    Generic controller with:
+     - basic maya, selection functionalities (by object type, etc...)
+     - naming convention selection
+    """
+
+    def __init__(self):
+        super().__init__()
+        self._project_name = None
+        self._task_name = None
+
+    @property
+    def project_name(self):
+        if not self._project_name:
+            self._project_name = get_project_name()
+        return self._project_name
+
+    @property
+    def task_name(self):
+        if not self._task_name:
+            self._task_name = get_task_name()
+        return self._task_name
+
+    #  __     __   ___  __  ___  __   __     ___  __
+    # |  \ | |__) |__  /  `  |  /  \ |__) | |__  /__`
+    # |__/ | |  \ |___ \__,  |  \__/ |  \ | |___ .__/
+    #
+    def _get_directory(self, data_type_name: str):
+        assert isinstance(data_type_name, str), (f'Expected str, got : '
+                                                 f'{type(data_type_name)}')
+        task_name = self.task_name if self.task_name else TaskType.RIG
+        asset_data_directory = get_asset_data_directory()
+        typed_data_directory = get_typed_data_directory(asset_data_directory,
+                                                        task_name,
+                                                        data_type_name)
+        return init_directory(typed_data_directory)
+
+    def get_asset_structure_data_directory(self):
+        return self._get_directory(ASSET_STRUCTURE_DATA_TYPE.name)
+
+    def get_guides_matrix_data_directory(self):
+        return self._get_directory(GUIDES_DATA_TYPE.name)
+
+    def get_anim_shapes_data_directory(self):
+        return self._get_directory(SHAPES_DATA_TYPE.name)
+
+    def get_skin_data_file_directory(self) -> str:
+        return self._get_directory(SKIN_DATA_TYPE.name)
+
+    #  ___         ___     __       ___       __
+    # |__  | |    |__     |__)  /\   |  |__| /__`
+    # |    | |___ |___    |    /~~\  |  |  | .__/
+    #
+    def get_data_file_path(self, data_type: PymonkDataType):
+        directory = self._get_directory(data_type.name)
+        file_path = get_latest_file_path_from_directory(directory,
+                                                        data_type.ext)
+        return file_path
+
+    def get_asset_structure_data_file_path(self):
+        return self.get_data_file_path(ASSET_STRUCTURE_DATA_TYPE)
+
+    def get_guides_matrix_data_file_path(self):
+        return self.get_data_file_path(GUIDES_DATA_TYPE)
+
+    def get_anim_shapes_data_file_path(self):
+        return self.get_data_file_path(SHAPES_DATA_TYPE)
+
+    def get_skin_data_file_path(self) -> str:
+        return self.get_data_file_path(SKIN_DATA_TYPE)

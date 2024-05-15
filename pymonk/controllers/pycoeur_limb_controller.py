@@ -1,5 +1,5 @@
 from smks_core.logging import LOGGER
-from smks_core.pymonk.controller._pymonk_sub_controllers_manager import (
+from smks_core.pymonk.controllers._pymonk_sub_controllers_manager import (
     _PymonkSubControllersManager)
 from smks_core.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymonk_switch_kinematics\

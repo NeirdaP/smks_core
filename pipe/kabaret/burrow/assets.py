@@ -1,5 +1,5 @@
 from smks_core.logging import LOGGER
-from smks_core.pipe.kabaret.burrow.tasks import (get_current_task,
+from smks_core.pipe.kabaret.burrow.tasks import (get_current_burrow_task,
                                                  get_asset_from_task, )
 
 
@@ -104,7 +104,7 @@ def get_asset(flow_shad_anim=None):
     """
     asset = None
     if flow_shad_anim is None:
-        current_task = get_current_task()
+        current_task = get_current_burrow_task()
         return get_asset_from_task(current_task)
     else:
         return get_asset_from_flow_shad_anim(flow_shad_anim)

@@ -1,14 +1,15 @@
 import pymel.core as pm
 from pymel.core.nodetypes import Transform
 
-from smks_core.exceptions import (NoSkinClusterError, NoAllSkinSetMembersError,
-                                  MissingInfluencesError)
+from smks_core.exceptions import (NoSkinClusterError, NoAllSkinSetMembersError)
 
 from smks_core.logging import LOGGER
 from smks_core.logging.reports import MassSkinActionReport
 
 from smks_core.maya.animation.helpers import mirror_items_attrs
 from smks_core.maya.decorators import undoable
+from smks_core.maya.deformers.skin_clusters.tools import \
+    export_skin_weights_to_file
 from smks_core.maya.naming_conventions import DEFAULT_SKIN_PROXY_SUFFIX
 from smks_core.maya.nodes import NodeType
 
@@ -23,13 +24,11 @@ from smks_core.maya.scene_controller import MayaSceneController
 from smks_core.pipe.config import (SkinAction, TaskType, DataType,
                                    DataTypesExtension)
 from smks_core.pipe.directories import get_skin_data_directory
-from smks_core.pipe.skinning import (_mass_skin_action,
-                                     _get_best_item_file_path, _skin_action,
-                                     get_function_from_skin_action,
-                                     should_increment)
+from smks_core.pipe.skinning import (_get_best_item_file_path, _skin_action,
+                                     get_function_from_skin_action)
 from smks_core.maya.deformers.skin_clusters.get import get_skin_clusters
 
-from smks_core.python.list_tools import plural
+from smks_core.python.lists import plural
 
 
 class MayaRiggingController(MayaSceneController):
@@ -46,20 +45,34 @@ class MayaRiggingController(MayaSceneController):
             raise NoSkinClusterError(f'Item \'{item}\' is not deformed by any '
                                      f'skinCluster.')
 
-    @classmethod
-    def export_skin_weights_from_items(cls, selected_skinned_items: list):
-        _mass_skin_action(selected_skinned_items, SkinAction.EXPORT)
-        cls.select_items(selected_skinned_items)
+    @staticmethod
+    def export_skin_weights_from_items(
+            items: list,
+            incremental_export=True):
+        # _mass_skin_action(selected_skinned_items, SkinAction.EXPORT)
+        # ----------
+        assert items, f'Expected items, got: {items}.'
+
+        skin_data_directory = get_skin_data_directory(TaskType.RIG,
+                                                      DataType.SKIN)
+        action = SkinAction.EXPORT
+        ext = DataTypesExtension.SKIN
+
+        report = MassSkinActionReport(len(items), action)
+        for item in items:
+            file_path = _get_best_item_file_path(
+                    skin_data_directory, item, ext,
+                    increment_state=incremental_export)
+            export_skin_weights_to_file(item, file_path)
+        report.print_final_report()
+
         LOGGER.info('Successfully exported skin.')
 
     @staticmethod
-    def _import_skin_weights_on_item(
-            skin_data_directory: str,
-            item: Transform,
-            ext: str,
-            skin_function,
-            report: MassSkinActionReport,
-            remap_dict=None):
+    def _import_skin_weights_on_item(skin_data_directory: str, item: Transform,
+                                     ext: str, skin_function,
+                                     report: MassSkinActionReport,
+                                     remap_dict=None):
         file_path = _get_best_item_file_path(skin_data_directory, item, ext,
                                              increment_state=False)
         _skin_action(item, skin_function, file_path, report,
@@ -270,8 +283,10 @@ class MayaRiggingController(MayaSceneController):
         corresponding Json file.
         Note: Shapeless transforms such as groups will be Automatically ignored.
         """
-        self.export_skin_weights_from_items(self.selected_skinned_items)
-        self.add_geometries_to_all_skin_set(self.selected_skinned_items)
+        items = self.selected_skinned_items
+        self.export_skin_weights_from_items(items)
+        self.add_geometries_to_all_skin_set(items)
+        self.select_items(items)
 
     def import_skin_weight_on_selected(self):
         """
@@ -281,5 +296,5 @@ class MayaRiggingController(MayaSceneController):
         """
         items = self.selected_skinned_items
         self.import_skin_weight_on_items(items)
-        self.select_items(items)
         # self.add_geometries_to_all_skin_set(self.selected_skinned_items)
+        self.select_items(items)

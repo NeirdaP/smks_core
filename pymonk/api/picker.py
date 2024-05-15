@@ -3,8 +3,8 @@ from smks_core.pymonk.api._private import (_switch_limb_to_fk,
                                            _get_selected_controller,
                                            _get_asset_from_namespace,
                                            _switch_limb_to_ik)
-from smks_core.pymonk.controller.pymonk_controller import PymonkBaseController
-from smks_core.pymonk.controller.pycoeur_anim_controller import \
+from smks_core.pymonk.controllers.pymonk_controller import PymonkBaseController
+from smks_core.pymonk.controllers.pycoeur_anim_controller import \
     PycoeurAnimController
 
 PYMONK_CONTROLLER = PymonkBaseController()

@@ -1,5 +1,5 @@
 from smks_core.maya.rigging.constraint_switches import get_control_attrs
-from smks_core.pymonk.controller._pymonk_sub_controllers_manager import (
+from smks_core.pymonk.controllers._pymonk_sub_controllers_manager import (
     _PymonkSubControllersManager)
 
 

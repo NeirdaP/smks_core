@@ -6,7 +6,7 @@ from smks_core.exceptions import (NoComponentsShapeError, NoShapeError,
 from smks_core.logging import LOGGER, Indent
 from smks_core.maya.xforms import PM_TRANSFORM_TYPES
 from smks_core.maya.shapes import MayaShapes, get_shape_atomic_components
-from smks_core.python.list_tools import print_list
+from smks_core.python.lists import print_list
 
 
 class SampleSpaceEnum:

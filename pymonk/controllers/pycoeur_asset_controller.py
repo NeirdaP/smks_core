@@ -1,5 +1,5 @@
 from smks_core.pymonk.assets.maya_asset import MayaAsset
-from smks_core.pymonk.controller.pymonk_controller import PymonkBaseController
+from smks_core.pymonk.controllers.pymonk_controller import PymonkBaseController
 
 
 class PycoeurAssetController(PymonkBaseController):

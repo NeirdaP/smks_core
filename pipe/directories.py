@@ -1,23 +1,14 @@
 import os
-import tempfile
 
+from smks_core.exceptions import DirectoryPathError
 from smks_core.logging import LOGGER
 
 from smks_core.maya.pymel_tools import get_pymel_item
 
-from smks_core.pipe.kabaret.burrow.directories import (
-    get_best_asset_data_directory)
-from smks_core.pipe.config import DataType, ASSET_STRUCTURE_DATA_TYPE
-
-
-def get_user_directory():
-    """'C:\\Users\\simon.reynaud\\Documents'"""
-    return os.path.normpath(os.path.expanduser("~"))
-
-
-def get_user_temp_directory():
-    """'C:\\Users\\SIMON~1.REY\\AppData\\Local\\Temp'"""
-    return tempfile.gettempdir()
+from smks_core.pymonk.config import ASSET_STRUCTURE_DATA_TYPE
+from smks_core.python.file_paths import (get_user_directory,
+                                         get_user_temp_directory,
+                                         prepare_directory)
 
 
 def get_obj_export_temp_directory():
@@ -25,14 +16,16 @@ def get_obj_export_temp_directory():
     return os.path.join(get_user_temp_directory(), 'obj_export')
 
 
-def get_asset_data_directory():
+def get_asset_data_directory() -> str:
     """
     Root directory where all the task data can be exported or imported from
     M:/KABARET_PROJECTS/JOBS/ASSETS/CHARS/generic02/sources
     """
     try:
-        LOGGER.info(f'Trying to get best data directory from burrow...')
-        data_directory = get_best_asset_data_directory()
+        from smks_core.pipe.kabaret.burrow.directories import (
+            get_best_burrow_asset_data_directory)
+        LOGGER.info(f'Trying to get best asset data directory from burrow...')
+        data_directory = get_best_burrow_asset_data_directory()
     except Exception as e:
         LOGGER.error(str(e))
         LOGGER.info(f'Returning default user_path instead...')
@@ -59,8 +52,8 @@ def get_task_data_directory(asset_data_directory: str, task_name: str):
     return asset_skin_export_directory
 
 
-def _get_typed_data_directory(asset_data_directory: str, task_name: str,
-                              data_type: str):
+def get_typed_data_directory(asset_data_directory: str, task_name: str,
+                             data_type: str):
     """
     <asset_data_directory>/Rig/skin
     Args:
@@ -96,7 +89,7 @@ def get_asset_structure_directory(asset_data_directory, task_name) -> str:
     assert asset_data_directory, (f'Expected an asset_data_directory, '
                                   f'got: {asset_data_directory}')
     assert task_name, f'Expected a task_name, got: {task_name}.'
-    asset_structure_directory = _get_typed_data_directory(
+    asset_structure_directory = get_typed_data_directory(
         asset_data_directory, task_name, ASSET_STRUCTURE_DATA_TYPE)
     LOGGER.info(f'asset_structure_directory: {asset_structure_directory}')
     return asset_structure_directory
@@ -105,8 +98,8 @@ def get_asset_structure_directory(asset_data_directory, task_name) -> str:
 def get_skin_data_directory(task_name: str, data_type: str):
     """This function does not require any asset_data_directory."""
     asset_data_directory = get_asset_data_directory()
-    skin_data_directory = _get_typed_data_directory(asset_data_directory,
-                                                    task_name, data_type)
+    skin_data_directory = get_typed_data_directory(asset_data_directory,
+                                                   task_name, data_type)
     return skin_data_directory
 
 
@@ -123,3 +116,13 @@ def get_item_data_directory(item_data_root_directory, item):
     item = get_pymel_item(item)
     node_name = item.nodeName(stripNamespace=True)
     return os.path.join(item_data_root_directory, node_name)
+
+
+def init_directory(directory_path) -> str:
+    if '.' in os.path.basename(directory_path):
+        raise DirectoryPathError(f'Expected a directory with no ., got: '
+                                 f'{directory_path}')
+    if directory_path is None:
+        raise RuntimeError('No path selected.')
+    prepare_directory(directory_path)
+    return directory_path
