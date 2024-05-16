@@ -1,15 +1,18 @@
+import traceback
+
 import pymel.core as pm
 from pymel.core.nodetypes import Transform
 
 from smks_core.exceptions import (NoSkinClusterError, NoAllSkinSetMembersError)
+from smks_core.file.exceptions import FileExtensionError
 
 from smks_core.logging import LOGGER
 from smks_core.logging.reports import MassSkinActionReport
 
 from smks_core.maya.animation.helpers import mirror_items_attrs
 from smks_core.maya.decorators import undoable
-from smks_core.maya.deformers.skin_clusters.tools import \
-    export_skin_weights_to_file
+from smks_core.maya.deformers.skin_clusters.tools import (
+    export_skin_weights_to_file, import_skin_weights_from_file)
 from smks_core.maya.naming_conventions import DEFAULT_SKIN_PROXY_SUFFIX
 from smks_core.maya.nodes import NodeType
 
@@ -24,8 +27,7 @@ from smks_core.maya.scene_controller import MayaSceneController
 from smks_core.pipe.config import (SkinAction, TaskType, DataType,
                                    DataTypesExtension)
 from smks_core.pipe.directories import get_skin_data_directory
-from smks_core.pipe.skinning import (_get_best_item_file_path, _skin_action,
-                                     get_function_from_skin_action)
+from smks_core.pipe.skinning import _get_best_item_file_path
 from smks_core.maya.deformers.skin_clusters.get import get_skin_clusters
 
 from smks_core.python.lists import plural
@@ -46,9 +48,7 @@ class MayaRiggingController(MayaSceneController):
                                      f'skinCluster.')
 
     @staticmethod
-    def export_skin_weights_from_items(
-            items: list,
-            incremental_export=True):
+    def export_skin_weights_from_items(items: list, incremental_export=True):
         # _mass_skin_action(selected_skinned_items, SkinAction.EXPORT)
         # ----------
         assert items, f'Expected items, got: {items}.'
@@ -59,10 +59,19 @@ class MayaRiggingController(MayaSceneController):
         ext = DataTypesExtension.SKIN
 
         report = MassSkinActionReport(len(items), action)
-        for item in items:
+
+        def get_status(item, progress, max_value, file_path):
+            return (f'Exporting skin weights\n'
+                    f'item {progress}/{max_value}: {item}\n'
+                    f'file_path: {file_path}')
+
+        max_value = len(items)
+        for i, item in enumerate(items):
             file_path = _get_best_item_file_path(
                     skin_data_directory, item, ext,
                     increment_state=incremental_export)
+            pm.progressWindow(edit=True, progress=i,
+                              status=get_status(item, i, max_value, file_path))
             export_skin_weights_to_file(item, file_path)
         report.print_final_report()
 
@@ -70,21 +79,16 @@ class MayaRiggingController(MayaSceneController):
 
     @staticmethod
     def _import_skin_weights_on_item(skin_data_directory: str, item: Transform,
-                                     ext: str, skin_function,
-                                     report: MassSkinActionReport,
-                                     remap_dict=None):
+                                     ext: str, remap_dict=None):
+        LOGGER.info(f'remap_dict: {remap_dict}')
+
         file_path = _get_best_item_file_path(skin_data_directory, item, ext,
                                              increment_state=False)
-        _skin_action(item, skin_function, file_path, report,
-                     remap_dict=remap_dict)
+        import_skin_weights_from_file(item, file_path, remap_dict=remap_dict)
 
     def import_skin_weights_on_item(self, skin_data_directory: str, item,
-                                    ext: str,
-                                    skin_function,
-                                    report: MassSkinActionReport,
-                                    remap_dict=None):
+                                    ext: str, remap_dict=None):
         self._import_skin_weights_on_item(skin_data_directory, item, ext,
-                                          skin_function, report,
                                           remap_dict=remap_dict)
 
     def import_skin_weight_on_items(self, items: list):
@@ -97,12 +101,23 @@ class MayaRiggingController(MayaSceneController):
         ext = DataTypesExtension.SKIN
 
         action = SkinAction.IMPORT
-        skin_function = get_function_from_skin_action(action)
+        # skin_function = get_function_from_skin_action(action)
 
         report = MassSkinActionReport(len(items), action)
         for item in items:
-            self.import_skin_weights_on_item(skin_data_directory, item, ext,
-                                            skin_function, report)
+            # placeholder file path, not the actual one.
+            fake_file_path = f'{skin_data_directory}.{item}.{ext}.'
+            try:
+                self.import_skin_weights_on_item(skin_data_directory, item,
+                                                 ext)
+                success_message = (item, fake_file_path)
+                report.add_success(success_message)
+
+            except (NameError, FileNotFoundError, IndexError,
+                    FileExtensionError) as e:
+                report.add_exception(item, fake_file_path, str(e))
+                LOGGER.error(str(e))
+
         report.print_final_report()
         # ----------
 

@@ -1,7 +1,5 @@
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.rigging.actor_config import ActorizeModes
-from smks_core.pipe.config import SkinAction
-from smks_core.pipe.skinning import _mass_skin_action
 from smks_core.pymonk.assets._maya_asset_animation_manager import (
     _MayaAssetAnimationManager)
 
@@ -265,11 +263,16 @@ class MayaAsset(_MayaAssetAnimationManager):
         if actorize_msh_grp:
             self.root.actorize_msh_grp(mode=ActorizeModes.CONSTRAINTS)
         if auto_skin:
+            # TODO - Create a Builder or move this to an existing one to
+            #  avoid importing pymel and MayaRiggingController just for that.
             import pymel.core as pm
+            from smks_core.maya.rigging_controller import MayaRiggingController
+            maya_controller = MayaRiggingController()
             try:
                 all_skin_set = pm.PyNode('all_skin_set')
                 set_members = pm.sets(all_skin_set, q=True)
-                _mass_skin_action(set_members, SkinAction.RESTORE)
+                # _mass_skin_action(set_members, SkinAction.RESTORE)
+                maya_controller.export_skin_weights_from_items(set_members)
             except Exception as e:
                 LOGGER.warning(str(e))
 

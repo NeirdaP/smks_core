@@ -4,7 +4,7 @@ from maya import cmds as mc
 from pymel import core as pm
 from pymel.core.nodetypes import Transform
 
-from smks_core.exceptions import HistoryError
+from smks_core.exceptions import HistoryError, MissingInfluencesError
 from smks_core.file.exceptions import FileExtensionError
 
 from smks_core.logging import Indent, LOGGER, BALISE, SPACE
@@ -24,7 +24,8 @@ from smks_core.maya.deformers.skin_clusters.get import (
     get_existing_skin_cluster)
 
 from smks_core.maya.deformers.skin_clusters.set import (
-    set_skin_cluster_weights, normalize_weights)
+    set_skin_cluster_weights, normalize_weights,
+    add_influences_to_skin_cluster)
 
 from smks_core.maya.deformers.weights_data import (
     get_deformers_weights_data_from_json_file, DeformerData)
@@ -35,9 +36,11 @@ from smks_core.maya.shapes import get_atomic_components
 
 from smks_core.pipe.directories import get_asset_data_directory
 from smks_core.pipe.file_paths import get_task_skin_file_path, SKIN_DATA_EXT
+from smks_core.python.dicts import print_dict
 from smks_core.python.file_paths import prepare_directory
 
 from smks_core.python.json_tools import write_json_file
+from smks_core.python.lists import print_list
 
 
 def _import_skin_weights_from_xml_file(item, file_path, ignore_missing=False):
@@ -236,6 +239,14 @@ def copy_skin_vertices(source_geo, destination_items):
 
 
 def optimize_skin_cluster_weights_export_data(skin_cluster):
+    """
+    Optimize skinCluster weights export data by removing all unused influences.
+    Args:
+        skin_cluster:
+
+    Returns:
+
+    """
     pre_influences = pm.skinCluster(skin_cluster, q=True, inf=True)
     pre_amount = len(pre_influences)
     LOGGER.info(f'pre_amount: {pre_amount}')
@@ -243,6 +254,9 @@ def optimize_skin_cluster_weights_export_data(skin_cluster):
     post_influences = pm.skinCluster(skin_cluster, q=True, inf=True)
     post_amount = len(post_influences)
     LOGGER.info(f'post_amount: {post_amount}')
+    delta = pre_amount - post_amount
+    LOGGER.info(f'Removed {delta} unused influences.')
+    return delta
 
 
 def export_skin_weights_to_file(item, file_path):
@@ -262,10 +276,13 @@ def export_skin_weights_to_file(item, file_path):
         optimize_skin_cluster_weights_export_data(skin_cluster)
 
     weights_data = get_deformers_weights(item)
-
-    head, tail = os.path.split(file_path)
-    prepare_directory(head)
-    write_json_file(weights_data, file_path)
+    if weights_data:
+        head, tail = os.path.split(file_path)
+        prepare_directory(head)
+        write_json_file(weights_data, file_path)
+    else:
+        LOGGER.info(f'No weights_data could be found from item {item}. '
+                    f'Skipping file writing.')
 
 
 def import_skin_weights_from_file(item: Transform, file_path: str,
@@ -280,7 +297,7 @@ def import_skin_weights_from_file(item: Transform, file_path: str,
     Returns:
 
     """
-
+    assert item, f'Expected item, got: {item}.'
     # skin_clusters = get_skin_clusters(item)
     # if not skin_clusters:
     #     raise HistoryError('Given item has no skinCluster input.')
@@ -368,7 +385,7 @@ def import_skin(item: object, file_path: str, ext: str=SKIN_DATA_EXT,
     return result
 
 
-def get_initialized_skin_cluster(skin_cluster_data, item, i):
+def get_initialized_skin_cluster(skin_cluster_data: DeformerData, item, i):
     LOGGER.info('Getting initialized skinCluster...')
     LOGGER.info(f'item: {item}')
     LOGGER.info(f'i: {i}')
@@ -381,22 +398,26 @@ def get_initialized_skin_cluster(skin_cluster_data, item, i):
     influences = skin_cluster_data.influences
 
     if skin_cluster:
-        check_skin_cluster_influences(skin_cluster, influences)
-
-    args = (item, influences)
-    kwargs = {'name': skin_cluster_name}
-
-    if i == 0:
-        skin_cluster = create_skin_cluster(*args, **kwargs)
+        try:
+            check_skin_cluster_influences(skin_cluster, influences)
+        except MissingInfluencesError as e:
+            LOGGER.error(str(e))
+            add_influences_to_skin_cluster(skin_cluster, e.missing_influences)
     else:
-        skin_cluster = create_extra_skin_cluster(*args, **kwargs)
+        args = (item, influences)
+        kwargs = {'name': skin_cluster_name}
+        if i == 0:
+            skin_cluster = create_skin_cluster(*args, **kwargs)
+        else:
+            skin_cluster = create_extra_skin_cluster(*args, **kwargs)
+    check_skin_cluster_influences(skin_cluster, influences)
 
     if not skin_cluster:
         raise RuntimeError(f'Unable to initialize any skin cluster from '
                            f'skin_cluster_data: {skin_cluster_data}, on item: '
                            f'{item}.')
 
-    check_skin_cluster_influences(skin_cluster, influences)
+
 
     return skin_cluster
 
@@ -408,12 +429,13 @@ def _import_skin_weights_from_json_file(item, file_path: str,
         return False
     for i, raw_skin_cluster_data in enumerate(deformers_data):
         skin_cluster_data = DeformerData(raw_skin_cluster_data)
-        skin_cluster = get_initialized_skin_cluster(skin_cluster_data, item, i)
-        influences = skin_cluster_data.influences
-        if remap_dict:
-            influences = [remap_dict.get(influence, influence) for
-                          influence in remap_dict]
 
+        if remap_dict:
+            skin_cluster_data.remap_influences(remap_dict)
+
+        skin_cluster = get_initialized_skin_cluster(skin_cluster_data, item, i)
+
+        influences = skin_cluster_data.influences
         weights = skin_cluster_data.weights
         pm.refresh()
         set_skin_cluster_weights(item, influences, weights, skin_cluster)

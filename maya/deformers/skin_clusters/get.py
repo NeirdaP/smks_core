@@ -174,6 +174,7 @@ def get_existing_skin_cluster(skin_cluster_name: str, item: Transform, i: int):
         skin_cluster = skin_clusters[i]
         if skin_cluster.name() != skin_cluster_name:
             pm.rename(skin_cluster, skin_cluster_name)
+        return skin_cluster
     except IndexError as e:
         LOGGER.warning(str(e))
         return None

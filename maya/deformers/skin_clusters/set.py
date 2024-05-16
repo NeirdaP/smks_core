@@ -1,10 +1,18 @@
 from maya import cmds as mc, cmds, mel
 from pymel import core as pm
+from pymel.core.nodetypes import SkinCluster
 
 from smks_core.logging import LOGGER
 from smks_core.maya.pymel_tools import get_pymel_item
 from smks_core.python.time import measure_elapsed_time
 
+
+def add_influences_to_skin_cluster(skin_cluster: SkinCluster, influences:list):
+    for influence in influences:
+        pm.skinCluster(skin_cluster, edit=True, addInfluence=influence,
+                       dropoffRate=4, lockWeights=True, weight=0)
+        pm.skinCluster(skin_cluster, edit=True, influence=influence,
+                       lockWeights=False)
 
 @measure_elapsed_time
 def set_skin_cluster_weights(item: object, influences: list,
