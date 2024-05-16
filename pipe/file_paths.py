@@ -282,12 +282,12 @@ def get_latest_file_path_from_directory(directory_path: str, ext: str):
     assert isinstance(ext, str), ('Expected an extension of type str, got: '
                                   f'{ext} of type (type: {type(ext)})')
     latest_file_name = get_latest_file_name_from_directory(directory_path, ext)
-    LOGGER.info(f'latest_file_name: {latest_file_name}')
+    # LOGGER.info(f'latest_file_name: {latest_file_name}')
     if latest_file_name is None:
         latest_file_name = get_three_digits_number(1)
     latest_file_path = os.path.join(directory_path,
                                     f'{latest_file_name}.{ext}')
-    LOGGER.info(f'latest_file_path: {latest_file_path}')
+    # LOGGER.info(f'latest_file_path: {latest_file_path}')
     return latest_file_path
 
 

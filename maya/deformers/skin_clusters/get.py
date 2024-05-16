@@ -1,5 +1,7 @@
 from xml.etree.ElementTree import ElementTree
-
+from maya import cmds
+import maya.api.OpenMaya as om
+import maya.api.OpenMayaAnim as omAnim
 from pymel import core as pm
 from pymel.core.nodetypes import Transform
 
@@ -127,12 +129,97 @@ def get_skin_clusters(item: Transform) -> list:
                 if shape in pm.skinCluster(connection_skin_cluster, query=True,
                                            geometry=True):
                     skin_clusters.append(connection_skin_cluster)
-    LOGGER.info(f'skin_clusters: {skin_clusters}')
+    # LOGGER.info(f'skin_clusters: {skin_clusters}')
 
     skin_clusters_build_order = list(reversed(skin_clusters))
-    LOGGER.info(f'skin_clusters_build_order: {skin_clusters_build_order}')
+    # LOGGER.info(f'skin_clusters_build_order: {skin_clusters_build_order}')
 
     return skin_clusters_build_order
+
+
+def getSkinCluster(dag):
+    """
+    TODO - Test and Check
+    Source: https://benmorgan.artstation.com/blog/72rD/maya-python-api-getting-setting-skin-weights
+
+    A convenience function for finding the skinCluster deforming a mesh.
+
+    params:
+      dag (MDagPath): A MDagPath for the mesh we want to investigate.
+    """
+
+    # useful one-liner for finding a skinCluster on a mesh
+    skin_cluster = cmds.ls(cmds.listHistory(dag.fullPathName()), type="skinCluster")
+
+    if len(skin_cluster) > 0:
+      # get the MObject for that skinCluster node if there is one
+      sel = om.MSelectionList()
+      sel.add(skin_cluster[0])
+      skin_cluster_obj = om.MObject()
+      sel.getDependNode(0, skin_cluster_obj)
+
+      return skin_cluster[0], skin_cluster_obj
+
+    else:
+      raise RuntimeError("Selected mesh has no skinCluster")
+
+
+def get_skin_cluster_m_object_from_name(skin_cluster_name):
+    # get the MObject for that skinCluster node if there is one
+    sel = om.MSelectionList()
+    sel.add(skin_cluster_name)
+    skin_cluster_obj = om.MObject()
+    sel.getDependNode(0, skin_cluster_obj)
+    return skin_cluster_obj
+
+def get_skin_cluster_weights_faster(skin_cluster_name: str):
+    """
+    Get skinCluster weights using OpenMaya api 2.0
+    Credits: Ben Morgan
+    Source: https://benmorgan.artstation.com/blog/72rD/maya-python-api-getting-setting-skin-weights
+    Args:
+        skin_cluster_name: existing skinCluster name
+
+    Returns:
+
+    """
+    assert isinstance(skin_cluster_name, str), ('Expected a skinCluster name, '
+                                           f'got: {skin_cluster_name}')
+    assert cmds.objExists(skin_cluster_name), ('Expected an existing '
+                                               f'skinCluster but no Maya node '
+                                               f'node named '
+                                               f'{skin_cluster_name} seem to '
+                                               f'exist.')
+
+    skin_cluster_obj = get_skin_cluster_m_object_from_name(skin_cluster_name)
+
+    # doing this can speed up iteration and also allows you to undo all of this
+    cmds.skinPercent(skin_cluster_name, pruneWeights=0.005)
+
+    mFnSkinCluster = omAnim.MFnSkinCluster(skin_cluster_obj)
+
+    inf_objects = om.MDagPathArray()
+    # returns a list of the DagPaths of the joints affecting the mesh
+    mFnSkinCluster.influenceObjects(inf_objects)
+    inf_count_util = om.MScriptUtil(inf_objects.length())
+
+    # c++ utility needed for the get/set weights functions
+    inf_count_ptr = inf_count_util.asUintPtr()
+    inf_count = inf_count_util.asInt()
+    influence_indices = om.MIntArray()
+
+    # create an MIntArray that just counts from 0 to inf_count
+    for i in range(0, inf_count):
+        influence_indices.append(i)
+
+    old_weights = om.MDoubleArray()
+    # don't use the selected_components MObject we made since we want to get
+    # the weights for each vertex on this mesh, not just the selected one
+    empty_object = om.MObject()
+    mFnSkinCluster.getWeights(dag, empty_object, old_weights, inf_count_ptr)
+
+    # new_weights just starts as a copy of old_weights
+    new_weights = om.MDoubleArray(old_weights)
 
 
 def get_skin_influences(skin_cluster):

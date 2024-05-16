@@ -47,9 +47,9 @@ def create_skin_cluster(item, joints, name='', ignore_missing=False, indent=0,
     assert no_intermediate_shapes, (f'Expected no intermediate shapes for '
                                     f'{item}, got: {no_intermediate_shapes}')
 
-    LOGGER.info(f"{ind.nt()}Creating skinCluster...")
-    LOGGER.info(f'{ind.nt(1)}source_influences: {joints}')
-    LOGGER.info(f'{ind.nt(1)}destination_geo: {item}')
+    # LOGGER.info(f"{ind.nt()}Creating skinCluster...")
+    # LOGGER.info(f'{ind.nt(1)}source_influences: {joints}')
+    # LOGGER.info(f'{ind.nt(1)}destination_geo: {item}')
 
     skin_influences = []
     ignored_influences = []
@@ -65,28 +65,28 @@ def create_skin_cluster(item, joints, name='', ignore_missing=False, indent=0,
                 LOGGER.error(str(e))
                 missing_influences.append(jnt)
     if missing_influences:
-        LOGGER.error('missing influences:')
-        for influence in missing_influences:
-            LOGGER.error(f'    - {influence}')
+        # LOGGER.error('missing influences:')
+        # for influence in missing_influences:
+        #     LOGGER.error(f'    - {influence}')
         raise MissingInfluencesError(missing_influences)
 
     if not name:
         name = f'{item.nodeName()}{extra_part}_skinCluster'
 
     pm.select(clear=True)
-    LOGGER.debug(f'skin_influences: {skin_influences}')
+    # LOGGER.debug(f'skin_influences: {skin_influences}')
     if not skin_influences:
         raise MissingInfluenceError(f'Expected at least 1 joint to create a '
                                     f'new skinCluster \'{name}\', got '
                                     f'{joints}.')
 
-    LOGGER.info(f"pm.skinCluster('{skin_influences}', '{item}', tsb=True, "
-                f"name='{name}', removeUnusedInfluence=False, **{kwargs})")
+    # LOGGER.info(f"pm.skinCluster('{skin_influences}', '{item}', tsb=True, "
+    #             f"name='{name}', removeUnusedInfluence=False, **{kwargs})")
     skin_cluster = pm.skinCluster(skin_influences, item, tsb=True, name=name,
                                   removeUnusedInfluence=False, **kwargs)
     check_skin_cluster_influences(skin_cluster, skin_influences)
 
-    LOGGER.debug(f'Created skinCluster node: {skin_cluster}')
+    # LOGGER.debug(f'Created skinCluster node: {skin_cluster}')
     if ignored_influences:
         LOGGER.warning(f'{len(ignored_influences)}/{len(joints)} missing '
                        f'influences have been ignored when creating '
@@ -258,22 +258,22 @@ def check_skin_cluster_influences(skin_cluster: SkinCluster,
     """
     selection = pm.ls(sl=True)
     pm.select(clear=True)
-    LOGGER.info(f'skin_cluster: {skin_cluster}')
-    assert isinstance(skin_cluster, SkinCluster), (
-        f'Expected a skin_cluster, got: {skin_cluster} of type '
-        f'{type(skin_cluster)}')
+    # LOGGER.info(f'skin_cluster: {skin_cluster}')
+    # assert isinstance(skin_cluster, SkinCluster), (
+    #     f'Expected a skin_cluster, got: {skin_cluster} of type '
+    #     f'{type(skin_cluster)}')
     post_influences = pm.skinCluster(skin_cluster, q=True, inf=True)
 
-    print_list(pre_influences, 'pre_influences')
-    print_list(post_influences, 'post_influences')
+    # print_list(pre_influences, 'pre_influences')
+    # print_list(post_influences, 'post_influences')
 
     pre_influences_set = get_names_set(pre_influences)
     post_influences_set = get_names_set(post_influences)
 
-    print_list(pre_influences_set, 'pre_influences_set')
-    print_list(post_influences_set, 'post_influences_set')
+    # print_list(pre_influences_set, 'pre_influences_set')
+    # print_list(post_influences_set, 'post_influences_set')
 
     missing_influences = pre_influences_set - post_influences_set  # difference
-    print_list(missing_influences, 'missing_influences')
+    # print_list(missing_influences, 'missing_influences')
     if missing_influences:
         raise MissingInfluencesError(missing_influences)

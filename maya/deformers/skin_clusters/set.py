@@ -1,6 +1,7 @@
 from maya import cmds as mc, cmds, mel
 from pymel import core as pm
 from pymel.core.nodetypes import SkinCluster
+import maya.api.OpenMaya as om
 
 from smks_core.logging import LOGGER
 from smks_core.maya.pymel_tools import get_pymel_item
@@ -49,6 +50,51 @@ def set_skin_cluster_weights(item: object, influences: list,
         pm.skinPercent(skin_cluster, vertex, transformValue=transform_values)
     normalize_weights(item, skin_cluster)
     mc.progressWindow(endProgress=True)
+
+
+def set_skin_cluster_weights_faster(item: object, influences: list,
+                                    vertices_weights: list,
+                                    skin_cluster: object):
+    """
+    Set skinCluster weights using OpenMaya api 2.0
+    Credits: Ben Morgan
+    Source: https://benmorgan.artstation.com/blog/72rD/maya-python-api-getting-setting-skin-weights
+
+    Returns:
+
+    """
+    # storing original selection in a MSelectionList object so that we can
+    # reset the selection to that at the very end. This helps keep the user's
+    # workflow (generally mine) less interrupted by constant object/component
+    # level switching.
+    original_sel = om.MSelectionList()
+    om.MGlobal.getActiveSelectionList(original_sel)
+
+
+    # handy maya.cmds function to quickly convert our selections to vertices.
+    cmds.select(cmds.polyListComponentConversion(toVertex=True))
+    # get the selected mesh and components
+    sel = om.MSelectionList()
+    om.MGlobal.getActiveSelectionList(sel)
+
+    # If there isn't anything selected, I get out of the function.
+    if not sel.length():
+        return
+
+    # Otherwise I get the MDagPath object of the selection as well as any
+    # components on it that are currently selected.
+    selected_components = om.MObject()
+    dag = om.MDagPath()
+    sel.getDagPath(0, dag, selected_components)
+
+    dag.extendToShape()
+
+    # check to see if the apiType of its shape node is 296, which is the type
+    # for polygonal meshes. This iterator isn't designed for anything except
+    # skinClusters on polygons
+    if dag.apiType() != 296:
+        om.MGlobal.displayError("Selection must be a polygon mesh.")
+        return
 
 
 def set_skin_cluster_weights_old(basename, skin_cluster, ext, method, remap,

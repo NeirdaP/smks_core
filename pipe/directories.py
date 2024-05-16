@@ -30,7 +30,7 @@ def get_asset_data_directory() -> str:
         LOGGER.error(str(e))
         LOGGER.info(f'Returning default user_path instead...')
         data_directory = get_user_directory()
-    LOGGER.info(f'data_directory: {data_directory}')
+    # LOGGER.info(f'data_directory: {data_directory}')
     return data_directory
 
 
@@ -48,7 +48,7 @@ def get_task_data_directory(asset_data_directory: str, task_name: str):
                                   f'got: {asset_data_directory}')
     assert task_name, f'Expected a task_name, got: {task_name}.'
     asset_skin_export_directory = os.path.join(asset_data_directory, task_name)
-    LOGGER.info(f'asset_skin_export_directory: {asset_skin_export_directory}')
+    # LOGGER.info(f'asset_skin_export_directory: {asset_skin_export_directory}')
     return asset_skin_export_directory
 
 
@@ -73,7 +73,7 @@ def get_typed_data_directory(asset_data_directory: str, task_name: str,
     task_data_directory = get_task_data_directory(asset_data_directory,
                                                   task_name)
     typed_data_directory = os.path.join(task_data_directory, data_type)
-    LOGGER.info(f'typed_data_directory: {typed_data_directory}')
+    # LOGGER.info(f'typed_data_directory: {typed_data_directory}')
     return typed_data_directory
 
 
@@ -91,7 +91,7 @@ def get_asset_structure_directory(asset_data_directory, task_name) -> str:
     assert task_name, f'Expected a task_name, got: {task_name}.'
     asset_structure_directory = get_typed_data_directory(
         asset_data_directory, task_name, ASSET_STRUCTURE_DATA_TYPE)
-    LOGGER.info(f'asset_structure_directory: {asset_structure_directory}')
+    # LOGGER.info(f'asset_structure_directory: {asset_structure_directory}')
     return asset_structure_directory
 
 
@@ -112,7 +112,7 @@ def get_item_data_directory(item_data_root_directory, item):
 
     Returns: 'C:/folder/shirt'
     """
-    LOGGER.info(f'item_data_root_directory: {item_data_root_directory}')
+    # LOGGER.info(f'item_data_root_directory: {item_data_root_directory}')
     item = get_pymel_item(item)
     node_name = item.nodeName(stripNamespace=True)
     return os.path.join(item_data_root_directory, node_name)

@@ -58,7 +58,7 @@ def get_users_directory_from_project(project):
     """
 
     users_directory = os.path.join(get_project_path(project), 'USERS')
-    LOGGER.info(f'users_directory: {users_directory}')
+    # LOGGER.info(f'users_directory: {users_directory}')
     return users_directory
 
 
@@ -77,7 +77,7 @@ def get_user_directory_from_project(project, user=None):
     user = get_current_user() if user is None else user
     users_directory = get_users_directory_from_project(project)
     user_directory = os.path.join(users_directory, user)
-    LOGGER.info(f'user_directory: {user_directory}')
+    # LOGGER.info(f'user_directory: {user_directory}')
     return user_directory
 
 
@@ -92,7 +92,7 @@ def get_asset_sources_directory_from_task(task):
     """
     asset = get_asset_from_task(task)
     asset_sources_directory = get_asset_sources_directory_from_asset(asset)
-    LOGGER.info(f'asset_sources_directory: {asset_sources_directory}')
+    # LOGGER.info(f'asset_sources_directory: {asset_sources_directory}')
     return asset_sources_directory
 
 
@@ -108,21 +108,21 @@ def get_best_burrow_asset_data_directory(task: object=None) -> str:
         M:/KABARET_PROJECTS/JOBS/ASSETS/CHARS/generic02/sources
         M:/KABARET_PROJECTS/JOBS/USERS/simonk
     """
-    LOGGER.info(f'Getting task_root_path from task: {task}...')
+    # LOGGER.info(f'Getting task_root_path from task: {task}...')
     task = get_current_burrow_task() if task is None else task
-    LOGGER.info(f'task: {task}')
+    # LOGGER.info(f'task: {task}')
     try:
         asset_sources_directory = get_asset_sources_directory_from_task(task)
-        LOGGER.info(f'Returning asset_sources_directory: '
-                    f'{asset_sources_directory}')
+        # LOGGER.info(f'Returning asset_sources_directory: '
+        #             f'{asset_sources_directory}')
         return asset_sources_directory
     except Exception as e:
         LOGGER.warning(str(e))
         project = get_project_from_task(task)
-        LOGGER.info(f'project: {project}')
+        # LOGGER.info(f'project: {project}')
         project_user_directory = get_user_directory_from_project(project)
-        LOGGER.info(f'Returning project_user_directory: '
-                    f'{project_user_directory}')
+        # LOGGER.info(f'Returning project_user_directory: '
+        #             f'{project_user_directory}')
         return project_user_directory
 
 
