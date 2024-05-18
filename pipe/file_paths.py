@@ -105,6 +105,7 @@ def get_default_file_path(asset_data_directory, scene_type: DataType,
 
 def get_default_versioned_file_path(asset_data_directory, scene_type,
                                     version='VALID', item=None):
+    LOGGER.info(f'asset_data_directory: {asset_data_directory}')
     LOGGER.info(f'scene_type: {scene_type}')
     LOGGER.info(f'version: {version}')
     LOGGER.info(f'item: {item}')

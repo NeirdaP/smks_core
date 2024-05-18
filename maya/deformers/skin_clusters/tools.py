@@ -40,6 +40,7 @@ from smks_core.maya.shapes import get_atomic_components
 from smks_core.pipe.directories import get_asset_data_directory
 from smks_core.pipe.file_paths import get_task_skin_file_path, SKIN_DATA_EXT
 from smks_core.pipe.tools import get_task_name
+from smks_core.python.dicts import print_dict
 from smks_core.python.file_paths import prepare_directory
 
 from smks_core.python.json_tools import write_json_file
@@ -274,8 +275,8 @@ def export_skin_weights_to_file(item, file_path):
     """
     skin_clusters = get_skin_clusters(item)
     LOGGER.info(f'skin_clusters1: {skin_clusters}')
-    for skin_cluster in skin_clusters:
-        optimize_skin_cluster_weights_export_data(skin_cluster)
+    # for skin_cluster in skin_clusters:
+    #     optimize_skin_cluster_weights_export_data(skin_cluster)
 
     weights_data = get_deformers_weights(item)
     if weights_data:
@@ -423,11 +424,11 @@ def get_initialized_skin_cluster(skin_cluster_data: DeformerData, item, i):
 
 def _import_skin_weights_from_json_file(item, file_path: str,
                                         remap_dict: dict=None):
-    deformers_data = get_deformers_weights_data_from_json_file(file_path)
-    if not deformers_data:
+    deformers_data_list = get_deformers_weights_data_from_json_file(file_path)
+    if not deformers_data_list:
         return False
-    for i, raw_skin_cluster_data in enumerate(deformers_data):
-        skin_cluster_data = DeformerData(raw_skin_cluster_data)
+    for i, raw_skin_cluster_data_dict in enumerate(deformers_data_list):
+        skin_cluster_data = DeformerData(raw_skin_cluster_data_dict)
 
         if remap_dict:
             skin_cluster_data.remap_influences(remap_dict)
@@ -436,6 +437,7 @@ def _import_skin_weights_from_json_file(item, file_path: str,
 
         influences = skin_cluster_data.influences
         weights_dict = skin_cluster_data.weights
+        print_dict(weights_dict, 'weights_dict')
         pm.refresh()
         # set_skin_cluster_weights_pymel(item, influences, weights, skin_cluster)
         set_skin_cluster_weights(item.name(), skin_cluster.name(), influences,

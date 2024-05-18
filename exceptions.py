@@ -1,5 +1,4 @@
-class SupaException(Exception):
-    pass
+class SupaException(Exception): pass
 
 
 class FileTypeError(SupaException):
@@ -14,36 +13,28 @@ class ListSizeError(SupaException):
 
 # |\/|  /\  \ /  /\
 # |  | /~~\  |  /~~\
-class MayaVersionError(SupaException):
-    pass
+class MayaVersionError(SupaException): pass
 
 
-class AttributeNameError(SupaException):
-    pass
+class AttributeNameError(SupaException): pass
 
 
-class MissingResetAttributeError(SupaException):
-    pass
+class MissingResetAttributeError(SupaException): pass
 
 
-class TransformError(SupaException):
-    pass
+class TransformError(SupaException): pass
 
 
-class InputError(SupaException):
-    pass
+class InputError(SupaException): pass
 
 
-class HistoryError(SupaException):
-    pass
+class HistoryError(SupaException): pass
 
 
-class HierarchyError(SupaException):
-    pass
+class HierarchyError(SupaException): pass
 
 
-class MatrixSpaceError(SupaException):
-    pass
+class MatrixSpaceError(SupaException): pass
 
 
 class SnapTargetError(SupaException):
@@ -51,21 +42,19 @@ class SnapTargetError(SupaException):
         message = 'Some snap targets are missing:\n'
         for item, snap_target in snap_targets:
             message += f'{item} -> {snap_target}\n'
-        super(SnapTargetError, self).__init__(message)
+        super().__init__(message)
 
 
 #  __   ___       ___  __  ___    __
 # /__` |__  |    |__  /  `  |  | /  \ |\ |
 # .__/ |___ |___ |___ \__,  |  | \__/ | \|
-class SelectionError(SupaException):
-    pass
+class SelectionError(SupaException): pass
 
 
 #  __             __   ___  __
 # /__` |__|  /\  |__) |__  /__`
 # .__/ |  | /~~\ |    |___ .__/
-class NoShapeError(SupaException):
-    pass
+class NoShapeError(SupaException): pass
 
 
 class TooManyShapesError(SupaException):
@@ -74,27 +63,22 @@ class TooManyShapesError(SupaException):
         self.shapes = shapes
 
 
-class NoComponentsShapeError(SupaException):
-    pass
+class NoComponentsShapeError(SupaException): pass
 
 
-class NormalError(SupaException):
-    pass
+class NormalError(SupaException): pass
 
 
-class ParallelError(SupaException):
-    pass
+class ParallelError(SupaException): pass
 
 
 #  __   ___  ___  __   __         ___  __   __
 # |  \ |__  |__  /  \ |__)  |\/| |__  |__) /__`
 # |__/ |___ |    \__/ |  \  |  | |___ |  \ .__/
-class NoSkinClusterError(SupaException):
-    pass
+class NoSkinClusterError(SupaException): pass
 
 
-class MissingInfluenceError(SupaException):
-    pass
+class MissingInfluenceError(SupaException): pass
 
 
 class MissingInfluencesError(SupaException):
@@ -108,8 +92,7 @@ class MissingInfluencesError(SupaException):
         self.missing_influences = missing_influences
 
 
-class InvalidBlendshapeNodeError(SupaException):
-    pass
+class InvalidBlendshapeNodeError(SupaException): pass
 
 
 #  __             __          __
@@ -126,30 +109,28 @@ class ReferencedShadingError(SupaException):
 #  __        __   __             __   __             ___
 # / _` |    /  \ |__)  /\  |    /__` /  `  /\  |    |__
 # \__> |___ \__/ |__) /~~\ |___ .__/ \__, /~~\ |___ |___
-class GlobalScaleError(SupaException):
-    pass
+class GlobalScaleError(SupaException): pass
 
 
-class KinematicsSettingsError(SupaException):
-    pass
+class KinematicsSettingsError(SupaException): pass
 
 
-class WrongAssetStructureFormatError(SupaException):
-    pass
+class WrongAssetStructureFormatError(SupaException): pass
 
 
-class RigModeError(SupaException):
-    pass
+class RigModeError(SupaException): pass
 
 
-class DirectoryPathError(SupaException):
-    pass
+class InvalidFilePathError(SupaException): pass
 
-class NoAllSkinSetMembersError(SupaException):
-    pass
 
-class NoInMeshConnectionError(SupaException):
-    pass
+class DirectoryPathError(SupaException): pass
 
-class TooManyInMeshConnectionsError(SupaException):
-    pass
+
+class NoAllSkinSetMembersError(SupaException): pass
+
+
+class NoInMeshConnectionError(SupaException): pass
+
+
+class TooManyInMeshConnectionsError(SupaException): pass

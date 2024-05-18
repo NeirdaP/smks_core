@@ -261,6 +261,7 @@ class MayaRiggingController(MayaSceneController):
     def all_skin_set_members(self):
         return self.all_skin_set.members()
 
+
     def select_in_mesh(self):
         select_in_msh(self.selected_transforms)
 

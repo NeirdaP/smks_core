@@ -8,7 +8,8 @@ from smks_core.maya.deformers.skin_clusters.get.api import (
 from smks_core.maya.deformers.skin_clusters.get.pymel import (
     get_skin_influences, is_skin_cluster, get_skin_clusters)
 
-from smks_core.maya.deformers.weights_data import DeformerWeightsData
+from smks_core.maya.deformers.weights_data import (DeformerWeightsData,
+                                                   DeformerData)
 
 from smks_core.python.time import measure_elapsed_time
 
@@ -124,20 +125,16 @@ def get_deformers_weights(item):
     deformers_weights = []
     for deformer in deformers:
         LOGGER.info(f'Getting skin weights from deformer: {deformer}...')
-        deformer_weights_dict = {
-            DeformerWeightsData.NAME: deformer.nodeName(),
-            DeformerWeightsData.TYPE: deformer.type()}
+        weights_data = DeformerData()
+        weights_data.name = deformer.nodeName()
+        weights_data.type = deformer.type()
         if is_skin_cluster(deformer):
-            influences = get_serialized_skin_influences(deformer)
-            deformer_weights_dict[DeformerWeightsData.INFLUENCES] = influences
-            # deformer_weights_dict[DeformerWeightsData.WEIGHTS] = (
-            #     get_skin_cluster_weights_pymel(item, deformer))
-            deformer_weights_dict[DeformerWeightsData.WEIGHTS] = (
-                get_skin_cluster_weights(item.name(), deformer.name()))
+            weights_data.influences = get_serialized_skin_influences(deformer)
+            weights_data.weights = get_skin_cluster_weights(item.name(),
+                                                            deformer.name())
         else:
-            deformer_weights_dict[DeformerWeightsData.WEIGHTS] = (
-                get_deformer_weights(item, deformer))
-        deformers_weights.append(deformer_weights_dict)
+            weights_data.weights = get_deformer_weights(item, deformer)
+        deformers_weights.append(weights_data.dict)
     return deformers_weights
 
 

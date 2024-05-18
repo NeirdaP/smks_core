@@ -2,6 +2,7 @@ from maya.api import (OpenMaya as om, OpenMayaAnim as omAnim)
 from maya import cmds, mel
 
 from smks_core.logging import LOGGER
+from smks_core.python.dicts import print_dict
 from smks_core.python.time import measure_elapsed_time
 
 
@@ -91,4 +92,6 @@ def get_skin_cluster_weights(geometry: str, skin_cluster: str) -> dict:
 
         # finally store into main dict
         skin_weights[comp_id] = comp_weights
+
+    print_dict(skin_weights, 'skin_weights')
     return skin_weights

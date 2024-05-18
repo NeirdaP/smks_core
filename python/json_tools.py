@@ -3,7 +3,7 @@ import json
 import sys
 
 from smks_core.logging import LOGGER
-from smks_core.exceptions import FileTypeError
+from smks_core.exceptions import FileTypeError, InvalidFilePathError
 from smks_core.python.time import measure_elapsed_time
 
 
@@ -37,6 +37,7 @@ def _byteify(data, ignore_dicts=False):
 def json_load_byteified(file_handle):
     try:
         json_content = json.load(file_handle, object_hook=_byteify)
+
     except ValueError:
         LOGGER.error(file_handle)
         raise FileTypeError(f'Given file\n{file_handle}\ndoes not appear to be '
@@ -72,12 +73,10 @@ def get_ordered_dict_from_file(json_file_path):
 def get_json_content(json_file_path, keywords_as_str=True):
     """Function that returns a dict from a given json_file_path."""
     if not os.path.isfile(json_file_path):
-        raise NameError(f"json_file_path '{json_file_path}' does not exist.")
-
-    json_dictionnary = {}
+        raise InvalidFilePathError(f"json_file_path '{json_file_path}' does "
+                                   f"not exist.")
     with open(json_file_path) as source_file:
-        json_dictionnary = json_load_byteified(source_file)
-    return json_dictionnary
+        return json_load_byteified(source_file)
 
 
 def get_key_value_fom_file(json_file_path, key, warning=True):
