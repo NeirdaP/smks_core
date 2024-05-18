@@ -1,8 +1,23 @@
-def get_project_from_task(task):
+def get_burrow_project_from_task(task) -> object:
+    """
+     Wrapper function for smks_studio.burrow.task.Task's root().project()
+     method.
+    Args:
+        task (burrow.Task): smks_studio.burrow.task.Task instance
+
+    Returns (burrow.Project): smks_studio.burrow.project.Project instance
+    """
     if not task:
         return None
     return task.root().project()
 
 
 def get_burrow_project_name(project) -> str:
+    """
+    Wrapper function for smks_studio.burrow.project.Project's name() method.
+    Args:
+        project (burrow.Project): smks_studio.burrow.project.Project instance
+
+    Returns (str): burrow project name string
+    """
     return project.name()

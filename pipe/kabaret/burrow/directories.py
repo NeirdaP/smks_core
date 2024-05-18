@@ -2,10 +2,10 @@ import os
 
 from smks_core.logging import LOGGER
 from smks_core.pipe.kabaret.burrow.assets import get_facial_path_from_asset
-from smks_core.pipe.kabaret.burrow.projects import get_project_from_task
+from smks_core.pipe.kabaret.burrow.projects import get_burrow_project_from_task
 
-from smks_core.pipe.kabaret.burrow.tasks import (get_asset_from_task,
-                                                 get_current_burrow_task)
+from smks_core.pipe.kabaret.burrow.tasks.get import (get_asset_from_task,
+                                                     get_current_burrow_task)
 from smks_core.python.environments import get_current_user
 from smks_core.python.file_paths import normpath
 
@@ -96,10 +96,10 @@ def get_asset_sources_directory_from_task(task):
     return asset_sources_directory
 
 
-def get_best_burrow_asset_data_directory(task: object=None) -> str:
+def get_best_burrow_asset_data_directory(task: object) -> str:
     """
     Args:
-        task:
+        task (burrow.Task):
 
     Returns:
         Kabaret task's directory, user's project directory
@@ -108,22 +108,20 @@ def get_best_burrow_asset_data_directory(task: object=None) -> str:
         M:/KABARET_PROJECTS/JOBS/ASSETS/CHARS/generic02/sources
         M:/KABARET_PROJECTS/JOBS/USERS/simonk
     """
-    # LOGGER.info(f'Getting task_root_path from task: {task}...')
-    task = get_current_burrow_task() if task is None else task
     # LOGGER.info(f'task: {task}')
     try:
-        asset_sources_directory = get_asset_sources_directory_from_task(task)
-        # LOGGER.info(f'Returning asset_sources_directory: '
-        #             f'{asset_sources_directory}')
-        return asset_sources_directory
+        directory = get_asset_sources_directory_from_task(task)
+        message = 'asset_sources_directory'
     except Exception as e:
         LOGGER.warning(str(e))
-        project = get_project_from_task(task)
+        LOGGER.info('Getting project_from_task')
+        project = get_burrow_project_from_task(task)
         # LOGGER.info(f'project: {project}')
-        project_user_directory = get_user_directory_from_project(project)
-        # LOGGER.info(f'Returning project_user_directory: '
-        #             f'{project_user_directory}')
-        return project_user_directory
+
+        directory = get_user_directory_from_project(project)
+        message = 'project_user_directory'
+    LOGGER.info(f'Returning {message}: {directory}')
+    return directory
 
 
 def get_facial_file_path(task):

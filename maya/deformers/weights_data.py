@@ -45,7 +45,7 @@ class DeformerData(object):
         return self._name
 
     @property
-    def weights(self) -> list:
+    def weights(self) -> dict:
         return self._weights
 
     @property

@@ -10,6 +10,8 @@ def find_closest_parent_of_type(child, object_types):
     :param Iterable[T]|type[T] object_types:
     :rtype: T
     """
+    if child is None:
+        return None
     parent = child._mng.parent
 
     if parent:

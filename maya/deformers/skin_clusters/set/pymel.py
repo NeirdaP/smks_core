@@ -1,7 +1,6 @@
-from maya import cmds as mc, cmds, mel
+from maya import cmds as mc
 from pymel import core as pm
 from pymel.core.nodetypes import SkinCluster
-import maya.api.OpenMaya as om
 
 from smks_core.logging import LOGGER
 from smks_core.maya.pymel_tools import get_pymel_item
@@ -15,9 +14,11 @@ def add_influences_to_skin_cluster(skin_cluster: SkinCluster, influences:list):
         pm.skinCluster(skin_cluster, edit=True, influence=influence,
                        lockWeights=False)
 
+
 @measure_elapsed_time
-def set_skin_cluster_weights(item: object, influences: list,
-                             vertices_weights: list, skin_cluster: object):
+def set_skin_cluster_weights_pymel(item: object, influences: list,
+                                   vertices_weights: list,
+                                   skin_cluster: object):
     """
 
     Args:
@@ -52,79 +53,25 @@ def set_skin_cluster_weights(item: object, influences: list,
     mc.progressWindow(endProgress=True)
 
 
-def set_skin_cluster_weights_faster(item: object, influences: list,
-                                    vertices_weights: list,
-                                    skin_cluster: object):
-    """
-    Set skinCluster weights using OpenMaya api 2.0
-    Credits: Ben Morgan
-    Source: https://benmorgan.artstation.com/blog/72rD/maya-python-api-getting-setting-skin-weights
-
-    Returns:
-
-    """
-    # storing original selection in a MSelectionList object so that we can
-    # reset the selection to that at the very end. This helps keep the user's
-    # workflow (generally mine) less interrupted by constant object/component
-    # level switching.
-    original_sel = om.MSelectionList()
-    om.MGlobal.getActiveSelectionList(original_sel)
-
-
-    # handy maya.cmds function to quickly convert our selections to vertices.
-    cmds.select(cmds.polyListComponentConversion(toVertex=True))
-    # get the selected mesh and components
-    sel = om.MSelectionList()
-    om.MGlobal.getActiveSelectionList(sel)
-
-    # If there isn't anything selected, I get out of the function.
-    if not sel.length():
-        return
-
-    # Otherwise I get the MDagPath object of the selection as well as any
-    # components on it that are currently selected.
-    selected_components = om.MObject()
-    dag = om.MDagPath()
-    sel.getDagPath(0, dag, selected_components)
-
-    dag.extendToShape()
-
-    # check to see if the apiType of its shape node is 296, which is the type
-    # for polygonal meshes. This iterator isn't designed for anything except
-    # skinClusters on polygons
-    if dag.apiType() != 296:
-        om.MGlobal.displayError("Selection must be a polygon mesh.")
-        return
-
-
-def set_skin_cluster_weights_old(basename, skin_cluster, ext, method, remap,
-                                 dirname):
+def set_unique_skin_cluster_weights(basename, skin_cluster, ext, method, remap,
+                                    directory_path):
     """
     Sets the skin cluster weights using deformersWeights command.
-    WARNING: Only supports singleSkinClusters
+    WARNING: Only supports a single skinClusters deforming a geometry.
     Args:
         basename:
         skin_cluster:
         ext:
         method:
         remap:
-        dirname:
+        directory_path:
 
     Returns:
 
     """
     return pm.deformerWeights(basename, im=True, deformer=skin_cluster,
-                                format=ext.upper(), method=method,
-                                remap=remap, path=dirname)
-
-
-def smooth_skin_weights(geo):
-    """
-    smooth weights on  given geometry
-    """
-    cmds.select(geo, replace=True)
-    LOGGER.info('current selection: {}'.format(cmds.ls(sl=True)))
-    mel.eval('doSmoothSkinWeightsArgList 3 { "0", "5", "0", "1"   }')
+                              format=ext.upper(), method=method,
+                              remap=remap, path=directory_path)
 
 
 def normalize_weights(geo, skin_cluster):

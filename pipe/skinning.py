@@ -1,7 +1,5 @@
 import os
 
-from pymel.core.nodetypes import Transform
-
 from smks_core.logging import LOGGER
 
 from smks_core.pipe.config import (SkinAction, DataTypesExtension, TaskType,

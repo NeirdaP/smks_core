@@ -1,6 +1,7 @@
 from smks_core.logging import LOGGER
-from smks_core.pipe.kabaret.burrow.tasks import (get_current_burrow_task,
-                                                 get_asset_from_task, )
+from smks_core.pipe.kabaret.burrow.tasks.get import get_current_burrow_task
+from smks_core.pipe.kabaret.burrow.tasks.get import get_asset_from_task
+from smks_core.pipe.kitsu_tools import clear_kitsu_cache
 
 
 def get_facial_path_from_asset(asset):
@@ -47,43 +48,48 @@ def get_asset_name(asset):
     asset_name = asset.name()
     return asset_name
 
-
-def get_assets():
+def get_kabaret_context():
     from smks_studio.flow.common.dcc_scripts.maya.process.startup import (
         _SESSION)
-    context = _SESSION.kabaret_context
-    prod_tracker = context.root().project().production_tracker_client()
+    return _SESSION.kabaret_context
+
+def get_production_tracker_client_from_kabaret_context():
+    context = get_kabaret_context()
+    return context.root().project().production_tracker_client()
+
+
+def get_assets_from_burrow_production_tracker_client() -> dict:
+    """
+    Get the production_tracker_client instance from kabaret_context, and ask
+    it to return the list of assets.
+    Returns:
+        list of assets
+    """
+    prod_tracker = get_production_tracker_client_from_kabaret_context()
+    clear_kitsu_cache()
     return prod_tracker.get_assets()
 
 
-def get_asset_casting(asset_name):
+def get_asset_casting_from_burrow_production_tracker_client(
+        asset_name: str) -> tuple:
     """
-
+    Get KitsuAsset casting data, from Burrow's ProductionTrackerClient object.
     Args:
         asset_name (str): name of the asset you need casting from
 
     Returns (tuple):
         casting
     """
-    from smks_studio.flow.common.dcc_scripts.maya.process.startup import (
-        _SESSION)
-    context = _SESSION.kabaret_context
-    LOGGER.info(f'asset_name: {asset_name}')
     try:
-        prod_tracker = context.root().project().production_tracker_client()
-        LOGGER.info(f'prod_tracker: {prod_tracker}')
-        # all_assets = prod_tracker.get_assets()
-        # if not asset_name in all_assets:
-        #     raise NameError(f'asset: {asset_name} does not exist in Kitsu '
-        #                     f'project.')
+        clear_kitsu_cache()
+        prod_tracker = get_production_tracker_client_from_kabaret_context()
         asset_id = prod_tracker.find_asset_id(asset_name)
         full_casting = prod_tracker.get_asset_casting(asset_id)
-        LOGGER.info(f'full_casting: {full_casting}')
-        return tuple([name for name, id in full_casting])
+        return tuple([name for name, _id in full_casting])
     except Exception as e:
         LOGGER.error(str(e))
-        raise ValueError(f'Unable to get casting from asset_name: {asset_name}.'
-                         )
+        raise ValueError(f'Unable to get casting from asset_name: '
+                         f'{asset_name}.')
 
 
 def get_bake_output_name(asset):

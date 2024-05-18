@@ -22,10 +22,13 @@ def get_asset_data_directory() -> str:
     M:/KABARET_PROJECTS/JOBS/ASSETS/CHARS/generic02/sources
     """
     try:
+        from smks_core.pipe.kabaret.burrow.tasks.get import (
+            get_current_burrow_task)
         from smks_core.pipe.kabaret.burrow.directories import (
             get_best_burrow_asset_data_directory)
         LOGGER.info(f'Trying to get best asset data directory from burrow...')
-        data_directory = get_best_burrow_asset_data_directory()
+        burrow_task = get_current_burrow_task()
+        data_directory = get_best_burrow_asset_data_directory(burrow_task)
     except Exception as e:
         LOGGER.error(str(e))
         LOGGER.info(f'Returning default user_path instead...')

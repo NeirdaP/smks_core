@@ -1,4 +1,3 @@
-import traceback
 from abc import abstractmethod
 
 import pymel.core as pm
@@ -12,11 +11,11 @@ from smks_core.logging.reports import MassSkinActionReport
 
 from smks_core.maya.animation.helpers import mirror_items_attrs
 from smks_core.maya.decorators import undoable
+from smks_core.maya.deformers.skin_clusters.get.pymel import get_skin_clusters
 from smks_core.maya.deformers.skin_clusters.tools import (
     export_skin_weights_to_file, import_skin_weights_from_file)
 from smks_core.maya.naming_conventions import DEFAULT_SKIN_PROXY_SUFFIX
 from smks_core.maya.nodes import NodeType
-
 from smks_core.maya.rigging.connections import (select_in_msh, select_out_msh,
                                                 connect_meshes, )
 from smks_core.maya.rigging.reset_attributes import (reset_item_attrs,
@@ -25,11 +24,11 @@ from smks_core.maya.rigging.rig_tools import add_nulls, add_cancel_nulls
 from smks_core.maya.rigging.squash import create_squash
 
 from smks_core.maya.scene_controller import MayaSceneController
+
 from smks_core.pipe.config import (SkinAction, TaskType, DataType,
                                    DataTypesExtension)
 from smks_core.pipe.directories import get_skin_data_directory
 from smks_core.pipe.skinning import _get_best_item_file_path
-from smks_core.maya.deformers.skin_clusters.get import get_skin_clusters
 
 from smks_core.python.lists import plural
 

@@ -1,3 +1,4 @@
+from smks_core.logging import LOGGER
 from smks_core.pipe.config import TaskType
 from smks_core.pipe.directories import (get_typed_data_directory,
                                         init_directory,
@@ -18,19 +19,37 @@ class PymonkPipeController(object):
 
     def __init__(self):
         super().__init__()
+        self._asset_data_directory = None
         self._project_name = None
         self._task_name = None
 
     @property
+    def asset_data_directory(self):
+        if not self._asset_data_directory:
+            LOGGER.info(f'Initializing asset_data_directory: '
+                        f'{self._asset_data_directory}')
+            self._asset_data_directory = get_asset_data_directory()
+        else:
+            LOGGER.info(f'Returning stored asset_data_directory: '
+                        f'{self._asset_data_directory}')
+        return self._asset_data_directory
+
+    @property
     def project_name(self):
         if not self._project_name:
+            LOGGER.info(f'Initializing project_name: {self._project_name}')
             self._project_name = get_project_name()
+        else:
+            LOGGER.info(f'Returning stored project_name: {self._project_name}')
         return self._project_name
 
     @property
     def task_name(self):
         if not self._task_name:
+            LOGGER.info(f'Initializing task_name: {self._task_name}')
             self._task_name = get_task_name()
+        else:
+            LOGGER.info(f'Returning stored task_name: {self._task_name}')
         return self._task_name
 
     #  __     __   ___  __  ___  __   __     ___  __
@@ -41,7 +60,7 @@ class PymonkPipeController(object):
         assert isinstance(data_type_name, str), (f'Expected str, got : '
                                                  f'{type(data_type_name)}')
         task_name = self.task_name if self.task_name else TaskType.RIG
-        asset_data_directory = get_asset_data_directory()
+        asset_data_directory = self.asset_data_directory
         typed_data_directory = get_typed_data_directory(asset_data_directory,
                                                         task_name,
                                                         data_type_name)

@@ -11,8 +11,6 @@ from smks_core.maya.deformers.get import get_history_deformers
 from smks_core.maya.deformers.non_linears.get import (
     get_non_linear_deformer_attributes)
 
-from smks_core.python import lists
-
 
 def fix_skinnable_geometries(transforms):
     successes = []

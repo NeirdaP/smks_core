@@ -18,14 +18,17 @@ from smks_core.maya.deformers.skin_clusters.create import (
     create_skin_cluster, create_extra_skin_cluster,
     check_skin_cluster_influences)
 
-from smks_core.maya.deformers.skin_clusters.get import (
-    _check_geo, _get_skin_cluster_config_dict, _get_mirror_influences,
-    get_skin_cluster, get_skin_clusters, get_skin_influences_from_xml,
-    get_existing_skin_cluster)
+from smks_core.maya.deformers.skin_clusters.get.pymel import get_skin_clusters
+from smks_core.maya.deformers.skin_clusters.data.get import (
+    get_skin_influences_from_xml)
+from smks_core.maya.deformers.skin_clusters.get.pymel import (
+    get_skin_cluster, get_existing_skin_cluster, _get_skin_cluster_config_dict,
+    _check_geo, _get_mirror_influences)
+from smks_core.maya.deformers.skin_clusters.set.api import (
+    set_skin_cluster_weights)
 
-from smks_core.maya.deformers.skin_clusters.set import (
-    set_skin_cluster_weights, normalize_weights,
-    add_influences_to_skin_cluster)
+from smks_core.maya.deformers.skin_clusters.set.pymel import (
+    add_influences_to_skin_cluster, normalize_weights)
 
 from smks_core.maya.deformers.weights_data import (
     get_deformers_weights_data_from_json_file, DeformerData)
@@ -36,11 +39,10 @@ from smks_core.maya.shapes import get_atomic_components
 
 from smks_core.pipe.directories import get_asset_data_directory
 from smks_core.pipe.file_paths import get_task_skin_file_path, SKIN_DATA_EXT
-from smks_core.python.dicts import print_dict
+from smks_core.pipe.tools import get_task_name
 from smks_core.python.file_paths import prepare_directory
 
 from smks_core.python.json_tools import write_json_file
-from smks_core.python.lists import print_list
 
 
 def _import_skin_weights_from_xml_file(item, file_path, ignore_missing=False):
@@ -331,10 +333,7 @@ def transfer_skin(source_geometry, dest_geometry, remap='.*;$1_glm'):
     :return:
     :rtype:
     """
-    from smks_core.pipe.kabaret.burrow.tasks import get_current_burrow_task, \
-        get_burrow_task_name
-    current_task = get_current_burrow_task()
-    task_name = get_burrow_task_name(current_task)
+    task_name = get_task_name()
     asset_data_directory = get_asset_data_directory()
     skin_export_path = get_task_skin_file_path(asset_data_directory, task_name,
                                                source_geometry)
@@ -436,9 +435,11 @@ def _import_skin_weights_from_json_file(item, file_path: str,
         skin_cluster = get_initialized_skin_cluster(skin_cluster_data, item, i)
 
         influences = skin_cluster_data.influences
-        weights = skin_cluster_data.weights
+        weights_dict = skin_cluster_data.weights
         pm.refresh()
-        set_skin_cluster_weights(item, influences, weights, skin_cluster)
+        # set_skin_cluster_weights_pymel(item, influences, weights, skin_cluster)
+        set_skin_cluster_weights(item.name(), skin_cluster.name(), influences,
+                                 weights_dict)
     return True
 
 

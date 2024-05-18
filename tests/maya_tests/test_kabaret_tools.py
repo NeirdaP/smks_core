@@ -4,17 +4,17 @@ from smks_core.pipe.kabaret.burrow.assets import (get_asset_name,
                                                   get_asset_type,
                                                   get_facial_path_from_asset,
                                                   get_asset_type_name,
-                                                  get_asset, )
+                                                  get_asset)
 from smks_core.pipe.kabaret.burrow.directories import (
     get_project_path, get_asset_path, get_mod_path_from_asset,
     get_asset_sources_directory_from_asset,
-    get_asset_sources_directory_from_task, )
-from smks_core.pipe.kabaret.burrow.projects import get_project_from_task
-from smks_core.pipe.kabaret.burrow.tasks import (get_burrow_task_name,
-                                                 get_maya_task_path,
-                                                 get_path_basename_from_task,
-                                                 get_asset_from_task,
-                                                 get_current_burrow_task, )
+    get_asset_sources_directory_from_task)
+from smks_core.pipe.kabaret.burrow.projects import get_burrow_project_from_task
+from smks_core.pipe.kabaret.burrow.tasks.get import (get_current_burrow_task,
+                                                     get_burrow_task_name,
+                                                     get_maya_task_path,
+                                                     get_path_basename_from_task,
+                                                     get_asset_from_task)
 
 
 def run(indent=0):
@@ -25,8 +25,8 @@ def run(indent=0):
     fails = []
 
     tests = [(get_current_burrow_task, None),
-             (get_project_from_task, get_current_burrow_task()),
-             (get_project_path, get_project_from_task(get_current_burrow_task())),
+             (get_burrow_project_from_task, get_current_burrow_task()),
+             (get_project_path, get_burrow_project_from_task(get_current_burrow_task())),
              (get_burrow_task_name, get_current_burrow_task()),
              (get_maya_task_path, get_current_burrow_task()),
              (get_path_basename_from_task, get_current_burrow_task()),

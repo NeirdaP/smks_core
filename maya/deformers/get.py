@@ -2,11 +2,11 @@ from maya import cmds as mc
 from pymel import core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.maya.deformers.skin_clusters.get.api import (
+    get_skin_cluster_weights)
 
-from smks_core.maya.deformers.skin_clusters.get import (is_skin_cluster,
-                                                        get_skin_cluster_weights,
-                                                        get_skin_clusters,
-                                                        get_skin_influences)
+from smks_core.maya.deformers.skin_clusters.get.pymel import (
+    get_skin_influences, is_skin_cluster, get_skin_clusters)
 
 from smks_core.maya.deformers.weights_data import DeformerWeightsData
 
@@ -130,8 +130,10 @@ def get_deformers_weights(item):
         if is_skin_cluster(deformer):
             influences = get_serialized_skin_influences(deformer)
             deformer_weights_dict[DeformerWeightsData.INFLUENCES] = influences
+            # deformer_weights_dict[DeformerWeightsData.WEIGHTS] = (
+            #     get_skin_cluster_weights_pymel(item, deformer))
             deformer_weights_dict[DeformerWeightsData.WEIGHTS] = (
-                get_skin_cluster_weights(item, deformer))
+                get_skin_cluster_weights(item.name(), deformer.name()))
         else:
             deformer_weights_dict[DeformerWeightsData.WEIGHTS] = (
                 get_deformer_weights(item, deformer))

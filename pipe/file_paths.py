@@ -2,14 +2,17 @@ import os
 from glob import glob
 
 from smks_core.logging import LOGGER
+
 from smks_core.maya.naming_conventions import LENGTH_PUPPET_NAMESPACE
 from smks_core.maya.paths import get_normalized_maya_path, MAYA_PATH_SEPARATOR
-from smks_core.pipe.directories import (get_asset_data_directory,
-                                        get_typed_data_directory,
-                                        init_directory)
+
 
 from smks_core.pipe.config import (DataType, FilExtension,
                                    DataTypesExtension, SkinAction)
+from smks_core.pipe.directories import (get_asset_data_directory,
+                                        get_typed_data_directory,
+                                        init_directory)
+from smks_core.pipe.tools import get_task_name
 from smks_core.pipe.versioning import (get_latest_version,
                                        get_incremented_version,
                                        get_sorted_file_names,
@@ -59,15 +62,12 @@ def get_task_model_file_path(asset_data_directory, task_name, item_name):
 
 
 def get_item_task_file_path(asset_data_directory, scene_type, item):
-    from smks_core.pipe.kabaret.burrow.tasks import (get_burrow_task_name,
-                                                     get_current_burrow_task)
     try:
         node_name = item.nodeName(stripNamespace=True)
     except AttributeError:
         node_name = item.split(':')[-1].split('.')[0]
 
-    current_task = get_current_burrow_task()
-    task_name = get_burrow_task_name(current_task)
+    task_name = get_task_name()
 
     if scene_type == DataType.SKIN:
         return get_task_skin_file_path(asset_data_directory, task_name,
@@ -80,21 +80,26 @@ def get_item_task_file_path(asset_data_directory, scene_type, item):
 def get_default_file_path(asset_data_directory, scene_type: DataType,
                           version='VALID', item=None, versioned=False):
     """Get Default File Path."""
-    from smks_core.pipe.kabaret.burrow.tasks import (get_burrow_task_name,
-                                                     get_current_burrow_task)
     LOGGER.info(f"get_default_file_path('{scene_type}', version='{version}', "
                 f"item='{item}', versioned={versioned})")
     LOGGER.info(f'asset_data_directory: {asset_data_directory}')
 
-    current_task = get_current_burrow_task()
-    LOGGER.info(f'current_task: {current_task}')
-
-    current_task_name = get_burrow_task_name(current_task)
+    current_task_name = get_task_name()
     LOGGER.info(f'current_task_name: {current_task_name}')
 
-    file_path = get_file_path_from_settings(asset_data_directory, item,
-                                            versioned, scene_type,
-                                            current_task, current_task_name)
+    facial_directory_path = None
+    if scene_type == DataType.FACIAL:
+        from smks_core.pipe.kabaret.burrow.directories import (
+            get_facial_file_path)
+        from smks_core.pipe.kabaret.burrow.tasks.get import (
+            get_current_burrow_task)
+        current_task = get_current_burrow_task()
+        LOGGER.info(f'current_task: {current_task}')
+        facial_directory_path = get_facial_file_path(current_task)
+
+    file_path = get_file_path_from_settings(
+            asset_data_directory, item, versioned, scene_type,
+            current_task_name, facial_directory_path=facial_directory_path)
     return get_normalized_maya_path(file_path)
 
 
@@ -133,8 +138,8 @@ def get_item_skin_file_path_from_root(typed_data_directory, item,
 
 
 def get_file_path_from_settings(asset_data_directory, item, versioned,
-                                scene_type, current_task,
-                                current_task_name) -> str:
+                                scene_type, current_task_name,
+                                facial_directory_path=None) -> str:
     """
 
     Args:
@@ -142,14 +147,13 @@ def get_file_path_from_settings(asset_data_directory, item, versioned,
         item:
         versioned:
         scene_type:
-        current_task:
         current_task_name:
+        facial_directory_path:
 
     Returns:
         Directory path (example: )
 
     """
-    from smks_core.pipe.kabaret.burrow.directories import get_facial_file_path
     if item or versioned:
         item_task_file_path = get_item_task_file_path(asset_data_directory,
                                                       scene_type, item)
@@ -172,7 +176,10 @@ def get_file_path_from_settings(asset_data_directory, item, versioned,
     directory_path = asset_data_directory.replace(current_task_name,
                                                   scene_type)
     if scene_type == DataType.FACIAL:
-        directory_path = get_facial_file_path(current_task)
+        if not facial_directory_path:
+            raise ValueError(f'Expected a facial_directory_path, '
+                             f'got: {facial_directory_path}')
+        directory_path = facial_directory_path
 
     LOGGER.info(f'directory_path: {directory_path}')
     return directory_path

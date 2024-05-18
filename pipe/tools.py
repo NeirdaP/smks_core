@@ -4,11 +4,12 @@ from smks_core.maya.users import get_user_text_input
 
 def get_project_name():
     try:
-        from smks_core.pipe.kabaret.burrow.tasks import get_current_burrow_task
+        from smks_core.pipe.kabaret.burrow.tasks.get import (
+            get_current_burrow_task)
         from smks_core.pipe.kabaret.burrow.projects import (
-            get_project_from_task, get_burrow_project_name)
+            get_burrow_project_from_task, get_burrow_project_name)
         current_task = get_current_burrow_task()
-        project = get_project_from_task(current_task)
+        project = get_burrow_project_from_task(current_task)
         return get_burrow_project_name(project)
     except Exception as e:
         LOGGER.error(str(e))
@@ -22,8 +23,8 @@ def get_project_name():
 
 def get_task_name():
     try:
-        from smks_core.pipe.kabaret.burrow.tasks import get_burrow_task_name
-        from smks_core.pipe.kabaret.burrow.tasks import get_current_burrow_task
+        from smks_core.pipe.kabaret.burrow.tasks.get import (
+            get_burrow_task_name, get_current_burrow_task)
         current_task = get_current_burrow_task()
         return get_burrow_task_name(current_task)
     except Exception as e:
