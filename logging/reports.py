@@ -5,7 +5,7 @@ from smks_core.python.lists import plural
 
 
 class AbstractReport(ABC):
-    def __init__(self, action: str):
+    def __init__(self, action: str, max_count=None):
         """
         This class generates reports for multiple actions to track successes
         and failures.
@@ -17,13 +17,19 @@ class AbstractReport(ABC):
         4. Call `print_final_report` to print the report.
         """
         self._action = action
+        self._max_count = max_count
+
         self._successes = list()
         self._warnings = list()
-        self.message_tail = ''
+        self._message_tail = ''
 
     @property
     def action(self):
         return self._action
+
+    @property
+    def max_count(self):
+        return self._max_count
 
     @property
     def successes(self):
@@ -36,6 +42,14 @@ class AbstractReport(ABC):
     @property
     def warnings(self):
         return self._warnings
+
+    @property
+    def tail(self):
+        return self._message_tail
+
+    @property
+    def _plural(self):
+        return plural(self.max_count)
 
     def add_success(self, message):
         self._successes.append(message)
@@ -84,22 +98,38 @@ class AbstractReport(ABC):
         self.print_record_element(self.successes, 'success',
                                   plural_suffix='es')
 
-    def compute_message(self):
-        action_report_name = self.get_action_report_name()
-        successes_count = self.successes_count
-        item_plural = f'item{plural(successes_count)}'
-        if successes_count:
-            prefix = f'Successfully {action_report_name}ed '
+    @property
+    def outcome(self) -> str:
+        """'Successfully skinned'"""
+        if self.successes_count:
+            action_report_name = self.get_action_report_name()
+            return f'Successfully {action_report_name}ed '
         else:
-            prefix = f'Failed to {self.action} on '
-        return f'{prefix}{successes_count} {item_plural}.{self.message_tail}'
+            return f'Failed to {self.action} on '
+
+    @property
+    def ratio(self) -> str:
+        """'9' or '9/14' if self.max_count is not None"""
+        successes = f'{self.successes_count}'
+        if self.max_count:
+            return f'{successes}/{self.max_count}'
+        else:
+            return successes
+
+    @property
+    def item(self) -> str:
+        """'item' or 'items'"""
+        return f'item{self._plural}'
+
+    def compute_message(self):
+        return f'{self.outcome}{self.ratio} {self.item}.{self.tail}'
 
     def print_final_report(self):
         """
         Print exceptions and then a short sentence to enumerate the success
         ratio over the length.
         """
-        self.message_tail = self.print_warnings()
+        self._message_tail = self.print_warnings()
 
         message = self.compute_message()
         if self.successes_count:
@@ -136,7 +166,7 @@ class Report(AbstractReport):
         Print exceptions and then a short sentence to enumerate the success
         ratio over the length.
         """
-        self.message_tail = self.print_warnings()
+        self._message_tail = self.print_warnings()
         self.print_errors()
 
         message = self.compute_message()
@@ -149,7 +179,7 @@ class Report(AbstractReport):
 class MassSkinActionReport(AbstractReport):
 
 
-    def __init__(self, length: int, action: str):
+    def __init__(self, action: str, max_count: int=None):
         """
         This class generates reports for multiple actions to track successes
         and failures.
@@ -162,11 +192,10 @@ class MassSkinActionReport(AbstractReport):
         4. Call `print_final_report` to print the report.
 
         Attributes:
-            length (int): Total number of iterations.
             action (str): Name of the action.
+            max_count (int): Total number of iterations.
         """
-        super().__init__(action)
-        self._length = length
+        super().__init__(action, max_count=max_count)
         self._exceptions = list()
 
     def add_success(self, message):
@@ -174,10 +203,6 @@ class MassSkinActionReport(AbstractReport):
 
     def add_exception(self, item, file_path, message):
         self._exceptions.append((item, file_path, message))
-
-    @property
-    def length(self):
-        return self._length
 
     @property
     def exceptions(self):
@@ -196,8 +221,8 @@ class MassSkinActionReport(AbstractReport):
         return len(self._exceptions)
 
     @property
-    def plural(self):
-        return plural(self.length)
+    def _plural(self):
+        return plural(self.max_count)
 
     def print_exceptions(self):
         amount = len(self.exceptions)

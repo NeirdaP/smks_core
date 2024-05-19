@@ -1,20 +1,30 @@
-def check_type(item: object, object_type, label: str=None):
+from typing import Any, Optional, Union, Tuple, Type
+
+
+def check_type(item: Any, object_type: Union[Type, Tuple[Type, ...]],
+               label: Optional[str] = None) -> bool:
     """
+    Check if an item is an instance of a specified type or tuple of types.
 
     Args:
-        item: python object
-        object_type: python object type
-        label: optional label string
+        item: Any Python object to check.
+        object_type: The type or tuple of types to check against.
+        label: Optional label to include in the error message.
 
     Returns:
-        True
+        True if the item is of the correct type.
+
     Raises:
-        AssertionError: if item is not an instance of object_type
+        TypeError: If the item is not an instance of the specified type or types.
     """
-    label_message = f'{label} of type ' if label else ''
-    assert isinstance(item, object_type), (
-        f'Expected {label_message}{object_type}, '
-        f'got: {item} of type: {type(item)}')
+    if not isinstance(item, object_type):
+        label_message = f'{label} of type ' if label else ''
+        expected_type = (object_type if isinstance(object_type, tuple)
+                         else (object_type,))
+        expected_type_names = ', '.join(t.__name__ for t in expected_type)
+        raise TypeError(
+            f'Expected {label_message}{expected_type_names}, '
+            f'got: {item} of type: {type(item).__name__}')
     return True
 
 

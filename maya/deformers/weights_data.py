@@ -1,5 +1,6 @@
 import json
 
+from smks_core.exceptions import DeprecatedDeformerDataError
 from smks_core.python.dicts import print_dict
 from smks_core.python.json_tools import get_json_content
 from smks_core.python.lists import print_list
@@ -30,7 +31,8 @@ class DeformerData(object):
 
         Properties:
             name (str): Name of the deformer.
-            weights (list): List of weights.
+            weights (list): List of weights. converts json string key dict
+            into integer keys automatically using the _get_valid_dict() method.
             type (str): Type of the deformer.
             influences (list): List of influences.
             dict (dict): Dict gathering all properties.
@@ -62,7 +64,10 @@ class DeformerData(object):
 
     @weights.setter
     def weights(self, weights_dict: dict):
-        check_type(weights_dict, dict, 'weights_dict')
+        try:
+            check_type(weights_dict, dict, 'weights_dict')
+        except TypeError as e:
+            raise DeprecatedDeformerDataError(str(e))
         self._weights = self._get_valid_dict(weights_dict)
 
     @property
@@ -99,26 +104,31 @@ class DeformerData(object):
         self.influences = input_dict[DeformerWeightsData.INFLUENCES]
 
     @staticmethod
-    def _get_valid_dict(input_dict):
+    def _get_valid_dict(input_dict: dict) -> dict:
         """
-        Convert all str index keys from the dict into int index keys.
+        Convert all str index keys from the dict into int index keys. This
+        is necessary because json forces all stored dict keys to str type.
         Args:
-            input_dict:
+            input_dict: dict of skinCluster weights with string vertex and
+            influence indices.
 
         Returns:
-
+            A valid dict similar to input_dict but with integer keys instead of
+            strings.
         """
-        print_dict(input_dict, 'input_dict')
         valid_dict = {}
         for vertex_index, vertex_data_dict in input_dict.items():
             vertex_index_int = force_type(vertex_index, int)
             check_type(vertex_data_dict, dict, 'vertex_data_dict')
-            valid_dict[vertex_index_int] = vertex_data_dict
+
+            valid_vertex_data_dict = {}
+
             for influence_index, weight_float in vertex_data_dict.items():
-                vertex_index_int = force_type(influence_index, int)
+                influence_index_int = force_type(influence_index, int)
                 check_type(weight_float, float, 'weight')
-                valid_dict[vertex_index_int] = weight_float
-        print_dict(valid_dict, 'valid_dict')
+                valid_vertex_data_dict[influence_index_int] = weight_float
+
+            valid_dict[vertex_index_int] = valid_vertex_data_dict
         return valid_dict
 
     def remap_influences(self, remap_dict: dict):
@@ -147,6 +157,4 @@ def get_deformers_weights_data_from_json_file(file_path: str) -> list:
     Returns (list):
 
     """
-    json_content = get_json_content(file_path)
-    print_list(json_content, 'json_content')
-    return json_content
+    return get_json_content(file_path)

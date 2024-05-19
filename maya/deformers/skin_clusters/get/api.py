@@ -93,5 +93,4 @@ def get_skin_cluster_weights(geometry: str, skin_cluster: str) -> dict:
         # finally store into main dict
         skin_weights[comp_id] = comp_weights
 
-    print_dict(skin_weights, 'skin_weights')
     return skin_weights

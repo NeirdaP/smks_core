@@ -2,6 +2,7 @@ from maya.api import OpenMaya as om, OpenMayaAnim as omAnim
 from maya import cmds
 
 from smks_core.logging import LOGGER
+from smks_core.python.object_types import check_type
 
 
 def set_skin_cluster_weights(geometry: str, skin_cluster: str, influences: list,
@@ -18,6 +19,7 @@ def set_skin_cluster_weights(geometry: str, skin_cluster: str, influences: list,
 
     # the components must be done in order
     comp_ids = sorted(weights_dict)
+    check_type(weights_dict, dict, 'weights_dict')
 
     # you'll need to know the total number of influences in the cluster
     if not influences:
@@ -37,6 +39,7 @@ def set_skin_cluster_weights(geometry: str, skin_cluster: str, influences: list,
         start_id = c * inf_count
         assert isinstance(start_id, int), (f'Expected start_id of type int, '
                                            f'got: {start_id} {type(start_id)}')
+
         for inf_id, weight in weights_dict[comp_id].items():
             assert isinstance(inf_id, int), (
                 f'Expected inf_id of type int, got: {inf_id} {type(inf_id)}')

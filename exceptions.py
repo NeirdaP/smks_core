@@ -121,9 +121,6 @@ class WrongAssetStructureFormatError(SupaException): pass
 class RigModeError(SupaException): pass
 
 
-class InvalidFilePathError(SupaException): pass
-
-
 class DirectoryPathError(SupaException): pass
 
 
@@ -134,3 +131,5 @@ class NoInMeshConnectionError(SupaException): pass
 
 
 class TooManyInMeshConnectionsError(SupaException): pass
+
+class DeprecatedDeformerDataError(SupaException): pass

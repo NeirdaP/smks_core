@@ -3,7 +3,7 @@ import json
 import sys
 
 from smks_core.logging import LOGGER
-from smks_core.exceptions import FileTypeError, InvalidFilePathError
+from smks_core.exceptions import FileTypeError
 from smks_core.python.time import measure_elapsed_time
 
 
@@ -73,7 +73,7 @@ def get_ordered_dict_from_file(json_file_path):
 def get_json_content(json_file_path, keywords_as_str=True):
     """Function that returns a dict from a given json_file_path."""
     if not os.path.isfile(json_file_path):
-        raise InvalidFilePathError(f"json_file_path '{json_file_path}' does "
+        raise FileNotFoundError(f"json_file_path '{json_file_path}' does "
                                    f"not exist.")
     with open(json_file_path) as source_file:
         return json_load_byteified(source_file)

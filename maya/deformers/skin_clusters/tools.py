@@ -4,7 +4,8 @@ from maya import cmds as mc
 from pymel import core as pm
 from pymel.core.nodetypes import Transform
 
-from smks_core.exceptions import HistoryError, MissingInfluencesError
+from smks_core.exceptions import (HistoryError, MissingInfluencesError,
+                                  DeprecatedDeformerDataError)
 from smks_core.file.exceptions import FileExtensionError
 
 from smks_core.logging import Indent, LOGGER, BALISE, SPACE
@@ -428,20 +429,22 @@ def _import_skin_weights_from_json_file(item, file_path: str,
     if not deformers_data_list:
         return False
     for i, raw_skin_cluster_data_dict in enumerate(deformers_data_list):
-        skin_cluster_data = DeformerData(raw_skin_cluster_data_dict)
+        try:
+            skin_cluster_data = DeformerData(raw_skin_cluster_data_dict)
+            if remap_dict:
+                skin_cluster_data.remap_influences(remap_dict)
 
-        if remap_dict:
-            skin_cluster_data.remap_influences(remap_dict)
+            skin_cluster = get_initialized_skin_cluster(skin_cluster_data,
+                                                        item, i)
 
-        skin_cluster = get_initialized_skin_cluster(skin_cluster_data, item, i)
-
-        influences = skin_cluster_data.influences
-        weights_dict = skin_cluster_data.weights
-        print_dict(weights_dict, 'weights_dict')
-        pm.refresh()
-        # set_skin_cluster_weights_pymel(item, influences, weights, skin_cluster)
-        set_skin_cluster_weights(item.name(), skin_cluster.name(), influences,
-                                 weights_dict)
+            influences = skin_cluster_data.influences
+            weights_dict = skin_cluster_data.weights
+            pm.refresh()
+            set_skin_cluster_weights(item.name(), skin_cluster.name(),
+                                     influences, weights_dict)
+        except DeprecatedDeformerDataError as e:
+            DeprecatedDeformerDataError(f'{e}\nPlease re-export DeformerData '
+                                        f'for item: {item}')
     return True
 
 

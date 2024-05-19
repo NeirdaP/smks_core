@@ -3,7 +3,8 @@ from abc import abstractmethod
 import pymel.core as pm
 from pymel.core.nodetypes import Transform
 
-from smks_core.exceptions import NoSkinClusterError, NoAllSkinSetMembersError
+from smks_core.exceptions import (NoSkinClusterError, NoAllSkinSetMembersError,
+                                  DeprecatedDeformerDataError)
 from smks_core.file.exceptions import FileExtensionError
 
 from smks_core.logging import LOGGER
@@ -58,7 +59,7 @@ class MayaRiggingController(MayaSceneController):
         action = SkinAction.EXPORT
         ext = DataTypesExtension.SKIN
 
-        report = MassSkinActionReport(len(items), action)
+        report = MassSkinActionReport(action, len(items))
 
         def get_status(item, progress, max_value, file_path):
             return (f'Exporting skin weights\n'
@@ -80,8 +81,6 @@ class MayaRiggingController(MayaSceneController):
     @staticmethod
     def _import_skin_weights_on_item(skin_data_directory: str, item: Transform,
                                      ext: str, remap_dict=None):
-        LOGGER.info(f'remap_dict: {remap_dict}')
-
         file_path = _get_best_item_file_path(skin_data_directory, item, ext,
                                              increment_state=False)
         import_skin_weights_from_file(item, file_path, remap_dict=remap_dict)
@@ -103,7 +102,7 @@ class MayaRiggingController(MayaSceneController):
         action = SkinAction.IMPORT
         # skin_function = get_function_from_skin_action(action)
 
-        report = MassSkinActionReport(len(items), action)
+        report = MassSkinActionReport(action, len(items))
         for item in items:
             # placeholder file path, not the actual one.
             fake_file_path = f'{skin_data_directory}.{item}.{ext}.'
@@ -114,7 +113,7 @@ class MayaRiggingController(MayaSceneController):
                 report.add_success(success_message)
 
             except (NameError, FileNotFoundError, IndexError,
-                    FileExtensionError) as e:
+                    FileExtensionError, DeprecatedDeformerDataError) as e:
                 report.add_exception(item, fake_file_path, str(e))
                 LOGGER.error(str(e))
 
