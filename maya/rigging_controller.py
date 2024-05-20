@@ -1,5 +1,3 @@
-from abc import abstractmethod
-
 import pymel.core as pm
 from pymel.core.nodetypes import Transform
 
@@ -85,16 +83,14 @@ class MayaRiggingController(MayaSceneController):
                                              increment_state=False)
         import_skin_weights_from_file(item, file_path, remap_dict=remap_dict)
 
-    @abstractmethod
     def import_skin_weights_on_item(self, skin_data_directory: str, item,
                                     ext: str, remap_dict=None):
-        ...
+        self._import_skin_weights_on_item(skin_data_directory, item, ext)
 
     def import_skin_weight_on_items(self, items: list):
 
         # ----------
         assert items, f'Expected items, got: {items}.'
-
         skin_data_directory = get_skin_data_directory(TaskType.RIG,
                                                       DataType.SKIN)
         ext = DataTypesExtension.SKIN
@@ -104,6 +100,7 @@ class MayaRiggingController(MayaSceneController):
 
         report = MassSkinActionReport(action, len(items))
         for item in items:
+            LOGGER.info(f'importing skin weights on item {item}')
             # placeholder file path, not the actual one.
             fake_file_path = f'{skin_data_directory}.{item}.{ext}.'
             try:

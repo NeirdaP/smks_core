@@ -1,11 +1,10 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
-from smks_core.maya.rigging_controller import (
-    MayaRiggingController)
 from smks_core.maya.nodes import NodeType
 
 from smks_core.maya.display import get_rgb_code_from_index
+from smks_core.maya.rigging_controller import MayaRiggingController
 
 from smks_core.pymonk.limbs.settings import LimbSettingsManager
 from smks_core.pymonk.limbs.maya_limbs.model.maya_limb_model import (

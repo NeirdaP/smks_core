@@ -13,6 +13,7 @@ from smks_core.pymonk.exceptions import (
     MissingPymelLimbAttributeError, NoMirrorLimbError, )
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
+from smks_core.python.lists import print_list
 
 from smks_core.python.time import measure_elapsed_time
 
@@ -257,6 +258,7 @@ class MayaAsset(_MayaAssetAnimationManager):
             builder.set_animation_mode()
 
     def build_all_rig(self, actorize_msh_grp=False, auto_skin=True):
+        LOGGER.info(f'build_all_rig...')
         self.root.add_handlers(self.handlers)
         self.root.build_rig(recursive=True)
         self.root.build_post_rig(recursive=True)
@@ -265,14 +267,16 @@ class MayaAsset(_MayaAssetAnimationManager):
         if auto_skin:
             # TODO - Create a Builder or move this to an existing one to
             #  avoid importing pymel and MayaRiggingController just for that.
+            LOGGER.info(f'auto_skin: {auto_skin}')
             import pymel.core as pm
             from smks_core.maya.rigging_controller import MayaRiggingController
             maya_controller = MayaRiggingController()
             try:
                 all_skin_set = pm.PyNode('all_skin_set')
                 set_members = pm.sets(all_skin_set, q=True)
+                print_list(set_members, 'set_members')
                 # _mass_skin_action(set_members, SkinAction.RESTORE)
-                maya_controller.export_skin_weights_from_items(set_members)
+                maya_controller.import_skin_weight_on_items(set_members)
             except Exception as e:
                 LOGGER.warning(str(e))
 
