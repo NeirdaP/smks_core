@@ -192,7 +192,9 @@ def print_list(input_list, list_name, indent=0):
     print a list using LOGGER.info and indents for clarity
     """
     LOGGER.info(f'{SPACE * indent}- {len(input_list)} '
-                f'{list_name}{plural(input_list)}: {input_list}')
+                f'{list_name}{plural(input_list)}:')
+    for item in input_list:
+        LOGGER.info(f'    - {item}')
 
 
 def string_as_list(string_input):

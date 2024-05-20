@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER
 from smks_core.pipe.kabaret.burrow.tasks.get import get_current_burrow_task
 from smks_core.pipe.kabaret.burrow.tasks.get import get_asset_from_task
-from smks_core.pipe.kitsu_tools import clear_kitsu_cache
+from smks_core.pipe.kitsu.tools import clear_kitsu_cache
 
 
 def get_facial_path_from_asset(asset):
@@ -54,12 +54,18 @@ def get_kabaret_context():
     return _SESSION.kabaret_context
 
 def get_production_tracker_client_from_kabaret_context():
+    """
+    DEPRECATED - Using smks_core.pipe.kitsu.controller.KitsuController instead.
+    Returns:
+
+    """
     context = get_kabaret_context()
     return context.root().project().production_tracker_client()
 
 
 def get_assets_from_burrow_production_tracker_client() -> dict:
     """
+    DEPRECATED - Using smks_core.pipe.kitsu.controller.KitsuController instead.
     Get the production_tracker_client instance from kabaret_context, and ask
     it to return the list of assets.
     Returns:
@@ -73,6 +79,7 @@ def get_assets_from_burrow_production_tracker_client() -> dict:
 def get_asset_casting_from_burrow_production_tracker_client(
         asset_name: str) -> tuple:
     """
+    DEPRECATED - Using smks_core.pipe.kitsu.controller.KitsuController instead.
     Get KitsuAsset casting data, from Burrow's ProductionTrackerClient object.
     Args:
         asset_name (str): name of the asset you need casting from
