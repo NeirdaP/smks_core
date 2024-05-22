@@ -1,17 +1,14 @@
 from pymel import core as pm
 from pymel.core import Attribute
-from pymel.core.nodetypes import SkinCluster, Transform, Shape
+from pymel.core.nodetypes import SkinCluster, Shape
 
 from smks_core.exceptions import (MissingInfluencesError,
                                   MissingInfluenceError,
                                   NoInMeshConnectionError,
                                   TooManyInMeshConnectionsError)
 from smks_core.logging import Indent, LOGGER
-from smks_core.maya.deformers.skin_clusters.get.pymel import \
-    get_existing_skin_cluster
 from smks_core.maya.pymel_tools import get_pymel_item
 from smks_core.maya.shapes import get_pymel_deformable
-from smks_core.python.lists import print_list
 
 
 def create_skin_cluster(item, joints, name='', ignore_missing=False, indent=0,

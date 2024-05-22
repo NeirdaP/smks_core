@@ -26,6 +26,10 @@ from smks_core.maya.deformers.skin_clusters.get.pymel import (
     _check_geo, _get_mirror_influences)
 from smks_core.maya.deformers.skin_clusters.set.api import (
     set_skin_cluster_weights)
+from smks_core.maya.deformers.skin_clusters.set.cmds import (
+    reset_skin_cluster)
+from smks_core.maya.deformers.skin_clusters.get.cmds import (
+    get_skin_clusters_from_selection)
 
 from smks_core.maya.deformers.skin_clusters.set.pymel import (
     add_influences_to_skin_cluster, normalize_weights)
@@ -506,3 +510,20 @@ def remove_unused_influences(skin_cluster, target_influences: list):
     LOGGER.info('Removed {} unused influences.'.format(
         len(unused_influences)))
     return unused_influences
+
+
+def reset_skin_cluster_from_selection():
+    sel = pm.ls(sl=True)
+
+    # transforms = pm.ls(sl=True, type='transform')
+    # for transform in transforms:
+    #     skin_clusters_list = get_skin_clusters(transform)
+    #     LOGGER.info(f'skin_clusters_list (pymel): {skin_clusters_list}')
+    #
+    #     skin_clusters_list = [_.name() for _ in skin_clusters_list]  # get str
+    #     LOGGER.info(f'skin_clusters_list (str): {skin_clusters_list}')
+
+    skin_clusters_list = get_skin_clusters_from_selection()
+    reset_skin_cluster(skin_clusters_list)
+
+    pm.select(sel, replace=True)  # restore selection

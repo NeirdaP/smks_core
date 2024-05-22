@@ -2,7 +2,6 @@ from maya.api import (OpenMaya as om, OpenMayaAnim as omAnim)
 from maya import cmds, mel
 
 from smks_core.logging import LOGGER
-from smks_core.python.dicts import print_dict
 from smks_core.python.time import measure_elapsed_time
 
 
