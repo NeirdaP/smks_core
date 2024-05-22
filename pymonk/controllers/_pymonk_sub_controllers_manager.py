@@ -147,7 +147,7 @@ class _PymonkSubControllersManager(object):
         return self.asset.name
 
     @property
-    def asset(self):
+    def asset(self) -> MayaAsset:
         """
         Return the only asset in the scene if any, otherwise return None.
         :return:

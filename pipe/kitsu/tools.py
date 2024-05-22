@@ -9,8 +9,8 @@ def authenticate(login=Id.LOGIN, password=Id.PASSWORD):
     gazu.set_host("https://supamonks.cg-wire.com/api")
     gazu.log_in(login, password)
 
-    if not gazu.client.host_is_up():
-        raise ConnectionError('Could not log in to Kitsu.')
+    # if not gazu.client.host_is_up():
+    #     raise ConnectionError('Could not log in to Kitsu.')
 
 def get_all_projects():
     return gazu.project.all_projects()
