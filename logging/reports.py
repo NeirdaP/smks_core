@@ -198,9 +198,6 @@ class MassSkinActionReport(AbstractReport):
         super().__init__(action, max_count=max_count)
         self._exceptions = list()
 
-    def add_success(self, message):
-        self._successes.append(message)
-
     def add_exception(self, item, file_path, message):
         self._exceptions.append((item, file_path, message))
 
@@ -219,10 +216,6 @@ class MassSkinActionReport(AbstractReport):
     @property
     def exception_count(self):
         return len(self._exceptions)
-
-    @property
-    def _plural(self):
-        return plural(self.max_count)
 
     def print_exceptions(self):
         amount = len(self.exceptions)

@@ -1,3 +1,4 @@
+import functools
 import traceback
 import pymel.core as pm
 
@@ -6,6 +7,8 @@ from smks_core.logging import LOGGER
 
 def undoable(func):
     """Decorator that allows undoing any given function in a single undo."""
+
+    @functools.wraps(func)
     def inner(*args, **kwargs):
         pm.undoInfo(openChunk=True)
         result = None
@@ -18,8 +21,6 @@ def undoable(func):
             raise e
         pm.undoInfo(closeChunk=True)
         return result
-    inner.__name__ = func.__name__
-    inner.__doc__ = func.__doc__
     return inner
 
 

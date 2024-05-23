@@ -17,7 +17,7 @@ from smks_core.pipe.versioning import (get_latest_version,
                                        get_incremented_version,
                                        get_sorted_file_names,
                                        get_three_digits_number)
-
+from smks_core.python.lists import print_list
 
 LENGTH_PUPPET_FILE_NAME = f'{LENGTH_PUPPET_NAMESPACE}.{FilExtension.MA}'
 LENGTH_PUPPET_FILE_PATH = os.path.join('L:', os.path.sep, 'RIGBANK',
@@ -272,9 +272,13 @@ def get_latest_file_name_from_directory(directory_path: str, ext: str):
     Returns: 'file003'
     """
     file_paths = get_files_from_directory(directory_path, ext)
+    print_list(file_paths, 'file_paths')
     file_names = get_file_names_from_file_paths(file_paths)
+    print_list(file_names, 'file_names')
     sorted_file_names = get_sorted_file_names(file_names)
+    print_list(sorted_file_names, 'sorted_file_names')
     latest_file_name = get_latest_version(sorted_file_names)
+    LOGGER.info(f'latest_file_name: {latest_file_name}')
     return latest_file_name
 
 
