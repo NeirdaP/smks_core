@@ -459,8 +459,8 @@ class IkRigBuilder(_BaseRigBuilder):
 
     def _rig_visibility(self):
         """
-        Connect the ik and fk attributes to the corresponding controllers shapes
-        visibility attribute.
+        Connect the ik and fk attributes to the corresponding controllers
+        shapes visibility attribute.
         """
         for ik_anim in self.ik_anims:
             try:
@@ -468,11 +468,12 @@ class IkRigBuilder(_BaseRigBuilder):
                     continue
             except MissingPymelLimbAttributeError as e:
                 LOGGER.warning(str(e))
-            self.connect_attr(Ae.IK, ik_anim.getShape().visibility)
+            for shape in ik_anim.getShapes():
+                self.connect_attr(Ae.IK, shape.visibility)
 
         for fk_anim in self.fk_anims:
-            self.connect_attr(Ae.FK, fk_anim.getShape().visibility,
-                              lock_source=True)
+            for shape in fk_anim.getShapes():
+                self.connect_attr(Ae.FK, shape.visibility, lock_source=True)
 
     @unlock_model
     def _connect_follower_ik_attr(self, follower):
