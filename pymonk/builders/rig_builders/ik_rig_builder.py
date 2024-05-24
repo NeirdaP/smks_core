@@ -5,6 +5,7 @@ from smks_core.logging import LOGGER, Indent
 
 from smks_core.exceptions import AttributeNameError
 from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
+from smks_core.maya.bounding_boxes import get_items_bounding_box
 from smks_core.maya.rigging.config import DEFAULT_WORLD_UP_AXIS
 
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import \
@@ -960,6 +961,29 @@ class IkRigBuilder(_BaseRigBuilder):
                                 max_value=1, dv=dv, keyable=True)
         blend_attr = self._add_model_attribute(attr_holder, attr_model)
         return blend_attr
+
+    @staticmethod
+    def _adjust_cube_ik_anim_shape(foot_ik_anim, guide_transforms):
+        foot_ik_anim = foot_ik_anim
+        LOGGER.info(f'foot_ik_anim: {foot_ik_anim}')
+        guide_transforms.append(foot_ik_anim)
+        bbox = [-1, -1, -1, 1, 1, 1]
+        LOGGER.debug(f'bbox: {bbox} (before)')
+        bbox = get_items_bounding_box(guide_transforms, include_shapes=False)
+        LOGGER.debug(f'bbox: {bbox} (after)')
+        minx, miny, minz, maxx, maxy, maxz = bbox
+        coordinates = (((5, 9), (minx, miny, maxz)),
+                       ((6, 14), (minx, miny, minz)),
+                       ((3, 15), (minx, maxy, minz)),
+                       ((0, 4), (minx, maxy, maxz)),
+
+                       ((8, 10), (maxx, miny, maxz)),
+                       ((7, 13), (maxx, miny, minz)),
+                       ((2, 12), (maxx, maxy, minz)),
+                       ((1, 11), (maxx, maxy, maxz)))
+        for indexes, position in coordinates:
+            vertices = [f'{foot_ik_anim}.cv[{i}]' for i in indexes]
+            pm.xform(vertices, ws=True, t=position)
 
     def build(self):
         """

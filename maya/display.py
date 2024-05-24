@@ -222,6 +222,16 @@ def set_color(item, color):
         set_color_index(target, color_index)
 
 
+def copy_color_settings(source_item, destination_item):
+    for attr in ('Enabled', 'Color', 'RGBColors', 'ColorRGB'):
+        source_attr = pm.PyNode(f'{source_item}.override{attr}')
+        destination_attr = pm.PyNode(f'{destination_item}.override{attr}')
+        value = source_attr.get()
+        LOGGER.info(f'Setting {destination_attr} to {source_attr}\'s value: '
+                    f'{value}')
+        destination_attr.set(value)
+
+
 def set_item_display_type(
         item, value, ignore_disabled=True, force=False,
         ignore_connected=False):

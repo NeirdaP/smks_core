@@ -9,7 +9,8 @@ from smks_core.maya.nodes import NodeType
 from smks_core.python.math_tools import (compare_list_values,
                                          similar_float_lists)
 
-from smks_core.maya.display import (set_color_index, get_color_targets)
+from smks_core.maya.display import (set_color_index, get_color_targets,
+                                    copy_color_settings)
 from smks_core.maya.shapes import MayaShapes
 from smks_core.maya.xforms import IDENTITY
 
@@ -499,13 +500,12 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         source_shapes = guide_jnt.getShapes(type=MayaShapes.NURBS_CURVE)
         destination_shapes = controller.getShapes(type=MayaShapes.NURBS_CURVE)
         for i, source_shape in enumerate(source_shapes):
-            source_color_index = source_shape.overrideColor.get()
             if i >= len(destination_shapes):
                 destination_shape = self._create_controller_shape(controller)[0]
             else:
                 destination_shape = destination_shapes[i]
             copy_curve_shape(source_shape, destination_shape)
-            set_color_index(destination_shape, source_color_index)
+            copy_color_settings(source_shape, destination_shape)
             new_index = destination_shape.overrideColor.get()
 
     def _create_anims(self):

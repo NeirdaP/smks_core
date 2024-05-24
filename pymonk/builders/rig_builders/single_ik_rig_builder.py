@@ -47,7 +47,8 @@ class SingleIkRigBuilder(IkRigBuilder):
                                          f'fk = {self.fk_attr}.')
 
         self._create_ik_base_anim()
-        self._duplicate_guide_jnt_shape(self.guide_joints[0], self.ik_base_anim)
+        self._duplicate_guide_jnt_shape(self.guide_joints[0],
+                                        self.ik_base_anim)
 
         self._blend_joint_chains()
         self._create_children_anims_anchor()

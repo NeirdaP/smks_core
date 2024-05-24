@@ -1,15 +1,16 @@
 import pymel.core as pm
 
+from smks_core.logging import LOGGER
+from smks_core.maya.bounding_boxes import get_dimensions_from_transforms
 from smks_core.pymonk.builders.rig_builders.ik_rig_builder import (
     IkRigBuilder)
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import item_limb_property
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties\
+    import item_limb_property
 from smks_core.maya.rigging.shapes_lib.config import ShapePresets
 from smks_core.maya.rigging.smart_create import get_matrix_from_position
 from smks_core.maya.xforms import MayaXforms
-
-SYSTEM_NODES = Ae.SYSTEM_NODES
 
 
 class HandIkRigBuilder(IkRigBuilder):
@@ -26,6 +27,21 @@ class HandIkRigBuilder(IkRigBuilder):
     def default_leader_index(self):
         return 1
 
+    def get_entire_hand_dimensions(self) -> tuple:
+        """
+        Returns: tuple of three times the greater dimension from the bounding
+        box of all descendants' tip guides, including self.base_guide.
+        """
+        limbs = self.get_children(recursive=True)
+        tip_guides = [limb.tip_guide for limb in limbs]
+        tip_guides.insert(0, self.base_guide)
+        LOGGER.info(f'Getting dimensions from tip_guides: {tip_guides}...')
+        dimensions = get_dimensions_from_transforms(tip_guides)
+        LOGGER.info(f'dimensions: {dimensions}')
+        # b_box = get_transforms_bounding_box(limb_models)
+        # draw_bounding_box(b_box)
+        return (max(dimensions),) * 3
+
     def _create_ik_base_anim(self):
         """
         Create an ik_anim and a child ik_offset_anim controller that allow the
@@ -38,10 +54,13 @@ class HandIkRigBuilder(IkRigBuilder):
         matrix = get_matrix_from_position(root_ik_position)
         null = self._create_null('ik_anim', parent=self.ik_anim_grp,
                                  matrix=matrix)
-        scale = (radius, ) * 3
+
+        # scale = (radius, ) * 3
+        scale = self.get_entire_hand_dimensions()
+
         matrix = pm.xform(root_ik_jnt, q=True, ws=True, matrix=True)
         self.ik_base_anim = self._create_ik_anim(
-            'ik', shape_preset=ShapePresets.SQUARE, parent=null,
+            'ik', shape_preset=ShapePresets.SHIFTEDCUBE, parent=null,
             scale=scale, matrix=matrix, transform_type=MayaXforms.JOINT)
         pm.makeIdentity(self.ik_base_anim, t=False, r=True, s=False, apply=True)
         self.ik_base_anim.drawStyle.set(2)

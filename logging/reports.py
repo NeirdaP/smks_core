@@ -21,6 +21,8 @@ class AbstractReport(ABC):
 
         self._successes = list()
         self._warnings = list()
+        self._exceptions = list()
+
         self._message_tail = ''
 
     @property
@@ -50,6 +52,41 @@ class AbstractReport(ABC):
     @property
     def _plural(self):
         return plural(self.max_count)
+
+    @property
+    def outcome(self) -> str:
+        """'Successfully skinned'"""
+        if self.successes_count:
+            action_report_name = self.get_action_report_name()
+            return f'Successfully {action_report_name}ed '
+        else:
+            return f'Failed to {self.action} on '
+
+    @property
+    def ratio(self) -> str:
+        """'9' or '9/14' if self.max_count is not None"""
+        successes = f'{self.successes_count}'
+        if self.max_count:
+            return f'{successes}/{self.max_count}'
+        else:
+            return successes
+
+    @property
+    def item(self) -> str:
+        """'item' or 'items'"""
+        return f'item{self._plural}'
+
+    @property
+    def exceptions(self):
+        return self._exceptions
+
+    @property
+    def exception_count(self):
+        return len(self._exceptions)
+
+    @property
+    def exception_items(self):
+        return [item for item, file_path in self.exceptions]
 
     def add_success(self, message):
         self._successes.append(message)
@@ -98,28 +135,14 @@ class AbstractReport(ABC):
         self.print_record_element(self.successes, 'success',
                                   plural_suffix='es')
 
-    @property
-    def outcome(self) -> str:
-        """'Successfully skinned'"""
-        if self.successes_count:
-            action_report_name = self.get_action_report_name()
-            return f'Successfully {action_report_name}ed '
-        else:
-            return f'Failed to {self.action} on '
+    def add_exception(self, exception):
+        self._exceptions.append(exception)
 
-    @property
-    def ratio(self) -> str:
-        """'9' or '9/14' if self.max_count is not None"""
-        successes = f'{self.successes_count}'
-        if self.max_count:
-            return f'{successes}/{self.max_count}'
-        else:
-            return successes
-
-    @property
-    def item(self) -> str:
-        """'item' or 'items'"""
-        return f'item{self._plural}'
+    def print_exceptions(self):
+        amount = len(self.exceptions)
+        LOGGER.info(f'{amount} exception{plural(amount)} occurred:')
+        for exception in self.exceptions:
+            LOGGER.info(f'{type(exception)}{exception}')
 
     def compute_message(self):
         return f'{self.outcome}{self.ratio} {self.item}.{self.tail}'
@@ -151,15 +174,6 @@ class Report(AbstractReport):
         4. Call `print_final_report` to print the report.
         """
         super().__init__(action)
-        self._errors = list()
-
-
-    @property
-    def errors(self):
-        return self._errors
-
-    def print_errors(self):
-        self.print_record_element(self.errors, 'error')
 
     def print_final_report(self):
         """
@@ -167,7 +181,7 @@ class Report(AbstractReport):
         ratio over the length.
         """
         self._message_tail = self.print_warnings()
-        self.print_errors()
+        self.print_exceptions()
 
         message = self.compute_message()
         if self.successes_count:
@@ -196,26 +210,13 @@ class MassSkinActionReport(AbstractReport):
             max_count (int): Total number of iterations.
         """
         super().__init__(action, max_count=max_count)
-        self._exceptions = list()
-
-    def add_exception(self, item, file_path, message):
-        self._exceptions.append((item, file_path, message))
-
-    @property
-    def exceptions(self):
-        return self._exceptions
-
-    @property
-    def exception_items(self):
-        return [item for item, file_path in self.exceptions]
 
     @property
     def success_items(self):
         return [item for item, file_path in self.successes]
 
-    @property
-    def exception_count(self):
-        return len(self._exceptions)
+    def add_exception(self, item, file_path, message):
+        self._exceptions.append((item, file_path, message))
 
     def print_exceptions(self):
         amount = len(self.exceptions)

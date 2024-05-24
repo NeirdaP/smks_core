@@ -465,30 +465,7 @@ class SoleRigBuilder(IkRigBuilder):
                 self.sole_heel_offset_locator = offset_locator
             self._assign_to_variable(name, offset_locator, root_null)
 
-    def _update_foot_ik_anim_shape(self):
-        foot_ik_anim = self.foot_ik_anim
-        LOGGER.info(f'foot_ik_anim: {foot_ik_anim}')
-        guide_transforms = self.guide_transforms
-        guide_transforms.append(foot_ik_anim)
-        bbox = [-1, -1, -1, 1, 1, 1]
-        LOGGER.debug(f'bbox: {bbox} (before)')
-        bbox = get_items_bounding_box(guide_transforms, include_shapes=False)
-        LOGGER.debug(f'bbox: {bbox} (after)')
-        minx, miny, minz, maxx, maxy, maxz = bbox
-        coordinates = (
-            ((5, 9), (minx, miny, maxz)),
-            ((6, 14), (minx, miny, minz)),
-            ((3, 15), (minx, maxy, minz)),
-            ((0, 4), (minx, maxy, maxz)),
 
-            ((8, 10), (maxx, miny, maxz)),
-            ((7, 13), (maxx, miny, minz)),
-            ((2, 12), (maxx, maxy, minz)),
-            ((1, 11), (maxx, maxy, maxz)),
-        )
-        for indexes, position in coordinates:
-            vertices = [f'{foot_ik_anim}.cv[{i}]' for i in indexes]
-            pm.xform(vertices, ws=True, t=position)
 
     def _create_and_connect_set_range(self, name, old_range, new_range, attr):
         old_min, old_max = old_range
@@ -825,7 +802,7 @@ class SoleRigBuilder(IkRigBuilder):
 
     def _rig_foot_ik_anim(self):
         # self._parent_sole_controllers_to_foot_ik_anim()
-        self._update_foot_ik_anim_shape()
+        self._adjust_cube_ik_anim_shape(self.foot_ik_anim, self.guide_transforms)
         self._create_sole_attributes()
         self.positive_roll_attr = self._get_sign_condition_attr(self.roll_attr,
                                                                 1)

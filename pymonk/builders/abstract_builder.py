@@ -451,13 +451,12 @@ class AbstractBuilder(MayaLimbModelManager):
         self.connect_multi_element(nurbs_curve, pymonk_type)
         return nurbs_curve
 
-    def _create_anim(
-            self, name, shape_direction=DEFAULT_AIM_AXIS,
-            shape_preset=DEFAULT_FK_CONTROLLER, scale=DEFAULT_SCALE,
-            line_width=PymonkEnum.CONTROLLER_WIDTH, parent=None,
-            parent_controller=None, matrix=IDENTITY,
-            transform_type=DEFAULT_TRANSFORM_TYPE, pymonk_type=Ae.FK_ANIMS,
-            **kwargs):
+    def _create_anim(self, name, shape_preset=DEFAULT_FK_CONTROLLER,
+                     scale=DEFAULT_SCALE,
+                     line_width=PymonkEnum.CONTROLLER_WIDTH, parent=None,
+                     parent_controller=None, matrix=IDENTITY,
+                     transform_type=DEFAULT_TRANSFORM_TYPE,
+                     shape_direction=None, pymonk_type=Ae.FK_ANIMS, **kwargs):
         """
         Create a locator named after label and side
         :param name: extra string to be added to the name after side and
@@ -480,6 +479,8 @@ class AbstractBuilder(MayaLimbModelManager):
         :rtype: pm.nt.Transform
         """
         self.naming_args.update(kwargs)
+        if shape_direction is None:
+            shape_direction = self.aim_vector
         controller = create_controller(extra_part=name,
                                        shape_direction=shape_direction,
                                        shape_preset=shape_preset, scale=scale,
