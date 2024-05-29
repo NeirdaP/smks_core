@@ -6,7 +6,7 @@ from smks_core.maya.bounding_boxes import (get_dimensions_from_transforms,
                                            )
 from smks_core.maya.nodes import NodeType
 
-from smks_core.maya.rigging.shapes_lib.config import ShapePresets
+from smks_core.maya.rigging.shapes.presets.config import ShapePreset
 
 from smks_core.pymonk.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
@@ -86,7 +86,7 @@ class HandFingersRigBuilder(FkRigBuilder):
                                            parent=parent, **kwargs)
         fingers_anim = self._create_anim(name='fingers',
                                          shape_direction=self.aim_vector,
-                                         shape_preset=ShapePresets.SHIFTEDCUBE,
+                                         shape_preset=ShapePreset.SHIFTEDCUBE,
                                          scale=scale,
                                          parent=fingers_null,
                                          parent_controller=parent_controller,

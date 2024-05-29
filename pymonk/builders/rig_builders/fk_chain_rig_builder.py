@@ -6,7 +6,7 @@ from smks_core.pymonk.builders.rig_builders.fk_rig_builder import (
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import item_limb_property
-from smks_core.maya.rigging.shapes_lib.config import ShapePresets
+from smks_core.maya.rigging.shapes.presets.config import ShapePreset
 from smks_core.maya.rigging.smart_create import get_matrix_from_position
 from smks_core.maya.xforms import get_projected_position
 
@@ -61,7 +61,7 @@ class FkChainRigBuilder(FkRigBuilder):
         parent_controller = pm.controller(self.parent.fk_anims[-1],
                                           q=True, parent=True)
         self.fk_chain_anim = self._create_anim(
-            'chain', parent=null, shape_preset=ShapePresets.SPHERE,
+            'chain', parent=null, shape_preset=ShapePreset.SPHERE,
             parent_controller=parent_controller, **kwargs)
         # set_color(self.fk_chain_anim, self.ik_color)
         self._set_anim_color(self.fk_chain_anim, self.ik_color)

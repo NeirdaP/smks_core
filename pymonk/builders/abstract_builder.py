@@ -21,7 +21,7 @@ from smks_core.maya.rigging.config import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
                                            DEFAULT_FK_CONTROLLER)
 from smks_core.maya.rigging.create.shape import create_shape
 from smks_core.maya.rigging.elements import RigElements
-from smks_core.maya.rigging.shapes_lib.config import ShapePresets
+from smks_core.maya.rigging.shapes.presets.config import ShapePreset
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
@@ -393,7 +393,7 @@ class AbstractBuilder(MayaLimbModelManager):
         return shapes
 
     def _create_circle_anim(self, name, *args, **kwargs):
-        kwargs.update({'shape_preset': ShapePresets.CIRCLE})
+        kwargs.update({'shape_preset': ShapePreset.CIRCLE})
         anim = self._create_anim(name, *args, **kwargs)
         circle_node = self._create_node(NodeType.MAKE_NURB_CIRCLE,
                                         extra_part=f'{name}_anim')

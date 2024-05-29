@@ -26,7 +26,8 @@ from smks_core.maya.rigging.create.animation_controllers import (
     create_controller as _create_controller)
 from smks_core.maya.rigging.curve_tools import build_curve
 from smks_core.maya.rigging.display import set_auto_color
-from smks_core.maya.rigging.shapes_lib.shapes_managment import get_shape_dicts
+from smks_core.maya.rigging.shapes.presets.controller import (
+    ShapePresetController)
 
 from smks_core.maya.rotate_orders import set_rotate_orders as _set_rotate_orders
 
@@ -37,7 +38,8 @@ def create_controller(shape_type, name='new_controller', suffix='anim',
                       direction=(0, 1, 0), scale=(1, 1, 1),
                       naming_convention=DEFAULT_NAMING_CONVENTION):
     """Create Controller."""
-    shapes_dicts = get_shape_dicts(shape_type)
+    shape_preset_controller = ShapePresetController()
+    shapes_dicts = shape_preset_controller.get_shape_dicts(shape_type)
 
     name = naming_convention.get_name(core_name=name, item_type='controller',
                                       side=naming_convention.get_side(name))

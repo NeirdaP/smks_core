@@ -14,17 +14,17 @@ from smks_core.maya.rigging.display import set_auto_color
 from smks_core.maya.rigging.maya_abstract import MayaAbstract
 from smks_core.maya.rigging.naming import get_mult_attr_name
 
-from smks_core.maya.rigging.shapes_lib.config import ShapePresets
+from smks_core.maya.rigging.shapes.presets.config import ShapePreset
 
 from smks_core.maya.axes import AXES
 from smks_core.maya.attributes.add import add_attr, add_separator
 
 from smks_core.maya.rigging.rig_tools import add_nulls, add_null, rig_items
-from smks_core.maya.rigging.shapes import update_with_nurbs
+from smks_core.maya.rigging.shapes.create import update_with_nurbs
 
 
 def rig_fk_chain(leader=None, anims=tuple(), shape_direction=DEFAULT_AIM_AXIS,
-                 shape_preset=ShapePresets.SPHERE):
+                 shape_preset=ShapePreset.SPHERE):
     """
     Grants similar results as Pymonk FkChainRigBuilder starting from an
     already existing rigged fk chain.

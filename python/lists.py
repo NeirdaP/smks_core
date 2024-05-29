@@ -1,8 +1,6 @@
 """List Tools Module."""
-import ast
 
-from smks_core.logging import LOGGER, SPACE
-from smks_core.python.json_tools import get_ast_valid_string
+from smks_core.logging import LOGGER, get_
 
 
 def compare_attribute_lists(attr_list1, attr_list2):
@@ -187,36 +185,17 @@ def plural(input_value, suffix='s') -> str:
     return suffix * (length > 1)
 
 
-def print_list(input_list, list_name, indent=0):
+def print_list(input_list: list, list_name: str, indent: int=0):
     """
     print a list using LOGGER.info and indents for clarity
     """
-    LOGGER.info(f'{SPACE * indent}- {len(input_list)} '
+    LOGGER.info(f'{get_(indent)}- {len(input_list)} '
                 f'{list_name}{plural(input_list)}:')
     for item in input_list:
-        LOGGER.info(f'    - {item}')
+        LOGGER.info(f'{get_(indent + 1)}- {item}')
 
 
-def string_as_list(string_input):
-    assert isinstance(string_input, str), (f'Expected an input string of type '
-                                          f'str, got: {type(string_input)}.')
-    assert string_input, (f'Expected a non empty string input, got: '
-                          f'{string_input}')
-    valid_start = any([string_input.startswith(_) for _ in '[('])
-    assert valid_start, (f'Expected a string_input starting with either [ or ('
-                         f', got: {string_input}.')
-    valid_end = any([string_input.endswith(_) for _ in '])'])
-    assert valid_end, (f'Expected a string_input ending with either ] or ), '
-                       f'got: {string_input}.')
-    clean_string = get_ast_valid_string(string_input)
-    try:
-        return ast.literal_eval(clean_string)
-    except Exception as e:
-        LOGGER.error(e)
-        raise
-
-
-def is_empty_list_of_lists(lst):
+def is_empty_list_of_lists(lst: list) -> bool:
     """
     Function to check if a list of lists is empty
     Args:

@@ -11,7 +11,7 @@ from smks_core.maya.xforms import (update_matrix_position, IDENTITY,
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes \
     import DoubleAttr
 from smks_core.maya.rigging.script_curve import get_curve_dict_from_transforms
-from smks_core.maya.rigging.shapes_lib.config import ShapePresets
+from smks_core.maya.rigging.shapes.presets.config import ShapePreset
 
 from smks_core.pymonk.builders.rig_builders._abstract_nurbs_rig_builder \
     import _AbstractNurbsRigBuilder
@@ -896,7 +896,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         null = self._create_null(parent=self.anim_grp, **kwargs)
         blend_anim = self._create_anim(
             parent=null, shape_direction=self.aim_vector,
-            shape_preset=ShapePresets.OCTAGON,
+            shape_preset=ShapePreset.OCTAGON,
             scale= scale,
             pymonk_type=Ae.BEND_ANIMS,
             line_width=PymonkEnum.LEADER_CONTROLLER_WIDTH,

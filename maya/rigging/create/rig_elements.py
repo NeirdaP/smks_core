@@ -15,7 +15,7 @@ from smks_core.maya.rigging.create.abstract import dag_node, dg_node
 from smks_core.maya.rigging.create.config import MIN_RADIUS
 from smks_core.maya.rigging.create.shape import create_axes_locator_shape
 from smks_core.maya.rigging.elements import RigElements
-from smks_core.maya.rigging.shapes_lib.config import ShapePresets
+from smks_core.maya.rigging.shapes.presets.config import ShapePreset
 
 from smks_core.maya.xforms import IDENTITY
 
@@ -141,7 +141,7 @@ def create_guide(core_name='new_guide_node#', matrix=IDENTITY,
     new_guide = dag_node(name=name, parent=parent, shape_type=shape_type,
                          matrix=matrix, scale=scale,
                          shape_direction=shape_direction,
-                         shape_preset=ShapePresets.SPHERE,
+                         shape_preset=ShapePreset.SPHERE,
                          transform_type=transform_type)
 
     create_axes_locator_shape(new_guide)

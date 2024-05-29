@@ -14,7 +14,7 @@ from smks_core.maya.rigging.create.animation_controllers import (
 
 from smks_core.maya.rigging.mass_conservation import add_mass_conservation
 from smks_core.maya.rigging.rig_tools import add_null
-from smks_core.maya.rigging.shapes_lib.config import ShapePresets
+from smks_core.maya.rigging.shapes.presets.config import ShapePreset
 
 
 def _get_chain_length(chain_items, indent=0):
@@ -168,7 +168,7 @@ def _create_controller(chain_length, chain_main_axis, core_name, side=None,
                                    side=side, extra_part='bend_and_stretch',
                                    scale=(scale_value,) * 3,
                                    shape_direction=chain_main_axis,
-                                   shape_preset=ShapePresets.ARROW4)
+                                   shape_preset=ShapePreset.ARROW4)
     return controller
 
 

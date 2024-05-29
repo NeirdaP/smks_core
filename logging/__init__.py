@@ -5,6 +5,9 @@ _SPACE = ' ' * 4
 _BALISE = '=' * 80
 
 
+def get_(amount: int) -> str:
+    return _SPACE * amount
+
 class Indent(object):
     def __init__(self, base_indent):
         if not isinstance(base_indent, int):
@@ -104,7 +107,7 @@ def get_smks_core_logger(logger_name='smks_core', log_file='smks_core.log'):
 
 
 def slog(message, prefix='', suffix='', i=0, o=0, logger=None):
-    final_message = '{}{}{}'.format(SPACE * (i + o), message, suffix)
+    final_message = f'{get_(i + o)}{prefix}{message}{suffix}'
     if logger:
         logger.info(final_message)
     else:

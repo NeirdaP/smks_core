@@ -7,8 +7,8 @@ from smks_core.maya.rigging.config import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
                                            DEFAULT_TRANSFORM_TYPE,
                                            DEFAULT_CONTROLLER)
 from smks_core.maya.rigging.curve_tools import set_lib_curve_direction
-
-from smks_core.maya.rigging.shapes_lib.shapes_managment import get_shape_dicts
+from smks_core.maya.rigging.shapes.presets.controller import (
+    ShapePresetController)
 
 from smks_core.maya.shapes import SHAPE_TYPES, scale_shapes
 
@@ -22,6 +22,7 @@ def create_curve_shape(shape_dict: dict, transform=DEFAULT_TRANSFORM_TYPE,
 
     shape_name = f'{name}Shape'
     override_color = shape_dict.pop('overrideColor', None)
+    line_width = shape_dict.pop('lineWidth', None)
 
     tmp_transform = pm.curve(name=transform_name, **shape_dict)
     set_lib_curve_direction(tmp_transform, shape_direction)
@@ -38,6 +39,7 @@ def create_curve_shape(shape_dict: dict, transform=DEFAULT_TRANSFORM_TYPE,
     pm.delete(tmp_transform)
 
     return shapes
+
 
 def create_surface_shape(shape, shape_preset, scale=DEFAULT_SCALE):
     nodes_dict = {'sphere': 'makeNurbSphere'}
@@ -71,7 +73,8 @@ def create_shape(shape_type, transform, shape_preset=DEFAULT_CONTROLLER,
         raise ValueError(f"A shape preset is mandatory with '{shape_type}' "
                              f"shape type.")
     if shape_type == NodeType.NURBS_CURVE:
-        shape_dicts = get_shape_dicts(shape_preset)
+        shape_preset_controller = ShapePresetController()
+        shape_dicts = shape_preset_controller.get_shape_dicts(shape_preset)
         if not shape_dicts:
             raise NameError(f'No shape_dict were found from shape_preset name:'
                             f' {shape_preset}')

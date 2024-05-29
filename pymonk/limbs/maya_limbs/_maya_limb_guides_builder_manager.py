@@ -23,7 +23,7 @@ from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
-from smks_core.python.lists import string_as_list
+from smks_core.python.serialization import deserialize_list
 
 
 class _MayaLimbGuidesBuilderManager(MayaLimbModelManager):
@@ -48,7 +48,7 @@ class _MayaLimbGuidesBuilderManager(MayaLimbModelManager):
             f'Expected an attribute name of type AttributeModel, '
             f'got: {holder_attr_name} of type: {type(holder_attr_name)}')
         serialized_list = self.get_attribute_value(holder_attr_name)
-        conditional_builders_list = string_as_list(serialized_list)
+        conditional_builders_list = deserialize_list(serialized_list)
         builder_names = []
         for attr_name, builder_name in conditional_builders_list:
             result = self._get_conditional_builder(attr_name, builder_name)

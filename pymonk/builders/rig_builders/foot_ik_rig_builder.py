@@ -6,7 +6,7 @@ from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties\
     import item_limb_property
-from smks_core.maya.rigging.shapes_lib.config import ShapePresets
+from smks_core.maya.rigging.shapes.presets.config import ShapePreset
 from smks_core.maya.rigging.smart_create import get_matrix_from_position
 
 SYSTEM_NODES = Ae.SYSTEM_NODES
@@ -43,7 +43,7 @@ class FootIkRigBuilder(IkRigBuilder):
         kwargs = {'matrix': matrix}
         null = self._create_null('ik', parent=self.ik_anim_grp, **kwargs)
         self.ik_base_anim = self._create_ik_anim(
-            'ik', shape_preset=ShapePresets.CUBE, parent=null, scale=scale,
+            'ik', shape_preset=ShapePreset.CUBE, parent=null, scale=scale,
             **kwargs)
 
         # create a 'snap target' locator for kinematics switch fk > ik

@@ -12,7 +12,7 @@ from smks_core.maya.deformers.skin_clusters.tools import (copy_skin,
 from smks_core.python.math_tools import (similar_float_lists,
                                          compare_list_values)
 
-from smks_core.maya.rigging.shapes_lib.config import ShapePresets
+from smks_core.maya.rigging.shapes.presets.config import ShapePreset
 from smks_core.maya.rigging.xforms import position_to_matrix
 
 from smks_core.pymonk.exceptions import (
@@ -255,9 +255,9 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
                    BEND: self._create_bend_anim}
 
         settings = ((self.follower_skin_joints,
-                     ShapePresets.OCTAGON, (1,) * 3, MICRO),
+                     ShapePreset.OCTAGON, (1,) * 3, MICRO),
                     (self.leader_skin_joints,
-                     ShapePresets.OCTAGON, (1, ) * 3, BEND))
+                     ShapePreset.OCTAGON, (1,) * 3, BEND))
         for joints, shape_type, scale, label in settings:
             sub_anim_grp = self._create_group(f'{label}_anim', parent=anim_grp)
             extremes = (joints[0], joints[-1])

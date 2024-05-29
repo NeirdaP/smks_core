@@ -6,7 +6,7 @@ from smks_core.maya.display import set_color
 
 from smks_core.maya.rigging.axes import get_closest_axis
 from smks_core.maya.rigging.elements import RigElements
-from smks_core.maya.rigging.shapes_lib.config import ShapePresets
+from smks_core.maya.rigging.shapes.presets.config import ShapePreset
 
 from smks_core.maya.xforms import get_lines_intersection_point
 from smks_core.pymonk.builders.rig_builders._base_eye_part_rig_builder import (
@@ -50,7 +50,7 @@ class EyeCoreRigBuilder(_BaseEyePartRigBuilder):
     def _create_aim_anim(self):
         shape_scale = [self.radius, ] * 3
         self.aim_anim = self._create_anim('aim',
-                                          shape_preset=ShapePresets.SQUARE,
+                                          shape_preset=ShapePreset.SQUARE,
                                           scale=shape_scale,
                                           shape_direction=self.aim_vector)
         set_color(self.aim_anim, self.color)

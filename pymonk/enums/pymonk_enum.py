@@ -1,7 +1,7 @@
 from smks_core.maya.display import MayaColorNames
 from smks_core.maya.naming_conventions.naming_convention import SupaSides
 
-from smks_core.maya.rigging.shapes_lib.config import ShapePresets
+from smks_core.maya.rigging.shapes.presets.config import ShapePreset
 
 
 class PymonkEnum:
@@ -41,11 +41,11 @@ class PymonkEnum:
     PINK = MayaColorNames.PINK
     # PymelLimb relative
     MEMBERS_ATTRIBUTE = 'pymonk_component'
-    DEFAULT_FK_CONTROLLER = ShapePresets.CIRCLE
-    DEFAULT_IK_CONTROLLER = ShapePresets.SQUARE
-    DEFAULT_PV_CONTROLLER = ShapePresets.SPHERE
-    DEFAULT_EYES_CONTROLLER = ShapePresets.EYES
-    DEFAULT_HEAD_CONTROLLER = ShapePresets.SHIFTEDCIRCLE
+    DEFAULT_FK_CONTROLLER = ShapePreset.CIRCLE
+    DEFAULT_IK_CONTROLLER = ShapePreset.SQUARE
+    DEFAULT_PV_CONTROLLER = ShapePreset.SPHERE
+    DEFAULT_EYES_CONTROLLER = ShapePreset.EYES
+    DEFAULT_HEAD_CONTROLLER = ShapePreset.SHIFTEDCIRCLE
     CONTROLLER_SCALE_RATIO = 1.2
     CONTROLLER_WIDTH = 2.5
     LEADER_CONTROLLER_WIDTH = 1.5

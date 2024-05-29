@@ -310,16 +310,12 @@ class Static(object):
         return serialize_dict(input_dict)
 
     @staticmethod
-    def _unserialize_dict(input_string):
+    def _deserialize_dict(input_string):
         """
         :param input_string: python string to convert into a dict
         :return: dict interpretation of given input_string
         :rtype: dict
         """
-        if not isinstance(input_string, str):
-            raise TypeError(
-                'Expected an input_string of type {}, got {}'.format(
-                    str, type(input_string)))
         return deserialize_dict(input_string)
 
     @staticmethod

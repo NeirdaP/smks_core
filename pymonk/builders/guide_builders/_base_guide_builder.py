@@ -9,7 +9,7 @@ from smks_core.maya.rigging.create.rig_elements import create_guide_lock
 from smks_core.maya.rigging.curve_tools import add_shape_scale_factor_attribute
 
 from smks_core.maya.rigging.config import DEFAULT_TRANSFORM_TYPE
-from smks_core.maya.rigging.shapes_lib.config import ShapePresets
+from smks_core.maya.rigging.shapes.presets.config import ShapePreset
 from smks_core.maya.xforms import (check_item_matrix,
                                    get_local_normalized_vector,
                                    get_distance_between_items, )
@@ -138,7 +138,7 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
                                               shape_preset=self.shape_preset,
                                               color=self.color)
             for j, shape in enumerate(shapes):
-                if self.shape_preset == ShapePresets.CIRCLE:
+                if self.shape_preset == ShapePreset.CIRCLE:
                     make_circle_node = self._create_node(
                         NodeType.MAKE_NURB_CIRCLE,
                         extra_part=f'{i + 1}_jntSha{j}',
@@ -180,7 +180,7 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
             parent=self.guide_locks_grp,
             # extra_part='lock',
             scale=(guide.radius.get() * .75,) * 3,
-            shape_preset=ShapePresets.AXES,
+            shape_preset=ShapePreset.AXES,
             line_width=PymonkEnum.CONTROLLER_WIDTH,
             transform_type=DEFAULT_TRANSFORM_TYPE)
         pm.parentConstraint(lock_item, guide)

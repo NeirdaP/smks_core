@@ -7,7 +7,7 @@ from smks_core.pymonk.builders.rig_builders._abstract_rig_builder import (
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 from smks_core.pymonk.exceptions import (ShapePresetError, ShapeTypeError)
-from smks_core.maya.rigging.shapes_lib.config import ShapePresets
+from smks_core.maya.rigging.shapes.presets.config import ShapePreset
 from smks_core.maya.shapes import MayaShapes
 
 
@@ -16,7 +16,7 @@ class SkinProxyBuilder(_AbstractRigBuilder):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._items = []
-        self._shape_preset = ShapePresets.SQUARE
+        self._shape_preset = ShapePreset.SQUARE
         self._pre_inter = 0
         self._post_inter = 0
         self._name = 'new'
@@ -191,7 +191,7 @@ class SkinProxyBuilder(_AbstractRigBuilder):
 
     def _check_inputs(self):
         # Check if queried base_shape is valid
-        if self.shape_preset not in (ShapePresets.CIRCLE, ShapePresets.SQUARE):
+        if self.shape_preset not in (ShapePreset.CIRCLE, ShapePreset.SQUARE):
             raise ShapePresetError(f'shape_preset: \'{self.shape_preset}\' is '
                                    f'not valid.')
 

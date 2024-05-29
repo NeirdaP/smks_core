@@ -406,6 +406,7 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         pm.delete(model)
         if pm.objExists(model):
             pm.lockNode(model, lock=True)
+
             raise NotDeletedError(f' Cannot delete \'{model}\' as it has '
                                   'locked or read-only children.')
 

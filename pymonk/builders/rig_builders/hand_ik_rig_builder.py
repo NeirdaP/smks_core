@@ -8,7 +8,7 @@ from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties\
     import item_limb_property
-from smks_core.maya.rigging.shapes_lib.config import ShapePresets
+from smks_core.maya.rigging.shapes.presets.config import ShapePreset
 from smks_core.maya.rigging.smart_create import get_matrix_from_position
 from smks_core.maya.xforms import MayaXforms
 
@@ -60,7 +60,7 @@ class HandIkRigBuilder(IkRigBuilder):
 
         matrix = pm.xform(root_ik_jnt, q=True, ws=True, matrix=True)
         self.ik_base_anim = self._create_ik_anim(
-            'ik', shape_preset=ShapePresets.SHIFTEDCUBE, parent=null,
+            'ik', shape_preset=ShapePreset.SHIFTEDCUBE, parent=null,
             scale=scale, matrix=matrix, transform_type=MayaXforms.JOINT)
         pm.makeIdentity(self.ik_base_anim, t=False, r=True, s=False, apply=True)
         self.ik_base_anim.drawStyle.set(2)

@@ -9,11 +9,12 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.decorators import undoable
 
-from smks_core.maya.rigging import shapes_lib
 from smks_core.maya.rigging.script_curve import (get_curve_scripts,
                                                  get_curve_script_from_items)
 from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.axes import AXES
+from smks_core.maya.rigging.shapes.presets.config import (ROTATION_DICT,
+                                                          DEFAULT_ORIENTATION)
 from smks_core.maya.rigging.update_item_shape import add_shape_to_item
 from smks_core.maya.shapes import rotate_shapes
 from smks_core.python import json_tools
@@ -123,11 +124,12 @@ def create_curve_from_transforms(transforms, name='curve_from_transforms#'):
 
 def set_lib_curve_direction(transform, direction):
     """Set lib curve direction."""
-    LOGGER.debug('direction: {}'.format(direction))
-    rotation_dict = shapes_lib.get('ROTATION_DICT')
-    LOGGER.debug('rotation_dict: {}'.format(rotation_dict))
-    rotate_shapes(item=transform,
-                  rotation=rotation_dict.get(tuple(direction), (0, 0, 0)))
+    LOGGER.debug(f'direction: {direction}')
+    rotation_dict = ROTATION_DICT
+    LOGGER.debug(f'rotation_dict: {rotation_dict}')
+    rotation = ROTATION_DICT.get(tuple(direction), DEFAULT_ORIENTATION)
+    LOGGER.debug(f'Rotating shapes of rotation value: {rotation} ...')
+    rotate_shapes(item=transform, rotation=rotation)
 
 
 @undoable

@@ -20,7 +20,7 @@ from smks_core.maya.nodes import NodeType
 from smks_core.maya.xforms import get_distance_between_items
 
 from smks_core.maya.rigging.smart_create import get_matrix_from_position
-from smks_core.maya.rigging.shapes_lib.config import ShapePresets
+from smks_core.maya.rigging.shapes.presets.config import ShapePreset
 
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import unlock_model
 from smks_core.pymonk.exceptions import (
@@ -300,7 +300,7 @@ class IkRigBuilder(_BaseRigBuilder):
                                              parent=parent,
                                              matrix=matrix)
         self._switch_anim = self._create_ik_anim(
-            'switch', shape_preset=ShapePresets.KINEMATICS,
+            'switch', shape_preset=ShapePreset.KINEMATICS,
             shape_direction=DEFAULT_WORLD_UP_AXIS,
             parent=switch_anim_null, matrix=matrix, scale=scale)
         switch_anim = self.switch_anim
@@ -344,7 +344,7 @@ class IkRigBuilder(_BaseRigBuilder):
         null = self._create_null('ik_anim', parent=parent_node, matrix=matrix)
         scale = (root_ik_jnt.radius.get(),) * 3
         self.ik_base_anim = self._create_ik_anim(
-            'ik', shape_preset=ShapePresets.SQUARE, parent=null,
+            'ik', shape_preset=ShapePreset.SQUARE, parent=null,
             scale=scale, matrix=matrix)
         pm.pointConstraint(self.ik_base_anim, root_ik_jnt)
 
@@ -360,7 +360,7 @@ class IkRigBuilder(_BaseRigBuilder):
                                              parent=self.last_root_controller,
                                              matrix=matrix)
         self.ik_tip_anim = self._create_ik_anim(
-            'ik', shape_preset=ShapePresets.SQUARE, parent=ik_tip_anim_null,
+            'ik', shape_preset=ShapePreset.SQUARE, parent=ik_tip_anim_null,
             scale=[radius, ] * 3, matrix=matrix)
         pm.parentConstraint(self.ik_tip_anim, joint)
 
@@ -421,7 +421,7 @@ class IkRigBuilder(_BaseRigBuilder):
                                     parent=self.ik_anim_grp)
         self.ik_pv_anim = self._create_ik_anim(
             name='pv', matrix=matrix, parent=pv_null, scale=[radius, ] * 3,
-            shape_preset=ShapePresets.AXES)
+            shape_preset=ShapePreset.AXES)
         pm.poleVectorConstraint(self.ik_pv_anim, self.ik_handles[0])
 
     def _create_ik_handle_anim(self):
@@ -433,7 +433,7 @@ class IkRigBuilder(_BaseRigBuilder):
                                          parent=self.ik_anim_grp)
         self.ik_tip_anim = self._create_ik_anim(
             name=Ae.IK, matrix=matrix, parent=ik_anim_null,
-            shape_preset=ShapePresets.SQUARE)
+            shape_preset=ShapePreset.SQUARE)
         ik_tip_anim = self.ik_tip_anim
         pm.pointConstraint(ik_tip_anim, self.ik_handle)
 
@@ -503,7 +503,7 @@ class IkRigBuilder(_BaseRigBuilder):
         self.ik_offset_null = offset_null
 
         self.foot_reverse_ik_anim = self._create_ik_anim(
-            base_name, shape_preset=ShapePresets.SQUARE,
+            base_name, shape_preset=ShapePreset.SQUARE,
             parent=self.ik_offset_null, matrix=matrix, scale=[radius, ] * 3)
 
     def _parent_followers_ik_handles(self):
@@ -949,7 +949,7 @@ class IkRigBuilder(_BaseRigBuilder):
 
     def _create_ik_offset_anim(self, scale, matrix):
         self.ik_offset_anim = self._create_ik_anim(
-            'ik_offset', shape_preset=ShapePresets.FOCUS,
+            'ik_offset', shape_preset=ShapePreset.FOCUS,
             parent=self.ik_base_anim, scale=scale, matrix=matrix)
         offset_visibility_attr = add_attr(self.ik_base_anim, 'bool',
                                           ln='offset_visibility', dv=False)

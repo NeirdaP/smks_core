@@ -12,7 +12,7 @@ from smks_core.maya.axes import AXES
 from smks_core.maya.rigging.blendshape_tools import add_input_blendshape
 from smks_core.maya.rigging.mass_conservation import add_mass_conservation
 from smks_core.maya.rigging.script_curve import get_curve_dict_from_transforms
-from smks_core.maya.rigging.shapes_lib.config import ShapePresets
+from smks_core.maya.rigging.shapes.presets.config import ShapePreset
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import item_limb_property
@@ -358,7 +358,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         return stretch_ratio_md.outputX
 
     def _create_micro_anim(self, *args,
-                           shape_preset=ShapePresets.OCTAGON,
+                           shape_preset=ShapePreset.OCTAGON,
                            pymonk_type=Ae.MICRO_ANIMS,
                            **kwargs):
         micro_anim = self._create_anim(*args, line_width=self.line_width,
@@ -369,7 +369,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         return micro_anim
 
     def _create_bend_anim(self, *args, pymonk_type=Ae.BEND_EXTREME_ANIMS,
-                          shape_preset=ShapePresets.OCTAGON,
+                          shape_preset=ShapePreset.OCTAGON,
                           **kwargs):
         bend_anim = self._create_anim(*args, line_width=self.line_width,
                                       shape_preset=shape_preset,
@@ -420,7 +420,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         return mdl.output
 
     def _create_bend_anims_from_nulls(self, nulls, radii, scale_factor=1,
-                                      shape_preset=ShapePresets.OCTAGON):
+                                      shape_preset=ShapePreset.OCTAGON):
         """
         Create anim controllers from given nulls
         Args:
@@ -455,7 +455,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         return leader_anims
 
     def _create_micro_anims_from_nulls(self, nulls, scale, radius,
-                                       shape_preset=ShapePresets.OCTAGON):
+                                       shape_preset=ShapePreset.OCTAGON):
         """
         Create anim controllers from given nulls
         :param nulls: list of nulls

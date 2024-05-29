@@ -1,7 +1,7 @@
 from smks_core.maya.attributes.attribute_types import MULTI_ATTRIBUTE_TYPES
 from smks_core.maya.axes import ALL_AXES_VEC
 from smks_core.maya.pymel_tools import PYMEL_TYPE_DICT
-from smks_core.maya.rigging.shapes_lib.config import ShapePresets
+from smks_core.maya.rigging.shapes.presets.config import ShapePreset
 from smks_core.maya.xforms import TRANSFORM_TYPES
 
 
@@ -60,10 +60,10 @@ PM_NON_RESETABLE_ATTRIBUTE_TYPES = [PYMEL_TYPE_DICT.get(_)
 # |  \ | /__` |__) |     /\  \ /
 # |__/ | .__/ |    |___ /~~\  |
 DEFAULT_SHAPE_PRESET = 'Circle'
-DEFAULT_CONTROLLER = ShapePresets.CIRCLE
-DEFAULT_FK_CONTROLLER = ShapePresets.CIRCLE
-DEFAULT_IK_CONTROLLER = ShapePresets.SQUARE
-DEFAULT_FRAME = ShapePresets.SHIFTEDSQUARE
-DEFAULT_FFD_CONTROLLER = ShapePresets.SPHERE
+DEFAULT_CONTROLLER = ShapePreset.CIRCLE
+DEFAULT_FK_CONTROLLER = ShapePreset.CIRCLE
+DEFAULT_IK_CONTROLLER = ShapePreset.SQUARE
+DEFAULT_FRAME = ShapePreset.SHIFTEDSQUARE
+DEFAULT_FFD_CONTROLLER = ShapePreset.SPHERE
 DEFAULT_SIZE = 1.0
 DEFAULT_AUTO_COLOR_STATE = True

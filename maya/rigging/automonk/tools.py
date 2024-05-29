@@ -20,7 +20,7 @@ from smks_core.maya.rigging.create.animation_controllers import (
 from smks_core.maya.rigging.display import set_auto_color as _set_auto_color
 from smks_core.maya.rigging.orient import reorient_items
 from smks_core.maya.rigging.rig_tools import add_null
-from smks_core.maya.rigging.shapes_lib.config import ShapePresets
+from smks_core.maya.rigging.shapes.presets.config import ShapePreset
 
 from smks_core.maya.sets import get_set_members
 
@@ -296,7 +296,7 @@ def create_prop_anim(side='center'):
     prop_offset_anim = create_controller(core_name=PROP_OFFSET_CORE_NAME,
                                          shape_preset='Sphere', side=side)
     prop_anim = create_controller(core_name=PROP_CORE_NAME,
-                                  shape_preset=ShapePresets.CUBE, side=side)
+                                  shape_preset=ShapePreset.CUBE, side=side)
     set_color(prop_anim, 'green')
     pm.parent(prop_offset_anim, prop_anim)
     controller_null = add_null(prop_anim)

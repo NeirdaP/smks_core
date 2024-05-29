@@ -1,6 +1,7 @@
 import os
 import json
 import sys
+from typing import Any
 
 from smks_core.logging import LOGGER
 from smks_core.exceptions import FileTypeError
@@ -70,8 +71,13 @@ def get_ordered_dict_from_file(json_file_path):
     return ordered_dict
 
 
-def get_json_content(json_file_path, keywords_as_str=True):
-    """Function that returns a dict from a given json_file_path."""
+def get_json_content(json_file_path: str) -> Any:
+    """
+    Args:
+        json_file_path: path to the json file.
+
+    Returns: content of the json file.
+    """
     if not os.path.isfile(json_file_path):
         raise FileNotFoundError(f"json_file_path '{json_file_path}' does "
                                    f"not exist.")
@@ -79,7 +85,7 @@ def get_json_content(json_file_path, keywords_as_str=True):
         return json_load_byteified(source_file)
 
 
-def get_key_value_fom_file(json_file_path, key, warning=True):
+def get_key_value_fom_file(json_file_path: str, key: str, warning: bool=True):
     json_dictionnary = get_json_content(json_file_path)
     LOGGER.setLevel(LOGGER.INFO)
 
@@ -142,20 +148,3 @@ def clean_dict(input_dict):
                               separators=(',', ': '))
     output_dict = json_loads_byteified(json_content)
     return output_dict
-
-
-def get_ast_valid_string(input_string):
-    """
-    Replace 'null' with 'None', 'true' with 'True', and 'false' with 'False' in
-    the input string.
-
-    Parameters:
-    - input_string (str): The input string to be processed.
-
-    Returns:
-    str: The input string with replacements applied.
-    """
-    replacements = {'null': 'None', 'true': 'True', 'false': 'False'}
-    for old, new in replacements.items():
-        input_string = input_string.replace(old, new)
-    return input_string

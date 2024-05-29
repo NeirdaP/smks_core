@@ -31,7 +31,10 @@ class AbstractReport(ABC):
 
     @property
     def max_count(self):
-        return self._max_count
+        if self._max_count:
+            return self._max_count
+        else:
+            return self.successes_count + self.exceptions_count
 
     @property
     def successes(self):
@@ -81,7 +84,7 @@ class AbstractReport(ABC):
         return self._exceptions
 
     @property
-    def exception_count(self):
+    def exceptions_count(self):
         return len(self._exceptions)
 
     @property
