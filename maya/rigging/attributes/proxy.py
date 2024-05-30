@@ -5,7 +5,7 @@ from smks_core.maya.attributes.connections import (get_input_connections,
 from smks_core.maya.attributes.connect import connect_attributes
 from smks_core.maya.attributes.duplicate import duplicate_attribute
 
-from smks_core.maya.pymel_tools import get_pymel_attribute
+from smks_core.maya.pymel.get import get_pymel_attribute
 
 from smks_core.maya.rigging.create.rig_elements import create_add_double_linear
 

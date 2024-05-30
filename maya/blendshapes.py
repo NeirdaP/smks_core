@@ -4,7 +4,7 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE, Indent
 from smks_core.maya.decorators import undoable
 from smks_core.exceptions import InvalidBlendshapeNodeError
-from smks_core.maya.pymel_tools import get_pm_types
+from smks_core.maya.pymel.get import get_pm_types
 
 BLENDSHAPE_TYPES = ('blendShape', 'DPK_bcs')
 PM_BLENDSHAPE_TYPES = get_pm_types(BLENDSHAPE_TYPES)

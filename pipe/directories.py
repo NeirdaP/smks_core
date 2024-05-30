@@ -3,7 +3,7 @@ import os
 from smks_core.exceptions import DirectoryPathError
 from smks_core.logging import LOGGER
 
-from smks_core.maya.pymel_tools import get_pymel_item
+from smks_core.maya.pymel.get import get_pymel_item
 
 from smks_core.pymonk.config import ASSET_STRUCTURE_DATA_TYPE
 from smks_core.python.file_paths import (get_user_directory,

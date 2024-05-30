@@ -1,8 +1,4 @@
-
-import pymel.tools.mel2py
-pymel.tools.mel2py.mel2pyStr(command, pymelNamespace="cmds")
-
-import pymel.tools.mel2py
+from pymel.tools.mel2py import mel2pyStr
 
 
 def convert_command(command, namespace="cmds", verbose=True):
@@ -16,7 +12,7 @@ def convert_command(command, namespace="cmds", verbose=True):
     Returns:
         str: The convert mel command to python.
     """
-    cmd = pymel.tools.mel2py.mel2pyStr(command, pymelNamespace=namespace)
+    cmd = mel2pyStr(command, pymelNamespace=namespace)
     if verbose:
         print(cmd)  # noqa
 
@@ -35,11 +31,8 @@ def convert_file(files, force_compatibility=True):
     for each in files:
         with open(each, "r") as stream:
             content = stream.read()
-        py_cmd = pymel.tools.mel2py.mel2pyStr(
-            content,
-            pymelNamespace="cmds",
-            forceCompatibility=force_compatibility,
-        )
+        py_cmd = mel2pyStr(content, pymelNamespace="cmds",
+                           forceCompatibility=force_compatibility)
         py_path = each.replace(".mel", ".py")
         with open(py_path, "w") as stream:
             stream.write(py_cmd)

@@ -5,7 +5,7 @@ from maya import cmds as mc
 from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
 from smks_core.maya.attributes.connections import check_connectable_attribute
 from smks_core.maya.decorators import undoable
-from smks_core.maya.pymel_tools import get_pymel_item
+from smks_core.maya.pymel.get import get_pymel_item
 from smks_core.python.json_tools import clean_dict
 
 RO_ATTR = 'rotateOrder'

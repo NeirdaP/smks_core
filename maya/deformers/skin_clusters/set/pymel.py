@@ -3,7 +3,7 @@ from pymel import core as pm
 from pymel.core.nodetypes import SkinCluster
 
 from smks_core.logging import LOGGER
-from smks_core.maya.pymel_tools import get_pymel_item
+from smks_core.maya.pymel.get import get_pymel_item
 from smks_core.python.time import measure_elapsed_time
 
 

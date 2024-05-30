@@ -13,8 +13,8 @@ from smks_core.maya.joints import get_joint_radius
 
 from smks_core.maya.naming_conventions.naming_convention import (
     get_mirror_side_name, get_ordered_sides, )
-from smks_core.maya.pymel_tools import (list_virtual_instances,
-                                        get_virtual_instance_from_name, )
+from smks_core.maya.pymel.get import (list_virtual_instances,
+                                      get_virtual_instance_from_name)
 
 from smks_core.maya.naming_conventions.rigging_node_types import (
     RiggingNodeTypes)

@@ -1,6 +1,6 @@
 from smks_core.maya.attributes.attribute_types import MULTI_ATTRIBUTE_TYPES
 from smks_core.maya.axes import ALL_AXES_VEC
-from smks_core.maya.pymel_tools import PYMEL_TYPE_DICT
+from smks_core.maya.pymel.config import PYMEL_TYPE_DICT
 from smks_core.maya.rigging.shapes.presets.config import ShapePreset
 from smks_core.maya.xforms import TRANSFORM_TYPES
 

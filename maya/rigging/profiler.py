@@ -12,12 +12,12 @@ def profile_frame(buffer_size=100):
     out_path = mc.file(q=True, exn=True).split('.')[0]
     version = mc.about(v=True).replace(' ', '')
     product = mc.about(p=True).replace(' ', '')
-    out_file = '{}_{}_{}.{}.txt'.format(out_path, product, version, next_frame)
+    out_file = f'{out_path}_{product}_{version}.{next_frame}.txt'
     mc.profiler(b=buffer_size)
     mc.profiler(r=True)
     mc.profiler(s=True)
     mc.currentTime(next_frame, e=True)
     mc.profiler(s=False)
     mc.profiler(o=out_file)
-    LOGGER.info('Saved profile data to: {}'.format(out_file))
+    LOGGER.info(f'Saved profile data to: {out_file}')
     mc.currentTime(current_frame, e=True)

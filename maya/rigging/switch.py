@@ -3,7 +3,7 @@ import pymel.core as pm
 
 from smks_core.maya.attributes.connect import connect_attributes
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.maya.pymel_tools import get_pymel_item
+from smks_core.maya.pymel.get import get_pymel_item
 
 
 def create_switchable_duplicate(

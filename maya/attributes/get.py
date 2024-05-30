@@ -152,6 +152,6 @@ def get_outMesh_attr(source_shape):
     Return item's outMesh attribute
     Raise an error if given item has more than one shape
     """
-    # item_transform = pymel_tools.get_pymel_item(item_transform)
+    # item_transform = pymel.get_pymel_item(item_transform)
     # source_shape = shapes.get_shape(item_transform)
     return source_shape.outMesh

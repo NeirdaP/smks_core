@@ -1,8 +1,8 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
-from smks_core.maya.pymel_tools import (get_virtual_instance_from_name,
-                                        list_virtual_instances)
+from smks_core.maya.pymel.get import (get_virtual_instance_from_name,
+                                      list_virtual_instances)
 
 from smks_core.pymonk.limbs.maya_limbs.model.maya_limb_model import (
     MayaLimbModel)

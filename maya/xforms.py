@@ -16,7 +16,7 @@ from smks_core.python.math_tools import get_dot_product
 from smks_core.python.math_tools import get_coordinates_average
 from smks_core.python.math_tools import get_max_distance
 
-from smks_core.maya.pymel_tools import get_pm_types
+from smks_core.maya.pymel.get import get_pm_types
 
 
 class MayaXforms():

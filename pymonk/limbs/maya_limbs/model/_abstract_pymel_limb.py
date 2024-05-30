@@ -1,4 +1,4 @@
-from smks_core.maya.pymel_tools import CustomPymelJoint
+from smks_core.maya.pymel.custom import CustomPymelJoint
 
 
 class _AbstractPymelLimb(CustomPymelJoint):

@@ -2,7 +2,7 @@ from pymel import core as pm
 from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER, Indent
-from smks_core.maya.pymel_tools import get_pymel_item
+from smks_core.maya.pymel.get import get_pymel_item
 from smks_core.maya.shapes import PM_DEFORMABLE_TYPES
 
 from smks_core.python.time import measure_elapsed_time

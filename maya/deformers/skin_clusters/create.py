@@ -7,7 +7,7 @@ from smks_core.exceptions import (MissingInfluencesError,
                                   NoInMeshConnectionError,
                                   TooManyInMeshConnectionsError)
 from smks_core.logging import Indent, LOGGER
-from smks_core.maya.pymel_tools import get_pymel_item
+from smks_core.maya.pymel.get import get_pymel_item
 from smks_core.maya.shapes import get_pymel_deformable
 
 

@@ -6,7 +6,7 @@ from six import string_types
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.decorators import undoable
-from smks_core.maya.pymel_tools import get_pymel_item
+from smks_core.maya.pymel.get import get_pymel_item
 
 
 def set_attr_value(attr, value):

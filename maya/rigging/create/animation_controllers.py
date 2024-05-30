@@ -9,8 +9,10 @@ from smks_core.maya.xforms import IDENTITY, MayaXforms
 
 
 def create_preset_curve(core_name='new_preset_curve#',
-                        matrix=IDENTITY, naming_convention=DEFAULT_NAMING_CONVENTION,
-                        parent=None, side=None, extra_part='', scale=DEFAULT_SCALE,
+                        matrix=IDENTITY,
+                        naming_convention=DEFAULT_NAMING_CONVENTION,
+                        parent=None, side=None, extra_part='',
+                        scale=DEFAULT_SCALE,
                         shape_direction=DEFAULT_AIM_AXIS,
                         shape_preset=DEFAULT_CONTROLLER,
                         transform_type=DEFAULT_TRANSFORM_TYPE):
@@ -55,7 +57,8 @@ def create_controller(core_name=DefaultNames.CONTROLLER, matrix=IDENTITY,
 
 def create_sys_controller(core_name='new_sys_controller#', matrix=IDENTITY,
                           naming_convention=DEFAULT_NAMING_CONVENTION,
-                          parent=None, side=None, extra_part='', scale=DEFAULT_SCALE,
+                          parent=None, side=None, extra_part='',
+                          scale=DEFAULT_SCALE,
                           shape_direction=DEFAULT_AIM_AXIS,
                           shape_preset=DEFAULT_CONTROLLER, line_width=-1,
                           transform_type=DEFAULT_TRANSFORM_TYPE):

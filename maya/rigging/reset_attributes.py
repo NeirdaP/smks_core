@@ -14,7 +14,7 @@ from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.maya.decorators import undoable
 from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.animation import ANIM_CURVE_TYPES
-from smks_core.maya.pymel_tools import get_pymel_item
+from smks_core.maya.pymel.get import get_pymel_item
 
 from smks_core.maya.rigging.config import (PM_NON_RESETABLE_ATTRIBUTE_TYPES,
                                            NON_RESETABLE_ATTRIBUTE_TYPES)

@@ -1,7 +1,7 @@
 import traceback
 import pymel.core as pm
 
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, get_
 
 from smks_core.maya.decorators import undoable
 from smks_core.maya.rigging.create.transforms import create_transform
@@ -77,12 +77,29 @@ def transform(
     return transforms
 
 
-def get_core_name(i, core_names):
+def get_core_name_for_i_in_list(i: int, core_names: list):
+    """
+    Returns a core name based on the index and list of core names.
+
+    Parameters:
+    i (int): Index for the core name.
+    core_names (list of str): List of core names.
+
+    Returns:
+    str or None: Core name or None if the list is empty.
+
+    - If core_names is empty, returns None.
+    - If core_names has one item, appends i to it.
+    - Otherwise, returns the core name at index i.
+
+    Logs the core name using LOGGER.
+    """
+    LOGGER.info(f'Getting core_name from i: {i} and core_names: {core_names}')
     if not core_names:
-        return None
+        core_name = None
     elif len(core_names) == 1:
-        core_name = '{}{}'.format(core_names[0], i)
+        core_name = f'{core_names[0]}{i}'
     else:
         core_name = core_names[i]
-    LOGGER.info('returning core_name: {}'.format(core_name))
+    LOGGER.info(f'{get_(1)}returning core_name: {core_name}')
     return core_name

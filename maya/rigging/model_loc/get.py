@@ -1,0 +1,14 @@
+from smks_core.maya.pymel.custom import register_virtual_class
+from smks_core.maya.pymel.get import list_virtual_instances
+from smks_core.maya.rigging.model_loc._main import ModelLoc
+
+
+@register_virtual_class(ModelLoc)
+def list_model_locs():
+    """
+    List all existing instances of ModelLoc in the scene.
+    This function needs to be decorated with register_virtual_class decorator.
+    :return: All instances of ModelLoc in the scene.
+    :rtype: list
+    """
+    return list_virtual_instances(ModelLoc)

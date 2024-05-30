@@ -8,7 +8,7 @@ from smks_core.maya.rigging.config import (DEFAULT_AIM_AXIS,
                                            DEFAULT_TRANSFORM_TYPE)
 from smks_core.maya.rigging.create.animation_controllers import (
     create_preset_curve)
-from smks_core.maya.rigging.create_multi import get_core_name
+from smks_core.maya.rigging.create_multi import get_core_name_for_i_in_list
 from smks_core.maya.shapes import delete_items_shapes
 from smks_core.maya.xforms import IDENTITY, DEFAULT_SCALE
 
@@ -40,7 +40,7 @@ def preset_curves(core_names: list, matrices: list=None,
 
         # Looping on matrices
         for i, matrix in enumerate(matrices):
-            core_name = get_core_name(i, core_names)
+            core_name = get_core_name_for_i_in_list(i, core_names)
             new_transform = create_preset_curve(
                     core_name=core_name, matrix=matrix,
                     naming_convention=naming_convention, parent=None,
@@ -55,7 +55,7 @@ def preset_curves(core_names: list, matrices: list=None,
             # Creating new transforms and shapes
             # Looping on parents
             for i, parent in enumerate(parents):
-                core_name = get_core_name(i, core_names)
+                core_name = get_core_name_for_i_in_list(i, core_names)
                 new_transform = create_preset_curve(
                         core_name=core_name, matrix=list(IDENTITY),
                         naming_convention=naming_convention, parent=parent,

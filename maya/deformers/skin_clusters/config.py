@@ -1,5 +1,5 @@
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.maya.pymel_tools import get_pm_types
+from smks_core.maya.pymel.get import get_pm_types
 from smks_core.maya.shapes import DEFORMABLE_TYPES
 from smks_core.maya.xforms import TRANSFORM_TYPES, PM_TRANSFORM_TYPES
 
