@@ -1,5 +1,5 @@
 from smks_core.maya.shapes import MayaShapes
-from smks_core.maya.xforms import MayaXforms
+from smks_core.maya.xforms import MayaXform
 
 
 class RigElements:
@@ -26,14 +26,14 @@ class RigElements:
     SKIN_JOINT = 'skin_joint'
 
 
-    _MAYA_TRANSFORMS_TYPES = {TRANSFORM: MayaXforms.TRANSFORM,
-                              GROUP: MayaXforms.TRANSFORM,
-                              NULL: MayaXforms.TRANSFORM,
-                              JOINT: MayaXforms.JOINT,
-                              BASE_JOINT: MayaXforms.JOINT,
-                              SKIN_JOINT: MayaXforms.JOINT,
-                              FK_JOINT: MayaXforms.JOINT,
-                              IK_JOINT: MayaXforms.JOINT}
+    _MAYA_TRANSFORMS_TYPES = {TRANSFORM: MayaXform.TRANSFORM,
+                              GROUP: MayaXform.TRANSFORM,
+                              NULL: MayaXform.TRANSFORM,
+                              JOINT: MayaXform.JOINT,
+                              BASE_JOINT: MayaXform.JOINT,
+                              SKIN_JOINT: MayaXform.JOINT,
+                              FK_JOINT: MayaXform.JOINT,
+                              IK_JOINT: MayaXform.JOINT}
 
 
     _MAYA_SHAPE_TYPES = {NURBS_CURVE: MayaShapes.NURBS_CURVE,

@@ -19,12 +19,12 @@ from smks_core.python.math_tools import get_max_distance
 from smks_core.maya.pymel.get import get_pm_types
 
 
-class MayaXforms():
+class MayaXform:
     TRANSFORM = 'transform'
     JOINT = 'joint'
 
 
-TRANSFORM_TYPES = (MayaXforms.TRANSFORM, MayaXforms.JOINT)
+TRANSFORM_TYPES = (MayaXform.TRANSFORM, MayaXform.JOINT)
 
 PM_TRANSFORM_TYPES = get_pm_types(TRANSFORM_TYPES)
 

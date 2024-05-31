@@ -835,7 +835,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
             LOGGER.warning(str(e))
 
     def set_guides_mode(self):
-        self.hide_items((self.global_limbs_grp,
+        self.hide_items(self.global_limbs_grp,
                          self.global_system_grp,
-                         self.global_anim_grp))
-        self.show_item(self.global_guides_grp)
+                         self.global_anim_grp)
+        self.show_items(self.global_guides_grp, self.base_guide)

@@ -1,4 +1,5 @@
 import pymel.core as pm
+from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER, Indent
 from smks_core.maya.attributes.duplicate import duplicate_attribute
@@ -14,7 +15,7 @@ from smks_core.maya.rigging.create.rig_elements import (create_locator,
                                                         create_pole_vector)
 from smks_core.maya.rigging.create.transforms import create_joint
 from smks_core.maya.shapes import MayaShapes
-from smks_core.maya.xforms import IDENTITY, matrix_constraint
+from smks_core.maya.xforms import IDENTITY, matrix_constraint, MayaXform
 
 from smks_core.maya.rigging.config import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
                                            DEFAULT_TRANSFORM_TYPE,
@@ -168,6 +169,7 @@ class AbstractBuilder(MayaLimbModelManager):
     #     return self.pymel_limb.get_connected_elements(
     #         Ae.GUIDE_JOINTS)
 
+    @property
     def base_guide_joint(self):
         return self.get_element(Ae.BASE_GUIDE_JOINT)
 
@@ -451,12 +453,17 @@ class AbstractBuilder(MayaLimbModelManager):
         self.connect_multi_element(nurbs_curve, pymonk_type)
         return nurbs_curve
 
-    def _create_anim(self, name, shape_preset=DEFAULT_FK_CONTROLLER,
-                     scale=DEFAULT_SCALE,
-                     line_width=PymonkEnum.CONTROLLER_WIDTH, parent=None,
-                     parent_controller=None, matrix=IDENTITY,
-                     transform_type=DEFAULT_TRANSFORM_TYPE,
-                     shape_direction=None, pymonk_type=Ae.FK_ANIMS, **kwargs):
+    def _create_anim(self, name: str,
+                     shape_preset: str=DEFAULT_FK_CONTROLLER,
+                     scale: tuple=DEFAULT_SCALE,
+                     line_width: float=PymonkEnum.CONTROLLER_WIDTH,
+                     parent: Transform=None,
+                     parent_controller: Transform=None,
+                     matrix: list=IDENTITY,
+                     transform_type: str=DEFAULT_TRANSFORM_TYPE,
+                     shape_direction: tuple=None,
+                     pymonk_type: ModelAttribute=Ae.FK_ANIMS,
+                     **kwargs):
         """
         Create a locator named after label and side
         :param name: extra string to be added to the name after side and
@@ -1086,9 +1093,9 @@ class AbstractBuilder(MayaLimbModelManager):
                 continue
 
     def set_limbs_mode(self):
-        self.hide_items((self.global_guides_grp, self.global_system_grp,
-                         self.global_anim_grp))
-        self.show_item(self.global_limbs_grp)
+        self.hide_items(self.global_guides_grp, self.global_system_grp,
+                         self.global_anim_grp)
+        self.show_items(self.global_limbs_grp)
 
     def _check_root_model_parent(self, sign=''):
         root_model_parent = self.root.model.getParent()
@@ -1126,28 +1133,28 @@ class AbstractBuilder(MayaLimbModelManager):
             pm.connectAttr(offset_blend_attr, blend_md.input2Z)
 
     @staticmethod
-    def hide_item(item):
+    def _hide_item(item):
         if not item:
             LOGGER.warning(f'{item} does not exist.')
             return
         item.v.set(False)
 
     @staticmethod
-    def show_item(item):
+    def _show_item(item):
         if not item:
             LOGGER.warning(f'{item} does not exist.')
             return
         item.v.set(True)
 
     @classmethod
-    def hide_items(cls, items):
+    def hide_items(cls, *items):
         for item in items:
-            cls.hide_item(item)
+            cls._hide_item(item)
 
     @classmethod
-    def show_items(cls, items):
+    def show_items(cls, *items):
         for item in items:
-            cls.show_item(item)
+            cls._show_item(item)
 
     def _get_dv(self, operation):
         if operation.startswith('+'):

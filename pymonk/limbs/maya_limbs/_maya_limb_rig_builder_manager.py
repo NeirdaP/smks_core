@@ -51,7 +51,7 @@ class _MayaLimbRigBuilderManager(_MayaLimbModBuilderManager):
     def build_post_rig(self, recursive=False):
         """
         Run any post rig builders found from the limbs. Post rig builders are
-        optional builder that should be ran after the build rig method.
+        optional builder that should be run after the build rig method.
         For instance, the Ik Hand Space Switch builder requires the head
         controller to be generated properly.
         :param recursive: Set to True if all children limb should run their

@@ -262,9 +262,9 @@ class _AbstractRigBuilder(AbstractBuilder):
         return self.fk_anims[-1]
 
     def set_animation_mode(self):
-        self.hide_items((self.global_limbs_grp, self.guides_grp,
-                         self.system_grp))
-        self.show_item(self.global_anim_grp)
+        self.hide_items(self.global_limbs_grp, self.guides_grp,
+                         self.system_grp)
+        self.show_items(self.global_anim_grp)
 
     @abstractmethod
     def build(self):

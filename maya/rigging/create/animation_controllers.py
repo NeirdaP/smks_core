@@ -5,7 +5,7 @@ from smks_core.maya.rigging.config import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
 from smks_core.maya.rigging.create.abstract import dag_node
 from smks_core.maya.rigging.create.config import DefaultNames
 from smks_core.maya.rigging.elements import RigElements
-from smks_core.maya.xforms import IDENTITY, MayaXforms
+from smks_core.maya.xforms import IDENTITY, MayaXform
 
 
 def create_preset_curve(core_name='new_preset_curve#',
@@ -23,7 +23,7 @@ def create_preset_curve(core_name='new_preset_curve#',
     name = naming_convention.get_name(core_name=core_name,
                                       item_type=_rig_element, side=side,
                                       extra_part=extra_part)
-    transform_type = transform_type if transform_type else MayaXforms.TRANSFORM
+    transform_type = transform_type if transform_type else MayaXform.TRANSFORM
     return dag_node(name=name, parent=parent, shape_type=_rig_element,
                     matrix=matrix, scale=scale,
                     shape_direction=shape_direction,

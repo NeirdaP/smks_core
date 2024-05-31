@@ -56,12 +56,14 @@ class FkChainRigBuilder(FkRigBuilder):
         chain_anim_matrix = get_matrix_from_position(
             chain_anim_position, base_matrix=last_fk_anim_nulls_matrix)
         kwargs = {'matrix': chain_anim_matrix}
-        null = self._create_null('chain', parent=fk_anims[-1],
+        null = self._create_null('chain', parent=fk_anim_nulls[0],
                                  **kwargs)
         parent_controller = pm.controller(self.parent.fk_anims[-1],
                                           q=True, parent=True)
+        scale = (self.base_guide_joint.radius.get(), ) * 3
         self.fk_chain_anim = self._create_anim(
-            'chain', parent=null, shape_preset=ShapePreset.SPHERE,
+            'chain', parent=null, scale=scale,
+                shape_preset=ShapePreset.SPHERE,
             parent_controller=parent_controller, **kwargs)
         # set_color(self.fk_chain_anim, self.ik_color)
         self._set_anim_color(self.fk_chain_anim, self.ik_color)
