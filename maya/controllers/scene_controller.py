@@ -181,3 +181,8 @@ class MayaSceneController(object):
     @staticmethod
     def uv_editor():
         cmds.TextureViewWindow()
+
+    @staticmethod
+    def file_dialog(starting_directory, file_filter, file_mode):
+        return cmds.fileDialog2(startingDirectory=starting_directory,
+                                fileFilter=file_filter, fileMode=file_mode)

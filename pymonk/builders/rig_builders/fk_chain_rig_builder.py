@@ -60,7 +60,7 @@ class FkChainRigBuilder(FkRigBuilder):
                                  **kwargs)
         parent_controller = pm.controller(self.parent.fk_anims[-1],
                                           q=True, parent=True)
-        scale = (self.base_guide_joint.radius.get(), ) * 3
+        scale = (self.base_guide_joint.radius.get() * .333, ) * 3
         self.fk_chain_anim = self._create_anim(
             'chain', parent=null, scale=scale,
                 shape_preset=ShapePreset.SPHERE,
@@ -78,6 +78,7 @@ class FkChainRigBuilder(FkRigBuilder):
             pm.connectAttr(self.fk_chain_anim.t, null.t)
             pm.connectAttr(self.fk_chain_anim.r, null.r)
             pm.connectAttr(self.fk_chain_anim.s, null.s)
+        self.fk_chain_anim.t.set(lock=True)
 
 
     def build(self):

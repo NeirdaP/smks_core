@@ -269,7 +269,7 @@ class MayaAsset(_MayaAssetAnimationManager):
             #  avoid importing pymel and MayaRiggingController just for that.
             LOGGER.info(f'auto_skin: {auto_skin}')
             import pymel.core as pm
-            from smks_core.maya.rigging_controller import MayaRiggingController
+            from smks_core.maya.controllers.rigging_controller import MayaRiggingController
             maya_controller = MayaRiggingController()
             try:
                 all_skin_set = pm.PyNode('all_skin_set')

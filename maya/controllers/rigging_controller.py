@@ -22,7 +22,7 @@ from smks_core.maya.rigging.reset_attributes import (reset_item_attrs,
 from smks_core.maya.rigging.rig_tools import add_nulls, add_cancel_nulls
 from smks_core.maya.rigging.squash import create_squash
 
-from smks_core.maya.scene_controller import MayaSceneController
+from smks_core.maya.controllers.scene_controller import MayaSceneController
 
 from smks_core.pipe.config import (SkinAction, TaskType, DataType,
                                    DataTypesExtension)
