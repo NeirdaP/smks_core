@@ -841,6 +841,17 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             target.overrideRGBColors.set(True)
             target.overrideColorRGB.set(color)
 
+    def _get_add_double_attr(self, attr_1, attr_2, extra_part=''):
+        add = self._create_node(NodeType.ADD_DOUBLE_LINEAR,
+                                extra_part=extra_part)
+        for input_obj, mdl_input in ((attr_1, add.input1),
+                                     (attr_2, add.input2)):
+            if isinstance(input_obj, pm.Attribute):
+                pm.connectAttr(input_obj, mdl_input)
+            else:
+                mdl_input.set(input_obj)
+        return add.output
+
     def _get_mult_double_attr(self, attr_1, attr_2, extra_part=''):
         """
         Create a multDoubleLinear node to get the result of a multiplication

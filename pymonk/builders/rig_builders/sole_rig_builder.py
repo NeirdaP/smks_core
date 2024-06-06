@@ -375,20 +375,27 @@ class SoleRigBuilder(IkRigBuilder):
         matrix = pm.xform(reverse_toes_anim, q=True, ws=True, matrix=True)
         ik_toes_anim_null = self._create_null(name='ik_toes', matrix=matrix,
                                               parent=toes_ik_anim)
+        ik_toes_connected_anim_null = self._create_null(
+                name='ik_toes_connected', matrix=matrix,
+                parent=ik_toes_anim_null)
         radius = toes_guide_joints[0].radius.get()
-        scale = [radius, ] * 3
+        scale = (radius, ) * 3
         ik_toes_anim = self._create_anim(
             name='ik_toes', shape_direction=self.aim_vector,
             shape_preset=ShapePreset.SHIFTEDCUBE, matrix=matrix,
             scale=scale,
-            parent=ik_toes_anim_null)
-        reverse_tip_ik_handle_null = all_parent_ik_handle_nulls[0]
+            parent=ik_toes_connected_anim_null)
 
         negated_toes_height_attr = self._get_negated_attr(self.toes_flex_attr)
-        pm.connectAttr(negated_toes_height_attr, ik_toes_anim.rx)
 
-        pm.connectAttr(self.toes_twist_attr, ik_toes_anim.ry)
+        negated_toes_height_attr.connect(ik_toes_connected_anim_null.rx)
+        self.toes_twist_attr.connect(ik_toes_connected_anim_null.ry)
+
+        reverse_tip_ik_handle_null = all_parent_ik_handle_nulls[0]
         pm.parent(reverse_tip_ik_handle_null, ik_toes_anim)
+        ik_toes_anim.t.set(lock=True)
+        ik_toes_anim.r.set(lock=True)
+        ik_toes_anim.s.set(lock=True)
 
     def _assign_to_variable(self, name, offset_null, root_null):
         """
@@ -463,8 +470,6 @@ class SoleRigBuilder(IkRigBuilder):
             elif name == self.SubPartsNames.HEEL:
                 self.sole_heel_offset_locator = offset_locator
             self._assign_to_variable(name, offset_locator, root_null)
-
-
 
     def _create_and_connect_set_range(self, name, old_range, new_range, attr):
         old_min, old_max = old_range
@@ -572,16 +577,14 @@ class SoleRigBuilder(IkRigBuilder):
             min_value=dv.MIN_BREAK,
             max_value=dv.MAX_BREAK,
             dv=dv.BREAK_DECREASE)
-        self._roll_offset_attr = add_attr(
-            foot_ik_anim_null, 'double',
-            Ae.ROLL_OFFSET,
-            min_value=dv.MIN_ROT,
-            max_value=dv.MAX_ROT)
-        self._roll_attr = add_attr(
-            foot_ik_anim_null, 'double',
-            Ae.ROLL,
-            min_value=dv.MIN_ROT,
-            max_value=dv.MAX_ROT)
+        self._roll_offset_attr = add_attr(foot_ik_anim_null, 'double',
+                                          Ae.ROLL_OFFSET,
+                                          min_value=dv.MIN_ROT,
+                                          max_value=dv.MAX_ROT)
+        self._roll_attr = add_attr(foot_ik_anim_null, 'double',
+                                   Ae.ROLL,
+                                   min_value=dv.MIN_ROT,
+                                   max_value=dv.MAX_ROT)
 
     def _get_negate_break_angle_attr(self):
         """
@@ -649,10 +652,10 @@ class SoleRigBuilder(IkRigBuilder):
         cnd = self._create_node(NodeType.CONDITION,
                                 extra_part='toes_break_angle')
         cnd.operation.set(4)  # set to Less Than
-        pm.connectAttr(self.roll_attr, cnd.firstTerm)
-        pm.connectAttr(self.roll_break_angle_attr, cnd.secondTerm)
-        pm.connectAttr(roll_break_decrease_attr, cnd.colorIfFalseR)
-        pm.connectAttr(self.positive_roll_attr, cnd.colorIfTrueR)
+        self.roll_attr.connect(cnd.firstTerm)
+        self.roll_break_angle_attr.connect(cnd.secondTerm)
+        roll_break_decrease_attr.connect(cnd.colorIfFalseR)
+        self.positive_roll_attr.connect(cnd.colorIfTrueR)
         return cnd.outColorR
 
     def _get_tip_break_angle_attr(self, roll_minus_break_angle_attr):
@@ -665,10 +668,10 @@ class SoleRigBuilder(IkRigBuilder):
         cnd = self._create_node(NodeType.CONDITION,
                                 extra_part='tip_break_angle')
         cnd.operation.set(2)  # set to Greater Than
-        pm.connectAttr(self.roll_attr, cnd.firstTerm)
-        pm.connectAttr(self.roll_break_angle_attr, cnd.secondTerm)
+        self.roll_attr.connect(cnd.firstTerm)
+        self.roll_break_angle_attr.connect(cnd.secondTerm)
         cnd.colorIfFalseR.set(0.0)
-        pm.connectAttr(roll_minus_break_angle_attr, cnd.colorIfTrueR)
+        roll_minus_break_angle_attr.connect(cnd.colorIfTrueR)
         return cnd.outColorR
 
     def _connect_roll_and_break_attrs(self):
@@ -680,7 +683,7 @@ class SoleRigBuilder(IkRigBuilder):
         - self.heel_offset_null.rx
         """
         roll_compute_attr = self._get_roll_compute_attr()
-        pm.connectAttr(roll_compute_attr, self.roll_attr)
+        roll_compute_attr.connect(self.roll_attr)
         roll_minus_break_angle_attr = self._get_roll_minus_break_angle_attr()
 
         roll_break_decrease_attr = self._get_roll_break_decrease_attr()
@@ -689,11 +692,17 @@ class SoleRigBuilder(IkRigBuilder):
         tip_break_angle_attr = self._get_tip_break_angle_attr(
             roll_minus_break_angle_attr)
 
-        pm.connectAttr(toes_break_angle_attr,
-                       self.foot_reverse_ik_anim_offset_null.rx)
-        pm.connectAttr(self.foot_flex_attr, self.foot_reverse_ik_anim.rx)
-        pm.connectAttr(tip_break_angle_attr, self.tip_offset_null.rx)
-        pm.connectAttr(self.negative_roll_attr, self.heel_offset_null.rx)
+        flex_compute_attr = self._get_add_double_attr(self.foot_flex_attr,
+                                                      toes_break_angle_attr,
+                                                      extra_part='compute')
+
+        # toes_break_angle_attr.connect(self.foot_reverse_ik_anim_offset_null.rx)
+        # self.foot_flex_attr.connect(self.foot_reverse_ik_anim.rx)
+
+        flex_compute_attr.connect(self.foot_reverse_ik_anim_offset_null.rx)
+
+        tip_break_angle_attr.connect(self.tip_offset_null.rx)
+        self.negative_roll_attr.connect(self.heel_offset_null.rx)
 
     def _connect_bank_attr(self):
         """
@@ -712,7 +721,7 @@ class SoleRigBuilder(IkRigBuilder):
         for i, target in enumerate(targets):
             sign_condition_attr = self._get_sign_condition_attr(bank_attr,
                                                                 bool(i))
-            pm.connectAttr(sign_condition_attr, target)
+            sign_condition_attr.connect(target)
 
     # def _recursive_get_highest_parent_null(self, item):
     #     parent = item.getParent()

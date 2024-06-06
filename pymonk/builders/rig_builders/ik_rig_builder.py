@@ -505,6 +505,9 @@ class IkRigBuilder(_BaseRigBuilder):
         self.foot_reverse_ik_anim = self._create_ik_anim(
             base_name, shape_preset=ShapePreset.SQUARE,
             parent=self.ik_offset_null, matrix=matrix, scale=[radius, ] * 3)
+        self.foot_reverse_ik_anim.t.set(lock=True)
+        self.foot_reverse_ik_anim.r.set(lock=True)
+        self.foot_reverse_ik_anim.s.set(lock=True)
 
     def _parent_followers_ik_handles(self):
         """

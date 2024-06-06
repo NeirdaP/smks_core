@@ -1,8 +1,11 @@
 import math
+from functools import reduce
+import operator
 
 import maya.cmds as mc
 import pymel.core as pm
 import maya.api.OpenMaya as om
+from maya.api._OpenMaya_py2 import MMatrix
 
 from smks_core.logging import LOGGER, Indent
 from smks_core.exceptions import ParallelError
@@ -520,3 +523,56 @@ def set_limits(item, channel, settings):
         raise ValueError(f'Unable to define limit kwargs from settings:'
                          f' {settings}')
     pm.transformLimits(item, **kwargs)
+
+
+def get_oriented_pivot_from_loop() -> MMatrix:
+    """
+    Returns:
+
+
+    Use:
+
+    if __name__ == "__main__":
+    pivot_matrix = get_pivot()
+
+    loc = cmds.spaceLocator()[0]
+    cmds.xform(loc, matrix=pivot_matrix)
+    """
+    sel = mc.ls(sl=True, flatten=True)
+    vertices = mc.ls(mc.polyListComponentConversion(sel, toVertex=True),
+                       flatten=True)
+
+    if len(vertices) < 3:
+        raise RuntimeError("At least 3 vertices should be selected.")
+
+    # let's gather the position of each selected vertex as an MVector
+    # to make the math easier down the line
+    positions = []
+    for vert in vertices:
+        position = om.MVector(mc.xform(vert, query=True, worldSpace=True,
+                                       translation=True))
+        positions.append(position)
+
+    # the center is the average of all the vertex positions
+    center = reduce(operator.add, positions) / len(positions)
+
+    # Now let's figure out the orientation
+
+    # Since all our points are supposed to be on the same plane, let's compute
+    # the orientation of the triangle represented by our first 3 points
+    a, b, c, *_ = positions
+
+    ab = b - a
+    ac = c - a
+
+    # The normal of our plane is the cross product of ac and ab
+    normal = (ac ^ ab).normal()
+
+    # the last vector needed to build our matrix is
+    # the vector perpendicular to the other two vectors
+    tertiary = (ab ^ normal).normal()
+
+    return om.MMatrix([ab.x, ab.y, ab.z, 0,
+                       normal.x, normal.y, normal.z, 0,
+                       tertiary.x, tertiary.y, tertiary.z, 0,
+                       center.x, center.y, center.z, 1])
