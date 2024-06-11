@@ -48,14 +48,14 @@ class SkinRigBuilder(_BaseRigBuilder):
     def rig_mode_is_constraint(self):
         return self.rig_mode == RigModes.PARENT_CONSTRAINT
 
-    def _add_joint_zero_null(self, joint):
+    def _add_joint_zero_null(self, joint, i: int):
         """
         Detach first fk joint from its parent.
         Returns:
 
         """
         LOGGER.info(f'self: {self} first_joint: {joint}.')
-        joint_null = self._create_null('fk_connected',
+        joint_null = self._create_null(f'{i}_fk_connected',
                                        matrix=get_world_matrix(joint),
                                        parent=joint.getParent())
         pm.parent(joint, joint_null)
@@ -106,7 +106,7 @@ class SkinRigBuilder(_BaseRigBuilder):
         zero_null = None
         for i, (fk_controller, joint) in enumerate(zip(anims, joints)):
             if self.rig_mode_is_connection:
-                zero_null = self._add_joint_zero_null(joint)
+                zero_null = self._add_joint_zero_null(joint, i)
             if i == 0:
                 first_joint = joint
                 parent_limb_hook = first_joint.getParent()
