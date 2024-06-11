@@ -18,6 +18,15 @@ def get_all_projects():
 def clear_cache():
     gazu.asset.get_asset.clear_cache()
 
+def get_all_episodes(project_dict):
+    return gazu.shot.all_episodes_for_project(project_dict)
+
+def get_shots_from_episode(episode):
+    return gazu.shot.all_shots_for_episode(episode)
+
+def get_assets_from_shot(shot):
+    return gazu.asset.all_assets_for_shot(shot)
+
 def get_all_assets(project):
     return gazu.asset.all_assets_for_project(project)
 

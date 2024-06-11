@@ -6,7 +6,9 @@ from smks_core.pipe.kitsu.exceptions import NoProjectError, ProjectNameError
 from smks_core.pipe.kitsu.tools import (get_kitsu_asset, authenticate,
                                         get_asset_id, get_kitsu_project,
                                         get_all_projects, get_asset_casting,
-                                        get_all_assets, clear_cache)
+                                        get_all_assets, clear_cache,
+                                        get_all_episodes,
+                                        get_shots_from_episode)
 
 
 class KitsuController(ABC):
@@ -51,6 +53,15 @@ class KitsuController(ABC):
     def project(self):
         return get_kitsu_project(self.project_name)
 
+
+    @property
+    def episodes(self):
+        return get_all_episodes(self.project)
+
+    @property
+    def episode_names(self):
+        return [episode['name'] for episode in self.episodes]
+
     @property
     def assets(self):
         return get_all_assets(self.project)
@@ -60,11 +71,20 @@ class KitsuController(ABC):
         raise NotImplementedError('Please define how characters could be '
                                   'identified from other assets.')
 
+    @staticmethod
+    def get_shots_from_episode(episode):
+        return get_shots_from_episode(episode)
+
     def get_asset_id(self, asset_name):
         return get_asset_id(self.project_name, asset_name)
 
     def get_asset(self, asset_name: str) -> dict:
         return get_kitsu_asset(self.project_name, asset_name)
+
+    def get_episode(self, episode_name: str) -> dict:
+        for episode in self.episodes:
+            if episode['name'] == episode_name:
+                return episode
 
     def get_asset_casting(self, asset_name: str) -> list:
         casting = get_asset_casting(self.project_name, asset_name)
