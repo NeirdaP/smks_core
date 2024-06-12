@@ -16,4 +16,5 @@ pipeline, providing asset-related data extraction.
 
 from smks_core.pipe.kabaret.burrow.assets import (get_asset, get_asset_name,
                                                   get_asset_type,
+                                                  get_asset_type_name,
                                                   get_asset_tags)

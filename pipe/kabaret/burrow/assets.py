@@ -13,7 +13,7 @@ def get_facial_path_from_asset(asset):
     raise RuntimeError("No Facial Task !")
 
 
-def get_asset_type_name(asset):
+def get_asset_type_name(asset) -> str:
     return asset.ASSET_TYPE
 
 
