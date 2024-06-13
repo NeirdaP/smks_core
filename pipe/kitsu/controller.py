@@ -60,7 +60,7 @@ class KitsuController(ABC):
 
     @property
     def episode_names(self):
-        return [episode['name'] for episode in self.episodes]
+        return [episode[KitsuKey.NAME] for episode in self.episodes]
 
     @property
     def assets(self):
@@ -83,7 +83,7 @@ class KitsuController(ABC):
 
     def get_episode(self, episode_name: str) -> dict:
         for episode in self.episodes:
-            if episode['name'] == episode_name:
+            if episode[KitsuKey.NAME] == episode_name:
                 return episode
 
     def get_asset_casting(self, asset_name: str) -> list:

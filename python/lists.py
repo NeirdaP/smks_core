@@ -1,4 +1,5 @@
 """List Tools Module."""
+from typing import Iterable, Sized
 
 from smks_core.logging import LOGGER, get_
 
@@ -155,6 +156,7 @@ def as_list(obj):
 #     for _ in input_list:
 #         LOGGER.info('{}- {}'.format(SPACE * (1 + indent), _))
 
+
 def get_length(input_value) -> int:
     """
     Args:
@@ -170,19 +172,21 @@ def get_length(input_value) -> int:
         return input_value
     else:
         raise TypeError(f'Expected an input_value of type: '
-                        f'{list, tuple, set, int},'
-                        f' got: {type(input_value)}.')
+                        f'{list, tuple, set, int}, got: {type(input_value)}.')
 
-def plural(input_value, suffix='s') -> str:
+
+def plural(input_value, plural_suffix='s', singular_suffix='') -> str:
     """
     Args:
         input_value: input value that could either be an iterable or an int.
-        suffix: plural suffix. Default is 's', but can sometimes be 'es'.
+        plural_suffix: singular suffix. Default is ''.
+        singular_suffix: plural suffix. Default is 's', but can sometimes be
+        'es'.
 
-    Returns: 's' only if the input_value has a two or more length
+    Returns:
+        's' only if the input_value has a two or more length
     """
-    length = get_length(input_value)
-    return suffix * (length > 1)
+    return plural_suffix if get_length(input_value) > 1 else singular_suffix
 
 
 def print_list(input_list: list, list_name: str, indent: int=0):

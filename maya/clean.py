@@ -4,7 +4,6 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 from smks_core.maya.shapes import DEFAULT_MAYA_SHAPE_SUFFIX
-from smks_core.python import time
 from smks_core.pipe.config import CLEAN_BACKUP_GRP
 from smks_core.pipe.directories import get_obj_export_temp_directory
 
@@ -13,6 +12,7 @@ from smks_core.maya.decorators import undoable
 from smks_core.maya.files import export_obj, import_file
 from smks_core.maya.shaders import get_assigned_shaders, assign_shader
 from smks_core.maya.scene import get_multiple_shaped_items
+from smks_core.python.time import get_timestamp
 
 
 def _check_imported_nodes(imported_nodes):
@@ -39,7 +39,7 @@ def export_item(item, backup_grp_name=CLEAN_BACKUP_GRP):
     clean_item = pm.PyNode(imported_nodes[0])
 
     # Rename
-    pm.rename(item, '_'.join([item_nice, time_tools.get_timestamp()]))
+    pm.rename(item, '_'.join([item_nice, get_timestamp()]))
     pm.rename(clean_item, item_short)
 
     # Re parent _clean_item like original item was

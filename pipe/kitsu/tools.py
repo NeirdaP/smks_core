@@ -1,8 +1,7 @@
 import gazu
 
-from smks_core.logging import LOGGER
-from smks_core.pipe.kitsu.config import Id
-from smks_core.python.lists import print_list
+from smks_core.pipe.kitsu.config import Id, KitsuKey
+from supa.lib.py_tools.projects.JOBS.kitsu_controller.config import JobsDataKey
 
 
 def authenticate(login=Id.LOGIN, password=Id.PASSWORD):
@@ -30,6 +29,9 @@ def get_assets_from_shot(shot):
 def get_all_assets(project):
     return gazu.asset.all_assets_for_project(project)
 
+def get_episode_name(episode):
+    return episode[KitsuKey.NAME]
+
 def get_kitsu_project(project_name: str):
     return gazu.project.get_project_by_name(project_name)
 
@@ -42,22 +44,27 @@ def get_kitsu_asset(project_name: str, asset_name: str):
 
 def get_asset_id(project_name: str, asset_name: str):
     project = get_kitsu_project(project_name)
-    return gazu.asset.get_asset_by_name(project, asset_name)["id"]
+    return gazu.asset.get_asset_by_name(project, asset_name)[KitsuKey.ID]
 
 
-def get_asset_casting(project_name: str, asset_name: str):
+def get_asset_casting(project_name: str, asset_name: str) -> list:
+    """
+
+    Args:
+        project_name: name of a kitsu project
+        asset_name: name of a kitsu asset
+
+    Returns:
+        List of all sub asset names that appear in given
+        project_name.asset_name's casting.
+    """
     asset_dict = get_kitsu_asset(project_name, asset_name)
-    LOGGER.info(f'asset_dict: {asset_dict}')
-
     casting_dict = gazu.casting.get_asset_casting(asset_dict)
-    print_list(casting_dict, 'casting_dict')
     # return tuple([name for name, _id in casting_dict])
     casting = []
     for cast in casting_dict:
-        for i in range(cast.get("nb_occurences", 1)):
-            asset_name = cast["asset_name"]
-            # asset_id = cast["asset_id"]
-            # casting.append((asset_name, asset_id))
+        for i in range(cast.get(JobsDataKey.NB_OCCURENCES, 1)):
+            asset_name = cast[KitsuKey.ASSET_NAME]
             casting.append(asset_name)
     return casting
 
