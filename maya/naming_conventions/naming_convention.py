@@ -1,15 +1,17 @@
 from abc import abstractmethod
+from typing import Any
+
+from smks_core.logging import LOGGER
 
 from smks_core.maya.nodes import NodeType
 from smks_core.maya.animation import FRAME
-from .rigging_node_types import RiggingNodeTypes
+from smks_core.maya.sides import MayaSides
 
 from .naming_exceptions import (EmptyNameError, ItemTypeError,
                                 AttributeTypeError, SpecialCoreNameError,
                                 SetTypeError)
 from .naming_exceptions import MultipleSidesError
-from ..sides import MayaSides
-from ...logging import LOGGER
+from .rigging_node_types import RiggingNodeTypes
 
 
 class NamingConvention(object):
@@ -28,21 +30,13 @@ class NamingConvention(object):
         return repr(self.__class__.__name__)
 
     def __init__(self):
-        # print('self: {}'.format(self))
-        # print('NamingConvention: {}'.format(NamingConvention))
-        if self is None:
-            RuntimeError('Self is None')
-        if NamingConvention is None:
-            RuntimeError('NamingConvention ({}) is None'.format(
-                NamingConvention))
-        super(NamingConvention, self).__init__()
+        super().__init__()
         self.verbose = False
-        # self.name = 'abstract'
         self.default_type_particle = 'item'
         self.type = 'naming_convention'
 
     @property
-    def valid_sides(self):
+    def valid_sides(self) -> list:
         """
         Property that holds an ordered list of valid sides
         :return: ordered list of valid sides
@@ -193,27 +187,25 @@ class NamingConvention(object):
             (self.CoreElement.THIRD_CTRL, 'fly'),
         ])
 
-    def get_dict_value(self, label, key, input_dict, valid):
+    def get_dict_value(self, label: str, key: str, input_dict: dict,
+                       valid: str) -> Any:
         """
-        Return the value associated to the given key from the given input_dict
-        :param label: label associated with the given input_dict
-        :type label: str
-        :param key: dict key that should exist in given input_dict
-        :type key: str
-        :param input_dict: dict to get value from
-        :type input_dict: dict
-        :param valid: expected valid keys as a multi line string
-        :type valid: str
-        :return: value associated to the given key from the given input_dict
-        :rtype: str
+        Args:
+            label: label associated with the given input_dict
+            key: dict key that should exist in given input_dict
+            input_dict: dict to get value from
+            valid: expected valid keys as a multi line string
+
+        Returns:
+            The value associated with the given key from the given input_dict
         """
         if key not in list(input_dict.keys()):
-            raise KeyError(f'No definition of {label} \'{key}\' in {self.name} '
-                           f'naming convention.\n{valid}')
+            raise KeyError(f'No definition of {label} \'{key}\' in '
+                           f'{self.name} naming convention.\n{valid}.')
         return input_dict.get(key)
 
     @staticmethod
-    def get_printable_elements(elements_label, elements):
+    def get_printable_elements(elements_label: str, elements: list) -> str:
         """
 
         :param elements_label:
@@ -223,7 +215,7 @@ class NamingConvention(object):
         :return: multi line printable elements
         :rtype: str
         """
-        valid_parts = ['Valid {}:'.format(elements_label), ]
+        valid_parts = [f'Valid {elements_label}:', ]
         valid_parts.extend(elements)
         return_value = '\n    - '.join([str(_) for _ in valid_parts])
         return return_value
@@ -274,22 +266,14 @@ class NamingConvention(object):
     def get_first_controller_name(self):
         core_name = self.special_core_names.get(self.CoreElement.FIRST_CTRL)
         return core_name
-        # return self.get_name(
-        #     core_name=core_name, item_type='controller', side=None,
-        #     extra_part='')
+
 
     def get_second_controller_name(self):
         core_name = self.special_core_names.get(self.CoreElement.SECOND_CTRL)
-        # return self.get_name(
-        #     core_name=core_name, item_type='controller', side=None,
-        #     extra_part='')
         return core_name
 
     def get_third_controller_name(self):
         core_name = self.special_core_names.get(self.CoreElement.THIRD_CTRL)
-        # return self.get_name(
-        #     core_name=core_name, item_type='controller', side=None,
-        #     extra_part='')
         return core_name
 
     def get_core_controllers(self):
@@ -337,7 +321,7 @@ class NamingConvention(object):
         except KeyError:
             raise ItemTypeError(f'Item type: {item_type} is not valid.')
 
-    def get_attr_type_particle(self, attr_type):
+    def get_attr_type_particle(self, attr_type: str) -> str:
         try:
             return self.get_dict_value(
                 'attribute_type', attr_type, self.attributes,
@@ -354,7 +338,8 @@ class NamingConvention(object):
             raise SetTypeError(f'Set Type: {set_type} is not valid.')
 
     @abstractmethod
-    def get_name(self, core_name, item_type, side=None, extra_part=''):
+    def get_name(self, core_name: str, item_type: str, side: str=None,
+                 extra_part: str=''):
         """
         :return:
         :rtype: string
@@ -375,7 +360,7 @@ class NamingConvention(object):
         result_name = '_'.join(name_parts)
         return result_name
 
-    def get_attr_name(self, att_type):
+    def get_attr_name(self, att_type: str) -> str:
         """
         Return attribute name from given attribute type
         :return: attribute name
@@ -383,7 +368,7 @@ class NamingConvention(object):
         """
         return self.get_attr_type_particle(att_type)
 
-    def get_set_name(self, set_type):
+    def get_set_name(self, set_type) -> str:
         """
         Return set name from given set type
         :return: set name
@@ -414,13 +399,13 @@ class NamingConvention(object):
                                      f'name "{name}".')
         return sides[0] if sides else None
 
-    def get_core_name(self, name):
+    def get_core_name(self, name: str) -> str:
         """
-        Return core name parts as a string, joined by _
-        :param name:
-        :type name: str
-        :return:
-        :rtype: str
+        Args:
+            name: full name string.
+
+        Returns:
+            core name parts as a string, joined by _
         """
         core_parts = []
         for _ in name.split('_'):
@@ -429,15 +414,18 @@ class NamingConvention(object):
                 core_parts.append(_)
 
         if not core_parts:
-            raise RuntimeError(f"Unable to get anything else than side or type "
-                               f"parts from name: '{name}'")
+            raise NameError(f"Unable to get anything else than side or type "
+                            f"parts from name: '{name}'")
         return '_'.join(core_parts)
 
-    def get_type_part(self, name):
+    def get_type_part(self, name: str) -> str:
         """
-        Get name part associated with given name
-        :return: type part
-        :rtype: string
+
+        Args:
+            name:
+
+        Returns:
+            type part associated with given name
         """
         type_parts = []
         for part in name.split('_'):
