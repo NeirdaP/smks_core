@@ -47,9 +47,12 @@ class SoleRigBuilder(IkRigBuilder):
         self._bank_attr = None
         self._positive_roll_attr = None
         self._negative_roll_attr = None
+
         self.offset_locators = []
         self.sole_tip_offset_locator = None
         self.sole_heel_offset_locator = None
+
+        # attributes to initialize during init_builder
         self.foot_parent_limb = None
         self.foot_ik_anim = None
         self.foot_ik_offset_anim = None
@@ -215,6 +218,9 @@ class SoleRigBuilder(IkRigBuilder):
             return self.parent.get_foot_parent_limb(recursive=recursive)
 
     def _init_attributes(self):
+        """
+        Initialize Fk and Ik attributes.
+        """
         self.add_attribute(Ae.FK)
         self.add_attribute(Ae.IK)
 
@@ -812,14 +818,11 @@ class SoleRigBuilder(IkRigBuilder):
                 pm.parent(ik_handles, self.offset_locators[-1])
             self._connect_follower_ik_attr(follower)
 
-    def _rig_foot_ik_anim(self):
-        # self._parent_sole_controllers_to_foot_ik_anim()
-        self._adjust_cube_ik_anim_shape(self.foot_ik_anim, self.guide_transforms)
-        self._create_sole_attributes()
+    def _connect_sole_attributes(self):
         self.positive_roll_attr = self._get_sign_condition_attr(self.roll_attr,
                                                                 1)
         self.negative_roll_attr = self._get_sign_condition_attr(
-            self.roll_anim_attr, 0)
+                self.roll_anim_attr, 0)
         self._connect_roll_and_break_attrs()
         self._connect_bank_attr()
         self._connect_swing_attrs()
@@ -834,7 +837,12 @@ class SoleRigBuilder(IkRigBuilder):
         self._init_attributes()
         self._create_sole_anims()
         self._parent_followers_ik_handles()
-        self._rig_foot_ik_anim()
+
+        self._adjust_cube_ik_anim_shape(self.foot_ik_anim,
+                                        self.guide_transforms)
+        self._create_sole_attributes()
+        self._connect_sole_attributes()
+
         self._connect_ik_state()
         self._connect_all_parent_ik_controllers()
         self._create_or_update_limb_anim_set(anim_type_attributes=(

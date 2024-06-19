@@ -14,7 +14,8 @@ from smks_core.maya.display import (set_color_index, get_color_targets,
 from smks_core.maya.shapes import MayaShapes
 from smks_core.maya.xforms import IDENTITY
 
-from smks_core.maya.rigging.create.transforms import (create_base_joint, create_fk_joint,
+from smks_core.maya.rigging.create.transforms import (create_base_joint,
+                                                      create_fk_joint,
                                                       create_ik_joint)
 from smks_core.maya.rigging.curve_tools import copy_curve_shape
 from smks_core.maya.rigging.display import (set_auto_color, MAYA_RGB_COLORS,
@@ -24,8 +25,8 @@ from smks_core.pymonk.builders.rig_builders._abstract_rig_builder import (
     _AbstractRigBuilder)
 from smks_core.pymonk.exceptions import (ExistingTipJointError,
                                          MissingPymelLimbAttributeError)
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import(
-    item_root_limb_property, item_limb_property)
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties\
+    import item_root_limb_property, item_limb_property
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 
