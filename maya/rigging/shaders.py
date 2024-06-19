@@ -1,4 +1,4 @@
-from smks_core.maya.references import remove_reference_edits_of_type
+from smks_core.maya.references.cmds import remove_reference_edits_of_type
 
 
 def remove_reference_shader_edits(ref_node, shape, attribute='instObjGroups',

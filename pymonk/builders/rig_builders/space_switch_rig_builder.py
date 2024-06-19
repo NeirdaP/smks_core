@@ -3,7 +3,7 @@ from abc import abstractmethod
 import pymel.core as pm
 
 from smks_core.maya.attributes.set import set_default_value
-from smks_core.maya.constraint import ConstraintTypes
+from smks_core.maya.constraint import ConstraintType
 
 from smks_core.maya.rigging.constraint_switches import add_constraint_switch
 
@@ -65,7 +65,7 @@ class SpaceSwitchRigBuilder(IkRigBuilder):
         constrained_null = switch_holder.getParent()
         leader_items = self._recursive_get_space_switch_leaders(self.parent,
                                                                 exceptions=())
-        add_constraint_switch(constraint_types=(ConstraintTypes.ORIENT, ),
+        add_constraint_switch(constraint_types=(ConstraintType.ORIENT,),
                               leader_items=leader_items,
                               constrained_items=(constrained_null, ),
                               control_object=switch_holder,
@@ -75,7 +75,7 @@ class SpaceSwitchRigBuilder(IkRigBuilder):
         switch_holder = self.fk_anims[0]
         constrained_null = switch_holder.getParent()
         leader_items = self._recursive_get_space_switch_leaders(self.parent)
-        add_constraint_switch(constraint_types=(ConstraintTypes.PARENT, ),
+        add_constraint_switch(constraint_types=(ConstraintType.PARENT,),
                               leader_items=leader_items,
                               constrained_items=(constrained_null, ),
                               control_object=switch_holder,
@@ -89,7 +89,7 @@ class SpaceSwitchRigBuilder(IkRigBuilder):
         switch_holder = self.ik_switch_holder
         constrained_null = switch_holder.getParent()
         add_constraint_switch(
-            constraint_types=(ConstraintTypes.PARENT, ),
+            constraint_types=(ConstraintType.PARENT,),
             leader_items=self.leader_items,
             constrained_items=(constrained_null,),
             control_object=switch_holder,

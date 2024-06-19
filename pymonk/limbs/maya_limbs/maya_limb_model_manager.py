@@ -50,12 +50,23 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
     _CHILDREN_KEY = PymonkEnum.CHILDREN_KEY
 
     @staticmethod
+    def is_referenced_old(maya_node):
+        try:
+            pm.referenceQuery(maya_node, referenceNode=True)
+            return True
+        except RuntimeError as e:
+            return False
+
+    @staticmethod
     def is_referenced(maya_node):
         try:
             pm.referenceQuery(maya_node, referenceNode=True)
             return True
         except RuntimeError as e:
             return False
+
+
+
 
     @staticmethod
     def sort_limbs(limbs: list) -> list:

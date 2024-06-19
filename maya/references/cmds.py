@@ -1,19 +1,7 @@
-"""References Module."""
-import maya.cmds as mc
-import pymel.core as pm
+from maya import cmds as mc
+
 from smks_core.logging import LOGGER, SPACE
-from smks_core.maya.lib import SHARED_REF_NODE, ROOT_NS
-
-
-def node_is_referenced(node):
-    """
-    :return: True is input node is referenced, and False otherwise
-    :rtype: bool
-    """
-    LOGGER.info('Checking if node {} is referenced...'.format(node))
-    result = pm.referenceQuery(node, isNodeReferenced=True)
-    LOGGER.info('result: {}'.format(result))
-    return result
+from smks_core.maya.constants import SHARED_REF_NODE, ROOT_NS
 
 
 def get_ref_nodes(ignore_shared_ref_node=True, top_only=True, indent=0):
@@ -69,6 +57,41 @@ def remove_reference_editCommands(file_path='', editCommand=''):
     mc.referenceEdit(
         file_path, editCommand=editCommand, removeEdits=True, fld=True,
         scs=True)
+
+def remove_reference_edits_of_type(
+        ref_node, item, attribute, edit_type='connectAttr'):
+    """
+    Removeany reference edit of specific edit_type that affects given
+    item.attribute
+    """
+    LOGGER.info('ref_node: {}'.format(ref_node))
+    LOGGER.info('item: {}'.format(item))
+    LOGGER.info('attribute: {}'.format(attribute))
+
+    edits = get_reference_edits_of_type(item, attribute, edit_type=edit_type)
+    for edit in edits:
+        LOGGER.info('{}- {}'.format(SPACE, edit))
+    LOGGER.info('Removing {} reference edits...'.format(len(edits)))
+
+    mc.file(unloadReference=str(ref_node))
+    try:
+        LOGGER.info('{}Removing referenceEdits {}...'.format(SPACE, edit))
+        mc.referenceEdit(
+            '{}.{}'.format(str(item), str(attribute)),
+            editCommand=edit_type, removeEdits=True)
+
+        remaining_edits = get_reference_edits_of_type(
+            item, attribute, edit_type=edit_type)
+        if remaining_edits:
+            LOGGER.warning('{}/{} edits remain after removing them.'.format(
+                len(edits), len(remaining_edits)))
+        for edit in remaining_edits:
+            LOGGER.info('{}- {}'.format(SPACE, edit))
+
+    except Exception:
+        raise
+    finally:
+        mc.file(loadReference=str(ref_node))
 
 
 def get_references(mode=0):
@@ -128,11 +151,6 @@ def get_ref_file_path(ref_node):
 
 def remove_reference(ref_node):
     mc.file(get_ref_file_path(ref_node), removeReference=True)
-
-
-def get_references_namespace():
-    """Get Reference's associated namespace."""
-    return get_references(0)
 
 
 def import_reference(ref_node, indent=0):
@@ -278,6 +296,34 @@ def rename_ref_node(ref_node, name):
     return new_ref_node
 
 
+def unload_reference(ref_node):
+    mc.file(unloadReference=ref_node)
+
+
+def get_reference_edits_of_type(item, attribute, edit_type='connectAttr'):
+    """
+    Return a list of reference edits of specific edit_type that affect given
+    item.attribute
+    """
+    LOGGER.info('listing referenceEdits...')
+    full_name_attribute = '{}.{}'.format(str(item.longName()), str(attribute))
+    LOGGER.info('full_name_attribute: {}'.format(full_name_attribute))
+    if not mc.objExists(full_name_attribute):
+        raise AttributeError(
+            'Specified attribute "{}"" does not exist.'.format(
+                full_name_attribute))
+    edits = mc.referenceQuery(
+        full_name_attribute,
+        editCommand=edit_type,
+        failedEdits=True,
+        successfulEdits=False,
+        editStrings=True,
+    )
+    for edit in edits:
+        LOGGER.info('{}- {}'.format(SPACE, edit))
+    return edits
+
+
 def replace_reference(search, replace):
     """Replace a reference by another existing reference."""
     LOGGER.info('Getting reference nodes...')
@@ -312,197 +358,3 @@ def replace_reference(search, replace):
 
             new_ref_node = rename_ref_node(ref_node, new_name)
             LOGGER.info('{}new_ref_node: {}'.format(SPACE * 2, new_ref_node))
-
-
-def rename_ref_node_from_namespace(ref_node):
-    """Rename Given Reference Node."""
-    # Rename Namespace
-    LOGGER.info('{}Getting Namespace from Ref Node...'.format(SPACE))
-    # current_namespace = mc.referenceQuery(
-    #     ref_node, namespace=True).split(':')[-1]
-    current_namespace = get_ref_namespace(ref_node)
-    LOGGER.info('{}current_namespace: {}'.format(
-        SPACE * 2, current_namespace))
-
-    new_name = '{}RN'.format(current_namespace)
-
-    # Rename Ref Node
-    new_ref_node = rename_ref_node(ref_node, new_name)
-    LOGGER.info('{}new_ref_node: {}'.format(SPACE * 2, new_ref_node))
-
-
-def rename_reference(ref_node, search, replace):
-    """Rename Both Reference Node and associated Namespace."""
-
-    # Rename Namespace
-    LOGGER.info('Renaming Namespace...')
-    LOGGER.info('ref_node: {}'.format(ref_node))
-    LOGGER.info('search: {}'.format(search))
-    LOGGER.info('replace: {}'.format(replace))
-    LOGGER.info('{}Getting Namespace from Ref Node...'.format(SPACE))
-    # current_namespace = mc.referenceQuery(
-    #     ref_node, namespace=True).split(':')[-1]
-    current_namespace = get_ref_namespace(ref_node)
-    LOGGER.info('{}current_namespace: {}'.format(
-        SPACE * 2, current_namespace))
-    wanted_namespace = current_namespace.replace(search, replace)
-    LOGGER.info('{}wanted_namespace: {}'.format(SPACE * 2, wanted_namespace))
-    LOGGER.info('{}current_namespace: {}'.format(
-        SPACE * 2, current_namespace))
-
-    if mc.namespace(exists=wanted_namespace):
-        raise RuntimeError(
-            "new wanted namespace '{}' already exists".format(
-                wanted_namespace))
-    mc.namespace(rename=[current_namespace, wanted_namespace])
-    new_namespace = str(wanted_namespace)
-    LOGGER.info('{}new_namespace: {}'.format(SPACE * 2, new_namespace))
-    if new_namespace != wanted_namespace:
-        raise RuntimeError(
-            'new_namespace ({}) is different from wanted namespace ({}).'
-            .format(new_namespace, wanted_namespace))
-
-    # Rename Reference Node
-    new_name = '{}RN'.format(new_namespace)
-    new_ref_node = rename_ref_node(ref_node, new_name)
-    if new_ref_node != new_name:
-        raise RuntimeError(
-            'new_ref_node end up with an unexpected name ({})'.format(
-                new_ref_node))
-
-    return new_ref_node
-
-
-def unload_reference(ref_node):
-    mc.file(unloadReference=ref_node)
-
-
-def get_reference_edits_of_type(item, attribute, edit_type='connectAttr'):
-    """
-    Return a list of reference edits of specific edit_type that affect given
-    item.attribute
-    """
-    LOGGER.info('listing referenceEdits...')
-    full_name_attribute = '{}.{}'.format(str(item.longName()), str(attribute))
-    LOGGER.info('full_name_attribute: {}'.format(full_name_attribute))
-    if not mc.objExists(full_name_attribute):
-        raise AttributeError(
-            'Specified attribute "{}"" does not exist.'.format(
-                full_name_attribute))
-    edits = mc.referenceQuery(
-        full_name_attribute,
-        editCommand=edit_type,
-        failedEdits=True,
-        successfulEdits=False,
-        editStrings=True,
-    )
-    for edit in edits:
-        LOGGER.info('{}- {}'.format(SPACE, edit))
-    return edits
-
-
-def remove_reference_edits_of_type(
-        ref_node, item, attribute, edit_type='connectAttr'):
-    """
-    Removeany reference edit of specific edit_type that affects given
-    item.attribute
-    """
-    LOGGER.info('ref_node: {}'.format(ref_node))
-    LOGGER.info('item: {}'.format(item))
-    LOGGER.info('attribute: {}'.format(attribute))
-
-    edits = get_reference_edits_of_type(item, attribute, edit_type=edit_type)
-    for edit in edits:
-        LOGGER.info('{}- {}'.format(SPACE, edit))
-    LOGGER.info('Removing {} reference edits...'.format(len(edits)))
-
-    mc.file(unloadReference=str(ref_node))
-    try:
-        LOGGER.info('{}Removing referenceEdits {}...'.format(SPACE, edit))
-        mc.referenceEdit(
-            '{}.{}'.format(str(item), str(attribute)),
-            editCommand=edit_type, removeEdits=True)
-
-        remaining_edits = get_reference_edits_of_type(
-            item, attribute, edit_type=edit_type)
-        if remaining_edits:
-            LOGGER.warning('{}/{} edits remain after removing them.'.format(
-                len(edits), len(remaining_edits)))
-        for edit in remaining_edits:
-            LOGGER.info('{}- {}'.format(SPACE, edit))
-
-    except Exception:
-        raise
-    finally:
-        mc.file(loadReference=str(ref_node))
-
-
-def get_reference_targets(reference_node):
-    return pm.referenceQuery(reference_node, editNodes=True, failedEdits=True,
-                             successfulEdits=False)
-
-
-def get_missing_targets(reference_node):
-    # List all edit targets for the specified reference node
-    edit_targets = get_reference_targets(reference_node)
-
-    existing_targets = set()
-    missing_targets = set()
-    for target in edit_targets:
-        try:
-            node = pm.PyNode(target)
-            existing_targets.add(node)
-        except pm.MayaNodeError as e:
-            missing_targets.add(target)
-
-    # print('Existing Targets:')
-    # for edit_target in existing_targets:
-    #    print(edit_target)
-
-    # print(f'Missing Targets ({len(missing_targets)}):')
-    missing_nodes = list()
-    for edit_target in missing_targets:
-        # print(edit_target)
-        name_parts = edit_target.split('|')[-1].split(':')
-        # print(f'    ns: {ns}')
-        # print(f'    node_name: {node_name}')
-        missing_nodes.append(name_parts)
-
-    return missing_nodes
-
-
-def change_missing_targets(reference_node, old_namespace, new_namespace, check_target=False):
-    """
-    Example:
-    from smks_core.utils.maya.references import get_missing_targets, change_missing_targets
-    ref_node = 'quickosQ102Naruto_id1RN'
-    #print(get_missing_targets(ref_node))
-    change_missing_targets(ref_node, 'quickosQ102Naruto_id1:Quickos_id1:', 'quickosQ102Naruto_id1:quickos_id1:', check_target=True)
-
-    Args:
-        reference_node:
-        old_namespace:
-        new_namespace:
-        check_target:
-
-    Returns:
-
-    """
-    missing_targets = get_missing_targets(reference_node)
-    failed = set()
-    for target_name_parts in missing_targets:
-        target = target_name_parts[-1]
-        old_target = f'{old_namespace}{target}'
-        new_target = f'{new_namespace}{target}'
-        if check_target:
-            try:
-                pm.PyNode(new_target)
-                failed.add(new_target)
-            except Exception as e:
-                LOGGER.warning(str(e))
-        pm.referenceEdit(reference_node, changeEditTarget=(old_target, new_target))
-    pm.referenceEdit(reference_node, applyFailedEdits=True)
-
-    LOGGER.info(f'{len(failed)} failed during change.')
-    for fail in failed:
-        LOGGER.info(f'    - {fail}')

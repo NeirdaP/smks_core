@@ -1,12 +1,13 @@
 import maya.cmds as mc
 import pymel.core as pm
+from pymel.core.nodetypes import Constraint, Transform
 
 from smks_core.logging import LOGGER
 
 from smks_core.maya.xforms import PM_TRANSFORM_TYPES
 
 
-class ConstraintTypes:
+class ConstraintType:
     PARENT = 'parent'
     ORIENT = 'orient'
     POINT = 'point'
@@ -14,11 +15,11 @@ class ConstraintTypes:
     SCALE = 'scale'
 
 
-CONSTRAINT_TYPES = (ConstraintTypes.PARENT,
-                    ConstraintTypes.ORIENT,
-                    ConstraintTypes.POINT,
-                    ConstraintTypes.AIM,
-                    ConstraintTypes.SCALE)
+CONSTRAINT_TYPES = (ConstraintType.PARENT,
+                    ConstraintType.ORIENT,
+                    ConstraintType.POINT,
+                    ConstraintType.AIM,
+                    ConstraintType.SCALE)
 
 
 def get_constraint_leaders(constraint):
@@ -45,8 +46,19 @@ def get_constraints_leaders(constraints=None):
                 f'from {const_amnt} constraint{const_plural}.')
     return leaders
 
+def get_incoming_constraints(constrained_node,
+                            constraint_type: ConstraintType) -> list:
+    incoming_constraints = set(pm.listConnections(constrained_node,
+                                type=f'{constraint_type}Constraint',
+                                s=True, d=False))
+    return list(incoming_constraints)
 
-def select_constraint_leaders(constraints=[]):
+def get_incoming_constraint(constrained_node: Transform,
+                            constraint_type: ConstraintType) -> Constraint:
+    return get_incoming_constraints(constrained_node, constraint_type)[0]
+
+
+def select_constraint_leaders(constraints: list=None):
     if not constraints:
         constraints = mc.ls(type='constraint', sl=True)
     mc.select(get_constraints_leaders(constraints), r=True)
