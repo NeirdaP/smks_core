@@ -6,7 +6,8 @@ from smks_core.pymonk.exceptions import (SolePlacementError,
                                          LimbTypeError,
                                          NoFootError,
                                          BuilderError, )
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import item_limb_property
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties\
+    import item_limb_property
 from smks_core.maya.rigging.shapes.presets.config import ShapePreset
 from smks_core.maya.attributes.add import add_attr
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
@@ -609,14 +610,14 @@ class SoleRigBuilder(IkRigBuilder):
         pm.connectAttr(input_attr, mdl.input2)
         return mdl.output
 
-    def _get_roll_compute_attr(self):
-        """Function that connects self.roll_anim_attr and
+    def _get_roll_compute_attr(self, flex_compute_attr):
+        """Function that connects flex_compute_attr and
         self.roll_offset_attr to an addDoubleLinear node to get the sum of
         them, then connects the output value to the self.roll_attr"""
 
         add = self._create_node(NodeType.ADD_DOUBLE_LINEAR,
                                 extra_part='foot_roll_compute')
-        pm.connectAttr(self.roll_anim_attr, add.input1)
+        pm.connectAttr(flex_compute_attr, add.input1)
         pm.connectAttr(self.roll_offset_attr, add.input2)
         return add.output
 
@@ -682,8 +683,8 @@ class SoleRigBuilder(IkRigBuilder):
         - self.tip_offset_null.rx
         - self.heel_offset_null.rx
         """
-        roll_compute_attr = self._get_roll_compute_attr()
-        roll_compute_attr.connect(self.roll_attr)
+
+        self.roll_anim_attr.connect(self.roll_attr)
         roll_minus_break_angle_attr = self._get_roll_minus_break_angle_attr()
 
         roll_break_decrease_attr = self._get_roll_break_decrease_attr()
@@ -699,7 +700,8 @@ class SoleRigBuilder(IkRigBuilder):
         # toes_break_angle_attr.connect(self.foot_reverse_ik_anim_offset_null.rx)
         # self.foot_flex_attr.connect(self.foot_reverse_ik_anim.rx)
 
-        flex_compute_attr.connect(self.foot_reverse_ik_anim_offset_null.rx)
+        roll_compute_attr = self._get_roll_compute_attr(flex_compute_attr)
+        roll_compute_attr.connect(self.foot_reverse_ik_anim_offset_null.rx)
 
         tip_break_angle_attr.connect(self.tip_offset_null.rx)
         self.negative_roll_attr.connect(self.heel_offset_null.rx)
@@ -821,6 +823,10 @@ class SoleRigBuilder(IkRigBuilder):
         self._connect_swing_attrs()
 
     def build(self):
+        """
+        Returns:
+
+        """
         self._pre_build()
         self._init_builder()
         self._init_attributes()
