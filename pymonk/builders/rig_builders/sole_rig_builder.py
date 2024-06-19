@@ -1,6 +1,9 @@
 import pymel.core as pm
+from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER, Indent
+from smks_core.pymonk.builders.rig_builders._base_rig_builder import (
+    _BaseRigBuilder)
 
 from smks_core.pymonk.exceptions import (SolePlacementError,
                                          LimbTypeError,
@@ -9,7 +12,7 @@ from smks_core.pymonk.exceptions import (SolePlacementError,
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties\
     import item_limb_property
 from smks_core.maya.rigging.shapes.presets.config import ShapePreset
-from smks_core.maya.attributes.add import add_attr
+from smks_core.maya.attributes.add import add_attr, add_separator
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
@@ -20,13 +23,13 @@ from smks_core.maya.nodes import NodeType
 
 
 class SoleRigBuilder(IkRigBuilder):
-    class SubPartsNames:
+    class SolePart:
         HEEL = 'heel'
         IN = 'in'
         OUT = 'out'
         TIP = 'tip'
 
-    class DefaultValues:
+    class DefaultValue:
         MIN_ROT = -180
         MAX_ROT = 180
         MIN_BREAK = 0
@@ -52,14 +55,14 @@ class SoleRigBuilder(IkRigBuilder):
         self.foot_ik_offset_anim = None
         self.guide_transforms = None
 
-        self.controller_names = (self.SubPartsNames.HEEL,
-                                 self.SubPartsNames.IN,
-                                 self.SubPartsNames.OUT,
-                                 self.SubPartsNames.TIP)
+        self.controller_names = (self.SolePart.HEEL,
+                                 self.SolePart.IN,
+                                 self.SolePart.OUT,
+                                 self.SolePart.TIP)
 
 
     def _init_builder(self):
-        self.foot_parent_limb = self.recursive_get_foot_parent_limb()
+        self.foot_parent_limb = self.get_foot_parent_limb()
         self.foot_ik_anim = self._get_foot_ik_base_anim()
         self.foot_ik_offset_anim = self._get_foot_ik_offset_anim()
         self.guide_transforms = list(self.guide_joints)
@@ -111,29 +114,56 @@ class SoleRigBuilder(IkRigBuilder):
     def bank_attr(self):
         return self._bank_attr
 
-    def recursive_get_parent_ik_handles(self):
+    @property
+    def foot_reverse_ik_anim_offset_null(self):
+        """
+        Find the first parent foot limbs and return its ik_offset_null
+        :return:
+        :rtype:
+        """
+        foot_parent_limb = self.get_first_parent_limb_of_type(
+            PymonkEnum.FOOT)
+        return foot_parent_limb.ik_offset_null
+
+    @property
+    def foot_reverse_ik_anim(self):
+        return self.get_label_connected_item(Ae.FOOT_REVERSE_IK_ANIM,
+                                             recursive=True)
+
+    @property
+    def ik_handle_null(self):
+        return self.get_element(Ae.IK_HANDLE_NULL)
+
+    def get_parent_ik_handles(self, recursive: bool=True) -> list:
         """
         Recursively return a list of ik_handles from given pymel_limbs,
         up to every parent that has at least one. Recursion stops at the
         first limbs that has none.
-        :return: list of ik_handles for given PymelLimb of it's parents, is any
-        :rtype: list
+        Args:
+            recursive:
+
+        Returns:
+            list of ik_handles for given PymelLimb of its parents, if any.
         """
         ik_handles = self.ik_handles
         if not ik_handles:
             return []
         parent = self.parent
-        if parent:
-            ik_handles.extend(parent.recursive_get_parent_ik_handles())
+        if parent and recursive:
+            ik_handles.extend(
+                    parent.get_parent_ik_handles(recursive=recursive))
         return ik_handles
 
-    def recursive_get_parent_ik_handle_nulls(self):
+    def get_parent_ik_handle_nulls(self, recursive: bool=True) -> list:
         """
         Recursively return a list of ik_handle_nulls from given pymel_limbs,
         up to every parent that has at least one. Recursion stops at the
         first limbs that has none.
-        :return: list of ik_handles for given PymelLimb of it's parents, is any
-        :rtype: list
+        Args:
+            recursive:
+
+        Returns:
+            list of ik_handles for given PymelLimb of its parents, if any
         """
         ik_handle_nulls = []
         ik_handle_null = self.ik_handle_null
@@ -142,27 +172,34 @@ class SoleRigBuilder(IkRigBuilder):
         ik_handle_nulls.append(ik_handle_null)
 
         parent = self.parent
-        if parent:
-            parent_ik_handle_nulls = parent.recursive_get_parent_ik_handle_nulls()
+        if parent and recursive:
+            parent_ik_handle_nulls = parent.get_parent_ik_handle_nulls(
+                    recursive=recursive)
             ik_handle_nulls.extend(parent_ik_handle_nulls)
         return ik_handle_nulls
 
-    def recursive_get_label_connected_item(self, label_attribute):
+    def get_label_connected_item(self, label_attribute: str,
+                                 recursive: bool=True) -> Transform:
         """
         Recursively return the first element that is connected to given
         pymel_limbs label attribute, starting from given pymel_limbs,
         up to every parent limbs.
-        :param label_attribute: label attribute name
-        :type label_attribute: str
-        :return: list of ik_handles for given PymelLimb of it's parents, is any
-        :rtype: pm.nt.Transform
+        Args:
+            label_attribute: label attribute name
+            recursive: defaults to True.
+
+        Returns:
+            Node connected to given label attribute if any.
+
         """
         element = self.get_element(label_attribute)
         if element:
             return element
-        return self.parent.recursive_get_label_connected_item(label_attribute)
+        if recursive:
+            return self.parent.get_label_connected_item(label_attribute,
+                                                        recursive=recursive)
 
-    def recursive_get_foot_parent_limb(self):
+    def get_foot_parent_limb(self, recursive=True) -> _BaseRigBuilder:
         """
         Recursively return the first foot limbs found from given pymel_limbs, up
         to every parent in the asset_structure.
@@ -174,13 +211,14 @@ class SoleRigBuilder(IkRigBuilder):
             raise NoFootError('Reached Root without finding any foot.')
         if self.is_foot:
             return self
-        return self.parent.recursive_get_foot_parent_limb()
+        if recursive:
+            return self.parent.get_foot_parent_limb(recursive=recursive)
 
     def _init_attributes(self):
         self.add_attribute(Ae.FK)
         self.add_attribute(Ae.IK)
 
-    def _get_foot_ik_base_anim(self):
+    def _get_foot_ik_base_anim(self) -> Transform:
         """
         Recursively return the first ik_tip_anim controller found from given
         pymel_limbs, up to every parent.
@@ -203,51 +241,35 @@ class SoleRigBuilder(IkRigBuilder):
         ik_offset_anim = foot_parent_limb.get_element(Ae.IK_OFFSET_ANIM)
         return ik_offset_anim
 
-    def _recursive_get_foot_reverse_ik_anim(self):
-        """
-        Recursively return the first foot_ik_anim controller found from given
-        pymel_limbs, up to every parent.
-        :return: list of ik_handles for given PymelLimb of its parents, is any
-        :rtype: pm.nt.Transform
-        """
-        return self.recursive_get_label_connected_item(Ae.FOOT_REVERSE_IK_ANIM)
-
-    # @classmethod
-    # def _recursive_get_foot_reverse_ik_anim_offset_null(cls, pymel_limbs):
-    #     """
-    #     Recursively return the first foot_ik_anim controller found from given
-    #     pymel_limbs, up to every parent.
-    #     :param pymel_limbs: starting pymel_limbs
-    #     :type pymel_limbs: PymelLimb
-    #     :return: list of ik_handles for given PymelLimb of its parents, is any
-    #     :rtype: pm.nt.Transform
-    #     """
-    #     return cls._recursive_get_label_connected_item(
-    #         pymel_limbs, Ae.FOOT_REVERSE_IK_ANIM_OFFSET)
-
-    def recursive_get_ik_offset_null(self):
+    def get_ik_offset_null(self, recursive=True) -> Transform:
         """
         Recursively return the first ik_offset null found from given
         pymel_limbs, up to every parent.
-        :return: list of ik_handles for given PymelLimb of its parents, is any
-        :rtype: pm.nt.Transform
-        """
+        Args:
+            recursive: defaults to True.
 
+        Returns:
+            List of ik_handles for given PymelLimb of its parents, if any.
+        """
         ik_offset_null = self.ik_offset_null
         if self.is_root and not ik_offset_null:
             raise BuilderError('Reached the root without finding any '
                                'ik_offset_null.')
         if ik_offset_null:
             return ik_offset_null
-        return self.parent.recursive_get_ik_offset_null()
+        if recursive:
+            return self.parent.get_ik_offset_null(recursive=recursive)
 
-    def recursive_get_parent_last_ik_anims(self):
+    def get_parent_last_ik_anims(self, recursive=True) -> list:
         """
         Recursively return a list of ik controllers, starting from given
         pymel_limbs, all the way up to the root of the hierarchy. Recursion
-        stops at the first limbs that has non.
-        :return: list of last ik controllers
-        :rtype: list
+        stops at the first limbs that has none.
+        Args:
+            recursive: defaults to True
+
+        Returns:
+            list of last ik controllers
         """
         ik_anims = self.ik_anims
         if not ik_anims:
@@ -255,19 +277,23 @@ class SoleRigBuilder(IkRigBuilder):
         recursive_ik_anims = [self.ik_anims[-1], ]
 
         parent = self.parent
-        if parent:
-            parent_ik_anims = parent.recursive_get_parent_last_ik_anims()
+        if parent and recursive:
+            parent_ik_anims = parent.get_parent_last_ik_anims(
+                    recursive=recursive)
             if parent_ik_anims:
                 recursive_ik_anims.extend(parent_ik_anims)
         return recursive_ik_anims
 
-    def recursive_get_parent_last_ik_root_null(self):
+    def get_parent_last_ik_root_null(self, recursive=True) -> list:
         """
         Recursively return a list of ik controllers, starting from given
         pymel_limbs, all the way up to the root of the hierarchy. Recursion
-        stops at the first limbs that has non.
-        :return: list of last ik root nulls
-        :rtype: list
+        stops at the first limbs that has none.
+        Args:
+            recursive: defaults to True.
+
+        Returns:
+            list of last ik root nulls
         """
         ik_root_null = self.ik_root_null
         if not ik_root_null:
@@ -276,29 +302,33 @@ class SoleRigBuilder(IkRigBuilder):
         parent = self.parent
         ik_root_nulls = [ik_root_null, ]
         if parent:
-            parent_ik_root_nulls = \
-                parent.recursive_get_parent_last_ik_root_null()
+            parent_ik_root_nulls = parent.get_parent_last_ik_root_null(
+                    recursive=recursive)
             if parent_ik_root_nulls:
                 ik_root_nulls.extend(parent_ik_root_nulls)
         return ik_root_nulls
 
-    def recursive_get_parent_last_ik_offset_null(self):
+    def get_parent_last_ik_offset_null(self, recursive=True) -> list:
         """
         Recursively return a list of ik controllers, starting from given
         pymel_limbs, all the way up to the root of the hierarchy. Recursion
-        stops at the first limbs that has non.
-        :return: list of last ik root nulls
-        :rtype: list
+        stops at the first limbs that has none.
+        Args:
+            recursive: defaults to True.
+
+        Returns:
+            List of last ik root nulls.
+
         """
         ik_offset_null = self.ik_offset_null
         if not ik_offset_null:
             return ik_offset_null
+        ik_offset_nulls = [ik_offset_null, ]
 
         parent = self.parent
-        ik_offset_nulls = [ik_offset_null, ]
-        if parent:
-            parent_ik_offset_nulls = \
-                parent.recursive_get_parent_last_ik_offset_null()
+        if parent and recursive:
+            parent_ik_offset_nulls = parent.get_parent_last_ik_offset_null(
+                    recursive=recursive)
             if parent_ik_offset_nulls:
                 ik_offset_nulls.extend(parent_ik_offset_nulls)
         return ik_offset_nulls
@@ -318,13 +348,13 @@ class SoleRigBuilder(IkRigBuilder):
         for guide_transform, position in zip(guide_transforms, positions):
             x, y, z = position
             if abs(x) == min(abs_x_positions):
-                names[guide_transform] = cls.SubPartsNames.IN
+                names[guide_transform] = cls.SolePart.IN
             if abs(x) == max(abs_x_positions):
-                names[guide_transform] = cls.SubPartsNames.OUT
+                names[guide_transform] = cls.SolePart.OUT
             if z == min(z_positions):
-                names[guide_transform] = cls.SubPartsNames.HEEL
+                names[guide_transform] = cls.SolePart.HEEL
             if z == max(z_positions):
-                names[guide_transform] = cls.SubPartsNames.TIP
+                names[guide_transform] = cls.SolePart.TIP
 
         if not len(names) == len(guide_transforms):
             raise SolePlacementError(f'Unable to clearly identify tip, heel, '
@@ -339,18 +369,14 @@ class SoleRigBuilder(IkRigBuilder):
     def _connect_all_parent_ik_controllers(self):
         parent_model = self.parent.model
         parent = self.parent
-        all_parent_ik_root_nulls = parent.recursive_get_parent_last_ik_root_null()
-
-        all_parent_ik_offset_nulls = parent.recursive_get_parent_last_ik_offset_null()
-
-        all_parent_ik_anims = parent.recursive_get_parent_last_ik_anims()
-
-        all_parent_ik_handle_nulls = parent.recursive_get_parent_ik_handle_nulls()
+        all_parent_ik_root_nulls = parent.get_parent_last_ik_root_null()
+        all_parent_ik_offset_nulls = parent.get_parent_last_ik_offset_null()
+        all_parent_ik_anims = parent.get_parent_last_ik_anims()
+        all_parent_ik_handle_nulls = parent.get_parent_ik_handle_nulls()
 
         parent = self.offset_locators[-1]
 
-        toes_parent_limb = self.recursive_get_first_parent_limb_of_type(
-            PymonkEnum.TOES)
+        toes_parent_limb = self.get_first_parent_limb_of_type(PymonkEnum.TOES)
         toes_guide_joints = toes_parent_limb.guide_joints
 
         for ik_root_null, ik_offset_null, ik_anim \
@@ -398,31 +424,30 @@ class SoleRigBuilder(IkRigBuilder):
         ik_toes_anim.r.set(lock=True)
         ik_toes_anim.s.set(lock=True)
 
-    def _assign_to_variable(self, name, offset_null, root_null):
+    def _assign_to_variable(self, name: str, offset_null: Transform,
+                            root_null: Transform):
         """
         Assign offset_null item to one of the 4 Sub parts of the Sole,
         based on given name (in, out, heel or tip)
-        :param name: sub part name.
-        :type name: str
-        :param offset_null: transform node that will receive rotation.
+        Args:
+            name: sub part name.
+            offset_null: transform node that will receive rotation.
         connection.
-        :type offset_null: pm.nt.Transform
-        :param root_null: transform node that should be re-parented without
+            root_null: transform node that should be re-parented without
         disturbing the offset_null's local rotation values.
-        :type root_null: pm.nt.Transform
         """
         if name not in self.controller_names:
             raise NameError(f'Unable to identify sub part name {name}.')
-        if name == self.SubPartsNames.IN:
+        if name == self.SolePart.IN:
             self.in_root_null = root_null
             self.in_offset_null = offset_null
-        elif name == self.SubPartsNames.OUT:
+        elif name == self.SolePart.OUT:
             self.out_root_null = root_null
             self.out_offset_null = offset_null
-        elif name == self.SubPartsNames.HEEL:
+        elif name == self.SolePart.HEEL:
             self.heel_root_null = root_null
             self.heel_offset_null = offset_null
-        elif name == self.SubPartsNames.TIP:
+        elif name == self.SolePart.TIP:
             self.tip_root_null = root_null
             self.tip_offset_null = offset_null
 
@@ -452,23 +477,17 @@ class SoleRigBuilder(IkRigBuilder):
             offset_locator = self._create_locator(f'{name}_offset',
                                                parent=root_null, **kwargs)
             self.offset_locators.append(offset_locator)
-            # anim = self._create_ik_anim(name, parent=root_null,
-            #                             shape_preset=ShapePresets.SPHERE,
-            #                             **kwargs)
-            # self._duplicate_guide_jnt_shape(guide_jnt, ctrl)
             LOGGER.debug(f'Updating null\'s {root_null} position from guide_jnt'
                          f' {guide}...')
             pm.xform(root_null, ws=True, ro=self.aim_vector)
-
-            # pm.parentConstraint(controller, self.skin_joints[i])
 
             parent = offset_locator
             offset_locator.t.set(lock=True)
             offset_locator.s.set(lock=True)
             offset_locator.lodVisibility.set(False)
-            if name == self.SubPartsNames.TIP:
+            if name == self.SolePart.TIP:
                 self.sole_tip_offset_locator = offset_locator
-            elif name == self.SubPartsNames.HEEL:
+            elif name == self.SolePart.HEEL:
                 self.sole_heel_offset_locator = offset_locator
             self._assign_to_variable(name, offset_locator, root_null)
 
@@ -541,8 +560,8 @@ class SoleRigBuilder(IkRigBuilder):
         """
         # Anim attributes
         foot_ik_anim = self.foot_ik_anim
-        add_attr(foot_ik_anim, 'separator', 'Foot')
-        dv = self.DefaultValues
+        add_separator(foot_ik_anim, 'Foot')
+        dv = self.DefaultValue
         self._roll_anim_attr = add_attr(foot_ik_anim, 'double',
                                         Ae.ROLL,
                                         min_value=dv.MIN_ROT,
@@ -725,20 +744,6 @@ class SoleRigBuilder(IkRigBuilder):
                                                                 bool(i))
             sign_condition_attr.connect(target)
 
-    # def _recursive_get_highest_parent_null(self, item):
-    #     parent = item.getParent()
-    #     if parent.getShapes():
-    #         return item
-    #     else:
-    #         return self._recursive_get_highest_parent_null(parent)
-
-    # def _parent_sole_controllers_to_foot_ik_anim(self):
-    #     """
-    #     Parent the first of ik sole controllers to foot_ik_anim controller.
-    #     """
-    #     null = self._recursive_get_highest_parent_null(self.offset_locators[0])
-    #     null.setParent(self.foot_ik_offset_anim)
-
     @staticmethod
     def _get_foot_parent_limb(pymel_limb):
         parent_pymel_limb = pymel_limb.getParent()
@@ -749,50 +754,47 @@ class SoleRigBuilder(IkRigBuilder):
                                 f'{parent_limb_type}.')
         return parent_pymel_limb
 
-    @property
-    def foot_reverse_ik_anim(self):
-        return self._recursive_get_foot_reverse_ik_anim()
-
-    def recursive_get_first_parent_limb_of_type(self, sought_type):
+    def get_first_parent_limb_of_type(self, sought_type: str,
+                                      recursive: bool=True) -> _BaseRigBuilder:
         """
         Return the first pymel_limbs instance of sought_type (assuming there
         is one.)
-        :param sought_type:
-        :type sought_type: str
-        :return: PymelLimb instance
-        :rtype: PymelLimb
+        Args:
+            sought_type: limb type name.
+            recursive: defaults to True.
+
+        Returns:
+            MayaLimb instance
         """
         if self.type == sought_type:
             return self
-        return self.parent.recursive_get_first_parent_limb_of_type(sought_type)
-
-    @property
-    def foot_reverse_ik_anim_offset_null(self):
-        """
-        Find the first parent foot limbs and return its ik_offset_null
-        :return:
-        :rtype:
-        """
-        foot_parent_limb = self.recursive_get_first_parent_limb_of_type(
-            PymonkEnum.FOOT)
-        return foot_parent_limb.ik_offset_null
+        if recursive:
+            return self.parent.get_first_parent_limb_of_type(
+                    sought_type, recursive=recursive)
 
     def _connect_swing_attrs(self):
-        dv = self.DefaultValues
+        """
+        Returns:
+
+        """
+        dv = self.DefaultValue
+
+        # TODO - Change tip_swing for swing Create sole_swing_locator
         tip_swing_attr = add_attr(self.foot_ik_anim, 'double',
                                   Ae.TIP_SWING,
                                   min_value=dv.MIN_ROT,
                                   max_value=dv.MAX_ROT)
-        heel_swing_attr = add_attr(self.foot_ik_anim, 'double',
-                                   Ae.HEEL_SWING,
-                                   min_value=dv.MIN_ROT,
-                                   max_value=dv.MAX_ROT)
         pm.connectAttr(tip_swing_attr, self.sole_tip_offset_locator.ry)
-        pm.connectAttr(heel_swing_attr, self.sole_heel_offset_locator.ry)
 
-    @property
-    def ik_handle_null(self):
-        return self.get_element(Ae.IK_HANDLE_NULL)
+        # swing_attr = add_attr(self.foot_ik_anim, 'double', Ae.SWING,
+        #                           min_value=dv.MIN_ROT, max_value=dv.MAX_ROT)
+        # pm.connectAttr(swing_attr, self.sole_swing_locator.ry)
+
+        # TODO - Create sole_heel_twist_locator
+        heel_swing_attr = add_attr(self.foot_ik_anim, 'double', Ae.HEEL_SWING,
+                                   min_value=dv.MIN_ROT, max_value=dv.MAX_ROT)
+        # pm.connectAttr(heel_swing_attr, self.sole_heel_swing_locator.ry)
+        pm.connectAttr(heel_swing_attr, self.sole_heel_offset_locator.ry)
 
     def _parent_followers_ik_handles(self):
         """
