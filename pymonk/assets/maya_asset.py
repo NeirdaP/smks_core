@@ -9,8 +9,9 @@ from smks_core.maya.naming_conventions.naming_convention import (
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
-from smks_core.pymonk.exceptions import (
-    MissingPymelLimbAttributeError, NoMirrorLimbError, )
+from smks_core.pymonk.exceptions import (MissingPymelLimbAttributeError,
+                                         NoMirrorLimbError,
+                                         ExistingAssetStructureError, )
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 from smks_core.python.lists import print_list
@@ -328,3 +329,21 @@ class MayaAsset(_MayaAssetAnimationManager):
 
     def set_asset_level_of_detail(self, level):
         self.root.set_level_of_detail(level, recursive=True)
+
+    def apply_preset(self, asset_structure_dict: dict):
+        """
+        Apply an asset preset on self.root_limb_model
+        :param asset_structure_dict: asset structure model
+        :type asset_structure_dict: dict
+        :raises
+            MissingRootError: if self.root_pymel_limb is False
+        """
+        if self.children:
+            raise ExistingAssetStructureError(
+                    f'Asset structures can only be applied to a single root '
+                    f'limb. Current asset {self.name} already has '
+                    f'{self.size} limbs. Please delete them all before '
+                    f'applying asset structure to a new root limb.')
+
+        root_asset_structure = asset_structure_dict.get(PymonkEnum.ROOT)
+        self.add_recursive_children_limbs(root_asset_structure, self)

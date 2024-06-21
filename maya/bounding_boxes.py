@@ -1,7 +1,9 @@
 import sys
 
 import pymel.core as pm
+from pymel.core.nodetypes import Transform
 
+from smks_core.logging import LOGGER
 from smks_core.python import math_tools
 
 from smks_core.maya.shapes import get_shapes
@@ -35,6 +37,16 @@ def get_shape_world_bounding_box(shape, world_mtx):
 
 
 def get_items_bounding_box(items, include_shapes=True) -> tuple:
+    """
+    Get a bounding bow based on given item's transform coordinates.
+    Args:
+        items:
+        include_shapes: Set to True to include shapes bounding boxes to the
+        overall bounding box calculation. defaults to True
+
+    Returns:
+
+    """
     box_min = [sys.float_info.max] * 3
     box_max = [-sys.float_info.max] * 3
     for item in items:
@@ -94,10 +106,10 @@ def get_item_bounding_box(item):
     return bbox
 
 
-def get_bounding_box_center(item):
+def get_bounding_box_center(bbox):
     # bbox = get_item_bounding_box(item)
-    bbox = get_b_box(item)
-    dimensions = get_node_dimensions(item)
+    # bbox = get_b_box(item)
+    dimensions = get_dimensions_from_b_box(bbox)
     center = []
     for i in range(3):
         center.append(bbox[i] + dimensions[i] * .5)
@@ -141,3 +153,30 @@ def get_dimensions_from_transforms(items):
 def get_max_bounding_size(dimensions):
     size = max(dimensions)
     return size if size >= 0.01 else 1.0
+
+
+def create_plane_from_items_bounding_box(transforms: list,
+                                         parent: Transform=None):
+    """
+    Create a poly plane that is centered at the average of given item's
+    bounding box.
+    Args:
+        transforms: list of transform nodes.
+        parent: optional parent
+
+    Returns:
+
+    """
+    bbox = get_items_bounding_box(transforms, include_shapes=False)
+    LOGGER.info(f'bbox: {bbox}')
+    dimensions = get_dimensions_from_b_box(bbox)
+    LOGGER.info(f'dimensions: {dimensions}')
+
+    center = get_bounding_box_center(bbox)
+    LOGGER.info(f'center: {center}')
+    transform, poly_plane_node = pm.polyPlane(width=dimensions[0],
+                                              height=dimensions[2])
+    pm.xform(transform, ws=True, t=center)
+    if parent:
+        pm.parent(transform, parent)
+    return transform

@@ -2,6 +2,12 @@ import pymel.core as pm
 from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER, Indent
+from smks_core.maya.bounding_boxes import (get_items_bounding_box,
+                                           get_dimensions_from_b_box,
+                                           get_bounding_box_center,
+                                           create_plane_from_items_bounding_box)
+from smks_core.maya.rigging.smart_create import get_matrix_from_position
+from smks_core.maya.xforms import IDENTITY
 from smks_core.pymonk.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
 
@@ -49,6 +55,8 @@ class SoleRigBuilder(IkRigBuilder):
         self._negative_roll_attr = None
 
         self.offset_locators = []
+        self.pos_offset_locators = []
+
         self.sole_tip_offset_locator = None
         self.sole_heel_offset_locator = None
 
@@ -457,6 +465,11 @@ class SoleRigBuilder(IkRigBuilder):
             self.tip_root_null = root_null
             self.tip_offset_null = offset_null
 
+    def _create_null_and_locator(self, name, parent=None, matrix=IDENTITY):
+        null = self._create_null(name, parent=parent, matrix=matrix)
+        locator = self._create_locator(name, parent=null, matrix=matrix)
+        return null, locator
+
     def _create_sole_anims(self):
         """
         Create anim controllers for every guide_joint the limbs has
@@ -472,30 +485,44 @@ class SoleRigBuilder(IkRigBuilder):
                                      f'placement.')
 
         parent = self.foot_ik_offset_anim
-        for guide in guide_transforms:
-            kwargs = {'matrix': pm.xform(guide, q=True, ws=True,
-                                         matrix=True)}
+        sys_parent = self.system_grp
+        pos_parent = create_plane_from_items_bounding_box(
+                self.guide_transforms, parent=self.system_grp)
+        for i, guide in enumerate(guide_transforms):
+            position = pm.xform(guide, q=True, ws=True, t=True)
+            kwargs = {'matrix': get_matrix_from_position(position)}
             LOGGER.debug(f'{ind.nt(1)}Searching for key {guide} in sole_dict'
                          f' {sole_dict}')
             name = sole_dict.get(guide)
             LOGGER.debug(f'{ind.nt(2)}name {name}.')
-            root_null = self._create_null(name, parent=parent, **kwargs)
-            offset_locator = self._create_locator(f'{name}_offset',
-                                               parent=root_null, **kwargs)
-            self.offset_locators.append(offset_locator)
-            LOGGER.debug(f'Updating null\'s {root_null} position from guide_jnt'
-                         f' {guide}...')
-            pm.xform(root_null, ws=True, ro=self.aim_vector)
 
-            parent = offset_locator
-            offset_locator.t.set(lock=True)
-            offset_locator.s.set(lock=True)
-            offset_locator.lodVisibility.set(False)
+            root_null, offset_loc = self._create_null_and_locator(
+                    f'{name}_offset', parent=parent, **kwargs)
+
+            sys_null, sys_loc = self._create_null_and_locator(
+                f'{name}_sys_offset', parent=sys_parent, **kwargs)
+
+            pos_null, pos_loc = self._create_null_and_locator(
+                    f'{name}_pos_offset', parent=pos_parent, **kwargs)
+
+            sys_loc.t.connect(offset_loc.t)
+            pm.pointConstraint(pos_loc, sys_loc, mo=True)
+
+            for loc in (offset_loc, sys_loc):
+                loc.t.set(lock=True)
+                loc.s.set(lock=True)
+                loc.lodVisibility.set(False)
+
             if name == self.SolePart.TIP:
-                self.sole_tip_offset_locator = offset_locator
+                self.sole_tip_offset_locator = offset_loc
             elif name == self.SolePart.HEEL:
-                self.sole_heel_offset_locator = offset_locator
-            self._assign_to_variable(name, offset_locator, root_null)
+                self.sole_heel_offset_locator = offset_loc
+            self._assign_to_variable(name, offset_loc, root_null)
+
+            parent = offset_loc
+            sys_parent = sys_loc
+            self.offset_locators.append(offset_loc)
+            self.pos_offset_locators.append(offset_loc)
 
     def _create_and_connect_set_range(self, name, old_range, new_range, attr):
         old_min, old_max = old_range
@@ -835,6 +862,8 @@ class SoleRigBuilder(IkRigBuilder):
         self._pre_build()
         self._init_builder()
         self._init_attributes()
+        self.system_grp = self._create_group(name='system',
+                                             parent=self.global_system_grp)
         self._create_sole_anims()
         self._parent_followers_ik_handles()
 

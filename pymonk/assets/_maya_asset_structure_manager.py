@@ -3,7 +3,6 @@ from collections import OrderedDict
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 
 from smks_core.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.exceptions import (MissingRootError, )
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.assets.asset import Asset
 
@@ -121,19 +120,3 @@ class _MayaAssetStructureManager(Asset):
                 child = self.add_child_limb(limb, child_limb_settings)
                 # method recursively runs itself
                 self.add_recursive_children_limbs(child_limb_dict, child)
-
-    def apply_preset(self, asset_structure_dict):
-        """
-        Apply an asset preset on self.root_limb_model
-        :param asset_structure_dict: asset structure model
-        :type asset_structure_dict: dict
-        :raises
-            MissingRootError: if self.root_pymel_limb is False
-        """
-        root = self
-        root_model = self.root.model
-        if not root_model:
-            raise MissingRootError('Cannot import an asset structure. Please '
-                                   'create an asset root first.')
-        root_asset_structure = asset_structure_dict.get(PymonkEnum.ROOT)
-        self.add_recursive_children_limbs(root_asset_structure, root)

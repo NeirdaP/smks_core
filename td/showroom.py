@@ -2,7 +2,8 @@ import pymel.core as pm
 from maya import mel
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.bounding_boxes import (get_node_dimensions, get_b_box,
-                                           get_bounding_box_center)
+                                           get_bounding_box_center,
+                                           get_items_bounding_box)
 from smks_core.maya.decorators import undoable
 
 
@@ -69,7 +70,8 @@ def set_cam_position(camera, item, margin_factor=1):
 
 
 def set_aim_position(aim, item):
-    center = get_bounding_box_center(item)
+    bbox = get_items_bounding_box([item, ], include_shapes=False)
+    center = get_bounding_box_center(bbox)
     LOGGER.info("pm.xform('{}', ws=True, t={}".format(aim, center))
     pm.xform(aim, ws=True, t=center)
 

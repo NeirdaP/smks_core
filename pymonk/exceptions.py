@@ -216,3 +216,6 @@ class ActorizeModeError(PymonkException):
 
 class UndeclaredPipeControllerError(PymonkException):
     pass
+
+
+class ExistingAssetStructureError(PymonkException): pass

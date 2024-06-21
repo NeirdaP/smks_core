@@ -8,7 +8,7 @@ from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
 from smks_core.pymonk.assets.asset_properties import AssetProperties
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
-from smks_core.pymonk.exceptions import NoMirrorLimbError, MissingRootError
+from smks_core.pymonk.exceptions import NoMirrorLimbError
 from smks_core.pymonk.limbs.settings import LimbSettingsManager
 
 
@@ -317,21 +317,23 @@ class AssetController(AssetProperties):
                 self.recursive_add_structure_children_limbs(
                     child_pymel_limb, child_limb_dict)
 
-    def apply_preset(self, asset_structure_dict):
-        """
-        Apply an asset preset on self.root_limb_model
-        :param asset_structure_dict: asset structure model
-        :type asset_structure_dict: dict
-        :raises
-            MissingRootError: if self.root_pymel_limb is False
-        """
-        if not self.root_limb_model:
-            raise MissingRootError('Cannot import an asset structure. Please '
-                                   'create an asset root first.')
-        root_asset_structure = asset_structure_dict.get('root')
-        self.recursive_add_structure_children_limbs(self.root_limb_model,
-                                                    root_asset_structure)
-
+    # def apply_preset(self, asset_structure_dict: dict):
+    #     """
+    #     DEPRECATED - please use MayaAsset.apply_preset method fron now on.
+    #     Apply an asset preset on self.root_limb_model
+    #     :param asset_structure_dict: asset structure model
+    #     :type asset_structure_dict: dict
+    #     :raises
+    #         MissingRootError: if self.root_pymel_limb is False
+    #     """
+    #     raise DeprecationWarning('DEPRECATED - please use '
+    #                            'MayaAsset.apply_preset method from now on.')
+    #     # if not self.root_limb_model:
+    #     #     raise MissingRootError('Cannot import an asset structure. Please '
+    #     #                            'create an asset root first.')
+    #     # root_asset_structure = asset_structure_dict.get('root')
+    #     # self.recursive_add_structure_children_limbs(self.root_limb_model,
+    #     #                                             root_asset_structure)
 
     def add_child_mirror_limb_from_pymel_limb(self, child_limb,
                                               parent_pymel_limb, mirror_side,
