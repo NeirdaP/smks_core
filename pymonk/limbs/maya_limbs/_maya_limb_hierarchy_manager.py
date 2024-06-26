@@ -2,6 +2,8 @@ import pymel.core as pm
 
 from smks_core.pymonk.limbs.maya_limbs._abstract_maya_limb import \
     _AbstractMayaLimb
+from smks_core.pymonk.limbs.maya_limbs.model.maya_limb_model import \
+    MayaLimbModel
 
 
 class _MayaLimbHierarchyManager(_AbstractMayaLimb):
@@ -22,10 +24,10 @@ class _MayaLimbHierarchyManager(_AbstractMayaLimb):
         return self._model
 
     @model.setter
-    def model(self, model):
-        assert isinstance(model, self._LIMB_MODEL_TYPE), (
-            f'Expected model of type {self._LIMB_MODEL_TYPE}, got: {model} of '
-            f'type {type(model)}.')
+    def model(self, model: MayaLimbModel):
+        # assert isinstance(model, self._LIMB_MODEL_TYPE), (
+        #     f'Expected model of type {self._LIMB_MODEL_TYPE}, got: {model} of '
+        #     f'type {type(model)}.')
         self._model = model
         self._init_from_model()
 

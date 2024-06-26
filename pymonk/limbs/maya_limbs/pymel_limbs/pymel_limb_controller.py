@@ -1,13 +1,13 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
-from smks_core.maya.pymel.get import (get_virtual_instance_from_name,
-                                      list_virtual_instances)
+from smks_core.maya.pymel.get import get_virtual_instance_from_name
 
 from smks_core.pymonk.limbs.maya_limbs.model.maya_limb_model import (
     MayaLimbModel)
 from smks_core.maya.xforms import (get_local_normalized_vector,
                                    get_distance_between_items)
+from smks_core.pymonk.limbs.maya_limbs.model.tools import list_limb_models
 from smks_core.python.math_tools import is_close
 from smks_core.pymonk.exceptions import NoGuidesError
 from smks_core.pymonk.exceptions import NotDeletedError
@@ -59,7 +59,9 @@ class PymelLimbController(object):
         """
         LOGGER.warning('DEPRECATED - please use '
                        'MayaLimbModelManager.get_limb_models() method instead')
-        return list_virtual_instances(MayaLimbModel)
+        # return list_virtual_instances(MayaLimbModel, node_type='joint',
+        #                               id_attr='pymel_limb')
+        return list_limb_models()
 
     @classmethod
     def get_pymel_limb_from_element(cls, element):

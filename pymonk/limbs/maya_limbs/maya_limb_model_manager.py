@@ -13,13 +13,13 @@ from smks_core.maya.joints import get_joint_radius
 
 from smks_core.maya.naming_conventions.naming_convention import (
     get_mirror_side_name, get_ordered_sides, )
-from smks_core.maya.pymel.get import (list_virtual_instances,
-                                      get_virtual_instance_from_name)
+from smks_core.maya.pymel.get import (get_virtual_instance_from_name)
 
 from smks_core.maya.naming_conventions.rigging_node_types import (
     RiggingNodeTypes)
 
 from smks_core.maya.xforms import get_world_matrix, set_world_matrix
+from smks_core.pymonk.limbs.maya_limbs.model.tools import list_limb_models
 
 from smks_core.python.time import measure_elapsed_time
 
@@ -65,9 +65,6 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         except RuntimeError as e:
             return False
 
-
-
-
     @staticmethod
     def sort_limbs(limbs: list) -> list:
         """
@@ -84,7 +81,10 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         List all existing instances of _LIMB_MODEL_TYPE in the scene.
         :return: list
         """
-        limb_models = list_virtual_instances(cls._LIMB_MODEL_TYPE)
+        # limb_models = list_virtual_instances(cls._LIMB_MODEL_TYPE,
+        #                                      node_type='joint',
+        #                                      id_attr='pymel_limb')
+        limb_models = list_limb_models()
         if ignore_referenced:
             return [_ for _ in limb_models if not cls.is_referenced(_)]
         return limb_models
@@ -477,9 +477,25 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
     #
     #     return list(limbs_of_type)
 
+    def matches_type(self, limb_type):
+        result = self.type == limb_type.lower()
+        return result
+
+    def matches_side(self, side):
+        result = side is None or self.side == side
+        return result
+
+    def matches_increment(self, increment):
+        result = increment is None or self.increment == increment
+        return result
+
+    def matches_namespace(self, namespace):
+        result = namespace is None or self.namespace == namespace
+        return result
+
     @measure_elapsed_time
     def filter_limbs(self, limb_type, side=None, increment=None,
-                          namespace=None):
+                     namespace=None):
         """
         Return a list of MayaLimb instances with the given limb_type
         :param limb_type: limb_type
@@ -496,12 +512,11 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         limbs_of_type = []
         all_limbs = map(self._LIMB_TYPE, self.get_limb_models())
         for limb in all_limbs:
-            if all([limb.type == limb_type,
-                    side is None or limb.side == side,
-                    increment is None or limb.increment == increment,
-                    namespace is None or limb.namespace == namespace]):
+            if all([limb.matches_type(limb_type),
+                    limb.matches_side(side),
+                    limb.matches_increment(increment),
+                    limb.matches_namespace(namespace)]):
                 limbs_of_type.append(limb)
-
         return limbs_of_type
 
     def get_mirror_limb(self, ignore_increment=False):

@@ -1,3 +1,6 @@
+from typing import Type
+
+from maya import cmds
 from pymel import core as pm
 
 from smks_core.logging import LOGGER
@@ -36,19 +39,22 @@ def get_virtual_instance_from_name(name, class_type):
 
 
 @measure_elapsed_time
-def list_virtual_instances(class_type, node_type='transform'):
+def list_virtual_instances(class_type: Type, id_attr: str,
+                           id_attr_type: str) -> list:
     """
-    List virtual instances, needs to be used with register_virtual_class
-    decorator
-    :param class_type: Class type to filter instances
-    :type class_type: type
-    :param node_type: Node type to filter instances (default is 'transform')
-    :type node_type: str
-    :return: List of virtual instances
-    :rtype: list
+    Args:
+        class_type: Class type to filter instances
+        id_attr: private attribute that is used to identity the VirtualClass
+        instances.
+        id_attr_type: attribute type (usually bool)
+
+    Returns:
+        list of matching pymel instances.
     """
-    return [item for item in pm.ls(type=node_type)
-            if isinstance(item, class_type)]
+    attributes = cmds.ls(f'*.{id_attr}', type=id_attr_type, recursive=True)
+    result = [attr.node() for attr in pm.ls(attributes)
+              if isinstance(attr.node(), class_type)]
+    return result
 
 
 def get_virtual_instance(instance_name, class_type):
@@ -66,30 +72,33 @@ def get_virtual_instance(instance_name, class_type):
     :rtype: class_type
     """
     pymel_transform = class_type(instance_name)
-    LOGGER.debug('pymel_transform: {}'.format(pymel_transform))
+    LOGGER.debug(f'pymel_transform: {pymel_transform}')
     return pymel_transform
 
 
-def get_existing_virtual_instance(name, class_type):
+def get_existing_virtual_instance(name: str, class_type: Type, id_attr: str,
+                                  id_attr_type: str):
     """
+    Args:
+        name:
+        class_type: registered pymel virtual instance class type
+        id_attr:
+        id_attr_type:
 
-    :param name:
-    :type name: str, unicode
-    :param class_type: registered pymel virtual instance class type
-    :type class_type: class_type
-    :return: existing pymel virtual instance of given class_type
-    :rtype: class_type
+    Returns:
+        existing pymel virtual instance of given class_type
+
     """
     if not name:
-        raise NameError('Expected a name, got: \'\''.format(name))
-    if not list_virtual_instances(class_type):
+        raise NameError(f'Expected a name, got: \'{name}\'')
+    if not list_virtual_instances(class_type, id_attr, id_attr_type):
         raise TypeError('No Instance in the scene.')
     if not pm.objExists(name):
-        raise NameError(
-            'No Item named {} could be found in the scene'.format(name))
+        raise NameError(f'No Item named {name} could be found in the scene')
     listed_instances = pm.ls(name, type=class_type)
     if len(listed_instances) > 1:
-        raise RuntimeError('More than one instance named {} could be found.')
+        raise RuntimeError(f'More than one instance named {name} could be '
+                           f'found.')
     return listed_instances[0]
 
 
@@ -124,7 +133,7 @@ def get_pymel_attribute(item, attribute_name):
     :return: Pymel Attribute instance
     :rtype: pm.Attribute
     """
-    return pm.Attribute('{}.{}'.format(str(item), str(attribute_name)))
+    return pm.PyNode(f'{item}.{attribute_name}')
 
 
 def check_pymel_types():

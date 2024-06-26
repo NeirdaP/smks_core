@@ -11,4 +11,5 @@ def list_model_locs():
     :return: All instances of ModelLoc in the scene.
     :rtype: list
     """
-    return list_virtual_instances(ModelLoc)
+    return list_virtual_instances(ModelLoc, id_attr='model_loc',
+                                  id_attr_type='bool')
