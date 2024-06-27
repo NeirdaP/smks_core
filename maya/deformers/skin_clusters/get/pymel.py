@@ -1,7 +1,9 @@
 from pymel import core as pm
-from pymel.core.nodetypes import Transform
+from pymel.core.nodetypes import Transform, SkinCluster
 
-from smks_core.logging import LOGGER, Indent
+from smks_core.exceptions import MultipleSkinClustersError
+from smks_core.logging import LOGGER, Indent, get_
+from smks_core.maya.deformers.skin_clusters.config import MirrorTuple
 from smks_core.maya.pymel.get import get_pymel_item
 from smks_core.maya.shapes import PM_DEFORMABLE_TYPES
 
@@ -99,8 +101,7 @@ def get_skin_cluster(item):
     amount = len(skin_clusters)
     if skin_clusters:
         if amount > 1:
-            raise IndexError('Expected only one single skin_cluster at most, '
-                             f'got {amount} ({skin_clusters}).')
+            raise MultipleSkinClustersError(skin_clusters)
         return skin_clusters[0]
     else:
         LOGGER.info(f'Found {amount} skinCluster deforming {item} shapes.')
@@ -126,42 +127,67 @@ def is_skin_cluster(deformer):
     return isinstance(deformer, pm.nt.SkinCluster)
 
 
-def _get_skin_cluster_config_dict(source_skin_cluster, indent=0):
-    ind = Indent(indent)
+def get_skin_cluster_config_dict(source_skin_cluster: SkinCluster,
+                                 mirror: MirrorTuple) -> dict:
     config_dict = {}
     parameters = ('influence', 'obeyMaxInfluences', 'maximumInfluences')
     for key in parameters:
-        LOGGER.debug(f"{ind.nt(3)}Getting the {key} parameter from "
-                     f"source_skinCluster...")
-        config_dict[key] = pm.skinCluster(
-            source_skin_cluster, **{'query': True, key: True})
+        LOGGER.debug(f"Getting the {key} parameter from source_skinCluster...")
+        kwargs = {'query': True, key: True}
+        config_dict[key] = pm.skinCluster(source_skin_cluster, **kwargs)
 
-    LOGGER.debug(f"{ind.nt(4)}source_dict ({len(config_dict)}): ")
+    LOGGER.debug(f"source_dict ({len(config_dict)}): ")
     # pprint.pprint(config_dict)
+
+    source_influences = config_dict.pop('influence')
+    if mirror:
+        source_influences = get_mirror_influences(source_influences, mirror)
+    config_dict['influence'] = source_influences
+
     return config_dict
 
 
-def _check_geo(geo, indent=0):
-    ind = Indent(indent)
-    if not pm.objExists(geo):
-        raise RuntimeError(f"{ind.nt()}geo '{geo}' doesn't exist")
-    LOGGER.debug(f'{ind.nt(1)}source_geo: {geo}')
+def _get_mirror_influence(influence: Transform,
+                          mirror: MirrorTuple) -> Transform:
+    """
+    Look for a mirror influence using the search and replace attributes of
+    the mirror namedTuple.
+    Args:
+        influence: influence to look a mirror influence for.
+        mirror: namedTuple with search and replace attributes.
+
+    Returns:
+        mirror_influence if any exists, or influence.
+
+    """
+    influence_parts = influence.split('_')
+    for p, part in enumerate(influence_parts):
+        if part == mirror.search:
+            influence_parts[p] = part.replace(mirror.search, mirror.replace)
+    mirror_influence = '_'.join(influence_parts)
+
+    if not pm.objExists(mirror_influence):
+        LOGGER.debug(f'Unable to find a mirror influence from: {influence} '
+                     f'with search and replace settings: {mirror.search}, '
+                     f'{mirror.replace}.')
+        return influence
+    return pm.PyNode(mirror_influence)
 
 
-def _get_mirror_influences(source_influences, search, replace, indent=0):
-    ind = Indent(indent)
-    mirror_influences = list(source_influences)
-    for i, influence in enumerate(source_influences):
-        influence_parts = influence.split('_')
-        for p, part in enumerate(influence_parts):
-            if part == search:
-                influence_parts[p] = part.replace(search, replace)
-        mirror_influence = '_'.join(influence_parts)
+def get_mirror_influences(source_influences: list,
+                          mirror: MirrorTuple) -> list:
+    """
+    Args:
+        source_influences:
+        mirror: search and replace namedTuple
 
-        if pm.objExists(mirror_influence):
-            LOGGER.debug(f'{ind.nt(5)}Found matching mirror influence '
-                         f'that exists: {mirror_influence}')
-            mirror_influences[i] = mirror_influence
-    LOGGER.debug(f"{ind.nt(4)}source_influences (after mirror) "
-                 f"({len(source_influences)}): ")
-    return mirror_influences
+    Returns:
+        list of influences similar to source_influences with replaced
+        mirror_influences when any exists.
+    """
+    return [_get_mirror_influence(_, mirror) for _ in source_influences]
+
+
+def _get_max_influences(skin_cluster: SkinCluster) -> int:
+    return pm.skinCluster(skin_cluster, query=True,
+                                    maximumInfluences=True)

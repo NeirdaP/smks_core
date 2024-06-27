@@ -3,6 +3,8 @@ from pymel import core as pm
 from pymel.core.nodetypes import SkinCluster
 
 from smks_core.logging import LOGGER
+from smks_core.maya.deformers.skin_clusters.get.pymel import \
+    _get_max_influences
 from smks_core.maya.pymel.get import get_pymel_item
 from smks_core.python.time import measure_elapsed_time
 
@@ -116,3 +118,48 @@ def set_skin_weights_on_curve_by_distance(nurbs_curve, joint_list,
         print(f'weights: {weights}')
         pm.skinPercent('skinCluster1', nurbs_curve.cv[i],
                        transformValue=weights)
+
+
+def _set_max_influences(skin_cluster: SkinCluster, max_influences):
+    LOGGER.debug(f"Setting {skin_cluster} max influences to: {max_influences}")
+    pm.skinCluster(skin_cluster, edit=True,
+                   maximumInfluences=max_influences)
+
+
+def _update_max_influence(skin_cluster: SkinCluster,
+                          target_max_influences: list):
+    """
+    Update skin_cluster's max influences if needed.
+    Args:
+        skin_cluster:
+        target_max_influences:
+
+    Returns:
+
+    """
+    max_influences = _get_max_influences(skin_cluster)
+    if target_max_influences > max_influences:
+        _set_max_influences(skin_cluster, target_max_influences)
+
+
+def _update_max_influences_from_config_dict(skin_cluster: SkinCluster,
+                                            config_dict: dict):
+    """
+    Get the obeyMaxInfluences and maximumInfluences from config dict,
+    and update skin_cluster accordingly.
+    Args:
+        skin_cluster:
+        config_dict:
+    """
+    obey_max_influences = config_dict.get('obeyMaxInfluences', False)
+    if obey_max_influences:
+        target_max_influences = config_dict.get('maximumInfluences', 0)
+        _update_max_influence(skin_cluster, target_max_influences)
+
+
+def _add_missing_influences(skin_cluster, required_influences):
+    current_influences = pm.skinCluster(skin_cluster, q=True, inf=True)
+    for required_influence in required_influences:
+        if required_influence not in current_influences:
+            pm.skinCluster(skin_cluster, edit=True, lockWeights=True,
+                           weight=0, addInfluence=required_influence)

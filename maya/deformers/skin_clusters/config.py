@@ -1,3 +1,5 @@
+from collections import namedtuple
+
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.maya.pymel.get import get_pm_types
 from smks_core.maya.shapes import DEFORMABLE_TYPES
@@ -21,6 +23,9 @@ class InfluenceAssociation:
     LABEL = "label"
     NAME = "name"
     ONE_TO_ONE = "oneToOne"
+
+
+MirrorTuple = namedtuple('Mirror', ['search', 'replace'])
 
 
 INFLUENCE_ASSOCIATIONS = (None,

@@ -1,91 +1,133 @@
+from collections import namedtuple
+
 from pymel import core as pm
 from pymel.core import Attribute
-from pymel.core.nodetypes import SkinCluster, Shape
+from pymel.core.nodetypes import SkinCluster, Shape, Transform
 
 from smks_core.exceptions import (MissingInfluencesError,
-                                  MissingInfluenceError,
                                   NoInMeshConnectionError,
-                                  TooManyInMeshConnectionsError)
-from smks_core.logging import Indent, LOGGER
+                                  TooManyInMeshConnectionsError, NoShapeError,
+                                  NoIntermediateShapeError)
+
+from smks_core.logging import LOGGER
+
 from smks_core.maya.pymel.get import get_pymel_item
 from smks_core.maya.shapes import get_pymel_deformable
 
 
-def create_skin_cluster(item, joints, name='', ignore_missing=False, indent=0,
-                        extra_part='', **kwargs):
+def _can_be_deformed(item) -> bool:
     """
-    Create a new skinCluster node with given joints as influences.
-    :param item: transform of a deformable shaped item (Mesh, NurbsCurve,
-    Lattice, etc...).
-    :type item: pm.nt.Transform
-    :param joints: influences for the new skinCluster
-    :type joints: list, tuple
-    :param name: name of the new skinCluster node. If empty, an automatic
-    name will be defined from item's name.
-    :type name: str
-    :param ignore_missing: False to raise an error when an influence is
-    missing, True, to create the skinCluster without missing_influences (may
-    cause inaccurate result).
-    :type ignore_missing: bool
-    :param indent: logging indent level
-    :type indent: int
-    :param kwargs: optional keyword arguments.
-    :type kwargs: dict
-    :return: new skinCluster node.
-    :rtype: pm.SkinCluster
-    :raises:
-        MissingInfluenceError: if some of the given joints names do not exist
-        or are not unique.
+    Verify that given item has valid shapes to be deformed.
+    Args:
+        item: item to be checked.
+
+    Returns:
+        True if all requirements are met.
+
+    Raises:
+        NoShapeError: if item does not have any shape.
+        NoIntermediateShapeError: if item does not have any noIntermediate
+        shape.
     """
-    ind = Indent(indent)
-    item = get_pymel_item(item)
     shapes = pm.listRelatives(item, s=True)
+    if not shapes:
+        raise NoShapeError(f'Expected at least one shape for {item}, got: '
+                           f'{shapes}.')
+
     no_intermediate_shapes = pm.listRelatives(item, s=True, ni=True)
-    assert no_intermediate_shapes, (f'Expected no intermediate shapes for '
-                                    f'{item}, got: {no_intermediate_shapes}')
+    if not no_intermediate_shapes:
+        raise NoIntermediateShapeError(f'Expected no intermediate shapes for '
+                                       f'{item}, got: '
+                                       f'{no_intermediate_shapes}.')
+    return True
 
-    # LOGGER.info(f"{ind.nt()}Creating skinCluster...")
-    # LOGGER.info(f'{ind.nt(1)}source_influences: {joints}')
-    # LOGGER.info(f'{ind.nt(1)}destination_geo: {item}')
 
-    skin_influences = []
-    ignored_influences = []
-    missing_influences = []
-    for jnt in joints:
+Influences = namedtuple('Influences',
+                             ['valid', 'missing', 'ignored'])
+
+
+def _get_valid_influences(influences,
+                          ignore_missing: bool=False) -> Influences:
+    """
+
+    Args:
+        influences:
+        ignore_missing:
+
+    Returns:
+
+    """
+    valid = []
+    ignored = []
+    missing = []
+    for influence in influences:
         try:
-            skin_influences.append(get_pymel_item(jnt))
+            valid.append(get_pymel_item(influence))
         except pm.MayaNodeError as e:
             if ignore_missing:
                 LOGGER.warning(str(e))
-                ignored_influences.append(jnt)
+                ignored.append(influence)
             else:
                 LOGGER.error(str(e))
-                missing_influences.append(jnt)
-    if missing_influences:
-        # LOGGER.error('missing influences:')
-        # for influence in missing_influences:
-        #     LOGGER.error(f'    - {influence}')
-        raise MissingInfluencesError(missing_influences)
+                missing.append(influence)
+    if missing:
+        raise MissingInfluencesError(missing)
 
-    if not name:
-        name = f'{item.nodeName()}{extra_part}_skinCluster'
+    return Influences(valid, missing, ignored)
+
+
+def _get_skin_cluster_name(item: Transform, extra_part: str = '') -> str:
+    return f'{item.nodeName()}{extra_part}_skinCluster'
+
+
+def create_skin_cluster(item: Transform,
+                        joints: list,
+                        name: str=None,
+                        ignore_missing: bool=False,
+                        extra_part: str='',
+                        **kwargs) -> SkinCluster:
+    """
+    Create a new skinCluster node with given joints as influences.
+    Args:
+        item: transform of a deformable shaped item (Mesh, NurbsCurve,
+        Lattice, etc...).
+        joints: influences for the new skinCluster
+        name: optional name of the new skinCluster node. If empty,
+        an automatic name will be defined from item's name.
+        ignore_missing: False to raise an error when an influence is
+        missing, True, to create the skinCluster without missing_influences
+        (may cause inaccurate result).
+        extra_part: optional name extra_part.
+        **kwargs: optional keyword arguments to be passed down to the
+        skinCluster command.
+
+    Returns:
+        newly created skinCluster node.
+
+    Raises:
+        MissingInfluenceError: if some of the given joints names do not exist
+        or are not unique.
+    """
+    item = get_pymel_item(item)
+
+    _can_be_deformed(item)
+
+    influences = _get_valid_influences(joints, ignore_missing=ignore_missing)
+
+    name = name if name else _get_skin_cluster_name(item, extra_part)
 
     pm.select(clear=True)
-    # LOGGER.debug(f'skin_influences: {skin_influences}')
-    if not skin_influences:
-        raise MissingInfluenceError(f'Expected at least 1 joint to create a '
-                                    f'new skinCluster \'{name}\', got '
-                                    f'{joints}.')
+    if not influences.valid:
+        raise MissingInfluencesError(influences.missing)
 
-    # LOGGER.info(f"pm.skinCluster('{skin_influences}', '{item}', tsb=True, "
-    #             f"name='{name}', removeUnusedInfluence=False, **{kwargs})")
-    skin_cluster = pm.skinCluster(skin_influences, item, tsb=True, name=name,
+    skin_cluster = pm.skinCluster(influences.valid, item, tsb=True, name=name,
                                   removeUnusedInfluence=False, **kwargs)
-    check_skin_cluster_influences(skin_cluster, skin_influences)
 
-    # LOGGER.debug(f'Created skinCluster node: {skin_cluster}')
-    if ignored_influences:
-        LOGGER.warning(f'{len(ignored_influences)}/{len(joints)} missing '
+    # TODO - Remove later
+    check_skin_cluster_influences(skin_cluster, influences.valid)
+
+    if influences.ignored:
+        LOGGER.warning(f'{len(influences.ignored)}/{len(joints)} missing '
                        f'influences have been ignored when creating '
                        f'{skin_cluster}.')
     return skin_cluster

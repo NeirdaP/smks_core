@@ -1,29 +1,31 @@
 import os
 
 from pymel import core as pm
-from pymel.core.nodetypes import Transform
+from pymel.core.nodetypes import Transform, SkinCluster
 
 from smks_core.exceptions import (HistoryError, MissingInfluencesError,
-                                  DeprecatedDeformerDataError)
+                                  DeprecatedDeformerDataError,
+                                  NoSkinClusterError)
 from smks_core.file.exceptions import FileExtensionError
 
-from smks_core.logging import Indent, LOGGER, BALISE, SPACE
+from smks_core.logging import LOGGER, SPACE, get_
 
 from smks_core.maya.decorators import undoable
 from smks_core.maya.deformers.get import get_deformers_weights
 
 from smks_core.maya.deformers.skin_clusters.config import (SurfaceAssociation,
-                                                           InfluenceAssociation)
+                                                           InfluenceAssociation,
+                                                           MirrorTuple)
 from smks_core.maya.deformers.skin_clusters.create import (
     create_skin_cluster, create_extra_skin_cluster,
     check_skin_cluster_influences)
 
-from smks_core.maya.deformers.skin_clusters.get.pymel import get_skin_clusters
+from smks_core.maya.deformers.skin_clusters.get.pymel import (
+    get_skin_clusters)
 from smks_core.maya.deformers.skin_clusters.data.get import (
     get_skin_influences_from_xml)
 from smks_core.maya.deformers.skin_clusters.get.pymel import (
-    get_skin_cluster, get_existing_skin_cluster, _get_skin_cluster_config_dict,
-    _check_geo, _get_mirror_influences)
+    get_skin_cluster, get_existing_skin_cluster, get_skin_cluster_config_dict)
 from smks_core.maya.deformers.skin_clusters.set.api import (
     set_skin_cluster_weights)
 from smks_core.maya.deformers.skin_clusters.set.cmds import (
@@ -32,7 +34,8 @@ from smks_core.maya.deformers.skin_clusters.get.cmds import (
     get_skin_clusters_from_selection)
 
 from smks_core.maya.deformers.skin_clusters.set.pymel import (
-    add_influences_to_skin_cluster, normalize_weights)
+    add_influences_to_skin_cluster, normalize_weights,
+    _update_max_influences_from_config_dict, _add_missing_influences)
 
 from smks_core.maya.deformers.weights_data import (
     get_deformers_weights_data_from_json_file, DeformerData)
@@ -51,7 +54,7 @@ from smks_core.python.json_tools import write_json_file
 
 def _import_skin_weights_from_xml_file(item, file_path, ignore_missing=False):
     """
-    Function that imports skin data from an xml file onto given item.
+    Function that imports skin data from a xml file onto given item.
     WARNING: Only supports a single skinCluster. For several skin clusters,
     please use the _import_skin_weights_from_json_file function.
     """
@@ -65,18 +68,70 @@ def _import_skin_weights_from_xml_file(item, file_path, ignore_missing=False):
     return result
 
 
+def _get_dest_skin_cluster(destination_geo: Transform, config_dict: dict, ):
+    skin_cluster = get_skin_cluster(destination_geo)
+    if skin_cluster:
+        _add_missing_influences(skin_cluster, config_dict['influence'])
+        _update_max_influences_from_config_dict(skin_cluster, config_dict)
+        return skin_cluster
+    else:
+        return create_skin_cluster(destination_geo, **config_dict)
+
+
+class CopySkinWeightsArg:
+    """
+    copySkinWeights command arguments enum
+    """
+    SOURCE_SKIN = 'sourceSkin'
+    DESTINATION_SKIN = 'destinationSkin'
+    SURFACE_ASSOCIATION = 'surfaceAssociation'
+    INFLUENCE_ASSOCIATION = 'influenceAssociation'
+    NO_MIRROR = 'noMirror'
+    MIRROR_INVERSE = 'mirrorInverse'
+    MIRROR_MODE = 'mirrorMode'
+
+
+def _get_copy_weights_kwargs(source_skin_cluster: SkinCluster,
+                             dest_skin_cluster: SkinCluster,
+                             surface_association: SurfaceAssociation,
+                             influence_association: tuple,
+                             mirror: MirrorTuple,
+                             component_selection) -> dict:
+    kwargs = {
+        CopySkinWeightsArg.SOURCE_SKIN          : source_skin_cluster,
+        CopySkinWeightsArg.SURFACE_ASSOCIATION  : surface_association,
+        CopySkinWeightsArg.INFLUENCE_ASSOCIATION: influence_association,
+        CopySkinWeightsArg.NO_MIRROR            : True}
+    if mirror:
+        kwargs[CopySkinWeightsArg.NO_MIRROR] = False
+        if mirror.search == 'l' and mirror.replace == 'r':
+            kwargs[CopySkinWeightsArg.MIRROR_INVERSE] = True
+        elif mirror.search == 'r' and mirror.replace == 'l':
+            kwargs[CopySkinWeightsArg.MIRROR_INVERSE] = False
+        else:
+            raise RuntimeError(f'Expected l, r or r, l mirror tuple, got: '
+                               f'{mirror}.')
+        kwargs[CopySkinWeightsArg.MIRROR_MODE] = 'YZ'
+        kwargs[
+            CopySkinWeightsArg.DESTINATION_SKIN] = dest_skin_cluster
+    else:
+        if not component_selection:
+            kwargs[CopySkinWeightsArg.DESTINATION_SKIN] = dest_skin_cluster
+    return kwargs
+
+
 @undoable
 def copy_skin(
-        source_geo, destination_geo, component_selection: list=None,
-        mirror: list=None,
+        source_skin_cluster: SkinCluster, dest_skin_cluster: SkinCluster,
+        component_selection: list=None, mirror: MirrorTuple=None,
         surface_association: SurfaceAssociation=SurfaceAssociation.CLOSEST_POINT,
         influence_association: tuple=(InfluenceAssociation.LABEL,
                                       InfluenceAssociation.ONE_TO_ONE)):
     """
     Copy Skin form source geometry to destination geometry.
     Args:
-        source_geo: Skinned geometry
-        destination_geo: Geometry to copy skin weights onto
+        source_skin_cluster: Source skinCluster node.
+        dest_skin_cluster: Destination skinCluster node.
         component_selection: optional destination geometry components to
         copy skin weights onto.
         mirror: Tuple or List of (search, replace) strings
@@ -91,129 +146,32 @@ def copy_skin(
         "closestJoint", "closestBone", "label", "name", "oneToOne". The
         default is closestJoint.
     """
-    ind = Indent(0)
-    LOGGER.info(BALISE)
     LOGGER.info('Copying skin...')
-
-    _check_geo(source_geo)
-    _check_geo(destination_geo)
-
-    source_skin_cluster = get_skin_cluster(source_geo)
-    if source_skin_cluster is None:
-        raise RuntimeError(f"Expected skinCluster deforming source_geo "
-                           f"{source_geo}, got: {source_skin_cluster}.")
-
-    config_dict = _get_skin_cluster_config_dict(source_skin_cluster)
-    source_influences = config_dict.pop('influence')
-    if mirror:
-        search, replace = mirror
-        source_influences = _get_mirror_influences(source_influences, search,
-                                                   replace)
-
-    # Getting destination_skinCluster -------------------------------------
-    LOGGER.debug(f"{ind.nt(1)}Getting destination_skinClusters from "
-                 f"destination_geo...")
-    dest_skin_cluster = get_skin_cluster(destination_geo)
-    if not dest_skin_cluster:
-        LOGGER.debug(f"{ind.nt(2)}No skinCluster found on destination_geo. "
-                     f"Creating a new one...")
-        dest_skin_cluster = create_skin_cluster(destination_geo,
-                                                source_influences,
-                                                **config_dict)
-    LOGGER.debug(f"{ind.nt(4)}dest_skin_cluster: '{dest_skin_cluster}'...")
-
-    if not dest_skin_cluster:
-        raise RuntimeError(f"No skinCluster could be created in destination_geo"
-                           f" {destination_geo}.")
-    # ---------------------------------------------------------------------
-
-    LOGGER.debug(f"{ind.nt(3)}Checking the amount of influences on each "
-                 f"skinCluster ...")
-    LOGGER.debug(f"{ind.nt(3)}destination_skinCluster: '{dest_skin_cluster}'"
-                 f"...")
-    destination_influences = pm.skinCluster(dest_skin_cluster, q=True, inf=True)
-    LOGGER.debug(f"{ind.nt(4)}destination_influences "
-                 f"({len(destination_influences)}): ")
-    for destination_influence in destination_influences:
-        LOGGER.debug(f'{ind.nt(5)}{destination_influence}')
-    # -----------------------------------------------------------------
-
-    # Getting destination influences -------------------------------
-    for source_influence in source_influences:
-        if source_influence not in destination_influences:
-            LOGGER.debug(f"{ind.nt(5)}Adding missing influence "
-                         f"{source_influence} to skinCluster "
-                         f"{dest_skin_cluster}...")
-            pm.skinCluster(dest_skin_cluster, edit=True, lockWeights=True,
-                           weight=0, addInfluence=source_influence)
-    # -----------------------------------------------------------------
-
-    # Getting destination maximumInfluences ---------------------------
-    LOGGER.debug(f"{ind.nt(3)}Getting the maximumInfluences parameter from "
-                 "destination_skinCluster...")
-    dest_max_influences = pm.skinCluster(dest_skin_cluster, query=True,
-                                         maximumInfluences=True)
-    LOGGER.debug(f"{ind.nt(4)}dest_max_influences: {dest_max_influences}")
-
-    # Updating max influences if needed -------------------------------
-    if config_dict.get('obeyMaxInfluences', False):
-        source_max_influences = config_dict.get('maximumInfluences', 0)
-        if source_max_influences > dest_max_influences:
-            LOGGER.debug(f"{ind.nt(4)}source_max_influences: "
-                         f"{source_max_influences}")
-            pm.skinCluster(dest_skin_cluster, edit=True,
-                           maximumInfluences=source_max_influences)
-    # -----------------------------------------------------------------
+    LOGGER.info(f'From: {source_skin_cluster}')
+    LOGGER.info(f'To: {dest_skin_cluster}')
 
     # Copying skinWeights from source to destination skinCluster ------
-    LOGGER.debug(f"{ind.nt(3)}Updating destination_skinCluster "
+    LOGGER.debug(f"{get_(3)}Updating destination_skinCluster "
                  f"({dest_skin_cluster}) weights from source_skinCluster "
                  f"({source_skin_cluster})...")
-    copy_weights_dict = {'surfaceAssociation': surface_association,
-                         'influenceAssociation': influence_association,
-                         'noMirror': True}
-    if mirror:
-        copy_weights_dict['noMirror'] = False
-        if mirror == ('l', 'r'):
-            copy_weights_dict['mirrorInverse'] = True
-        elif mirror == ('r', 'l'):
-            copy_weights_dict['mirrorInverse'] = False
-        else:
-            raise RuntimeError(f'Expected l, r or r, l mirror tuple, got: '
-                               f'{mirror}.')
-        LOGGER.info('Copying skinWeights in mirror mode...')
-        LOGGER.info(f'source_skin_cluster: {source_skin_cluster}')
-        LOGGER.info(f'dest_skin_cluster: {dest_skin_cluster}')
-        LOGGER.info(f'copy_weights_dict: {copy_weights_dict}')
-        pm.copySkinWeights(ss=source_skin_cluster, ds=dest_skin_cluster,
-                           mirrorMode='YZ', **copy_weights_dict)
-    else:
-        if component_selection:
-            current_selection = pm.ls(sl=True)
-            LOGGER.debug(f"{ind.nt(3)}Selecting source_geo ({source_geo}) and "
-                         f"component_selection ({component_selection})...")
-            pm.select(source_geo, component_selection, replace=True)
-            LOGGER.debug(f"{ind.nt(3)}Copying skin weights from selection "
-                         f"{pm.ls(sl=True)}...")
-            LOGGER.debug('Copying skinWeights...')
-            LOGGER.info(f'selection: {pm.ls(sl=True)}')
-            LOGGER.info(f'source_skin_cluster: {source_skin_cluster}')
-            LOGGER.info(f'dest_skin_cluster: {dest_skin_cluster}')
-            LOGGER.info(f'copy_weights_dict: {copy_weights_dict}')
-            pm.copySkinWeights(sourceSkin=source_skin_cluster,
-                               # destinationSkin=dest_skin_cluster,
-                               **copy_weights_dict)
-            pm.select(current_selection, replace=True)
-        else:
-            LOGGER.debug(f"{ind.nt(3)}Copying skin weights from "
-                         f"source_skinCluster ({source_skin_cluster}) to "
-                         f"destination_skinCluster ({dest_skin_cluster})")
-            LOGGER.info(f'source_skin_cluster: {source_skin_cluster}')
-            LOGGER.info(f'dest_skin_cluster: {dest_skin_cluster}')
-            LOGGER.info(f'copy_weights_dict: {copy_weights_dict}')
-            pm.copySkinWeights(sourceSkin=source_skin_cluster,
-                               destinationSkin=dest_skin_cluster,
-                               **copy_weights_dict)
+
+    kwargs = _get_copy_weights_kwargs(source_skin_cluster,
+                                      dest_skin_cluster,
+                                      surface_association,
+                                      influence_association,
+                                      mirror,
+                                      component_selection)
+
+    current_selection = None
+    if component_selection:
+        current_selection = pm.ls(sl=True)
+        pm.select(source_geo, component_selection, replace=True)
+
+    pm.copySkinWeights(**kwargs)
+
+    if current_selection:
+        pm.select(current_selection, replace=True)
+
 
 
 @undoable
@@ -242,6 +200,37 @@ def copy_skin_vertices(source_geo, destination_items):
 
     for geo, components in destination_geos.items():
         copy_skin(source_geo, geo, component_selection=components)
+
+
+def remove_unused_influences(skin_cluster, target_influences: list):
+    """
+    removeUnusedInfluences from given skin_cluster.
+    The MEL version runs slowly, over every influence one at a time.
+    Args:
+        skin_cluster:
+        target_influences: target_influences (optional) allows to look for
+        unused influences only in this list instead of all the skin
+        cluster's influence
+
+    Returns: list of removed influences
+    """
+    all_influences = pm.skinCluster(skin_cluster, q=True, inf=True)
+    weighted_influences = pm.skinCluster(skin_cluster, q=True, wi=True)
+    unused_influences = [
+        inf for inf in all_influences if inf not in weighted_influences]
+    if target_influences:
+        unused_influences = [inf for inf in all_influences
+                             if all([inf in target_influences,
+                                    inf not in weighted_influences])]
+    LOGGER.info('{}/{} influences appear to be unused.'.format(
+        len(unused_influences), len(all_influences)))
+    LOGGER.info('unused_influences')
+    for influence in unused_influences:
+        LOGGER.info('{}- {}'.format(SPACE, influence))
+    pm.skinCluster(skin_cluster, e=True, removeInfluence=unused_influences)
+    LOGGER.info('Removed {} unused influences.'.format(
+        len(unused_influences)))
+    return unused_influences
 
 
 def optimize_skin_cluster_weights_export_data(skin_cluster):
@@ -420,8 +409,6 @@ def get_initialized_skin_cluster(skin_cluster_data: DeformerData, item, i):
                            f'skin_cluster_data: {skin_cluster_data}, on item: '
                            f'{item}.')
 
-
-
     return skin_cluster
 
 
@@ -479,37 +466,6 @@ def export_skin_through_deformer_weights_command(item, file_path,
                                      # format=ext,
                                      path=dirname)
     return export_path
-
-
-def remove_unused_influences(skin_cluster, target_influences: list):
-    """
-    removeUnusedInfluences from given skin_cluster.
-    The MEL version runs slowly, over every influence one at a time.
-    Args:
-        skin_cluster:
-        target_influences: target_influences (optional) allows to look for
-        unused influences only in this list instead of all the skin
-        cluster's influence
-
-    Returns: list of removed influences
-    """
-    all_influences = pm.skinCluster(skin_cluster, q=True, inf=True)
-    weighted_influences = pm.skinCluster(skin_cluster, q=True, wi=True)
-    unused_influences = [
-        inf for inf in all_influences if inf not in weighted_influences]
-    if target_influences:
-        unused_influences = [inf for inf in all_influences
-                             if all([inf in target_influences,
-                                    inf not in weighted_influences])]
-    LOGGER.info('{}/{} influences appear to be unused.'.format(
-        len(unused_influences), len(all_influences)))
-    LOGGER.info('unused_influences')
-    for influence in unused_influences:
-        LOGGER.info('{}- {}'.format(SPACE, influence))
-    pm.skinCluster(skin_cluster, e=True, removeInfluence=unused_influences)
-    LOGGER.info('Removed {} unused influences.'.format(
-        len(unused_influences)))
-    return unused_influences
 
 
 def reset_skin_cluster_from_selection():
