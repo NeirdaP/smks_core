@@ -8,7 +8,7 @@ from smks_core.maya.animation import get_selected_time_range
 from smks_core.maya.display import display_hud_message, focus
 from smks_core.maya.dialogs import file_dialog
 
-from smks_core.exceptions import SelectionError
+from smks_core.exceptions import SelectionError, NoSelectedDeformableError
 
 from smks_core.maya.selection import (get_selected_curves,
                                       get_selected_deformers,
@@ -126,6 +126,14 @@ class MayaSceneController(object):
     @property
     def selected_deformables(self):
         return get_selected_deformables(ordered_selection=self.ordered)
+
+    @property
+    def selected_deformable(self):
+        try:
+            return self.selected_deformables[0]
+        except IndexError as e:
+            raise NoSelectedDeformableError('Expected deformable item got: '
+                                            f'{self.selected_items}.')
 
     @staticmethod
     def select_items(items):

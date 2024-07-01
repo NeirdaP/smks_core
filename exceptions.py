@@ -54,6 +54,8 @@ class SnapTargetError(SupaException):
 class SelectionError(SupaException): pass
 
 
+class NoSelectedDeformableError(SupaException): pass
+
 #  __             __   ___  __
 # /__` |__|  /\  |__) |__  /__`
 # .__/ |  | /~~\ |    |___ .__/
