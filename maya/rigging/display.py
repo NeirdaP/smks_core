@@ -10,7 +10,7 @@ from smks_core.maya.display import MayaColorNames, set_color
 
 from smks_core.maya.naming_conventions.naming_convention import SupaSides
 from smks_core.maya.rigging.naming import get_item_side
-from smks_core.maya.sides import SIDES
+from smks_core.maya.constants import SIDES
 
 
 class AnimTypes:

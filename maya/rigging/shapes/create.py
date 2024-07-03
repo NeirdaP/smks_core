@@ -3,14 +3,14 @@ from pymel import core as pm
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.decorators import undoable
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.maya.rigging.config import (DEFAULT_AIM_AXIS,
-                                           DEFAULT_CONTROLLER,
-                                           DEFAULT_TRANSFORM_TYPE)
+from smks_core.maya.rigging.constants import (DEFAULT_AIM_AXIS,
+                                              DEFAULT_TRANSFORM_TYPE,
+                                              DEFAULT_CONTROLLER)
 from smks_core.maya.rigging.create.animation_controllers import (
     create_preset_curve)
 from smks_core.maya.rigging.create_multi import get_core_name_for_i_in_list
 from smks_core.maya.shapes import delete_items_shapes
-from smks_core.maya.xforms import IDENTITY, DEFAULT_SCALE
+from smks_core.maya.xforms.constants import IDENTITY, DEFAULT_SCALE
 
 
 @undoable

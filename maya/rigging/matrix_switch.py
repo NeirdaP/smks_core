@@ -6,7 +6,7 @@ from smks_core.maya.attributes.add import add_attr, add_separator
 
 from smks_core.maya.decorators import undoable_break
 
-from smks_core.maya.xforms import create_matrix_nodes
+from smks_core.maya.xforms.pymel import create_matrix_nodes
 
 
 def get_nice_names_from_exceptions(leader_items, exceptions):

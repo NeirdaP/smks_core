@@ -6,7 +6,7 @@ from smks_core.pymonk.builders.rig_builders.ik_rig_builder import (
     IkRigBuilder)
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
-from smks_core.maya.constraint import get_weight_alias_list
+from smks_core.maya.constraints.get.pymel import get_weight_alias_list
 
 
 class AutoAimIkChainPostRigBuilder(IkRigBuilder):

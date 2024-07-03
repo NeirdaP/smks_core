@@ -7,12 +7,13 @@ from smks_core.logging import LOGGER
 from smks_core.maya.pymel.get import get_pymel_item
 from smks_core.maya.rigging.create.config import DefaultNames
 from smks_core.maya.shapes import SHAPE_TYPES
-from smks_core.maya.xforms import IDENTITY
-from smks_core.maya.xforms import TRANSFORM_TYPES, PM_TRANSFORM_TYPES
+from smks_core.maya.xforms.constants import IDENTITY
+from smks_core.maya.xforms.cmds import TRANSFORM_TYPES
+from smks_core.maya.xforms.pymel import PM_TRANSFORM_TYPES
 
-from smks_core.maya.rigging.config import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
-                                           DEFAULT_TRANSFORM_TYPE,
-                                           DEFAULT_CONTROLLER)
+from smks_core.maya.rigging.constants import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
+                                              DEFAULT_TRANSFORM_TYPE,
+                                              DEFAULT_CONTROLLER)
 from smks_core.maya.rigging.create.shape import create_shape
 
 

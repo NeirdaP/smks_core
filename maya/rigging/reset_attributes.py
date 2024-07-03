@@ -16,8 +16,8 @@ from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.animation import ANIM_CURVE_TYPES
 from smks_core.maya.pymel.get import get_pymel_item
 
-from smks_core.maya.rigging.config import (PM_NON_RESETABLE_ATTRIBUTE_TYPES,
-                                           NON_RESETABLE_ATTRIBUTE_TYPES)
+from smks_core.maya.rigging.constants import (NON_RESETABLE_ATTRIBUTE_TYPES,
+                                              PM_NON_RESETABLE_ATTRIBUTE_TYPES)
 from smks_core.maya.rigging.connections import get_incoming_connections
 from smks_core.maya.rigging.naming import get_reset_attr_name
 

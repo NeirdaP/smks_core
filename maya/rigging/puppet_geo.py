@@ -9,8 +9,6 @@ from smks_core.maya.decorators import undoable
 
 from smks_core.maya.deformers.skin_clusters.get.pymel import get_skin_cluster
 
-from smks_core.maya.xforms import matrix_constraint
-
 
 def get_influence_dict(skinned_geo):
     skin_clusters = get_skin_cluster(skinned_geo)

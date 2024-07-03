@@ -1,6 +1,6 @@
 import pymel.core as pm
 
-from smks_core.maya.constraint import remove_constraints
+from smks_core.maya.constraints.tools.cmds import remove_constraints
 
 
 def run():

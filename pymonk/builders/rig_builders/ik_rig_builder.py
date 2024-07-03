@@ -6,7 +6,7 @@ from smks_core.logging import LOGGER, Indent
 from smks_core.exceptions import AttributeNameError
 from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
 from smks_core.maya.bounding_boxes import get_items_bounding_box
-from smks_core.maya.rigging.config import DEFAULT_WORLD_UP_AXIS
+from smks_core.maya.rigging.constants import DEFAULT_WORLD_UP_AXIS
 
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import \
     DoubleAttr
@@ -17,7 +17,7 @@ from smks_core.maya.attributes.duplicate import duplicate_attribute
 from smks_core.maya.axes import get_axis_from_vector
 from smks_core.maya.axes import AXES
 from smks_core.maya.nodes import NodeType
-from smks_core.maya.xforms import get_distance_between_items
+from smks_core.maya.xforms.pymel import get_distance_between_items
 
 from smks_core.maya.rigging.smart_create import get_matrix_from_position
 from smks_core.maya.rigging.shapes.presets.config import ShapePreset

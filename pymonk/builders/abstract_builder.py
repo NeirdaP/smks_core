@@ -7,6 +7,7 @@ from smks_core.maya.attributes.duplicate import duplicate_attribute
 from smks_core.maya.attributes.lock import lock_attributes
 from smks_core.maya.axes import get_axis_from_vector
 from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
+from smks_core.maya.constraints.tools.pymel import matrix_constraint
 from smks_core.maya.display import set_color
 from smks_core.maya.nodes import NodeType
 from smks_core.maya.rigging.create.animation_controllers import (
@@ -15,11 +16,11 @@ from smks_core.maya.rigging.create.rig_elements import (create_locator,
                                                         create_pole_vector)
 from smks_core.maya.rigging.create.transforms import create_joint
 from smks_core.maya.shapes import MayaShapes
-from smks_core.maya.xforms import IDENTITY, matrix_constraint, MayaXform
+from smks_core.maya.xforms.constants import IDENTITY
 
-from smks_core.maya.rigging.config import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
-                                           DEFAULT_TRANSFORM_TYPE,
-                                           DEFAULT_FK_CONTROLLER)
+from smks_core.maya.rigging.constants import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
+                                              DEFAULT_TRANSFORM_TYPE,
+                                              DEFAULT_FK_CONTROLLER)
 from smks_core.maya.rigging.create.shape import create_shape
 from smks_core.maya.rigging.elements import RigElements
 from smks_core.maya.rigging.shapes.presets.config import ShapePreset
@@ -1108,7 +1109,7 @@ class AbstractBuilder(MayaLimbModelManager):
     def _offset_item_along_axis(
             self, item, local_axis, offset_value, offset_blend_attr=None):
         """
-        offset given item along it's local axis
+        offset given item along its local axis
         Args:
             item:
             local_axis:

@@ -1,13 +1,13 @@
 from pymel import core as pm
 
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.maya.rigging.config import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
-                                           DEFAULT_CONTROLLER)
+from smks_core.maya.rigging.constants import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
+                                              DEFAULT_CONTROLLER)
 from smks_core.maya.rigging.create.abstract import dag_node
 from smks_core.maya.rigging.create.config import DefaultNames
 from smks_core.maya.rigging.elements import RigElements
 from smks_core.maya.rigging.joints import set_joint_side
-from smks_core.maya.xforms import IDENTITY
+from smks_core.maya.xforms.constants import IDENTITY
 
 
 def create_transform(core_name=DefaultNames.TRANSFORM, matrix=IDENTITY,

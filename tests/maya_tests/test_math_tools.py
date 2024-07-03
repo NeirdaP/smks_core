@@ -2,8 +2,6 @@ import pytest
 import maya.standalone
 maya.standalone.initialize()
 
-from smks_core.maya.xforms import get_local_normalized_vector
-
 
 @pytest.fixture(scope='session')
 def maya_scene():
@@ -26,6 +24,8 @@ def maya_scene():
 
 def test_get_local_normalized_vector(maya_scene):
     import pymel.core as pm
+    from smks_core.maya.xforms.pymel import get_local_normalized_vector
+
     locator1 = pm.PyNode('test_locator1')
     locator2 = pm.PyNode('test_locator2')
     normalized_vector = get_local_normalized_vector(locator1, locator2)

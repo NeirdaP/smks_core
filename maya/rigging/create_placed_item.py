@@ -3,15 +3,16 @@ import pymel.core as pm
 from smks_core.maya.decorators import undoable
 from smks_core.maya.joints import mirror_joint
 from smks_core.maya.shapes import get_atomic_components
-from smks_core.maya.xforms import TRANSFORM_TYPES, get_pivots_center, \
-    get_pivots_size
 
 from smks_core.maya.rigging.create import abstract
 from smks_core.maya.rigging.xforms import get_lookat_matrix
-from smks_core.maya.rigging.config import (DEFAULT_AIM_AXIS, DEFAULT_UP_AXIS,
-                                           DEFAULT_TRANSFORM_TYPE,
-                                           DEFAULT_CONTROLLER)
+from smks_core.maya.rigging.constants import (DEFAULT_AIM_AXIS,
+                                              DEFAULT_UP_AXIS,
+                                              DEFAULT_TRANSFORM_TYPE,
+                                              DEFAULT_CONTROLLER)
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core.maya.xforms.cmds import TRANSFORM_TYPES
+from smks_core.maya.xforms.pymel import get_pivots_size, get_pivots_center
 
 
 @undoable
@@ -84,54 +85,50 @@ def create_item_at_center(center=(0, 0, 0), aim_target_position=(), up_target_po
         jo_attr = f'{transform}.jo'
         if pm.objExists(jo_attr):
             for axis in 'xYz':
-                jo_axis_attr = pm.Attribute(f'{jo_attr}{axis.lower()}')
+                jo_axis_attr = pm.PyNode(f'{jo_attr}.{axis.lower()}')
                 jo_axis_attr.set(k=True)
     item = pm.rename(transform, name)
     pm.xform(item, ws=True, translation=center)
     # if aim and up:
-    #     LOGGER.warning('Aim and Up Functionnality not yet implemented')
+    #     LOGGER.warning('Aim and Up Functionality not yet implemented')
     return item
 
 
 @undoable
-def create_placed_item(items, transform_type=DEFAULT_TRANSFORM_TYPE, shape_type='locator',
-                       shape_preset=DEFAULT_TRANSFORM_TYPE, aim_target_position=(),
-                       up_target_position=(), local_axis=True, name='placed_item#',
+def create_placed_item(items, transform_type=DEFAULT_TRANSFORM_TYPE,
+                       shape_type='locator',
+                       shape_preset=DEFAULT_TRANSFORM_TYPE,
+                       aim_target_position=(),
+                       up_target_position=(), local_axis=True,
+                       name='placed_item#',
                        naming_convention=DEFAULT_NAMING_CONVENTION,
                        item_type=DEFAULT_TRANSFORM_TYPE,
                        # suffix='',
                        ):
     """
 
-    :param items:
-    :type items:
-    :param transform_type:
-    :type transform_type:
-    :param shape_type:
-    :type shape_type:
-    :param shape_preset:
-    :type shape_preset:
-    :param aim_target_position:
-    :type aim_target_position:
-    :param up_target_position:
-    :type up_target_position:
-    :param local_axis:
-    :type local_axis:
-    :param name:
-    :type name:
-    :param naming_convention:
-    :type naming_convention:
-    :param item_type:
-    :type item_type:
-    :return:
-    :rtype:
+    Args:
+        items:
+        transform_type:
+        shape_type:
+        shape_preset:
+        aim_target_position:
+        up_target_position:
+        local_axis:
+        name:
+        naming_convention:
+        item_type:
+
+    Returns:
+
     """
     assert items, f'Expected items, got: {items}'
 
     # Convert Items into atomic_components
     atomic_components = get_atomic_components(items)
     if not atomic_components:
-        raise RuntimeError(f'No atomic components could be found from items {items}')
+        raise RuntimeError(f'No atomic components could be found from items '
+                           f'{items}')
 
     # Get Center from atomic_components
     center = get_pivots_center(atomic_components)

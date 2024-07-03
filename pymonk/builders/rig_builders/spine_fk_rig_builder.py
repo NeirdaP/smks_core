@@ -1,9 +1,9 @@
 import pymel.core as pm
 
-from smks_core.maya.xforms import IDENTITY
+from smks_core.maya.xforms.constants import IDENTITY
 
-from smks_core.maya.rigging.config import (DEFAULT_AIM_AXIS,
-                                           DEFAULT_FK_CONTROLLER)
+from smks_core.maya.rigging.constants import (DEFAULT_AIM_AXIS,
+                                              DEFAULT_FK_CONTROLLER)
 
 from smks_core.pymonk.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)

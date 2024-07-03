@@ -18,7 +18,7 @@ from smks_core.maya.pymel.get import (get_virtual_instance_from_name)
 from smks_core.maya.naming_conventions.rigging_node_types import (
     RiggingNodeTypes)
 
-from smks_core.maya.xforms import get_world_matrix, set_world_matrix
+from smks_core.maya.xforms.pymel import get_world_matrix, set_world_matrix
 from smks_core.pymonk.limbs.maya_limbs.model.tools import list_limb_models
 
 from smks_core.python.time import measure_elapsed_time

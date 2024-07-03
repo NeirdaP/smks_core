@@ -4,7 +4,7 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE, Indent
 from smks_core.maya.shapes import PM_COMPONENT_TYPES
 from smks_core.maya.shapes import PM_DEFORMABLE_TYPES
-from smks_core.maya.xforms import TRANSFORM_TYPES
+from smks_core.maya.xforms.cmds import TRANSFORM_TYPES
 from smks_core.maya.naming import get_pattern_from_name_parts
 from smks_core.maya.naming import get_namespaces_from_items
 from smks_core.maya.naming import get_replaced_items

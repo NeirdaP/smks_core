@@ -1,5 +1,5 @@
 from smks_core.maya.shapes import MayaShapes
-from smks_core.maya.xforms import MayaXform
+from smks_core.maya.xforms.enums import MayaXform
 
 
 class RigElements:

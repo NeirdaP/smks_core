@@ -3,7 +3,10 @@ from pymel.core.nodetypes import Transform, SkinCluster
 
 from smks_core.exceptions import MultipleSkinClustersError
 from smks_core.logging import LOGGER, Indent, get_
-from smks_core.maya.deformers.skin_clusters.config import MirrorTuple
+from smks_core.maya.enums import MayaArgs
+from smks_core.maya.deformers.skin_clusters.config import (MirrorTuple)
+from smks_core.maya.deformers.skin_clusters.enums import (CopySkinWeightsArg,
+                                                          SkinClusterArg)
 from smks_core.maya.pymel.get import get_pymel_item
 from smks_core.maya.shapes import PM_DEFORMABLE_TYPES
 
@@ -128,21 +131,23 @@ def is_skin_cluster(deformer):
 
 
 def get_skin_cluster_config_dict(source_skin_cluster: SkinCluster,
-                                 mirror: MirrorTuple) -> dict:
+                                 mirror: MirrorTuple=None) -> dict:
     config_dict = {}
-    parameters = ('influence', 'obeyMaxInfluences', 'maximumInfluences')
+    parameters = (SkinClusterArg.INFLUENCE,
+                  SkinClusterArg.OBEY_MAX_INFLUENCES,
+                  SkinClusterArg.MAXIMUM_INFLUENCES)
     for key in parameters:
         LOGGER.debug(f"Getting the {key} parameter from source_skinCluster...")
-        kwargs = {'query': True, key: True}
+        kwargs = {MayaArgs.QUERY: True, key: True}
         config_dict[key] = pm.skinCluster(source_skin_cluster, **kwargs)
 
     LOGGER.debug(f"source_dict ({len(config_dict)}): ")
     # pprint.pprint(config_dict)
 
-    source_influences = config_dict.pop('influence')
+    source_influences = config_dict.pop(SkinClusterArg.INFLUENCE)
     if mirror:
         source_influences = get_mirror_influences(source_influences, mirror)
-    config_dict['influence'] = source_influences
+    config_dict[SkinClusterArg.INFLUENCE] = source_influences
 
     return config_dict
 

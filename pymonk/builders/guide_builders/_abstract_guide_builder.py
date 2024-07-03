@@ -5,7 +5,8 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 
-from smks_core.maya.naming_conventions.rigging_node_types import RiggingNodeTypes
+from smks_core.maya.naming_conventions.rigging_node_types import (
+    RiggingNodeTypes)
 from smks_core.maya.nodes import NodeType
 from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.display import get_rgb_code_from_name
@@ -16,8 +17,8 @@ from smks_core.maya.rigging.create.transforms import create_base_joint
 from smks_core.maya.shaders import assign_lambert
 from smks_core.maya.shaders import create_shader
 from smks_core.maya.shapes import MayaShapes
-from smks_core.maya.xforms import get_distance_between_items, IDENTITY
-from smks_core.maya.xforms import get_end_position
+from smks_core.maya.xforms.constants import IDENTITY
+from smks_core.maya.xforms.pymel import get_distance_between_items
 
 from smks_core.maya.rigging.script_curve import get_curve_dict_from_transforms
 
@@ -29,10 +30,10 @@ from smks_core.pymonk.exceptions import (
     SegmentsError, PymelLimbMultiAttributeError, )
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import(
-    item_limb_property, item_root_limb_property, )
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties\
+    import item_limb_property, item_root_limb_property
 
-from smks_core.python.math_tools import is_close
+from smks_core.python.math_tools import is_close, get_end_position
 
 
 class _AbstractGuideBuilder(AbstractBuilder):
@@ -371,8 +372,8 @@ class _AbstractGuideBuilder(AbstractBuilder):
     def _create_guides(self):
         tip = self.tip
         up = self.up
-        assert isinstance(tip, bool), (f'Expected a boolean tip argument, got: '
-                                       f'{tip} of type {type(tip)}')
+        assert isinstance(tip, bool), (f'Expected a boolean tip argument, '
+                                       f'got: {tip} of type {type(tip)}')
         assert isinstance(up, bool), (f'Expected a boolean up argument, got: '
                                       f'{up} of type {type(up)}')
 
@@ -585,8 +586,8 @@ class _AbstractGuideBuilder(AbstractBuilder):
         LOGGER.debug('Getting node position...')
         LOGGER.debug(f'start_position: {start_position}')
         LOGGER.debug(f'direction_vector: {direction_vector}')
-        end_position = get_end_position(
-            start_position, direction_vector, self.length)
+        end_position = get_end_position(start_position, direction_vector,
+                                        self.length)
         LOGGER.debug(f'end_position: {end_position}')
         return end_position
 
@@ -676,7 +677,8 @@ class _AbstractGuideBuilder(AbstractBuilder):
                     pymonk_type=Ae.GUIDE_SYSTEM_NODES)
                 md.operation.set(2)
                 guide = guides[i + 1]
-                length_ratio_attr = add_attr(guide, 'double', ln='length_ratio')
+                length_ratio_attr = add_attr(guide, 'double',
+                                             ln='length_ratio')
                 mdl = self._create_node(
                     NodeType.MULT_DOUBLE_LINEAR, extra_part=extra_part,
                     pymonk_type=Ae.GUIDE_SYSTEM_NODES)

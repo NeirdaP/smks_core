@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds
-from smks_core.maya.rigging.config import (DEFAULT_AIM_AXIS,
-                                           DEFAULT_TRANSFORM_TYPE)
+from smks_core.maya.rigging.constants import (DEFAULT_AIM_AXIS,
+                                              DEFAULT_TRANSFORM_TYPE)
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.maya.rigging.create.animation_controllers import (
     create_controller)

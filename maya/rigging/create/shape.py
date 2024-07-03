@@ -3,9 +3,9 @@ import pymel.core as pm
 from smks_core.maya.display import set_color
 from smks_core.maya.nodes import NodeType
 
-from smks_core.maya.rigging.config import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
-                                           DEFAULT_TRANSFORM_TYPE,
-                                           DEFAULT_CONTROLLER)
+from smks_core.maya.rigging.constants import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
+                                              DEFAULT_TRANSFORM_TYPE,
+                                              DEFAULT_CONTROLLER)
 from smks_core.maya.rigging.curve_tools import set_lib_curve_direction
 from smks_core.maya.rigging.shapes.presets.controller import (
     ShapePresetController)

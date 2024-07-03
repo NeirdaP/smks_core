@@ -3,7 +3,6 @@ from smks_core.logging import LOGGER
 import pymel.core as pm
 
 
-
 def convert_poly_to_subdiv(poly_transform):
     shapes = pm.listRelatives(poly_transform, s=True)
     if not shapes:

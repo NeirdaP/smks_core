@@ -1,6 +1,7 @@
 import json
 
 from smks_core.exceptions import DeprecatedDeformerDataError
+from smks_core.maya.deformers.skin_clusters.enums import SkinClusterArg
 from smks_core.python.dicts import print_dict
 from smks_core.python.json_tools import get_json_content
 from smks_core.python.lists import print_list
@@ -99,9 +100,21 @@ class DeformerData(object):
     def dict(self, input_dict):
         check_type(input_dict, dict, 'input_dict')
         self.name = input_dict[DeformerWeightsData.NAME]
-        self.weights = input_dict[DeformerWeightsData.WEIGHTS]
         self.type = input_dict[DeformerWeightsData.TYPE]
-        self.influences = input_dict[DeformerWeightsData.INFLUENCES]
+
+        # depending on the origin of the data, it is either labelled
+        # "influences" (plural - skin weights exports)
+        # or "influence" (singular - skinCluster command).
+        _influences = input_dict.get(DeformerWeightsData.INFLUENCES, None)
+        _influence = input_dict.get(SkinClusterArg.INFLUENCE, None)
+        self.influences = _influences if _influences else _influence
+
+        # depending on the origin of the data (new skinCluster creation
+        # from another geometry's skinCluster node), input_dict may or may not
+        # contain skin_weights.
+        _weights = input_dict.get(DeformerWeightsData.WEIGHTS, None)
+        if _weights:
+            self.weights = _weights
 
     @staticmethod
     def _get_valid_dict(input_dict: dict) -> dict:

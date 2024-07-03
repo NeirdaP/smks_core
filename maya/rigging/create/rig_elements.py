@@ -7,17 +7,18 @@ from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 
 from smks_core.maya.nodes import NodeType
 
-from smks_core.maya.rigging.config import (DEFAULT_SCALE, DEFAULT_GUIDE_RADIUS,
-                                           DEFAULT_AIM_AXIS,
-                                           DEFAULT_TRANSFORM_TYPE,
-                                           DEFAULT_CONTROLLER, DEFAULT_FRAME)
+from smks_core.maya.rigging.constants import (DEFAULT_SCALE,
+                                              DEFAULT_GUIDE_RADIUS,
+                                              DEFAULT_AIM_AXIS,
+                                              DEFAULT_TRANSFORM_TYPE,
+                                              DEFAULT_CONTROLLER,
+                                              DEFAULT_FRAME)
 from smks_core.maya.rigging.create.abstract import dag_node, dg_node
 from smks_core.maya.rigging.create.config import MIN_RADIUS
 from smks_core.maya.rigging.create.shape import create_axes_locator_shape
 from smks_core.maya.rigging.elements import RigElements
 from smks_core.maya.rigging.shapes.presets.config import ShapePreset
-
-from smks_core.maya.xforms import IDENTITY
+from smks_core.maya.xforms.constants import IDENTITY
 
 
 def create_guide_lock(core_name='new_guide_lock#', matrix=IDENTITY,
@@ -45,10 +46,11 @@ def create_guide_lock(core_name='new_guide_lock#', matrix=IDENTITY,
     return new_controller
 
 
-def create_frame(core_name='new_controller#', matrix=IDENTITY,
-                 naming_convention=DEFAULT_NAMING_CONVENTION, parent=None, side=None,
-                 extra_part='', scale=DEFAULT_SCALE, shape_direction=DEFAULT_AIM_AXIS,
-                 shape_preset=DEFAULT_FRAME, transform_type=DEFAULT_TRANSFORM_TYPE):
+def create_frame(
+        core_name='new_controller#', matrix=IDENTITY,
+        naming_convention=DEFAULT_NAMING_CONVENTION, parent=None, side=None,
+        extra_part='', scale=DEFAULT_SCALE, shape_direction=DEFAULT_AIM_AXIS,
+        shape_preset=DEFAULT_FRAME, transform_type=DEFAULT_TRANSFORM_TYPE):
     """
     Return a new controller item
     """
@@ -68,15 +70,10 @@ def create_frame(core_name='new_controller#', matrix=IDENTITY,
     return new_controller
 
 
-def create_locator(
-        core_name='new_locator#',
-        matrix=IDENTITY,
-        naming_convention=DEFAULT_NAMING_CONVENTION,
-        parent=None,
-        extra_part='',
-        scale=DEFAULT_SCALE,
-        side=None,
-        transform_type=DEFAULT_TRANSFORM_TYPE):
+def create_locator(core_name='new_locator#', matrix=IDENTITY,
+                   naming_convention=DEFAULT_NAMING_CONVENTION, parent=None,
+                   extra_part='', scale=DEFAULT_SCALE, side=None,
+                   transform_type=DEFAULT_TRANSFORM_TYPE):
     """
     Return a new locator item
     """
@@ -128,8 +125,10 @@ def create_pole_vector(core_name='new_pole_vector#', matrix=IDENTITY,
 
 
 def create_guide(core_name='new_guide_node#', matrix=IDENTITY,
-                 naming_convention=DEFAULT_NAMING_CONVENTION, parent=None, side=None,
-                 extra_part='', scale=DEFAULT_SCALE, shape_direction=DEFAULT_AIM_AXIS,
+                 naming_convention=DEFAULT_NAMING_CONVENTION, parent=None,
+                 side=None,
+                 extra_part='', scale=DEFAULT_SCALE,
+                 shape_direction=DEFAULT_AIM_AXIS,
                  transform_type=DEFAULT_TRANSFORM_TYPE):
     _rig_element = RigElements.GUIDE
     name = naming_convention.get_name(core_name=core_name,
@@ -165,7 +164,7 @@ def create_guide(core_name='new_guide_node#', matrix=IDENTITY,
                 attr_full_name = f'{_shape}.{attribute_name}'
                 attr_exists = pm.objExists(attr_full_name)
                 if attr_exists:
-                    shape_attr = pm.Attribute(attr_full_name)
+                    shape_attr = pm.PyNode(attr_full_name)
                     # check if the attribute hase a non-negative value
                     if shape_attr.get() > 0:
                         # if so, connect it
@@ -221,7 +220,8 @@ def create_eye_guide(core_name='new_guide_node#', matrix=IDENTITY,
 def create_rig_node(rig_node_type, core_name='new_rig_node#', matrix=IDENTITY,
                     naming_convention=DEFAULT_NAMING_CONVENTION, parent=None,
                     side=None, scale=DEFAULT_SCALE,
-                    shape_direction=DEFAULT_AIM_AXIS, shape_preset=DEFAULT_CONTROLLER,
+                    shape_direction=DEFAULT_AIM_AXIS,
+                    shape_preset=DEFAULT_CONTROLLER,
                     transform_type=DEFAULT_TRANSFORM_TYPE):
     """
     Return a new controller item

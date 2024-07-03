@@ -8,11 +8,11 @@ from smks_core.maya.nodes import NodeType
 from smks_core.maya.rigging.create.rig_elements import create_guide_lock
 from smks_core.maya.rigging.curve_tools import add_shape_scale_factor_attribute
 
-from smks_core.maya.rigging.config import DEFAULT_TRANSFORM_TYPE
+from smks_core.maya.rigging.constants import DEFAULT_TRANSFORM_TYPE
 from smks_core.maya.rigging.shapes.presets.config import ShapePreset
-from smks_core.maya.xforms import (check_item_matrix,
-                                   get_local_normalized_vector,
-                                   get_distance_between_items, )
+from smks_core.maya.xforms.pymel import (check_item_matrix,
+                                         get_local_normalized_vector,
+                                         get_distance_between_items)
 
 from smks_core.pymonk.builders.guide_builders._abstract_guide_builder import (
     _AbstractGuideBuilder)
@@ -198,7 +198,7 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
         :rtype:
         """
         LOGGER.info(f'Unlocking guide {guide}...')
-        constraints = set(pm.listConnections(s=True, d=False,
+        constraints = set(pm.listConnections(guide, s=True, d=False,
                                              type='constraint'))
 
         source_connections = set(pm.listConnections(constraints, s=True,
@@ -317,9 +317,9 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
             LOGGER.info(f'guide: {guide}')
             matrix = pm.xform(guide, q=True, ws=True, m=True)
             LOGGER.info(f'matrix: {matrix}')
-            memory_locator = self._create_locator(f'guide_{i + 2}_memory',
-                                                  parent=self.guide_helpers_grp,
-                                                  pymonk_type=Ae.GUIDES_MEMORY)
+            memory_locator = self._create_locator(
+                    f'guide_{i + 2}_memory', parent=self.guide_helpers_grp,
+                    pymonk_type=Ae.GUIDES_MEMORY)
             pm.xform(memory_locator, ws=True, matrix=matrix)
             radius = guide_joint.radius.get()
             for shape in memory_locator.getShapes():
@@ -356,7 +356,8 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
                 pm.xform(split_guide, ws=True, t=split_position)
                 if guide_memory:
                     guide_memory_shape = guide_memory.getShape()
-                    split_joint.radius.set(guide_memory_shape.localScaleX.get())
+                    scale_x = guide_memory_shape.localScaleX.get()
+                    split_joint.radius.set(scale_x)
 
     def build(self):
         self._check_existing_guides()

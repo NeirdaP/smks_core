@@ -1,48 +1,19 @@
-import math
-from functools import reduce
-import operator
+from maya.api import OpenMaya as om
+from pymel import core as pm
 
-import maya.cmds as mc
-import pymel.core as pm
-import maya.api.OpenMaya as om
-from maya.api._OpenMaya_py2 import MMatrix
-
-from smks_core.logging import LOGGER, Indent
-from smks_core.exceptions import ParallelError
-from smks_core.maya.scene import load_plugin
-
-from smks_core.python.lists import as_list, is_empty_list_of_lists
-from smks_core.python.math_tools import (get_normalized_vector,
-                                         similar_float_lists)
-from smks_core.python.math_tools import get_difference_vector
-from smks_core.python.math_tools import get_dot_product
-from smks_core.python.math_tools import get_coordinates_average
-from smks_core.python.math_tools import get_max_distance
-
+from smks_core.logging import LOGGER
 from smks_core.maya.pymel.get import get_pm_types
-
-
-class MayaXform:
-    TRANSFORM = 'transform'
-    JOINT = 'joint'
-
-
-TRANSFORM_TYPES = (MayaXform.TRANSFORM, MayaXform.JOINT)
+from smks_core.maya.scene import load_plugin
+from smks_core.maya.xforms.cmds import TRANSFORM_TYPES
+from smks_core.python.lists import is_empty_list_of_lists
+from smks_core.python.math_tools import (get_end_position,
+                                         get_coordinates_average,
+                                         get_max_distance, similar_float_lists,
+                                         get_difference_vector,
+                                         get_normalized_vector,
+                                         get_dot_product)
 
 PM_TRANSFORM_TYPES = get_pm_types(TRANSFORM_TYPES)
-
-# IDENTITY MATRIX
-IDENTITY = [1.0, 0.0, 0.0, 0.0,
-            0.0, 1.0, 0.0, 0.0,
-            0.0, 0.0, 1.0, 0.0,
-            0.0, 0.0, 0.0, 1.0]
-DEFAULT_SCALE = (1,) * 3
-ROTATE_ORDERS = ['xyz',
-                 'yzx',
-                 'zxy',
-                 'xzy',
-                 'yxz',
-                 'zyx']
 
 
 def get_distance_between_items(item_a, item_b):
@@ -61,65 +32,6 @@ def get_distance_between_items(item_a, item_b):
     print("Distance:", distance)
     return distance
 
-
-def get_item_position(item):
-    if len(mc.ls(item, fl=True)) != 1:
-        raise RuntimeError('Please provide only a single item')
-    return mc.xform(item, q=True, ws=True, t=True)
-
-
-def update_matrix_position(origin_matrix, new_position):
-    assert len(new_position) == 3, f'Expected a 3 dimensional vector position,'\
-                                   f' got: {new_position} of type: ' \
-                                   f'{type(new_position)}.'
-    length = len(origin_matrix)
-    assert length == 16, f'Expected a 16 components matrix, got: {length}.'
-
-    output_matrix = list(origin_matrix)
-    output_matrix[12:15] = new_position
-
-    length = len(output_matrix)
-    assert length == 16, f'Invalid output_matrix size: {length}.'
-    return output_matrix
-
-
-# def get_end_position(start_position, direction_vector, length):
-#     """
-#     Return an end position base on given start_position, direction vector,
-#     and length
-#     :param start_position:
-#     :type start_position:
-#     :param direction_vector:
-#     :type direction_vector:
-#     :param length:
-#     :type length:
-#     :return:
-#     :rtype:
-#     """
-#     return [
-#         start + (direction * length)
-#         for direction, start in zip(start_position, direction_vector)]
-
-
-def get_end_position(start_position, direction_vector, length):
-    """
-    Calculate the end position of a 3D line segment given a start position,
-    direction vector, and length value.
-    """
-    # Normalize direction vector
-    magnitude = math.sqrt(
-        direction_vector[0] ** 2 + direction_vector[1] ** 2 + direction_vector[
-            2] ** 2)
-    direction_vector = (
-        direction_vector[0] / magnitude, direction_vector[1] / magnitude,
-        direction_vector[2] / magnitude)
-
-    # Calculate end position
-    end_position = (start_position[0] + direction_vector[0] * length,
-                    start_position[1] + direction_vector[1] * length,
-                    start_position[2] + direction_vector[2] * length)
-
-    return end_position
 
 def get_projected_position(item_a, item_b, length_factor=1):
 
@@ -160,11 +72,8 @@ def get_pivots_center(items, create_loc=False):
         values_amount = len(raw_positions)
         if values_amount % 3:
             raise RuntimeError(
-                'Position should be a 3 float list. Found a {} {} {}'
-                .format(
-                    values_amount,
-                    type(raw_positions[0]),
-                    type(raw_positions)))
+                f'Position should be a 3 float list. Found a {values_amount} '
+                f'{type(raw_positions[0])} {type(raw_positions)}')
         coordinates_3d = [
             raw_positions[i:i + 3] for i in range(0, len(raw_positions), 3)]
         for position in coordinates_3d:
@@ -175,23 +84,6 @@ def get_pivots_center(items, create_loc=False):
         locator = pm.spaceLocator(n='average_position_loc#')[0]
         pm.xform(locator, ws=True, t=average_position)
     return average_position
-
-
-# def get_pivots_size(items):
-#     """Return higher distance"""
-#     higher_distance = 0.0
-#     for item_a, item_b in zip(items, reversed(items)):
-#         if item_a != item_b:
-#             LOGGER.info(
-#                 "{}- item_a: '{}', item_b: '{}'".format(SPACE, item_a, item_b))
-#             distance = get_distance_between_items(item_a, item_b)
-#             LOGGER.info('{}distance: {}'.format(SPACE * 2, distance))
-#
-#             if distance > higher_distance:
-#                 higher_distance = distance
-#
-#     LOGGER.info('{}higher_distance: {}'.format(SPACE, higher_distance))
-#     return higher_distance
 
 
 def get_pivots_size(items):
@@ -259,9 +151,9 @@ def create_matrix_nodes(leader, follower, mo=True, suffix='mx_const'):
                    0.0, 1.0, 0.0, 0.0,
                    0.0, 0.0, 1.0, 0.0] + rp_ofs + [1.0]
 
-        mat = list(
-            om.MMatrix(rp_mat) * om.MMatrix(follower.wm.get()) * om.MMatrix(
-                leader.wim.get()))
+        mat = list(om.MMatrix(rp_mat)
+                   * om.MMatrix(follower.wm.get())
+                   * om.MMatrix(leader.wim.get()))
 
         # Apply compound offset
         mm.i[0].set(mat)
@@ -282,48 +174,8 @@ def create_matrix_nodes(leader, follower, mo=True, suffix='mx_const'):
     return [mm, dm]
 
 
-def matrix_constraint(
-        leader, followers, chn=(1, 1, 1, 1), mo=True, suffix='mx_const'):
-    """
-    Perform a MatrixConstraint applied by given leader, on each provided
-    followers.
-    """
-    if type(leader) is not pm.nodetypes.Transform:
-        leader = pm.PyNode(leader)
-
-    rv = []
-    for follower in as_list(followers):
-        if type(follower) is not pm.nodetypes.Transform:
-            follower = pm.PyNode(follower)
-
-        mm, dm = create_matrix_nodes(leader, follower, mo, suffix)
-
-        for i, _ in enumerate(['t', 'r', 's', 'sh']):
-            if chn[i] == 1:
-                pm.connectAttr(f'{dm}.o{_}', f'{follower}.{_}', f=1)
-
-        if '.JointOrient' in follower.listAttr():
-            follower.jo.set([0, 0, 0])
-        rv.append([mm, dm])
-
-    return rv
-
-
-def check_item_matrix(item, ref_matrix):
-    """
-    Check that given item's world matrix is equal to ref_matrix.
-    :param item: item to check
-    :type item: pm.nt.Transform
-    :param ref_matrix: tuple or list of 16 values
-    :type ref_matrix: list, tuple
-    :return: True if items' world matrix is equal to ref_matrix.
-    :rtype: bool
-    """
-    item_matrix = pm.xform(item, q=True, ws=True, matrix=True)
-    if not similar_float_lists(item_matrix, ref_matrix):
-        raise ValueError(f'Expected matrix:\n{ref_matrix}\nfor new item {item}, got:\n'
-                         f'{item_matrix}')
-    return True
+def get_world_matrix(transform):
+    return pm.xform(transform, q=True, ws=True, matrix=True)
 
 
 def get_mirror_position(item, parent, mirror_vector=(-1, 1, 1)):
@@ -345,14 +197,27 @@ def get_mirror_position(item, parent, mirror_vector=(-1, 1, 1)):
             mirror_vector)]
 
 
-def get_world_matrix(transform):
-    return pm.xform(transform, q=True, ws=True, matrix=True)
-
-
 def set_world_matrix(transform, matrix):
     LOGGER.info(f'Setting {transform} matrix {matrix} ...')
     pm.xform(transform, ws=True, matrix=matrix)
     # pm.refresh()
+
+
+def check_item_matrix(item, ref_matrix):
+    """
+    Check that given item's world matrix is equal to ref_matrix.
+    :param item: item to check
+    :type item: pm.nt.Transform
+    :param ref_matrix: tuple or list of 16 values
+    :type ref_matrix: list, tuple
+    :return: True if items' world matrix is equal to ref_matrix.
+    :rtype: bool
+    """
+    item_matrix = pm.xform(item, q=True, ws=True, matrix=True)
+    if not similar_float_lists(item_matrix, ref_matrix):
+        raise ValueError(f'Expected matrix:\n{ref_matrix}\nfor new item '
+                         f'{item}, got:\n{item_matrix}')
+    return True
 
 
 def get_difference_vector_from_items(initial_item, terminal_item):
@@ -368,7 +233,6 @@ def get_difference_vector_from_items(initial_item, terminal_item):
     :return: difference_vector
     :rtype: (float, float, float)
     """
-    ind = Indent(0)
     if any([not initial_item, not terminal_item]):
         raise ValueError(f'Expected both a source and a destination items, '
                          f'got: \'{initial_item}\', \'{terminal_item}\'.')
@@ -429,50 +293,6 @@ def get_dot_projection(origin_item, vector1_item, vector2_item):
     return intersection_point
 
 
-def get_lines_intersection_point(a1, a2, b1, b2):
-    """
-    Find the intersection point of 2 non-parallel lines.
-    line_a is defined by points a1 and a2.
-    line_b is defined by points b1 and b2.
-    Note: the intersection point may be outside the range of the given segments.
-    :param a1: first point coordinates of line a
-    :type a1: tuple, list
-    :param a2: second point coordinates of line a
-    :type a2: tuple, list
-    :param b1: first point coordinates of line b
-    :type b1: tuple, list
-    :param b2: second point coordinates of line b
-    :type b2: tuple, list
-    :return: intersection point coordinates
-    :rtype: tuple, list
-    """
-    # Create Maya vectors for the lines
-    vector_a_start = om.MVector(*a1)
-    vector_a_end = om.MVector(*a2)
-
-    vector_b_start = om.MVector(*b1)
-    vector_b_end = om.MVector(*b2)
-
-    # Calculate the direction vectors of the lines
-    direction_a = vector_a_end - vector_a_start
-    direction_b = vector_b_end - vector_b_start
-
-    # Check if the lines are parallel
-    cross_product = direction_a ^ direction_b
-    if cross_product.length() < 1e-6:
-        raise ParallelError('Lines are parallel, no intersection')
-
-    # Calculate the parameter values for the intersection point
-    t = (vector_b_start - vector_a_start) * (direction_b ^ cross_product) / \
-        (cross_product * cross_product)
-    u = (vector_b_start - vector_a_start) * (direction_a ^ cross_product) / \
-        (cross_product * cross_product)
-
-    # Calculate the intersection point
-    intersection_point = vector_a_start + (t * direction_a)
-
-    return [intersection_point.x, intersection_point.y, intersection_point.z]
-
 def add_world_matrix_and_translation(item, item_to_move, axis,
                                      translation_value):
     matrix = pm.xform(item, q=True, ws=True, matrix=True)
@@ -523,56 +343,3 @@ def set_limits(item, channel, settings):
         raise ValueError(f'Unable to define limit kwargs from settings:'
                          f' {settings}')
     pm.transformLimits(item, **kwargs)
-
-
-def get_oriented_pivot_from_loop() -> MMatrix:
-    """
-    Returns:
-
-
-    Use:
-
-    if __name__ == "__main__":
-    pivot_matrix = get_pivot()
-
-    loc = cmds.spaceLocator()[0]
-    cmds.xform(loc, matrix=pivot_matrix)
-    """
-    sel = mc.ls(sl=True, flatten=True)
-    vertices = mc.ls(mc.polyListComponentConversion(sel, toVertex=True),
-                       flatten=True)
-
-    if len(vertices) < 3:
-        raise RuntimeError("At least 3 vertices should be selected.")
-
-    # let's gather the position of each selected vertex as an MVector
-    # to make the math easier down the line
-    positions = []
-    for vert in vertices:
-        position = om.MVector(mc.xform(vert, query=True, worldSpace=True,
-                                       translation=True))
-        positions.append(position)
-
-    # the center is the average of all the vertex positions
-    center = reduce(operator.add, positions) / len(positions)
-
-    # Now let's figure out the orientation
-
-    # Since all our points are supposed to be on the same plane, let's compute
-    # the orientation of the triangle represented by our first 3 points
-    a, b, c, *_ = positions
-
-    ab = b - a
-    ac = c - a
-
-    # The normal of our plane is the cross product of ac and ab
-    normal = (ac ^ ab).normal()
-
-    # the last vector needed to build our matrix is
-    # the vector perpendicular to the other two vectors
-    tertiary = (ab ^ normal).normal()
-
-    return om.MMatrix([ab.x, ab.y, ab.z, 0,
-                       normal.x, normal.y, normal.z, 0,
-                       tertiary.x, tertiary.y, tertiary.z, 0,
-                       center.x, center.y, center.z, 1])

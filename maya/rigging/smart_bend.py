@@ -5,7 +5,7 @@ from smks_core.maya.deformers.non_linears.get import get_deformer_from_handle
 
 from smks_core.maya.deformers.add import add_non_linear
 from smks_core.maya.rigging.rig_tools import add_null
-from smks_core.maya.xforms import PM_TRANSFORM_TYPES
+from smks_core.maya.xforms.pymel import PM_TRANSFORM_TYPES
 
 
 class RigBend(object):

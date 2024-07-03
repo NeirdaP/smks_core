@@ -1,8 +1,7 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
-
-from smks_core.maya.xforms import matrix_constraint
+from smks_core.maya.constraints.tools.pymel import matrix_constraint
 
 from smks_core.pymonk.builders.mod_builders._abstract_eye_mod_builder import (
     _AbstractEyeModBuilder)
@@ -40,7 +39,8 @@ class EyeCoreModBuilder(_AbstractEyeModBuilder):
         self._init_global_msh_grp()
         self._init_global_system_grp()
         try:
-            self.msh_grp = self._create_group('msh', parent=self.global_msh_grp)
+            self.msh_grp = self._create_group('msh',
+                                              parent=self.global_msh_grp)
         except NameError as e:
             LOGGER.warning(str(e))
             raise ExistingModError(f'A msh_grp already exists for Limb '

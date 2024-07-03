@@ -7,7 +7,7 @@ from smks_core.maya.bounding_boxes import (get_items_bounding_box,
                                            get_bounding_box_center,
                                            create_plane_from_items_bounding_box)
 from smks_core.maya.rigging.smart_create import get_matrix_from_position
-from smks_core.maya.xforms import IDENTITY
+from smks_core.maya.xforms.constants import IDENTITY
 from smks_core.pymonk.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
 

@@ -5,8 +5,8 @@ from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 import maya.mel as mel
 from smks_core.maya.rigging.ribbon_tools import get_uv_coordinates
-from smks_core.maya.xforms import get_distance_between_items
-from smks_core.maya.rigging.config import UP_DICT
+from smks_core.maya.xforms.pymel import get_distance_between_items
+from smks_core.maya.rigging.constants import UP_DICT
 from smks_core.python.math_tools import get_coordinates_average
 
 

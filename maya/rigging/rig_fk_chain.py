@@ -9,7 +9,7 @@ from smks_core.maya.decorators import undoable
 from smks_core.maya.naming import get_item_short_name
 
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.maya.rigging.config import DEFAULT_AIM_AXIS
+from smks_core.maya.rigging.constants import DEFAULT_AIM_AXIS
 from smks_core.maya.rigging.display import set_auto_color
 from smks_core.maya.rigging.maya_abstract import MayaAbstract
 from smks_core.maya.rigging.naming import get_mult_attr_name

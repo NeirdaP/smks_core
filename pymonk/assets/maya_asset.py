@@ -3,7 +3,7 @@ from smks_core.maya.rigging.actor_config import ActorizeModes
 from smks_core.pymonk.assets._maya_asset_animation_manager import (
     _MayaAssetAnimationManager)
 
-from smks_core.maya.xforms import get_mirror_position
+from smks_core.maya.xforms.pymel import get_mirror_position
 from smks_core.maya.naming_conventions.naming_convention import (
     get_mirror_side_name)
 

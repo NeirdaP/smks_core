@@ -1,5 +1,6 @@
 import os
 
+from maya import cmds
 from pymel import core as pm
 from pymel.core.nodetypes import Transform, SkinCluster
 
@@ -13,12 +14,15 @@ from smks_core.logging import LOGGER, SPACE, get_
 from smks_core.maya.decorators import undoable
 from smks_core.maya.deformers.get import get_deformers_weights
 
-from smks_core.maya.deformers.skin_clusters.config import (SurfaceAssociation,
-                                                           InfluenceAssociation,
-                                                           MirrorTuple)
-from smks_core.maya.deformers.skin_clusters.create import (
-    create_skin_cluster, create_extra_skin_cluster,
-    check_skin_cluster_influences)
+from smks_core.maya.deformers.skin_clusters.config import (MirrorTuple)
+from smks_core.maya.deformers.skin_clusters.enums import (SurfaceAssociation,
+                                                          InfluenceAssociation,
+                                                          CopySkinWeightsArg,
+                                                          SkinClusterArg)
+from smks_core.maya.deformers.skin_clusters.create import (create_skin_cluster,
+                                                           create_extra_skin_cluster,
+                                                           check_skin_cluster_influences,
+                                                           _get_skin_cluster_name)
 
 from smks_core.maya.deformers.skin_clusters.get.pymel import (
     get_skin_clusters)
@@ -38,9 +42,11 @@ from smks_core.maya.deformers.skin_clusters.set.pymel import (
     _update_max_influences_from_config_dict, _add_missing_influences)
 
 from smks_core.maya.deformers.weights_data import (
-    get_deformers_weights_data_from_json_file, DeformerData)
+    get_deformers_weights_data_from_json_file, DeformerData,
+    DeformerWeightsData)
 
 from smks_core.maya.files import get_maya_path
+from smks_core.maya.selection.pymel import get_related_transform
 
 from smks_core.maya.shapes import get_atomic_components
 
@@ -71,24 +77,12 @@ def _import_skin_weights_from_xml_file(item, file_path, ignore_missing=False):
 def _get_dest_skin_cluster(destination_geo: Transform, config_dict: dict, ):
     skin_cluster = get_skin_cluster(destination_geo)
     if skin_cluster:
-        _add_missing_influences(skin_cluster, config_dict['influence'])
+        _add_missing_influences(skin_cluster,
+                                config_dict[SkinClusterArg.INFLUENCE])
         _update_max_influences_from_config_dict(skin_cluster, config_dict)
         return skin_cluster
     else:
         return create_skin_cluster(destination_geo, **config_dict)
-
-
-class CopySkinWeightsArg:
-    """
-    copySkinWeights command arguments enum
-    """
-    SOURCE_SKIN = 'sourceSkin'
-    DESTINATION_SKIN = 'destinationSkin'
-    SURFACE_ASSOCIATION = 'surfaceAssociation'
-    INFLUENCE_ASSOCIATION = 'influenceAssociation'
-    NO_MIRROR = 'noMirror'
-    MIRROR_INVERSE = 'mirrorInverse'
-    MIRROR_MODE = 'mirrorMode'
 
 
 def _get_copy_weights_kwargs(source_skin_cluster: SkinCluster,
@@ -122,16 +116,19 @@ def _get_copy_weights_kwargs(source_skin_cluster: SkinCluster,
 
 @undoable
 def copy_skin(
-        source_skin_cluster: SkinCluster, dest_skin_cluster: SkinCluster,
-        component_selection: list=None, mirror: MirrorTuple=None,
+        source_skin_cluster: SkinCluster,
+        dest_skin_cluster: SkinCluster,
+        source_geo: Transform, component_selection: list=None,
+        mirror: MirrorTuple=None,
         surface_association: SurfaceAssociation=SurfaceAssociation.CLOSEST_POINT,
         influence_association: tuple=(InfluenceAssociation.LABEL,
                                       InfluenceAssociation.ONE_TO_ONE)):
     """
-    Copy Skin form source geometry to destination geometry.
+    Copy Skin from source geometry to destination geometry.
     Args:
         source_skin_cluster: Source skinCluster node.
         dest_skin_cluster: Destination skinCluster node.
+        source_geo: Source geometry.
         component_selection: optional destination geometry components to
         copy skin weights onto.
         mirror: Tuple or List of (search, replace) strings
@@ -149,6 +146,12 @@ def copy_skin(
     LOGGER.info('Copying skin...')
     LOGGER.info(f'From: {source_skin_cluster}')
     LOGGER.info(f'To: {dest_skin_cluster}')
+
+    if not source_skin_cluster:
+        raise NoSkinClusterError('No source skinCluster specified.')
+
+    if not dest_skin_cluster:
+        raise NoSkinClusterError('No destination skinCluster specified.')
 
     # Copying skinWeights from source to destination skinCluster ------
     LOGGER.debug(f"{get_(3)}Updating destination_skinCluster "
@@ -173,33 +176,33 @@ def copy_skin(
         pm.select(current_selection, replace=True)
 
 
-
-@undoable
-def copy_skin_vertices(source_geo, destination_items):
+def get_geometries_from_items(items: list) -> dict:
     """
-    Copy Skin Influences from a source geometry, on just a few components.
-    """
-    if not destination_items:
-        raise ValueError('Expected a list of destination items, got {}'.format(
-            destination_items))
-    LOGGER.info('destination_items:')
-    for item in destination_items:
-        LOGGER.info(f'{SPACE}- {item}')
 
-    destination_components = get_atomic_components(destination_items)
+    Args:
+        items:
+
+    Returns:
+
+    """
+    destination_components = get_atomic_components(items)
+
     destination_geos = {}
-    LOGGER.info('destination_components:')
+    # LOGGER.info('destination_components:')
     for component in destination_components:
-        LOGGER.info(f'{SPACE}- {component}')
-        geometry_name = component.split('.')[0]
+        # LOGGER.info(f'{SPACE}- {component}')
+
+        # returns the shape instead of the transform.
+        # geometry_name = component.split('.')[0]
+
+        geometry_transform = get_related_transform(component)
+        geometry_name = geometry_transform.nodeName()
+
         if geometry_name not in destination_geos:
             destination_geos[geometry_name] = []
         destination_geos[geometry_name].append(component)
-
     # pprint.pprint(destination_geos)
-
-    for geo, components in destination_geos.items():
-        copy_skin(source_geo, geo, component_selection=components)
+    return destination_geos
 
 
 def remove_unused_influences(skin_cluster, target_influences: list):
@@ -411,6 +414,28 @@ def get_initialized_skin_cluster(skin_cluster_data: DeformerData, item, i):
 
     return skin_cluster
 
+def create_destination_skin_cluster_from_source(source: SkinCluster,
+                                                destination: Transform):
+    """
+    Create a skinCluster on destination geometry, based on given source
+    skinCluster's parameters. A name is automatically defined with the new
+    skinCluster, based on destination geometry's shortName.
+    Args:
+        source: source skinCluster node.
+        destination: destination geometry transform.
+
+    Returns:
+        Newly created skinCluster instance
+    """
+    skin_cluster_config_dict = get_skin_cluster_config_dict(source,
+                                                            mirror=None)
+    skin_cluster_config_dict[DeformerWeightsData.TYPE] = cmds.objectType(
+            source)
+    skin_cluster_name = _get_skin_cluster_name(destination)
+    skin_cluster_config_dict[DeformerWeightsData.NAME] = skin_cluster_name
+
+    skin_cluster_data = DeformerData(skin_cluster_config_dict)
+    return get_initialized_skin_cluster(skin_cluster_data, destination, i=0)
 
 def _import_skin_weights_from_json_file(item, file_path: str,
                                         remap_dict: dict=None):

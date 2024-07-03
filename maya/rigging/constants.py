@@ -2,15 +2,7 @@ from smks_core.maya.attributes.attribute_types import MULTI_ATTRIBUTE_TYPES
 from smks_core.maya.axes import ALL_AXES_VEC
 from smks_core.maya.pymel.config import PYMEL_TYPE_DICT
 from smks_core.maya.rigging.shapes.presets.config import ShapePreset
-from smks_core.maya.xforms import TRANSFORM_TYPES
-
-
-class RigModes:
-    """RigModes used by the Pymonk SkinRigBuilder"""
-    DEFAULT = 0
-    PARENT_CONSTRAINT = 0
-    CONNECTION = 1
-
+from smks_core.maya.xforms.cmds import TRANSFORM_TYPES
 
 RIG_MODES = ['hierarchy',
              'connection',
@@ -18,6 +10,7 @@ RIG_MODES = ['hierarchy',
              'pointConstraint',
              'orientConstraint',
              'point and orient']
+
 
 #  __   ___  ___                ___                         ___  __
 # |  \ |__  |__   /\  |  | |     |     \  /  /\  |    |  | |__  /__`
@@ -29,6 +22,7 @@ DEFAULT_FFD_RIG_MODE = str(RIG_MODES[1])
 DEFAULT_MAIN_AXIS_INDEX = 1
 DEFAULT_UP_AXIS_INDEX = 2
 DEFAULT_WORLD_UP_AXIS_INDEX = 1
+
 
 #  __   __     ___      ___      ___    __
 # /  \ |__) | |__  |\ |  |   /\   |  | /  \ |\ |
@@ -43,6 +37,7 @@ UP_DICT = {ALL_AXES_VEC[0]: ALL_AXES_VEC[1],
            ALL_AXES_VEC[3]: ALL_AXES_VEC[4],
            ALL_AXES_VEC[4]: ALL_AXES_VEC[5],
            ALL_AXES_VEC[5]: ALL_AXES_VEC[3]}
+
 
 # ___      __   ___  __
 #  |  \ / |__) |__  /__`

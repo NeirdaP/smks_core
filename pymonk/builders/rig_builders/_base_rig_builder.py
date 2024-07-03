@@ -12,7 +12,7 @@ from smks_core.python.math_tools import (compare_list_values,
 from smks_core.maya.display import (set_color_index, get_color_targets,
                                     copy_color_settings)
 from smks_core.maya.shapes import MayaShapes
-from smks_core.maya.xforms import IDENTITY
+from smks_core.maya.xforms.constants import IDENTITY
 
 from smks_core.maya.rigging.create.transforms import (create_base_joint,
                                                       create_fk_joint,

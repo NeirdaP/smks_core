@@ -1,5 +1,7 @@
 from collections import namedtuple
+from typing import Any
 
+from maya import cmds
 from pymel import core as pm
 from pymel.core import Attribute
 from pymel.core.nodetypes import SkinCluster, Shape, Transform
@@ -76,8 +78,22 @@ def _get_valid_influences(influences,
     return Influences(valid, missing, ignored)
 
 
-def _get_skin_cluster_name(item: Transform, extra_part: str = '') -> str:
-    return f'{item.nodeName()}{extra_part}_skinCluster'
+def _get_skin_cluster_name(item: Any, extra_part: str = '') -> str:
+    """
+
+    Args:
+        item: either a str or a Pymel Transform instance.
+        extra_part: optional extra_part.
+
+    Returns:
+        new_skin_cluster name
+
+    """
+    base_name = item if isinstance(item, str) else item.nodeName()
+    skin_cluster_name = f'{base_name}{extra_part}_skinCluster'
+    if cmds.objExists(skin_cluster_name):
+        raise NameError(f'A node named {skin_cluster_name} already exists.')
+    return skin_cluster_name
 
 
 def create_skin_cluster(item: Transform,

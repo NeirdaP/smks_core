@@ -9,8 +9,8 @@ from smks_core.maya.nodes import NodeType
 from smks_core.maya.selection import get_selected_items, select_items
 from smks_core.maya.shapes import (get_shape_atomic_components,
                                    scale_shapes, get_shapes, )
-from smks_core.maya.xforms import get_pivots_size
-from smks_core.maya.rigging.config import DEFAULT_SIZE
+from smks_core.maya.rigging.constants import DEFAULT_SIZE
+from smks_core.maya.xforms.pymel import get_pivots_size
 
 
 def _get_shape_color(shape, indent=0):

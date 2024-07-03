@@ -18,9 +18,9 @@ from smks_core.maya.joints import set_draw_style
 from smks_core.maya.naming import resolve_name
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 
-from smks_core.maya.rigging.config import (DEFAULT_AIM_AXIS,
-                                           DEFAULT_TRANSFORM_TYPE,
-                                           DEFAULT_CONTROLLER, RIG_MODES)
+from smks_core.maya.rigging.constants import (RIG_MODES, DEFAULT_AIM_AXIS,
+                                              DEFAULT_TRANSFORM_TYPE,
+                                              DEFAULT_CONTROLLER)
 from smks_core.maya.rigging.attributes import connect_attributes
 from smks_core.maya.rigging.create.animation_controllers import (
     create_controller as _create_controller)
@@ -31,7 +31,8 @@ from smks_core.maya.rigging.shapes.presets.controller import (
 
 from smks_core.maya.rotate_orders import set_rotate_orders as _set_rotate_orders
 
-from smks_core.maya.xforms import DEFAULT_SCALE, TRANSFORM_TYPES
+from smks_core.maya.xforms.cmds import TRANSFORM_TYPES
+from smks_core.maya.xforms.constants import DEFAULT_SCALE
 
 
 def create_controller(shape_type, name='new_controller', suffix='anim',
@@ -220,8 +221,8 @@ def get_item_scale(item, scale=None, min_scale_value=0.1):
             LOGGER.warning(f'Using given optional scale value: {scale}')
 
     if scale <= min_scale_value:
-        LOGGER.warning(f'Expected a scale value superior to {min_scale_value}, '
-                       f'got {scale}.')
+        LOGGER.warning(f'Expected a scale value superior to {min_scale_value}'
+                       f', got {scale}.')
         scale = min_scale_value
     return (scale, ) * 3
 

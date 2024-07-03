@@ -8,8 +8,7 @@ from smks_core.maya.attributes.duplicate import duplicate_attribute
 from smks_core.maya.pymel.get import get_pymel_attribute
 
 from smks_core.maya.rigging.create.rig_elements import create_add_double_linear
-
-from smks_core.maya.xforms import PM_TRANSFORM_TYPES
+from smks_core.maya.xforms.pymel import PM_TRANSFORM_TYPES
 
 
 REPORT_ATTRIBUTE_IGNORE_TYPES = ('TdataCompound',)

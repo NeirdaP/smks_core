@@ -8,9 +8,9 @@ from smks_core.maya.decorators import undoable
 from smks_core.maya.rigging.create_placed_item import create_placed_item
 from smks_core.maya.rigging.display import set_auto_color
 from smks_core.maya.rigging.rig_tools import add_null, rig_items
-from smks_core.maya.rigging.config import (DEFAULT_FFD_RIG_MODE,
-                                           DEFAULT_AIM_AXIS,
-                                           DEFAULT_FFD_CONTROLLER)
+from smks_core.maya.rigging.constants import (DEFAULT_FFD_RIG_MODE,
+                                              DEFAULT_AIM_AXIS,
+                                              DEFAULT_FFD_CONTROLLER)
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.maya.shapes import get_atomic_components
 

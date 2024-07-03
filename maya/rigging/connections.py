@@ -6,7 +6,7 @@ from smks_core.maya.attributes.get import (split_attr, get_outMesh_attr,
 from smks_core.maya.decorators import undoable
 from smks_core.maya.shapes import is_mesh
 
-from smks_core.maya.xforms import PM_TRANSFORM_TYPES
+from smks_core.maya.xforms.pymel import PM_TRANSFORM_TYPES
 
 
 def connect_attribute(source_attr, dest_attr, force=False):

@@ -4,7 +4,7 @@ import pymel.core as pm
 from smks_core.exceptions import (NoComponentsShapeError, NoShapeError,
                                   TooManyShapesError)
 from smks_core.logging import LOGGER, Indent
-from smks_core.maya.xforms import PM_TRANSFORM_TYPES
+from smks_core.maya.xforms.pymel import PM_TRANSFORM_TYPES
 from smks_core.maya.shapes import MayaShapes, get_shape_atomic_components
 from smks_core.python.lists import print_list
 

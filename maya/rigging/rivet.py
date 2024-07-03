@@ -7,10 +7,10 @@ from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.decorators import undoable
 
 from smks_core.maya.rigging.create import abstract
-from smks_core.maya.rigging.config import (DEFAULT_AIM_AXIS,
-                                           DEFAULT_TRANSFORM_TYPE)
+from smks_core.maya.rigging.constants import (DEFAULT_AIM_AXIS,
+                                              DEFAULT_TRANSFORM_TYPE)
 from smks_core.maya.shapes import get_geometry_nearest_uv
-from smks_core.maya.xforms import get_distance_between_items
+from smks_core.maya.xforms.pymel import get_distance_between_items
 
 
 @undoable

@@ -5,8 +5,8 @@ from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.rigging_node_types import (
     RiggingNodeTypes)
 
-from smks_core.maya.xforms import (get_local_normalized_vector,
-                                   get_distance_between_items)
+from smks_core.maya.xforms.pymel import (get_local_normalized_vector,
+                                         get_distance_between_items)
 
 from smks_core.pymonk.builders.config import BUILDERS_MANAGER
 from smks_core.pymonk.exceptions import (NoGuidesError, BaseGuideError,
@@ -17,8 +17,8 @@ from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import (
     StringAttr)
 from smks_core.pymonk.limbs.maya_limbs.maya_limb_model_manager import (
     MayaLimbModelManager)
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import(
-    unlock_model)
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators\
+    import unlock_model
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
@@ -148,8 +148,8 @@ class _MayaLimbGuidesBuilderManager(MayaLimbModelManager):
 
     def delete_guide_elements(self, memory_locs=True):
         """
-        Delete all the guide elements of the given pymel limbs and reset all its
-        guides attributes
+        Delete all the guide elements of the given pymel limbs and reset all
+        its guides attributes
         """
         model = self.model
         if not self.guides:
@@ -200,8 +200,9 @@ class _MayaLimbGuidesBuilderManager(MayaLimbModelManager):
                 child.add_handlers(self.handlers)
                 child.build_guides(recursive=recursive)
 
-    def mirror_guides(self, from_side=PymonkEnum.LEFT, mirror_vector=(-1, 1, 1),
-                      custom_shapes=False, recursive=False):
+    def mirror_guides(self, from_side=PymonkEnum.LEFT,
+                      mirror_vector=(-1, 1, 1), custom_shapes=False,
+                      recursive=False):
         """
         Get mirror limb, if any, and runs its guide_builder.mirror method.
         If recursive argument is set to True, also runs on every child limb

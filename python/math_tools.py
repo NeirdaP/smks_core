@@ -264,3 +264,24 @@ def float_range(start, end, num_values):
     interpolated_values = [start + i * step_size for i in range(num_values)]
 
     return interpolated_values
+
+
+def get_end_position(start_position, direction_vector, length):
+    """
+    Calculate the end position of a 3D line segment given a start position,
+    direction vector, and length value.
+    """
+    # Normalize direction vector
+    magnitude = math.sqrt(
+        direction_vector[0] ** 2 + direction_vector[1] ** 2 + direction_vector[
+            2] ** 2)
+    direction_vector = (
+        direction_vector[0] / magnitude, direction_vector[1] / magnitude,
+        direction_vector[2] / magnitude)
+
+    # Calculate end position
+    end_position = (start_position[0] + direction_vector[0] * length,
+                    start_position[1] + direction_vector[1] * length,
+                    start_position[2] + direction_vector[2] * length)
+
+    return end_position

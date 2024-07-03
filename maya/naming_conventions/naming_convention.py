@@ -5,7 +5,7 @@ from smks_core.logging import LOGGER
 
 from smks_core.maya.nodes import NodeType
 from smks_core.maya.animation import FRAME
-from smks_core.maya.sides import MayaSides
+from ..enums import MayaSides
 
 from .naming_exceptions import (EmptyNameError, ItemTypeError,
                                 AttributeTypeError, SpecialCoreNameError,

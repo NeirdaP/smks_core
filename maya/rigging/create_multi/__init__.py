@@ -5,9 +5,9 @@ from smks_core.logging import LOGGER, get_
 
 from smks_core.maya.decorators import undoable
 from smks_core.maya.rigging.create.transforms import create_transform
-from smks_core.maya.xforms import IDENTITY
+from smks_core.maya.xforms.constants import IDENTITY
 
-from smks_core.maya.rigging.config import (DEFAULT_SCALE)
+from smks_core.maya.rigging.constants import DEFAULT_SCALE
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 
 

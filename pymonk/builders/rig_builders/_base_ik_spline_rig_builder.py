@@ -1,22 +1,25 @@
 import pymel.core as pm
+from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.logging import LOGGER
+from smks_core.maya.xforms.cmds import update_matrix_position
+from smks_core.maya.xforms.constants import IDENTITY
+from smks_core.maya.xforms.pymel import get_distance_between_items
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.maya.axes import AXES
 from smks_core.maya.nodes import NodeType
-from smks_core.maya.xforms import (update_matrix_position, IDENTITY,
-                                   get_distance_between_items, )
 
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes \
-    import DoubleAttr
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import (
+    DoubleAttr)
 from smks_core.maya.rigging.script_curve import get_curve_dict_from_transforms
 from smks_core.maya.rigging.shapes.presets.config import ShapePreset
 
-from smks_core.pymonk.builders.rig_builders._abstract_nurbs_rig_builder \
-    import _AbstractNurbsRigBuilder
+from smks_core.pymonk.builders.rig_builders._abstract_nurbs_rig_builder import(
+    _AbstractNurbsRigBuilder)
 from smks_core.pymonk.exceptions import ExistingTipJointError
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import item_limb_property
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties\
+    import item_limb_property
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 from smks_core.pymonk.builders.rig_builders.skin_proxy_builder import (
@@ -555,25 +558,27 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         return follower_skin_joint
 
     @staticmethod
-    def _get_evenly_spaced_matrices_along_curve(amount, curve, ref_joint=None):
+    def _get_evenly_spaced_matrices_along_curve(amount: int, curve: Transform,
+                                                ref_joint: Joint=None) -> list:
         """
         Create the queried amount of joints, evenly spaced along the given
         curve.
-        :param amount: amount of joint
-        :type amount: int
-        :param curve: reference curve
-        :type curve: pm.nt.Transform
-        :param ref_joint: joint to use as a reference to match for its
-        orientation matrix and radius attribute.
-        :type ref_joint: pm.nt.Joint
+        Args:
+            amount: amount of joint
+            curve: reference curve
+            ref_joint: joint to use as a reference to match for its
+            orientation matrix and radius attribute.
+
+        Returns:
+            List of matrices
+
         """
         curve_length = pm.arclen(curve)
 
         if ref_joint:
-            assert isinstance(ref_joint, pm.nt.Joint), f'Expected a joint of ' \
-                                                       f'type pm.nt.Joint, ' \
-                                                       f'got: {ref_joint} of ' \
-                                                       f'type {type(ref_joint)}'
+            assert isinstance(ref_joint, pm.nt.Joint), (
+                f'Expected a joint of type pm.nt.Joint, got: {ref_joint} of '
+                f'type {type(ref_joint)}')
             origin_matrix = pm.xform(ref_joint, q=True, ws=True, matrix=True)
         else:
             origin_matrix = IDENTITY
@@ -892,7 +897,8 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         # mid_blend_loc = self._create_blend_locator(*blend_locs)
 
         kwargs = {'name': self.limb_labels[1],
-                  'matrix': pm.xform(blend_joint, q=True, ws=True, matrix=True)}
+                  'matrix': pm.xform(blend_joint, q=True, ws=True,
+                                     matrix=True)}
         null = self._create_null(parent=self.anim_grp, **kwargs)
         blend_anim = self._create_anim(
             parent=null, shape_direction=self.aim_vector,
@@ -996,7 +1002,8 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
         self._build_segment_bend_systems(settings, blend_anim=self.blend_anim)
 
-        self._constraint_first_leader_anim_null(self.bend_extreme_anim_nulls[0])
+        self._constraint_first_leader_anim_null(
+                self.bend_extreme_anim_nulls[0])
 
         self._create_or_update_limb_anim_set((Ae.BEND_ANIMS,
                                               Ae.BEND_EXTREME_ANIMS,

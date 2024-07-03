@@ -10,7 +10,6 @@ from smks_core.maya.attributes.lock import lock_attributes
 from smks_core.maya.decorators import undoable
 from smks_core.maya.display import set_color
 from smks_core.maya.rigging.constraint_switches import add_constraint_switch
-from smks_core.maya.xforms import TRANSFORM_TYPES
 
 from smks_core.maya.rigging.actor import add_to_bake_output_set
 from smks_core.maya.rigging.create.abstract import dag_node
@@ -19,12 +18,13 @@ from smks_core.maya.rigging.create.animation_controllers import (
     create_controller)
 from smks_core.maya.rigging.create.rig_elements import create_locator
 
-from smks_core.maya.rigging.config import DEFAULT_TRANSFORM_TYPE
+from smks_core.maya.rigging.constants import DEFAULT_TRANSFORM_TYPE
 
 from smks_core.maya.rigging.rig_tools import add_null
 
 from smks_core.maya.naming_conventions import (DEFAULT_NAMING_CONVENTION,
                                                check_convention)
+from smks_core.maya.xforms.cmds import TRANSFORM_TYPES
 
 
 class CamRigger(object):

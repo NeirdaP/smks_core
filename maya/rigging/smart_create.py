@@ -1,13 +1,13 @@
 from enum import Enum
 
-import maya.cmds
-
-from smks_core.maya.xforms import (IDENTITY, get_pivots_center,
-                                   get_item_position)
+from maya import cmds
 
 from smks_core.maya.rigging.create.abstract import dag_node
-from .config import (DEFAULT_AIM_AXIS, DEFAULT_TRANSFORM_TYPE,
-                     DEFAULT_CONTROLLER)
+from .constants import (DEFAULT_AIM_AXIS, DEFAULT_TRANSFORM_TYPE,
+                        DEFAULT_CONTROLLER)
+from ..xforms.cmds import get_item_position
+from ..xforms.constants import IDENTITY
+from ..xforms.pymel import get_pivots_center
 
 DEFAULT_MATRICES = [list(IDENTITY), ]
 
@@ -40,7 +40,7 @@ def get_create_at_center_matrices(selected_items):
 
 
 def get_create_for_each_matrices(selected_items):
-    flatten_selected_items = maya.cmds.ls(selected_items, flatten=True)
+    flatten_selected_items = cmds.ls(selected_items, flatten=True)
     matrices = []
     for item in flatten_selected_items:
         matrix = get_matrix_from_position(get_item_position(item))

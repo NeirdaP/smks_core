@@ -1,4 +1,6 @@
-SIDE_INDEX = 0
+class MayaArgs:
+    EDIT = 'edit'
+    QUERY = 'query'
 
 
 class MayaSides:
@@ -6,6 +8,3 @@ class MayaSides:
     LEFT = 'Left'
     RIGHT = 'Right'
     NONE = 'None'
-
-
-SIDES = 'lrc'

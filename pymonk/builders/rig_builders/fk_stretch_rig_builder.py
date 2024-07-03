@@ -2,14 +2,14 @@ import pymel.core as pm
 
 from smks_core.maya.axes import AXES
 from smks_core.maya.nodes import NodeType
-from smks_core.maya.xforms import set_limits
+from smks_core.maya.xforms.pymel import set_limits
 
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 from smks_core.pymonk.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import \
-    DoubleAttr
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import (
+    DoubleAttr)
 
 
 class FkStretchRigBuilder(FkRigBuilder):

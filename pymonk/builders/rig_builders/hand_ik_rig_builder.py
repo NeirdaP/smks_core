@@ -10,7 +10,7 @@ from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties\
     import item_limb_property
 from smks_core.maya.rigging.shapes.presets.config import ShapePreset
 from smks_core.maya.rigging.smart_create import get_matrix_from_position
-from smks_core.maya.xforms import MayaXform
+from smks_core.maya.xforms.enums import MayaXform
 
 
 class HandIkRigBuilder(IkRigBuilder):

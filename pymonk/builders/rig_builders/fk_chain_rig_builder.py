@@ -5,10 +5,11 @@ from smks_core.pymonk.builders.rig_builders.fk_rig_builder import (
 
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import item_limb_property
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties\
+    import item_limb_property
 from smks_core.maya.rigging.shapes.presets.config import ShapePreset
 from smks_core.maya.rigging.smart_create import get_matrix_from_position
-from smks_core.maya.xforms import get_projected_position
+from smks_core.maya.xforms.pymel import get_projected_position
 
 
 class FkChainRigBuilder(FkRigBuilder):
@@ -37,7 +38,8 @@ class FkChainRigBuilder(FkRigBuilder):
             assert fk_anim.getParent() == fk_anim_null, (
                 f'Expected that fk_anim {fk_anim}\'s parent be fk_anim null: '
                 f'{fk_anim_null}, got: {fk_anim_parent}.')
-            kwargs = {'matrix': pm.xform(fk_anim, q=True, ws=True, matrix=True),
+            kwargs = {'matrix': pm.xform(fk_anim, q=True, ws=True,
+                                         matrix=True),
                       'parent': fk_anim_null}
             fk_chain_connected_null = self._create_null(
                 f'{i + 1}_fk_chain_connected', **kwargs)
@@ -50,8 +52,8 @@ class FkChainRigBuilder(FkRigBuilder):
         fk_anims = self.fk_anims
         fk_anim_nulls = self.fk_anim_nulls
 
-        last_fk_anim_nulls_matrix = pm.xform(fk_anim_nulls[-1], q=True, ws=True,
-                                             matrix=True)
+        last_fk_anim_nulls_matrix = pm.xform(fk_anim_nulls[-1], q=True,
+                                             ws=True, matrix=True)
         chain_anim_position = get_projected_position(*fk_anim_nulls[-2:])
         chain_anim_matrix = get_matrix_from_position(
             chain_anim_position, base_matrix=last_fk_anim_nulls_matrix)
@@ -83,8 +85,8 @@ class FkChainRigBuilder(FkRigBuilder):
 
     def build(self):
         amount = len(self.fk_anim_nulls)
-        assert amount > 1, (f'Expected at least two fk_anim_nulls, '
-                            f'got: {amount}.')
+        assert amount > 1, (f'Expected at least two fk_anim_nulls, got: '
+                            f'{amount}.')
         self._create_fk_anim_connected_nulls()
         self._create_fk_chain_anim()
         self._connect_fk_anim_nulls()

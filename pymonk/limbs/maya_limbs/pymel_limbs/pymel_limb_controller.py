@@ -5,8 +5,8 @@ from smks_core.maya.pymel.get import get_virtual_instance_from_name
 
 from smks_core.pymonk.limbs.maya_limbs.model.maya_limb_model import (
     MayaLimbModel)
-from smks_core.maya.xforms import (get_local_normalized_vector,
-                                   get_distance_between_items)
+from smks_core.maya.xforms.pymel import (get_local_normalized_vector,
+                                         get_distance_between_items)
 from smks_core.pymonk.limbs.maya_limbs.model.tools import list_limb_models
 from smks_core.python.math_tools import is_close
 from smks_core.pymonk.exceptions import NoGuidesError
