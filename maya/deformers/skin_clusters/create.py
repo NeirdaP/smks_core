@@ -166,6 +166,14 @@ def disconnect_input_connections(attribute: Attribute):
     check_remaining_connections(attribute)
 
 
+def disconnect_previous_skin_cluster(item):
+    pm.refresh()
+    shape = item.getShape(noIntermediate=True)
+    stored_connection = get_in_mesh_connection(shape)
+    disconnect_input_connections(shape.inMesh)
+    return stored_connection
+
+
 def create_extra_skin_cluster(*args, **kwargs):
     """
     - Store existing connection into the given item shape's inMesh attribute
@@ -185,10 +193,7 @@ def create_extra_skin_cluster(*args, **kwargs):
     assert item_name, f'Expected an item_name, got: {item_name}.'
     item = get_pymel_deformable(item_name)
 
-    pm.refresh()
-    shape = item.getShape(noIntermediate=True)
-    stored_connection = get_in_mesh_connection(shape)
-    disconnect_input_connections(shape.inMesh)
+    stored_connection = disconnect_previous_skin_cluster(item)
 
     kwargs['extra_part'] = '_extra'
     extra_skin_cluster = create_skin_cluster(*args, **kwargs)

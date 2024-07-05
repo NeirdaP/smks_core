@@ -2,7 +2,7 @@ import os
 
 from maya import cmds
 from pymel import core as pm
-from pymel.core.nodetypes import Transform, SkinCluster
+from pymel.core.nodetypes import Transform, SkinCluster, Mesh
 
 from smks_core.exceptions import (HistoryError, MissingInfluencesError,
                                   DeprecatedDeformerDataError,
@@ -429,8 +429,7 @@ def create_destination_skin_cluster_from_source(source: SkinCluster,
     """
     skin_cluster_config_dict = get_skin_cluster_config_dict(source,
                                                             mirror=None)
-    skin_cluster_config_dict[DeformerWeightsData.TYPE] = cmds.objectType(
-            source)
+    skin_cluster_config_dict[DeformerWeightsData.TYPE] = pm.objectType(source)
     skin_cluster_name = _get_skin_cluster_name(destination)
     skin_cluster_config_dict[DeformerWeightsData.NAME] = skin_cluster_name
 
@@ -508,3 +507,120 @@ def reset_skin_cluster_from_selection():
     reset_skin_cluster(skin_clusters_list)
 
     pm.select(sel, replace=True)  # restore selection
+
+
+def get_shape_orig(skin_cluster: SkinCluster, recursive: bool=True) -> Mesh:
+    """
+
+    Args:
+        skin_cluster:
+        recursive: to walk through all skinCluster until finding a mesh shape.
+
+    Returns:
+        shape
+
+    """
+    kwargs = {'source': True, 'd': False, 'p': True}
+    input_geometry_attr = pm.listConnections(
+            skin_cluster.input[0].inputGeometry, **kwargs)[0]
+    original_geometry_attr = pm.listConnections(
+            skin_cluster.originalGeometry[0], **kwargs)[0]
+
+    input_geometry = input_geometry_attr.node()
+    original_geometry = original_geometry_attr.node()
+
+    assert input_geometry == original_geometry, (
+        'Expected the same geometry in both input and original geometry '
+        f'attributes, got:\ninput_geometry: '
+        f'{input_geometry}\noriginal_geometry: {original_geometry}')
+
+    if isinstance(input_geometry, SkinCluster) and recursive == True:
+        return get_shape_orig(input_geometry)
+    elif isinstance(input_geometry, Mesh):
+        return input_geometry
+    else:
+        raise ConnectionError('Expected a skinCluster or a mesh, '
+                              f'got: {input_geometry} of type: '
+                              f'{type(input_geometry)}')
+
+
+def connect_shape_orig_to_skin_cluster(shape_orig: Mesh,
+                                       skin_cluster: SkinCluster):
+    shape_orig.worldMesh.connect(skin_cluster.input[0].inputGeometry, f=True)
+    shape_orig.worldMesh.connect(skin_cluster.originalGeometry[0], f=True)
+
+
+def connect_skin_cluster_to_geometry(skin_cluster: SkinCluster,
+                                     geometry: Transform):
+    no_intermediate_shape = geometry.getShape(noIntermediate=True)
+    skin_cluster.outputGeometry[0].connect(no_intermediate_shape.inMesh,
+                                           force=True)
+
+
+def make_skin_cluster_unique(geometry, skin_cluster):
+    skin_clusters = get_skin_clusters(geometry)
+    index = skin_clusters.index(skin_cluster)
+    LOGGER.info(f'index: {index}')
+
+    if len(skin_clusters) == 1:
+        return skin_clusters, index
+    elif skin_cluster not in skin_clusters:
+        RuntimeError(f'SkinCluster: {skin_cluster} is not deforming geometry '
+                     f'{geometry}')
+
+    # skin_cluster_names = [_.nodeName() for _ in skin_clusters]
+    # name_index = skin_cluster_names.index(skin_cluster.nodeName())
+    # LOGGER.info(f'name_index: {name_index}')
+
+    # if index > 0:
+
+    shape_orig = get_shape_orig(skin_cluster, recursive=True)
+    connect_shape_orig_to_skin_cluster(shape_orig, skin_cluster)
+    connect_skin_cluster_to_geometry(skin_cluster, geometry)
+
+    return skin_clusters, index
+
+
+def reconnect_pre_skin_cluster(pre_skin_cluster, skin_cluster):
+    LOGGER.info(f'Reconnecting pre_skin_cluster {pre_skin_cluster} before '
+                f'skin_cluster {skin_cluster}...')
+
+
+def reconnect_post_skin_cluster(pre_skin_cluster, skin_cluster):
+    LOGGER.info(f'Reconnecting pre_skin_cluster {pre_skin_cluster} before '
+                f'skin_cluster {skin_cluster}...')
+
+
+def restore_skin_clusters(geometry, skin_cluster, skin_clusters, index):
+    LOGGER.info('')
+    LOGGER.info(f'Restoring skin_cluster {skin_cluster} at index {index}...')
+    LOGGER.info(f'Initial skin_clusters list: {skin_clusters}')
+    pre_skin_clusters = skin_clusters[:index]
+    post_skin_clusters = skin_clusters[index+1:]
+    LOGGER.info(f'pre_skin_clusters: {pre_skin_clusters}')
+    LOGGER.info(f'post_skin_clusters: {post_skin_clusters}')
+
+    if pre_skin_clusters:
+        pre_skin_cluster = pre_skin_clusters[-1]
+        reconnect_pre_skin_cluster(pre_skin_cluster, skin_cluster)
+
+    if post_skin_clusters:
+        post_skin_cluster = post_skin_clusters[0]
+        reconnect_post_skin_cluster(skin_cluster, post_skin_cluster)
+
+
+def create_unique_skin_cluster_duplicate(geometry, skin_cluster):
+    skin_clusters = get_skin_clusters(geometry)
+    index = skin_clusters.index(skin_cluster)
+    LOGGER.info(f'index: {index}')
+
+    skin_clusters, index = make_skin_cluster_unique(geometry, skin_cluster)
+
+    duplicate = pm.duplicate(geometry, rr=True,
+            n=f'{geometry}_{skin_cluster}_unique_duplicate')[0]
+    result = create_destination_skin_cluster_from_source(skin_cluster,
+                                                         duplicate)
+
+    restore_skin_clusters(geometry, skin_cluster, skin_clusters, index)
+
+    LOGGER.info(f'result: {result}')
