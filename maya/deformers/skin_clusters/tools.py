@@ -434,7 +434,9 @@ def create_destination_skin_cluster_from_source(source: SkinCluster,
     skin_cluster_config_dict[DeformerWeightsData.NAME] = skin_cluster_name
 
     skin_cluster_data = DeformerData(skin_cluster_config_dict)
-    return get_initialized_skin_cluster(skin_cluster_data, destination, i=0)
+    skin_cluster = get_initialized_skin_cluster(skin_cluster_data,
+                                               destination, i=0)
+    return skin_cluster
 
 def _import_skin_weights_from_json_file(item, file_path: str,
                                         remap_dict: dict=None):
@@ -618,9 +620,12 @@ def create_unique_skin_cluster_duplicate(geometry, skin_cluster):
 
     duplicate = pm.duplicate(geometry, rr=True,
             n=f'{geometry}_{skin_cluster}_unique_duplicate')[0]
-    result = create_destination_skin_cluster_from_source(skin_cluster,
-                                                         duplicate)
+    dest_skin_cluster = create_destination_skin_cluster_from_source(
+            skin_cluster, duplicate)
+    copy_skin(skin_cluster, dest_skin_cluster, geometry,
+              component_selection=[duplicate, ])
 
     restore_skin_clusters(geometry, skin_cluster, skin_clusters, index)
 
-    LOGGER.info(f'result: {result}')
+    LOGGER.info(f'duplicate: {duplicate}')
+    return duplicate
