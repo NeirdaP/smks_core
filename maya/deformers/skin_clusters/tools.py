@@ -586,10 +586,15 @@ def make_skin_cluster_unique(geometry, skin_cluster):
 def reconnect_pre_skin_cluster(pre_skin_cluster, skin_cluster):
     LOGGER.info(f'Reconnecting pre_skin_cluster {pre_skin_cluster} before '
                 f'skin_cluster {skin_cluster}...')
+    output_attr = pre_skin_cluster.outputGeometry[0]
+    for dest_attr in (skin_cluster.input[0].inputGeometry,
+                      skin_cluster.originalGeometry[0]):
+        LOGGER.info(f'Connecting {output_attr} -> {dest_attr}')
+        output_attr.connect(dest_attr, f=True)
 
 
-def reconnect_post_skin_cluster(pre_skin_cluster, skin_cluster):
-    LOGGER.info(f'Reconnecting pre_skin_cluster {pre_skin_cluster} before '
+def reconnect_post_skin_cluster(skin_cluster, post_skin_cluster):
+    LOGGER.info(f'Reconnecting post_skin_cluster {post_skin_cluster} after '
                 f'skin_cluster {skin_cluster}...')
 
 
@@ -608,7 +613,11 @@ def restore_skin_clusters(geometry, skin_cluster, skin_clusters, index):
 
     if post_skin_clusters:
         post_skin_cluster = post_skin_clusters[0]
-        reconnect_post_skin_cluster(skin_cluster, post_skin_cluster)
+        reconnect_pre_skin_cluster(skin_cluster, post_skin_cluster)
+
+    shape = geometry.getShape()
+    last_skin_cluster = skin_clusters[-1]
+    last_skin_cluster.outputGeometry[0].connect(shape.inMesh, f=True)
 
 
 def create_unique_skin_cluster_duplicate(geometry, skin_cluster):
