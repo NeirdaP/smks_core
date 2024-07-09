@@ -3,7 +3,7 @@ from maya import cmds
 
 
 def test_get_selected_components():
-    from . import get_selected_components
+    from smks_core.maya.selection.pymel import get_selected_components
 
     test_types = (
         '',

@@ -6,7 +6,8 @@ from smks_core.maya.decorators import undoable
 from smks_core.maya.display import set_color_index
 from smks_core.maya.naming import check_homonyms
 from smks_core.maya.nodes import NodeType
-from smks_core.maya.selection import get_selected_items, select_items
+from smks_core.maya.selection.pymel import get_selected_items
+from smks_core.maya.selection.pymel import select_items
 from smks_core.maya.shapes import (get_shape_atomic_components,
                                    scale_shapes, get_shapes, )
 from smks_core.maya.rigging.constants import DEFAULT_SIZE

@@ -559,7 +559,7 @@ def connect_skin_cluster_to_geometry(skin_cluster: SkinCluster,
                                            force=True)
 
 
-def make_skin_cluster_unique(geometry, skin_cluster):
+def make_skin_cluster_unique(geometry: Transform, skin_cluster: SkinCluster):
     skin_clusters = get_skin_clusters(geometry)
     index = skin_clusters.index(skin_cluster)
     LOGGER.info(f'index: {index}')
@@ -579,6 +579,7 @@ def make_skin_cluster_unique(geometry, skin_cluster):
     shape_orig = get_shape_orig(skin_cluster, recursive=True)
     connect_shape_orig_to_skin_cluster(shape_orig, skin_cluster)
     connect_skin_cluster_to_geometry(skin_cluster, geometry)
+    cmds.refresh()
 
     return skin_clusters, index
 
@@ -621,6 +622,9 @@ def restore_skin_clusters(geometry, skin_cluster, skin_clusters, index):
 
 
 def create_unique_skin_cluster_duplicate(geometry, skin_cluster):
+    if isinstance(skin_cluster, str):
+        skin_cluster = pm.PyNode(skin_cluster)
+
     skin_clusters = get_skin_clusters(geometry)
     index = skin_clusters.index(skin_cluster)
     LOGGER.info(f'index: {index}')
@@ -628,7 +632,7 @@ def create_unique_skin_cluster_duplicate(geometry, skin_cluster):
     skin_clusters, index = make_skin_cluster_unique(geometry, skin_cluster)
 
     duplicate = pm.duplicate(geometry, rr=True,
-            n=f'{geometry}_{skin_cluster}_unique_duplicate')[0]
+                             n=f'{geometry}_{skin_cluster}_skin_proxy_geo')[0]
     dest_skin_cluster = create_destination_skin_cluster_from_source(
             skin_cluster, duplicate)
     copy_skin(skin_cluster, dest_skin_cluster, geometry,

@@ -19,6 +19,7 @@ class NodeType:
     MULTIPLY_DIVIDE = 'multiplyDivide'
     ADD_DOUBLE_LINEAR = 'addDoubleLinear'
     MULT_DOUBLE_LINEAR = 'multDoubleLinear'
+    NON_LINEAR = 'nonLinear'
     DISTANCE_BETWEEN = 'distanceBetween'
     BLEND_COLORS = 'blendColors'
     PLUS_MINUS_AVERAGE = 'plusMinusAverage'
@@ -48,3 +49,4 @@ class NodeType:
     BLEND_MATRIX = 'blendMatrix'
     OBJECT_SET = 'objectSet'
     NURBS_TESSELATE = 'nurbsTessellate'
+    REFERENCE = 'reference'

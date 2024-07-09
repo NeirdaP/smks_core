@@ -10,23 +10,23 @@ from smks_core.maya.dialogs import file_dialog
 
 from smks_core.exceptions import SelectionError, NoSelectedDeformableError
 
-from smks_core.maya.selection import (get_selected_curves,
-                                      get_selected_deformers,
-                                      get_selected_sets,
-                                      get_selected_meshes,
-                                      get_selected_non_linears,
-                                      get_selected_non_linear_handles,
-                                      get_selected_attributes,
-                                      get_selected_edges,
-                                      get_selected_components, )
-from smks_core.maya.selection import track_select_order
-from smks_core.maya.selection import get_selected_deformables
-from smks_core.maya.selection import get_selected_items
-from smks_core.maya.selection import get_selected_items_of_shape_type
-from smks_core.maya.selection import get_selected_items_of_type
-from smks_core.maya.selection import get_selected_joints
-from smks_core.maya.selection import get_selected_transforms
-from smks_core.maya.selection import select_items
+from smks_core.maya.selection.pymel import (get_selected_attributes,
+                                            get_selected_items_of_type,
+                                            get_selected_joints,
+                                            get_selected_edges,
+                                            get_selected_deformables,
+                                            get_selected_components,
+                                            get_selected_sets,
+                                            get_selected_meshes,
+                                            get_selected_curves,
+                                            get_selected_non_linears,
+                                            get_selected_non_linear_handles,
+                                            get_selected_deformers,
+                                            get_selected_items_of_shape_type,
+                                            get_selected_transforms,
+                                            select_items)
+from smks_core.maya.selection.pymel import get_selected_items
+from smks_core.maya.selection.cmds import track_select_order
 
 
 class MayaSceneController(object):
