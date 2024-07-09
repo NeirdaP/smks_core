@@ -1,6 +1,6 @@
 # Import necessary modules
+from .._maya_fixtures import maya_scene
 from ._fixtures import asset
-from smks_core.tests.maya_tests._maya_fixtures import maya_scene
 
 
 def test_limb_model_type(maya_scene, asset):

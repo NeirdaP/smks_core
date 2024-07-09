@@ -9,6 +9,7 @@ from smks_core.pymonk.config import ASSET_STRUCTURE_DATA_TYPE
 from smks_core.python.file_paths import (get_user_directory,
                                          get_user_temp_directory,
                                          prepare_directory)
+from smks_core.python.object_types import check_type
 
 
 def get_obj_export_temp_directory():
@@ -72,7 +73,8 @@ def get_typed_data_directory(asset_data_directory: str, task_name: str,
                                   f'got: {asset_data_directory}')
     assert task_name, f'Expected a task_name, got: {task_name}.'
     assert data_type, f'Expected a data_type, got: {data_type}.'
-    assert isinstance(data_type, str), f'Expected str, got: {type(data_type)}.'
+    # assert isinstance(data_type, str), f'Expected str, got: {type(data_type)}.'
+    check_type(data_type, str)
     task_data_directory = get_task_data_directory(asset_data_directory,
                                                   task_name)
     typed_data_directory = os.path.join(task_data_directory, data_type)
@@ -93,7 +95,7 @@ def get_asset_structure_directory(asset_data_directory, task_name) -> str:
                                   f'got: {asset_data_directory}')
     assert task_name, f'Expected a task_name, got: {task_name}.'
     asset_structure_directory = get_typed_data_directory(
-        asset_data_directory, task_name, ASSET_STRUCTURE_DATA_TYPE)
+        asset_data_directory, task_name, ASSET_STRUCTURE_DATA_TYPE.name)
     # LOGGER.info(f'asset_structure_directory: {asset_structure_directory}')
     return asset_structure_directory
 

@@ -1,5 +1,6 @@
 import operator
 from functools import reduce
+from typing import Iterable
 
 from maya import cmds as mc
 from maya.api import OpenMaya as om
@@ -104,3 +105,21 @@ def get_oriented_pivot_from_loop() -> MMatrix:
                        normal.x, normal.y, normal.z, 0,
                        tertiary.x, tertiary.y, tertiary.z, 0,
                        center.x, center.y, center.z, 1])
+
+
+def get_facing_ratios(matrix: Iterable, ref_axis: Iterable) -> list:
+    """
+    1 = straight up, 0 = 90 degrees from up, -1 = straight down
+    Args:
+        matrix:
+        ref_axis:
+
+    Returns:
+        List of facing ratios for x, y and z axes based on given matrix
+
+    """
+    x_vector = om.MVector(matrix[0:3])
+    y_vector = om.MVector(matrix[4:7])
+    z_vector = om.MVector(matrix[8:11])
+    world_vector = om.MVector(*ref_axis)
+    return [a * world_vector for a in (x_vector, y_vector, z_vector)]

@@ -1,14 +1,10 @@
-import pytest
 import os
 
 from smks_core.pipe.directories import get_asset_structure_directory
 from smks_core.pipe.config import DataType
-from smks_core.tests.pipe_tests.config import TASK_NAME, DATA_TYPE, ITEM, EXT
+from smks_core.tests.pytests.pipe_tests.config import TASK_NAME, DATA_TYPE, ITEM, EXT
+from ._fixtures import asset_data_directory
 
-
-@pytest.fixture(scope='function')
-def asset_data_directory():
-    return os.path.join('C:', os.path.sep)
 
 def test_get_task_data_directory(asset_data_directory):
     from smks_core.pipe.directories import get_task_data_directory
@@ -33,7 +29,7 @@ def test_get_item_skin_file_path_from_root(asset_data_directory):
     from smks_core.pipe.directories import (get_typed_data_directory)
     from smks_core.pipe.file_paths import get_item_skin_file_path_from_root
 
-    file_name = f'skin_weights_001.{EXT}'
+    file_name = f'001.{EXT}'
     typed_data_directory = get_typed_data_directory(asset_data_directory,
                                                     TASK_NAME, DATA_TYPE)
     item_skin_file_path = get_item_skin_file_path_from_root(
@@ -42,6 +38,7 @@ def test_get_item_skin_file_path_from_root(asset_data_directory):
                             file_name)
     assert item_skin_file_path == expected, (f'Expected {expected}, got: '
                                               f'{item_skin_file_path}.')
+
 
 def test_get_asset_structure_directory(asset_data_directory):
     data_type = DataType.ASSET_STRUCTURE

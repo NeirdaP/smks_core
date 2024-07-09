@@ -278,6 +278,7 @@ def export_skin_weights_to_file(item, file_path):
         head, tail = os.path.split(file_path)
         prepare_directory(head)
         write_json_file(weights_data, file_path)
+        return file_path
     else:
         LOGGER.info(f'No weights_data could be found from item {item}. '
                     f'Skipping file writing.')

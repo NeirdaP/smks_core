@@ -1,4 +1,6 @@
 import math
+from typing import Iterable
+
 from smks_core.logging import LOGGER, SPACE
 from smks_core.exceptions import ListSizeError
 
@@ -122,19 +124,18 @@ def get_max_distance(points_list):
     """
     Return the max distance found between two points in the given points_list
     using brute force O(n^2)
-    :param points_list: list of 3 dimensional point coordinates
+    :param points_list: list of 3-dimensional point coordinates
     :type points_list: list((float, float, float), ...)
     :return: maximum distance value between the furthest away points
     :rtype: float
     """
-    LOGGER.info('Getting max distance from {} points_list'.format(
-        len(points_list)))
+    LOGGER.info(f'Getting max distance from {len(points_list)} points_list')
     max_val = float(0)
     max_range = len(points_list)
     for i in range(max_range):
         for j in range(i + 1, max_range):
-            distance = get_distance_between_positions(
-                points_list[i], points_list[j])
+            distance = get_distance_between_positions(points_list[i],
+                                                      points_list[j])
             max_val = distance if distance > max_val else max_val
             LOGGER.debug(f'max_val is now {max_val}')
 
@@ -143,7 +144,7 @@ def get_max_distance(points_list):
 
 
 def get_coordinates_average(coordinates3d_list):
-    """Return an average 3 dimensional position from all given coordinates."""
+    """Return an average 3-dimensional position from all given coordinates."""
     LOGGER.debug(f'coordinates3d_list: {coordinates3d_list}')
     if not coordinates3d_list:
         LOGGER.error('Please provide a list of 3D coordinates (x, y, z).')
@@ -192,7 +193,7 @@ def normalize(value, old_range=(0, 10), new_range=(0, 1)):
     return (float(value - old_min) / old_range_width) * new_range_width
 
 
-def get_normalized_vector(vector_3d):
+def get_normalized_vector(vector_3d) -> tuple:
     """
     Return a normalized version of vector_3d in which the highest possible
     value is 1.
@@ -202,9 +203,17 @@ def get_normalized_vector(vector_3d):
     :rtype: tuple
     """
     LOGGER.info(f'vector_3d: {vector_3d}')
-    abs_sum = sum([abs(component) for component in vector_3d])
-    LOGGER.info(f'abs_sum: {abs_sum}')
-    result = tuple((float(component) / abs_sum for component in vector_3d))
+    # abs_sum = sum([abs(component) for component in vector_3d])
+    # LOGGER.info(f'abs_sum: {abs_sum}')
+    # result = tuple((float(component) / abs_sum for component in vector_3d))
+    # return result
+
+    x, y, z = vector_3d
+    magnitude = math.sqrt(x ** 2 + y ** 2 + z ** 2)
+    LOGGER.info(f'magnitude: {magnitude}')
+    if magnitude == 0:
+        raise ValueError("Cannot normalize a zero vector")
+    result = (x / magnitude, y / magnitude, z / magnitude)
     LOGGER.info(f'result: {result}')
     return result
 
@@ -223,37 +232,59 @@ def perpendicular_vector(v1, v2):
     perpendicular_vec = [v1[1] * v2[2] - v1[2] * v2[1],
                          v1[2] * v2[0] - v1[0] * v2[2],
                          v1[0] * v2[1] - v1[1] * v2[0]]
+
     # Normalize the resulting vector
-    perpendicular_mag = (perpendicular_vec[0]**2 +
-                         perpendicular_vec[1]**2 +
-                         perpendicular_vec[2]**2)**0.5
-    perpendicular_vec = [perpendicular_vec[0]/perpendicular_mag,
-                         perpendicular_vec[1]/perpendicular_mag,
-                         perpendicular_vec[2]/perpendicular_mag]
-    return perpendicular_vec  # Output: [1.0, 0.0, 0.0]
+    # perpendicular_mag = (perpendicular_vec[0]**2 +
+    #                      perpendicular_vec[1]**2 +
+    #                      perpendicular_vec[2]**2)**0.5
+    # perpendicular_vec = [perpendicular_vec[0]/perpendicular_mag,
+    #                      perpendicular_vec[1]/perpendicular_mag,
+    #                      perpendicular_vec[2]/perpendicular_mag]
+    return get_normalized_vector(perpendicular_vec)  # Output: [1.0, 0.0, 0.0]
 
 
-def get_dot_product(coord1, coord2):
+def get_dot_product(coord1: Iterable, coord2: Iterable) -> float:
+    """
+
+    Args:
+        coord1: Normalized 3D vector
+        coord2: 3D Vector
+
+    Returns:
+
+    """
     dot_product = 0
-    for i in range(3):
-        dot_product += coord1[i] * coord2[i]
+    for val1, val2 in zip(coord1, coord2):
+        dot_product += val1 * val2
     return dot_product
 
 
-def get_difference_vector(initial_point, terminal_point):
+def get_difference_vector(initial_point: Iterable,
+                          terminal_point: Iterable) -> list:
     """
     Calculate the 3D vector originating from initial_point and terminating at
     terminal_point.
-    :param initial_point: location in space from which the vector originates.
-    :type initial_point: (float, float, float)
-    :param terminal_point: location in space where the vector terminates.
-    :type terminal_point: (float, float, float)
-    :return: difference vector.
-    :rtype: (float, float, float)
+    Args:
+        initial_point: location in space from which the vector originates.
+        terminal_point: location in space where the vector terminates.
+
+    Returns:
+        Difference 3D vector.
     """
     return [end - start for end, start in zip(terminal_point, initial_point)]
 
-def float_range(start, end, num_values):
+
+def float_range(start: float, end: float, num_values: int) -> list:
+    """
+
+    Args:
+        start: start float value.
+        end: end float value.
+        num_values: amount of interpolated in-between values
+
+    Returns:
+
+    """
     # Ensure num_steps is at least 2 to have a start and end value
     num_values = max(num_values, 2)
 
@@ -261,27 +292,14 @@ def float_range(start, end, num_values):
     step_size = (end - start) / (num_values - 1)
 
     # Generate interpolated floating-point values within the specified range
-    interpolated_values = [start + i * step_size for i in range(num_values)]
-
-    return interpolated_values
+    return [start + i * step_size for i in range(num_values)]
 
 
-def get_end_position(start_position, direction_vector, length):
+def get_end_position(start: Iterable, direction: Iterable,
+                     length: float) -> list:
     """
     Calculate the end position of a 3D line segment given a start position,
     direction vector, and length value.
     """
-    # Normalize direction vector
-    magnitude = math.sqrt(
-        direction_vector[0] ** 2 + direction_vector[1] ** 2 + direction_vector[
-            2] ** 2)
-    direction_vector = (
-        direction_vector[0] / magnitude, direction_vector[1] / magnitude,
-        direction_vector[2] / magnitude)
-
-    # Calculate end position
-    end_position = (start_position[0] + direction_vector[0] * length,
-                    start_position[1] + direction_vector[1] * length,
-                    start_position[2] + direction_vector[2] * length)
-
-    return end_position
+    norm_direction = get_normalized_vector(direction)
+    return [a + b * length for a, b in zip(start, norm_direction)]

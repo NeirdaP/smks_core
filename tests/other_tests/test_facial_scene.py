@@ -4,7 +4,7 @@ from smks_core.pipe.config import (RESULTS_SET_NAME, )
 from smks_core.pipe.exceptions import (NoResultSetError, EmptyResultSetError,
                                        SceneTypeError, )
 from smks_core.pipe.kabaret.burrow.tasks.get import get_current_burrow_task
-from smks_core.tests import AbstractTest
+from smks_core.tests.other_tests.abstract_test import AbstractTest
 
 
 def test_scene_name(valid_facial_scene_types=('facial', )):

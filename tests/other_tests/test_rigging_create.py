@@ -3,7 +3,7 @@ import traceback
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.xforms.cmds import TRANSFORM_TYPES
 from smks_core.maya.xforms.constants import IDENTITY
-from smks_core.tests import AbstractTest
+from smks_core.tests.other_tests.abstract_test import AbstractTest
 from smks_core.maya.shapes import SHAPE_TYPES
 from smks_core.maya.rigging.constants import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
                                               DEFAULT_CONTROLLER)

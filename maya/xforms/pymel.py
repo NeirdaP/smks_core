@@ -1,17 +1,17 @@
 from maya.api import OpenMaya as om
 from pymel import core as pm
+from pymel.core.datatypes import Vector
 
 from smks_core.logging import LOGGER
+
 from smks_core.maya.pymel.get import get_pm_types
+from smks_core.maya.pymel.math import get_end_position
 from smks_core.maya.scene import load_plugin
 from smks_core.maya.xforms.cmds import TRANSFORM_TYPES
+
 from smks_core.python.lists import is_empty_list_of_lists
-from smks_core.python.math_tools import (get_end_position,
-                                         get_coordinates_average,
-                                         get_max_distance, similar_float_lists,
-                                         get_difference_vector,
-                                         get_normalized_vector,
-                                         get_dot_product)
+from smks_core.python.math_tools import (get_coordinates_average,
+                                         get_max_distance, similar_float_lists)
 
 PM_TRANSFORM_TYPES = get_pm_types(TRANSFORM_TYPES)
 
@@ -42,8 +42,10 @@ def get_projected_position(item_a, item_b, length_factor=1):
     length = get_distance_between_items(item_a, item_b)
     target_length = length + (length_factor * length)
 
+    # project_position = get_end_position(start_position, direction_vector,
+    #                                     target_length)
     project_position = get_end_position(start_position, direction_vector,
-                                        target_length)
+                                        length)
     return project_position
 
 
@@ -239,11 +241,14 @@ def get_difference_vector_from_items(initial_item, terminal_item):
     kwargs = {'q': True, 'ws': True, 't': True}
     initial_point = pm.xform(initial_item, **kwargs)
     terminal_point = pm.xform(terminal_item, **kwargs)
-    difference_vector = get_difference_vector(initial_point, terminal_point)
+    # difference_vector = get_difference_vector(initial_point, terminal_point)
+    initial_vector = Vector(initial_point)
+    terminal_vector = Vector(terminal_point)
+    difference_vector = terminal_vector - initial_vector
     return difference_vector
 
 
-def get_local_normalized_vector(initial_item, terminal_item):
+def get_local_normalized_vector(initial_item, terminal_item) -> tuple:
     """
     Get the difference or displacement vector from initial_item to
     terminal_item and return it normalized.
@@ -256,13 +261,15 @@ def get_local_normalized_vector(initial_item, terminal_item):
     :return: local 3d vector
     :rtype: tuple, list
     """
-    if any([not initial_item, not terminal_item]):
+    if not all([initial_item, terminal_item]):
         raise ValueError(f'Expected both a source and a destination items, '
                          f'got: \'{initial_item}\', \'{terminal_item}\'.')
     local_position = get_difference_vector_from_items(initial_item,
                                                       terminal_item)
-    local_vector = get_normalized_vector(local_position)
-    return local_vector
+    # local_vector = get_normalized_vector(local_position)
+    local_vector = Vector(local_position)
+    normalized_vector = local_vector.normal()
+    return normalized_vector.x, normalized_vector.y, normalized_vector.z
 
 
 def get_dot_projection(origin_item, vector1_item, vector2_item):
@@ -286,8 +293,11 @@ def get_dot_projection(origin_item, vector1_item, vector2_item):
     vector2_item_world_pos = pm.xform(vector2_item, **kwargs)
     vector1 = [a - b for a, b in zip(vector1_item_world_pos, origin_vector)]
     vector2 = [a - b for a, b in zip(vector2_item_world_pos, origin_vector)]
-    normalized_vector1 = get_normalized_vector(vector1)
-    dot_product = get_dot_product(normalized_vector1, vector2)
+    vector1 = Vector(vector1)
+    # normalized_vector1 = get_normalized_vector(vector1)
+    normalized_vector1 = vector1.normal()
+    # dot_product = get_dot_product(normalized_vector1, vector2)
+    dot_product = normalized_vector1.dot(vector2)
     intersection_point = [(v1 * dot_product) + origin for v1, origin
                           in zip(normalized_vector1, origin_vector)]
     return intersection_point
