@@ -5,6 +5,8 @@ from pymel.core.datatypes import Vector
 
 def get_end_position(start_pos: Iterable, direction: Iterable,
                      length: float) -> Vector:
+    start_pos = Vector(start_pos)
+    direction = Vector(direction)
     # Step 1: Normalize the direction vector
     normalized_direction = direction.normal()
 
