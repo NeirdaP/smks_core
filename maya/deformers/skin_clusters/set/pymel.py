@@ -3,6 +3,7 @@ from pymel import core as pm
 from pymel.core.nodetypes import SkinCluster
 
 from smks_core.logging import LOGGER
+from smks_core.maya.deformers.skin_clusters.enums import SkinClusterArg
 from smks_core.maya.deformers.skin_clusters.get.pymel import \
     _get_max_influences
 from smks_core.maya.pymel.get import get_pymel_item
@@ -151,14 +152,19 @@ def _update_max_influences_from_config_dict(skin_cluster: SkinCluster,
         skin_cluster:
         config_dict:
     """
-    obey_max_influences = config_dict.get('obeyMaxInfluences', False)
+    obey_max_influences = config_dict.get(
+            SkinClusterArg.OBEY_MAX_INFLUENCES, False)
     if obey_max_influences:
-        target_max_influences = config_dict.get('maximumInfluences', 0)
+        target_max_influences = config_dict.get(
+                SkinClusterArg.MAXIMUM_INFLUENCES, 0)
         _update_max_influence(skin_cluster, target_max_influences)
 
 
 def _add_missing_influences(skin_cluster, required_influences):
     current_influences = pm.skinCluster(skin_cluster, q=True, inf=True)
+    if not required_influences:
+        raise ValueError(f'Expected required_influences, got: '
+                         f'{required_influences}')
     for required_influence in required_influences:
         if required_influence not in current_influences:
             pm.skinCluster(skin_cluster, edit=True, lockWeights=True,

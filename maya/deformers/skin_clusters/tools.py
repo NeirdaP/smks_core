@@ -74,17 +74,6 @@ def _import_skin_weights_from_xml_file(item, file_path, ignore_missing=False):
     return result
 
 
-def _get_dest_skin_cluster(destination_geo: Transform, config_dict: dict, ):
-    skin_cluster = get_skin_cluster(destination_geo)
-    if skin_cluster:
-        _add_missing_influences(skin_cluster,
-                                config_dict[SkinClusterArg.INFLUENCE])
-        _update_max_influences_from_config_dict(skin_cluster, config_dict)
-        return skin_cluster
-    else:
-        return create_skin_cluster(destination_geo, **config_dict)
-
-
 def _get_copy_weights_kwargs(source_skin_cluster: SkinCluster,
                              dest_skin_cluster: SkinCluster,
                              surface_association: SurfaceAssociation,
@@ -524,27 +513,27 @@ def get_shape_orig(skin_cluster: SkinCluster, recursive: bool=True) -> Mesh:
 
     """
     kwargs = {'source': True, 'd': False, 'p': True}
-    input_geometry_attr = pm.listConnections(
-            skin_cluster.input[0].inputGeometry, **kwargs)[0]
+    # input_geometry_attr = pm.listConnections(
+    #         skin_cluster.input[0].inputGeometry, **kwargs)[0]
     original_geometry_attr = pm.listConnections(
             skin_cluster.originalGeometry[0], **kwargs)[0]
 
-    input_geometry = input_geometry_attr.node()
+    # input_geometry = input_geometry_attr.node()
     original_geometry = original_geometry_attr.node()
 
-    assert input_geometry == original_geometry, (
-        'Expected the same geometry in both input and original geometry '
-        f'attributes, got:\ninput_geometry: '
-        f'{input_geometry}\noriginal_geometry: {original_geometry}')
+    # assert input_geometry == original_geometry, (
+    #     'Expected the same geometry in both input and original geometry '
+    #     f'attributes, got:\ninput_geometry: '
+    #     f'{input_geometry}\noriginal_geometry: {original_geometry}')
 
-    if isinstance(input_geometry, SkinCluster) and recursive == True:
-        return get_shape_orig(input_geometry)
-    elif isinstance(input_geometry, Mesh):
-        return input_geometry
+    if isinstance(original_geometry, SkinCluster) and recursive == True:
+        return get_shape_orig(original_geometry)
+    elif isinstance(original_geometry, Mesh):
+        return original_geometry
     else:
-        raise ConnectionError('Expected a skinCluster or a mesh, '
-                              f'got: {input_geometry} of type: '
-                              f'{type(input_geometry)}')
+        raise ConnectionError(f'Expected a skinCluster or a mesh, got: '
+                              f'{original_geometry} of type: '
+                              f'{type(original_geometry)}')
 
 
 def connect_shape_orig_to_skin_cluster(shape_orig: Mesh,
