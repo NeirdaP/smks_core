@@ -52,3 +52,4 @@ from smks_core.maya.rigging.elements import RigElements
 
 from smks_core.maya.naming_conventions import (DEFAULT_NAMING_CONVENTION,
                                                get_convention)
+from smks_core.python.json_tools import write_json_file
