@@ -172,6 +172,7 @@ def get_geometries_from_items(items: list) -> dict:
         items:
 
     Returns:
+        A dict of geometries associated with their corresponding components.
 
     """
     destination_components = get_atomic_components(items)
@@ -403,6 +404,14 @@ def get_initialized_skin_cluster(skin_cluster_data: DeformerData, item, i):
                            f'{item}.')
 
     return skin_cluster
+
+def add_skin_cluster_to_geometry(geometry, joints):
+    try:
+        create_skin_cluster(geometry, joints)
+    except RuntimeError as e:
+        LOGGER.warning(str(e))
+        create_extra_skin_cluster(geometry, joints)
+
 
 def create_destination_skin_cluster_from_source(source: SkinCluster,
                                                 destination: Transform):
