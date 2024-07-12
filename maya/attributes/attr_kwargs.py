@@ -1,4 +1,4 @@
-from smks_core.logging import LOGGER, Indent, SPACE
+from smks_core.logging import LOGGER
 import pymel.core as pm
 import maya.cmds as mc
 

@@ -210,7 +210,8 @@ class AttributesEnum:
     # FK_MIRROR = ModelAttribute('fk_mirror')  # check if still needed
     FK_ANIM_GRP = BoolAttr('fk_anim_grp')
     FK_CHAIN_ANIM = BoolAttr('fk_chain_anim')
-    FK_CHAIN_CONNECTED_NULLS = MultiAttr('fk_chain_connected_nulls')
+    FK_CHAIN_CONNECTED_ANIM_NULLS = MultiAttr('fk_chain_anim_connected_nulls')
+    FK_CHAIN_CONNECTED_SKIN_NULLS = MultiAttr('fk_chain_connected_skin_nulls')
 
     RIBBON = BoolAttr('ribbon')
     IK_SPLINE = BoolAttr('ik_spline')

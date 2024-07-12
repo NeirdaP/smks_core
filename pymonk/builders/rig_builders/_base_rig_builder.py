@@ -3,6 +3,7 @@ from abc import abstractmethod
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.maya.rigging.enums import RigModes
 from smks_core.maya.rigging.reset_attributes import store_reset_attr_data
 from smks_core.maya.nodes import NodeType
 
@@ -210,6 +211,30 @@ class _BaseRigBuilder(_AbstractRigBuilder):
     @property
     def guide_joint(self):
         return self.guide_joints[0]
+
+    @property
+    def rig_mode(self):
+        try:
+            return self.get_attribute_value(Ae.RIG_MODE)
+        except MissingPymelLimbAttributeError as e:
+            return RigModes.DEFAULT
+
+    @property
+    def is_attached_to_skeleton(self):
+        """
+        Returns (bool):
+            True if parent limb's rig mode is set to Parent Constraint,
+            False otherwise.
+        """
+        return self.parent.rig_mode == RigModes.PARENT_CONSTRAINT
+
+    @property
+    def rig_mode_is_connection(self):
+        return self.rig_mode == RigModes.CONNECTION
+
+    @property
+    def rig_mode_is_constraint(self):
+        return self.rig_mode == RigModes.PARENT_CONSTRAINT
 
     def get_switch_anim_recursive(self, return_limb=False):
         """

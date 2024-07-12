@@ -3,7 +3,7 @@ import pymel.core as pm
 from maya import cmds as mc
 
 from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
-from smks_core.maya.attributes.connections import check_connectable_attribute
+from smks_core.maya.attributes.connections import is_connectable_attribute
 from smks_core.maya.decorators import undoable
 from smks_core.maya.pymel.get import get_pymel_item
 from smks_core.python.json_tools import clean_dict
@@ -71,7 +71,7 @@ def set_item_rotate_order(item_name, ro_value, namespace, indent=0):
 
         for attr in XFORM_ATTRIBUTES:
             xform_attr = pm.PyNode(f'{item.name()}.{attr}')
-            connectable_xforms.append(check_connectable_attribute(xform_attr))
+            connectable_xforms.append(is_connectable_attribute(xform_attr))
 
         if pre != post:
             matrix_mismatch.append(pre != post)

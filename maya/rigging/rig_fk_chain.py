@@ -90,8 +90,6 @@ def add_remote_skin_connect_nulls(joints):
         pm.connectAttr(anim_null.s, connected_null.s)
 
 
-
-
 class RigFkChain(MayaAbstract):
     """RigFkChain Class."""
 

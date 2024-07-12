@@ -1,7 +1,7 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, SPACE
-from smks_core.maya.attributes.attribute_types import MayaAttributeTypes
+from smks_core.maya.attributes.attribute_types import MayaAttributeType
 
 from smks_core.maya.decorators import undoable
 from smks_core.maya.attributes.add import add_attr
@@ -11,14 +11,14 @@ COLORS = ('R', 'G', 'B')
 
 
 def get_switch_attr(name_particles: list, master_item, attr_name: str,
-                    attr_type=MayaAttributeTypes.ENUM, dv=0):
+                    attr_type=MayaAttributeType.ENUM, dv=0):
     """Add either an enum or a short attribute to given master item."""
     args = (master_item, attr_type, attr_name)
     kwargs = {'dv': dv}
-    if attr_type==MayaAttributeTypes.ENUM:
+    if attr_type==MayaAttributeType.ENUM:
         str_name_particles = [_.split('|')[-1] for _ in name_particles]
         kwargs['en'] = ':'.join(str_name_particles)
-    elif attr_type==MayaAttributeTypes.SHORT:
+    elif attr_type==MayaAttributeType.SHORT:
         kwargs['min_value'] = 0
         kwargs['max_value'] = len(name_particles) - 1
     else:
@@ -81,13 +81,13 @@ def create_switch_attribute(master_item, attr_name, inputs,
 
     index_attr = get_switch_attr(name_particles, master_item,
                                  f'{attr_name}_index',
-                                  attr_type=MayaAttributeTypes.SHORT, dv=dv)
+                                 attr_type=MayaAttributeType.SHORT, dv=dv)
 
     switch_attr = None
     if add_switch_attr:
         switch_attr = get_switch_attr(name_particles, master_item,
                                       f'{attr_name}_switch',
-                                      attr_type=MayaAttributeTypes.ENUM, dv=dv)
+                                      attr_type=MayaAttributeType.ENUM, dv=dv)
 
     cnds = []
     index = 0

@@ -2,40 +2,25 @@ from smks_core.logging import LOGGER
 import pymel.core as pm
 
 
-def connect_attributes(
-        source_attribute, destination_attribute, force=True, lock=False):
+def connect_attributes(source_attribute, destination_attribute,
+                       force: bool=True, lock: bool=False):
     """
     Connect source_attribute to destination_attribute
-    :param source_attribute:
-    :type source_attribute:
-    :param destination_attribute:
-    :type destination_attribute:
-    :param force: Forces the connection. If the destination is already
-    connected, the old connection is broken and the new one made.
-    :type force: bool
-    :param lock: If the argument is true, the destination attribute is locked
-    after making the connection. If the argument is false, the connection is
-    unlocked before making the connection.
-    :type lock: bool
-    :return:
-    :rtype:
+    Args:
+        source_attribute:
+        destination_attribute:
+        force: Forces the connection. If the destination is already connected,
+        the old connection is broken and the new one made.
+        lock: If the argument is true, the destination attribute is locked
+        after making the connection. If the argument is false, the connection
+        is unlocked before making the connection.
+
+    Returns:
+
     """
-    try:
-        LOGGER.info('Connecting {} -> {} (force={}, lock={})'.format(
-            source_attribute, destination_attribute, force, lock))
-        source_attribute.set(lock=False)
-        destination_attribute.set(lock=False)
-        pm.connectAttr(
-            source_attribute, destination_attribute, force=force, lock=lock)
-    except Exception as e:
-        # if force_locked == -1:
-        #     LOGGER.warning(str(e))
-        #     LOGGER.info('Connection will be ignored.')
-        #     pass
-        # if force == 1:
-        #     LOGGER.warning(str(e))
-        #     LOGGER.info('Connection will be forced.')
-        #     pm.connectAttr(source_attribute, destination_attribute, force=force)
-        # else:
-        #     raise e
-        raise e
+    LOGGER.info(f'Connecting {source_attribute} -> {destination_attribute} ('
+                f'force={force}, lock={lock})')
+    source_attribute.set(lock=False)
+    destination_attribute.set(lock=False)
+    pm.connectAttr(source_attribute, destination_attribute, force=force,
+                   lock=lock)

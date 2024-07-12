@@ -1,4 +1,5 @@
 import pymel.core as pm
+from maya import cmds
 
 from smks_core.exceptions import RigModeError
 from smks_core.logging import LOGGER
@@ -11,7 +12,6 @@ from smks_core.pymonk.builders.rig_builders._base_rig_builder import (
 from smks_core.maya.deformers.skin_clusters.create import create_skin_cluster
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
-from smks_core.pymonk.exceptions import MissingPymelLimbAttributeError
 
 
 class SkinRigBuilder(_BaseRigBuilder):
@@ -24,40 +24,38 @@ class SkinRigBuilder(_BaseRigBuilder):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-    @property
-    def rig_mode(self):
-        try:
-            return self.get_attribute_value(Ae.RIG_MODE)
-        except MissingPymelLimbAttributeError as e:
-            return RigModes.DEFAULT
-
-    @property
-    def is_attached_to_skeleton(self):
-        """
-        Returns (bool):
-            True if parent limb's rig mode is set to Parent Constraint,
-            False otherwise.
-        """
-        return self.parent.rig_mode == RigModes.PARENT_CONSTRAINT
-
-    @property
-    def rig_mode_is_connection(self):
-        return self.rig_mode == RigModes.CONNECTION
-
-    @property
-    def rig_mode_is_constraint(self):
-        return self.rig_mode == RigModes.PARENT_CONSTRAINT
-
-    def _add_joint_zero_null(self, joint, i: int):
+    def _add_joint_orig_null(self, joint, i: int):
         """
         Detach first fk joint from its parent.
         Returns:
 
         """
-        LOGGER.info(f'self: {self} first_joint: {joint}.')
-        joint_null = self._create_null(f'{i}_fk_connected',
+        return self._add_joint_null(joint, i, extra_part='orig')
+
+    def _add_joint_connected_null(self, joint, i: int):
+        """
+        Detach first fk joint from its parent.
+        Returns:
+
+        """
+        return self._add_joint_null(joint, i, extra_part='connected',
+                                    special_element=Ae.CONNECTED_NULLS)
+
+    def _add_joint_null(self, joint, i: int, extra_part: str,
+                        special_element=None):
+        """
+        Detach first fk joint from its parent.
+        Returns:
+
+        """
+        LOGGER.info(f'self: {self} joint: {joint}.')
+        joint_null = self._create_null(f'{i}_fk_{extra_part}',
                                        matrix=get_world_matrix(joint),
                                        parent=joint.getParent())
+        if special_element:
+            self.connect_multi_element(
+                    joint_null, Ae.CONNECTED_NULLS,
+                    element_plug_attribute_name=Ae.LIMB_PART_LABEL)
         pm.parent(joint, joint_null)
         return joint_null
 
@@ -75,18 +73,16 @@ class SkinRigBuilder(_BaseRigBuilder):
             pm.parentConstraint(leader, follower)
         elif self.rig_mode_is_connection:
             LOGGER.info(f'RigMode Connection for {self}.')
-            pm.connectAttr(leader.tx, follower.tx)
-            pm.connectAttr(leader.ty, follower.ty)
-            pm.connectAttr(leader.tz, follower.tz)
-            pm.connectAttr(leader.rx, follower.rx)
-            pm.connectAttr(leader.ry, follower.ry)
-            pm.connectAttr(leader.rz, follower.rz)
+            for channel in 'tr':
+                for axis in 'xyz':
+                    attr = f'{channel}{axis}'
+                    cmds.connectAttr(f'{leader}.{attr}', f'{follower}.{attr}')
         else:
             raise RigModeError(f'Expected RigMode from {RigModes}, got: '
                                f'{rig_mode}')
-        pm.connectAttr(leader.sx, follower.sx)
-        pm.connectAttr(leader.sy, follower.sy)
-        pm.connectAttr(leader.sz, follower.sz)
+        leader.sx.connect(follower.sx)
+        leader.sy.connect(follower.sy)
+        leader.sz.connect(follower.sz)
 
     def _get_fk_anims(self):
         return self.fk_anims
@@ -103,16 +99,17 @@ class SkinRigBuilder(_BaseRigBuilder):
         fk_joints = self.fk_joints
         joints = fk_joints if fk_joints else self.skin_joints
         anims = self.fk_anims
-        zero_null = None
+        orig_null = None
         for i, (fk_controller, joint) in enumerate(zip(anims, joints)):
             if self.rig_mode_is_connection:
-                zero_null = self._add_joint_zero_null(joint, i)
+                orig_null = self._add_joint_orig_null(joint, i)
+                connected_null = self._add_joint_connected_null(joint, i)
             if i == 0:
                 first_joint = joint
                 parent_limb_hook = first_joint.getParent()
                 parent_tip_joint = self.parent.tip_joint
-                if zero_null and self.is_attached_to_skeleton:
-                    pm.parent(zero_null, self.global_skin_grp)
+                if orig_null and self.is_attached_to_skeleton:
+                    pm.parent(orig_null, self.global_skin_grp)
                 if parent_limb_hook:
                     if parent_limb_hook == parent_tip_joint:
                         assert fk_controller, (f'Expected fk_controller, '

@@ -1,113 +1,113 @@
 from smks_core.pymonk.limbs.maya_limbs.model.model_attribute import (
     ModelAttribute)
 from smks_core.maya.attributes.attribute_types import (
-    MayaAttributeTypes, CustomAttributeTypes)
+    MayaAttributeType, CustomAttributeType)
 
 
 class BoolAttr(ModelAttribute):
-    _TYPE = MayaAttributeTypes.BOOL
+    _TYPE = MayaAttributeType.BOOL
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
 class ShortAttr(ModelAttribute):
-    _TYPE = MayaAttributeTypes.SHORT
+    _TYPE = MayaAttributeType.SHORT
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
 class Short2Attr(ModelAttribute):
-    _TYPE = MayaAttributeTypes.SHORT2
+    _TYPE = MayaAttributeType.SHORT2
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
 class Short3Attr(ModelAttribute):
-    _TYPE = MayaAttributeTypes.SHORT3
+    _TYPE = MayaAttributeType.SHORT3
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
 class LongAttr(ModelAttribute):
-    _TYPE = MayaAttributeTypes.LONG
+    _TYPE = MayaAttributeType.LONG
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
 class Long2Attr(ModelAttribute):
-    _TYPE = MayaAttributeTypes.LONG2
+    _TYPE = MayaAttributeType.LONG2
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
 class Long3Attr(ModelAttribute):
-    _TYPE = MayaAttributeTypes.LONG3
+    _TYPE = MayaAttributeType.LONG3
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
 class FloatAttr(ModelAttribute):
-    _TYPE = MayaAttributeTypes.FLOAT
+    _TYPE = MayaAttributeType.FLOAT
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
 class Float2Attr(ModelAttribute):
-    _TYPE = MayaAttributeTypes.FLOAT2
+    _TYPE = MayaAttributeType.FLOAT2
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
 class Float3Attr(ModelAttribute):
-    _TYPE = MayaAttributeTypes.FLOAT3
+    _TYPE = MayaAttributeType.FLOAT3
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
 
 class DoubleAttr(ModelAttribute):
-    _TYPE = MayaAttributeTypes.DOUBLE
+    _TYPE = MayaAttributeType.DOUBLE
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
 class Double2Attr(ModelAttribute):
-    _TYPE = MayaAttributeTypes.DOUBLE2
+    _TYPE = MayaAttributeType.DOUBLE2
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
 class Double3Attr(ModelAttribute):
-    _TYPE = MayaAttributeTypes.DOUBLE3
+    _TYPE = MayaAttributeType.DOUBLE3
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
 class CompoundAttr(ModelAttribute):
-    _TYPE = MayaAttributeTypes.COMPOUND
+    _TYPE = MayaAttributeType.COMPOUND
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
 class MultiAttr(ModelAttribute):
-    _TYPE = MayaAttributeTypes.MULTI
+    _TYPE = MayaAttributeType.MULTI
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
 class StringAttr(ModelAttribute):
-    _TYPE = MayaAttributeTypes.STRING
+    _TYPE = MayaAttributeType.STRING
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
 class SeparatorAttr(ModelAttribute):
-    _TYPE = CustomAttributeTypes.SEPARATOR
+    _TYPE = CustomAttributeType.SEPARATOR
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
 class EnumAttr(ModelAttribute):
-    _TYPE = MayaAttributeTypes.ENUM
+    _TYPE = MayaAttributeType.ENUM
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)

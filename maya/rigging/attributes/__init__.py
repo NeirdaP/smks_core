@@ -6,7 +6,7 @@ from smks_core.exceptions import AttributeNameError
 from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.attributes.get import get_item_attrs, get_inMesh_attr
 
-from smks_core.maya.attributes.connections import (check_connectable_attribute,
+from smks_core.maya.attributes.connections import (is_connectable_attribute,
                                                    disconnect_attr, )
 from smks_core.maya.decorators import undoable
 
@@ -142,7 +142,7 @@ def check_connectable_meshs(source_msh, dest_msh):
     Raise an Error if dest_msh has more than one shape
     """
     source_shape = get_shape(source_msh)
-    return check_connectable_attribute(get_inMesh_attr(source_shape))
+    return is_connectable_attribute(get_inMesh_attr(source_shape))
 
 
 def shadow_connect_attr(source_attr, dest_attr, force=False):

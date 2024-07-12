@@ -1,5 +1,7 @@
 import pymel.core as pm
 
+from smks_core.logging import LOGGER
+from smks_core.maya.nodes import NodeType
 from smks_core.pymonk.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
 
@@ -20,8 +22,12 @@ class FkChainRigBuilder(FkRigBuilder):
     fk_chain_anim = item_limb_property(Ae.FK_CHAIN_ANIM, None)
 
     @property
-    def fk_chain_connected_nulls(self):
-        return self.get_elements(Ae.FK_CHAIN_CONNECTED_NULLS)
+    def fk_chain_connected_anim_nulls(self):
+        return self.get_elements(Ae.FK_CHAIN_CONNECTED_ANIM_NULLS)
+
+    @property
+    def fk_chain_connected_skin_nulls(self):
+        return self.get_elements(Ae.FK_CHAIN_CONNECTED_SKIN_NULLS)
 
     def _create_fk_anim_connected_nulls(self):
         fk_anim_nulls = self.fk_anim_nulls
@@ -41,12 +47,13 @@ class FkChainRigBuilder(FkRigBuilder):
             kwargs = {'matrix': pm.xform(fk_anim, q=True, ws=True,
                                          matrix=True),
                       'parent': fk_anim_null}
-            fk_chain_connected_null = self._create_null(
-                f'{i + 1}_fk_chain_connected', **kwargs)
+
+            name = f'{i + 1}_fk_chain_connected_anim'
+            fk_chain_connected_anim_null = self._create_null(name, **kwargs)
             self.connect_multi_element(
-                fk_chain_connected_null, Ae.FK_CHAIN_CONNECTED_NULLS,
+                fk_chain_connected_anim_null, Ae.FK_CHAIN_CONNECTED_ANIM_NULLS,
                 element_plug_attribute_name=Ae.LIMB_PART_LABEL)
-            fk_anim.setParent(fk_chain_connected_null)
+            fk_anim.setParent(fk_chain_connected_anim_null)
 
     def _create_fk_chain_anim(self):
         fk_anims = self.fk_anims
@@ -76,11 +83,29 @@ class FkChainRigBuilder(FkRigBuilder):
                 self._connect_attr(offset_visibility_attr, fk_anim_shape.v)
 
     def _connect_fk_anim_nulls(self):
-        for null in self.fk_chain_connected_nulls:
-            pm.connectAttr(self.fk_chain_anim.t, null.t)
-            pm.connectAttr(self.fk_chain_anim.r, null.r)
-            pm.connectAttr(self.fk_chain_anim.s, null.s)
-        self.fk_chain_anim.t.set(lock=True)
+        anim_nulls = self.fk_chain_connected_anim_nulls
+
+        for null in anim_nulls:
+            self.fk_chain_anim.t.connect(null.t)
+            self.fk_chain_anim.r.connect(null.r)
+            self.fk_chain_anim.s.connect(null.s)
+
+        if self.rig_mode_is_connection:
+            skin_nulls = self.fk_chain_connected_skin_nulls
+            anim_amount = len(anim_nulls)
+            skin_amount = len(skin_nulls)
+            assert anim_amount == skin_amount, ('Expected same amount for '
+                                                'anim_nulls and skin_nulls, '
+                                                f'got: {anim_amount}, '
+                                                f'{skin_amount}.')
+            for anim_null, skin_null in zip(anim_nulls, skin_nulls):
+                LOGGER.info(f'Connecting anim_null: {anim_null} > ...')
+                LOGGER.info(f'into > skin_null: {skin_null}.')
+                anim_null.t.connect(skin_null.t)
+                anim_null.r.connect(skin_null.r)
+                anim_null.s.connect(skin_null.s)
+
+        self.fk_chain_anim.t.set(lock=True)  # disable translates (JOBS)
 
 
     def build(self):

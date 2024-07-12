@@ -8,7 +8,7 @@ from smks_core.logging import LOGGER, Indent
 
 from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 
-from smks_core.maya.attributes.attribute_types import (MayaAttributeTypes,
+from smks_core.maya.attributes.attribute_types import (MayaAttributeType,
                                                        XFORM_ATTRIBUTES, )
 from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.decorators import undoable
@@ -366,7 +366,7 @@ def blend_positions(transform_a, transform_b, output_transform=None,
     if output_transform is None:
         output_transform = pm.spaceLocator(n=f'{full_name}_blend_loc')
     vector_blend_attr = add_attr(output_transform,
-                                 attr_type=MayaAttributeTypes.DOUBLE,
+                                 attr_type=MayaAttributeType.DOUBLE,
                                  ln='blend_position')
 
     delta_vector_attr = get_delta_vector(ws_pos_a_attr, ws_pos_b_attr,
