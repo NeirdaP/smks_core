@@ -32,14 +32,15 @@ class SkinRigBuilder(_BaseRigBuilder):
         """
         return self._add_joint_null(joint, i, extra_part='orig')
 
-    def _add_joint_connected_null(self, joint, i: int):
+    def _add_fk_chain_connected_skin_null(self, joint, i: int):
         """
         Detach first fk joint from its parent.
         Returns:
 
         """
-        return self._add_joint_null(joint, i, extra_part='connected',
-                                    special_element=Ae.CONNECTED_NULLS)
+        return self._add_joint_null(
+                joint, i, extra_part='fk_chain_connected',
+                special_element=Ae.FK_CHAIN_CONNECTED_SKIN_NULLS)
 
     def _add_joint_null(self, joint, i: int, extra_part: str,
                         special_element=None):
@@ -99,11 +100,15 @@ class SkinRigBuilder(_BaseRigBuilder):
         fk_joints = self.fk_joints
         joints = fk_joints if fk_joints else self.skin_joints
         anims = self.fk_anims
-        orig_null = None
+
         for i, (fk_controller, joint) in enumerate(zip(anims, joints)):
             if self.rig_mode_is_connection:
                 orig_null = self._add_joint_orig_null(joint, i)
-                connected_null = self._add_joint_connected_null(joint, i)
+                connected_null = self._add_fk_chain_connected_skin_null(joint,
+                                                                        i)
+            else:
+                orig_null = None
+                connected_null = None
             if i == 0:
                 first_joint = joint
                 parent_limb_hook = first_joint.getParent()
@@ -114,8 +119,8 @@ class SkinRigBuilder(_BaseRigBuilder):
                     if parent_limb_hook == parent_tip_joint:
                         assert fk_controller, (f'Expected fk_controller, '
                                                f'got: {fk_controller}')
-                        assert parent_limb_hook, (f'Expected parent_limb_hook, '
-                                                  f'got: {parent_limb_hook}')
+                        assert parent_limb_hook, (f'Expected parent_limb_hook,'
+                                                  f' got: {parent_limb_hook}')
 
                         self._constrain_transforms(fk_controller,
                                                    parent_limb_hook)
@@ -124,6 +129,15 @@ class SkinRigBuilder(_BaseRigBuilder):
             assert joint, f'Expected joint, got: {joint}'
 
             self._constrain_transforms(fk_controller, joint)
+            if (self.rig_mode_is_connection and
+                    self.fk_chain_connected_anim_nulls):
+                LOGGER.info(f'Trying to connect connected_null '
+                            f'{connected_null}...')
+                anim_null = self.fk_chain_connected_anim_nulls[i]
+                anim_null.t.connect(connected_null.t)
+                anim_null.r.connect(connected_null.r)
+                anim_null.s.connect(connected_null.s)
+
 
     def _check_limb_geometries(self):
         check_skinnable_geometries(self.limb_geometries)

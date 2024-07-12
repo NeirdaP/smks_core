@@ -236,6 +236,10 @@ class _BaseRigBuilder(_AbstractRigBuilder):
     def rig_mode_is_constraint(self):
         return self.rig_mode == RigModes.PARENT_CONSTRAINT
 
+    @property
+    def fk_chain_connected_anim_nulls(self):
+        return self.get_elements(Ae.FK_CHAIN_CONNECTED_ANIM_NULLS)
+
     def get_switch_anim_recursive(self, return_limb=False):
         """
         Return item connected into given pymel_limbs's switch_anim, or

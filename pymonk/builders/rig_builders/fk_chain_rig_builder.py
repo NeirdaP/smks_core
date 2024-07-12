@@ -22,10 +22,6 @@ class FkChainRigBuilder(FkRigBuilder):
     fk_chain_anim = item_limb_property(Ae.FK_CHAIN_ANIM, None)
 
     @property
-    def fk_chain_connected_anim_nulls(self):
-        return self.get_elements(Ae.FK_CHAIN_CONNECTED_ANIM_NULLS)
-
-    @property
     def fk_chain_connected_skin_nulls(self):
         return self.get_elements(Ae.FK_CHAIN_CONNECTED_SKIN_NULLS)
 
@@ -83,28 +79,10 @@ class FkChainRigBuilder(FkRigBuilder):
                 self._connect_attr(offset_visibility_attr, fk_anim_shape.v)
 
     def _connect_fk_anim_nulls(self):
-        anim_nulls = self.fk_chain_connected_anim_nulls
-
-        for null in anim_nulls:
+        for null in self.fk_chain_connected_anim_nulls:
             self.fk_chain_anim.t.connect(null.t)
             self.fk_chain_anim.r.connect(null.r)
             self.fk_chain_anim.s.connect(null.s)
-
-        if self.rig_mode_is_connection:
-            skin_nulls = self.fk_chain_connected_skin_nulls
-            anim_amount = len(anim_nulls)
-            skin_amount = len(skin_nulls)
-            assert anim_amount == skin_amount, ('Expected same amount for '
-                                                'anim_nulls and skin_nulls, '
-                                                f'got: {anim_amount}, '
-                                                f'{skin_amount}.')
-            for anim_null, skin_null in zip(anim_nulls, skin_nulls):
-                LOGGER.info(f'Connecting anim_null: {anim_null} > ...')
-                LOGGER.info(f'into > skin_null: {skin_null}.')
-                anim_null.t.connect(skin_null.t)
-                anim_null.r.connect(skin_null.r)
-                anim_null.s.connect(skin_null.s)
-
         self.fk_chain_anim.t.set(lock=True)  # disable translates (JOBS)
 
 
