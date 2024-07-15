@@ -1,6 +1,7 @@
 import json
 
 import pymel.core as pm
+from maya import cmds
 
 from smks_core.logging import LOGGER
 
@@ -94,6 +95,16 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
             LOGGER.debug(str(e))
             raise MissingPymelLimbAttributeError(str(e))
 
+    def get_full_attribute_name(self, attribute_name) -> str:
+        if '.' in attribute_name:
+            raise ValueError(f'Expected an attribute_name without any ".", '
+                             f'got: {attribute_name}.')
+        return f'{self.model.name()}.{attribute_name}'
+
+    def is_multi_attribute(self, attribute_name):
+        attr = self.get_full_attribute_name(attribute_name)
+        return cmds.addAttr(attr, q=True, multi=True)
+
     def set_side(self, side, lock=False):
         if side.lower() == 'explicit_center':
             side = PymonkEnum.CENTER
@@ -171,20 +182,28 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
             return output.get() if isinstance(output, pm.dt.Vector) else output
 
     @unlock_model
-    def delete_attr(self, attribute_model):
+    def delete_attr(self, attribute_name: str):
         """
-        delete given attribute
-        :param attribute_model: attribute name
-        :type attribute_model: str
+
+        Args:
+            attribute_name:
+
+        Returns:
+
         """
-        try:
-            attribute = self.get_attribute(attribute_model)
-            LOGGER.info(f'Found attribute: {attribute}')
-            LOGGER.info('Deleting it...')
-            pm.deleteAttr(attribute)
-            # self.model.deleteAttr(attribute)
-        except MissingPymelLimbAttributeError as e:
-            LOGGER.info(f'{self} has no {attribute_model} attribute to delete.')
+        # try:
+        #     attribute = self.get_attribute(attribute_model)
+        #     LOGGER.info(f'Found attribute: {attribute}')
+        #     LOGGER.info('Deleting it...')
+        #     pm.deleteAttr(attribute)
+        #     cmds.deleteAttr(attribute_name)
+        #     # self.model.deleteAttr(attribute)
+        # except MissingPymelLimbAttributeError as e:
+        #     LOGGER.info(f'{self} has no {attribute_model} attribute to delete.')
+        attr = self.get_full_attribute_name(attribute_name)
+        if cmds.objExists(attr):
+            cmds.deleteAttr(attr)
+
 
     @unlock_model
     def reset_multi_attr(self, attribute_name):
@@ -194,11 +213,13 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
         :param attribute_name: name of the attribute to reset
         :type attribute_name: str
         """
+        attr = self.get_full_attribute_name(attribute_name)
+        if not cmds.objExists(attr):
+            return
 
-        attribute = self.get_attribute(attribute_name)
-        if not pm.addAttr(attribute, q=True, multi=True):
+        if not self.is_multi_attribute(attribute_name):
             raise PymelLimbMultiAttributeError(f'Cannot reset non-multi '
-                                               f'attribute {attribute}.')
+                                               f'attribute {attribute_name}.')
         LOGGER.debug(f'Deleting {self.model}.{attribute_name}...')
         self.delete_attr(attribute_name)
         self.add_attribute(MultiAttr(attribute_name, keyable=False))

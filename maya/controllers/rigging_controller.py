@@ -6,7 +6,7 @@ from smks_core.exceptions import (NoSkinClusterError, NoAllSkinSetMembersError,
 from smks_core.file.exceptions import FileExtensionError
 
 from smks_core.logging import LOGGER
-from smks_core.logging.reports import MassSkinActionReport
+from smks_core.logging.mass_skin_action_report import MassSkinActionReport
 
 from smks_core.maya.animation.helpers import mirror_items_attrs
 from smks_core.maya.decorators import undoable
@@ -46,8 +46,8 @@ class MayaRiggingController(MayaSceneController):
             raise NoSkinClusterError(f'Item \'{item}\' is not deformed by any '
                                      f'skinCluster.')
 
-    @staticmethod
-    def export_skin_weights_from_items(items: list, incremental_export=True):
+    def export_skin_weights_from_items(self, items: list,
+                                       incremental_export=True):
         # _mass_skin_action(selected_skinned_items, SkinAction.EXPORT)
         # ----------
         assert items, f'Expected items, got: {items}.'
@@ -71,10 +71,14 @@ class MayaRiggingController(MayaSceneController):
                     increment_state=incremental_export)
             pm.progressWindow(edit=True, progress=i,
                               status=get_status(item, i, max_value, file_path))
-            export_skin_weights_to_file(item, file_path)
-        report.print_final_report()
-
-        LOGGER.info('Successfully exported skin.')
+            try:
+                saved_data = export_skin_weights_to_file(item, file_path)
+                report.add_success(saved_data)
+            except Exception as e:
+                report.add_warning(e)
+            finally:
+                self.run_progress_handlers()
+        report.print_final_report(warnings=False)
 
     @staticmethod
     def _import_skin_weights_on_item(skin_data_directory: str, item: Transform,
@@ -113,6 +117,11 @@ class MayaRiggingController(MayaSceneController):
                     FileExtensionError, DeprecatedDeformerDataError) as e:
                 report.add_exception(item, fake_file_path, str(e))
                 LOGGER.error(str(e))
+            except Exception as e:
+                report.add_exception(item, fake_file_path, str(e))
+                LOGGER.error(str(e))
+            finally:
+                self.run_progress_handlers()
 
         report.print_final_report()
         # ----------
@@ -148,10 +157,11 @@ class MayaRiggingController(MayaSceneController):
         """
         Filter given items list to return only those who's shapes are directly
         deformed by a skinCluster node.
-        :param items: input items list.
-        :type items: list
-        :return: list of items deformed by a skinCluster.
-        :rtype: list
+        Args:
+            items: input items list.
+
+        Returns:
+            list of items deformed by a skinCluster.
         """
         skinned, non_skinned = cls.sort_skinned_and_non_skinned_items(items)
         # LOGGER.info(f'skinned: {skinned}')
@@ -254,9 +264,12 @@ class MayaRiggingController(MayaSceneController):
             return pm.createNode(NodeType.OBJECT_SET, n=name)
 
     @property
-    def all_skin_set_members(self):
+    def all_skin_set_members(self) -> list:
+        """
+        Returns:
+            List of all geometries that are members of the all_skin_set.
+        """
         return self.all_skin_set.members()
-
 
     def select_in_mesh(self):
         select_in_msh(self.selected_transforms)

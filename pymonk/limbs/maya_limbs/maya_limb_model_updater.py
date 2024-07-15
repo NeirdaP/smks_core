@@ -21,7 +21,6 @@ class MayaLimbModelUpdater(MayaLimb):
         return self._missing_attrs
 
     def check_missing_attributes(self):
-        LOGGER.info(f'Checking model: {self.model}...')
         self._missing_attrs = []
         for attr in AttributesEnum.CREATION_ATTRIBUTES:
             try:
@@ -32,9 +31,6 @@ class MayaLimbModelUpdater(MayaLimb):
         if self.missing_attrs:
             LOGGER.warning(f'Found {len(self.missing_attrs)} missing '
                            f'attributes.')
-        else:
-            LOGGER.info('No attribute from AttributesEnum.CREATION_ATTRIBUTES '
-                        'seems to be missing! :)')
 
     def _guess_base_guide(self):
         first_guide = self.guides[0]
@@ -57,7 +53,6 @@ class MayaLimbModelUpdater(MayaLimb):
         return up_guide
 
     def add_missing_guide_attributes(self):
-        LOGGER.info(f'Checking model: {self.model}...')
         settings = ((AttributesEnum.BASE_GUIDE, self._guess_base_guide),
                     (AttributesEnum.TIP_GUIDE, self._guess_tip_guide),
                     (AttributesEnum.UP_GUIDE, self._guess_up_guide))

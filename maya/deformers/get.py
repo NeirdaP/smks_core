@@ -8,8 +8,7 @@ from smks_core.maya.deformers.skin_clusters.get.api import (
 from smks_core.maya.deformers.skin_clusters.get.pymel import (
     get_skin_influences, is_skin_cluster, get_skin_clusters)
 
-from smks_core.maya.deformers.weights_data import (DeformerWeightsData,
-                                                   DeformerData)
+from smks_core.maya.deformers.weights_data import DeformerData
 
 from smks_core.python.time import measure_elapsed_time
 
@@ -95,7 +94,6 @@ def get_deformer_weights(item, deformer):
     raise NotImplementedError('Please implement first.')
 
 
-@measure_elapsed_time
 def get_serialized_skin_influences(skin_cluster):
     """
     Return a serialized (string names only), list of influences from given
@@ -109,7 +107,6 @@ def get_serialized_skin_influences(skin_cluster):
     return [_.name() for _ in get_skin_influences(skin_cluster)]
 
 
-@measure_elapsed_time
 def get_deformers_weights(item):
     """
     Get serialized deformer weights for export and saving as json data.
@@ -121,10 +118,8 @@ def get_deformers_weights(item):
     """
     # deformers = get_history_deformers(item)  # TODO - DEBUG
     deformers = get_skin_clusters(item)
-    LOGGER.info(f'deformers2: {deformers}')
     deformers_weights = []
     for deformer in deformers:
-        LOGGER.info(f'Getting skin weights from deformer: {deformer}...')
         weights_data = DeformerData()
         weights_data.name = deformer.nodeName()
         weights_data.type = deformer.type()

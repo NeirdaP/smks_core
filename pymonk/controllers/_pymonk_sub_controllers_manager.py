@@ -1,6 +1,7 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.logging.report import Report
 from smks_core.pymonk.assets.maya_asset import MayaAsset
 from smks_core.pymonk.controllers.pymonk_pipe_controller import (
     PymonkPipeController)
@@ -36,6 +37,7 @@ class _PymonkSubControllersManager(object):
         self._asset_controller = AssetController()
         self._maya_controller = PymonkMayaController()
         self._pipe_controller = PymonkPipeController()
+        self._report = Report('Auto-rig', item_type='limb')
 
     # @property
     # def asset_properties(self):
@@ -66,16 +68,6 @@ class _PymonkSubControllersManager(object):
     @property
     def selected_fk_anims(self):
         return self.maya_controller.selected_controllers
-
-    def get_item_color(self, item):
-        """
-        Get the color name based on the shape's overrideColor of given item.
-        :param item: Maya transform
-        :type item: pm.nt.Transform, pm.nt.Joint
-        :return: color name
-        :rtype: str
-        """
-        return self.maya_controller.get_item_color(item)
 
     @property
     def ignore_referenced_roots(self):
@@ -168,6 +160,20 @@ class _PymonkSubControllersManager(object):
     def root_limb_model(self):
         return self.asset.model
 
+    @property
+    def report(self):
+        return self._report
+
+    def get_item_color(self, item):
+        """
+        Get the color name based on the shape's overrideColor of given item.
+        :param item: Maya transform
+        :type item: pm.nt.Transform, pm.nt.Joint
+        :return: color name
+        :rtype: str
+        """
+        return self.maya_controller.get_item_color(item)
+
     def _remove_ghost_root_limb_models(self):
         """
         Check if each root_limb_model in the self._root_limb_model property
@@ -190,11 +196,18 @@ class _PymonkSubControllersManager(object):
         """
         Run a check and a convert action on every pymel limbs in the scene
         """
-        for pymel_limb in self.asset.get_limb_models(ignore_referenced=True):
+        limb_models = self.asset.get_limb_models(ignore_referenced=True)
+        LOGGER.info(f'Updating {len(limb_models)} limb models...')
+        self._report = Report('update', item_type='limb model',
+                              max_count=len(limb_models))
+        for pymel_limb in limb_models:
             updater = MayaLimbModelUpdater(pymel_limb)
             updater.check_missing_attributes()
             updater.run()
             try:
                 updater.add_missing_guide_attributes()
+                self.report.add_success(pymel_limb)
             except Exception as e:
                 LOGGER.warning(str(e))
+                self.report.add_exception(e)
+        self.report.print_final_report()

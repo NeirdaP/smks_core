@@ -1,11 +1,12 @@
 import os
-import json
+from json import load, loads, dump, dumps
 import sys
-from typing import Any
+from pathlib import Path
+from typing import Any, Callable
+from collections import OrderedDict
 
 from smks_core.logging import LOGGER
 from smks_core.exceptions import FileTypeError
-from smks_core.python.time import measure_elapsed_time
 
 
 def _byteify(data, ignore_dicts=False):
@@ -37,37 +38,33 @@ def _byteify(data, ignore_dicts=False):
 
 def json_load_byteified(file_handle):
     try:
-        json_content = json.load(file_handle, object_hook=_byteify)
+        json_content = load(file_handle, object_hook=_byteify)
 
     except ValueError:
         LOGGER.error(file_handle)
-        raise FileTypeError(f'Given file\n{file_handle}\ndoes not appear to be '
-                            f'a proper Json file.')
+        raise FileTypeError(f'Given file\n{file_handle}\ndoes not appear to be'
+                            f' a proper Json file.')
     return _byteify(json_content, ignore_dicts=True)
 
 
 def json_loads_byteified(json_text):
-    return _byteify(
-        json.loads(json_text, object_hook=_byteify), ignore_dicts=True)
+    return _byteify(loads(json_text, object_hook=_byteify), ignore_dicts=True)
 
 
-def get_ordered_dict_from_file(json_file_path):
+def get_ordered_dict_from_file(json_file_path: Path) -> OrderedDict:
     """
-    file path
-    :param json_file_path:
-    :type json_file_path:
-    :return:
-    :rtype:
-    """
-    import json
-    from collections import OrderedDict
+    Return the content of a json file as an Ordered dict.
+    Args:
+        json_file_path: file path to a json file.
 
+    Returns:
+        json file data decoded as an OrderedDict.
+
+    """
     # Open the JSON file
     with open(json_file_path, 'r') as f:
         # Load the JSON data and decode it as an OrderedDict
-        ordered_dict = json.load(f, object_pairs_hook=OrderedDict)
-
-    # Print the OrderedDict
+        ordered_dict = load(f, object_pairs_hook=OrderedDict)
     return ordered_dict
 
 
@@ -85,31 +82,24 @@ def get_json_content(json_file_path: str) -> Any:
         return json_load_byteified(source_file)
 
 
-def get_key_value_fom_file(json_file_path: str, key: str, warning: bool=True):
-    json_dictionnary = get_json_content(json_file_path)
-    LOGGER.setLevel(LOGGER.INFO)
+def get_key_value_fom_file(json_file_path: str, key: str):
+    json_content = get_json_content(json_file_path)
+    assert isinstance(json_content, dict), ('Expected a dict typed content, '
+                                            f'got: {json_content}')
+    return json_content[key]
 
-    if key not in json_dictionnary and warning:
-        LOGGER.warning(f"Queried key '{key}' doesn't exist in the given file.")
-
-    value = json_dictionnary.get(key, None)
-    return value
-
-@measure_elapsed_time
-def write_json_file(data_dict, json_file_path, progress_callback=None):
+def write_json_file(data_dict: Any, json_file_path: Path,
+                    progress_callback: Callable=None):
     """
-    :param data_dict: Python dictionary to write as a json file (dict)
-    :param json_file_path: path to write the json file at
-    :param progress_callback: callback to interact with the progress bar
-    (optional)
-    """
-    LOGGER.debug('')
 
-    # if not isinstance(data_dict, dict):
-    #     LOGGER.error('data_dict:')
-    #     pprint.pprint(data_dict)
-    #     raise TypeError('Expected a data_dict of type dict, got: {}'.format(
-    #         type(data_dict)))
+    Args:
+        data_dict: data to write as json.
+        json_file_path: file path to the file to write.
+        progress_callback: optional progress callback to display the progress.
+
+    Returns:
+
+    """
 
     if progress_callback:
         sub_chunk = 1000
@@ -118,8 +108,8 @@ def write_json_file(data_dict, json_file_path, progress_callback=None):
 
     # progress step 1 ---------------------------------------------------------
     # pprint.pprint(data_dict)
-    json_content = json.dumps(data_dict, sort_keys=True, indent=4,
-                              separators=(',', ': '))
+    json_content = dumps(data_dict, sort_keys=True, indent=4,
+                         separators=(',', ': '))
     if progress_callback:
         progress += progress_step
         progress_callback(progress=progress)
@@ -129,13 +119,12 @@ def write_json_file(data_dict, json_file_path, progress_callback=None):
 
     if writing_type == 1:
         with open(json_file_path, 'w') as destination_file:
-            json.dump(json_content, destination_file)
+            dump(json_content, destination_file)
     elif writing_type == 2:
         destination_file = open(json_file_path, 'w')
         destination_file.write(json_content)
         destination_file.close()
 
-    LOGGER.info(f'Successfully saved to: {json_file_path}')
     if progress_callback:
         progress += progress_step
         progress_callback(progress=progress)
@@ -144,7 +133,7 @@ def write_json_file(data_dict, json_file_path, progress_callback=None):
 
 
 def clean_dict(input_dict):
-    json_content = json.dumps(input_dict, sort_keys=True, indent=4,
+    json_content = dumps(input_dict, sort_keys=True, indent=4,
                               separators=(',', ': '))
     output_dict = json_loads_byteified(json_content)
     return output_dict

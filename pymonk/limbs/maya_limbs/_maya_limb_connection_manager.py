@@ -1,4 +1,5 @@
 import pymel.core as pm
+from maya import cmds
 
 from smks_core.maya.attributes.add import add_attr
 
@@ -139,13 +140,15 @@ class _MayaLimbConnectionManager(_MayaLimbAttributeManager):
                 pm.lockNode(element, lock=True)
         return element_plug_attribute
 
-    def get_elements(self, attribute_name):
+    def get_elements(self, attribute_name) -> list:
         """
-        :param attribute_name: attribute name to search connections from
-        :type attribute_name: str
-        :return: all connections from given attribute or None
-        :rtype: list
-        :raises:
+        Args:
+            attribute_name: attribute name to search connections from
+
+        Returns:
+            all connections from given attribute or None
+
+        Raises:
             PymelLimbAttributeError: if self has no attribute named like
             attribute_name's value.
             PymelLimbMultiAttributeError: if no connection is found from given
@@ -160,6 +163,33 @@ class _MayaLimbConnectionManager(_MayaLimbAttributeManager):
             return connections
         except pm.MayaAttributeError:
             return []
+
+    def get_elements_name(self, attribute_name) -> list:
+        """
+        :param attribute_name: attribute name to search connections from
+        :type attribute_name: str
+        :return: all connections from given attribute or None
+        :rtype: list
+        :raises:
+            PymelLimbAttributeError: if self has no attribute named like
+            attribute_name's value.
+            PymelLimbMultiAttributeError: if no connection is found from given
+            attribute.
+        """
+        attr = self.get_full_attribute_name(attribute_name)
+        if cmds.objExists(attr):
+            return cmds.listConnections(attr, d=True, s=False)
+        else:
+            return []
+
+    def get_element_name(self, attribute_name) -> str:
+        connections = self.get_elements_name(attribute_name)
+        if connections:
+            if len(connections) > 1:
+                raise PymelLimbMultiAttributeError(
+                        f'Expected a single connection in attribute named'
+                        f'\'{attribute_name}\', got {len(connections)}.')
+            return connections[0]
 
     def get_element(self, attribute_name):
         """

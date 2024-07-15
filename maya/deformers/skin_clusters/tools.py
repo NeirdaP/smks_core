@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 
 from maya import cmds
 from pymel import core as pm
@@ -6,7 +7,7 @@ from pymel.core.nodetypes import Transform, SkinCluster, Mesh
 
 from smks_core.exceptions import (HistoryError, MissingInfluencesError,
                                   DeprecatedDeformerDataError,
-                                  NoSkinClusterError)
+                                  NoSkinClusterError, NoSkinWeightsData)
 from smks_core.file.exceptions import FileExtensionError
 
 from smks_core.logging import LOGGER, SPACE, get_
@@ -247,7 +248,7 @@ def optimize_skin_cluster_weights_export_data(skin_cluster):
     return delta
 
 
-def export_skin_weights_to_file(item, file_path):
+def export_skin_weights_to_file(item: Transform, file_path: Path) -> Path:
     """
     Export skin data as a json_file.
     Note: Supports several skinClusters on a single mesh.
@@ -256,25 +257,33 @@ def export_skin_weights_to_file(item, file_path):
         file_path:
 
     Returns:
+        File path to the exported skin weights data, or None if no skinCluster.
+
+    Raises:
+        NoSkinClusterError: if item is not deformed by any skinCluster.
+        NoSkinWeightsData: if no skinWeights data could be found from item.
 
     """
     skin_clusters = get_skin_clusters(item)
-    LOGGER.info(f'skin_clusters1: {skin_clusters}')
+    if not skin_clusters:
+        raise NoSkinClusterError(f'Item: {item} is not deformed by any '
+                                 f'skinCluster.')
+
     # for skin_cluster in skin_clusters:
     #     optimize_skin_cluster_weights_export_data(skin_cluster)
 
     weights_data = get_deformers_weights(item)
-    if weights_data:
-        head, tail = os.path.split(file_path)
-        prepare_directory(head)
-        write_json_file(weights_data, file_path)
-        return file_path
-    else:
-        LOGGER.info(f'No weights_data could be found from item {item}. '
-                    f'Skipping file writing.')
+    if not weights_data:
+        raise NoSkinWeightsData(f'No weights_data could be found from item '
+                                f'{item}.')
+    head, tail = os.path.split(file_path)
+    prepare_directory(head)
+    write_json_file(weights_data, file_path)
+
+    return Path(file_path)
 
 
-def import_skin_weights_from_file(item: Transform, file_path: str,
+def import_skin_weights_from_file(item: Transform, file_path: Path,
                                   remap_dict: dict=None):
     """
     Import skin weights on given item
@@ -372,14 +381,14 @@ def import_skin(item: object, file_path: str, ext: str=SKIN_DATA_EXT,
 
 
 def get_initialized_skin_cluster(skin_cluster_data: DeformerData, item, i):
-    # LOGGER.info('Getting initialized skinCluster...')
-    # LOGGER.info(f'item: {item}')
-    # LOGGER.info(f'i: {i}')
+    LOGGER.info('Getting initialized skinCluster...')
+    LOGGER.info(f'item: {item}')
+    LOGGER.info(f'i: {i}')
     skin_cluster_name = skin_cluster_data.name
-    # LOGGER.info(f'skin_cluster_name: {skin_cluster_name}')
+    LOGGER.info(f'skin_cluster_name: {skin_cluster_name}')
 
     skin_cluster = get_existing_skin_cluster(skin_cluster_name, item, i)
-    # LOGGER.info(f'skin_cluster: {skin_cluster}')
+    LOGGER.info(f'skin_cluster: {skin_cluster}')
 
     influences = skin_cluster_data.influences
 

@@ -1,7 +1,7 @@
 """Display Moldule."""
 import operator
 
-import maya.cmds as mc
+from maya import cmds
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, SPACE
@@ -105,7 +105,7 @@ def display_hud_message(message_text, time=3.0):
     """Display given message as a HeadsUp Message."""
     assert isinstance(message_text, str), f'Expected a message of type str, ' \
                                           f'got: {type(message_text)}'
-    mc.headsUpMessage(message_text, time=time)
+    cmds.headsUpMessage(message_text, time=time)
 
 
 def get_color_index(queried_color):
@@ -136,10 +136,10 @@ def get_viewport_visiblity(items, mode=0):
     invisible_ancestors = []
 
     for item in items:
-        long_name = mc.ls(item, int=True)[0]
-        visible = mc.getAttr(f'{long_name}.v')
-        if mc.objectType(item) == 'joint':
-            if mc.getAttr(f"{item}.drawStyle"):
+        long_name = cmds.ls(item, int=True)[0]
+        visible = cmds.getAttr(f'{long_name}.v')
+        if cmds.objectType(item) == 'joint':
+            if cmds.getAttr(f"{item}.drawStyle"):
                 visible = False
         if visible:
             ancestors = long_name.split('|')
@@ -150,9 +150,9 @@ def get_viewport_visiblity(items, mode=0):
                         if item not in invisible_items:
                             invisible_items.append(item)
                     else:
-                        if mc.objExists(ancestor):
+                        if cmds.objExists(ancestor):
                             attr = f'{ancestor}.v'
-                            if not mc.getAttr(attr):
+                            if not cmds.getAttr(attr):
                                 visible = False
                                 if ancestor not in invisible_ancestors:
                                     invisible_ancestors.append(ancestor)
@@ -174,13 +174,13 @@ def get_viewport_visiblity(items, mode=0):
 
 def get_index_color(item):
     """Return item's index color."""
-    if not mc.objExists(item):
+    if not cmds.objExists(item):
         LOGGER.warning('item does not exist')
         return None
 
     color_index = None
-    if mc.getAttr(f'{item}.overrideEnabled'):
-        color_index = mc.getAttr(f'{item}.overrideColor')
+    if cmds.getAttr(f'{item}.overrideEnabled'):
+        color_index = cmds.getAttr(f'{item}.overrideColor')
     return color_index
 
 
@@ -227,9 +227,9 @@ def copy_color_settings(source_item, destination_item):
         source_attr = pm.PyNode(f'{source_item}.override{attr}')
         destination_attr = pm.PyNode(f'{destination_item}.override{attr}')
         value = source_attr.get()
-        LOGGER.info(f'Setting {destination_attr} to {source_attr}\'s value: '
-                    f'{value}')
         destination_attr.set(value)
+        # value = cmds.getAttr(f'{source_item}.override{attr}')
+        # cmds.setAttr(f'{destination_item}.override{attr}', value)
 
 
 def set_item_display_type(
@@ -243,22 +243,22 @@ def set_item_display_type(
     # Unlock if required
     locked = []
     for _ in (enabled_attr, display_type_attr):
-        state = mc.getAttr(_, lock=True)
+        state = cmds.getAttr(_, lock=True)
         if state and force:
-            mc.setAttr(_, lock=False)
+            cmds.setAttr(_, lock=False)
             locked.append(_)
 
-    if not mc.getAttr(enabled_attr) and force:
-        mc.setAttr(enabled_attr, True)
+    if not cmds.getAttr(enabled_attr) and force:
+        cmds.setAttr(enabled_attr, True)
 
-    if mc.getAttr(enabled_attr) and ignore_disabled:
+    if cmds.getAttr(enabled_attr) and ignore_disabled:
         LOGGER.warning(f'{display_type_attr} has .overrideEnabled attribute '
                        f'off and is ignored. Use ignore_disabled=False to set '
                        f'override display type anyway.')
         return
 
     try:
-        mc.setAttr(display_type_attr, value)
+        cmds.setAttr(display_type_attr, value)
     except Exception:
         if ignore_connected:
             pass
@@ -268,7 +268,7 @@ def set_item_display_type(
     # Relock if necessary
     if locked:
         for _ in locked:
-            mc.setAttr(_, lock=True)
+            cmds.setAttr(_, lock=True)
 
 
 @undoable
@@ -277,7 +277,7 @@ def set_items_display_type(items, value=0, ignore_disabled=True, force=False,
     """Set given items' display type to new_value."""
     for item in items:
         LOGGER.debug(f'{SPACE}- {item}')
-        shapes = mc.listRelatives(item, shapes=True, fullPath=True)
+        shapes = cmds.listRelatives(item, shapes=True, fullPath=True)
         if shapes:
             for shape in shapes:
                 LOGGER.debug(f'{SPACE * 2}- {shape}')
@@ -293,7 +293,7 @@ def set_items_display_type(items, value=0, ignore_disabled=True, force=False,
 
 
 def get_items_with_display_type():
-    display_type_attrs = mc.ls('*.overrideDisplayType')
+    display_type_attrs = cmds.ls('*.overrideDisplayType')
     items = []
     for full_attr in display_type_attrs:
         item, attr = full_attr.split('.')
@@ -308,7 +308,7 @@ def reset_items_display_type(search=2, replace=0, ignore_disabled=True):
     reset_items = []
     for item in items:
         attr = f'{item}.overrideDisplayType'
-        if mc.getAttr(attr) == search:
+        if cmds.getAttr(attr) == search:
             set_item_display_type(item, replace,
                                   ignore_disabled=ignore_disabled)
             reset_items.append(item)
@@ -323,9 +323,9 @@ def focus(items):
 
 def display_shape(item, state=False):
     assert item, f'Expected an item, got: {item}.'
-    shapes = mc.listRelatives(item, shapes=True)
+    shapes = cmds.listRelatives(item, shapes=True)
     for shape in shapes:
-        mc.setAttr(f'{shape}.visibility', state)
+        cmds.setAttr(f'{shape}.visibility', state)
     return True
 
 

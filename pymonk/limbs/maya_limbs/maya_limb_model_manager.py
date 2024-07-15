@@ -19,6 +19,8 @@ from smks_core.maya.naming_conventions.rigging_node_types import (
     RiggingNodeTypes)
 
 from smks_core.maya.xforms.pymel import get_world_matrix, set_world_matrix
+from smks_core.pymonk.limbs.maya_limbs.model.maya_limb_model import \
+    MayaLimbModel
 from smks_core.pymonk.limbs.maya_limbs.model.tools import list_limb_models
 
 from smks_core.python.time import measure_elapsed_time
@@ -76,14 +78,15 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         return sorted(limbs, key=lambda x: x.global_index)
 
     @classmethod
-    def get_limb_models(cls, ignore_referenced=False) -> list:
+    def get_limb_models(cls, ignore_referenced: bool=False) -> list:
         """
-        List all existing instances of _LIMB_MODEL_TYPE in the scene.
-        :return: list
+
+        Args:
+            ignore_referenced: Set to True to ignore referenced limb models.
+
+        Returns:
+            List of limb models
         """
-        # limb_models = list_virtual_instances(cls._LIMB_MODEL_TYPE,
-        #                                      node_type='joint',
-        #                                      id_attr='pymel_limb')
         limb_models = list_limb_models()
         if ignore_referenced:
             return [_ for _ in limb_models if not cls.is_referenced(_)]
@@ -198,7 +201,7 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         return 0
 
     @classmethod
-    def get_new_or_existing_limb_model(cls, limb_model_name):
+    def get_new_or_existing_limb_model(cls, limb_model_name) -> MayaLimbModel:
         LOGGER.debug(f'Getting new or existing limb_models from name'
                      f' {limb_model_name}...')
         return get_virtual_instance_from_name(limb_model_name,

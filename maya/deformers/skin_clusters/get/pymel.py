@@ -104,7 +104,7 @@ def get_skin_cluster(item):
     amount = len(skin_clusters)
     if skin_clusters:
         if amount > 1:
-            raise MultipleSkinClustersError(skin_clusters)
+            raise MultipleSkinClustersError(item, skin_clusters)
         return skin_clusters[0]
     else:
         LOGGER.info(f'Found {amount} skinCluster deforming {item} shapes.')

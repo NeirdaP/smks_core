@@ -1,11 +1,7 @@
 from maya.api import (OpenMaya as om, OpenMayaAnim as omAnim)
 from maya import cmds, mel
 
-from smks_core.logging import LOGGER
-from smks_core.python.time import measure_elapsed_time
 
-
-@measure_elapsed_time
 def get_skin_cluster_weights(geometry: str, skin_cluster: str) -> dict:
     """
     Assuming you have a skinned geometry, then you can just run this code
@@ -31,7 +27,6 @@ def get_skin_cluster_weights(geometry: str, skin_cluster: str) -> dict:
 
 
     # number of vertices as an int
-    LOGGER.info(f'geometry: {geometry}')
     # cmds.select(clear=True)
     vertices_amount = cmds.polyEvaluate(geometry, vertex=True)
 

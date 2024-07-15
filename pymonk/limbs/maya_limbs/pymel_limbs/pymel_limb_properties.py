@@ -1,17 +1,3 @@
-# from smks_core.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
-# from smks_core.pymonk.limbs.maya_limbs.model.model_attribute import (
-#     ModelAttribute)
-#
-#
-# def is_model_attribute(attribute_name):
-#     assert isinstance(attribute_name, ModelAttribute), (
-#         f'Expected an attribute_name of type: ModelAttribute, got:'
-#         f' {attribute_name} of type: {type(attribute_name)}.')
-#
-#
-# def is_maya_limb(limb):
-#     assert isinstance(limb, MayaLimb), (f'Expected a limb of type: MayaLimb, '
-#                                         f'got: {limb} of type: {type(limb)}.')
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import (
     BoolAttr)
 
@@ -35,12 +21,10 @@ def item_limb_property(attribute_name, item=None):
 
     @property
     def pro(self):
-        # is_maya_limb(self)  # TODO - Remove Later
         return self.get_element(attribute_name)
 
     @pro.setter
     def pro(self, item):
-        # is_maya_limb(self)  # TODO - Remove Later
         if item is None:
             model_attribute = BoolAttr(attribute_name)
             self.add_attribute(model_attribute)

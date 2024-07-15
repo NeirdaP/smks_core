@@ -86,6 +86,9 @@ class ParallelError(SupaException): pass
 class NoSkinClusterError(SupaException): pass
 
 
+class NoSkinWeightsData(SupaException): pass
+
+
 class MultipleSkinClustersError(SupaException):
     def __init__(self, item, skin_clusters):
         print_list(skin_clusters, f'{item} skinCluster')
