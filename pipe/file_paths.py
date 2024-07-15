@@ -266,18 +266,23 @@ def get_latest_file_path_from_directory(directory_path: str, ext: str):
     return latest_file_path
 
 
-def get_incremented_file_path(directory_path: str, ext: str):
+def get_incremented_file_path(directory_path: str, ext: str,
+                              file_suffix: str=None):
     """
     Args:
         directory_path (str): directory path.
         ext (str): extension without dot ('json').
+        file_suffix (str): optional file suffix (before extension)
 
-    Returns: <directory>/<file_name>.<ext>
+    Returns: <directory>/<file_name><file_suffix>.<ext>
     """
     file_paths = get_files_from_directory(directory_path, ext)
     file_names = get_file_names_from_file_paths(file_paths)
     sorted_file_names = get_sorted_file_names(file_names)
     new_version = get_three_digits_number(len(sorted_file_names) + 1)
+    if file_suffix:
+        # add optional file suffix between digit and extension
+        new_version = f'{new_version}_{file_suffix}'
     incremented_file_path = os.path.join(directory_path,
                                          f'{new_version}.{ext}')
     return incremented_file_path

@@ -47,7 +47,8 @@ class MayaRiggingController(MayaSceneController):
                                      f'skinCluster.')
 
     def export_skin_weights_from_items(self, items: list,
-                                       incremental_export=True):
+                                       incremental_export=True,
+                                       file_suffix: str=None):
         # _mass_skin_action(selected_skinned_items, SkinAction.EXPORT)
         # ----------
         assert items, f'Expected items, got: {items}.'
@@ -68,7 +69,8 @@ class MayaRiggingController(MayaSceneController):
         for i, item in enumerate(items):
             file_path = _get_best_item_file_path(
                     skin_data_directory, item, ext,
-                    increment_state=incremental_export)
+                    increment_state=incremental_export,
+                    file_suffix=file_suffix)
             pm.progressWindow(edit=True, progress=i,
                               status=get_status(item, i, max_value, file_path))
             try:
@@ -300,7 +302,8 @@ class MayaRiggingController(MayaSceneController):
         if not all_skin_set_members:
             raise NoAllSkinSetMembersError('The all_skin_set is empty. Skin '
                                            'weights export canceled.')
-        self.export_skin_weights_from_items(self.all_skin_set_members)
+        self.export_skin_weights_from_items(self.all_skin_set_members,
+                                            file_suffix='rebuild_backup')
 
     def export_skin_weights_from_selected(self):
         """

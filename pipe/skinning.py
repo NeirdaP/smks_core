@@ -18,10 +18,11 @@ def should_increment(action, incremental_export):
 
 def _get_best_item_file_path(skin_data_directory, item,
                              ext: str,
-                             increment_state: bool=False):
+                             increment_state: bool=False, file_suffix=None):
     item_data_dir = get_item_data_directory(skin_data_directory, item)
     if increment_state:
-        return get_incremented_file_path(item_data_dir, ext)
+        return get_incremented_file_path(item_data_dir, ext,
+                                         file_suffix=file_suffix)
     return get_latest_file_path_from_directory(item_data_dir, ext)
 
 
