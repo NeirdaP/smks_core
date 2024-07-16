@@ -1,3 +1,6 @@
+import re
+
+
 def get_float_iterable(input_string) -> list:
     """
     Return a float list from given input_string
@@ -28,3 +31,19 @@ def get_float_iterable(input_string) -> list:
 
     raise RuntimeError(f'Unable to get a float iterable from input_string '
                        f'{input_string} and _type {_type}')
+
+
+def get_digit_sequences_from_string(input_string: str) -> list:
+    """
+    The re.findall method is used to find all sequences of digits in the
+    string. It returns a list of all matches.
+    \d+ is used in the regex pattern to match one or more digits.
+    The + quantifier means "one or more".
+    Args:
+        input_string:
+
+    Returns:
+        list of all consecutive digit sequences.
+
+    """
+    return re.findall(r'\d+', input_string)

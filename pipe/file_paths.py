@@ -1,5 +1,7 @@
 import os
+import re
 from glob import glob
+from typing import List, Union
 
 from smks_core.logging import LOGGER
 
@@ -14,6 +16,7 @@ from smks_core.pipe.versioning import (get_latest_version,
                                        get_incremented_version,
                                        get_sorted_file_names,
                                        get_three_digits_number)
+from smks_core.python.strings import get_digit_sequences_from_string
 
 LENGTH_PUPPET_FILE_NAME = f'{LENGTH_PUPPET_NAMESPACE}.{FilExtension.MA}'
 LENGTH_PUPPET_FILE_PATH = os.path.join('L:', os.path.sep, 'RIGBANK',
@@ -174,7 +177,83 @@ def get_file_path_from_settings(asset_data_directory, item, versioned,
     return directory_path
 
 
-def increment_file_path(file_path: str):
+def split_digit_sequences(input_string: str) -> List[Union[str, int]]:
+    """
+    Splits the input string into a list containing non-digit parts and digit
+    sequences.
+    Digit sequences are converted to integers while non-digit parts remain as
+    strings.
+
+    Parameters:
+    input_string (str): The string to be split.
+
+    Returns:
+    list: A list where each digit sequence is an integer and each non-digit
+    part is a string.
+
+    Example:
+    >>> split_digit_sequences("apple123banana45cherry6")
+    ['apple', 123, 'banana', 45, 'cherry', 6]
+    """
+    # Regular expression to split on digit sequences
+    parts = re.split(r'(\d+)', input_string)
+
+    # Convert digit sequences to integers
+    result = [int(part) if part.isdigit() else part for part in parts]
+
+    return result
+
+
+def get_digit_indices(elements_list: List[Union[str, int]]) -> list:
+    """
+    Returns the indices of all elements in the list that are digit sequences.
+
+    Parameters:
+    elements_list (list): The list containing mixed elements, including strings
+    and digit sequences.
+
+    Returns:
+    list: A list of indices where the elements are digit sequences.
+
+    Example:
+    >>> get_digit_indices(['apple', '123', 'banana', '456', 'cherry', '789'])
+    [1, 3, 5]
+    """
+    return [i for i, part in enumerate(elements_list) if isinstance(part, int)]
+
+
+def rebuild_file_name(parts_list: List[Union[str, int]]) -> str:
+    """
+    Rebuilds a string from a list containing strings and integers.
+
+    Parameters:
+    parts_list (list): The list containing strings and integers.
+
+    Returns:
+    str: The reconstructed string.
+
+    Example:
+    >>> rebuild_file_name(['apple', 123, 'banana', 45, 'cherry', 6])
+    'apple123banana45cherry6'
+    """
+    return ''.join(str(part) for part in parts_list)
+
+
+def increment_file_name(file_name: str) -> str:
+    name_parts = split_digit_sequences(file_name)
+    digit_indices = get_digit_indices(name_parts)
+    digit_sequences = [name_parts[i] for i in digit_indices]
+    amount = len(digit_sequences)
+    assert amount == 1, ('Expected only one digit sequence in the file name, '
+                         f'got {amount}: {digit_sequences}.')
+    version = digit_sequences[0]
+    incremented_version = get_incremented_version(version)
+
+    name_parts[digit_indices[0]] = incremented_version
+    return rebuild_file_name(name_parts)
+
+
+def increment_file_path(file_path: str) -> str:
     """
     :param file_path: Input file path
     (should constrain a digit versioning in the tail)
@@ -182,12 +261,12 @@ def increment_file_path(file_path: str):
     :rtype: str
     """
     head, tail = os.path.split(file_path)
-    # Get version from tail
-    version, ext = os.path.splitext(tail)
-    # Increment tail
-    incremented_tail = f'{get_incremented_version(version)}{ext}'
-    # return incremented path
-    return os.path.join(head, incremented_tail)
+
+    file_name, ext = os.path.splitext(tail)
+    incremented_file_name = increment_file_name(file_name)
+
+    incremented_file_path = os.path.join(head, f'{incremented_file_name}{ext}')
+    return incremented_file_path
 
 
 def get_files_from_directory(directory_path: str, ext: str) -> list:
