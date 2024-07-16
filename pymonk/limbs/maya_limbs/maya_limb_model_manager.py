@@ -420,7 +420,8 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         pm.delete(model)
         if pm.objExists(model):
             pm.lockNode(model, lock=True)
-
+            for relative in pm.listRelatives(model, c=True):
+                LOGGER.warning(f'{relative}')
             raise NotDeletedError(f' Cannot delete \'{model}\' as it has '
                                   'locked or read-only children.')
 
