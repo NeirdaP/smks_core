@@ -1,9 +1,12 @@
 import os
+from pathlib import Path
+
 from smks_core.pipe.directories import get_asset_structure_directory
 from smks_core.pipe.config import DataType, DataTypesExtension
 from smks_core.tests.pytests.pipe_tests.config import TASK_NAME
-from ._fixtures import asset_data_directory
+from smks_core.pipe.file_paths import increment_file_path
 
+from ._fixtures import asset_data_directory
 
 def test_get_asset_structure_default_directory(asset_data_directory):
     asset_structure_directory = get_asset_structure_directory(
@@ -16,6 +19,36 @@ def test_get_asset_structure_default_directory(asset_data_directory):
     assert asset_structure_directory == expected, (
         f'Expected {expected}, got: {asset_structure_directory}.')
 
+
+def test_increment_file_path(asset_data_directory):
+    """
+    'apple123banana45cherry6'
+    ['apple', 123, 'banana', 45, 'cherry', 6]
+    Args:
+        asset_data_directory:
+
+    Returns:
+
+    """
+    test_version = 123
+    expected_version = 124
+    prefix = 'apple'
+    suffix = 'banana_cherry.ext'
+    test_file_name = os.path.normpath(f'{prefix}{test_version}{suffix}')
+    expected_file_name = os.path.normpath(f'{prefix}{expected_version}{suffix}')
+
+    test_file_path = os.path.join(asset_data_directory, test_file_name)
+    expected_file_path = os.path.join(asset_data_directory, expected_file_name)
+
+    incremented_file_path = increment_file_path(test_file_path)
+    incremented_file_path = os.path.normpath(incremented_file_path)
+
+    print(test_file_path)
+    print(incremented_file_path)
+    print(expected_file_path)
+
+    assert incremented_file_path == expected_file_path, (
+        f'Expected: {expected_file_path}, got: {incremented_file_path}.')
 
 
 # def test_get_asset_structure_default_directory(asset_data_directory):
