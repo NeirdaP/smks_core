@@ -68,7 +68,7 @@ def get_ordered_dict_from_file(json_file_path: Path) -> OrderedDict:
     return ordered_dict
 
 
-def get_json_content(json_file_path: str) -> Any:
+def get_json_content(json_file_path: Path) -> Any:
     """
     Args:
         json_file_path: path to the json file.
@@ -82,7 +82,7 @@ def get_json_content(json_file_path: str) -> Any:
         return json_load_byteified(source_file)
 
 
-def get_key_value_fom_file(json_file_path: str, key: str):
+def get_key_value_fom_file(json_file_path: Path, key: str):
     json_content = get_json_content(json_file_path)
     assert isinstance(json_content, dict), ('Expected a dict typed content, '
                                             f'got: {json_content}')

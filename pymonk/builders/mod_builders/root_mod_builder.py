@@ -35,6 +35,10 @@ class RootModBuilder(_BaseModBuilder):
         self._check_root_model_parent('c')
 
     def delete(self):
+        """
+        Override of the AbstractBuilder.delete() method specific to the
+        RootModBuilder.
+        """
         for attribute_name in self._DELETE_ATTRIBUTES:
             try:
                 if attribute_name == Ae.GLOBAL_MOD_GRPS:

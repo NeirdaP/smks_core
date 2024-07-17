@@ -11,8 +11,8 @@ from smks_core.pymonk.limbs.maya_limbs.model.maya_limb_model import (
     MayaLimbModel)
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import(
-    unlock_model)
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators\
+    import unlock_model
 from smks_core.pymonk.exceptions import (MissingPymelLimbAttributeError,
                                          PymelLimbMultiAttributeError)
 

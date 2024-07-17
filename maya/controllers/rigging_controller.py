@@ -89,10 +89,6 @@ class MayaRiggingController(MayaSceneController):
                                              increment_state=False)
         import_skin_weights_from_file(item, file_path, remap_dict=remap_dict)
 
-    def import_skin_weights_on_item(self, skin_data_directory: str, item,
-                                    ext: str, remap_dict=None):
-        self._import_skin_weights_on_item(skin_data_directory, item, ext)
-
     def import_skin_weight_on_items(self, items: list):
 
         # ----------
@@ -110,7 +106,7 @@ class MayaRiggingController(MayaSceneController):
             # placeholder file path, not the actual one.
             fake_file_path = f'{skin_data_directory}.{item}.{ext}.'
             try:
-                self.import_skin_weights_on_item(skin_data_directory, item,
+                self._import_skin_weights_on_item(skin_data_directory, item,
                                                   ext)
                 success_message = (item, fake_file_path)
                 report.add_success(success_message)

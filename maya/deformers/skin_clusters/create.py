@@ -15,8 +15,6 @@ from smks_core.logging import LOGGER
 
 from smks_core.maya.pymel.get import get_pymel_item
 from smks_core.maya.shapes import get_pymel_deformable
-from smks_core.python.dicts import print_dict
-from smks_core.python.lists import print_list
 
 
 def _can_be_deformed(item) -> bool:
@@ -138,7 +136,6 @@ def create_skin_cluster(item: Transform,
     if not influences.valid:
         raise MissingInfluencesError(influences.missing)
 
-    print_dict(kwargs, 'skinCluster kwargs')
     skin_cluster = pm.skinCluster(influences.valid, item, tsb=True, name=name,
                                   removeUnusedInfluence=False, **kwargs)
 
@@ -319,24 +316,12 @@ def check_skin_cluster_influences(skin_cluster: SkinCluster,
         MissingInfluencesError: if pre_influences and post_influences are not
         the same.
     """
-    selection = pm.ls(sl=True)
     pm.select(clear=True)
-    # LOGGER.info(f'skin_cluster: {skin_cluster}')
-    # assert isinstance(skin_cluster, SkinCluster), (
-    #     f'Expected a skin_cluster, got: {skin_cluster} of type '
-    #     f'{type(skin_cluster)}')
     post_influences = pm.skinCluster(skin_cluster, q=True, inf=True)
-
-    print_list(pre_influences, 'pre_influences')
-    print_list(post_influences, 'post_influences')
 
     pre_influences_set = get_names_set(pre_influences)
     post_influences_set = get_names_set(post_influences)
 
-    # print_list(pre_influences_set, 'pre_influences_set')
-    # print_list(post_influences_set, 'post_influences_set')
-
     missing_influences = pre_influences_set - post_influences_set  # difference
-    print_list(list(missing_influences), 'missing_influences')
     if missing_influences:
         raise MissingInfluencesError(missing_influences)

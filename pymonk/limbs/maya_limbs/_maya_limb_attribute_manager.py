@@ -19,8 +19,8 @@ from smks_core.pymonk.limbs.maya_limbs._maya_limb_hierarchy_manager import (
     _MayaLimbHierarchyManager)
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators import(
-    unlock_model)
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_decorators\
+    import unlock_model
 
 
 class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
@@ -191,18 +191,11 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
         Returns:
 
         """
-        # try:
-        #     attribute = self.get_attribute(attribute_model)
-        #     LOGGER.info(f'Found attribute: {attribute}')
-        #     LOGGER.info('Deleting it...')
-        #     pm.deleteAttr(attribute)
-        #     cmds.deleteAttr(attribute_name)
-        #     # self.model.deleteAttr(attribute)
-        # except MissingPymelLimbAttributeError as e:
-        #     LOGGER.info(f'{self} has no {attribute_model} attribute to delete.')
         attr = self.get_full_attribute_name(attribute_name)
         if cmds.objExists(attr):
             cmds.deleteAttr(attr)
+            if cmds.objExists(attr):
+                raise AttributeError(f'Unable to delete attribute: {attr}.')
 
 
     @unlock_model
@@ -210,16 +203,25 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
         """
         reset an attribute from a limbs loc. Deletes all the connections and
         reset the list
-        :param attribute_name: name of the attribute to reset
-        :type attribute_name: str
+        Args:
+            attribute_name: name of the attribute to reset
+
+        Returns:
+
         """
+        LOGGER.info(f'Resetting multi attribute {attribute_name}.')
         attr = self.get_full_attribute_name(attribute_name)
+        LOGGER.info(f'attr: {attr}')
+
         if not cmds.objExists(attr):
+            LOGGER.info(f'attr: {attr} does not exist.')
             return
 
         if not self.is_multi_attribute(attribute_name):
+            LOGGER.error(f'attr: {attr} is not a multi attribute.')
             raise PymelLimbMultiAttributeError(f'Cannot reset non-multi '
                                                f'attribute {attribute_name}.')
-        LOGGER.debug(f'Deleting {self.model}.{attribute_name}...')
+        LOGGER.debug(f'Deleting {attr}...')
         self.delete_attr(attribute_name)
+
         self.add_attribute(MultiAttr(attribute_name, keyable=False))

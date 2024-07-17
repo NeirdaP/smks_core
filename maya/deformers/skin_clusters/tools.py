@@ -381,17 +381,10 @@ def import_skin(item: object, file_path: str, ext: str=SKIN_DATA_EXT,
 
 
 def get_initialized_skin_cluster(skin_cluster_data: DeformerData, item, i):
-    LOGGER.info('Getting initialized skinCluster...')
-    LOGGER.info(f'item: {item}')
-    LOGGER.info(f'i: {i}')
     skin_cluster_name = skin_cluster_data.name
-    LOGGER.info(f'skin_cluster_name: {skin_cluster_name}')
-
-    skin_cluster = get_existing_skin_cluster(skin_cluster_name, item, i)
-    LOGGER.info(f'skin_cluster: {skin_cluster}')
-
     influences = skin_cluster_data.influences
 
+    skin_cluster = get_existing_skin_cluster(skin_cluster_name, item, i)
     if skin_cluster:
         try:
             check_skin_cluster_influences(skin_cluster, influences)
@@ -446,7 +439,7 @@ def create_destination_skin_cluster_from_source(source: SkinCluster,
                                                destination, i=0)
     return skin_cluster
 
-def _import_skin_weights_from_json_file(item, file_path: str,
+def _import_skin_weights_from_json_file(item, file_path: Path,
                                         remap_dict: dict=None):
     deformers_data_list = get_deformers_weights_data_from_json_file(file_path)
     if not deformers_data_list:

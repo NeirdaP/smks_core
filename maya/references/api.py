@@ -16,3 +16,23 @@ def is_referenced(maya_node: str) -> bool:
     obj = msl.getDependNode(0)
     mfn = OpenMaya.MFnDependencyNode(obj)
     return mfn.isFromReferencedFile
+
+
+def unparent_referenced_relatives(item) -> list:
+    """
+    Un-parent any referenced relative of item. Referenced nodes prevent their
+    parent to be deleted which compromises the autorig rebuild function.
+    Args:
+        item:
+
+    Returns:
+        amount of referenced relatives un-parented.
+
+    """
+    referenced_relatives = []
+    for relative in cmds.listRelatives(item, children=True, fullPath=True):
+        if is_referenced(relative):
+            LOGGER.warning(f'Un-parenting referenced item {relative}, '
+                           f'from {item}.')
+            referenced_relatives += cmds.parent(relative, world=True)
+    return referenced_relatives

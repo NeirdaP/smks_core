@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 from smks_core.exceptions import DeprecatedDeformerDataError
 from smks_core.maya.deformers.skin_clusters.enums import SkinClusterArg
@@ -159,7 +160,7 @@ class DeformerData(object):
         print_list(self.influences, 'influences (after remap)')
 
 
-def get_deformers_weights_data_from_json_file(file_path: str) -> list:
+def get_deformers_weights_data_from_json_file(file_path: Path) -> list:
     """
     Turn the raw json file content list into a list of DeformerData instances
     (allowing to check conformity on the fly and access more easily to its

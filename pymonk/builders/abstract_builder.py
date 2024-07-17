@@ -2,7 +2,7 @@ from maya import cmds
 import pymel.core as pm
 from pymel.core.nodetypes import Transform
 
-from smks_core.logging import LOGGER, Indent
+from smks_core.logging import LOGGER, Indent, get_
 from smks_core.maya.attributes.duplicate import duplicate_attribute
 
 from smks_core.maya.attributes.lock import lock_attributes
@@ -11,7 +11,7 @@ from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
 from smks_core.maya.constraints.tools.pymel import matrix_constraint
 from smks_core.maya.display import set_color
 from smks_core.maya.nodes import NodeType
-from smks_core.maya.references.api import is_referenced
+from smks_core.maya.references.api import unparent_referenced_relatives
 from smks_core.maya.rigging.create.animation_controllers import (
     create_controller, create_preset_curve, create_sys_controller)
 from smks_core.maya.rigging.create.rig_elements import (create_locator,
@@ -47,6 +47,7 @@ from smks_core.pymonk.exceptions import (MultipleChildrenLimbsError,
                                          PymelLimbMultiAttributeError, )
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import (
     item_limb_property, item_root_limb_property)
+from smks_core.python.lists import print_list
 
 
 class NodeOperations:
@@ -1016,6 +1017,8 @@ class AbstractBuilder(MayaLimbModelManager):
         """
         # attribute = pm.PyNode(f'{self.model}.{attribute_name}')
         attribute = self.get_full_attribute_name(attribute_name)
+        LOGGER.info(f'attribute: {attribute}')
+
         # system_grp = self.root.get_element(Ae.SYSTEM_GRP)
         system_grp = self.get_element_name(Ae.SYSTEM_GRP)
         if cmds.objExists(attribute):
@@ -1025,12 +1028,16 @@ class AbstractBuilder(MayaLimbModelManager):
                 self._unparent_connected_child_pymel_limbs(connected_elements)
 
             indices = cmds.getAttr(attribute, mi=True)
+            LOGGER.info(f'indices: {indices}')
             if indices:
                 for i, index in enumerate(indices):
+                    LOGGER.info(f'{get_(1)}index: {index}')
                     connections = cmds.listConnections(f'{attribute}[{i}]')
                     if connections:
                         connected_nodes = cmds.listConnections(connections)
                         if isinstance(connected_nodes, (list, tuple)):
+                            LOGGER.info(f'{get_(2)}connected_nodes:'
+                                        f' {connected_nodes}')
                             if system_grp in connected_nodes:
                                 connected_nodes.pop(
                                         connected_nodes.index(system_grp))
@@ -1042,48 +1049,23 @@ class AbstractBuilder(MayaLimbModelManager):
             # self.model.deleteAttr(attribute_name)
             cmds.setAttr(attribute, lock=False)
             cmds.deleteAttr(attribute)
+            if cmds.objExists(attribute):
+                raise RuntimeError(f'Unable to delete attribute: {attribute}.')
 
-    @unlock_model
-    def delete_simple_attr(self, attribute_name: str):
-        """
-        reset an attribute from a limbs loc. Deletes all the connections and
-        reset the list
-        Args:
-            attribute_name:
-        """
-        self.delete_attr(attribute_name)
+    # @unlock_model
+    # def delete_simple_attr(self, attribute_name: str):
+    #     """
+    #     reset an attribute from a limbs loc. Deletes all the connections and
+    #     reset the list
+    #     Args:
+    #         attribute_name:
+    #     """
+    #     self.delete_attr(attribute_name)
 
-    def _delete_attribute(self, attribute_name):
-        """
-        Delete a pymel attribute.
-        Args:
-            attribute_name:
-
-        Returns:
-
-        """
-        attr = self.get_full_attribute_name(attribute_name)
-        if not cmds.objExists(attr):
-            return
-        is_multi = cmds.addAttr(attr, q=True, multi=True)
-        if attribute_name in Ae.DELETABLE_ATTRIBUTES:
-            self.delete_simple_attr(attribute_name)
-        if not is_multi:
-            raise PymelLimbMultiAttributeError(
-                    f'Only attributes of type multi should be deleted. '
-                    f'{attribute_name} should be skipped.')
-
-    def delete_limb_elements(self, attribute_name):
-        """
-        Delete limbs elements connected to an attribute with given
-        attribute_name
-        :param attribute_name: name of the attribute to delete connections from
-        :type attribute_name: str
-        :raises:
-            PymelLimbMultiAttributeError: if the attribute is not multi.
-        """
+    def _delete_elements_by_name(self, attribute_name):
         LOGGER.info(f'Deleting limb_elements from attribute_name: '
                     f'{attribute_name}')
+
         attr = self.get_full_attribute_name(attribute_name)
         LOGGER.info(f'attr: {attr}')
 
@@ -1091,25 +1073,26 @@ class AbstractBuilder(MayaLimbModelManager):
         elements_names = self.get_elements_name(attribute_name)
         LOGGER.info(f'elements_names: {elements_names}')
 
-        LOGGER.info(f'Delete the attribute {attribute_name}.')
-        self._delete_attribute(attribute_name)
-
         if not elements_names:
             return 0
-        elements_amount = len(elements_names)
         for element in elements_names:
-            relatives = cmds.listRelatives(element, children=True,
-                                           fullPath=True)
-            if relatives:
-                for relative in relatives:
-                    if is_referenced(relative):
-                        try:
-                            cmds.parent(relative, world=True)
-                        except Exception as e:
-                            LOGGER.warning(str(e))
+            unparent_referenced_relatives(element)
         cmds.delete(elements_names)
+
+
+    def delete_limb_elements(self, attribute_name) -> int:
+        """
+        Delete limbs elements connected to an attribute with given
+        attribute_name
+        Args:
+            attribute_name: name of the attribute to delete connections from
+
+        Returns:
+            Amount of elements deleted.
+
+        """
+        self._delete_elements_by_name(attribute_name)
         self.reset_multi_attr(attribute_name)
-        return elements_amount
 
     def connect_multi_element(self, element, attribute_model,
                               element_plug_attribute_name=Ae.LIMB_PART_TYPE):
@@ -1124,6 +1107,7 @@ class AbstractBuilder(MayaLimbModelManager):
                               element_plug_attribute_name, multi=True)
 
     def delete(self):
+        print_list(self._DELETE_ATTRIBUTES, 'self._DELETE_ATTRIBUTES')
         for attribute_name in self._DELETE_ATTRIBUTES:
             try:
                 # elements = self.get_elements(attribute_name)

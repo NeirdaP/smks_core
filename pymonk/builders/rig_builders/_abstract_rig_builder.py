@@ -9,8 +9,8 @@ from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 from smks_core.pymonk.exceptions import (MissingPymelLimbAttributeError,
                                          NoLimbAnimSetError)
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import(
-    item_root_limb_property, item_limb_property)
+from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties\
+    import item_root_limb_property, item_limb_property
 from smks_core.maya.nodes import NodeType
 
 

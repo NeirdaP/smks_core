@@ -18,6 +18,8 @@ class FkChainRigBuilder(FkRigBuilder):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self._DELETE_ATTRIBUTES.update({Ae.FK_CHAIN_CONNECTED_SKIN_NULLS,
+                                        Ae.FK_CHAIN_CONNECTED_ANIM_NULLS})
 
     fk_chain_anim = item_limb_property(Ae.FK_CHAIN_ANIM, None)
 
@@ -34,10 +36,10 @@ class FkChainRigBuilder(FkRigBuilder):
         assert fk_anim_nulls_amount == fk_anims_amount, (
             f'Expected as many fk_anim_nulls as fk_anims, got: '
             f'{fk_anim_nulls_amount}, {fk_anims_amount}.')
-        for i, (fk_anim_null, fk_anim) in enumerate(
-                zip(fk_anim_nulls, fk_anims)):
+        for i, (fk_anim_null, fk_anim) in enumerate(zip(fk_anim_nulls,
+                                                        fk_anims)):
             fk_anim_parent = fk_anim.getParent()
-            assert fk_anim.getParent() == fk_anim_null, (
+            assert fk_anim_parent == fk_anim_null, (
                 f'Expected that fk_anim {fk_anim}\'s parent be fk_anim null: '
                 f'{fk_anim_null}, got: {fk_anim_parent}.')
             kwargs = {'matrix': pm.xform(fk_anim, q=True, ws=True,
