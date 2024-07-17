@@ -15,7 +15,7 @@ from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.axes import AXES
 from smks_core.maya.rigging.shapes.presets.config import (ROTATION_DICT,
                                                           DEFAULT_ORIENTATION)
-from smks_core.maya.rigging.update_item_shape import add_shape_to_item
+from smks_core.maya.rigging.update_item_shape import add_nurbs_shape_to_item
 from smks_core.maya.shapes import rotate_shapes
 from smks_core.python import json_tools
 
@@ -288,8 +288,8 @@ def import_curve_scripts(items, source_file_path=None, progress_callback=None):
                 suffix='import#')
 
             LOGGER.debug('ref_shape_item: {}'.format(ref_shape_item))
-            add_shape_to_item(item, ref_shape_item, replace_shape=True,
-                              scale=(1, 1, 1), smart_resize=False)
+            add_nurbs_shape_to_item(item, ref_shape_item, replace_shape=True,
+                                    scale=(1, 1, 1), smart_resize=False)
 
             LOGGER.debug(f"Deleting ref_shape_item '{ref_shape_item}'...")
             pm.delete(ref_shape_item)

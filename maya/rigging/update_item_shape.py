@@ -68,7 +68,7 @@ def _set_shape_nice_name(ref_shape, item, indent=0):
     return ref_shape
 
 
-def _parent_shape(ref_shape, item, indent=0):
+def _parent_shape(ref_shape, item):
     LOGGER.debug("{}Parenting to item '{}'...".format(SPACE * 4, item))
     ref_shape = pm.parent(ref_shape, item, r=True, s=True)[0]
     LOGGER.info('{}ref_shape: {}'.format(SPACE * 5, ref_shape))
@@ -76,8 +76,8 @@ def _parent_shape(ref_shape, item, indent=0):
 
 
 @undoable
-def add_shape_to_item(item, ref_shape_item, replace_shape=False,
-                      scale=(1, 1, 1), smart_resize=True, line_width=None):
+def add_nurbs_shape_to_item(item, ref_shape_item, replace_shape=False,
+                            scale=(1, 1, 1), smart_resize=True, line_width=None):
     """Add Shape To Item."""
     shapes = get_shapes(item)
 
@@ -162,8 +162,7 @@ def add_shape_to_item(item, ref_shape_item, replace_shape=False,
 def add_shape_to_items(items, ref_shape_item, replace_shape=False):
     """Add Shape To Items."""
     for item in items:
-        add_shape_to_item(
-            item, ref_shape_item, replace_shape=replace_shape)
+        add_nurbs_shape_to_item(item, ref_shape_item, replace_shape=replace_shape)
     pm.delete(ref_shape_item)
 
 
@@ -177,7 +176,7 @@ def update_items_shape(
                                            rc=True)[0]
         if scale != (1, 1, 1):
             scale_shapes(shape_ref_duplicate, scale=scale)
-        add_shape_to_item(
+        add_nurbs_shape_to_item(
             item, shape_ref_duplicate, replace_shape=replace_shape,
             line_width=line_width)
         pm.delete(shape_ref_duplicate)

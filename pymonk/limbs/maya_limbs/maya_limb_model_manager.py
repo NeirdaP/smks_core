@@ -8,7 +8,7 @@ from smks_core.maya.naming_conventions import (get_convention,
                                                DEFAULT_NAMING_CONVENTION_NAME)
 from smks_core.maya.rigging.curve_tools import build_curve
 from smks_core.maya.rigging.script_curve import get_curve_scripts
-from smks_core.maya.rigging.update_item_shape import add_shape_to_item
+from smks_core.maya.rigging.update_item_shape import add_nurbs_shape_to_item
 from smks_core.maya.joints import get_joint_radius
 
 from smks_core.maya.naming_conventions.naming_convention import (
@@ -727,9 +727,9 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
                                     f'{shape}')
                         LOGGER.info(f'shape.lineWidth.get(): '
                                     f'{shape.lineWidth.get()}')
-                    add_shape_to_item(guide_joint, ref_shape_item,
-                                      replace_shape=True, scale=(1, 1, 1),
-                                      smart_resize=False)
+                    add_nurbs_shape_to_item(guide_joint, ref_shape_item,
+                                            replace_shape=True, scale=(1, 1, 1),
+                                            smart_resize=False)
 
                     LOGGER.debug(f"Deleting ref_shape_item '{ref_shape_item}'"
                                  f"...")
