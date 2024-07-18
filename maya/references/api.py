@@ -29,10 +29,12 @@ def unparent_referenced_relatives(item) -> list:
         amount of referenced relatives un-parented.
 
     """
+    relatives = cmds.listRelatives(item, children=True, fullPath=True)
     referenced_relatives = []
-    for relative in cmds.listRelatives(item, children=True, fullPath=True):
-        if is_referenced(relative):
-            LOGGER.warning(f'Un-parenting referenced item {relative}, '
-                           f'from {item}.')
-            referenced_relatives += cmds.parent(relative, world=True)
+    if relatives:
+        for relative in relatives:
+            if is_referenced(relative):
+                LOGGER.warning(f'Un-parenting referenced item {relative}, '
+                               f'from {item}.')
+                referenced_relatives += cmds.parent(relative, world=True)
     return referenced_relatives
