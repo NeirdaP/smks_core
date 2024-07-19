@@ -30,8 +30,9 @@ from smks_core.pymonk.builders.tools import (get_operation_name,
                                              show_items, get_dv,
                                              get_has_min_value,
                                              delete_elements_by_name,
-                                             hide_item, get_element_name,
-                                             disconnect_connected_elements)
+                                             hide_item,
+                                             disconnect_connected_elements,
+                                             is_multi_attribute, delete_attr)
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
@@ -717,8 +718,7 @@ class AbstractBuilder(MayaLimbModelManager):
         if not self.global_msh_grp:
             self.global_msh_grp = self._create_global_group('msh',
                     parent=self.global_rig_root_grp,
-                    pymonk_type=Ae.GLOBAL_MOD_GRPS)  # pm.lockNode(
-            # self.global_msh_grp, lock=True)
+                    pymonk_type=Ae.GLOBAL_MOD_GRPS)
         msh_grp = self.global_msh_grp
         rig_root_grp = self.global_rig_root_grp
         if not msh_grp.getParent() == rig_root_grp:
@@ -735,14 +735,12 @@ class AbstractBuilder(MayaLimbModelManager):
     def _init_global_skin_grp(self):
         if not self.global_skin_grp:
             self.global_skin_grp = self._create_global_group('skin',
-                    parent=self.global_system_grp)  # pm.lockNode(
-            # self.global_skin_grp, lock=True)
+                    parent=self.global_system_grp)
 
     def _init_global_anim_grp(self):
         if not self.global_anim_grp:
             self.global_anim_grp = self._create_global_group('anim',
-                    parent=self.global_rig_root_grp)  # pm.lockNode(
-            # self.global_anim_grp, lock=True)
+                    parent=self.global_rig_root_grp)
 
     def _init_attributes(self):
         self.add_attribute(Ae.IK)
@@ -928,23 +926,30 @@ class AbstractBuilder(MayaLimbModelManager):
     #     if cmds.objExists(attribute):
     #         raise RuntimeError(f'Unable to delete attribute: {attribute}.')
 
-    def delete_limb_elements(self, attribute_name: str) -> int:
+    def delete_limb_elements(self, attribute_name: str):
         """
         Delete limbs elements connected to an attribute with given
         attribute_name
         Args:
             attribute_name: name of the attribute to delete connections from
-
-        Returns:
-            Amount of elements deleted.
-
         """
         attr = self.get_full_attribute_name(attribute_name)
+        if not cmds.objExists(attr):
+            LOGGER.info(f'{self} does not have any {attribute_name} '
+                        f'attribute.')
+            return 0
         connected_elements = disconnect_connected_elements(attr)
         LOGGER.info('connected_elements')
         print_list(connected_elements, 'connected_elements')
         delete_elements_by_name(connected_elements)
-        self.reset_multi_attr(attribute_name)
+        if is_multi_attribute(attr):
+            LOGGER.info(f'attr: {attr} is a multi attribute and will be '
+                        f'reset.')
+            self.reset_multi_attr(attribute_name)
+        else:
+            LOGGER.info(f'attr: {attr} is a simple attribute and will be '
+                        f'deleted.')
+            delete_attr(attr)
 
     def connect_multi_element(self, element, attribute_model,
                               element_plug_attribute_name=Ae.LIMB_PART_TYPE):

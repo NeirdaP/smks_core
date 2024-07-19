@@ -18,6 +18,7 @@ from smks_core.pymonk.exceptions import (NodeOperationError,
 from smks_core.pymonk.limbs.maya_limbs.model.tools import is_limb_model
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import \
     MultiAttr
+from smks_core.python.lists import print_list
 
 
 class NodeOperations:
@@ -133,13 +134,7 @@ def get_non_limb_model_elements(elements_names: List[str]) -> List[str]:
         list of safely deletable nodes excluding limb_models.
 
     """
-    deletable_elements = []
-    for element in elements_names:
-        if is_limb_model(element):
-            cmds.parent(element, world=True)
-        else:
-            deletable_elements.append(element)
-    return deletable_elements
+    return [_ for _ in elements_names if not is_limb_model(_)]
 
 
 def hide_item(item: Transform):
@@ -163,6 +158,23 @@ def show_item(item: Transform):
 def show_items(*items):
     for item in items:
         show_item(item)
+
+
+def unlock_node(node: str, recursive: bool=True):
+    """
+    Recursively unlocks all nodes in a hierarchy starting from the root node.
+    Args:
+        node:
+        recursive:
+
+    Returns:
+
+    """
+    cmds.lockNode(node, lock=False)
+    if recursive:
+        for child in cmds.listRelatives(node, children=True) or []:
+            unlock_node(child)
+
 
 def delete_elements_by_name(elements_names: List[str]):
     LOGGER.info(f'Deleting {len(elements_names)} elements...')
@@ -191,10 +203,19 @@ def delete_elements_by_name(elements_names: List[str]):
         # make sure the none of the elements to delete have referenced
         # relatives that might prevent from deleting them.
         unparent_referenced_relatives(element)
+
         elements_to_delete.append(element)
 
-    # safely delete elements and all of their children.
-    cmds.delete(elements_to_delete)
+    if elements_to_delete:
+        # unlock all descendant nodes
+        all_descendants = cmds.listRelatives(elements_to_delete,
+                                              fullPath=True, ad=True) or []
+        if all_descendants:
+            cmds.lockNode(all_descendants, lock=False)
+        cmds.lockNode(elements_to_delete, lock=False)
+
+        # safely delete elements and all of their children.
+        cmds.delete(elements_to_delete)
 
 
 def list_to_tuples(input_list: list) -> list:
@@ -299,6 +320,67 @@ def get_element_name(attribute: Any) -> Optional[str]:
                                        f'attribute named \'{attribute}\', got '
                                        f'{amount}.')
 
+def unlock_and_return_if_limb_model(element):
+    # object_type = cmds.objectType(element)
+    # if not object_type in ('transform', 'joint', 'controller'):
+    #     raise TypeError('Expected an element of type transform or joint, '
+    #                     f'got {element} of type: {object_type}')
+
+    if is_limb_model(element):
+        LOGGER.info(f'Connected source element {element} is a limb_model. '
+                    f'Unlocking it.')
+        cmds.lockNode(element, lock=False)
+        return element
+    return None
+
+
+def unlock_attr(attribute) -> bool:
+    """
+    Unlock an attribute if is it lockedm and return its initial lock state.
+    Args:
+        attribute: attribute to unlock (only if locked.) and get lock state
+        from.
+
+    Returns:
+        lock state boolean of attribute.
+    """
+    lock = cmds.getAttr(attribute, lock=True)
+    if lock:
+        cmds.setAttr(attribute, lock=False)
+    return lock
+
+
+def lock_attr(attribute, lock: bool):
+    """
+    Lock attribute, if lock is True.
+    Args:
+        attribute: attribute to lock.
+        lock: boolean lock state
+    """
+    if lock:
+        cmds.setAttr(attribute, lock=True)
+
+
+def disconnect_potentially_locked_attrs(source, destination):
+    """
+    Allows to disconnect attributes, wether they are locked, or not,
+    by unlocking them then sets their lock state back the way they were.
+    Args:
+        source:
+        destination:
+
+    Returns:
+
+    """
+
+    source_lock = unlock_attr(source)
+    destination_lock = unlock_attr(destination)
+
+    cmds.disconnectAttr(source, destination)
+
+    lock_attr(source, source_lock)
+    lock_attr(destination, destination_lock)
+
 
 def disconnect_connected_elements(attribute: str) -> List[str]:
     """
@@ -315,16 +397,25 @@ def disconnect_connected_elements(attribute: str) -> List[str]:
         return []
 
     connected_elements = get_connected_elements(attribute)
-    # elements = self._unparent_connected_limb_models(connected_elements)
-
     output_connections = get_output_connections_from_attribute(attribute)
     LOGGER.info(f'Disconnecting {len(connected_elements)}')
     connected_elements = []
     for source, destination in output_connections:
         LOGGER.info(f'Disconnecting: {source} - | -> {destination}')
-        cmds.disconnectAttr(source, destination)
-        element, attribute_name = destination.split('.')
-        connected_elements.append(element)
+
+        source_node, attribute_name = source.split('.')
+        source_limb_model = unlock_and_return_if_limb_model(source_node)
+
+        dest_node, attribute_name = destination.split('.')
+        dest_limb_model = unlock_and_return_if_limb_model(dest_node)
+
+        disconnect_potentially_locked_attrs(source, destination)
+
+        # re-lock limb model.
+        [cmds.lockNode(limb_model, lock=False)
+         for limb_model in (source_limb_model, dest_limb_model) if limb_model]
+
+        connected_elements.append(dest_node)
     return connected_elements
 
 
@@ -344,46 +435,19 @@ def delete_attr(attribute: str) -> bool:
     """
     check_attribute(attribute)
 
+    node = attribute.split('.')[0]
+    node_lock = cmds.lockNode(node, q=True, lock=True)[0]
+    cmds.lockNode(node, lock=False)
+    cmds.setAttr(attribute, lock=False)
+
+    LOGGER.info(f'Deleting attribute: {attribute}')
     cmds.deleteAttr(attribute)
     if cmds.objExists(attribute):
+        LOGGER.warning(f'attribute: {attribute} still exists.')
         raise AttributeError(f'Unable to delete attribute: {attribute}.')
+    if node_lock:
+        cmds.lockNode(node, lock=node_lock)
     return True
-
-
-def reset_multi_attr(attribute: str):
-    """
-    reset an attribute from a limbs loc. Deletes all the connections and
-    reset the list
-    Args:
-        attribute: name of the attribute to reset
-
-    Returns:
-
-    Raises:
-        MissingPymelLimbAttributeError: if attribute doest nos exist.
-        PymelLimbMultiAttributeError: if attribute is not a multi attr.
-
-    """
-    try:
-        check_attribute(attribute)
-    except AttributeError as e:
-        return []
-
-    LOGGER.info(f'Resetting multi attribute {attribute}.')
-
-    if not cmds.objExists(attribute):
-        raise MissingPymelLimbAttributeError(f'attr: {attribute} does not '
-                                             f'exist.')
-
-    # check if attribute is a multi attribute
-    if not is_multi_attribute(attribute):
-        raise PymelLimbMultiAttributeError(f'attr: {attribute} is not a multi '
-                                           f'attribute.')
-
-    LOGGER.debug(f'Deleting {attribute}...')
-    delete_attr(attribute)
-
-    add_attribute(MultiAttr(attribute, keyable=False))
 
 
 def get_output_connections_from_attribute(attribute: str) -> List[str]:

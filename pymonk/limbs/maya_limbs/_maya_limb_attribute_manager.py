@@ -193,39 +193,8 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
         attr = self.get_full_attribute_name(attribute_name)
         delete_attr(attr)
 
-    def _unparent_connected_limb_models(
-            self, connected_elements: List[str])  -> List[str]:
-        LOGGER.info('Un-parenting connected limb models.')
-        print_list(connected_elements, 'connected_elements')
-
-        non_limb_model_connected_elements = []
-        connected_node = connected_elements[-1:]
-        LOGGER.info(f'connected_node: {connected_node}')
-        children = cmds.listRelatives(connected_node) or []
-        for child in children:
-            LOGGER.info(f'{get_(1)}- {child}')
-
-            child_attr = f'{child}.{Ae.LIMB_PART_TYPE}'
-            if cmds.objExists(child_attr):
-                connections = cmds.listConnections(child_attr,
-                                                   source=True) or []
-                if connections:
-                    child_limb = connections[0]
-                    LOGGER.info(f'{get_(2)}child_limb: {child_limb}')
-                    if child_limb != self:
-                        LOGGER.info(f'{get_(2)}child_limb: {child_limb} != '
-                                    f'self {self}.Un-parenting it.')
-                        pm.parent(child, w=True)
-                    else:
-                        LOGGER.info(f'{get_(2)}child_limb: {child_limb} == '
-                                    f'self {self}.')
-        return non_limb_model_connected_elements
-
-
-
-
     @unlock_model
-    def reset_multi_attr(self, attribute_name):
+    def reset_multi_attr(self, attribute_name: str):
         """
         reset an attribute from a limbs loc. Deletes all the connections and
         reset the list
@@ -248,9 +217,9 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
                                                  f'exist.')
 
         # check if attribute is a multi attribute
-        if not is_multi_attribute(attr):
-            raise PymelLimbMultiAttributeError(f'attr: {attr} is not a multi '
-                                               f'attribute.')
+        # if not is_multi_attribute(attr):
+        #     raise PymelLimbMultiAttributeError(f'attr: {attr} is not a multi '
+        #                                        f'attribute.')
 
         LOGGER.debug(f'Deleting {attr}...')
         delete_attr(attr)

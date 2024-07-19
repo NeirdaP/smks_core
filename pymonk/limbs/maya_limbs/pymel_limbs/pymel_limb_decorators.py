@@ -14,17 +14,6 @@ def unlock(func):
     return inner
 
 
-def unlock_pymel_limb(func):
-    """Decorator that unlocks pymel_limbs."""
-    def inner(self, *args, **kwargs):
-        pm.lockNode(self.pymel_limb, lock=False)
-        func(self, *args, **kwargs)
-        pm.lockNode(self.pymel_limb, lock=True)
-    inner.__name__ = func.__name__
-    inner.__doc__ = func.__doc__
-    return inner
-
-
 def unlock_model(func):
     """Decorator that unlocks pymel_limbs."""
     def inner(self, *args, **kwargs):
