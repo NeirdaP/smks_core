@@ -1,4 +1,5 @@
 import pprint
+from pathlib import Path
 
 from smks_core.logging import LOGGER
 from smks_core.maya.decorators import undoable
@@ -28,7 +29,7 @@ class _PymonkAssetController(_PymonkSubControllersManager):
         limb.set_parent(parent_limb)
 
     def export_asset_structure(self, auto=False,
-                               ext=DataTypesExtension.ASSET_STRUCTURE) -> None:
+                               ext=DataTypesExtension.ASSET_STRUCTURE) -> Path:
         """Export asset structure"""
         directory = self.pipe_controller.get_asset_structure_data_directory()
         if auto:
@@ -38,7 +39,8 @@ class _PymonkAssetController(_PymonkSubControllersManager):
                                                                 directory)
         LOGGER.info(f'file_path: {file_path}')
         data = self.asset.get_structure_dict(config=True)
-        write_json_file(data, file_path)
+        if write_json_file(data, file_path):
+            return file_path
 
     def export_preset_from_asset_structure(self):
         """

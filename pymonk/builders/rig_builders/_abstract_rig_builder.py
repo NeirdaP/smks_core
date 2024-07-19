@@ -5,6 +5,7 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, Indent
 
 from smks_core.pymonk.builders.abstract_builder import AbstractBuilder
+from smks_core.pymonk.builders.tools import hide_items, show_items
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 from smks_core.pymonk.exceptions import (MissingPymelLimbAttributeError,
@@ -262,9 +263,9 @@ class _AbstractRigBuilder(AbstractBuilder):
         return self.fk_anims[-1]
 
     def set_animation_mode(self):
-        self.hide_items(self.global_limbs_grp, self.guides_grp,
+        hide_items(self.global_limbs_grp, self.guides_grp,
                          self.system_grp)
-        self.show_items(self.global_anim_grp)
+        show_items(self.global_anim_grp)
 
     @abstractmethod
     def build(self):

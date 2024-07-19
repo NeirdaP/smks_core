@@ -2,6 +2,7 @@ import pymel.core as pm
 
 from smks_core.pymonk.builders.rig_builders.ik_rig_builder import (
     IkRigBuilder)
+from smks_core.pymonk.builders.tools import lock_item_xforms
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties\
@@ -50,7 +51,7 @@ class FootIkRigBuilder(IkRigBuilder):
         ik_base_snap = self._create_locator('ik_snap', parent=self.fk_anims[0],
                                             **kwargs)
         ik_base_snap.v.set(False)
-        self._lock_item_xforms(ik_base_snap)
+        lock_item_xforms(ik_base_snap)
         self.ik_base_snap = ik_base_snap
         self._create_ik_offset_anim(scale, matrix)
 

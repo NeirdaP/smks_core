@@ -23,6 +23,7 @@ from smks_core.maya.xforms.pymel import get_distance_between_items
 from smks_core.maya.rigging.script_curve import get_curve_dict_from_transforms
 
 from smks_core.pymonk.builders.abstract_builder import AbstractBuilder
+from smks_core.pymonk.builders.tools import hide_items, show_items
 from smks_core.pymonk.enums.guides_enum import GuideTypes
 from smks_core.pymonk.exceptions import (
     ExistingGuidesError, FollowerError, TipGuideError, UpGuideError,
@@ -837,7 +838,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
             LOGGER.warning(str(e))
 
     def set_guides_mode(self):
-        self.hide_items(self.global_limbs_grp,
+        hide_items(self.global_limbs_grp,
                          self.global_system_grp,
                          self.global_anim_grp)
-        self.show_items(self.global_guides_grp, self.base_guide)
+        show_items(self.global_guides_grp, self.base_guide)

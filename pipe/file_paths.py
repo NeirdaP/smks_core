@@ -1,6 +1,7 @@
 import os
 import re
 from glob import glob
+from pathlib import Path
 from typing import List, Union
 
 from smks_core.logging import LOGGER
@@ -346,7 +347,7 @@ def get_latest_file_path_from_directory(directory_path: str, ext: str):
 
 
 def get_incremented_file_path(directory_path: str, ext: str,
-                              file_suffix: str=None):
+                              file_suffix: str=None) -> Path:
     """
     Args:
         directory_path (str): directory path.
@@ -364,7 +365,7 @@ def get_incremented_file_path(directory_path: str, ext: str,
         new_version = f'{new_version}_{file_suffix}'
     incremented_file_path = os.path.join(directory_path,
                                          f'{new_version}.{ext}')
-    return incremented_file_path
+    return Path(incremented_file_path)
 
 
 def split_path(file_path):

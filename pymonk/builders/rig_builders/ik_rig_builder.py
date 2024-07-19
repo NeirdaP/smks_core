@@ -7,6 +7,7 @@ from smks_core.exceptions import AttributeNameError
 from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
 from smks_core.maya.bounding_boxes import get_items_bounding_box
 from smks_core.maya.rigging.constants import DEFAULT_WORLD_UP_AXIS
+from smks_core.pymonk.builders.tools import connect_attr
 
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import \
     DoubleAttr
@@ -956,7 +957,7 @@ class IkRigBuilder(_BaseRigBuilder):
             parent=self.ik_base_anim, scale=scale, matrix=matrix)
         offset_visibility_attr = add_attr(self.ik_base_anim, 'bool',
                                           ln='offset_visibility', dv=False)
-        self._connect_attr(offset_visibility_attr, self.ik_offset_anim.v)
+        connect_attr(offset_visibility_attr, self.ik_offset_anim.v)
         return self.ik_offset_anim
 
     def _get_auto_orient_weight_attr(self, attr_holder, ln, dv=0.3):

@@ -7,6 +7,7 @@ from smks_core.maya.rigging.constants import (DEFAULT_AIM_AXIS,
 
 from smks_core.pymonk.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
+from smks_core.pymonk.builders.tools import lock_item_xforms
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 
@@ -48,7 +49,7 @@ class SpineFkRigBuilder(FkRigBuilder):
             parent=parent, matrix=matrix, pymonk_type=pymonk_type, **kwargs)
 
         controller.visibility.set(False, lock=True)
-        self._lock_item_xforms(controller)
+        lock_item_xforms(controller)
         return controller
 
     def _create_anims(self):

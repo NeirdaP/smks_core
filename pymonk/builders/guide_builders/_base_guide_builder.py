@@ -16,6 +16,8 @@ from smks_core.maya.xforms.pymel import (check_item_matrix,
 
 from smks_core.pymonk.builders.guide_builders._abstract_guide_builder import (
     _AbstractGuideBuilder)
+from smks_core.pymonk.builders.tools import (lock_item_xforms,
+                                             unlock_item_xforms)
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
 from smks_core.pymonk.exceptions import (MirrorPymelLimbError, NoGuidesError,
@@ -185,7 +187,7 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
             transform_type=DEFAULT_TRANSFORM_TYPE)
         pm.parentConstraint(lock_item, guide)
 
-        self._lock_item_xforms(guide)
+        lock_item_xforms(guide)
         set_color(lock_item, self.GuideColors.LOCK_LOC)
         set_color(guide, self.GuideColors.LOCKED)
 
@@ -216,7 +218,7 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
         pm.delete(transform)
 
         self._set_guide_color(guide)
-        self._unlock_item_xforms(guide)
+        unlock_item_xforms(guide)
         pm.xform(guide, ws=True, matrix=matrix)
 
     @staticmethod

@@ -1,3 +1,5 @@
+from typing import List
+
 from maya import cmds
 import pymel.core as pm
 from pymel.core.nodetypes import Transform
@@ -5,13 +7,10 @@ from pymel.core.nodetypes import Transform
 from smks_core.logging import LOGGER, Indent, get_
 from smks_core.maya.attributes.duplicate import duplicate_attribute
 
-from smks_core.maya.attributes.lock import lock_attributes
 from smks_core.maya.axes import get_axis_from_vector
-from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
 from smks_core.maya.constraints.tools.pymel import matrix_constraint
 from smks_core.maya.display import set_color
 from smks_core.maya.nodes import NodeType
-from smks_core.maya.references.api import unparent_referenced_relatives
 from smks_core.maya.rigging.create.animation_controllers import (
     create_controller, create_preset_curve, create_sys_controller)
 from smks_core.maya.rigging.create.rig_elements import (create_locator,
@@ -26,6 +25,13 @@ from smks_core.maya.rigging.constants import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
 from smks_core.maya.rigging.create.shape import create_shape
 from smks_core.maya.rigging.elements import RigElements
 from smks_core.maya.rigging.shapes.presets.config import ShapePreset
+from smks_core.pymonk.builders.tools import (get_operation_name,
+                                             get_operation_value, hide_items,
+                                             show_items, get_dv,
+                                             get_has_min_value,
+                                             delete_elements_by_name,
+                                             hide_item, get_element_name,
+                                             disconnect_connected_elements)
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
@@ -42,17 +48,11 @@ from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
 from smks_core.pymonk.exceptions import (MultipleChildrenLimbsError,
                                          NoAllSkinSetError,
                                          ExistingGlobalGroupError,
-                                         NodeOperationError,
                                          MissingPymelLimbAttributeError,
                                          PymelLimbMultiAttributeError, )
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymel_limb_properties import (
     item_limb_property, item_root_limb_property)
 from smks_core.python.lists import print_list
-
-
-class NodeOperations:
-    ADD = 'add'
-    MULT = 'mult'
 
 
 class AbstractBuilder(MayaLimbModelManager):
@@ -64,7 +64,6 @@ class AbstractBuilder(MayaLimbModelManager):
     related to a
     PymelLimb
     """
-
     def __init__(self, model=None, limb_settings=None):
         super().__init__(model=model, limb_settings=limb_settings)
         self._LIMB_TYPE = self.__class__
@@ -148,30 +147,6 @@ class AbstractBuilder(MayaLimbModelManager):
         naming_args = dict(self.name_args)
         naming_args['naming_convention'] = self.naming_convention
         return naming_args
-
-    # @property
-    # def root(self):
-    #     return self.pymel_limb.root
-
-    # @property
-    # def guides(self):
-    #     return self.pymel_limb.get_guides()
-
-    # @property
-    # def base_guide(self):
-    #     return self.pymel_limbs.get_base_guide()
-
-    # @property
-    # def split_guides(self):
-    #     try:
-    #         return self.pymel_limb.get_split_guides()
-    #     except MissingPymelLimbAttributeError as e:
-    #         return []
-
-    # @property
-    # def guide_joints(self):
-    #     return self.pymel_limb.get_connected_elements(
-    #         Ae.GUIDE_JOINTS)
 
     @property
     def base_guide_joint(self):
@@ -297,29 +272,6 @@ class AbstractBuilder(MayaLimbModelManager):
             node = pm.createNode(item_type, n=node_name, parent=parent)
         self.connect_multi_element(node, pymonk_type)
         return node
-
-    # def _create_transform(self, extra_part='', parent=None,
-    #                       pymonk_type=Ae.SYSTEM_NODES):
-    #     """
-    #     Creates a transform node with the given name and type.
-    #     :param extra_part: optional extra string to add to the node
-    #     name.
-    #     :type extra_part: str
-    #     :param parent: optional parent transform
-    #     :type parent: pm.nt.Transform
-    #     :param pymonk_type: PymelLimb pymonk type attribute name to plug new
-    #     transform to.
-    #     :type pymonk_type: str
-    #     :return: newly created transform.
-    #     :rtype: pm.nt.Transform
-    #     """
-    #     item_type = 'transform'
-    #     node_name = self._get_name(item_type, extra_part)
-    #     if pm.objExists(node_name):
-    #         raise NameError(f'A node named {node_name} already exists.')
-    #     node = pm.createNode(item_type, n=node_name, parent=parent)
-    #     self.pymel_limbs.connect_multi_element(node, pymonk_type)
-    #     return node
 
     def _initialize_joint_from_maya_limb_model(self, joint):
         if not isinstance(joint, pm.nt.Joint):
@@ -777,9 +729,7 @@ class AbstractBuilder(MayaLimbModelManager):
         if not self.global_system_grp:
             self.global_system_grp = self._create_global_group('system',
                     parent=self.global_rig_root_grp)
-            pm.hide(
-                self.global_system_grp)  # pm.lockNode(
-            # self.global_system_grp, lock=True)
+            hide_item(self.global_system_grp)
         LOGGER.info(f'self.global_system_grp: {self.global_system_grp}')
 
     def _init_global_skin_grp(self):
@@ -840,72 +790,6 @@ class AbstractBuilder(MayaLimbModelManager):
                                                                 'set')
             self.all_skin_set = pm.sets(geometries, n=all_skin_set_name)
 
-    @staticmethod
-    def _connect_attr(source_attr, destination_attr):
-        """
-        Perform a maya connectAttr function even though the destination
-        attribute's lock state is True
-        :param source_attr:
-        :param destination_attr:
-        :return: None
-        """
-        lock = destination_attr.get(lock=True)
-        if lock:
-            LOGGER.info(f'Unlocking destination_attr: {destination_attr} for '
-                        'connection...')
-            destination_attr.set(lock=False)
-        pm.connectAttr(source_attr, destination_attr)
-        if lock:
-            LOGGER.info(f'Re-locking destination_attr: {destination_attr}.')
-            destination_attr.set(lock=lock)
-
-    @staticmethod
-    def _get_operation_name(operation):
-        if operation.startswith('+'):
-            return NodeOperations.ADD
-        elif operation.startswith('*'):
-            return NodeOperations.MULT
-        else:
-            raise NodeOperationError(f'Expected + or * operation, got '
-                                     f'{operation}.')
-
-    @staticmethod
-    def _get_operation_value(operation):
-        offset_string = operation[1:]
-        LOGGER.info(f'offset_string: {offset_string}')
-        return float(offset_string) if offset_string else None
-
-    @staticmethod
-    def _lock_item_xforms(item):
-        xform_attrs = list(XFORM_ATTRIBUTES)
-        xform_attrs.append('v')
-        lock_attributes([f'{item}.{a}' for a in xform_attrs], lock=True)
-
-    @staticmethod
-    def _unlock_item_xforms(item):
-        xform_attrs = list(XFORM_ATTRIBUTES)
-        xform_attrs.append('v')
-        lock_attributes([f'{item}.{a}' for a in xform_attrs], lock=False)
-
-    @staticmethod
-    def _parent_transforms(child, parent, unlock=False):
-        """
-        Parent Maya transforms nodes.
-        Set unlock to True to unlock the child before parenting nodes.
-        :param child: (pm.nt.Transform, pm.nt.Joint)
-        :param parent: (pm.nt.Transform, pm.nt.Joint)
-        :param unlock: (bool)
-        """
-        LOGGER.info(f'child: {child}')
-        lock = pm.lockNode(child, q=True, lock=True)[0]
-        assert isinstance(lock, bool), f'Expected a boolean value, got: {lock}'
-        if lock and unlock:
-            pm.lockNode(child, lock=False)
-        pm.parent(child, parent)
-        if lock:
-            LOGGER.info(f'lock: {lock}')
-            pm.lockNode(child, lock=lock)
-
     def _matrix_constraint(self, *args, **kwargs):
         node_tuples = matrix_constraint(*args, **kwargs)
         for node_tuple in node_tuples:
@@ -925,13 +809,13 @@ class AbstractBuilder(MayaLimbModelManager):
         :return: addDoubleLinear output attribute
         :rtype: pm.Attribute
         """
-        add = self._create_node('addDoubleLinear', extra_part)
+        add = self._create_node(NodeType.ADD_DOUBLE_LINEAR, extra_part)
         pm.connectAttr(attribute1, add.input1)
         pm.connectAttr(attribute2, add.input2)
         return add.output
 
-    def _operate_two_attributes(
-            self, attribute1, attribute2, extra_part, operation='+'):
+    def _operate_two_attributes(self, attribute1, attribute2, extra_part,
+                                operation='+'):
         """
         Create a multDoubleLinear node and connects the two given attributes as
         inputs, then returns the output result attribute.
@@ -946,8 +830,8 @@ class AbstractBuilder(MayaLimbModelManager):
         :return: multDoubleLinear output attribute
         :rtype: pm.Attribute
         """
-        operation_name = self._get_operation_name(operation)
-        operation_value = self._get_operation_value(operation)
+        operation_name = get_operation_name(operation)
+        operation_value = get_operation_value(operation)
 
         node_type = f'{operation_name}DoubleLinear'
         operator_node = self._create_node(node_type, extra_part)
@@ -991,96 +875,60 @@ class AbstractBuilder(MayaLimbModelManager):
         attr_to_negate
         :rtype: pm.Attribute
         """
-        negate_mdl = self._create_node('multDoubleLinear',
+        negate_mdl = self._create_node(NodeType.MULT_DOUBLE_LINEAR,
                                        extra_part=f'{attr_to_negate}_negate')
         pm.connectAttr(attr_to_negate, negate_mdl.input1)
         negate_mdl.input2.set(-1)
         return negate_mdl.output
 
-    def _unparent_connected_child_pymel_limbs(self, connected_elements):
-        connected_node = connected_elements[-1]
-        children = pm.listRelatives(connected_node)
-        for child in children:
-            if pm.hasAttr(child, Ae.LIMB_PART_TYPE):
-                connections = pm.listConnections(
-                        f'{child}.{Ae.LIMB_PART_TYPE}', s=True)
-                if connections:
-                    child_limb = connections[0]
-                    if child_limb != self:
-                        pm.parent(child, w=True)
-
-    def delete_attr(self, attribute_name):
-        """
-        delete given attribute
-        :param attribute_name: attribute name
-        :type attribute_name: str
-        """
-        # attribute = pm.PyNode(f'{self.model}.{attribute_name}')
-        attribute = self.get_full_attribute_name(attribute_name)
-        LOGGER.info(f'attribute: {attribute}')
-
-        # system_grp = self.root.get_element(Ae.SYSTEM_GRP)
-        system_grp = self.get_element_name(Ae.SYSTEM_GRP)
-        if cmds.objExists(attribute):
-            # connected_elements = self.get_elements(attribute_name)
-            connected_elements = self.get_elements_name(attribute_name)
-            if connected_elements:
-                self._unparent_connected_child_pymel_limbs(connected_elements)
-
-            indices = cmds.getAttr(attribute, mi=True)
-            LOGGER.info(f'indices: {indices}')
-            if indices:
-                for i, index in enumerate(indices):
-                    LOGGER.info(f'{get_(1)}index: {index}')
-                    connections = cmds.listConnections(f'{attribute}[{i}]')
-                    if connections:
-                        connected_nodes = cmds.listConnections(connections)
-                        if isinstance(connected_nodes, (list, tuple)):
-                            LOGGER.info(f'{get_(2)}connected_nodes:'
-                                        f' {connected_nodes}')
-                            if system_grp in connected_nodes:
-                                connected_nodes.pop(
-                                        connected_nodes.index(system_grp))
-                                cmds.delete(connected_nodes)
-                            elif connected_nodes == system_grp:
-                                continue
-            # model_attr = self.get_attribute(attribute_name)
-            # model_attr.set(lock=False)
-            # self.model.deleteAttr(attribute_name)
-            cmds.setAttr(attribute, lock=False)
-            cmds.deleteAttr(attribute)
-            if cmds.objExists(attribute):
-                raise RuntimeError(f'Unable to delete attribute: {attribute}.')
-
-    # @unlock_model
-    # def delete_simple_attr(self, attribute_name: str):
+    # def delete_attr(self, attribute_name: str):
     #     """
-    #     reset an attribute from a limbs loc. Deletes all the connections and
-    #     reset the list
+    #     delete given attribute
     #     Args:
     #         attribute_name:
+    #
+    #     Returns:
+    #
     #     """
-    #     self.delete_attr(attribute_name)
+    #     attribute = self.get_full_attribute_name(attribute_name)
+    #     LOGGER.info(f'attribute: {attribute}')
+    #
+    #     if not cmds.objExists(attribute):
+    #         LOGGER.info(f'attribute: {attribute} does not exist. Ending '
+    #                     f'delete_attr.')
+    #         return
+    #
+    #     system_grp_attr = self.get_full_attribute_name(Ae.SYSTEM_GRP)
+    #     system_grp = get_element_name(system_grp_attr)
+    #
+    #     self.delete_limb_elements(attribute_name)
+    #
+    #     indices = cmds.getAttr(attribute, mi=True)
+    #     LOGGER.info(f'indices: {indices}')
+    #     if indices:
+    #         for i, index in enumerate(indices):
+    #             LOGGER.info(f'{get_(1)}index: {index}')
+    #             connections = cmds.listConnections(f'{attribute}[{i}]')
+    #             if connections:
+    #                 connected_nodes = cmds.listConnections(connections)
+    #                 if isinstance(connected_nodes, (list, tuple)):
+    #                     LOGGER.info(f'{get_(2)}connected_nodes:'
+    #                                 f' {connected_nodes}')
+    #                     if system_grp in connected_nodes:
+    #                         connected_nodes.pop(
+    #                                 connected_nodes.index(system_grp))
+    #                         cmds.delete(connected_nodes)
+    #                     elif connected_nodes == system_grp:
+    #                         continue
+    #     # model_attr = self.get_attribute(attribute_name)
+    #     # model_attr.set(lock=False)
+    #     # self.model.deleteAttr(attribute_name)
+    #     cmds.setAttr(attribute, lock=False)
+    #     cmds.deleteAttr(attribute)
+    #     if cmds.objExists(attribute):
+    #         raise RuntimeError(f'Unable to delete attribute: {attribute}.')
 
-    def _delete_elements_by_name(self, attribute_name):
-        LOGGER.info(f'Deleting limb_elements from attribute_name: '
-                    f'{attribute_name}')
-
-        attr = self.get_full_attribute_name(attribute_name)
-        LOGGER.info(f'attr: {attr}')
-
-        # elements = self.get_elements(attribute_name)
-        elements_names = self.get_elements_name(attribute_name)
-        LOGGER.info(f'elements_names: {elements_names}')
-
-        if not elements_names:
-            return 0
-        for element in elements_names:
-            unparent_referenced_relatives(element)
-        cmds.delete(elements_names)
-
-
-    def delete_limb_elements(self, attribute_name) -> int:
+    def delete_limb_elements(self, attribute_name: str) -> int:
         """
         Delete limbs elements connected to an attribute with given
         attribute_name
@@ -1091,7 +939,11 @@ class AbstractBuilder(MayaLimbModelManager):
             Amount of elements deleted.
 
         """
-        self._delete_elements_by_name(attribute_name)
+        attr = self.get_full_attribute_name(attribute_name)
+        connected_elements = disconnect_connected_elements(attr)
+        LOGGER.info('connected_elements')
+        print_list(connected_elements, 'connected_elements')
+        delete_elements_by_name(connected_elements)
         self.reset_multi_attr(attribute_name)
 
     def connect_multi_element(self, element, attribute_model,
@@ -1107,6 +959,11 @@ class AbstractBuilder(MayaLimbModelManager):
                               element_plug_attribute_name, multi=True)
 
     def delete(self):
+        """
+        Delete all the builder's parts, using the declared _DELETE_ATTRIBUTES.
+        Returns:
+
+        """
         print_list(self._DELETE_ATTRIBUTES, 'self._DELETE_ATTRIBUTES')
         for attribute_name in self._DELETE_ATTRIBUTES:
             try:
@@ -1117,9 +974,9 @@ class AbstractBuilder(MayaLimbModelManager):
                 continue
 
     def set_limbs_mode(self):
-        self.hide_items(self.global_guides_grp, self.global_system_grp,
+        hide_items(self.global_guides_grp, self.global_system_grp,
                          self.global_anim_grp)
-        self.show_items(self.global_limbs_grp)
+        show_items(self.global_limbs_grp)
 
     def _check_root_model_parent(self, sign=''):
         root_model_parent = self.root.model.getParent()
@@ -1156,52 +1013,6 @@ class AbstractBuilder(MayaLimbModelManager):
             pm.connectAttr(offset_blend_attr, blend_md.input2Y)
             pm.connectAttr(offset_blend_attr, blend_md.input2Z)
 
-    @staticmethod
-    def _hide_item(item):
-        if not item:
-            LOGGER.warning(f'{item} does not exist.')
-            return
-        item.v.set(False)
-
-    @staticmethod
-    def _show_item(item):
-        if not item:
-            LOGGER.warning(f'{item} does not exist.')
-            return
-        item.v.set(True)
-
-    @classmethod
-    def hide_items(cls, *items):
-        for item in items:
-            cls._hide_item(item)
-
-    @classmethod
-    def show_items(cls, *items):
-        for item in items:
-            cls._show_item(item)
-
-    def _get_dv(self, operation):
-        if operation.startswith('+'):
-            return 0
-        elif operation.startswith('*'):
-            factor = self._get_operation_value(operation)
-            if factor:
-                return 1 / factor
-            return 1
-        else:
-            raise NodeOperationError(f'Expected + or * as an operator, got '
-                                     f'{operation[0]}')
-
-    @staticmethod
-    def _get_has_min_value(operation):
-        if operation.startswith('+'):
-            return False
-        elif operation.startswith('*'):
-            return True
-        else:
-            raise NodeOperationError(f'Expected + or * as an operator, got '
-                                     f'{operation[0]}')
-
     def _add_clone_attrs(self, pymel_limb_attr, operation='+'):
         """
         Duplicate given pymel_limb_attr both onto self.anim_offset_grp and
@@ -1220,9 +1031,9 @@ class AbstractBuilder(MayaLimbModelManager):
         LOGGER.info(f'{ind.nt(1)}pymel_limb_attr: {pymel_limb_attr}')
         ln = pymel_limb_attr.attrName()
 
-        dv = self._get_dv(operation)
+        dv = get_dv(operation)
         kwargs_override = {
-            'hasMinValue': self._get_has_min_value(operation),
+            'hasMinValue': get_has_min_value(operation),
             'hasMaxValue': False, 'dv': dv}
 
         anim_offset_attr = duplicate_attribute(pymel_limb_attr,

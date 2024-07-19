@@ -2,6 +2,8 @@ import pymel.core as pm
 from maya import cmds
 
 from smks_core.maya.attributes.add import add_attr
+from smks_core.pymonk.builders.tools import \
+    get_output_connections_from_attribute
 
 from smks_core.pymonk.limbs.maya_limbs._maya_limb_attribute_manager import (
     _MayaLimbAttributeManager)
@@ -164,26 +166,9 @@ class _MayaLimbConnectionManager(_MayaLimbAttributeManager):
         except pm.MayaAttributeError:
             return []
 
-    def get_elements_name(self, attribute_name) -> list:
-        """
-        :param attribute_name: attribute name to search connections from
-        :type attribute_name: str
-        :return: all connections from given attribute or None
-        :rtype: list
-        :raises:
-            PymelLimbAttributeError: if self has no attribute named like
-            attribute_name's value.
-            PymelLimbMultiAttributeError: if no connection is found from given
-            attribute.
-        """
-        attr = self.get_full_attribute_name(attribute_name)
-        if cmds.objExists(attr):
-            return cmds.listConnections(attr, d=True, s=False)
-        else:
-            return []
-
-    def get_element_name(self, attribute_name) -> str:
-        connections = self.get_elements_name(attribute_name)
+    @staticmethod
+    def get_element_name(attribute_name) -> str:
+        connections = get_output_connections_from_attribute(attribute_name)
         if connections:
             if len(connections) > 1:
                 raise PymelLimbMultiAttributeError(

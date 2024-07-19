@@ -4,6 +4,7 @@ from smks_core.logging import LOGGER
 from smks_core.maya.nodes import NodeType
 from smks_core.pymonk.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
+from smks_core.pymonk.builders.tools import connect_attr
 
 from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
     AttributesEnum as Ae)
@@ -78,7 +79,7 @@ class FkChainRigBuilder(FkRigBuilder):
                                                          Ae.OFFSET_VISIBILITY)
         for fk_anim in fk_anims:
             for fk_anim_shape in fk_anim.getShapes():
-                self._connect_attr(offset_visibility_attr, fk_anim_shape.v)
+                connect_attr(offset_visibility_attr, fk_anim_shape.v)
 
     def _connect_fk_anim_nulls(self):
         for null in self.fk_chain_connected_anim_nulls:

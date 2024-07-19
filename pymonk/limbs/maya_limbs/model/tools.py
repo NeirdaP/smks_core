@@ -1,17 +1,40 @@
+from maya import cmds
+
 from smks_core.maya.pymel.get import list_virtual_instances
+
+from smks_core.pymonk.limbs.maya_limbs.model.constants import (ID_ATTR,
+                                                               ID_ATTR_TYPE)
 from smks_core.pymonk.limbs.maya_limbs.model.maya_limb_model import (
     MayaLimbModel)
+
 from smks_core.python.time import measure_elapsed_time
 
 
 @measure_elapsed_time
-def list_limb_models(id_attr='pymel_limb', id_attr_type='bool'):
+def list_limb_models():
     """
-    Args:
-        id_attr: name of the id attribute (defaults to 'pymel_limb').
-        id_attr_type: type of the id attribute (defaults to 'bool').
-
     Returns:
         list of all MayaLimbModel instances in the scene.
     """
-    return list_virtual_instances(MayaLimbModel, id_attr, id_attr_type)
+    return list_virtual_instances(MayaLimbModel, ID_ATTR, ID_ATTR_TYPE)
+
+
+def is_limb_model(node_name: str):
+    """
+    Args:
+        node_name: name of the node to identify as a limb model.
+
+    Returns:
+        True is given node is a MayaLimbModel and False otherwise.
+    """
+    if not cmds.objExists(node_name):
+        raise NameError(f'Maya node {node_name} doest not exist.')
+    attr = f'{node_name}.{ID_ATTR}'
+
+    try:
+        if cmds.getAttr(attr, type=True) == ID_ATTR_TYPE:
+            return True
+        else:
+            return False
+    except ValueError as e:
+        return False

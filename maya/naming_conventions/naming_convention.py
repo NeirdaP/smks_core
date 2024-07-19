@@ -339,7 +339,7 @@ class NamingConvention(object):
 
     @abstractmethod
     def get_name(self, core_name: str, item_type: str, side: str=None,
-                 extra_part: str=''):
+                 extra_part: str=None):
         """
         :return:
         :rtype: string
