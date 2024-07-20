@@ -367,7 +367,6 @@ def add_shape_scale_factor_attribute(shape):
     all_points = [point.get() for point in shape.controlPoints]
     for i, point in enumerate(shape.controlPoints):
         point_coordinates = all_points[i]
-        LOGGER.info(f'point {i}: {point_coordinates}')
         all_points.append(point_coordinates)
         md = pm.createNode('multiplyDivide', n=f'{shape}_pt{i}_scale_md')
         md.input1.set(point_coordinates)

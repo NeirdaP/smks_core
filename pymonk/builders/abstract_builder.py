@@ -4,7 +4,7 @@ from maya import cmds
 import pymel.core as pm
 from pymel.core.nodetypes import Transform
 
-from smks_core.logging import LOGGER, Indent, get_
+from smks_core.logging import LOGGER, Indent
 from smks_core.maya.attributes.duplicate import duplicate_attribute
 
 from smks_core.maya.axes import get_axis_from_vector

@@ -1,4 +1,4 @@
-from typing import List, Any, Optional
+from typing import List, Any, Optional, Tuple
 
 from maya import cmds
 from pymel.core import Attribute
@@ -9,16 +9,16 @@ import pymel.core as pm
 
 from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
 from smks_core.maya.attributes.lock import lock_attributes
+from smks_core.maya.bounding_boxes import (get_items_bounding_box,
+                                           get_dimensions_from_b_box,
+                                           get_max_bounding_size)
+from smks_core.maya.hierarchy import get_transforms_recursive
 from smks_core.maya.references.api import (unparent_referenced_relatives,
                                            is_referenced)
 
 from smks_core.pymonk.exceptions import (NodeOperationError,
-                                         PymelLimbMultiAttributeError,
-                                         MissingPymelLimbAttributeError)
+                                         PymelLimbMultiAttributeError)
 from smks_core.pymonk.limbs.maya_limbs.model.tools import is_limb_model
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.typed_attributes import \
-    MultiAttr
-from smks_core.python.lists import print_list
 
 
 class NodeOperations:
@@ -467,3 +467,22 @@ def get_output_connections_from_attribute(attribute: str) -> List[str]:
     raw_connections = cmds.listConnections(attribute, s=False, d=True, p=True,
                                            connections=True) or []
     return list_to_tuples(raw_connections)
+
+
+def get_height_and_size_from_items(transforms) -> Tuple[float, float]:
+    """
+    Get the bounding box of given transform's center and return it's height,
+    and bigget size
+    Args:
+        transforms:
+
+    Returns:
+
+    """
+    items_recursive = get_transforms_recursive(tuple(transforms))
+    bbox = get_items_bounding_box(tuple(items_recursive))
+    dimensions = get_dimensions_from_b_box(tuple(bbox))
+    height = bbox[4]  ## max Y
+    ground_dimensions = dimensions[0], dimensions[2]
+    size = get_max_bounding_size(ground_dimensions)
+    return height, size

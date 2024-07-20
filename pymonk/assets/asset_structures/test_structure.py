@@ -1,7 +1,7 @@
-from .base_asset_structure import BaseAssetStructure
+from .asset_structure import AssetStructure
 
 
-class TestStructure(BaseAssetStructure):
+class TestStructure(AssetStructure):
     dict = {
         'root':
             [

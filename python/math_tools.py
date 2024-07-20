@@ -202,19 +202,11 @@ def get_normalized_vector(vector_3d) -> tuple:
     :return: normalized 3d vector
     :rtype: tuple
     """
-    LOGGER.info(f'vector_3d: {vector_3d}')
-    # abs_sum = sum([abs(component) for component in vector_3d])
-    # LOGGER.info(f'abs_sum: {abs_sum}')
-    # result = tuple((float(component) / abs_sum for component in vector_3d))
-    # return result
-
     x, y, z = vector_3d
     magnitude = math.sqrt(x ** 2 + y ** 2 + z ** 2)
-    LOGGER.info(f'magnitude: {magnitude}')
     if magnitude == 0:
         raise ValueError("Cannot normalize a zero vector")
     result = (x / magnitude, y / magnitude, z / magnitude)
-    LOGGER.info(f'result: {result}')
     return result
 
 

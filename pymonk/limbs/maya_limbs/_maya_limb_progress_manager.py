@@ -3,6 +3,33 @@ from smks_core.pymonk.limbs.maya_limbs._maya_limb_properties import (
 
 
 class _MayaLimbProgressManager(_MayaLimbProperties):
+    """
+    A manager class for handling progress updates in Maya limb operations.
+
+    This class extends `_MayaLimbProperties` and manages a set of handlers
+    that can be used to track the progress of various tasks. Handlers can
+    be added, removed, and executed to provide progress updates.
+
+    Attributes:
+        handlers (set): A set of handler functions that are called to notify
+                        progress of a given task.
+
+    Methods:
+        add_handler(handler):
+            Add a handler to the list of handlers associated with this asset.
+
+        remove_handler(handler):
+            Remove a handler from the list of handlers associated with this
+            asset.
+
+        add_handlers(handlers):
+            Add multiple handlers to the list of handlers associated with this
+            asset.
+
+        run_progress_handlers():
+            Run every declared handler method (without any argument passed).
+            This is used to notify progress of a given task.
+    """
     def __init__(self):
         super().__init__()
         self.handlers = set()

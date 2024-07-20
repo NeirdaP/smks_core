@@ -209,7 +209,8 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
 
     @property
     def secondary_graph_direction(self) -> tuple:
-        return self.get_attribute_or_default_value(Ae.SECONDARY_GRAPH_DIRECTION)
+        return self.get_attribute_or_default_value(
+                Ae.SECONDARY_GRAPH_DIRECTION)
 
     @property
     def add_fk_attr(self) -> pm.Attribute:

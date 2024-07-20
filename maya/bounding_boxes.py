@@ -1,4 +1,5 @@
 import sys
+from typing import Tuple
 
 import pymel.core as pm
 from pymel.core.nodetypes import Transform
@@ -7,6 +8,10 @@ from smks_core.logging import LOGGER
 from smks_core.python import math_tools
 
 from smks_core.maya.shapes import get_shapes
+
+
+BoundingBox = Tuple[float, float, float, float, float, float]
+Dimensions = Tuple[float, float, float]
 
 
 def get_b_box(item):
@@ -69,19 +74,25 @@ def get_items_bounding_box(items, include_shapes=True) -> tuple:
     return tuple(box_min + box_max)
 
 
+def get_dimensions_from_b_box(b_box: BoundingBox) -> Dimensions:
+    """
+    Calculate the dimensions of a bounding box.
+
+    Args:
+        b_box: A List representing the bounding box coordinates
+            (min_x, min_y, min_z, max_x, max_y, max_z).
+
+    Returns:
+        A list of three floats representing the dimensions (width, height,
+        depth) of the bounding box.
+    """
+    box_min = b_box[:3]
+    box_max = b_box[3:]
+    return tuple([abs(box_max[i] - box_min[i]) for i in range(3)])
+
+
 def get_node_dimensions(node):
-    bbox = get_b_box(node)
-    box_min = bbox[:3]
-    box_max = bbox[3:]
-    return [abs(box_max[i] - box_min[i]) for i in range(3)]
-
-
-def get_dimensions_from_b_box(b_box: tuple) -> tuple:
-    dimensions = []
-    for i in range(3):
-        j = i + 3
-        dimensions.append(b_box[j] - b_box[i])
-    return tuple(dimensions)
+    return get_dimensions_from_b_box(get_b_box(node))
 
 
 def get_dimensions(items: tuple) -> tuple:

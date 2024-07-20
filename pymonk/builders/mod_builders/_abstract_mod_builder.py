@@ -1,6 +1,6 @@
 from smks_core.pymonk.builders.abstract_builder import AbstractBuilder
-from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import \
-    AttributesEnum
+from smks_core.pymonk.limbs.maya_limbs.model.model_attributes import (
+    AttributesEnum)
 
 
 class _AbstractModBuilder(AbstractBuilder):

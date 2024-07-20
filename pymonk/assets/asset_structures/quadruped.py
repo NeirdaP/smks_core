@@ -1,7 +1,7 @@
-from .base_asset_structure import BaseAssetStructure
+from .asset_structure import AssetStructure
 
 
-class Quadruped(BaseAssetStructure):
+class Quadruped(AssetStructure):
     dict = {'root': {'children': [{'cog': {'children': [{'spine': {'children': [
         {'clavicle': {'children': [{'arm': {'children': [
             {'hand': {'children': [{'indexfinger': {'children': []},

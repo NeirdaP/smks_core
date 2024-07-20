@@ -1,7 +1,7 @@
-from .base_asset_structure import BaseAssetStructure
+from .asset_structure import AssetStructure
 
 
-class Biped(BaseAssetStructure):
+class Biped(AssetStructure):
     dict = {'root': {'children': [{'cog': {'children': [{'pelvis': {'children': [{'hip': {'children': [{'leg': {'children': [{'foot': {'children': [{'toes': {'children': [{'sole': {'children': []}}]}}]}}]}}]}}]}},
                                              {'spine': {'children': [{'chest': {'children': [{'neck': {'children': [{'head': {'children': [{'tongue': {'children': []}},
                                                                                                                                            {'upperteeth': {'children': []}},
