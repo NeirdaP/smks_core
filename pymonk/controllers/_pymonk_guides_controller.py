@@ -1,10 +1,12 @@
+from pathlib import Path
+
 from smks_core.logging import LOGGER
 from smks_core.maya.decorators import undoable
 from smks_core.pipe.config import DataTypesExtension
 from smks_core.pipe.file_paths import get_incremented_file_path
 from smks_core.pymonk.controllers._pymonk_asset_controller import (
     _PymonkAssetController)
-from smks_core.pymonk.exceptions import NoGuidesError
+from smks_core.pymonk.exceptions import NoGuidesError, NoShapeDataError
 from smks_core.python.json_tools import (get_ordered_dict_from_file,
                                          write_json_file, )
 
@@ -60,7 +62,7 @@ class _PymonkGuidesController(_PymonkAssetController):
             self.asset.guide_builder.unlock_guide(guide)
 
     def export_guides_matrix(self, auto: bool=False,
-                             ext: str=DataTypesExtension.GUIDES) -> None:
+                             ext: str=DataTypesExtension.GUIDES) -> Path:
         """Export guides position"""
         directory = self.pipe_controller.get_guides_matrix_data_directory()
         if auto:
@@ -70,10 +72,11 @@ class _PymonkGuidesController(_PymonkAssetController):
                                                                 directory)
         LOGGER.info(f'file_path: {file_path}')
         data = self.asset.get_guides_matrix(recursive=True)
-        write_json_file(data, file_path)
+        if write_json_file(data, file_path):
+            return file_path
 
     def export_anim_shapes(self, auto: bool=False,
-                           ext: str=DataTypesExtension.GUIDES) -> None:
+                           ext: str=DataTypesExtension.GUIDES) -> Path:
         """
         Export guide_joints shape data into a json file
         Args:
@@ -91,11 +94,11 @@ class _PymonkGuidesController(_PymonkAssetController):
                                                                 directory)
         LOGGER.info(f'file_path: {file_path}')
         shape_data = self.asset.get_guide_joints_shape_data(recursive=True)
-        if shape_data:
-            write_json_file(shape_data, file_path)
-            return
-        LOGGER.info(f'No shape_data to write for {self.asset}. File writing '
-                    f'aborted.')
+        if not shape_data:
+            raise NoShapeDataError(f'No shape_data to write for {self.asset}. '
+                                   'File writing aborted.')
+        if write_json_file(shape_data, file_path):
+            return file_path
 
     @undoable
     def import_anim_shapes(self):

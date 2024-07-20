@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from maya import cmds
 import pymel.core as pm
 
@@ -171,7 +173,7 @@ class MayaSceneController(_HandlerController):
         select_items(items)
 
     @staticmethod
-    def get_user_file_path(load=False, starting_directory=''):
+    def get_user_file_path(load=False, starting_directory='') -> Path:
         """
         Open a maya file dialog to get a file path from user.
         :param load: True for load/open mode, False for write/save mode.
@@ -182,7 +184,9 @@ class MayaSceneController(_HandlerController):
         :return: single file path
         :rtype: str
         """
-        return file_dialog(load=load, starting_directory=starting_directory)[0]
+        file_path = file_dialog(load=load,
+                                starting_directory=starting_directory)[0]
+        return Path(file_path)
 
     def track_select_order(self):
         track_select_order()

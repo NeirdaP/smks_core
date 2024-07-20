@@ -113,3 +113,4 @@ class _MayaLimbRigBuilderManager(_MayaLimbModBuilderManager):
         if self.model.type == PymonkEnum.ROOT:
             return
         self.delete_model()
+        self.run_progress_handlers()

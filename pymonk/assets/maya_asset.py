@@ -185,20 +185,18 @@ class MayaAsset(_MayaAssetAnimationManager):
                                f'got: {mirror_child}.')
         return mirror_child
 
-
     def mirror(self, limb, mirror_vector=(-1, 1, 1), recursive=False):
         """
-        Mirror the children of the given limb along the specified mirror_vector,
-        provided a mirror_side can be found for each child. Centered limbs are
-        ignored. If recursive is set to True, this operation is performed
-        recursively on all children of the limb.
-
-        :param limb: The limb to mirror (self._LIMB_TYPE)
-        :param mirror_vector: A 3D vector with one negative value and two
-        positive values. Default is (-1, 1, 1).
-        :param recursive: A boolean indicating whether to mirror children
-        recursively. Default is False.
-        :return: None
+        Mirror the children of the given limb along the specified
+        mirror_vector, provided a mirror_side can be found for each child.
+        Centered limbs are ignored. If recursive is set to True, this
+        operation is performed recursively on all children of the limb.
+        Args:
+            limb: The limb to mirror (self._LIMB_TYPE)
+            mirror_vector: A 3D vector with one negative value and two
+            positive values. Default is (-1, 1, 1).
+            recursive: A boolean indicating whether to mirror children
+            recursively. Default is False.
         """
         for child in limb.children:
             side = child.side
@@ -214,6 +212,7 @@ class MayaAsset(_MayaAssetAnimationManager):
                     mirror_child.symmetries(child)
                     self._check_mirrored_aim_vector(child, mirror_child)
                     self._check_mirrored_up_vector(child, mirror_child)
+            self.run_progress_handlers()
 
             if recursive:
                 self.mirror(child, mirror_vector=mirror_vector,

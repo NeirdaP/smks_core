@@ -44,3 +44,4 @@ class _MayaLimbModBuilderManager(_MayaLimbGuidesBuilderManager):
                 child.delete_mod(recursive=recursive)
         for builder in self.mod_builders:
             builder.delete()
+        self.run_progress_handlers()
