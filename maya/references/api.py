@@ -5,8 +5,6 @@ from smks_core.logging import LOGGER
 
 
 def is_referenced(maya_node: str) -> bool:
-
-    LOGGER.info(f'maya_node: {maya_node}')
     maya_nodes = cmds.ls(maya_node)
     assert len(maya_nodes) == 1, (f'More than one maya node matches name:'
                                   f' {maya_node}.')

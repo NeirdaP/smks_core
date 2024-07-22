@@ -29,7 +29,6 @@ def get_distance_between_items(item_a, item_b):
     distance = vector_a.distanceTo(vector_b)
 
     # Print the result
-    print("Distance:", distance)
     return distance
 
 

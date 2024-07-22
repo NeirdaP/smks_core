@@ -110,7 +110,6 @@ class _BaseRigBuilder(_AbstractRigBuilder):
 
     @classmethod
     def _disconnect_inverse_scales(cls, joints):
-        LOGGER.info(f'disconnecting inverseScale from: {joints}')
         for joint in joints:
             cls._disconnect_inverse_scale(joint)
 

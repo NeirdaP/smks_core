@@ -935,20 +935,12 @@ class AbstractBuilder(MayaLimbModelManager):
         """
         attr = self.get_full_attribute_name(attribute_name)
         if not cmds.objExists(attr):
-            LOGGER.info(f'{self} does not have any {attribute_name} '
-                        f'attribute.')
             return 0
         connected_elements = disconnect_connected_elements(attr)
-        LOGGER.info('connected_elements')
-        print_list(connected_elements, 'connected_elements')
         delete_elements_by_name(connected_elements)
         if is_multi_attribute(attr):
-            LOGGER.info(f'attr: {attr} is a multi attribute and will be '
-                        f'reset.')
             self.reset_multi_attr(attribute_name)
         else:
-            LOGGER.info(f'attr: {attr} is a simple attribute and will be '
-                        f'deleted.')
             delete_attr(attr)
 
     def connect_multi_element(self, element, attribute_model,
@@ -969,7 +961,6 @@ class AbstractBuilder(MayaLimbModelManager):
         Returns:
 
         """
-        print_list(self._DELETE_ATTRIBUTES, 'self._DELETE_ATTRIBUTES')
         for attribute_name in self._DELETE_ATTRIBUTES:
             try:
                 # elements = self.get_elements(attribute_name)
@@ -991,8 +982,8 @@ class AbstractBuilder(MayaLimbModelManager):
             f'parent, got: {root_model_parent}.')  # LOGGER.info(
         # f'self.root_model.parent: {root_model_parent}.')
 
-    def _offset_item_along_axis(
-            self, item, local_axis, offset_value, offset_blend_attr=None):
+    def _offset_item_along_axis(self, item, local_axis, offset_value,
+                                offset_blend_attr=None):
         """
         offset given item along its local axis
         Args:

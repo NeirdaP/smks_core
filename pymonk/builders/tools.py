@@ -177,15 +177,6 @@ def unlock_node(node: str, recursive: bool=True):
 
 
 def delete_elements_by_name(elements_names: List[str]):
-    LOGGER.info(f'Deleting {len(elements_names)} elements...')
-
-    # attr = self.get_full_attribute_name(attribute_name)
-    # LOGGER.info(f'attr: {attr}')
-    #
-    # # elements = self.get_elements(attribute_name)
-    # elements_names = self.get_elements_name(attribute_name)
-    LOGGER.info(f'elements_names: {elements_names}')
-
     if not elements_names:
         return 0
 
@@ -320,15 +311,17 @@ def get_element_name(attribute: Any) -> Optional[str]:
                                        f'attribute named \'{attribute}\', got '
                                        f'{amount}.')
 
-def unlock_and_return_if_limb_model(element):
-    # object_type = cmds.objectType(element)
-    # if not object_type in ('transform', 'joint', 'controller'):
-    #     raise TypeError('Expected an element of type transform or joint, '
-    #                     f'got {element} of type: {object_type}')
+def unlock_and_return_if_limb_model(element: Any):
+    """
+    Unlock element if it is a limb_model and return it.
+    Args:
+        element:
 
+    Returns:
+        element if it is a limb_model, or None.
+
+    """
     if is_limb_model(element):
-        LOGGER.info(f'Connected source element {element} is a limb_model. '
-                    f'Unlocking it.')
         cmds.lockNode(element, lock=False)
         return element
     return None
@@ -398,11 +391,8 @@ def disconnect_connected_elements(attribute: str) -> List[str]:
 
     connected_elements = get_connected_elements(attribute)
     output_connections = get_output_connections_from_attribute(attribute)
-    LOGGER.info(f'Disconnecting {len(connected_elements)}')
     connected_elements = []
     for source, destination in output_connections:
-        LOGGER.info(f'Disconnecting: {source} - | -> {destination}')
-
         source_node, attribute_name = source.split('.')
         source_limb_model = unlock_and_return_if_limb_model(source_node)
 
@@ -440,7 +430,6 @@ def delete_attr(attribute: str) -> bool:
     cmds.lockNode(node, lock=False)
     cmds.setAttr(attribute, lock=False)
 
-    LOGGER.info(f'Deleting attribute: {attribute}')
     cmds.deleteAttr(attribute)
     if cmds.objExists(attribute):
         LOGGER.warning(f'attribute: {attribute} still exists.')

@@ -25,7 +25,4 @@ class FingerFkRigBuilder(MetacarpalFkRigBuilder):
 
         fingers_anim = self.get_fingers_anim(recursive=True)
         if fingers_anim:
-            LOGGER.info(f'Connecting finger anims: {fingers_anim}...')
-            # self._connect_spread(fingers_anim)  # done by mother class (super)
             self._connect_curl(fingers_anim)
-            # self._connect_cup(fingers_anim)  # done by mother class (super)

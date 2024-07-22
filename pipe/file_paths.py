@@ -240,7 +240,7 @@ def rebuild_file_name(parts_list: List[Union[str, int]]) -> str:
     return ''.join(str(part) for part in parts_list)
 
 
-def increment_file_name(file_name: str) -> str:
+def increment_file_name(file_name: str, digit_only: bool=True) -> str:
     name_parts = split_digit_sequences(file_name)
     digit_indices = get_digit_indices(name_parts)
     digit_sequences = [name_parts[i] for i in digit_indices]
@@ -249,24 +249,36 @@ def increment_file_name(file_name: str) -> str:
                          f'got {amount}: {digit_sequences}.')
     version = digit_sequences[0]
     incremented_version = get_incremented_version(version)
+    if digit_only:
+        return incremented_version
 
     name_parts[digit_indices[0]] = incremented_version
     return rebuild_file_name(name_parts)
 
 
-def increment_file_path(file_path: str) -> str:
+def increment_file_path(file_path: Path, file_suffix: str=None) -> Path:
     """
-    :param file_path: Input file path
-    (should constrain a digit versioning in the tail)
-    :return: file_path where digit version has been incremented
-    :rtype: str
+
+    Args:
+        file_path: Input file path
+        file_suffix: optional file suffix (before extension). If None,
+        the incremented file name will only contain digits.
+
+    Returns:
+        file path where digit version has been incremented
     """
     head, tail = os.path.split(file_path)
 
     file_name, ext = os.path.splitext(tail)
-    incremented_file_name = increment_file_name(file_name)
-
-    incremented_file_path = os.path.join(head, f'{incremented_file_name}{ext}')
+    assert ext.startswith('.')
+    ext = ext[1:]
+    incremented_file_path = get_incremented_file_path(directory_path=head,
+                                                      ext=ext,
+                                                      file_suffix=file_suffix)
+    # incremented_file_name = increment_file_name(file_name,
+    #                                             digit_only=file_suffix)
+    #
+    # incremented_file_path = Path(head, f'{incremented_file_name}{ext}')
     return incremented_file_path
 
 
@@ -280,7 +292,9 @@ def get_files_from_directory(directory_path: str, ext: str) -> list:
         All files within the specified directory_path with the
         specified extension.
     """
-    return glob(f'{directory_path}/*.{ext}')
+    if not ext.startswith('.'):
+        ext = f'.{ext}'
+    return glob(f'{directory_path}/*{ext}')
 
 
 def get_file_name_from_file_path(file_path: str) -> str:
@@ -325,7 +339,7 @@ def get_latest_file_name_from_directory(directory_path: str, ext: str) -> str:
     return latest_file_name
 
 
-def get_latest_file_path_from_directory(directory_path: str, ext: str):
+def get_latest_file_path_from_directory(directory_path: str, ext: str) -> Path:
     """
     Last sorted file_path from given directory_path with given file extension.
     Args:
@@ -337,12 +351,12 @@ def get_latest_file_path_from_directory(directory_path: str, ext: str):
     assert isinstance(ext, str), ('Expected an extension of type str, got: '
                                   f'{ext} of type (type: {type(ext)})')
     latest_file_name = get_latest_file_name_from_directory(directory_path, ext)
-    # LOGGER.info(f'latest_file_name: {latest_file_name}')
     if latest_file_name is None:
         latest_file_name = get_three_digits_number(1)
-    latest_file_path = os.path.join(directory_path,
-                                    f'{latest_file_name}.{ext}')
-    # LOGGER.info(f'latest_file_path: {latest_file_path}')
+    LOGGER.info(f'latest_file_name: {latest_file_name}')
+
+    latest_file_path = Path(directory_path, f'{latest_file_name}.{ext}')
+    LOGGER.info(f'latest_file_path: {latest_file_path}')
     return latest_file_path
 
 
@@ -378,13 +392,16 @@ def get_incremented_file_path(directory_path: str, ext: str,
     LOGGER.info(f'sorted_file_names: {sorted_file_names}')
     sorted_digit_versions = get_sorted_digit_versions(sorted_file_names)
     LOGGER.info(f'sorted_digit_versions: {sorted_digit_versions}')
-    new_version = get_three_digits_number(sorted_digit_versions[-1] + 1)
-    LOGGER.info(f'new_version: {new_version}')
+    # new_version = get_three_digits_number(sorted_digit_versions[-1] + 1)
+
+    # increment_file_name()
+    incremented_version = get_incremented_version(sorted_digit_versions[-1])
+    LOGGER.info(f'incremented_version: {incremented_version}')
     if file_suffix:
         # add optional file suffix between digit and extension
-        new_version = f'{new_version}_{file_suffix}'
+        incremented_version = f'{incremented_version}_{file_suffix}'
     incremented_file_path = os.path.join(directory_path,
-                                         f'{new_version}.{ext}')
+                                         f'{incremented_version}.{ext}')
     LOGGER.info(f'incremented_file_path: {incremented_file_path}')
 
     return Path(incremented_file_path)

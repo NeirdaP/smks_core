@@ -396,12 +396,8 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         sign = signs[end]
         name = ('start', 'end')[end]
         abs_aim_vector_name = self.abs_aim_vector_name
-        LOGGER.info(f'abs_aim_vector_name: {abs_aim_vector_name}')
-        LOGGER.info(f'AXES: {AXES}')
         aim_axis_index = AXES.index(abs_aim_vector_name)
-        LOGGER.info(f'aim_axis_index: {aim_axis_index}')
         aim_sign = self.aim_vector[aim_axis_index]
-        LOGGER.info(f'aim_sign: {aim_sign}')
         final_sign = sign * aim_sign
         label = self.segment_labels[end]
         mdl = self._create_node(NodeType.MULT_DOUBLE_LINEAR,

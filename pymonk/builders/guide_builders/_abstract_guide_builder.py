@@ -4,6 +4,7 @@ from abc import abstractmethod
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.maya.attributes.attribute_types import MayaAttributeType
 
 from smks_core.maya.naming_conventions.rigging_node_types import (
     RiggingNodeTypes)
@@ -678,11 +679,11 @@ class _AbstractGuideBuilder(AbstractBuilder):
                     pymonk_type=Ae.GUIDE_SYSTEM_NODES)
                 md.operation.set(2)
                 guide = guides[i + 1]
-                length_ratio_attr = add_attr(guide, 'double',
+                length_ratio_attr = add_attr(guide, MayaAttributeType.DOUBLE,
                                              ln='length_ratio')
-                mdl = self._create_node(
-                    NodeType.MULT_DOUBLE_LINEAR, extra_part=extra_part,
-                    pymonk_type=Ae.GUIDE_SYSTEM_NODES)
+                mdl = self._create_node(NodeType.MULT_DOUBLE_LINEAR,
+                                        extra_part=extra_part,
+                                        pymonk_type=Ae.GUIDE_SYSTEM_NODES)
                 pm.connectAttr(arc_length_node.arcLength, md.input1X)
                 pm.connectAttr(total_length.arcLength, md.input2X)
                 pm.connectAttr(md.outputX, mdl.input1)
@@ -695,13 +696,11 @@ class _AbstractGuideBuilder(AbstractBuilder):
 
     def _create_guide_curve(self):
         """
-        Create a nurbs curve with as many points as there are guides in
-        self.guides
+        Create a nurbs curve with as many points as there are guides in guides
         :return: NurbsCurve transform
         :rtype: pn.nt.Transform
         :raise LimbLengthError: if self.limb_segments is not at least equals 2
         """
-        LOGGER.info('Creating guide_curve...')
         if len(self.guides) < 2:
             raise SegmentsError('Guide curve can only be created on limbs '
                                 'guide with 2 or more nodes.')

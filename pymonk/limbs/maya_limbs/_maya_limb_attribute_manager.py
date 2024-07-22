@@ -208,20 +208,9 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
             PymelLimbMultiAttributeError: if attribute is not a multi attr.
 
         """
-        LOGGER.info(f'Resetting multi attribute {attribute_name}.')
         attr = self.get_full_attribute_name(attribute_name)
-        LOGGER.info(f'attr: {attr}')
-
         if not cmds.objExists(attr):
             raise MissingPymelLimbAttributeError(f'attr: {attr} does not '
                                                  f'exist.')
-
-        # check if attribute is a multi attribute
-        # if not is_multi_attribute(attr):
-        #     raise PymelLimbMultiAttributeError(f'attr: {attr} is not a multi '
-        #                                        f'attribute.')
-
-        LOGGER.debug(f'Deleting {attr}...')
         delete_attr(attr)
-
         self.add_attribute(MultiAttr(attribute_name, keyable=False))

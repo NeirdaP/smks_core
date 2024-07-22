@@ -1,7 +1,5 @@
 import pymel.core as pm
 
-from smks_core.logging import LOGGER
-
 from smks_core.pymonk.builders.rig_builders.skin_rig_builder import (
     SkinRigBuilder)
 
@@ -16,10 +14,7 @@ class HeadSkinRigBuilder(SkinRigBuilder):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-    @staticmethod
-    def _constrain_transforms(leader, follower):
-        LOGGER.info(f'Creating parent constraint from leader: {leader}, '
-                    f'to follower: {follower}')
+    def _constrain_transforms(self, leader, follower):
         pm.parentConstraint(leader, follower)
 
         # pm.scaleConstraint(leader,follower)

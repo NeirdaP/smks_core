@@ -4,7 +4,8 @@ from pathlib import Path
 from smks_core.pipe.directories import get_asset_structure_directory
 from smks_core.pipe.config import DataType, DataTypesExtension
 from smks_core.tests.pytests.pipe_tests.config import TASK_NAME
-from smks_core.pipe.file_paths import increment_file_path
+from smks_core.pipe.file_paths import (increment_file_path,
+                                       get_incremented_file_path)
 
 from ._fixtures import asset_data_directory
 
@@ -49,6 +50,18 @@ def test_increment_file_path(asset_data_directory):
 
     assert incremented_file_path == expected_file_path, (
         f'Expected: {expected_file_path}, got: {incremented_file_path}.')
+
+
+def test_get_incremented_file_path(asset_data_directory):
+    directory_path = r'C:\Users\simon.reynaud\Documents\Rig\skin\pCube1'
+    file_suffix = 'rebuild_backup'
+    ext = 'json'
+    result = get_incremented_file_path(directory_path, ext,
+                                     file_suffix=file_suffix)
+    expected_file_path = Path(f'{directory_path}',
+                              f'017_{file_suffix}.{ext}')
+    assert result == expected_file_path, (
+        f'Expected: {expected_file_path}, got: {result}.')
 
 
 # def test_get_asset_structure_default_directory(asset_data_directory):

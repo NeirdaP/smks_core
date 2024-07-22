@@ -62,18 +62,10 @@ class SkinRigBuilder(_BaseRigBuilder):
 
 
     def _constrain_transforms(self, leader, follower):
-        LOGGER.info(f'Creating parent constraint from leader: {leader}, '
-                    f'to follower: {follower}')
         rig_mode = self.rig_mode
-        LOGGER.info(f'RigMode: {rig_mode}')
-        LOGGER.info(f'RigModes.PARENT_CONSTRAINT: {RigModes.PARENT_CONSTRAINT}')
-        LOGGER.info(f'RigModes.CONNECTION: {RigModes.CONNECTION}')
-
         if self.rig_mode_is_constraint:
-            LOGGER.info(f'RigMode ParentConstraint for {self}.')
             pm.parentConstraint(leader, follower)
         elif self.rig_mode_is_connection:
-            LOGGER.info(f'RigMode Connection for {self}.')
             for channel in 'tr':
                 for axis in 'xyz':
                     attr = f'{channel}{axis}'

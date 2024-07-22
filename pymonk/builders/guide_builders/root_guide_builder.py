@@ -146,7 +146,6 @@ class RootGuideBuilder(GuideBuilder):
         self._init_global_guide_groups()  # root specific
 
         self._create_and_constrain_guides_and_guide_joints()
-        guide = self.guides[1]
         if not len(self.guides) > 1:
             return
         self._create_guide_curve()

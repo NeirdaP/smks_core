@@ -67,9 +67,8 @@ class MetacarpalFkRigBuilder(FkRigBuilder):
         anims = []
         for i, guide_jnt in enumerate(self.guide_joints):
             name = str(i + 1)
-            kwargs = {
-                'matrix': pm.xform(guide_jnt, q=True, ws=True,
-                                   matrix=True)}
+            kwargs = {'matrix': pm.xform(guide_jnt, q=True, ws=True,
+                                         matrix=True)}
             null = self._create_null(name, parent=parent, **kwargs)
             self.connect_multi_element(
                 null, Ae.FK_ANIM_NULLS,
@@ -89,7 +88,6 @@ class MetacarpalFkRigBuilder(FkRigBuilder):
             self._duplicate_guide_jnt_shape(guide_jnt, anim)
 
             parent = anim
-        LOGGER.info(f'anims: {anims}')
 
     def _connect_spread(self, fingers_anim):
         """
@@ -288,7 +286,5 @@ class MetacarpalFkRigBuilder(FkRigBuilder):
 
         fingers_anim = self.get_fingers_anim(recursive=True)
         if fingers_anim:
-            LOGGER.info(f'Connecting finger anims: {fingers_anim}...')
             self._connect_spread(fingers_anim)
-            # self._connect_curl(fingers_anim)  # disabled for metacarpals
             self._connect_cup(fingers_anim)
