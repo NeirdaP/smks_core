@@ -346,6 +346,18 @@ def get_latest_file_path_from_directory(directory_path: str, ext: str):
     return latest_file_path
 
 
+def get_sorted_digit_versions(sorted_file_names: list) -> list:
+    sorted_versions = []
+    for file_name in sorted_file_names:
+        digit_sequences = get_digit_sequences_from_string(file_name)
+        if len(digit_sequences) > 2:
+            raise ValueError(f'Expected only one digit sequence in file name, '
+                             f'got: {digit_sequences}')
+        version = digit_sequences[0]
+        sorted_versions.append(int(version))
+    return sorted_versions
+
+
 def get_incremented_file_path(directory_path: str, ext: str,
                               file_suffix: str=None) -> Path:
     """
@@ -356,15 +368,25 @@ def get_incremented_file_path(directory_path: str, ext: str,
 
     Returns: <directory>/<file_name><file_suffix>.<ext>
     """
+    LOGGER.info(f'directory_path: {directory_path}')
     file_paths = get_files_from_directory(directory_path, ext)
+    LOGGER.info(f'file_paths: {file_paths}')
+
     file_names = get_file_names_from_file_paths(file_paths)
+    LOGGER.info(f'file_names: {file_names}')
     sorted_file_names = get_sorted_file_names(file_names)
-    new_version = get_three_digits_number(len(sorted_file_names) + 1)
+    LOGGER.info(f'sorted_file_names: {sorted_file_names}')
+    sorted_digit_versions = get_sorted_digit_versions(sorted_file_names)
+    LOGGER.info(f'sorted_digit_versions: {sorted_digit_versions}')
+    new_version = get_three_digits_number(sorted_digit_versions[-1] + 1)
+    LOGGER.info(f'new_version: {new_version}')
     if file_suffix:
         # add optional file suffix between digit and extension
         new_version = f'{new_version}_{file_suffix}'
     incremented_file_path = os.path.join(directory_path,
                                          f'{new_version}.{ext}')
+    LOGGER.info(f'incremented_file_path: {incremented_file_path}')
+
     return Path(incremented_file_path)
 
 

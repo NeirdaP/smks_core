@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 
 from smks_core.logging import LOGGER
 
@@ -18,8 +19,10 @@ def should_increment(action, incremental_export):
 
 def _get_best_item_file_path(skin_data_directory, item,
                              ext: str,
-                             increment_state: bool=False, file_suffix=None):
+                             increment_state: bool=False,
+                             file_suffix=None) -> Path:
     item_data_dir = get_item_data_directory(skin_data_directory, item)
+    LOGGER.info(f'item_data_dir: {item_data_dir}')
     if increment_state:
         return get_incremented_file_path(item_data_dir, ext,
                                          file_suffix=file_suffix)

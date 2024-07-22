@@ -52,6 +52,7 @@ class MayaRiggingController(MayaSceneController):
         # _mass_skin_action(selected_skinned_items, SkinAction.EXPORT)
         # ----------
         assert items, f'Expected items, got: {items}.'
+        LOGGER.info(f'Exporting skin weights from items: {items}...')
 
         skin_data_directory = get_skin_data_directory(TaskType.RIG,
                                                       DataType.SKIN)
@@ -59,6 +60,7 @@ class MayaRiggingController(MayaSceneController):
         ext = DataTypesExtension.SKIN
 
         report = MassSkinActionReport(action, len(items))
+        LOGGER.info(f'skin_data_directory: {skin_data_directory}...')
 
         def get_status(item, progress, max_value, file_path):
             return (f'Exporting skin weights\n'
@@ -67,10 +69,13 @@ class MayaRiggingController(MayaSceneController):
 
         max_value = len(items)
         for i, item in enumerate(items):
+            LOGGER.info(f'incremental_export: {incremental_export}...')
             file_path = _get_best_item_file_path(
                     skin_data_directory, item, ext,
                     increment_state=incremental_export,
                     file_suffix=file_suffix)
+            LOGGER.info(f'file_path: {file_path}...')
+
             pm.progressWindow(edit=True, progress=i,
                               status=get_status(item, i, max_value, file_path))
             try:
