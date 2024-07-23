@@ -14,64 +14,39 @@ from smks_core.maya.rigging.constants import DEFAULT_SIZE
 from smks_core.maya.xforms.pymel import get_pivots_size
 
 
-def _get_shape_color(shape, indent=0):
-    LOGGER.info("{}Getting color_index...".format(SPACE * indent))
+def _get_shape_color(shape):
     color_index = pm.getAttr('{}.overrideColor'.format(shape))
-    LOGGER.info('{}color_index: {}'.format(SPACE * (indent + 1), color_index))
     return color_index
 
 
-def _set_shape_color(ref_shape, i, color_indexes, indent=0):
-    LOGGER.info('{}Getting color_index for shape index: {}...'.format(
-        SPACE * indent, i))
+def _set_shape_color(ref_shape, i, color_indexes):
     if i in range(len(color_indexes)):
-        LOGGER.info('{}index {} is within color_indexes range ({})'.format(
-            SPACE * (indent + 1), i, len(color_indexes)))
         color_index = color_indexes[i]
     else:
-        LOGGER.info('{}index {} is out of color_indexes range ({})'.format(
-            SPACE * (indent + 1), i, len(color_indexes)))
         color_index = color_indexes[-1]
-    LOGGER.info("{}Applying color index '{}' from 'color_indexes'...".format(
-        SPACE * indent, color_index))
     set_color_index(ref_shape, color_index)
 
 
-def _get_shape_scale(size, ref_size, scale, indent=0):
-    LOGGER.info('{}Calculating size/ref_size ratio {}/{}...'.format(
-        SPACE * indent, size, ref_size))
+def _get_shape_scale(size, ref_size, scale):
     ratio = float(size) / float(ref_size)
-    LOGGER.info('{}ratio: {}'.format(SPACE * (indent + 1), ratio))
-
     scale = [s * ratio for s in scale]
-    LOGGER.info('{}scale: {}'.format(SPACE * (indent + 1), scale))
     return scale
 
 
-def _set_shape_scale(ref_shape, scale, allow_rescale=True, indent=0):
+def _set_shape_scale(ref_shape, scale, allow_rescale=True):
     if allow_rescale:
-        LOGGER.info("{}Rescaling at value: '{}'...".format(
-            SPACE * indent, scale))
         scale_shapes(ref_shape, scale=scale)
-    else:
-        LOGGER.info('{}Rescale is disabled!'.format(SPACE * 4))
 
 
-def _set_shape_nice_name(ref_shape, item, indent=0):
-    LOGGER.debug("{}Defining shape's nice_name...".format(SPACE * indent))
-    nice_name = '{}Shape'.format(item.split('|')[-1])
-    LOGGER.debug('{}nice_name: {}'.format(SPACE * (indent + 1), nice_name))
-
-    LOGGER.debug("{}Renaming shape with nice_name'...".format(SPACE * indent))
-    ref_shape = pm.rename(ref_shape, '{}#'.format(nice_name))
-    LOGGER.info('{}ref_shape: {}'.format(SPACE * (indent + 1), ref_shape))
+def _set_shape_nice_name(ref_shape, item):
+    transform = item.split('|')[-1]
+    nice_name = f'{transform}Shape'
+    ref_shape = pm.rename(ref_shape, f'{nice_name}#')
     return ref_shape
 
 
 def _parent_shape(ref_shape, item):
-    LOGGER.debug("{}Parenting to item '{}'...".format(SPACE * 4, item))
     ref_shape = pm.parent(ref_shape, item, r=True, s=True)[0]
-    LOGGER.info('{}ref_shape: {}'.format(SPACE * 5, ref_shape))
     return ref_shape
 
 
@@ -90,7 +65,7 @@ def add_nurbs_shape_to_item(item, ref_shape_item, replace_shape=False,
                 raise RuntimeError('shape is not valid. Please check script '
                                    'editor.')
 
-            color_index = _get_shape_color(shape, indent=4)
+            color_index = _get_shape_color(shape)
             if color_index not in color_indexes:
                 color_indexes.append(color_index)
 
@@ -102,8 +77,6 @@ def add_nurbs_shape_to_item(item, ref_shape_item, replace_shape=False,
             pm.delete(shapes)
 
     if color_indexes:
-        LOGGER.info('{}Found {} color_index{}:'.format(
-            SPACE, len(color_indexes), 'es' * (len(color_indexes) > 1)))
         for _ in color_indexes:
             LOGGER.info('{}- {}'.format(SPACE * 2, _))
     else:
@@ -111,9 +84,6 @@ def add_nurbs_shape_to_item(item, ref_shape_item, replace_shape=False,
 
     size = DEFAULT_SIZE
     if sizes:
-        LOGGER.info('{}sizes from smart_resize:'.format(SPACE))
-        for _ in sizes:
-            LOGGER.info('{}- {}'.format(SPACE * 2, _))
         size = max(sizes)
     else:
         LOGGER.debug('No sizes could be found from shapes.')
@@ -135,25 +105,21 @@ def add_nurbs_shape_to_item(item, ref_shape_item, replace_shape=False,
     ref_size = max(ref_sizes)
 
     if ref_size and size > ref_size:
-        LOGGER.debug("{}Getting scale from smart_resize...".format(SPACE))
-        scale = _get_shape_scale(size, ref_size, scale, indent=2)
+        scale = _get_shape_scale(size, ref_size, scale)
 
     # Parent ref_shapes ---------------------------------------------------
     for i, ref_shape in enumerate(ref_shapes):
-        LOGGER.info("{}- '{}'".format(SPACE * 3, ref_shape))
         if scale != (1, 1, 1):
-            _set_shape_scale(ref_shape, scale, indent=4)
+            _set_shape_scale(ref_shape, scale)
 
         line_width = line_widths[i]
-        LOGGER.info(f'line_width: {line_width}')
-        ref_shape = _parent_shape(ref_shape, item, indent=4)
-        ref_shape = _set_shape_nice_name(ref_shape, item, indent=4)
+        ref_shape = _parent_shape(ref_shape, item)
+        ref_shape = _set_shape_nice_name(ref_shape, item)
         if line_width is not None:
-            LOGGER.info(f'Setting line_width: {line_width}...')
             ref_shape.lineWidth.set(line_width)
 
         if color_indexes:
-            _set_shape_color(ref_shape, i, color_indexes, indent=5)
+            _set_shape_color(ref_shape, i, color_indexes)
 
     pm.delete(ref_duplicate)
 
