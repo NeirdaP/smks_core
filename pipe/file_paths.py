@@ -395,7 +395,12 @@ def get_incremented_file_path(directory_path: str, ext: str,
     # new_version = get_three_digits_number(sorted_digit_versions[-1] + 1)
 
     # increment_file_name()
-    incremented_version = get_incremented_version(sorted_digit_versions[-1])
+    if not sorted_digit_versions:
+        last_version = 0
+    else:
+        last_version = sorted_digit_versions[-1]
+
+    incremented_version = get_incremented_version(last_version)
     LOGGER.info(f'incremented_version: {incremented_version}')
     if file_suffix:
         # add optional file suffix between digit and extension
