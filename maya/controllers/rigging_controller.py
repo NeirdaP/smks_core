@@ -17,8 +17,7 @@ from smks_core.maya.naming_conventions import DEFAULT_SKIN_PROXY_SUFFIX
 from smks_core.maya.nodes import NodeType
 from smks_core.maya.rigging.connections import (select_in_msh, select_out_msh,
                                                 connect_meshes, )
-from smks_core.maya.rigging.reset_attributes import (reset_item_attrs,
-                                                     reset_items_attrs, )
+from smks_core.maya.animation.pymel import reset_item_attrs, reset_items_attrs
 from smks_core.maya.rigging.rig_tools import add_nulls, add_cancel_nulls
 from smks_core.maya.rigging.squash import create_squash
 

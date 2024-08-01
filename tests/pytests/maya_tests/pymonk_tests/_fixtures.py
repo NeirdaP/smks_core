@@ -1,14 +1,13 @@
 import pytest
 
 
-
-
 @pytest.fixture(scope='function')
 def asset():
     from smks_core.pymonk.assets.maya_asset import MayaAsset
     from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION_NAME
     return MayaAsset(model=None, name='TestAsset',
                      naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME)
+
 
 @pytest.fixture(scope='function')
 def root_limb_model(asset):

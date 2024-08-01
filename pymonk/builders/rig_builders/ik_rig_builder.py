@@ -1,4 +1,4 @@
-from maya import mel
+from maya import mel, cmds
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
@@ -110,10 +110,12 @@ class IkRigBuilder(_BaseRigBuilder):
     def _set_ik_state(self, value):
         try:
             self.ik_attr.set(value)
+            cmds.addAttr(self.ik_attr.name(), e=True, dv=value)
         except RuntimeError as e:
             LOGGER.warning(f'{str(e)}. Setting the switch_anim instead.')
             LOGGER.info(f'self.switch_anim: {self.switch_anim}')
             self.switch_anim.ik.set(value)
+            cmds.addAttr(self.switch_anim.ik.name(), e=True, dv=value)
 
     def _get_best_ik_joint_parent(self):
         """

@@ -8,6 +8,7 @@ from .constants import (DEFAULT_AIM_AXIS, DEFAULT_TRANSFORM_TYPE,
 from ..xforms.cmds import get_item_position
 from ..xforms.constants import IDENTITY
 from ..xforms.pymel import get_pivots_center
+from ...logging import LOGGER
 
 DEFAULT_MATRICES = [list(IDENTITY), ]
 
@@ -113,11 +114,16 @@ def smart_create_items(transform_type=DEFAULT_TRANSFORM_TYPE,
                        selected_items: list = None,
                        mode=Mode.IGNORE_SELECTION_MATRICES):
 
+    LOGGER.info(f'mode: {mode}')
+    LOGGER.info(f'ref_transforms: {ref_transforms}')
+
     mode_data = get_matrices_and_ref_transforms(transform_type=transform_type,
                                                 shape_type=shape_type,
                                                 ref_transforms=ref_transforms,
                                                 selected_items=selected_items,
                                                 mode=mode)
+    LOGGER.info(f'mode_data: {mode_data}')
+
 
     # Get Matrices
     matrices = mode_data.get('matrices')

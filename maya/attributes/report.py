@@ -37,7 +37,8 @@ def report_attribute(new_leader_item, original_attribute_holder_item,
     ind = Indent(indent)
     LOGGER.debug(f'{ind.nt(1)}- {attribute_name}')
 
-    original_attribute = get_pymel_attribute(original_attribute_holder_item, attribute_name)
+    original_attribute = get_pymel_attribute(original_attribute_holder_item,
+                                             attribute_name)
 
     if original_attribute.type() in REPORT_ATTRIBUTE_IGNORE_TYPES:
         LOGGER.warning(f'source_attr {original_attribute} will be ignored '

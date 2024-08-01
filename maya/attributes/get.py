@@ -28,7 +28,7 @@ def get_item_attrs(item, ignore_parents_for_multi=False, short_names=False,
     item_attrs = []
     if ignore_parents_for_multi:
         for raw_item_attr in raw_item_attrs:
-            full_name = '.'.join([item, raw_item_attr])
+            full_name = f'{item}.{raw_item_attr}'
             parent_attr = pm.addAttr(full_name, q=True, parent=True)
             if raw_item_attr != parent_attr:
                 item_attrs.append(raw_item_attr)

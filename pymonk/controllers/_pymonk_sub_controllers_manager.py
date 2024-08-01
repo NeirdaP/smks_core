@@ -2,17 +2,15 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 from smks_core.logging.report import Report
+from smks_core.pymonk.api.limb_models import get_root_limb_models
 from smks_core.pymonk.assets.maya_asset import MayaAsset
 from smks_core.pymonk.controllers.pymonk_pipe_controller import (
     PymonkPipeController)
-from smks_core.pymonk.limbs.maya_limbs.maya_limb_model_manager import (
-    MayaLimbModelManager)
 from smks_core.pymonk.limbs.maya_limbs.maya_limb_model_updater import (
     MayaLimbModelUpdater)
 
 from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymonk_maya_controller \
     import PymonkMayaController
-from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.assets.asset_controller import AssetController
 from smks_core.pymonk.exceptions import (MultipleRootsError,
                                          UndeclaredPipeControllerError)
@@ -80,10 +78,8 @@ class _PymonkSubControllersManager(object):
         :return:
         """
         if not self._root_limb_models:
-            _root_limb_models = (
-                MayaLimbModelManager.get_limb_models_of_type(
-                    PymonkEnum.ROOT, side=None,
-                    ignore_referenced=self.ignore_referenced_roots))
+            _root_limb_models = get_root_limb_models(
+                    ignore_referenced=self.ignore_referenced_roots)
             self._remove_ghost_root_limb_models()
             for root_limb_model in _root_limb_models:
                 if root_limb_model not in self._root_limb_models:

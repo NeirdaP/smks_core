@@ -1,4 +1,5 @@
 from collections import OrderedDict
+from typing import List
 
 import pymel.core as pm
 
@@ -133,9 +134,9 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         return self.get_attribute(Ae.EYE_RADIUS)
 
     @classmethod
-    def get_limb_models_of_type(cls, limb_type, side=None, increment=None,
-                                cached_limb_models=(),
-                                ignore_referenced=False):
+    def get_limb_models_of_type(
+            cls, limb_type, side=None, increment=None, cached_limb_models=(),
+            ignore_referenced=False) -> List[MayaLimbModel]:
         """
         Return a list of PymelLimb instances with the given limb_type
         Args:

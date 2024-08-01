@@ -180,10 +180,6 @@ def get_incoming_connections(node):
         end_plug = get_alias_attr(end_plug)
         start_plug = get_alias_attr(start_plug)
         connection_table.append((start_plug, end_plug))
-
-    LOGGER.info('incoming_connections:')
-    for start, end in connection_table:
-        LOGGER.info(f'{SPACE}- {start} ({type(start)}) -> {end} ({type(end)})')
     return connection_table
 
 

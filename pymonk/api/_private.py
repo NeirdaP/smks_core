@@ -2,10 +2,8 @@ from pymel import core as pm
 from pymel.core.nodetypes import Transform
 
 from smks_core.maya.nodes import NodeType
+from smks_core.pymonk.api.limb_models import get_root_limb_models
 from smks_core.pymonk.assets.maya_asset import MayaAsset
-from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.pymonk.limbs.maya_limbs.maya_limb_model_manager import (
-    MayaLimbModelManager)
 from smks_core.python.lists import plural
 from smks_core.pymonk.controllers.pycoeur_limb_controller import (
     PycoeurLimbController)
@@ -19,9 +17,8 @@ def _get_clean_namespace(ns):
     return ns
 
 
-def _get_root_from_namespace(ns, root=PymonkEnum.ROOT):
-    root_limbs = MayaLimbModelManager.get_limb_models_of_type(
-        root, side=None, ignore_referenced=False)
+def _get_root_from_namespace(ns):
+    root_limbs = get_root_limb_models(ignore_referenced=False)
     return [_ for _ in root_limbs if _.namespace() == _get_clean_namespace(ns)]
 
 

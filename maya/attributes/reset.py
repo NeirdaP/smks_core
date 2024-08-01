@@ -1,0 +1,144 @@
+from typing import List
+
+from maya import cmds
+
+from smks_core.exceptions import MissingResetAttributeError
+from smks_core.logging import LOGGER
+from smks_core.maya.attributes.attribute_types import (MayaAttributeType,
+                                                       XFORM_ATTRIBUTES)
+from smks_core.maya.decorators import undoable
+from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core.maya.rigging.naming import get_reset_attr_name
+from smks_core.python.serialization import deserialize_dict
+from smks_core.python.time import measure_elapsed_time
+
+
+def get_stored_reset_attr_data(
+        item, naming_convention=DEFAULT_NAMING_CONVENTION) -> dict:
+    """
+
+    Args:
+        item:
+        naming_convention:
+
+    Returns:
+
+    """
+    reset_attr_name = get_reset_attr_name(naming_convention)
+    reset_data_attr = f'{item}.{reset_attr_name}'
+    if not cmds.objExists(reset_data_attr):
+        raise MissingResetAttributeError(f'Item \'{item}\' has no '
+                                         f'\'{reset_attr_name}\' attribute.')
+    reset_data_attr_value = cmds.getAttr(reset_data_attr) or ''
+    if not reset_data_attr_value:
+        return {}
+    return deserialize_dict(reset_data_attr_value)
+
+
+def get_attr_exceptions(user_attr_exceptions) -> List[str]:
+    # Adding exceptions for visibility
+    attr_exceptions = set(user_attr_exceptions)
+    attr_exceptions.update({'v', 'visibility'})
+    return list(attr_exceptions)
+
+
+def get_reset_value(attr,
+                    type_exceptions=(MayaAttributeType.STRING, )) -> float:
+    """
+    Get reset value either from reset_attr_data, or from attribute type default
+     values.
+    """
+    attr_type = cmds.getAttr(attr, type=True)
+    if attr_type in type_exceptions:
+        raise TypeError(f'Attribute {attr} is of exception type: {attr_type}.')
+    else:
+        item, attr_name = attr.split('.')
+
+        if attr_name in cmds.listAttr(item, userDefined=True) or []:
+            return cmds.addAttr(attr, q=True, dv=True)
+        else:
+            try:
+                reset_attr_data = get_stored_reset_attr_data(item)
+            except MissingResetAttributeError as e:
+                reset_attr_data = {}
+                LOGGER.warning(e)
+
+            reset_value = reset_attr_data.get(attr_name, None)
+            if reset_value is None:
+                if attr_name in XFORM_ATTRIBUTES:
+                    return get_xform_default_value(attr_name)
+                else:
+                    raise RuntimeError(f'Unable to define reset_value for '
+                                       f'attribute \'{attr_name}\' type '
+                                       f'({attr_type}).')
+            else:
+                return reset_value
+
+
+def reset_item_attrs(item, user_attr_exceptions: set=None,
+                     type_exceptions=(MayaAttributeType.STRING, )):
+    """
+
+    Args:
+        item:
+        user_attr_exceptions:
+        type_exceptions:
+
+    Returns:
+
+    """
+    kwargs = {'shortNames': True, 'unlocked': True, 'visible': True,
+              'multi': False, 'keyable': True}
+    item_attrs = cmds.listAttr(item, userDefined=False, **kwargs) or []
+    # user_attrs = cmds.listAttr(item, userDefined=True, **kwargs) or []
+
+    permanent_exceptions = {'v', 'visibility'}
+    # if user_attr_exceptions is None:
+    #     user_attr_exceptions = set()
+    attr_exceptions = user_attr_exceptions or set() | permanent_exceptions
+    attrs_to_reset = set(item_attrs) - attr_exceptions
+    attrs_to_reset = [_ for _ in attrs_to_reset
+                      if cmds.getAttr(f'{item}.{_}', type=True)
+                      not in type_exceptions]
+
+    for attr in attrs_to_reset:
+        full_attr = f'{item}.{attr}'
+        if not cmds.listConnections(full_attr, s=True, d=False) or []:
+            reset_value = get_reset_value(full_attr,
+                                          type_exceptions=type_exceptions)
+            cmds.setAttr(full_attr, reset_value)
+
+
+def get_xform_default_value(attr_name):
+    scale_attrs = ('sx', 'sy', 'sz', 'scaleX', 'scaleY', 'scaleZ')
+    reset_value = 1 if attr_name in scale_attrs else 0
+    return reset_value
+
+
+@measure_elapsed_time
+@undoable
+def reset_items_attrs(items, attr_exceptions: set=None):
+    """Reset given items' attributes."""
+    if not items:
+        return 0
+
+    items_amount = len(items)
+    amount = 0
+
+    cmds.progressWindow(
+        title='Resetting Attributes...', isInterruptable=True,
+        maxValue=items_amount)
+
+    for i, item in enumerate(items):
+        cmds.progressWindow(
+            edit=True, progress=i, status='Item: {}/{}'.format(
+                i, items_amount))
+        if reset_item_attrs(item, user_attr_exceptions=attr_exceptions):
+            amount += 1
+    message = '{}reset {}/{} item{}.'.format(
+        'Successfully ' * (amount > 0), amount, items_amount, 's' * (
+            items_amount > 1))
+    cmds.progressWindow(endProgress=1)
+    LOGGER.info(message)
+    cmds.headsUpMessage(message, time=3)
+    return amount
