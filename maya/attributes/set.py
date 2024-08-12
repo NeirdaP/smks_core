@@ -64,7 +64,7 @@ def update_attr(full_attr, value, replace=True):
 def set_default_value(attribute, new_value):
     """Set Default Value."""
     if not pm.objExists(attribute):
-        raise NameError("attribute '{}' doesn't exist.")
+        raise NameError(f"attribute '{attribute}' doesn't exist.")
     pm.addAttr(attribute, e=True, dv=new_value)
     return True
 

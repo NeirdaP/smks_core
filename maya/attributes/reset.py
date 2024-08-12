@@ -13,18 +13,20 @@ from smks_core.python.serialization import deserialize_dict
 from smks_core.python.time import measure_elapsed_time
 
 
+DEFAULT_RESET_ATTR = get_reset_attr_name(DEFAULT_NAMING_CONVENTION)
+
+
 def get_stored_reset_attr_data(
-        item, naming_convention=DEFAULT_NAMING_CONVENTION) -> dict:
+        item: str, reset_attr_name: str=DEFAULT_RESET_ATTR) -> dict:
     """
 
     Args:
         item:
-        naming_convention:
+        reset_attr_name:
 
     Returns:
 
     """
-    reset_attr_name = get_reset_attr_name(naming_convention)
     reset_data_attr = f'{item}.{reset_attr_name}'
     if not cmds.objExists(reset_data_attr):
         raise MissingResetAttributeError(f'Item \'{item}\' has no '
@@ -42,7 +44,7 @@ def get_attr_exceptions(user_attr_exceptions) -> List[str]:
     return list(attr_exceptions)
 
 
-def get_reset_value(attr,
+def get_reset_value(attr: str,
                     type_exceptions=(MayaAttributeType.STRING, )) -> float:
     """
     Get reset value either from reset_attr_data, or from attribute type default
@@ -125,20 +127,20 @@ def reset_items_attrs(items, attr_exceptions: set=None):
     items_amount = len(items)
     amount = 0
 
-    cmds.progressWindow(
-        title='Resetting Attributes...', isInterruptable=True,
-        maxValue=items_amount)
+    cmds.progressWindow(title='Resetting Attributes...', isInterruptable=True,
+                        maxValue=items_amount)
 
     for i, item in enumerate(items):
-        cmds.progressWindow(
-            edit=True, progress=i, status='Item: {}/{}'.format(
-                i, items_amount))
+        cmds.progressWindow(edit=True, progress=i,
+                            status=f'Item: {i}/{items_amount}')
         if reset_item_attrs(item, user_attr_exceptions=attr_exceptions):
             amount += 1
-    message = '{}reset {}/{} item{}.'.format(
-        'Successfully ' * (amount > 0), amount, items_amount, 's' * (
-            items_amount > 1))
+
     cmds.progressWindow(endProgress=1)
+
+    outcome = 'Successfully ' * (amount > 0)
+    plural = 's' * (items_amount > 1)
+    message = f'{outcome}reset {amount}/{items_amount} item{plural}.'
     LOGGER.info(message)
     cmds.headsUpMessage(message, time=3)
     return amount
