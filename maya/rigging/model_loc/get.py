@@ -1,5 +1,5 @@
-from smks_core.maya.pymel.custom import register_virtual_class
-from smks_core.maya.pymel.get import list_virtual_instances
+from smks_core.maya.pymel.virtual_instances.custom import register_virtual_class
+from smks_core.maya.pymel.virtual_instances.get import list_virtual_instances
 from smks_core.maya.rigging.model_loc._main import ModelLoc
 
 

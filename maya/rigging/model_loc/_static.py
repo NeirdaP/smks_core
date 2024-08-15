@@ -5,8 +5,8 @@ import traceback
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
-from smks_core.maya.naming_conventions import (Supamonks,
-                                               get_convention_name_dict)
+from smks_core.maya.naming_conventions import (Supamonks)
+from smks_core.maya.naming_conventions.tools import get_convention_name_dict
 from smks_core.python.serialization import serialize_dict, deserialize_dict
 
 

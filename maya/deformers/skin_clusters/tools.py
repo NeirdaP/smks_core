@@ -18,8 +18,7 @@ from smks_core.maya.deformers.get import get_deformers_weights
 from smks_core.maya.deformers.skin_clusters.config import (MirrorTuple)
 from smks_core.maya.deformers.skin_clusters.enums import (SurfaceAssociation,
                                                           InfluenceAssociation,
-                                                          CopySkinWeightsArg,
-                                                          SkinClusterArg)
+                                                          CopySkinWeightsArg)
 from smks_core.maya.deformers.skin_clusters.create import (create_skin_cluster,
                                                            create_extra_skin_cluster,
                                                            check_skin_cluster_influences,
@@ -39,8 +38,7 @@ from smks_core.maya.deformers.skin_clusters.get.cmds import (
     get_skin_clusters_from_selection)
 
 from smks_core.maya.deformers.skin_clusters.set.pymel import (
-    add_influences_to_skin_cluster, normalize_weights,
-    _update_max_influences_from_config_dict, _add_missing_influences)
+    add_influences_to_skin_cluster, normalize_weights)
 
 from smks_core.maya.deformers.weights_data import (
     get_deformers_weights_data_from_json_file, DeformerData,
@@ -49,7 +47,7 @@ from smks_core.maya.deformers.weights_data import (
 from smks_core.maya.files import get_maya_path
 from smks_core.maya.selection.pymel import get_related_transform
 
-from smks_core.maya.shapes import get_atomic_components
+from smks_core.maya.nodes.shapes.get.pymel import get_atomic_components
 
 from smks_core.pipe.directories import get_asset_data_directory
 from smks_core.pipe.file_paths import get_task_skin_file_path, SKIN_DATA_EXT

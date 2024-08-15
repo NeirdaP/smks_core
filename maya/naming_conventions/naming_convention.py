@@ -1,17 +1,11 @@
 from abc import abstractmethod
-from typing import Any
+from collections import OrderedDict
+from typing import Any, List, Dict
 
-from smks_core.logging import LOGGER
-
-from smks_core.maya.nodes import NodeType
-from smks_core.maya.animation import FRAME
-from ..enums import MayaSides
-
-from .naming_exceptions import (EmptyNameError, ItemTypeError,
-                                AttributeTypeError, SpecialCoreNameError,
-                                SetTypeError)
-from .naming_exceptions import MultipleSidesError
-from .rigging_node_types import RiggingNodeTypes
+from smks_core.maya.naming_conventions.enums import CoreElement
+from smks_core.maya.naming_conventions.naming_exceptions import (
+    SpecialCoreNameError, ItemTypeError, AttributeTypeError, SetTypeError,
+    EmptyNameError, MultipleSidesError)
 
 
 class NamingConvention(object):
@@ -36,7 +30,11 @@ class NamingConvention(object):
         self.type = 'naming_convention'
 
     @property
-    def valid_sides(self) -> list:
+    def name(self) -> str:
+        return self.__class__.__name__
+
+    @property
+    def valid_sides(self) -> List:
         """
         Property that holds an ordered list of valid sides
         :return: ordered list of valid sides
@@ -45,147 +43,50 @@ class NamingConvention(object):
         return list(self.sides.keys())
 
     @property
-    def name(self):
-        return self.__class__.__name__
+    @abstractmethod
+    def sides(self) -> OrderedDict:
+        """
+        Returns:
+            OrderedDict of naming convention valid side particle. for side
+        """
+        ...
 
     @property
     @abstractmethod
-    def sides(self):
+    def types(self) -> Dict:
         """
-        Returns a dict of naming convention valid side particle from given side
-        :return: side particles dict for each valid side
-        :rtype: dict
+        Returns:
+            mapping dict of item type based name particle
         """
-        from collections import OrderedDict
-        return OrderedDict([(None, ''),
-                            (SupaSides.CENTER, ''),
-                            (SupaSides.EXPLICIT_CENTER, 'c'),
-                            (SupaSides.LEFT, 'l'),
-                            (SupaSides.RIGHT, 'r')])
+        ...
 
     @property
     @abstractmethod
-    def types(self):
+    def attributes(self) -> Dict:
         """
-        Returns a dict of name particle associated with each item type
-        :return: mapping dict of item type based name particle
-        :rtype: dict
+        Returns:
+            mapping dict of specific rigging attribute based name
         """
-        return {FRAME                           : 'frame',
-                NodeType.ADD_DOUBLE_LINEAR      : 'adl',
-                NodeType.ARC_LENGTH_DIMENSION   : 'ald',
-                NodeType.BLEND_COLORS           : 'bc',
-                NodeType.BLENDSHAPE             : 'bs',
-                NodeType.BEND                   : 'bend',
-                NodeType.CAMERA                 : 'camera',
-                NodeType.CONDITION              : 'cnd',
-                NodeType.CONTROLLER             : 'anim',
-                NodeType.CURVE_FROM_SURFACE_ISO : 'cfsi',
-                NodeType.CURVE_INFO             : 'ci',
-                NodeType.DISTANCE_BETWEEN       : 'dist',
-                NodeType.FOLLICLE               : 'folShape',
-                NodeType.IK_HANDLE              : 'ik',
-                NodeType.JOINT                  : 'skin',
-                NodeType.LATTICE                : 'ffd',
-                NodeType.LOCATOR                : 'loc',
-                NodeType.LOFT                   : 'loft',
-                NodeType.MAKE_NURB_CIRCLE       : 'mnc',
-                NodeType.MESH                   : 'msh',
-                NodeType.MULT_DOUBLE_LINEAR     : 'mdl',
-                NodeType.MULTIPLY_DIVIDE        : 'md',
-                NodeType.NURBS_CURVE            : 'crv',
-                NodeType.NURBS_SURFACE          : 'surf',
-                NodeType.PLACED_2D_TEXTURE      : 'p2t',
-                NodeType.PLUS_MINUS_AVERAGE     : 'pma',
-                NodeType.POINT_ON_CURVE_NFO     : 'poci',
-                NodeType.RAMP                   : 'ramp',
-                NodeType.REVERSE_CURVE          : 'rcrv',
-                NodeType.REBUILD_CURVE          : 'rc',
-                NodeType.REMAP_VALUE            : 'rv',
-                NodeType.REVERSE                : 'rvs',
-                NodeType.REVERSE_SURFACE        : 'rs',
-                NodeType.SET                    : 'set',
-                NodeType.SET_RANGE              : 'sr',
-                NodeType.SKIN_CLUSTER           : 'sc',
-                NodeType.TRANSFORM              : '',
-                NodeType.COMPOSE_MATRIX         : 'cm',
-                NodeType.DECOMPOSE_MATRIX       : 'dm',
-                NodeType.BLEND_MATRIX           : 'bm',
-                RiggingNodeTypes.BASE_JOINT     : 'jnt',
-                RiggingNodeTypes.SYS_CONTROLLER : 'ctrl',
-                RiggingNodeTypes.BCS_NODE       : 'bcs_node',
-                RiggingNodeTypes.BLENDSHAPE_NODE: 'bsNode',
-                RiggingNodeTypes.FK_JOINT       : 'fk',
-                RiggingNodeTypes.GROUP          : 'grp',
-                RiggingNodeTypes.GUIDE          : 'guide',
-                RiggingNodeTypes.GUIDE_LOCK     : 'guide_lock',
-                RiggingNodeTypes.INPUT_BS       : 'input_bs',
-                RiggingNodeTypes.IK_JOINT       : 'ik',
-                RiggingNodeTypes.LIMB: 'limb',
-                RiggingNodeTypes.LOC_UP: 'loc_up',
-                RiggingNodeTypes.MODEL_LOC: 'mloc',
-                RiggingNodeTypes.NULL: 'null',
-                RiggingNodeTypes.OBJECT_SET: 'set',
-                RiggingNodeTypes.OUTPUT_BS: 'output_bs',
-                RiggingNodeTypes.POLE_VECTOR: 'pv',
-                RiggingNodeTypes.RIVET: 'rvt',
-                RiggingNodeTypes.SELECTION_SET: 'set',
-                RiggingNodeTypes.SKIN_JOINT: 'skin',
-                RiggingNodeTypes.SYSTEM_MSH: 'geo',
-                RiggingNodeTypes.SKIN_PROXY: 'skin_proxy_geo'}
+        ...
 
     @property
     @abstractmethod
-    def attributes(self):
+    def special_core_names(self) -> OrderedDict:
         """
-        Returns a dict of attribute names for each specific rigging attribute
-        :return: mapping dict of specific rigging attribute based name
-        :rtype: dict
+        Returns:
+            OrderedDict of defined special core names, ordered by depth
+            (first is root).
         """
-        return {
-            'reset': 'resetAttr',
-            'skin': 'skin_dict',
-            'multiply': 'mult',
-            'roll': 'auto_roll',
-            'ik_switch': 'ik',
-            'rf_footRoll': 'footRoll',
-            'rf_upDown': 'upDown',
-            'rf_curl': 'curl',
-            'rf_tipToe': 'tipToe',
-            'rf_toesFlex': 'toesFlex',
-            'rf_toesBend': 'toesBend',
-            'rf_toesTwist': 'toesTwist',
-            'rf_sides': 'sides',
-            'rf_bank': 'bank',
-            'rf_leftRight': 'leftRight',
-        }
+        ...
 
     @property
-    def sets(self):
+    @abstractmethod
+    def sets(self) -> Dict:
         """
-        Returns a dict of set names for each specific rigging set
-        :return: mapping dict of specific set names
-        :rtype: dict
+        Returns:
+            dict of set names for each specific rigging set.
         """
-        return {
-            'all_controllers': 'all_anim_set',
-        }
-
-    @property
-    def special_core_names(self):
-        """
-        :return: OrderedDict of defined special core names,
-        ordered by depth (first is root)
-        :rtype: OrderedDict
-        """
-        from collections import OrderedDict
-        return OrderedDict([
-            (self.CoreElement.RIG_ROOT, 'rig_root'),
-            (self.CoreElement.ASSET, 'asset'),
-            (self.CoreElement.FIRST_CTRL, 'position'),
-            (self.CoreElement.SECOND_CTRL, 'traj'),
-            (self.CoreElement.THIRD_CTRL, 'fly'),
-        ])
+        ...
 
     def get_dict_value(self, label: str, key: str, input_dict: dict,
                        valid: str) -> Any:
@@ -259,21 +160,21 @@ class NamingConvention(object):
         return '\n    - '.join(rules)
 
     def get_root_name(self):
-        core_name = self.special_core_names.get(self.CoreElement.RIG_ROOT)
+        core_name = self.special_core_names.get(CoreElement.RIG_ROOT)
         return self.get_name(core_name=core_name, item_type='controller',
                              side=None, extra_part='')
 
     def get_first_controller_name(self):
-        core_name = self.special_core_names.get(self.CoreElement.FIRST_CTRL)
+        core_name = self.special_core_names.get(CoreElement.FIRST_CTRL)
         return core_name
 
 
     def get_second_controller_name(self):
-        core_name = self.special_core_names.get(self.CoreElement.SECOND_CTRL)
+        core_name = self.special_core_names.get(CoreElement.SECOND_CTRL)
         return core_name
 
     def get_third_controller_name(self):
-        core_name = self.special_core_names.get(self.CoreElement.THIRD_CTRL)
+        core_name = self.special_core_names.get(CoreElement.THIRD_CTRL)
         return core_name
 
     def get_core_controllers(self):
@@ -281,7 +182,6 @@ class NamingConvention(object):
         :return: dict of main controllers, use CoreElement enum as keys
         :rtype: dict
         """
-        from collections import OrderedDict
         controllers = OrderedDict()
         for key, value in list(self.special_core_names.items()):
             controllers[key] = self.get_name(core_name=value,
@@ -303,10 +203,15 @@ class NamingConvention(object):
         return self.get_dict_value('side', side, self.sides,
                                    self.get_printable_valid_sides())
 
-    def get_special_core_name(self, core_name):
+    def get_special_core_name(self, core_name) -> str:
         """
-        :return: special_core_name if defined, otherwise core_name
-        :rtype: str
+
+        Args:
+            core_name:
+
+        Returns:
+            special_core_name if defined, otherwise core_name
+
         """
         try:
             return self.special_core_names.get(core_name, core_name)
@@ -448,74 +353,3 @@ class NamingConvention(object):
     def get_rf_attributes(self):
         return [self.attributes.get(_) for _ in self.attributes
                 if _.startswith('rf_')]
-
-
-class SupaSides:
-    CENTER = str(MayaSides.CENTER).lower()
-    LEFT = str(MayaSides.LEFT).lower()
-    RIGHT = str(MayaSides.RIGHT).lower()
-    NONE = str(MayaSides.NONE).lower()
-    EXPLICIT_CENTER = 'explicit_center'
-    SPECIAL_CENTER = 'special_center'
-
-    MIRROR_SIDES = LEFT, RIGHT
-    EXTENDED_SIDES = list(MIRROR_SIDES) + [CENTER, ]
-
-    @classmethod
-    def get_mirror_side_name(cls, side):
-        """
-        Get the opposite side from given side name.
-        :param side: side name
-        :type side: str
-        :return: opposite side name
-        :rtype: str
-        """
-        try:
-            assert isinstance(side, str), ('Expected a side name of type str, '
-                                           f'got: {side} of type {type(side)}.')
-            index = cls.MIRROR_SIDES.index(side)
-            mirror_index = 1 - index
-            return cls.MIRROR_SIDES[mirror_index]
-        except ValueError as e:
-            LOGGER.error(str(e))
-            LOGGER.warning(f'{side} is not sided and will be returned  '
-                           f'has a mirror side')
-            return None
-
-    @classmethod
-    def get_ordered_sides(cls, side) -> list:
-        """
-        Return a list of all sides, with given side as first side always.
-        :param side: side name to put first in the list.
-        :type side: str
-        :return: list of sides with given side as first index.
-        :rtype: list
-        """
-        _side = side.lower()
-        ordered_sides = cls.EXTENDED_SIDES
-        ordered_sides.pop(ordered_sides.index(_side))
-        ordered_sides.insert(0, _side)
-        return ordered_sides
-
-
-def get_mirror_side_name(side):
-    """
-    Get the opposite side from given side name.
-    :param side: side name
-    :type side: str
-    :return: opposite side name
-    :rtype: str
-    """
-    return SupaSides.get_mirror_side_name(side)
-
-
-def get_ordered_sides(side):
-    """
-    Return a list of all sides, with given side as first side always. This
-    can be useful to deal with both sides in a specific order.
-    :param side: side name to put first in the list.
-    :type side: str
-    :return: list of sides with given side as first index.
-    :rtype: list
-    """
-    return SupaSides.get_ordered_sides(side)

@@ -2,9 +2,10 @@ import smks_core.maya.selection.pymel
 from smks_core.logging import LOGGER
 from smks_core.pymonk.controllers._pymonk_sub_controllers_manager import (
     _PymonkSubControllersManager)
-from smks_core.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymonk_switch_kinematics\
-    import SwitchKinematics
+from smks_core.pymonk.assets.maya.limbs.extended_maya_limb import (
+    ExtendedMayaLimb)
+from smks_core.pymonk.controllers.pymonk_switch_kinematics import (
+    SwitchKinematics)
 
 
 class PycoeurLimbController(_PymonkSubControllersManager):
@@ -13,7 +14,7 @@ class PycoeurLimbController(_PymonkSubControllersManager):
     """
     def __init__(self, limb):
         super().__init__()
-        assert isinstance(limb, MayaLimb), f'Expected a limb, got {limb}.'
+        assert isinstance(limb, ExtendedMayaLimb), f'Expected a limb, got {limb}.'
         LOGGER.info(f'Initializing PycoeurLimbController with limb: {limb}')
         self._limb = limb
         self._switcher = SwitchKinematics(self.limb)

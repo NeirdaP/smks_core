@@ -4,7 +4,7 @@ import maya.cmds as mc
 
 from smks_core.logging import LOGGER, SPACE
 
-from smks_core.maya.xforms.cmds import TRANSFORM_TYPES
+from smks_core.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 
 
 def create_connected_clone(original_root_object, search, replace):

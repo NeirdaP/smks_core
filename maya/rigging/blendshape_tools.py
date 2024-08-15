@@ -12,8 +12,9 @@ from smks_core.maya.deformers.get import get_connected_deformers
 from smks_core.maya.deformers.tools import disable_deformers
 
 from smks_core.maya.naming import get_base_name
-from smks_core.maya.naming_conventions import (DEFAULT_NAMING_CONVENTION,
-                                               check_convention, )
+from smks_core.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION)
+from smks_core.maya.naming_conventions.tools import check_convention
 
 from smks_core.maya.rigging.add_grouped_blendshapes import (get_hierarchy_dict,
                                                             get_shaped_children)

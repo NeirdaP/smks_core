@@ -5,12 +5,12 @@ from smks_core.logging import LOGGER, SPACE
 
 from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.decorators import undoable
+from smks_core.maya.nodes.create.dag import dag_node
 
-from smks_core.maya.rigging.create import abstract
 from smks_core.maya.rigging.constants import (DEFAULT_AIM_AXIS,
                                               DEFAULT_TRANSFORM_TYPE)
-from smks_core.maya.shapes import get_geometry_nearest_uv
-from smks_core.maya.xforms.pymel import get_distance_between_items
+from smks_core.maya.nodes.shapes.get.pymel import get_geometry_nearest_uv
+from smks_core.maya.nodes.xforms.pymel import get_distance_between_items
 
 
 @undoable
@@ -161,7 +161,7 @@ def create_rivet(edges, transform_type=DEFAULT_TRANSFORM_TYPE,
     #     name=base_name)
 
     LOGGER.debug('transform_type: {}'.format(transform_type))
-    rivet_item = abstract.dag_node(
+    rivet_item = dag_node(
         transform_type=transform_type,
         shape_type=shape_type,
         shape_preset=shape_preset,

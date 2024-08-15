@@ -1,11 +1,16 @@
 """Rig Tools Module."""
+from pymel.core import PyNode
 from six import string_types
 
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, SPACE
+from smks_core.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION)
+from smks_core.maya.naming_conventions.naming_convention import (
+    NamingConvention)
 
-from smks_core.maya.attributes.attribute_types import JointDisplayModes
+from smks_core.maya.nodes.xforms.joints.constants import JointDisplayModes
 from smks_core.maya.axes import hide_items_local_axes
 
 from smks_core.maya.create_items import create_snapped_locators
@@ -13,26 +18,28 @@ from smks_core.maya.create_items import create_snapped_locators
 from smks_core.maya.decorators import undoable
 
 from smks_core.maya.display import set_color
+from smks_core.maya.naming_conventions.enums import SupaSides
+from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.shapes.presets.controller import (
+    ShapePresetController)
 
-from smks_core.maya.joints import set_draw_style
+from smks_core.maya.nodes.xforms.joints.joints import set_draw_style
 from smks_core.maya.naming import resolve_name
-from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 
 from smks_core.maya.rigging.constants import (RIG_MODES, DEFAULT_AIM_AXIS,
                                               DEFAULT_TRANSFORM_TYPE,
                                               DEFAULT_CONTROLLER)
 from smks_core.maya.rigging.attributes import connect_attributes
-from smks_core.maya.rigging.create.animation_controllers import (
-    create_controller as _create_controller)
+from smks_core.maya.nodes.create.dag import  (create_controller as
+                                              _create_controller)
 from smks_core.maya.rigging.curve_tools import build_curve
 from smks_core.maya.rigging.display import set_auto_color
-from smks_core.maya.rigging.shapes.presets.controller import (
-    ShapePresetController)
 
-from smks_core.maya.rotate_orders import set_rotate_orders as _set_rotate_orders
+from smks_core.maya.rotate_orders import (set_rotate_orders as
+                                          _set_rotate_orders)
 
-from smks_core.maya.xforms.cmds import TRANSFORM_TYPES
-from smks_core.maya.xforms.constants import DEFAULT_SCALE
+from smks_core.maya.nodes.xforms.cmds import TRANSFORM_TYPES
+from smks_core.maya.nodes.xforms.constants import DEFAULT_SCALE
 
 
 def create_controller(shape_type, name='new_controller', suffix='anim',
@@ -560,7 +567,21 @@ def set_rotate_orders(items=None):
         pass
 
 
-def create_node(core_name, node_type, side=None,
-                naming_convention=DEFAULT_NAMING_CONVENTION):
+def create_named_node(
+        core_name: str, node_type: MayaNodeType, side: SupaSides=None,
+        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION) \
+        -> PyNode:
+    """
+    Create a node named according to its type, side and naming_convention.
+    Args:
+        core_name: shortest identifying name part
+        node_type:
+        side:
+        naming_convention:
+
+    Returns:
+        A pymel node instance.
+
+    """
     name = naming_convention.get_name(core_name, node_type, side=side)
     return pm.createNode(node_type, name)

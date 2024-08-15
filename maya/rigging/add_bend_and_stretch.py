@@ -6,15 +6,15 @@ from smks_core.maya.attributes.add import add_attr
 
 from smks_core.maya.decorators import undoable
 
-from smks_core.maya.joints import get_main_axis
 
-from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.maya.rigging.create.animation_controllers import (
-    create_controller)
+from smks_core.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION)
+from smks_core.maya.nodes.create.dag import create_controller
+from smks_core.maya.nodes.xforms.joints.joints import get_main_axis
 
 from smks_core.maya.rigging.mass_conservation import add_mass_conservation
 from smks_core.maya.rigging.rig_tools import add_null
-from smks_core.maya.rigging.shapes.presets.config import ShapePreset
+from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 
 
 def _get_chain_length(chain_items, indent=0):
@@ -319,7 +319,7 @@ def add_bend_and_stretch(chain_items, splits=5, base_name='', create_proxy=True,
 
     if create_proxy:
         LOGGER.info('Creating Skin Proxy...')
-        from smks_core.pymonk.builders.config import BUILDERS_MANAGER
+        from smks_core.pymonk.assets.maya import BUILDERS_MANAGER
         skin_proxy_builder = BUILDERS_MANAGER.get_builder('SkinProxyBuilder')
         skin_proxy_builder.create_skin_proxy(chain_items,
                                              pre_inter=0,

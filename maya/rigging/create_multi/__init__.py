@@ -1,14 +1,14 @@
 import traceback
 import pymel.core as pm
 
-from smks_core.logging import LOGGER, get_
+from smks_core.logging import LOGGER
 
 from smks_core.maya.decorators import undoable
-from smks_core.maya.rigging.create.transforms import create_transform
-from smks_core.maya.xforms.constants import IDENTITY
+from smks_core.maya.nodes.xforms.pymel import create_transform
+from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
 
 from smks_core.maya.rigging.constants import DEFAULT_SCALE
-from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
 
 
 #  __  __       _ _   _
@@ -65,7 +65,7 @@ def transform(
         if len(matrices) == len(core_names):
             matrix = matrices[i]
         else:
-            matrix = list(IDENTITY)
+            matrix = list(MAYA_IDENTITY)
         new_transform = create_transform(
             core_name=core_name,
             matrix=matrix,
@@ -75,31 +75,3 @@ def transform(
             scale=scale)
         transforms.append(new_transform)
     return transforms
-
-
-def get_core_name_for_i_in_list(i: int, core_names: list):
-    """
-    Returns a core name based on the index and list of core names.
-
-    Parameters:
-    i (int): Index for the core name.
-    core_names (list of str): List of core names.
-
-    Returns:
-    str or None: Core name or None if the list is empty.
-
-    - If core_names is empty, returns None.
-    - If core_names has one item, appends i to it.
-    - Otherwise, returns the core name at index i.
-
-    Logs the core name using LOGGER.
-    """
-    LOGGER.info(f'Getting core_name from i: {i} and core_names: {core_names}')
-    if not core_names:
-        core_name = None
-    elif len(core_names) == 1:
-        core_name = f'{core_names[0]}{i}'
-    else:
-        core_name = core_names[i]
-    LOGGER.info(f'{get_(1)}returning core_name: {core_name}')
-    return core_name

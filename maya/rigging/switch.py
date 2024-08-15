@@ -2,8 +2,8 @@ from smks_core.logging import LOGGER
 import pymel.core as pm
 
 from smks_core.maya.attributes.connect import connect_attributes
-from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.maya.pymel.get import get_pymel_item
+from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
+from smks_core.maya.pymel.virtual_instances.get import get_pymel_item
 
 
 def create_switchable_duplicate(

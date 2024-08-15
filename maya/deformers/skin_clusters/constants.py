@@ -1,9 +1,9 @@
 from smks_core.maya.deformers.skin_clusters.enums import (SurfaceAssociation,
                                                           InfluenceAssociation)
-from smks_core.maya.pymel.get import get_pm_types
-from smks_core.maya.shapes import DEFORMABLE_TYPES
-from smks_core.maya.xforms.cmds import TRANSFORM_TYPES
-from smks_core.maya.xforms.pymel import PM_TRANSFORM_TYPES
+from smks_core.maya.nodes.shapes.constants import DEFORMABLE_TYPES
+from smks_core.maya.pymel.virtual_instances.get import get_pm_types
+from smks_core.maya.nodes.xforms.cmds import TRANSFORM_TYPES
+from smks_core.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES
 
 SURFACE_ASSOCIATIONS = (SurfaceAssociation.CLOSEST_POINT,
                         SurfaceAssociation.RAY_CAST,

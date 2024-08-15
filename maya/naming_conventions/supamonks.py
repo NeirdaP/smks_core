@@ -1,9 +1,0 @@
-from .naming_convention import NamingConvention
-# from . import NamingConventionsManager
-
-
-# @NamingConventionsManager.register_convention
-class Supamonks(NamingConvention):
-
-    def __init__(self):
-        super().__init__()

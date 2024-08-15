@@ -7,8 +7,7 @@ from pymel.core.nodetypes import Transform
 from smks_core.logging import LOGGER
 from smks_core.python import math_tools
 
-from smks_core.maya.shapes import get_shapes
-
+from smks_core.maya.nodes.shapes.get.pymel import get_shapes
 
 BoundingBox = Tuple[float, float, float, float, float, float]
 Dimensions = Tuple[float, float, float]

@@ -1,4 +1,4 @@
-from smks_core.pymonk.assets.maya_asset import MayaAsset
+from smks_core.pymonk.assets.maya.maya_asset import MayaAsset
 from smks_core.pymonk.controllers.pymonk_controller import PymonkBaseController
 
 

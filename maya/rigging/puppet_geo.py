@@ -3,7 +3,7 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER, SPACE
 
-from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
+from smks_core.maya.attributes.constants import XFORM_ATTRIBUTES
 from smks_core.maya.attributes.lock import lock_attributes
 from smks_core.maya.decorators import undoable
 

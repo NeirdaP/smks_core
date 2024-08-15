@@ -7,7 +7,7 @@ from smks_core.logging import LOGGER, Indent
 from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.display import display_hud_message, set_color
 
-from smks_core.maya.pymel.get import get_pymel_item
+from smks_core.maya.pymel.virtual_instances.get import get_pymel_item
 
 from smks_core.maya.rigging.automonk.lib import SNAP_TARGET_ATTR
 from smks_core.maya.rigging.automonk.lib import PROP_CORE_NAME
@@ -15,12 +15,11 @@ from smks_core.maya.rigging.automonk.lib import PROP_OFFSET_CORE_NAME
 from smks_core.maya.rigging.automonk.lib import ALL_ANIM_SET_NAME
 from smks_core.maya.rigging.automonk.mel_tools import (build_rig,
                                                        delete_built_rig)
-from smks_core.maya.rigging.create.animation_controllers import (
-    create_controller)
+from smks_core.maya.nodes.create.dag import create_controller
 from smks_core.maya.rigging.display import set_auto_color as _set_auto_color
 from smks_core.maya.rigging.orient import reorient_items
 from smks_core.maya.rigging.rig_tools import add_null
-from smks_core.maya.rigging.shapes.presets.config import ShapePreset
+from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 
 from smks_core.maya.sets import get_set_members
 

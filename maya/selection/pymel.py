@@ -5,9 +5,11 @@ from pymel.core.nodetypes import Transform, NonLinear
 from pymel.core.general import MeshVertex, MeshEdge, MeshFace
 
 from smks_core.logging import LOGGER
-from smks_core.maya.nodes import NodeType
-from smks_core.maya.shapes import PM_COMPONENT_TYPES, PM_DEFORMABLE_TYPES
-from smks_core.maya.xforms.cmds import TRANSFORM_TYPES
+from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.shapes.constants import (PM_COMPONENT_TYPES,
+                                                   PM_DEFORMABLE_TYPES)
+
+from smks_core.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 
 
 def get_related_transform(item: Any) -> Transform:
@@ -132,36 +134,36 @@ def get_selected_components(ordered_selection=False, indent=0) -> list:
 
 def get_selected_locators(ordered_selection=False) -> list:
     """Return Selected Locators."""
-    return get_selected_items_of_shape_type(typ=NodeType.LOCATOR,
+    return get_selected_items_of_shape_type(typ=MayaNodeType.LOCATOR,
                                             ordered_selection=ordered_selection)
 
 
 def get_selected_sets() -> list:
     """Return Selected Sets."""
-    return pm.ls(sl=True, type=NodeType.OBJECT_SET)
+    return pm.ls(sl=True, type=MayaNodeType.OBJECT_SET)
 
 
 def get_selected_reference():
     """Return selected Reference."""
-    return pm.ls(ls=True, type=NodeType.REFERENCE)
+    return pm.ls(ls=True, type=MayaNodeType.REFERENCE)
 
 
 def get_selected_meshes(ordered_selection=False):
     """Return every selected item that is or has a mesh shape."""
     return get_selected_items_of_shape_type(
-        typ=NodeType.MESH, ordered_selection=ordered_selection)
+        typ=MayaNodeType.MESH, ordered_selection=ordered_selection)
 
 
 def get_selected_curves(ordered_selection=False):
     """Return every selected item that is or has a nurbsCurve shape."""
     return get_selected_items_of_shape_type(
-            typ=NodeType.NURBS_CURVE, ordered_selection=ordered_selection)
+            typ=MayaNodeType.NURBS_CURVE, ordered_selection=ordered_selection)
 
 
 def get_selected_non_linears(ordered_selection=False):
     """Return Selected NonLinear deformers."""
     return get_selected_items(ordered_selection=ordered_selection,
-                              typ=NodeType.NON_LINEAR)
+                              typ=MayaNodeType.NON_LINEAR)
 
 
 def get_selected_squash_handle(ordered_selection=False):
@@ -217,7 +219,7 @@ def get_selected_transforms(ordered_selection: bool=False) -> list:
     items such as components
     Return strictly selected transforms if from_components is set to False.
     """
-    selected_transforms = pm.ls(type=NodeType.TRANSFORM, sl=True)
+    selected_transforms = pm.ls(type=MayaNodeType.TRANSFORM, sl=True)
     return selected_transforms
 
 

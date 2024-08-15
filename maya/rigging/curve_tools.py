@@ -13,10 +13,9 @@ from smks_core.maya.rigging.script_curve import (get_curve_scripts,
                                                  get_curve_script_from_items)
 from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.axes import AXES
-from smks_core.maya.rigging.shapes.presets.config import (ROTATION_DICT,
-                                                          DEFAULT_ORIENTATION)
+
 from smks_core.maya.rigging.update_item_shape import add_nurbs_shape_to_item
-from smks_core.maya.shapes import rotate_shapes
+from smks_core.maya.nodes.create.dag import set_lib_curve_direction
 from smks_core.python import json_tools
 
 
@@ -53,16 +52,15 @@ def curve_from_vertices(transform_ref=None, components_selection=None,
     vertices_position = []
     vtx = 0
     for vertex in vertices:
-        LOGGER.debug('{}- {}'.format(SPACE, vertex))
+        LOGGER.debug(f'{SPACE}- {vertex}')
         vertex_position = mc.xform(vertex, q=True, ws=True, t=True)
-        LOGGER.debug("{}vertex_position: {}".format(
-            SPACE, vertex_position))
+        LOGGER.debug(f"{SPACE}vertex_position: {vertex_position}")
         vertices_position.append(vertex_position)
         vtx += 1
 
     LOGGER.debug('vertices_position: ')
     for vp in vertices_position:
-        LOGGER.debug('{}- {}'.format(SPACE, vp))
+        LOGGER.debug(f'{SPACE}- {vp}')
 
     create_curve = 1
     if create_curve:
@@ -76,42 +74,39 @@ def curve_from_vertices(transform_ref=None, components_selection=None,
         LOGGER.info('vertices_position: {}'.format(vertices_position))
 
         position = vertices_position[i]
-        LOGGER.info("position: {}".format(position))
+        LOGGER.info(f"position: {position}")
 
         if create_locators:
             null = mc.group(em=True, n="null_tmp_{}".format(i))
             mc.xform(null, ws=True, t=vertices_position[i])
 
         if create_curve:
-            curve_point = '{}.cv[{}]'.format(new_crv_transform, i)
-            LOGGER.info("curve_point: {}".format(curve_point))
+            curve_point = f'{new_crv_transform}.cv[{i}]'
+            LOGGER.info(f"curve_point: {curve_point}")
             mc.xform(curve_point, ws=True, t=position)
 
     # Get Existing ref shapes
     ref_shapes = mc.listRelatives(transform_ref, shapes=True)
     color_index = 0
     for ref_shape in ref_shapes:
-        color_index = mc.getAttr('{}.overrideColor'.format(ref_shape))
-        LOGGER.debug("{}color_index: {}".format(SPACE, color_index))
+        color_index = mc.getAttr(f'{ref_shape}.overrideColor')
+        LOGGER.debug(f"{SPACE}color_index: {color_index}")
         if delete_original_shapes:
-            LOGGER.debug("{}Deletting '{}'...".format(
-                SPACE * 2, ref_shape))
+            LOGGER.debug(f"{SPACE * 2}Deletting '{ref_shape}'...")
             mc.delete(ref_shape)
 
-    mc.scale(
-        scale[0], scale[1], scale[2],
-        '{}.cv[*]'.format(new_crv_transform), relative=True)
+    mc.scale(scale[0], scale[1], scale[2], f'{new_crv_transform}.cv[*]',
+             relative=True)
 
     new_crv_shapes = mc.listRelatives(new_crv_transform, shapes=True)
     for shape in new_crv_shapes:
 
-        LOGGER.debug("{}Setting overrideEnabled to 1...".format(SPACE))
-        mc.setAttr('{}.overrideEnabled'.format(shape), 1)
+        LOGGER.debug(f"{SPACE}Setting overrideEnabled to 1...")
+        mc.setAttr(f'{shape}.overrideEnabled', 1)
 
-        LOGGER.debug(
-            "{}Applying index '{}' to shape '{}'...".format(
-                SPACE, color_index, shape))
-        mc.setAttr('{}.overrideColor'.format(shape), color_index)
+        LOGGER.debug(f"{SPACE}Applying index '{color_index}' to shape "
+                     f"'{shape}'...")
+        mc.setAttr(f'{shape}.overrideColor', color_index)
 
         mc.parent(shape, transform_ref, r=True, s=True)
 
@@ -120,16 +115,6 @@ def create_curve_from_transforms(transforms, name='curve_from_transforms#'):
     """Create and return a curve generated from given transforms."""
     curve_script = get_curve_script_from_items(transforms)
     return build_curve(curve_script, name=name)
-
-
-def set_lib_curve_direction(transform, direction):
-    """Set lib curve direction."""
-    LOGGER.debug(f'direction: {direction}')
-    rotation_dict = ROTATION_DICT
-    LOGGER.debug(f'rotation_dict: {rotation_dict}')
-    rotation = ROTATION_DICT.get(tuple(direction), DEFAULT_ORIENTATION)
-    LOGGER.debug(f'Rotating shapes of rotation value: {rotation} ...')
-    rotate_shapes(item=transform, rotation=rotation)
 
 
 @undoable

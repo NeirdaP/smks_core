@@ -3,7 +3,7 @@ import maya.cmds
 
 from smks_core.maya.axes import AXES
 from smks_core.maya.display import set_color
-from smks_core.maya.joints import get_radius, get_smart_main_axis
+from smks_core.maya.nodes.xforms.joints import get_radius, get_smart_main_axis
 from smks_core.maya.naming import get_base_name
 from smks_core.maya.rigging.attribute_switches import (create_switch_attribute,
                                                        create_unswitch_attribute)
@@ -14,7 +14,7 @@ from smks_core.maya.rigging.average_lib import (_create_item_from_ref_item,
                                                 _create_rotation_limit_lines,
                                                 _duplicate_am_attrs)
 from smks_core.maya.rigging.display import COLORS
-from smks_core.maya.xforms.pymel import get_distance_between_items
+from smks_core.maya.nodes.xforms.pymel import get_distance_between_items
 from smks_core.python.math_tools import get_sign
 
 

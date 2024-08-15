@@ -3,7 +3,7 @@ from pymel import core as pm
 from smks_core.maya.constraints.constants import CONSTRAINT_TYPES
 from smks_core.maya.constraints.get.pymel import (check_constraint_leaders,
                                                   get_maya_constraint)
-from smks_core.maya.xforms.pymel import create_matrix_nodes
+from smks_core.maya.nodes.create.dg import create_matrix_nodes
 from smks_core.python.lists import as_list
 
 

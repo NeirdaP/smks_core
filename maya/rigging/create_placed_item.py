@@ -1,18 +1,20 @@
 import pymel.core as pm
 
 from smks_core.maya.decorators import undoable
-from smks_core.maya.joints import mirror_joint
-from smks_core.maya.shapes import get_atomic_components
+from smks_core.maya.nodes.create.dag import dag_node
+from smks_core.maya.nodes.shapes.get.pymel import get_atomic_components
+from smks_core.maya.nodes.xforms.joints.joints import mirror_joint
 
-from smks_core.maya.rigging.create import abstract
 from smks_core.maya.rigging.xforms import get_lookat_matrix
 from smks_core.maya.rigging.constants import (DEFAULT_AIM_AXIS,
                                               DEFAULT_UP_AXIS,
                                               DEFAULT_TRANSFORM_TYPE,
                                               DEFAULT_CONTROLLER)
-from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.maya.xforms.cmds import TRANSFORM_TYPES
-from smks_core.maya.xforms.pymel import get_pivots_size, get_pivots_center
+from smks_core.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION)
+from smks_core.maya.nodes.xforms.cmds import TRANSFORM_TYPES
+from smks_core.maya.nodes.xforms.pymel import (get_pivots_size,
+                                               get_pivots_center)
 
 
 @undoable
@@ -73,11 +75,11 @@ def create_item_at_center(center=(0, 0, 0), aim_target_position=(), up_target_po
                                up_target_position,
                                aim_axis=aim_axis,
                                up_axis=up_axis)
-    new_node = abstract.dag_node(transform_type=transform_type,
-                                 shape_type=shape_type,
-                                 shape_preset=shape_preset,
-                                 matrix=matrix,
-                                 name=name)
+    new_node = dag_node(transform_type=transform_type,
+                                                        shape_type=shape_type,
+                                                        shape_preset=shape_preset,
+                                                        matrix=matrix,
+                                                        name=name)
     if transform_type not in TRANSFORM_TYPES:
         transform = new_node.getParent()
     else:

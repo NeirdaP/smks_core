@@ -1,4 +1,4 @@
-from smks_core.maya.pymel.custom import CustomPymelTransform
+from smks_core.maya.pymel.virtual_instances.custom import CustomPymelTransform
 
 
 class AbstractModelLoc(CustomPymelTransform):

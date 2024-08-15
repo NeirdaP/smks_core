@@ -1,6 +1,6 @@
 from enum import Enum
 
-from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
 
 
 class ActorizeModes(Enum):

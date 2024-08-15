@@ -1,10 +1,10 @@
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds
+
+from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
 from smks_core.maya.rigging.constants import (DEFAULT_AIM_AXIS,
                                               DEFAULT_TRANSFORM_TYPE)
-from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.maya.rigging.create.animation_controllers import (
-    create_controller)
+from smks_core.maya.nodes.create.dag import create_controller
 from smks_core.maya.rigging.rig_tools import add_cancel_null, add_null
 from smks_core.maya.rigging.rivet import create_rivet
 

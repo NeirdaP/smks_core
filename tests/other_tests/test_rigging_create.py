@@ -1,13 +1,14 @@
 import pymel.core as pm
 import traceback
+
 from smks_core.logging import LOGGER, SPACE
-from smks_core.maya.xforms.cmds import TRANSFORM_TYPES
-from smks_core.maya.xforms.constants import IDENTITY
+from smks_core.maya.nodes.create.dag import dag_node
+from smks_core.maya.nodes.shapes.constants import SHAPE_TYPES
+from smks_core.maya.nodes.xforms.cmds import TRANSFORM_TYPES
+from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
 from smks_core.tests.other_tests.abstract_test import AbstractTest
-from smks_core.maya.shapes import SHAPE_TYPES
 from smks_core.maya.rigging.constants import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
                                               DEFAULT_CONTROLLER)
-from smks_core.maya.rigging.create import abstract
 from smks_core.exceptions import HierarchyError
 
 
@@ -29,11 +30,11 @@ class RiggingCreateTest(AbstractTest):
                     try:
                         self.runned += 1
                         test_id = (tr_type, shape_type, parent)
-                        item = abstract.dag_node(
+                        item = dag_node(
                             name='new_item#',
                             parent=parent,
                             shape_type=None,
-                            matrix=list(IDENTITY),
+                            matrix=list(MAYA_IDENTITY),
                             scale=DEFAULT_SCALE,
                             shape_direction=DEFAULT_AIM_AXIS,
                             shape_preset=DEFAULT_CONTROLLER,

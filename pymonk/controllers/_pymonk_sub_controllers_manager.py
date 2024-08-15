@@ -3,15 +3,15 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 from smks_core.logging.report import Report
 from smks_core.pymonk.api.limb_models import get_root_limb_models
-from smks_core.pymonk.assets.maya_asset import MayaAsset
+from smks_core.pymonk.assets.maya.limbs.maya_limb_model_updater import (
+    MayaLimbModelUpdater)
+from smks_core.pymonk.assets.maya.maya_asset import MayaAsset
 from smks_core.pymonk.controllers.pymonk_pipe_controller import (
     PymonkPipeController)
-from smks_core.pymonk.limbs.maya_limbs.maya_limb_model_updater import (
-    MayaLimbModelUpdater)
 
-from smks_core.pymonk.limbs.maya_limbs.pymel_limbs.pymonk_maya_controller \
-    import PymonkMayaController
-from smks_core.pymonk.assets.asset_controller import AssetController
+from smks_core.pymonk.controllers.pymonk_maya_controller import (
+    PymonkMayaController)
+from smks_core.pymonk.controllers.__asset_controller import AssetController
 from smks_core.pymonk.exceptions import (MultipleRootsError,
                                          UndeclaredPipeControllerError)
 
@@ -145,7 +145,7 @@ class _PymonkSubControllersManager(object):
         """
         assets = self.assets
         if not assets:
-            return None
+            return
         amount = len(assets)
         if amount > 1:
             raise MultipleRootsError(f'Expected only one root, got: {amount}.')

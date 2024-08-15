@@ -3,28 +3,27 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE
 
 from smks_core.maya.attributes.add import add_attr
-from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
+from smks_core.maya.attributes.constants import XFORM_ATTRIBUTES
 from smks_core.maya.attributes.connections import break_connections
 from smks_core.maya.attributes.lock import lock_attributes
 
 from smks_core.maya.decorators import undoable
 from smks_core.maya.display import set_color
+from smks_core.maya.naming_conventions.constants import \
+    DEFAULT_NAMING_CONVENTION
 from smks_core.maya.rigging.constraint_switches import add_constraint_switch
 
 from smks_core.maya.rigging.actor import add_to_bake_output_set
-from smks_core.maya.rigging.create.abstract import dag_node
+from smks_core.maya.nodes.create.dag import dag_node, create_controller
 
-from smks_core.maya.rigging.create.animation_controllers import (
-    create_controller)
-from smks_core.maya.rigging.create.rig_elements import create_locator
+from smks_core.maya.create.locator import create_locator
 
 from smks_core.maya.rigging.constants import DEFAULT_TRANSFORM_TYPE
 
 from smks_core.maya.rigging.rig_tools import add_null
 
-from smks_core.maya.naming_conventions import (DEFAULT_NAMING_CONVENTION,
-                                               check_convention)
-from smks_core.maya.xforms.cmds import TRANSFORM_TYPES
+from smks_core.maya.naming_conventions.tools import check_convention
+from smks_core.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 
 
 class CamRigger(object):

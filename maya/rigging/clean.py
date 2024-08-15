@@ -38,7 +38,7 @@ def get_hidden_items(items=[], children=False, object_type=None):
         LOGGER.debug('{}- {}'.format(SPACE, item))
 
     if object_type:
-        type_objects = get_items_of_type(object_type=object_type,
+        type_objects = get_items_of_type(shape_type=object_type,
                                          items=search_items)
         LOGGER.debug('type_objects:')
         for item in type_objects:

@@ -1,9 +1,9 @@
 from pymel import core as pm
 from pymel.core.nodetypes import Transform
 
-from smks_core.maya.nodes import NodeType
+from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.pymonk.api.limb_models import get_root_limb_models
-from smks_core.pymonk.assets.maya_asset import MayaAsset
+from smks_core.pymonk.assets.maya.maya_asset import MayaAsset
 from smks_core.python.lists import plural
 from smks_core.pymonk.controllers.pycoeur_limb_controller import (
     PycoeurLimbController)
@@ -50,7 +50,7 @@ def _get_selected_controllers() -> list:
     Returns: list of all selected transforms as Pymel instances.
     """
     selected_items = set(pm.ls(sl=True))
-    selected_transforms = set(pm.ls(sl=True, type=NodeType.TRANSFORM))
+    selected_transforms = set(pm.ls(sl=True, type=MayaNodeType.TRANSFORM))
     non_transform_nodes = selected_items - selected_transforms
     amount = len(non_transform_nodes)
     assert amount == 0, (f'Expected only controllers selected, got {amount} '

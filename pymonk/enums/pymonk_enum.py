@@ -1,7 +1,7 @@
 from smks_core.maya.display import MayaColorNames
-from smks_core.maya.naming_conventions.naming_convention import SupaSides
+from smks_core.maya.naming_conventions.enums import SupaSides
 
-from smks_core.maya.rigging.shapes.presets.config import ShapePreset
+from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 
 
 class PymonkEnum:

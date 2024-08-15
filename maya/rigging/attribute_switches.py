@@ -1,7 +1,7 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, SPACE
-from smks_core.maya.attributes.attribute_types import MayaAttributeType
+from smks_core.maya.attributes.enums import MayaAttributeType
 
 from smks_core.maya.decorators import undoable
 from smks_core.maya.attributes.add import add_attr

@@ -1,7 +1,7 @@
 import pymel.core as pm
 from smks_core.logging import LOGGER
-from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.maya.rigging.rig_tools import create_node
+from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
+from smks_core.maya.rigging.rig_tools import create_named_node
 
 CONFIG_NULLS = ['browL_anim_null', 'browL_curve_null', 'browR_anim_null',
                 'browR_curve_null', 'extraBack_anim_null',
@@ -37,13 +37,13 @@ def add_mass_compensation(length_attr, main_attr, compensated_attrs,
             list, type(compensated_attrs)))
     global_scale_attr = pm.Atribute('superROOT.globalScale')
 
-    glob_scl_mdl = create_node('global_scale', 'multDoubleLinear')
+    glob_scl_mdl = create_named_node('global_scale', 'multDoubleLinear')
 
-    squash_ratio_div_md = create_node(
+    squash_ratio_div_md = create_named_node(
         'squash_ratio_div', 'multiplyDivide')
     squash_ratio_div_md.operation.set(2)
 
-    inv_sq_rt_md = create_node('inv_sq_rt', 'multiplyDivide')
+    inv_sq_rt_md = create_named_node('inv_sq_rt', 'multiplyDivide')
     inv_sq_rt_md.operation.set(3)
     inv_sq_rt_md.input2.set(-0.5)
 

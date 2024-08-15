@@ -1,53 +1,28 @@
 """Update Item Shape."""
-from smks_core.logging import LOGGER, SPACE
+from smks_core.logging import LOGGER, SPACE, get_
 import pymel.core as pm
 
 from smks_core.maya.decorators import undoable
-from smks_core.maya.display import set_color_index
 from smks_core.maya.naming import check_homonyms
-from smks_core.maya.nodes import NodeType
+from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.shapes.set.pymel import (_set_shape_color,
+                                                   _parent_shape,
+                                                   _set_shape_scale,
+                                                   _set_shape_nice_name)
 from smks_core.maya.selection.pymel import get_selected_items
 from smks_core.maya.selection.pymel import select_items
-from smks_core.maya.shapes import (get_shape_atomic_components,
-                                   scale_shapes, get_shapes, )
+from smks_core.maya.nodes.create.dag import scale_shapes
+from smks_core.maya.nodes.shapes.get.pymel import (get_shapes,
+                                                   get_shape_atomic_components)
+from smks_core.maya.nodes.shapes.get.cmds import get_shape_color
 from smks_core.maya.rigging.constants import DEFAULT_SIZE
-from smks_core.maya.xforms.pymel import get_pivots_size
-
-
-def _get_shape_color(shape):
-    color_index = pm.getAttr('{}.overrideColor'.format(shape))
-    return color_index
-
-
-def _set_shape_color(ref_shape, i, color_indexes):
-    if i in range(len(color_indexes)):
-        color_index = color_indexes[i]
-    else:
-        color_index = color_indexes[-1]
-    set_color_index(ref_shape, color_index)
+from smks_core.maya.nodes.xforms.pymel import get_pivots_size
 
 
 def _get_shape_scale(size, ref_size, scale):
     ratio = float(size) / float(ref_size)
     scale = [s * ratio for s in scale]
     return scale
-
-
-def _set_shape_scale(ref_shape, scale, allow_rescale=True):
-    if allow_rescale:
-        scale_shapes(ref_shape, scale=scale)
-
-
-def _set_shape_nice_name(ref_shape, item):
-    transform = item.split('|')[-1]
-    nice_name = f'{transform}Shape'
-    ref_shape = pm.rename(ref_shape, f'{nice_name}#')
-    return ref_shape
-
-
-def _parent_shape(ref_shape, item):
-    ref_shape = pm.parent(ref_shape, item, r=True, s=True)[0]
-    return ref_shape
 
 
 @undoable
@@ -65,7 +40,7 @@ def add_nurbs_shape_to_item(item, ref_shape_item, replace_shape=False,
                 raise RuntimeError('shape is not valid. Please check script '
                                    'editor.')
 
-            color_index = _get_shape_color(shape)
+            color_index = get_shape_color(str(shape))
             if color_index not in color_indexes:
                 color_indexes.append(color_index)
 
@@ -78,7 +53,7 @@ def add_nurbs_shape_to_item(item, ref_shape_item, replace_shape=False,
 
     if color_indexes:
         for _ in color_indexes:
-            LOGGER.info('{}- {}'.format(SPACE * 2, _))
+            LOGGER.info(f'{get_(2)}- {_}')
     else:
         LOGGER.info('No color_indexes could be found from shapes.')
 
@@ -91,7 +66,7 @@ def add_nurbs_shape_to_item(item, ref_shape_item, replace_shape=False,
 
     # store line width ---------------------------------------------------
     line_widths = [shape.lineWidth.get() for shape in
-                   ref_shape_item.getShapes(type=NodeType.NURBS_CURVE)]
+                   ref_shape_item.getShapes(type=MayaNodeType.NURBS_CURVE)]
 
     # Create ref_shapes ---------------------------------------------------
 
@@ -128,7 +103,8 @@ def add_nurbs_shape_to_item(item, ref_shape_item, replace_shape=False,
 def add_shape_to_items(items, ref_shape_item, replace_shape=False):
     """Add Shape To Items."""
     for item in items:
-        add_nurbs_shape_to_item(item, ref_shape_item, replace_shape=replace_shape)
+        add_nurbs_shape_to_item(item, ref_shape_item,
+                                replace_shape=replace_shape)
     pm.delete(ref_shape_item)
 
 
@@ -142,8 +118,8 @@ def update_items_shape(
                                            rc=True)[0]
         if scale != (1, 1, 1):
             scale_shapes(shape_ref_duplicate, scale=scale)
-        add_nurbs_shape_to_item(
-            item, shape_ref_duplicate, replace_shape=replace_shape,
-            line_width=line_width)
+        add_nurbs_shape_to_item(item, shape_ref_duplicate,
+                                replace_shape=replace_shape,
+                                line_width=line_width)
         pm.delete(shape_ref_duplicate)
     select_items(selected_items, replace=True)

@@ -1,7 +1,7 @@
 from pymel import core as pm
 
 from smks_core.logging import Indent, LOGGER, BALISE
-from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
 from smks_core.maya.rigging.model_loc.create import create_new_model_loc
 
 

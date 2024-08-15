@@ -133,7 +133,7 @@ def create_type_set(
     LOGGER.debug("{}remove_name_pattern '{}'".format(
         SPACE, remove_name_pattern))
 
-    items_from_pattern = get_items_of_type(object_type=item_type)
+    items_from_pattern = get_items_of_type(shape_type=item_type)
 
     LOGGER.debug(
         '{} limbs found from item_type'.format(len(items_from_pattern)))

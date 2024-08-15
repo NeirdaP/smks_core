@@ -1,8 +1,8 @@
-from smks_core.maya.attributes.attribute_types import MULTI_ATTRIBUTE_TYPES
+from smks_core.maya.attributes.constants import MULTI_ATTRIBUTE_TYPES
 from smks_core.maya.axes import ALL_AXES_VEC
-from smks_core.maya.pymel.config import PYMEL_TYPE_DICT
-from smks_core.maya.rigging.shapes.presets.config import ShapePreset
-from smks_core.maya.xforms.cmds import TRANSFORM_TYPES
+from smks_core.maya.pymel.constants import STR_TO_PYMEL_TYPE_DICT
+from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
+from smks_core.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 
 RIG_MODES = ['hierarchy',
              'connection',
@@ -48,7 +48,7 @@ NON_RESETABLE_ATTRIBUTE_TYPES = list(MULTI_ATTRIBUTE_TYPES)
 NON_RESETABLE_ATTRIBUTE_TYPES.append('string')
 
 DEFAULT_SHAPE_TYPE_INDEX = 0
-PM_NON_RESETABLE_ATTRIBUTE_TYPES = [PYMEL_TYPE_DICT.get(_)
+PM_NON_RESETABLE_ATTRIBUTE_TYPES = [STR_TO_PYMEL_TYPE_DICT.get(_)
                                     for _ in NON_RESETABLE_ATTRIBUTE_TYPES]
 
 #  __     __   __

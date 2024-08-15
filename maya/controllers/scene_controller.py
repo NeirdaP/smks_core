@@ -8,7 +8,7 @@ from smks_core.logging import LOGGER
 from smks_core.maya.animation import get_selected_time_range
 
 from smks_core.maya.display import display_hud_message, focus
-from smks_core.maya.dialogs import file_dialog
+from smks_core.maya.ui.dialogs import file_dialog
 
 from smks_core.exceptions import SelectionError, NoSelectedDeformableError
 

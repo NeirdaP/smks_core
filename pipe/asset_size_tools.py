@@ -3,8 +3,8 @@ from maya import cmds
 from smks_core.logging import LOGGER
 from .file_paths import LENGTH_PUPPET_FILE_PATH
 from ..maya.files import reference_file
-from ..maya.naming_conventions import (LENGTH_PUPPET_NAMESPACE,
-                                       LENGTH_PUPPET_REF_NODE, )
+from ..maya.naming_conventions.constants import (LENGTH_PUPPET_NAMESPACE,
+                                                 LENGTH_PUPPET_REF_NODE)
 from ..maya.references.cmds import remove_reference
 
 

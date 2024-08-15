@@ -5,10 +5,10 @@ from pymel.core.nodetypes import Transform
 
 from smks_core.maya.axes import AXES
 from smks_core.logging import Indent, LOGGER, SPACE
-from smks_core.maya.attributes.attribute_types import (MULTI_ATTRIBUTE_TYPES,
-                                                       MULTI_TO_SIMPLE_TYPES,
-                                                       MayaAttributeType,
-                                                       CustomAttributeType)
+from smks_core.maya.attributes.enums import (MayaAttributeType)
+from smks_core.maya.attributes.constants import (CustomAttributeType,
+                                                 MULTI_ATTRIBUTE_TYPES,
+                                                 MULTI_TO_SIMPLE_TYPES)
 from smks_core.exceptions import AttributeNameError
 
 

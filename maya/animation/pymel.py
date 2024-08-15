@@ -6,7 +6,7 @@ from smks_core.exceptions import MissingResetAttributeError
 from smks_core.logging import LOGGER, get_
 
 from smks_core.maya.animation import ANIM_CURVE_TYPES
-from smks_core.maya.attributes.attribute_types import XFORM_ATTRIBUTES
+from smks_core.maya.attributes.constants import XFORM_ATTRIBUTES
 from smks_core.maya.attributes.get import get_item_attrs
 from smks_core.maya.decorators import undoable
 from smks_core.maya.rigging.connections import get_incoming_connections

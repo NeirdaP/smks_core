@@ -49,7 +49,7 @@ class JointChainTooShortError(PymonkException): pass
 class MissingGuideParentError(PymonkException): pass
 
 
-class MirrorPymelLimbError(PymonkException): pass
+class MirrorLimbModelError(PymonkException): pass
 
 
 class PymonkSetException(PymonkException): pass
@@ -61,9 +61,9 @@ class NoLimbAnimSetError(PymonkSetException): pass
 class NoAllSkinSetError(PymonkSetException): pass
 
 
-class MissingPymelLimbAttributeError(PymonkException):
+class MissingLimbModelAttributeError(PymonkException):
     """
-    Exception raised when a Maya attribute does not exist on a PymelLimb.
+    Exception raised when a Maya attribute does not exist on a LimbModel.
 
     Attributes:
         message -- Explanation of the error.
@@ -71,9 +71,9 @@ class MissingPymelLimbAttributeError(PymonkException):
     pass
 
 
-class PymelLimbMultiAttributeError(MissingPymelLimbAttributeError):
+class LimbModelMultiAttributeError(MissingLimbModelAttributeError):
     """
-    Exception raised when a Maya attribute on a PymelLimb is used as a multi
+    Exception raised when a Maya attribute on a LimbModel is used as a multi
     attribute but is not.
 
     Attributes:
@@ -82,7 +82,7 @@ class PymelLimbMultiAttributeError(MissingPymelLimbAttributeError):
     pass
 
 
-class SpecialGuideError(PymelLimbMultiAttributeError): pass
+class SpecialGuideError(LimbModelMultiAttributeError): pass
 
 
 class NoGuidesJointsError(PymonkException): pass
@@ -136,7 +136,7 @@ class NodeOperationError(PymonkException): pass
 class MayaLimbModelTypeError(SupaException): pass
 
 
-class MissingPymelLimbError(SupaException): pass
+class MissingLimbModelError(SupaException): pass
 
 
 class EyeLocSelectionError(PymonkException): pass

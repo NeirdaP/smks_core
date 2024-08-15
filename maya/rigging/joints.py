@@ -1,6 +1,6 @@
 import maya.cmds as mc
 from smks_core.logging import LOGGER, SPACE
-from smks_core.maya.naming_conventions.naming_convention import SupaSides
+from smks_core.maya.naming_conventions.enums import SupaSides
 
 
 def mimic_skeleton(old, new):

@@ -61,7 +61,7 @@ def test_default_value(attribute, expected_default_value):
 
 
 def test_add_attr_default_value():
-    from smks_core.maya.attributes.attribute_types import ATTR_TYPES
+    from smks_core.maya.attributes.constants import ATTR_TYPES
     LOGGER.info('attr_types: ')
     for _ in ATTR_TYPES:
         LOGGER.info('{}- {}'.format(SPACE, _))
@@ -113,7 +113,7 @@ def test_proxy_attribute():
         get_input_connections
     from smks_core.maya.attributes.connections import \
         get_output_connections
-    from smks_core.maya.attributes.attribute_types import ATTR_TYPES
+    from smks_core.maya.attributes.constants import ATTR_TYPES
     LOGGER.info('attr_types: ')
     for _ in ATTR_TYPES:
         LOGGER.info('{}- {}'.format(SPACE, _))

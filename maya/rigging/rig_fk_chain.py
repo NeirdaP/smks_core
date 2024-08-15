@@ -8,19 +8,19 @@ from smks_core.maya.attributes.get import split_attr
 from smks_core.maya.decorators import undoable
 from smks_core.maya.naming import get_item_short_name
 
-from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
 from smks_core.maya.rigging.constants import DEFAULT_AIM_AXIS
 from smks_core.maya.rigging.display import set_auto_color
 from smks_core.maya.rigging.maya_abstract import MayaAbstract
 from smks_core.maya.rigging.naming import get_mult_attr_name
+from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 
-from smks_core.maya.rigging.shapes.presets.config import ShapePreset
 
 from smks_core.maya.axes import AXES
 from smks_core.maya.attributes.add import add_attr, add_separator
 
 from smks_core.maya.rigging.rig_tools import add_nulls, add_null, rig_items
-from smks_core.maya.rigging.shapes.create import update_with_nurbs
+from smks_core.maya.nodes.create.dag import update_with_nurbs
 
 
 def rig_fk_chain(leader=None, anims=tuple(), shape_direction=DEFAULT_AIM_AXIS,

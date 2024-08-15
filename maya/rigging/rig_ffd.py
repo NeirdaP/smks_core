@@ -11,8 +11,8 @@ from smks_core.maya.rigging.rig_tools import add_null, rig_items
 from smks_core.maya.rigging.constants import (DEFAULT_FFD_RIG_MODE,
                                               DEFAULT_AIM_AXIS,
                                               DEFAULT_FFD_CONTROLLER)
-from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.maya.shapes import get_atomic_components
+from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
+from smks_core.maya.nodes.shapes.get.pymel import get_atomic_components
 
 
 @undoable

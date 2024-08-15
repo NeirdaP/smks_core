@@ -4,7 +4,7 @@ from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.blendshapes import (get_blendshapes_nodes_from_item,
                                         get_blendshapes_name_from_node)
 from smks_core.maya.deformers.tools import disable_deformers
-from smks_core.maya.shapes import get_items_ghost_shapes
+from smks_core.maya.nodes.shapes.get.pymel import get_items_ghost_shapes
 
 
 def extract_blendshapes_from_item(item, values=[1],

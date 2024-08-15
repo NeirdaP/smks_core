@@ -1,0 +1,430 @@
+from pymel import core as pm
+
+from smks_core.exceptions import TransformError
+from smks_core.logging import LOGGER, SPACE, get_
+from smks_core.maya.decorators import undoable
+from smks_core.maya.display import set_color
+from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
+from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.shapes.constants import SHAPE_TYPES
+from smks_core.maya.nodes.shapes.create.pymel import create_surface_shape
+from smks_core.maya.nodes.shapes.get.pymel import get_atomic_components
+from smks_core.maya.nodes.shapes.presets.constants import (
+    AXIS_TO_ROTATION_DICT, DEFAULT_ORIENTATION)
+from smks_core.maya.nodes.shapes.presets.controller import (
+    ShapePresetController)
+from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
+from smks_core.maya.nodes.xforms.cmds import TRANSFORM_TYPES
+from smks_core.maya.nodes.xforms.constants import (MAYA_IDENTITY, DEFAULT_SCALE,
+                                                   PM_TRANSFORM_TYPES)
+from smks_core.maya.nodes.xforms.enums import MayaXform
+from smks_core.maya.pymel.virtual_instances.get import get_pymel_item
+from smks_core.maya.rigging.constants import (DEFAULT_AIM_AXIS,
+                                              DEFAULT_CONTROLLER,
+                                              DEFAULT_TRANSFORM_TYPE)
+from smks_core.maya.rigging.create.config import DefaultNames
+from smks_core.maya.nodes.create.elements import RigElements
+
+
+def dag_node(name='new_item#', parent=None, shape_type=None,
+             matrix=tuple(MAYA_IDENTITY), scale=DEFAULT_SCALE,
+             shape_direction=DEFAULT_AIM_AXIS, shape_preset=DEFAULT_CONTROLLER,
+             transform_type=DEFAULT_TRANSFORM_TYPE, line_width=-1):
+
+    # Check inputs ############################################################
+    if not transform_type and not parent:
+        raise TransformError(f"Expected either a transform_type or a parent, "
+                             f"got: {transform_type}, {parent}.")
+
+    if transform_type and transform_type not in TRANSFORM_TYPES:
+        raise TypeError(f"Expected a transform of type {TRANSFORM_TYPES}, "
+                        f"got: {transform_type}.")
+
+    if shape_type and shape_type not in SHAPE_TYPES:
+        raise TypeError(f"Expected a shape of type {SHAPE_TYPES}, got: "
+                        f"{shape_type}.")
+
+    # Create transform ####################################################
+    if transform_type:
+        transform = _create_transform(transform_type=transform_type, name=name,
+                                      parent=parent)
+        if matrix:
+            length = len(matrix)
+            if length != 16:
+                raise ValueError(f'matrix had invalid size {length}')
+            pm.xform(transform, ws=True, matrix=matrix)
+    elif parent:
+        transform = get_pymel_item(parent)
+        if not isinstance(transform, PM_TRANSFORM_TYPES):
+            raise TypeError(f'Expected a ref_transform of type '
+                            f'{TRANSFORM_TYPES}, got {transform.type()})')
+    else:
+        raise RuntimeError('Unable to define transform')
+
+    # Create Shapes #######################################################
+    shapes = []
+    if shape_type and transform:
+        shapes.append(create_shape(shape_type,
+                                   transform=transform,
+                                   shape_preset=shape_preset,
+                                   shape_direction=shape_direction,
+                                   scale=scale,
+                                   name=transform,
+                                   line_width=line_width))
+    return transform
+
+
+def create_controller(core_name=DefaultNames.CONTROLLER, matrix=MAYA_IDENTITY,
+                      naming_convention=DEFAULT_NAMING_CONVENTION, parent=None,
+                      side=None, extra_part='', scale=DEFAULT_SCALE,
+                      shape_direction=DEFAULT_AIM_AXIS,
+                      shape_preset=DEFAULT_CONTROLLER, line_width=-1,
+                      transform_type=DEFAULT_TRANSFORM_TYPE):
+    """
+    Return a new controller item
+    """
+    _rig_element = RigElements.CONTROLLER
+    shape_type = RigElements.shape_type(_rig_element)
+    name = naming_convention.get_name(core_name=core_name,
+                                      item_type=_rig_element, side=side,
+                                      extra_part=extra_part)
+    transform_type = transform_type if transform_type else (
+        RigElements.transform_type(_rig_element))
+    new_controller = dag_node(name=name, parent=parent,
+                              shape_type=shape_type, matrix=matrix,
+                              scale=scale, shape_direction=shape_direction,
+                              shape_preset=shape_preset,
+                              transform_type=transform_type,
+                              line_width=line_width)
+    return new_controller
+
+
+def create_sys_controller(core_name='new_sys_controller#', matrix=MAYA_IDENTITY,
+                          naming_convention=DEFAULT_NAMING_CONVENTION,
+                          parent=None, side=None, extra_part='',
+                          scale=DEFAULT_SCALE,
+                          shape_direction=DEFAULT_AIM_AXIS,
+                          shape_preset=DEFAULT_CONTROLLER, line_width=-1,
+                          transform_type=DEFAULT_TRANSFORM_TYPE):
+    """
+    Return a new controller item
+    """
+    _rig_element = RigElements.SYS_CONTROLLER
+    name = naming_convention.get_name(core_name=core_name,
+                                      item_type=_rig_element, side=side,
+                                      extra_part=extra_part)
+    shape_type = RigElements.shape_type(_rig_element)
+    transform_type = transform_type if transform_type else (
+        RigElements.transform_type(_rig_element))
+    new_controller = dag_node(name=name, parent=parent,
+                              shape_type=shape_type, matrix=matrix,
+                              scale=scale,
+                              shape_direction=shape_direction,
+                              shape_preset=shape_preset,
+                              transform_type=transform_type,
+                              line_width=line_width)
+    return new_controller
+
+
+def create_preset_curve(core_name='new_preset_curve#',
+                        matrix=MAYA_IDENTITY,
+                        naming_convention=DEFAULT_NAMING_CONVENTION,
+                        parent=None, side=None, extra_part='',
+                        scale=DEFAULT_SCALE,
+                        shape_direction=DEFAULT_AIM_AXIS,
+                        shape_preset=DEFAULT_CONTROLLER,
+                        transform_type=DEFAULT_TRANSFORM_TYPE):
+    """
+    Return a new nurbsCurve item
+    """
+    _rig_element = RigElements.NURBS_CURVE
+    name = naming_convention.get_name(core_name=core_name,
+                                      item_type=_rig_element, side=side,
+                                      extra_part=extra_part)
+    transform_type = transform_type if transform_type else MayaXform.TRANSFORM
+    return dag_node(name=name, parent=parent, shape_type=_rig_element,
+                    matrix=matrix, scale=scale,
+                    shape_direction=shape_direction,
+                    shape_preset=shape_preset, transform_type=transform_type)
+
+
+@undoable
+def preset_curves(core_names: list, matrices: list=None,
+                  naming_convention=DEFAULT_NAMING_CONVENTION,
+                  parents: list = None, side=None, scale=DEFAULT_SCALE,
+                  shape_direction: list=DEFAULT_AIM_AXIS,
+                  shape_preset: ShapePreset=DEFAULT_CONTROLLER,
+                  transform_type: MayaXform=DEFAULT_TRANSFORM_TYPE):
+    """
+    Return a new nurbsCurve item
+    """
+    valid_core_names_types = (list, tuple)
+    if not isinstance(core_names, valid_core_names_types):
+        raise TypeError(f'Expected core_names of type '
+                        f'{valid_core_names_types}, got {type(core_names)}.')
+
+    transforms = []
+    if matrices:
+        # Creating new transforms with shapes at specified locations (matrices)
+        LOGGER.info(f'Using provided {len(matrices)} matrices...')
+
+        if matrices and not transform_type:
+            raise ValueError(f'Expected a transform_type with matrices, '
+                             f'got {transform_type}.')
+
+        # Looping on matrices
+        for i, matrix in enumerate(matrices):
+            core_name = _get_core_name_for_i_in_list(i, core_names)
+            new_transform = create_preset_curve(
+                    core_name=core_name, matrix=matrix,
+                    naming_convention=naming_convention, parent=None,
+                    side=side, scale=scale, shape_direction=shape_direction,
+                    shape_preset=shape_preset,
+                    transform_type=DEFAULT_TRANSFORM_TYPE)
+            transforms.append(new_transform)
+    else:
+        if transform_type is None:
+            transform_type = DEFAULT_TRANSFORM_TYPE
+        if parents:
+            # Creating new transforms and shapes
+            # Looping on parents
+            for i, parent in enumerate(parents):
+                core_name = _get_core_name_for_i_in_list(i, core_names)
+                new_transform = create_preset_curve(
+                        core_name=core_name, matrix=list(MAYA_IDENTITY),
+                        naming_convention=naming_convention, parent=parent,
+                        side=side, scale=scale,
+                        shape_direction=shape_direction,
+                        shape_preset=shape_preset,
+                        transform_type=transform_type)
+                transforms.append(new_transform)
+        else:
+            LOGGER.warning(f'parents: {parents}')
+            if core_names:
+                for i, core_name in enumerate(core_names):
+                    new_transform = create_preset_curve(
+                            core_name=core_name,
+                            matrix=list(MAYA_IDENTITY),
+                            naming_convention=naming_convention, parent=parent,
+                            side=side, scale=scale,
+                            shape_direction=shape_direction,
+                            shape_preset=shape_preset,
+                            transform_type=transform_type)
+                    transforms.append(new_transform)
+            else:
+                raise RuntimeError('Unexpected transform creation mode')
+    if not transforms:
+        raise RuntimeError('No transform created.')
+    return transforms
+
+
+def create_shape(shape_type, transform, shape_preset=DEFAULT_CONTROLLER,
+                 shape_direction=DEFAULT_AIM_AXIS, scale=DEFAULT_SCALE,
+                 name='new_shape#', line_width=-1):
+
+    if shape_type not in SHAPE_TYPES:
+        raise TypeError(f'Expected a shape_type {SHAPE_TYPES}, got: '
+                        f'{shape_type}.')
+
+    new_shapes = []
+
+    shape_name = f'{name}Shape'
+    # Get shape Amount (from shape_preset if nurbsCurve shape type si required)
+    if 'nurbs' in shape_type and not shape_preset:
+        raise ValueError(f"A shape preset is mandatory with '{shape_type}' "
+                             f"shape type.")
+    if shape_type == MayaNodeType.NURBS_CURVE:
+        shape_preset_controller = ShapePresetController()
+        shape_dicts = shape_preset_controller.get_shape_dicts(shape_preset)
+        if not shape_dicts:
+            raise NameError(f'No shape_dict were found from shape_preset name:'
+                            f' {shape_preset}')
+        for i, shape_dict in enumerate(shape_dicts):
+            shapes = create_curve_shape(shape_dict=shape_dict,
+                                        transform=transform,
+                                        shape_direction=shape_direction,
+                                        scale=scale, name=f'{name}_{i + 1}')
+            new_shapes.extend(shapes)
+            for shape in shapes:
+                shape.lineWidth.set(line_width)
+    else:
+        new_shape = pm.createNode(shape_type, p=transform, name=shape_name)
+        new_shapes.append(new_shape)
+
+    if shape_type == MayaNodeType.NURBS_SURFACE:
+        create_surface_shape(shape=new_shape, shape_preset=shape_preset,
+                             scale=scale)
+    return new_shapes
+
+
+def create_curve_shape(shape_dict: dict, transform=DEFAULT_TRANSFORM_TYPE,
+                       shape_direction=DEFAULT_AIM_AXIS, scale=DEFAULT_SCALE,
+                       name='new_curve_shape#'):
+    """Create a curve shape."""
+
+    transform_name = f'{name}_tmp'
+
+    shape_name = f'{name}Shape'
+    override_color = shape_dict.pop('overrideColor', None)
+    line_width = shape_dict.pop('lineWidth', None)
+
+    tmp_transform = pm.curve(name=transform_name, **shape_dict)
+    set_lib_curve_direction(tmp_transform, shape_direction)
+
+    scale_shapes(tmp_transform, scale)
+    # shapes = pm.listRelatives(tmp_transform, c=True, shapes=True)
+    shapes = tmp_transform.getShapes()
+    pm.parent(tmp_transform.getShapes(), transform, relative=True, s=True)
+    for s, shape in enumerate(shapes):
+        if override_color:
+            set_color(shape, override_color)
+        shapes[s] = pm.rename(shape, shape_name)
+    pm.select(clear=True)
+    pm.delete(tmp_transform)
+
+    return shapes
+
+
+def create_axes_locator_shape(transform, scale=DEFAULT_SCALE):
+    """
+     Create and parent a triple coloured locator shape to given transform
+     :param transform: transform that will be parent of the new shapes
+     :type transform: pymel.core.nt.Transform
+     :param scale: scale value
+     :type scale: Tuple(int, int, int)
+     :return: new shapes
+     :rtype: list
+     """
+    color_dict = {'x': 'red', 'y': 'green', 'z': 'blue'}
+    new_shapes = []
+    for axis in 'xyz':
+        new_axis_shapes = create_shape(shape_type='locator',
+                                       transform=transform, scale=scale,
+                                       name=f'{transform.shortName()}_{axis}')
+        if len(new_axis_shapes) > 1:
+            raise IndexError(f'Expected only one new_axis_shape, got '
+                             f'{len(new_axis_shapes)}.')
+        new_shape = new_axis_shapes[0]
+        new_shape.localScale.set(0, 0, 0)
+        pm.setAttr(f'{new_shape}.localScale{axis.upper()}', 1)
+        set_color(new_shape, color_dict.get(axis))
+        new_shapes.append(new_shape)
+    return new_shapes
+
+
+@undoable
+def update_with_nurbs(items, replace=False,
+                      naming_convention=DEFAULT_NAMING_CONVENTION,
+                      scale=DEFAULT_SCALE, shape_direction=DEFAULT_AIM_AXIS,
+                      shape_preset=DEFAULT_CONTROLLER):
+    if not isinstance(items, (list, tuple)):
+        raise TypeError('Expected an items argument of type {}, got {}'.format(
+            (list, tuple), type(items)))
+    if replace:
+        delete_items_shapes(items)
+    new_curve_transforms = preset_curves(core_names=[], matrices=[],
+                                         naming_convention=naming_convention,
+                                         parents=items, side=None, scale=scale,
+                                         shape_direction=shape_direction,
+                                         shape_preset=shape_preset,
+                                         transform_type=None)
+    for item, new_curve_transform in zip(items, new_curve_transforms):
+        shapes = new_curve_transform.getShapes()
+        pm.parent(shapes, item, s=True, r=True)
+        for i, shape in enumerate(shapes):
+            pm.rename(shape, f'{item.nodeName()}{i + 1}Shape')
+
+        remaining_shapes = new_curve_transform.getShapes()
+        relatives = new_curve_transform.listRelatives(ad=True)
+        assert not remaining_shapes, (
+            f'temporary transform new_curve_transform {new_curve_transform} '
+            f'still has remaining shapes: {remaining_shapes}.')
+        assert not relatives, (f'temporary transform new_curve_transform '
+                               f'{new_curve_transform} has unexpected '
+                               f'relatives: {relatives}.')
+        pm.delete(new_curve_transform)
+
+    LOGGER.debug(f'{SPACE}updated {len(items)} items.')
+    LOGGER.debug(f'{SPACE}results: {items}')
+    return items
+
+
+def _get_core_name_for_i_in_list(i: int, core_names: list):
+    """
+    Returns a core name based on the index and list of core names.
+
+    Parameters:
+    i (int): Index for the core name.
+    core_names (list of str): List of core names.
+
+    Returns:
+    str or None: Core name or None if the list is empty.
+
+    - If core_names is empty, returns None.
+    - If core_names has one item, appends i to it.
+    - Otherwise, returns the core name at index i.
+
+    Logs the core name using LOGGER.
+    """
+    LOGGER.info(f'Getting core_name from i: {i} and core_names: {core_names}')
+    if not core_names:
+        core_name = None
+    elif len(core_names) == 1:
+        core_name = f'{core_names[0]}{i}'
+    else:
+        core_name = core_names[i]
+    LOGGER.info(f'{get_(1)}returning core_name: {core_name}')
+    return core_name
+
+
+def set_lib_curve_direction(transform, direction):
+    """Set lib curve direction."""
+    LOGGER.debug(f'direction: {direction}')
+    rotation_dict = AXIS_TO_ROTATION_DICT
+    LOGGER.debug(f'rotation_dict: {rotation_dict}')
+    rotation = AXIS_TO_ROTATION_DICT.get(tuple(direction), DEFAULT_ORIENTATION)
+    LOGGER.debug(f'Rotating shapes of rotation value: {rotation} ...')
+    rotate_shapes(item=transform, rotation=rotation)
+
+
+def rotate_shapes(item, rotation=(0, 0, 0)):
+    """Rotate Shapes."""
+    components = get_atomic_components([item])
+    pm.xform(components, rotation=rotation)
+
+
+def scale_shapes(item, scale=(1, 1, 1)):
+    """Scale Shapes."""
+    if not pm.objExists(item):
+        raise RuntimeError(f"Given item {item} doesn't exist")
+    components = get_atomic_components([item])
+    pm.select(clear=True)
+    sx, sy, sz = scale
+    pm.scale(components, scale)
+
+
+def delete_items_shapes(items):
+    for item in items:
+        delete_item_shapes(item)
+
+
+def delete_item_shapes(item):
+    if isinstance(item, (list, tuple)):
+        raise TypeError(f'Expected a single item, got {type(item)}')
+    shapes = item.getShapes()
+    LOGGER.info(f'Deleting {len(shapes)} shapes...')
+    pm.delete(shapes)
+
+
+def _create_transform(transform_type, name=DefaultNames.TRANSFORM,
+                      parent=None):
+    """Create a transform node with the given transform type and name. If
+    both new_transform and parent are joints, automatically connect parent's
+    scale into new_transform's inverseScale attribute."""
+    new_transform = pm.createNode(transform_type, name=name, parent=parent)
+    if all([isinstance(_, pm.nt.Joint) for _ in (new_transform, parent)]):
+        try:
+            pm.connectAttr(parent.scale, new_transform.inverseScale)
+        except Exception as e:
+            LOGGER.warning(str(e))
+    return new_transform

@@ -1,3 +1,8 @@
+from typing import List, Union
+
+from pymel.core import Attribute
+from pymel.core.nodetypes import Joint, Transform
+
 from smks_core.logging import LOGGER, Indent
 
 from smks_core.maya.attributes.connections import (get_input_connections,
@@ -5,62 +10,62 @@ from smks_core.maya.attributes.connections import (get_input_connections,
 from smks_core.maya.attributes.connect import connect_attributes
 from smks_core.maya.attributes.duplicate import duplicate_attribute
 
-from smks_core.maya.pymel.get import get_pymel_attribute
+from smks_core.maya.pymel.virtual_instances.get import get_pymel_attribute
 
 from smks_core.maya.rigging.create.rig_elements import create_add_double_linear
-from smks_core.maya.xforms.pymel import PM_TRANSFORM_TYPES
-
+from smks_core.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES
 
 REPORT_ATTRIBUTE_IGNORE_TYPES = ('TdataCompound',)
 
 
-def add_proxy_attribute(original_item, proxy_item, attribute_name, prefix='',
-                        force=True, lock=False, input=False, output=True,
-                        add=False, indent=0):
+def add_proxy_attribute(original_item: List[Union[Transform,Joint]],
+                        proxy_item: List[Union[Transform,Joint]],
+                        attribute_name: str,
+                        prefix: str=None,
+                        force: bool=True,
+                        lock: bool=False,
+                        input: bool=False,
+                        output: bool=True,
+                        add: bool=False,
+                        indent: int=0) -> Attribute:
     """
-    Add Proxy attribute named attribute_name from source_item into
-    destination_item
-    :param original_item: item carrying an attribute named attribute_name
-    :type original_item: pm.nt.Transform, pm.nt.Joint
-    :param proxy_item: item on which new proxy attribute should be added
-    :type proxy_item: pm.nt.Transform, pm.nt.Joint
-    :param attribute_name: name of the attribute to make a proxy for
-    :type attribute_name: str
-    :param prefix: text added before the proxy attribute name (to avoid
-    attribute name clashes)
-    :type prefix: str
-    :param force: Forces the connection. If the destination is already
-    connected, the old connection is broken and the new one made.
-    :type force: bool
-    :param lock: If the argument is true, the destination attribute is locked
-    after making the connection. If the argument is false, the connection is
-    unlocked before making the connection.
-    :type lock: bool
-    :param input: Connects all original_item's incoming connections into the
-    proxy instead and then outputs it back from proxy to original
-    :type input: bool
-    :param output: Connects all original_item's outgoing connections into the
-    proxy first and then outputs it back into the original connection
-    destinations
-    :type output: bool
-    :param add: If the argument is True, an addDoubleLinear node will be
-    created and connected before input/output connection (depending on the
-    input/output arguments states)
-    :type add: bool
-    :param indent: logging indentation depth
-    :type indent: int
-    :return: New proxy attribute
-    :rtype: pm.Attribute
+    Add a Proxy attribute named attribute_name from source_item into
+    destination_item.
+    Args:
+        original_item: item carrying an attribute named attribute_name
+        proxy_item: item on which new proxy attribute should be added
+        attribute_name: name of the attribute to make a proxy for
+        prefix: text added before the proxy attribute name (to
+        avoid attribute name clashes).
+        force: Forces the connection. If the destination is already
+        connected, the old connection is broken and the new one made.
+        lock: If the argument is true, the destination attribute is locked
+        after making the connection. If the argument is false, the connection
+        is unlocked before making the connection.
+        input: Connects all original_item's incoming connections into the
+        proxy instead and then outputs it back from proxy to original.
+        output: Connects all original_item's outgoing connections into the
+        proxy first and then outputs it back into the original connection
+        destinations.
+        add: If the argument is True, an addDoubleLinear node will be
+        created and connected before input/output connection (depending on the
+        input/output arguments states).
+        indent: logging indentation depth.
+
+    Returns:
+        New proxy attribute
     """
     if not isinstance(original_item, PM_TRANSFORM_TYPES):
-        raise TypeError(f'Expected a source_item of type {PM_TRANSFORM_TYPES}, '
-                        f'got {type(original_item)}')
+        raise TypeError(f'Expected a source_item of type '
+                        f'{PM_TRANSFORM_TYPES}, got {type(original_item)}.')
     if not isinstance(proxy_item, PM_TRANSFORM_TYPES):
         raise TypeError(f'Expected a destination_item of type '
                         f'{PM_TRANSFORM_TYPES}, got {type(proxy_item)}')
     if not isinstance(attribute_name, str):
         raise TypeError(f'Expected an attribute_name of type {str}, '
                         f'got {type(attribute_name)}')
+    if prefix is None:
+        prefix = ''
 
     ind = Indent(indent)
     LOGGER.debug(f'{ind.nt(1)}- {attribute_name}')
@@ -84,13 +89,12 @@ def add_proxy_attribute(original_item, proxy_item, attribute_name, prefix='',
         LOGGER.info('input mode')
         # get input_connections
         input_connections = get_input_connections(original_attribute)
-        LOGGER.info(
-            'Found {} input_connections from original_attribute {}'.format(
-                len(input_connections), original_attribute))
+        LOGGER.info(f'Found {len(input_connections)} input_connections from '
+                    f'original_attribute {original_attribute}')
         if len(input_connections) > 1:
-            raise IndexError(f'Expected a single input connection for attribute'
-                             f' {original_attribute}, got '
-                             f'{len(input_connections)}')
+            raise IndexError(f'Expected a single input connection for '
+                             f'attribute {original_attribute}, got '
+                             f'{len(input_connections)}.')
         input_connection = input_connections[0]
 
         if add:

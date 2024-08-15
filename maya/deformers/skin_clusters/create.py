@@ -13,8 +13,8 @@ from smks_core.exceptions import (MissingInfluencesError,
 
 from smks_core.logging import LOGGER
 
-from smks_core.maya.pymel.get import get_pymel_item
-from smks_core.maya.shapes import get_pymel_deformable
+from smks_core.maya.pymel.virtual_instances.get import get_pymel_item
+from smks_core.maya.nodes.shapes.get.pymel import get_pymel_deformable
 
 
 def _can_be_deformed(item) -> bool:

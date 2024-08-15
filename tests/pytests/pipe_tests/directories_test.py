@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 
 from smks_core.pipe.directories import get_asset_structure_directory
 from smks_core.pipe.config import DataType
@@ -34,8 +35,8 @@ def test_get_item_skin_file_path_from_root(asset_data_directory):
                                                     TASK_NAME, DATA_TYPE)
     item_skin_file_path = get_item_skin_file_path_from_root(
         typed_data_directory, ITEM, ext=EXT)
-    expected = os.path.join(asset_data_directory, TASK_NAME, DATA_TYPE, ITEM,
-                            file_name)
+    expected = Path(asset_data_directory, TASK_NAME, DATA_TYPE, ITEM,
+                    file_name)
     assert item_skin_file_path == expected, (f'Expected {expected}, got: '
                                               f'{item_skin_file_path}.')
 

@@ -10,11 +10,11 @@ from smks_core.maya.attributes.connections import (is_connectable_attribute,
                                                    disconnect_attr, )
 from smks_core.maya.decorators import undoable
 
-from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
 
 from smks_core.maya.rigging.connections import connect_attribute
 
-from smks_core.maya.shapes import get_shape
+from smks_core.maya.nodes.shapes.get.pymel import get_shape
 
 from smks_core.python.lists import (get_alt_items,
                                     get_mismatching_items,

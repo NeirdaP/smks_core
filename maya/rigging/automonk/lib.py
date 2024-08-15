@@ -1,4 +1,4 @@
-from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
+from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
 
 # Attributes
 # String Attribute that hold snap target used during Switch Kinematics process

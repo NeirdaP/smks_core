@@ -2,13 +2,12 @@ from pymel import core as pm
 from pymel.core.nodetypes import Transform, SkinCluster
 
 from smks_core.exceptions import MultipleSkinClustersError
-from smks_core.logging import LOGGER, Indent, get_
+from smks_core.logging import LOGGER
 from smks_core.maya.enums import MayaArgs
 from smks_core.maya.deformers.skin_clusters.config import (MirrorTuple)
-from smks_core.maya.deformers.skin_clusters.enums import (CopySkinWeightsArg,
-                                                          SkinClusterArg)
-from smks_core.maya.pymel.get import get_pymel_item
-from smks_core.maya.shapes import PM_DEFORMABLE_TYPES
+from smks_core.maya.deformers.skin_clusters.enums import (SkinClusterArg)
+from smks_core.maya.nodes.shapes.constants import PM_DEFORMABLE_TYPES
+from smks_core.maya.pymel.virtual_instances.get import get_pymel_item
 
 from smks_core.python.time import measure_elapsed_time
 

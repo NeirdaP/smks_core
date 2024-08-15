@@ -1,7 +1,7 @@
 import pymel.core as pm
 
-from smks_core.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.maya.nodes import NodeType
+from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
+from smks_core.maya.nodes.enums import MayaNodeType
 
 
 def get_stretch_ratio_attr(input_attr, base_name, global_scale_attr=None,
@@ -52,9 +52,9 @@ def add_mass_conservation(stretch_ratio_attr, core_name, side,
     :rtype:
     """
     name = naming_convention.get_name(core_name=core_name, side=side,
-                                      item_type=NodeType.MULTIPLY_DIVIDE,
+                                      item_type=MayaNodeType.MULTIPLY_DIVIDE,
                                       extra_part='inv_sqrt')
-    inv_sqrt_md = pm.createNode(NodeType.MULTIPLY_DIVIDE,
+    inv_sqrt_md = pm.createNode(MayaNodeType.MULTIPLY_DIVIDE,
                                 name=name)
     inv_sqrt_md.operation.set(3)
     inv_sqrt_md.input2X.set(-0.5)

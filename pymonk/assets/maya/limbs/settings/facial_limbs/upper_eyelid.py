@@ -1,0 +1,10 @@
+from smks_core.pymonk.assets.maya.limbs.settings import SideLimbSettings
+
+
+class UpperEyelid(SideLimbSettings):
+    def __init__(self):
+        super().__init__()
+        self.graph_offset = [4, -13]
+        self.shape_preset = 'HalfMoon'
+        self.segments = 1
+        self.shape_direction = (0, 1, 0)

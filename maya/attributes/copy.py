@@ -1,7 +1,7 @@
 from pymel import core as pm
 
 from smks_core.logging import LOGGER
-from smks_core.maya.attributes.attribute_types import MULTI_ATTRIBUTE_TYPES
+from smks_core.maya.attributes.constants import MULTI_ATTRIBUTE_TYPES
 from smks_core.maya.attributes.get import get_item_attrs
 from smks_core.python.lists import compare_attribute_lists
 

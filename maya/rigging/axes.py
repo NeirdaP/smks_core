@@ -1,4 +1,4 @@
-from smks_core.maya.xforms.pymel import get_facing_ratios
+from smks_core.maya.nodes.xforms.pymel import get_facing_ratios
 
 
 def get_closest_axis(item, ignore_axis=(0, 0, 0), target_world_axis=(0, 0, 1)):

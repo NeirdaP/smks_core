@@ -4,9 +4,8 @@ import getpass
 
 def get_current_user():
     """
-    Return the current user using getpass.getuser().
-    :return: current user
-    :rtype: str
+    Returns:
+        current user using getpass.getuser().
     """
     current_user = getpass.getuser()
     assert current_user, f'Expected current user name, got: {current_user}.'

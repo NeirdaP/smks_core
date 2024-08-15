@@ -2,20 +2,21 @@ from enum import Enum
 
 from maya import cmds
 
-from smks_core.maya.rigging.create.abstract import dag_node
-from .constants import (DEFAULT_AIM_AXIS, DEFAULT_TRANSFORM_TYPE,
-                        DEFAULT_CONTROLLER)
-from ..xforms.cmds import get_item_position
-from ..xforms.constants import IDENTITY
-from ..xforms.pymel import get_pivots_center
-from ...logging import LOGGER
+from smks_core.logging import LOGGER
+from smks_core.maya.nodes.create.dag import dag_node
+from smks_core.maya.nodes.xforms.cmds import get_item_position
+from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
+from smks_core.maya.nodes.xforms.pymel import get_pivots_center
+from smks_core.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE,
+                                              DEFAULT_CONTROLLER,
+                                              DEFAULT_AIM_AXIS)
 
-DEFAULT_MATRICES = [list(IDENTITY), ]
+DEFAULT_MATRICES = [list(MAYA_IDENTITY), ]
 
 
-def get_matrix_from_position(position, base_matrix=tuple(IDENTITY)):
-    assert len(position) == 3, f'Expected a 3 dimensional vector position, ' \
-                               f'got: {position} of type: {type(position)}.'
+def get_matrix_from_position(position, base_matrix=tuple(MAYA_IDENTITY)):
+    assert len(position) == 3, (f'Expected a 3 dimensional vector position, '
+                                f'got: {position} of type: {type(position)}.')
     matrix = list(base_matrix)
     matrix[12:15] = position
     length = len(matrix)

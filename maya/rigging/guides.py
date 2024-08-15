@@ -3,15 +3,14 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE
 
 from smks_core.maya.attributes.add import add_attr
-from smks_core.maya.rigging.create.rig_elements import (create_guide as
-                                                        _create_guide)
-from smks_core.maya.xforms.pymel import get_chain_length
-from smks_core.maya.xforms.cmds import TRANSFORM_TYPES
+from ..create.guide import create_guide as _create_guide
+from smks_core.maya.nodes.xforms.pymel import get_chain_length
+from smks_core.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 from smks_core.maya.shaders import assign_lambert
 from smks_core.maya.decorators import undoable
 from ..constraints.tools.cmds import remove_constraints
-from .create.shape import create_shape
 from ..display import set_color
+from ..nodes.create.dag import create_shape
 
 
 def create_guide(name, increment, segments, size=1.0):

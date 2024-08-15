@@ -1,0 +1,127 @@
+from typing import Tuple, TypeVar, Type, List, Optional
+
+import pymel.core as pm
+from maya import cmds
+
+from smks_core.logging import LOGGER
+from smks_core.pymonk.assets.maya.limbs.maya_limb import (
+    MayaLimb)
+from smks_core.pymonk.assets.maya.limbs.model.constants import ID_TYPE
+from smks_core.pymonk.assets.maya.limbs.model.maya_limb_model import (
+    MayaLimbModel)
+from smks_core.pymonk.assets.maya.limbs.model.tools import is_limb_model
+from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
+
+
+# Define a type variable that is bound to MayaLimbProperties or any subclass
+MAYA_LIMB = TypeVar('MAYA_LIMB', bound='_MayaLimbHierarchyManager')
+
+
+class _MayaLimbHierarchyManager(MayaLimb):
+    """
+    Class that controls a Maya PymelLimb's hierarchy (considered a model)
+    """
+    def __init__(self):
+        super().__init__()
+        self._model = None
+        self._LIMB_TYPE: Type[MAYA_LIMB] = self.__class__
+
+    def _init_from_model(self):
+        pass
+
+    @property
+    def model(self):
+        return self._model
+
+    @model.setter
+    def model(self, model: MayaLimbModel):
+        self._model = model
+        self._init_from_model()
+
+    def get_parent_model(self) -> Optional[MayaLimbModel]:
+        model = self.model
+        _type = self._LIMB_MODEL_TYPE
+
+        if not isinstance(model, _type):
+            raise TypeError(f'Expected a model of type: {_type}, got: {model} '
+                            f'of type: {type(model)}.')
+
+        parent_relatives = cmds.listRelatives(str(model), type='transform',
+                                              p=True)
+        if parent_relatives:
+            parent_models = [parent for parent in parent_relatives if
+                             is_limb_model(parent)]
+            if len(parent_models) == 1:
+                return parent_models[0]
+            elif len(parent_models) > 1:
+                raise IndexError(f'Expected only one parent model for '
+                                 f'{model}, got {parent_models}.')
+
+        # Return None explicitly if no valid parent models are found
+        return None
+
+    def _recursively_get_root_limb(self, limb) -> MAYA_LIMB:
+        """
+
+        Args:
+            limb:
+
+        Returns:
+            highest limbs of type root of the chain (Bottom-up method).
+        """
+        assert isinstance(limb, self._LIMB_TYPE), (
+            f'Expected a limb of type {self._LIMB_TYPE}, got : {type(limb)}.')
+        if limb.is_root:
+            return limb
+        return self._recursively_get_root_limb(limb.parent)
+
+    def _get_models_children(self) -> List[str]:
+        return cmds.listRelatives(str(self.model), type=ID_TYPE,
+                                  children=True) or []
+
+    def recursive_get_sum(self):
+        """
+        Recursive function that loops onto itself to ask every limbs and all
+        of their children to return the sum of all nested children.
+        """
+        children = self.children
+        sum_children = 0
+        if children:
+            # Change the recursive calls to get the sum of all children
+            sum_children = sum(len(child._get_models_children())
+                               for child in children)
+            assert isinstance(sum_children, int)
+            LOGGER.info(f'sum_children: {sum_children}')
+        return sum_children + 1
+
+    @property
+    def parent(self) -> Optional[MAYA_LIMB]:
+        parent_model = self.get_parent_model()
+        if parent_model is None:
+            return
+        parent_limb = self._LIMB_TYPE(parent_model)
+        LOGGER.info(f'parent_limb: {parent_limb}')
+        return parent_limb
+
+    @property
+    def type(self) -> Optional[str]:
+        if self.model is None:
+            return None
+        return self.model.otherType.get()
+
+    @property
+    def is_root(self) -> bool:
+        return all([self.parent is None, self.type == PymonkEnum.ROOT])
+
+    @property
+    def root(self) -> MAYA_LIMB:
+        """
+        Returns:
+            root maya limbs
+        """
+        return self._recursively_get_root_limb(self)
+
+    @property
+    def children(self) -> Tuple[MAYA_LIMB, ...]:
+        children = self._get_models_children()
+        return tuple(self._LIMB_TYPE(model_child) for model_child in children)

@@ -5,15 +5,14 @@ from ._fixtures import asset, root_limb_model, root_limb
 
 def test_asset(maya_scene, asset):
     # asset = _get_test_asset()
-    from smks_core.pymonk.assets.maya_asset import MayaAsset
+    from smks_core.pymonk.assets.maya.maya_asset import MayaAsset
     assert isinstance(asset, MayaAsset), (
         f'Expected an asset of type MayaAsset, got: {asset} of type: '
         f'{type(asset)}.')
 
 
 def test_asset_model(maya_scene, asset):
-    from smks_core.pymonk.limbs.maya_limbs.model.maya_limb_model import \
-        MayaLimbModel
+    from smks_core.pymonk.assets.maya.limbs.model.maya_limb_model import MayaLimbModel
     # asset = _get_test_asset()
     model = asset.model
     assert isinstance(model, MayaLimbModel), (
@@ -28,8 +27,7 @@ def test_root_limb_model_name(maya_scene, root_limb_model):
 
 
 def test_root_limb_model_type(maya_scene, root_limb):
-    from smks_core.pymonk.limbs.maya_limbs.model.maya_limb_model \
-        import MayaLimbModel
+    from smks_core.pymonk.assets.maya.limbs.model.maya_limb_model import MayaLimbModel
     model = root_limb.model
     assert isinstance(model, MayaLimbModel), f'Expected a root_limb with a ' \
                                              f'model of type MayaLimbModel, ' \
@@ -38,11 +36,12 @@ def test_root_limb_model_type(maya_scene, root_limb):
 
 
 def test_asset_root_property(maya_scene, asset):
-    from smks_core.pymonk.limbs.maya_limbs.maya_limb import MayaLimb
+    from smks_core.pymonk.assets.maya.limbs.extended_maya_limb import (
+        ExtendedMayaLimb)
     root = asset.root
-    assert isinstance(root, MayaLimb), (
-        f'Expected that asset.root returns a root of type MayaLimb {MayaLimb}, '
-        f'got: {root} (type: {type(root)}).')
+    assert isinstance(root, ExtendedMayaLimb), (
+        f'Expected that asset.root returns a root of type MayaLimb '
+        f'{ExtendedMayaLimb}, got: {root} (type: {type(root)}).')
 
 
 def test_naming_convention_property(maya_scene, asset):
