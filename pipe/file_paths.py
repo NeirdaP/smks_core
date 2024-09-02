@@ -240,14 +240,28 @@ def rebuild_file_name(parts_list: List[Union[str, int]]) -> str:
     return ''.join(str(part) for part in parts_list)
 
 
-def increment_file_name(file_name: str, digit_only: bool=True) -> str:
-    name_parts = split_digit_sequences(file_name)
-    digit_indices = get_digit_indices(name_parts)
+def get_version_from_name_parts_and_digit_sequence(name_parts, digit_indices):
+    LOGGER.info(f'name_parts: {name_parts}')
+    LOGGER.info(f'digit_indices: {digit_indices}')
     digit_sequences = [name_parts[i] for i in digit_indices]
     amount = len(digit_sequences)
     assert amount == 1, ('Expected only one digit sequence in the file name, '
                          f'got {amount}: {digit_sequences}.')
-    version = digit_sequences[0]
+    print('LOL')
+    LOGGER.info(f'digit_sequences: {digit_sequences}')
+    if not digit_sequences:
+        return 0
+    else:
+        return digit_sequences[0]
+
+
+def increment_file_name(file_name: str, digit_only: bool=True) -> str:
+    name_parts = split_digit_sequences(file_name)
+    digit_indices = get_digit_indices(name_parts)
+    LOGGER.info(f'digit_indices: {digit_indices}')
+    version = get_version_from_name_parts_and_digit_sequence(name_parts,
+                                                             digit_indices)
+    LOGGER.info(f'version: {version}')
     incremented_version = get_incremented_version(version)
     if digit_only:
         return incremented_version
@@ -360,15 +374,26 @@ def get_latest_file_path_from_directory(directory_path: str, ext: str) -> Path:
     return latest_file_path
 
 
+def get_version_from_file_name(file_name: str) -> int:
+    digit_sequences = get_digit_sequences_from_string(file_name)
+    if len(digit_sequences) > 2:
+        raise ValueError(f'Expected only one digit sequence in file name, '
+                         f'got: {digit_sequences}')
+    LOGGER.info(f'digit_sequences: {digit_sequences}')
+    if not digit_sequences:
+        LOGGER.warning(f'No digit sequence could be identified from: '
+                       f'{file_name}, returning version 0.')
+        return 0
+    else:
+        return int(digit_sequences[0])
+
+
 def get_sorted_digit_versions(sorted_file_names: list) -> list:
     sorted_versions = []
     for file_name in sorted_file_names:
-        digit_sequences = get_digit_sequences_from_string(file_name)
-        if len(digit_sequences) > 2:
-            raise ValueError(f'Expected only one digit sequence in file name, '
-                             f'got: {digit_sequences}')
-        version = digit_sequences[0]
-        sorted_versions.append(int(version))
+        version = get_version_from_file_name(file_name)
+        LOGGER.info(f'version: {version}')
+        sorted_versions.append(version)
     return sorted_versions
 
 
