@@ -1,8 +1,12 @@
 from abc import abstractmethod
 
 import pymel.core as pm
+from maya import cmds
+from pymel.core import Attribute
+from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER
+from smks_core.maya.axes import AXES, AXES_VEC
 from smks_core.maya.rigging.enums import RigModes
 from smks_core.maya.rigging.reset_attributes import store_reset_attr_data
 from smks_core.maya.nodes.enums import MayaNodeType
@@ -17,7 +21,7 @@ from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
 
 from smks_core.maya.nodes.xforms.pymel import (create_base_joint,
                                                create_fk_joint,
-                                               create_ik_joint)
+                                               create_ik_joint, set_limits)
 from smks_core.maya.rigging.curve_tools import copy_curve_shape
 from smks_core.maya.rigging.display import (set_auto_color, MAYA_RGB_COLORS,
                                             AnimTypes)
@@ -973,9 +977,30 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             blend.blender.set(blender)
         return blend.output
 
+    def _limit_non_twist_rotations(self):
+        """
+        Set given parent's bend_extreme_anim_nulls rotation limits, except for
+        the aim_axis.
+        """
+        settings = []
+        for axis in AXES_VEC:
+            LOGGER.info(f'self.abs_aim_vector: {self.abs_aim_vector}')
+            LOGGER.info(f'axis: {axis}')
+            LOGGER.info(f'self.abs_aim_vector == axis: '
+                        f'{self.abs_aim_vector == axis}')
+            if tuple(self.abs_aim_vector) == tuple(axis):
+                # do not limit the aim_axis rotation to allow twist
+                value = ()
+            else:
+                value = (0, 0)
+            settings.append(value)
+        LOGGER.info(f'twist limit settings: {settings}')
+        set_limits(self.parent.bend_extreme_anim_nulls[-1], 'r', settings)
+
     def _constrain_parent_last_bend_extreme_anim_null(self):
         """
         Constrain last bend extreme anim null with first hand skin joint.
+        Mostly to perform twist rotation.
         """
         # pm.connectAttr(self.skin_joints[0].ry,
         #                self.parent.bend_extreme_anim_nulls[-1].ry)
@@ -1023,22 +1048,48 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         pm.connectAttr(end_transform.worldMatrix[0], distance_node.inMatrix2)
         return distance_node.distance
 
-    def _get_stretch_ratio_attr(self, length_attr, default_length_attr,
-                                extra_part=''):
+    def _get_quotient_attr(self, dividend: str, divisor: str,
+                           extra_part: str=None) -> str:
+        """
+        Create a multiplyDivide node to divide dividend by divisor and
+        return quotient attribute.
+        Args:
+            dividend: numeric attribute name
+            divisor: numeric attribute name
+            extra_part: optional name part
+
+        Returns:
+            Quotient attribute name
+
+
+        """
+        md = self._create_node(MayaNodeType.MULTIPLY_DIVIDE,
+                               extra_part=extra_part)
+        cmds.setAttr(f'{md}.operation', 2)  # set to divide mode
+        cmds.connectAttr(dividend, f'{md}.input1X')
+        cmds.connectAttr(divisor, f'{md}.input2X')
+        return f'{md}.outputX'
+
+    def _get_stretch_ratio_attr(self, length_attr: Attribute,
+                                default_length_attr: Attribute,
+                                extra_part: str=None) -> Attribute:
         """
         Creates nodes to divide given length_attr's value, by given
         total_length value and return the resulting value attribute.
-        :param length_attr: length attribute (e.g.: shoulder to elbow,
-        elbow to wrist, hip to knee, etc...)
-        :type length_attr: pm.Attribute
-        :param default_length_attr: default length when not squashed or
-        stretched.
-        :type default_length_attr: pm.Attribute
-        :return: new stretch_ratio attribute
-        :rtype: pm.Attribute
-        """
+        Args:
+            length_attr: length attribute (e.g.: shoulder to elbow, elbow to
+            wrist, hip to knee, etc...)
+            default_length_attr: default length when not squashed or stretched.
+            extra_part:
 
-        md = self._create_node(MayaNodeType.MULTIPLY_DIVIDE, extra_part=extra_part)
+        Returns:
+            new stretch_ratio attribute
+        """
+        if extra_part is None:
+            extra_part = ''
+
+        md = self._create_node(MayaNodeType.MULTIPLY_DIVIDE,
+                               extra_part=extra_part)
         md.operation.set(2)  # set to divide mode
         pm.connectAttr(length_attr, md.input1X)
         pm.connectAttr(default_length_attr, md.input2X)

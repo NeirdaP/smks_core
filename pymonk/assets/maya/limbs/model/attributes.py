@@ -1,6 +1,7 @@
 # from enum import Enum
-from smks_core.pymonk.assets.maya.limbs.model.attribute_types import (BoolAttr, ShortAttr, Double3Attr, DoubleAttr, Short3Attr, MultiAttr,
-                                                                      StringAttr, Short2Attr, EnumAttr, )
+from smks_core.pymonk.assets.maya.limbs.model.attribute_types import (
+    BoolAttr, ShortAttr, Double3Attr, DoubleAttr, Short3Attr, MultiAttr,
+    StringAttr, Short2Attr, EnumAttr, )
 
 
 class AttributesEnum:
@@ -15,13 +16,17 @@ class AttributesEnum:
     FK_PARENT_SWITCH = BoolAttr('fk_parent_switch')
     IK_PARENT_SWITCH = BoolAttr('ik_parent_switch')
     OFFSET_VISIBILITY = BoolAttr('offset_visibility', keyable=True)
-    GEOMETRY_VISIBILITY = EnumAttr('geometry_visibility', keyable=True)
-    ADD_RIBBON = BoolAttr('add_ribbon', tooltip='Add Forward Kinematics to the '
-                                                'Limb during build.')
+    GEOMETRY_VISIBILITY = BoolAttr('geometry_visibility', dv=True,
+                                   keyable=True)
+    GEOMETRY_VISIBILITY_ENUM = EnumAttr('geometry_visibility',
+                                        keyable=True)
+    ADD_RIBBON = BoolAttr('add_ribbon',
+                          tooltip='Add Forward Kinematics to the Limb during '
+                                  'build.')
 
-    ADD_IK_SPLINE = BoolAttr('add_ik_spline', tooltip='Add an IkSpline Bend '
-                                                      'System to the Limb '
-                                                      'during build.')
+    ADD_IK_SPLINE = BoolAttr('add_ik_spline',
+                             tooltip='Add an IkSpline Bend System to the Limb '
+                                     'during build.')
     ADD_MID_ANIMS = BoolAttr('add_mid_anims',
                              tooltip='Whether or not the Ribbon should have '
                                      'extra middle controllers in between main '

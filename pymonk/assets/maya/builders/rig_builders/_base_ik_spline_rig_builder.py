@@ -2,27 +2,28 @@ import pymel.core as pm
 from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.logging import LOGGER
-from smks_core.maya.nodes.xforms.cmds import update_matrix_position
-from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
-from smks_core.maya.nodes.xforms.pymel import get_distance_between_items
-from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.maya.axes import AXES
 from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
+from smks_core.maya.nodes.xforms.cmds import update_matrix_position
+from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
+from smks_core.maya.nodes.xforms.pymel import get_distance_between_items
+from smks_core.maya.rigging.script_curve import get_curve_dict_from_transforms
 
+from smks_core.pymonk.assets.maya.builders.rig_builders.\
+    _abstract_nurbs_rig_builder import _AbstractNurbsRigBuilder
+from smks_core.pymonk.assets.maya.builders.rig_builders.skin_proxy_builder\
+    import SkinProxyBuilder
 from smks_core.pymonk.assets.maya.limbs.model.attribute_types import (
     DoubleAttr)
-from smks_core.maya.rigging.script_curve import get_curve_dict_from_transforms
-from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
-
-from smks_core.pymonk.assets.maya.builders.rig_builders._abstract_nurbs_rig_builder import(
-    _AbstractNurbsRigBuilder)
-from smks_core.pymonk.exceptions import ExistingTipJointError
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_properties import item_limb_property
 from smks_core.pymonk.assets.maya.limbs.model.attributes import (
     AttributesEnum as Ae)
-from smks_core.pymonk.assets.maya.builders.rig_builders.skin_proxy_builder import (
-    SkinProxyBuilder)
+from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_properties import (
+    item_limb_property)
+from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
+
+from smks_core.pymonk.exceptions import ExistingTipJointError
 from smks_core.python.math_tools import float_range
 
 SYSTEM_NODES = Ae.SYSTEM_NODES
@@ -30,7 +31,8 @@ SYSTEM_NODES = Ae.SYSTEM_NODES
 
 class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
     """
-    Base Ik Spline Rig builder that creates and Ik Spline Chain from skin_joints.
+    Base Ik Spline Rig builder that creates and Ik Spline Chain from
+    skin_joints.
     """
     @staticmethod
     def _check_joints_amount(extended_skin_joints):
@@ -377,18 +379,16 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         pm.parentConstraint(self.parent.skin_joints[-1],
                             first_leader_anim_null, mo=True)
 
-
     def _create_bend_anims_system_from_bend_joints(self, leader_skin_joints,
                                                    start_couple, end_couple,
                                                    blend_anim=None):
-        assert pm.objExists(self.anim_grp), f'Expected anim_grp, got: ' \
-                                            f'{self.anim_grp}.'
+        assert pm.objExists(self.anim_grp), (f'Expected anim_grp, got: '
+                                             f'{self.anim_grp}.')
 
         start_joint, start_blend_joint = start_couple
         end_joint, end_blend_joint = end_couple
-        distance_attr = self._get_distance_between_items_attr(start_joint,
-                                                              end_joint,
-                                                              extra_part='length')
+        distance_attr = self._get_distance_between_items_attr(
+                start_joint, end_joint, extra_part='length')
         model_attribute = DoubleAttr(f'straight_length', keyable=True)
         self.straight_length_attr = self._add_model_attribute(
             self.bend_system_grp, model_attribute)
@@ -400,9 +400,10 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         parent = self._get_best_bend_anim_grp_parent()
         sub_anim_grp = self._create_group(f'{label}_anim', parent=parent)
 
-        kwargs = {'matrix' :pm.xform(start_joint, q=True, ws=True, matrix=True)}
-        anim_null = self._create_null(name=f'{label}_anim', parent=sub_anim_grp,
-                                      **kwargs)
+        kwargs = {'matrix' :pm.xform(start_joint, q=True, ws=True,
+                                     matrix=True)}
+        anim_null = self._create_null(name=f'{label}_anim',
+                                      parent=sub_anim_grp, **kwargs)
 
         pm.parentConstraint(start_joint, anim_null)
 
@@ -594,10 +595,9 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         cvs_positions = curve.getCVs(space='world')
 
         if ref_joint:
-            assert isinstance(ref_joint, pm.nt.Joint), f'Expected a joint of ' \
-                                                       f'type pm.nt.Joint, ' \
-                                                       f'got: {ref_joint} of ' \
-                                                       f'type {type(ref_joint)}'
+            assert isinstance(ref_joint, pm.nt.Joint), (
+                f'Expected a joint of type pm.nt.Joint, got: {ref_joint} of '
+                f'type {type(ref_joint)}')
             origin_matrix = pm.xform(ref_joint, q=True, ws=True, matrix=True)
         else:
             origin_matrix = MAYA_IDENTITY

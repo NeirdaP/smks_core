@@ -22,7 +22,7 @@ HAS_MIN_VALUE = 'hasMinValue'
 MIN_VALUE ='minValue'
 HAS_MAX_VALUE ='hasMaxValue'
 MAX_VALUE ='maxValue'
-DV = 'dv''dv'
+DV = 'dv'
 PARENT = 'parent'
 
 

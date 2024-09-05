@@ -416,27 +416,24 @@ class AbstractBuilder(MayaLimbModelManager):
                      transform_type: str=DEFAULT_TRANSFORM_TYPE,
                      shape_direction: tuple=None,
                      pymonk_type: ModelAttribute=Ae.FK_ANIMS,
-                     **kwargs):
+                     **kwargs) -> Transform:
         """
         Create a locator named after label and side
-        :param name: extra string to be added to the name after side and
-        limb_name
-        :type name: str
-        :param shape_direction:
-        :type shape_direction: tuple, list
-        :param shape_preset: name of the shape preset ('Circle', 'Cube',
-        etc...)
-        :type shape_preset: str
-        :param line_width: thickness of the nurbs lines
-        :type line_width: float
-        :param parent: optional transform parent (optional)
-        :type parent: pm.nt.Transform
-        :param matrix: optional transform matrix
-        :type matrix: tuple, list
-        :param pymonk_type: optional pymonk item type. Default is fk_anims
-        :type pymonk_type: str
-        :return: transform node
-        :rtype: pm.nt.Transform
+        Args:
+            name: extra string to be added to the name after side and limb_name
+            shape_preset: name of the shape preset ('Circle', 'Cube', etc...)
+            scale:
+            line_width: thickness of the nurbs lines
+            parent: optional transform parent (optional)
+            parent_controller:
+            matrix: optional transform matrix
+            transform_type:
+            shape_direction:
+            pymonk_type: optional pymonk item type. Default is fk_anims
+            **kwargs:
+
+        Returns:
+            transform node
         """
         self.naming_args.update(kwargs)
         if shape_direction is None:
@@ -462,8 +459,9 @@ class AbstractBuilder(MayaLimbModelManager):
                 pm.listConnections(controller, type='controller'))
             for controller_tag in controller_tags:
                 self.connect_multi_element(controller_tag, Ae.SYSTEM_NODES)
-        controller.rotateOrder.set(k=False, cb=True, lock=False)
-        controller.visibility.set(lock=True)
+        kwargs = {'k': False, 'cb': True, 'lock': False}
+        controller.rotateOrder.set(**kwargs)
+        controller.visibility.set(**kwargs)
         return controller
 
     def _create_sys_controller(

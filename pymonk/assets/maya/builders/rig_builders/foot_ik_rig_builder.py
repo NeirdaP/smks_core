@@ -77,7 +77,10 @@ class FootIkRigBuilder(IkRigBuilder):
         self._create_foot_ik_anim()
         self._create_reverse_ik_tip_anim()
         self._blend_joint_chains()
+
         self._constrain_parent_last_bend_extreme_anim_null()
+        self._limit_non_twist_rotations() # allow twist but no other rotation
+
         self._parent_followers_ik_handles()
         self._create_children_anims_anchor()
 

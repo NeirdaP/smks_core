@@ -112,7 +112,7 @@ class _AbstractRigBuilder(AbstractBuilder):
         return self._get_best_skin_joint_parent()
 
     def _set_anim_display_mode(self):
-        visible = (self.global_anim_grp, self.global_msh_grp)
+        visible = (self.global_anim_grp, )
         for grp in visible:
             grp.v.set(True)
         hidden = (self.global_system_grp, )

@@ -159,7 +159,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
         if self.guides_grp:
             self.guides_grp.v.set(True)
 
-        hidden = [grp for grp in (self.global_anim_grp, self.global_msh_grp,
+        hidden = [grp for grp in (self.global_anim_grp,
                                   self.global_system_grp) if grp]
         for grp in hidden:
             grp.v.set(False)

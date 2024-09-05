@@ -892,6 +892,7 @@ class IkRigBuilder(_BaseRigBuilder):
                 assert pm.objExists(ik_anim), (f'Expecting an existing '
                                                f'ik_anim, got: {ik_anim}.')
                 try:
+                    LOGGER.info(f'pymel_limb_attr: {pymel_limb_attr}')
                     attr = duplicate_attribute(pymel_limb_attr, ik_anim)
                 except AttributeNameError as e:
                     attr = pm.PyNode(f'{ik_anim}.{attr_name}')

@@ -7,6 +7,7 @@ from smks_core.maya.rigging.attributes import add_scale_attributes
 from smks_core.maya.rigging.connections import get_xform_incoming_connection_nodes
 from smks_core.pymonk.assets.maya.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
+from smks_core.pymonk.assets.maya.limbs.model.attribute_types import BoolAttr
 from smks_core.pymonk.assets.maya.limbs.model.attributes import (
     AttributesEnum as Ae)
 from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
@@ -24,7 +25,6 @@ class RootRigBuilder(_BaseRigBuilder):
     def _create_anims(self):
         """
         Create anim controllers for every guide_joint the limbs has
-
         """
         parent = self._get_first_anim_parent()
         for i, guide_jnt in enumerate(self.guide_joints):
@@ -39,6 +39,12 @@ class RootRigBuilder(_BaseRigBuilder):
 
             # pm.parentConstraint(controller, self.skin_joints[i])
             parent = controller
+
+    def _connect_global_msh_grp_visibility(self):
+        position_anim = self.fk_anims[0]
+        geometry_visibility_attr = self._add_model_attribute(
+                position_anim, Ae.GEOMETRY_VISIBILITY)
+        geometry_visibility_attr.connect(self.global_msh_grp.v)
 
     def _create_global_scale_null(self):
         self.global_scale_null = self._create_group(
@@ -121,6 +127,7 @@ class RootRigBuilder(_BaseRigBuilder):
         self._init_global_rig_groups()
         # self._create_skin_joints()
         self._create_anims()
+        self._connect_global_msh_grp_visibility()
         add_scale_attributes(self.anims[0])
         self._create_global_scale_null()
         self._set_anim_display_mode()

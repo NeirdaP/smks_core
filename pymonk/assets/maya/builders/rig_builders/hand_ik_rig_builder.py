@@ -6,7 +6,8 @@ from smks_core.pymonk.assets.maya.builders.rig_builders.ik_rig_builder import (
     IkRigBuilder)
 from smks_core.pymonk.assets.maya.limbs.model.attributes import (
     AttributesEnum as Ae)
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_properties import item_limb_property
+from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_properties import (
+    item_limb_property)
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.maya.rigging.smart_create import get_matrix_from_position
 from smks_core.maya.nodes.xforms.enums import MayaXform
@@ -83,7 +84,10 @@ class HandIkRigBuilder(IkRigBuilder):
             self._create_kinematics_joints(ik=ik)
         self._create_ik_base_anim()
         self._blend_joint_chains()
+
         self._constrain_parent_last_bend_extreme_anim_null()
+        self._limit_non_twist_rotations()  # allow twist but no other rotation
+
         self._parent_followers_ik_handles()
         self._create_children_anims_anchor()
 

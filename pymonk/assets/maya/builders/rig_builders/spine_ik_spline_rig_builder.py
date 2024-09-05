@@ -86,9 +86,18 @@ class SpineIkSplineRigBuilder(_BaseIkSplineRigBuilder):
             bend_sys_attr = self._get_tangent_sys_attr(end, blend_value=0.333)
             tangent_value_attr = self._get_tangent_value_attr(
                 self.straight_length_attr, bend_sys_attr, end)
+
+            label = self.segment_labels[end]
+            divided_tangent_value_attr_name = self._get_quotient_attr(
+                    str(tangent_value_attr), str(self.global_scale_attr),
+                    f'{label}_global_scale_divided')
+            divided_tangent_value_attr = pm.PyNode(
+                    divided_tangent_value_attr_name)
+
             LOGGER.info(f'Connecting tangent_value_attr: {tangent_value_attr}')
             LOGGER.info(f'into > {null}.t{axis}')
-            pm.connectAttr(tangent_value_attr, pm.PyNode(f'{null}.t{axis}'))
+            pm.connectAttr(divided_tangent_value_attr,
+                           pm.PyNode(f'{null}.t{axis}'))
 
     def _constraint_first_leader_anim_null(self, first_leader_anim_null):
         pm.parentConstraint(self.skin_joints[0],
