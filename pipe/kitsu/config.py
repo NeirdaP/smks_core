@@ -1,9 +1,6 @@
-from enum import Enum
-
-
 class Id:
     LOGIN = 'supaservice@supamonks.com'
-    PASSWORD = 'supamonk09,'
+    PASSWORD = '8dGYZqby!$JqWy'
 
 
 class KitsuKey:
