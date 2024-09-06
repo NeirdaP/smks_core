@@ -187,12 +187,20 @@ def plural(input_value, plural_suffix='s', singular_suffix='') -> str:
     return plural_suffix if get_length(input_value) > 1 else singular_suffix
 
 
+def get_label(input_list: list, list_name: str):
+    # tweak to avoid having several plurals
+    if list_name.endswith('s'):
+        return list_name
+    else:
+        return f'{list_name}{plural(input_list)}'
+
+
 def print_list(input_list: list, list_name: str, indent: int=0):
     """
     print a list using LOGGER.info and indents for clarity
     """
-    LOGGER.info(f'{get_(indent)}- {len(input_list)} '
-                f'{list_name}{plural(input_list)}:')
+    label = get_label(input_list, list_name)
+    LOGGER.info(f'{get_(indent)}- {len(input_list)} {label}:')
     for item in input_list:
         LOGGER.info(f'{get_(indent + 1)}- {item}')
 
