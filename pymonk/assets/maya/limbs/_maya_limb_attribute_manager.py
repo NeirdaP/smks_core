@@ -48,13 +48,14 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
         return new_attr
 
     @unlock_model
-    def add_limb_attribute(self, model_attribute):
+    def add_limb_attribute(self, model_attribute: ModelAttribute) -> Attribute:
         """
         Add a new attribute to self (PymelLimb) and set its default value.
-        :param model_attribute:
-        :type model_attribute: ModelAttribute
-        :return: newly created Pymel attribute.
-        :rtype: pm.Attribute
+        Args:
+            model_attribute: ModelAttribute
+
+        Returns:
+            Newly created Maya Pymel Attribute instance.
         """
         # self._init_limb_settings()
         limb_settings = self.limb_settings

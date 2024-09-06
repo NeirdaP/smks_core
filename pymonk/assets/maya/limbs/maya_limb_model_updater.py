@@ -6,6 +6,7 @@ from smks_core.pymonk.assets.maya.limbs.model.model_attribute import (
 
 from smks_core.pymonk.assets.maya.limbs.model.attributes import (
     AttributesEnum)
+from smks_core.python.lists import print_list
 
 
 class MayaLimbModelUpdater(ExtendedMayaLimb):
@@ -25,7 +26,7 @@ class MayaLimbModelUpdater(ExtendedMayaLimb):
         self._missing_attrs = []
         for attr in AttributesEnum.CREATION_ATTRIBUTES:
             try:
-                self._model.get_attribute(attr)
+                self.get_attribute(attr)
             except Exception as e:
                 LOGGER.warning(str(e))
                 self._missing_attrs.append(attr)
@@ -70,6 +71,8 @@ class MayaLimbModelUpdater(ExtendedMayaLimb):
                     LOGGER.info(str(e))
 
     def run(self):
+        LOGGER.info(f'self: {self}')
+        print_list(self.missing_attrs, 'missing_attr')
         for attribute_model in self.missing_attrs:
             LOGGER.info(f'Converting attr {attribute_model}...')
             assert isinstance(attribute_model, ModelAttribute)
