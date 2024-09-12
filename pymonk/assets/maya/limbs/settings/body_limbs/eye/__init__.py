@@ -1,3 +1,4 @@
+
 from smks_core.pymonk.assets.maya.limbs.model.attributes import (
     AttributesEnum)
 from smks_core.pymonk.assets.maya.limbs.settings.side_limb_settings import (
@@ -67,5 +68,6 @@ class Eye(SideLimbSettings):
             (True, 'PostRigBuilder')]
 
     def get_initializer(self):
-        from smks_core.pymonk.assets.maya.builders.limb_initializers import EyeLimbInitializer
+        from smks_core.pymonk.assets.maya.builders.limb_initializers.\
+            eye_limb_initializer import EyeLimbInitializer
         return EyeLimbInitializer
