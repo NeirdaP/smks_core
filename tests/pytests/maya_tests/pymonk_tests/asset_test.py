@@ -45,7 +45,8 @@ def test_asset_root_property(maya_scene, asset):
 
 
 def test_naming_convention_property(maya_scene, asset):
-    from smks_core.maya.naming_conventions import NamingConvention
+    from smks_core.maya.naming_conventions.naming_convention import (
+        NamingConvention)
     naming_convention = asset.naming_convention
     assert isinstance(naming_convention, NamingConvention), (
         f'Expected that asset\'s naming_convention property returns an '

@@ -1,8 +1,8 @@
 import pymel.core as pm
 
 from smks_core.maya.deformers.skin_clusters.get.pymel import get_skin_cluster
-from smks_core.maya.deformers.skin_clusters.tools import \
-    import_skin_weights_from_file
+from smks_core.maya.deformers.skin_clusters.tools import (
+    import_skin_weights_from_file)
 from .._maya_fixtures import maya_scene
 
 
