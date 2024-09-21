@@ -3,7 +3,7 @@ from pathlib import Path
 
 from maya import cmds
 from pymel import core as pm
-from pymel.core.nodetypes import Transform, SkinCluster, Mesh
+from pymel.core.nodetypes import Transform, SkinCluster, Mesh, Shape
 
 from smks_core.exceptions import (HistoryError, MissingInfluencesError,
                                   DeprecatedDeformerDataError,
@@ -55,6 +55,7 @@ from smks_core.pipe.tools import get_task_name
 from smks_core.python.file_paths import prepare_directory
 
 from smks_core.python.json_tools import write_json_file
+from smks_core.python.lists import print_list
 
 
 def _import_skin_weights_from_xml_file(item, file_path, ignore_missing=False):
@@ -73,14 +74,11 @@ def _import_skin_weights_from_xml_file(item, file_path, ignore_missing=False):
     return result
 
 
-def _get_copy_weights_kwargs(source_skin_cluster: SkinCluster,
-                             dest_skin_cluster: SkinCluster,
-                             surface_association: SurfaceAssociation,
+def _get_copy_weights_kwargs(surface_association: SurfaceAssociation,
                              influence_association: tuple,
-                             mirror: MirrorTuple,
-                             component_selection) -> dict:
+                             mirror: MirrorTuple) -> dict:
     kwargs = {
-        CopySkinWeightsArg.SOURCE_SKIN          : source_skin_cluster,
+        # CopySkinWeightsArg.SOURCE_SKIN          : source_skin_cluster,
         CopySkinWeightsArg.SURFACE_ASSOCIATION  : surface_association,
         CopySkinWeightsArg.INFLUENCE_ASSOCIATION: influence_association,
         CopySkinWeightsArg.NO_MIRROR            : True}
@@ -94,19 +92,98 @@ def _get_copy_weights_kwargs(source_skin_cluster: SkinCluster,
             raise RuntimeError(f'Expected l, r or r, l mirror tuple, got: '
                                f'{mirror}.')
         kwargs[CopySkinWeightsArg.MIRROR_MODE] = 'YZ'
-        kwargs[
-            CopySkinWeightsArg.DESTINATION_SKIN] = dest_skin_cluster
-    else:
-        if not component_selection:
-            kwargs[CopySkinWeightsArg.DESTINATION_SKIN] = dest_skin_cluster
+        # kwargs[
+        #     CopySkinWeightsArg.DESTINATION_SKIN] = dest_skin_cluster
+    # else:
+    #     if not component_selection:
+    #         kwargs[CopySkinWeightsArg.DESTINATION_SKIN] = dest_skin_cluster
     return kwargs
+
+
+def check_influences(source_skin_cluster: str, dest_skin_cluster: str):
+    """
+    TODO - Remove later
+    Args:
+        source_skin_cluster:
+        dest_skin_cluster:
+
+    Returns:
+
+    """
+    source_influences = cmds.skinCluster(source_skin_cluster, q=True, inf=True)
+    dest_influences = cmds.skinCluster(dest_skin_cluster, q=True, inf=True)
+    LOGGER.info(f'source skinCluster: {source_skin_cluster} influences:')
+    for i, inf in enumerate(source_influences):
+        LOGGER.info(f'{i}: {inf}')
+        if inf not in dest_influences:
+            LOGGER.error(f'inf: {inf} is not in {dest_skin_cluster}\'s '
+                         f'influences.')
+
+
+def check_weights_copy(source_geo: Transform,
+                       source_skin_cluster: SkinCluster,
+                       destination_geo: Transform,
+                       dest_skin_cluster: SkinCluster):
+    """
+    Assuming that source_geo and destination_geo have the exact same shape,
+    make sure that both geometries have the same skin weights for every
+    vertex from source_geo and every influence of source_skin_cluster.
+    Args:
+        source_geo:
+        source_skin_cluster:
+        destination_geo:
+        dest_skin_cluster:
+
+    Raises:
+        AssertionError: if any weight of any vertex for any influence is
+        different between source and destination geometries.
+
+    """
+    LOGGER.info('Checking if similar shapes have same weights...')
+    source_vertices = pm.ls(f'{source_geo}.vtx[*]', fl=True)
+    source_influences = pm.skinCluster(source_skin_cluster, q=True,
+                                         inf=True)
+    for index, source_vertex in enumerate(source_vertices):
+        LOGGER.info(f'{get_(1)}source_vertex: {source_vertex}')
+        dest_vertex = f'{destination_geo}.vtx[{index}]'
+        LOGGER.info(f'{get_(1)}dest_vertex: {dest_vertex}')
+        for influence in source_influences:
+            LOGGER.info(f'{get_(2)}influence: {influence}')
+            kwargs = {'transform': influence, 'q': True}
+            source_weight = pm.skinPercent(source_skin_cluster, source_vertex,
+                                           **kwargs)
+            copied_weight = pm.skinPercent(dest_skin_cluster, dest_vertex,
+                                           **kwargs)
+            LOGGER.info(f'{get_(3)}source_weight: {source_weight}')
+            LOGGER.info(f'{get_(3)}copied_weight: {copied_weight}')
+            assert source_weight == copied_weight, (
+                f'Expected {source_weight}, got {copied_weight}.')
+
+
+def _get_destination_items(destination_geo, component_selection):
+    """
+    Return the appropriate elements whether a components_selection has been
+    provided or a destination_geo.
+    Args:
+        destination_geo: allows to copy skin_weights for the entire shape.
+        component_selection: useful to copy skin weights only on a specific
+        set of vertices.
+
+    Returns:
+        (components_selection, current selection list)
+        or (destination_geo, None)
+    """
+    if component_selection:
+        LOGGER.info(f'{get_(2)}Storing current selection...')
+        return component_selection, cmds.ls(sl=True)
+    else:
+        return destination_geo, None
 
 
 @undoable
 def copy_skin(
-        source_skin_cluster: SkinCluster,
-        dest_skin_cluster: SkinCluster,
         source_geo: Transform,
+        destination_geo: Transform,
         component_selection: list=None,
         mirror: MirrorTuple=None,
         surface_association: SurfaceAssociation=SurfaceAssociation.CLOSEST_POINT,
@@ -115,9 +192,8 @@ def copy_skin(
     """
     Copy Skin from source geometry to destination geometry.
     Args:
-        source_skin_cluster: Source skinCluster node.
-        dest_skin_cluster: Destination skinCluster node.
         source_geo: Source geometry.
+        destination_geo: Destination Geometry.
         component_selection: optional destination geometry components to
         copy skin weights onto.
         mirror: Tuple or List of (search, replace) strings
@@ -132,37 +208,21 @@ def copy_skin(
         "closestJoint", "closestBone", "label", "name", "oneToOne". The
         default is closestJoint.
     """
-    LOGGER.info('Copying skin...')
-    LOGGER.info(f'From: {source_skin_cluster}')
-    LOGGER.info(f'To: {dest_skin_cluster}')
+    LOGGER.info('Copying skin weights')
+    LOGGER.info(f'{get_(1)}From: {source_geo}')
+    LOGGER.info(f'{get_(1)}To: {destination_geo}')
 
-    if not source_skin_cluster:
-        raise NoSkinClusterError('No source skinCluster specified.')
+    destination_items, stored_selection = _get_destination_items(
+            destination_geo, component_selection)
 
-    if not dest_skin_cluster:
-        raise NoSkinClusterError('No destination skinCluster specified.')
-
-    # Copying skinWeights from source to destination skinCluster ------
-    LOGGER.debug(f"{get_(3)}Updating destination_skinCluster "
-                 f"({dest_skin_cluster}) weights from source_skinCluster "
-                 f"({source_skin_cluster})...")
-
-    kwargs = _get_copy_weights_kwargs(source_skin_cluster,
-                                      dest_skin_cluster,
-                                      surface_association,
-                                      influence_association,
-                                      mirror,
-                                      component_selection)
-
-    current_selection = None
-    if component_selection:
-        current_selection = pm.ls(sl=True)
-        pm.select(source_geo, component_selection, replace=True)
-
+    kwargs = _get_copy_weights_kwargs(surface_association,
+                                      influence_association, mirror)
+    pm.select(source_geo, destination_items, replace=True)
     pm.copySkinWeights(**kwargs)
 
-    if current_selection:
-        pm.select(current_selection, replace=True)
+    if stored_selection:
+        LOGGER.info(f'{get_(2)}Re-selecting stored selection...')
+        cmds.select(stored_selection, replace=True)
 
 
 def get_geometries_from_items(items: list) -> dict:
@@ -175,6 +235,8 @@ def get_geometries_from_items(items: list) -> dict:
         A dict of geometries associated with their corresponding components.
 
     """
+    LOGGER.info('Getting geometries from items:')
+    print_list(items, 'items')
     destination_components = get_atomic_components(items)
 
     destination_geos = {}
@@ -382,6 +444,8 @@ def import_skin(item: object, file_path: str, ext: str=SKIN_DATA_EXT,
 def get_initialized_skin_cluster(skin_cluster_data: DeformerData, item, i):
     skin_cluster_name = skin_cluster_data.name
     influences = skin_cluster_data.influences
+    LOGGER.info(f'skin_cluster_name: {skin_cluster_name}')
+    LOGGER.info(f'influences: {influences}')
 
     skin_cluster = get_existing_skin_cluster(skin_cluster_name, item, i)
     if skin_cluster:
@@ -437,6 +501,7 @@ def create_destination_skin_cluster_from_source(source: SkinCluster,
     skin_cluster = get_initialized_skin_cluster(skin_cluster_data,
                                                destination, i=0)
     return skin_cluster
+
 
 def _import_skin_weights_from_json_file(item, file_path: Path,
                                         remap_dict: dict=None):
@@ -599,10 +664,32 @@ def reconnect_post_skin_cluster(skin_cluster, post_skin_cluster):
                 f'skin_cluster {skin_cluster}...')
 
 
-def restore_skin_clusters(geometry, skin_cluster, skin_clusters, index):
+def reconnect_shape_orig(shape_orig: Shape, first_skin_cluster: SkinCluster):
+    LOGGER.info(f'Connecting shape_orig.worldMesh[0] '
+                f'{shape_orig.worldMesh[0]} -> '
+                f'first_skin_cluster.input[0].inputGeometry'
+                f' {first_skin_cluster.input[0].inputGeometry}')
+    shape_orig.worldMesh[0].connect(first_skin_cluster.input[0].inputGeometry,
+                                    f=True)
+
+
+def reconnect_output_shape(last_skin_cluster: SkinCluster,
+                           geometry: Transform):
+    shape = geometry.getShape(noIntermediate=True)
+    LOGGER.info(f'Connecting last_skin_cluster.outputGeometry[0] '
+                f'{last_skin_cluster.outputGeometry[0]} -> shape.inMesh'
+                f' {shape.inMesh}')
+    last_skin_cluster.outputGeometry[0].connect(shape.inMesh, f=True)
+
+
+def restore_skin_clusters(shape_orig: Shape, skin_cluster: SkinCluster,
+                          skin_clusters: list, index: int,
+                          geometry: Transform):
     LOGGER.info('')
     LOGGER.info(f'Restoring skin_cluster {skin_cluster} at index {index}...')
     LOGGER.info(f'Initial skin_clusters list: {skin_clusters}')
+    LOGGER.info(f'shape_orig: {shape_orig}')
+    LOGGER.info(f'geometry: {geometry}')
     pre_skin_clusters = skin_clusters[:index]
     post_skin_clusters = skin_clusters[index+1:]
     LOGGER.info(f'pre_skin_clusters: {pre_skin_clusters}')
@@ -616,12 +703,18 @@ def restore_skin_clusters(geometry, skin_cluster, skin_clusters, index):
         post_skin_cluster = post_skin_clusters[0]
         reconnect_pre_skin_cluster(skin_cluster, post_skin_cluster)
 
-    shape = geometry.getShape()
+    first_skin_cluster = skin_clusters[0]
+    reconnect_shape_orig(shape_orig, first_skin_cluster)
+
     last_skin_cluster = skin_clusters[-1]
-    last_skin_cluster.outputGeometry[0].connect(shape.inMesh, f=True)
+    reconnect_output_shape(last_skin_cluster, geometry)
 
 
-def create_unique_skin_cluster_duplicate(geometry, skin_cluster):
+def create_unique_skin_cluster_duplicate(
+        geometry, skin_cluster,
+        surface_association: SurfaceAssociation=SurfaceAssociation.CLOSEST_POINT,
+        influence_association: tuple=(InfluenceAssociation.LABEL,
+                                      InfluenceAssociation.ONE_TO_ONE)):
     if isinstance(skin_cluster, str):
         skin_cluster = pm.PyNode(skin_cluster)
 
@@ -631,14 +724,21 @@ def create_unique_skin_cluster_duplicate(geometry, skin_cluster):
 
     skin_clusters, index = make_skin_cluster_unique(geometry, skin_cluster)
 
-    duplicate = pm.duplicate(geometry, rr=True,
+    depend_node = pm.duplicate(geometry, rr=True,
                              n=f'{geometry}_{skin_cluster}_skin_proxy_geo')[0]
+    duplicate = pm.PyNode(depend_node)
     dest_skin_cluster = create_destination_skin_cluster_from_source(
             skin_cluster, duplicate)
-    copy_skin(skin_cluster, dest_skin_cluster, geometry,
-              component_selection=[duplicate, ])
+    copy_skin(source_geo=geometry,
+              destination_geo=duplicate,
+              # component_selection=[duplicate, ],
+              mirror=None,
+              surface_association=surface_association,
+              influence_association=influence_association)
 
-    restore_skin_clusters(geometry, skin_cluster, skin_clusters, index)
+    shape_orig = get_shape_orig(skin_cluster, recursive=True)
+    restore_skin_clusters(shape_orig, skin_cluster, skin_clusters,
+                          index, geometry)
 
     LOGGER.info(f'duplicate: {duplicate}')
     return duplicate

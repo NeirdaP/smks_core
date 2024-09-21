@@ -7,6 +7,7 @@ from smks_core.maya.deformers.skin_clusters.enums import SkinClusterArg
 from smks_core.maya.deformers.skin_clusters.get.pymel import \
     _get_max_influences
 from smks_core.maya.pymel.virtual_instances.get import get_pymel_item
+from smks_core.python.dicts import print_dict
 from smks_core.python.time import measure_elapsed_time
 
 
@@ -169,3 +170,20 @@ def _add_missing_influences(skin_cluster, required_influences):
         if required_influence not in current_influences:
             pm.skinCluster(skin_cluster, edit=True, lockWeights=True,
                            weight=0, addInfluence=required_influence)
+
+
+def update_dest_skin_cluster(skin_cluster, config_dict):
+    """
+    Add missing influences from config_dict to given skin_cluster and update
+    maxInfluence attribute.
+    Args:
+        skin_cluster:
+        config_dict:
+
+    Returns:
+
+    """
+    print_dict(config_dict, 'config_dict')
+    _add_missing_influences(skin_cluster,
+                            config_dict[SkinClusterArg.INFLUENCE])
+    _update_max_influences_from_config_dict(skin_cluster, config_dict)

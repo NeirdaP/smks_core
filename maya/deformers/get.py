@@ -125,8 +125,8 @@ def get_deformers_weights(item):
         weights_data.type = deformer.type()
         if is_skin_cluster(deformer):
             weights_data.influences = get_serialized_skin_influences(deformer)
-            weights_data.weights = get_skin_cluster_weights(item.name(),
-                                                            deformer.name())
+            weights_data.weights = get_skin_cluster_weights(str(item),
+                                                            str(deformer))
         else:
             weights_data.weights = get_deformer_weights(item, deformer)
         deformers_weights.append(weights_data.dict)

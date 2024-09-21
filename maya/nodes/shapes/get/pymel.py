@@ -1,7 +1,7 @@
 import re
 from typing import List
 
-from maya import mel
+from maya import mel, cmds
 from pymel import core as pm
 from pymel.core import PyNode
 from pymel.core.nodetypes import Shape, Transform
@@ -218,18 +218,23 @@ def get_geometry_nearest_uv(input_geometry, item_ref_position):
 
 
 def get_shape_atomic_components(shape):
-    """Get Shape Atomic Componnet."""
+    """Get Shape Atomic Componnent."""
 
+    LOGGER.info(f'shape: {shape}')
     if not check_homonyms(shape):
         return []
 
-    component_name = COMPONENT_NAMES.get(pm.objectType(shape))
-    if not component_name:
-        raise TypeError(
-            'No component_name could be found for pm.objectType(shape) {}'
-            .format(pm.objectType(shape)))
+    object_type = pm.objectType(shape)
+    LOGGER.info(f'object_type: {object_type}')
 
-    pattern = '{}.{}'.format(shape, component_name)
+    component_name = COMPONENT_NAMES.get(object_type)
+    LOGGER.info(f'component_name: {component_name}')
+    if not component_name:
+        raise TypeError(f'No component_name could be found for object_type: '
+                        f'{object_type}')
+
+    pattern = f'{shape}.{component_name}'
+    LOGGER.info(f'pattern: {pattern}')
 
     atomic_components = pm.ls(pattern, fl=True)
     return atomic_components

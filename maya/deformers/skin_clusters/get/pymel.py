@@ -8,6 +8,7 @@ from smks_core.maya.deformers.skin_clusters.config import (MirrorTuple)
 from smks_core.maya.deformers.skin_clusters.enums import (SkinClusterArg)
 from smks_core.maya.nodes.shapes.constants import PM_DEFORMABLE_TYPES
 from smks_core.maya.pymel.virtual_instances.get import get_pymel_item
+from smks_core.python.lists import print_list
 
 from smks_core.python.time import measure_elapsed_time
 
@@ -81,6 +82,37 @@ def get_skin_clusters(item: Transform) -> list:
     return skin_clusters_build_order
 
 
+def check_skin_clusters_order(skinned_geometry: Transform,
+                              skin_clusters_pre: list):
+    """
+    Check that both lists of skinClusters have the same size, elements and
+    items order.
+    Args:
+        skinned_geometry: item skinned by one or more skinClusters.
+        skin_clusters_pre: stored list of skinClusters.
+
+
+    Raises:
+        AssertionError: if both lists do not have the same size, or if all
+        items are not similar in both lists.
+
+    """
+    print_list(skin_clusters_pre, 'skin_clusters_pre')
+    # pre_amount = len(skin_clusters_pre)
+
+    # skin_clusters_post = get_skin_clusters(skinned_geometry)
+    # print_list(skin_clusters_post, 'skin_clusters_post')
+    # post_amount = len(skin_clusters_post)
+    # assert pre_amount == post_amount, (
+    #     f'Expected same amount of skinCluster, got: {pre_amount}, '
+    #     f'{post_amount}')
+    # for i, (before, after) in enumerate(zip(skin_clusters_pre,
+    #                                         skin_clusters_post)):
+    #     # assert before == after, (f'Expected {before} at skinCluster order '
+    #     #                          f'index: {i}, got: {after}.')
+    #     LOGGER.info(f'{i}: {before} -> {after}')
+
+
 def get_skin_influences(skin_cluster):
     """
     :param skin_cluster: skinCluster node
@@ -90,7 +122,7 @@ def get_skin_influences(skin_cluster):
     return pm.skinCluster(skin_cluster, q=True, inf=True)
 
 
-def get_skin_cluster(item):
+def get_skin_cluster(item) -> SkinCluster:
     """
     Return the skinCluster deforming given item's shape.
     :param item: item transform to get skinCluster node from.

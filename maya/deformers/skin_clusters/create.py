@@ -12,6 +12,7 @@ from smks_core.exceptions import (MissingInfluencesError,
                                   NoIntermediateShapeError)
 
 from smks_core.logging import LOGGER
+from smks_core.maya.decorators import undoable
 
 from smks_core.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.maya.nodes.shapes.get.pymel import get_pymel_deformable
@@ -96,6 +97,7 @@ def _get_skin_cluster_name(item: Any, extra_part: str = '') -> str:
     return skin_cluster_name
 
 
+@undoable
 def create_skin_cluster(item: Transform,
                         joints: list,
                         name: str=None,
@@ -321,7 +323,10 @@ def check_skin_cluster_influences(skin_cluster: SkinCluster,
 
     pre_influences_set = get_names_set(pre_influences)
     post_influences_set = get_names_set(post_influences)
+    LOGGER.info(f'pre_influences_set: {pre_influences_set}')
+    LOGGER.info(f'post_influences_set: {post_influences_set}')
 
     missing_influences = pre_influences_set - post_influences_set  # difference
+    LOGGER.info(f'missing_influences: {missing_influences}')
     if missing_influences:
         raise MissingInfluencesError(missing_influences)
