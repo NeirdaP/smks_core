@@ -122,13 +122,17 @@ def get_skin_influences(skin_cluster):
     return pm.skinCluster(skin_cluster, q=True, inf=True)
 
 
-def get_skin_cluster(item) -> SkinCluster:
+def get_skin_cluster(item: Transform) -> SkinCluster:
     """
     Return the skinCluster deforming given item's shape.
-    :param item: item transform to get skinCluster node from.
-    :type item: pm.nt.Transform
-    :return: skinCluster deforming given item.
-    :rtype: pm.nt.SkinCluster, None
+    Args:
+        item: item transform to get skinCluster node from.
+
+    Returns:
+        skinCluster node deforming given item.
+    Raises:
+        MultipleSkinClustersError: if item is deformed by more than one
+        skinCluster node.
     """
     skin_clusters = get_skin_clusters(item)
 

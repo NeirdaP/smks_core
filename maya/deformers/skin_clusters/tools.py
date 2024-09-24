@@ -208,6 +208,11 @@ def copy_skin(
         "closestJoint", "closestBone", "label", "name", "oneToOne". The
         default is closestJoint.
     """
+    if not source_geo:
+        raise ValueError(f'Expected a source_geo, got: {source_geo}')
+
+    if not destination_geo:
+        raise ValueError(f'Expected a destination_geo, got: {destination_geo}')
     LOGGER.info('Copying skin weights')
     LOGGER.info(f'{get_(1)}From: {source_geo}')
     LOGGER.info(f'{get_(1)}To: {destination_geo}')
@@ -217,6 +222,8 @@ def copy_skin(
 
     kwargs = _get_copy_weights_kwargs(surface_association,
                                       influence_association, mirror)
+    LOGGER.info(f'Selecting source_geo: {source_geo}')
+    LOGGER.info(f'destination_items: {destination_items}')
     pm.select(source_geo, destination_items, replace=True)
     pm.copySkinWeights(**kwargs)
 
