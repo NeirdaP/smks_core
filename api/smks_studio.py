@@ -19,6 +19,7 @@ objects.
 from smks_core.maya.surfacing.shading import (
     get_shaders_from_objects,
     get_shaders_assignations,
+    get_shading_engines_assignations,
     assign_shader,
     assign_from_baked_assignations,
     get_shaders_from_shading_node,
