@@ -87,7 +87,7 @@ def create_item_at_center(center=(0, 0, 0), aim_target_position=(), up_target_po
         jo_attr = f'{transform}.jo'
         if pm.objExists(jo_attr):
             for axis in 'xYz':
-                jo_axis_attr = pm.PyNode(f'{jo_attr}.{axis.lower()}')
+                jo_axis_attr = pm.PyNode(f'{jo_attr}{axis.lower()}')
                 jo_axis_attr.set(k=True)
     item = pm.rename(transform, name)
     pm.xform(item, ws=True, translation=center)
