@@ -74,6 +74,9 @@ class TooManyShapesError(SupaException):
 class NoComponentsShapeError(SupaException): pass
 
 
+class TooManyDeformablesError(SupaException): pass
+
+
 class NormalError(SupaException): pass
 
 

@@ -16,6 +16,9 @@ def get_related_transform(item: Any) -> Transform:
     """
     Args:
         item:
+    Returns:
+        item if it is a transform node, or the transform related to
+        item (assuming it is a component).
     """
     if isinstance(item, Transform):
         return item

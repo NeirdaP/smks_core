@@ -218,7 +218,7 @@ def get_geometry_nearest_uv(input_geometry, item_ref_position):
 
 
 def get_shape_atomic_components(shape):
-    """Get Shape Atomic Componnent."""
+    """Get Shape Atomic Component."""
 
     LOGGER.info(f'shape: {shape}')
     if not check_homonyms(shape):

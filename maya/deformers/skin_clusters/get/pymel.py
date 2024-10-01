@@ -1,3 +1,5 @@
+from typing import List
+
 from pymel import core as pm
 from pymel.core.nodetypes import Transform, SkinCluster
 
@@ -40,7 +42,7 @@ def get_skin_cluster_weights_pymel(geo_transform, skin_cluster):
     return skin_cluster_weights
 
 
-def get_skin_clusters(item: Transform) -> list:
+def get_skin_clusters(item: Transform) -> List[SkinCluster]:
     """
     Return the skinCluster deforming given item's shape in build order:
     - item at index 0 in the list is the first skinCluster in the

@@ -107,6 +107,13 @@ def get_skin_data_directory(task_name: str, data_type: str):
                                                    task_name, data_type)
     return skin_data_directory
 
+def get_script_data_directory(task_name: str, data_type: str):
+    """This function does not require any asset_data_directory."""
+    asset_data_directory = get_asset_data_directory()
+    script_data_directory = get_typed_data_directory(asset_data_directory,
+                                                     task_name, data_type)
+    return script_data_directory
+
 
 def get_item_data_directory(item_data_root_directory, item):
     """
