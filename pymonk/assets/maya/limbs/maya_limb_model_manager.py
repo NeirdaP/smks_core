@@ -2,6 +2,7 @@ from collections import OrderedDict
 from typing import List
 
 import pymel.core as pm
+from maya import cmds
 
 from smks_core.logging import LOGGER
 
@@ -21,7 +22,8 @@ from smks_core.maya.pymel.virtual_instances.get import (
 from smks_core.maya.naming_conventions.enums import (
     RiggingNodeType)
 
-from smks_core.maya.nodes.xforms.pymel import get_world_matrix, set_world_matrix
+from smks_core.maya.nodes.xforms.pymel import (get_world_matrix,
+                                               set_world_matrix)
 from smks_core.pymonk.assets.maya.limbs.model.maya_limb_model import (
     MayaLimbModel)
 from smks_core.pymonk.assets.maya.limbs.model.tools import list_limb_models
@@ -72,14 +74,45 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
             return False
 
     @staticmethod
-    def sort_limbs(limbs: list) -> list:
+    def get_hierarchy_depth(transform):
         """
+        Get the depth of a transform in the hierarchy by counting how many
+        ancestors it has.
+        The root node will have a depth of 0.
+        """
+        depth = 0
+        while cmds.listRelatives(transform, fullPath=True, parent=True):
+
+            transform = cmds.listRelatives(transform, fullPath=True,
+                                           parent=True)[0]
+            depth += 1
+        LOGGER.info(f'Transform: {transform}\'s depth is: {depth}')
+        return depth
+
+    @classmethod
+    def sort_limbs(cls, limbs: List) -> list:
+        """
+        Sorts a list of Maya transforms by their hierarchy depth.
+        Transforms with fewer ancestors (higher up in the hierarchy) appear
+        first.
         Args:
             limbs: list of MayaLimbs
 
         Returns: sorted list of MayaLimbs based on their ascending global index
         """
-        return sorted(limbs, key=lambda x: x.global_index)
+        # Create a list of tuples (transform, depth)
+        transform_depth_pairs = []
+        for limb in limbs:
+            depth = cls.get_hierarchy_depth(limb.model.longName())
+            global_index = limb.global_index
+            transform_depth_pairs.append((limb, depth, global_index))
+
+        # Sort based on the depth (the second element of the tuple)
+        sorted_transforms = sorted(transform_depth_pairs,
+                                   key=lambda pair: (pair[1], pair[2]))
+
+        # Return only the transforms (first element of each tuple) in sorted order
+        return [transform for transform, depth, index in sorted_transforms]
 
     @classmethod
     def get_limb_models(cls, ignore_referenced: bool=False) -> list:
