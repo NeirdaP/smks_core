@@ -28,7 +28,7 @@ def create_placed_clones(suffix='_old_loc', constraint=False):
     :type constraint: bool
     """
 
-    selected_items = pm.ls(sl=True, int=True)
+    selected_items = pm.ls(sl=True, long=True)
     for item in selected_items:
         short_name = item.split('|')[-1]
         new_locator = pm.spaceLocator(name=short_name + suffix)[0]

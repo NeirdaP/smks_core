@@ -471,7 +471,7 @@ def clean_rig():
 
 
 def get_shapeless_transforms(types=(TRANSFORM_TYPES[0])):
-    transforms = pm.ls(typ=types, sn=True, int=True)
+    transforms = pm.ls(typ=types, sn=True, long=True)
     shapeless_transforms = []
     for transform in transforms:
         if all([not transform.getShapes(),

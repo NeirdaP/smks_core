@@ -336,7 +336,7 @@ def get_items_anim_data(
     anim_keys = {}
 
     for item in items:
-        item_ln_list = mc.ls(item, int=True)
+        item_ln_list = mc.ls(item, long=True)
         if len(item_ln_list) != 1:
             raise RuntimeError(f"More than 1 item has short name '{item}'")
         item_ln = item_ln_list[0]

@@ -48,7 +48,7 @@ def remove_eyes_msh(logger, pattern='msh_?_eye_grp', indent=0):
     ind = Indent(indent)
     logger.info('{}Checking eye msh_grps from pattern \'{}\' ...'.format(
         ind.nt(), pattern))
-    msh_grps = cmds.ls(pattern, int=True)
+    msh_grps = cmds.ls(pattern, long=True)
     logger.info('{}msh_grps: {}'.format(ind.nt(1), msh_grps))
     if msh_grps:
         logger.info('{}Eyes msh_grps duplicates to remove detected.'.format(

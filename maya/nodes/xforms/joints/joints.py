@@ -93,7 +93,7 @@ def get_main_axis(item, child):
     if relatives:
         child_parent = relatives[0]
 
-    listed_homonyms = pm.ls(item, int=True)
+    listed_homonyms = pm.ls(item, long=True)
 
     chain_main_axis = [0, 0, 0]
     if listed_homonyms:
