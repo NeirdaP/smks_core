@@ -266,8 +266,10 @@ def connect_items(item, controller, tolerance=0.0001):
 
     for attr in 'trs':
         for axis in 'xyz':
-            pm.connectAttr(f'{controller.nodeName()}.{attr}{axis}',
-                           f'{item.nodeName()}.{attr}{axis}')
+            source = f'{controller.nodeName()}.{attr}{axis}'
+            destination = f'{item.nodeName()}.{attr}{axis}'
+            LOGGER.info(f'Connecting {source} -> {destination}')
+            pm.connectAttr(source, destination)
 
 
 def get_parent(item, last_item, items, last_controller):
@@ -283,6 +285,16 @@ def get_parent(item, last_item, items, last_controller):
         raise NameError(f'Expected parent, got: {item_parent}.')
         # raise NameError(f'Unable to define proper parent for {item}')
     return parent
+
+
+def get_controller_parent(item, controller_parents, parent, reparent):
+    if reparent:
+        item_parent = item.getParent()
+        if item_parent:
+            return controller_parents.get(item_parent.name())
+        if not parent:
+            return item_parent
+    return None
 
 
 @undoable
@@ -304,6 +316,7 @@ def rig_items(items,
     controllers = []
     followers = []
     controller_parents = {}
+    parent = None
 
     # return controllers
     for i, item in enumerate(items):
@@ -315,18 +328,8 @@ def rig_items(items,
         core_name = naming_convention.get_core_name(item_name)
 
         # Get controller's parent (usually Last controller) -------------------
-        controller_parent = None
-        if reparent:
-            item_parent = item.getParent()
-            if item_parent:
-                controller_parent = controller_parents.get(item_parent.name())
-            if not controller_parent:
-                controller_parent = item_parent
-            # controller_parent = get_parent(item,
-            #                     items[i - 1],
-            #                     items,
-            #                     controllers[-1] if controllers else None)
-            # controller_parents[item.name()] = controller_parent
+        parent = get_controller_parent(item, controller_parents, parent,
+                                       reparent)
 
         # Get side from item's name through naming_convention -----------------
         side = naming_convention.get_side(item_name)
@@ -335,7 +338,7 @@ def rig_items(items,
         controller = _create_controller(core_name=core_name,
                                         matrix=matrix,
                                         naming_convention=naming_convention,
-                                        parent=controller_parent,
+                                        parent=parent,
                                         side=side, scale=scale,
                                         shape_direction=direction,
                                         shape_preset=shape_preset,
@@ -351,16 +354,15 @@ def rig_items(items,
         controllers.append(controller)
 
     if len(items) != len(controllers):
-        raise IndexError(
-            'items ({}) and controllers ({}) have different indexes'.format(
-                len(items), len(controllers)))
+        raise IndexError(f'items ({len(items)}) and controllers '
+                         f'({len(controllers)}) have different indexes.')
 
     for i, item in enumerate(items):
         # item_short = naming.get_item_short_name(item)
         # item_short = item.shortName()
         if len(pm.ls(item.shortName())) > 1:
-            raise NameError("More than one item has short name: '{}'".format(
-                item.shortName()))
+            raise NameError(f"More than one item has short name: "
+                            f"'{item.shortName()}'")
         controller = controllers[i]
         if 'hierarchy' in rig_mode:
             parent_items(item, controller)
