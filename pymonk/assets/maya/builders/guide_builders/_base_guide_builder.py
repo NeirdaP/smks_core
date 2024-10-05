@@ -2,7 +2,7 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 
-from smks_core.maya.axes import show_local_axes
+from smks_core.maya.nodes.xforms.local_rotation_axes import show_local_axes
 from smks_core.maya.display import set_color
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.create.guide_lock import create_guide_lock

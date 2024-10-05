@@ -7,7 +7,7 @@ from smks_core.maya.rigging.display import AnimTypes, MAYA_RGB_COLORS
 
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.attributes.add import add_attr
-from smks_core.maya.axes import AXES
+from smks_core.python.maths_constants import AXES
 
 from smks_core.maya.rigging.blendshape_tools import add_input_blendshape
 from smks_core.maya.rigging.mass_conservation import add_mass_conservation

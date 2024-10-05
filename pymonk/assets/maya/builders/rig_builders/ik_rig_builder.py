@@ -15,8 +15,8 @@ from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.maya.attributes.add import add_separator, add_attr
 from smks_core.maya.attributes.duplicate import duplicate_attribute
-from smks_core.maya.axes import get_axis_from_vector
-from smks_core.maya.axes import AXES
+from smks_core.python.math_tools import get_axis_from_vector
+from smks_core.python.maths_constants import AXES
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.xforms.pymel import get_distance_between_items
 

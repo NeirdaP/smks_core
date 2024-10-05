@@ -3,7 +3,7 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER, SPACE, Indent
 
-from smks_core.maya.axes import show_local_axes
+from smks_core.maya.nodes.xforms.local_rotation_axes import show_local_axes
 from smks_core.maya.decorators import undoable
 from smks_core.maya.rigging.create_placed_item import create_placed_item
 from smks_core.maya.rigging.display import set_auto_color

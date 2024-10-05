@@ -2,7 +2,7 @@ import pymel.core as pm
 
 from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_properties import item_limb_property
 
-from smks_core.maya.axes import show_local_axes
+from smks_core.maya.nodes.xforms.local_rotation_axes import show_local_axes
 
 from smks_core.pymonk.assets.maya.limbs.model.attributes import (
     AttributesEnum)

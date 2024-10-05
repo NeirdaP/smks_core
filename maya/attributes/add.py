@@ -3,7 +3,7 @@ from pymel import core as pm
 from pymel.core import Attribute
 from pymel.core.nodetypes import Transform
 
-from smks_core.maya.axes import AXES
+from smks_core.python.maths_constants import AXES
 from smks_core.logging import Indent, LOGGER, SPACE
 from smks_core.maya.attributes.enums import (MayaAttributeType)
 from smks_core.maya.attributes.constants import (CustomAttributeType,

@@ -2,7 +2,7 @@ from pymel import core as pm
 
 from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.attributes.enums import MayaAttributeType
-from smks_core.maya.axes import AXES
+from smks_core.python.maths_constants import AXES
 from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
 from smks_core.maya.nodes.create.dag import dag_node, create_axes_locator_shape
 from smks_core.maya.nodes.create.elements import RigElements

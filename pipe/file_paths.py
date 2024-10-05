@@ -7,7 +7,7 @@ from typing import List, Union
 from smks_core.logging import LOGGER
 
 from smks_core.maya.naming_conventions.constants import LENGTH_PUPPET_NAMESPACE
-from smks_core.maya.paths import get_normalized_maya_path, MAYA_PATH_SEPARATOR
+from smks_core.maya.files.file_paths import get_normalized_maya_path, MAYA_PATH_SEPARATOR
 
 
 from smks_core.pipe.config import (DataType, FilExtension, DataTypesExtension)

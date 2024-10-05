@@ -44,7 +44,7 @@ from smks_core.maya.deformers.weights_data import (
     get_deformers_weights_data_from_json_file, DeformerData,
     DeformerWeightsData)
 
-from smks_core.maya.files import get_maya_path
+from smks_core.maya.files.file_paths import get_maya_path
 from smks_core.maya.selection.pymel import get_related_transform
 
 from smks_core.maya.nodes.shapes.get.pymel import get_atomic_components

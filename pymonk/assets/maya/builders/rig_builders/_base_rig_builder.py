@@ -6,7 +6,7 @@ from pymel.core import Attribute
 from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER
-from smks_core.maya.axes import AXES, AXES_VEC
+from smks_core.python.maths_constants import AXES, AXES_VEC
 from smks_core.maya.rigging.enums import RigModes
 from smks_core.maya.rigging.reset_attributes import store_reset_attr_data
 from smks_core.maya.nodes.enums import MayaNodeType

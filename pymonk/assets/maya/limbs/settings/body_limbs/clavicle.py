@@ -11,6 +11,7 @@ class Clavicle(SideLimbSettings):
         self.offset = (1, 4, 0)
         self.segments = 1
         self.length = 10
+        self.add_ik = True
 
         self._conditional_rig_builders = [
             (True, 'PreRigBuilder'),

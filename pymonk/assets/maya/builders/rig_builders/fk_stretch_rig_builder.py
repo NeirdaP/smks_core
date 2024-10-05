@@ -1,6 +1,6 @@
 import pymel.core as pm
 
-from smks_core.maya.axes import AXES
+from smks_core.python.maths_constants import AXES
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.xforms.pymel import set_limits
 

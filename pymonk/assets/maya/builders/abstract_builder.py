@@ -5,7 +5,7 @@ from pymel.core.nodetypes import Transform
 from smks_core.logging import LOGGER, Indent
 from smks_core.maya.attributes.duplicate import duplicate_attribute
 
-from smks_core.maya.axes import get_axis_from_vector
+from smks_core.python.math_tools import get_axis_from_vector
 from smks_core.maya.constraints.tools.pymel import matrix_constraint
 from smks_core.maya.display import set_color
 from smks_core.maya.nodes.enums import MayaNodeType

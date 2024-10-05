@@ -15,8 +15,7 @@ from smks_core.maya.rigging.maya_abstract import MayaAbstract
 from smks_core.maya.rigging.naming import get_mult_attr_name
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 
-
-from smks_core.maya.axes import AXES
+from smks_core.python.maths_constants import AXES
 from smks_core.maya.attributes.add import add_attr, add_separator
 
 from smks_core.maya.rigging.rig_tools import add_nulls, add_null, rig_items

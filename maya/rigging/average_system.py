@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER
 import maya.cmds
 
-from smks_core.maya.axes import AXES
+from smks_core.python.maths_constants import AXES
 from smks_core.maya.display import set_color
 from smks_core.maya.nodes.xforms.joints import get_radius, get_smart_main_axis
 from smks_core.maya.naming import get_base_name

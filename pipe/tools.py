@@ -1,5 +1,5 @@
 from smks_core.logging import LOGGER
-from smks_core.maya.users import get_user_text_input
+from smks_core.maya.ui.dialogs import get_user_text_input
 
 
 def get_project_name():

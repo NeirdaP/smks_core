@@ -2,7 +2,7 @@ from abc import abstractmethod
 
 import pymel.core as pm
 
-from smks_core.maya.axes import AXES
+from smks_core.python.maths_constants import AXES
 from smks_core.maya.rigging.blendshape_tools import add_output_blendshape
 from smks_core.maya.shaders import assign_lambert
 from smks_core.maya.nodes.shapes.enums import MayaShape

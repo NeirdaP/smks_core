@@ -11,7 +11,7 @@ from smks_core.maya.naming_conventions.naming_convention import (
     NamingConvention)
 
 from smks_core.maya.nodes.xforms.joints.constants import JointDisplayModes
-from smks_core.maya.axes import hide_items_local_axes
+from smks_core.maya.nodes.xforms.local_rotation_axes import hide_items_local_axes
 
 from smks_core.maya.create_items import create_snapped_locators
 
@@ -35,7 +35,7 @@ from smks_core.maya.nodes.create.dag import  (create_controller as
 from smks_core.maya.rigging.curve_tools import build_curve
 from smks_core.maya.rigging.display import set_auto_color
 
-from smks_core.maya.rotate_orders import (set_rotate_orders as
+from smks_core.maya.nodes.xforms.rotate_orders import (set_rotate_orders as
                                           _set_rotate_orders)
 
 from smks_core.maya.nodes.xforms.cmds import TRANSFORM_TYPES

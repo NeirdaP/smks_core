@@ -1,15 +1,10 @@
-"""File Module."""
 import os
-import pymel.core as pm
-import maya.mel as mel
+
+from maya import mel as mel
+from pymel import core as pm
+
 from smks_core.logging import LOGGER
 from smks_core.maya.scene import load_plugin
-
-
-def get_scene_path(startingDirectory):
-    """Get Scene Path."""
-    return pm.fileDialog2(
-        startingDirectory=startingDirectory, fileMode=1)[0]
 
 
 def import_mixamo_file(file_path):
@@ -67,21 +62,3 @@ def export_obj(file_path):
 def reference_file(file_path, namespace='default_reference_namespace'):
     """Import a File as a reference."""
     pm.createReference(file_path, namespace=namespace)
-
-
-def get_windows_path(maya_file_path):
-    """
-    :return: file path using exclusively '\\' separators
-    :rtype: str
-    """
-    win_path = maya_file_path.replace('/', '\\')
-    return win_path
-
-
-def get_maya_path(windows_file_path):
-    """
-    :return: file path using exclusively '/' separators
-    :rtype: str
-    """
-    maya_path = windows_file_path.replace('\\', '/')
-    return maya_path

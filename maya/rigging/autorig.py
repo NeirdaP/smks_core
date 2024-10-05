@@ -7,7 +7,7 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.nodes.xforms.joints.constants import JointDisplayModes
 
-from smks_core.maya.axes import hide_items_local_axes
+from smks_core.maya.nodes.xforms.local_rotation_axes import hide_items_local_axes
 from smks_core.maya.constraints.tools.pymel import matrix_constraint
 from smks_core.maya.nodes.xforms.joints.joints import set_draw_style
 from smks_core.maya.rigging.constraint_switches import add_constraint_switch

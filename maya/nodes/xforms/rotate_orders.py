@@ -11,42 +11,24 @@ from smks_core.python.json_tools import clean_dict
 RO_ATTR = 'rotateOrder'
 
 
-def get_rotate_orders_table():
-
-    ro_attributes = pm.ls(f'*.{RO_ATTR}')
-    LOGGER.info(f'ro_attributes ({len(ro_attributes)}):')
-
-    rotate_orders = {}
-    for ro_attribute in ro_attributes:
-        ro_attribute_type = ro_attribute.type()
-        LOGGER.info(f'{SPACE}- {ro_attribute} (type: {ro_attribute_type})')
-
-        rotate_order = mc.getAttr(ro_attribute.name())
-        LOGGER.info(f'{SPACE * 2}- rotate_order: {rotate_order}')
-        node_name = ro_attribute.nodeName()
-        if rotate_order:
-            # controller_key = str(ro_attribute.nodeName(stripNamespace=True))
-            try:
-                key = str(node_name.name(stripNamespace=True))
-            except AttributeError:
-                LOGGER.warning(f'node \'{node_name}\' is of type '
-                               f'{ro_attribute_type}. Using it as key.')
-                key = str(node_name)
-            LOGGER.info(f'{SPACE * 3}key: {key}')
-            rotate_orders[key] = rotate_order
-
-    rotate_orders = clean_dict(rotate_orders)
-    return rotate_orders
+def _set_rotate_orders_display(items):
+    """
+    Set items rotate order settable and visible in the channel box but
+    non-keyable.
+    """
+    for item in items:
+        pymel_item = get_pymel_item(item)
+        pymel_item.rotateOrder.set(k=False, cb=True, lock=False)
 
 
-def set_item_rotate_order(item_name, ro_value, namespace, indent=0):
+def _set_item_rotate_order(item_name, ro_value, namespace, indent=0):
     ind = Indent(indent)
 
     item = get_pymel_item(item_name)
 
     ro_attribute = pm.PyNode(f'{namespace}{item.name()}.{RO_ATTR}')
 
-    set_rotate_orders_display([item, ])
+    _set_rotate_orders_display([item, ])
 
     try:
         pre_wmtx = pm.xform(item, q=True, ws=True, matrix=True)
@@ -107,7 +89,7 @@ def set_rotate_orders(rotate_order_table: dict, namespace: str =''):
     missing_items = []
     for item_name, ro_value in rotate_order_table.items():
         try:
-            set_item_rotate_order(item_name, ro_value, namespace)
+            _set_item_rotate_order(item_name, ro_value, namespace)
         except Exception as e:
             missing_items.append([item_name, str(e)])
             # raise e
@@ -120,11 +102,29 @@ def set_rotate_orders(rotate_order_table: dict, namespace: str =''):
             LOGGER.info(f'{SPACE}- {item} ({message})')
 
 
-def set_rotate_orders_display(items):
-    """
-    Set items rotate order settable and visible in the channel box but
-    non-keyable.
-    """
-    for item in items:
-        pymel_item = get_pymel_item(item)
-        pymel_item.rotateOrder.set(k=False, cb=True, lock=False)
+def get_rotate_orders_table():
+
+    ro_attributes = pm.ls(f'*.{RO_ATTR}')
+    LOGGER.info(f'ro_attributes ({len(ro_attributes)}):')
+
+    rotate_orders = {}
+    for ro_attribute in ro_attributes:
+        ro_attribute_type = ro_attribute.type()
+        LOGGER.info(f'{SPACE}- {ro_attribute} (type: {ro_attribute_type})')
+
+        rotate_order = mc.getAttr(ro_attribute.name())
+        LOGGER.info(f'{SPACE * 2}- rotate_order: {rotate_order}')
+        node_name = ro_attribute.nodeName()
+        if rotate_order:
+            # controller_key = str(ro_attribute.nodeName(stripNamespace=True))
+            try:
+                key = str(node_name.name(stripNamespace=True))
+            except AttributeError:
+                LOGGER.warning(f'node \'{node_name}\' is of type '
+                               f'{ro_attribute_type}. Using it as key.')
+                key = str(node_name)
+            LOGGER.info(f'{SPACE * 3}key: {key}')
+            rotate_orders[key] = rotate_order
+
+    rotate_orders = clean_dict(rotate_orders)
+    return rotate_orders

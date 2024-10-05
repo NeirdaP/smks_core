@@ -3,7 +3,8 @@ import os
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
-from smks_core.maya.files import get_maya_path, reference_file
+from smks_core.maya.files.file_paths import get_maya_path
+from smks_core.maya.files.actions import reference_file
 
 
 def offset_bookmark(anim, i, pages):

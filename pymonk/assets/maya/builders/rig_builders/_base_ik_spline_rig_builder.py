@@ -3,7 +3,7 @@ from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.logging import LOGGER
 
-from smks_core.maya.axes import AXES
+from smks_core.python.maths_constants import AXES
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.maya.nodes.xforms.cmds import update_matrix_position

@@ -16,3 +16,21 @@ def get_normalized_maya_path(file_path) -> str:
 
 
 MAYA_PATH_SEPARATOR = '/'
+
+
+def get_windows_path(maya_file_path):
+    """
+    :return: file path using exclusively '\\' separators
+    :rtype: str
+    """
+    win_path = maya_file_path.replace('/', '\\')
+    return win_path
+
+
+def get_maya_path(windows_file_path):
+    """
+    :return: file path using exclusively '/' separators
+    :rtype: str
+    """
+    maya_path = windows_file_path.replace('\\', '/')
+    return maya_path

@@ -2,8 +2,8 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, Indent
 from smks_core.maya.decorators import undoable
 from smks_core.maya.nodes.enums import MayaNodeType
-from smks_core.pymonk.assets.maya.builders.rig_builders._abstract_rig_builder import (
-    _AbstractRigBuilder)
+from smks_core.pymonk.assets.maya.builders.rig_builders._abstract_rig_builder\
+    import _AbstractRigBuilder
 from smks_core.pymonk.assets.maya.limbs.model.attributes import (
     AttributesEnum as Ae)
 from smks_core.pymonk.exceptions import (ShapePresetError, ShapeTypeError)
@@ -69,7 +69,8 @@ class SkinProxyBuilder(_AbstractRigBuilder):
         self._initialize_limb_system_grp()
         self.skin_proxy_system_grp = self._create_group('skin_proxy_system',
                                                         self.system_grp)
-        self.build_grp = self._create_group('build', self.skin_proxy_system_grp)
+        self.build_grp = self._create_group('build',
+                                            self.skin_proxy_system_grp)
 
     def _create_proxy_curve_item(self, joint, i):
         LOGGER.debug(f'Creating proxy_curve_item from {joint}...')
@@ -171,7 +172,6 @@ class SkinProxyBuilder(_AbstractRigBuilder):
         :param skin_cluster: skin proxy skinCluster node.
         :type skin_cluster: pm.nt.SkinCluster
         """
-        ind = Indent(0)
         vertices = pm.ls(f'{self.skin_proxy}.vtx[*]', flatten=True)
         start = 0
         end = 0
