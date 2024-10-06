@@ -9,6 +9,8 @@ from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.tools import get_convention
 from smks_core.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION_NAME)
+from smks_core.maya.nodes.xforms.change_shape import (set_transform_shape_data,
+                                                      set_items_shape_data)
 from smks_core.maya.nodes.xforms.joints.joints import get_joint_radius
 from smks_core.maya.rigging.curve_tools import build_curve
 from smks_core.maya.rigging.script_curve import get_curve_scripts
@@ -719,9 +721,7 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         return matrices_dict
 
     def get_guide_joints_shape_data(self, recursive=False):
-
         shapes_dict = get_curve_scripts(self.guide_joints)
-
         if recursive:
             for child in self.children:
                 shapes_dict.update(child.get_guide_joints_shape_data(
@@ -729,39 +729,28 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
 
         return shapes_dict
 
-    def set_guide_joints_shape_data(self, shape_data_dict, recursive=False):
-        found_shape_data = 0
-        guide_joints = self.guide_joints
-        for guide_joint in guide_joints:
-            name = guide_joint.nodeName()
-            if name in shape_data_dict:
-                shape_dicts = shape_data_dict.pop(name)
-                if shape_dicts:
-                    found_shape_data += 1
-                    ref_shape_item = build_curve(
-                        curve_script={name: shape_dicts}, direction=(0, 0, 0),
-                        name=name, suffix='import#')
-                    for shape in ref_shape_item.getShapes():
-                        LOGGER.info(f'- shape (before add_shape_to_item): '
-                                    f'{shape}')
-                        LOGGER.info(f'shape.lineWidth.get(): '
-                                    f'{shape.lineWidth.get()}')
-                    add_nurbs_shape_to_item(guide_joint, ref_shape_item,
-                                            replace_shape=True,
-                                            scale=(1, 1, 1),
-                                            smart_resize=False)
+    def get_anims_shape_data(self, recursive=False):
+        shapes_dict = get_curve_scripts(self.anims)
+        if recursive:
+            for child in self.children:
+                shapes_dict.update(child.get_anims_shape_data(
+                    recursive=recursive))
 
-                    LOGGER.debug(f"Deleting ref_shape_item '{ref_shape_item}'"
-                                 f"...")
-                    pm.delete(ref_shape_item)
-            else:
-                LOGGER.debug(f'Unable to find item: {guide_joint}')
-        LOGGER.debug(f'Found {found_shape_data}/{len(guide_joints)} shape '
-                     f'data.')
+        return shapes_dict
+
+    def set_guide_joints_shape_data(self, shape_data_dict, recursive=False):
+        set_items_shape_data(self.guide_joints, shape_data_dict)
         if recursive:
             for child in self.children:
                 child.set_guide_joints_shape_data(shape_data_dict,
                                                   recursive=recursive)
+
+    def set_anims_shape_data(self, shape_data_dict, recursive=False):
+        set_items_shape_data(self.anims, shape_data_dict)
+        if recursive:
+            for child in self.children:
+                child.set_anims_shape_data(shape_data_dict,
+                                           recursive=recursive)
 
     def _restore_guides_placement(self, matrix_dict):
         for guide in self.get_guides_for_placement():

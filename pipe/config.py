@@ -21,7 +21,8 @@ class TaskType:
 class DataType:
     SKIN = 'skin'
     MODEL = 'model'
-    SHAPES = 'shapes'
+    GUIDE_JOINTS_SHAPE = 'guide_joints_shape'
+    ANIMS_SHAPE = 'anims_shape'
     FACIAL = 'facial'
     GUIDES = 'guides'
     ASSET_STRUCTURE = 'asset_structure'
