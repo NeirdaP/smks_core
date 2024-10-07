@@ -9,12 +9,9 @@ from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.tools import get_convention
 from smks_core.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION_NAME)
-from smks_core.maya.nodes.xforms.change_shape import (set_transform_shape_data,
-                                                      set_items_shape_data)
+from smks_core.maya.nodes.xforms.change_shape import (set_items_shape_data)
 from smks_core.maya.nodes.xforms.joints.joints import get_joint_radius
-from smks_core.maya.rigging.curve_tools import build_curve
 from smks_core.maya.rigging.script_curve import get_curve_scripts
-from smks_core.maya.rigging.update_item_shape import add_nurbs_shape_to_item
 
 from smks_core.maya.naming_conventions.sides import (get_mirror_side_name,
                                                      get_ordered_sides)
