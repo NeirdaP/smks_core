@@ -180,7 +180,7 @@ def create_placed_items(items,
                         aim_axis=(1, 0, 0),
                         up_axis=(0, 1, 0),
                         mirror_plane=(0, 0, 0),
-                        min_size=0.1,
+                        min_size=0.001,
                         naming_convention=DEFAULT_NAMING_CONVENTION,
                         item_type=DEFAULT_TRANSFORM_TYPE):
     """
@@ -236,9 +236,8 @@ def create_placed_items(items,
 
         size = get_pivots_size(center_components)
         if size <= min_size and len(center_components) > 1:
-            raise ValueError(
-                'Expected a size > {}, got {} (from {} components)'.format(
-                    min_size, size, len(center_components)))
+            raise ValueError(f'Expected a size > {min_size}, got: {size} ('
+                             f'from {len(center_components)} components).')
 
         up_objects = []
         up_target_position = ''
