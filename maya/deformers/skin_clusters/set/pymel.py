@@ -13,6 +13,7 @@ from smks_core.python.time import measure_elapsed_time
 
 def add_influences_to_skin_cluster(skin_cluster: SkinCluster, influences:list):
     for influence in influences:
+
         pm.skinCluster(skin_cluster, edit=True, addInfluence=influence,
                        dropoffRate=4, lockWeights=True, weight=0)
         pm.skinCluster(skin_cluster, edit=True, influence=influence,

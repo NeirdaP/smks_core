@@ -10,7 +10,7 @@ from smks_core.pymonk.assets.maya.limbs.extended_maya_limb import (
 
 class NoSwitchError(Exception):
     def __init__(self, message):
-        super(NoSwitchError, self).__init__(message)
+        super().__init__(message)
 
 
 class SwitchKinematics(object):

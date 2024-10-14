@@ -454,21 +454,38 @@ def get_initialized_skin_cluster(skin_cluster_data: DeformerData, item, i):
     LOGGER.info(f'skin_cluster_name: {skin_cluster_name}')
     LOGGER.info(f'influences: {influences}')
 
+    valid_influences = []
+    missing_influences = []
+    for influence in influences:
+        influence_candidates = pm.ls(influence, recursive=True)
+        if len(influence_candidates) == 1:
+            valid_influence = influence_candidates[0]
+            valid_influences.append(valid_influence)
+        else:
+            missing_influences.append(influence)
+    if len(valid_influences) != len(influences):
+        LOGGER.error('Some influences are missing:')
+        print(missing_influences)
+        raise MissingInfluencesError(missing_influences)
+
+    LOGGER.info(f'valid_influences: {valid_influences}')
+
+
     skin_cluster = get_existing_skin_cluster(skin_cluster_name, item, i)
     if skin_cluster:
         try:
-            check_skin_cluster_influences(skin_cluster, influences)
+            check_skin_cluster_influences(skin_cluster, valid_influences)
         except MissingInfluencesError as e:
             LOGGER.error(str(e))
             add_influences_to_skin_cluster(skin_cluster, e.missing_influences)
     else:
-        args = (item, influences)
+        args = (item, valid_influences)
         kwargs = {'name': skin_cluster_name}
         if i == 0:
             skin_cluster = create_skin_cluster(*args, **kwargs)
         else:
             skin_cluster = create_extra_skin_cluster(*args, **kwargs)
-    check_skin_cluster_influences(skin_cluster, influences)
+    check_skin_cluster_influences(skin_cluster, valid_influences)
 
     if not skin_cluster:
         raise RuntimeError(f'Unable to initialize any skin cluster from '
@@ -518,8 +535,10 @@ def _import_skin_weights_from_json_file(item, file_path: Path,
     for i, raw_skin_cluster_data_dict in enumerate(deformers_data_list):
         try:
             skin_cluster_data = DeformerData(raw_skin_cluster_data_dict)
+            print('test1')
             if remap_dict:
                 skin_cluster_data.remap_influences(remap_dict)
+            print('test2')
 
             skin_cluster = get_initialized_skin_cluster(skin_cluster_data,
                                                         item, i)
