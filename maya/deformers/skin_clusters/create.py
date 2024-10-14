@@ -64,14 +64,18 @@ def _get_valid_influences(influences,
     ignored = []
     missing = []
     for influence in influences:
-        try:
-            valid.append(get_pymel_item(influence))
-        except pm.MayaNodeError as e:
+        influence_candidates = pm.ls(influence, recursive=True)
+        if len(influence_candidates) == 1:
+            valid_influence = influence_candidates[0]
+            valid.append(valid_influence)
+        else:
+            message = (f'Expected a valid influence from: {influence}, '
+                       f'got: {influence_candidates}.')
             if ignore_missing:
-                LOGGER.warning(str(e))
+                LOGGER.warning(message)
                 ignored.append(influence)
             else:
-                LOGGER.error(str(e))
+                LOGGER.error(message)
                 missing.append(influence)
     if missing:
         raise MissingInfluencesError(missing)

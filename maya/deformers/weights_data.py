@@ -1,4 +1,3 @@
-import json
 from pathlib import Path
 
 from smks_core.exceptions import DeprecatedDeformerDataError
