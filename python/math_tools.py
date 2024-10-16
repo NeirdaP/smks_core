@@ -84,6 +84,15 @@ def check_lists(list_a, list_b):
                             f'and {len(list_b)}')
 
 
+def compare_values(value_a, value_b, tolerance=0.0001):
+    """
+    return True if both values are the same according to tolerance
+    """
+    if (abs(value_a) - abs(value_b)) < tolerance:
+        return True
+    return False
+
+
 def compare_list_values(list_a, list_b, tolerance=0.0001):
     LOGGER.debug('Comparing 2 lists...')
     check_lists(list_a, list_b)
@@ -102,15 +111,6 @@ def compare_list_signs(list_a, list_b, tolerance=0.0001):
     for a, b in zip(sign_list_a, sign_list_b):
         signs_are_identical.append(a == b)
     return signs_are_identical
-
-
-def compare_values(value_a, value_b, tolerance=0.0001):
-    """
-    return True if both values are the same according to tolerance
-    """
-    if (abs(value_a) - abs(value_b)) < tolerance:
-        return True
-    return False
 
 
 def similar_float_lists(list_a, list_b, tolerance=0.0001):

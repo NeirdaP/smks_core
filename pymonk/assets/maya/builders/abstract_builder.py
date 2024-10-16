@@ -86,9 +86,6 @@ class AbstractBuilder(MayaLimbModelManager):
         # self.aim_vector = self.aim_vector.get()
         # self.up_vector = self.up_vector.get()
 
-        self.abs_aim_vector = [abs(_) for _ in self.aim_vector]
-        self.abs_up_vector = [abs(_) for _ in self.up_vector]
-
         # self.direction = self.direction.get()
         # self.up_direction = self.up_direction.get()
         # self.length = self.length.get()
@@ -128,16 +125,8 @@ class AbstractBuilder(MayaLimbModelManager):
         return self.get_attribute_value(Ae.AUTO_FOLLOW)
 
     @property
-    def aim_vector(self):
-        return self.get_attribute_value(Ae.AIM_VECTOR)
-
-    @property
     def aim_vector_attr(self):
         return self.get_attribute(Ae.AIM_VECTOR)
-
-    @property
-    def up_vector(self):
-        return self.get_attribute_value(Ae.UP_VECTOR)
 
     @property
     def naming_args(self):
@@ -161,14 +150,6 @@ class AbstractBuilder(MayaLimbModelManager):
     @property
     def last_root_controller(self):
         return self.root.fk_anims[-1]
-
-    @property
-    def aim_vector_name(self):
-        return get_axis_from_vector(self.aim_vector)
-
-    @property
-    def abs_aim_vector_name(self):
-        return get_axis_from_vector(self.abs_aim_vector)
 
     @property
     def up_vector_name(self):

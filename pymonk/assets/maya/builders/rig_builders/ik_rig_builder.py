@@ -23,14 +23,16 @@ from smks_core.maya.nodes.xforms.pymel import get_distance_between_items
 from smks_core.maya.rigging.smart_create import get_matrix_from_position
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_decorators import unlock_model
+from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_decorators import (
+    unlock_model)
 from smks_core.pymonk.exceptions import (
     JointChainTooShortError, MissingLimbModelAttributeError)
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_properties import item_limb_property
+from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_properties import (
+    item_limb_property)
 from smks_core.pymonk.assets.maya.limbs.model.attributes import (
     AttributesEnum as Ae)
-from smks_core.pymonk.assets.maya.builders.rig_builders._base_rig_builder import (
-    _BaseRigBuilder)
+from smks_core.pymonk.assets.maya.builders.rig_builders._base_rig_builder\
+    import _BaseRigBuilder
 
 
 IK = Ae.IK

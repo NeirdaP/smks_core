@@ -1,6 +1,5 @@
 from typing import Tuple, TypeVar, Type, List, Optional
 
-import pymel.core as pm
 from maya import cmds
 
 from smks_core.logging import LOGGER
@@ -11,7 +10,7 @@ from smks_core.pymonk.assets.maya.limbs.model.maya_limb_model import (
     MayaLimbModel)
 from smks_core.pymonk.assets.maya.limbs.model.tools import is_limb_model
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-
+from smks_core.pymonk.exceptions import MultipleChildrenLimbsError
 
 # Define a type variable that is bound to MayaLimbProperties or any subclass
 MAYA_LIMB = TypeVar('MAYA_LIMB', bound='_MayaLimbHierarchyManager')
@@ -74,6 +73,43 @@ class _MayaLimbHierarchyManager(MayaLimb):
         if limb.is_root:
             return limb
         return self._recursively_get_root_limb(limb.parent)
+
+    def get_child_of_types(self, limb_types: List[str]) -> MAYA_LIMB:
+        children_of_type = []
+        for limb_type in limb_types:
+            child_of_type = self.get_child_of_type(limb_type)
+            if child_of_type:
+                children_of_type.append(child_of_type)
+        amount = len(children_of_type)
+        if amount == 1:
+            return children_of_type[0]
+        raise MultipleChildrenLimbsError(f'Expected a single child of types: '
+                                         f'{limb_types}, got: '
+                                         f'{children_of_type}.')
+
+    def get_child_of_type(self, limb_type: str) -> Optional[MAYA_LIMB]:
+        children_of_type = self.get_children_of_type(limb_type, recursive=True)
+        amount = len(children_of_type)
+        if not amount:
+            return None
+        if amount == 1:
+            return children_of_type[0]
+        raise MultipleChildrenLimbsError(f'Expected a single child of type: '
+                                         f'{limb_type}, got: '
+                                         f'{children_of_type}.')
+
+    def get_children_of_type(self, limb_type,
+                             recursive: bool=False) -> List[MAYA_LIMB]:
+
+        children = self.children
+        children_of_type = [_ for _ in children if _.type == limb_type]
+        if children_of_type:
+            return children_of_type
+        if recursive:
+            for child in children:
+                children_of_type += child.get_children_of_type(
+                        limb_type, recursive=recursive)
+            return children_of_type
 
     def _get_models_children(self) -> List[str]:
         return cmds.listRelatives(str(self.model), type=ID_TYPE,

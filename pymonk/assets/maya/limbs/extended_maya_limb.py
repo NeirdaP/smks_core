@@ -1,4 +1,4 @@
-from typing import TypeVar
+from typing import TypeVar, List
 
 from smks_core.logging import LOGGER
 
@@ -11,7 +11,7 @@ from smks_core.pymonk.exceptions import (LimbModelMultiAttributeError,
                                          MissingLimbModelAttributeError)
 
 from smks_core.pymonk.assets.maya.limbs.settings import LimbSettingsManager
-
+from smks_core.python.math_tools import get_axis_from_vector
 
 # Define a type variable that is bound to MayaLimbProperties or any subclass
 MAYA_LIMB = TypeVar('MAYA_LIMB', bound='ExtendedMayaLimb')
@@ -63,6 +63,53 @@ class ExtendedMayaLimb(_MayaLimbRigBuilderManager):
     #     except MayaLimbModelTypeError as e:
     #         LOGGER.warning(str(e))
     #         return None
+
+    @property
+    def aim_vector(self) -> List[int]:
+        """
+        Returns:
+            [1, 0, 0], [0, 1, 0], [0, 0, 1], [-1, 0, 0], [0, -1, 0], [0, 0, -1]
+        """
+        return self.get_attribute_value(Ae.AIM_VECTOR)
+
+    @property
+    def aim_vector_name(self) -> str:
+        """
+        Returns: 'x', 'y', 'z', '-x', '-y', '-z'
+        """
+        return get_axis_from_vector(self.aim_vector)
+
+    @property
+    def abs_aim_vector(self) -> List[int]:
+        """
+        Returns:
+            [1, 0, 0], [0, 1, 0] or [0, 0, 1]
+        """
+        return [abs(_) for _ in self.aim_vector]
+
+    @property
+    def abs_aim_vector_name(self) -> str:
+        """
+        Returns:
+            'x', 'y', 'z'
+        """
+        return get_axis_from_vector(self.abs_aim_vector)
+
+    @property
+    def up_vector(self) -> List[int]:
+        """
+        Returns:
+            [1, 0, 0], [0, 1, 0], [0, 0, 1], [-1, 0, 0], [0, -1, 0], [0, 0, -1]
+        """
+        return self.get_attribute_value(Ae.UP_VECTOR)
+
+    @property
+    def abs_up_vector(self) -> List[int]:
+        """
+        Returns:
+            [1, 0, 0], [0, 1, 0] or [0, 0, 1]
+        """
+        return [abs(_) for _ in self.up_vector]
 
     def is_followed_by(self, potential_follower) -> bool:
         """
