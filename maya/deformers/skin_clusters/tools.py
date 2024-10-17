@@ -52,6 +52,7 @@ from smks_core.maya.nodes.shapes.get.pymel import get_atomic_components
 from smks_core.pipe.directories import get_asset_data_directory
 from smks_core.pipe.file_paths import get_task_skin_file_path, SKIN_DATA_EXT
 from smks_core.pipe.tools import get_task_name
+from smks_core.python.dicts import print_dict
 from smks_core.python.file_paths import prepare_directory
 
 from smks_core.python.json_tools import write_json_file
@@ -457,11 +458,17 @@ def get_initialized_skin_cluster(skin_cluster_data: DeformerData, item, i):
     valid_influences = []
     missing_influences = []
     for influence in influences:
+        LOGGER.info(f'influence: {influence}')
         influence_candidates = pm.ls(influence, recursive=True)
+        LOGGER.info(f'influence_candidates: {influence_candidates}')
         if len(influence_candidates) == 1:
             valid_influence = influence_candidates[0]
             valid_influences.append(valid_influence)
         else:
+            LOGGER.info(f'more than one candidate has been found for '
+                        f'influence: {influence}: '
+                        f'({len(influence_candidates)})'
+                        f' {influence_candidates}')
             missing_influences.append(influence)
     if len(valid_influences) != len(influences):
         LOGGER.error('Some influences are missing:')
@@ -469,7 +476,6 @@ def get_initialized_skin_cluster(skin_cluster_data: DeformerData, item, i):
         raise MissingInfluencesError(missing_influences)
 
     LOGGER.info(f'valid_influences: {valid_influences}')
-
 
     skin_cluster = get_existing_skin_cluster(skin_cluster_name, item, i)
     if skin_cluster:
@@ -532,13 +538,12 @@ def _import_skin_weights_from_json_file(item, file_path: Path,
     deformers_data_list = get_deformers_weights_data_from_json_file(file_path)
     if not deformers_data_list:
         return False
+    print_dict(remap_dict, 'remap_dict')
     for i, raw_skin_cluster_data_dict in enumerate(deformers_data_list):
         try:
             skin_cluster_data = DeformerData(raw_skin_cluster_data_dict)
-            print('test1')
             if remap_dict:
                 skin_cluster_data.remap_influences(remap_dict)
-            print('test2')
 
             skin_cluster = get_initialized_skin_cluster(skin_cluster_data,
                                                         item, i)

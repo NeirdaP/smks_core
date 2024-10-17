@@ -11,6 +11,10 @@ def print_dict(input_dict: dict, label: str, separator: str=':'):
         separator: default is ':'
 
     """
+    if input_dict is None:
+        LOGGER.info(f'{label}: {None}')
+        return
+
     LOGGER.info(f'{label}:')
     _ = ' ' * 4
     for key, value in input_dict.items():

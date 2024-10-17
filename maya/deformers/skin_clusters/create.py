@@ -68,6 +68,10 @@ def _get_valid_influences(influences,
         if len(influence_candidates) == 1:
             valid_influence = influence_candidates[0]
             valid.append(valid_influence)
+        elif influence in influence_candidates:
+            for candidate in influence_candidates:
+                if candidate.name() == str(influence):
+                    valid.append(candidate)
         else:
             message = (f'Expected a valid influence from: {influence}, '
                        f'got: {influence_candidates}.')
