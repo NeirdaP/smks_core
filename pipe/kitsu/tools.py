@@ -5,32 +5,50 @@ from supa.lib.py_tools.projects.JOBS.kitsu_controller.config import JobsDataKey
 
 
 def authenticate(login=Id.LOGIN, password=Id.PASSWORD):
+    """
+    Perform authentication on online kitsu host
+    """
     gazu.set_host("https://supamonks.cg-wire.com/api")
     gazu.log_in(login, password)
 
     # if not gazu.client.host_is_up():
     #     raise ConnectionError('Could not log in to Kitsu.')
 
+def authenticate_local(login=Id.LOGIN, password=Id.PASSWORD):
+    """
+    Perform authentication on local kitsu host
+    """
+    gazu.set_host("https://kitsu.supamonks.com/api")
+    gazu.log_in(login, password)
+
+
 def get_all_projects():
     return gazu.project.all_projects()
+
 
 def clear_cache():
     gazu.asset.get_asset.clear_cache()
 
+
 def get_all_episodes(project_dict):
     return gazu.shot.all_episodes_for_project(project_dict)
+
 
 def get_shots_from_episode(episode):
     return gazu.shot.all_shots_for_episode(episode)
 
+
 def get_assets_from_shot(shot):
     return gazu.asset.all_assets_for_shot(shot)
+
 
 def get_all_assets(project):
     return gazu.asset.all_assets_for_project(project)
 
+
 def get_episode_name(episode):
     return episode[KitsuKey.NAME]
+
 
 def get_kitsu_project(project_name: str):
     return gazu.project.get_project_by_name(project_name)

@@ -17,7 +17,7 @@ class KitsuController(ABC):
     """
     def __init__(self, project_name: str=None):
         super().__init__()
-        authenticate()
+        self.authenticate()
         clear_cache()
         self._project_name = None
 
@@ -25,6 +25,13 @@ class KitsuController(ABC):
             self.project_name = project_name
         else:
             self.project_name = self.get_project_name_from_user()
+
+    @staticmethod
+    def authenticate():
+        """
+        Perform authentication on kitsu host
+        """
+        authenticate()
 
     @property
     def projects(self):
