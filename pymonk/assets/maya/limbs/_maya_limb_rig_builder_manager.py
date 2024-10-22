@@ -2,7 +2,7 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_decorators import(
+from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_decorators import (
     unlock_model)
 
 from smks_core.pymonk.exceptions import NotDeletedError
@@ -48,15 +48,18 @@ class _MayaLimbRigBuilderManager(_MayaLimbModBuilderManager):
                 child.add_handlers(self.handlers)
                 child.build_rig(recursive=recursive)
 
-    def build_post_rig(self, recursive=False):
+    def build_post_rig(self, recursive: bool=False):
         """
         Run any post rig builders found from the limbs. Post rig builders are
         optional builder that should be run after the build rig method.
         For instance, the Ik Hand Space Switch builder requires the head
         controller to be generated properly.
-        :param recursive: Set to True if all children limb should run their
-        own post_rig builders (bool).
-        :return:
+        Args:
+            recursive: Set to True if all children limb should run their own
+            post_rig builders (bool).
+
+        Returns:
+            None
         """
         LOGGER.info(f'Building {self} post rig...')
         for post_rig_builder in self.post_rig_builders:
@@ -68,11 +71,14 @@ class _MayaLimbRigBuilderManager(_MayaLimbModBuilderManager):
                 child.add_handlers(self.handlers)
                 child.build_post_rig(recursive=recursive)
 
-    def delete_rig(self, recursive=False):
+    def delete_rig(self, recursive: bool=False):
         """
         Delete the rig nodes of the limb.
-        :param recursive: Applies to all the limb's children if True.
-        :return: None
+        Args:
+            recursive: Applies to all the limb's children if True.
+
+        Returns:
+            None
         """
         if recursive:
             for child in self.children:
@@ -99,8 +105,16 @@ class _MayaLimbRigBuilderManager(_MayaLimbModBuilderManager):
                 raise NotDeletedError(f' Cannot delete \'{group}\' as it has '
                                       'locked or read-only children.')
             
-    def delete(self, protected_groups=False, recursive=False):
+    def delete(self, protected_groups: bool=False, recursive: bool=False):
+        """
+        Delete current limb.
+        Args:
+            protected_groups: Set to True to delete protected groups.
+            recursive: Set to True to recursively delete children limbs first.
 
+        Returns:
+            None
+        """
         if recursive:
             for child in self.children:
                 child.delete(recursive=recursive)

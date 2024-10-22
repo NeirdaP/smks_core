@@ -225,16 +225,17 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         return list(limb_models_of_type)
 
     @classmethod
-    def _get_limb_type_next_increment(cls, limb_type, side=None):
+    def _get_limb_type_next_increment(cls, limb_type: str,
+                                      side: str=None) -> int:
         """
         Return the increment to create a new LimbModel of given limb_type to
         avoid name clashes.
-        :param limb_type: Pymonk limbs type
-        :type limb_type: str
-        :param side: Pymonk side name
-        :type side: str
-        :return: increment value
-        :rtype: int
+        Args:
+            limb_type: Pymonk limbs type
+            side: Pymonk side name
+
+        Returns:
+            increment value
         """
         limb_models_of_type = cls.get_limb_models_of_type(limb_type, side=side,
                                                           increment=None)
@@ -625,7 +626,7 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
                 except RuntimeError as e:
                     LOGGER.warning(str(e))
 
-    def get_structure_dict(self, config=True):
+    def get_structure_dict(self, config: bool=True) -> dict:
         """
         This method generates a hierarchical structure dictionary that
         represents the limb and its children. The structure includes a
@@ -633,7 +634,7 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         representation.
 
         Args:
-            config (bool, optional): Indicates whether to include limb
+            config (optional): Indicates whether to include limb
             configuration data in the structure dictionary (default is True).
 
         Returns:

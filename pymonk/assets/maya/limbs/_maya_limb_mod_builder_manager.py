@@ -2,7 +2,8 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 
-from smks_core.pymonk.assets.maya.limbs._maya_limb_guides_builder_manager import _MayaLimbGuidesBuilderManager
+from smks_core.pymonk.assets.maya.limbs._maya_limb_guides_builder_manager\
+    import _MayaLimbGuidesBuilderManager
 from smks_core.pymonk.assets.maya.limbs.model.attributes import (
     AttributesEnum as Ae)
 
@@ -31,11 +32,14 @@ class _MayaLimbModBuilderManager(_MayaLimbGuidesBuilderManager):
             for child in self.children:
                 child.build_mod(recursive=recursive)
 
-    def delete_mod(self, recursive=False):
+    def delete_mod(self, recursive: bool=False):
         """
         Delete the rig nodes of the limb.
-        :param recursive: Applies to all the limb's children if True.
-        :return: None
+        Args:
+            recursive: Applies to all the limb's children if True.
+
+        Returns:
+            None
         """
         LOGGER.info(f'Deleting: {self} mod...')
         if recursive:

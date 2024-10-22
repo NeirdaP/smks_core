@@ -1,4 +1,5 @@
 import json
+from typing import Any
 
 import pymel.core as pm
 from maya import cmds
@@ -29,13 +30,16 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
     Class that controls a Maya PymelLimb's hierarchy (considered a model)
     """
     @staticmethod
-    def _add_model_attribute(item, model_attribute):
+    def _add_model_attribute(item,
+                             model_attribute: ModelAttribute) -> Attribute:
         """
         Add a new attribute to self (PymelLimb) and set its default value.
-        :param model_attribute:
-        :type model_attribute: ModelAttribute
-        :return: newly created Pymel attribute.
-        :rtype: pm.Attribute
+        Args:
+            item:
+            model_attribute:
+
+        Returns:
+            newly created Pymel attribute.
         """
         assert (isinstance(model_attribute, ModelAttribute)), \
             f'Expected an AttributeModel, got: {model_attribute} (type: ' \
@@ -110,13 +114,12 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
         self.model.side.set(str(side).capitalize(), lock=lock)
 
     @unlock_model
-    def set_attribute(self, attr_name, value):
+    def set_attribute(self, attr_name: str, value: Any):
         """
         Set self.pymel_limbs's attribute with given attr_name to given value.
-        :param attr_name: name of a PymelLimb attribute
-        :type attr_name: str
-        :param value: new value of the attribute
-        :type value: Any (bool, int, list, tuple)
+        Args:
+            attr_name: name of a PymelLimb attribute
+            value: new value of the attribute
         """
         # Setting side differently than the rest
         if attr_name == Ae.SIDE and isinstance(value, str):
@@ -129,7 +132,7 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
                 attr.set(lock=False)
                 attr.set(value, lock=True)
 
-    def set_radius(self, radius):
+    def set_radius(self, radius: float):
         self.set_attribute('radius', radius)
 
     def set_graph_position(self, graph_position):
