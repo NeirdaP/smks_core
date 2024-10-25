@@ -136,7 +136,6 @@ class _MayaLimbHierarchyManager(MayaLimb):
         if parent_model is None:
             return
         parent_limb = self._LIMB_TYPE(parent_model)
-        LOGGER.info(f'parent_limb: {parent_limb}')
         return parent_limb
 
     @property

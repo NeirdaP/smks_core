@@ -73,7 +73,7 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
             return False
 
     @staticmethod
-    def get_hierarchy_depth(transform):
+    def get_hierarchy_depth(transform: str) -> int:
         """
         Get the depth of a transform in the hierarchy by counting how many
         ancestors it has.
@@ -85,7 +85,6 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
             transform = cmds.listRelatives(transform, fullPath=True,
                                            parent=True)[0]
             depth += 1
-        LOGGER.info(f'Transform: {transform}\'s depth is: {depth}')
         return depth
 
     @classmethod

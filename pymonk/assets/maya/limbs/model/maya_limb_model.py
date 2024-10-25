@@ -1,4 +1,8 @@
+from typing import Any, Optional
+
 import pymel.core as pm
+from pymel.core import Attribute
+from pymel.core.nodetypes import Transform
 from pymel.internal.factories import virtualClasses
 
 from smks_core.logging import LOGGER, Indent
@@ -108,15 +112,16 @@ class MayaLimbModel(CustomPymelJoint):
             LOGGER.debug(str(e))
             raise MissingLimbModelAttributeError(str(e))
 
-    def set_maya_joint_type_label(self, new_type):
+    def set_maya_joint_type_label(self, new_type: str):
         """
         Synchronize maya joint type label built in attribute's value with
         given new limb_type and update otherType attribute if given new_type
         does not exist in the builtin enum list and get_joint_type_index
         function returns index 18.
-        :param new_type: Pymonk limbs type (in lower snake case).
-        :type new_type: str
-        :raises:
+        Args:
+            new_type: Pymonk limbs type (in lower snake case).
+
+        Raises:
             NameError: if the first character of new_type is not lower case.
         """
         if new_type[0].isupper():
@@ -128,17 +133,17 @@ class MayaLimbModel(CustomPymelJoint):
         self.drawLabel.set(True)
 
     @unlock
-    def add_limb_attribute(self, attribute_model, dv=None):
+    def add_limb_attribute(self, attribute_model: ModelAttribute,
+                           dv: Any=None) -> Attribute:
         """
         Add a new attribute to self (PymelLimb) and set its default value.
         WARNING: Duplicate of MayaLimbAttributesManager.add_limb_attribute
         method.
-        :param attribute_model:
-        :type attribute_model: ModelAttribute
-        :param dv: default value
-        :type dv: Any
-        :return: newly created Pymel attribute.
-        :rtype: pm.Attribute
+        Args:
+            attribute_model:
+            dv: default value
+
+        Returns: Newly created Pymel attribute.
         """
         assert (isinstance(attribute_model, ModelAttribute)), \
             f'Expected an AttributeModel, got: {attribute_model} (type: ' \
@@ -151,26 +156,18 @@ class MayaLimbModel(CustomPymelJoint):
         return add_attr(self, attr_type, str(attribute_model), **kwargs)
 
     @unlock
-    def set_name(self):
+    def set_name(self) -> Optional[str]:
         """
         Compute name based on increment attribute's value and sets self's
         name if any different.
-        :return: New name if renamed, else None
-        :rtype: str, None
+        Returns:
+            New name if renamed, else None
         """
-        ind = Indent(0)
-        LOGGER.debug(f'{ind.nt()}setting name of self: {self}...')
-        LOGGER.debug(f'{ind.nt(1)}self.label: {self.label}')
-        LOGGER.debug(f'{ind.nt(1)}self.increment: {self.increment.get()}')
         new_name = self.naming_convention.get_name(
             core_name=self.label, item_type=RiggingNodeType.LIMB,
             side=self.get_side_name(), extra_part='')
-        LOGGER.debug(f'{ind.nt(1)}new_name: {new_name}')
         if self.nodeName() != new_name:
-            LOGGER.debug(f'{ind.nt(2)}Renaming {self} '
-                         f'({self.global_index.get()}) into {new_name}...')
             result = pm.rename(self, new_name)
-            LOGGER.debug(f'Result: {result}')
             return result
         return None
 
@@ -179,18 +176,19 @@ class MayaLimbModel(CustomPymelJoint):
         self.color.set(lock=False)
         self.color.set(color, lock=True)
 
-    def get_side_name(self):
+    def get_side_name(self) -> str:
         """
-        Return Enum label associated with current side enum index
-        :return: Side Name (Left, Right, Center, None)
-        :rtype: str, unicode or None
+        Returns:
+            Enum label associated with current side enum index (Left, Right,
+            Center, None)
+
         """
         enum_dict = self.side.getEnums()
         current_index = self.side.get()
         side_name = enum_dict.get(current_index)
         return side_name.lower() if side_name != 'None' else None
 
-    def get_side_names(self):
+    def get_side_names(self) -> tuple:
         limb_sides = self.limb_sides.get()
         if limb_sides == 1:
             side_names = (self.get_side_name(), )
@@ -206,10 +204,10 @@ class MayaLimbModel(CustomPymelJoint):
         return self.limb_sides.get()
 
     @property
-    def is_sided(self):
+    def is_sided(self) -> bool:
         return self.side.get() in (1, 2)
 
-    def get_parent(self):
+    def get_parent(self) -> Optional[Transform]:
         parent_relatives = pm.listRelatives(self, type=MayaLimbModel, p=True)
         if not parent_relatives:
             return None
@@ -224,7 +222,8 @@ class MayaLimbModel(CustomPymelJoint):
         self.setParent(new_parent)
 
     def get_children(self, ad=False):
-        relatives = pm.listRelatives(self, type=MayaLimbModel, allDescendents=ad)
+        relatives = pm.listRelatives(self, type=MayaLimbModel,
+                                     allDescendents=ad)
         return relatives
 
     def get_guide_joints(self):

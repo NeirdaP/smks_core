@@ -8,15 +8,15 @@ from smks_core.pymonk.exceptions import MissingLimbModelAttributeError
 
 from smks_core.pymonk.settings.graph_settings import get_pixels_from_units
 
-from smks_core.pymonk.assets.maya.limbs.settings.limb_exceptions import ColorError
+from smks_core.pymonk.assets.maya.limbs.settings.limb_exceptions import (
+    ColorError)
 from smks_core.pymonk.assets.maya.limbs.model.attributes import (
     AttributesEnum as Ae)
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_decorators import unlock_model
+from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_decorators import (
+    unlock_model)
 
 
 class _AbstractLimbInitializer(MayaLimbModelManager):
-
-
     def __init__(self, model, limb_settings):
         super().__init__(model=model, limb_settings=limb_settings)
 
@@ -35,7 +35,6 @@ class _AbstractLimbInitializer(MayaLimbModelManager):
             limb_settings.conditional_post_rig_builders)
 
         for attr_name in Ae.LIMB_SETTINGS:
-            LOGGER.info(f'attr_name: {attr_name}')
             value = limb_settings.__dict__.get(attr_name)
             if value is None:
                 raise ValueError(f'Expected a value from '

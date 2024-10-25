@@ -642,20 +642,9 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
         Args:
             limb_settings:
         """
-        LOGGER.info('Updating limb_settings from current settings...')
-        LOGGER.info(f'limb_settings: {limb_settings}')
         for attr in Ae.USER_SETTINGS:
-            LOGGER.info(f'{get_(1)}- {attr}')
-            old_value = getattr(limb_settings, attr)
-            LOGGER.info(f'old_value: {old_value}')
             value = self.get_attribute_value(attr)
-            LOGGER.info(f'{get_(2)}value: {value}')
             setattr(limb_settings, attr, value)
-
-            # TODO - Remove check
-            new_value = getattr(limb_settings, attr)
-            assert new_value == value, (f'Expected value {value}, '
-                                        f'got: {new_value}.')
 
     def apply_settings_dict(self, settings_dict: dict):
         for attribute_name, value in settings_dict.items():
