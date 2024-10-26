@@ -2,8 +2,9 @@ from pathlib import Path
 
 from smks_core.logging import LOGGER
 from smks_core.maya.decorators import undoable
-from smks_core.pipe.config import DataTypesExtension
-from smks_core.pipe.file_paths import get_incremented_file_path
+from smks_core.pipe.config import DataTypesExtension, FilExtension
+from smks_core.pipe.file_paths import (get_incremented_file_path,
+                                       get_latest_file_path_from_directory)
 from smks_core.pymonk.controllers._pymonk_asset_controller import (
     _PymonkAssetController)
 from smks_core.pymonk.exceptions import NoGuidesError, NoShapeDataError
@@ -19,6 +20,20 @@ class _PymonkGuidesController(_PymonkAssetController):
     def constraint_msh_grp(self):
         return False
 
+    def _import_guides_placement_from_file(self, file_path):
+        """
+        Import guides placement from file
+        """
+        LOGGER.info(f'file_path: {file_path}')
+        guides_matrix_dict = get_ordered_dict_from_file(file_path)
+
+        try:
+            self.asset.set_guides_matrix(guides_matrix_dict, recursive=True)
+        except NoGuidesError as e:
+            raise NoGuidesError(f'{str(e)}.\nPlease build all guides before '
+                                f'importing guides placement data.')
+        self.message('Guides placements have been successfully imported.')
+
     @undoable
     def import_guides_placement(self):
         """
@@ -28,14 +43,17 @@ class _PymonkGuidesController(_PymonkAssetController):
         user_file_path = self.maya_controller.get_user_file_path(True,
                                                                  directory)
         LOGGER.info(f'user_file_path: {user_file_path}')
-        guides_matrix_dict = get_ordered_dict_from_file(user_file_path)
+        self._import_guides_placement_from_file(user_file_path)
 
-        try:
-            self.asset.set_guides_matrix(guides_matrix_dict, recursive=True)
-        except NoGuidesError as e:
-            raise NoGuidesError(f'{str(e)}.\nPlease build all guides before '
-                                f'importing guides placement data.')
-        self.message('Guides placements have been successfully imported.')
+    @undoable
+    def import_latest_guides_placement(self):
+        """
+        Import guides placement from the latest file
+        """
+        LOGGER.info('Importing latest guides placement...')
+        latest_file_path = self.pipe_controller.get_guides_matrix_data_file_path()
+        LOGGER.info(f'latest_file_path: {latest_file_path}')
+        self._import_guides_placement_from_file(latest_file_path)
 
     @undoable
     def lock_selected_guides(self):
