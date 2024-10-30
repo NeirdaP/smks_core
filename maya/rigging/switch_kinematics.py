@@ -118,15 +118,25 @@ def snap_item(item_to_snap, snap_target):
     LOGGER.info(f'Snapping {item_to_snap} > {snap_target}...')
     assert item_to_snap, f'Expected an item_to_snap, got: {item_to_snap}.'
     assert snap_target, f'Expected a snap_target, got: {snap_target}.'
-    target_matrix = pm.xform(snap_target, q=True, ws=True, matrix=True)
-    pm.xform(item_to_snap, ws=True, matrix=target_matrix)
+    # target_matrix = pm.xform(snap_target, q=True, ws=True, matrix=True)
+
+    target_pos = pm.xform(snap_target, q=True, ws=True, t=True)
+    target_rot = pm.xform(snap_target, q=True, ws=True, ro=True)
+    target_scale = pm.xform(snap_target, q=True, os=True, s=True)
+
+    # pm.xform(item_to_snap, ws=True, matrix=target_matrix)
+
+    pm.xform(item_to_snap, ws=True, t=target_pos)
+    pm.xform(item_to_snap, ws=True, ro=target_rot)
+    pm.xform(item_to_snap, os=True, s=target_scale)
+
     item_matrix = pm.xform(item_to_snap, q=True, ws=True, matrix=True)
     print('matrices (target, item):')
-    print(target_matrix)
+    # print(target_matrix)
     print(item_matrix)
 
     # tmp checks
-    print(compare_list_values(target_matrix, item_matrix))
+    # print(compare_list_values(target_matrix, item_matrix))
 
     current_time = pm.currentTime()
     for attr in XFORM_ATTRIBUTES:
