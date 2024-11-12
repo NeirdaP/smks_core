@@ -158,6 +158,10 @@ class _MayaLimbHierarchyManager(MayaLimb):
         return value
 
     @property
+    def limb_label(self):
+        return self.model.otherType.get()
+
+    @property
     def is_root(self) -> bool:
         return all([self.parent is None, self.type == PymonkEnum.ROOT])
 

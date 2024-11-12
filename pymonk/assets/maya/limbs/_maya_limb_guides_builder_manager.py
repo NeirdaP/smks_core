@@ -15,8 +15,7 @@ from smks_core.pymonk.assets.maya.builders.builders_factory import (
 from smks_core.pymonk.assets.maya.builders.guide_builders import GuideBuilder
 
 from smks_core.pymonk.assets.maya.builders.tools import check_builder_name
-from smks_core.pymonk.assets.maya.limbs.settings.limb_settings_registry import \
-    LimbSettingsRegistry
+
 from smks_core.pymonk.exceptions import (NoGuidesError, BaseGuideError,
                                          TipGuideError, UpGuideError,
                                          MissingLimbModelAttributeError, )

@@ -1,6 +1,5 @@
-from smks_core.pymonk.assets.maya.limbs.settings.body_limbs import Root
-from smks_core.pymonk.assets.maya.limbs.settings.limb_settings_registry import \
-    LimbSettingsRegistry
+from smks_core.pymonk.assets.maya.limbs.settings.tools import (
+    get_limb_settings, get_limb_settings_names, is_custom_build_type)
 from .._maya_fixtures import maya_scene
 from ._fixtures import asset
 
@@ -8,7 +7,7 @@ from ._fixtures import asset
 def test_limb_model_type(maya_scene, asset):
     from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import (
         MayaLimbModel)
-    cog_limb_settings = LimbSettingsRegistry.get_limb_settings('cog')
+    cog_limb_settings = get_limb_settings('cog')
     cog_limb = asset.add_child_limb(asset, limb_settings=cog_limb_settings)
     model = cog_limb.model
     assert isinstance(model, MayaLimbModel), (f'Expected a root_limb with a '
@@ -20,26 +19,32 @@ def test_limb_model_type(maya_scene, asset):
 def test_custom_limb_model_type(maya_scene, asset):
     from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import (
         MayaLimbModel)
-    test_limb_settings = LimbSettingsRegistry.get_limb_settings('test',
-                                                                build_type='custom')
+    test_limb_settings = get_limb_settings(
+            build_type='custom', limb_label='test')
     test_limb = asset.add_child_limb(asset, limb_settings=test_limb_settings)
     model = test_limb.model
     assert isinstance(model, MayaLimbModel), (f'Expected a root_limb with a '
                                               f'model of type MayaLimbModel, '
                                               f'got: {model} of type '
                                               f'{type(model)}.')
-    assert test_limb.type == 'test', ('Expected a custom_limb of type test, '
-                                      f'got: {test_limb.type}')
-    assert test_limb.build_type == 'test', ('Expected a custom_limb of '
-                                            'build_type custom, '
-                                            f'got: {test_limb.build_type}')
+    assert test_limb.build_type == 'custom', ('Expected a custom_limb of '
+                                              f'build_type custom, got: '
+                                              f'{test_limb.build_type}')
+    assert test_limb.limb_label == 'test', ('Expected a custom_limb of type '
+                                            f'test, got: {test_limb.type}.')
+
 
 def test_limb_types_are_identical(maya_scene, asset):
     limbs = [asset, ]
-    for limb_settings_type in LimbSettingsRegistry.limb_types():
-        if limb_settings_type is not Root:
-            print(f'limb_settings_type: {limb_settings_type}')
-            limb_settings = limb_settings_type()
+    for build_type in get_limb_settings_names():
+        if build_type != 'root':
+            print(f'build_type: {build_type}')
+            if is_custom_build_type(build_type):
+                limb_settings = get_limb_settings(build_type,
+                                                  limb_label='test')
+            else:
+                limb_settings = get_limb_settings(build_type)
+
             print(f'limb_settings: {limb_settings}')
             limb = asset.add_child_limb(asset, limb_settings)
             print(f'Created limb: {limb}')

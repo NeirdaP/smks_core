@@ -26,6 +26,7 @@ from smks_core.maya.nodes.xforms.pymel import (get_world_matrix,
 from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.pymonk.assets.maya.limbs.models.tools import list_limb_models
+from smks_core.pymonk.assets.maya.limbs.settings.tools import get_limb_settings
 
 from smks_core.python.time import measure_elapsed_time
 
@@ -45,8 +46,6 @@ from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
     AttributeRegistry as Ae)
 from smks_core.pymonk.assets.maya.limbs.models.limb_model_decorators import (
     unlock_model)
-from smks_core.pymonk.assets.maya.limbs.settings.limb_settings_registry import \
-    LimbSettingsRegistry
 from smks_core.pymonk.assets.maya.limbs.settings.limb_settings import (
     LimbSettings)
 
@@ -176,7 +175,8 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
 
     @classmethod
     def get_limb_models_of_type(
-            cls, limb_type, side=None, increment=None, cached_limb_models=(),
+            cls, limb_type, side=None, increment=None,
+            cached_limb_models: list=None,
             ignore_referenced=False) -> List[MayaLimbModel]:
         """
         Return a list of PymelLimb instances with the given limb_type
@@ -237,7 +237,8 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         Returns:
             increment value
         """
-        limb_models_of_type = cls.get_limb_models_of_type(limb_label, side=side,
+        limb_models_of_type = cls.get_limb_models_of_type(limb_label,
+                                                          side=side,
                                                           increment=None)
         if limb_models_of_type:
             return len(limb_models_of_type) + 1
@@ -250,13 +251,16 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         return get_virtual_instance_from_name(limb_model_name,
                                               cls._LIMB_MODEL_TYPE)
 
-    def _make_sure_root_is_unique(self, is_root, ignore_referenced=False):
+    def _make_sure_root_is_unique(self, is_root: bool,
+                                  ignore_referenced: bool=False):
         """
         Check of required limb_models is of type root and if no other root
         exists.
-        :param is_root: True if trying to create a new root, or False otherwise
-        :type is_root: bool
-        :raises:
+        Args:
+            is_root: True if trying to create a new root, or False otherwise
+            ignore_referenced:
+
+        Raises:
             ExistingRootError: if a root PymelLimb already exist in the scene.
         """
         existing_root_models = self.get_limb_models_of_type(
@@ -429,7 +433,7 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         Returns:
             BaseLimb instance, based on given limb_type name.
         """
-        limb_settings = LimbSettingsRegistry.get_limb_settings(build_type)
+        limb_settings = get_limb_settings(build_type)
         if global_index is not None:
             limb_settings.global_index = global_index
         LOGGER.info(f'limb_settings: {limb_settings}')

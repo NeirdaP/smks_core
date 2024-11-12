@@ -14,7 +14,6 @@ from smks_core.pymonk.controllers.pymonk_pipe_controller import (
 
 from smks_core.pymonk.controllers.pymonk_maya_controller import (
     PymonkMayaController)
-from smks_core.pymonk.controllers.__asset_controller import AssetController
 from smks_core.pymonk.exceptions import (MultipleRootsError,
                                          UndeclaredPipeControllerError)
 
@@ -34,8 +33,6 @@ class _PymonkSubControllersManager(object):
         super().__init__()
         self._root_limb_models = []
         self._assets = []
-        # self._asset_properties = AssetProperties()
-        # self._asset_controller = AssetController()
         self._maya_controller = PymonkMayaController()
         self._pipe_controller = PymonkPipeController()
         self._report = Report('Auto-rig', item_type='limb')

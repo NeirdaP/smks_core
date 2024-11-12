@@ -22,8 +22,7 @@ from smks_core.maya.attributes.custom_attribute import \
     CustomAttribute
 from smks_core.pymonk.assets.maya.limbs.settings.limb_settings import (
     LimbSettings)
-from smks_core.pymonk.assets.maya.limbs.settings.limb_settings_registry import \
-    LimbSettingsRegistry
+from smks_core.pymonk.assets.maya.limbs.settings.tools import get_limb_settings
 from smks_core.pymonk.exceptions import (
     LimbModelMultiAttributeError, MissingLimbModelAttributeError,
     BaseGuideError)
@@ -43,8 +42,7 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
         """
         Returns: LimbSettings instance
         """
-        return LimbSettingsRegistry.get_limb_settings(self.build_type,
-                                                      self.type)
+        return get_limb_settings(self.build_type, self.type)
 
     def __init__(self):
         super().__init__()

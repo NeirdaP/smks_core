@@ -1,18 +1,20 @@
-from typing import TypeVar, List
+from typing import TypeVar
+
+from maya import cmds
 
 from smks_core.logging import LOGGER
 
 from smks_core.pymonk.assets.maya.limbs._maya_limb_rig_builder_manager import (
     _MayaLimbRigBuilderManager)
 from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
-    AttributeRegistry as Ae)
+    AttributeRegistry as Ar)
+from smks_core.pymonk.assets.maya.limbs.settings.limb_exceptions import \
+    LimbModelError
+from smks_core.pymonk.assets.maya.limbs.settings.tools import get_limb_settings
 
 from smks_core.pymonk.exceptions import (LimbModelMultiAttributeError,
                                          MissingLimbModelAttributeError)
 
-from smks_core.pymonk.assets.maya.limbs.settings.limb_settings_registry import \
-    LimbSettingsRegistry
-from smks_core.python.math_tools import get_axis_from_vector
 
 # Define a type variable that is bound to MayaLimbProperties or any subclass
 MAYA_LIMB = TypeVar('MAYA_LIMB', bound='ExtendedMayaLimb')
@@ -50,9 +52,13 @@ class ExtendedMayaLimb(_MayaLimbRigBuilderManager):
         return f'{self.__class__.__name__}({self.model})'
 
     def _init_from_model(self):
-        assert self.model, f'Expected models got: {self.model}.'
-        self.limb_settings = LimbSettingsRegistry.get_from_limb_model(
-                self.model)
+        model = self.model
+        if not model:
+            raise LimbModelError(f'Expected a MayaLimbModel, got: {model}.')
+
+        self.limb_settings = get_limb_settings(
+                build_type=cmds.getAttr(f'{model}.{Ar.BUILD_TYPE}'),
+                limb_label=cmds.getAttr(f'{model}.otherType'))
 
     # @property
     # def parent_limb(self):
@@ -106,7 +112,7 @@ class ExtendedMayaLimb(_MayaLimbRigBuilderManager):
     def ik_leader(self):
         return self._get_ik_leader_recursive(self)
 
-    def get_user_settings_attributes_dict(self, attributes=Ae.USER_SETTINGS):
+    def get_user_settings_attributes_dict(self, attributes=Ar.USER_SETTINGS):
         """
         Get a dict with the names of every settable attribute of a
         PymelLimb as keys, and either their current corresponding value if not
@@ -138,9 +144,9 @@ class ExtendedMayaLimb(_MayaLimbRigBuilderManager):
         """
         assert -1 < level < 3, f'Expected a level of 0, 1 or 2, got: {level}.'
         level_0_attributes = (None, )
-        level_1_attributes = (Ae.BEND_ANIMS_DISPLAY,)
-        level_2_attributes = (Ae.BEND_ANIMS_DISPLAY,
-                              Ae.MICRO_ANIMS_DISPLAY)
+        level_1_attributes = (Ar.BEND_ANIMS_DISPLAY,)
+        level_2_attributes = (Ar.BEND_ANIMS_DISPLAY,
+                              Ar.MICRO_ANIMS_DISPLAY)
         visible_attributes = (level_0_attributes, level_1_attributes,
                               level_2_attributes)[level]
         for attribute_name in level_2_attributes:

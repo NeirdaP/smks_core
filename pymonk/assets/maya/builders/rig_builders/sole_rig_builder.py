@@ -777,11 +777,11 @@ class SoleRigBuilder(IkRigBuilder):
     @staticmethod
     def _get_foot_parent_limb(pymel_limb):
         parent_pymel_limb = pymel_limb.getParent()
-        parent_limb_type = parent_pymel_limb.otherType.get()
-        if parent_limb_type != PymonkEnum.FOOT:
+        parent_build_type = parent_pymel_limb.build_type.get()
+        if parent_build_type != PymonkEnum.FOOT:
             raise LimbTypeError(f'expected a {PymonkEnum.FOOT} parent limbs, '
                                 f'got {parent_pymel_limb} of type '
-                                f'{parent_limb_type}.')
+                                f'{parent_build_type}.')
         return parent_pymel_limb
 
     def get_first_parent_limb_of_type(self, sought_type: str,
