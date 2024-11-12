@@ -2,6 +2,7 @@ import pprint
 from pathlib import Path
 
 from smks_core.logging import LOGGER
+from smks_core.maya.animation.pymel import reset_items_attrs
 from smks_core.maya.decorators import undoable
 from smks_core.pipe.config import DataTypesExtension
 from smks_core.pipe.file_paths import get_incremented_file_path
@@ -63,6 +64,6 @@ class _PymonkAssetController(_PymonkSubControllersManager):
     def _reset_all(self, asset):
         assert asset, f'Expected an asset, got: {asset}'
         all_asset_controllers = asset.recursive_child_anims
-        self.maya_controller.reset_anim_controllers(all_asset_controllers)
+        reset_items_attrs(all_asset_controllers)
 
         self.message(f'Reset {all_asset_controllers} controllers.')

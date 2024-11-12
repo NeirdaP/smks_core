@@ -1,5 +1,5 @@
 """List Tools Module."""
-from typing import List
+from typing import List, Tuple, Union
 
 from smks_core.logging import LOGGER, get_
 
@@ -219,7 +219,7 @@ def is_empty_list_of_lists(lst: list) -> bool:
     return all(not sub_lst for sub_lst in lst)
 
 
-def get_list_as_string(items: List[str]):
+def get_list_as_string(items: Union[List[str], Tuple[str]]):
     """
     Args:
         items: list of items

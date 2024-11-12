@@ -1,4 +1,5 @@
-from smks_core.pymonk.assets.maya.builders.manager import BuildersManager
+from smks_core.pymonk.assets.maya.builders.builders_registry import (BuildersRegistry,
+                                                                     Category)
 from smks_core.pymonk.assets.maya.builders.eye.config import (EYE_SUB_BUILDERS as
                                                   _EYE_SUB_BUILDERS)
 from smks_core.pymonk.assets.maya.builders.guide_builders import (GUIDE_BUILDERS as
@@ -7,17 +8,17 @@ from smks_core.pymonk.assets.maya.builders.mod_builders import MOD_BUILDERS as _
 from smks_core.pymonk.assets.maya.builders.rig_builders import RIG_BUILDERS as _RIG_BUILDERS
 
 
-BUILDERS_MANAGER = BuildersManager()
+BUILDERS_REGISTRY = BuildersRegistry()
 
 
 for _builder in _GUIDE_BUILDERS:
-    BUILDERS_MANAGER.register_guide_builder(_builder)
+    BUILDERS_REGISTRY.register_builder(_builder, Category.GUIDE)
 
 for _builder in _MOD_BUILDERS:
-    BUILDERS_MANAGER.register_mod_builder(_builder)
+    BUILDERS_REGISTRY.register_builder(_builder, Category.MOD)
 
 for _builder in _RIG_BUILDERS:
-    BUILDERS_MANAGER.register_rig_builder(_builder)
+    BUILDERS_REGISTRY.register_builder(_builder, Category.RIG)
 
 for _builder in _EYE_SUB_BUILDERS:
-    BUILDERS_MANAGER.register_rig_builder(_builder)
+    BUILDERS_REGISTRY.register_builder(_builder, Category.RIG)

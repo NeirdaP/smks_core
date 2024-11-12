@@ -1,6 +1,7 @@
+from smks_core.maya.attributes.enums import ExtendedAttributeType
 
 
-class ModelAttribute(str):
+class CustomAttribute(str):
     """
     A custom subclass of str that that represents a Maya attribute, including
     its name, type, and tooltip.
@@ -40,8 +41,14 @@ class ModelAttribute(str):
         print(my_string_with_props.max_value)  # Output: None
     """
 
-    def __new__(cls, attribute_type, value, min_value=None, max_value=None,
-                keyable=False, dv=None, tooltip=None):
+    def __new__(cls,
+                attribute_type: ExtendedAttributeType,
+                value,
+                min_value=None,
+                max_value=None,
+                keyable=False,
+                dv=None,
+                tooltip: str=None):
         instance = super().__new__(cls, value)
         instance._tooltip = tooltip
         instance._attribute_type = attribute_type

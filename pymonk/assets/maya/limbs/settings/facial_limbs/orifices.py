@@ -1,5 +1,7 @@
-from smks_core.pymonk.assets.maya.limbs.settings import SideLimbSettings
-from smks_core.pymonk.assets.maya.limbs.settings.three_sides_limb_settings import ThreeSidesLimbSettings
+from smks_core.pymonk.assets.maya.limbs.settings.side_limb_settings import (
+    SideLimbSettings)
+from smks_core.pymonk.assets.maya.limbs.settings.three_sides_limb_settings\
+    import ThreeSidesLimbSettings
 
 
 class CenteredOrifice(ThreeSidesLimbSettings):

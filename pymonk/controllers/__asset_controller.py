@@ -8,9 +8,10 @@ from smks_core.maya.naming_conventions.constants import \
 
 # from smks_core.pymonk.controllers.__asset_properties import AssetProperties
 from smks_core.pymonk.assets.maya.limbs.maya_limb import MayaLimb
-from smks_core.pymonk.assets.maya.limbs.model.maya_limb_model import \
+from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import \
     MayaLimbModel
-from smks_core.pymonk.assets.maya.limbs.settings import LimbSettingsManager
+from smks_core.pymonk.assets.maya.limbs.settings.limb_settings_registry import \
+    LimbSettingsRegistry
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.pymonk.exceptions import NoMirrorLimbError
@@ -28,9 +29,10 @@ class AssetController(object):
 
     def __init__(self):
         super().__init__()
+        raise DeprecationWarning('Please remove')
 
     def get_initialized_pymel_limb(
-            self, limb_type: str, limb_settings: LimbSettingsManager=None,
+            self, limb_type: str, limb_settings: LimbSettingsRegistry=None,
             pymel_limb: MayaLimbModel=None,
             asset_name: str=None,
             naming_convention_name: str=DEFAULT_NAMING_CONVENTION_NAME)\
@@ -53,7 +55,7 @@ class AssetController(object):
         if pymel_limb is None:
             global_index = self._get_next_global_index()
             if limb_settings is None:
-                limb_settings = LimbSettingsManager.get_from_name(limb_type)
+                limb_settings = LimbSettingsRegistry.get_limb_settings(limb_type)
             # Get a new pymel_limbs
             pymel_limb = self._get_pymel_limb(
                 global_index=global_index,
@@ -92,7 +94,7 @@ class AssetController(object):
         # get parent settings from pymel_limbs
         if parent_pymel_limb:
             LOGGER.debug(f'parent_pymel_limb: {parent_pymel_limb}')
-            parent_limb_settings = LimbSettingsManager.get_from_pymel_limb(
+            parent_limb_settings = LimbSettingsRegistry.get_from_limb_model(
                 parent_pymel_limb)
             LOGGER.debug(f'parent_limb_settings: {parent_limb_settings}')
             parent_length = parent_limb_settings.length
@@ -213,23 +215,25 @@ class AssetController(object):
         return local_position
 
     def add_child_limb_of_type(self, parent_pymel_limb, child_limb_settings,
-                               position=None, indent=0):
+                               position=None):
         """
+        TODO - Remove (DEPRECATED)
         Create a new child_pymel_limb and parent it as a child of given limbs
-        :param parent_pymel_limb: PymelLimb instance to be the parent of the new
-        child_limb.
-        :type parent_pymel_limb: PymelLimb
-        :param child_limb_settings: BaseLimb instance
-        :type child_limb_settings: BaseLimb
-        :param position: optional 3D vector position for new PymelLimb
-        :type position: tuple, list
-        :param indent: logging indent
-        :type indent: int
+        Args:
+            parent_pymel_limb: PymelLimb instance to be the parent of the new
+            child_limb.
+            child_limb_settings: BaseLimb instance
+            position: optional 3D vector position for new PymelLimb
+
+        Returns:
+            Limb instance
         """
         LOGGER.warning('DEPRECATED - Please use MayaAsset.add_child_limb('
                        'limb, child_limb_settings) method instead.')
+        raise DeprecationWarning('DEPRECATED - Please use MayaAsset.add_child_limb('
+                       'limb, child_limb_settings) method instead.')
         child_pymel_limb = self.get_initialized_pymel_limb(
-            limb_type=child_limb_settings.limb_type,
+            limb_type=child_limb_settings.get_build_type(),
             limb_settings=child_limb_settings)
         if parent_pymel_limb:
             child_pymel_limb.setParent(parent_pymel_limb)
@@ -327,7 +331,7 @@ class AssetController(object):
     #     """
     #     DEPRECATED - please use MayaAsset.apply_preset method fron now on.
     #     Apply an asset preset on self.root_limb_model
-    #     :param asset_structure_dict: asset structure model
+    #     :param asset_structure_dict: asset structure models
     #     :type asset_structure_dict: dict
     #     :raises
     #         MissingRootError: if self.root_pymel_limb is False

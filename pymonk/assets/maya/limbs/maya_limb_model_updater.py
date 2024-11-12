@@ -1,11 +1,11 @@
 from smks_core.logging import LOGGER
 from smks_core.pymonk.assets.maya.limbs.extended_maya_limb import (
     ExtendedMayaLimb)
-from smks_core.pymonk.assets.maya.limbs.model.model_attribute import (
-    ModelAttribute)
+from smks_core.maya.attributes.custom_attribute import (
+    CustomAttribute)
 
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry)
 from smks_core.python.lists import print_list
 
 
@@ -24,7 +24,7 @@ class MayaLimbModelUpdater(ExtendedMayaLimb):
 
     def check_missing_attributes(self):
         self._missing_attrs = []
-        for attr in AttributesEnum.CREATION_ATTRIBUTES:
+        for attr in AttributeRegistry.CREATION_ATTRIBUTES:
             try:
                 self.get_attribute(attr)
             except Exception as e:
@@ -55,9 +55,9 @@ class MayaLimbModelUpdater(ExtendedMayaLimb):
         return up_guide
 
     def add_missing_guide_attributes(self):
-        settings = ((AttributesEnum.BASE_GUIDE, self._guess_base_guide),
-                    (AttributesEnum.TIP_GUIDE, self._guess_tip_guide),
-                    (AttributesEnum.UP_GUIDE, self._guess_up_guide))
+        settings = ((AttributeRegistry.BASE_GUIDE, self._guess_base_guide),
+                    (AttributeRegistry.TIP_GUIDE, self._guess_tip_guide),
+                    (AttributeRegistry.UP_GUIDE, self._guess_up_guide))
         assert self.guides, f'Expected guides, got: {self.guides}'
         for attribute_model, find_method in settings:
             try:
@@ -75,5 +75,5 @@ class MayaLimbModelUpdater(ExtendedMayaLimb):
         print_list(self.missing_attrs, 'missing_attr')
         for attribute_model in self.missing_attrs:
             LOGGER.info(f'Converting attr {attribute_model}...')
-            assert isinstance(attribute_model, ModelAttribute)
+            assert isinstance(attribute_model, CustomAttribute)
             self.add_limb_attribute(attribute_model)

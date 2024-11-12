@@ -1,9 +1,10 @@
 from collections import OrderedDict
-from typing import Tuple, Type, TypeVar, Optional, List
+from typing import Type, TypeVar, Optional, List, Any
 
 import pymel.core as pm
+from maya import cmds
 
-from smks_core.logging import LOGGER, get_
+from smks_core.logging import LOGGER
 
 from smks_core.maya.naming_conventions.tools import get_convention
 
@@ -13,15 +14,20 @@ from smks_core.maya.naming_conventions.enums import SupaSides
 
 from smks_core.pymonk.assets.maya.limbs._maya_limb_connection_manager import (
     _MayaLimbConnectionManager)
-from smks_core.pymonk.assets.maya.limbs.model.maya_limb_model import (
+from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
+from smks_core.maya.attributes.custom_attribute import \
+    CustomAttribute
+from smks_core.pymonk.assets.maya.limbs.settings.limb_settings import (
+    LimbSettings)
+from smks_core.pymonk.assets.maya.limbs.settings.limb_settings_registry import \
+    LimbSettingsRegistry
 from smks_core.pymonk.exceptions import (
     LimbModelMultiAttributeError, MissingLimbModelAttributeError,
     BaseGuideError)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.pymonk.assets.maya.limbs.settings import LimbSettings
 from smks_core.python.math_tools import get_axis_from_vector
 
 # Define a type variable that is bound to MayaLimbProperties or any subclass
@@ -30,25 +36,32 @@ MAYA_LIMB = TypeVar('MAYA_LIMB', bound='_MayaLimbProperties')
 
 class _MayaLimbProperties(_MayaLimbConnectionManager):
     """
-    Class that controls a Maya PymelLimb (considered a model)
+    Class that controls a Maya PymelLimb (considered a models)
     """
 
-    @staticmethod
-    def _init_limb_settings(limb_type: str):
+    def _init_limb_settings(self):
         """
-        Args:
-            limb_type: name of the limb type.
-
         Returns: LimbSettings instance
         """
-        from smks_core.pymonk.assets.maya.limbs.settings import (
-            LimbSettingsManager)
-        limb_settings_manager = LimbSettingsManager()
-        return limb_settings_manager.get_from_name(limb_type)
+        return LimbSettingsRegistry.get_limb_settings(self.build_type,
+                                                      self.type)
 
     def __init__(self):
         super().__init__()
         self._LIMB_TYPE: Type[MAYA_LIMB] = self.__class__
+
+    @property
+    def build_type(self):
+        return self.get_attribute_value(Ae.BUILD_TYPE)
+
+    @build_type.setter
+    def build_type(self, new_build_type: str):
+        LOGGER.info(f'Setting {self}\'s new_build_type: {new_build_type} ...')
+        if not isinstance(new_build_type, str):
+            raise ValueError('Expected a new_build_type of type str, got: '
+                             f'{new_build_type} of type: '
+                             f'{type(new_build_type)}.')
+        self.set_attribute(Ae.BUILD_TYPE, new_build_type)
 
     @property
     def is_foot(self):
@@ -74,7 +87,7 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
         :param value: new segments value
         :type value: int
         """
-        # self.model.set_locked_attribute(Ae.SEGMENTS, value)
+        # self.models.set_locked_attribute(Ae.SEGMENTS, value)
         self.set_attribute(Ae.SEGMENTS, value)
 
     @property
@@ -114,15 +127,27 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
 
     @increment.setter
     def increment(self, value):
-        # self.model.set_locked_attribute(Ae.INCREMENT, value)
+        # self.models.set_locked_attribute(Ae.INCREMENT, value)
         self.set_attribute(Ae.INCREMENT, value)
 
     @property
-    def label(self) -> str:
+    def label(self) -> Optional[str]:
         """
         Returns: <core_name><increment>
         """
-        core_name = self.type
+        if self.model is None:
+            return None
+        type_attr = f'{self.model}.otherType'
+
+        LOGGER.info(f'Returning type_attr: {type_attr}')
+
+        core_name = cmds.getAttr(type_attr)
+        LOGGER.info(f'core_name: {core_name}')
+
+        if not isinstance(core_name, str):
+            raise TypeError(f'Expected value of type str, got: {core_name} of '
+                            f'type: {type(core_name)}.')
+
         increment = self.increment
         increment = str(increment) if increment else ''
         return f'{core_name}{increment}'
@@ -152,7 +177,7 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
 
     @direction.setter
     def direction(self, value):
-        # self.model.set_locked_attribute(Ae.DIRECTION, value)
+        # self.models.set_locked_attribute(Ae.DIRECTION, value)
         self.set_attribute(Ae.DIRECTION, value)
 
     @property
@@ -161,7 +186,7 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
 
     @up_direction.setter
     def up_direction(self, value):
-        # self.model.set_locked_attribute(Ae.UP_DIRECTION, value)
+        # self.models.set_locked_attribute(Ae.UP_DIRECTION, value)
         self.set_attribute(Ae.UP_DIRECTION, value)
 
 
@@ -171,7 +196,7 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
 
     @length.setter
     def length(self, value):
-        # self.model.set_locked_attribute(Ae.LENGTH, value)
+        # self.models.set_locked_attribute(Ae.LENGTH, value)
         self.set_attribute(Ae.LENGTH, value)
 
 
@@ -181,7 +206,7 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
 
     @graph_position.setter
     def graph_position(self, value):
-        # self.model.set_locked_attribute(Ae.GRAPH_POSITION, value)
+        # self.models.set_locked_attribute(Ae.GRAPH_POSITION, value)
         self.set_attribute(Ae.GRAPH_POSITION, value)
 
     @property
@@ -190,7 +215,7 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
 
     @graph_offset.setter
     def graph_offset(self, value):
-        # self.model.set_locked_attribute(Ae.GRAPH_OFFSET, value)
+        # self.models.set_locked_attribute(Ae.GRAPH_OFFSET, value)
         self.set_attribute(Ae.GRAPH_OFFSET, value)
 
 
@@ -200,7 +225,7 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
 
     @graph_direction.setter
     def graph_direction(self, value):
-        # self.model.set_locked_attribute(Ae.GRAPH_DIRECTION, value)
+        # self.models.set_locked_attribute(Ae.GRAPH_DIRECTION, value)
         self.set_attribute(Ae.GRAPH_DIRECTION, value)
 
     @property
@@ -547,15 +572,15 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
     @property
     def limb_settings(self):
         if not self._limb_settings:
-            self._limb_settings = self._init_limb_settings(self.type)
+            self._limb_settings = self._init_limb_settings()
             self.update_from_current_settings(self._limb_settings)
         return self._limb_settings
 
     @limb_settings.setter
     def limb_settings(self, limb_settings):
-        assert isinstance(limb_settings, LimbSettings), (
-            f'Expected settings of type LimbSettings, got: {limb_settings} of '
-            f'type {type(limb_settings)}.')
+        if not isinstance(limb_settings, LimbSettings):
+            raise TypeError(f'Expected settings of type LimbSettings, got: '
+                            f'{limb_settings} of type {type(limb_settings)}.')
         self._limb_settings = limb_settings
 
     def get_children(self, recursive=False) -> tuple:
@@ -661,30 +686,34 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
 
         # self.set_name()
 
-    def get_attribute_or_default_value(self, attribute_model):
+    def get_attribute_or_default_value(self,
+                                       attribute_model: CustomAttribute) -> Any:
         """
-        Get the attribute's value from the PymelLimb, unless the attribute is
-        missing, in which case the default value from LimbSettings will be
-        returned.
-        :param attribute_model: attribute model instance.
-        :type attribute_model: ModelAttribute
-        :return: value
-        :rtype: Any
+        Get the attribute's value from the MayaLimbModel, unless the attribute
+        is missing, in which case the default value from LimbSettings will
+        be returned.
+        Args:
+            attribute_model: attribute models instance.
+
+        Returns:
+
         """
+        LOGGER.info('Getting attribute or default value from '
+                    f'attribute_model: {attribute_model}')
         try:
-            return self.get_attribute_value(attribute_model)
+            value = self.get_attribute_value(attribute_model)
         except MissingLimbModelAttributeError:
             self.add_limb_attribute(attribute_model)
-            return self.get_attribute_value(attribute_model)
+            value = self.get_attribute_value(attribute_model)
+        LOGGER.info(f'value: {value}')
+        return value
 
     def get_guides_for_placement(self) -> list:
         """
-        Return guides in a specific order for placement accuracy (base needs
-        to be placed first, then tip, then up, so that split guide can
-        finally be placed on the proper plane).
-        :return: list containing base_guide, tip_guide, up_guide and
-        split_guides if any.
-        :rtype: list
+        Returns:
+            Guides in a specific order for placement accuracy (base needs to
+            be placed first, then tip, then up, so that split guide can
+            finally be placed on the proper plane).
         """
         return [self.base_guide, self.tip_guide,
                 self.up_guide] + self.split_guides

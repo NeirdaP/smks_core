@@ -18,8 +18,8 @@ from smks_core.pymonk.assets.maya.builders.guide_builders._abstract_guide_builde
     _AbstractGuideBuilder)
 from smks_core.pymonk.assets.maya.builders.tools import (lock_item_xforms,
                                                          unlock_item_xforms)
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 from smks_core.pymonk.exceptions import (MirrorLimbModelError, NoGuidesError,
                                          GuidesMismatchError, TipGuideError,
                                          UpGuideError)
@@ -249,14 +249,14 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
         """
         mirror_limb_model = mirror_limb.model
         if mirror_limb_model == self.model:
-            raise MirrorLimbModelError('Expected a mirror_limb.model different'
-                                       f'from self.model ({self.model}), '
+            raise MirrorLimbModelError('Expected a mirror_limb.models different'
+                                       f'from self.models ({self.model}), '
                                        f'got {mirror_limb.model}.')
         auto_mirror = mirror_limb.auto_mirror
         LOGGER.info(f'mirror_limb: {mirror_limb}.auto_mirror:'
                     f' {mirror_limb.auto_mirror}')
         if not auto_mirror:
-            LOGGER.info(f'mirror_limb.model {mirror_limb.model} has '
+            LOGGER.info(f'mirror_limb.models {mirror_limb.model} has '
                         f'auto_mirror {auto_mirror} and will be ignored.')
             return
         try:

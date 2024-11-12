@@ -4,9 +4,9 @@ from smks_core.logging import LOGGER
 
 from smks_core.pymonk.assets.maya.builders.abstract_builder import AbstractBuilder
 
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_properties import(
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_properties import(
     item_limb_property)
 
 from smks_core.pymonk.assets.maya.limbs.settings.body_limbs import Eye

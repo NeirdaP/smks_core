@@ -4,8 +4,8 @@ from smks_core.logging import LOGGER
 
 from smks_core.pymonk.assets.maya.builders.rig_builders.ik_rig_builder import (
     IkRigBuilder)
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 from smks_core.maya.constraints.get.pymel import get_weight_alias_list
 
 

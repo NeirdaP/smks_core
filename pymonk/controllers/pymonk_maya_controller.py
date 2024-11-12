@@ -8,11 +8,12 @@ from smks_core.maya.display import get_rgb_code_from_index
 from smks_core.maya.controllers.rigging_controller import MayaRiggingController
 from smks_core.maya.nodes.shapes.enums import MayaShape
 
-from smks_core.pymonk.assets.maya.limbs.settings import LimbSettingsManager
-from smks_core.pymonk.assets.maya.limbs.model.maya_limb_model import (
+from smks_core.pymonk.assets.maya.limbs.settings.limb_settings_registry import \
+    LimbSettingsRegistry
+from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 
 
 class PymonkMayaController(MayaRiggingController):
@@ -63,7 +64,7 @@ class PymonkMayaController(MayaRiggingController):
 
     @staticmethod
     def get_limb_settings_from_pymel_limb(pymel_limb):
-        limb_settings = LimbSettingsManager.get_from_pymel_limb(pymel_limb)
+        limb_settings = LimbSettingsRegistry.get_from_limb_model(pymel_limb)
         LOGGER.info(f'limb_settings: {limb_settings}')
         return limb_settings
 

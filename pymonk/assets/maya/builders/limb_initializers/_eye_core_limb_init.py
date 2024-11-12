@@ -1,9 +1,9 @@
 import pymel.core as pm
 
 from smks_core.pymonk.assets.maya.builders.limb_initializers._abstract_limb_initializer import _AbstractLimbInitializer
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
-from smks_core.pymonk.assets.maya.limbs.model.attribute_types import (
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
+from smks_core.maya.attributes.attribute_types import (
     SeparatorAttr)
 
 

@@ -1,11 +1,6 @@
 from smks_core.maya.attributes.enums import MayaAttributeType
 from smks_core.python.maths_constants import AXES
 
-
-class CustomAttributeType(MayaAttributeType):
-    SEPARATOR = 'separator'
-
-
 DISPLAY_TYPES = ('Normal', 'Template', 'Reference')
 MULTI_ATTRIBUTE_TYPES = (MayaAttributeType.SHORT2,
                          MayaAttributeType.LONG2,

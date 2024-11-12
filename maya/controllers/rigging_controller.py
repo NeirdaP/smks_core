@@ -13,8 +13,8 @@ from smks_core.maya.decorators import undoable
 from smks_core.maya.deformers.skin_clusters.get.pymel import get_skin_clusters
 from smks_core.maya.deformers.skin_clusters.tools import (
     export_skin_weights_to_file, import_skin_weights_from_file)
-from smks_core.maya.naming_conventions.constants import \
-    DEFAULT_SKIN_PROXY_SUFFIX
+from smks_core.maya.naming_conventions.constants import (
+    DEFAULT_SKIN_PROXY_SUFFIX)
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.rigging.connections import (select_in_msh, select_out_msh,
                                                 connect_meshes, )
@@ -228,11 +228,6 @@ class MayaRiggingController(MayaSceneController):
 
     @staticmethod
     @undoable
-    def reset_anim_controllers(anim_controllers):
-        reset_items_attrs(anim_controllers)
-
-    @staticmethod
-    @undoable
     def mirror_anim_controllers(anim_controllers):
         mirror_items_attrs(anim_controllers)
 
@@ -242,21 +237,6 @@ class MayaRiggingController(MayaSceneController):
         matrix = pm.xform(anim_controller, q=True, ws=True, matrix=True)
         anim_controller.point_leader.set(index)
         pm.xform(anim_controller, ws=True, matrix=matrix)
-
-    @staticmethod
-    @undoable
-    def orient_switch_anim_controller(anim_controller, index):
-        matrix = pm.xform(anim_controller, q=True, ws=True, matrix=True)
-        anim_controller.orient_leader.set(index)
-        pm.xform(anim_controller, ws=True, matrix=matrix)
-
-    @staticmethod
-    @undoable
-    def parent_switch_anim_controller(anim_controller, index):
-        matrix = pm.xform(anim_controller, q=True, ws=True, matrix=True)
-        anim_controller.parent_leader.set(index)
-        pm.xform(anim_controller, ws=True, matrix=matrix)
-        # pm.setKeyframe()
 
     @property
     def all_skin_set(self):

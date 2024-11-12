@@ -164,3 +164,15 @@ def dependent_of(objects: list, level=-1) -> list:
                         stack.append(connection)
             current_level -= 1
     return dependencies
+
+
+def filter_connection(connection, attr_filter) -> bool:
+    for filter_attr in attr_filter:
+        connection_attr_name = connection.attrName()
+        LOGGER.info(f'looking if filter_attr ({filter_attr}) == '
+                    f'connection_attr_name ({connection_attr_name}).')
+        if filter_attr == connection.attrName():
+            LOGGER.info('returning True.')
+            return True
+    LOGGER.info('Connection did not pass the filter. Returning False.')
+    return False

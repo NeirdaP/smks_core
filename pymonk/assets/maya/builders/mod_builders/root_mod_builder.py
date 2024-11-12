@@ -4,8 +4,8 @@ from smks_core.logging import LOGGER
 
 from smks_core.pymonk.assets.maya.builders.mod_builders._base_mod_builder import (
     _BaseModBuilder)
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
                                          LimbModelMultiAttributeError, )
 

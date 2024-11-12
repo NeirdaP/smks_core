@@ -221,14 +221,15 @@ def set_joints_orient(root_joint, skel_dict):
             pm.setAttr('.'.join([jnt, channel]), value)
 
 
-def get_joint_type_index(type_name):
+def get_joint_type_index(type_name: str) -> int:
     """
     Return the most appropriate index for given type_name based on maya
     joint type label built in enum attribute
-    :param type_name: Pymonk limbs type (in lower snake case)
-    :type type_name: str
-    :return: index within the range(0:29)
-    :rtype: int
+    Args:
+        type_name: Pymonk limbs type (in lower snake case)
+
+    Returns:
+        index within range(30)
     """
     return LIMB_TYPE_LABELS.index('Other')
 

@@ -1,8 +1,9 @@
 from abc import abstractmethod
+from typing import Tuple
 
 from smks_core.logging import LOGGER
-from smks_core.maya.naming_conventions.constants import \
-    DEFAULT_NAMING_CONVENTION_NAME
+from smks_core.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION_NAME)
 from smks_core.pymonk.assets.maya.limbs.settings.limb_exceptions import (
     ColorError, LimbTypeError)
 
@@ -13,6 +14,22 @@ class _AbstractLimbSettings(object):
     """
     Provide default settings based on each limbs type
     """
+
+    @classmethod
+    def get_build_type(cls) -> str:
+        """
+        Returns:
+            Build style used by Pymonk system to identify the builders to run.
+        """
+        return cls.__name__.lower()
+
+    @classmethod
+    def get_limb_label(cls) -> str:
+        """
+        Returns:
+            Maya Joint label used for naming and skin weights mirroring.
+        """
+        return cls.get_build_type()
 
     @abstractmethod
     def get_initializer(self):
@@ -93,10 +110,6 @@ class _AbstractLimbSettings(object):
         LOGGER.warning(f'No need to mirror (self.side: {self.side} is already '
                        f'the same as side: {side}.')
 
-    @property
-    def limb_type(self):
-        return self.__class__.__name__.lower()
-
     def _should_mirror(self, side) -> bool:
         """
         Define the condition to decide if mirroring is required
@@ -128,13 +141,13 @@ class _AbstractLimbSettings(object):
     def apply_mirror_vector(self, input_vector):
         return [a * b for a, b in zip(input_vector, self.mirror_vector)]
 
-    def mirror_side(self, mirror_vector=(-1, 1, 1)):
+    def mirror_side(self, mirror_vector: Tuple[int]=(-1, 1, 1)):
         """
         Mirror both direction and up direction of the LimbSettings, according
         to the given mirror_vector.
-        :param mirror_vector: 3d vector with one negative axis, default is
-        negative x
-        :type mirror_vector: (int, int, int), [int, int, int]
+        Args:
+            mirror_vector: 3d vector with one negative axis, default is
+            negative x
         """
         self.mirror_vector = mirror_vector
 
@@ -148,9 +161,10 @@ class _AbstractLimbSettings(object):
     def set_config(self, config_dict):
         """
         Update object attributes with values from a dictionary.
-        This method updates the attributes of the object with values from the provided
-        `config_dict`. Each key in the dictionary corresponds to an attribute name, and the
-        associated value is assigned to that attribute using the `__dict__.update()` method.
+        This method updates the attributes of the object with values from the
+        provided `config_dict`. Each key in the dictionary corresponds to an
+        attribute name, and the associated value is assigned to that
+        attribute using the `__dict__.update()` method.
         Args:
             config_dict (dict): A dictionary containing attribute-value pairs.
         """

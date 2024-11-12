@@ -4,8 +4,8 @@ from smks_core.maya.decorators import undoable
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.pymonk.assets.maya.builders.rig_builders._abstract_rig_builder\
     import _AbstractRigBuilder
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 from smks_core.pymonk.exceptions import (ShapePresetError, ShapeTypeError)
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.maya.nodes.shapes.enums import MayaShape

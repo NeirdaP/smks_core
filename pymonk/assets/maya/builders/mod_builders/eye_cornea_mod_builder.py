@@ -4,9 +4,9 @@ from smks_core.maya.convert_geometries import convert_nurbs_to_poly
 from smks_core.maya.nodes.shapes.enums import MayaShape
 from smks_core.pymonk.assets.maya.builders.mod_builders._abstract_eye_mod_builder import (
     _AbstractEyeModBuilder)
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_properties import item_limb_property
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_properties import item_limb_property
 
 
 class EyeCorneaModBuilder(_AbstractEyeModBuilder):

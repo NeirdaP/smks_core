@@ -1,6 +1,6 @@
 
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry)
 from smks_core.pymonk.assets.maya.limbs.settings.side_limb_settings import (
     SideLimbSettings)
 
@@ -57,14 +57,14 @@ class Eye(SideLimbSettings):
                        'cornea': [0, 0, 0]}
 
         self._conditional_guide_builders = [(True, 'EyeGuideBuilder'), ]
-        self._conditional_mod_builders = [(AttributesEnum.CARTOON_STYLE,
+        self._conditional_mod_builders = [(AttributeRegistry.CARTOON_STYLE,
                                            'EyeModBuilder'),]
 
         self._conditional_rig_builders = [
             (True, 'PreRigBuilder'),
-            (AttributesEnum.CARTOON_STYLE, 'EyeRigBuilder'),
-            (AttributesEnum.HERGE_STYLE, 'HergeEyeRigBuilder'),
-            (AttributesEnum.HERGE_STYLE, 'SkinRigBuilder'),
+            (AttributeRegistry.CARTOON_STYLE, 'EyeRigBuilder'),
+            (AttributeRegistry.HERGE_STYLE, 'HergeEyeRigBuilder'),
+            (AttributeRegistry.HERGE_STYLE, 'SkinRigBuilder'),
             (True, 'PostRigBuilder')]
 
     def get_initializer(self):

@@ -4,13 +4,14 @@ from smks_core.logging import LOGGER
 
 from smks_core.pymonk.assets.maya.limbs._maya_limb_rig_builder_manager import (
     _MayaLimbRigBuilderManager)
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 
 from smks_core.pymonk.exceptions import (LimbModelMultiAttributeError,
                                          MissingLimbModelAttributeError)
 
-from smks_core.pymonk.assets.maya.limbs.settings import LimbSettingsManager
+from smks_core.pymonk.assets.maya.limbs.settings.limb_settings_registry import \
+    LimbSettingsRegistry
 from smks_core.python.math_tools import get_axis_from_vector
 
 # Define a type variable that is bound to MayaLimbProperties or any subclass
@@ -19,7 +20,7 @@ MAYA_LIMB = TypeVar('MAYA_LIMB', bound='ExtendedMayaLimb')
 
 class ExtendedMayaLimb(_MayaLimbRigBuilderManager):
     """
-    Class that controls a Maya PymelLimb (considered a model)
+    Class that controls a Maya PymelLimb (considered a models)
     """
 
     @classmethod
@@ -49,17 +50,17 @@ class ExtendedMayaLimb(_MayaLimbRigBuilderManager):
         return f'{self.__class__.__name__}({self.model})'
 
     def _init_from_model(self):
-        assert self.model, f'Expected model got: {self.model}.'
-        self.limb_settings = LimbSettingsManager.get_from_pymel_limb(
+        assert self.model, f'Expected models got: {self.model}.'
+        self.limb_settings = LimbSettingsRegistry.get_from_limb_model(
                 self.model)
 
     # @property
     # def parent_limb(self):
-    #     if self.model is None:
+    #     if self.models is None:
     #         return None
-    #     parent_node = self.model.getParent()
+    #     parent_node = self.models.getParent()
     #     try:
-    #         return MayaLimb(model=parent_node)
+    #         return MayaLimb(models=parent_node)
     #     except MayaLimbModelTypeError as e:
     #         LOGGER.warning(str(e))
     #         return None
@@ -115,7 +116,9 @@ class ExtendedMayaLimb(_MayaLimbRigBuilderManager):
         """
         user_setting_dict = {}
         for attribute_model in attributes:
+            LOGGER.info(f'getting value from attribute: {attribute_model}')
             value = self.get_attribute_or_default_value(attribute_model)
+            LOGGER.info(f'value: {value}')
             user_setting_dict[attribute_model] = value
         return user_setting_dict
 

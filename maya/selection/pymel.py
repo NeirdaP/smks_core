@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, Union
 
 from pymel import core as pm
 from pymel.core.nodetypes import Transform, NonLinear
@@ -253,14 +253,13 @@ def get_selected_items(os: bool=False, fl: bool=False,
     return selected_items
 
 
-def select_items(items, replace=True):
+def select_items(items: Union[list, tuple], replace: bool=True):
     """
     Select Specified items in a replacement fashion (by default).
-    :param items: list of Maya nodes to select.
-    :type items: list, tuple
-    :param replace: optional argument to replace the current selection default
-    is True.
-    :type replace: bool
+    Args:
+        items: list of Maya nodes to select.
+        replace: optional argument to replace the current selection default is
+        True.
     """
     valid_items_types = list, tuple
     if not isinstance(items, valid_items_types):

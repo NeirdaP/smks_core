@@ -10,9 +10,9 @@ from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 
 from smks_core.pymonk.assets.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_properties import item_limb_property
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_properties import item_limb_property
 
 
 class HandFingersRigBuilder(FkRigBuilder):

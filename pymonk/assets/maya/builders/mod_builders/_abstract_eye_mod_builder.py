@@ -7,9 +7,9 @@ from smks_core.maya.rigging.blendshape_tools import add_output_blendshape
 from smks_core.maya.shaders import assign_lambert
 from smks_core.maya.nodes.shapes.enums import MayaShape
 from smks_core.pymonk.assets.maya.builders.abstract_builder import AbstractBuilder
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_properties import item_limb_property
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_properties import item_limb_property
 
 
 class _AbstractEyeModBuilder(AbstractBuilder):

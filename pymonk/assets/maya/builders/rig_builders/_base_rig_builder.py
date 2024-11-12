@@ -30,9 +30,9 @@ from smks_core.pymonk.assets.maya.builders.rig_builders._abstract_rig_builder im
     _AbstractRigBuilder)
 from smks_core.pymonk.exceptions import (ExistingTipJointError,
                                          MissingLimbModelAttributeError)
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_properties import item_root_limb_property, item_limb_property
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_properties import item_root_limb_property, item_limb_property
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 
 
 class _BaseRigBuilder(_AbstractRigBuilder):

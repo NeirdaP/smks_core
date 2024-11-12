@@ -5,8 +5,8 @@ from smks_core.logging import LOGGER
 from smks_core.maya.deformers.add import add_non_linear
 from smks_core.pymonk.assets.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 from smks_core.maya.naming_conventions.enums import RiggingNodeType
 from smks_core.maya.bounding_boxes import (get_dimensions_from_transforms,
                                            get_dimensions, )

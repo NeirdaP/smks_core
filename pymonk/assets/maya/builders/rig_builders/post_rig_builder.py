@@ -4,7 +4,7 @@ from smks_core.pymonk.assets.maya.builders.rig_builders._base_rig_builder import
 
 class PostRigBuilder(_BaseRigBuilder):
     """
-    RigBuilder that should be ran last, after every other builder.
+    RigBuilder that should be run last, after every other builder.
     """
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

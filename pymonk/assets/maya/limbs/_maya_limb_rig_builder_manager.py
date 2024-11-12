@@ -1,8 +1,14 @@
+from typing import List
+
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.pymonk.assets.maya.builders.rig_builders.post_rig_builder\
+    import PostRigBuilder
+from smks_core.pymonk.assets.maya.builders.rig_builders.rig_builder import (
+    RigBuilder)
 
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_decorators import (
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_decorators import (
     unlock_model)
 
 from smks_core.pymonk.exceptions import NotDeletedError
@@ -10,8 +16,8 @@ from smks_core.pymonk.exceptions import NotDeletedError
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.assets.maya.limbs._maya_limb_mod_builder_manager import (
     _MayaLimbModBuilderManager)
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 
 
 class _MayaLimbRigBuilderManager(_MayaLimbModBuilderManager):
@@ -20,21 +26,25 @@ class _MayaLimbRigBuilderManager(_MayaLimbModBuilderManager):
 
     @property
     def rig_builder_names(self):
-        self.set_rig_builder_names(self.limb_settings.conditional_rig_builders)
-        return self._get_conditional_builders(Ae.RIG_BUILDER_NAMES)
+        # settings = self.build_settings
+        settings = self.limb_settings
+        LOGGER.info(f'settings: {settings}')
+        return self._get_active_builders(settings.conditional_rig_builders)
 
     @property
     def post_rig_builder_names(self):
-        self.set_post_rig_builder_names(
-            self.limb_settings.conditional_post_rig_builders)
-        return self._get_conditional_builders(Ae.POST_RIG_BUILDER_NAMES)
+        # settings = self.build_settings
+        settings = self.limb_settings
+        LOGGER.info(f'settings: {settings}')
+        return self._get_active_builders(
+                settings.conditional_post_rig_builders)
 
     @property
-    def rig_builders(self):
+    def rig_builders(self) -> List[RigBuilder]:
         return self._get_builder_instances(self.rig_builder_names)
 
     @property
-    def post_rig_builders(self):
+    def post_rig_builders(self) -> List[PostRigBuilder]:
         return self._get_builder_instances(self.post_rig_builder_names)
 
     def build_rig(self, recursive=False):

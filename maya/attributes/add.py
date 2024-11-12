@@ -5,9 +5,9 @@ from pymel.core.nodetypes import Transform
 
 from smks_core.python.maths_constants import AXES
 from smks_core.logging import Indent, LOGGER, SPACE
-from smks_core.maya.attributes.enums import (MayaAttributeType)
-from smks_core.maya.attributes.constants import (CustomAttributeType,
-                                                 MULTI_ATTRIBUTE_TYPES,
+from smks_core.maya.attributes.enums import (MayaAttributeType,
+                                             ExtendedAttributeType)
+from smks_core.maya.attributes.constants import (MULTI_ATTRIBUTE_TYPES,
                                                  MULTI_TO_SIMPLE_TYPES)
 from smks_core.exceptions import AttributeNameError
 
@@ -240,7 +240,7 @@ def add_attr(item: Transform, attr_type: MayaAttributeType,
 
 def add_separator(item, name) -> Attribute:
     """Add a Separator Attribute to given item."""
-    return add_attr(item, attr_type=CustomAttributeType.SEPARATOR, ln=name)
+    return add_attr(item, attr_type=ExtendedAttributeType.SEPARATOR, ln=name)
 
 
 def _format_dv(attr_type, dv):

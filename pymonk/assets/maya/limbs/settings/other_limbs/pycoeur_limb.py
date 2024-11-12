@@ -1,4 +1,5 @@
-from .custom_limb import Custom
+from smks_core.pymonk.assets.maya.limbs.settings.other_limbs.custom_limb\
+    import Custom
 
 
 class Pycoeur(Custom):

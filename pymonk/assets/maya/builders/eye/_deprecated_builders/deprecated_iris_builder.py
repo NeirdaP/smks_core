@@ -5,11 +5,12 @@ from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.shapes.enums import MayaShape
 
 from smks_core.pymonk.assets.maya.builders.eye._deprecated_builders._eye_parts_builder import _EyePartsBuilder
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
-from smks_core.pymonk.assets.maya.limbs.model.attribute_types import (
+from smks_core.python.math_enums import Operation
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
+from smks_core.maya.attributes.attribute_types import (
     BoolAttr)
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_properties import item_limb_property
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_properties import item_limb_property
 
 
 class DeprecatedIrisBuilder(_EyePartsBuilder):
@@ -140,9 +141,9 @@ class DeprecatedIrisBuilder(_EyePartsBuilder):
         iris_radius_offset_system_grp_attr = self._add_clone_attrs(
             self.iris_radius_offset_pymel_limb_attr)
         iris_height_system_grp_attr = self._add_clone_attrs(
-            self.iris_height_pymel_limb_attr, operation='*')
+            self.iris_height_pymel_limb_attr, operation=Operation.MULT)
         iris_width_system_grp_attr = self._add_clone_attrs(
-            self.iris_width_pymel_limb_attr, operation='*')
+            self.iris_width_pymel_limb_attr, operation=Operation.MULT)
 
         set_range = self._create_node('setRange', 'iris_outer')
 

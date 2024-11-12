@@ -8,8 +8,8 @@ from smks_core.maya.rigging.constants import (DEFAULT_AIM_AXIS,
 from smks_core.pymonk.assets.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
 from smks_core.pymonk.assets.maya.builders.tools import lock_item_xforms
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 
 
 class SpineFkRigBuilder(FkRigBuilder):

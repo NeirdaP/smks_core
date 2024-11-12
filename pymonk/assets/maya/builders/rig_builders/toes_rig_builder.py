@@ -1,9 +1,9 @@
 from smks_core.pymonk.assets.maya.builders.rig_builders.ik_rig_builder import (
     IkRigBuilder)
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry)
 
-SYSTEM_NODES = AttributesEnum.SYSTEM_NODES
+SYSTEM_NODES = AttributeRegistry.SYSTEM_NODES
 
 
 class ToesRigBuilder(IkRigBuilder):
@@ -66,5 +66,5 @@ class ToesRigBuilder(IkRigBuilder):
 
         # self._create_children_controllers_anchor()
         self._create_or_update_limb_anim_set(
-            anim_type_attributes=(AttributesEnum.IK_ANIMS,))
+            anim_type_attributes=(AttributeRegistry.IK_ANIMS,))
         self._post_build()

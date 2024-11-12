@@ -9,13 +9,13 @@ from smks_core.pymonk.assets.maya.builders.tools import (
     get_output_connections_from_attribute)
 from smks_core.pymonk.assets.maya.limbs._maya_limb_attribute_manager import (
     _MayaLimbAttributeManager)
-from smks_core.pymonk.assets.maya.limbs.model.model_attribute import (
-    ModelAttribute)
-from smks_core.pymonk.assets.maya.limbs.model.maya_limb_model import (
+from smks_core.maya.attributes.custom_attribute import (
+    CustomAttribute)
+from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_decorators import (
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_decorators import (
     unlock_model)
 from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
                                          LimbModelMultiAttributeError)
@@ -26,7 +26,7 @@ MAYA_LIMB = TypeVar('MAYA_LIMB', bound='_MayaLimbConnectionManager')
 
 class _MayaLimbConnectionManager(_MayaLimbAttributeManager):
     """
-    Class that controls a Maya PymelLimb (considered a model)
+    Class that controls a Maya PymelLimb (considered a models)
     """
 
     def __init__(self):
@@ -120,7 +120,7 @@ class _MayaLimbConnectionManager(_MayaLimbAttributeManager):
 
     def _get_element_plug_attribute(
             self, element: PyNode,
-            element_plug_attribute_name: ModelAttribute) -> Attribute:
+            element_plug_attribute_name: CustomAttribute) -> Attribute:
         """
         Args:
             element:
@@ -129,7 +129,7 @@ class _MayaLimbConnectionManager(_MayaLimbAttributeManager):
         Returns:
 
         """
-        assert isinstance(element_plug_attribute_name, ModelAttribute), (
+        assert isinstance(element_plug_attribute_name, CustomAttribute), (
             f'Expected an AttributeModel, got: {element_plug_attribute_name} '
             f'of type: {type(element_plug_attribute_name)}.')
         if isinstance(element, MayaLimbModel):
@@ -206,12 +206,12 @@ class _MayaLimbConnectionManager(_MayaLimbAttributeManager):
     def _connect_element(
             self,
             element: PyNode,
-            attribute_name: ModelAttribute,
-            element_plug_attribute_name: ModelAttribute=Ae.LIMB_PART_TYPE,
+            attribute_name: CustomAttribute,
+            element_plug_attribute_name: CustomAttribute=Ae.LIMB_PART_TYPE,
             multi: bool=False):
         """
         Connect:
-        self.model.attribute_name > element.element_plug_attribute_name.
+        self.models.attribute_name > element.element_plug_attribute_name.
         Args:
             element:
             attribute_name:
@@ -229,7 +229,7 @@ class _MayaLimbConnectionManager(_MayaLimbAttributeManager):
         if not attribute_name:
             raise ValueError(f'Expected an attribute_name, got '
                              f'{attribute_name}')
-        if not isinstance(attribute_name, ModelAttribute):
+        if not isinstance(attribute_name, CustomAttribute):
             raise ValueError(f'Expected an attribute_name of type '
                              f'ModelAttribute, got {attribute_name} of type:'
                              f'{type(attribute_name)}.')

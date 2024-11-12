@@ -1,4 +1,7 @@
+from typing import Union
+
 import pymel.core as pm
+from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.logging import LOGGER
 from smks_core.logging.report import Report
@@ -32,7 +35,7 @@ class _PymonkSubControllersManager(object):
         self._root_limb_models = []
         self._assets = []
         # self._asset_properties = AssetProperties()
-        self._asset_controller = AssetController()
+        # self._asset_controller = AssetController()
         self._maya_controller = PymonkMayaController()
         self._pipe_controller = PymonkPipeController()
         self._report = Report('Auto-rig', item_type='limb')
@@ -160,13 +163,14 @@ class _PymonkSubControllersManager(object):
     def report(self):
         return self._report
 
-    def get_item_color(self, item):
+    def get_item_color(self, item: Union[Transform, Joint]) -> str:
         """
         Get the color name based on the shape's overrideColor of given item.
-        :param item: Maya transform
-        :type item: pm.nt.Transform, pm.nt.Joint
-        :return: color name
-        :rtype: str
+        Args:
+            item: transform node.
+
+        Returns:
+            Color name
         """
         return self.maya_controller.get_item_color(item)
 
@@ -180,11 +184,11 @@ class _PymonkSubControllersManager(object):
             if not pm.objExists(stored_limb_model):
                 self._root_limb_models.remove(stored_limb_model)
 
-    def message(self, message):
+    def message(self, message: str):
         """
         Display given message in the Maya viewport
-        :param message: text message to display
-        :type message: str
+        Args:
+            message: text message to display
         """
         self.maya_controller.display_hud_message(message)
 
@@ -194,7 +198,7 @@ class _PymonkSubControllersManager(object):
         """
         limb_models = self.asset.get_limb_models(ignore_referenced=True)
         LOGGER.info(f'Updating {len(limb_models)} limb models...')
-        self._report = Report('update', item_type='limb model',
+        self._report = Report('update', item_type='limb models',
                               max_count=len(limb_models))
         for pymel_limb in limb_models:
             updater = MayaLimbModelUpdater(pymel_limb)

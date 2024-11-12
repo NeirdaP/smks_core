@@ -1,11 +1,11 @@
 import pymel.core as pm
 
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_properties import item_limb_property
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_properties import item_limb_property
 
 from smks_core.maya.nodes.xforms.local_rotation_axes import show_local_axes
 
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry)
 from smks_core.pymonk.assets.maya.builders.guide_builders._base_guide_builder import _BaseGuideBuilder
 
 
@@ -23,7 +23,7 @@ class SimpleGuideBuilder(_BaseGuideBuilder):
         # mode may raise an error if all the given guides have the same
         # coordinates.
 
-    base_guide = item_limb_property(AttributesEnum.BASE_GUIDE, None)
+    base_guide = item_limb_property(AttributeRegistry.BASE_GUIDE, None)
 
     @property
     def root_guides(self):

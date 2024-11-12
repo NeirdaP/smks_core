@@ -23,6 +23,8 @@ class Root(CenterLimbSettings):
         self._conditional_rig_builders = [(True, 'PreRigBuilder'),
                                           (True, 'RootRigBuilder'),
                                           (True, 'PostRigBuilder')]
+        LOGGER.info(f'self.build_type: {self.get_build_type()}')
+        LOGGER.info(f'self.limb_label: {self.get_limb_label()}')
 
     @property
     def asset_name(self):

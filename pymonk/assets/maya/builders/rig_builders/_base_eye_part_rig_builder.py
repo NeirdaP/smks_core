@@ -6,11 +6,11 @@ from smks_core.logging import LOGGER
 
 from smks_core.pymonk.assets.maya.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_properties import \
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_properties import \
     item_limb_property
 
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 
 
 class _BaseEyePartRigBuilder(_BaseRigBuilder):

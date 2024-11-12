@@ -4,9 +4,9 @@ from smks_core.logging import LOGGER
 from smks_core.maya.bounding_boxes import get_dimensions_from_transforms
 from smks_core.pymonk.assets.maya.builders.rig_builders.ik_rig_builder import (
     IkRigBuilder)
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_properties import (
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_properties import (
     item_limb_property)
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.maya.rigging.smart_create import get_matrix_from_position

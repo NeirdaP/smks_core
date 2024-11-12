@@ -1,10 +1,10 @@
 # from enum import Enum
-from smks_core.pymonk.assets.maya.limbs.model.attribute_types import (
+from smks_core.maya.attributes.attribute_types import (
     BoolAttr, ShortAttr, Double3Attr, DoubleAttr, Short3Attr, MultiAttr,
     StringAttr, Short2Attr, EnumAttr, )
 
 
-class AttributesEnum:
+class AttributeRegistry:
 
     #  __   __   __               ___ ___  __
     # |__) /  \ /  \ |        /\   |   |  |__)
@@ -105,6 +105,8 @@ class AttributesEnum:
 # .__/  |  |  \ | | \| \__>    /~~\  |   |  |  \
 #
     # String attributes
+    TYPE = StringAttr('type')
+    BUILD_TYPE = StringAttr('build_type')
     SIDE = StringAttr('side')
     COLOR = StringAttr('color')
     ASSET_NAME = StringAttr('asset_name')
@@ -382,6 +384,7 @@ class AttributesEnum:
     # Add to this list, any attribute that should always appear on every
     # newly created MayaLimbModel node.
     CREATION_ATTRIBUTES = (GLOBAL_INDEX,
+                           BUILD_TYPE,
                            INCREMENT,
                            LIMB_SIDES,
                            SEGMENTS,
@@ -413,10 +416,10 @@ class AttributesEnum:
                            GUIDE_SYSTEM_NODES,
                            SKIN_JOINTS,
                            SYSTEM_NODES,
-                           GUIDE_BUILDER_NAMES,
-                           MOD_BUILDER_NAMES,
-                           RIG_BUILDER_NAMES,
-                           POST_RIG_BUILDER_NAMES,
+                           # GUIDE_BUILDER_NAMES,
+                           # MOD_BUILDER_NAMES,
+                           # RIG_BUILDER_NAMES,
+                           # POST_RIG_BUILDER_NAMES,
                            GEOMETRIES_VISIBILITY_SWITCH,
                            RIG_MODE)
 
@@ -436,25 +439,18 @@ class AttributesEnum:
     # Attributes that may be set by user from the Set Parameters Dialog.
     # Add to this list any attribute thant User should be able to modify in
     # order to set the asset structure limbs parameters properly.
-    USER_SETTINGS = (SIDE,
-                     SEGMENTS,
-                     AUTO_FOLLOW,
-                     AUTO_MIRROR,
-                     ADD_FK,
-                     IS_FK_CHAIN,
-                     ADD_IK,
-                     FK_ORIENT_SWITCH,
-                     FK_PARENT_SWITCH,
-                     IK_PARENT_SWITCH,
-                     ADD_RIBBON,
-                     SECTIONS,
-                     ADD_MID_ANIMS,
-                     AIM_VECTOR,
-                     UP_VECTOR,
-                     GRAPH_DIRECTION,
-                     SECONDARY_GRAPH_DIRECTION,
-                     GEOMETRIES_VISIBILITY_SWITCH,
-                     RIG_MODE)
+    # Note: TYPE has been disabled, so it does not appear in the
+    # set_parameters_dialog
+    USER_SETTINGS = (
+        # TYPE,
+        SIDE,
+        # BUILD_TYPE,
+        SEGMENTS, AUTO_FOLLOW, AUTO_MIRROR, ADD_FK,
+        IS_FK_CHAIN,
+        ADD_IK,
+        FK_ORIENT_SWITCH, FK_PARENT_SWITCH, IK_PARENT_SWITCH, ADD_RIBBON,
+        SECTIONS, ADD_MID_ANIMS, AIM_VECTOR, UP_VECTOR, GRAPH_DIRECTION,
+        SECONDARY_GRAPH_DIRECTION, GEOMETRIES_VISIBILITY_SWITCH, RIG_MODE)
     # Additional settings only for limbs of type Eye
     EYE_USER_SETTINGS = (CARTOON_STYLE, HERGE_STYLE)
 

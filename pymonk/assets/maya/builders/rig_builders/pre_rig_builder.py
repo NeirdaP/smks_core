@@ -35,7 +35,7 @@ class PreRigBuilder(_BaseRigBuilder):
 
     def _check_anims(self):
         """
-            Check if model (LimbModel) has anim controllers and raise an
+            Check if models (LimbModel) has anim controllers and raise an
             error to avoid the creation of a new rig on top of a previous one.
             :raises:
                 ExistingRigError: if self.pymel_limbs has skin_joints.

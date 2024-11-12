@@ -6,6 +6,7 @@ from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.shapes.enums import MayaShape
 from smks_core.pymonk.assets.maya.builders.mod_builders._abstract_eye_mod_builder import (
     _AbstractEyeModBuilder)
+from smks_core.python.math_enums import Operation
 
 
 class EyePupilModBuilder(_AbstractEyeModBuilder):
@@ -57,9 +58,9 @@ class EyePupilModBuilder(_AbstractEyeModBuilder):
         pupil_depth_system_grp_attr = self._add_clone_attrs(
             self.model.pupil_depth)
         pupil_height_system_grp_attr = self._add_clone_attrs(
-            self.model.pupil_height, operation='*')
+            self.model.pupil_height, operation=Operation.MULT)
         pupil_width_system_grp_attr = self._add_clone_attrs(
-            self.model.pupil_width, operation='*')
+            self.model.pupil_width, operation=Operation.MULT)
 
         # Revolve Curve Set Range
         self.pupil_revolve_crv_set_range = self._create_node(

@@ -1,5 +1,6 @@
 import smks_core.maya.selection.pymel
 from smks_core.logging import LOGGER
+from smks_core.maya.animation.pymel import reset_items_attrs
 from smks_core.pymonk.controllers._pymonk_sub_controllers_manager import (
     _PymonkSubControllersManager)
 from smks_core.pymonk.assets.maya.limbs.extended_maya_limb import (
@@ -68,6 +69,6 @@ class PycoeurLimbController(_PymonkSubControllersManager):
         Reset the limb's controllers
         """
         all_limb_controllers = self.limb.anims
-        self.maya_controller.reset_anim_controllers(all_limb_controllers)
-        self.message(f'Reset {all_limb_controllers} controllers from '
-                     f'{self.limb.label}.')
+        label = self.limb.label
+        reset_items_attrs(all_limb_controllers)
+        self.message(f'Reset {all_limb_controllers} controllers from {label}.')

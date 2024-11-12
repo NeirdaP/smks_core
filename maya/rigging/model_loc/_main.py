@@ -9,7 +9,7 @@ from smks_core.logging import LOGGER, BALISE, Indent
 class ModelLoc(AbstractModelLoc, Static, Private):
     """
     Create a python object that can be fully stored into a Maya locator and
-    extracted back as a model dict
+    extracted back as a models dict
     """
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
@@ -36,7 +36,7 @@ class ModelLoc(AbstractModelLoc, Static, Private):
     def set_value(self, attr_name, attr_value, indent=0):
         """
         convert given attr_value into a storable value, and store it as a
-        string dict on model locator
+        string dict on models locator
         """
         ind = Indent(indent)
         LOGGER.debug('{}{}'.format(ind.nt(), BALISE))
@@ -84,7 +84,7 @@ class ModelLoc(AbstractModelLoc, Static, Private):
             self._set_unserialized_dict(
                 model_name, unserialized_dict, indent=indent + 1)
 
-        LOGGER.debug('model is now:')
+        LOGGER.debug('models is now:')
         self.print_model()
 
         LOGGER.debug('{}{}'.format(ind.nt(), BALISE))
@@ -114,7 +114,7 @@ class ModelLoc(AbstractModelLoc, Static, Private):
         value
         :type key: str
         :return: typed value, similar to the value that has been stored into
-        model loc through set_value() method
+        models loc through set_value() method
         :rtype: various types depending on stored value and type
         """
         ind = Indent(indent)
@@ -151,11 +151,11 @@ class ModelLoc(AbstractModelLoc, Static, Private):
 
     def print_model(self, indent=0):
         """
-        Print model returned by self.get_model() method
+        Print models returned by self.get_model() method
         """
         ind = Indent(indent)
         LOGGER.debug(BALISE)
-        LOGGER.debug('Printing model...')
+        LOGGER.debug('Printing models...')
         safe_val_data, type_data = self.get_model()
         for key, value in safe_val_data.items():
             LOGGER.debug('{}\'{}\': {} ({})'.format(

@@ -6,11 +6,11 @@ from smks_core.logging import LOGGER, Indent
 
 from smks_core.pymonk.assets.maya.builders.abstract_builder import AbstractBuilder
 from smks_core.pymonk.assets.maya.builders.tools import hide_items, show_items
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
                                          NoLimbAnimSetError)
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_properties import item_root_limb_property, item_limb_property
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_properties import item_root_limb_property, item_limb_property
 from smks_core.maya.nodes.enums import MayaNodeType
 
 
@@ -262,6 +262,9 @@ class _AbstractRigBuilder(AbstractBuilder):
         return self.fk_anims[-1]
 
     def set_animation_mode(self):
+        """
+        Show Animation Controllers and Hide limbs, system and guides.
+        """
         hide_items(self.global_limbs_grp, self.guides_grp,
                          self.system_grp)
         show_items(self.global_anim_grp)

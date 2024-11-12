@@ -1,5 +1,5 @@
 from smks_core.pymonk.assets.maya.limbs.settings.side_limb_settings import SideLimbSettings
-from smks_core.pymonk.assets.maya.limbs.model.attributes import AttributesEnum
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import AttributeRegistry
 
 
 class Sole(SideLimbSettings):
@@ -18,8 +18,8 @@ class Sole(SideLimbSettings):
         self._conditional_guide_builders = [(True, 'SoleGuideBuilder'),]
         self._conditional_rig_builders = [
             (True, 'PreRigBuilder'),
-            (AttributesEnum.ADD_IK, 'SoleRigBuilder'),
-            (AttributesEnum.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
-            (AttributesEnum.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),
+            (AttributeRegistry.ADD_IK, 'SoleRigBuilder'),
+            (AttributeRegistry.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
+            (AttributeRegistry.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),
             (True, 'PostRigBuilder'),
         ]

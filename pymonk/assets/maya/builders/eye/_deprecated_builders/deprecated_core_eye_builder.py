@@ -8,12 +8,12 @@ from smks_core.maya.rigging.blendshape_tools import add_output_blendshape
 
 from smks_core.maya.nodes.shapes.enums import MayaShape
 
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 
 from smks_core.pymonk.assets.maya.builders.eye.abstract_eye_builder import (
     AbstractEyeBuilder)
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_decorators import(
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_decorators import(
     unlock_model)
 from smks_core.pymonk.exceptions import EditUvAlreadyActiveError
 
@@ -123,7 +123,7 @@ class DeprecatedCoreEyeBuilder(AbstractEyeBuilder):
 
     def create_rig(self):
         raise DeprecationWarning('use the EyeCoreRigBuilder.build() method.')
-        # LOGGER.debug(f'Creating rig base on self.model: {self.model}')
+        # LOGGER.debug(f'Creating rig base on self.models: {self.models}')
         # self._add_skin_system()
         # self._add_aim_system()
 

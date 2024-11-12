@@ -18,21 +18,38 @@ from smks_core.maya.references.api import (unparent_referenced_relatives,
 
 from smks_core.pymonk.exceptions import (NodeOperationError,
                                          LimbModelMultiAttributeError)
-from smks_core.pymonk.assets.maya.limbs.model.tools import is_limb_model
+from smks_core.pymonk.assets.maya.limbs.models.tools import is_limb_model
+from smks_core.python.math_enums import Operation
 
 
-class NodeOperations:
-    ADD = 'add'
-    MULT = 'mult'
+def check_builder_name(builder_name: str):
+    """
+    Check that a builder name adheres to naming conventions (ends with
+    'Builder').
+
+    Args:
+        builder_name (str): The builder name to validate.
+
+    Raises:
+        TypeError: If the builder_name is not of type str.
+        ValueError: If the name does not end with 'Builder'.
+    """
+    if not isinstance(builder_name, str):
+        raise TypeError(f'Expected a builder_name of type str, got: '
+                        f'{builder_name} (type: {type(builder_name)}).')
+    if not builder_name.endswith('Builder'):
+        raise NameError(
+            f'Expected a builder name ending with \'Builder\', '
+            f'got: {builder_name}.')
 
 
 def connect_attr(source_attr: Attribute, destination_attr: Attribute):
     """
     Perform a maya connectAttr function even though the destination
     attribute's lock state is True
-    :param source_attr:
-    :param destination_attr:
-    :return: None
+    Args:
+        source_attr:
+        destination_attr:
     """
     lock = destination_attr.get(lock=True)
     if lock:
@@ -45,50 +62,41 @@ def connect_attr(source_attr: Attribute, destination_attr: Attribute):
         destination_attr.set(lock=lock)
 
 
-def get_operation_name(operation: str) -> str:
+def get_has_min_value(operation: str) -> bool:
+    if operation is Operation.ADD:
+        return False
+    elif operation is Operation.MULT:
+        return True
+    else:
+        raise NodeOperationError(f'Expected {Operation} as an operator, got '
+                                 f'{operation}')
+
+
+def get_operation_value(operation):
     """
+    Return an offset string from given operation
     Args:
         operation:
 
     Returns:
-        'add' for '+' or 'mult' for '*'.
+
     """
-    if operation.startswith('+'):
-        return NodeOperations.ADD
-    elif operation.startswith('*'):
-        return NodeOperations.MULT
-    else:
-        raise NodeOperationError(f'Expected + or * operation, got '
-                                 f'{operation}.')
-
-
-def get_has_min_value(operation: str) -> bool:
-    if operation.startswith('+'):
-        return False
-    elif operation.startswith('*'):
-        return True
-    else:
-        raise NodeOperationError(f'Expected + or * as an operator, got '
-                                 f'{operation[0]}')
+    offset_string = operation[1:]
+    LOGGER.info(f'offset_string: {offset_string}')
+    return float(offset_string) if offset_string else None
 
 
 def get_dv(operation):
-    if operation.startswith('+'):
+    if operation is Operation.ADD:
         return 0
-    elif operation.startswith('*'):
+    elif operation is Operation.MULT:
         factor = get_operation_value(operation)
         if factor:
             return 1 / factor
         return 1
     else:
-        raise NodeOperationError(f'Expected + or * as an operator, got '
-                                 f'{operation[0]}')
-
-
-def get_operation_value(operation):
-    offset_string = operation[1:]
-    LOGGER.info(f'offset_string: {offset_string}')
-    return float(offset_string) if offset_string else None
+        raise NodeOperationError(f'Expected {Operation} as an operator, got '
+                                 f'{operation}')
 
 
 def lock_item_xforms(item):
@@ -274,7 +282,7 @@ def get_connected_elements(attribute: str) -> List[str]:
     except AttributeError as e:
         return []
 
-    # get connections from limb model's attribute to connected nodes.
+    # get connections from limb models's attribute to connected nodes.
     return cmds.listConnections(attribute, s=False, d=True) or []
 
 
@@ -401,7 +409,7 @@ def disconnect_connected_elements(attribute: str) -> List[str]:
 
         disconnect_potentially_locked_attrs(source, destination)
 
-        # re-lock limb model.
+        # re-lock limb models.
         [cmds.lockNode(limb_model, lock=False)
          for limb_model in (source_limb_model, dest_limb_model) if limb_model]
 
@@ -452,7 +460,7 @@ def get_output_connections_from_attribute(attribute: str) -> List[str]:
     except AttributeError as e:
         return []
 
-    # get connections from limb model's attribute to connected nodes.
+    # get connections from limb models's attribute to connected nodes.
     raw_connections = cmds.listConnections(attribute, s=False, d=True, p=True,
                                            connections=True) or []
     return list_to_tuples(raw_connections)

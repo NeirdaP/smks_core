@@ -1,5 +1,5 @@
 from smks_core.pymonk.assets.maya.limbs.settings.side_limb_settings import SideLimbSettings
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (AttributeRegistry as Ae)
 
 
 class Ear(SideLimbSettings):

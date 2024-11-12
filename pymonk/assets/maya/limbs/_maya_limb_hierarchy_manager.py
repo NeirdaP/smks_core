@@ -5,10 +5,12 @@ from maya import cmds
 from smks_core.logging import LOGGER
 from smks_core.pymonk.assets.maya.limbs.maya_limb import (
     MayaLimb)
-from smks_core.pymonk.assets.maya.limbs.model.constants import ID_TYPE
-from smks_core.pymonk.assets.maya.limbs.model.maya_limb_model import (
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ar)
+from smks_core.pymonk.assets.maya.limbs.models.constants import ID_TYPE
+from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.pymonk.assets.maya.limbs.model.tools import is_limb_model
+from smks_core.pymonk.assets.maya.limbs.models.tools import is_limb_model
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import MultipleChildrenLimbsError
 
@@ -18,7 +20,7 @@ MAYA_LIMB = TypeVar('MAYA_LIMB', bound='_MayaLimbHierarchyManager')
 
 class _MayaLimbHierarchyManager(MayaLimb):
     """
-    Class that controls a Maya PymelLimb's hierarchy (considered a model)
+    Class that controls a Maya PymelLimb's hierarchy (considered a models)
     """
     def __init__(self):
         super().__init__()
@@ -42,7 +44,7 @@ class _MayaLimbHierarchyManager(MayaLimb):
         _type = self._LIMB_MODEL_TYPE
 
         if not isinstance(model, _type):
-            raise TypeError(f'Expected a model of type: {_type}, got: {model} '
+            raise TypeError(f'Expected a models of type: {_type}, got: {model} '
                             f'of type: {type(model)}.')
 
         parent_relatives = cmds.listRelatives(str(model), type='transform',
@@ -53,7 +55,7 @@ class _MayaLimbHierarchyManager(MayaLimb):
             if len(parent_models) == 1:
                 return parent_models[0]
             elif len(parent_models) > 1:
-                raise IndexError(f'Expected only one parent model for '
+                raise IndexError(f'Expected only one parent models for '
                                  f'{model}, got {parent_models}.')
 
         # Return None explicitly if no valid parent models are found
@@ -142,7 +144,18 @@ class _MayaLimbHierarchyManager(MayaLimb):
     def type(self) -> Optional[str]:
         if self.model is None:
             return None
-        return self.model.otherType.get()
+        # type_attr = self.model.otherType.get()
+
+        type_attr = f'{self.model}.{Ar.BUILD_TYPE}'
+        LOGGER.info(f'Returning type_attr: {type_attr}')
+
+        value = cmds.getAttr(type_attr)
+        LOGGER.info(f'value: {value}')
+
+        if not isinstance(value, str):
+            raise TypeError(f'Expected value of type str, got: {value} of '
+                            f'type: {type(value)}.')
+        return value
 
     @property
     def is_root(self) -> bool:

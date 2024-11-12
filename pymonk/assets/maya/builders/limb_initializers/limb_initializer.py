@@ -1,4 +1,5 @@
-from smks_core.pymonk.assets.maya.builders.limb_initializers._abstract_limb_initializer import _AbstractLimbInitializer
+from smks_core.pymonk.assets.maya.builders.limb_initializers.\
+    _abstract_limb_initializer import _AbstractLimbInitializer
 
 
 class LimbInitializer(_AbstractLimbInitializer):

@@ -14,9 +14,9 @@ from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
                                          NoMirrorLimbError,
                                          ExistingAssetStructureError, )
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_decorators import (
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_decorators import (
     unlock_model)
 
 from smks_core.python.time import measure_elapsed_time
@@ -97,10 +97,10 @@ class MayaAsset(_MayaAssetAnimationManager):
     @name.setter
     @unlock_model
     def name(self, new_name):
-        # pm.lockNode(self.model, lock=False)
+        # pm.lockNode(self.models, lock=False)
         self.model.asset_name.set(lock=False)
         self.model.asset_name.set(new_name, lock=True)
-        # pm.lockNode(self.model, lock=True)
+        # pm.lockNode(self.models, lock=True)
 
 
     @property
@@ -291,6 +291,7 @@ class MayaAsset(_MayaAssetAnimationManager):
         self.root.delete_mod(recursive=True)
 
     def set_limbs_mode(self):
+        """Set limb mode"""
         LOGGER.info(f'Setting limbs mode for {self}')
         for builder in self.guide_builders:
             builder.set_limbs_mode()
@@ -367,7 +368,7 @@ class MayaAsset(_MayaAssetAnimationManager):
         """
         Apply an asset preset on self.root_limb_model
         Args:
-            asset_structure_dict: asset structure model
+            asset_structure_dict: asset structure models
 
         Returns:
 

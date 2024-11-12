@@ -33,9 +33,9 @@ from smks_core.pymonk.exceptions import (
     ExistingGuidesError, FollowerError, TipGuideError, UpGuideError,
     BaseGuideError, MissingLimbModelAttributeError, MissingGuideParentError,
     SegmentsError, LimbModelMultiAttributeError, )
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_properties import (
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_properties import (
     item_limb_property, item_root_limb_property)
 
 from smks_core.python.math_tools import is_close, get_end_position
@@ -245,8 +245,9 @@ class _AbstractGuideBuilder(AbstractBuilder):
 
     def _get_parent_limb_guide(self):
         """
-        :return: best parent's guide tip_guide if exists, else, last_guide
-        :rtype: Pymel instance of parent limbs guide node
+
+        Returns:
+            Best parent's guide tip_guide if exists, else, last_guide
         """
         LOGGER.info('Getting parent limbs guide...')
         if not self.parent:
@@ -811,6 +812,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
             LOGGER.warning(str(e))
 
     def set_guides_mode(self):
+        """Show Guides and Hide limbs, system and anim groups."""
         hide_items(self.global_limbs_grp,
                          self.global_system_grp,
                          self.global_anim_grp)

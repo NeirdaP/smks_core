@@ -15,11 +15,11 @@ from smks_core.pymonk.assets.maya.builders.rig_builders.\
     _abstract_nurbs_rig_builder import _AbstractNurbsRigBuilder
 from smks_core.pymonk.assets.maya.builders.rig_builders.skin_proxy_builder\
     import SkinProxyBuilder
-from smks_core.pymonk.assets.maya.limbs.model.attribute_types import (
+from smks_core.maya.attributes.attribute_types import (
     DoubleAttr)
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_properties import (
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_properties import (
     item_limb_property)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 

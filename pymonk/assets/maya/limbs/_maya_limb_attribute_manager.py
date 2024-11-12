@@ -7,33 +7,33 @@ from pymel.core import Attribute
 
 from smks_core.logging import LOGGER
 
-from smks_core.maya.attributes.add import add_attr
 from smks_core.pymonk.assets.maya.builders.tools import delete_attr
+from smks_core.pymonk.assets.maya.limbs.models.tools import add_model_attribute
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import MissingLimbModelAttributeError
 
-from smks_core.pymonk.assets.maya.limbs.model.model_attribute import (
-    ModelAttribute)
-from smks_core.pymonk.assets.maya.limbs.model.attribute_types import (
+from smks_core.maya.attributes.custom_attribute import (
+    CustomAttribute)
+from smks_core.maya.attributes.attribute_types import (
     MultiAttr)
 from smks_core.pymonk.assets.maya.limbs._maya_limb_hierarchy_manager import (
     _MayaLimbHierarchyManager)
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_decorators import (
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_decorators import (
     unlock_model)
 
 
 class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
     """
-    Class that controls a Maya PymelLimb's hierarchy (considered a model)
+    Class that controls a Maya PymelLimb's hierarchy (considered a models)
     """
     @staticmethod
     def _add_model_attribute(item,
-                             model_attribute: ModelAttribute) -> Attribute:
+                             model_attribute: CustomAttribute) -> Attribute:
         """
-        Add a new attribute to self (PymelLimb) and set its default value.
+        Add a new attribute to item and set its default value.
         Args:
             item:
             model_attribute:
@@ -41,20 +41,14 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
         Returns:
             newly created Pymel attribute.
         """
-        assert (isinstance(model_attribute, ModelAttribute)), \
-            f'Expected an AttributeModel, got: {model_attribute} (type: ' \
-            f'{type(model_attribute)})'
-        attr_type = model_attribute.attribute_type
-        assert attr_type, f'Expected an attr_type, got: {attr_type}.'
-        attr_name = str(model_attribute)
-        kwargs = model_attribute.get_kwargs()
-        new_attr = add_attr(item, attr_type, attr_name, **kwargs)
-        return new_attr
+        return add_model_attribute(item, model_attribute)
 
     @unlock_model
-    def add_limb_attribute(self, model_attribute: ModelAttribute) -> Attribute:
+    def add_limb_attribute(self,
+                           model_attribute: CustomAttribute) -> Attribute:
         """
-        Add a new attribute to self (PymelLimb) and set its default value.
+        Add a new attribute to the MayaLimbModel model and set its default
+        value.
         Args:
             model_attribute: ModelAttribute
 
@@ -73,12 +67,15 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
         new_attr_dv = pm.addAttr(new_attr, q=True, dv=True)
         return new_attr
 
-    def add_attribute(self, attribute_model):
+    def add_attribute(self, attribute_model: CustomAttribute) -> Attribute:
         """
         Add a new attribute to the MayaLimbModel. New attribute's type
         depends on given attribute_model's properties.
-        :return: pymel instance of an attribute
-        :rtype: pm.Attribute
+        Args:
+            attribute_model:
+
+        Returns:
+            pymel instance of an attribute
         """
         self.add_limb_attribute(attribute_model)
         return self.get_attribute(attribute_model)
@@ -87,14 +84,15 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
         super().__init__()
         self._limb_settings = None
 
-    def get_attribute(self, attribute_name):
+    def get_attribute(self, attribute_name: str) -> Attribute:
         """
-        :param attribute_name: attribute name
-        :type attribute_name: str
-        :return: a Maya Attribute of self.pymel_limb
-        :rtype: pm.Attribute
+
+        Args:
+            attribute_name:
+
+        Returns:
+            a Maya Attribute of the MayaLimbModel model.
         """
-        # return self.model.get_attribute(attribute_name)
         try:
             return self.get_any_attribute(self.model, attribute_name)
         except pm.MayaAttributeError as e:
@@ -113,6 +111,10 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
         self.model.side.set(lock=False)
         self.model.side.set(str(side).capitalize(), lock=lock)
 
+    def set_type(self, limb_type: str, lock=False):
+        self.model.otherType.set(lock=False)
+        self.model.otherType.set(limb_type, lock=lock)
+
     @unlock_model
     def set_attribute(self, attr_name: str, value: Any):
         """
@@ -122,9 +124,13 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
             value: new value of the attribute
         """
         # Setting side differently than the rest
-        if attr_name == Ae.SIDE and isinstance(value, str):
+        if attr_name == Ae.SIDE:
+            assert isinstance(value, str)
             value = value.capitalize()
             self.set_side(value, lock=True)
+        elif attr_name == Ae.TYPE:
+            assert isinstance(value, str)
+            self.set_type(value, lock=True)
         else:
             attr = self.get_attribute(attr_name)
             connections = pm.listConnections(attr, d=False, s=True, p=True)
@@ -142,6 +148,7 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
     def get_serialized_builder_names(conditional_builder_tuples):
         serialized_builder_names = json.dumps(conditional_builder_tuples)
         return serialized_builder_names
+
 
     def set_guide_builder_names(self, names):
         serialized_builder_names = self.get_serialized_builder_names(names)
@@ -177,7 +184,11 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
         model = self.model
         # assert [[None, 'HeadGuideBuilder']]
         if attribute_model == Ae.SIDE:
+            LOGGER.info(f'returning self.side: {self.side}')
             return self.side
+        elif attribute_model == Ae.TYPE:
+            LOGGER.info(f'returning self.type: {self.type}')
+            return self.type
         else:
             attribute = self.get_attribute(attribute_model)
             output = attribute.get()

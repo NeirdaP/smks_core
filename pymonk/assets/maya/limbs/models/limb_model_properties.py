@@ -1,7 +1,9 @@
 from pymel.core import PyNode
+from pymel.core.nodetypes import Transform
 
-from smks_core.pymonk.assets.maya.limbs.model.attribute_types import BoolAttr
-from smks_core.pymonk.assets.maya.limbs.model.model_attribute import ModelAttribute
+from smks_core.maya.attributes.attribute_types import BoolAttr
+from smks_core.maya.attributes.custom_attribute import (
+    CustomAttribute)
 
 
 def root_model_is_valid(limb):
@@ -9,15 +11,15 @@ def root_model_is_valid(limb):
                                             f'\'root_limb\', got: {limb.root}.')
 
 
-def item_limb_property(attribute_name, item=None):
+def item_limb_property(attribute_name: str, item: Transform=None) -> property:
     """
     Create a settable property, triggering a Maya custom attribute on the limb.
-    :param attribute_name:
-    :type attribute_name:
-    :param item:
-    :type item: pm.Transform
-    :return:
-    :rtype:
+    Args:
+        attribute_name:
+        item:
+
+    Returns:
+        New property
     """
     # is_model_attribute(attribute_name)
 
@@ -35,7 +37,7 @@ def item_limb_property(attribute_name, item=None):
     return pro
 
 
-def item_root_limb_property(attribute_name: ModelAttribute,
+def item_root_limb_property(attribute_name: CustomAttribute,
                             item: object = None) -> property:
     """
     Args:

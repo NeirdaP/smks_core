@@ -1,11 +1,14 @@
+from typing import List
+
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.pymonk.assets.maya.builders.mod_builders import RootModBuilder
 
 from smks_core.pymonk.assets.maya.limbs._maya_limb_guides_builder_manager\
     import _MayaLimbGuidesBuilderManager
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 
 
 class _MayaLimbModBuilderManager(_MayaLimbGuidesBuilderManager):
@@ -14,11 +17,12 @@ class _MayaLimbModBuilderManager(_MayaLimbGuidesBuilderManager):
 
     @property
     def mod_builder_names(self):
-        self.set_mod_builder_names(self.limb_settings.conditional_mod_builders)
-        return self._get_conditional_builders(Ae.MOD_BUILDER_NAMES)
+        # settings = self.build_settings
+        settings = self.limb_settings
+        return self._get_active_builders(settings.conditional_mod_builders)
 
     @property
-    def mod_builders(self):
+    def mod_builders(self) -> List[RootModBuilder]:
         return self._get_builder_instances(self.mod_builder_names)
 
     @property

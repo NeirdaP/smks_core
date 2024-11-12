@@ -1,33 +1,40 @@
+from typing import List, Optional
+
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
 
-from smks_core.maya.naming_conventions.enums import (
-    RiggingNodeType)
+from smks_core.maya.naming_conventions.enums import RiggingNodeType
 
 from smks_core.maya.nodes.xforms.pymel import (get_local_normalized_vector,
                                                get_distance_between_items)
+from smks_core.pymonk.assets.maya.builders.abstract_builder import (
+    AbstractBuilder)
+from smks_core.pymonk.assets.maya.builders.builders_factory import (
+    BuildersFactory)
+from smks_core.pymonk.assets.maya.builders.guide_builders import GuideBuilder
 
-from smks_core.pymonk.assets.maya.builders.config import BUILDERS_MANAGER
+from smks_core.pymonk.assets.maya.builders.tools import check_builder_name
+from smks_core.pymonk.assets.maya.limbs.settings.limb_settings_registry import \
+    LimbSettingsRegistry
 from smks_core.pymonk.exceptions import (NoGuidesError, BaseGuideError,
                                          TipGuideError, UpGuideError,
                                          MissingLimbModelAttributeError, )
 
-from smks_core.pymonk.assets.maya.limbs.model.attribute_types import (
-    StringAttr)
+from smks_core.maya.attributes.attribute_types import StringAttr
 from smks_core.pymonk.assets.maya.limbs.maya_limb_model_manager import (
     MayaLimbModelManager)
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_decorators import unlock_model
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_decorators import (
+    unlock_model)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
+from smks_core.python.dicts import print_dict
 
 from smks_core.python.serialization import deserialize_list
 
 
 class _MayaLimbGuidesBuilderManager(MayaLimbModelManager):
 
-    def _get_conditional_builder(self, attr_name, builder_name):
+    def _get_active_builder(self, attr_name, builder_name) -> Optional[str]:
         if attr_name is True:
             return builder_name
         try:
@@ -36,33 +43,48 @@ class _MayaLimbGuidesBuilderManager(MayaLimbModelManager):
         except MissingLimbModelAttributeError:
             return None
 
-    def _get_conditional_builders(self, holder_attr_name) -> tuple:
+    def get_conditional_builders(
+            self, holder_attr_name: StringAttr) -> List[tuple]:
         """
-        Return a tuple of every builder name if their condition is set to
-        True in the input_tuples_list
-        :param holder_attr_name: str
-        :return:
+        Return a tuple of every builder name if their condition is set to True
+        in the input_tuples_list.
+        Args:
+            holder_attr_name:
+
+        Returns:
+            Tuple((condition, builder_name), ...)
         """
-        assert isinstance(holder_attr_name, StringAttr), (
-            f'Expected an attribute name of type AttributeModel, '
-            f'got: {holder_attr_name} of type: {type(holder_attr_name)}')
+        if not isinstance(holder_attr_name, StringAttr):
+            TypeError(f'Expected an attribute name of type AttributeModel, '
+                      f'got: {holder_attr_name} of type: '
+                      f'{type(holder_attr_name)}.')
         serialized_list = self.get_attribute_value(holder_attr_name)
-        conditional_builders_list = deserialize_list(serialized_list)
+        return deserialize_list(serialized_list)
+
+    def _get_active_builders(self, conditional_builders: List[tuple]) -> tuple:
+        """
+        Return a tuple of every builder name if their condition from the
+        conditional_builders list is met.
+        Args:
+            conditional_builders:
+
+        Returns:
+            List of activated builders from the conditional builders.
+
+        """
         builder_names = []
-        for attr_name, builder_name in conditional_builders_list:
-            result = self._get_conditional_builder(attr_name, builder_name)
-            if result:
-                assert isinstance(result, str), (
-                    f'Expected a result of type str, got: {result} (type: '
-                    f'{type(result)}).')
-                assert result.endswith('Builder'), (
-                    f'Expected a builder name ending with \'Builder\', got: '
-                    f'{result}.')
-                builder_names.append(result)
+        for condition, builder_name in conditional_builders:
+            active_builder = self._get_active_builder(condition, builder_name)
+            if active_builder:
+                check_builder_name(active_builder)
+                builder_names.append(active_builder)
         return tuple(builder_names)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+
+    def set_build_type(self, new_build_type):
+        self.build_type = new_build_type
 
     def initialize_conditional_builders(self, conditional_builders_list):
         LOGGER.info(f'initializing conditional builders: '
@@ -71,21 +93,20 @@ class _MayaLimbGuidesBuilderManager(MayaLimbModelManager):
 
     @property
     def guide_builder_names(self):
-        self.set_guide_builder_names(
-            self.limb_settings.conditional_guide_builders)
-        return self._get_conditional_builders(Ae.GUIDE_BUILDER_NAMES)
+        # settings = self.build_settings
+        settings = self.limb_settings
+        return self._get_active_builders(settings.conditional_guide_builders)
 
-    def _get_builder_instances(self,  builder_names):
-        builder_types = BUILDERS_MANAGER.get_builders(builder_names)
-        return [builder(self.model, self.limb_settings)
-                for builder in builder_types]
+    def _get_builder_instances(self, builder_names) -> List[AbstractBuilder]:
+        return BuildersFactory.get_builders(builder_names, self.model,
+                                            self.limb_settings)
 
     @property
-    def guide_builders(self):
+    def guide_builders(self) -> List[GuideBuilder]:
         return self._get_builder_instances(self.guide_builder_names)
 
     @property
-    def guide_builder(self):
+    def guide_builder(self) -> GuideBuilder:
         guide_builders = self.guide_builders
         builders_amount = len(guide_builders)
         assert builders_amount, (f'Expected a guide_builder for {self}, got: '
@@ -98,9 +119,9 @@ class _MayaLimbGuidesBuilderManager(MayaLimbModelManager):
 
     def unparent_child_limbs(self):
         """
-        un-parent every child to prevent them from being deleted
-        :return:
-        :rtype:
+        Un-parent every child to prevent them from being deleted.
+        Returns:
+
         """
         for child in self.children:
             try:
@@ -169,12 +190,12 @@ class _MayaLimbGuidesBuilderManager(MayaLimbModelManager):
         self.guide_builder.restore_matrix(stored_matrix)
 
     @unlock_model
-    def update_name(self):
+    def update_name(self) -> Optional[str]:
         """
         Compute name based on increment attribute's value and sets self's
         name if any different.
-        :return: New name if renamed, else None
-        :rtype: str, None
+        Returns:
+            New name if renamed, else None
         """
         new_name = self.naming_convention.get_name(
             core_name=self.label, item_type=RiggingNodeType.LIMB,
@@ -206,11 +227,12 @@ class _MayaLimbGuidesBuilderManager(MayaLimbModelManager):
         Get mirror limb, if any, and runs its guide_builder.mirror method.
         If recursive argument is set to True, also runs on every child limb
         with the same side as from_side
-        :param mirror_vector: (tuple)
-        :param from_side: Side name from which operate the mirror (example:
-        from Left to Right). (str)
-        :param custom_shapes: set to True to also mirror the guides shape (bool)
-        :param recursive: (bool)
+        Args:
+            from_side: Side name from which operate the mirror (example: from
+            Left to Right). (str)
+            mirror_vector: (tuple)
+            custom_shapes: set to True to also mirror the guides shape (bool)
+            recursive: (bool)
         """
         LOGGER.info(f'Mirroring {self}...')
         LOGGER.info(f'from_side: {from_side}')
@@ -260,9 +282,12 @@ class _MayaLimbGuidesBuilderManager(MayaLimbModelManager):
     def delete_guides(self, memory_locs=False, recursive=False):
         """
         Delete the rig nodes of the limb.
-        :param memory_locs: (bool)
-        :param recursive: Applies to all the limb's children if True.
-        :return: None
+        Args:
+            memory_locs: (bool)
+            recursive: Applies to all the limb's children if True.
+
+        Returns:
+
         """
         if recursive:
             for child in self.children:

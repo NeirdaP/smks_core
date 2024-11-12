@@ -7,9 +7,8 @@ from smks_core.maya.rigging.attributes import add_scale_attributes
 from smks_core.maya.rigging.connections import get_xform_incoming_connection_nodes
 from smks_core.pymonk.assets.maya.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
-from smks_core.pymonk.assets.maya.limbs.model.attribute_types import BoolAttr
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
                                          ActorizeModeError, )
 

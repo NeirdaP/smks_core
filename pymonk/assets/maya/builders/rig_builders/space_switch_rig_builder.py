@@ -1,4 +1,5 @@
 from abc import abstractmethod
+from typing import Union
 
 import pymel.core as pm
 
@@ -8,8 +9,6 @@ from smks_core.maya.constraints.enums import ConstraintType
 from smks_core.maya.rigging.constraint_switches import add_constraint_switch
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.pymonk.assets.maya.limbs.maya_limb_model_manager import (
-    MayaLimbModelManager)
 from smks_core.pymonk.assets.maya.builders.rig_builders.ik_rig_builder import (
     IkRigBuilder)
 
@@ -31,22 +30,23 @@ class SpaceSwitchRigBuilder(IkRigBuilder):
     def default_ik_parent_leader_index(self):
         return 1
 
-    def _recursive_get_space_switch_leaders(self, limb,
-                                            exceptions=(PymonkEnum.HIP,
-                                                        PymonkEnum.CLAVICLE,
-                                                        PymonkEnum.ARM,
-                                                        PymonkEnum.LEG)):
+    def _recursive_get_space_switch_leaders(
+            self, limb,
+            exceptions=(PymonkEnum.HIP, PymonkEnum.CLAVICLE, PymonkEnum.ARM,
+                        PymonkEnum.LEG)) -> Union[list, tuple]:
         """
-        returns all the elements we need for a constraint switch (parent
+        Returns all the elements we need for a constraint switch (parent
         controllers + World) through a recursive method.
-        :param limb:
-        :type limb: MayaLimbModelManager
-        :return: list of leaders
-        :rtype: list, tuple
+        Args:
+            limb:
+            exceptions:
+
+        Returns:
+            List of leaders
         """
-        assert isinstance(limb, MayaLimbModelManager), (
-            f'Expected a limb of type MayaLimbModelManager, got: {limb} of '
-            f'type {type(limb)}).')
+        # assert isinstance(limb, MayaLimbModelManager), (
+        #     f'Expected a limb of type MayaLimbModelManager, got: {limb} of '
+        #     f'type {type(limb)}).')
         if limb.is_root:
             leaders_list = limb.fk_anims
             leaders_list.reverse()

@@ -13,11 +13,11 @@ from smks_core.pymonk.exceptions import (SolePlacementError,
                                          LimbTypeError,
                                          NoFootError,
                                          BuilderError, )
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_properties import item_limb_property
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_properties import item_limb_property
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.maya.attributes.add import add_attr, add_separator
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.pymonk.assets.maya.builders.rig_builders.ik_rig_builder import (
