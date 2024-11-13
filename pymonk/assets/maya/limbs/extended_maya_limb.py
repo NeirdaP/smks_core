@@ -64,7 +64,7 @@ class ExtendedMayaLimb(_MayaLimbRigBuilderManager):
     # def parent_limb(self):
     #     if self.models is None:
     #         return None
-    #     parent_node = self.models.getParent()
+    #     parent_node = self.model.getParent()
     #     try:
     #         return MayaLimb(models=parent_node)
     #     except MayaLimbModelTypeError as e:

@@ -904,7 +904,7 @@ class AbstractBuilder(MayaLimbModelManager):
     #                         continue
     #     # model_attr = self.get_attribute(attribute_name)
     #     # model_attr.set(lock=False)
-    #     # self.models.deleteAttr(attribute_name)
+    #     # self.model.deleteAttr(attribute_name)
     #     cmds.setAttr(attribute, lock=False)
     #     cmds.deleteAttr(attribute)
     #     if cmds.objExists(attribute):

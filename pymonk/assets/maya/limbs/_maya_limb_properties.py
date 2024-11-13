@@ -85,7 +85,7 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
         :param value: new segments value
         :type value: int
         """
-        # self.models.set_locked_attribute(Ae.SEGMENTS, value)
+        # self.model.set_locked_attribute(Ae.SEGMENTS, value)
         self.set_attribute(Ae.SEGMENTS, value)
 
     @property
@@ -125,7 +125,7 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
 
     @increment.setter
     def increment(self, value):
-        # self.models.set_locked_attribute(Ae.INCREMENT, value)
+        # self.model.set_locked_attribute(Ae.INCREMENT, value)
         self.set_attribute(Ae.INCREMENT, value)
 
     @property
@@ -175,7 +175,7 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
 
     @direction.setter
     def direction(self, value):
-        # self.models.set_locked_attribute(Ae.DIRECTION, value)
+        # self.model.set_locked_attribute(Ae.DIRECTION, value)
         self.set_attribute(Ae.DIRECTION, value)
 
     @property
@@ -184,7 +184,7 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
 
     @up_direction.setter
     def up_direction(self, value):
-        # self.models.set_locked_attribute(Ae.UP_DIRECTION, value)
+        # self.model.set_locked_attribute(Ae.UP_DIRECTION, value)
         self.set_attribute(Ae.UP_DIRECTION, value)
 
 
@@ -194,7 +194,7 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
 
     @length.setter
     def length(self, value):
-        # self.models.set_locked_attribute(Ae.LENGTH, value)
+        # self.model.set_locked_attribute(Ae.LENGTH, value)
         self.set_attribute(Ae.LENGTH, value)
 
 
@@ -204,7 +204,7 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
 
     @graph_position.setter
     def graph_position(self, value):
-        # self.models.set_locked_attribute(Ae.GRAPH_POSITION, value)
+        # self.model.set_locked_attribute(Ae.GRAPH_POSITION, value)
         self.set_attribute(Ae.GRAPH_POSITION, value)
 
     @property
@@ -213,7 +213,7 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
 
     @graph_offset.setter
     def graph_offset(self, value):
-        # self.models.set_locked_attribute(Ae.GRAPH_OFFSET, value)
+        # self.model.set_locked_attribute(Ae.GRAPH_OFFSET, value)
         self.set_attribute(Ae.GRAPH_OFFSET, value)
 
 
@@ -223,7 +223,7 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
 
     @graph_direction.setter
     def graph_direction(self, value):
-        # self.models.set_locked_attribute(Ae.GRAPH_DIRECTION, value)
+        # self.model.set_locked_attribute(Ae.GRAPH_DIRECTION, value)
         self.set_attribute(Ae.GRAPH_DIRECTION, value)
 
     @property

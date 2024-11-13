@@ -29,7 +29,7 @@ def model_property(name, val=None):
         val: value
 
     Returns:
-        new property of self.models.
+        new property of self.model.
 
     """
     @property

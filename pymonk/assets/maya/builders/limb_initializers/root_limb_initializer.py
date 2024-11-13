@@ -15,7 +15,7 @@ class RootLimbInitializer(_AbstractLimbInitializer):
     def set_asset_name(self, asset_name):
         if not asset_name:
             raise AssetNameError(f'Expected an asset_name, got {asset_name}')
-        # self.models.set_asset_name(asset_name)
+        # self.model.set_asset_name(asset_name)
         if not self.is_root:
             raise LimbTypeError(f'Expected a Root limb, got: {self} (type:'
                               f'{self.type}).')

@@ -633,7 +633,7 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
                 kwargs['source_value'] = source_value
                 destination_value = method(**kwargs)
                 try:
-                    # self.models.set_locked_attribute(attr, destination_value)
+                    # self.model.set_locked_attribute(attr, destination_value)
                     self.set_attribute(attr, destination_value)
                 except RuntimeError as e:
                     LOGGER.warning(str(e))
