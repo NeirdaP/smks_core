@@ -1,7 +1,8 @@
 class AssetStructure(object):
+	dict = None
 	def __init__(self):
 		super().__init__()
 
-	@property
-	def name(self):
-		return self.__class__.__name__
+	@classmethod
+	def get_name(cls):
+		return cls.__name__

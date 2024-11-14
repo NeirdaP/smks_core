@@ -6,6 +6,8 @@ from smks_core.maya.animation.pymel import reset_items_attrs
 from smks_core.maya.decorators import undoable
 from smks_core.pipe.config import DataTypesExtension
 from smks_core.pipe.file_paths import get_incremented_file_path
+from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import \
+    MayaLimbModel
 from smks_core.pymonk.controllers._pymonk_sub_controllers_manager import (
     _PymonkSubControllersManager)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
@@ -19,13 +21,12 @@ class _PymonkAssetController(_PymonkSubControllersManager):
         super().__init__()
 
     @undoable
-    def reparent_limb(self, limb, parent_limb):
+    def reparent_limb(self, limb: MayaLimbModel, parent_limb: MayaLimbModel):
         """
         parent given limb to new given parent_limb
-        :param limb: limb to parent
-        :type limb: PymelLimb
-        :param parent_limb: new parent of limb
-        :type parent_limb: PymelLimb
+        Args:
+            limb: limb to parent
+            parent_limb: new parent of limb
         """
         limb.set_parent(parent_limb)
 
@@ -44,9 +45,7 @@ class _PymonkAssetController(_PymonkSubControllersManager):
             return file_path
 
     def export_preset_from_asset_structure(self):
-        """
-        Export a new preset from current asset structure.
-        """
+        """Export a new preset from current asset structure."""
         directory = self.pipe_controller.get_asset_structure_data_file_path()
         # user_file_path = self._get_asset_structure_export_file_path(load=False)
         user_file_path = self.maya_controller.get_user_file_path(False,
