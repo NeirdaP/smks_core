@@ -650,12 +650,12 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
     @unlock_model
     def add_follower(self, follower):
         """
+        Args:
+            follower:
 
-        :param follower:
-        :type follower:
-        :return:
-        :rtype:
-        :raises
+        Returns:
+
+        Raises:
             TypeError: if given follower is not a PymelLimb.
             FollowerError: if self is already a follower or follower, or if
             follower is already a follower of self

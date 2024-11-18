@@ -379,7 +379,6 @@ def get_version_from_file_name(file_name: str) -> int:
     if len(digit_sequences) > 2:
         raise ValueError(f'Expected only one digit sequence in file name, '
                          f'got: {digit_sequences}')
-    LOGGER.info(f'digit_sequences: {digit_sequences}')
     if not digit_sequences:
         LOGGER.warning(f'No digit sequence could be identified from: '
                        f'{file_name}, returning version 0.')
@@ -392,7 +391,6 @@ def get_sorted_digit_versions(sorted_file_names: list) -> list:
     sorted_versions = []
     for file_name in sorted_file_names:
         version = get_version_from_file_name(file_name)
-        LOGGER.info(f'version: {version}')
         sorted_versions.append(version)
     return sorted_versions
 
