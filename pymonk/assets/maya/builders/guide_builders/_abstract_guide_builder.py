@@ -61,7 +61,8 @@ class _AbstractGuideBuilder(AbstractBuilder):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self._DELETE_ATTRIBUTES = {Ae.GLOBAL_GUIDE_GRPS,
+        self._DELETE_ATTRIBUTES = {Ae.FOLLOWERS,
+                                   Ae.GLOBAL_GUIDE_GRPS,
                                    Ae.GUIDES_GRP,
                                    Ae.GUIDE_JOINTS_GRP,
                                    Ae.GUIDES,

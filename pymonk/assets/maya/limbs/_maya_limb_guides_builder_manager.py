@@ -257,12 +257,12 @@ class _MayaLimbGuidesBuilderManager(MayaLimbModelManager):
     #     except NoGuidesError:
     #         pass
 
-    def delete_guides(self, memory_locs=False, recursive=False):
+    def delete_guides(self, memory_locs: bool=False, recursive: bool=False):
         """
         Delete the rig nodes of the limb.
-        :param memory_locs: (bool)
-        :param recursive: Applies to all the limb's children if True.
-        :return: None
+        Args:
+            memory_locs:
+            recursive: Applies to all the limb's children if True.
         """
         if recursive:
             for child in self.children:
