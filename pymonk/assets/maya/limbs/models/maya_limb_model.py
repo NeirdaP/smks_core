@@ -31,6 +31,20 @@ class MayaLimbModel(CustomPymelJoint):
     # PymelLimb specific
     _jointClassID = ID_ATTR
 
+    @staticmethod
+    def add_attr(node, custom_attribute: CustomAttribute):
+        attribute_type = custom_attribute.attribute_type
+        min_value = custom_attribute.min_value
+        max_value = custom_attribute.max_value
+        keyable = custom_attribute.keyable
+        if keyable is None:
+            raise ValueError(f'Expected an int keyable value'
+                             f' for {custom_attribute}, '
+                             f'got: {keyable}.')
+        return add_attr(node, attribute_type, custom_attribute,
+                        min_value=min_value, max_value=max_value,
+                        keyable=keyable)
+
     #  __             __   __            ___ ___       __   __   __
     # /  ` |     /\  /__` /__`     |\/| |__   |  |__| /  \ |  \ /__`
     # \__, |___ /~~\ .__/ .__/     |  | |___  |  |  | \__/ |__/ .__/
@@ -46,16 +60,7 @@ class MayaLimbModel(CustomPymelJoint):
         new_node.addAttr(cls._jointClassID, at=ID_ATTR_TYPE, dv=True)
         new_node.setAttr(cls._jointClassID, lock=True)
         for attr_name in Ae.CREATION_ATTRIBUTES:
-            attribute_type = attr_name.attribute_type
-            min_value = attr_name.min_value
-            max_value = attr_name.max_value
-            keyable = attr_name.keyable
-            if keyable is None:
-                raise ValueError(f'Expected an int keyable value for '
-                                 f'{attr_name}, got: {keyable}.')
-            new_attr = add_attr(new_node, attribute_type, attr_name,
-                                min_value=min_value, max_value=max_value,
-                                keyable=keyable)
+            cls.add_attr(new_node, attr_name)
 
     # def get_attribute(self, attribute_name: str) -> Attribute:
     #     """

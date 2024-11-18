@@ -176,3 +176,6 @@ class UndeclaredPipeControllerError(PymonkException): pass
 
 
 class ExistingAssetStructureError(PymonkException): pass
+
+
+class MissingBuildTypeAttributeError(PymonkException): pass

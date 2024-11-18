@@ -13,7 +13,8 @@ from smks_core.pymonk.assets.maya.limbs.settings.limb_exceptions import \
 from smks_core.pymonk.assets.maya.limbs.settings.tools import get_limb_settings
 
 from smks_core.pymonk.exceptions import (LimbModelMultiAttributeError,
-                                         MissingLimbModelAttributeError)
+                                         MissingLimbModelAttributeError,
+                                         MissingBuildTypeAttributeError)
 
 
 # Define a type variable that is bound to MayaLimbProperties or any subclass
@@ -56,9 +57,14 @@ class ExtendedMayaLimb(_MayaLimbRigBuilderManager):
         if not model:
             raise LimbModelError(f'Expected a MayaLimbModel, got: {model}.')
 
-        self.limb_settings = get_limb_settings(
-                build_type=cmds.getAttr(f'{model}.{Ar.BUILD_TYPE}'),
-                limb_label=cmds.getAttr(f'{model}.otherType'))
+        try:
+            self.limb_settings = get_limb_settings(
+                    build_type=cmds.getAttr(f'{model}.{Ar.BUILD_TYPE}'),
+                    limb_label=cmds.getAttr(f'{model}.otherType'))
+        except ValueError as e:
+            LOGGER.error(f'{e}')
+
+            raise MissingBuildTypeAttributeError(f'{e}')
 
     # @property
     # def parent_limb(self):

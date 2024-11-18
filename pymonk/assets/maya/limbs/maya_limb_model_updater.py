@@ -1,4 +1,6 @@
 from smks_core.logging import LOGGER
+from smks_core.pymonk.assets.maya.limbs._maya_limb_progress_manager import \
+    _MayaLimbProgressManager
 from smks_core.pymonk.assets.maya.limbs.extended_maya_limb import (
     ExtendedMayaLimb)
 from smks_core.maya.attributes.custom_attribute import (
@@ -6,17 +8,26 @@ from smks_core.maya.attributes.custom_attribute import (
 
 from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
     AttributeRegistry)
+from smks_core.pymonk.assets.maya.limbs.settings.limb_settings_registry import \
+    LimbSettingsRegistry
+from smks_core.pymonk.assets.maya.limbs.settings.tools import \
+    get_limb_settings_names
 from smks_core.python.lists import print_list
 
 
-class MayaLimbModelUpdater(ExtendedMayaLimb):
+class MayaLimbModelUpdater(_MayaLimbProgressManager):
     """
     Class that make sure that scene MayaLimbModels hold every attribute
     necessary to stay compatible with the latest state of development.
     """
     def __init__(self, model):
-        super().__init__(model)
+        super().__init__()
+        self._model = model
         self._missing_attrs = []
+
+    @property
+    def model(self):
+        return self._model
 
     @property
     def missing_attrs(self):
@@ -54,10 +65,18 @@ class MayaLimbModelUpdater(ExtendedMayaLimb):
         assert up_guide, f'Expected a tip_guide, got: {up_guide}.'
         return up_guide
 
+    def _guess_build_type(self):
+        limb_label = self.model.otherType.get()
+        if limb_label in get_limb_settings_names():
+            return limb_label  # use limb_label as build_type
+        else:
+            return 'custom'  # set as custom by default
+
     def add_missing_guide_attributes(self):
         settings = ((AttributeRegistry.BASE_GUIDE, self._guess_base_guide),
                     (AttributeRegistry.TIP_GUIDE, self._guess_tip_guide),
-                    (AttributeRegistry.UP_GUIDE, self._guess_up_guide))
+                    (AttributeRegistry.UP_GUIDE, self._guess_up_guide),
+                    (AttributeRegistry.BUILD_TYPE, self._guess_build_type))
         assert self.guides, f'Expected guides, got: {self.guides}'
         for attribute_model, find_method in settings:
             try:

@@ -1,4 +1,4 @@
-from typing import Union
+from typing import Union, List, Optional
 
 import pymel.core as pm
 from pymel.core.nodetypes import Transform, Joint
@@ -15,7 +15,9 @@ from smks_core.pymonk.controllers.pymonk_pipe_controller import (
 from smks_core.pymonk.controllers.pymonk_maya_controller import (
     PymonkMayaController)
 from smks_core.pymonk.exceptions import (MultipleRootsError,
-                                         UndeclaredPipeControllerError)
+                                         UndeclaredPipeControllerError,
+                                         MissingBuildTypeAttributeError)
+from smks_core.python.lists import print_list
 
 
 class _PymonkSubControllersManager(object):
@@ -86,13 +88,25 @@ class _PymonkSubControllersManager(object):
                     self._root_limb_models.append(root_limb_model)
         return self._root_limb_models
 
+    def get_maya_asset_from_root_limb_model(self,
+                                            root_limb_model) -> MayaAsset:
+        try:
+            return MayaAsset(root_limb_model)
+        except MissingBuildTypeAttributeError as e:
+            LOGGER.error(f'{e} occurred when trying to get a MayaAsset from '
+                         f'{root_limb_model}.')
+            LOGGER.info('Updating pymel_limbs.')
+            self.update_pymel_limbs()
+            LOGGER.info('Updated pymel_limbs.')
+            # return MayaAsset(root_limb_model)
+
     @property
-    def assets(self):
+    def assets(self) -> List[MayaAsset]:
         """
         Return all the scenes assets, based on existing LimbModels of type
         root.
-        :return: list of Asset instances for each root LimbModel in the scene.
-        :rtype: list
+        Returns:
+            list of Asset instances for each root LimbModel in the scene.
         """
         root_limb_models = self.root_limb_models
         if not root_limb_models:
@@ -104,23 +118,28 @@ class _PymonkSubControllersManager(object):
                     self._assets.remove(root_limb)
             for root_limb_model in root_limb_models:
                 if root_limb_model not in stored_limb_models:
-                    self._assets.append(MayaAsset(root_limb_model))
+                    asset = self.get_maya_asset_from_root_limb_model(
+                            root_limb_model)
+                    if asset:
+                        self._assets.append(asset)
+
+        print_list(self._assets, 'self._assets')
         return self._assets
 
     @property
-    def asset_names(self):
+    def asset_names(self) -> List[str]:
         """
-        :return: list of every asset name.
-        :rtype: list
+        Returns:
+            List of all asset names.
         """
         _asset_names = [asset.name for asset in self.assets]
         return _asset_names
 
     @property
-    def asset_namespaces(self):
+    def asset_namespaces(self) -> List[str]:
         """
-        :return: list of every asset name.
-        :rtype: list
+        Returns:
+            List of all asset namespaces.
         """
         _asset_namespaces = [limb_model.namespace()
                              for limb_model in self.root_limb_models]
@@ -131,16 +150,15 @@ class _PymonkSubControllersManager(object):
     # .__/ | | \| \__> |___ |___    /~~\ .__/ .__/ |___  |
     #
     @property
-    def asset_name(self):
+    def asset_name(self) -> str:
         return self.asset.name
 
     @property
-    def asset(self) -> MayaAsset:
+    def asset(self) -> Optional[MayaAsset]:
         """
-        Return the only asset in the scene if any, otherwise return None.
-        :return:
-        :rtype:
-        :raises:
+        Returns:
+            Single MayaAsset instance in the scene if any, or None.
+        Raises:
             MultipleRootsError: if more than one asset
         """
         assets = self.assets
