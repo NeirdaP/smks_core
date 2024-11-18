@@ -376,8 +376,9 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         return half_roundness_rv.outValue
 
     def _constraint_first_leader_anim_null(self, first_leader_anim_null):
-        pm.parentConstraint(self.parent.skin_joints[-1],
-                            first_leader_anim_null, mo=True)
+        leader = self.parent.skin_joints[-1]
+        follower = first_leader_anim_null
+        pm.parentConstraint(leader, follower, mo=True)
 
     def _create_bend_anims_system_from_bend_joints(self, leader_skin_joints,
                                                    start_couple, end_couple,

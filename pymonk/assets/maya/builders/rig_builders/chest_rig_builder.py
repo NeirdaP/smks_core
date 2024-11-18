@@ -63,7 +63,8 @@ class ChestRigBuilder(FkRigBuilder):
         self._create_skin_joints()
         LOGGER.info(f'Creating {self} anims...')
         self._create_anims()
-        if self.followers:
+
+        if self.followers:   # TODO replace followers with spine parent
             self._connect_followers_stretch_attributes()
             self._constrain_parent_last_bend_extreme_anim_null()
         self._create_or_update_limb_anim_set()
