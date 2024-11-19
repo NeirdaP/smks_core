@@ -8,15 +8,18 @@ from smks_core.logging.report import Report
 from smks_core.pymonk.api.limb_models import get_root_limb_models
 from smks_core.pymonk.assets.maya.limbs.maya_limb_model_updater import (
     MayaLimbModelUpdater)
+from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import (
+    MayaLimbModel)
+from smks_core.pymonk.assets.maya.limbs.models.tools import get_limb_models
 from smks_core.pymonk.assets.maya.maya_asset import MayaAsset
+from smks_core.pymonk.assets.tools import get_maya_asset_from_root_limb_model
 from smks_core.pymonk.controllers.pymonk_pipe_controller import (
     PymonkPipeController)
 
 from smks_core.pymonk.controllers.pymonk_maya_controller import (
     PymonkMayaController)
 from smks_core.pymonk.exceptions import (MultipleRootsError,
-                                         UndeclaredPipeControllerError,
-                                         MissingBuildTypeAttributeError)
+                                         UndeclaredPipeControllerError)
 from smks_core.python.lists import print_list
 
 
@@ -74,10 +77,11 @@ class _PymonkSubControllersManager(object):
         return True
 
     @property
-    def root_limb_models(self):
+    def root_limb_models(self) -> List[MayaLimbModel]:
         """
         Store limb_models in a class attribute.
-        :return:
+        Returns:
+
         """
         if not self._root_limb_models:
             _root_limb_models = get_root_limb_models(
@@ -87,18 +91,6 @@ class _PymonkSubControllersManager(object):
                 if root_limb_model not in self._root_limb_models:
                     self._root_limb_models.append(root_limb_model)
         return self._root_limb_models
-
-    def get_maya_asset_from_root_limb_model(self,
-                                            root_limb_model) -> MayaAsset:
-        try:
-            return MayaAsset(root_limb_model)
-        except MissingBuildTypeAttributeError as e:
-            LOGGER.error(f'{e} occurred when trying to get a MayaAsset from '
-                         f'{root_limb_model}.')
-            LOGGER.info('Updating pymel_limbs.')
-            self.update_pymel_limbs()
-            LOGGER.info('Updated pymel_limbs.')
-            # return MayaAsset(root_limb_model)
 
     @property
     def assets(self) -> List[MayaAsset]:
@@ -118,7 +110,7 @@ class _PymonkSubControllersManager(object):
                     self._assets.remove(root_limb)
             for root_limb_model in root_limb_models:
                 if root_limb_model not in stored_limb_models:
-                    asset = self.get_maya_asset_from_root_limb_model(
+                    asset = get_maya_asset_from_root_limb_model(
                             root_limb_model)
                     if asset:
                         self._assets.append(asset)
@@ -211,7 +203,7 @@ class _PymonkSubControllersManager(object):
         """
         Run a check and a convert action on every pymel limbs in the scene
         """
-        limb_models = self.asset.get_limb_models(ignore_referenced=True)
+        limb_models = get_limb_models(ignore_referenced=True)
         LOGGER.info(f'Updating {len(limb_models)} limb models...')
         self._report = Report('update', item_type='limb models',
                               max_count=len(limb_models))

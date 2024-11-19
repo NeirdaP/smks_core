@@ -97,10 +97,8 @@ class MayaAsset(_MayaAssetAnimationManager):
     @name.setter
     @unlock_model
     def name(self, new_name):
-        # pm.lockNode(self.models, lock=False)
         self.model.asset_name.set(lock=False)
         self.model.asset_name.set(new_name, lock=True)
-        # pm.lockNode(self.models, lock=True)
 
 
     @property

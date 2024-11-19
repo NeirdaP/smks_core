@@ -12,6 +12,8 @@ from smks_core.pymonk.assets.maya.limbs.settings.limb_settings_registry import \
     LimbSettingsRegistry
 from smks_core.pymonk.assets.maya.limbs.settings.tools import \
     get_limb_settings_names
+from smks_core.pymonk.assets.maya.limbs.tools import \
+    get_build_type_from_limb_label
 from smks_core.python.lists import print_list
 
 
@@ -67,16 +69,14 @@ class MayaLimbModelUpdater(_MayaLimbProgressManager):
 
     def _guess_build_type(self):
         limb_label = self.model.otherType.get()
-        if limb_label in get_limb_settings_names():
-            return limb_label  # use limb_label as build_type
-        else:
-            return 'custom'  # set as custom by default
+        return get_build_type_from_limb_label(limb_label)
 
     def add_missing_guide_attributes(self):
         settings = ((AttributeRegistry.BASE_GUIDE, self._guess_base_guide),
                     (AttributeRegistry.TIP_GUIDE, self._guess_tip_guide),
                     (AttributeRegistry.UP_GUIDE, self._guess_up_guide),
-                    (AttributeRegistry.BUILD_TYPE, self._guess_build_type))
+                    # (AttributeRegistry.BUILD_TYPE, self._guess_build_type),
+                    )
         assert self.guides, f'Expected guides, got: {self.guides}'
         for attribute_model, find_method in settings:
             try:

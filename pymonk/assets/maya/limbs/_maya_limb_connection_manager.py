@@ -268,8 +268,8 @@ class _MayaLimbConnectionManager(_MayaLimbAttributeManager):
                               element_plug_attribute_name, multi=False)
 
     def connect_multi_element(
-            self, element: PyNode, attribute_model: ModelAttribute,
-            element_plug_attribute_name: ModelAttribute=Ae.LIMB_PART_TYPE):
+            self, element: PyNode, attribute_model: CustomAttribute,
+            element_plug_attribute_name: CustomAttribute=Ae.LIMB_PART_TYPE):
         assert attribute_model in self._valid_attributes, (
             f'{attribute_model} is not in _valid_attributes'
             f': {self._valid_attributes}.')

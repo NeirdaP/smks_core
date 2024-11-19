@@ -62,7 +62,7 @@ def connect_attr(source_attr: Attribute, destination_attr: Attribute):
         destination_attr.set(lock=lock)
 
 
-def get_has_min_value(operation: str) -> bool:
+def get_has_min_value(operation: Operation) -> bool:
     if operation is Operation.ADD:
         return False
     elif operation is Operation.MULT:

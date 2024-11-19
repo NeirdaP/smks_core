@@ -1,5 +1,6 @@
 import pymel.core as pm
 
+from smks_core.maya.nodes.xforms.joints.joints import disconnect_inverse_scales
 from smks_core.pymonk.assets.maya.builders.rig_builders.ik_rig_builder import (
     IkRigBuilder)
 from smks_core.pymonk.assets.maya.builders.tools import lock_item_xforms
@@ -87,9 +88,9 @@ class FootIkRigBuilder(IkRigBuilder):
         self._rig_visibility()
         self._connect_ik_state()
 
-        self._disconnect_inverse_scales(self.fk_joints)
-        self._disconnect_inverse_scales(self.ik_joints)
-        self._disconnect_inverse_scales(self.extended_skin_joints)
+        disconnect_inverse_scales(self.fk_joints)
+        disconnect_inverse_scales(self.ik_joints)
+        disconnect_inverse_scales(self.extended_skin_joints)
 
         self._create_or_update_limb_anim_set(anim_type_attributes=(
             Ae.IK_ANIMS,))

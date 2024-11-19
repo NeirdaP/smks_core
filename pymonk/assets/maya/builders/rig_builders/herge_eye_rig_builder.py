@@ -1,5 +1,6 @@
-from smks_core.pymonk.assets.maya.builders.rig_builders.fk_rig_builder import \
-    FkRigBuilder
+from smks_core.maya.nodes.xforms.joints.joints import disconnect_inverse_scales
+from smks_core.pymonk.assets.maya.builders.rig_builders.fk_rig_builder import (
+    FkRigBuilder)
 
 
 class HergeEyeRigBuilder(FkRigBuilder):
@@ -8,4 +9,4 @@ class HergeEyeRigBuilder(FkRigBuilder):
 
     def build(self):
         super().build()
-        self._disconnect_inverse_scales(self.skin_joints)
+        disconnect_inverse_scales(self.skin_joints)

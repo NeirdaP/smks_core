@@ -1,6 +1,7 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.maya.nodes.tools import is_null
 
 from smks_core.pymonk.assets.maya.builders.rig_builders.skin_rig_builder import (
     SkinRigBuilder)
@@ -36,5 +37,5 @@ class SpineSkinRigBuilder(SkinRigBuilder):
         pelvis = self._get_pelvis_limb()
         spine_0_anim = self.fk_anims[0]
         spine_0_anim_null = spine_0_anim.getParent()
-        self._is_null(spine_0_anim_null)
+        is_null(spine_0_anim_null)
         pm.parent(spine_0_anim_null, pelvis.fk_anims[0])

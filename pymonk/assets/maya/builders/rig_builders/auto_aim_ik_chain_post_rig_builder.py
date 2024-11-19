@@ -1,6 +1,7 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.maya.nodes.tools import is_null
 
 from smks_core.pymonk.assets.maya.builders.rig_builders.ik_rig_builder import (
     IkRigBuilder)
@@ -112,7 +113,7 @@ class AutoAimIkChainPostRigBuilder(IkRigBuilder):
         ancestor_parent_joint = ancestor_ik_joint.getParent()
         ancestor_ik_base_anim = ancestor.ik_base_anim
         ancestor_ik_base_anim_null = ancestor_ik_base_anim.getParent()
-        self._is_null(ancestor_ik_base_anim_null)
+        is_null(ancestor_ik_base_anim_null)
         name = ancestor.label
 
         matrix = pm.xform(ancestor_ik_joint, q=True, ws=True, matrix=True)

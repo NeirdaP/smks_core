@@ -3,7 +3,7 @@ from typing import Any
 
 import pymel.core as pm
 from maya import cmds
-from pymel.core import Attribute
+from pymel.core import Attribute, PyNode
 
 from smks_core.logging import LOGGER
 
@@ -30,7 +30,7 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
     Class that controls a Maya PymelLimb's hierarchy (considered a models)
     """
     @staticmethod
-    def _add_model_attribute(item,
+    def _add_model_attribute(item: PyNode,
                              model_attribute: CustomAttribute) -> Attribute:
         """
         Add a new attribute to item and set its default value.
@@ -41,7 +41,7 @@ class _MayaLimbAttributeManager(_MayaLimbHierarchyManager):
         Returns:
             newly created Pymel attribute.
         """
-        return add_model_attribute(item, model_attribute)
+        return add_model_attribute(f'{item}', model_attribute)
 
     @unlock_model
     def add_limb_attribute(self,

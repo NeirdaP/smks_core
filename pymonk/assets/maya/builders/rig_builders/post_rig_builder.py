@@ -1,5 +1,5 @@
-from smks_core.pymonk.assets.maya.builders.rig_builders._base_rig_builder import (
-    _BaseRigBuilder)
+from smks_core.pymonk.assets.maya.builders.rig_builders._base_rig_builder\
+    import _BaseRigBuilder
 
 
 class PostRigBuilder(_BaseRigBuilder):

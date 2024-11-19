@@ -58,9 +58,12 @@ class ExtendedMayaLimb(_MayaLimbRigBuilderManager):
             raise LimbModelError(f'Expected a MayaLimbModel, got: {model}.')
 
         try:
-            self.limb_settings = get_limb_settings(
-                    build_type=cmds.getAttr(f'{model}.{Ar.BUILD_TYPE}'),
-                    limb_label=cmds.getAttr(f'{model}.otherType'))
+            build_type = cmds.getAttr(f'{model}.{Ar.BUILD_TYPE}')
+            limb_label = cmds.getAttr(f'{model}.otherType')
+            LOGGER.info(f'build_type: {build_type}')
+            LOGGER.info(f'limb_label: {limb_label}')
+            self.limb_settings = get_limb_settings(build_type=build_type,
+                                                   limb_label=limb_label)
         except ValueError as e:
             LOGGER.error(f'{e}')
 

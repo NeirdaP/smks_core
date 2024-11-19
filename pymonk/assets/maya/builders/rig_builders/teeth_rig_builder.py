@@ -3,6 +3,7 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 
 from smks_core.maya.deformers.add import add_non_linear
+from smks_core.maya.nodes.xforms.joints.joints import disconnect_inverse_scales
 from smks_core.pymonk.assets.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
 from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
@@ -88,5 +89,5 @@ class TeethRigBuilder(FkRigBuilder):
         self._create_anims()
         self._create_bend_system()
         self._create_or_update_limb_anim_set()
-        self._disconnect_inverse_scales(self.skin_joints)
+        disconnect_inverse_scales(self.skin_joints)
         self._post_build()

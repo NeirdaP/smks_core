@@ -18,15 +18,16 @@ from smks_core.maya.naming_conventions.sides import (get_mirror_side_name,
 from smks_core.maya.pymel.virtual_instances.get import (
     get_virtual_instance_from_name)
 
-from smks_core.maya.naming_conventions.enums import (
-    RiggingNodeType)
+from smks_core.maya.naming_conventions.enums import RiggingNodeType
 
 from smks_core.maya.nodes.xforms.pymel import (get_world_matrix,
                                                set_world_matrix)
 from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.pymonk.assets.maya.limbs.models.tools import list_limb_models
+from smks_core.pymonk.assets.maya.limbs.models.tools import get_limb_models
 from smks_core.pymonk.assets.maya.limbs.settings.tools import get_limb_settings
+from smks_core.pymonk.assets.maya.limbs.tools import \
+    add_build_type_attribute_from_other_type
 
 from smks_core.python.time import measure_elapsed_time
 
@@ -55,22 +56,6 @@ from smks_core.pymonk.settings.graph_settings import get_units_from_pixels
 class MayaLimbModelManager(_MayaLimbProgressManager):
     _RIG_NODE_TYPE = RiggingNodeType.LIMB
     _CHILDREN_KEY = PymonkEnum.CHILDREN_KEY
-
-    @staticmethod
-    def is_referenced_old(maya_node):
-        try:
-            pm.referenceQuery(maya_node, referenceNode=True)
-            return True
-        except RuntimeError as e:
-            return False
-
-    @staticmethod
-    def is_referenced(maya_node):
-        try:
-            pm.referenceQuery(maya_node, referenceNode=True)
-            return True
-        except RuntimeError as e:
-            return False
 
     @staticmethod
     def get_hierarchy_depth(transform: str) -> int:
@@ -111,21 +96,6 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
 
         # Return only the transforms (first element of each tuple) in sorted order
         return [transform for transform, depth, index in sorted_transforms]
-
-    @classmethod
-    def get_limb_models(cls, ignore_referenced: bool=False) -> list:
-        """
-
-        Args:
-            ignore_referenced: Set to True to ignore referenced limb models.
-
-        Returns:
-            List of limb models
-        """
-        limb_models = list_limb_models()
-        if ignore_referenced:
-            return [_ for _ in limb_models if not cls.is_referenced(_)]
-        return limb_models
 
     def __init__(self, model=None, limb_settings=None, limb_type=None,
                  parent=None, position=None,
@@ -174,7 +144,7 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         return self.get_attribute(Ae.EYE_RADIUS)
 
     @classmethod
-    def get_limb_models_of_type(
+    def get_limb_models_of_build_type(
             cls, limb_type, side=None, increment=None,
             cached_limb_models: list=None,
             ignore_referenced=False) -> List[MayaLimbModel]:
@@ -192,14 +162,21 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         Returns (list): PymelLimb instances
         """
         if not cached_limb_models:
-            limb_models = cls.get_limb_models(ignore_referenced)
+            limb_models = get_limb_models(ignore_referenced)
+
+            # TODO - Remove Later #### fix build_type ####
+            for limb_model in limb_models:
+                add_build_type_attribute_from_other_type(limb_model)
+            # TODO - Remove Later #### fix build_type ####
+
         else:
             limb_models = cached_limb_models
 
         limb_models_of_type = set()
         for limb_model in limb_models:
-            limb_model_type = limb_model.otherType.get()
-            if limb_model_type == limb_type:
+            # limb_label = cmds.getAttr(f'{limb_model}.otherType')
+            build_type = cmds.getAttr(f'{limb_model}.build_type')
+            if build_type == limb_type:
                 if side is None and increment is None:
                     # pymel limbs matches specified type
                     limb_models_of_type.add(limb_model)
@@ -237,9 +214,9 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         Returns:
             increment value
         """
-        limb_models_of_type = cls.get_limb_models_of_type(limb_label,
-                                                          side=side,
-                                                          increment=None)
+        limb_models_of_type = cls.get_limb_models_of_build_type(limb_label,
+                                                                side=side,
+                                                                increment=None)
         if limb_models_of_type:
             return len(limb_models_of_type) + 1
         return 0
@@ -263,7 +240,7 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         Raises:
             ExistingRootError: if a root PymelLimb already exist in the scene.
         """
-        existing_root_models = self.get_limb_models_of_type(
+        existing_root_models = self.get_limb_models_of_build_type(
             PymonkEnum.ROOT, ignore_referenced=ignore_referenced)
         if is_root and existing_root_models:
             raise ExistingRootError('Only one single Asset Root can exist '
@@ -303,7 +280,7 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
                 limb_label=limb_label, side=side)
 
         is_root = limb_label == PymonkEnum.ROOT
-        if self.get_limb_models(ignore_referenced=ignore_referenced):
+        if get_limb_models(ignore_referenced=ignore_referenced):
             self._make_sure_root_is_unique(is_root,
                                            ignore_referenced=ignore_referenced)
 
@@ -528,23 +505,21 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         return result
 
     @measure_elapsed_time
-    def filter_limbs(self, limb_type, side=None, increment=None,
-                     namespace=None):
+    def filter_limbs(self, limb_type: str, side: str=None, increment: int=None,
+                     namespace: str=None) -> List:
         """
-        Return a list of MayaLimb instances with the given limb_type
-        :param limb_type: limb_type
-        :type limb_type: str, unicode
-        :param side: limbs side name
-        :type side: str, unicode
-        :param increment: limbs increment (when more than one of the same type)
-        :type increment: int, None
-        :param namespace: limbs namespace
-        :type namespace: str, None
-        :return: list of PymelLimb instances
-        :rtype: list
+
+        Args:
+            limb_type: limb_type
+            side: limbs side name
+            increment: limbs increment (when more than one of the same type)
+            namespace: limbs namespace
+
+        Returns:
+            A list of MayaLimb instances with the given limb_type
         """
         limbs_of_type = []
-        all_limbs = map(self._LIMB_TYPE, self.get_limb_models())
+        all_limbs = map(self._LIMB_TYPE, get_limb_models())
         for limb in all_limbs:
             if all([limb.matches_type(limb_type),
                     limb.matches_side(side),

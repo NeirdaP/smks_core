@@ -1,9 +1,10 @@
 from typing import Union, List, Optional, Tuple
 
 from maya import cmds
+
 import pymel.core as pm
-from pymel.core import Attribute
-from pymel.core.nodetypes import Transform, ObjectSet
+from pymel.core import Attribute, PyNode
+from pymel.core.nodetypes import Transform, ObjectSet, Joint
 
 from smks_core.logging import LOGGER, Indent
 from smks_core.maya.attributes.duplicate import duplicate_attribute
@@ -42,7 +43,7 @@ from smks_core.pymonk.assets.maya.limbs.models.limb_model_decorators import (
     unlock_model)
 
 from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
-    AttributeRegistry as Ae)
+    AttributeRegistry as Ar)
 
 from smks_core.pymonk.exceptions import (MultipleChildrenLimbsError,
                                          NoAllSkinSetError,
@@ -100,22 +101,22 @@ class AbstractBuilder(MayaLimbModelManager):
         self.name_args = {'core_name': self.label, 'side': self.side}
 
     # protected elements
-    system_grp = item_limb_property(Ae.SYSTEM_GRP, None)
-    global_rig_root_grp = item_root_limb_property(Ae.RIG_ROOT_GRP, None)
-    global_limbs_grp = item_root_limb_property(Ae.LIMBS_GRP, None)
+    system_grp = item_limb_property(Ar.SYSTEM_GRP, None)
+    global_rig_root_grp = item_root_limb_property(Ar.RIG_ROOT_GRP, None)
+    global_limbs_grp = item_root_limb_property(Ar.LIMBS_GRP, None)
     # global guide groups
-    global_guides_grp = item_root_limb_property(Ae.GUIDES_GRP, None)
-    guide_helpers_grp = item_root_limb_property(Ae.GUIDE_HELPERS_GRP, None)
-    guide_joints_grp = item_root_limb_property(Ae.GUIDE_JOINTS_GRP, None)
-    guide_locks_grp = item_root_limb_property(Ae.GUIDE_LOCKS_GRP, None)
+    global_guides_grp = item_root_limb_property(Ar.GUIDES_GRP, None)
+    guide_helpers_grp = item_root_limb_property(Ar.GUIDE_HELPERS_GRP, None)
+    guide_joints_grp = item_root_limb_property(Ar.GUIDE_JOINTS_GRP, None)
+    guide_locks_grp = item_root_limb_property(Ar.GUIDE_LOCKS_GRP, None)
     # global mod groups
-    global_msh_grp = item_root_limb_property(Ae.MSH_GRP, None)
+    global_msh_grp = item_root_limb_property(Ar.MSH_GRP, None)
     # global rig groups
-    global_system_grp = item_root_limb_property(Ae.SYSTEM_GRP, None)
-    global_skin_grp = item_root_limb_property(Ae.SKIN_GRP, None)
-    global_anim_grp = item_root_limb_property(Ae.ANIM_GRP, None)
+    global_system_grp = item_root_limb_property(Ar.SYSTEM_GRP, None)
+    global_skin_grp = item_root_limb_property(Ar.SKIN_GRP, None)
+    global_anim_grp = item_root_limb_property(Ar.ANIM_GRP, None)
     # optional set
-    all_skin_set = item_root_limb_property(Ae.ALL_SKIN_SET, None)
+    all_skin_set = item_root_limb_property(Ar.ALL_SKIN_SET, None)
 
     @property
     def builder_type(self):
@@ -123,11 +124,11 @@ class AbstractBuilder(MayaLimbModelManager):
 
     @property
     def auto_follow(self):
-        return self.get_attribute_value(Ae.AUTO_FOLLOW)
+        return self.get_attribute_value(Ar.AUTO_FOLLOW)
 
     @property
     def aim_vector_attr(self):
-        return self.get_attribute(Ae.AIM_VECTOR)
+        return self.get_attribute(Ar.AIM_VECTOR)
 
     @property
     def naming_args(self):
@@ -137,7 +138,7 @@ class AbstractBuilder(MayaLimbModelManager):
 
     @property
     def base_guide_joint(self):
-        return self.get_element(Ae.BASE_GUIDE_JOINT)
+        return self.get_element(Ar.BASE_GUIDE_JOINT)
 
     @property
     def split_guide_joints(self):
@@ -209,23 +210,23 @@ class AbstractBuilder(MayaLimbModelManager):
                                                **self.name_args)
         return name
 
-    def _create_node(self, item_type, extra_part='', parent=None,
-                     name_override=None, pymonk_type=Ae.SYSTEM_NODES):
+    def _create_node(self,
+                     item_type: str,
+                     extra_part: str='',
+                     parent: Transform=None,
+                     name_override: str=None,
+                     pymonk_type: CustomAttribute=Ar.SYSTEM_NODES) -> PyNode:
         """
         Creates a transform node with the given name and type.
-        :param item_type: type of node to create.
-        :type item_type: str
-        :param extra_part: optional extra string to add to the node name.
-        :type extra_part: str
-        :param parent: optional parent transform
-        :type parent: pm.nt.Transform
-        :param name_override: optional name_override to bypass the
-        self.name_args.
-        :type name_override: None, str
-        :param pymonk_type:
-        :type pymonk_type: str
-        :return: newly created node.
-        :rtype:
+        Args:
+            item_type: type of node to create.
+            extra_part: extra string to add to the node name (optional).
+            parent: parent transform (optional).
+            name_override: name_override to bypass the name_args (optional).
+            pymonk_type: Pymonk CustomAttribute to connect the node to.
+
+        Returns:
+            Newly created node.
         """
         if name_override:
             assert isinstance(name_override, str), (f'Expected a name '
@@ -262,23 +263,25 @@ class AbstractBuilder(MayaLimbModelManager):
             destination_attr.set(source_attr.get())
 
     def _create_joint(
-            self, name, parent=None, radius=1.0, matrix=MAYA_IDENTITY,
-            pymonk_type=Ae.SKIN_JOINTS):
+            self,
+            name: str,
+            parent: Transform=None,
+            radius: float=1.0,
+            matrix: List[float]=MAYA_IDENTITY,
+            pymonk_type: CustomAttribute=Ar.SKIN_JOINTS) -> Joint:
         """
-        Create a joint named after self.label and self.side
-        :param name: extra string to be added to the name after side and
-        limb_name
-        :type name: str
-        :param parent: optional transform parent (optional)
-        :type parent: pm.Transform
-        :param matrix: optional matrix so the item is created with a specific
-        transformation
-        :type matrix: list, tuple
-        :param pymonk_type: type of PymelLimb element to be connected
-        to. Default is Ae.SKIN_JOINTS (optional)
-        :type pymonk_type: str
-        :return: joint node
-        :rtype: pm.nt.Joint
+        Create a joint named after label and side.
+        Args:
+            name: extra string to be added to the name after side and limb_name
+            parent: transform parent (optional)
+            radius: joint radius (optional)
+            matrix: transformation matrix to apply to the created joint
+            (optional).
+            pymonk_type: type of PymelLimb element to be connected to.
+            Default is Ae.SKIN_JOINTS (optional)
+
+        Returns:
+            Newly created joint node.
         """
         joint = create_joint(matrix=matrix, extra_part=name, parent=parent,
                              radius=radius, **self.naming_args)
@@ -340,7 +343,7 @@ class AbstractBuilder(MayaLimbModelManager):
     def _create_locator(
             self, name: str, parent: Optional[Transform]=None,
             matrix: Optional[List[float]]=MAYA_IDENTITY,
-            pymonk_type: CustomAttribute=Ae.SYSTEM_NODES) -> Transform:
+            pymonk_type: CustomAttribute=Ar.SYSTEM_NODES) -> Transform:
         """
         Create a locator named after label and side
         Args:
@@ -360,14 +363,14 @@ class AbstractBuilder(MayaLimbModelManager):
         return locator
 
     def _create_pole_vector(
-            self, name, parent=None, pymonk_type=Ae.SYSTEM_NODES):
+            self, name, parent=None, pymonk_type=Ar.SYSTEM_NODES):
         pole_vector = create_pole_vector(extra_part=name, parent=parent,
                                          **self.naming_args)
         self.connect_multi_element(pole_vector, pymonk_type)
         return pole_vector
 
     def _create_curve(self, name: str, degree: int=1, periodic: bool=False,
-                      pymonk_type: CustomAttribute=Ae.SYSTEM_NODES,
+                      pymonk_type: CustomAttribute=Ar.SYSTEM_NODES,
                       **curve_kwargs) -> Transform:
         """
         Create a nurbs curve and connects it in the pymel_limbs's system_nodes
@@ -399,7 +402,7 @@ class AbstractBuilder(MayaLimbModelManager):
                      matrix: list=MAYA_IDENTITY,
                      transform_type: str=DEFAULT_TRANSFORM_TYPE,
                      shape_direction: tuple=None,
-                     pymonk_type: CustomAttribute=Ae.FK_ANIMS,
+                     pymonk_type: CustomAttribute=Ar.FK_ANIMS,
                      **kwargs) -> Transform:
         """
         Create a locator named after label and side
@@ -442,7 +445,7 @@ class AbstractBuilder(MayaLimbModelManager):
             controller_tags = set(
                 pm.listConnections(controller, type='controller'))
             for controller_tag in controller_tags:
-                self.connect_multi_element(controller_tag, Ae.SYSTEM_NODES)
+                self.connect_multi_element(controller_tag, Ar.SYSTEM_NODES)
         kwargs = {'k': False, 'cb': True, 'lock': False}
         controller.rotateOrder.set(**kwargs)
         controller.visibility.set(**kwargs)
@@ -458,7 +461,7 @@ class AbstractBuilder(MayaLimbModelManager):
             parent: Optional[Transform]=None,
             matrix: Optional[List[float]]=MAYA_IDENTITY,
             transform_type=DEFAULT_TRANSFORM_TYPE,
-            pymonk_type: CustomAttribute=Ae.FK_ANIMS,
+            pymonk_type: CustomAttribute=Ar.FK_ANIMS,
             **kwargs) -> Transform:
         """
         Create a locator named after label and side.
@@ -510,7 +513,7 @@ class AbstractBuilder(MayaLimbModelManager):
             shape_preset: ShapePreset=DEFAULT_FK_CONTROLLER,
             parent: Transform=None,
             matrix: List[float]=MAYA_IDENTITY,
-            pymonk_type=Ae.SYSTEM_NODES, **kwargs) -> Transform:
+            pymonk_type=Ar.SYSTEM_NODES, **kwargs) -> Transform:
         """
         Create a locator named after label and side attributes.
         Args:
@@ -539,7 +542,7 @@ class AbstractBuilder(MayaLimbModelManager):
                              name: str,
                              extra_part: str=None,
                              parent: Transform=None,
-                             pymonk_type: str=Ae.GLOBAL_GROUPS) -> Transform:
+                             pymonk_type: str=Ar.GLOBAL_GROUPS) -> Transform:
         """
         Create a single group that does not automatically hold the limbs name.
         Args:
@@ -574,11 +577,12 @@ class AbstractBuilder(MayaLimbModelManager):
         self.root.connect_multi_element(global_group, pymonk_type)
         return global_group
 
-    def _create_group(self,
-                      name: str,
-                      parent: Transform=None,
-                      name_override: str=None,
-                      pymonk_type: str=Ae.SYSTEM_NODES) -> Transform:
+    def _create_group(
+            self,
+            name: str,
+            parent: Transform=None,
+            name_override: str=None,
+            pymonk_type: CustomAttribute=Ar.SYSTEM_NODES) -> Transform:
         """
         Create a group named after side and label with given name as
         extra_part string.
@@ -599,11 +603,12 @@ class AbstractBuilder(MayaLimbModelManager):
                                       pymonk_type=pymonk_type)
         return new_group
 
-    def _create_null(self,
-                     name: str,
-                     parent: Transform=None,
-                     matrix: List[float]=MAYA_IDENTITY,
-                     pymonk_type: str=Ae.SYSTEM_NODES) -> Transform:
+    def _create_null(
+            self,
+            name: str,
+            parent: Transform=None,
+            matrix: List[float]=MAYA_IDENTITY,
+            pymonk_type: CustomAttribute=Ar.SYSTEM_NODES) -> Transform:
         """
         Create a null named after side and label with given
         name as extra_part string.
@@ -623,9 +628,10 @@ class AbstractBuilder(MayaLimbModelManager):
         pm.xform(new_null, ws=True, matrix=matrix)
         return new_null
 
-    def _create_anim_type_set(self,
-                              attr_name: str,
-                              pymonk_type: str=Ae.ANIM_SETS) -> ObjectSet:
+    def _create_anim_type_set(
+            self,
+            attr_name: str,
+            pymonk_type: CustomAttribute=Ar.ANIM_SETS) -> ObjectSet:
         """
         Create a selection set based on given pymonk_type
         Args:
@@ -650,7 +656,7 @@ class AbstractBuilder(MayaLimbModelManager):
                                                      extra_part=None)
         protected_grp = pm.createNode(MayaNodeType.TRANSFORM, n=group_name,
                                       parent=parent)
-        self.root.connect_multi_element(protected_grp, Ae.PROTECTED_ELEMENTS)
+        self.root.connect_multi_element(protected_grp, Ar.PROTECTED_ELEMENTS)
         if lock:
             pm.lockNode(protected_grp, lock=lock)
         return protected_grp
@@ -659,8 +665,8 @@ class AbstractBuilder(MayaLimbModelManager):
         rig_root_grp_name = self.naming_convention.get_name(
             core_name=core_name, item_type='group', extra_part=None)
         if not pm.objExists(rig_root_grp_name):
-            self.global_rig_root_grp = self._create_protected_group(core_name,
-                                                                    parent=None)
+            self.global_rig_root_grp = self._create_protected_group(
+                    core_name, parent=None)
         elif pm.objExists(rig_root_grp_name) and not self.global_rig_root_grp:
             self.global_rig_root_grp = pm.PyNode(rig_root_grp_name)
         assert pm.objExists(self.global_rig_root_grp), (
@@ -702,8 +708,8 @@ class AbstractBuilder(MayaLimbModelManager):
     def _init_global_msh_grp(self):
         if not self.global_msh_grp:
             self.global_msh_grp = self._create_global_group('msh',
-                    parent=self.global_rig_root_grp,
-                    pymonk_type=Ae.GLOBAL_MOD_GRPS)
+                                                            parent=self.global_rig_root_grp,
+                                                            pymonk_type=Ar.GLOBAL_MOD_GRPS)
         msh_grp = self.global_msh_grp
         rig_root_grp = self.global_rig_root_grp
         if not msh_grp.getParent() == rig_root_grp:
@@ -728,7 +734,7 @@ class AbstractBuilder(MayaLimbModelManager):
                     parent=self.global_rig_root_grp)
 
     def _init_attributes(self):
-        self.add_attribute(Ae.IK)
+        self.add_attribute(Ar.IK)
 
     def _init_global_guide_groups(self):
         """
@@ -777,7 +783,7 @@ class AbstractBuilder(MayaLimbModelManager):
         node_tuples = matrix_constraint(*args, **kwargs)
         for node_tuple in node_tuples:
             for node in node_tuple:
-                self.connect_multi_element(node, Ae.SYSTEM_NODES)
+                self.connect_multi_element(node, Ar.SYSTEM_NODES)
 
     def _add_two_attributes(self, attribute1: Attribute, attribute2: Attribute,
                             extra_part: str) -> Attribute:
@@ -863,53 +869,6 @@ class AbstractBuilder(MayaLimbModelManager):
         negate_mdl.input2.set(-1)
         return negate_mdl.output
 
-    # def delete_attr(self, attribute_name: str):
-    #     """
-    #     delete given attribute
-    #     Args:
-    #         attribute_name:
-    #
-    #     Returns:
-    #
-    #     """
-    #     attribute = self.get_full_attribute_name(attribute_name)
-    #     LOGGER.info(f'attribute: {attribute}')
-    #
-    #     if not cmds.objExists(attribute):
-    #         LOGGER.info(f'attribute: {attribute} does not exist. Ending '
-    #                     f'delete_attr.')
-    #         return
-    #
-    #     system_grp_attr = self.get_full_attribute_name(Ae.SYSTEM_GRP)
-    #     system_grp = get_element_name(system_grp_attr)
-    #
-    #     self.delete_limb_elements(attribute_name)
-    #
-    #     indices = cmds.getAttr(attribute, mi=True)
-    #     LOGGER.info(f'indices: {indices}')
-    #     if indices:
-    #         for i, index in enumerate(indices):
-    #             LOGGER.info(f'{get_(1)}index: {index}')
-    #             connections = cmds.listConnections(f'{attribute}[{i}]')
-    #             if connections:
-    #                 connected_nodes = cmds.listConnections(connections)
-    #                 if isinstance(connected_nodes, (list, tuple)):
-    #                     LOGGER.info(f'{get_(2)}connected_nodes:'
-    #                                 f' {connected_nodes}')
-    #                     if system_grp in connected_nodes:
-    #                         connected_nodes.pop(
-    #                                 connected_nodes.index(system_grp))
-    #                         cmds.delete(connected_nodes)
-    #                     elif connected_nodes == system_grp:
-    #                         continue
-    #     # model_attr = self.get_attribute(attribute_name)
-    #     # model_attr.set(lock=False)
-    #     # self.model.deleteAttr(attribute_name)
-    #     cmds.setAttr(attribute, lock=False)
-    #     cmds.deleteAttr(attribute)
-    #     if cmds.objExists(attribute):
-    #         raise RuntimeError(f'Unable to delete attribute: {attribute}.')
-
     def delete_limb_elements(self, attribute_name: str):
         """
         Delete limbs elements connected to an attribute with given
@@ -928,9 +887,9 @@ class AbstractBuilder(MayaLimbModelManager):
             delete_attr(attr)
 
     def connect_multi_element(self, element, attribute_model,
-                              element_plug_attribute_name=Ae.LIMB_PART_TYPE):
-        if attribute_model != Ae.PROTECTED_ELEMENTS:
-            if element_plug_attribute_name == Ae.LIMB_PART_TYPE:
+                              element_plug_attribute_name=Ar.LIMB_PART_TYPE):
+        if attribute_model != Ar.PROTECTED_ELEMENTS:
+            if element_plug_attribute_name == Ar.LIMB_PART_TYPE:
                 assert attribute_model in self._valid_attributes, (
                     f'Connecting elements to the multi attribute: '
                     f'{attribute_model} might compromise the limb\'s unbuild '
@@ -1013,9 +972,9 @@ class AbstractBuilder(MayaLimbModelManager):
         ln = pymel_limb_attr.attrName()
 
         dv = get_dv(operation)
-        kwargs_override = {
-            'hasMinValue': get_has_min_value(operation),
-            'hasMaxValue': False, 'dv': dv}
+        kwargs_override = {'hasMinValue': get_has_min_value(operation),
+                           'hasMaxValue': False,
+                           'dv': dv}
 
         anim_offset_attr = duplicate_attribute(pymel_limb_attr,
                                                self.anim_offset_grp, prefix='',

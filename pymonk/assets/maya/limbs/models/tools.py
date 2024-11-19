@@ -1,15 +1,20 @@
+from typing import List
+
 from maya import cmds
-from pymel.core import Attribute
+from pymel.core import Attribute, PyNode
 
 from smks_core.maya.attributes.add import add_attr
+from smks_core.maya.nodes.tools import ensure_is_unlocked, restore_lock_state
 from smks_core.maya.pymel.virtual_instances.get import list_virtual_instances
+from smks_core.maya.references.api import is_referenced
 
 from smks_core.pymonk.assets.maya.limbs.models.constants import (ID_ATTR,
-                                                                 ID_ATTR_TYPE)
+                                                                 ID_ATTR_TYPE,
+                                                                 ID_TYPE)
 from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.maya.attributes.custom_attribute import \
-    CustomAttribute
+from smks_core.maya.attributes.custom_attribute import CustomAttribute
+from smks_core.python.object_types import check_type
 
 from smks_core.python.time import measure_elapsed_time
 
@@ -21,6 +26,22 @@ def list_limb_models():
         list of all MayaLimbModel instances in the scene.
     """
     return list_virtual_instances(MayaLimbModel, ID_ATTR, ID_ATTR_TYPE)
+
+
+def get_limb_models(ignore_referenced: bool=False) -> list:
+    """
+
+    Args:
+        ignore_referenced: Set to True to ignore referenced limb models.
+
+    Returns:
+        List of limb models
+    """
+    limb_models = list_limb_models()
+    if ignore_referenced:
+        # return [_ for _ in limb_models if not cls.is_referenced(_)]
+        return [_ for _ in limb_models if not is_referenced(f'{_}')]
+    return limb_models
 
 
 def is_limb_model(node_name: str):
@@ -44,27 +65,53 @@ def is_limb_model(node_name: str):
         return False
 
 
-def validate_model_attribute(model_attribute: CustomAttribute):
-    if not isinstance(model_attribute, CustomAttribute):
-        raise TypeError(f'Expected an AttributeModel, got: '
-                        f'{model_attribute} '
-                        f'(type: {type(model_attribute)}).')
+def get_limb_model_children(limb_model_name: str) -> List[str]:
+    """
+    Args:
+        limb_model_name: Name of the limb_model to get children from.
 
-def add_model_attribute(item, model_attribute: CustomAttribute) -> Attribute:
+    Returns:
+        List of children limb_model names.
+    """
+    return cmds.listRelatives(limb_model_name, type=ID_TYPE,
+                               children=True) or []
+
+
+def validate_model_attribute(model_attribute: CustomAttribute):
+    """
+    Args:
+        model_attribute: model_attribute to validate.
+
+    Raises:
+        TypeError: if model_attribute is not of type CustomAttribute
+    """
+    check_type(model_attribute, CustomAttribute, 'model_attribute')
+
+
+def add_model_attribute(item_name: str,
+                        model_attribute: CustomAttribute) -> Attribute:
     """
     Add a new attribute to item and set its default value.
     Args:
-        item:
+        item_name:
         model_attribute:
 
     Returns:
         newly created Pymel attribute.
     """
     validate_model_attribute(model_attribute)
+    lock_state = ensure_is_unlocked(item_name)
 
     attr_type = model_attribute.attribute_type
     assert attr_type, f'Expected an attr_type, got: {attr_type}.'
     attr_name = str(model_attribute)
     kwargs = model_attribute.get_kwargs()
-    new_attr = add_attr(item, attr_type, attr_name, **kwargs)
+    pymel_item = PyNode(item_name)
+    new_attr = add_attr(pymel_item, attr_type, attr_name, **kwargs)
+
+    # apply lock state (default is False)
+    new_attr.set(lock=model_attribute.lock)
+
+    restore_lock_state(item_name, lock_state)
+
     return new_attr

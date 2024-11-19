@@ -3,6 +3,7 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 
 from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.xforms.joints.joints import disconnect_inverse_scales
 
 from smks_core.pymonk.assets.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
@@ -278,7 +279,7 @@ class MetacarpalFkRigBuilder(FkRigBuilder):
         :return:
         """
         super().build()
-        self._disconnect_inverse_scales(self.skin_joints)
+        disconnect_inverse_scales(self.skin_joints)
         if self.ik_joints:
             raise NotImplementedError('Please disconnect inverse scales on '
                                       'both fk and ik scales.')

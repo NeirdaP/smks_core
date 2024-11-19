@@ -1,5 +1,6 @@
 """Joints Module."""
 import pymel.core as pm
+from pymel.core.nodetypes import Joint
 
 from smks_core.logging import LOGGER
 
@@ -275,6 +276,23 @@ def add_circle_shape_to_joint(joint):
     circle_node.outputCurve.connect(shape.create)
     joint.radius.connect(circle_node.radius)
     shape.lineWidth.set(8)
+
+
+def disconnect_inverse_scale(joint: Joint):
+    """
+    Disconnecting whatever is connected to
+    Args:
+        joint (pm.nt.Joint): joint node
+
+    Returns:
+        None
+    """
+    joint.inverseScale.disconnect()
+
+
+def disconnect_inverse_scales(joints):
+    for joint in joints:
+        disconnect_inverse_scale(joint)
 
 
 def add_circle_shape_to_joints(joints):

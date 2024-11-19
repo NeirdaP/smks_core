@@ -48,7 +48,8 @@ class CustomAttribute(str):
                 max_value=None,
                 keyable=False,
                 dv=None,
-                tooltip: str=None):
+                tooltip: str=None,
+                lock: bool=False):
         instance = super().__new__(cls, value)
         instance._tooltip = tooltip
         instance._attribute_type = attribute_type
@@ -56,6 +57,7 @@ class CustomAttribute(str):
         instance._max_value = max_value
         instance._keyable = keyable
         instance.dv = dv
+        instance.lock = lock
         return instance
 
     @property

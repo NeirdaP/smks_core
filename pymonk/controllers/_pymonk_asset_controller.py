@@ -23,7 +23,7 @@ class _PymonkAssetController(_PymonkSubControllersManager):
         super().__init__()
 
     @undoable
-    def reparent_limb(self, limb: MayaLimbModel, parent_limb: MayaLimbModel):
+    def reparent_limb(self, limb: ExtendedMayaLimb, parent_limb: ExtendedMayaLimb):
         """
         parent given limb to new given parent_limb
         Args:

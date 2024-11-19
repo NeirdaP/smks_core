@@ -107,7 +107,8 @@ class LimbSettingsRegistry:
         specifying a build_type if limb_type is non-custom.
         Args:
             build_type: build_type.
-            limb_label: limb type name (used with joint's otherType attribute)
+            limb_label: limb type name (used with joint's otherType
+            attribute). limb_label is mandatory for custom_build_types
 
         Returns:
             LimbSettings instance matching the specified name.
@@ -119,13 +120,12 @@ class LimbSettingsRegistry:
 
         limb_settings_class = type_name_to_type_dict[build_type]
 
-        non_custom_type_names = cls.non_custom_type_names()
-        if build_type in non_custom_type_names:
-            limb_settings = limb_settings_class()
-        else:
+        if cls.is_custom_build_type(build_type):
             if not limb_label:
                 raise ValueError(f'Expected a label, got: {limb_label}')
             limb_settings = limb_settings_class(limb_label)
+        else:
+            limb_settings = limb_settings_class()
 
         if not isinstance(limb_settings, LimbSettings):
             raise TypeError(f'Expected LimbSettings, got {limb_settings} of '

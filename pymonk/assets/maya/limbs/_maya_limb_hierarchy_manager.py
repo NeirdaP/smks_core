@@ -3,14 +3,13 @@ from typing import Tuple, TypeVar, Type, List, Optional
 from maya import cmds
 
 from smks_core.logging import LOGGER
-from smks_core.pymonk.assets.maya.limbs.maya_limb import (
-    MayaLimb)
+from smks_core.pymonk.assets.maya.limbs.maya_limb import MayaLimb
 from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
     AttributeRegistry as Ar)
-from smks_core.pymonk.assets.maya.limbs.models.constants import ID_TYPE
 from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.pymonk.assets.maya.limbs.models.tools import is_limb_model
+from smks_core.pymonk.assets.maya.limbs.models.tools import (
+    is_limb_model, get_limb_model_children)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import MultipleChildrenLimbsError
 
@@ -114,8 +113,7 @@ class _MayaLimbHierarchyManager(MayaLimb):
             return children_of_type
 
     def _get_models_children(self) -> List[str]:
-        return cmds.listRelatives(str(self.model), type=ID_TYPE,
-                                  children=True) or []
+        return get_limb_model_children(str(self.model))
 
     def recursive_get_sum(self):
         """

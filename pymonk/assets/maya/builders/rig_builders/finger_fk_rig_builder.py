@@ -1,3 +1,4 @@
+from smks_core.maya.nodes.xforms.joints.joints import disconnect_inverse_scales
 from smks_core.pymonk.assets.maya.builders.rig_builders.metacarpal_fk_rig_builder import MetacarpalFkRigBuilder
 
 
@@ -15,7 +16,7 @@ class FingerFkRigBuilder(MetacarpalFkRigBuilder):
         :return:
         """
         super().build()
-        self._disconnect_inverse_scales(self.skin_joints)
+        disconnect_inverse_scales(self.skin_joints)
         if self.ik_joints:
             raise NotImplementedError('Please disconnect inverse scales on '
                                       'both fk and ik scales.')
