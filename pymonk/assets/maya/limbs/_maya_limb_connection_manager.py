@@ -31,7 +31,7 @@ class _MayaLimbConnectionManager(_MayaLimbAttributeManager):
 
     def __init__(self):
         super().__init__()
-        self._DELETE_ATTRIBUTES = set()
+        self._DELETE_ATTRIBUTES = {Ae.FOLLOWERS, }
         self._SETTING_ATTRIBUTES = {Ae.LIMB_GEOMETRIES, Ae.FK_ANIMS,
                                     Ae.IK_ANIMS, Ae.MICRO_ANIMS,
                                     Ae.LEADER_ANIMS}
@@ -267,8 +267,9 @@ class _MayaLimbConnectionManager(_MayaLimbAttributeManager):
         self._connect_element(element, attribute_model,
                               element_plug_attribute_name, multi=False)
 
-    def connect_multi_element(self, element, attribute_model,
-                              element_plug_attribute_name=Ae.LIMB_PART_TYPE):
+    def connect_multi_element(
+            self, element: PyNode, attribute_model: ModelAttribute,
+            element_plug_attribute_name: ModelAttribute=Ae.LIMB_PART_TYPE):
         assert attribute_model in self._valid_attributes, (
             f'{attribute_model} is not in _valid_attributes'
             f': {self._valid_attributes}.')

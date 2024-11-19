@@ -92,6 +92,7 @@ class _MayaLimbGuidesBuilderManager(MayaLimbModelManager):
 
     @property
     def guide_builder_names(self):
+
         # settings = self.build_settings
         settings = self.limb_settings
         return self._get_active_builders(settings.conditional_guide_builders)
@@ -278,15 +279,12 @@ class _MayaLimbGuidesBuilderManager(MayaLimbModelManager):
     #     except NoGuidesError:
     #         pass
 
-    def delete_guides(self, memory_locs=False, recursive=False):
+    def delete_guides(self, memory_locs: bool=False, recursive: bool=False):
         """
         Delete the rig nodes of the limb.
         Args:
             memory_locs: (bool)
             recursive: Applies to all the limb's children if True.
-
-        Returns:
-
         """
         if recursive:
             for child in self.children:
