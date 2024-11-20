@@ -49,7 +49,9 @@ class AutoAimIkChainPostRigBuilder(IkRigBuilder):
         first ik anim controller.
         :return:
         """
-        filtered_limbs = self.filter_limbs(limb_type=self.aim_ancestor_type,
+        limb_type = self.aim_ancestor_type
+        filtered_limbs = self.filter_limbs(limb_label=limb_type,
+                                           build_type=limb_type,
                                            side=self.side,
                                            increment=self.increment)
         assert len(filtered_limbs) == 1, ('Expected only 1 head limb, '

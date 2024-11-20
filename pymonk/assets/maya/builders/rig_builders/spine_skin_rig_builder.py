@@ -13,7 +13,9 @@ class SpineSkinRigBuilder(SkinRigBuilder):
         super().__init__(*args, **kwargs)
 
     def _get_pelvis_limb(self):
-        pelvis_limbs = self.filter_limbs(limb_type=PymonkEnum.PELVIS)
+        limb_type = PymonkEnum.PELVIS
+        pelvis_limbs = self.filter_limbs(limb_label=limb_type,
+                                         build_type=limb_type)
         amount = len(pelvis_limbs)
         assert amount == 1, (f'Expected only 1 pelvis limb, got {amount}: '
                              f'{pelvis_limbs}.')

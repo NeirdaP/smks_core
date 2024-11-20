@@ -321,7 +321,9 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         """
         renamed_limb_models = []
         for ordered_side in get_ordered_sides(side):
-            limbs_of_type = self.filter_limbs(limb_type, side=ordered_side)
+            limbs_of_type = self.filter_limbs(limb_label=limb_type,
+                                              build_type=limb_type,
+                                              side=ordered_side)
             if limbs_of_type:
                 sorted_limbs_of_type = self.sort_limbs(limbs_of_type)
                 for i, limb in enumerate(sorted_limbs_of_type):
@@ -488,29 +490,35 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
     #
     #     return list(limbs_of_type)
 
-    def matches_type(self, limb_type):
-        result = self.type == limb_type.lower()
-        return result
+    def matches_type(self, limb_type) -> bool:
+        return self.type == limb_type.lower()
 
-    def matches_side(self, side):
-        result = side is None or self.side == side
-        return result
 
-    def matches_increment(self, increment):
-        result = increment is None or self.increment == increment
-        return result
+    def matches_label(self, label) -> bool:
+        return self.limb_label == label.lower()
 
-    def matches_namespace(self, namespace):
+    def matches_side(self, side) -> bool:
+        return side is None or self.side == side
+
+    def matches_increment(self, increment) -> bool:
+        return increment is None or self.increment == increment
+
+    def matches_namespace(self, namespace) -> bool:
         result = namespace is None or self.namespace == namespace
         return result
 
     @measure_elapsed_time
-    def filter_limbs(self, limb_type: str, side: str=None, increment: int=None,
+    def filter_limbs(self,
+                     limb_label: str,
+                     build_type: str,  # TODO - ADD build_type recognition
+                     side: str=None,
+                     increment: int=None,
                      namespace: str=None) -> List:
         """
 
         Args:
-            limb_type: limb_type
+            limb_label: limb label
+            build_type: build type
             side: limbs side name
             increment: limbs increment (when more than one of the same type)
             namespace: limbs namespace
@@ -521,7 +529,7 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         limbs_of_type = []
         all_limbs = map(self._LIMB_TYPE, get_limb_models())
         for limb in all_limbs:
-            if all([limb.matches_type(limb_type),
+            if all([limb.matches_label(limb_label),
                     limb.matches_side(side),
                     limb.matches_increment(increment),
                     limb.matches_namespace(namespace)]):
@@ -540,7 +548,8 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
             NoMirrorLimbError: if no mirror LimbModel could be found.
             IndexError: if more than 1 mirror LimbModel has been found.
         """
-        kwargs = {'limb_type': self.type,
+        kwargs = {'limb_label': self.type,
+                  'build_type': self.type,
                   'side': get_mirror_side_name(self.side),
                   'increment': None if ignore_increment else self.increment,
                   'namespace': self.namespace}
