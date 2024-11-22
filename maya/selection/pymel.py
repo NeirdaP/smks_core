@@ -1,4 +1,4 @@
-from typing import Any, Union
+from typing import Any, Union, List
 
 from pymel import core as pm
 from pymel.core.nodetypes import Transform, NonLinear
@@ -214,7 +214,7 @@ def get_selected_items_of_shape_type(typ, ordered_selection=False):
     return list(transforms)
 
 
-def get_selected_transforms(ordered_selection: bool=False) -> list:
+def get_selected_transforms(ordered_selection: bool=False) -> List[Transform]:
     """
     Get Selected Transforms.
 

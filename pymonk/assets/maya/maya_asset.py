@@ -200,7 +200,9 @@ class MayaAsset(_MayaAssetAnimationManager):
         new_mirror_child = self.add_child_limb(mirror_parent,
                                                child_limb_settings,
                                                position=mirror_position)
+
         mirror_child = original_limb.get_mirror_limb()
+
         if mirror_child.model != new_mirror_child.model:
             raise RuntimeError(f'Expected mirror_child: {new_mirror_child}, '
                                f'got: {mirror_child}.')

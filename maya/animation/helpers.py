@@ -1,4 +1,7 @@
+from typing import Tuple, List
+
 import pymel.core as pm
+from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER
 
@@ -127,16 +130,18 @@ def get_mirror_value(attr):
 
 
 
-def mirror_item_attrs(item, attr_exceptions=(), type_exceptions=('string',)):
+def mirror_item_attrs(item: Transform,
+                      attr_exceptions: List[str]=(),
+                      type_exceptions: List[str]=('string',)):
     """
     Mirror item attributes' value for animation mirror pose
-    :param item: Item to mirror
-    :type item: pm.nt.Transform
-    :param attr_exceptions: attribute name exceptions
-    :type attr_exceptions: tuple
-    :param type_exceptions: attribute type exceptions
-    :type type_exceptions: tuple
-    :return:
+    Args:
+        item: Item to mirror
+        attr_exceptions: attribute name exceptions
+        type_exceptions: attribute type exceptions
+
+    Returns:
+
     """
     kwargs = {'short_names': True, 'unlocked': True}
 
@@ -149,7 +154,7 @@ def mirror_item_attrs(item, attr_exceptions=(), type_exceptions=('string',)):
     skipped = []
     for i, attr in enumerate(all_attrs):
         try:
-            full_attr = pm.Attribute(f'{item}.{attr}')
+            full_attr = pm.PyNode(f'{item}.{attr}')
             if full_attr.type() in type_exceptions:
                 raise TypeError(f'{attr} is of a type_exception '
                                 f'({full_attr.type()}).')
@@ -184,6 +189,7 @@ def mirror_item_attrs(item, attr_exceptions=(), type_exceptions=('string',)):
         except Exception as e:
             LOGGER.warning(f"Skipping attr {attr} because: {e}")
             skipped.append(attr)
+
 
 @undoable
 def mirror_items_attrs(items, attr_exceptions=()):

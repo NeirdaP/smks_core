@@ -1,12 +1,16 @@
-from typing import List
+from typing import List, Optional
 
 from maya import cmds
 from pymel.core import Attribute, PyNode
 
+from smks_core.logging import LOGGER
 from smks_core.maya.attributes.add import add_attr
-from smks_core.maya.nodes.tools import ensure_is_unlocked, restore_lock_state
+from smks_core.maya.attributes.attribute_types import StringAttr
+from smks_core.maya.nodes.tools import ensure_node_is_unlocked, restore_lock_state
 from smks_core.maya.pymel.virtual_instances.get import list_virtual_instances
 from smks_core.maya.references.api import is_referenced
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import \
+    AttributeRegistry as Ar
 
 from smks_core.pymonk.assets.maya.limbs.models.constants import (ID_ATTR,
                                                                  ID_ATTR_TYPE,
@@ -14,6 +18,8 @@ from smks_core.pymonk.assets.maya.limbs.models.constants import (ID_ATTR,
 from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.maya.attributes.custom_attribute import CustomAttribute
+from smks_core.pymonk.assets.maya.limbs.tools import \
+    get_build_type_from_limb_label
 from smks_core.python.object_types import check_type
 
 from smks_core.python.time import measure_elapsed_time
@@ -100,7 +106,7 @@ def add_model_attribute(item_name: str,
         newly created Pymel attribute.
     """
     validate_model_attribute(model_attribute)
-    lock_state = ensure_is_unlocked(item_name)
+    lock_state = ensure_node_is_unlocked(item_name)
 
     attr_type = model_attribute.attribute_type
     assert attr_type, f'Expected an attr_type, got: {attr_type}.'
@@ -115,3 +121,44 @@ def add_model_attribute(item_name: str,
     restore_lock_state(item_name, lock_state)
 
     return new_attr
+
+
+def add_build_type_attribute_from_other_type(
+        limb_model: MayaLimbModel) -> Optional[Attribute]:
+    """
+    Add missing build_type attribute based on otherType
+    Args:
+        limb_model: maya limb model node to add the attribute on.
+
+    Returns:
+
+    """
+    model_attribute = Ar.BUILD_TYPE
+    other_type_attr_name = f'{limb_model}.otherType'
+    build_type_attr_name = f'{limb_model}.{model_attribute}'
+    if cmds.objExists(build_type_attr_name):
+        LOGGER.warning(f'{build_type_attr_name} already exists.')
+        return None
+
+    limb_label = cmds.getAttr(other_type_attr_name)
+
+    build_type = get_build_type_from_limb_label(limb_label)
+    build_type_custom_attribute = StringAttr(Ar.BUILD_TYPE, dv=build_type,
+                                             lock=True)
+    new_attr = add_model_attribute(f'{limb_model}', build_type_custom_attribute)
+
+    LOGGER.info(f'Added {new_attr} with value: {new_attr.get()}')
+    return new_attr
+
+
+def update_all_limb_models_with_build_type_attribute() -> int:
+    """
+    Get all non referenced limb_models from the scene and add a build_type
+    attribute to them.
+    Returns:
+        Amount of limb_models updated.
+    """
+    limb_models = get_limb_models(ignore_referenced=True)
+    for limb_model in limb_models:
+        add_build_type_attribute_from_other_type(limb_model)
+    return len(limb_models)

@@ -3,6 +3,7 @@ from pymel import core as pm
 from pymel.core import Attribute
 from pymel.core.nodetypes import Transform
 
+from smks_core.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.python.maths_constants import AXES
 from smks_core.logging import Indent, LOGGER, SPACE
 from smks_core.maya.attributes.enums import (MayaAttributeType,
@@ -36,37 +37,41 @@ def get_fixed_dv(default_value, min_value, max_value):
     return fixed_dv
 
 
-def add_attr(item: Transform, attr_type: MayaAttributeType,
-             ln: str, nn: str=None, en=None,
-             min_value: float=None, max_value: float=None, dv: float=None,
-             parent: Attribute=None, children: list=None, keyable: bool=True,
-             indent=0) -> Attribute:
+def add_attr(item: [str, Transform],
+             attr_type: MayaAttributeType,
+             ln: str,
+             nn: str=None,
+             en: str=None,
+             min_value: float=None,
+             max_value: float=None,
+             dv: float=None,
+             parent: Attribute=None,
+             children: list=None,
+             keyable: bool=True,
+             indent: int=0) -> Attribute:
     """
     Add a new Maya custom attr to given item.
-    :param item: maya item
-    :param attr_type: maya attribute type
-    :param ln: long name of the new attribute
-    :param nn: nice name of the new attribute (optional)
-    :param en: enum sequence string (using ':' separators)
-    :param min_value: minimum value (optional)
-    :param max_value: maximum value (optional)
-    :param dv: default value (optional)
-    :type dv: attr_type
-    :param parent: parent attribute
-    :type parent: Maya attribute
-    :param children: list of children attributes
-    :type children: list
-    :param keyable: make attribute keyable
-    :type keyable: bool
-    :param indent: amount of 4 spaces block to add to logging
-    :type indent: int
-    :raise NameError: if item already has an attribute named ln
-    argument is empty
-    :raise NameError: if given ln argument is empty
-    :raise TypeError: if given ln argument is not of string_types
+    Args:
+        item: maya item
+        attr_type: maya attribute type
+        ln: long name of the new attribute
+        nn: nice name of the new attribute (optional)
+        en: enum sequence string (using ':' separators)
+        min_value: minimum value (optional)
+        max_value: maximum value (optional)
+        dv: default value (optional)
+        parent: parent attribute
+        children: list of children attributes
+        keyable: make attribute keyable
+        indent: amount of 4 spaces block to add to logging
 
-    :return: new custom attribute
-    :rtype: pm.nt.Attribute
+    Returns:
+        New custom attribute
+
+    Raises:
+        NameError: if item already has an attribute named ln
+        NameError: if given ln argument is empty
+        TypeError: if given ln argument is not of string_types
     """
     ind = Indent(indent)
 
@@ -74,8 +79,7 @@ def add_attr(item: Transform, attr_type: MayaAttributeType,
         raise TypeError(f'Expected an attribute type, got: {attr_type}.')
     if not item:
         raise ValueError(f'Expected an item, got: {item}')
-    if not isinstance(item, pm.PyNode):
-        raise TypeError(f'Expected an item of type PyNode, got: {type(item)}')
+
     attr_name = f'{item}.{ln}'
     if pm.objExists(attr_name):
         raise AttributeNameError(f'An attribute named {attr_name} already '
@@ -89,6 +93,8 @@ def add_attr(item: Transform, attr_type: MayaAttributeType,
         if forbidden_character in ln:
             raise NameError(f"Attribute long name '{ln}' contains forbidden "
                             f"character '{forbidden_character}'")
+
+    item = get_pymel_item(item)
 
     smart_types = [attr_type]
     smart_lns = [ln]

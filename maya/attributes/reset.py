@@ -111,10 +111,28 @@ def reset_item_attrs(item, user_attr_exceptions: set=None,
             cmds.setAttr(full_attr, reset_value)
 
 
-def get_xform_default_value(attr_name):
+def get_custom_reset_value(node: str, attr_name: str):
+    for arg in ((node, 'node'), (attr_name, 'attr_name')):
+        if '.' in arg:
+            raise NameError('Expected an attribute name without any dot, '
+                            f'got: {arg}.')
+
+    reset_data = get_stored_reset_attr_data(node)
+    if reset_data:
+        custom_value = reset_data.get(attr_name)
+        if custom_value:
+            return custom_value
+
+
+def get_xform_default_value(attr_name: str):
     scale_attrs = ('sx', 'sy', 'sz', 'scaleX', 'scaleY', 'scaleZ')
-    reset_value = 1 if attr_name in scale_attrs else 0
-    return reset_value
+    return 1 if attr_name in scale_attrs else 0
+
+
+def get_xform_reset_value(node: str, attr_name: str):
+    default_value = get_xform_default_value(attr_name)
+    custom_value = get_custom_reset_value(node, attr_name)
+    return custom_value if custom_value else default_value
 
 
 @measure_elapsed_time

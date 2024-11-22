@@ -3,7 +3,7 @@ import pymel.core as pm
 from pymel.core.nodetypes import Transform
 
 
-def ensure_is_unlocked(node: str) -> bool:
+def ensure_node_is_unlocked(node: str) -> bool:
     """
     Make sure that node is unlocked and return its previous lock_state for
     later relock action.

@@ -23,9 +23,11 @@ def get_ast_valid_string(input_string: str) -> str:
 
 def serialize_dict(input_dict: dict) -> str:
     """
-    :param input_dict: python dict to convert into a string (unicode)
-    :return: unicode representation of given input_dict
-    :rtype: unicode
+    Args:
+        input_dict: python dict to convert into a string
+
+    Returns:
+        str representation of input_dict
     """
     return str(input_dict)
 

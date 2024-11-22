@@ -3,6 +3,7 @@ from typing import Type
 from maya import cmds
 from pymel import core as pm
 from pymel.core import PyNode
+from pymel.core.general import MayaNodeError
 
 from smks_core.logging import LOGGER
 from smks_core.maya.pymel.constants import STR_TO_PYMEL_TYPE_DICT
@@ -30,10 +31,14 @@ def get_virtual_instance_from_name(name: str,
     Returns:
         Pymel Instance of given class_type
     """
+    if not name or name.lower() == 'none':
+        raise ValueError(f'Expected name, got: {name}.')
+    LOGGER.info(f'Getting virtual instance of type: {name}, class_type: '
+                f'{class_type}')
     try:
         # try to get a Pymel instance of an existing node first
         return class_type(name)
-    except pm.general.MayaNodeError:
+    except MayaNodeError:
         # if Pymel cannot find an existing node, create a new one
         return class_type(name=name)
     except BaseException as e:
@@ -115,11 +120,14 @@ def get_namespace(py_node):
     return py_node.namespace()
 
 
-def get_pymel_item(item):
+def get_pymel_item(item) -> PyNode:
     """
-    Convert given item into a pymel instance or return item if it already is
-    :return: PyNode instance of given item, or item if it already is
-    :rtype: pm.PyNode
+    Convert given item into a pymel instance or return item if it already is.
+    Args:
+        item:
+
+    Returns:
+        PyNode instance of given item, or item if it already is
     """
     if item is None:
         raise NameError('Expected a string or a Pymel item, got \'None\'')

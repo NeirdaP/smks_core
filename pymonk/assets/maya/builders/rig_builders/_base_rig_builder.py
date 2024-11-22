@@ -10,7 +10,7 @@ from smks_core.logging import LOGGER
 from smks_core.maya.attributes.custom_attribute import CustomAttribute
 from smks_core.python.maths_constants import AXES_VEC
 from smks_core.maya.rigging.enums import RigModes
-from smks_core.maya.rigging.reset_attributes import store_reset_attr_data
+from smks_core.maya.rigging.reset_attributes import store_reset_data_for_all_attributes
 from smks_core.maya.nodes.enums import MayaNodeType
 
 from smks_core.python.math_tools import (compare_list_values,
@@ -563,7 +563,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         """
         kwargs = {'naming_convention': self.naming_convention}
         for anim in self.anims:
-            store_reset_attr_data(anim, **kwargs)
+            store_reset_data_for_all_attributes(anim, **kwargs)
 
     def _parent_children_elements(self):
         self._parent_children_skin_joints()

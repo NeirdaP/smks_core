@@ -88,7 +88,7 @@ def update_automonk_pickers():
 
 def reset_attributes(logger):
     from smks_core.logging import SPACE
-    from smks_core.maya.rigging.reset_attributes import store_reset_attr_data
+    from smks_core.maya.rigging.reset_attributes import store_reset_data_for_all_attributes
     for side in 'lr':
         for limb, value in (['arm', 0], ['leg', 1]):
             switch_controller = '{}_{}_switch_anim'.format(side, limb)
@@ -97,7 +97,7 @@ def reset_attributes(logger):
             cmds.setAttr('{}.ik'.format(switch_controller), value)
             logger.info('{}Storing {} default values'.format(
                 SPACE, switch_controller))
-            store_reset_attr_data(switch_controller)
+            store_reset_data_for_all_attributes(switch_controller)
 
 
 def lock_eyelids(logger,

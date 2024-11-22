@@ -24,10 +24,11 @@ from smks_core.maya.nodes.xforms.pymel import (get_world_matrix,
                                                set_world_matrix)
 from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.pymonk.assets.maya.limbs.models.tools import get_limb_models
+from smks_core.pymonk.assets.maya.limbs.models.tools import (get_limb_models,
+                                                             update_all_limb_models_with_build_type_attribute)
 from smks_core.pymonk.assets.maya.limbs.settings.tools import get_limb_settings
-from smks_core.pymonk.assets.maya.limbs.tools import \
-    add_build_type_attribute_from_other_type
+from smks_core.python.dicts import print_dict
+from smks_core.python.lists import print_list
 
 from smks_core.python.time import measure_elapsed_time
 
@@ -106,7 +107,9 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
             if isinstance(model, str):
                 model = get_virtual_instance_from_name(model,
                                                        self._LIMB_MODEL_TYPE)
+            LOGGER.info(f'model: {model}')
             self.model = model
+            LOGGER.info(f'self.model: {self.model}')
         else:
             if not limb_settings:
                 report = f'got: {limb_type} (type: {type(limb_type)}).'
@@ -145,9 +148,12 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
 
     @classmethod
     def get_limb_models_of_build_type(
-            cls, limb_type, side=None, increment=None,
+            cls,
+            limb_type: str,
+            side: str=None,
+            increment: int=None,
             cached_limb_models: list=None,
-            ignore_referenced=False) -> List[MayaLimbModel]:
+            ignore_referenced: bool=False) -> List[MayaLimbModel]:
         """
         Return a list of PymelLimb instances with the given limb_type
         Args:
@@ -158,16 +164,18 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
             cached_limb_models (int, None): limbs increment (when more than one
                                             of the same type)
             ignore_referenced (bool):
+            auto_update: Set to True to automatically add built_typeTODO -
+            Remove Later (fix build_type)
 
         Returns (list): PymelLimb instances
         """
         if not cached_limb_models:
             limb_models = get_limb_models(ignore_referenced)
 
-            # TODO - Remove Later #### fix build_type ####
-            for limb_model in limb_models:
-                add_build_type_attribute_from_other_type(limb_model)
-            # TODO - Remove Later #### fix build_type ####
+            auto_update = not cmds.ls('*.build_type')
+            if auto_update:
+                # TODO - Remove Later (fix build_type)
+                update_all_limb_models_with_build_type_attribute()
 
         else:
             limb_models = cached_limb_models
@@ -199,6 +207,7 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
                         # pymel limbs matches specified type and increment
                         limb_models_of_type.add(limb_model)
 
+        print_list(limb_models_of_type, 'limb_models_of_type')
         return list(limb_models_of_type)
 
     @classmethod
@@ -526,6 +535,12 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         Returns:
             A list of MayaLimb instances with the given limb_type
         """
+        LOGGER.info('Filtering limbs...')
+        LOGGER.info(f'limb_label: {limb_label}')
+        LOGGER.info(f'build_type: {build_type}')
+        LOGGER.info(f'side: {side}')
+        LOGGER.info(f'increment: {increment}')
+        LOGGER.info(f'namespace: {namespace}')
         limbs_of_type = []
         all_limbs = map(self._LIMB_TYPE, get_limb_models())
         for limb in all_limbs:
@@ -536,31 +551,37 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
                 limbs_of_type.append(limb)
         return limbs_of_type
 
-    def get_mirror_limb(self, ignore_increment=False):
+    def get_mirror_limb(self, ignore_increment: bool=False):
         """
         Return a limb with the same type and increment as self, but the
         opposite side. If given pymel limbs is center sided, returns None.
-        :param ignore_increment: True if increment should match of False.
-        :type ignore_increment: bool
-        :return: mirror pymel limbs
-        :rtype: PymelLimb
-        :raises
+        Args:
+            ignore_increment: True if increment should match of False.
+
+        Returns:
+            mirror pymel limb instance.
+        Raises:
             NoMirrorLimbError: if no mirror LimbModel could be found.
             IndexError: if more than 1 mirror LimbModel has been found.
         """
-        kwargs = {'limb_label': self.type,
-                  'build_type': self.type,
+        LOGGER.info(f'Getting mirror_limb from: {self}...')
+        kwargs = {'limb_label': self.limb_label,
+                  'build_type': self.build_type,
                   'side': get_mirror_side_name(self.side),
                   'increment': None if ignore_increment else self.increment,
                   'namespace': self.namespace}
+        print_dict(kwargs, 'kwargs')
         mirror_limbs = self.filter_limbs(**kwargs)
+        LOGGER.info(f'mirror_limbs: {mirror_limbs}')
         if not mirror_limbs:
             raise NoMirrorLimbError(f'Could not find any mirror limb from '
                                     f'{self}.')
         if len(mirror_limbs) > 1:
             raise IndexError(f'Expected only 1 mirror limb, got '
                              f'{len(mirror_limbs)}')
-        return mirror_limbs[0]
+        mirror_child = mirror_limbs[0]
+        LOGGER.info(f'mirror_child: {mirror_child}...')
+        return mirror_child
 
 
     def get_mirror_parent(self):
