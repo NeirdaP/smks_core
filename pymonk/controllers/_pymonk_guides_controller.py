@@ -185,7 +185,6 @@ class _PymonkGuidesController(_PymonkAssetController):
         self.message(
             'Guides joints shapes have been successfully updated.')
 
-
     @staticmethod
     @undoable
     def delete_limb_guides(limb):
