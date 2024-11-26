@@ -44,7 +44,7 @@ class EyeCoreModBuilder(_AbstractEyeModBuilder):
         except NameError as e:
             LOGGER.warning(str(e))
             raise ExistingModError(f'A msh_grp already exists for Limb '
-                                   f'{self.label}')
+                                   f'{self.unique_label}')
 
         self.system_grp = self._create_group('system',
                                              parent=self.global_system_grp)

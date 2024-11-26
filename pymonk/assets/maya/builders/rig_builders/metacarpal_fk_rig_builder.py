@@ -251,7 +251,7 @@ class MetacarpalFkRigBuilder(FkRigBuilder):
         :param curl_attr (pm.nt.Attribute):
         :return: None
         """
-        model_attribute = DoubleAttr(f'{self.label}_{Ae.CURL}',
+        model_attribute = DoubleAttr(f'{self.unique_label}_{Ae.CURL}',
                                      min_value=Ae.CURL.min_value,
                                      max_value=Ae.CURL.max_value,
                                      keyable=True)

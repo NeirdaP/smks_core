@@ -341,7 +341,7 @@ class MayaAsset(_MayaAssetAnimationManager):
         sorted_limbs.reverse()
         deleted_limbs = []
         for limb in sorted_limbs:
-            limb_name = limb.nice_name
+            limb_name = limb.sided_unique_label
             limb.delete()
             LOGGER.info(f'{SPACE}Deleted {limb_name}.')
             deleted_limbs.append(limb_name)

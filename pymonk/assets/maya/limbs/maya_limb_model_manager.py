@@ -107,9 +107,7 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
             if isinstance(model, str):
                 model = get_virtual_instance_from_name(model,
                                                        self._LIMB_MODEL_TYPE)
-            LOGGER.info(f'model: {model}')
             self.model = model
-            LOGGER.info(f'self.model: {self.model}')
         else:
             if not limb_settings:
                 report = f'got: {limb_type} (type: {type(limb_type)}).'
@@ -164,8 +162,6 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
             cached_limb_models (int, None): limbs increment (when more than one
                                             of the same type)
             ignore_referenced (bool):
-            auto_update: Set to True to automatically add built_typeTODO -
-            Remove Later (fix build_type)
 
         Returns (list): PymelLimb instances
         """
@@ -174,6 +170,8 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
 
             auto_update = not cmds.ls('*.build_type')
             if auto_update:
+                LOGGER.warning('auto_update is ACTIVE (may slow '
+                               'significantly the display.)')
                 # TODO - Remove Later (fix build_type)
                 update_all_limb_models_with_build_type_attribute()
 
@@ -206,8 +204,6 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
                               pymel_increment == increment]):
                         # pymel limbs matches specified type and increment
                         limb_models_of_type.add(limb_model)
-
-        print_list(limb_models_of_type, 'limb_models_of_type')
         return list(limb_models_of_type)
 
     @classmethod
@@ -394,7 +390,7 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         :rtype: str, None
         """
         new_name = self.naming_convention.get_name(
-            core_name=self.label, item_type=self._RIG_NODE_TYPE,
+            core_name=self.unique_label, item_type=self._RIG_NODE_TYPE,
             side=self.side, extra_part='')
         old_name = self.model.nodeName()
         if old_name != new_name:

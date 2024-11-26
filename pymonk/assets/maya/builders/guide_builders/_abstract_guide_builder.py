@@ -210,7 +210,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
         LOGGER.info('Checking existing guides...')
         if self.guides:
             raise ExistingGuidesError(f'Some guides already exist for Limb'
-                                      f' {self.label}.')
+                                      f' {self.unique_label}.')
 
     @staticmethod
     def _is_tip_guide(item: Transform) -> bool:
@@ -703,7 +703,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
         if not up_guide:
             raise UpGuideError(f'Expected an up_guide, got {up_guide}.')
 
-        core_name = self.label
+        core_name = self.unique_label
         # force xform output into a tuple to be able to run set in the entire
         # list afterward
 
@@ -736,7 +736,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
                 else:
                     extra_part = f'{extra_part}square_corner{i}'
                     square_locator = create_locator(
-                        core_name=self.label,
+                        core_name=self.unique_label,
                         side=self.side,
                         parent=self.base_guide,
                         naming_convention=self.naming_convention,
@@ -747,7 +747,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
                     md_type = MayaNodeType.MULTIPLY_DIVIDE
                     square_md = pm.createNode(
                         md_type, n=self.naming_convention.get_name(
-                            core_name=self.label,
+                            core_name=self.unique_label,
                             item_type=md_type,
                             side=self.side,
                             extra_part=extra_part)

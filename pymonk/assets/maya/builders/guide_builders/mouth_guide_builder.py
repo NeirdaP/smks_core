@@ -18,7 +18,7 @@ class MouthGuideBuilder(_BaseGuideBuilder):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.name_args = {'core_name': self.label, 'side': self.side_name}
+        self.name_args = {'core_name': self.unique_label, 'side': self.side_name}
         self._guides = []
 
         # if True, the created curve will be periodic (closed curve).periodic

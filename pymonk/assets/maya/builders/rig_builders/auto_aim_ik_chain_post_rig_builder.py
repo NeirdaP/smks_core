@@ -116,7 +116,7 @@ class AutoAimIkChainPostRigBuilder(IkRigBuilder):
         ancestor_ik_base_anim = ancestor.ik_base_anim
         ancestor_ik_base_anim_null = ancestor_ik_base_anim.getParent()
         is_null(ancestor_ik_base_anim_null)
-        name = ancestor.label
+        name = ancestor.unique_label
 
         matrix = pm.xform(ancestor_ik_joint, q=True, ws=True, matrix=True)
         connected_null = self._create_null(f'{name}_ik_connected',

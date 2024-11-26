@@ -25,7 +25,6 @@ from smks_core.python.object_types import check_type
 from smks_core.python.time import measure_elapsed_time
 
 
-@measure_elapsed_time
 def list_limb_models():
     """
     Returns:

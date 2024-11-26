@@ -33,8 +33,6 @@ def get_virtual_instance_from_name(name: str,
     """
     if not name or name.lower() == 'none':
         raise ValueError(f'Expected name, got: {name}.')
-    LOGGER.info(f'Getting virtual instance of type: {name}, class_type: '
-                f'{class_type}')
     try:
         # try to get a Pymel instance of an existing node first
         return class_type(name)
@@ -45,7 +43,6 @@ def get_virtual_instance_from_name(name: str,
         raise e
 
 
-@measure_elapsed_time
 def list_virtual_instances(class_type: Type, id_attr: str,
                            id_attr_type: str) -> list:
     """

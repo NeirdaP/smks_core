@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, List
 
 import pymel.core as pm
 from pymel.core import Attribute
@@ -19,6 +19,7 @@ from smks_core.pymonk.assets.maya.limbs.models.limb_model_decorators import (
     unlock)
 from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
     AttributeRegistry as Ae)
+from smks_core.python.time import measure_elapsed_time
 
 
 class MayaLimbModel(CustomPymelJoint):
@@ -148,10 +149,9 @@ class MayaLimbModel(CustomPymelJoint):
         LOGGER.info(f'Parenting {self} to new_parent {new_parent}...')
         self.setParent(new_parent)
 
-    def get_children(self, ad=False):
-        relatives = pm.listRelatives(self, type=MayaLimbModel,
+    def get_children(self, ad: bool=False) -> List['MayaLimbModel']:
+        return pm.listRelatives(self, type=MayaLimbModel,
                                      allDescendents=ad)
-        return relatives
 
     # def get_guide_joints(self):
     #     return self.get_connected_elements(Ae.GUIDE_JOINTS)

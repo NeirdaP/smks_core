@@ -114,8 +114,6 @@ class _PymonkSubControllersManager(object):
                             root_limb_model)
                     if asset:
                         self._assets.append(asset)
-
-        print_list(self._assets, 'self._assets')
         return self._assets
 
     @property
@@ -163,7 +161,7 @@ class _PymonkSubControllersManager(object):
         return asset
 
     @property
-    def root_limb_model(self):
+    def root_limb_model(self) -> MayaLimbModel:
         return self.asset.model
 
     @property

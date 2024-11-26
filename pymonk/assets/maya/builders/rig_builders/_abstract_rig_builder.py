@@ -238,7 +238,7 @@ class _AbstractRigBuilder(AbstractBuilder):
         - If a `MissingPymelLimbAttributeError` is caught, a warning is logged,
           and a new system group is created without specifying a parent.
         """
-        limb_system_grp_name = f'{self.label}_system_grp'
+        limb_system_grp_name = f'{self.unique_label}_system_grp'
         try:
             LOGGER.info(f'self.system_grp: {self.system_grp}')
             if not self.system_grp:

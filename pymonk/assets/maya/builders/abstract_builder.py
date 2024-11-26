@@ -98,7 +98,7 @@ class AbstractBuilder(MayaLimbModelManager):
         else:
             self.width = None
 
-        self.name_args = {'core_name': self.label, 'side': self.side}
+        self.name_args = {'core_name': self.unique_label, 'side': self.side}
 
     # protected elements
     system_grp = item_limb_property(Ar.SYSTEM_GRP, None)
@@ -641,7 +641,7 @@ class AbstractBuilder(MayaLimbModelManager):
         Returns:
             Newly created objectSet.
         """
-        core_name = self.label
+        core_name = self.unique_label
         side = self.name_args.get('side')
         name = self.naming_convention.get_name(core_name, MayaNodeType.SET,
                                                side=side, extra_part=attr_name)

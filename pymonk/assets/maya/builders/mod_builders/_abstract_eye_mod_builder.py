@@ -25,9 +25,9 @@ class _AbstractEyeModBuilder(AbstractBuilder):
         # Shader Colors
         self.colors = limb_settings.colors
 
-        self.msh = item_limb_property(f'{self.label}_msh', None)
-        self.system_msh = item_limb_property(f'{self.label}_system_msh', None)
-        self.uv_msh = item_limb_property(f'{self.label}_uv_msh', None)
+        self.msh = item_limb_property(f'{self.unique_label}_msh', None)
+        self.system_msh = item_limb_property(f'{self.unique_label}_system_msh', None)
+        self.uv_msh = item_limb_property(f'{self.unique_label}_uv_msh', None)
 
     system_msh_grp = item_limb_property(Ae.SYSTEM_MSH_GRP, None)
     revolve_build_crv_grp = item_limb_property(Ae.REVOLVE_BUILD_CRV_GRP,None)
@@ -46,7 +46,7 @@ class _AbstractEyeModBuilder(AbstractBuilder):
         return self._global_builder
 
     @property
-    def label(self) -> str:
+    def unique_label(self) -> str:
         """
         Returns: <core_name><increment><eye_part>
         """
@@ -63,7 +63,7 @@ class _AbstractEyeModBuilder(AbstractBuilder):
     def _get_shader_name(self, per_eye=False) -> str:
         if per_eye:
             # use complete label including side, eye and eye_part
-            return f'{self.label}_lambert'
+            return f'{self.unique_label}_lambert'
         else:
             # use only eye_part
             return f'{self.eye_part}_lambert'

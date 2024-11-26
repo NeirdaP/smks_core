@@ -328,7 +328,7 @@ class IkRigBuilder(_BaseRigBuilder):
         connect it into the self.switch_anim.ik attribute
         """
         # add_attr(self.display_anim, 'separator', ln=f'{self.label}_ik_ctrl')
-        add_separator(self.display_anim, f'{self.label}_ik_ctrl')
+        add_separator(self.display_anim, f'{self.unique_label}_ik_ctrl')
         # remote_ik_attr = add_attr(self.display_anim, 'double', ln=IK,
         #                           min_value=0, max_value=1)
         remote_ik_attr = self._add_model_attribute(self.display_anim, IK)

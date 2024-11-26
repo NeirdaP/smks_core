@@ -10,8 +10,13 @@ from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.pymonk.assets.maya.limbs.models.tools import (
     is_limb_model, get_limb_model_children)
+from smks_core.pymonk.assets.maya.limbs.settings.limb_exceptions import \
+    LimbModelError
+from smks_core.pymonk.assets.maya.limbs.settings.tools import get_limb_settings
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.pymonk.exceptions import MultipleChildrenLimbsError
+from smks_core.pymonk.exceptions import (MultipleChildrenLimbsError,
+                                         MissingBuildTypeAttributeError)
+from smks_core.python.object_types import check_type
 
 # Define a type variable that is bound to MayaLimbProperties or any subclass
 MAYA_LIMB = TypeVar('MAYA_LIMB', bound='_MayaLimbHierarchyManager')
@@ -27,7 +32,21 @@ class _MayaLimbHierarchyManager(MayaLimb):
         self._LIMB_TYPE: Type[MAYA_LIMB] = self.__class__
 
     def _init_from_model(self):
-        pass
+        model = self.model
+        if not model:
+            raise LimbModelError(f'Expected a MayaLimbModel, got: {model}.')
+
+        try:
+            build_type = self.type
+            limb_label = self.limb_label
+            # build_type = cmds.getAttr(f'{model}.{Ar.BUILD_TYPE}')
+            # limb_label = cmds.getAttr(f'{model}.otherType')
+            self.limb_settings = get_limb_settings(build_type=build_type,
+                                                   limb_label=limb_label)
+        except ValueError as e:
+            LOGGER.error(f'{e}')
+
+            raise MissingBuildTypeAttributeError(f'{e}')
 
     @property
     def model(self):
@@ -142,17 +161,9 @@ class _MayaLimbHierarchyManager(MayaLimb):
     def type(self) -> Optional[str]:
         if self.model is None:
             return None
-        # type_attr = self.model.otherType.get()
-
-        type_attr = f'{self.model}.{Ar.BUILD_TYPE}'
-        LOGGER.info(f'Returning type_attr: {type_attr}')
-
-        value = cmds.getAttr(type_attr)
-        LOGGER.info(f'value: {value}')
-
-        if not isinstance(value, str):
-            raise TypeError(f'Expected value of type str, got: {value} of '
-                            f'type: {type(value)}.')
+        build_type = f'{self.model}.{Ar.BUILD_TYPE}'
+        value = cmds.getAttr(build_type)
+        check_type(value, str, 'core_name')
         return value
 
     @property

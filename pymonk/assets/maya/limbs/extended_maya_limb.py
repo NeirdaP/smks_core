@@ -1,21 +1,16 @@
 from typing import TypeVar
 
-from maya import cmds
-
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, get_
 
 from smks_core.pymonk.assets.maya.limbs._maya_limb_rig_builder_manager import (
     _MayaLimbRigBuilderManager)
 from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
     AttributeRegistry as Ar)
-from smks_core.pymonk.assets.maya.limbs.settings.limb_exceptions import \
-    LimbModelError
-from smks_core.pymonk.assets.maya.limbs.settings.tools import get_limb_settings
 
 from smks_core.pymonk.exceptions import (LimbModelMultiAttributeError,
-                                         MissingLimbModelAttributeError,
-                                         MissingBuildTypeAttributeError)
-
+                                         MissingLimbModelAttributeError)
+from smks_core.python.lists import print_list
+from smks_core.python.object_types import check_type
 
 # Define a type variable that is bound to MayaLimbProperties or any subclass
 MAYA_LIMB = TypeVar('MAYA_LIMB', bound='ExtendedMayaLimb')
@@ -52,53 +47,16 @@ class ExtendedMayaLimb(_MayaLimbRigBuilderManager):
     def __repr__(self):
         return f'{self.__class__.__name__}({self.model})'
 
-    def _init_from_model(self):
-        model = self.model
-        if not model:
-            raise LimbModelError(f'Expected a MayaLimbModel, got: {model}.')
-
-        try:
-            build_type = cmds.getAttr(f'{model}.{Ar.BUILD_TYPE}')
-            limb_label = cmds.getAttr(f'{model}.otherType')
-            LOGGER.info(f'build_type: {build_type}')
-            LOGGER.info(f'limb_label: {limb_label}')
-            self.limb_settings = get_limb_settings(build_type=build_type,
-                                                   limb_label=limb_label)
-        except ValueError as e:
-            LOGGER.error(f'{e}')
-
-            raise MissingBuildTypeAttributeError(f'{e}')
-
-    # @property
-    # def parent_limb(self):
-    #     if self.models is None:
-    #         return None
-    #     parent_node = self.model.getParent()
-    #     try:
-    #         return MayaLimb(models=parent_node)
-    #     except MayaLimbModelTypeError as e:
-    #         LOGGER.warning(str(e))
-    #         return None
-
-    def is_followed_by(self, potential_follower) -> bool:
+    def is_followed_by(self, limb: 'ExtendedMayaLimb') -> bool:
         """
-        Return True if self is a follower of given potential_follower, or
-        False.
         Args:
-            potential_follower:
+            limb: Limb instance
 
         Returns:
-            True if self is a follower of given potential_follower or False.
+            True if limb follows self, or False.
         """
-        try:
-            if potential_follower in self.followers:
-                LOGGER.debug(f'Limb {potential_follower} is a follower of '
-                             f'limb {self}.')
-                return True
-            return False
-        except LimbModelMultiAttributeError as e:
-            LOGGER.debug(str(e))
-            return False
+        return f'{limb.model}' in self.follower_names
+
 
     @property
     def recursive_child_anims(self):
@@ -115,6 +73,8 @@ class ExtendedMayaLimb(_MayaLimbRigBuilderManager):
 
     @property
     def is_followed(self):
+        if not self.parent:
+            return False
         return self.is_followed_by(self.parent)
 
     @property

@@ -28,6 +28,7 @@ from smks_core.pymonk.exceptions import (
     BaseGuideError)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.python.math_tools import get_axis_from_vector
+from smks_core.python.object_types import check_type
 
 # Define a type variable that is bound to MayaLimbProperties or any subclass
 MAYA_LIMB = TypeVar('MAYA_LIMB', bound='_MayaLimbProperties')
@@ -129,33 +130,24 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
         self.set_attribute(Ae.INCREMENT, value)
 
     @property
-    def label(self) -> Optional[str]:
+    def unique_label(self) -> Optional[str]:
         """
-        Returns: <core_name><increment>
+        Returns: <limb_label><increment>
         """
         if self.model is None:
             return None
-        type_attr = f'{self.model}.otherType'
-
-        LOGGER.info(f'Returning type_attr: {type_attr}')
-
-        core_name = cmds.getAttr(type_attr)
-        LOGGER.info(f'core_name: {core_name}')
-
-        if not isinstance(core_name, str):
-            raise TypeError(f'Expected value of type str, got: {core_name} of '
-                            f'type: {type(core_name)}.')
-
+        core_name = self.limb_label
+        check_type(core_name, str, 'core_name')
         increment = self.increment
         increment = str(increment) if increment else ''
         return f'{core_name}{increment}'
 
     @property
-    def nice_name(self) -> str:
+    def sided_unique_label(self) -> str:
         """
-        Returns: <side>_<label>
+        Returns: <side>_<unique_label>
         """
-        return f'{self.side}_{self.label}'
+        return f'{self.side}_{self.unique_label}'
 
     @property
     def radius_attr(self) -> pm.Attribute:
@@ -273,6 +265,13 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
     @property
     def followers(self) -> list:
         return list(map(self._LIMB_TYPE, self.follower_models))
+
+    @property
+    def follower_names(self) -> List[str]:
+        attr_name = f'{self.model}.{Ae.FOLLOWERS}'
+        if not cmds.objExists(attr_name):
+            return []
+        return cmds.listConnections(attr_name, d=True, s=False)
 
     @property
     def leader_model(self) -> MayaLimbModel:
@@ -682,10 +681,8 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
             color = PymonkEnum.SIDE_TO_COLOR.get(side)
             self.set_attribute('color', color)
 
-        # self.set_name()
-
-    def get_attribute_or_default_value(self,
-                                       attribute_model: CustomAttribute) -> Any:
+    def get_attribute_or_default_value(
+            self, attribute_model: CustomAttribute) -> Any:
         """
         Get the attribute's value from the MayaLimbModel, unless the attribute
         is missing, in which case the default value from LimbSettings will
@@ -696,14 +693,11 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
         Returns:
 
         """
-        LOGGER.info('Getting attribute or default value from '
-                    f'attribute_model: {attribute_model}')
         try:
             value = self.get_attribute_value(attribute_model)
         except MissingLimbModelAttributeError:
             self.add_limb_attribute(attribute_model)
             value = self.get_attribute_value(attribute_model)
-        LOGGER.info(f'value: {value}')
         return value
 
     def get_guides_for_placement(self) -> list:

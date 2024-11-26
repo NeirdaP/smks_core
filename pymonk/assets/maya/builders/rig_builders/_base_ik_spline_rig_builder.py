@@ -65,7 +65,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         self._DELETE_ATTRIBUTES.update({Ae.IK_SPLINE_JOINTS, Ae.BEND_ANIMS,
                                         Ae.STRETCH_AMOUNT, Ae.MASS_COMP_AMOUNT})
 
-        self.base_name = self.label
+        self.base_name = self.unique_label
         self._controls = None
         self.blend_attrs = dict()
 
@@ -85,7 +85,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         self.degree = 3
 
         # self.use_history = True
-        self.name_args['core_name'] = f'{self.label}_ik_spline'
+        self.name_args['core_name'] = f'{self.unique_label}_ik_spline'
 
         self._skin_proxy_builder = SkinProxyBuilder(*args, **kwargs)
 
@@ -720,14 +720,14 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         joints_list.append(self.leader_skin_joints[-1])
 
         self.skin_proxy_builder.items = joints_list
-        self.skin_proxy_builder.name = self.label
+        self.skin_proxy_builder.name = self.unique_label
         self.skin_proxy_builder.name_args = self.name_args
         self.skin_proxy_builder.build()
 
     def _build_segment_bend_systems(self, settings, blend_anim=None):
         for i, ((start_couple), (end_couple)) in enumerate(settings):
             increment = i + 1 if len(settings) > 1 else ''
-            self.name_args['core_name'] = f'{self.label}_bend{increment}'
+            self.name_args['core_name'] = f'{self.unique_label}_bend{increment}'
             self.segment_labels = self.limb_labels[i], self.limb_labels[i+1]
             self._build_segment_bend_system(start_couple, end_couple,
                                             blend_anim=blend_anim)

@@ -69,6 +69,6 @@ class PycoeurLimbController(_PymonkSubControllersManager):
         Reset the limb's controllers
         """
         all_limb_controllers = self.limb.anims
-        label = self.limb.label
+        label = self.limb.unique_label
         reset_items_attrs(all_limb_controllers)
         self.message(f'Reset {all_limb_controllers} controllers from {label}.')

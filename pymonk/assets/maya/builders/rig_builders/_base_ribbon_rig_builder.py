@@ -32,7 +32,7 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.base_name = self.label
+        self.base_name = self.unique_label
         self._controls = None
 
         # should the stretch ratio be active (1.0) or not (0.0) by default
@@ -49,7 +49,7 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         self.v_joints = int(self.sections)
 
         self.use_history = True
-        self.name_args['core_name'] = f'{self.label}_ribbon'
+        self.name_args['core_name'] = f'{self.unique_label}_ribbon'
 
         self._skin_proxy_builder = SkinProxyBuilder(*args, **kwargs)
 

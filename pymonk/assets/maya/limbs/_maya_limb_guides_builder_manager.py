@@ -198,7 +198,7 @@ class _MayaLimbGuidesBuilderManager(MayaLimbModelManager):
             New name if renamed, else None
         """
         new_name = self.naming_convention.get_name(
-            core_name=self.label, item_type=RiggingNodeType.LIMB,
+            core_name=self.unique_label, item_type=RiggingNodeType.LIMB,
             side=self.side, extra_part='')
         model = self.model
         if model.nodeName() != new_name:

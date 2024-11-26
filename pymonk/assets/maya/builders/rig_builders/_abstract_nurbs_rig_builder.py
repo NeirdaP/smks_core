@@ -83,7 +83,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                                         Ae.BEND_ANIMS_DISPLAY,
                                         Ae.MICRO_ANIMS_DISPLAY})
 
-        self.base_name = self.label
+        self.base_name = self.unique_label
         self._controls = None
 
         self.line_width = PymonkEnum.FOLLOWER_CONTROLLER_WIDTH
@@ -103,7 +103,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         # self.v_joints = int(self.sections)
 
         # self.use_history = True
-        self.name_args['core_name'] = f'{self.label}_nurbs'
+        self.name_args['core_name'] = f'{self.unique_label}_nurbs'
         self.limb_labels = ('start', 'mid', 'end')
         self.segment_labels = self.limb_labels
 
@@ -606,7 +606,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
     def _add_skin_proxy_on_joints(self, joints_list):
         """Add Skin Proxy on given joints."""
         self.skin_proxy_builder.items = joints_list
-        self.skin_proxy_builder.name = self.label
+        self.skin_proxy_builder.name = self.unique_label
         self.skin_proxy_builder.build()
         # if self.system_grp:
         #     pm.parent(self.skin_proxy_builder.system_grp, self.system_grp)
