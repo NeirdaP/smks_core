@@ -1,23 +1,17 @@
 from smks_core.logging import LOGGER
-from smks_core.pymonk.assets.maya.limbs._maya_limb_progress_manager import \
-    _MayaLimbProgressManager
-from smks_core.pymonk.assets.maya.limbs.extended_maya_limb import (
-    ExtendedMayaLimb)
 from smks_core.maya.attributes.custom_attribute import (
     CustomAttribute)
+from smks_core.pymonk.assets.maya.limbs._maya_limb_properties import (
+    _MayaLimbProperties)
 
 from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
     AttributeRegistry)
-from smks_core.pymonk.assets.maya.limbs.settings.limb_settings_registry import \
-    LimbSettingsRegistry
-from smks_core.pymonk.assets.maya.limbs.settings.tools import \
-    get_limb_settings_names
-from smks_core.pymonk.assets.maya.limbs.tools import \
-    get_build_type_from_limb_label
+from smks_core.pymonk.assets.maya.limbs.tools import (
+    get_build_type_from_limb_label)
 from smks_core.python.lists import print_list
 
 
-class MayaLimbModelUpdater(_MayaLimbProgressManager):
+class MayaLimbModelUpdater(_MayaLimbProperties):
     """
     Class that make sure that scene MayaLimbModels hold every attribute
     necessary to stay compatible with the latest state of development.

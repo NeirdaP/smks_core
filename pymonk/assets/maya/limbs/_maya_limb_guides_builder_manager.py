@@ -3,11 +3,15 @@ from typing import List, Optional
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.maya.naming_conventions.constants import \
+    DEFAULT_NAMING_CONVENTION_NAME
 
 from smks_core.maya.naming_conventions.enums import RiggingNodeType
 
 from smks_core.maya.nodes.xforms.pymel import (get_local_normalized_vector,
                                                get_distance_between_items)
+from smks_core.pymonk.assets.maya._maya_asset_structure_manager import \
+    _MayaAssetStructureManager
 from smks_core.pymonk.assets.maya.builders.abstract_builder import (
     AbstractBuilder)
 from smks_core.pymonk.assets.maya.builders.builders_factory import (
@@ -15,6 +19,10 @@ from smks_core.pymonk.assets.maya.builders.builders_factory import (
 from smks_core.pymonk.assets.maya.builders.guide_builders import GuideBuilder
 
 from smks_core.pymonk.assets.maya.builders.tools import check_builder_name
+from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import \
+    MayaLimbModel
+from smks_core.pymonk.assets.maya.limbs.settings.limb_settings import \
+    LimbSettings
 
 from smks_core.pymonk.exceptions import (NoGuidesError, BaseGuideError,
                                          TipGuideError, UpGuideError,
@@ -26,7 +34,6 @@ from smks_core.pymonk.assets.maya.limbs.maya_limb_model_manager import (
 from smks_core.pymonk.assets.maya.limbs.models.limb_model_decorators import (
     unlock_model)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.python.dicts import print_dict
 
 from smks_core.python.serialization import deserialize_list
 
@@ -79,8 +86,28 @@ class _MayaLimbGuidesBuilderManager(MayaLimbModelManager):
                 builder_names.append(active_builder)
         return tuple(builder_names)
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self,
+                 model: MayaLimbModel=None,
+                 limb_type: str=None,
+                 limb_settings: LimbSettings=None,
+                 parent=None,
+                 position=None,
+                 naming_convention_name: str=DEFAULT_NAMING_CONVENTION_NAME):
+        super().__init__(model=model,
+                         limb_type=limb_type,
+                         limb_settings=limb_settings,
+                         parent=parent,
+                         position=position,
+                         naming_convention_name=naming_convention_name)
+
+        self._asset_structure_controller = _MayaAssetStructureManager(
+            model=self.model, limb_type=limb_type, limb_settings=limb_settings,
+            parent=parent, position=position,
+            naming_convention_name=naming_convention_name)
+
+    @property
+    def structure(self):
+        return self._asset_structure_controller
 
     def set_build_type(self, new_build_type):
         self.build_type = new_build_type

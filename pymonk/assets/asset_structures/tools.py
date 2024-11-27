@@ -1,3 +1,5 @@
+from smks_core.pymonk.assets.asset_structures.asset_structure import (
+    AssetStructure)
 from smks_core.pymonk.assets.asset_structures.asset_structure_registry import (
     AssetStructuresRegistry)
 
@@ -5,5 +7,6 @@ from smks_core.pymonk.assets.asset_structures.asset_structure_registry import (
 def get_asset_structure_names():
     return AssetStructuresRegistry.names()
 
-def get_asset_structure_from_name(name: str):
-    return AssetStructuresRegistry.get_from_name(name)
+def get_asset_structure_from_name(name: str) -> AssetStructure:
+    class_type = AssetStructuresRegistry.get_from_name(name)
+    return class_type()

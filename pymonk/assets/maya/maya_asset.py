@@ -1,13 +1,23 @@
 from typing import TypeVar, Tuple
 
 from smks_core.logging import LOGGER, SPACE
+from smks_core.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION_NAME)
 
 from smks_core.maya.rigging.actor_config import ActorizeModes
+from smks_core.pymonk.assets.asset_structures.asset_structure import (
+    AssetStructure)
 from smks_core.pymonk.assets.maya._maya_asset_animation_manager import (
     _MayaAssetAnimationManager)
 
 from smks_core.maya.nodes.xforms.pymel import get_mirror_position
 from smks_core.maya.naming_conventions.sides import get_mirror_side_name
+from smks_core.pymonk.assets.maya._maya_asset_structure_manager import (
+    _MayaAssetStructureManager)
+from smks_core.pymonk.assets.maya.limbs.extended_maya_limb import (
+    ExtendedMayaLimb)
+from smks_core.pymonk.assets.maya.limbs.settings.tools import (
+    get_limb_settings, get_root_limb_settings_from_name)
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
@@ -81,7 +91,15 @@ class MayaAsset(_MayaAssetAnimationManager):
         cls._check_mirrored_vector(child_limb, mirror_child_limb, Ae.UP_VECTOR)
 
     def __init__(self, *args, **kwargs):
+        """
+
+        Args:
+            name: optional Name when creating a new asset
+            *args:
+            **kwargs:
+        """
         super().__init__(*args, **kwargs)
+        self._LIMB_TYPE = ExtendedMayaLimb
 
     def _init_from_model(self):
         super()._init_from_model()
@@ -99,7 +117,6 @@ class MayaAsset(_MayaAssetAnimationManager):
     def name(self, new_name):
         self.model.asset_name.set(lock=False)
         self.model.asset_name.set(new_name, lock=True)
-
 
     @property
     def parent(self):
@@ -194,12 +211,11 @@ class MayaAsset(_MayaAssetAnimationManager):
         LOGGER.info(f'child_limb_settings.segments 2:'
                     f' {child_limb_settings.segments}')
 
-        global_index = self._get_next_global_index()
+        global_index = self.structure.get_next_global_index()
         child_limb_settings.global_index = global_index
         child_limb_settings.set_side(mirror_side)
-        new_mirror_child = self.add_child_limb(mirror_parent,
-                                               child_limb_settings,
-                                               position=mirror_position)
+        new_mirror_child = self.structure.add_child_limb(
+                mirror_parent, child_limb_settings, position=mirror_position)
 
         mirror_child = original_limb.get_mirror_limb()
 
@@ -364,17 +380,14 @@ class MayaAsset(_MayaAssetAnimationManager):
     def set_asset_level_of_detail(self, level):
         self.root.set_level_of_detail(level, recursive=True)
 
-    def apply_preset(self, asset_structure_dict: dict):
+    def apply_preset(self, asset_structure: AssetStructure):
         """
         Apply an asset preset on self.root_limb_model
         Args:
-            asset_structure_dict: asset structure models
-
-        Returns:
+            asset_structure: asset structure instance
 
         Raises:
-            MissingRootError: if self.root_pymel_limb is False
-
+            ExistingAssetStructureError: if limb has children.
         """
         if self.children:
             raise ExistingAssetStructureError(
@@ -383,5 +396,6 @@ class MayaAsset(_MayaAssetAnimationManager):
                     f'{self.size} limbs. Please delete them all before '
                     f'applying asset structure to a new root limb.')
 
-        root_asset_structure = asset_structure_dict.get(PymonkEnum.ROOT)
-        self.add_recursive_children_limbs(root_asset_structure, self)
+        root_dict = asset_structure.root_dict
+        self.structure.add_recursive_children_limbs(root_dict,
+                                                    self)

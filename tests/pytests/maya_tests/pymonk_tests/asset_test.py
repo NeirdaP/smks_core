@@ -58,7 +58,8 @@ def test_naming_convention_property(maya_scene, asset):
 def test_build_guides(maya_scene, asset):
     from maya import cmds
     cog_limb_settings = get_limb_settings('cog')
-    cog = asset.add_child_limb(asset, limb_settings=cog_limb_settings)
+    cog = asset.structure.add_child_limb(asset,
+                                         limb_settings=cog_limb_settings)
     asset.build_all_guides()
     guides = cmds.ls('*guide')
     assert guides, f'Expected guides, got {len(guides)}: {guides}.'
@@ -67,7 +68,8 @@ def test_build_guides(maya_scene, asset):
 def test_build_rig(maya_scene, asset):
     from maya import cmds
     cog_limb_settings = get_limb_settings('cog')
-    cog = asset.add_child_limb(asset, limb_settings=cog_limb_settings)
+    cog = asset.structure.add_child_limb(asset,
+                                         limb_settings=cog_limb_settings)
     asset.build_all_guides()
     asset.build_all_mod()
     asset.build_all_rig()
@@ -82,7 +84,8 @@ def test_delete_guides(maya_scene, asset):
 def test_delete_limbs_removes_guides(maya_scene, asset):
     from maya import cmds
     cog_limb_settings = get_limb_settings('cog')
-    cog = asset.add_child_limb(asset, limb_settings=cog_limb_settings)
+    cog = asset.structure.add_child_limb(asset,
+                                         limb_settings=cog_limb_settings)
     asset.build_all_guides()
     asset.delete_all_limbs()
     guides = cmds.ls('*guide')
@@ -92,7 +95,8 @@ def test_delete_limbs_removes_guides(maya_scene, asset):
 def test_delete_limbs_removes_rig(maya_scene, asset):
     from maya import cmds
     cog_limb_settings = get_limb_settings('cog')
-    cog = asset.add_child_limb(asset, limb_settings=cog_limb_settings)
+    cog = asset.structure.add_child_limb(asset,
+                                         limb_settings=cog_limb_settings)
     asset.build_all_guides()
     asset.build_all_mod()
     asset.build_all_rig()
@@ -104,7 +108,8 @@ def test_delete_limbs_removes_rig(maya_scene, asset):
 def test_delete_limbs(maya_scene, asset):
     from maya import cmds
     cog_limb_settings = get_limb_settings('cog')
-    cog = asset.add_child_limb(asset, limb_settings=cog_limb_settings)
+    cog = asset.structure.add_child_limb(asset,
+                                         limb_settings=cog_limb_settings)
     asset.delete_all_limbs()
     joints = cmds.ls(type='joint')
     assert not joints, f'Expected no joints, got: {joints}'

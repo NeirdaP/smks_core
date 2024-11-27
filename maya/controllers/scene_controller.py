@@ -173,16 +173,20 @@ class MayaSceneController(_HandlerController):
         select_items(items)
 
     @staticmethod
-    def get_user_file_path(load=False, starting_directory='') -> Path:
+    def clear_selection():
+        cmds.select(cl=True)
+
+    @staticmethod
+    def get_user_file_path(load: bool=False,
+                           starting_directory: str=None) -> Path:
         """
         Open a maya file dialog to get a file path from user.
-        :param load: True for load/open mode, False for write/save mode.
-        :type load: bool
-        :param starting_directory: optional starting directory when opening
-        dialog.
-        :type starting_directory: str
-        :return: single file path
-        :rtype: str
+        Args:
+            load: True for load/open mode, False for write/save mode.
+            starting_directory: starting directory when opening dialog.
+
+        Returns:
+            Single file path
         """
         file_path = file_dialog(load=load,
                                 starting_directory=starting_directory)[0]

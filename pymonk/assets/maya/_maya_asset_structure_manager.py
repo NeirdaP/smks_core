@@ -1,31 +1,18 @@
 from collections import OrderedDict
 from typing import Dict
 
-from smks_core.logging import LOGGER
-from smks_core.maya.naming_conventions.constants import (
-    DEFAULT_NAMING_CONVENTION_NAME)
-
-from smks_core.pymonk.assets.maya.limbs.extended_maya_limb import (
-    ExtendedMayaLimb)
+from smks_core.pymonk.assets.maya.limbs.maya_limb_model_manager import (
+    MayaLimbModelManager)
 from smks_core.pymonk.assets.maya.limbs.settings.limb_settings import (
     LimbSettings)
-from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
+from smks_core.python.object_types import check_type
 
 
-class _MayaAssetStructureManager(ExtendedMayaLimb):
-    def __init__(self, model=None, limb_settings=None, name=None,
-                 naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME):
-        if not model and not limb_settings:
-            _limb_settings = self.get_limb_settings(PymonkEnum.ROOT,
-                                                    global_index=0)
-            LOGGER.info(f'_limb_settings: {_limb_settings}')
-        else:
-            _limb_settings = limb_settings
-        if name:
-            _limb_settings.asset_name = name
-        super().__init__(model=model, limb_settings=_limb_settings,
-                         naming_convention_name=naming_convention_name)
-        self._LIMB_TYPE = ExtendedMayaLimb
+class _MayaAssetStructureManager(MayaLimbModelManager):
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._LIMB_TYPE = MayaLimbModelManager
 
     @classmethod
     def _recursive_get_highest_index(cls, limb, indent=0) -> int:
@@ -50,7 +37,7 @@ class _MayaAssetStructureManager(ExtendedMayaLimb):
         max_global_index = self._recursive_get_highest_index(self)
         return max_global_index
 
-    def _get_next_global_index(self):
+    def get_next_global_index(self):
         root = self.root
         if root:
             children = root.model.get_children(ad=True)
@@ -65,35 +52,29 @@ class _MayaAssetStructureManager(ExtendedMayaLimb):
             return 0
 
     def add_child_limb(self,
-                       parent_limb: ExtendedMayaLimb,
-                       # limb_type: str=None, build_type: str=None,
+                       parent_limb: MayaLimbModelManager,
                        limb_settings: LimbSettings=None,
-                       position=None) -> ExtendedMayaLimb:
+                       position=None) -> MayaLimbModelManager:
         """
         Store the next available global index value inside given
         limb_settings and add a new child limb to the given parent
         Args:
             parent_limb: MayaLimb
-            limb_type:
-            build_type:
             limb_settings:
             position: 
 
         Returns:
             Newly created MayaLimb instance.
         """
-        # if not limb_settings:
-        #     limb_settings = self.get_limb_settings(limb_type)
-        #     LOGGER.info(f'limb_settings: {limb_settings}')
         print(limb_settings.global_index)
-        limb_settings.global_index = self._get_next_global_index()
+        limb_settings.global_index = self.get_next_global_index()
         new_limb = self._LIMB_TYPE(limb_settings=limb_settings,
                                    parent=parent_limb, position=position)
         self.run_progress_handlers()
         return new_limb
 
     def add_recursive_children_limbs(self, hierarchy_dict: Dict,
-                                     limb: ExtendedMayaLimb):
+                                     limb: MayaLimbModelManager):
         """
         Recursively add children based on given children_structure_dict of
         child_limb_types.
@@ -111,10 +92,8 @@ class _MayaAssetStructureManager(ExtendedMayaLimb):
                 - grand_children_dicts_list value of children_structure_dict is
                 not a list.
         """
-        if not isinstance(hierarchy_dict, (dict, OrderedDict)):
-            raise TypeError(f'Expected {(dict, OrderedDict)}, got '
-                            f'{type(hierarchy_dict)}.')
-
+        check_type(hierarchy_dict, (dict, OrderedDict),
+                   'hierarchy_dict')
         children_limbs_list = hierarchy_dict.get(self._CHILDREN_KEY)
         side = hierarchy_dict.get('side')
 

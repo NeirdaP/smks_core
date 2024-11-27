@@ -1,7 +1,7 @@
 from maya import cmds
 
 
-def file_dialog(load: bool=False, starting_directory: str='') -> str:
+def file_dialog(load: bool=False, starting_directory: str=None) -> str:
     """
     Open a Maya fileDialog2 to get a file path from user.
     Args:
@@ -11,6 +11,8 @@ def file_dialog(load: bool=False, starting_directory: str='') -> str:
     Returns:
         file path
     """
+    if starting_directory is None:
+        starting_directory = ''
     return cmds.fileDialog2(fileFilter='Json Files (*.json);;All Files (*.*)',
                           dialogStyle=2, fileMode=load,
                           startingDirectory=starting_directory)

@@ -10,8 +10,6 @@ class RootLimbInitializer(_AbstractLimbInitializer):
     def __init__(self, model, limb_settings):
         super().__init__(model, limb_settings)
         asset_name = limb_settings.asset_name
-        print_dict(limb_settings.__dict__, 'limb_settings')
-        assert asset_name, f'Expected an asset_name, got: {asset_name}.'
         self.set_asset_name(asset_name)
 
     def set_asset_name(self, asset_name):

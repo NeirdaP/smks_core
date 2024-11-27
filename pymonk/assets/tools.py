@@ -5,8 +5,8 @@ from smks_core.python.object_types import check_type
 
 
 def create_maya_asset(name: str, naming_convention_name: str) -> MayaAsset:
-    MayaAsset(model=None, name=name,
-              naming_convention_name=naming_convention_name)
+    return MayaAsset(name=name, model=None,
+                     naming_convention_name=naming_convention_name)
 
 
 def get_maya_asset_from_root_limb_model(

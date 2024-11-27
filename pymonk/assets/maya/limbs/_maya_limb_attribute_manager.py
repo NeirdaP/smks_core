@@ -13,10 +13,8 @@ from smks_core.pymonk.assets.maya.limbs.models.tools import add_model_attribute
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import MissingLimbModelAttributeError
 
-from smks_core.maya.attributes.custom_attribute import (
-    CustomAttribute)
-from smks_core.maya.attributes.attribute_types import (
-    MultiAttr)
+from smks_core.maya.attributes.custom_attribute import CustomAttribute
+from smks_core.maya.attributes.attribute_types import MultiAttr
 from smks_core.pymonk.assets.maya.limbs._maya_limb_hierarchy_manager import (
     _MayaLimbHierarchyManager)
 from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (

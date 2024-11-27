@@ -8,7 +8,8 @@ def test_limb_model_type(maya_scene, asset):
     from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import (
         MayaLimbModel)
     cog_limb_settings = get_limb_settings('cog')
-    cog_limb = asset.add_child_limb(asset, limb_settings=cog_limb_settings)
+    cog_limb = asset.structure.add_child_limb(asset,
+                                         limb_settings=cog_limb_settings)
     model = cog_limb.model
     assert isinstance(model, MayaLimbModel), (f'Expected a root_limb with a '
                                               f'model of type MayaLimbModel, '
@@ -21,7 +22,8 @@ def test_custom_limb_model_type(maya_scene, asset):
         MayaLimbModel)
     test_limb_settings = get_limb_settings(
             build_type='custom', limb_label='test')
-    test_limb = asset.add_child_limb(asset, limb_settings=test_limb_settings)
+    test_limb = asset.structure.add_child_limb(
+            asset, limb_settings=test_limb_settings)
     model = test_limb.model
     assert isinstance(model, MayaLimbModel), (f'Expected a root_limb with a '
                                               f'model of type MayaLimbModel, '
@@ -46,6 +48,6 @@ def test_limb_types_are_identical(maya_scene, asset):
                 limb_settings = get_limb_settings(build_type)
 
             print(f'limb_settings: {limb_settings}')
-            limb = asset.add_child_limb(asset, limb_settings)
+            limb = asset.structure.add_child_limb(asset, limb_settings)
             print(f'Created limb: {limb}')
             limbs.append(limb)

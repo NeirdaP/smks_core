@@ -10,12 +10,9 @@ from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.pymonk.assets.maya.limbs.models.tools import (
     is_limb_model, get_limb_model_children)
-from smks_core.pymonk.assets.maya.limbs.settings.limb_exceptions import \
-    LimbModelError
-from smks_core.pymonk.assets.maya.limbs.settings.tools import get_limb_settings
+
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.pymonk.exceptions import (MultipleChildrenLimbsError,
-                                         MissingBuildTypeAttributeError)
+from smks_core.pymonk.exceptions import (MultipleChildrenLimbsError)
 from smks_core.python.object_types import check_type
 
 # Define a type variable that is bound to MayaLimbProperties or any subclass
@@ -28,20 +25,11 @@ class _MayaLimbHierarchyManager(MayaLimb):
     """
     def __init__(self):
         super().__init__()
-        self._model = None
+
         self._LIMB_TYPE: Type[MAYA_LIMB] = self.__class__
 
     def _init_from_model(self):
         pass
-
-    @property
-    def model(self):
-        return self._model
-
-    @model.setter
-    def model(self, model: MayaLimbModel):
-        self._model = model
-        self._init_from_model()
 
     def get_parent_model(self) -> Optional[MayaLimbModel]:
         model = self.model
@@ -125,7 +113,9 @@ class _MayaLimbHierarchyManager(MayaLimb):
         Recursive function that loops onto itself to ask every limbs and all
         of their children to return the sum of all nested children.
         """
+        LOGGER.info(f'self: {self}')
         children = self.children
+        LOGGER.info(f'children: {children}')
         sum_children = 0
         if children:
             # Change the recursive calls to get the sum of all children

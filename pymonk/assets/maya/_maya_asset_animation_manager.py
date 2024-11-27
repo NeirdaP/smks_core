@@ -4,18 +4,28 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 from smks_core.maya.attributes.connections import filter_connection
+from smks_core.maya.naming_conventions.constants import \
+    DEFAULT_NAMING_CONVENTION_NAME
 from smks_core.maya.nodes.xforms.tools import flip_anim
+from smks_core.pymonk.assets.maya.limbs.extended_maya_limb import (
+    ExtendedMayaLimb)
+from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import \
+    MayaLimbModel
+from smks_core.pymonk.assets.maya.limbs.settings.limb_exceptions import \
+    AssetNameError
+from smks_core.pymonk.assets.maya.limbs.settings.limb_settings import \
+    LimbSettings
+from smks_core.pymonk.assets.maya.limbs.settings.tools import \
+    get_root_limb_settings_from_name
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
-from smks_core.pymonk.assets.maya._maya_asset_structure_manager import (
-    _MayaAssetStructureManager)
 from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
     AttributeRegistry as Ae)
 from smks_core.python.time import measure_elapsed_time
 
 
-class _MayaAssetAnimationManager(_MayaAssetStructureManager):
+class _MayaAssetAnimationManager(ExtendedMayaLimb):
     """
     A manager class for handling animation-related operations on Maya assets.
 
@@ -56,8 +66,24 @@ class _MayaAssetAnimationManager(_MayaAssetStructureManager):
         mirror_r_vector=(1, -1, -1)): Mirrors transformations of animation
         controllers based on a mirror table.
     """
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, model: MayaLimbModel=None,
+                 limb_settings: LimbSettings=None,
+                 name: str=None,
+                 naming_convention_name: str=DEFAULT_NAMING_CONVENTION_NAME):
+        if not model and not limb_settings:
+            if not name:
+                raise AssetNameError(f'Expected a name, got: {name}')
+
+            limb_settings = get_root_limb_settings_from_name(name)
+            LOGGER.info(f'limb_settings: {limb_settings}')
+        # else:
+        #     _limb_settings = limb_settings
+
+        super().__init__(model=model,
+                         limb_settings=limb_settings,
+                         parent=None,
+                         position=None,
+                         naming_convention_name=naming_convention_name)
 
     def get_limb_from_anim(self, anim, attr_filter=()) -> tuple:
         """

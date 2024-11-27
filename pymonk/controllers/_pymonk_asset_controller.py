@@ -17,13 +17,14 @@ from smks_core.python.json_tools import write_json_file
 
 
 class _PymonkAssetController(_PymonkSubControllersManager):
-    _CHILDREN_KEY = PymonkEnum.CHILDREN_KEY
+
 
     def __init__(self):
         super().__init__()
 
     @undoable
-    def reparent_limb(self, limb: ExtendedMayaLimb, parent_limb: ExtendedMayaLimb):
+    def reparent_limb(self, limb: ExtendedMayaLimb,
+                      parent_limb: ExtendedMayaLimb):
         """
         parent given limb to new given parent_limb
         Args:
@@ -42,25 +43,24 @@ class _PymonkAssetController(_PymonkSubControllersManager):
             file_path = self.maya_controller.get_user_file_path(False,
                                                                 directory)
         LOGGER.info(f'file_path: {file_path}')
-        data = self.asset.get_structure_dict(config=True)
+        data = self.asset.structure.get_dict(config=True)
         if write_json_file(data, file_path):
             return file_path
 
     def export_preset_from_asset_structure(self):
         """Export a new preset from current asset structure."""
         directory = self.pipe_controller.get_asset_structure_data_file_path()
-        # user_file_path = self._get_asset_structure_export_file_path(load=False)
         user_file_path = self.maya_controller.get_user_file_path(False,
                                                                  directory)
         LOGGER.info(f'user_file_path: {user_file_path}')
-        write_json_file(self.asset.get_structure_dict(config=False),
+        write_json_file(self.asset.structure.get_dict(config=False),
                         user_file_path)
 
     def print_asset_structure(self):
         """
         Print asset structure dict
         """
-        pprint.pprint(self.asset.get_structure_dict(config=True))
+        pprint.pprint(self.asset.structure.get_dict(config=True))
 
     def _reset_all(self, asset):
         assert asset, f'Expected an asset, got: {asset}'
