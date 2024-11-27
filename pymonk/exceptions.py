@@ -7,6 +7,9 @@ class PymonkException(SupaException): pass
 class ExistingRootError(PymonkException): pass
 
 
+class GlobalIndexError(PymonkException): pass
+
+
 class MissingRootError(PymonkException): pass
 
 

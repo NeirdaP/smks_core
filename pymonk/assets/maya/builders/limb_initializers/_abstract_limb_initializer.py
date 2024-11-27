@@ -32,14 +32,6 @@ class _AbstractLimbInitializer(MayaLimbModelManager):
         self.set_limb_sides(limb_settings.limb_sides)
         self.set_graph_position(limb_settings.graph_position)
 
-        # TODO - Remove (Replaced with build_type attribute) ###
-        # self.set_guide_builder_names(limb_settings.conditional_guide_builders)
-        # self.set_mod_builder_names(limb_settings.conditional_mod_builders)
-        # self.set_rig_builder_names(limb_settings.conditional_rig_builders)
-        # self.set_post_rig_builder_names(
-        #     limb_settings.conditional_post_rig_builders)
-        # TODO - Remove ###
-
         for attr_name in Ae.LIMB_SETTINGS:
             value = limb_settings.__dict__.get(attr_name)
             if value is None:

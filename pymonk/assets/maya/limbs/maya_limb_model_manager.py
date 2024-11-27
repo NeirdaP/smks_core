@@ -29,18 +29,16 @@ from smks_core.pymonk.assets.maya.limbs.models.tools import (get_limb_models,
 from smks_core.pymonk.assets.maya.limbs.settings.tools import get_limb_settings
 from smks_core.python.dicts import print_dict
 from smks_core.python.lists import print_list
+from smks_core.python.object_types import check_type
 
 from smks_core.python.time import measure_elapsed_time
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
-from smks_core.pymonk.exceptions import (NotDeletedError,
-                                         NoMirrorLimbError,
-                                         ExistingRootError,
-                                         FollowerError,
-                                         FollowerCycleError,
-                                         NoGuidesError,
-                                         BaseGuideError)
+from smks_core.pymonk.exceptions import (NotDeletedError, NoMirrorLimbError,
+                                         ExistingRootError, FollowerError,
+                                         FollowerCycleError, NoGuidesError,
+                                         BaseGuideError, GlobalIndexError)
 
 from smks_core.pymonk.assets.maya.limbs._maya_limb_progress_manager import (
     _MayaLimbProgressManager)
@@ -297,9 +295,10 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
                 core_name, RiggingNodeType.LIMB, side=side, extra_part='')
             limb_model = self.get_new_or_existing_limb_model(limb_model_name)
             # limb_settings.initialize(limb_model)
-            initializer = ls.get_initializer()
             LOGGER.info(f'ls.get_limb_label(): {ls.get_limb_label()}')
             LOGGER.info(f'ls.get_build_type(): {ls.get_build_type()}')
+
+            initializer = ls.get_initializer()
             initializer(limb_model, ls)
             self.rename_existing_limb_models_of_same_type(limb_label, side)
         return limb_model
@@ -364,17 +363,23 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
             a limbs instance of the required limb_type
 
         Raises:
-            TypeError: if limb_type argument is not a string
+            TypeError: if limb_settings argument is not of type LimbSetting
+            GlobalIndexError: if limb_settings.global_index is None
         """
         ls = limb_settings
-        assert isinstance(ls, LimbSettings), (f'Expected limb_settings of '
-                                              f'type LimbSettings, got: {ls}'
-                                              f' of type {type(ls)}.')
-        assert ls.global_index is not None, (
-            'Expected limb_settings with a specified global_index. Please set '
-            'the limb_settings.global_index property first.')
+        check_type(ls, LimbSettings, 'ls')
+        global_index = ls.global_index
+        limb_label = ls.get_limb_label()
+        LOGGER.info(f'global_index: {global_index}')
+        LOGGER.info(f'limb_label: {limb_label}')
+
+        if global_index is None:
+            raise GlobalIndexError('Expected limb_settings with a specified '
+                                   'global_index. Please set the '
+                                   'limb_settings.global_index property first.')
+
         # Get a new limb_models
-        return self._get_limb_model(core_name=ls.get_limb_label(), limb_settings=ls)
+        return self._get_limb_model(core_name=limb_label, limb_settings=ls)
 
     def set_model_position(self, position=None):
         default_position = self.get_default_local_position()

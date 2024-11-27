@@ -32,21 +32,7 @@ class _MayaLimbHierarchyManager(MayaLimb):
         self._LIMB_TYPE: Type[MAYA_LIMB] = self.__class__
 
     def _init_from_model(self):
-        model = self.model
-        if not model:
-            raise LimbModelError(f'Expected a MayaLimbModel, got: {model}.')
-
-        try:
-            build_type = self.type
-            limb_label = self.limb_label
-            # build_type = cmds.getAttr(f'{model}.{Ar.BUILD_TYPE}')
-            # limb_label = cmds.getAttr(f'{model}.otherType')
-            self.limb_settings = get_limb_settings(build_type=build_type,
-                                                   limb_label=limb_label)
-        except ValueError as e:
-            LOGGER.error(f'{e}')
-
-            raise MissingBuildTypeAttributeError(f'{e}')
+        pass
 
     @property
     def model(self):

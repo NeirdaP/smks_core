@@ -6,9 +6,13 @@ from smks_core.pymonk.assets.maya.limbs._maya_limb_rig_builder_manager import (
     _MayaLimbRigBuilderManager)
 from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
     AttributeRegistry as Ar)
+from smks_core.pymonk.assets.maya.limbs.settings.limb_exceptions import \
+    LimbModelError
+from smks_core.pymonk.assets.maya.limbs.settings.tools import get_limb_settings
 
 from smks_core.pymonk.exceptions import (LimbModelMultiAttributeError,
-                                         MissingLimbModelAttributeError)
+                                         MissingLimbModelAttributeError,
+                                         MissingBuildTypeAttributeError)
 from smks_core.python.lists import print_list
 from smks_core.python.object_types import check_type
 
@@ -46,6 +50,23 @@ class ExtendedMayaLimb(_MayaLimbRigBuilderManager):
 
     def __repr__(self):
         return f'{self.__class__.__name__}({self.model})'
+
+    def _init_from_model(self):
+        model = self.model
+        if not model:
+            raise LimbModelError(f'Expected a MayaLimbModel, got: {model}.')
+
+        try:
+            build_type = self.type
+            limb_label = self.limb_label
+            # build_type = cmds.getAttr(f'{model}.{Ar.BUILD_TYPE}')
+            # limb_label = cmds.getAttr(f'{model}.otherType')
+            self.limb_settings = get_limb_settings(build_type=build_type,
+                                                   limb_label=limb_label)
+        except ValueError as e:
+            LOGGER.error(f'{e}')
+
+            raise MissingBuildTypeAttributeError(f'{e}')
 
     def is_followed_by(self, limb: 'ExtendedMayaLimb') -> bool:
         """
