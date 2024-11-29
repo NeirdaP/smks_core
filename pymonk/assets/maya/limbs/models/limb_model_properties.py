@@ -1,14 +1,9 @@
 from pymel.core import PyNode
 from pymel.core.nodetypes import Transform
 
-from smks_core.maya.attributes.attribute_types import BoolAttr
-from smks_core.maya.attributes.custom_attribute import (
-    CustomAttribute)
-
-
-def root_model_is_valid(limb):
-    assert limb.root.model == 'root_limb', (f'Expected limb.root equal to: '
-                                            f'\'root_limb\', got: {limb.root}.')
+from smks_core.maya.nodes.attributes.attribute_types import BoolAttr
+from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
+from smks_core.pymonk.assets.maya.limbs.models.tools import root_model_is_valid
 
 
 def item_limb_property(attribute_name: str, item: Transform=None) -> property:

@@ -7,7 +7,7 @@ from smks_core.maya.decorators import undoable
 from smks_core.maya.naming_conventions.constants import \
     DEFAULT_WHEEL_BLEND_ATTR_NAME
 
-from smks_core.maya.attributes.add import add_attr
+from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.enums import MayaNodeType
 
 

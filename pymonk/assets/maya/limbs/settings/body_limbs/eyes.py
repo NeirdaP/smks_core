@@ -1,4 +1,5 @@
-from smks_core.pymonk.assets.maya.limbs.settings.center_limb_settings import CenterLimbSettings
+from smks_core.pymonk.assets.maya.limbs.settings.center_limb_settings import (
+    CenterLimbSettings)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 

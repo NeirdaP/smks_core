@@ -1,8 +1,8 @@
 from smks_core.logging import LOGGER
 import pymel.core as pm
 
-from smks_core.maya.attributes.connect import connect_attributes
 from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
+from smks_core.maya.nodes.attributes.connect import connect_attributes
 from smks_core.maya.pymel.virtual_instances.get import get_pymel_item
 
 
@@ -30,8 +30,8 @@ def create_switchable_duplicate(
             if not pm.objExists(attr_name):
                 wrong_attrs.append(attr_name)
     if wrong_attrs:
-        raise NameError(
-            "{} attrs do not exist: {}".format(len(wrong_attrs), wrong_attrs))
+        raise NameError(f"{len(wrong_attrs)} attrs do not exist: "
+                        f"{wrong_attrs}")
 
     # Start Function
     # source_a = maya_name.get_base_name(item_a)
@@ -87,5 +87,5 @@ def make_switchable(switchable, source_a, source_b, attr, switch_attr):
 
     pairs = (source_a, 'input1'), (source_b, 'input2'), ('output', switchable)
     for src, dest in pairs:
-        connect_attributes('.'.join((src.name(), attr)),
-                           '.'.join((blend.name(), dest)))
+        connect_attributes(f'{src.name()}.{attr}',
+                           f'{blend.name()}.{dest}')

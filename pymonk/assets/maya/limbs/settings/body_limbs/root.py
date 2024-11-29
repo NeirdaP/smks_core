@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER
 
-from smks_core.pymonk.assets.maya.limbs.settings.center_limb_settings import \
-    CenterLimbSettings
+from smks_core.pymonk.assets.maya.limbs.settings.center_limb_settings import (
+    CenterLimbSettings)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.python.object_types import check_type
 
@@ -40,5 +40,6 @@ class Root(CenterLimbSettings):
 
     def get_initializer(self):
         LOGGER.debug(f'self.side: {self.side}')
-        from smks_core.pymonk.assets.maya.builders.limb_initializers.root_limb_initializer import RootLimbInitializer
+        from smks_core.pymonk.assets.maya.limbs.builders.limb_initializers.\
+            root_limb_initializer import RootLimbInitializer
         return RootLimbInitializer

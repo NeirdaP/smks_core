@@ -11,6 +11,7 @@ from smks_core.maya.naming_conventions.tools import get_convention
 from smks_core.maya.naming_conventions.naming_convention import (
     NamingConvention, )
 from smks_core.maya.naming_conventions.enums import SupaSides
+from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 
 from smks_core.pymonk.assets.maya.limbs._maya_limb_connection_manager import (
     _MayaLimbConnectionManager)
@@ -18,8 +19,7 @@ from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
     AttributeRegistry as Ae)
-from smks_core.maya.attributes.custom_attribute import \
-    CustomAttribute
+
 from smks_core.pymonk.assets.maya.limbs.settings.limb_settings import (
     LimbSettings)
 from smks_core.pymonk.assets.maya.limbs.settings.tools import get_limb_settings

@@ -6,15 +6,15 @@ from maya import cmds
 from pymel.core import Attribute, PyNode
 
 from smks_core.logging import LOGGER
+from smks_core.maya.nodes.attributes.attribute_types import MultiAttr
+from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
+from smks_core.maya.nodes.attributes.tools import delete_attr
 
-from smks_core.pymonk.assets.maya.builders.tools import delete_attr
 from smks_core.pymonk.assets.maya.limbs.models.tools import add_model_attribute
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import MissingLimbModelAttributeError
 
-from smks_core.maya.attributes.custom_attribute import CustomAttribute
-from smks_core.maya.attributes.attribute_types import MultiAttr
 from smks_core.pymonk.assets.maya.limbs._maya_limb_hierarchy_manager import (
     _MayaLimbHierarchyManager)
 from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (

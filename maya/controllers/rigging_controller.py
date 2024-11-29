@@ -10,15 +10,16 @@ from smks_core.logging.mass_skin_action_report import MassSkinActionReport
 
 from smks_core.maya.animation.helpers import mirror_items_attrs
 from smks_core.maya.decorators import undoable
-from smks_core.maya.deformers.skin_clusters.get.pymel import get_skin_clusters
-from smks_core.maya.deformers.skin_clusters.tools import (
+from smks_core.maya.nodes.deformers.skin_clusters.get.pymel import (
+    get_skin_clusters)
+from smks_core.maya.nodes.deformers.skin_clusters.tools import (
     export_skin_weights_to_file, import_skin_weights_from_file)
 from smks_core.maya.naming_conventions.constants import (
     DEFAULT_SKIN_PROXY_SUFFIX)
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.rigging.connections import (select_in_msh, select_out_msh,
                                                 connect_meshes, )
-from smks_core.maya.animation.pymel import reset_item_attrs, reset_items_attrs
+from smks_core.maya.animation.pymel import reset_item_attrs
 from smks_core.maya.rigging.rig_tools import add_nulls, add_cancel_nulls
 from smks_core.maya.rigging.squash import create_squash
 

@@ -6,20 +6,18 @@ from pymel.internal.factories import virtualClasses
 
 from smks_core.logging import LOGGER
 
-from smks_core.maya.attributes.add import add_attr
+from smks_core.maya.nodes.attributes.add import add_attr
+from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 
 from smks_core.maya.nodes.xforms.joints.joints import get_joint_type_index
 from smks_core.maya.pymel.virtual_instances.custom import CustomPymelJoint
 
 from smks_core.pymonk.assets.maya.limbs.models.constants import (ID_ATTR,
                                                                  ID_ATTR_TYPE)
-from smks_core.maya.attributes.custom_attribute import (
-    CustomAttribute)
 from smks_core.pymonk.assets.maya.limbs.models.limb_model_decorators import (
     unlock)
 from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
-    AttributeRegistry as Ae)
-from smks_core.python.time import measure_elapsed_time
+    AttributeRegistry as Ar)
 
 
 class MayaLimbModel(CustomPymelJoint):
@@ -60,7 +58,7 @@ class MayaLimbModel(CustomPymelJoint):
         # CustomPymelJoint ID attribute creation
         new_node.addAttr(cls._jointClassID, at=ID_ATTR_TYPE, dv=True)
         new_node.setAttr(cls._jointClassID, lock=True)
-        for attr_name in Ae.CREATION_ATTRIBUTES:
+        for attr_name in Ar.CREATION_ATTRIBUTES:
             cls.add_attr(new_node, attr_name)
 
     # def get_attribute(self, attribute_name: str) -> Attribute:

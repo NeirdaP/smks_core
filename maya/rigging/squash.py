@@ -1,11 +1,11 @@
 """Squash Module."""
 from smks_core.logging import LOGGER, SPACE
 import pymel.core as pm
-from smks_core.maya.attributes import connections
-from smks_core.maya.attributes.connect import connect_attributes
 from smks_core.maya.decorators import undoable
 from smks_core.maya.display import set_color
 from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
+from smks_core.maya.nodes.attributes.connect import connect_attributes
+from smks_core.maya.nodes.attributes.connections import break_connections
 from smks_core.maya.rigging.rig_tools import create_controller
 
 
@@ -150,4 +150,4 @@ def patch_squash(anim_jnt_null='c_head_anim_jnt_null',
         pm.parent(child, parent)
 
     # break connections
-    connections.break_connections('{}.r'.format(pvt_null))
+    break_connections('{}.r'.format(pvt_null))

@@ -1,6 +1,5 @@
 from smks_core.logging import LOGGER
-from smks_core.maya.attributes.custom_attribute import (
-    CustomAttribute)
+from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.pymonk.assets.maya.limbs._maya_limb_properties import (
     _MayaLimbProperties)
 

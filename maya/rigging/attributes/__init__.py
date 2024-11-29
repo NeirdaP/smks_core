@@ -3,14 +3,14 @@ import pymel.core as pm
 
 from smks_core.exceptions import AttributeNameError
 
-from smks_core.maya.attributes.add import add_attr
-from smks_core.maya.attributes.get import get_item_attrs, get_inMesh_attr
+from smks_core.maya.nodes.attributes.add import add_attr
 
-from smks_core.maya.attributes.connections import (is_connectable_attribute,
-                                                   disconnect_attr, )
 from smks_core.maya.decorators import undoable
 
 from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
+from smks_core.maya.nodes.attributes.connections import (
+    is_connectable_attribute, disconnect_attr)
+from smks_core.maya.nodes.attributes.get import get_inMesh_attr, get_item_attrs
 
 from smks_core.maya.rigging.connections import connect_attribute
 

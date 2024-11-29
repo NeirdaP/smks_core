@@ -7,24 +7,22 @@ import pymel.core as pm
 from maya import cmds
 from pymel.core.nodetypes import Transform
 
-from smks_core.logging import LOGGER, Indent
+from smks_core.logging import LOGGER
 from smks_core.exceptions import MissingResetAttributeError
-from smks_core.maya.attributes.enums import MayaAttributeType
-from smks_core.maya.attributes.get import get_item_attrs
-from smks_core.maya.attributes.lock import (ensure_attribute_is_unlocked,
-                                            restore_attribute_lock_state)
 from smks_core.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 
-from smks_core.maya.attributes.add import add_attr
-from smks_core.maya.naming_conventions.naming_convention import \
-    NamingConvention
-from smks_core.maya.pymel.virtual_instances.get import get_pymel_item
+from smks_core.maya.nodes.attributes.add import add_attr
+from smks_core.maya.naming_conventions.naming_convention import (
+    NamingConvention)
+from smks_core.maya.nodes.attributes.enums import MayaAttributeType
+from smks_core.maya.nodes.attributes.get import get_item_attrs
+from smks_core.maya.nodes.attributes.lock import (ensure_attribute_is_unlocked,
+                                                  restore_attribute_lock_state)
 
 from smks_core.maya.rigging.constants import PM_NON_RESETABLE_ATTRIBUTE_TYPES
 from smks_core.maya.rigging.naming import get_reset_attr_name
 from smks_core.python.dicts import print_dict
-from smks_core.python.object_types import check_type
 from smks_core.python.serialization import serialize_dict
 
 RESET_ATTR_NAME = get_reset_attr_name()

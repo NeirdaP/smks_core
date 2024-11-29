@@ -3,9 +3,8 @@ from typing import List
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
-from smks_core.pymonk.assets.maya.builders.rig_builders.post_rig_builder\
-    import PostRigBuilder
-from smks_core.pymonk.assets.maya.builders.rig_builders.rig_builder import (
+from smks_core.pymonk.assets.maya.limbs.builders.rig_builders.post_rig_builder import PostRigBuilder
+from smks_core.pymonk.assets.maya.limbs.builders.rig_builders.rig_builder import (
     RigBuilder)
 
 from smks_core.pymonk.assets.maya.limbs.models.limb_model_decorators import (
@@ -16,8 +15,6 @@ from smks_core.pymonk.exceptions import NotDeletedError
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.assets.maya.limbs._maya_limb_mod_builder_manager import (
     _MayaLimbModBuilderManager)
-from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
-    AttributeRegistry as Ae)
 
 
 class _MayaLimbRigBuilderManager(_MayaLimbModBuilderManager):

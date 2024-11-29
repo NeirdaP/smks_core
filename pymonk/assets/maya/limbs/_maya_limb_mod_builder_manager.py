@@ -3,7 +3,6 @@ from typing import List
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
-from smks_core.pymonk.assets.maya.builders.mod_builders import RootModBuilder
 
 from smks_core.pymonk.assets.maya.limbs._maya_limb_guides_builder_manager\
     import _MayaLimbGuidesBuilderManager
@@ -22,7 +21,7 @@ class _MayaLimbModBuilderManager(_MayaLimbGuidesBuilderManager):
         return self._get_active_builders(settings.conditional_mod_builders)
 
     @property
-    def mod_builders(self) -> List[RootModBuilder]:
+    def mod_builders(self) -> List:
         return self._get_builder_instances(self.mod_builder_names)
 
     @property

@@ -3,34 +3,25 @@ from typing import List, Optional
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
-from smks_core.maya.naming_conventions.constants import \
-    DEFAULT_NAMING_CONVENTION_NAME
+from smks_core.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION_NAME)
 
 from smks_core.maya.naming_conventions.enums import RiggingNodeType
+from smks_core.maya.nodes.attributes.attribute_types import StringAttr
 
 from smks_core.maya.nodes.xforms.pymel import (get_local_normalized_vector,
                                                get_distance_between_items)
-from smks_core.pymonk.assets.maya._maya_asset_structure_manager import \
-    _MayaAssetStructureManager
-from smks_core.pymonk.assets.maya.builders.abstract_builder import (
-    AbstractBuilder)
-from smks_core.pymonk.assets.maya.builders.builders_factory import (
-    BuildersFactory)
-from smks_core.pymonk.assets.maya.builders.guide_builders import GuideBuilder
+from smks_core.pymonk.assets.maya.limbs._maya_limb_abstract_builder_manager\
+    import _MayaLimbAbstractBuilderManager
 
-from smks_core.pymonk.assets.maya.builders.tools import check_builder_name
-from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import \
-    MayaLimbModel
-from smks_core.pymonk.assets.maya.limbs.settings.limb_settings import \
-    LimbSettings
+from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import (
+    MayaLimbModel)
+from smks_core.pymonk.assets.maya.limbs.settings.limb_settings import (
+    LimbSettings)
 
 from smks_core.pymonk.exceptions import (NoGuidesError, BaseGuideError,
                                          TipGuideError, UpGuideError,
                                          MissingLimbModelAttributeError, )
-
-from smks_core.maya.attributes.attribute_types import StringAttr
-from smks_core.pymonk.assets.maya.limbs.maya_limb_model_manager import (
-    MayaLimbModelManager)
 from smks_core.pymonk.assets.maya.limbs.models.limb_model_decorators import (
     unlock_model)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
@@ -38,7 +29,7 @@ from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.python.serialization import deserialize_list
 
 
-class _MayaLimbGuidesBuilderManager(MayaLimbModelManager):
+class _MayaLimbGuidesBuilderManager(_MayaLimbAbstractBuilderManager):
 
     def _get_active_builder(self, attr_name, builder_name) -> Optional[str]:
         if attr_name is True:
@@ -82,7 +73,6 @@ class _MayaLimbGuidesBuilderManager(MayaLimbModelManager):
         for condition, builder_name in conditional_builders:
             active_builder = self._get_active_builder(condition, builder_name)
             if active_builder:
-                check_builder_name(active_builder)
                 builder_names.append(active_builder)
         return tuple(builder_names)
 
@@ -100,15 +90,6 @@ class _MayaLimbGuidesBuilderManager(MayaLimbModelManager):
                          position=position,
                          naming_convention_name=naming_convention_name)
 
-        self._asset_structure_controller = _MayaAssetStructureManager(
-            model=self.model, limb_type=limb_type, limb_settings=limb_settings,
-            parent=parent, position=position,
-            naming_convention_name=naming_convention_name)
-
-    @property
-    def structure(self):
-        return self._asset_structure_controller
-
     def set_build_type(self, new_build_type):
         self.build_type = new_build_type
 
@@ -124,16 +105,12 @@ class _MayaLimbGuidesBuilderManager(MayaLimbModelManager):
         settings = self.limb_settings
         return self._get_active_builders(settings.conditional_guide_builders)
 
-    def _get_builder_instances(self, builder_names) -> List[AbstractBuilder]:
-        return BuildersFactory.get_builders(builder_names, self.model,
-                                            self.limb_settings)
-
     @property
-    def guide_builders(self) -> List[GuideBuilder]:
+    def guide_builders(self) -> List:
         return self._get_builder_instances(self.guide_builder_names)
 
     @property
-    def guide_builder(self) -> GuideBuilder:
+    def guide_builder(self):
         guide_builders = self.guide_builders
         builders_amount = len(guide_builders)
         assert builders_amount, (f'Expected a guide_builder for {self}, got: '

@@ -1,8 +1,6 @@
 from typing import TypeVar, Tuple
 
 from smks_core.logging import LOGGER, SPACE
-from smks_core.maya.naming_conventions.constants import (
-    DEFAULT_NAMING_CONVENTION_NAME)
 
 from smks_core.maya.rigging.actor_config import ActorizeModes
 from smks_core.pymonk.assets.asset_structures.asset_structure import (
@@ -12,12 +10,9 @@ from smks_core.pymonk.assets.maya._maya_asset_animation_manager import (
 
 from smks_core.maya.nodes.xforms.pymel import get_mirror_position
 from smks_core.maya.naming_conventions.sides import get_mirror_side_name
-from smks_core.pymonk.assets.maya._maya_asset_structure_manager import (
-    _MayaAssetStructureManager)
+
 from smks_core.pymonk.assets.maya.limbs.extended_maya_limb import (
     ExtendedMayaLimb)
-from smks_core.pymonk.assets.maya.limbs.settings.tools import (
-    get_limb_settings, get_root_limb_settings_from_name)
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 

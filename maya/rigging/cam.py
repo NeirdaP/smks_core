@@ -2,15 +2,15 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER, SPACE
 
-from smks_core.maya.attributes.add import add_attr
-from smks_core.maya.attributes.constants import XFORM_ATTRIBUTES
-from smks_core.maya.attributes.connections import break_connections
-from smks_core.maya.attributes.lock import lock_attributes
+from smks_core.maya.nodes.attributes.add import add_attr
 
 from smks_core.maya.decorators import undoable
 from smks_core.maya.display import set_color
-from smks_core.maya.naming_conventions.constants import \
-    DEFAULT_NAMING_CONVENTION
+from smks_core.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION)
+from smks_core.maya.nodes.attributes.connections import break_connections
+from smks_core.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
+from smks_core.maya.nodes.attributes.lock import lock_attributes
 from smks_core.maya.rigging.constraint_switches import add_constraint_switch
 
 from smks_core.maya.rigging.actor import add_to_bake_output_set
@@ -363,8 +363,7 @@ class CamRigger(object):
             xform_attrs.append('v')
             if exception_attr:
                 xform_attrs.remove(exception_attr)
-            lock_attributes(
-                ['{}.{}'.format(item, a) for a in xform_attrs])
+            lock_attributes([f'{item}.{a}' for a in xform_attrs])
 
     def rig_cam(self, cam_constraint=False):
         if not self.cam:

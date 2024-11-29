@@ -16,35 +16,10 @@ objects.
 - Attributes: Operations to manage and retrieve attribute connections.
 - Rigging: Functions for rigging cameras, actors, and creating preset curves.
 """
-from smks_core.maya.surfacing.shading import (
-    get_shaders_from_objects,
-    get_shaders_assignations,
-    get_shading_engines_assignations,
-    assign_shader,
-    assign_from_baked_assignations,
-    get_shaders_from_shading_node,
-    get_shading_group_from_shader)
-
-from smks_core.maya.shaders import get_assigned_shaders
 
 from smks_core.maya.animation import remove_all_anim_curves
 
-from smks_core.maya.nodes.cameras import create_default_camera
-
-from smks_core.maya.bounding_boxes import get_node_dimensions
-
-from smks_core.maya.attributes.connections import (
-    get_available_attr_from_multi, dependencies_of)
-
-from smks_core.python.maths_constants import ALL_AXES
-
 from smks_core.maya.nodes.shapes.get.pymel import get_children_shapes
-
-from smks_core.maya.rigging.cam import rig_cams
-
-from smks_core.maya.rigging.actor import actorize
-
-from smks_core.maya.nodes.create.dag import create_preset_curve
 
 from smks_core.maya.nodes.create.elements import RigElements
 
@@ -52,4 +27,3 @@ from smks_core.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.maya.naming_conventions.tools import get_convention
 
-from smks_core.python.json_tools import write_json_file

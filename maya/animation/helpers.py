@@ -1,4 +1,4 @@
-from typing import Tuple, List
+from typing import List
 
 import pymel.core as pm
 from pymel.core.nodetypes import Transform
@@ -7,12 +7,12 @@ from smks_core.logging import LOGGER
 
 from smks_core.maya.animation import ANIM_CURVE_TYPES
 
-from smks_core.maya.attributes.get import get_item_attrs
-from smks_core.maya.attributes.add import add_attr
+from smks_core.maya.nodes.attributes.add import add_attr
 
 from smks_core.maya.bounding_boxes import get_dimensions
 
 from smks_core.maya.decorators import undoable
+from smks_core.maya.nodes.attributes.get import get_item_attrs
 
 from smks_core.maya.rigging.connections import get_incoming_connections
 

@@ -4,7 +4,7 @@ from smks_core.exceptions import SnapTargetError
 
 from smks_core.logging import LOGGER, Indent
 
-from smks_core.maya.attributes.add import add_attr
+from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.display import display_hud_message, set_color
 
 from smks_core.maya.pymel.virtual_instances.get import get_pymel_item

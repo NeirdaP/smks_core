@@ -3,6 +3,8 @@ from typing import Iterable
 
 from smks_core.logging import LOGGER, SPACE
 from smks_core.exceptions import ListSizeError
+from smks_core.pymonk.exceptions import NodeOperationError
+from smks_core.python.math_enums import Operation
 from smks_core.python.maths_constants import (ALL_AXES_2D, ALL_AXES_VEC_2D,
                                               ALL_AXES, ALL_AXES_VEC)
 
@@ -373,3 +375,40 @@ def get_axis_from_name(axis_name):
         return ALL_AXES_VEC[ALL_AXES.index(axis_name)]
     except Exception:
         raise ValueError('{} is not a valid axis name'.format(axis_name))
+
+
+def get_has_min_value(operation: Operation) -> bool:
+    if operation is Operation.ADD:
+        return False
+    elif operation is Operation.MULT:
+        return True
+    else:
+        raise NodeOperationError(f'Expected {Operation} as an operator, got '
+                                 f'{operation}')
+
+
+def get_operation_value(operation):
+    """
+    Return an offset string from given operation
+    Args:
+        operation:
+
+    Returns:
+
+    """
+    offset_string = operation[1:]
+    LOGGER.info(f'offset_string: {offset_string}')
+    return float(offset_string) if offset_string else None
+
+
+def get_dv(operation):
+    if operation is Operation.ADD:
+        return 0
+    elif operation is Operation.MULT:
+        factor = get_operation_value(operation)
+        if factor:
+            return 1 / factor
+        return 1
+    else:
+        raise NodeOperationError(f'Expected {Operation} as an operator, got '
+                                 f'{operation}')

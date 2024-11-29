@@ -11,7 +11,7 @@ from smks_core.maya.decorators import undoable
 
 from smks_core.maya.rigging.script_curve import (get_curve_scripts,
                                                  get_curve_script_from_items)
-from smks_core.maya.attributes.add import add_attr
+from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.python.maths_constants import AXES
 
 from smks_core.maya.rigging.update_item_shape import add_nurbs_shape_to_item

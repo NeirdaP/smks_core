@@ -3,6 +3,10 @@ from typing import Union, Tuple, List
 from maya import cmds
 
 from smks_core.logging import LOGGER
+from smks_core.maya.bounding_boxes import (get_items_bounding_box,
+                                           get_dimensions_from_b_box,
+                                           get_max_bounding_size)
+from smks_core.maya.hierarchy import get_transforms_recursive
 
 
 def copy_anim_xforms(original_anim: str, mirror_anim: str = None):
@@ -78,3 +82,22 @@ def mirror_anim(
     else:
         copy_anim_xforms(anim.name(), mirror_anim)
         return 1
+
+
+def get_height_and_size_from_items(transforms) -> Tuple[float, float]:
+    """
+    Get the bounding box of given transform's center and return it's height,
+    and bigget size
+    Args:
+        transforms:
+
+    Returns:
+
+    """
+    items_recursive = get_transforms_recursive(tuple(transforms))
+    bbox = get_items_bounding_box(tuple(items_recursive))
+    dimensions = get_dimensions_from_b_box(tuple(bbox))
+    height = bbox[4]  ## max Y
+    ground_dimensions = dimensions[0], dimensions[2]
+    size = get_max_bounding_size(ground_dimensions)
+    return height, size

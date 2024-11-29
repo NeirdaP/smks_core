@@ -1,6 +1,7 @@
-import smks_core.maya.selection.pymel
+
 from smks_core.logging import LOGGER
 from smks_core.maya.animation.pymel import reset_items_attrs
+from smks_core.maya.selection.pymel import select_items
 from smks_core.pymonk.controllers._pymonk_sub_controllers_manager import (
     _PymonkSubControllersManager)
 from smks_core.pymonk.assets.maya.limbs.extended_maya_limb import (
@@ -32,7 +33,7 @@ class PycoeurLimbController(_PymonkSubControllersManager):
         Select all limb's controllers
         """
         all_limb_controllers = self.limb.anims
-        smks_core.maya.selection.pymel.select_items(all_limb_controllers)
+        select_items(all_limb_controllers)
         self.message(f'Selected {len(all_limb_controllers)} animation '
                      f'controllers.')
 
@@ -42,7 +43,7 @@ class PycoeurLimbController(_PymonkSubControllersManager):
         :return:
         """
         limb_model = self.limb.model
-        smks_core.maya.selection.pymel.select_items((limb_model,))
+        select_items((limb_model,))
         self.message(f'Selected limb model: {limb_model}.')
 
     def ik(self):

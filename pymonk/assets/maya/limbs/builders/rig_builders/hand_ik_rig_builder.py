@@ -1,0 +1,104 @@
+import pymel.core as pm
+
+from smks_core.logging import LOGGER
+from smks_core.maya.bounding_boxes import get_dimensions_from_transforms
+from smks_core.pymonk.assets.maya.limbs.builders.rig_builders.ik_rig_builder import (
+    IkRigBuilder)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_properties import (
+    item_limb_property)
+from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
+from smks_core.maya.rigging.smart_create import get_matrix_from_position
+from smks_core.maya.nodes.xforms.enums import MayaXform
+
+
+class HandIkRigBuilder(IkRigBuilder):
+    """
+    Rig builder that creates ik rigging system with Ik-Fk switch.
+    """
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+    ik_base_anim = item_limb_property(Ae.IK_BASE_ANIM, None)
+    ik_offset_anim = item_limb_property(Ae.IK_OFFSET_ANIM, None)
+
+    @property
+    def default_leader_index(self):
+        return 1
+
+    def get_entire_hand_dimensions(self) -> tuple:
+        """
+        Returns: tuple of three times the greater dimension from the bounding
+        box of all descendants' tip guides, including self.base_guide.
+        """
+        limbs = self.get_children(recursive=True)
+        tip_guides = [limb.tip_guide for limb in limbs]
+        tip_guides.insert(0, self.base_guide)
+        LOGGER.info(f'Getting dimensions from tip_guides: {tip_guides}...')
+        dimensions = get_dimensions_from_transforms(tip_guides)
+        LOGGER.info(f'dimensions: {dimensions}')
+        # b_box = get_transforms_bounding_box(limb_models)
+        # draw_bounding_box(b_box)
+        return (max(dimensions),) * 3
+
+    def _create_ik_base_anim(self):
+        """
+        Create an ik_anim and a child ik_offset_anim controller that allow the
+        animation of the hand's ik chain root joint.
+        joint position.
+        """
+        root_ik_jnt = self.ik_joints[0]
+        radius = root_ik_jnt.radius.get()
+        root_ik_position = pm.xform(root_ik_jnt, q=True, ws=True, t=True)
+        matrix = get_matrix_from_position(root_ik_position)
+        null = self._create_null('ik_anim', parent=self.ik_anim_grp,
+                                 matrix=matrix)
+
+        # scale = (radius, ) * 3
+        scale = self.get_entire_hand_dimensions()
+
+        matrix = pm.xform(root_ik_jnt, q=True, ws=True, matrix=True)
+        self.ik_base_anim = self._create_ik_anim(
+            'ik', shape_preset=ShapePreset.SHIFTEDCUBE, parent=null,
+            scale=scale, matrix=matrix, transform_type=MayaXform.JOINT)
+        pm.makeIdentity(self.ik_base_anim, t=False, r=True, s=False, apply=True)
+        self.ik_base_anim.drawStyle.set(2)
+        self.ik_base_anim.radius.set(cb=False)
+
+        self._create_ik_offset_anim(scale, matrix)
+        pm.parentConstraint(self.ik_offset_anim, root_ik_jnt)
+        mult_scale_attr = self._get_mult_double3_attr(self.ik_base_anim.s,
+                                                      self.ik_offset_anim.s,
+                                                      extra_part='scale')
+        pm.connectAttr(mult_scale_attr, root_ik_jnt.s)
+
+    def build(self):
+        """
+        create the whole rig of this limbs
+        """
+        self._pre_build()
+        self._init_attributes()
+        self._create_groups()
+        for ik in (False, True):
+            self._create_kinematics_joints(ik=ik)
+        self._create_ik_base_anim()
+        self._blend_joint_chains()
+
+        self._constrain_parent_last_bend_extreme_anim_null()
+        self._limit_non_twist_rotations()  # allow twist but no other rotation
+
+        self._parent_followers_ik_handles()
+        self._create_children_anims_anchor()
+
+        self._rig_visibility()
+        self._connect_ik_state()
+
+        self._create_or_update_limb_anim_set(anim_type_attributes=(
+            Ae.IK_ANIMS,))
+
+        self._connect_stretch_attributes()
+        self._check_attrs_dv(self.parent.stretch_amount_attr, pm.PyNode(
+            self.ik_base_anim.stretch_amount))
+
+        self._post_build()

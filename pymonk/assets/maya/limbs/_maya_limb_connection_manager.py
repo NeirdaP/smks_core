@@ -3,14 +3,13 @@ from typing import TypeVar, Type
 import pymel.core as pm
 from pymel.core import PyNode, Attribute
 
-from smks_core.maya.attributes.add import add_attr
+from smks_core.maya.nodes.attributes.add import add_attr
+from smks_core.maya.nodes.attributes.connections import \
+    get_output_connections_from_attribute
+from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 
-from smks_core.pymonk.assets.maya.builders.tools import (
-    get_output_connections_from_attribute)
 from smks_core.pymonk.assets.maya.limbs._maya_limb_attribute_manager import (
     _MayaLimbAttributeManager)
-from smks_core.maya.attributes.custom_attribute import (
-    CustomAttribute)
 from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (

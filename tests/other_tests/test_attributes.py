@@ -34,7 +34,7 @@ def add_test_attr(test_item, attr_type, attr_name):
     :return:
     :rtype:
     """
-    from smks_core.maya.attributes.add import add_attr
+    from smks_core.maya.nodes.attributes.add import add_attr
 
     new_attr_name = '{}.{}'.format(test_item, attr_type)
     if cmds.objExists(new_attr_name):
@@ -56,12 +56,12 @@ def test_default_value(attribute, expected_default_value):
     if len(value) != len(expected_default_value):
         raise RuntimeError(
             'Expected default_value {}, got {}.'.format(
-                expected_default_value, new_attr.get()))
+                expected_default_value, value))
     return 'default_value ({}) has successfully been set!'
 
 
 def test_add_attr_default_value():
-    from smks_core.maya.attributes.constants import ATTR_TYPES
+    from smks_core.maya.nodes.attributes.constants import ATTR_TYPES
     LOGGER.info('attr_types: ')
     for _ in ATTR_TYPES:
         LOGGER.info('{}- {}'.format(SPACE, _))
@@ -109,11 +109,10 @@ def create_connection_test_node(
 
 def test_proxy_attribute():
     from smks_core.maya.rigging.attributes.proxy import add_proxy_attribute
-    from smks_core.maya.attributes.connections import \
-        get_input_connections
-    from smks_core.maya.attributes.connections import \
-        get_output_connections
-    from smks_core.maya.attributes.constants import ATTR_TYPES
+    from smks_core.maya.nodes.attributes.constants import ATTR_TYPES
+    from smks_core.maya.nodes.attributes.connections import (
+        get_input_connections, get_output_connections)
+
     LOGGER.info('attr_types: ')
     for _ in ATTR_TYPES:
         LOGGER.info('{}- {}'.format(SPACE, _))

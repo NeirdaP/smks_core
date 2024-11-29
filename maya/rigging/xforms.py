@@ -8,10 +8,10 @@ from smks_core.logging import LOGGER, Indent
 
 from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
 
-from smks_core.maya.attributes.constants import XFORM_ATTRIBUTES
-from smks_core.maya.attributes.enums import MayaAttributeType
-from smks_core.maya.attributes.add import add_attr
+from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.decorators import undoable
+from smks_core.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
+from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 
 from smks_core.maya.nodes.enums import MayaNodeType
 

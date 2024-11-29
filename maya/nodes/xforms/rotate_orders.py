@@ -2,9 +2,10 @@ from smks_core.logging import LOGGER, SPACE, Indent
 import pymel.core as pm
 from maya import cmds as mc
 
-from smks_core.maya.attributes.constants import XFORM_ATTRIBUTES
-from smks_core.maya.attributes.connections import is_connectable_attribute
 from smks_core.maya.decorators import undoable
+from smks_core.maya.nodes.attributes.connections import \
+    is_connectable_attribute
+from smks_core.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
 from smks_core.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.python.json_tools import clean_dict
 

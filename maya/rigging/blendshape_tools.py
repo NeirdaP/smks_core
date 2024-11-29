@@ -3,18 +3,18 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER, SPACE
 
-from smks_core.maya.attributes.add import add_attr
+from smks_core.maya.nodes.attributes.add import add_attr
 
 from smks_core.maya.blendshapes import (get_input_blendshapes_from_node,
                                         get_blendshapes_name_from_node, )
 from smks_core.maya.decorators import undoable
-from smks_core.maya.deformers.get import get_connected_deformers
-from smks_core.maya.deformers.tools import disable_deformers
 
 from smks_core.maya.naming import get_base_name
 from smks_core.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.maya.naming_conventions.tools import check_convention
+from smks_core.maya.nodes.deformers.get import get_connected_deformers
+from smks_core.maya.nodes.deformers.tools import disable_deformers
 
 from smks_core.maya.rigging.add_grouped_blendshapes import (get_hierarchy_dict,
                                                             get_shaped_children)

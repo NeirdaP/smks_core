@@ -3,11 +3,11 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER, SPACE
 
-from smks_core.maya.attributes.constants import XFORM_ATTRIBUTES
-from smks_core.maya.attributes.lock import lock_attributes
 from smks_core.maya.decorators import undoable
-
-from smks_core.maya.deformers.skin_clusters.get.pymel import get_skin_cluster
+from smks_core.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
+from smks_core.maya.nodes.attributes.lock import lock_attributes
+from smks_core.maya.nodes.deformers.skin_clusters.get.pymel import (
+    get_skin_cluster)
 
 
 def get_influence_dict(skinned_geo):

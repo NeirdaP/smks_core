@@ -4,8 +4,9 @@ from maya import cmds
 from pymel.core import Attribute, PyNode
 
 from smks_core.logging import LOGGER
-from smks_core.maya.attributes.add import add_attr
-from smks_core.maya.attributes.attribute_types import StringAttr
+from smks_core.maya.nodes.attributes.add import add_attr
+from smks_core.maya.nodes.attributes.attribute_types import StringAttr
+from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.tools import ensure_node_is_unlocked, restore_lock_state
 from smks_core.maya.pymel.virtual_instances.get import list_virtual_instances
 from smks_core.maya.references.api import is_referenced
@@ -17,12 +18,9 @@ from smks_core.pymonk.assets.maya.limbs.models.constants import (ID_ATTR,
                                                                  ID_TYPE)
 from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.maya.attributes.custom_attribute import CustomAttribute
-from smks_core.pymonk.assets.maya.limbs.tools import \
-    get_build_type_from_limb_label
+from smks_core.pymonk.assets.maya.limbs.tools import (
+    get_build_type_from_limb_label)
 from smks_core.python.object_types import check_type
-
-from smks_core.python.time import measure_elapsed_time
 
 
 def list_limb_models():
@@ -161,3 +159,23 @@ def update_all_limb_models_with_build_type_attribute() -> int:
     for limb_model in limb_models:
         add_build_type_attribute_from_other_type(limb_model)
     return len(limb_models)
+
+
+def get_non_limb_model_elements(elements_names: List[str]) -> List[str]:
+    """
+    Verify that no limb_model is among the element_names.
+    If any, parent them to the world and remove them from the list of
+    elements to delete.
+    Args:
+        elements_names:
+
+    Returns:
+        list of safely deletable nodes excluding limb_models.
+
+    """
+    return [_ for _ in elements_names if not is_limb_model(_)]
+
+
+def root_model_is_valid(limb):
+    assert limb.root.model == 'root_limb', (f'Expected limb.root equal to: '
+                                            f'\'root_limb\', got: {limb.root}.')

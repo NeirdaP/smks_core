@@ -9,8 +9,7 @@ class LimbSettings(_AbstractLimbSettings):
     """
 
     def get_initializer(self):
-        from smks_core.pymonk.assets.maya.builders.limb_initializers.\
-            limb_initializer import LimbInitializer
+        from smks_core.pymonk.assets.maya.limbs.builders.limb_initializers.limb_initializer import LimbInitializer
         return LimbInitializer
 
     def __init__(self):

@@ -2,10 +2,10 @@ import maya.cmds
 
 from smks_core.logging import LOGGER
 
-from smks_core.maya.attributes.add import add_attr, add_separator
-from smks_core.maya.attributes.copy import copy_attributes
+from smks_core.maya.nodes.attributes.add import add_attr, add_separator
 
 from smks_core.maya.display import set_color
+from smks_core.maya.nodes.attributes.copy import copy_attributes
 
 from smks_core.maya.rigging.attribute_switches import create_switch_attribute
 

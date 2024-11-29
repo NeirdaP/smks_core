@@ -4,11 +4,10 @@ from pymel.core import Attribute
 from pymel.core.nodetypes import Joint, Transform
 
 from smks_core.logging import LOGGER, Indent
-
-from smks_core.maya.attributes.connections import (get_input_connections,
-                                                   get_output_connections)
-from smks_core.maya.attributes.connect import connect_attributes
-from smks_core.maya.attributes.duplicate import duplicate_attribute
+from smks_core.maya.nodes.attributes.connect import connect_attributes
+from smks_core.maya.nodes.attributes.connections import (get_input_connections,
+                                                         get_output_connections)
+from smks_core.maya.nodes.attributes.duplicate import duplicate_attribute
 
 from smks_core.maya.pymel.virtual_instances.get import get_pymel_attribute
 
@@ -78,8 +77,8 @@ def add_proxy_attribute(original_item: List[Union[Transform,Joint]],
                        f'{REPORT_ATTRIBUTE_IGNORE_TYPES}.')
         pass
 
-    proxy_attribute = duplicate_attribute(
-        original_attribute, proxy_item, prefix=prefix)
+    proxy_attribute = duplicate_attribute(original_attribute, proxy_item,
+                                          prefix=prefix)
 
     if input and output:
         raise RuntimeError('Expected either input or output, got both.')

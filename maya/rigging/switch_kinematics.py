@@ -3,14 +3,13 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, Indent
 
 from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
+from smks_core.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
 
-from smks_core.maya.attributes.constants import XFORM_ATTRIBUTES
 from smks_core.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.maya.rigging.automonk.tools import (check_snap_targets,
                                                    get_snap_target)
 
-from smks_core.python.math_tools import (is_close, compare_list_values,
-                                         compare_values)
+from smks_core.python.math_tools import (is_close, compare_list_values)
 
 
 def get_switch_attr(switch_anim, naming_convention=DEFAULT_NAMING_CONVENTION,

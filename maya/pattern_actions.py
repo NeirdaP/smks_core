@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER, SPACE
 import maya.cmds
 
-from smks_core.maya.attributes.constants import XFORM_ATTRIBUTES
+from smks_core.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
 
 
 def delete_object_from_pattern(prefix='', suffix=''):
@@ -51,6 +51,5 @@ def lock_object_from_pattern(name_pattern):
         for attribute in XFORM_ATTRIBUTES:
             null_attribute = '.'.join(null, attribute)
             maya.cmds.setAttr(null_attribute, lock=True)
-    logger.info(
-        "Successfully locked every item from pattern '{}' in the scene."
-        .format(name_pattern))
+    logger.info(f"Successfully locked every item from pattern "
+                f"'{name_pattern}' in the scene.")

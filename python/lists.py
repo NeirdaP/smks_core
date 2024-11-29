@@ -228,3 +228,35 @@ def get_list_as_string(items: Union[List[str], Tuple[str]]):
         str made of every item from the items list, separated by a \n.
     """
     return str('\n'.join([_ for _ in items]))
+
+
+def list_to_tuples(input_list: list) -> list:
+    """
+    Convert a list of even length into a list of tuples, where each tuple
+    contains consecutive elements from the original list.
+
+    Parameters:
+    input_list (list): A list containing an even number of elements.
+
+    Returns:
+    list: A list of tuples, where each tuple contains two consecutive elements
+          from the input list.
+
+    Raises:
+    ValueError: If the input list contains an odd number of elements.
+
+    Example:
+    >>> list_to_tuples([1, 2, 3, 4, 5, 6])
+    [(1, 2), (3, 4), (5, 6)]
+    """
+    # Check if the input list length is even
+    if len(input_list) % 2 != 0:
+        raise ValueError('The input list must contain an even number of '
+                         'elements')
+
+    # Slice the list into two lists
+    list1 = input_list[::2]  # Elements at even indices
+    list2 = input_list[1::2]  # Elements at odd indices
+
+    # Use zip to pair elements from the two lists
+    return list(zip(list1, list2))

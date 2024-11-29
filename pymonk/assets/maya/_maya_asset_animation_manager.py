@@ -3,25 +3,25 @@ from typing import Union, Tuple, List
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
-from smks_core.maya.attributes.connections import filter_connection
-from smks_core.maya.naming_conventions.constants import \
-    DEFAULT_NAMING_CONVENTION_NAME
+from smks_core.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION_NAME)
+from smks_core.maya.nodes.attributes.connections import filter_connection
 from smks_core.maya.nodes.xforms.tools import flip_anim
 from smks_core.pymonk.assets.maya.limbs.extended_maya_limb import (
     ExtendedMayaLimb)
-from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import \
-    MayaLimbModel
-from smks_core.pymonk.assets.maya.limbs.settings.limb_exceptions import \
-    AssetNameError
-from smks_core.pymonk.assets.maya.limbs.settings.limb_settings import \
-    LimbSettings
-from smks_core.pymonk.assets.maya.limbs.settings.tools import \
-    get_root_limb_settings_from_name
+from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import (
+    MayaLimbModel)
+from smks_core.pymonk.assets.maya.limbs.settings.limb_exceptions import (
+    AssetNameError)
+from smks_core.pymonk.assets.maya.limbs.settings.limb_settings import (
+    LimbSettings)
+from smks_core.pymonk.assets.maya.limbs.settings.tools import (
+    get_root_limb_settings_from_name)
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
-    AttributeRegistry as Ae)
+    AttributeRegistry as Ar)
 from smks_core.python.time import measure_elapsed_time
 
 
@@ -95,7 +95,7 @@ class _MayaAssetAnimationManager(ExtendedMayaLimb):
         :return:
         """
         try:
-            attribute = pm.PyNode(f'{anim}.{Ae.LIMB_PART_TYPE}')
+            attribute = pm.PyNode(f'{anim}.{Ar.LIMB_PART_TYPE}')
         except pm.MayaAttributeError:
             return None, None
         connections = pm.listConnections(attribute, p=True)
@@ -115,7 +115,7 @@ class _MayaAssetAnimationManager(ExtendedMayaLimb):
 
     @measure_elapsed_time
     def get_mirror_table(self, anims, from_side=PymonkEnum.LEFT,
-                         attr_filter=(Ae.FK_ANIMS, )):
+                         attr_filter=(Ar.FK_ANIMS,)):
         """
         Get mirror table from given animation controllers.
         If recursive argument is set to True, also runs on every child limb
@@ -131,7 +131,7 @@ class _MayaAssetAnimationManager(ExtendedMayaLimb):
         mirror_table = {}
         for anim in anims:
             limb, index = self.get_limb_from_anim(anim,
-                                                  attr_filter=(Ae.FK_ANIMS, ))
+                                                  attr_filter=(Ar.FK_ANIMS,))
             if limb is None and index is None:
                 LOGGER.warning(f'anim controller {anim} if not in the '
                                f'attr_filter {attr_filter} list and will be '

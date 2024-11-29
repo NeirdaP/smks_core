@@ -76,7 +76,7 @@ def register_virtual_class(class_type):
 
         @wraps(func)
         def inner(*args, **kwargs):
-            LOGGER.debug('Registering virtual class {}...'.format(class_type))
+            LOGGER.debug(f'Registering virtual class {class_type}...')
             virtualClasses.register(class_type, nameRequired=False)
             result = None
             try:
@@ -84,10 +84,9 @@ def register_virtual_class(class_type):
             except Exception as e:
                 raise e
             finally:
-                LOGGER.debug('Unregistering virtual class {}...'.format(
-                    class_type))
+                LOGGER.debug(f'Unregistering virtual class {class_type}...')
                 virtualClasses.unregister(class_type)
-            LOGGER.debug('result {}'.format(result))
+            LOGGER.debug(f'result {result}')
             return result
             inner.__name__ = func.__name__
             inner.__doc__ = func.__doc__

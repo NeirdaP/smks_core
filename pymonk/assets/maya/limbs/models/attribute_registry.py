@@ -1,7 +1,12 @@
-# from enum import Enum
-from smks_core.maya.attributes.attribute_types import (
-    BoolAttr, ShortAttr, Double3Attr, DoubleAttr, Short3Attr, MultiAttr,
-    StringAttr, Short2Attr, EnumAttr, )
+from smks_core.maya.nodes.attributes.attribute_types import (BoolAttr,
+                                                             EnumAttr,
+                                                             ShortAttr,
+                                                             Short2Attr,
+                                                             DoubleAttr,
+                                                             Double3Attr,
+                                                             Short3Attr,
+                                                             StringAttr,
+                                                             MultiAttr)
 
 
 class AttributeRegistry:

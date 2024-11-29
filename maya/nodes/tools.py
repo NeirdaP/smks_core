@@ -2,6 +2,8 @@ from maya import cmds
 import pymel.core as pm
 from pymel.core.nodetypes import Transform
 
+from smks_core.logging import LOGGER
+
 
 def ensure_node_is_unlocked(node: str) -> bool:
     """
@@ -41,3 +43,27 @@ def is_null(item: Transform):
     item_shapes = item.getShapes()
     assert not item_shapes, (f'Expected a shapeless null, got: {item}, '
                              f'with shapes: {item_shapes}.')
+
+
+def unlock_node(node: str, recursive: bool=True):
+    """
+    Recursively unlocks all nodes in a hierarchy starting from the root node.
+    Args:
+        node:
+        recursive:
+
+    Returns:
+
+    """
+    cmds.lockNode(node, lock=False)
+    if recursive:
+        for child in cmds.listRelatives(node, children=True) or []:
+            unlock_node(child)
+
+
+def object_exists(attribute: str) -> bool:
+    try:
+        return cmds.objExists(attribute) or False
+    except RuntimeError as e:
+        LOGGER.warning(str(e))
+        return False

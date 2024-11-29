@@ -234,8 +234,7 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
 
     @classmethod
     def get_new_or_existing_limb_model(cls, limb_model_name) -> MayaLimbModel:
-        LOGGER.debug(f'Getting new or existing limb_models from name'
-                     f' {limb_model_name}...')
+        check_type(limb_model_name, str, 'limb_model_name')
         return get_virtual_instance_from_name(limb_model_name,
                                               cls._LIMB_MODEL_TYPE)
 
@@ -258,7 +257,7 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
                                     'in a scene.')
 
     def _get_limb_model(self,
-                        core_name: str,
+                        limb_label: str,
                         limb_settings: LimbSettings=None,
                         force_create: bool=False,
                         ignore_referenced: bool=False) -> MayaLimbModel:
@@ -267,7 +266,7 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         If it exists, return an instance of the LimbLoc PymelNode, and if
         not, create one and return it.
         Args:
-            core_name: Core Name of the desired LimbLoc
+            limb_label: label of the desired limb_model (arm, leg, spine, ...)
             limb_settings: Limb settings instance
             force_create: Set to True if you want to force the creation of a
         new PymelLimb
@@ -276,12 +275,13 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         Returns:
             New or already existing LimbLoc Pymel instance.
         """
+        check_type(limb_label, str, 'limb_label')
+
         ls = limb_settings
         if not isinstance(ls, LimbSettings):
             raise TypeError(f'Expected settings inheriting from {LimbSettings}'
                             f', got: {type(ls)} inheriting from {super(ls)}.')
         naming_convention = get_convention(ls.naming_convention_name)
-        limb_label = core_name
         side = ls.side
         self.rename_existing_limb_models_of_same_type(limb_label, side,
                                                       adding=True)
@@ -300,11 +300,14 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         else:
             # Build limb_models name
             limb_model_name = naming_convention.get_name(
-                core_name, RiggingNodeType.LIMB, side=side, extra_part='')
-            limb_model = self.get_new_or_existing_limb_model(limb_model_name)
-            # limb_settings.initialize(limb_model)
+                    core_name=limb_label,
+                    item_type=RiggingNodeType.LIMB,
+                    side=side,
+                    extra_part='')
             LOGGER.info(f'ls.get_limb_label(): {ls.get_limb_label()}')
             LOGGER.info(f'ls.get_build_type(): {ls.get_build_type()}')
+            limb_model = self.get_new_or_existing_limb_model(limb_model_name)
+            # limb_settings.initialize(limb_model)
 
             initializer = ls.get_initializer()
             initializer(limb_model, ls)
@@ -388,7 +391,7 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
             )
 
         # Get a new limb_models
-        return self._get_limb_model(core_name=limb_label, limb_settings=ls)
+        return self._get_limb_model(limb_label, limb_settings=ls)
 
     def set_model_position(self, position=None):
         default_position = self.get_default_local_position()

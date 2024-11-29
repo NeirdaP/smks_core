@@ -4,8 +4,8 @@ from pymel.core import PyNode, Attribute
 
 from smks_core.logging import LOGGER, SPACE, get_
 
-from smks_core.maya.attributes.add import add_attr
-from smks_core.maya.attributes.enums import MayaAttributeType
+from smks_core.maya.nodes.attributes.add import add_attr
+from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.python.maths_constants import AXES
 from smks_core.python.math_tools import get_axis_from_vector
 
@@ -21,10 +21,7 @@ from smks_core.maya.nodes.xforms.pymel import get_distance_between_items
 from smks_core.maya.rigging.mass_conservation import add_mass_conservation
 from smks_core.maya.rigging.rig_tools import add_null
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
-from smks_core.pymonk.assets.maya.builders.rig_builders.skin_proxy_builder import \
-    SkinProxyBuilder
-from supa.lib.py_tools.features.skinning_panel.skinning_panel_controller import \
-    SkinningPanelController
+
 
 
 def _get_chain_length(chain_items, indent=0):

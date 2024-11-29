@@ -9,14 +9,14 @@ from smks_core.exceptions import MissingResetAttributeError
 from smks_core.logging import LOGGER, get_
 
 from smks_core.maya.animation import ANIM_CURVE_TYPES
-from smks_core.maya.attributes.constants import XFORM_ATTRIBUTES
-from smks_core.maya.attributes.get import get_item_attrs
-from smks_core.maya.attributes.tools import validate_attribute
 from smks_core.maya.decorators import undoable
+from smks_core.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
+from smks_core.maya.nodes.attributes.get import get_item_attrs
+from smks_core.maya.nodes.attributes.reset import get_xform_reset_value
+from smks_core.maya.nodes.attributes.tools import validate_attribute
 from smks_core.maya.rigging.connections import get_incoming_connections
 from smks_core.maya.rigging.reset_attributes import (
     get_stored_reset_attr_data)
-from smks_core.maya.attributes.reset import get_xform_reset_value
 from smks_core.python.object_types import check_type
 from smks_core.python.time import measure_elapsed_time
 
