@@ -11,7 +11,7 @@ from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.create.dag import create_controller
 from smks_core.maya.nodes.xforms.pymel import create_group
 from smks_core.maya.rigging.mass_conservation import add_mass_conservation
-from smks_core.pymonk.assets.maya.limbs.builders.rig_builders import \
+from smks_core.pymonk.maya.builders.rig_builders import \
     skin_proxy_builder as skin_proxy_tools
 
 

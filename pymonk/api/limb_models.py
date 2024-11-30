@@ -1,5 +1,5 @@
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.pymonk.assets.maya.limbs.maya_limb_model_manager import (
+from smks_core.pymonk.maya.maya_limb_model_manager import (
     MayaLimbModelManager)
 
 

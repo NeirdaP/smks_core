@@ -5,8 +5,9 @@ from pymel.core.nodetypes import Transform
 from smks_core.logging import LOGGER
 
 from smks_core.maya.rigging.switch_kinematics import snap_item, snap_ik_tip
-from smks_core.pymonk.assets.maya.limbs.extended_maya_limb import (
+from smks_core.pymonk.maya.extended_maya_limb import (
     ExtendedMayaLimb)
+from smks_core.pymonk.maya.maya_limb import MayaLimb
 
 
 class NoSwitchError(Exception):
@@ -45,7 +46,7 @@ class SwitchKinematics(object):
             LOGGER.warning(str(e))
 
     @classmethod
-    def snap_ik_tip(cls, limb):
+    def snap_ik_tip(cls, limb: MayaLimb):
         """
         Get a hand of foot limb among given limb's children, and update its
         length1 and length2 attribute values.
@@ -56,7 +57,7 @@ class SwitchKinematics(object):
 
         """
         LOGGER.info(f'limb.type is: {limb.type}')
-        child = limb.get_child_of_types(['hand', 'foot'])
+        child = limb.hierarchy.get_child_of_types(['hand', 'foot'])
         LOGGER.info(f'Found child of type: {child}')
 
         for i, fk_anim in enumerate(limb.fk_anims):

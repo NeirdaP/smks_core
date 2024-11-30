@@ -3,7 +3,7 @@ from pymel.core.nodetypes import Transform
 
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.pymonk.api.limb_models import get_root_limb_models
-from smks_core.pymonk.assets.maya.maya_asset import MayaAsset
+from smks_core.pymonk.assets.asset import Asset
 from smks_core.python.lists import plural
 from smks_core.pymonk.controllers.pycoeur_limb_controller import (
     PycoeurLimbController)
@@ -26,7 +26,7 @@ def _get_asset_from_namespace(ns):
     root_limbs = _get_root_from_namespace(ns)
     assert len(root_limbs) == 1, (f'Expected exactly one root_limb from '
                                   f'namespace: {ns}, got: {root_limbs}')
-    return MayaAsset(model=root_limbs[0])
+    return Asset(model=root_limbs[0])
 
 
 def _get_namespace_from_anim(anim):

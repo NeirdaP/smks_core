@@ -11,7 +11,7 @@ from smks_core.logging import LOGGER, get_
 from smks_core.maya.animation import ANIM_CURVE_TYPES
 from smks_core.maya.decorators import undoable
 from smks_core.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
-from smks_core.maya.nodes.attributes.get import get_item_attrs
+from smks_core.maya.nodes.attributes.old_get import get_item_attrs
 from smks_core.maya.nodes.attributes.reset import get_xform_reset_value
 from smks_core.maya.nodes.attributes.tools import validate_attribute
 from smks_core.maya.rigging.connections import get_incoming_connections

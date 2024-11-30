@@ -1,7 +1,7 @@
 from pymel import core as pm
 
 from smks_core.logging import LOGGER, SPACE
-from smks_core.maya.nodes.attributes.set import update_attr
+from smks_core.maya.nodes.attributes.set.pymel import update_attr
 
 from smks_core.pipe.config import VRAY_ATTR
 

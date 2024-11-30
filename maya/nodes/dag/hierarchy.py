@@ -1,3 +1,4 @@
+from maya import cmds
 from pymel import core as pm
 
 from smks_core.logging import LOGGER
@@ -20,3 +21,17 @@ def parent_transforms(child, parent, unlock=False):
     if lock:
         LOGGER.info(f'lock: {lock}')
         pm.lockNode(child, lock=lock)
+
+
+def get_hierarchy_depth(transform: str) -> int:
+    """
+    Get the depth of a transform in the hierarchy by counting how many
+    ancestors it has.
+    The root node will have a depth of 0.
+    """
+    depth = 0
+    while cmds.listRelatives(transform, fullPath=True, parent=True):
+        transform = cmds.listRelatives(transform, fullPath=True,
+                                       parent=True)[0]
+        depth += 1
+    return depth

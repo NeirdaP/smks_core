@@ -6,12 +6,12 @@ from pymel.core.nodetypes import Transform, Joint
 from smks_core.logging import LOGGER
 from smks_core.logging.report import Report
 from smks_core.pymonk.api.limb_models import get_root_limb_models
-from smks_core.pymonk.assets.maya.limbs.maya_limb_model_updater import (
+from smks_core.pymonk.maya.maya_limb_model_updater import (
     MayaLimbModelUpdater)
-from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import (
+from smks_core.pymonk.maya.maya_limb_model import (
     MayaLimbModel)
-from smks_core.pymonk.assets.maya.limbs.models.tools import get_limb_models
-from smks_core.pymonk.assets.maya.maya_asset import MayaAsset
+from smks_core.pymonk.maya.maya_limb_model_tools import get_limb_models
+from smks_core.pymonk.assets.asset import Asset
 from smks_core.pymonk.assets.tools import get_maya_asset_from_root_limb_model
 from smks_core.pymonk.controllers.pymonk_pipe_controller import (
     PymonkPipeController)
@@ -20,7 +20,6 @@ from smks_core.pymonk.controllers.pymonk_maya_controller import (
     PymonkMayaController)
 from smks_core.pymonk.exceptions import (MultipleRootsError,
                                          UndeclaredPipeControllerError)
-from smks_core.python.lists import print_list
 
 
 class _PymonkSubControllersManager(object):
@@ -93,7 +92,7 @@ class _PymonkSubControllersManager(object):
         return self._root_limb_models
 
     @property
-    def assets(self) -> List[MayaAsset]:
+    def assets(self) -> List[Asset]:
         """
         Return all the scenes assets, based on existing LimbModels of type
         root.
@@ -144,7 +143,7 @@ class _PymonkSubControllersManager(object):
         return self.asset.name
 
     @property
-    def asset(self) -> Optional[MayaAsset]:
+    def asset(self) -> Optional[Asset]:
         """
         Returns:
             Single MayaAsset instance in the scene if any, or None.

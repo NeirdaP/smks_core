@@ -1,19 +1,19 @@
 # Import necessary modules
-from smks_core.pymonk.assets.maya.limbs.settings.tools import get_limb_settings
+from smks_core.pymonk.limbs.settings.tools import get_limb_settings
 from .._maya_fixtures import maya_scene
 from ._fixtures import asset, root_limb_model, root_limb
 
 
 def test_asset(maya_scene, asset):
     # asset = _get_test_asset()
-    from smks_core.pymonk.assets.maya.maya_asset import MayaAsset
-    assert isinstance(asset, MayaAsset), (
+    from smks_core.pymonk.assets.asset import Asset
+    assert isinstance(asset, Asset), (
         f'Expected an asset of type MayaAsset, got: {asset} of type: '
         f'{type(asset)}.')
 
 
 def test_asset_model(maya_scene, asset):
-    from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import MayaLimbModel
+    from smks_core.pymonk.maya.maya_limb_model import MayaLimbModel
     # asset = _get_test_asset()
     model = asset.model
     assert isinstance(model, MayaLimbModel), (
@@ -28,7 +28,7 @@ def test_root_limb_model_name(maya_scene, root_limb_model):
 
 
 def test_root_limb_model_type(maya_scene, root_limb):
-    from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import MayaLimbModel
+    from smks_core.pymonk.maya.maya_limb_model import MayaLimbModel
     model = root_limb.model
     assert isinstance(model, MayaLimbModel), f'Expected a root_limb with a ' \
                                              f'model of type MayaLimbModel, ' \
@@ -37,7 +37,7 @@ def test_root_limb_model_type(maya_scene, root_limb):
 
 
 def test_asset_root_property(maya_scene, asset):
-    from smks_core.pymonk.assets.maya.limbs.extended_maya_limb import (
+    from smks_core.pymonk.maya.extended_maya_limb import (
         ExtendedMayaLimb)
     root = asset.root
     assert isinstance(root, ExtendedMayaLimb), (

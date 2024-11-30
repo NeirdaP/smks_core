@@ -16,7 +16,7 @@ from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.naming_conventions.naming_convention import (
     NamingConvention)
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
-from smks_core.maya.nodes.attributes.get import get_item_attrs
+from smks_core.maya.nodes.attributes.old_get import get_item_attrs
 from smks_core.maya.nodes.attributes.lock import (ensure_attribute_is_unlocked,
                                                   restore_attribute_lock_state)
 

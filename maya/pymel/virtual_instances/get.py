@@ -1,4 +1,4 @@
-from typing import Type
+from typing import Type, Union
 
 from maya import cmds
 from pymel import core as pm
@@ -7,7 +7,8 @@ from pymel.core.general import MayaNodeError
 
 from smks_core.logging import LOGGER
 from smks_core.maya.pymel.constants import STR_TO_PYMEL_TYPE_DICT
-from smks_core.maya.pymel.virtual_instances.custom import CustomPymelTransform
+from smks_core.maya.pymel.virtual_instances.custom import (
+    CustomPymelTransform, CustomPymelJoint)
 from smks_core.python.time import measure_elapsed_time
 
 
@@ -15,8 +16,10 @@ def get_pm_types(types_constant):
     return tuple([STR_TO_PYMEL_TYPE_DICT.get(_) for _ in types_constant])
 
 
-def get_virtual_instance_from_name(name: str,
-                                   class_type: CustomPymelTransform) -> PyNode:
+def get_virtual_instance_from_name(
+        name: str,
+        class_type: Union[Type[CustomPymelTransform],
+        Type[CustomPymelJoint]]) -> PyNode:
     """
     Return a Pymel instance of given class_type
     Important: Only registered virtualClasses can be managed,

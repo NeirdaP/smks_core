@@ -8,11 +8,11 @@ from smks_core.maya.display import get_rgb_code_from_index
 from smks_core.maya.controllers.rigging_controller import MayaRiggingController
 from smks_core.maya.nodes.shapes.enums import MayaShape
 
-from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import (
+from smks_core.pymonk.maya.maya_limb_model import (
     MayaLimbModel)
-from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+from smks_core.pymonk.maya.attribute_registry import (
     AttributeRegistry as Ar)
-from smks_core.pymonk.assets.maya.limbs.settings.tools import get_limb_settings
+from smks_core.pymonk.limbs.settings.tools import get_limb_settings
 
 
 class PymonkMayaController(MayaRiggingController):

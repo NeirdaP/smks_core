@@ -1,4 +1,4 @@
-from smks_core.pymonk.assets.maya.maya_asset import MayaAsset
+from smks_core.pymonk.assets.asset import Asset
 from smks_core.pymonk.controllers.pymonk_controller import PymonkBaseController
 
 
@@ -8,7 +8,7 @@ class PycoeurAssetController(PymonkBaseController):
     """
     def __init__(self, asset):
         super().__init__()
-        assert isinstance(asset, MayaAsset), f'Expected an asset, got {asset}.'
+        assert isinstance(asset, Asset), f'Expected an asset, got {asset}.'
         self._asset = asset
 
     @property
