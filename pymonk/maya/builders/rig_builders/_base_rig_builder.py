@@ -96,19 +96,19 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         _switch_anim = self._switch_anim
         if _switch_anim:
             return _switch_anim
-        return self.get_element(Ar.SWITCH_ANIM)
+        return self.limb.elements.get_single(Ar.SWITCH_ANIM)
 
     @property
     def limb_geometries(self):
-        return self.get_elements(Ar.LIMB_GEOMETRIES)
+        return self.limb.elements.get_list(Ar.LIMB_GEOMETRIES)
 
     @property
     def bend_anim_nulls(self):
-        return self.get_elements(Ar.BEND_ANIM_NULLS)
+        return self.limb.elements.get_list(Ar.BEND_ANIM_NULLS)
 
     @property
     def bend_extreme_anim_nulls(self):
-        return self.get_elements(Ar.BEND_EXTREME_ANIM_NULLS)
+        return self.limb.elements.get_list(Ar.BEND_EXTREME_ANIM_NULLS)
 
     @property
     def leader_anim_nulls(self):
@@ -127,7 +127,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
     @property
     def ik_color(self):
         # return PymonkEnum.SIDE_TO_COLOR_IK.get(self.side)
-        return MAYA_RGB_COLORS[AnimTypes.IK][self.side]
+        return MAYA_RGB_COLORS[AnimTypes.IK][self.limb.attribute.side]
 
     @property
     def switch_color(self):

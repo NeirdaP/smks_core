@@ -1,6 +1,5 @@
-from typing import TypeVar, Type
-
 import pymel.core as pm
+from maya import cmds
 from pymel.core import PyNode, Attribute
 
 from smks_core.maya.nodes.attributes.add import add_attr
@@ -16,11 +15,7 @@ from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
                                          LimbModelMultiAttributeError)
 
 
-# Define a type variable that is bound to MayaLimbProperties or any subclass
-MAYA_LIMB = TypeVar('MAYA_LIMB', bound='_MayaLimbConnectionManager')
-
-
-class _MayaLimbConnectionManager(BaseLimbExtension):
+class MayaLimbConnectionManager(BaseLimbExtension):
     """
     Class that controls a Maya PymelLimb (considered a models)
     """
@@ -33,7 +28,6 @@ class _MayaLimbConnectionManager(BaseLimbExtension):
                                     AttributeRegistry.IK_ANIMS,
                                     AttributeRegistry.MICRO_ANIMS,
                                     AttributeRegistry.LEADER_ANIMS}
-        self._LIMB_TYPE: Type[MAYA_LIMB] = self.__class__
 
     @property
     def _valid_attributes(self):
@@ -53,6 +47,12 @@ class _MayaLimbConnectionManager(BaseLimbExtension):
             if multi:
                 index = 0
         return pymel_attr, index
+
+    def connect(self, source_attribute_name: str, destination_attribute_name:
+    str):
+        source_attribute = f'{self.limb.model}.{source_attribute_name}'
+        destination_attribute = f'{self.limb.model}.{destination_attribute_name}'
+        cmds.connectAttr(source_attribute, destination_attribute)
 
     @unlock_model
     def connect_attr(self, source_attr, destination_attr, force=False,
@@ -216,8 +216,9 @@ class _MayaLimbConnectionManager(BaseLimbExtension):
         else:
             self.connect_attr(pymel_attr, element_plug_attribute)
 
-    def connect_single_element(self, element, attribute_model,
-                               element_plug_attribute_name=AttributeRegistry.LIMB_PART_LABEL):
+    def connect_single_element(
+            self, element, attribute_model,
+            element_plug_attribute_name=AttributeRegistry.LIMB_PART_LABEL):
         self._connect_element(element, attribute_model,
                               element_plug_attribute_name, multi=False)
 

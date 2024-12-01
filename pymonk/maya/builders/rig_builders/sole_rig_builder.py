@@ -140,7 +140,7 @@ class SoleRigBuilder(IkRigBuilder):
 
     @property
     def ik_handle_null(self):
-        return self.get_element(Ae.IK_HANDLE_NULL)
+        return self.limb.element.get_single(Ae.IK_HANDLE_NULL)
 
     def get_parent_ik_handles(self, recursive: bool=True) -> list:
         """
@@ -235,9 +235,8 @@ class SoleRigBuilder(IkRigBuilder):
         :return: ik_base_anim connected to the first foot parent limbs.
         :rtype: pm.nt.Transform
         """
-        ind = Indent(0)
         foot_parent_limb = self.foot_parent_limb
-        ik_base_anim = foot_parent_limb.get_element(Ae.IK_BASE_ANIM)
+        ik_base_anim = foot_parent_limb.element.get(Ae.IK_BASE_ANIM)
         return ik_base_anim
 
     def _get_foot_ik_offset_anim(self):
@@ -248,7 +247,7 @@ class SoleRigBuilder(IkRigBuilder):
         :rtype: pm.nt.Transform
         """
         foot_parent_limb = self.foot_parent_limb
-        ik_offset_anim = foot_parent_limb.get_element(Ae.IK_OFFSET_ANIM)
+        ik_offset_anim = foot_parent_limb.element.get(Ae.IK_OFFSET_ANIM)
         return ik_offset_anim
 
     def get_ik_offset_null(self, recursive=True) -> Transform:

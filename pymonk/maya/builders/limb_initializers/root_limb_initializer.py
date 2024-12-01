@@ -1,15 +1,17 @@
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry as Ae)
-from smks_core.pymonk.limbs.settings.limb_exceptions import (
-    AssetNameError, LimbTypeError)
-from smks_core.pymonk.maya.builders.limb_initializers._abstract_limb_initializer import _AbstractLimbInitializer
+from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.limbs.settings.limb_exceptions import (AssetNameError,
+                                                             LimbTypeError)
+from smks_core.pymonk.maya.builders.limb_initializers.limb_initializer import (
+    LimbInitializer)
+from smks_core.pymonk.maya.maya_root_limb import MayaRootLimb
 
 
-class RootLimbInitializer(_AbstractLimbInitializer):
-    def __init__(self, model, limb_settings):
-        super().__init__(model, limb_settings)
+class RootLimbInitializer(LimbInitializer):
+    def __init__(self, root_limb: MayaRootLimb, limb_settings):
+        super().__init__(root_limb, limb_settings)
         asset_name = limb_settings.asset_name
-        self.set_asset_name(asset_name)
+        # self.set_asset_name(asset_name)
+        root_limb.asset_name = asset_name
 
     def set_asset_name(self, asset_name):
         if not asset_name:
@@ -18,5 +20,5 @@ class RootLimbInitializer(_AbstractLimbInitializer):
         if not self.is_root:
             raise LimbTypeError(f'Expected a Root limb, got: {self} (type:'
                               f'{self.type}).')
-        self.add_attribute(Ae.ASSET_NAME)
-        self.set_attribute(Ae.ASSET_NAME, asset_name)
+        self.add_attribute(AttributeRegistry.ASSET_NAME)
+        self.set_attribute(AttributeRegistry.ASSET_NAME, asset_name)

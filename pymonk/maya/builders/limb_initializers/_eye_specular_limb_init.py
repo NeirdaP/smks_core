@@ -1,14 +1,14 @@
 from smks_core.maya.nodes.attributes.attribute_types import (SeparatorAttr,
                                                              DoubleAttr)
-from smks_core.pymonk.maya.builders.limb_initializers._abstract_limb_initializer import \
-    _AbstractLimbInitializer
+from smks_core.pymonk.maya.builders.limb_initializers.limb_initializer import (
+    LimbInitializer)
 
 
-class EyeSpecularLimbInit(_AbstractLimbInitializer):
+class EyeSpecularLimbInit(LimbInitializer):
     _name = 'specular'
 
-    def __init__(self, model, limb_settings):
-        super().__init__(model, limb_settings)
+    def __init__(self, limb, limb_settings):
+        super().__init__(limb, limb_settings)
         self.default_specular_radius = limb_settings.default_specular_radius
         self.default_specular_depth_ratio = (
             limb_settings.default_specular_depth_ratio)

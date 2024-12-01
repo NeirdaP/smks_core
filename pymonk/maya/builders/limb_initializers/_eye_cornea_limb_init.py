@@ -1,10 +1,8 @@
-from smks_core.pymonk.maya.builders.limb_initializers._abstract_limb_initializer import \
-    _AbstractLimbInitializer
+from smks_core.pymonk.maya.builders.limb_initializers.limb_initializer import (
+    LimbInitializer)
 
 
-class EyeCorneaLimbInit(_AbstractLimbInitializer):
-    def __init__(self, model, limb_settings):
-        super().__init__(model, limb_settings)
+class EyeCorneaLimbInit(LimbInitializer):
 
     def create_control_attributes(self):
         pass

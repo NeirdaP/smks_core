@@ -8,6 +8,7 @@ from smks_core.logging import LOGGER
 
 from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
+from smks_core.maya.nodes.attributes.set.cmds import set_attribute_value
 
 from smks_core.maya.nodes.xforms.joints.joints import get_joint_type_index
 from smks_core.maya.pymel.virtual_instances.custom import CustomPymelJoint
@@ -118,11 +119,6 @@ class MayaLimbModel(CustomPymelJoint):
             kwargs['dv'] = dv
         return add_attr(self, attr_type, str(attribute_model), **kwargs)
 
-    @unlock
-    def set_color(self, color):
-        self.color.set(lock=False)
-        self.color.set(color, lock=True)
-
     def get_side_name(self) -> str:
         """
         Returns:
@@ -157,7 +153,7 @@ class MayaLimbModel(CustomPymelJoint):
 
     # @property
     # def ik_handle_null(self):
-    #     return self.get_element(Ae.IK_HANDLE_NULL)
+    #     return self.limb.elements.get_single(Ae.IK_HANDLE_NULL)
 
 
 virtualClasses.register(MayaLimbModel, nameRequired=False)

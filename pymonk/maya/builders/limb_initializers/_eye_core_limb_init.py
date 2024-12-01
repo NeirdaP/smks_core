@@ -1,18 +1,15 @@
-import pymel.core as pm
-
 from smks_core.maya.nodes.attributes.attribute_types import SeparatorAttr
-from smks_core.pymonk.maya.builders.limb_initializers._abstract_limb_initializer import _AbstractLimbInitializer
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry as Ar)
+from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.builders.limb_initializers.limb_initializer import (
+    LimbInitializer)
 
 
-class EyeCoreLimbInit(_AbstractLimbInitializer):
-    def __init__(self, model, limb_settings):
-        super().__init__(model, limb_settings)
+class EyeCoreLimbInit(LimbInitializer):
 
-    @property
-    def eye_radius(self):
-        return self.get_attribute_value(Ar.EYE_RADIUS)
+    # @property
+    # def eye_radius(self):
+    #  DEPRECATED - use limb.attribute.get_value instead
+    #     return self.limb.attribute.get_value(Ar.EYE_RADIUS)
 
     def _check_eye_radius_attr(self, eye_radius_attr):
         """
@@ -20,19 +17,21 @@ class EyeCoreLimbInit(_AbstractLimbInitializer):
         :param eye_radius_attr:
         :return:
         """
-        if eye_radius_attr != self.eye_radius_attr:
+        _eye_radius_attr = self.limb.attribute.get(
+                AttributeRegistry.EYE_RADIUS)
+        if eye_radius_attr != _eye_radius_attr:
             raise AttributeError(
                 f'Expected {eye_radius_attr} as self.pymel_limbs.eye_radius, '
-                f'got {self.eye_radius}')
+                f'got {self.limb.attribute.eye_radius}')
 
     def create_control_attributes(self):
         """
                 Create eye radius and locator size control attributes on eye_loc
                 """
-        self.add_attribute(SeparatorAttr('eye_controls'))
-        eye_radius_model_attribute = Ar.EYE_RADIUS
-        eye_radius_model_attribute.dv = self.radius
-        eye_radius_attr = self.add_attribute(eye_radius_model_attribute)
+        self.limb.attribute.add(SeparatorAttr('eye_controls'))
+        eye_radius_model_attribute = AttributeRegistry.EYE_RADIUS
+        eye_radius_model_attribute.dv = self.limb.attribute.radius
+        eye_radius_attr = self.limb.attribute.add(eye_radius_model_attribute)
         self._check_eye_radius_attr(eye_radius_attr)
-        pm.connectAttr(self.radius_attr, self.eye_radius_attr)
-        self.add_attribute(Ar.LOC_SIZE)
+        self.limb.connections.connect('radius', AttributeRegistry.EYE_RADIUS)
+        self.limb.attribute.add(AttributeRegistry.LOC_SIZE)

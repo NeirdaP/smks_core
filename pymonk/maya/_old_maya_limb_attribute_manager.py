@@ -44,10 +44,6 @@ class _MayaLimbAttributeManager(BaseLimbExtension):
     def set_radius(self, radius: float):
         self.limb.set_attribute('radius', radius)
 
-    def set_graph_position(self, graph_position):
-        self.limb.set_attribute(AttributeRegistry.GRAPH_POSITION,
-                                graph_position)
-
     @staticmethod
     def get_serialized_builder_names(conditional_builder_tuples):
         serialized_builder_names = json.dumps(conditional_builder_tuples)

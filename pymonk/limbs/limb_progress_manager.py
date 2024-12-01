@@ -1,7 +1,8 @@
 from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
+from smks_core.pymonk.limbs.limb import Limb
 
 
-class MayaLimbProgressManager(BaseLimbExtension):
+class LimbProgressManager(BaseLimbExtension):
     """
     A manager class for handling progress updates in Maya limb operations.
 
@@ -29,7 +30,7 @@ class MayaLimbProgressManager(BaseLimbExtension):
             Run every declared handler method (without any argument passed).
             This is used to notify progress of a given task.
     """
-    def __init__(self, limb):
+    def __init__(self, limb: Limb):
         super().__init__(limb)
         self.handlers = set()
 
@@ -41,7 +42,7 @@ class MayaLimbProgressManager(BaseLimbExtension):
             handler: The handler to be added to the list.
         """
         self.handlers.add(handler)
-        for child in self.limb.children:
+        for child in self.limb.hierarchy.children:
             child.add_handler(handler)
 
     def remove_handler(self, handler):

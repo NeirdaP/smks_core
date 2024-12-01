@@ -23,20 +23,25 @@ from smks_core.maya.naming_conventions.enums import RiggingNodeType
 
 from smks_core.maya.nodes.xforms.pymel import (get_world_matrix,
                                                set_world_matrix)
+from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
 from smks_core.pymonk.limbs.settings.tools import get_limb_settings
+from smks_core.pymonk.maya.maya_limb import MayaLimb
 
 from smks_core.pymonk.maya.maya_limb_model import MayaLimbModel
 from smks_core.pymonk.maya.maya_limb_model_tools import (
     get_limb_models, update_all_limb_models_with_build_type_attribute)
+from smks_core.pymonk.maya.maya_limb_tools import filter_limbs
+from smks_core.pymonk.maya.maya_root_limb import MayaRootLimb
 from smks_core.pymonk.maya.tools import get_maya_limb_model_from_name
 from smks_core.python.dicts import print_dict
+from smks_core.python.math_tools import get_symmetric_value, get_signed_value
 from smks_core.python.object_types import check_type
 
 from smks_core.python.time import measure_elapsed_time
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
-from smks_core.pymonk.exceptions import (NotDeletedError, NoMirrorLimbError,
+from smks_core.pymonk.exceptions import (NoMirrorLimbError,
                                          ExistingRootError, FollowerError,
                                          FollowerCycleError, NoGuidesError,
                                          BaseGuideError, GlobalIndexError)
@@ -55,7 +60,7 @@ class MayaLimbModelManager(object):
 
 
     @classmethod
-    def sort_limbs(cls, limbs: List) -> list:
+    def sort_limbs(cls, limbs: List[MayaLimb]) -> list:
         """
         Sorts a list of Maya transforms by their hierarchy depth.
         Transforms with fewer ancestors (higher up in the hierarchy) appear
@@ -69,7 +74,7 @@ class MayaLimbModelManager(object):
         transform_depth_pairs = []
         for limb in limbs:
             depth = get_hierarchy_depth(f'{limb.model}')
-            global_index = limb.global_index
+            global_index = limb.attribute.global_index
             transform_depth_pairs.append((limb, depth, global_index))
 
         # Sort based on the depth (the second element of the tuple)
@@ -80,9 +85,8 @@ class MayaLimbModelManager(object):
         # order
         return [transform for transform, depth, index in sorted_transforms]
 
-    def __init__(self, asset):
+    def __init__(self):
         super().__init__()
-        self._asset = asset
 
     def get_limb_model_from_limb_settings(
             self, limb_settings: LimbSettings=None, build_type: str=None,
@@ -129,32 +133,8 @@ class MayaLimbModelManager(object):
                     naming_convention_name=naming_convention_name)
         if parent:
             self.set_parent(parent)
-            self.set_model_position(position=position)
+            self.limb.attribute.set_model_position(position=position)
         return model
-
-    def __repr__(self):
-        return f'{self.__class__.__name__}({self.model})'
-
-    @property
-    def model(self):
-        return self._model
-
-    @model.setter
-    def model(self, model: MayaLimbModel):
-        self._model = model
-        self._init_from_model()
-
-    @property
-    def namespace(self):
-        return self.model.namespace()
-
-    @property
-    def protected_groups(self):
-        return self.get_elements(AttributeRegistry.PROTECTED_ELEMENTS)
-
-    @property
-    def eye_radius_attr(self):
-        return self.get_attribute(AttributeRegistry.EYE_RADIUS)
 
     @classmethod
     def get_limb_models_of_build_type(
@@ -241,8 +221,7 @@ class MayaLimbModelManager(object):
     @classmethod
     def get_new_or_existing_limb_model(cls, limb_model_name) -> MayaLimbModel:
         check_type(limb_model_name, str, 'limb_model_name')
-        return get_virtual_instance_from_name(limb_model_name,
-                                              cls._LIMB_MODEL_TYPE)
+        return get_virtual_instance_from_name(limb_model_name, MayaLimbModel)
 
     def _make_sure_root_is_unique(self, is_root: bool,
                                   ignore_referenced: bool=False):
@@ -316,12 +295,16 @@ class MayaLimbModelManager(object):
             # limb_settings.initialize(limb_model)
 
             initializer = ls.get_initializer()
-            initializer(limb_model, ls)
+            limb = MayaLimb(limb_model)
+            if limb.is_root:
+                limb = MayaRootLimb(limb_model)
+            initializer(limb, ls)
             self.rename_existing_limb_models_of_same_type(limb_label, side)
         return limb_model
 
-    def rename_existing_limb_models_of_same_type(self, limb_type, side,
-                                                 adding=False) -> list:
+    def rename_existing_limb_models_of_same_type(self, limb_type: str,
+                                                 side: str,
+                                                 adding: bool=False) -> list:
         """
         Rename previously existing limb_models of the same type and side to
         avoid, based on their global_index to avoid situations like:
@@ -329,22 +312,21 @@ class MayaLimbModelManager(object):
             - [l_arm_limb, l_arm2_limb, l_arm3_limb, etc...]
             or
             - left_arm_limbs = [l_arm1_limb, l_arm4_limb, l_arm_5_limb, etc...]
-        :param limb_type: limbs type name
-        :type limb_type: str
-        :param side: side name
-        :type side: str
-        :param adding: True to force increment even when only one of his type
-        exists. Necessary when adding a second limb_models of particular type
-        for the first time.
-        :type adding: bool
-        :return: a list of tuples (before and after renamed limb models)
-        :rtype: list
+        Args:
+            limb_type: limbs type name
+            side: side name
+            adding: True to force increment even when only one of his type
+            exists. Necessary when adding a second limb_models of particular
+            type for the first time.
+
+        Returns:
+            a list of tuples (before and after renamed limb models)
         """
         renamed_limb_models = []
         for ordered_side in get_ordered_sides(side):
-            limbs_of_type = self.filter_limbs(limb_label=limb_type,
-                                              build_type=limb_type,
-                                              side=ordered_side)
+            limbs_of_type = filter_limbs(limb_label=limb_type,
+                                         build_type=limb_type,
+                                         side=ordered_side)
             if limbs_of_type:
                 sorted_limbs_of_type = self.sort_limbs(limbs_of_type)
                 for i, limb in enumerate(sorted_limbs_of_type):
@@ -356,20 +338,6 @@ class MayaLimbModelManager(object):
                     if result:
                         renamed_limb_models.append(result)
         return renamed_limb_models
-
-    def get_default_local_position(self):
-        """
-        Get default models local position calculated from
-        limb settings offset + parent_length * parent_direction
-        :return: 3D vector for default limbs position
-        :rtype: list
-        """
-        parent = self.parent
-        offset = self.limb_settings.offset
-        parent_len = parent.length if parent else 0
-        parent_direction = parent.direction if parent else [0, 0, 0]
-        # get new child_pymel_limb position
-        return [o + parent_len * pd for o, pd in zip(offset, parent_direction)]
 
     def create_limb_model(self, limb_settings: LimbSettings) -> MayaLimbModel:
         """
@@ -399,50 +367,11 @@ class MayaLimbModelManager(object):
         # Get a new limb_models
         return self._get_limb_model(limb_label, limb_settings=ls)
 
-    def set_model_position(self, position=None):
-        default_position = self.get_default_local_position()
-        local_position = position if position else default_position
-        self.model.t.set(*local_position)
-
-    @unlock_model
-    def update_model_name(self):
-        """
-        Compute name based on increment attribute's value and sets self's
-        name if any different.
-        :return: New name if renamed, else None
-        :rtype: str, None
-        """
-        new_name = self.naming_convention.get_name(
-            core_name=self.unique_label, item_type=self._RIG_NODE_TYPE,
-            side=self.side, extra_part='')
-        old_name = self.model.nodeName()
-        if old_name != new_name:
-            result = self.model.rename(new_name)
-            return old_name, result
-        return None
-
     @unlock_model
     def set_parent(self, parent):
         check_type(self.model, MayaLimbModel, 'self.model')
         return self.model.setParent(parent.model)
 
-
-
-    def delete_model(self):
-        """
-        Unlock, then delete given pymel limbs.
-        """
-        model = self.model
-        LOGGER.info(f'Deleting limb models: {model}')
-        pm.select(clear=True)
-        pm.lockNode(model, lock=False)
-        pm.delete(model)
-        if pm.objExists(model):
-            pm.lockNode(model, lock=True)
-            for relative in pm.listRelatives(model, c=True):
-                LOGGER.warning(f'{relative}')
-            raise NotDeletedError(f' Cannot delete \'{model}\' as it has '
-                                  'locked or read-only children.')
 
     @property
     def is_sided(self):
@@ -463,58 +392,6 @@ class MayaLimbModelManager(object):
         config_dict[AttributeRegistry.RADIUS] = self.radius
         return config_dict
 
-    def matches_type(self, limb_type) -> bool:
-        return self.type == limb_type.lower()
-
-
-    def matches_label(self, label) -> bool:
-        return self.limb_label == label.lower()
-
-    def matches_side(self, side) -> bool:
-        return side is None or self.side == side
-
-    def matches_increment(self, increment) -> bool:
-        return increment is None or self.increment == increment
-
-    def matches_namespace(self, namespace) -> bool:
-        result = namespace is None or self.namespace == namespace
-        return result
-
-    @measure_elapsed_time
-    def filter_limbs(self,
-                     limb_label: str,
-                     build_type: str,  # TODO - ADD build_type recognition
-                     side: str=None,
-                     increment: int=None,
-                     namespace: str=None) -> List:
-        """
-
-        Args:
-            limb_label: limb label
-            build_type: build type
-            side: limbs side name
-            increment: limbs increment (when more than one of the same type)
-            namespace: limbs namespace
-
-        Returns:
-            A list of MayaLimb instances with the given limb_type
-        """
-        LOGGER.info('Filtering limbs...')
-        LOGGER.info(f'limb_label: {limb_label}')
-        LOGGER.info(f'build_type: {build_type}')
-        LOGGER.info(f'side: {side}')
-        LOGGER.info(f'increment: {increment}')
-        LOGGER.info(f'namespace: {namespace}')
-        limbs_of_type = []
-        all_limbs = map(self._LIMB_TYPE, get_limb_models())
-        for limb in all_limbs:
-            if all([limb.matches_label(limb_label),
-                    limb.matches_side(side),
-                    limb.matches_increment(increment),
-                    limb.matches_namespace(namespace)]):
-                limbs_of_type.append(limb)
-        return limbs_of_type
-
     def get_mirror_limb(self, ignore_increment: bool=False):
         """
         Return a limb with the same type and increment as self, but the
@@ -529,10 +406,11 @@ class MayaLimbModelManager(object):
             IndexError: if more than 1 mirror LimbModel has been found.
         """
         LOGGER.info(f'Getting mirror_limb from: {self}...')
-        kwargs = {'limb_label': self.limb_label,
-                  'build_type': self.build_type,
-                  'side': get_mirror_side_name(self.side),
-                  'increment': None if ignore_increment else self.increment,
+        kwargs = {'limb_label': self.limb.attribute.limb_label,
+                  'build_type': self.limb.attribute.build_type,
+                  'side': get_mirror_side_name(self.limb.attribute.side),
+                  'increment': None if ignore_increment else
+                  self.limb.attribute.increment,
                   'namespace': self.namespace}
         print_dict(kwargs, 'kwargs')
         mirror_limbs = self.filter_limbs(**kwargs)
@@ -564,25 +442,6 @@ class MayaLimbModelManager(object):
         else:
             return self
 
-    @staticmethod
-    def get_symmetric_value(source_value, mirror_vector=(-1, 1, 1)):
-        """
-        Return the given source value multiplied by mirror vector
-        :param source_value:
-        :param mirror_vector:
-        :return: list
-        """
-        return [a * b for a, b in zip(source_value, mirror_vector)]
-
-    @staticmethod
-    def get_signed_value(source_value):
-        """
-        Return the given value multiplied by -1
-        :param source_value:
-        :return: list
-        """
-        return [-1 * a for a in source_value]
-
     def symmetries(self, mirror_limb, mirror_vector=(-1, 1, 1)):
         """
         Set self SYMMETRIC_ATTRIBUTES values the same as given pymel_limbs, but
@@ -594,9 +453,9 @@ class MayaLimbModelManager(object):
         :type mirror_vector: tuple, list
         """
         for attr_list, method, kwargs in [
-            (AttributeRegistry.SYMMETRIC_ATTRIBUTES, self.get_symmetric_value,
+            (AttributeRegistry.SYMMETRIC_ATTRIBUTES, get_symmetric_value,
              {'mirror_vector': mirror_vector}),
-            (AttributeRegistry.SIGNED_ATTRIBUTES, self.get_signed_value, {})]:
+            (AttributeRegistry.SIGNED_ATTRIBUTES, get_signed_value, {})]:
             for attr in attr_list:
                 source_value = mirror_limb.get_attribute_value(attr)
                 kwargs['source_value'] = source_value
@@ -620,7 +479,7 @@ class MayaLimbModelManager(object):
             FollowerError: if self is already a follower or follower, or if
             follower is already a follower of self
         """
-        if follower.model in self.follower_models:
+        if follower.model in self.limb.elements.follower_models:
             raise FollowerError(f'Limb {follower} is already a follower of '
                                 f'{self}.')
         elif self.model in follower.follower_models:
@@ -772,27 +631,6 @@ class MayaLimbModelManager(object):
             self.connect_multi_element(geo, AttributeRegistry.LIMB_GEOMETRIES)
 
     def remove_limb_geometries(self):
-        geometries = self.get_elements(AttributeRegistry.LIMB_GEOMETRIES)
+        geometries = self.limb.element.get_list(
+                AttributeRegistry.LIMB_GEOMETRIES)
         self.delete_attr(AttributeRegistry.LIMB_GEOMETRIES)
-
-    def get_dict(self, config: bool=True) -> dict:
-        """
-        This method generates a hierarchical structure dictionary that
-        represents the limb and its children. The structure includes a
-        dictionary for the limb and its child limbs, forming a tree-like
-        representation.
-
-        Args:
-            config (optional): Indicates whether to include limb
-            configuration data in the structure dictionary (default is True).
-
-        Returns:
-            dict: A hierarchical structure dictionary with limb and its
-            children.
-        """
-        limb_dict = {
-            self._CHILDREN_KEY:[child.get_dict(config=config)
-                                for child in self.children]}
-        if config:
-            limb_dict.update(self.config)
-        return {self.type: limb_dict}

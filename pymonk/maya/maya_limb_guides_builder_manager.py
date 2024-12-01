@@ -11,22 +11,21 @@ from smks_core.maya.nodes.attributes.attribute_types import StringAttr
 
 from smks_core.maya.nodes.xforms.pymel import (get_local_normalized_vector,
                                                get_distance_between_items)
-from smks_core.pymonk.maya._maya_limb_abstract_builder_manager import (
-    _MayaLimbAbstractBuilderManager)
+from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
 
 from smks_core.pymonk.maya.maya_limb_model import MayaLimbModel
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
 
 from smks_core.pymonk.exceptions import (NoGuidesError, BaseGuideError,
                                          TipGuideError, UpGuideError,
-                                         MissingLimbModelAttributeError, )
+                                         MissingLimbModelAttributeError)
 from smks_core.pymonk.maya.limb_model_decorators import unlock_model
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.python.serialization import deserialize_list
 
 
-class MayaLimbGuidesBuilderManager(_MayaLimbAbstractBuilderManager):
+class MayaLimbGuidesBuilderManager(BaseLimbExtension):
 
     def _get_active_builder(self, attr_name, builder_name) -> Optional[str]:
         if attr_name is True:
@@ -73,19 +72,8 @@ class MayaLimbGuidesBuilderManager(_MayaLimbAbstractBuilderManager):
                 builder_names.append(active_builder)
         return tuple(builder_names)
 
-    def __init__(self,
-                 model: MayaLimbModel=None,
-                 limb_type: str=None,
-                 limb_settings: LimbSettings=None,
-                 parent=None,
-                 position=None,
-                 naming_convention_name: str=DEFAULT_NAMING_CONVENTION_NAME):
-        super().__init__(model=model,
-                         limb_type=limb_type,
-                         limb_settings=limb_settings,
-                         parent=parent,
-                         position=position,
-                         naming_convention_name=naming_convention_name)
+    def __init__(self, limb):
+        super().__init__(limb)
 
     def set_build_type(self, new_build_type):
         self.build_type = new_build_type

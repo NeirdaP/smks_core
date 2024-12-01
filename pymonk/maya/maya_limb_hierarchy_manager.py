@@ -24,6 +24,23 @@ class MayaLimbHierarchyManager(BaseLimbExtension):
 
         self._LIMB_TYPE: Type[MAYA_LIMB] = self.__class__
 
+    @property
+    def parent(self) -> Optional[Limb]:
+        parent_model = self.get_parent_model()
+        if parent_model is None:
+            return
+        parent_limb = self.__class__(parent_model)
+        return parent_limb
+
+    @property
+    def children(self) -> Optional[List[Limb]]:
+        children = []
+        for child_limb_model_name in self.get_models_children():
+            child_limb_model = MayaLimbModel(child_limb_model_name)
+            child_limb = self.__class__(child_limb_model)
+            children.append(child_limb)
+        return children
+
     def _init_from_model(self):
         pass
 

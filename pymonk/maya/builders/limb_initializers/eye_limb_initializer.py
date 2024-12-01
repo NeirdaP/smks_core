@@ -1,25 +1,24 @@
 from smks_core.maya.nodes.create.dag import create_axes_locator_shape
 
-from smks_core.pymonk.maya.builders.limb_initializers._eye_core_limb_init import (
-    EyeCoreLimbInit)
-from smks_core.pymonk.maya.builders.limb_initializers._eye_cornea_limb_init import (
-    EyeCorneaLimbInit)
-from smks_core.pymonk.maya.builders.limb_initializers._eye_eyeball_limb_init import (
-    EyeEyeballLimbInit)
-from smks_core.pymonk.maya.builders.limb_initializers._eye_iris_limb_init import (
-    EyeIrisLimbInit)
-from smks_core.pymonk.maya.builders.limb_initializers._eye_pupil_limb_init import (
-    EyePupilLimbInit)
-from smks_core.pymonk.maya.builders.limb_initializers._eye_specular_limb_init import(
-    EyeSpecularLimbInit)
+from smks_core.pymonk.maya.builders.limb_initializers._eye_core_limb_init\
+    import EyeCoreLimbInit
+from smks_core.pymonk.maya.builders.limb_initializers._eye_cornea_limb_init\
+    import EyeCorneaLimbInit
+from smks_core.pymonk.maya.builders.limb_initializers._eye_eyeball_limb_init\
+    import EyeEyeballLimbInit
+from smks_core.pymonk.maya.builders.limb_initializers._eye_iris_limb_init\
+    import EyeIrisLimbInit
+from smks_core.pymonk.maya.builders.limb_initializers._eye_pupil_limb_init\
+    import EyePupilLimbInit
+from smks_core.pymonk.maya.builders.limb_initializers._eye_specular_limb_init\
+    import EyeSpecularLimbInit
 
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry)
-from smks_core.pymonk.maya.builders.limb_initializers._abstract_limb_initializer import _AbstractLimbInitializer
+from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.builders.limb_initializers.limb_initializer import (
+    LimbInitializer)
 
 
-
-class EyeLimbInitializer(_AbstractLimbInitializer):
+class EyeLimbInitializer(LimbInitializer):
     def _set_eye_shape(self):
         create_axes_locator_shape(self.model)
 
@@ -46,8 +45,8 @@ class EyeLimbInitializer(_AbstractLimbInitializer):
     #     """
     #     return [part for part in self.parts if self.build_filter.get(part)]
 
-    def __init__(self, model, limb_settings):
-        super().__init__(model, limb_settings)
+    def __init__(self, limb, limb_settings):
+        super().__init__(limb, limb_settings)
 
         self._set_eye_shape()
         self._set_definition(limb_settings.definition)

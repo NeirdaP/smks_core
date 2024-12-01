@@ -2,14 +2,12 @@ from typing import List
 
 
 from smks_core.logging import LOGGER
-
-from smks_core.pymonk.maya.maya_limb_guides_builder_manager import (
-    MayaLimbGuidesBuilderManager)
+from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
 
 
-class MayaLimbModBuilderManager(MayaLimbGuidesBuilderManager):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+class MayaLimbModBuilderManager(BaseLimbExtension):
+    def __init__(self, limb):
+        super().__init__(limb)
 
     @property
     def mod_builder_names(self):

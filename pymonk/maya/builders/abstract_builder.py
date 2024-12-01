@@ -51,6 +51,7 @@ from smks_core.pymonk.exceptions import (MultipleChildrenLimbsError,
                                          LimbModelMultiAttributeError, )
 from smks_core.pymonk.maya.limb_model_properties import (
     item_limb_property, item_root_limb_property)
+from smks_core.python.object_types import check_type
 
 
 class AbstractBuilder(object):
@@ -130,38 +131,39 @@ class AbstractBuilder(object):
 
     @property
     def auto_follow(self):
-        return self.get_attribute_value(AttributeRegistry.AUTO_FOLLOW)
+        return self.limb.attribute.get_value(AttributeRegistry.AUTO_FOLLOW)
 
     @property
     def aim_vector_attr(self):
-        return self.get_attribute(AttributeRegistry.AIM_VECTOR)
+        return self.limb.attribute.get_value(AttributeRegistry.AIM_VECTOR)
 
     @property
     def naming_args(self):
         naming_args = dict(self.name_args)
-        naming_args['naming_convention'] = self.naming_convention
+        naming_args['naming_convention'] = self.limb.elements.naming_convention
         return naming_args
 
     @property
     def base_guide_joint(self):
-        return self.get_element(AttributeRegistry.BASE_GUIDE_JOINT)
+        return self.limb.elements.get_single(AttributeRegistry.BASE_GUIDE_JOINT)
 
     @property
     def split_guide_joints(self):
-        return [guide_joint for guide_joint in self.guide_joints if
+        return [guide_joint for guide_joint in
+                self.limb.elements.guide_joints if
                 guide_joint not in (self.base_guide_joint,)]
 
     @property
     def fly_controller(self):
-        return self.root.fk_anims[2]
+        return self.limb.root.fk_anims[2]
 
     @property
     def last_root_controller(self):
-        return self.root.fk_anims[-1]
+        return self.limb.root.fk_anims[-1]
 
     @property
     def up_vector_name(self):
-        return get_axis_from_vector(self.up_vector)
+        return get_axis_from_vector(self.limb.elements.up_vector)
 
     @property
     def abs_up_vector_name(self):
@@ -256,15 +258,13 @@ class AbstractBuilder(object):
             if item_type not in ('arcLengthDimension', 'follicle'):
                 parent = None
             node = pm.createNode(item_type, n=node_name, parent=parent)
-        self.connect_multi_element(node, pymonk_type)
+        self.limb.elements.connect_multi(node, pymonk_type)
         return node
 
     def _initialize_joint_from_maya_limb_model(self, joint):
-        if not isinstance(joint, pm.nt.Joint):
-            raise TypeError(f'Expected an input joint of type {pm.nt.Joint}, '
-                            f'got {type(joint)}')
+        check_type(joint, Joint, 'joint')
         for attr_name in ('side', 'type', 'otherType'):
-            source_attr = self.get_attribute(attr_name)
+            source_attr = self.limb.attribute.get(attr_name)
             destination_attr = pm.PyNode(f'{joint}.{attr_name}')
             destination_attr.set(source_attr.get())
 
@@ -740,7 +740,7 @@ class AbstractBuilder(object):
                     parent=self.global_rig_root_grp)
 
     def _init_attributes(self):
-        self.add_attribute(AttributeRegistry.IK)
+        self.limb.attribute.add(AttributeRegistry.IK)
 
     def _init_global_guide_groups(self):
         """
@@ -891,18 +891,6 @@ class AbstractBuilder(object):
             self.reset_multi_attr(attribute_name)
         else:
             delete_attr(attr)
-
-    def connect_multi_element(self, element, attribute_model,
-                              element_plug_attribute_name=AttributeRegistry.LIMB_PART_TYPE):
-        if attribute_model != AttributeRegistry.PROTECTED_ELEMENTS:
-            if element_plug_attribute_name == AttributeRegistry.LIMB_PART_TYPE:
-                assert attribute_model in self._valid_attributes, (
-                    f'Connecting elements to the multi attribute: '
-                    f'{attribute_model} might compromise the limb\'s unbuild '
-                    f'function. Please add {attribute_model} to the '
-                    f'self._valid_attributes property first.')
-        self._connect_element(element, attribute_model,
-                              element_plug_attribute_name, multi=True)
 
     def delete(self):
         """

@@ -19,11 +19,11 @@ class AutoAimIkChainPostRigBuilder(IkRigBuilder):
 
     # @property
     # def ik_anim(self):
-    #     return self.get_element(Ae.IK_ANIM)
+    #     return self.limb.element.get(Ae.IK_ANIM)
 
     @property
     def ik_offset_anim(self):
-        return self.get_element(Ae.IK_OFFSET_ANIM)
+        return self.limb.element.get(Ae.IK_OFFSET_ANIM)
 
     @property
     def aim_ancestor_type(self):

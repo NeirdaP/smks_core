@@ -7,18 +7,15 @@ from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.attributes.attribute_types import StringAttr
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
-from smks_core.maya.nodes.tools import ensure_node_is_unlocked, restore_lock_state
+from smks_core.maya.nodes.tools import (ensure_node_is_unlocked,
+                                        restore_lock_state)
 from smks_core.maya.pymel.virtual_instances.get import list_virtual_instances
 from smks_core.maya.references.api import is_referenced
 from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 
-from smks_core.pymonk.maya.constants import (ID_ATTR,
-                                             ID_ATTR_TYPE,
-                                             ID_TYPE)
-from smks_core.pymonk.maya.maya_limb_model import (
-    MayaLimbModel)
-from smks_core.pymonk.limbs.tools import (
-    get_build_type_from_limb_label)
+from smks_core.pymonk.maya.constants import ID_ATTR, ID_ATTR_TYPE, ID_TYPE
+from smks_core.pymonk.maya.maya_limb_model import MayaLimbModel
+from smks_core.pymonk.limbs.tools import get_build_type_from_limb_label
 from smks_core.python.object_types import check_type
 
 

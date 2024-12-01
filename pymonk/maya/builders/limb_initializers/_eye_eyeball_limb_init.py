@@ -1,14 +1,14 @@
 from smks_core.maya.nodes.attributes.attribute_types import (SeparatorAttr,
                                                              DoubleAttr)
-from smks_core.pymonk.maya.builders.limb_initializers._abstract_limb_initializer import \
-    _AbstractLimbInitializer
+from smks_core.pymonk.maya.builders.limb_initializers.limb_initializer import (
+    LimbInitializer)
 
 
-class EyeEyeballLimbInit(_AbstractLimbInitializer):
+class EyeEyeballLimbInit(LimbInitializer):
     _name = 'eyeball'
 
-    def __init__(self, model, limb_settings):
-        super().__init__(model, limb_settings)
+    def __init__(self, limb, limb_settings):
+        super().__init__(limb, limb_settings)
         self.default_eyeball_ratio = limb_settings.default_eyeball_ratio
 
     def create_control_attributes(self):

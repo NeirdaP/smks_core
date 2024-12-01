@@ -1,35 +1,39 @@
-from typing import Optional, List, Dict, Any
+from typing import List, Dict, Any, Optional, Tuple
 
-from maya import cmds
 import pymel.core as pm
-from pymel.core import PyNode, Attribute
-from pymel.core.datatypes import Vector
 
 from smks_core.logging import LOGGER
+from smks_core.maya.naming_conventions.enums import RiggingNodeType
+from smks_core.maya.naming_conventions.naming_convention import \
+    NamingConvention
+from smks_core.maya.naming_conventions.tools import get_convention
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
-from smks_core.maya.nodes.attributes.get.pymel import (
-    get_pymel_attribute_instance)
 from smks_core.maya.nodes.attributes.set.cmds import set_attribute_value
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.pymonk.exceptions import (LimbModelMultiAttributeError,
-                                         MissingLimbModelAttributeError)
+from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
+                                         NotDeletedError)
+from smks_core.pymonk.maya.maya_limb_graph_representation_manager import (
+    MayaLimbGraphRepresentationManager)
 from smks_core.pymonk.maya.maya_limb_guides_builder_manager import (
     MayaLimbGuidesBuilderManager)
+from smks_core.pymonk.maya.maya_limb_attribute_manager import (
+    MayaLimbAttributeManager)
 from smks_core.pymonk.maya.maya_limb_hierarchy_manager import (
     MayaLimbHierarchyManager)
 from smks_core.pymonk.maya.maya_limb_mod_builder_manager import (
     MayaLimbModBuilderManager)
-from smks_core.pymonk.maya.maya_limb_progress_manager import (
-    MayaLimbProgressManager)
-from smks_core.pymonk.maya.maya_limb_properties import MayaLimbProperties
+from smks_core.pymonk.maya.maya_limb_post_rig_builder_manager import (
+    MayaLimbPostRigBuilderManager)
+from smks_core.pymonk.limbs.limb_progress_manager import LimbProgressManager
+from smks_core.pymonk.maya.maya_limb_elements_manager import (
+    MayaLimbElementsManager)
 from smks_core.pymonk.limbs.limb import Limb
 from smks_core.pymonk.maya.maya_limb_rig_builder_manager import (
     MayaLimbRigBuilderManager)
 from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 from smks_core.pymonk.maya.limb_model_decorators import unlock_model
 from smks_core.pymonk.maya.maya_limb_model import MayaLimbModel
-from smks_core.pymonk.maya.maya_limb_model_tools import (add_model_attribute,
-                                                         get_limb_model_children)
+from smks_core.pymonk.maya.maya_limb_model_tools import get_limb_model_children
 from smks_core.python.object_types import check_type
 
 
@@ -37,147 +41,117 @@ class MayaLimb(Limb):
     """
     Class that controls a Maya PymelLimb (considered a models)
     """
-
     def __init__(self, maya_limb_model: MayaLimbModel):
+        check_type(maya_limb_model, MayaLimbModel, 'maya_limb_model')
         super().__init__(maya_limb_model)
-        self._model = None
-        self._hierarchy = MayaLimbHierarchyManager(self)
-        self._elements = MayaLimbProperties(self)
-        self._progress = MayaLimbProgressManager(self)
-        self._guide = MayaLimbGuidesBuilderManager()
-        self._mod = MayaLimbModBuilderManager()
-        self._rig = MayaLimbRigBuilderManager()
-        self._post_rig = MayaLimbPostRigBuilderManager()
+
+    def __repr__(self):
+        return f'{self.__class__.__name__}({self.model})'
+
+    @property
+    def model(self):
+        return self._model
+
+    @model.setter
+    def model(self, model: MayaLimbModel):
+        self._model = model
+        self._init_from_model()
+
+    @property
+    def namespace(self):
+        return self.model.namespace()
+
+    @property
+    def attribute(self):
+        if self._attribute is None:
+            self._attribute = MayaLimbAttributeManager(self)
+        return self._attribute
 
     @property
     def hierarchy(self):
+        if self._hierarchy is None:
+            self._hierarchy = MayaLimbHierarchyManager(self)
         return self._hierarchy
 
     @property
     def elements(self):
+        if self._elements is None:
+            self._elements = MayaLimbElementsManager(self)
         return self._elements
 
     @property
-    def parent(self) -> Optional[Limb]:
-        parent_model = self.hierarchy.get_parent_model()
-        if parent_model is None:
-            return
-        parent_limb = self.__class__(parent_model)
-        return parent_limb
-
-    @property
-    def children(self) -> Optional[List[Limb]]:
-        children = []
-        for child_limb_model_name in self.get_models_children():
-            child_limb_model = MayaLimbModel(child_limb_model_name)
-            child_limb = self.__class__(child_limb_model)
-            children.append(child_limb)
-        return children
-
-    @property
-    def side(self) -> Optional[str]:
-        """
-        Returns:
-            Enum label associated with current side enum index (Left, Right,
-            Center, None).
-        """
-        side_attr = self.model.side
-        enum_dict = side_attr.getEnums()
-        current_index = side_attr.get()
-        side_name = enum_dict.get(current_index)
-        return side_name.lower() if side_name != 'None' else None
-
-    @property
-    def limb_label(self):
-        return self.model.otherType.get()
-
-    @property
-    def build_type(self):
-        return self.get_attribute_value(AttributeRegistry.BUILD_TYPE)
-
-    @build_type.setter
-    def build_type(self, new_build_type: str):
-        LOGGER.info(f'Setting {self}\'s new_build_type: {new_build_type} ...')
-        if not isinstance(new_build_type, str):
-            raise ValueError('Expected a new_build_type of type str, got: '
-                             f'{new_build_type} of type: '
-                             f'{type(new_build_type)}.')
-        self.set_attribute(AttributeRegistry.BUILD_TYPE, new_build_type)
-
-    @property
-    def increment(self) -> int:
-        return self.get_attribute_value(AttributeRegistry.INCREMENT)
-
-    @increment.setter
-    def increment(self, value):
-        # self.model.set_locked_attribute(Ae.INCREMENT, value)
-        self.set_attribute(AttributeRegistry.INCREMENT, value)
-
-    @property
-    def unique_label(self) -> Optional[str]:
-        """
-        Returns: <limb_label><increment>
-        """
-        if self.model is None:
-            return None
-        core_name = self.limb_label
-        check_type(core_name, str, 'core_name')
-        increment = self.increment
-        increment = str(increment) if increment else ''
-        return f'{core_name}{increment}'
-
-    @property
-    def progress(self):
-        return self._progress
+    def graph_representation(self):
+        if self._graph_representation is None:
+            self._graph_representation = MayaLimbGraphRepresentationManager(self)
+        return self._graph_representation
 
     @property
     def guide(self):
+        if self._guide is None:
+            self._guide = MayaLimbGuidesBuilderManager(self)
         return self._guide
 
     @property
     def mod(self):
+        if self._mod is None:
+            self._mod = MayaLimbModBuilderManager(self)
         return self._mod
 
     @property
     def rig(self):
+        if self._rig is None:
+            self._rig = MayaLimbRigBuilderManager(self)
         return self._rig
 
     @property
     def post_rig(self):
+        if self._post_rig is None:
+            self._post_rig = MayaLimbPostRigBuilderManager(self)
         return self._post_rig
 
-    def set_side(self, side, lock=False):
-        if side.lower() == 'explicit_center':
-            side = PymonkEnum.CENTER
-        self.model.side.set(lock=False)
-        self.model.side.set(str(side).capitalize(), lock=lock)
+    @property
+    def progress(self):
+        if self._progress is None:
+            self._progress = LimbProgressManager(self)
+        return self._progress
 
-    def set_type(self, limb_type: str, lock=False):
-        self.model.otherType.set(lock=False)
-        self.model.otherType.set(limb_type, lock=lock)
+    @property
+    def is_root(self) -> bool:
+        return all([self.hierarchy.parent is None,
+                    self.attribute.type == PymonkEnum.ROOT])
+
+    @property
+    def followers(self) -> List['MayaLimb']:
+        return list(map(MayaLimb, self.elements.follower_models))
+
+    @property
+    def leader(self) -> Optional['MayaLimb']:
+        leader_model = self.elements.leader_model
+        if leader_model:
+            return MayaLimb(leader_model)
+        return None
+
+    @property
+    def naming_convention(self) -> NamingConvention:
+        return get_convention(self.attribute.naming_convention_name)
 
     @unlock_model
-    def set_attribute(self, attr_name: str, value: Any):
+    def update_model_name(self) -> Optional[Tuple[str, MayaLimbModel]]:
         """
-        Set self.pymel_limbs's attribute with given attr_name to given value.
-        Args:
-            attr_name: name of a PymelLimb attribute
-            value: new value of the attribute
+        Compute name based on increment attribute's value and sets self's
+        name if any different.
+        Returns:
+            New name if renamed, else None
         """
-        # Setting side differently than the rest
-        if attr_name == AttributeRegistry.SIDE:
-            check_type(value, str, 'value')
-            value = value.capitalize()
-            self.set_side(value, lock=True)
-        elif attr_name == AttributeRegistry.TYPE:
-            check_type(value, str, 'value')
-            self.set_type(value, lock=True)
-        else:
-            attr = self.get_attribute(attr_name)
-            connections = pm.listConnections(attr, d=False, s=True, p=True)
-            if not connections:
-                attr.set(lock=False)
-                attr.set(value, lock=True)
+        new_name = self.naming_convention.get_name(
+                core_name=self.attribute.unique_label,
+                item_type=RiggingNodeType.LIMB, side=self.attribute.side,
+                extra_part='')
+        old_name = self.model.nodeName()
+        if old_name != new_name:
+            result = self.model.rename(new_name)
+            return old_name, result
+        return None
 
     def set_level_of_detail(self, level, recursive):
         """
@@ -202,146 +176,27 @@ class MayaLimb(Limb):
                               level_2_attributes)[level]
         for attribute_name in level_2_attributes:
             try:
-                attribute = self.get_attribute(attribute_name)
+                attribute = self.attribute.get(attribute_name)
                 state = attribute_name in visible_attributes
                 attribute.set(state)
             except MissingLimbModelAttributeError as e:
                 pass
 
         if recursive:
-            for child in self.children:
+            for child in self.hierarchy.children:
                 child.set_level_of_detail(level, recursive=recursive)
 
-    def delete(self, recursive: bool, protected_groups=None):
-        pass
-
-    @property
-    def type(self) -> str:
-        # if self.model is None:
-        #     return None
-        # build_type = f'{self.model}.{AttributeRegistry.BUILD_TYPE}'
-        # value = cmds.getAttr(build_type)
-        # check_type(value, str, 'core_name')
-        # return value
-        return self.get_model_attribute_value(AttributeRegistry.BUILD_TYPE)
-
-    @property
-    def global_index(self) -> int:
-        return self.get_model_attribute_value(AttributeRegistry.GLOBAL_INDEX)
-
-    def get_model_attribute_value(self, attribute_name):
-        return cmds.getAttr(f'{self.model}.{attribute_name}')
-
     @unlock_model
-    def set_model_attribute_value(self, attribute_name, value):
+    def set_model_attribute_value(self, attribute_name: str, value):
         set_attribute_value(f'{self.model}.{attribute_name}', value)
-
-    @unlock_model
-    def add_limb_attribute(self,
-                           model_attribute: CustomAttribute) -> Attribute:
-        """
-        Add a new attribute to the MayaLimbModel model and set its default
-        value.
-        Args:
-            model_attribute: ModelAttribute
-
-        Returns:
-            Newly created Maya Pymel Attribute instance.
-        """
-        # self._init_limb_settings()
-        limb_settings = self.limb_settings
-        try:
-            dv = getattr(limb_settings, model_attribute)
-            if dv is not None:
-                model_attribute.dv = dv
-        except AttributeError as e:
-            LOGGER.debug(str(e))
-        new_attr = add_model_attribute(self.model, model_attribute)
-        new_attr_dv = pm.addAttr(new_attr, q=True, dv=True)
-        return new_attr
 
     def get_models_children(self) -> List[str]:
         return get_limb_model_children(str(self.model))
 
-    def get_attribute(self, attribute_name: str) -> Attribute:
-        """
-
-        Args:
-            attribute_name:
-
-        Returns:
-            a Maya Attribute of the MayaLimbModel model.
-        """
-        try:
-            return get_pymel_attribute_instance(self.model, attribute_name)
-        except pm.MayaAttributeError as e:
-            LOGGER.debug(str(e))
-            raise MissingLimbModelAttributeError(str(e))
-
-    def get_attribute_value(self, attribute_model):
-        if attribute_model == AttributeRegistry.SIDE:
-            LOGGER.info(f'returning self.side: {self.side}')
-            return self.side
-        elif attribute_model == AttributeRegistry.TYPE:
-            LOGGER.info(f'returning self.type: {self.type}')
-            return self.type
-        else:
-            attribute = self.get_attribute(attribute_model)
-            output = attribute.get()
-            # Filter Vector class returned by Pymel on get float3 attributes
-            return output.get() if isinstance(output, Vector) else output
-
-    def get_elements(self, attribute_name) -> list:
-        """
-        Args:
-            attribute_name: attribute name to search connections from
-
-        Returns:
-            all connections from given attribute or None
-
-        Raises:
-            PymelLimbAttributeError: if self has no attribute named like
-            attribute_name's value.
-            PymelLimbMultiAttributeError: if no connection is found from given
-            attribute.
-        """
-        try:
-            attribute = self.get_attribute(attribute_name)
-        except MissingLimbModelAttributeError:
-            return []
-        try:
-            connections = pm.listConnections(attribute, d=True, s=False)
-            return connections
-        except pm.MayaAttributeError:
-            return []
-
-    def get_element(self, attribute_name: str) -> Optional[PyNode]:
-        """
-
-        Args:
-            attribute_name: attribute name to search a connection from.
-
-        Returns:
-            first and unique connection found from given attribute.
-
-        Raises:
-            LimbModelMultiAttributeError: if given attribute has more than
-            one node connected.
-        """
-        connections = self.get_elements(attribute_name)
-        if not connections:
-            return None
-        if len(connections) > 1:
-            raise LimbModelMultiAttributeError(f'Expected a single connection '
-                                               f'in attribute named '
-                                               f'\'{attribute_name}\', got '
-                                               f'{len(connections)}.')
-        return connections[0]
-
     def apply_settings_dict(self, settings_dict: Dict[CustomAttribute, Any]):
         for attribute_name, value in settings_dict.items():
             try:
-                self.set_model_attribute_value(attribute_name, value)
+                self.attribute.set(attribute_name, value)
             except MissingLimbModelAttributeError as e:
                 LOGGER.warning(str(e))
 
@@ -349,4 +204,67 @@ class MayaLimb(Limb):
         side = settings_dict.pop(AttributeRegistry.SIDE, None)
         if side:
             color = PymonkEnum.SIDE_TO_COLOR.get(side)
-            self.set_model_attribute_value(AttributeRegistry.COLOR, color)
+            self.attribute.set(AttributeRegistry.COLOR, color)
+
+    def delete_model(self):
+        """
+        Unlock, then delete given pymel limbs.
+        """
+        model = self.model
+        LOGGER.info(f'Deleting limb models: {model}')
+        pm.select(clear=True)
+        pm.lockNode(model, lock=False)
+        pm.delete(model)
+        if pm.objExists(model):
+            pm.lockNode(model, lock=True)
+            for relative in pm.listRelatives(model, c=True):
+                LOGGER.warning(f'{relative}')
+            raise NotDeletedError(f' Cannot delete \'{model}\' as it has '
+                                  'locked or read-only children.')
+
+    def delete(self, protected_groups: bool=False, recursive: bool=False):
+        """
+        Delete current limb.
+        Args:
+            protected_groups: Set to True to delete protected groups.
+            recursive: Set to True to recursively delete children limbs first.
+
+        Returns:
+            None
+        """
+        if recursive:
+            for child in self.children:
+                child.delete(recursive=recursive)
+        LOGGER.info(f'Deleting: {self}')
+        self.rig.delete_rig()
+        self.mod.delete_mod()
+        self.guide.delete_guides()
+        if protected_groups and self.element.protected_groups:
+            self.rig.delete_protected_groups()
+        if self.attribute.build_type == PymonkEnum.ROOT:
+            return
+        self.delete_model()
+        self.progress.run_progress_handlers()
+
+    def get_dict(self, config: bool=True) -> dict:
+        """
+        This method generates a hierarchical structure dictionary that
+        represents the limb and its children. The structure includes a
+        dictionary for the limb and its child limbs, forming a tree-like
+        representation.
+
+        Args:
+            config (optional): Indicates whether to include limb
+            configuration data in the structure dictionary (default is True).
+
+        Returns:
+            dict: A hierarchical structure dictionary with limb and its
+            children.
+        """
+        children = self.hierarchy.children
+        children_key = PymonkEnum.CHILDREN_KEY  # 'children' str
+        children_dicts_list = [_.get_dict(config=config) for _ in children]
+        limb_dict = {children_key: children_dicts_list}
+        if config:
+            limb_dict.update(self.config)
+        return {self.limb.attribute.type: limb_dict}

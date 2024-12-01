@@ -1,5 +1,5 @@
 import math
-from typing import Iterable
+from typing import Iterable, Tuple, List
 
 from smks_core.logging import LOGGER, SPACE
 from smks_core.exceptions import ListSizeError
@@ -412,3 +412,27 @@ def get_dv(operation):
     else:
         raise NodeOperationError(f'Expected {Operation} as an operator, got '
                                  f'{operation}')
+
+
+def get_symmetric_value(source_value: Tuple[float, float, float],
+                        mirror_vector: Tuple[int, int, int]=(-1, 1, 1)):
+    """
+    Args:
+        source_value:
+        mirror_vector:
+
+    Returns:
+        given source value multiplied by mirror vector
+    """
+    return [a * b for a, b in zip(source_value, mirror_vector)]
+
+
+def get_signed_value(source_value) -> List:
+    """
+    Args:
+        source_value:
+
+    Returns:
+        given value multiplied by -1
+    """
+    return [-1 * a for a in source_value]

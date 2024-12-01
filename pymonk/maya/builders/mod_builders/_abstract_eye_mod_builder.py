@@ -93,7 +93,7 @@ class _AbstractEyeModBuilder(AbstractBuilder):
 
     # @property
     # def msh(self):
-    #     return self.get_element(self._msh_name)
+    #     return self.limb.elements.get_single(self._msh_name)
     #
     # @msh.setter
     # def msh(self, item):

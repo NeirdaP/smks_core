@@ -30,17 +30,17 @@ class MetacarpalFkRigBuilder(FkRigBuilder):
         fingers_anim = self.fingers_anim
         if fingers_anim:
             return fingers_anim
-        if self.parent:
-            return self.parent.get_fingers_anim(recursive=recursive)
+        if self.limb.hierarchy.parent:
+            return self.limb.hierarchy.parent.get_fingers_anim(recursive=recursive)
         return None
 
     @property
     def fingers_anim(self):
-        return self.get_element(Ae.FINGERS_ANIM)
+        return self.limb.element.get_single(Ae.FINGERS_ANIM)
 
     @property
     def connected_nulls(self):
-        return self.get_elements(Ae.CONNECTED_NULLS)
+        return self.limb.element.get_list(Ae.CONNECTED_NULLS)
 
     # @property
     # def curl_limit_attr(self):
@@ -66,7 +66,7 @@ class MetacarpalFkRigBuilder(FkRigBuilder):
             parent = first_controller_parent
 
         anims = []
-        for i, guide_jnt in enumerate(self.guide_joints):
+        for i, guide_jnt in enumerate(self.limb.elements.guide_joints):
             name = str(i + 1)
             kwargs = {'matrix': pm.xform(guide_jnt, q=True, ws=True,
                                          matrix=True)}
