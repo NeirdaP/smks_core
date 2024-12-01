@@ -4,11 +4,9 @@ from smks_core.logging import LOGGER
 
 from smks_core.pymonk.maya.builders.guide_builders.guide_builder import (
     GuideBuilder)
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry as Ae)
+from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 
-from smks_core.pymonk.maya.limb_model_properties import \
-    item_limb_property
+from smks_core.pymonk.maya.limb_model_properties import item_limb_property
 
 from smks_core.maya.display import set_color
 
@@ -19,9 +17,9 @@ class RootGuideBuilder(GuideBuilder):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.name_args['core_name'] = ''
+        self.limb.naming.name_args['core_name'] = ''
 
-    base_guide = item_limb_property(Ae.BASE_GUIDE, None)
+    base_guide = item_limb_property(AttributeRegistry.BASE_GUIDE, None)
 
     @property
     def position_guide(self):
@@ -29,14 +27,14 @@ class RootGuideBuilder(GuideBuilder):
 
     @property
     def traj_guide(self):
-        return self.guides[1]
+        return self.limb.elements.guides[1]
 
     @property
     def fly_guide(self):
-        return self.guides[2]
+        return self.limb.elements.guides[2]
 
     def _create_guide_controllers(self):
-        for i, guide_joint in enumerate(self.guide_joints):
+        for i, guide_joint in enumerate(self.limb.elements.guide_joints):
             extra_part_name = self.controller_names[i]
             ctrl_dict = self.controller_settings.get(extra_part_name)
             if ctrl_dict is None:
@@ -54,8 +52,8 @@ class RootGuideBuilder(GuideBuilder):
                 LOGGER.debug(f'scale_factor_attribute: '
                              f'{scale_factor_attribute}')
                 for axis in pm.listAttr(scale_factor_attribute)[1:]:
-                    destination_attribute = f'{scale_factor_attribute.node()}.'\
-                                            f'{axis}'
+                    node = scale_factor_attribute.node()
+                    destination_attribute = f'{node}.{axis}'
                     LOGGER.debug(f'destination_attributes: '
                                  f'{destination_attribute}')
                     pm.connectAttr(guide_joint.radius, destination_attribute)
@@ -85,8 +83,8 @@ class RootGuideBuilder(GuideBuilder):
 
     def _create_guide_joints(self):
         parent = self.guide_joints_grp
-        for i in range(self.segments):
-            guide = self.guides[i]
+        for i in range(self.limb.attribute.segments):
+            guide = self.limb.elements.guides[i]
             # self._create_base_or_split_node(i)
 
             guide_joint = self._create_guide_joint(i, parent=parent)
@@ -124,7 +122,8 @@ class RootGuideBuilder(GuideBuilder):
 
 
     def _lock_guides(self):
-        guides = [guide for guide in self.guides if guide != self.fly_guide]
+        guides = [guide for guide in self.limb.elements.guides
+                  if guide != self.limb.elements.fly_guide]
         for guide in guides:
             guide.t.set(lock=True)
             guide.r.set(lock=True)
@@ -146,7 +145,7 @@ class RootGuideBuilder(GuideBuilder):
         self._init_global_guide_groups()  # root specific
 
         self._create_and_constrain_guides_and_guide_joints()
-        if not len(self.guides) > 1:
+        if not len(self.limb.elements.guides) > 1:
             return
         self._create_guide_curve()
         self._place_tip_and_up_guides()

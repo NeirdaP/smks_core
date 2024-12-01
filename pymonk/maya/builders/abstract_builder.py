@@ -630,7 +630,7 @@ class AbstractBuilder(Builder):
                                                      extra_part=None)
         protected_grp = pm.createNode(MayaNodeType.TRANSFORM, n=group_name,
                                       parent=parent)
-        self.limb.root.connect_multi_element(protected_grp,
+        self.limb.connections.connect_multi_element(protected_grp,
                                          AttributeRegistry.PROTECTED_ELEMENTS)
         if lock:
             pm.lockNode(protected_grp, lock=lock)

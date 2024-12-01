@@ -13,10 +13,12 @@ from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
                                          NotDeletedError)
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
-from smks_core.pymonk.maya.builders.limb_initializers.limb_initializer import \
-    LimbInitializer
+from smks_core.pymonk.maya.builders.limb_initializers.limb_initializer import (
+    LimbInitializer)
 from smks_core.pymonk.maya.maya_limb_attribute_value_manager import (
     MayaLimbAttributeValueManager)
+from smks_core.pymonk.maya.maya_limb_connection_manager import (
+    MayaLimbConnectionManager)
 from smks_core.pymonk.maya.maya_limb_graph_representation_manager import (
     MayaLimbGraphRepresentationManager)
 from smks_core.pymonk.maya.maya_limb_guides_builder_manager import (
@@ -93,6 +95,12 @@ class MayaLimb(Limb):
         return self._hierarchy
 
     @property
+    def connections(self):
+        if self._connections is None:
+            self._connections = MayaLimbConnectionManager(self)
+        return self._connections
+
+    @property
     def elements(self):
         if self._elements is None:
             self._elements = MayaLimbElementsManager(self)
@@ -143,7 +151,7 @@ class MayaLimb(Limb):
 
     @property
     def is_foot(self):
-        if self.attribute_value.type == PymonkEnum.FOOT:
+        if self.attribute.build_type == PymonkEnum.FOOT:
             return True
         return False
 
