@@ -11,8 +11,8 @@ from smks_core.maya.naming_conventions.sides import get_mirror_side_name
 from smks_core.pymonk.limbs.limb import Limb
 from smks_core.pymonk.maya.maya_asset_animation_manager import (
     MayaAssetAnimationManager)
+from smks_core.pymonk.maya.maya_limb import MayaLimb
 from smks_core.pymonk.maya.maya_limb_model_manager import MayaLimbModelManager
-from smks_core.pymonk.limbs.root_mixin import RootMixin
 from smks_core.pymonk.maya.maya_asset_structure_manager import (
     MayaAssetStructureManager)
 
@@ -21,12 +21,9 @@ from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import NoMirrorLimbError
 from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 from smks_core.pymonk.maya.limb_model_decorators import unlock_model
+from smks_core.pymonk.maya.maya_root_limb import MayaRootLimb
 
 from smks_core.python.time import measure_elapsed_time
-
-
-# Define a type variable that is bound to MayaLimbProperties or any subclass
-MAYA_LIMB = TypeVar('MAYA_LIMB', bound='MayaAsset')
 
 
 class Asset(object):
@@ -94,7 +91,7 @@ class Asset(object):
         self._animation =  MayaAssetAnimationManager(self)
 
     @property
-    def root(self) -> RootMixin:
+    def root(self) -> MayaRootLimb:
         return self._root
 
     @property
@@ -137,7 +134,7 @@ class Asset(object):
         of their children to return the sum of all nested children.
         """
         LOGGER.info(f'self: {self}')
-        children = self.root.children
+        children = self.root.hierarchy.children
         LOGGER.info(f'children: {children}')
         sum_children = 0
         if children:
@@ -148,8 +145,8 @@ class Asset(object):
             LOGGER.info(f'sum_children: {sum_children}')
         return sum_children + 1
 
-    def add_mirror_limb(self, original_limb: MAYA_LIMB, mirror_side: str,
-                        original_parent: MAYA_LIMB, mirror_vector=(-1, 1, 1)):
+    def add_mirror_limb(self, original_limb: MayaLimb, mirror_side: str,
+                        original_parent: MayaLimb, mirror_vector=(-1, 1, 1)):
         """
         Identify a mirror parent from given original_limb and add a new mirror
         child to it with same settings as original_limb, but a mirrored side
@@ -265,17 +262,17 @@ class Asset(object):
 
     def delete_all_guides(self):
         """Delete all asset guides."""
-        self.root.add_handlers(self.handlers)
+        self.root.progress.add_handlers(self.root.progress.handlers)
         # self.root.delete_guides(recursive=True)
         self.root.guide.delete(recursive=True)
 
     def build_all_mod(self):
-        self.root.add_handlers(self.handlers)
+        self.root.progress.add_handlers(self.root.progress.handlers)
         # self.root.build_mod(recursive=True)
         self.root.mod.build(recursive=True)
 
     def delete_all_mod(self):
-        self.root.add_handlers(self.handlers)
+        self.root.progress.add_handlers(self.root.progress.handlers)
         # self.root.delete_mod(recursive=True)
         self.root.mod.delete(recursive=True)
 
@@ -300,7 +297,7 @@ class Asset(object):
 
     def build_all_rig(self, actorize_msh_grp=False):
         LOGGER.info(f'build_all_rig...')
-        self.root.progress.add_handlers(self.handlers)
+        self.root.progress.add_handlers(self.root.progress.handlers)
         self.root.rig.build(recursive=True)
         self.root.post_rig.build(recursive=True)
         if actorize_msh_grp:
@@ -308,11 +305,11 @@ class Asset(object):
 
     @measure_elapsed_time
     def delete_all_rig(self):
-        self.root.progress.add_handlers(self.handlers)
+        self.root.progress.add_handlers(self.root.progress.handlers)
         self.root.rig.delete(recursive=True)
 
     def delete_all_limbs(self, memory_locs=True, protected_groups=False):
-        self.root.progress.add_handlers(self.handlers)
+        self.root.progress.add_handlers(self.root.progress.handlers)
         self.root.rig.delete(recursive=True)
         self.root.mod.delete(recursive=True)
         self.root.guide.delete(memory_locs=memory_locs, recursive=True)
