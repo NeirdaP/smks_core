@@ -5,7 +5,7 @@ from smks_core.logging import LOGGER
 
 from smks_core.maya.pymel.virtual_instances.get import get_pymel_item
 
-from smks_core.pymonk.config import ASSET_STRUCTURE_DATA_TYPE
+from smks_core.pymonk.data_types import ASSET_STRUCTURE_DATA_TYPE
 from smks_core.python.file_paths import (get_user_directory,
                                          get_user_temp_directory,
                                          prepare_directory)

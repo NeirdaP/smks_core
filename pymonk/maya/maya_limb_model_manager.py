@@ -14,8 +14,7 @@ from smks_core.maya.nodes.xforms.change_shape import set_items_shape_data
 from smks_core.maya.nodes.xforms.joints.joints import get_joint_radius
 from smks_core.maya.rigging.script_curve import get_curve_scripts
 
-from smks_core.maya.naming_conventions.sides import (get_mirror_side_name,
-                                                     get_ordered_sides)
+from smks_core.maya.naming_conventions.sides import get_ordered_sides
 from smks_core.maya.pymel.virtual_instances.get import (
     get_virtual_instance_from_name)
 
@@ -23,26 +22,23 @@ from smks_core.maya.naming_conventions.enums import RiggingNodeType
 
 from smks_core.maya.nodes.xforms.pymel import (get_world_matrix,
                                                set_world_matrix)
-from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
+from smks_core.pymonk.limbs.settings.limb_exceptions import AssetNameError
 from smks_core.pymonk.limbs.settings.tools import get_limb_settings
+from smks_core.pymonk.limbs.tools import filter_limbs
 from smks_core.pymonk.maya.maya_limb import MayaLimb
 
 from smks_core.pymonk.maya.maya_limb_model import MayaLimbModel
 from smks_core.pymonk.maya.maya_limb_model_tools import (
     get_limb_models, update_all_limb_models_with_build_type_attribute)
-from smks_core.pymonk.maya.maya_limb_tools import filter_limbs
 from smks_core.pymonk.maya.maya_root_limb import MayaRootLimb
-from smks_core.pymonk.maya.tools import get_maya_limb_model_from_name
-from smks_core.python.dicts import print_dict
+from smks_core.pymonk.maya.builders.builder_tools import get_maya_limb_model_from_name
 from smks_core.python.math_tools import get_symmetric_value, get_signed_value
 from smks_core.python.object_types import check_type
 
-from smks_core.python.time import measure_elapsed_time
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
-from smks_core.pymonk.exceptions import (NoMirrorLimbError,
-                                         ExistingRootError, FollowerError,
+from smks_core.pymonk.exceptions import (ExistingRootError, FollowerError,
                                          FollowerCycleError, NoGuidesError,
                                          BaseGuideError, GlobalIndexError)
 
@@ -90,12 +86,14 @@ class MayaLimbModelManager(object):
 
     def get_limb_model_from_limb_settings(
             self, limb_settings: LimbSettings=None, build_type: str=None,
+            asset_name: str=None,
             naming_convention_name: str=DEFAULT_NAMING_CONVENTION_NAME):
         """
         Create new MayaLimbModel instance from LimbSettings or limb_type.
         Args:
             limb_settings: LimbSettings instance.
             build_type: limb type name
+            asset_name: asset name for root limb only.
             naming_convention_name:
 
         Returns:
@@ -106,8 +104,13 @@ class MayaLimbModelManager(object):
         elif build_type:
             check_type(build_type, str, 'build_type')
             limb_settings = get_limb_settings(build_type)
+            if build_type == PymonkEnum.ROOT:
+                if not asset_name:
+                    raise AssetNameError('Root MayaLimbModels must be given '
+                                         f'an asset name, got: {asset_name}.')
+                limb_settings.asset_name = asset_name
         else:
-            raise ValueError('Expected either limb_settings of limb_type, '
+            raise ValueError('Expected either limb_settings or limb_type, '
                              f'got: {limb_settings, build_type}.')
 
         if naming_convention_name:
@@ -292,13 +295,24 @@ class MayaLimbModelManager(object):
             LOGGER.info(f'ls.get_limb_label(): {ls.get_limb_label()}')
             LOGGER.info(f'ls.get_build_type(): {ls.get_build_type()}')
             limb_model = self.get_new_or_existing_limb_model(limb_model_name)
-            # limb_settings.initialize(limb_model)
+            LOGGER.info(f'limb_model: {limb_model}')
 
-            initializer = ls.get_initializer()
-            limb = MayaLimb(limb_model)
-            if limb.is_root:
+            LOGGER.info('Casting MayaLimb instance from limb_model...')
+            build_type = limb_settings.get_build_type()
+            LOGGER.info(f'limb_settings.build_type: {build_type}')
+
+            if build_type == PymonkEnum.ROOT:
+                LOGGER.info('Casting MayaRootLimb instance from limb_model...')
                 limb = MayaRootLimb(limb_model)
-            initializer(limb, ls)
+            else:
+                limb = MayaLimb(limb_model)
+
+            LOGGER.info(f'limb: {limb}')
+            # limb_settings.initialize(limb_model)
+            # initializer = ls.get_initializer()
+            # LOGGER.info(f'initializer: {initializer}')
+            # initializer(limb, ls)
+            limb.initialize(ls)
             self.rename_existing_limb_models_of_same_type(limb_label, side)
         return limb_model
 
@@ -324,7 +338,9 @@ class MayaLimbModelManager(object):
         """
         renamed_limb_models = []
         for ordered_side in get_ordered_sides(side):
-            limbs_of_type = filter_limbs(limb_label=limb_type,
+            limbs = list(map(MayaLimb, get_limb_models()))
+            limbs_of_type = filter_limbs(limbs=limbs,
+                                         limb_label=limb_type,
                                          build_type=limb_type,
                                          side=ordered_side)
             if limbs_of_type:
@@ -372,76 +388,6 @@ class MayaLimbModelManager(object):
         check_type(self.model, MayaLimbModel, 'self.model')
         return self.model.setParent(parent.model)
 
-
-    @property
-    def is_sided(self):
-        return self.model.side.get() in (1, 2)
-
-    @property
-    def config(self):
-        config_dict = {}
-        for attr_name in AttributeRegistry.LIMB_SETTINGS:
-            try:
-                value = self.get_attribute_value(attr_name)
-                if attr_name in (AttributeRegistry.GRAPH_POSITION, AttributeRegistry.GRAPH_OFFSET):
-                    config_dict[attr_name] = get_units_from_pixels(value)
-                else:
-                    config_dict[attr_name] = value
-            except pm.MayaAttributeError:
-                continue
-        config_dict[AttributeRegistry.RADIUS] = self.radius
-        return config_dict
-
-    def get_mirror_limb(self, ignore_increment: bool=False):
-        """
-        Return a limb with the same type and increment as self, but the
-        opposite side. If given pymel limbs is center sided, returns None.
-        Args:
-            ignore_increment: True if increment should match of False.
-
-        Returns:
-            mirror pymel limb instance.
-        Raises:
-            NoMirrorLimbError: if no mirror LimbModel could be found.
-            IndexError: if more than 1 mirror LimbModel has been found.
-        """
-        LOGGER.info(f'Getting mirror_limb from: {self}...')
-        kwargs = {'limb_label': self.limb.attribute.limb_label,
-                  'build_type': self.limb.attribute.build_type,
-                  'side': get_mirror_side_name(self.limb.attribute.side),
-                  'increment': None if ignore_increment else
-                  self.limb.attribute.increment,
-                  'namespace': self.namespace}
-        print_dict(kwargs, 'kwargs')
-        mirror_limbs = self.filter_limbs(**kwargs)
-        LOGGER.info(f'mirror_limbs: {mirror_limbs}')
-        if not mirror_limbs:
-            raise NoMirrorLimbError(f'Could not find any mirror limb from '
-                                    f'{self}.')
-        if len(mirror_limbs) > 1:
-            raise IndexError(f'Expected only 1 mirror limb, got '
-                             f'{len(mirror_limbs)}')
-        mirror_child = mirror_limbs[0]
-        LOGGER.info(f'mirror_child: {mirror_child}...')
-        return mirror_child
-
-
-    def get_mirror_parent(self):
-        """
-        Get a mirror PymelLimb with similar attribute settings but opposite
-        side.
-        :return: mirror PymelLimb with a different side
-        :rtype: PymelLimb
-        """
-        if self.is_sided:
-            try:
-                return self.get_mirror_limb()
-            except NoMirrorLimbError as e:
-                LOGGER.warning(str(e))
-                return self.get_mirror_limb(ignore_increment=True)
-        else:
-            return self
-
     def symmetries(self, mirror_limb, mirror_vector=(-1, 1, 1)):
         """
         Set self SYMMETRIC_ATTRIBUTES values the same as given pymel_limbs, but
@@ -465,29 +411,6 @@ class MayaLimbModelManager(object):
                     self.set_attribute(attr, destination_value)
                 except RuntimeError as e:
                     LOGGER.warning(str(e))
-
-    @unlock_model
-    def add_follower(self, follower):
-        """
-        Args:
-            follower:
-
-        Returns:
-
-        Raises:
-            TypeError: if given follower is not a PymelLimb.
-            FollowerError: if self is already a follower or follower, or if
-            follower is already a follower of self
-        """
-        if follower.model in self.limb.elements.follower_models:
-            raise FollowerError(f'Limb {follower} is already a follower of '
-                                f'{self}.')
-        elif self.model in follower.follower_models:
-            raise FollowerCycleError(f'Limb {self} is already a follower of '
-                                     f'{follower}.')
-        self.connect_multi_element(
-                follower.model, AttributeRegistry.FOLLOWERS,
-                element_plug_attribute_name=AttributeRegistry.FOLLOWER_PLUG)
 
     def get_guides_matrix(self, recursive=False):
         """

@@ -95,7 +95,7 @@ class DeprecatedSpecularBuilder(_EyePartsBuilder):
                                            parent=self.aim_anim,
                                            matrix=matrix)
         # self.anim, self.anim_node = pm.circle(
-        #     normal=self.aim_vector, n=self._get_name('controller', self.name))
+        #     normal=self.aim_vector, n=self.limb.naming.get_name('controller', self.name))
         self.anim, self.anim_node = self._create_circle_anim(
             self.name, shape_direction=self.aim_vector,
             parent=self.anim_null, parent_controller=self.aim_anim,

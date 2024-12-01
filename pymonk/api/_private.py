@@ -3,7 +3,7 @@ from pymel.core.nodetypes import Transform
 
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.pymonk.api.limb_models import get_root_limb_models
-from smks_core.pymonk.assets.asset import Asset
+from smks_core.pymonk.asset import Asset
 from smks_core.python.lists import plural
 from smks_core.pymonk.controllers.pycoeur_limb_controller import (
     PycoeurLimbController)

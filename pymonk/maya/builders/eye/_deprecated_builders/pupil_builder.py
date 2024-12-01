@@ -56,7 +56,7 @@ class DeprecatedPupilBuilder(_EyePartsBuilder):
     def _create_part_anim(self):
         self.anim, self.anim_node = pm.circle(
             normal=self.aim_vector,
-            n=self._get_name('controller', self.name))
+            n=self.limb.naming.get_name('controller', self.name))
         pm.parent(self.anim, self.aim_anim, relative=True)
         pm.connectAttr(self.system_grp.real_pupil_radius, self.anim_node.radius)
         self.anim.t.set(lock=True)

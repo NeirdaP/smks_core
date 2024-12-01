@@ -63,7 +63,7 @@ class EyeModBuilder(AbstractEyeBuilder):
             sub_builder.set_global_builder(self)
             if i == 0:
                 LOGGER.info(f'self.limb_settings: {self.limb_settings}')
-                LOGGER.info(f'part.limb_settings: {sub_builder.limb_settings}')
+                LOGGER.info(f'part.limb_settings: {sub_builder.settings}')
                 # try:
                 #     part.initialize_eye_loc_hierarchy()
                 # except NameError as e:

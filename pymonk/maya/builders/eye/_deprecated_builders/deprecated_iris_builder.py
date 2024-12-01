@@ -72,7 +72,7 @@ class DeprecatedIrisBuilder(_EyePartsBuilder):
         """
         crv, node = pm.duplicateCurve(
             self.pupil_revolve_surf.u[0.0], ch=True, rn=0, local=0,
-            n=self._get_name(
+            n=self.limb.naming.get_name(
                 MayaShape.NURBS_CURVE, 'iris_inner_loft_build'))
         self.iris_inner_loft_build_crv = pm.PyNode(crv)
         duplicate_curve_node = pm.PyNode(node)
@@ -91,7 +91,7 @@ class DeprecatedIrisBuilder(_EyePartsBuilder):
                 self.iris_system_outer_loft_build_crv,
                 self.iris_inner_loft_build_crv
             ],
-            d=1, ch=True, n=self._get_name(
+            d=1, ch=True, n=self.limb.naming.get_name(
                 MayaShape.NURBS_SURFACE, 'iris_lofted'))
         self.iris_system_lofted_surf = loft_nodes[0]
         self.iris_system_lofted_surf_node = loft_nodes[1]
@@ -101,7 +101,7 @@ class DeprecatedIrisBuilder(_EyePartsBuilder):
         """Create iris outer curve so that a loft can be applyied on it."""
         crv, node = pm.duplicateCurve(
             self.iris_system_lofted_surf.u[0.0], ch=True, rn=0, local=0,
-            n=self._get_name(MayaShape.NURBS_CURVE, 'iris_outer_loft_build'))
+            n=self.limb.naming.get_name(MayaShape.NURBS_CURVE, 'iris_outer_loft_build'))
         self.iris_outer_loft_build_crv = pm.PyNode(crv)
         self.iris_outer_loft_build_crv_node = pm.PyNode(node)
 
@@ -113,14 +113,14 @@ class DeprecatedIrisBuilder(_EyePartsBuilder):
         """Create lofted surface that will then be converted to polygon mesh"""
         loft_nodes = pm.loft(
             (self.iris_outer_loft_build_crv, self.iris_inner_loft_build_crv),
-            d=1, ch=True, n=self._get_name(
+            d=1, ch=True, n=self.limb.naming.get_name(
                 MayaShape.NURBS_SURFACE, 'iris_lofted'))
         self.iris_lofted_surf = loft_nodes[0]
         self.iris_lofted_surf_node = loft_nodes[1]
         pm.parent(self.iris_lofted_surf, self.lofted_surf_grp)
 
     def _create_system_msh(self):
-        name = self._get_name(MayaShape.MESH, '{}_system'.format(self.name))
+        name = self.limb.naming.get_name(MayaShape.MESH, '{}_system'.format(self.name))
         self.system_msh = convert_nurbs_to_poly(self.iris_lofted_surf,
                                                 name=name)
         pm.parent(self.system_msh, self.system_msh_grp)
@@ -190,7 +190,7 @@ class DeprecatedIrisBuilder(_EyePartsBuilder):
             ch=True,
             rn=0,
             local=0,
-            n=self._get_name(MayaShape.NURBS_CURVE, 'iris_fade'))
+            n=self.limb.naming.get_name(MayaShape.NURBS_CURVE, 'iris_fade'))
         iris_fade_crv = pm.PyNode(iris_fade_crv)
         self.iris_fade_crv_node = pm.PyNode(self.iris_fade_crv_node)
         self.iris_fade_crv_node.relativeValue.set(True)

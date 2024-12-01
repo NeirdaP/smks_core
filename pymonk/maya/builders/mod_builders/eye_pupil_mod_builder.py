@@ -20,7 +20,7 @@ class EyePupilModBuilder(_AbstractEyeModBuilder):
 
     def _create_build_curves(self):
         circle_nodes = pm.circle(sw=90, normal=self.up_vector,
-                                 n=self._get_name(MayaShape.NURBS_CURVE))
+                                 n=self.limb.naming.get_name(MayaShape.NURBS_CURVE))
         self.pupil_revolve_crv = circle_nodes[0]
         self.pupil_revolve_crv_node = circle_nodes[1]
         self.pupil_revolve_crv.rotate.set(0, 0, 180)
@@ -31,7 +31,7 @@ class EyePupilModBuilder(_AbstractEyeModBuilder):
         revolve_nodes = pm.revolve(self.pupil_revolve_crv,
                                    axis=self.aim_vector,
                                    sections=self.default_eyeball_sections,
-                                   n=self._get_name(MayaShape.NURBS_SURFACE))
+                                   n=self.limb.naming.get_name(MayaShape.NURBS_SURFACE))
         self.pupil_revolve_surf = revolve_nodes[0]
         pupil_revolve_surf_node = revolve_nodes[1]
 
@@ -142,7 +142,7 @@ class EyePupilModBuilder(_AbstractEyeModBuilder):
 
     def _create_system_msh(self):
         """Create polygon mesh geometry."""
-        name = self._get_name(MayaShape.MESH, 'system')
+        name = self.limb.naming.get_name(MayaShape.MESH, 'system')
         self.system_msh = convert_nurbs_to_poly(self.pupil_revolve_surf,
                                                 name=name)
         pm.parent(self.system_msh, self.system_msh_grp)

@@ -770,7 +770,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                                                         radii,
                                                         parent=start_joint)
 
-        name = self._get_name(MayaNodeType.SKIN_CLUSTER, 'bend_crv')
+        name = self.limb.naming.get_name(MayaNodeType.SKIN_CLUSTER, 'bend_crv')
         skin_cluster = pm.skinCluster(leader_curve, leader_joints, tsb=True,
                                       bindMethod=0, maximumInfluences=1,
                                       obeyMaxInfluences=True, n=name)

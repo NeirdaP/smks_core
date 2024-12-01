@@ -6,8 +6,7 @@ from smks_core.logging import LOGGER, Indent
 from smks_core.maya.nodes.attributes.set.pymel import hide_items, show_items
 
 from smks_core.pymonk.maya.builders.abstract_builder import AbstractBuilder
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry as Ae)
+from smks_core.pymonk.maya.attribute_registry import (AttributeRegistry as Ae)
 from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
                                          NoLimbAnimSetError)
 from smks_core.pymonk.maya.limb_model_properties import item_root_limb_property, item_limb_property
@@ -15,8 +14,6 @@ from smks_core.maya.nodes.enums import MayaNodeType
 
 
 class _AbstractRigBuilder(AbstractBuilder):
-
-
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._DELETE_ATTRIBUTES = {Ae.SKIN_JOINTS,
@@ -57,7 +54,7 @@ class _AbstractRigBuilder(AbstractBuilder):
         """
         LOGGER.debug(f'Getting limbs {self}\'s extended_skin_joints...')
         extended_skin_joints = list(self.skin_joints)
-        tip_joint = self.tip_joint
+        tip_joint = self.limb.elements.tip_joint
         if tip_joint:
             extended_skin_joints.append(tip_joint)
         LOGGER.debug(f'{self} extended_skin_joints: {extended_skin_joints}')
@@ -70,10 +67,10 @@ class _AbstractRigBuilder(AbstractBuilder):
         :return:
         """
         try:
-            attr = self.get_attribute(attribute_model)
+            attr = self.limb.attribute.get(attribute_model)
             return attr
         except MissingLimbModelAttributeError:
-            return self.add_attribute(attribute_model)
+            return self.limb.attribute.add(attribute_model)
 
     def _get_best_skin_joint_parent(self):
         """
@@ -81,7 +78,7 @@ class _AbstractRigBuilder(AbstractBuilder):
         :return:
         :rtype:
         """
-        parent = self.parent
+        parent = self.limb.hierarchy.parent
         if not parent:
             return self.global_skin_grp
 
@@ -102,7 +99,7 @@ class _AbstractRigBuilder(AbstractBuilder):
         :return:
         :rtype:
         """
-        parent = self.parent
+        parent = self.limb.hierarchy.parent
         if not parent:
             return self.global_skin_grp
 
@@ -149,7 +146,7 @@ class _AbstractRigBuilder(AbstractBuilder):
             if not isinstance(anim_type_set, pm.nt.ObjectSet):
                 raise TypeError(f'Expected an ObjectSet, got: '
                                 f'{type(anim_type_set)}')
-        name = self._get_name(MayaNodeType.SET, 'anim')
+        name = self.limb.naming.get_name(MayaNodeType.SET, 'anim')
         self.limb_anim_set = pm.sets(anim_type_sets, n=name)
 
     def _update_limb_anim_set(self, anim_type_sets):
@@ -190,7 +187,6 @@ class _AbstractRigBuilder(AbstractBuilder):
         'ik_anims', etc...).
         :type anim_type_attributes: tuple, list
         """
-        ind = Indent(0)
         anim_type_sets = self._create_anim_type_sets(anim_type_attributes)
         try:
             self._update_limb_anim_set(anim_type_sets)
@@ -238,7 +234,7 @@ class _AbstractRigBuilder(AbstractBuilder):
         - If a `MissingPymelLimbAttributeError` is caught, a warning is logged,
           and a new system group is created without specifying a parent.
         """
-        limb_system_grp_name = f'{self.unique_label}_system_grp'
+        limb_system_grp_name = f'{self.limb.unique_label}_system_grp'
         try:
             LOGGER.info(f'self.system_grp: {self.system_grp}')
             if not self.system_grp:

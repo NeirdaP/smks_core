@@ -221,7 +221,7 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
                 copy_skin(self.skin_proxy_curve, curve)
                 prune_skin_weights(curve, value=0.1)
                 if auto:
-                    # name = self._get_name(NodeTypes.SKIN_CLUSTER, 'leader_crv')
+                    # name = self.limb.naming.get_name(NodeTypes.SKIN_CLUSTER, 'leader_crv')
                     # skin_cluster = pm.skinCluster(curve, leader_joints,
                     #                               tsb=True,
                     #                               bindMethod=0, maximumInfluences=1,

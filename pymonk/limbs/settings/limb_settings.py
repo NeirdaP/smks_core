@@ -6,11 +6,6 @@ class LimbSettings(_AbstractLimbSettings):
     """
     Provide default settings for every limb type.
     """
-
-    def get_initializer(self):
-        from smks_core.pymonk.maya.builders.limb_initializers.limb_initializer import LimbInitializer
-        return LimbInitializer
-
     def __init__(self):
         super().__init__()
         self._conditional_guide_builders = [(True, 'GuideBuilder'), ]

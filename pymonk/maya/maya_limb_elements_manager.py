@@ -7,32 +7,27 @@ from pymel.core import PyNode
 from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER
+from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 
 from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
 from smks_core.pymonk.limbs.limb import Limb
+from smks_core.pymonk.maya.limb_model_decorators import unlock_limb_model
 
 from smks_core.pymonk.maya.maya_limb_connection_manager import (
     MayaLimbConnectionManager)
 from smks_core.pymonk.maya.maya_limb_model import MayaLimbModel
 from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 
-from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
-from smks_core.pymonk.limbs.settings.tools import get_limb_settings
 from smks_core.pymonk.exceptions import (LimbModelMultiAttributeError,
                                          MissingLimbModelAttributeError,
-                                         BaseGuideError)
+                                         BaseGuideError, FollowerError,
+                                         FollowerCycleError)
 
 
 class MayaLimbElementsManager(BaseLimbExtension):
     """
     Class that controls a Maya PymelLimb (considered a models)
     """
-
-    def _init_limb_settings(self):
-        """
-        Returns: LimbSettings instance
-        """
-        return get_limb_settings(self.limb.build_type, self.limb.type)
 
     def __init__(self, limb: Limb):
         super().__init__(limb)
@@ -115,10 +110,11 @@ class MayaLimbElementsManager(BaseLimbExtension):
 
     @property
     def options_table(self) -> OrderedDict:
-        return OrderedDict([(AttributeRegistry.FK, self.add_fk),
-                            (AttributeRegistry.IK, self.add_ik),
-                            (AttributeRegistry.RIBBON, self.add_ribbon),
-                            (AttributeRegistry.IK_SPLINE, self.add_ik_spline)])
+        return OrderedDict([(AttributeRegistry.FK, self.limb.add_fk),
+                            (AttributeRegistry.IK, self.limb.add_ik),
+                            (AttributeRegistry.RIBBON, self.limb.add_ribbon),
+                            (AttributeRegistry.IK_SPLINE,
+                             self.limb.add_ik_spline)])
 
     @property
     def options(self) -> object:
@@ -149,7 +145,8 @@ class MayaLimbElementsManager(BaseLimbExtension):
             if key in (AttributeRegistry.RIBBON, AttributeRegistry.IK_SPLINE):
                 if value:
                     sub_parts[AttributeRegistry.BEND] = self.bend_anims
-                    sub_parts[AttributeRegistry.BEND_EXTREME] = self.bend_extreme_anims
+                    sub_parts[AttributeRegistry.BEND_EXTREME] = (
+                        self.bend_extreme_anims)
                     sub_parts[AttributeRegistry.MICRO] = self.micro_anims
             elif key == AttributeRegistry.FK and value:
                 sub_parts[key] = self.fk_anims
@@ -174,7 +171,8 @@ class MayaLimbElementsManager(BaseLimbExtension):
     # \__> \__/ | |__/ |___ .__/
     @property
     def guides_grp(self) -> Transform:
-        return self.root.get_element(AttributeRegistry.GUIDES_GRP)
+        return self.limb.hierarchy.root.get_element(
+                AttributeRegistry.GUIDES_GRP)
 
     @property
     def base_guide(self) -> Transform:
@@ -203,8 +201,6 @@ class MayaLimbElementsManager(BaseLimbExtension):
     @property
     def guide_joints(self) -> list:
         return self.limb.element.get_list(AttributeRegistry.GUIDE_JOINTS)
-
-
 
     @property
     def split_guides(self) -> list:
@@ -289,20 +285,6 @@ class MayaLimbElementsManager(BaseLimbExtension):
     def ik_pv(self):
         return self.get_single(AttributeRegistry.IK_PV_ANIM)
 
-    @property
-    def limb_settings(self):
-        if not self._limb_settings:
-            self._limb_settings = self._init_limb_settings()
-            self.update_from_current_settings(self._limb_settings)
-        return self._limb_settings
-
-    @limb_settings.setter
-    def limb_settings(self, limb_settings):
-        if not isinstance(limb_settings, LimbSettings):
-            raise TypeError(f'Expected settings of type LimbSettings, got: '
-                            f'{limb_settings} of type {type(limb_settings)}.')
-        self._limb_settings = limb_settings
-
     def get_children(self, recursive=False) -> tuple:
         children = self.limb.children
         if not recursive:
@@ -312,74 +294,10 @@ class MayaLimbElementsManager(BaseLimbExtension):
                 children += child.get_children(recursive=recursive)
         return children
 
-    def get_axis_units(self, absolute_graph_direction):
-        """
-        :param absolute_graph_direction: 1 for graph direction, 0 if not.
-        :type absolute_graph_direction: int
-        :return: amount of units based on limb settings such as amount of anim
-        controllers, guides, or segments.
-        :rtype: int
-        """
-        assert absolute_graph_direction in (0, 1), (
-            f'Expected either 0 or 1 as graph_direction, got: '
-            f'{absolute_graph_direction}.')
-        if absolute_graph_direction:
-            if self.anims:
-                anims_amount = max(len(self.fk_anims),
-                                   len(self.ik_anims),
-                                   len(self.bend_anims),
-                                   len(self.bend_extreme_anims),
-                                   len(self.micro_anims))
-                return anims_amount
-
-            # if self.guides:
-            #     guides_amount = len(self.guides)
-            #     return guides_amount
-            return self.segments
-        else:
-            options_sum = max(len(self.sub_parts), 1)
-            return options_sum
-
-    def get_guide_axis_units(self, absolute_graph_direction):
-        """
-        :param absolute_graph_direction: 1 for graph direction, 0 if not.
-        :type absolute_graph_direction: int
-        :return: amount of units based on limb settings such as amount of anim
-        controllers, guides, or segments.
-        :rtype: int
-        """
-        assert absolute_graph_direction in (0, 1), (
-            f'Expected either 0 or 1 as graph_direction, got: '
-            f'{absolute_graph_direction}.')
-        if absolute_graph_direction:
-            if self.guides:
-                guides_amount = max(len(self.guides),
-                                   len(self.guide_joints))
-                return guides_amount
-
-            # if self.guides:
-            #     guides_amount = len(self.guides)
-            #     return guides_amount
-            return self.segments
-        else:
-            options_sum = max(len(self.guide_sub_parts), 1)
-            return options_sum
-
-
     #
     #  /\  |\ | |  |\/|
     # /~~\ | \| |  |  |
     #
-    def update_from_current_settings(self, limb_settings: LimbSettings):
-        """
-        Update given limb_settings from self's settings.
-        Args:
-            limb_settings:
-        """
-        for attr in AttributeRegistry.USER_SETTINGS:
-            value = self.limb.get_attribute_value(attr)
-            setattr(limb_settings, attr, value)
-
     def get_guides_for_placement(self) -> list:
         """
         Returns:
@@ -389,3 +307,26 @@ class MayaLimbElementsManager(BaseLimbExtension):
         """
         return [self.base_guide, self.tip_guide,
                 self.up_guide] + self.split_guides
+
+    @unlock_limb_model
+    def add_follower(self, follower):
+        """
+        Args:
+            follower:
+
+        Returns:
+
+        Raises:
+            TypeError: if given follower is not a PymelLimb.
+            FollowerError: if self is already a follower or follower, or if
+            follower is already a follower of self
+        """
+        if follower.model in self.limb.follower_models:
+            raise FollowerError(f'Limb {follower} is already a follower of '
+                                f'{self}.')
+        elif self.limb.model in follower.follower_models:
+            raise FollowerCycleError(f'Limb {self} is already a follower of '
+                                     f'{follower}.')
+        self.limb.connections.connect_multi_element(
+                follower.model, AttributeRegistry.FOLLOWERS,
+                element_plug_attribute_name=AttributeRegistry.FOLLOWER_PLUG)

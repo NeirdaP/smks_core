@@ -122,4 +122,4 @@ class MayaLimbHierarchyManager(BaseLimbExtension):
         Returns:
             root maya limbs
         """
-        return self._recursively_get_root_limb(self)
+        return self._recursively_get_root_limb(self.limb)

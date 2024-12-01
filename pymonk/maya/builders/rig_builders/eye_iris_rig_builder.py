@@ -13,7 +13,7 @@ class EyeIrisRigBuilder(_BaseEyePartRigBuilder):
     def _create_part_anim(self):
         anim_offset_grp = self.anim_offset_grp
         self.anim, self.anim_node = pm.circle(normal=self.aim_vector,
-                                              n=self._get_name('controller',
+                                              n=self.limb.naming.get_name('controller',
                                                                self.name))
         pm.parent(self.anim, self.aim_anim, relative=True)
         pm.connectAttr(self.system_grp.eyeball_aperture,

@@ -54,13 +54,6 @@ class LimbInitializer(BaseLimbExtension):
     def set_limb_label(self, limb_type):
         self.limb.model.set_maya_joint_type_label(limb_type)
 
-    @unlock_model
-    def set_build_type(self, build_type: str):
-        # self.set_attribute(Ae.BUILD_TYPE, build_type)
-        attr = f'{self.limb.model}.{AttributeRegistry.BUILD_TYPE}'
-        cmds.setAttr(attr, lock=False)
-        cmds.setAttr(attr, build_type, type='string', lock=True)
-
     @property
     def limb_draw_style(self):
         return 1

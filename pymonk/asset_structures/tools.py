@@ -1,6 +1,6 @@
-from smks_core.pymonk.assets.asset_structures.asset_structure import (
+from smks_core.pymonk.asset_structures.asset_structure import (
     AssetStructure)
-from smks_core.pymonk.assets.asset_structures.asset_structure_registry import (
+from smks_core.pymonk.asset_structures.asset_structure_registry import (
     AssetStructuresRegistry)
 
 

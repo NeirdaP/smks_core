@@ -41,7 +41,7 @@ class TeethRigBuilder(FkRigBuilder):
             dimensions = get_dimensions(tuple(limb_geometries))
         else:
             dimensions = get_dimensions_from_transforms(self.guides)
-        name = self._get_name(item_type=RiggingNodeType.SYSTEM_MSH,
+        name = self.limb.naming.get_name(item_type=RiggingNodeType.SYSTEM_MSH,
                               extra_part='')
         transform, node = pm.polyCube(width=dimensions[0],
                                       height=dimensions[1],
@@ -64,7 +64,7 @@ class TeethRigBuilder(FkRigBuilder):
         geometries = list(self.limb_geometries)
         geometries.append(proxy)
         for direction in 'vh':
-            bend_name = self._get_name(item_type='bend', extra_part=direction)
+            bend_name = self.limb.naming.get_name(item_type='bend', extra_part=direction)
             self.bend_handle = add_non_linear(geometries,
                                               deformer_type='bend',
                                               name=bend_name,

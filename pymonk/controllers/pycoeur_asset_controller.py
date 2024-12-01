@@ -1,4 +1,4 @@
-from smks_core.pymonk.assets.asset import Asset
+from smks_core.pymonk.asset import Asset
 from smks_core.pymonk.controllers.pymonk_controller import PymonkBaseController
 
 

@@ -14,7 +14,7 @@ class MayaLimbPostRigBuilderManager(BaseLimbExtension):
     @property
     def post_rig_builder_names(self):
         # settings = self.build_settings
-        settings = self.limb.limb_settings
+        settings = self.limb.settings
         LOGGER.info(f'settings: {settings}')
         return self._get_active_builders(
                 settings.conditional_post_rig_builders)

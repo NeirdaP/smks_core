@@ -47,7 +47,7 @@ class _BaseEyePartRigBuilder(_BaseRigBuilder):
     def _create_part_anim(self):
         self.anim, self.anim_node = pm.circle(
             normal=self.aim_vector,
-            n=self._get_name('controller', self.name))
+            n=self.limb.naming.get_name('controller', self.name))
         pm.parent(self.anim, self.aim_anim, relative=True)
         pm.connectAttr(self.eyeball_aperture_system_grp_attr,
                        self.anim_node.radius)

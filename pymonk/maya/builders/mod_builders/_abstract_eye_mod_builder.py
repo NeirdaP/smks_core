@@ -67,7 +67,7 @@ class _AbstractEyeModBuilder(AbstractBuilder):
 
     def _create_render_msh(self):
         self.msh, bs_node = add_output_blendshape(self.system_msh)
-        pm.rename(self.msh, self._get_name(MayaShape.MESH))
+        pm.rename(self.msh, self.limb.naming.get_name(MayaShape.MESH))
         pm.parent(self.msh, self.msh_grp, r=True)
 
     def _get_shader_name(self, per_eye=False) -> str:

@@ -2,7 +2,7 @@ import pytest
 
 from smks_core.pymonk.maya.maya_limb_model import (
     MayaLimbModel)
-from smks_core.pymonk.assets.asset import Asset
+from smks_core.pymonk.asset import Asset
 from smks_core.pymonk.maya.extended_maya_limb import (
     ExtendedMayaLimb)
 

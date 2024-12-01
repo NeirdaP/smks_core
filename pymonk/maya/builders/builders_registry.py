@@ -1,5 +1,6 @@
 from typing import Tuple, Type, Dict, List, Union
 
+from smks_core.pymonk.builder import Builder
 from smks_core.pymonk.maya.builders.enums import Category
 
 
@@ -45,7 +46,7 @@ class BuildersRegistry(object):
         return self._category_builders
 
     @property
-    def builders(self) -> Dict[str, Type]:
+    def builders(self) -> Dict[str, Type[Builder]]:
         """
         Returns a combined dictionary of all builders from all categories.
         """
@@ -74,7 +75,7 @@ class BuildersRegistry(object):
 
         self._category_builders[category][builder_name] = builder_class
 
-    def get_builder(self, builder_name: str) -> Type:
+    def get_builder(self, builder_name: str) -> Type[Builder]:
         """
         Retrieves a builder class by name.
 
@@ -97,7 +98,8 @@ class BuildersRegistry(object):
         return builder
 
     def get_builders(
-            self, builder_names: Union[Tuple[str], List[str]]) -> List[Type]:
+        self,
+        builder_names: Union[Tuple[str], List[str]]) -> List[Type[Builder]]:
         """
         Retrieves multiple builder classes by their names, ensuring they meet
         naming conventions and exist.

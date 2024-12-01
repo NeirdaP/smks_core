@@ -1,8 +1,6 @@
 
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry)
-from smks_core.pymonk.limbs.settings.side_limb_settings import (
-    SideLimbSettings)
+from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.limbs.settings.side_limb_settings import SideLimbSettings
 
 
 class Eye(SideLimbSettings):
@@ -66,7 +64,3 @@ class Eye(SideLimbSettings):
             (AttributeRegistry.HERGE_STYLE, 'HergeEyeRigBuilder'),
             (AttributeRegistry.HERGE_STYLE, 'SkinRigBuilder'),
             (True, 'PostRigBuilder')]
-
-    def get_initializer(self):
-        from smks_core.pymonk.maya.builders.limb_initializers.eye_limb_initializer import EyeLimbInitializer
-        return EyeLimbInitializer

@@ -31,10 +31,6 @@ class _AbstractLimbSettings(object):
         """
         return cls.get_build_type()
 
-    @abstractmethod
-    def get_initializer(self):
-        pass
-
     def __init__(self):
         super().__init__()
         # Stores the data (useful nodes, limbs settings)

@@ -11,8 +11,8 @@ from smks_core.pymonk.maya.maya_limb_model_updater import (
 from smks_core.pymonk.maya.maya_limb_model import (
     MayaLimbModel)
 from smks_core.pymonk.maya.maya_limb_model_tools import get_limb_models
-from smks_core.pymonk.assets.asset import Asset
-from smks_core.pymonk.assets.tools import get_maya_asset_from_root_limb_model
+from smks_core.pymonk.asset import Asset
+from smks_core.pymonk.maya.maya_asset_tools import get_maya_asset_from_root_limb_model
 from smks_core.pymonk.controllers.pymonk_pipe_controller import (
     PymonkPipeController)
 
@@ -103,10 +103,10 @@ class _PymonkSubControllersManager(object):
         if not root_limb_models:
             self._assets = []
         else:
-            stored_limb_models = [asset.model for asset in self._assets]
-            for root_limb in self._assets:
-                if root_limb.model not in root_limb_models:
-                    self._assets.remove(root_limb)
+            stored_limb_models = [asset.root.model for asset in self._assets]
+            for asset in self._assets:
+                if asset.root.model not in root_limb_models:
+                    self._assets.remove(asset)
             for root_limb_model in root_limb_models:
                 if root_limb_model not in stored_limb_models:
                     asset = get_maya_asset_from_root_limb_model(

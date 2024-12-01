@@ -3,7 +3,8 @@ from typing import List
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
-from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
+from smks_core.pymonk.limbs.base_limb_builder_manager import (
+    BaseLimbBuilderManager)
 from smks_core.pymonk.maya.builders.rig_builders.rig_builder import RigBuilder
 
 from smks_core.pymonk.maya.limb_model_decorators import unlock_model
@@ -11,7 +12,7 @@ from smks_core.pymonk.maya.limb_model_decorators import unlock_model
 from smks_core.pymonk.exceptions import NotDeletedError
 
 
-class MayaLimbRigBuilderManager(BaseLimbExtension):
+class MayaLimbRigBuilderManager(BaseLimbBuilderManager):
     def __init__(self, limb):
         super().__init__(limb)
 
@@ -24,7 +25,7 @@ class MayaLimbRigBuilderManager(BaseLimbExtension):
 
     @property
     def rig_builders(self) -> List[RigBuilder]:
-        return self._get_builder_instances(self.rig_builder_names)
+        return self.get_builders(self.limb, self.rig_builder_names)
 
     def build_rig(self, recursive=False):
         LOGGER.info(f'Building {self} rig...')

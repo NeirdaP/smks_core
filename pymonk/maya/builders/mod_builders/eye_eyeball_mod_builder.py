@@ -19,7 +19,7 @@ class EyeEyeballModBuilder(_AbstractEyeModBuilder):
 
     def _create_build_curves(self):
         # create circle arc curve
-        name = self._get_name(MayaShape.NURBS_CURVE, extra_part='_revolve')
+        name = self.limb.naming.get_name(MayaShape.NURBS_CURVE, extra_part='_revolve')
         circle_nodes = pm.circle(sw=180, normal=self.up_vector, n=name)
         self.eyeball_revolve_crv = circle_nodes[0]
         self.eyeball_revolve_crv_node = circle_nodes[1]
@@ -39,7 +39,7 @@ class EyeEyeballModBuilder(_AbstractEyeModBuilder):
         revolve_nodes = pm.revolve(self.eyeball_revolve_crv,
                                    axis=self.aim_vector,
                                    sections=self.default_eyeball_sections,
-                                   n=self._get_name(MayaShape.NURBS_SURFACE))
+                                   n=self.limb.naming.get_name(MayaShape.NURBS_SURFACE))
         self.eyeball_revolve_surf = revolve_nodes[0]
         self.eyeball_revolve_surf_node = revolve_nodes[1]
 
@@ -48,7 +48,7 @@ class EyeEyeballModBuilder(_AbstractEyeModBuilder):
     def _create_loft_build_curves(self):
         _eyeball_loft_build_crvs = []
         for u in range(21):
-            name = self._get_name(MayaShape.NURBS_CURVE,
+            name = self.limb.naming.get_name(MayaShape.NURBS_CURVE,
                                   extra_part=f'eyeball_loft{u + 1}')
             crv, node = pm.duplicateCurve(
                     self.eyeball_revolve_surf.u[float(u) / 20],

@@ -6,7 +6,7 @@ from ._fixtures import asset, root_limb_model, root_limb
 
 def test_asset(maya_scene, asset):
     # asset = _get_test_asset()
-    from smks_core.pymonk.assets.asset import Asset
+    from smks_core.pymonk.asset import Asset
     assert isinstance(asset, Asset), (
         f'Expected an asset of type MayaAsset, got: {asset} of type: '
         f'{type(asset)}.')

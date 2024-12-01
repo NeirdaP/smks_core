@@ -51,7 +51,7 @@ class DeprecatedEyeballBuilder(_EyePartsBuilder):
 
     def _create_lofted_surface(self):
         loft_nodes = pm.loft(self.eyeball_loft_build_crvs, d=1, ch=True,
-                             n=self._get_name(MayaShape.NURBS_SURFACE,
+                             n=self.limb.naming.get_name(MayaShape.NURBS_SURFACE,
                                               'eyeball_lofted'))
         self.eyeball_lofted_surf = loft_nodes[0]
         self.eyeball_surf_node = loft_nodes[1]
@@ -63,7 +63,7 @@ class DeprecatedEyeballBuilder(_EyePartsBuilder):
 
     def _create_system_msh(self):
         # generate poly geometry
-        name = self._get_name(MayaShape.MESH, f'{self.name}_system')
+        name = self.limb.naming.get_name(MayaShape.MESH, f'{self.name}_system')
         self.system_msh = convert_nurbs_to_poly(self.eyeball_lofted_surf,
                                                 name=name)
         pm.parent(self.system_msh, self.system_msh_grp)
@@ -158,7 +158,7 @@ class DeprecatedEyeballBuilder(_EyePartsBuilder):
 
     def _create_part_anim(self):
         self.anim, self.anim_node = pm.circle(normal=self.aim_vector,
-                                              n=self._get_name('controller',
+                                              n=self.limb.naming.get_name('controller',
                                                                self.name))
         pm.parent(self.anim, self.aim_anim, relative=True)
         pm.connectAttr(self.system_grp.real_eyeball_radius,

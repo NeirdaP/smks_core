@@ -13,7 +13,8 @@ class SimpleGuideBuilder(_BaseGuideBuilder):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.name_args = {'core_name': self.unique_label, 'side': self.side}
+        self.limb.naming.name_args = {'core_name': self.limb.unique_label,
+                                      'side': self.limb.attribute.side}
         self._guides = []
 
         self.tip = False

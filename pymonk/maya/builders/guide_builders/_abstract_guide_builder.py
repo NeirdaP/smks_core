@@ -89,9 +89,9 @@ class _AbstractGuideBuilder(AbstractBuilder):
         self._up_guides_shader = None
 
         self.side_overrides = []
-        side_names = self.side_names
+        side_names = self.limb.attribute.side_names
         if len(side_names) > 1:
-            segments = self.segments
+            segments = self.limb.attribute.segments
             middle_index = segments // 2
             side_index = 0
             for i in range(segments):
@@ -109,19 +109,19 @@ class _AbstractGuideBuilder(AbstractBuilder):
 
     @property
     def parent_guides(self):
-        return self.parent.guides
+        return self.limb.hierarchy.parent.elements.guides
 
     @property
     def parent_base_guide(self):
-        return self.parent.base_guide
+        return self.limb.hierarchy.parent.elements.base_guide
 
     @property
     def parent_tip_guide(self):
-        return self.parent.tip_guide
+        return self.limb.hierarchy.parent.elements.tip_guide
 
     @property
     def parent_last_guide(self):
-        return self.parent_guides[-1]
+        return self.limb.hierarchy.parent.guides[-1]
 
     @property
     def base_guides_shader(self):
@@ -208,9 +208,9 @@ class _AbstractGuideBuilder(AbstractBuilder):
             ExistingGuidesError: if some guides already exist for Limb.
         """
         LOGGER.info('Checking existing guides...')
-        if self.guides:
-            raise ExistingGuidesError(f'Some guides already exist for Limb'
-                                      f' {self.unique_label}.')
+        if self.limb.elements.guides:
+            raise ExistingGuidesError(f'Some guides already exist for Limb '
+                                      f'{self.limb.unique_label}.')
 
     @staticmethod
     def _is_tip_guide(item: Transform) -> bool:
@@ -251,10 +251,11 @@ class _AbstractGuideBuilder(AbstractBuilder):
             Best parent's guide tip_guide if exists, else, last_guide
         """
         LOGGER.info('Getting parent limbs guide...')
-        if not self.parent:
+        parent = self.limb.hierarchy.parent
+        if not parent:
             guides_grp = self.global_guides_grp
             LOGGER.info(f'Returning guides_grp: {guides_grp} because '
-                         f'self.parent is: {self.parent}')
+                         f'self.parent is: {parent}')
             return guides_grp
         parent_guide = self.parent_base_guide
         LOGGER.info(f'parent_guide: {parent_guide}')
@@ -265,13 +266,14 @@ class _AbstractGuideBuilder(AbstractBuilder):
         else:
             # if parent has only one child, then set it to follow mode
             LOGGER.info(f'self.parent_pymel_limb.auto_follow.get(): '
-                        f'{self.parent.auto_follow})')
-            if len(self.parent.children) == 1 and self.parent.auto_follow:
-                parent_tip_guide = self.parent_tip_guide
+                        f'{self.limb.hierarchy.parent.auto_follow})')
+            if (len(self.limb.hierarchy.parent.children) == 1 and
+                    self.limb.hierarchy.parent.auto_follow):
+                parent_tip_guide = self.limb.parent.tip_guide
                 try:
                     LOGGER.info(f'Adding parent_pymel_limb follower '
-                                f'{self.parent}...')
-                    self.add_follower(self.parent)
+                                f'{self.limb.hierarchy.parent}...')
+                    self.add_follower(self.limb.hierarchy.parent)
                 except FollowerError as e:
                     LOGGER.warning(str(e))
                 LOGGER.info(f'Setting follower display on {parent_tip_guide}')

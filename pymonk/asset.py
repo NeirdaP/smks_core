@@ -1,27 +1,27 @@
-from typing import TypeVar, Tuple
+from typing import Tuple
 
 from smks_core.logging import LOGGER, SPACE
 
 from smks_core.maya.rigging.actor_config import ActorizeModes
-from smks_core.pymonk.assets.asset_structures.asset_structure import (
+from smks_core.pymonk.asset_structures.asset_structure import (
     AssetStructure)
 
 from smks_core.maya.nodes.xforms.pymel import get_mirror_position
 from smks_core.maya.naming_conventions.sides import get_mirror_side_name
 from smks_core.pymonk.limbs.limb import Limb
+from smks_core.pymonk.limbs.limb_progress_manager import LimbProgressManager
+from smks_core.pymonk.limbs.tools import get_mirror_parent, get_mirror_limb
 from smks_core.pymonk.maya.maya_asset_animation_manager import (
     MayaAssetAnimationManager)
 from smks_core.pymonk.maya.maya_limb import MayaLimb
-from smks_core.pymonk.maya.maya_limb_model_manager import MayaLimbModelManager
 from smks_core.pymonk.maya.maya_asset_structure_manager import (
     MayaAssetStructureManager)
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
-from smks_core.pymonk.exceptions import NoMirrorLimbError
+from smks_core.pymonk.exceptions import NoMirrorLimbError, LimbTypeError
 from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 from smks_core.pymonk.maya.limb_model_decorators import unlock_model
-from smks_core.pymonk.maya.maya_root_limb import MayaRootLimb
 
 from smks_core.python.time import measure_elapsed_time
 
@@ -64,8 +64,8 @@ class Asset(object):
             mirror image.
 
         """
-        source_vector = child_limb.get_attribute_value(attribute)
-        mirror_vector = mirror_child_limb.get_attribute_value(attribute)
+        source_vector = child_limb.attribute.get_value(attribute)
+        mirror_vector = mirror_child_limb.attribute.get_value(attribute)
         expected_vector = tuple([-1 * _ for _ in source_vector])
         if mirror_vector != expected_vector:
             raise ValueError(f'Expected mirror {attribute} {expected_vector} '
@@ -85,36 +85,42 @@ class Asset(object):
         """
         """
         super().__init__()
-        self._root = None
+        self._root = root
         self._structure = MayaAssetStructureManager(root)
-        self._model_manager = MayaLimbModelManager(root)
+        # self._model_manager = MayaLimbModelManager()
         self._animation =  MayaAssetAnimationManager(self)
+        self._progress = LimbProgressManager(self.root)
 
     @property
-    def root(self) -> MayaRootLimb:
+    def root(self) -> Limb:
         return self._root
 
-    @property
-    def model_manager(self):
-        return self._model_manager
+    # @property
+    # def model_manager(self):
+    #     return self._model_manager
 
     @property
     def animation(self):
         return self._animation
 
+    @property
+    def progress(self):
+        return self._progress
+
     def _init_from_model(self):
         super()._init_from_model()
-        assert self.root.type == PymonkEnum.ROOT
+        if not self.root.is_root:
+            raise LimbTypeError(f'Expected root limb, got: {self.root}')
 
     @property
     def name(self):
-        return self.root.asset_name
+        return self.root.attribute.asset_name
 
     @name.setter
     @unlock_model
     def name(self, new_name):
-        self.root.asset_name.set(lock=False)
-        self.root.asset_name.set(new_name, lock=True)
+        self.root.attribute.asset_name.set(lock=False)
+        self.root.attribute.asset_name.set(new_name, lock=True)
 
     @property
     def size(self):
@@ -161,12 +167,12 @@ class Asset(object):
         Returns:
 
         """
-        mirror_parent = original_parent.get_mirror_parent()
+        mirror_parent = get_mirror_parent(original_parent)
         mirror_position = get_mirror_position(item=original_limb.model,
                                               parent=mirror_parent.model,
                                               mirror_vector=mirror_vector)
         # child_limb_settings = self.get_limb_settings(original_limb.type)
-        child_limb_settings = original_limb.limb_settings
+        child_limb_settings = original_limb.elements.settings
         LOGGER.info(f'child_limb_settings.segments 1:'
                     f' {child_limb_settings.segments}')
         original_limb.update_from_current_settings(child_limb_settings)
@@ -179,14 +185,14 @@ class Asset(object):
         new_mirror_child = self.structure.add_child_limb(
                 mirror_parent, child_limb_settings, position=mirror_position)
 
-        mirror_child = original_limb.get_mirror_limb()
+        mirror_child = get_mirror_limb(original_limb)
 
         if mirror_child.model != new_mirror_child.model:
             raise RuntimeError(f'Expected mirror_child: {new_mirror_child}, '
                                f'got: {mirror_child}.')
         return mirror_child
 
-    def mirror(self, limb: MAYA_LIMB, mirror_vector: tuple=(-1, 1, 1),
+    def mirror(self, limb: MayaLimb, mirror_vector: tuple=(-1, 1, 1),
                recursive: bool=False):
         """
         Mirror the children of the given limb along the specified
@@ -241,16 +247,17 @@ class Asset(object):
         """
         self.mirror(self.root, mirror_vector=mirror_vector, recursive=True)
 
+
     def build_all_guides(self):
         """Build all asset guides."""
-        self.root.add_handlers(self.handlers)
+        self.root.progress.add_handlers(self.root.progress.handlers)
         # self.root.build_guides(recursive=True)
         self.root.guide.build(recursive=True)
 
     def mirror_all_guides(self, from_side=PymonkEnum.LEFT,
                           mirror_vector=(-1, 1, 1), custom_shapes=False):
         """Mirror all asset guides."""
-        self.root.add_handlers(self.handlers)
+        self.root.progress.add_handlers(self.root.progress.handlers)
         # self.root.mirror_guides(from_side=from_side,
         #                         mirror_vector=mirror_vector,
         #                         custom_shapes=custom_shapes,

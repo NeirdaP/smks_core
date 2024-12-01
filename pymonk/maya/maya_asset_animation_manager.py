@@ -5,7 +5,7 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.connections import filter_connection
 from smks_core.maya.nodes.xforms.tools import flip_anim
-from smks_core.pymonk.assets.base_asset_extension import BaseAssetExtension
+from smks_core.pymonk.asset_extension import AssetExtension
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
@@ -16,7 +16,7 @@ from smks_core.python.object_types import check_type
 from smks_core.python.time import measure_elapsed_time
 
 
-class MayaAssetAnimationManager(BaseAssetExtension):
+class MayaAssetAnimationManager(AssetExtension):
     """
     A manager class for handling animation-related operations on Maya assets.
 

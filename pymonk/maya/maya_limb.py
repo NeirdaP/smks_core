@@ -4,24 +4,29 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.enums import RiggingNodeType
-from smks_core.maya.naming_conventions.naming_convention import \
-    NamingConvention
+from smks_core.maya.naming_conventions.naming_convention import (
+    NamingConvention)
 from smks_core.maya.naming_conventions.tools import get_convention
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.set.cmds import set_attribute_value
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
                                          NotDeletedError)
+from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
+from smks_core.pymonk.maya.builders.limb_initializers.limb_initializer import \
+    LimbInitializer
+from smks_core.pymonk.maya.maya_limb_attribute_value_manager import (
+    MayaLimbAttributeValueManager)
 from smks_core.pymonk.maya.maya_limb_graph_representation_manager import (
     MayaLimbGraphRepresentationManager)
 from smks_core.pymonk.maya.maya_limb_guides_builder_manager import (
     MayaLimbGuidesBuilderManager)
-from smks_core.pymonk.maya.maya_limb_attribute_manager import (
-    MayaLimbAttributeManager)
 from smks_core.pymonk.maya.maya_limb_hierarchy_manager import (
     MayaLimbHierarchyManager)
 from smks_core.pymonk.maya.maya_limb_mod_builder_manager import (
     MayaLimbModBuilderManager)
+from smks_core.pymonk.maya.maya_limb_naming_manager import (
+    MayaLimbNamingManager)
 from smks_core.pymonk.maya.maya_limb_post_rig_builder_manager import (
     MayaLimbPostRigBuilderManager)
 from smks_core.pymonk.limbs.limb_progress_manager import LimbProgressManager
@@ -34,6 +39,7 @@ from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 from smks_core.pymonk.maya.limb_model_decorators import unlock_model
 from smks_core.pymonk.maya.maya_limb_model import MayaLimbModel
 from smks_core.pymonk.maya.maya_limb_model_tools import get_limb_model_children
+from smks_core.pymonk.settings.graph_settings import get_units_from_pixels
 from smks_core.python.object_types import check_type
 
 
@@ -62,9 +68,22 @@ class MayaLimb(Limb):
         return self.model.namespace()
 
     @property
+    def unique_label(self) -> Optional[str]:
+        """
+        Returns: <limb_label><increment>
+        """
+        if self.model is None:
+            return None
+        core_name = self.attribute.limb_label
+        check_type(core_name, str, 'core_name')
+        increment = self.attribute.increment
+        increment = str(increment) if increment else ''
+        return f'{core_name}{increment}'
+
+    @property
     def attribute(self):
         if self._attribute is None:
-            self._attribute = MayaLimbAttributeManager(self)
+            self._attribute = MayaLimbAttributeValueManager(self)
         return self._attribute
 
     @property
@@ -82,8 +101,15 @@ class MayaLimb(Limb):
     @property
     def graph_representation(self):
         if self._graph_representation is None:
-            self._graph_representation = MayaLimbGraphRepresentationManager(self)
+            self._graph_representation = MayaLimbGraphRepresentationManager(
+                    self)
         return self._graph_representation
+
+    @property
+    def naming(self) -> Optional[MayaLimbNamingManager]:
+        if self._naming is None:
+            self._naming = MayaLimbNamingManager(self)
+        return self._naming
 
     @property
     def guide(self):
@@ -116,9 +142,10 @@ class MayaLimb(Limb):
         return self._progress
 
     @property
-    def is_root(self) -> bool:
-        return all([self.hierarchy.parent is None,
-                    self.attribute.type == PymonkEnum.ROOT])
+    def is_foot(self):
+        if self.attribute_value.type == PymonkEnum.FOOT:
+            return True
+        return False
 
     @property
     def followers(self) -> List['MayaLimb']:
@@ -144,14 +171,19 @@ class MayaLimb(Limb):
             New name if renamed, else None
         """
         new_name = self.naming_convention.get_name(
-                core_name=self.attribute.unique_label,
-                item_type=RiggingNodeType.LIMB, side=self.attribute.side,
+                core_name=self.unique_label,
+                item_type=RiggingNodeType.LIMB,
+                side=self.attribute.side,
                 extra_part='')
         old_name = self.model.nodeName()
         if old_name != new_name:
             result = self.model.rename(new_name)
             return old_name, result
         return None
+
+    def initialize(self, limb_settings: LimbSettings):
+        return LimbInitializer(self, limb_settings)
+
 
     def set_level_of_detail(self, level, recursive):
         """
@@ -193,6 +225,15 @@ class MayaLimb(Limb):
     def get_models_children(self) -> List[str]:
         return get_limb_model_children(str(self.model))
 
+    def update_from_current_settings(self, limb_settings: LimbSettings):
+        """
+        Update given limb_settings from self's settings.
+        Args:
+            limb_settings:
+        """
+        for attr in AttributeRegistry.USER_SETTINGS:
+            setattr(limb_settings, attr, self.attribute.get_value(attr))
+
     def apply_settings_dict(self, settings_dict: Dict[CustomAttribute, Any]):
         for attribute_name, value in settings_dict.items():
             try:
@@ -233,18 +274,48 @@ class MayaLimb(Limb):
             None
         """
         if recursive:
-            for child in self.children:
+            for child in self.hierarchy.children:
                 child.delete(recursive=recursive)
         LOGGER.info(f'Deleting: {self}')
         self.rig.delete_rig()
         self.mod.delete_mod()
         self.guide.delete_guides()
-        if protected_groups and self.element.protected_groups:
+        if protected_groups and self.elements.protected_groups:
             self.rig.delete_protected_groups()
         if self.attribute.build_type == PymonkEnum.ROOT:
             return
         self.delete_model()
         self.progress.run_progress_handlers()
+
+    @property
+    def config(self) -> Dict[CustomAttribute, Any]:
+        config_dict = {}
+        for attr_name in AttributeRegistry.LIMB_SETTINGS:
+            try:
+                value = self.attribute.get_value(attr_name)
+                if attr_name in (AttributeRegistry.GRAPH_POSITION,
+                                 AttributeRegistry.GRAPH_OFFSET):
+                    config_dict[attr_name] = get_units_from_pixels(value)
+                else:
+                    config_dict[attr_name] = value
+            except pm.MayaAttributeError:
+                continue
+        config_dict[AttributeRegistry.RADIUS] = self.attribute.radius
+        return config_dict
+
+    def add_and_set(self, custom_attribute: CustomAttribute):
+        """
+        Set model attribute corresponding to custom_attribute, or add it
+        first if necessary.
+        Args:
+            custom_attribute:
+        """
+        try:
+            attr = self.attribute.get(custom_attribute)
+        except MissingLimbModelAttributeError as e:
+            LOGGER.warning(f'{e}')
+            attr = self.attribute.add(custom_attribute)
+        attr = self.attribute.set(custom_attribute)
 
     def get_dict(self, config: bool=True) -> dict:
         """
@@ -267,4 +338,17 @@ class MayaLimb(Limb):
         limb_dict = {children_key: children_dicts_list}
         if config:
             limb_dict.update(self.config)
-        return {self.limb.attribute.type: limb_dict}
+        return {self.attribute.type: limb_dict}
+
+    def get_default_local_position(self) -> List[float]:
+        """
+        Returns:
+            default 3D vector models local position calculated from:
+            limb settings offset + parent_length * parent_direction
+        """
+        parent = self.hierarchy.parent
+        offset = self.settings.offset
+        parent_len = parent.attribute.length if parent else 0
+        parent_direction = parent.attribute.direction if parent else [0, 0, 0]
+        # get new child_pymel_limb position
+        return [o + parent_len * pd for o, pd in zip(offset, parent_direction)]

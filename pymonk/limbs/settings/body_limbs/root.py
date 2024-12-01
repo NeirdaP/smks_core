@@ -37,8 +37,3 @@ class Root(CenterLimbSettings):
     @property
     def color(self):
         return PymonkEnum.GREEN
-
-    def get_initializer(self):
-        LOGGER.debug(f'self.side: {self.side}')
-        from smks_core.pymonk.maya.builders.limb_initializers.root_limb_initializer import RootLimbInitializer
-        return RootLimbInitializer

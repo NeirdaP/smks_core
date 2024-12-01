@@ -34,7 +34,7 @@ class ToesRigBuilder(IkRigBuilder):
     #
     #     for start_jnt, end_jnt in zip(self.ik_joints, self.ik_joints[1:]):
     #         pass
-    #     name = self._get_name('ikHandle', extra_part=)
+    #     name = self.limb.naming.get_name('ikHandle', extra_part=)
     #     LOGGER.info(f'pm.ikHandle(sj={self.skin_joints[0]}, '
     #                 f'ee={self.skin_joints[-1]}, solver={solver}, '
     #                 f'n=\'{name}\')')
