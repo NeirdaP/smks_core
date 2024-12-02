@@ -1,8 +1,12 @@
 from maya import cmds
 import pymel.core as pm
+from pymel.core import Attribute, PyNode
 from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER
+from smks_core.maya.nodes.attributes.add import add_attr
+from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
+from smks_core.maya.nodes.attributes.tools import validate_model_attribute
 
 
 def ensure_node_is_unlocked(node: str) -> bool:
@@ -67,3 +71,32 @@ def object_exists(attribute: str) -> bool:
     except RuntimeError as e:
         LOGGER.warning(str(e))
         return False
+
+
+def add_model_attribute(item_name: str,
+                        model_attribute: CustomAttribute) -> Attribute:
+    """
+    Add a new attribute to item and set its default value.
+    Args:
+        item_name:
+        model_attribute:
+
+    Returns:
+        newly created Pymel attribute.
+    """
+    validate_model_attribute(model_attribute)
+    lock_state = ensure_node_is_unlocked(item_name)
+
+    attr_type = model_attribute.attribute_type
+    assert attr_type, f'Expected an attr_type, got: {attr_type}.'
+    attr_name = str(model_attribute)
+    kwargs = model_attribute.get_kwargs()
+    pymel_item = PyNode(item_name)
+    new_attr = add_attr(pymel_item, attr_type, attr_name, **kwargs)
+
+    # apply lock state (default is False)
+    new_attr.set(lock=model_attribute.lock)
+
+    restore_lock_state(item_name, lock_state)
+
+    return new_attr

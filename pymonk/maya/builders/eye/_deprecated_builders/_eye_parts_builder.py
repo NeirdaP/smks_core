@@ -5,9 +5,9 @@ from smks_core.logging import LOGGER
 from smks_core.maya.rigging.safe_duplicate import safe_duplicate
 from smks_core.maya.nodes.shapes.uvs import transferUV
 
-from smks_core.pymonk.maya.builders.eye._deprecated_builders.deprecated_core_eye_builder import DeprecatedCoreEyeBuilder
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry as Ae)
+from smks_core.pymonk.maya.builders.eye._deprecated_builders.\
+    deprecated_core_eye_builder import DeprecatedCoreEyeBuilder
+from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 from smks_core.pymonk.maya.limb_model_properties import item_limb_property
 
 
@@ -20,59 +20,65 @@ class _EyePartsBuilder(DeprecatedCoreEyeBuilder):
 
     @property
     def pupil_radius_pymel_limb_attr(self):
-        return self.model.pupil_radius
+        # return self.model.pupil_radius
+        return self.limb.attribute.get(AttributeRegistry.PUPIL_RADIUS)
 
     @property
     def pupil_depth_pymel_limb_attr(self):
-        return self.model.pupil_depth
+        # return self.model.pupil_depth
+        return self.limb.attribute.get(AttributeRegistry.PUPIL_DEPTH)
 
     @property
     def pupil_width_pymel_limb_attr(self):
-        return self.model.pupil_width
+        # return self.model.pupil_width
+        return self.limb.attribute.get(AttributeRegistry.PUPIL_WIDTH)
 
     @property
     def pupil_height_pymel_limb_attr(self):
-        return self.model.pupil_height
-
-
+        # return self.model.pupil_height
+        return self.limb.attribute.get(AttributeRegistry.PUPIL_HEIGHT)
 
     @property
     def iris_radius_offset_pymel_limb_attr(self):
-        return self.model.iris_radius_offset
+        # return self.model.iris_radius_offset
+        return self.limb.attribute.get(AttributeRegistry.IRIS_RADIUS_OFFSET)
 
     @property
     def iris_inner_depth_pymel_limb_attr(self):
-        return self.model.iris_inner_depth
+        # return self.model.iris_inner_depth
+        return self.limb.attribute.get(AttributeRegistry.IRIS_INNER_DEPTH)
 
     @property
     def iris_outer_depth_pymel_limb_attr(self):
-        return self.model.iris_outer_depth
+        # return self.model.iris_outer_depth
+        return self.limb.attribute.get(AttributeRegistry.IRIS_OUTER_DEPTH)
 
     @property
     def iris_width_pymel_limb_attr(self):
-        return self.model.iris_width
+        # return self.model.iris_width
+        return self.limb.attribute.get(AttributeRegistry.IRIS_WIDTH)
 
     @property
     def iris_height_pymel_limb_attr(self):
-        return self.model.iris_height
+        return self.limb.attribute.get(AttributeRegistry.IRIS_HEIGHT)
 
     # multiple items properties
     @property
     def eyeball_loft_build_crvs(self):
-        return self.get_elements('eyeball_loft_build_crvs')
+        return self.limb.elements.get_list('eyeball_loft_build_crvs')
 
     @property
     def real_specular_radius_system_grp_attr(self):
         return self.system_grp.specular_radius
 
-    eyeball_revolve_crv = item_limb_property(Ae.EYEBALL_REVOLVE_CRV, None)
-
-    system_msh = item_limb_property(Ae.SYSTEM_MSH, None)
-
-    pupil_revolve_surf = item_limb_property(Ae.PUPIL_REVOLVE_SURF, None)
+    eyeball_revolve_crv = item_limb_property(
+            AttributeRegistry.EYEBALL_REVOLVE_CRV, None)
+    system_msh = item_limb_property(AttributeRegistry.SYSTEM_MSH, None)
+    pupil_revolve_surf = item_limb_property(
+            AttributeRegistry.PUPIL_REVOLVE_SURF, None)
 
     def _check_uv_geometies(self):
-        source_msh = self.uv_msh
+        source_msh = self.limb.elements.uv_msh
         dest_meshes = [self.msh]
         if not source_msh:
             raise RuntimeError('Unable to get source mesh')
@@ -100,7 +106,7 @@ class _EyePartsBuilder(DeprecatedCoreEyeBuilder):
         self._assign_ffd()
 
     def edit_uvs(self):
-        self.uv_msh = safe_duplicate(self.msh, suffix='uv_msh')
+        self.limb.elements.uv_msh = safe_duplicate(self.msh, suffix='uv_msh')
         pm.parent(self.uv_msh, self.uv_msh_grp)
 
     def update_uvs(self, sample_space=4, transfer_uvs=1):
@@ -114,8 +120,8 @@ class _EyePartsBuilder(DeprecatedCoreEyeBuilder):
 
     def delete_uv_msh(self):
         try:
-            pm.delete(self.uv_msh)
+            pm.delete(self.limb.elements.uv_msh)
         except pm.MayaNodeError:
-            LOGGER.info(f'{self.name} uv_msh deleted.')
+            LOGGER.info(f'{self.limb.name} uv_msh deleted.')
         finally:
-            self.uv_msh = ''
+            self.limb.elements.uv_msh = ''

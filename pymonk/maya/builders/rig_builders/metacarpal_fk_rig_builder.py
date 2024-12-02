@@ -10,7 +10,7 @@ from smks_core.pymonk.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
 from smks_core.pymonk.maya.attribute_registry import (
     AttributeRegistry as Ae)
-from smks_core.pymonk.maya.maya_limb_model_tools import add_model_attribute
+from smks_core.maya.nodes.tools import add_model_attribute
 
 
 class MetacarpalFkRigBuilder(FkRigBuilder):
@@ -30,8 +30,8 @@ class MetacarpalFkRigBuilder(FkRigBuilder):
         fingers_anim = self.fingers_anim
         if fingers_anim:
             return fingers_anim
-        if self.limb.hierarchy.parent:
-            return self.limb.hierarchy.parent.get_fingers_anim(recursive=recursive)
+        if self.limb.parent:
+            return self.limb.parent.get_fingers_anim(recursive=recursive)
         return None
 
     @property

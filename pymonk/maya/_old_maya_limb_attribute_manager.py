@@ -28,18 +28,14 @@ class _MayaLimbAttributeManager(BaseLimbExtension):
         Returns:
             pymel instance of an attribute
         """
-        self.limb.add_limb_attribute(attribute_model)
-        return self.limb.get_attribute(attribute_model)
+        self.limb.attribute.add(attribute_model)
+        return self.limb.attribute.get(attribute_model)
 
     def __init__(self, limb):
         super().__init__(limb)
         self._limb_settings = None
 
-    def get_full_attribute_name(self, attribute_name) -> str:
-        if '.' in attribute_name:
-            raise ValueError(f'Expected an attribute_name without any ".", '
-                             f'got: {attribute_name}.')
-        return f'{self.limb.model.name()}.{attribute_name}'
+
 
     def set_radius(self, radius: float):
         self.limb.set_attribute('radius', radius)
@@ -81,25 +77,3 @@ class _MayaLimbAttributeManager(BaseLimbExtension):
         """
         attr = self.get_full_attribute_name(attribute_name)
         delete_attr(attr)
-
-    @unlock_model
-    def reset_multi_attr(self, attribute_name: str):
-        """
-        reset an attribute from a limbs loc. Deletes all the connections and
-        reset the list
-        Args:
-            attribute_name: name of the attribute to reset
-
-        Returns:
-
-        Raises:
-            MissingPymelLimbAttributeError: if attribute doest nos exist.
-            PymelLimbMultiAttributeError: if attribute is not a multi attr.
-
-        """
-        attr = self.get_full_attribute_name(attribute_name)
-        if not cmds.objExists(attr):
-            raise MissingLimbModelAttributeError(f'attr: {attr} does not '
-                                                 f'exist.')
-        delete_attr(attr)
-        self.add_attribute(MultiAttr(attribute_name, keyable=False))

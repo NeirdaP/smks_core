@@ -11,16 +11,16 @@ from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
 
 
 class RootModBuilder(_BaseModBuilder):
-    def __init__(self, pymel_limb, limb_settings):
-        super().__init__(pymel_limb, limb_settings)
-        self._DELETE_ATTRIBUTES.update({Ae.GLOBAL_MOD_GRPS})
+    def __init__(self, limb):
+        super().__init__(limb)
+        self.limb.connections.delete_attributes.add(Ae.GLOBAL_MOD_GRPS)
 
     @property
     def global_mod_grps(self):
-        return self.get_elements(Ae.GLOBAL_MOD_GRPS)
+        return self.limb.elements.get_list(Ae.GLOBAL_MOD_GRPS)
 
     def _parent_root_limb(self):
-        root_model = self.root.model
+        root_model = self.limb.root.model
         lock = pm.lockNode(root_model, q=True, lock=True)
         if lock:
             pm.lockNode(root_model, lock=False)

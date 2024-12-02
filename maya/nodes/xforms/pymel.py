@@ -1,9 +1,12 @@
+from typing import Tuple
+
 from maya.api import OpenMaya as om
 from pymel import core as pm
 from pymel.core.datatypes import Vector
 
 from smks_core.logging import LOGGER
-from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
+from smks_core.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION)
 from smks_core.maya.nodes.create.dag import dag_node
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
 
@@ -19,7 +22,7 @@ from smks_core.python.math_tools import (get_coordinates_average,
                                          get_max_distance, similar_float_lists)
 
 
-def get_distance_between_items(item_a, item_b):
+def get_distance_between_items(item_a, item_b) -> Tuple[float, float, float]:
     position_a = pm.xform(item_a, q=True, t=True, ws=True)
     position_b = pm.xform(item_b, q=True, t=True, ws=True)
     # return get_distance_between_positions(position_a, position_b)

@@ -59,7 +59,8 @@ class RootGuideBuilder(GuideBuilder):
                     pm.connectAttr(guide_joint.radius, destination_attribute)
 
     def _create_guide_node(self, i, parent, radius=1.0):
-        return super()._create_guide_node(i, self.guides_grp, radius=radius)
+        return super()._create_guide_node(i, self.limb.elements.guides_grp,
+                                          radius=radius)
 
     def _create_base_or_split_node(self, i):
         """
@@ -69,7 +70,7 @@ class RootGuideBuilder(GuideBuilder):
         """
         extra_part = self.controller_names[i]
         ctrl_dict = self.controller_settings.get(extra_part)
-        guide = self._create_guide_node(i, parent=None)
+        guide = self._create_guide_node(i, parent=None, radius=None)
         if not i:
             self.base_guide = guide
         color = ctrl_dict.get('color', 'yellow')
@@ -103,23 +104,26 @@ class RootGuideBuilder(GuideBuilder):
         :return: split 3d position
         :rtype: list
         """
+        length = self.limb.attribute.length
+        direction = self.limb.attribute.direction
+        up_direction = self.limb.attribute.up_direction
+        base_position = self.limb.attribute.base_position
+
         if i in (0, 1):
             return 0, 0, 0
         elif i in (2, 3):
             split_position = [
-                (dir_ * self.length) + _base + (up_ * .02 * self.length)
-                for dir_, up_, _base in zip(self.direction,
-                                            self.up_direction,
-                                            self.base_position)]
+                (dir_ * length) + _base + (up_ * .02 * length)
+                for dir_, up_, _base in zip(direction, up_direction,
+                                            base_position)]
             return split_position
         else:
             split_position = [
-                (dir_ * self.length * (i + 1) / splits_amount) + _base +
-                (up_ * .02 * self.length)
+                (dir_ * length * (i + 1) / splits_amount) + _base +
+                (up_ * .02 * length)
                 for dir_, up_, _base
-                in zip(self.direction, self.up_direction, self.base_position)]
+                in zip(direction, up_direction, self.base_position)]
             return split_position
-
 
     def _lock_guides(self):
         guides = [guide for guide in self.limb.elements.guides

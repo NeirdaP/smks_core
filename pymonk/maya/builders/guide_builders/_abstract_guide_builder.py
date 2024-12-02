@@ -3,7 +3,8 @@ from abc import abstractmethod
 from typing import List
 
 import pymel.core as pm
-from pymel.core.nodetypes import Transform, Joint
+from pymel.core.nodetypes import (Transform, Joint, ArcLengthDimension,
+                                  NurbsCurve, ShadingEngine)
 
 from smks_core.logging import LOGGER
 
@@ -33,8 +34,7 @@ from smks_core.pymonk.exceptions import (
     ExistingGuidesError, FollowerError, TipGuideError, UpGuideError,
     BaseGuideError, MissingLimbModelAttributeError, MissingGuideParentError,
     SegmentsError, LimbModelMultiAttributeError, )
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry as Ae)
+from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 from smks_core.pymonk.maya.limb_model_properties import (
     item_limb_property, item_root_limb_property)
 
@@ -61,15 +61,16 @@ class _AbstractGuideBuilder(AbstractBuilder):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self._DELETE_ATTRIBUTES = {Ae.FOLLOWERS,
-                                   Ae.GLOBAL_GUIDE_GRPS,
-                                   Ae.GUIDES_GRP,
-                                   Ae.GUIDE_JOINTS_GRP,
-                                   Ae.GUIDES,
-                                   Ae.GUIDE_JOINTS,
-                                   Ae.GUIDE_HELPERS_GRP,
-                                   Ae.GUIDE_LOCKS_GRP,
-                                   Ae.GUIDE_SYSTEM_NODES}
+        self.limb.connections.delete_attributes.update({
+            AttributeRegistry.FOLLOWERS,
+            AttributeRegistry.GLOBAL_GUIDE_GRPS,
+            AttributeRegistry.GUIDES_GRP,
+            AttributeRegistry.GUIDE_JOINTS_GRP,
+            AttributeRegistry.GUIDES,
+            AttributeRegistry.GUIDE_JOINTS,
+            AttributeRegistry.GUIDE_HELPERS_GRP,
+            AttributeRegistry.GUIDE_LOCKS_GRP,
+            AttributeRegistry.GUIDE_SYSTEM_NODES})
 
         # Settings attributes
         self.periodic = False
@@ -101,27 +102,28 @@ class _AbstractGuideBuilder(AbstractBuilder):
                 if side_index == 1:
                     side_index += 1
 
-    base_guide = item_limb_property(Ae.BASE_GUIDE, None)
-    tip_guide = item_limb_property(Ae.TIP_GUIDE, None)
-    up_guide = item_limb_property(Ae.UP_GUIDE, None)
-    base_guide_joint = item_limb_property(Ae.BASE_GUIDE_JOINT, None)
-    guides_grp = item_root_limb_property(Ae.GUIDES_GRP, None)
+    # base_guide = item_limb_property(AttributeRegistry.BASE_GUIDE, None)
+    # tip_guide = item_limb_property(AttributeRegistry.TIP_GUIDE, None)
+    # up_guide = item_limb_property(AttributeRegistry.UP_GUIDE, None)
+    # base_guide_joint = item_limb_property(AttributeRegistry.BASE_GUIDE_JOINT,
+    #                                       None)
+    # guides_grp = item_root_limb_property(AttributeRegistry.GUIDES_GRP, None)
 
     @property
     def parent_guides(self):
-        return self.limb.hierarchy.parent.elements.guides
+        return self.limb.parent.elements.guides
 
     @property
     def parent_base_guide(self):
-        return self.limb.hierarchy.parent.elements.base_guide
+        return self.limb.parent.elements.base_guide
 
     @property
     def parent_tip_guide(self):
-        return self.limb.hierarchy.parent.elements.tip_guide
+        return self.limb.parent.elements.tip_guide
 
     @property
     def parent_last_guide(self):
-        return self.limb.hierarchy.parent.guides[-1]
+        return self.limb.parent.guides[-1]
 
     @property
     def base_guides_shader(self):
@@ -161,8 +163,9 @@ class _AbstractGuideBuilder(AbstractBuilder):
         return shader_name
 
     def _set_guides_display_mode(self):
-        if self.guides_grp:
-            self.guides_grp.v.set(True)
+        guides_grp = self.limb.elements
+        if guides_grp:
+            guides_grp.v.set(True)
 
         hidden = [grp for grp in (self.global_anim_grp,
                                   self.global_system_grp) if grp]
@@ -173,19 +176,19 @@ class _AbstractGuideBuilder(AbstractBuilder):
         if not self.global_guides_grp:
             self.global_guides_grp = self._create_global_group(
                 'guides', parent=self.global_rig_root_grp,
-                pymonk_type=Ae.GLOBAL_GUIDE_GRPS)
+                pymonk_type=AttributeRegistry.GLOBAL_GUIDE_GRPS)
 
     def _init_guide_joints_grp(self):
         if not self.guide_joints_grp:
             self.guide_joints_grp = self._create_global_group(
                 'guide_joints', parent=self.global_guides_grp,
-                pymonk_type=Ae.GLOBAL_GUIDE_GRPS)
+                pymonk_type=AttributeRegistry.GLOBAL_GUIDE_GRPS)
 
     def _init_guide_helpers_grp(self):
         if not self.guide_helpers_grp:
             self.guide_helpers_grp = self._create_global_group(
                 'guide_helpers', parent=self.global_guides_grp,
-                pymonk_type=Ae.GLOBAL_GUIDE_GRPS)
+                pymonk_type=AttributeRegistry.GLOBAL_GUIDE_GRPS)
             self.guide_helpers_grp.overrideEnabled.set(1)
             self.guide_helpers_grp.overrideDisplayType.set(2)
 
@@ -193,7 +196,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
         if not self.guide_locks_grp:
             self.guide_locks_grp = self._create_global_group(
                 'guide_locks', parent=self.global_guides_grp,
-                pymonk_type=Ae.GLOBAL_GUIDE_GRPS)
+                pymonk_type=AttributeRegistry.GLOBAL_GUIDE_GRPS)
 
     def _init_global_guide_groups(self):
         self._init_guides_grp()
@@ -224,15 +227,18 @@ class _AbstractGuideBuilder(AbstractBuilder):
         """
         connections = pm.listConnections(item.limb_part_label, s=True,
                                          d=False, p=True)
-        return connections[0].attrName() == Ae.TIP_GUIDE
+        return connections[0].attrName() == AttributeRegistry.TIP_GUIDE
 
     @classmethod
-    def _set_follower_display(cls, parent_tip_guide):
+    def _set_follower_display(cls, parent_tip_guide: Transform):
         """
         Define given parent_tip_guide as a follower, which means that user
         won't able to directly interact with it.
-        :param parent_tip_guide: parent limbs's tip_guide.
-        :type parent_tip_guide: pm.Transform
+        Args:
+            parent_tip_guide: parent limbs's tip_guide.
+
+        Raises:
+            TipGuideError: if parent_tip_guide is not a tip_guide.
         """
         if not cls._is_tip_guide(parent_tip_guide):
             raise TipGuideError(f'Expected a tip guide, got: '
@@ -251,7 +257,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
             Best parent's guide tip_guide if exists, else, last_guide
         """
         LOGGER.info('Getting parent limbs guide...')
-        parent = self.limb.hierarchy.parent
+        parent = self.limb.parent
         if not parent:
             guides_grp = self.global_guides_grp
             LOGGER.info(f'Returning guides_grp: {guides_grp} because '
@@ -266,14 +272,14 @@ class _AbstractGuideBuilder(AbstractBuilder):
         else:
             # if parent has only one child, then set it to follow mode
             LOGGER.info(f'self.parent_pymel_limb.auto_follow.get(): '
-                        f'{self.limb.hierarchy.parent.auto_follow})')
-            if (len(self.limb.hierarchy.parent.children) == 1 and
-                    self.limb.hierarchy.parent.auto_follow):
+                        f'{self.limb.parent.auto_follow})')
+            if (len(self.limb.parent.children) == 1 and
+                    self.limb.parent.auto_follow):
                 parent_tip_guide = self.limb.parent.tip_guide
                 try:
                     LOGGER.info(f'Adding parent_pymel_limb follower '
-                                f'{self.limb.hierarchy.parent}...')
-                    self.add_follower(self.limb.hierarchy.parent)
+                                f'{self.limb.parent}...')
+                    self.limb.elements.add_follower(self.limb.parent)
                 except FollowerError as e:
                     LOGGER.warning(str(e))
                 LOGGER.info(f'Setting follower display on {parent_tip_guide}')
@@ -313,21 +319,23 @@ class _AbstractGuideBuilder(AbstractBuilder):
         """
         if not parent:
             raise MissingGuideParentError(f'Expected a parent guide, for new '
-                                          f'{self.model} guide, '
+                                          f'{self.limb.model} guide, '
                                           f'got: {parent}.')
 
-        limb_segments = self.segments
+        limb_segments = self.limb.attribute.segments
         side_override = self._get_side_override(i)
         extra_part = self._get_base_or_split_node_extra_part(i, side_override)
         print(traceback.print_exc())
-        name_kwargs = self.name_args.copy()
+        name_kwargs = self.limb.naming.name_args.copy()
         name_kwargs['extra_part'] = extra_part
         if side_override:
             name_kwargs['side'] = side_override
+        LOGGER.info(f'parent: {parent}')
         guide = create_guide(parent=parent, scale=[1, ] * 3, **name_kwargs)
         guide.radius.set(radius)
         # Connect new guide to limb_loc specific attribute
-        self.connect_multi_element(guide, Ae.GUIDES)
+        self.limb.connections.connect_multi_element(guide,
+                                                    AttributeRegistry.GUIDES)
         if not i:
             self.base_guide = guide
             self._place_base_guide()
@@ -348,7 +356,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
 
         Returns: Extra part str based on given i and side_override values.
         """
-        limb_segments = self.segments
+        limb_segments = self.limb.attribute.segments
         half = limb_segments // 2
         if i == 0 and limb_segments == 1:
             return ''
@@ -370,23 +378,25 @@ class _AbstractGuideBuilder(AbstractBuilder):
     def _create_guides(self):
         tip = self.tip
         up = self.up
-        limb_segments = self.segments
+        limb_segments = self.limb.attribute.segments
         # add 2 for tip and up (if both are True)
         guides_range = limb_segments + tip + up
         for i in range(guides_range):
-            parent = self.guides[0] if i else self._get_parent_limb_guide()
+            parent = self.limb.elements.guides[0] if i else (
+                self._get_parent_limb_guide())
             if i >= limb_segments:
                 parent = self.base_guide
             if not parent:
                 raise MissingGuideParentError(f'Expected a parent guide, for '
-                                              f'new {self.model} guide, '
+                                              f'new {self.limb.model} guide, '
                                               f'got: {parent}.')
             radius = (0.75 if i else 1) * self.scale_ratio
             self._create_guide_node(i, parent, radius=radius)
 
-    def _create_guide_joint(self, i: int, parent: Transform=None,
-                            matrix: List[float]=MAYA_IDENTITY,
-                            pymonk_type=Ae.GUIDE_JOINTS) -> Joint:
+    def _create_guide_joint(
+            self, i: int, parent: Transform=None,
+            matrix: List[float]=MAYA_IDENTITY,
+            pymonk_type=AttributeRegistry.GUIDE_JOINTS) -> Joint:
         """
         Create a joint named after label and side properties.
         Args:
@@ -395,7 +405,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
             matrix: optional matrix so the item is created with a specific
         transformation
             pymonk_type: type of PymelLimb element to be connected
-        to. Default is Ae.SKIN_JOINTS (optional)
+        to. Default is AttributeRegistry.SKIN_JOINTS (optional)
 
         Returns: Newly created joint node.
         """
@@ -415,71 +425,54 @@ class _AbstractGuideBuilder(AbstractBuilder):
         guide_joint = create_base_joint(matrix=matrix, extra_part=extra_part,
                                         parent=parent, **_name_args)
 
-        self.connect_multi_element(guide_joint, pymonk_type)
-        if not i:
-            self.base_guide_joint = guide_joint
+        self.limb.connections.connect_multi_element(guide_joint, pymonk_type)
         return guide_joint
 
     def _constrain_pymel_limb(self):
         LOGGER.info('Constraint PymelLimb...')
         # matrix_constraint(self.base_guide, self.pymel_limbs)
-        pm.parentConstraint(self.base_guide, self.model)
+        pm.parentConstraint(self.limb.elements.base_guide, self.limb.model)
 
-    def _get_guide_type(self, guide):
+    def _get_guide_type(self, guide: Transform) -> str:
         """
         Get a guide color based on guide's function in the guide hierarchy
         (base, tip, up or split)
-        :param guide: guide transform
-        :type guide: pm.Transform
-        :return: color name
-        :rtype: str
+        Args:
+            guide: guide transform
+
+        Returns:
+            Color name.
         """
         if not guide:
             raise ValueError(f'Expected a guide, got: {guide}')
 
-        LOGGER.debug(f'Checking if guide {guide} is self.base_guide '
-                     f'{self.base_guide}...')
-        if guide == self.base_guide:
-            LOGGER.debug(f'{guide} == {self.base_guide}, '
-                         f'returning GuideTypes.BASE '
-                         f'{GuideTypes.BASE}')
+        if guide == self.limb.elements.base_guide:
             return GuideTypes.BASE
         try:
-            LOGGER.debug(f'Checking if guide {guide} is self.tip_guide '
-                         f'{self.tip_guide}...')
-            if guide == self.tip_guide:
-                LOGGER.debug(f'{guide} == {self.tip_guide}, '
-                             f'returning GuideTypes.TIP '
-                             f'{GuideTypes.TIP}')
+            if guide == self.limb.elements.tip_guide:
                 return GuideTypes.TIP
         except MissingLimbModelAttributeError as e:
             LOGGER.debug(str(e))
         try:
-            LOGGER.debug(f'Checking if guide {guide} is self.up_guide '
-                         f'{self.up_guide}...')
-            if guide == self.up_guide:
-                LOGGER.debug(f'{guide} == {self.up_guide}, '
-                             f'returning GuideTypes.UP '
-                             f'{GuideTypes.UP}')
+            if guide == self.limb.elements.up_guide:
                 return GuideTypes.UP
         except MissingLimbModelAttributeError as e:
             LOGGER.debug(str(e))
-
-        LOGGER.debug(f'Assuming guide {guide} is a split_guide.')
         return GuideTypes.SPLIT
 
     @abstractmethod
     def _create_guide_joints(self):
         pass
 
-    def _get_guide_color_from_type(self, guide_type):
+    def _get_guide_color_from_type(self, guide_type: str) -> str:
         """
         Get a guide color based on guide's function in the guide hierarchy
         (base, tip, up or split)
-        :param guide_type: guide type name (base, split, up or tip)
-        :type guide_type: str
-        :return: color name
-        :rtype: str
+        Args:
+            guide_type: guide type name (base, split, up or tip)
+
+        Returns:
+            Color name.
         """
         guide_colors = {GuideTypes.BASE: self.GuideColors.BASE,
                         GuideTypes.TIP: self.GuideColors.TIP,
@@ -487,27 +480,29 @@ class _AbstractGuideBuilder(AbstractBuilder):
                         GuideTypes.SPLIT: self.GuideColors.SPLIT}
         return guide_colors.get(guide_type)
 
-    def _get_guide_color_from_side(self, guide_side):
+    def _get_guide_color_from_side(self, guide_side: str) -> str:
         """
         Get a guide color based on guide's function in the guide hierarchy
         (base, tip, up or split)
-        :param guide_side: guide side name
-        :type guide_side: str
-        :return: color name
-        :rtype: str
+        Args:
+            guide_side: guide side name
+
+        Returns:
+            Color name.
         """
         guide_colors = {self.GuideSides.CENTER: self.GuideColors.BASE,
                         self.GuideSides.LEFT: self.GuideColors.LEFT,
                         self.GuideSides.RIGHT: self.GuideColors.RIGHT}
         return guide_colors.get(guide_side)
 
-    def _get_guide_shader(self, guide_type):
+    def _get_guide_shader(self, guide_type: str) -> ShadingEngine:
         """
-        Get a guide shader base on guide_type
-        :param guide_type: guide type name (base, split, up or tip)
-        :type guide_type: str
-        :return: guide shader
-        :rtype: pm.Shader
+        Get a guide shader base on guide_type.
+        Args:
+            guide_type: guide type name (base, split, up or tip)
+
+        Returns:
+            Guide shader.
         """
         guide_shaders = {GuideTypes.BASE: self.base_guides_shader,
                          GuideTypes.TIP: self.tip_guides_shader,
@@ -520,11 +515,8 @@ class _AbstractGuideBuilder(AbstractBuilder):
 
     def _set_guide_color_from_type(self, guide):
         guide_type = self._get_guide_type(guide)
-        LOGGER.debug(f'guide_type: {guide_type}')
         color = self._get_guide_color_from_type(guide_type)
-        LOGGER.debug(f'color: {color}')
         shader = self._get_guide_shader(guide_type)
-        LOGGER.debug(f'shader: {shader}')
         set_color(guide, color=color)
         assign_lambert(guide, shader, use_existing=True)
 
@@ -547,15 +539,16 @@ class _AbstractGuideBuilder(AbstractBuilder):
         Returns:
 
         """
-        if self.limb_sides == 1:
+        limb_sides = self.limb.attribute.limb_sides
+        if limb_sides == 1:
             # use type to color guides on single sided limbs
             self._set_guide_color_from_type(guide)
-        elif self.limb_sides == 3:
+        elif limb_sides == 3:
             # use side to color guides on three sided limbs
             self._set_color_from_side(guide, side=side)
         else:
             raise NotImplementedError(f'Expected a limb with either 1 or 3 '
-                                      f'sides, got: {self.limb_sides}.')
+                                      f'sides, got: {limb_sides}.')
 
     def _place_base_guide(self):
         """
@@ -564,12 +557,8 @@ class _AbstractGuideBuilder(AbstractBuilder):
         pm.xform(self.base_guide, ws=True, t=self.base_position)
 
     def _get_node_position(self, start_position, direction_vector):
-        LOGGER.debug('Getting node position...')
-        LOGGER.debug(f'start_position: {start_position}')
-        LOGGER.debug(f'direction_vector: {direction_vector}')
         end_position = get_end_position(start_position, direction_vector,
-                                        self.length)
-        LOGGER.debug(f'end_position: {end_position}')
+                                        self.limb.attribute.length)
         return end_position
 
     def _place_tip_and_up_guides(self):
@@ -577,8 +566,9 @@ class _AbstractGuideBuilder(AbstractBuilder):
         Place tip and up guides.
         """
         base_p = self.base_position
-        for guide, direc in ((self.tip_guide, self.direction),
-                             (self.up_guide, self.up_direction)):
+        for guide, direc in (
+                (self.tip_guide, self.limb.attribute.direction),
+                (self.up_guide, self.limb.attribute.up_direction)):
             pm.xform(guide, ws=True, t=self._get_node_position(base_p, direc))
 
     def _check_distance_between_guides(self, check_tol=0.0001):
@@ -588,8 +578,8 @@ class _AbstractGuideBuilder(AbstractBuilder):
         base_guide = self.base_guide
         tip_guide = self.tip_guide
         up_guide = self.up_guide
-        length = self.length
-        pymel_limb = self.model
+        length = self.limb.attribute.length
+        pymel_limb = self.limb.attribute.model
         for guide, label in ((tip_guide, 'tip'), (up_guide, 'up')):
             if guide:
                 distance = get_distance_between_items(base_guide, guide)
@@ -598,35 +588,36 @@ class _AbstractGuideBuilder(AbstractBuilder):
                                      f'between {pymel_limb} base and {label} '
                                      f'guide, got {distance}.')
 
-    def _create_arc_length_dimension_node(self, curve_transform, curve_shape,
-                                          i):
+    def _create_arc_length_dimension_node(self,
+                                          curve_transform: Transform,
+                                          curve_shape: NurbsCurve,
+                                          i: int) -> ArcLengthDimension:
         """
         Create an arcLengthDimension node to evaluate the distance between
         curve start and specific vertex i.
-        :param curve_shape: nurbsCurve shape
-        :type curve_shape: pm.NurbsCurve
-        :param i: vertex index (U parameter)
-        :type i: int
-        :return: Arc length dimension node
-        :rtype: pm.ArcLengthDimension
+        Args:
+            curve_transform:
+            curve_shape: nurbsCurve shape
+            i: vertex index (U parameter)
+
+        Returns:
+            Arc length dimension node
         """
-        LOGGER.debug(f'Creating arcLengthDimension {i}...')
-        LOGGER.debug(f'curve_transform {curve_transform}')
-        LOGGER.debug(f'curve_shape {curve_shape}')
         arc_length = self._create_node(
             MayaNodeType.ARC_LENGTH_DIMENSION, extra_part=f'{i}',
             parent=curve_transform,
-            pymonk_type=Ae.GUIDE_SYSTEM_NODES)
+            pymonk_type=AttributeRegistry.GUIDE_SYSTEM_NODES)
         arc_length.uParamValue.set(i)
         pm.connectAttr(curve_shape.worldSpace[0], arc_length.nurbsGeometry)
         arc_length.v.set(False)
         return arc_length
 
     def _create_curve(self, *args,
-                      pymonk_type=Ae.GUIDE_SYSTEM_NODES, **kwargs):
+                      pymonk_type=AttributeRegistry.GUIDE_SYSTEM_NODES,
+                      **kwargs):
         return super()._create_curve(*args, pymonk_type=pymonk_type, **kwargs)
 
-    def _create_curve_from_guides(self, guides: set) -> Transform:
+    def _create_curve_from_guides(self, guides: List[Transform]) -> Transform:
         """
         Args:
             guides: set of guides
@@ -654,14 +645,15 @@ class _AbstractGuideBuilder(AbstractBuilder):
                 extra_part = f'length{i}'
                 md = self._create_node(
                     MayaNodeType.MULTIPLY_DIVIDE, extra_part=extra_part,
-                    pymonk_type=Ae.GUIDE_SYSTEM_NODES)
+                    pymonk_type=AttributeRegistry.GUIDE_SYSTEM_NODES)
                 md.operation.set(2)
                 guide = guides[i + 1]
                 length_ratio_attr = add_attr(guide, MayaAttributeType.DOUBLE,
                                              ln='length_ratio')
-                mdl = self._create_node(MayaNodeType.MULT_DOUBLE_LINEAR,
-                                        extra_part=extra_part,
-                                        pymonk_type=Ae.GUIDE_SYSTEM_NODES)
+                mdl = self._create_node(
+                        MayaNodeType.MULT_DOUBLE_LINEAR,
+                        extra_part=extra_part,
+                        pymonk_type=AttributeRegistry.GUIDE_SYSTEM_NODES)
                 pm.connectAttr(arc_length_node.arcLength, md.input1X)
                 pm.connectAttr(total_length.arcLength, md.input2X)
                 pm.connectAttr(md.outputX, mdl.input1)
@@ -672,25 +664,27 @@ class _AbstractGuideBuilder(AbstractBuilder):
 
         return nurbs_curve
 
-    def _create_guide_curve(self):
+    def _create_guide_curve(self) -> Transform:
         """
-        Create a nurbs curve with as many points as there are guides in guides
-        :return: NurbsCurve transform
-        :rtype: pn.nt.Transform
-        :raise LimbLengthError: if self.limb_segments is not at least equals 2
+        Create a nurbs curve with as many points as there are guides in guides.
+        Returns:
+            NurbsCurve transform
+        Raises:
+            LimbLengthError: if self.limb_segments is not at least equals 2
         """
-        if len(self.guides) < 2:
+        guides = self.limb.elements.guides
+        if len(guides) < 2:
             raise SegmentsError('Guide curve can only be created on limbs '
                                 'guide with 2 or more nodes.')
         # define the set of guides (depending on periodic mode)
-        guides = self.guides if self.periodic else self.guides[:-1]
+        guides = guides if self.periodic else guides[:-1]
 
         if len(guides) < 3 and self.periodic:
             raise SegmentsError(f'Expected at least 3 guides to create '
                                 f'periodic curve, got {len(guides)}.')
 
         # create nurbs curve with 1 point for each guide
-        self._create_curve_from_guides(guides=guides)
+        return self._create_curve_from_guides(guides)
 
     def _create_plane(self, side: str=None,
                       extra_part: str='guide') -> Transform:
@@ -705,12 +699,13 @@ class _AbstractGuideBuilder(AbstractBuilder):
         if not up_guide:
             raise UpGuideError(f'Expected an up_guide, got {up_guide}.')
 
-        core_name = self.unique_label
+        unique_label = self.limb.unique_label
+        core_name = unique_label
         # force xform output into a tuple to be able to run set in the entire
         # list afterward
 
         plane_points = [(0, 0, 0), ] * vertices
-        plane_name = self.naming_convention.get_name(
+        plane_name = self.limb.naming_convention.get_name(
             core_name, RiggingNodeType.SYSTEM_MSH, side=side,
             extra_part=extra_part)
 
@@ -738,20 +733,20 @@ class _AbstractGuideBuilder(AbstractBuilder):
                 else:
                     extra_part = f'{extra_part}square_corner{i}'
                     square_locator = create_locator(
-                        core_name=self.unique_label,
-                        side=self.side,
+                        core_name=unique_label,
+                        side=self.limb.attribute.side,
                         parent=self.base_guide,
-                        naming_convention=self.naming_convention,
+                        naming_convention=self.limb.naming_convention,
                         extra_part=extra_part)
                     square_locator_shape = square_locator.getShape()
                     pm.connectAttr(square_locator_shape.worldPosition[0],
                                    poly_shape.pnts[i])
                     md_type = MayaNodeType.MULTIPLY_DIVIDE
                     square_md = pm.createNode(
-                        md_type, n=self.naming_convention.get_name(
-                            core_name=self.unique_label,
+                        md_type, n=self.limb.naming_convention.get_name(
+                            core_name=self.limb.unique_label,
                             item_type=md_type,
-                            side=self.side,
+                            side=self.limb.attribute.side,
                             extra_part=extra_part)
                     )
                     pm.connectAttr(self.up_guide.tx, square_md.input1X)
@@ -763,9 +758,9 @@ class _AbstractGuideBuilder(AbstractBuilder):
                         pm.connectAttr(self.tip_guide.tz, square_md.input1Z)
                         square_md.input2.set(*factors)
                     pm.connectAttr(square_md.output, square_locator.t)
-                    self.connect_multi_element(square_locator,
-                                               Ae.GUIDE_SYSTEM_NODES)
-
+                    self.limb.connections.connect_multi_element(
+                            square_locator,
+                            AttributeRegistry.GUIDE_SYSTEM_NODES)
         else:
             raise ValueError(f'Expected 3 or 4 vertices, got: {vertices}.')
 
@@ -774,14 +769,15 @@ class _AbstractGuideBuilder(AbstractBuilder):
         lambert_shader.transparency.set(self.GUIDE_SHADER_ALPHA)
         lambert_shader.incandescence.set(self.GUIDE_SHADER_INCANDESCENCE)
         pm.parent(poly_plane, self.guide_helpers_grp)
-        self.connect_multi_element(poly_plane, Ae.GUIDE_SYSTEM_NODES)
+        self.limb.connections.connect_multi_element(
+                poly_plane, AttributeRegistry.GUIDE_SYSTEM_NODES)
 
         return poly_plane
 
     def post_create(self):
         LOGGER.info('post_create...')
         # restore leader connections
-        leader = self.leader
+        leader = self.limb.leader
         if leader and self.tip_guide:
             new_best_parent = self.base_guide
             pm.parent(self.tip_guide, new_best_parent)
@@ -793,23 +789,20 @@ class _AbstractGuideBuilder(AbstractBuilder):
 
         # restore follower connections
         try:
-            followers = self.followers
+            followers = self.limb.followers
             if followers:
-                LOGGER.debug(f'{self} has {len(followers)} followers:')
                 for follower in followers:
-                    LOGGER.debug(f'    - {follower}')
                     follower_tip_guide = follower.tip_guide
-                    LOGGER.debug('Adding parent constraint...')
-                    pm.parentConstraint(self.model, follower_tip_guide)
+                    pm.parentConstraint(self.limb.model, follower_tip_guide)
                     # matrix_constraint(self.pymel_limbs, follower_tip_guide)
         except MissingLimbModelAttributeError as e:
             LOGGER.warning(str(e))
 
-        self.root.model.v.set(0)
+        self.limb.root.model.v.set(0)
 
     def delete_memory_locs(self):
         try:
-            self.delete_limb_elements(Ae.GUIDES_MEMORY)
+            self.delete_limb_elements(AttributeRegistry.GUIDES_MEMORY)
         except (MissingLimbModelAttributeError,
                 LimbModelMultiAttributeError) as e:
             LOGGER.warning(str(e))

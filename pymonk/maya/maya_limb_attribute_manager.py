@@ -1,17 +1,20 @@
 from typing import Union
 
 import pymel.core as pm
+from maya import cmds
 from pymel.core import Attribute
 
 from smks_core.logging import LOGGER
+from smks_core.maya.nodes.attributes.attribute_types import MultiAttr
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.get.pymel import (
     get_pymel_attribute_instance)
+from smks_core.maya.nodes.attributes.tools import delete_attr
 from smks_core.pymonk.exceptions import MissingLimbModelAttributeError
 from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
 from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 from smks_core.pymonk.maya.limb_model_decorators import unlock_limb_model
-from smks_core.pymonk.maya.maya_limb_model_tools import add_model_attribute
+from smks_core.maya.nodes.tools import add_model_attribute
 
 
 class MayaLimbAttributeManager(BaseLimbExtension):
@@ -94,3 +97,31 @@ class MayaLimbAttributeManager(BaseLimbExtension):
         new_attr = add_model_attribute(f'{self.limb.model}', model_attribute)
         new_attr_dv = pm.addAttr(new_attr, q=True, dv=True)
         return new_attr
+
+    def get_full_attribute_name(self, attribute_name) -> str:
+        if '.' in attribute_name:
+            raise ValueError(f'Expected an attribute_name without any ".", '
+                             f'got: {attribute_name}.')
+        return f'{self.limb.model}.{attribute_name}'
+
+    @unlock_limb_model
+    def reset_multi_attr(self, attribute_name: str):
+        """
+        reset an attribute from a limbs loc. Deletes all the connections and
+        reset the list
+        Args:
+            attribute_name: name of the attribute to reset
+
+        Returns:
+
+        Raises:
+            MissingPymelLimbAttributeError: if attribute doest nos exist.
+            PymelLimbMultiAttributeError: if attribute is not a multi attr.
+
+        """
+        attr = self.get_full_attribute_name(attribute_name)
+        if not cmds.objExists(attr):
+            raise MissingLimbModelAttributeError(f'attr: {attr} does not '
+                                                 f'exist.')
+        delete_attr(attr)
+        self.add(MultiAttr(attribute_name, keyable=False))

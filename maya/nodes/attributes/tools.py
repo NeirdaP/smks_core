@@ -2,8 +2,9 @@ from maya import cmds
 
 from smks_core.logging import LOGGER
 from smks_core.maya.maya_exceptions import LockedMayaAttributeError
+from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.lock import unlock_attr, lock_attr
-from smks_core.maya.nodes.tools import object_exists
+from smks_core.python.object_types import check_type
 
 
 def validate_attribute(attribute: str):
@@ -80,5 +81,16 @@ def check_attribute(attribute: str):
     if not is_attribute(attribute):
         raise AttributeError(f'Expected an attribute containing a ".", got: '
                              f'"{attribute}".')
-    if not object_exists(attribute):
+    if not cmds.objExists(attribute):
         raise AttributeError(f'Attribute: "{attribute}" does not exist.')
+
+
+def validate_model_attribute(model_attribute: CustomAttribute):
+    """
+    Args:
+        model_attribute: model_attribute to validate.
+
+    Raises:
+        TypeError: if model_attribute is not of type CustomAttribute
+    """
+    check_type(model_attribute, CustomAttribute, 'model_attribute')

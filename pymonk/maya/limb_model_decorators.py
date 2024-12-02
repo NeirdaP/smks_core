@@ -28,11 +28,12 @@ def unlock_model(func):
         # pm.lockNode(self.model, lock=False)
         # result = func(self, *args, **kwargs)
         # pm.lockNode(self.model, lock=True)
-        pm.lockNode(self.model, lock=False)  # Unlock the model
+        model = self.model
+        pm.lockNode(model, lock=False)  # Unlock the model
         try:
             return func(self, *args, **kwargs)  # Call the original function
         finally:
-            pm.lockNode(self.model, lock=True)  # Ensure the model is relocked
+            pm.lockNode(model, lock=True)  # Ensure the model is relocked
     return wrapper
 
 
@@ -40,9 +41,10 @@ def unlock_limb_model(func):
     """Decorator that unlocks MayaLimbModel."""
     @wraps(func)
     def wrapper(self, *args, **kwargs):
-        pm.lockNode(self.limb.model, lock=False)  # Unlock the model
+        model = self.limb.model
+        pm.lockNode(model, lock=False)  # Unlock the model
         try:
             return func(self, *args, **kwargs)  # Call the original function
         finally:
-            pm.lockNode(self.limb.model, lock=True)  # Ensure the model is
+            pm.lockNode(model, lock=True)  # Ensure the model is
     return wrapper

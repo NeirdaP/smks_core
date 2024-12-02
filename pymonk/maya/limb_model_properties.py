@@ -20,15 +20,15 @@ def item_limb_property(attribute_name: str, item: Transform=None) -> property:
 
     @property
     def pro(self):
-        return self.get_element(attribute_name)
+        return self.limb.elements.get_single(attribute_name)
 
     @pro.setter
     def pro(self, item):
+        limb = self.limb
         if item is None:
-            model_attribute = BoolAttr(attribute_name)
-            self.add_attribute(model_attribute)
+            limb.attribute.add(BoolAttr(attribute_name))
         else:
-            self.connect_single_element(item, attribute_name)
+            limb.connections.connect_single_element(item, attribute_name)
     return pro
 
 
@@ -48,15 +48,22 @@ def item_root_limb_property(attribute_name: CustomAttribute,
 
     @property
     def pro(self):
-        root_model_is_valid(limb=self)  # TODO - Remove Later
-        element = self.root.get_element(attribute_name)
+        limb = self.limb
+        root = limb.root
+        root_limb_model = limb.root.model
+        root_model_is_valid(root_limb_model)  # TODO - Remove Later
+        element = root.elements.get_single(attribute_name)
         return element
 
     @pro.setter
     def pro(self, maya_node: PyNode):
-        root_model_is_valid(limb=self)  # TODO - Remove Later
+        limb = self.limb
+        root = limb.root
+        root_limb_model = limb.root.model
+        root_model_is_valid(root_limb_model)  # TODO - Remove Later
+
         if maya_node is None:
-            self.root.add_attribute(attribute_name, multi=False)
+            root.attribute.add(attribute_name, multi=False)
         else:
-            self.root.connect_single_element(maya_node, attribute_name)
+            root.connections.connect_single_element(maya_node, attribute_name)
     return pro

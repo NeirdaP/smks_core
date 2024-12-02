@@ -84,9 +84,7 @@ class Limb(object):
 
     @property
     def is_root(self) -> bool:
-        LOGGER.info(f'self.hierarchy.parent: {self.hierarchy.parent}')
-        LOGGER.info(f'self.attribute.build_type: {self.attribute.build_type}')
-        return all([self.hierarchy.parent is None,
+        return all([self.parent is None,
                     self.attribute.build_type == PymonkEnum.ROOT])
 
     @property

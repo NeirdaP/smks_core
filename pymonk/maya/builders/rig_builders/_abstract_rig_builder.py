@@ -78,7 +78,7 @@ class _AbstractRigBuilder(AbstractBuilder):
         :return:
         :rtype:
         """
-        parent = self.limb.hierarchy.parent
+        parent = self.limb.parent
         if not parent:
             return self.global_skin_grp
 
@@ -99,7 +99,7 @@ class _AbstractRigBuilder(AbstractBuilder):
         :return:
         :rtype:
         """
-        parent = self.limb.hierarchy.parent
+        parent = self.limb.parent
         if not parent:
             return self.global_skin_grp
 

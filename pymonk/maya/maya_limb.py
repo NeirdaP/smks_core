@@ -1,6 +1,7 @@
 from typing import List, Dict, Any, Optional, Tuple
 
 import pymel.core as pm
+from pymel.core import PyNode, Attribute
 
 from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.enums import RiggingNodeType
@@ -9,9 +10,11 @@ from smks_core.maya.naming_conventions.naming_convention import (
 from smks_core.maya.naming_conventions.tools import get_convention
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.set.cmds import set_attribute_value
+from smks_core.maya.nodes.tools import add_model_attribute
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
-                                         NotDeletedError)
+                                         NotDeletedError,
+                                         MultipleChildrenLimbsError)
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
 from smks_core.pymonk.maya.builders.limb_initializers.limb_initializer import (
     LimbInitializer)
@@ -93,6 +96,35 @@ class MayaLimb(Limb):
         if self._hierarchy is None:
             self._hierarchy = MayaLimbHierarchyManager(self)
         return self._hierarchy
+
+    @property
+    def parent(self) -> Optional['MayaLimb']:
+        parent_model = self.hierarchy.get_parent_model()
+        if parent_model is None:
+            return
+        parent_limb = MayaLimb(parent_model)
+        return parent_limb
+
+    @parent.setter
+    def parent(self, parent: 'MayaLimb'):
+        self.hierarchy.set_parent(parent.model)
+
+    @property
+    def root(self) -> 'MayaLimb':
+        """
+        Returns:
+            root maya limbs
+        """
+        return self._recursively_get_root_limb(self)
+
+    @property
+    def children(self) -> Optional[List['MayaLimb']]:
+        children = []
+        for child_limb_model_name in self.get_models_children():
+            child_limb_model = MayaLimbModel(child_limb_model_name)
+            child_limb = self.__class__(child_limb_model)
+            children.append(child_limb)
+        return children
 
     @property
     def connections(self):
@@ -360,3 +392,102 @@ class MayaLimb(Limb):
         parent_direction = parent.attribute.direction if parent else [0, 0, 0]
         # get new child_pymel_limb position
         return [o + parent_len * pd for o, pd in zip(offset, parent_direction)]
+
+    def get_first_parent_limb_of_type(self, sought_type: str,
+                                      recursive: bool=True) -> 'MayaLimb':
+        """
+        Return the first pymel_limbs instance of sought_type (assuming there
+        is one.)
+        Args:
+            sought_type: build type name.
+            recursive: defaults to True.
+
+        Returns:
+            MayaLimb instance
+        """
+        if self.attribute.build_type == sought_type:
+            return self
+        if recursive:
+            return self.parent.get_first_parent_limb_of_type(
+                    sought_type, recursive=recursive)
+
+    def get_element_plug_attribute(self, element: PyNode,
+                                    plug_name: CustomAttribute) -> Attribute:
+        """
+        Args:
+            element:
+            plug_name:
+
+        Returns:
+
+        """
+        assert isinstance(plug_name, CustomAttribute), (
+            f'Expected an AttributeModel, got: {plug_name} '
+            f'of type: {type(plug_name)}.')
+        if isinstance(element, MayaLimbModel):
+            limb = MayaLimb(element)
+            plug_attr = limb.attribute.add(plug_name)
+        else:
+            element_locked = pm.lockNode(element, q=True, lock=True)
+            if True in element_locked:
+                pm.lockNode(element, lock=False)
+            # element_plug_attribute = add_attr(element,
+            #                                   plug_name.attribute_type,
+            #                                   plug_name,
+            #                                   **plug_name.get_kwargs())
+            plug_attr = add_model_attribute(f'{element}', plug_name)
+            if True in element_locked:
+                pm.lockNode(element, lock=True)
+        return plug_attr
+
+    def _recursively_get_root_limb(self, limb: 'MayaLimb') -> 'MayaLimb':
+        """
+
+        Args:
+            limb:
+
+        Returns:
+            highest limbs of type root of the chain (Bottom-up method).
+        """
+        check_type(limb, Limb, 'limb')
+        if limb.is_root:
+            return limb
+        return self._recursively_get_root_limb(limb.parent)
+
+    def get_child_of_types(self, limb_types: List[str]) -> 'MayaLimb':
+        children_of_type = []
+        for limb_type in limb_types:
+            child_of_type = self.get_child_of_type(limb_type)
+            if child_of_type:
+                children_of_type.append(child_of_type)
+        amount = len(children_of_type)
+        if amount == 1:
+            return children_of_type[0]
+        raise MultipleChildrenLimbsError(f'Expected a single child of types: '
+                                         f'{limb_types}, got: '
+                                         f'{children_of_type}.')
+
+    def get_child_of_type(self, limb_type: str) -> Optional['MayaLimb']:
+        children_of_type = self.get_children_of_type(limb_type, recursive=True)
+        amount = len(children_of_type)
+        if not amount:
+            return None
+        if amount == 1:
+            return children_of_type[0]
+        raise MultipleChildrenLimbsError(f'Expected a single child of type: '
+                                         f'{limb_type}, got: '
+                                         f'{children_of_type}.')
+
+    def get_children_of_type(self, limb_type,
+                             recursive: bool=False) -> List['MayaLimb']:
+        children = self.children
+        children_of_type = [_ for _ in children if _.type == limb_type]
+        if children_of_type:
+            return children_of_type
+        if recursive:
+            for child in children:
+                children_of_type += child.get_children_of_type(
+                        limb_type, recursive=recursive)
+            return children_of_type
+
+

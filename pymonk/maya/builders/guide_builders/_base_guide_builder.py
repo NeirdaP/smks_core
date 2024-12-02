@@ -1,4 +1,7 @@
+from typing import Union, Tuple
+
 import pymel.core as pm
+from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.lock import (lock_item_xforms,
@@ -15,11 +18,11 @@ from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.maya.nodes.xforms.pymel import (check_item_matrix,
                                                get_local_normalized_vector,
                                                get_distance_between_items)
+from smks_core.pymonk.limbs.limb import Limb
 
-from smks_core.pymonk.maya.builders.guide_builders._abstract_guide_builder import (
-    _AbstractGuideBuilder)
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry as Ae)
+from smks_core.pymonk.maya.builders.guide_builders._abstract_guide_builder\
+    import _AbstractGuideBuilder
+from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 from smks_core.pymonk.exceptions import (MirrorLimbModelError, NoGuidesError,
                                          GuidesMismatchError, TipGuideError,
                                          UpGuideError)
@@ -36,33 +39,31 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
             LOGGER.debug(str(e))
             return None
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._DELETE_ATTRIBUTES.update({Ae.GUIDE_SYSTEM_NODES, })
+    def __init__(self, limb: Limb):
+        super().__init__(limb)
+        self.limb.connections.delete_attributes.add(
+                AttributeRegistry.GUIDE_SYSTEM_NODES)
 
     @property
     def guides_memory(self):
-        return self.get_elements(Ae.GUIDES_MEMORY)
+        return self.limb.elements.get_elements(AttributeRegistry.GUIDES_MEMORY)
 
     @property
     def shape_preset(self):
         return PymonkEnum.DEFAULT_FK_CONTROLLER
 
-    @property
-    def parent_guide_joints(self):
-        return self.parent.guide_joints
 
-    @property
-    def parent_last_guide_joint(self):
-        parent_last_guide_joint = self.parent_guide_joints[-1]
-        return parent_last_guide_joint
-
-    def _get_default_split_position(self, i, splits_amount):
+    def _get_default_split_position(
+            self, i, splits_amount) -> Tuple[float,float, float]:
         """
         Calculate split position base on guide index, splits amount on the
         limbs, limbs direction, limbs up direction and base limbs position.
-        :return: split 3d position
-        :rtype: list
+        Args:
+            i:
+            splits_amount:
+
+        Returns:
+            split 3d position
         """
         split_position = [
             (dir_ * self.length * (i + 1) / splits_amount) + _base +
@@ -70,21 +71,23 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
             for dir_, up_, _base
             in zip(self.direction, self.up_direction,
                    self.base_position)]
-        return split_position
+        return tuple(split_position)
 
-    def _get_split_position(self, i, splits_amount, guide_memory=None):
+    def _get_split_position(
+            self, i, splits_amount: int,
+            guide_memory: Union[Transform, Joint]=None) -> Tuple[float,
+    float, float]:
         """
         Get split guide position either from optional guide_memory's world
         position, or based on the split guide index and the amount of splits in
         the limbs.
-        :param i: split index
-        :type i: int
-        :param splits_amount: amount of splits in the limbs
-        :type splits_amount: int
-        :param guide_memory: optional maya transform node
-        :type guide_memory: pm.nt.Transform, pm.nt.Joint
-        :return: 3d vector
-        :rtype: list
+        Args:
+            i: split index
+            splits_amount: amount of splits in the limbs
+            guide_memory: optional maya transform node
+
+        Returns:
+            3d vector
         """
         if guide_memory:
             return pm.xform(guide_memory, q=True, ws=True, t=True)
@@ -96,35 +99,36 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
         :return: best parent's guide_joint, usually, last_guide_joint
         :rtype: Pymel instance of parent limbs guide_joint node
         """
-        if not self.parent:
+        if not self.limb.parent:
             return None
-        if self.parent.is_root:
+        if self.limb.parent.is_root:
             return self.guide_joints_grp
         else:
-            return self.parent_last_guide_joint
+            return self.limb.parent.last_guide_joint
 
     def _create_guide_joints(self):
         LOGGER.info('Create guide_joints...')
-        guides = self.split_guides
+        guides = self.limb.elements.split_guides
         guides.insert(0, self.base_guide)
         LOGGER.debug(f'Creating joints for guides: {guides}')
         for i, guide in enumerate(guides):
             LOGGER.debug(f'{guide}')
             if i:
-                parent = self.guide_joints[-1]
+                parent = self.limb.elements.guide_joints[-1]
             else:
                 parent = self._get_parent_limb_guide_joint()
             pm.select(parent, replace=True)
             joint = self._create_guide_joint(i, parent=parent)
-            joint.radius.set(self.radius)
+            joint.radius.set(self.limb.attribute.radius)
             show_local_axes(joint)
             pm.pointConstraint(guide, joint)
 
             # orient guide_joint
             sign = -1 if guide == self.tip_guide else 1
-            pm.aimConstraint(self.guides[i + sign], joint,
-                             aimVector=[sign * _ for _ in self.aim_vector],
-                             upVector=self.up_vector,
+            pm.aimConstraint(self.limb.elements.guides[i + sign], joint,
+                             aimVector=[sign * _ for _ in
+                                        self.limb.attribute.aim_vector],
+                             upVector=self.limb.attribute.up_vector,
                              worldUpType='object',
                              worldUpObject=self.up_guide)
             joint.t.set(lock=True)
@@ -134,24 +138,25 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
 
     def _create_guide_controllers(self):
         LOGGER.info('Creating guide_controllers...')
-        for i, guide_joint in enumerate(self.guide_joints):
+        for i, guide_joint in enumerate(self.limb.elements.guide_joints):
             size = guide_joint.radius.get() * PymonkEnum.CONTROLLER_SCALE_RATIO
             shapes = self._create_joint_shape(joint=guide_joint,
                                               shape_preset=self.shape_preset,
-                                              color=self.color)
+                                              color=self.limb.attribute.color)
             for j, shape in enumerate(shapes):
                 if self.shape_preset == ShapePreset.CIRCLE:
                     make_circle_node = self._create_node(
                         MayaNodeType.MAKE_NURB_CIRCLE,
                         extra_part=f'{i + 1}_jntSha{j}',
-                        pymonk_type=Ae.GUIDE_SYSTEM_NODES)
+                        pymonk_type=AttributeRegistry.GUIDE_SYSTEM_NODES)
                     pm.connectAttr(make_circle_node.outputCurve, shape.create)
                     pm.connectAttr(guide_joint.radius, make_circle_node.radius)
                     pm.connectAttr(self.aim_vector_attr,
                                    make_circle_node.normal)
                     if not i:
-                        self.connect_attr(make_circle_node.radius,
-                                          self.radius_attr)
+                        self.limb.connections.connect_attr(
+                                make_circle_node.radius,
+                                          self.limb.attribute.radius_attr)
                 else:
                     scale_factor_attribute = add_shape_scale_factor_attribute(
                         shape)
@@ -162,13 +167,14 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
                                        destination_attribute)
                 # set_color(shape, self.color)
 
-    def lock_guide(self, guide):
+    def lock_guide(self, guide: Transform):
         """
 
-        :param guide:
-        :type guide:
-        :return:
-        :rtype:
+        Args:
+            guide:
+
+        Returns:
+
         """
         LOGGER.info(f'Locking guide {guide}...')
         # lock_item = create.locator(guide,
@@ -241,17 +247,21 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
     def mirror(self, mirror_limb, mirror_vector=(-1, 1, 1),
                custom_shapes=False):
         """
-        Mirror guides based on given mirror_pymel_limb
-        :param mirror_limb:
-        :param mirror_vector:
-        :param custom_shapes:
-        :return:
+        Mirror guides based on given mirror_limb
+        Args:
+            mirror_limb:
+            mirror_vector:
+            custom_shapes:
+
+        Returns:
+
         """
         mirror_limb_model = mirror_limb.model
-        if mirror_limb_model == self.model:
-            raise MirrorLimbModelError('Expected a mirror_limb.models different'
-                                       f'from self.models ({self.model}), '
-                                       f'got {mirror_limb.model}.')
+        if mirror_limb_model == self.limb.model:
+            raise MirrorLimbModelError(
+                    f'Expected a mirror_limb.model different from self.model '
+                    f'({self.limb.model}), got: {mirror_limb.model}.')
+
         auto_mirror = mirror_limb.auto_mirror
         LOGGER.info(f'mirror_limb: {mirror_limb}.auto_mirror:'
                     f' {mirror_limb.auto_mirror}')
@@ -260,7 +270,7 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
                         f'auto_mirror {auto_mirror} and will be ignored.')
             return
         try:
-            source_guides = self.get_guides_for_placement()
+            source_guides = self.limb.elements.get_guides_for_placement()
         except NoGuidesError as e:
             LOGGER.warning(str(e))
             source_guides = []
@@ -282,7 +292,7 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
                 source_position, mirror_vector)])
             destination_guide.radius.set(source_guide.radius.get())
 
-        source_guide_joints = self.guide_joints
+        source_guide_joints = self.limb.elements.guide_joints
         LOGGER.info(f'source_guide_joints: {source_guide_joints}')
         destination_guide_joints = mirror_limb.guide_joints
         LOGGER.info(f'destination_guide_joints: {destination_guide_joints}')
@@ -308,7 +318,7 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
 
     def store_split_guides_matrices(self):
         self._delete_memory_locators()
-        split_guides = self.split_guides
+        split_guides = self.limb.elements.split_guides
         split_guide_joints = self.split_guide_joints
         LOGGER.info(f'split_guides: {split_guides}')
         LOGGER.info(f'split_guide_joints: {split_guide_joints}')
@@ -321,7 +331,7 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
             LOGGER.info(f'matrix: {matrix}')
             memory_locator = self._create_locator(
                     f'guide_{i + 2}_memory', parent=self.guide_helpers_grp,
-                    pymonk_type=Ae.GUIDES_MEMORY)
+                    pymonk_type=AttributeRegistry.GUIDES_MEMORY)
             pm.xform(memory_locator, ws=True, matrix=matrix)
             radius = guide_joint.radius.get()
             for shape in memory_locator.getShapes():
@@ -339,10 +349,10 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
         self._create_guide_controllers()
 
     def _restore_guides_position(self):
-        splits = self.split_guides
+        splits = self.limb.elements.split_guides
         split_joints = self.split_guide_joints
 
-        if len(self.guides) > 1:
+        if len(self.limb.elements.guides) > 1:
 
             splits_amount = len(splits) + 1
             guides_memory = self.guides_memory
@@ -364,7 +374,7 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
     def build(self):
         self._check_existing_guides()
         self._create_and_constrain_guides_and_guide_joints()
-        if not len(self.guides) > 1:
+        if not len(self.limb.elements.guides) > 1:
             return
         self._create_guide_curve()
 
@@ -387,19 +397,20 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
 
         if up_guide:
             try:
-                self.up_direction = get_local_normalized_vector(base_guide,
-                                                                up_guide)
+                self.limb.attribute.up_direction = (
+                    get_local_normalized_vector(base_guide, up_guide))
             except ZeroDivisionError as e:
                 LOGGER.warning(str(e))
 
         if tip_guide:
             try:
-                self.direction = get_local_normalized_vector(base_guide,
-                                                             tip_guide)
+                self.limb.attribute.direction = get_local_normalized_vector(
+                        base_guide, tip_guide)
             except ZeroDivisionError as e:
                 LOGGER.warning(str(e))
 
-            self.length = get_distance_between_items(base_guide, tip_guide)
+            self.limb.attribute.length = get_distance_between_items(
+                    base_guide, tip_guide)
         
     # def delete(self):
     #     if not self.guides:
@@ -407,7 +418,7 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
     #     super().delete()
 
     def restore_matrix(self, matrix):
-        model = self.model
+        model = self.limb.model
         # matrix restore
         pm.xform(model, ws=True, m=matrix)
 

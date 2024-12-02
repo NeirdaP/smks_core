@@ -4,10 +4,9 @@ from typing import Optional, List
 import pymel.core as pm
 from maya import cmds
 from pymel.core import PyNode
-from pymel.core.nodetypes import Transform
+from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.logging import LOGGER
-from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 
 from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
 from smks_core.pymonk.limbs.limb import Limb
@@ -54,7 +53,7 @@ class MayaLimbElementsManager(BaseLimbExtension):
             attribute.
         """
         try:
-            attribute = self.limb.get_attribute(attribute_name)
+            attribute = self.limb.attribute.get(attribute_name)
         except MissingLimbModelAttributeError:
             return []
         try:
@@ -93,7 +92,7 @@ class MayaLimbElementsManager(BaseLimbExtension):
     @property
     def follower_models(self) -> list:
         try:
-            return  self.limb.get_elements(AttributeRegistry.FOLLOWERS)
+            return  self.get_list(AttributeRegistry.FOLLOWERS)
         except LimbModelMultiAttributeError:
             return []
 
@@ -106,7 +105,7 @@ class MayaLimbElementsManager(BaseLimbExtension):
 
     @property
     def leader_model(self) -> MayaLimbModel:
-        return self.limb.elements.get_single(AttributeRegistry.LEADER)
+        return self.get_single(AttributeRegistry.LEADER)
 
     @property
     def options_table(self) -> OrderedDict:
@@ -171,13 +170,12 @@ class MayaLimbElementsManager(BaseLimbExtension):
     # \__> \__/ | |__/ |___ .__/
     @property
     def guides_grp(self) -> Transform:
-        return self.limb.hierarchy.root.get_element(
-                AttributeRegistry.GUIDES_GRP)
+        return self.limb.root.elements.get_single(AttributeRegistry.GUIDES_GRP)
 
     @property
     def base_guide(self) -> Transform:
         try:
-            base_guide = self.limb.get_element(AttributeRegistry.BASE_GUIDE)
+            base_guide = self.get_single(AttributeRegistry.BASE_GUIDE)
             if not base_guide:
                 raise BaseGuideError(f'Limb {self} does not have any base '
                                      f'guide.')
@@ -188,22 +186,30 @@ class MayaLimbElementsManager(BaseLimbExtension):
 
     @property
     def up_guide(self) -> Transform:
-        return self.limb.get_element(AttributeRegistry.UP_GUIDE)
+        return self.get_single(AttributeRegistry.UP_GUIDE)
 
     @property
     def tip_guide(self) -> Transform:
-        return self.limb.get_element(AttributeRegistry.TIP_GUIDE)
+        return self.get_single(AttributeRegistry.TIP_GUIDE)
 
     @property
     def guides(self) -> List[Transform]:
-        return self.limb.get_elements(AttributeRegistry.GUIDES)
+        return self.get_list(AttributeRegistry.GUIDES)
 
     @property
-    def guide_joints(self) -> list:
-        return self.limb.element.get_list(AttributeRegistry.GUIDE_JOINTS)
+    def guide_joints(self) -> List[Joint]:
+        return self.get_list(AttributeRegistry.GUIDE_JOINTS)
 
     @property
-    def split_guides(self) -> list:
+    def base_guide_joint(self) -> Joint:
+        return self.guide_joints[0]
+
+    @property
+    def last_guide_joint(self) -> Joint:
+        return self.guide_joints[-1]
+
+    @property
+    def split_guides(self) -> List[Transform]:
         base_guide = self.base_guide
         tip_guide = self.tip_guide
         up_guide = self.up_guide
@@ -214,31 +220,31 @@ class MayaLimbElementsManager(BaseLimbExtension):
     # |__) | / _`
     # |  \ | \__>
     @property
-    def tip_joint(self) -> Transform:
-        return self.limb.get_element(AttributeRegistry.TIP_JOINT)
+    def tip_joint(self) -> Joint:
+        return self.get_single(AttributeRegistry.TIP_JOINT)
 
     @property
-    def fk_anims(self) -> list:
-        return self.limb.get_elements(AttributeRegistry.FK_ANIMS)
+    def fk_anims(self) -> List[Transform]:
+        return self.get_list(AttributeRegistry.FK_ANIMS)
 
     @property
-    def ik_anims(self) -> list:
-        return self.limb.get_elements(AttributeRegistry.IK_ANIMS)
+    def ik_anims(self) -> List[Transform]:
+        return self.get_list(AttributeRegistry.IK_ANIMS)
 
     @property
-    def bend_anims(self) -> list:
-        return self.limb.get_elements(AttributeRegistry.BEND_ANIMS)
+    def bend_anims(self) -> List[Transform]:
+        return self.get_list(AttributeRegistry.BEND_ANIMS)
 
     @property
-    def bend_extreme_anims(self) -> list:
-        return self.limb.get_elements(AttributeRegistry.BEND_EXTREME_ANIMS)
+    def bend_extreme_anims(self) -> List[Transform]:
+        return self.get_list(AttributeRegistry.BEND_EXTREME_ANIMS)
 
     @property
-    def micro_anims(self) -> list:
-        return self.limb.get_elements(AttributeRegistry.MICRO_ANIMS)
+    def micro_anims(self) -> List[Transform]:
+        return self.get_list(AttributeRegistry.MICRO_ANIMS)
 
     @property
-    def anims(self) -> list:
+    def anims(self) -> List[Transform]:
         anims = []
         for anim_group in (self.fk_anims,
                            self.ik_anims,
@@ -250,7 +256,7 @@ class MayaLimbElementsManager(BaseLimbExtension):
         return anims
 
     @property
-    def leader_anims(self) -> list:
+    def leader_anims(self) -> List[Transform]:
         # return self.get_elements(AttributeRegistry.LEADER_ANIMS)
         bend_extreme_anims = self.bend_extreme_anims
         bend_anims = self.bend_anims
@@ -266,7 +272,7 @@ class MayaLimbElementsManager(BaseLimbExtension):
         return leader_anims
 
     @property
-    def ik_joints(self):
+    def ik_joints(self) -> List[Joint]:
         return self.get_list(AttributeRegistry.IK_JOINTS)
 
     @property
@@ -298,7 +304,7 @@ class MayaLimbElementsManager(BaseLimbExtension):
     #  /\  |\ | |  |\/|
     # /~~\ | \| |  |  |
     #
-    def get_guides_for_placement(self) -> list:
+    def get_guides_for_placement(self) -> List[Transform]:
         """
         Returns:
             Guides in a specific order for placement accuracy (base needs to
@@ -329,4 +335,4 @@ class MayaLimbElementsManager(BaseLimbExtension):
                                      f'{follower}.')
         self.limb.connections.connect_multi_element(
                 follower.model, AttributeRegistry.FOLLOWERS,
-                element_plug_attribute_name=AttributeRegistry.FOLLOWER_PLUG)
+                plug_name=AttributeRegistry.FOLLOWER_PLUG)

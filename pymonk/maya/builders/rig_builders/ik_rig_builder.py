@@ -13,7 +13,8 @@ from smks_core.maya.nodes.attributes.duplicate import duplicate_attribute
 from smks_core.maya.rigging.constants import DEFAULT_WORLD_UP_AXIS
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.pymonk.maya.maya_limb_model_tools import add_model_attribute
+from smks_core.maya.nodes.tools import add_model_attribute
+from smks_core.pymonk.maya.limb_model_decorators import unlock_limb_model
 
 from smks_core.python.math_tools import get_axis_from_vector
 from smks_core.python.maths_constants import AXES
@@ -23,15 +24,12 @@ from smks_core.maya.nodes.xforms.pymel import get_distance_between_items
 from smks_core.maya.rigging.smart_create import get_matrix_from_position
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 
-from smks_core.pymonk.maya.limb_model_decorators import (
-    unlock_model)
 from smks_core.pymonk.exceptions import (JointChainTooShortError,
                                          MissingLimbModelAttributeError)
-from smks_core.pymonk.maya.limb_model_properties import (
-    item_limb_property)
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry as Ae)
-from smks_core.pymonk.maya.builders.rig_builders._base_rig_builder import _BaseRigBuilder
+from smks_core.pymonk.maya.limb_model_properties import item_limb_property
+from smks_core.pymonk.maya.attribute_registry import AttributeRegistry as Ae
+from smks_core.pymonk.maya.builders.rig_builders._base_rig_builder import (
+    _BaseRigBuilder)
 
 
 IK = Ae.IK
@@ -231,7 +229,7 @@ class IkRigBuilder(_BaseRigBuilder):
         for shape in fk_pv.getShapes(type='locator'):
             shape.localScale.set(*scale_factor)
 
-    @unlock_model
+    @unlock_limb_model
     def _connect_switch_attributes(self, ik_anim_attr):
         """
         Connect the ik attribute from switch_anim to MayaLimbModel's.
@@ -480,7 +478,7 @@ class IkRigBuilder(_BaseRigBuilder):
             for shape in fk_anim.getShapes():
                 self.connect_attr(Ae.FK, shape.visibility, lock_source=True)
 
-    @unlock_model
+    @unlock_limb_model
     def _connect_follower_ik_attr(self, follower):
         follower_ik_attribute = follower.get_attribute(IK)
         if self.ik_attr not in pm.listConnections(follower_ik_attribute,

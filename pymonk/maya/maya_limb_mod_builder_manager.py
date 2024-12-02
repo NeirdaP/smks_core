@@ -24,7 +24,7 @@ class MayaLimbModBuilderManager(BaseLimbBuilderManager):
         for mod_builder in self.mod_builders:
             mod_builder.build()
         if recursive:
-            for child in self.limb.hierarchy.children:
+            for child in self.limb.children:
                 child.build_mod(recursive=recursive)
 
     def delete_mod(self, recursive: bool=False):
@@ -38,7 +38,7 @@ class MayaLimbModBuilderManager(BaseLimbBuilderManager):
         """
         LOGGER.info(f'Deleting: {self} mod...')
         if recursive:
-            for child in self.limb.hierarchy.children:
+            for child in self.limb.children:
                 child.delete_mod(recursive=recursive)
         for builder in self.mod_builders:
             builder.delete()

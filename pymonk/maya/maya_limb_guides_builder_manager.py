@@ -17,7 +17,7 @@ from smks_core.pymonk.maya.maya_limb_model import MayaLimbModel
 
 from smks_core.pymonk.exceptions import (NoGuidesError, BaseGuideError,
                                          TipGuideError, UpGuideError)
-from smks_core.pymonk.maya.limb_model_decorators import unlock_model
+from smks_core.pymonk.maya.limb_model_decorators import unlock_limb_model
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.python.serialization import deserialize_list
@@ -72,7 +72,7 @@ class MayaLimbGuidesBuilderManager(BaseLimbBuilderManager):
         Returns:
 
         """
-        for child in self.limb.hierarchy.children:
+        for child in self.limb.children:
             try:
                 pm.parent(child.base_guide, self.limb.elements.guides_grp)
             except (NoGuidesError, BaseGuideError) as e:
@@ -139,7 +139,7 @@ class MayaLimbGuidesBuilderManager(BaseLimbBuilderManager):
         self.guide_builder.delete()
         self.guide_builder.restore_matrix(stored_matrix)
 
-    @unlock_model
+    @unlock_limb_model
     def update_name(self) -> Optional[str]:
         """
         Compute name based on increment attribute's value and sets self's
@@ -168,7 +168,7 @@ class MayaLimbGuidesBuilderManager(BaseLimbBuilderManager):
     def build(self, recursive=False):
         self.build_guide_elements()
         if recursive:
-            for child in self.limb.hierarchy.children:
+            for child in self.limb.children:
                 child.add_handlers(self.limb.progress.handlers)
                 child.guide.build(recursive=recursive)
 

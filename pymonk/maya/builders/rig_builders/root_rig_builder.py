@@ -11,7 +11,7 @@ from smks_core.pymonk.maya.attribute_registry import (
     AttributeRegistry as Ae)
 from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
                                          ActorizeModeError, )
-from smks_core.pymonk.maya.maya_limb_model_tools import add_model_attribute
+from smks_core.maya.nodes.tools import add_model_attribute
 
 
 class RootRigBuilder(_BaseRigBuilder):

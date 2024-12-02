@@ -1,14 +1,11 @@
 from typing import List, Optional
 
 from maya import cmds
-from pymel.core import Attribute, PyNode
+from pymel.core import Attribute
 
 from smks_core.logging import LOGGER
-from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.attributes.attribute_types import StringAttr
-from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
-from smks_core.maya.nodes.tools import (ensure_node_is_unlocked,
-                                        restore_lock_state)
+from smks_core.maya.nodes.tools import (add_model_attribute)
 from smks_core.maya.pymel.virtual_instances.get import list_virtual_instances
 from smks_core.maya.references.api import is_referenced
 from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
@@ -16,10 +13,9 @@ from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 from smks_core.pymonk.maya.constants import ID_ATTR, ID_ATTR_TYPE, ID_TYPE
 from smks_core.pymonk.maya.maya_limb_model import MayaLimbModel
 from smks_core.pymonk.limbs.tools import get_build_type_from_limb_label
-from smks_core.python.object_types import check_type
 
 
-def list_limb_models():
+def list_limb_models() -> List[MayaLimbModel]:
     """
     Returns:
         list of all MayaLimbModel instances in the scene.
@@ -27,7 +23,7 @@ def list_limb_models():
     return list_virtual_instances(MayaLimbModel, ID_ATTR, ID_ATTR_TYPE)
 
 
-def get_limb_models(ignore_referenced: bool=False) -> list:
+def get_limb_models(ignore_referenced: bool=False) -> List[MayaLimbModel]:
     """
 
     Args:
@@ -74,46 +70,6 @@ def get_limb_model_children(limb_model_name: str) -> List[str]:
     """
     return cmds.listRelatives(limb_model_name, type=ID_TYPE,
                                children=True) or []
-
-
-def validate_model_attribute(model_attribute: CustomAttribute):
-    """
-    Args:
-        model_attribute: model_attribute to validate.
-
-    Raises:
-        TypeError: if model_attribute is not of type CustomAttribute
-    """
-    check_type(model_attribute, CustomAttribute, 'model_attribute')
-
-
-def add_model_attribute(item_name: str,
-                        model_attribute: CustomAttribute) -> Attribute:
-    """
-    Add a new attribute to item and set its default value.
-    Args:
-        item_name:
-        model_attribute:
-
-    Returns:
-        newly created Pymel attribute.
-    """
-    validate_model_attribute(model_attribute)
-    lock_state = ensure_node_is_unlocked(item_name)
-
-    attr_type = model_attribute.attribute_type
-    assert attr_type, f'Expected an attr_type, got: {attr_type}.'
-    attr_name = str(model_attribute)
-    kwargs = model_attribute.get_kwargs()
-    pymel_item = PyNode(item_name)
-    new_attr = add_attr(pymel_item, attr_type, attr_name, **kwargs)
-
-    # apply lock state (default is False)
-    new_attr.set(lock=model_attribute.lock)
-
-    restore_lock_state(item_name, lock_state)
-
-    return new_attr
 
 
 def add_build_type_attribute_from_other_type(
@@ -173,7 +129,6 @@ def get_non_limb_model_elements(elements_names: List[str]) -> List[str]:
     return [_ for _ in elements_names if not is_limb_model(_)]
 
 
-def root_model_is_valid(limb):
-    assert limb.root.model == 'root_limb', (f'Expected limb.root equal to: '
-                                            f'\'root_limb\', got: '
-                                            f'{limb.root}.')
+def root_model_is_valid(limb_model: MayaLimbModel):
+    assert f'{limb_model}' == 'root_limb', (
+        f'Expected limb.root equal to: \'root_limb\', got: {limb_model.root}.')

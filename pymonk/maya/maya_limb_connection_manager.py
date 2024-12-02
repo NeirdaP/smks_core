@@ -6,13 +6,18 @@ from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.attributes.connections import (
     get_output_connections_from_attribute)
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
+from smks_core.maya.nodes.attributes.get.pymel import (
+    get_pymel_attribute_instance)
 from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
+from smks_core.pymonk.maya.builders.builder_tools import (
+    disconnect_connected_elements)
 
 from smks_core.pymonk.maya.maya_limb_model import MayaLimbModel
 from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
-from smks_core.pymonk.maya.limb_model_decorators import unlock_model
+from smks_core.pymonk.maya.limb_model_decorators import unlock_limb_model
 from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
                                          LimbModelMultiAttributeError)
+from smks_core.maya.nodes.tools import add_model_attribute
 
 
 class MayaLimbConnectionManager(BaseLimbExtension):
@@ -22,58 +27,57 @@ class MayaLimbConnectionManager(BaseLimbExtension):
 
     def __init__(self, limb):
         super().__init__(limb)
-        self._DELETE_ATTRIBUTES = {AttributeRegistry.FOLLOWERS, }
-        self._SETTING_ATTRIBUTES = {AttributeRegistry.LIMB_GEOMETRIES,
-                                    AttributeRegistry.FK_ANIMS,
-                                    AttributeRegistry.IK_ANIMS,
-                                    AttributeRegistry.MICRO_ANIMS,
-                                    AttributeRegistry.LEADER_ANIMS}
+        self.delete_attributes = {AttributeRegistry.FOLLOWERS, }
+        self.setting_attributes = {AttributeRegistry.LIMB_GEOMETRIES,
+                                   AttributeRegistry.FK_ANIMS,
+                                   AttributeRegistry.IK_ANIMS,
+                                   AttributeRegistry.MICRO_ANIMS,
+                                   AttributeRegistry.LEADER_ANIMS}
 
     @property
     def _valid_attributes(self):
-        valid_attributes = set(self._DELETE_ATTRIBUTES)
-        valid_attributes.update(self._SETTING_ATTRIBUTES)
+        valid_attributes = set(self.delete_attributes)
+        valid_attributes.update(self.setting_attributes)
         return valid_attributes
 
     def _get_source_attribute_for_connection(self, attribute_name, multi):
         index = None
         try:
-            pymel_attr = self.limb.get_attribute(attribute_name)
+            pymel_attr = self.limb.attribute.get(attribute_name)
             if multi:
-                index = len(pymel_attr.get())
+                index = len(self.limb.attribute.get_value(attribute_name))
         except MissingLimbModelAttributeError:
-            # pymel_attr = self.add_attribute(attribute_name, multi=multi)
-            pymel_attr = self.limb.add_attribute(attribute_name)
+            pymel_attr = self.limb.attribute.add(attribute_name)
             if multi:
                 index = 0
         return pymel_attr, index
 
-    def connect(self, source_attribute_name: str, destination_attribute_name:
-    str):
-        source_attribute = f'{self.limb.model}.{source_attribute_name}'
-        destination_attribute = f'{self.limb.model}.{destination_attribute_name}'
-        cmds.connectAttr(source_attribute, destination_attribute)
+    def connect(self, source_attribute_name: str,
+                destination_attribute_name: str):
+        source = f'{self.limb.model}.{source_attribute_name}'
+        dest = f'{self.limb.model}.{destination_attribute_name}'
+        cmds.connectAttr(source, dest)
 
-    @unlock_model
-    def connect_attr(self, source_attr, destination_attr, force=False,
-                     lock_source=False, lock_destination=False):
+    @unlock_limb_model
+    def connect_attr(self, source_attr: Attribute,
+                     destination_attr: Attribute,
+                     force: bool=False,
+                     lock_source: bool=False,
+                     lock_destination: bool=False):
         """
-        Unlock PymelLimb and connect given source_attr to given destination
+        Unlock limb_model and connect given source_attr to given destination
         attr.
-        :param source_attr:
-        :type source_attr: pm.Attribute, str
-        :param destination_attr:
-        :type destination_attr: pm.Attribute, str
-        :param force:
-        :type force: bool
-        :param lock_source: set to True if you need the source attribute to
-        be locked after performing the connection.
-        :type lock_source: bool
-        :param lock_destination: set to True if you need the destination
-        attribute to be locked after performing the connection.
-        :type lock_destination: bool
-        :return:
-        :rtype:
+        Args:
+            source_attr:
+            destination_attr:
+            force:
+            lock_source: set to True if you need the source attribute to be
+            locked after performing the connection.
+            lock_destination: set to True if you need the destination
+            attribute to be locked after performing the connection.
+
+        Returns:
+
         """
         if source_attr == destination_attr:
             raise ValueError(f'Expected different attributes for source and '
@@ -82,12 +86,12 @@ class MayaLimbConnectionManager(BaseLimbExtension):
         try:
             source_attr = pm.PyNode(source_attr)
         except pm.MayaNodeError:
-            source_attr = self.limb.get_attribute(source_attr)
+            source_attr = self.limb.attribute.get(source_attr)
 
         try:
             destination_attr = pm.PyNode(destination_attr)
         except pm.MayaNodeError:
-            destination_attr = self.limb.get_attribute(destination_attr)
+            destination_attr = self.limb.attribute.get(destination_attr)
 
         attrs = (source_attr, destination_attr)
         lock_nodes = []
@@ -116,37 +120,6 @@ class MayaLimbConnectionManager(BaseLimbExtension):
         if lock_destination:
             destination_attr.set(lock=True)
 
-    def _get_element_plug_attribute(
-            self, element: PyNode,
-            element_plug_attribute_name: CustomAttribute) -> Attribute:
-        """
-        Args:
-            element:
-            element_plug_attribute_name:
-
-        Returns:
-
-        """
-        assert isinstance(element_plug_attribute_name, CustomAttribute), (
-            f'Expected an AttributeModel, got: {element_plug_attribute_name} '
-            f'of type: {type(element_plug_attribute_name)}.')
-        if isinstance(element, MayaLimbModel):
-            limb = self._LIMB_TYPE(element)
-            element_plug_attribute = limb.add_limb_attribute(
-                element_plug_attribute_name)
-        else:
-            element_locked = pm.lockNode(element, q=True, lock=True)
-            if True in element_locked:
-                pm.lockNode(element, lock=False)
-            element_plug_attribute = add_attr(
-                element,
-                element_plug_attribute_name.attribute_type,
-                element_plug_attribute_name,
-                **element_plug_attribute_name.get_kwargs())
-            if True in element_locked:
-                pm.lockNode(element, lock=True)
-        return element_plug_attribute
-
     @staticmethod
     def get_element_name(attribute_name) -> str:
         connections = get_output_connections_from_attribute(attribute_name)
@@ -161,7 +134,7 @@ class MayaLimbConnectionManager(BaseLimbExtension):
             self,
             element: PyNode,
             attribute_name: CustomAttribute,
-            element_plug_attribute_name: CustomAttribute=AttributeRegistry.LIMB_PART_TYPE,
+            plug_name: CustomAttribute=AttributeRegistry.LIMB_PART_TYPE,
             multi: bool=False):
         """
         Connect:
@@ -169,7 +142,7 @@ class MayaLimbConnectionManager(BaseLimbExtension):
         Args:
             element:
             attribute_name:
-            element_plug_attribute_name:
+            plug_name:
             multi:
 
         Raises:
@@ -192,16 +165,17 @@ class MayaLimbConnectionManager(BaseLimbExtension):
             attribute_name, multi)
 
         # destination attribute (element)
-        args = (element, element_plug_attribute_name)
         try:
-            existing_connections = self.limb.get_elements(attribute_name)
+            existing_connections = self.limb.elements.get_list(attribute_name)
             if element in existing_connections:
                 message = (f'element {element} is already connected to '
                            f'{pymel_attr}. Skipping connection.')
                 raise ConnectionError(message)
-            element_plug_attribute = self.limb.get_any_attribute(*args)
+            element_plug_attribute = get_pymel_attribute_instance(element,
+                                                                  plug_name)
         except (MissingLimbModelAttributeError, pm.MayaAttributeError):
-            element_plug_attribute = self._get_element_plug_attribute(*args)
+            element_plug_attribute = self.limb.get_element_plug_attribute(
+                    element, plug_name)
 
         is_multi = pm.addAttr(pymel_attr, q=True, multi=True)
         if is_multi != multi:
@@ -216,17 +190,18 @@ class MayaLimbConnectionManager(BaseLimbExtension):
         else:
             self.connect_attr(pymel_attr, element_plug_attribute)
 
-    def connect_single_element(
-            self, element, attribute_model,
-            element_plug_attribute_name=AttributeRegistry.LIMB_PART_LABEL):
-        self._connect_element(element, attribute_model,
-                              element_plug_attribute_name, multi=False)
+    def connect_single_element(self, element, attribute_model,
+                               plug_name=AttributeRegistry.LIMB_PART_LABEL):
+        self._connect_element(element, attribute_model, plug_name, multi=False)
 
     def connect_multi_element(
             self, element: PyNode, attribute_model: CustomAttribute,
-            element_plug_attribute_name: CustomAttribute=AttributeRegistry.LIMB_PART_TYPE):
+            plug_name: CustomAttribute=AttributeRegistry.LIMB_PART_TYPE):
         assert attribute_model in self._valid_attributes, (
             f'{attribute_model} is not in _valid_attributes'
             f': {self._valid_attributes}.')
-        self._connect_element(element, attribute_model,
-                              element_plug_attribute_name, multi=True)
+        self._connect_element(element, attribute_model, plug_name, multi=True)
+
+    @unlock_limb_model
+    def disconnect(self, attribute_name):
+        disconnect_connected_elements(f'{self.limb.model}.{attribute_name}')

@@ -14,6 +14,7 @@ from smks_core.maya.nodes.attributes.set.pymel import (hide_item, hide_items,
 from smks_core.maya.nodes.attributes.tools import (delete_attr,
                                                    is_multi_attribute)
 from smks_core.pymonk.builder import Builder
+from smks_core.pymonk.maya.limb_model_decorators import unlock_limb_model
 
 from smks_core.python.math_tools import (get_axis_from_vector,
                                          get_has_min_value,
@@ -35,13 +36,11 @@ from smks_core.maya.rigging.constants import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
                                               DEFAULT_FK_CONTROLLER)
 from smks_core.maya.nodes.create.elements import RigElements
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
-from smks_core.pymonk.maya.builders.builder_tools import (disconnect_connected_elements,
-                                                          delete_elements_by_name)
+from smks_core.pymonk.maya.builders.builder_tools import (
+    disconnect_connected_elements, delete_elements_by_name)
 from smks_core.python.math_enums import Operation
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-
-from smks_core.pymonk.maya.limb_model_decorators import unlock_model
 
 from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 
@@ -66,6 +65,8 @@ class AbstractBuilder(Builder):
     """
     def __init__(self, limb):
         super().__init__(limb)
+        self.limb.connections.delete_attributes.add(
+                AttributeRegistry.PROTECTED_ELEMENTS)
 
         self._LIMB_TYPE = self.__class__
 
@@ -106,21 +107,30 @@ class AbstractBuilder(Builder):
 
     # protected elements
     system_grp = item_limb_property(AttributeRegistry.SYSTEM_GRP, None)
-    global_rig_root_grp = item_root_limb_property(AttributeRegistry.RIG_ROOT_GRP, None)
-    global_limbs_grp = item_root_limb_property(AttributeRegistry.LIMBS_GRP, None)
+    global_rig_root_grp = item_root_limb_property(
+            AttributeRegistry.RIG_ROOT_GRP, None)
+    global_limbs_grp = item_root_limb_property(
+            AttributeRegistry.LIMBS_GRP, None)
     # global guide groups
-    global_guides_grp = item_root_limb_property(AttributeRegistry.GUIDES_GRP, None)
-    guide_helpers_grp = item_root_limb_property(AttributeRegistry.GUIDE_HELPERS_GRP, None)
-    guide_joints_grp = item_root_limb_property(AttributeRegistry.GUIDE_JOINTS_GRP, None)
-    guide_locks_grp = item_root_limb_property(AttributeRegistry.GUIDE_LOCKS_GRP, None)
+    global_guides_grp = item_root_limb_property(AttributeRegistry.GUIDES_GRP,
+                                                None)
+    guide_helpers_grp = item_root_limb_property(
+            AttributeRegistry.GUIDE_HELPERS_GRP, None)
+    guide_joints_grp = item_root_limb_property(
+            AttributeRegistry.GUIDE_JOINTS_GRP, None)
+    guide_locks_grp = item_root_limb_property(
+            AttributeRegistry.GUIDE_LOCKS_GRP, None)
     # global mod groups
-    global_msh_grp = item_root_limb_property(AttributeRegistry.MSH_GRP, None)
+    global_msh_grp = item_root_limb_property(
+            AttributeRegistry.MSH_GRP, None)
     # global rig groups
-    global_system_grp = item_root_limb_property(AttributeRegistry.SYSTEM_GRP, None)
+    global_system_grp = item_root_limb_property(AttributeRegistry.SYSTEM_GRP,
+                                                None)
     global_skin_grp = item_root_limb_property(AttributeRegistry.SKIN_GRP, None)
     global_anim_grp = item_root_limb_property(AttributeRegistry.ANIM_GRP, None)
     # optional set
-    all_skin_set = item_root_limb_property(AttributeRegistry.ALL_SKIN_SET, None)
+    all_skin_set = item_root_limb_property(AttributeRegistry.ALL_SKIN_SET,
+                                           None)
 
     @property
     def builder_type(self):
@@ -136,13 +146,14 @@ class AbstractBuilder(Builder):
 
     @property
     def naming_args(self):
-        naming_args = dict(self.name_args)
-        naming_args['naming_convention'] = self.limb.elements.naming_convention
+        naming_args = dict(self.limb.naming.name_args)
+        naming_args['naming_convention'] = self.limb.naming_convention
         return naming_args
 
-    @property
-    def base_guide_joint(self):
-        return self.limb.elements.get_single(AttributeRegistry.BASE_GUIDE_JOINT)
+    # @property
+    # def base_guide_joint(self):
+    #     return self.limb.elements.get_single(
+    #             AttributeRegistry.BASE_GUIDE_JOINT)
 
     @property
     def split_guide_joints(self):
@@ -168,7 +179,7 @@ class AbstractBuilder(Builder):
 
     @property
     def child(self):
-        children = self.limb.hierarchy.children
+        children = self.limb.children
         if not children:
             return None
         if len(children) > 1:
@@ -220,7 +231,7 @@ class AbstractBuilder(Builder):
             if item_type not in ('arcLengthDimension', 'follicle'):
                 parent = None
             node = pm.createNode(item_type, n=node_name, parent=parent)
-        self.limb.elements.connect_multi(node, pymonk_type)
+        self.limb.connections.connect_multi_element(node, pymonk_type)
         return node
 
     def _initialize_joint_from_maya_limb_model(self, joint):
@@ -254,12 +265,12 @@ class AbstractBuilder(Builder):
         joint = create_joint(matrix=matrix, extra_part=name, parent=parent,
                              radius=radius, **self.naming_args)
         try:
-            if isinstance(parent, pm.nt.Joint):
+            if isinstance(parent, Joint):
                 pm.connectAttr(parent.scale, joint.inverseScale)
         except Exception as e:
             LOGGER.debug(str(e))
         self._initialize_joint_from_maya_limb_model(joint)
-        self.connect_multi_element(joint, pymonk_type)
+        self.limb.elements.connect_multi_element(joint, pymonk_type)
         return joint
 
     def _create_joint_shape(
@@ -279,7 +290,7 @@ class AbstractBuilder(Builder):
                 shape_direction=self.shape_direction, scale=(size,) * 3,
                 name=joint, line_width=PymonkEnum.CONTROLLER_WIDTH)
         for shape in shapes:
-            set_color(shape, color if color else self.color)
+            set_color(shape, color if color else self.limb.attribute.color)
         return shapes
 
     def _create_controller_shape(
@@ -294,10 +305,10 @@ class AbstractBuilder(Builder):
         shapes = create_shape(
                 shape_type=RigElements.shape_type(RigElements.CONTROLLER),
                 transform=transform, shape_preset=shape_preset,
-                shape_direction=self.aim_vector, name=transform,
+                shape_direction=self.limb.attribute.aim_vector, name=transform,
                 line_width=PymonkEnum.CONTROLLER_WIDTH)
         for shape in shapes:
-            set_color(shape, color if color else self.color)
+            set_color(shape, color if color else self.limb.attribute.color)
         return shapes
 
     def _create_circle_anim(self, name, *args, **kwargs):
@@ -327,19 +338,21 @@ class AbstractBuilder(Builder):
         """
         locator = create_locator(extra_part=name, parent=parent, matrix=matrix,
                                  **self.naming_args)
-        self.connect_multi_element(locator, pymonk_type)
+        self.limb.connections.connect_multi_element(locator, pymonk_type)
         return locator
 
     def _create_pole_vector(
-            self, name, parent=None, pymonk_type=AttributeRegistry.SYSTEM_NODES):
+            self, name, parent=None,
+            pymonk_type=AttributeRegistry.SYSTEM_NODES) -> Transform:
         pole_vector = create_pole_vector(extra_part=name, parent=parent,
                                          **self.naming_args)
         self.limb.connections.connect_multi_element(pole_vector, pymonk_type)
         return pole_vector
 
-    def _create_curve(self, name: str, degree: int=1, periodic: bool=False,
-                      pymonk_type: CustomAttribute=AttributeRegistry.SYSTEM_NODES,
-                      **curve_kwargs) -> Transform:
+    def _create_curve(
+            self, name: str, degree: int=1, periodic: bool=False,
+            pymonk_type: CustomAttribute=AttributeRegistry.SYSTEM_NODES,
+            **curve_kwargs) -> Transform:
         """
         Create a nurbs curve and connects it in the pymel_limbs's system_nodes
         Args:
@@ -510,11 +523,9 @@ class AbstractBuilder(Builder):
         pm.select(clear=True)
         return preset_curve
 
-    def _create_global_group(self,
-                             name: str,
-                             extra_part: str=None,
-                             parent: Transform=None,
-                             pymonk_type: str=AttributeRegistry.GLOBAL_GROUPS) -> Transform:
+    def _create_global_group(
+            self, name: str, extra_part: str=None, parent: Transform=None,
+            pymonk_type: str=AttributeRegistry.GLOBAL_GROUPS) -> Transform:
         """
         Create a single group that does not automatically hold the limbs name.
         Args:
@@ -545,7 +556,7 @@ class AbstractBuilder(Builder):
         except Exception:
             raise
         LOGGER.debug(f'global_group: {global_group}')
-        self.limb.hierarchy.root.connections.connect_multi_element(
+        self.limb.root.connections.connect_multi_element(
                 global_group, pymonk_type)
         return global_group
 
@@ -614,7 +625,7 @@ class AbstractBuilder(Builder):
             Newly created objectSet.
         """
         core_name = self.limb.unique_label
-        side = self.name_args.get('side')
+        side = self.limb.naming.name_args.get('side')
         name = self.limb.naming_convention.get_name(core_name,
                                                     MayaNodeType.SET,
                                                     side=side,
@@ -628,10 +639,10 @@ class AbstractBuilder(Builder):
         group_name = self.limb.naming_convention.get_name(core_name=name,
                                                      item_type='group',
                                                      extra_part=None)
-        protected_grp = pm.createNode(MayaNodeType.TRANSFORM, n=group_name,
-                                      parent=parent)
-        self.limb.connections.connect_multi_element(protected_grp,
-                                         AttributeRegistry.PROTECTED_ELEMENTS)
+        protected_grp = pm.createNode(MayaNodeType.TRANSFORM,
+                                      n=group_name, parent=parent)
+        self.limb.connections.connect_multi_element(
+                protected_grp, AttributeRegistry.PROTECTED_ELEMENTS)
         if lock:
             pm.lockNode(protected_grp, lock=lock)
         return protected_grp
@@ -662,7 +673,7 @@ class AbstractBuilder(Builder):
             f' got: {self.global_limbs_grp}.')
         LOGGER.info(f'self.global_limbs_grp: {self.global_limbs_grp}')
 
-    @unlock_model
+    @unlock_limb_model
     def parent_model_to_limbs_grp(self):
         """
         Parent root models as a child of limb_grp
@@ -818,7 +829,7 @@ class AbstractBuilder(Builder):
         if self.limb.is_root:
             return self.global_anim_grp
 
-        parent = self.limb.hierarchy.parent
+        parent = self.limb.parent
         if not parent.anims:
             return self.global_anim_grp
         else:
@@ -858,19 +869,18 @@ class AbstractBuilder(Builder):
         connected_elements = disconnect_connected_elements(attr)
         delete_elements_by_name(connected_elements)
         if is_multi_attribute(attr):
-            self.reset_multi_attr(attribute_name)
+            self.limb.attribute.reset_multi_attr(attribute_name)
         else:
             delete_attr(attr)
 
     def delete(self):
         """
-        Delete all the builder's parts, using the declared _DELETE_ATTRIBUTES.
+        Delete all the builder's parts, using the declared delete_attributes.
         Returns:
 
         """
-        for attribute_name in self._DELETE_ATTRIBUTES:
+        for attribute_name in self.limb.connections.delete_attributes:
             try:
-                # elements = self.get_elements(attribute_name)
                 self.delete_limb_elements(attribute_name)
             except (MissingLimbModelAttributeError,
                     LimbModelMultiAttributeError) as e:
@@ -882,10 +892,10 @@ class AbstractBuilder(Builder):
         show_items(self.global_limbs_grp)
 
     def _check_root_model_parent(self, sign=''):
-        root_model_parent = self.root.model.getParent()
+        root_model_parent = self.limb.root.model.getParent()
         assert root_model_parent == self.global_limbs_grp, (
             f'{sign}Expected {self.global_limbs_grp} to be '
-            f'{self.root.model}\'s '
+            f'{self.limb.root.model}\'s '
             f'parent, got: {root_model_parent}.')  # LOGGER.info(
         # f'self.root_model.parent: {root_model_parent}.')
 
@@ -940,10 +950,9 @@ class AbstractBuilder(Builder):
                            'hasMaxValue': False,
                            'dv': dv}
 
-        anim_offset_attr = duplicate_attribute(limb_model_attr,
-                                               self.anim_offset_grp,
-                                               prefix='',
-                                               kwargs_override=kwargs_override)
+        anim_offset_attr = duplicate_attribute(
+                limb_model_attr, self.limb.elements.anim_offset_grp, prefix='',
+                kwargs_override=kwargs_override)
         anim_offset_attr.set(dv)
         system_grp_attr = duplicate_attribute(limb_model_attr, self.system_grp,
                                               prefix='')

@@ -7,14 +7,13 @@ from smks_core.maya.rigging.blendshape_tools import add_output_blendshape
 
 from smks_core.maya.nodes.shapes.enums import MayaShape
 
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry as Ae)
+from smks_core.pymonk.maya.attribute_registry import AttributeRegistry as Ae
 
 from smks_core.pymonk.maya.builders.eye.abstract_eye_builder import (
     AbstractEyeBuilder)
-from smks_core.pymonk.maya.limb_model_decorators import(
-    unlock_model)
+
 from smks_core.pymonk.exceptions import EditUvAlreadyActiveError
+from smks_core.pymonk.maya.limb_model_decorators import unlock_limb_model
 
 
 class DeprecatedCoreEyeBuilder(AbstractEyeBuilder):
@@ -90,7 +89,7 @@ class DeprecatedCoreEyeBuilder(AbstractEyeBuilder):
         pm.rename(self.msh, self.limb.naming.get_name(MayaShape.MESH, self.name))
         pm.parent(self.msh, self.msh_grp, r=True)
 
-    @unlock_model
+    @unlock_limb_model
     def _report_pymel_limb_attributes(self):
         """
         Use report_attribute function to duplicate keyable user defined

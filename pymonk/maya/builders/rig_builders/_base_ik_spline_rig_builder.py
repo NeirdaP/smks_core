@@ -3,7 +3,7 @@ from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.attribute_types import DoubleAttr
-from smks_core.pymonk.maya.maya_limb_model_tools import add_model_attribute
+from smks_core.maya.nodes.tools import add_model_attribute
 
 from smks_core.python.maths_constants import AXES
 from smks_core.maya.nodes.enums import MayaNodeType

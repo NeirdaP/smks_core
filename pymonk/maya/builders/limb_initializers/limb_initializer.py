@@ -1,5 +1,4 @@
 import pymel.core as pm
-from maya import cmds
 
 from smks_core.logging import LOGGER
 from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
@@ -10,7 +9,6 @@ from smks_core.pymonk.exceptions import MissingLimbModelAttributeError
 from smks_core.pymonk.settings.graph_settings import get_pixels_from_units
 
 from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
-from smks_core.pymonk.maya.limb_model_decorators import unlock_model
 
 
 class LimbInitializer(BaseLimbExtension):
@@ -57,28 +55,6 @@ class LimbInitializer(BaseLimbExtension):
     @property
     def limb_draw_style(self):
         return 1
-
-    @unlock_model
-    def _set_attribute(self, attr_name, value):
-        """
-        Set self.pymel_limbs's attribute with given attr_name to given value.
-        :param attr_name: name of a PymelLimb attribute
-        :type attr_name: str
-        :param value: new value of the attribute
-        :type value: Any (bool, int, list, tuple)
-        """
-        # Setting side differently than the rest
-        if attr_name == AttributeRegistry.SIDE and isinstance(value, str):
-            value = value.capitalize()
-            self.limb.attribute.set_side(value, lock=True)
-        else:
-            attr = self.limb.attribute.get_attribute(attr_name)
-            connections = pm.listConnections(attr, d=False, s=True, p=True)
-            if not connections:
-                attr.set(lock=False)
-                attr.set(value, lock=True)
-            else:
-                LOGGER.warning(f'attr has input connections: {connections}.')
 
     def set_global_index(self, global_index):
         """

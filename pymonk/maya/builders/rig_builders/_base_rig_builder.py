@@ -8,7 +8,7 @@ from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
-from smks_core.pymonk.maya.maya_limb_model_tools import add_model_attribute
+from smks_core.maya.nodes.tools import add_model_attribute
 from smks_core.python.maths_constants import AXES_VEC
 from smks_core.maya.rigging.enums import RigModes
 from smks_core.maya.rigging.reset_attributes import store_reset_data_for_all_attributes

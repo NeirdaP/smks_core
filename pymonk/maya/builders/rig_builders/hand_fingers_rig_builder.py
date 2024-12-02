@@ -13,7 +13,7 @@ from smks_core.pymonk.maya.builders.rig_builders.fk_rig_builder import (
 from smks_core.pymonk.maya.attribute_registry import (
     AttributeRegistry as Ae)
 from smks_core.pymonk.maya.limb_model_properties import item_limb_property
-from smks_core.pymonk.maya.maya_limb_model_tools import add_model_attribute
+from smks_core.maya.nodes.tools import add_model_attribute
 
 
 class HandFingersRigBuilder(FkRigBuilder):

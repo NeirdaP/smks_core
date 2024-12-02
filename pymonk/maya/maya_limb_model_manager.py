@@ -31,23 +31,20 @@ from smks_core.pymonk.maya.maya_limb_model import MayaLimbModel
 from smks_core.pymonk.maya.maya_limb_model_tools import (
     get_limb_models, update_all_limb_models_with_build_type_attribute)
 from smks_core.pymonk.maya.maya_root_limb import MayaRootLimb
-from smks_core.pymonk.maya.builders.builder_tools import get_maya_limb_model_from_name
+from smks_core.pymonk.maya.builders.builder_tools import (
+    get_maya_limb_model_from_name)
 from smks_core.python.math_tools import get_symmetric_value, get_signed_value
 from smks_core.python.object_types import check_type
 
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
-from smks_core.pymonk.exceptions import (ExistingRootError, FollowerError,
-                                         FollowerCycleError, NoGuidesError,
+from smks_core.pymonk.exceptions import (ExistingRootError, NoGuidesError,
                                          BaseGuideError, GlobalIndexError)
 
 
 from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
-from smks_core.pymonk.maya.limb_model_decorators import unlock_model
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
-
-from smks_core.pymonk.settings.graph_settings import get_units_from_pixels
 
 
 class MayaLimbModelManager(object):
@@ -382,11 +379,6 @@ class MayaLimbModelManager(object):
 
         # Get a new limb_models
         return self._get_limb_model(limb_label, limb_settings=ls)
-
-    @unlock_model
-    def set_parent(self, parent):
-        check_type(self.model, MayaLimbModel, 'self.model')
-        return self.model.setParent(parent.model)
 
     def symmetries(self, mirror_limb, mirror_vector=(-1, 1, 1)):
         """

@@ -7,6 +7,7 @@ from smks_core.maya.bounding_boxes import (
 from smks_core.maya.nodes.attributes.add import add_separator, add_attr
 from smks_core.maya.rigging.smart_create import get_matrix_from_position
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
+from smks_core.pymonk.limbs.limb import Limb
 from smks_core.pymonk.maya.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
 
@@ -73,8 +74,8 @@ class SoleRigBuilder(IkRigBuilder):
         self.foot_parent_limb = self.get_foot_parent_limb()
         self.foot_ik_anim = self._get_foot_ik_base_anim()
         self.foot_ik_offset_anim = self._get_foot_ik_offset_anim()
-        self.guide_transforms = list(self.guide_joints)
-        self.guide_transforms.append(self.tip_guide)
+        self.guide_transforms = list(self.limb.elements.guide_joints)
+        self.guide_transforms.append(self.limb.elements.tip_guide)
         self.guide_transforms.reverse()
 
     in_root_null = item_limb_property(Ae.IN_ROOT_NULL, None)
@@ -123,15 +124,14 @@ class SoleRigBuilder(IkRigBuilder):
         return self._bank_attr
 
     @property
-    def foot_reverse_ik_anim_offset_null(self):
+    def foot_reverse_ik_anim_offset_null(self) -> Transform:
         """
-        Find the first parent foot limbs and return its ik_offset_null
-        :return:
-        :rtype:
+        Returns:
+            first parent foot limbs and return its ik_offset_null
         """
-        foot_parent_limb = self.get_first_parent_limb_of_type(
-            PymonkEnum.FOOT)
-        return foot_parent_limb.ik_offset_null
+        foot_parent_limb = self.limb.get_first_parent_limb_of_type(
+                PymonkEnum.FOOT)
+        return foot_parent_limb.elements.ik_offset_null
 
     @property
     def foot_reverse_ik_anim(self):
@@ -219,32 +219,33 @@ class SoleRigBuilder(IkRigBuilder):
         if self.limb.is_foot:
             return self
         if recursive:
-            return self.parent.get_foot_parent_limb(recursive=recursive)
+            return self.limb.parent.get_foot_parent_limb(
+                    recursive=recursive)
 
     def _init_attributes(self):
         """
         Initialize Fk and Ik attributes.
         """
-        self.limb.add_attribute(Ae.FK)
-        self.limb.add_attribute(Ae.IK)
+        self.limb.attribute.add(Ae.FK)
+        self.limb.attribute.add(Ae.IK)
 
     def _get_foot_ik_base_anim(self) -> Transform:
         """
         Recursively return the first ik_tip_anim controller found from given
         pymel_limbs, up to every parent.
-        :return: ik_base_anim connected to the first foot parent limbs.
-        :rtype: pm.nt.Transform
+        Returns:
+            ik_base_anim connected to the first foot parent limbs.
         """
         foot_parent_limb = self.foot_parent_limb
         ik_base_anim = foot_parent_limb.element.get(Ae.IK_BASE_ANIM)
         return ik_base_anim
 
-    def _get_foot_ik_offset_anim(self):
+    def _get_foot_ik_offset_anim(self) -> Transform:
         """
         Recursively return the first ik_tip_anim controller found from given
         pymel_limbs, up to every parent.
-        :return: ik_offset_anim connected to the first foot parent limbs.
-        :rtype: pm.nt.Transform
+        Returns:
+            ik_offset_anim connected to the first foot parent limbs.
         """
         foot_parent_limb = self.foot_parent_limb
         ik_offset_anim = foot_parent_limb.element.get(Ae.IK_OFFSET_ANIM)
@@ -748,6 +749,7 @@ class SoleRigBuilder(IkRigBuilder):
         # self.foot_flex_attr.connect(self.foot_reverse_ik_anim.rx)
 
         roll_compute_attr = self._get_roll_compute_attr(flex_compute_attr)
+
         roll_compute_attr.connect(self.foot_reverse_ik_anim_offset_null.rx)
 
         tip_break_angle_attr.connect(self.tip_offset_null.rx)
@@ -781,24 +783,6 @@ class SoleRigBuilder(IkRigBuilder):
                                 f'got {parent_pymel_limb} of type '
                                 f'{parent_build_type}.')
         return parent_pymel_limb
-
-    def get_first_parent_limb_of_type(self, sought_type: str,
-                                      recursive: bool=True) -> _BaseRigBuilder:
-        """
-        Return the first pymel_limbs instance of sought_type (assuming there
-        is one.)
-        Args:
-            sought_type: limb type name.
-            recursive: defaults to True.
-
-        Returns:
-            MayaLimb instance
-        """
-        if self.type == sought_type:
-            return self
-        if recursive:
-            return self.parent.get_first_parent_limb_of_type(
-                    sought_type, recursive=recursive)
 
     def _connect_swing_attrs(self):
         """

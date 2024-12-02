@@ -1,4 +1,4 @@
-from typing import Optional, Any, List
+from typing import Optional, Any, List, Tuple
 
 import pymel.core as pm
 from maya import cmds
@@ -196,7 +196,7 @@ class MayaLimbAttributeValueManager(MayaLimbAttributeManager):
 
     @property
     def segments(self) -> int:
-        return self.get_attribute_or_default_value(AttributeRegistry.SEGMENTS)
+        return self.get_value_or_default(AttributeRegistry.SEGMENTS)
 
     @segments.setter
     def segments(self, value: int):
@@ -204,7 +204,7 @@ class MayaLimbAttributeValueManager(MayaLimbAttributeManager):
         Args:
             value: new segments value
         """
-        self.limb.set_attribute(AttributeRegistry.SEGMENTS, value)
+        self.set(AttributeRegistry.SEGMENTS, value)
 
     @property
     def side_names(self) -> tuple:
@@ -233,35 +233,32 @@ class MayaLimbAttributeValueManager(MayaLimbAttributeManager):
         return self.limb.parent.radius
 
     @property
-    def direction(self) -> tuple:
-        return self.limb.get_attribute_or_default_value(
-                AttributeRegistry.DIRECTION)
+    def direction(self) -> Tuple[float, float, float]:
+        value = self.get_value_or_default(AttributeRegistry.DIRECTION)
 
     @direction.setter
     def direction(self, value):
-        self.limb.set_attribute(AttributeRegistry.DIRECTION, value)
+        self.set(AttributeRegistry.DIRECTION, value)
 
     @property
     def up_direction(self) -> tuple:
-        return self.get_attribute_or_default_value(
-                AttributeRegistry.UP_DIRECTION)
+        return self.get_value_or_default(AttributeRegistry.UP_DIRECTION)
 
     @up_direction.setter
     def up_direction(self, value):
-        self.limb.set_attribute(AttributeRegistry.UP_DIRECTION, value)
+        self.set(AttributeRegistry.UP_DIRECTION, value)
 
     @property
     def length(self) -> float:
-        return self.get_attribute_or_default_value(AttributeRegistry.LENGTH)
+        return self.get_value_or_default(AttributeRegistry.LENGTH)
 
     @length.setter
     def length(self, value):
-        self.limb.set_attribute(AttributeRegistry.LENGTH, value)
+        self.set(AttributeRegistry.LENGTH, value)
 
     @property
     def graph_position(self) -> tuple:
-        return self.get_attribute_or_default_value(
-                AttributeRegistry.GRAPH_POSITION)
+        return self.get_value_or_default(AttributeRegistry.GRAPH_POSITION)
 
     @graph_position.setter
     def graph_position(self, value):
@@ -269,8 +266,7 @@ class MayaLimbAttributeValueManager(MayaLimbAttributeManager):
 
     @property
     def graph_offset(self) -> tuple:
-        return self.get_attribute_or_default_value(
-                AttributeRegistry.GRAPH_OFFSET)
+        return self.get_value_or_default(AttributeRegistry.GRAPH_OFFSET)
 
     @graph_offset.setter
     def graph_offset(self, value):
@@ -278,16 +274,15 @@ class MayaLimbAttributeValueManager(MayaLimbAttributeManager):
 
     @property
     def graph_direction(self) -> tuple:
-        return self.get_attribute_or_default_value(
-                AttributeRegistry.GRAPH_DIRECTION)
+        return self.get_value_or_default(AttributeRegistry.GRAPH_DIRECTION)
 
     @graph_direction.setter
     def graph_direction(self, value):
-        self.limb.set_attribute(AttributeRegistry.GRAPH_DIRECTION, value)
+        self.set(AttributeRegistry.GRAPH_DIRECTION, value)
 
     @property
     def secondary_graph_direction(self) -> tuple:
-        return self.get_attribute_or_default_value(
+        return self.get_value_or_default(
                 AttributeRegistry.SECONDARY_GRAPH_DIRECTION)
 
     @property
@@ -300,21 +295,19 @@ class MayaLimbAttributeValueManager(MayaLimbAttributeManager):
 
     @property
     def add_fk(self) -> bool:
-        return self.get_attribute_or_default_value(AttributeRegistry.ADD_FK)
+        return self.get_value_or_default(AttributeRegistry.ADD_FK)
 
     @property
     def add_ik(self) -> bool:
-        return self.get_attribute_or_default_value(AttributeRegistry.ADD_IK)
+        return self.get_value_or_default(AttributeRegistry.ADD_IK)
 
     @property
     def add_ribbon(self) -> bool:
-        return self.get_attribute_or_default_value(
-                AttributeRegistry.ADD_RIBBON)
+        return self.get_value_or_default(AttributeRegistry.ADD_RIBBON)
 
     @property
     def add_ik_spline(self) -> bool:
-        return self.get_attribute_or_default_value(
-                AttributeRegistry.ADD_IK_SPLINE)
+        return self.get_value_or_default(AttributeRegistry.ADD_IK_SPLINE)
 
     @property
     def fk(self):
@@ -358,10 +351,30 @@ class MayaLimbAttributeValueManager(MayaLimbAttributeManager):
         self.limb.model.otherType.set(limb_type, lock=lock)
 
     def get_value(self, attribute_model):
-        return cmds.getAttr(f'{self.limb.model}.{attribute_model}')
+        """
 
-    def get_attribute_or_default_value(
-            self, attribute_model: CustomAttribute) -> Any:
+        Args:
+            attribute_model:
+
+        Returns:
+
+        """
+        try:
+            node_attribute_name = f'{self.limb.model}.{attribute_model}'
+            LOGGER.info(f'Getting value from attribute: {node_attribute_name}')
+            value = cmds.getAttr(node_attribute_name)
+            # filter 1 item lists
+            if isinstance(value, list) and len(value) == 1:
+                if isinstance(value[0], tuple):
+                    output = value[0]
+                    LOGGER.info(f'Returning output: {output}')
+                    return value[0]
+            LOGGER.info(f'Returning value: {value}')
+            return value
+        except ValueError as e:
+            raise MissingLimbModelAttributeError(str(e))
+
+    def get_value_or_default(self, attribute_model: CustomAttribute) -> Any:
         """
         Get the attribute's value from the MayaLimbModel, unless the attribute
         is missing, in which case the default value from LimbSettings will
@@ -370,13 +383,13 @@ class MayaLimbAttributeValueManager(MayaLimbAttributeManager):
             attribute_model: attribute models instance.
 
         Returns:
-
+            value.
         """
         try:
-            value = self.limb.get_attribute_value(attribute_model)
+            value = self.get_value(attribute_model)
         except MissingLimbModelAttributeError:
-            self.limb.add_limb_attribute(attribute_model)
-            value = self.limb.get_attribute_value(attribute_model)
+            self.add(attribute_model)
+            value = self.get_value(attribute_model)
         return value
 
     @unlock_limb_model

@@ -1,4 +1,5 @@
-from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
+from smks_core.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION)
 from smks_core.maya.nodes.create.dag import dag_node
 from smks_core.maya.nodes.create.elements import RigElements
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY

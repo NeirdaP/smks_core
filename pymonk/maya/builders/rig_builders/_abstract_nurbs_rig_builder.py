@@ -1,15 +1,17 @@
 from abc import abstractmethod
 
 import pymel.core as pm
+from pymel.core import Attribute
 
 from smks_core.logging import LOGGER, SPACE
+from smks_core.maya.nodes.dag.nurbs import create_width_curves
 from smks_core.maya.nodes.deformers.skin_clusters.get.pymel import \
     get_skin_cluster
 from smks_core.maya.rigging.display import AnimTypes, MAYA_RGB_COLORS
 
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.attributes.add import add_attr
-from smks_core.pymonk.maya.maya_limb_model_tools import add_model_attribute
+from smks_core.maya.nodes.tools import add_model_attribute
 from smks_core.python.maths_constants import AXES
 
 from smks_core.maya.rigging.blendshape_tools import add_input_blendshape
@@ -85,7 +87,9 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                                         Ae.BEND_ANIMS_DISPLAY,
                                         Ae.MICRO_ANIMS_DISPLAY})
 
-        self.base_name = self.unique_label
+        unique_label = self.limb.unique_label
+
+        self.base_name = unique_label
         self._controls = None
 
         self.line_width = PymonkEnum.FOLLOWER_CONTROLLER_WIDTH
@@ -105,7 +109,8 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         # self.v_joints = int(self.sections)
 
         # self.use_history = True
-        self.name_args['core_name'] = f'{self.unique_label}_nurbs'
+
+        self.limb.naming.name_args['core_name'] = f'{unique_label}_nurbs'
         self.limb_labels = ('start', 'mid', 'end')
         self.segment_labels = self.limb_labels
 
@@ -117,11 +122,11 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
     @property
     def sections(self):
-        return self.get_attribute_value(Ae.SECTIONS)
+        return self.limb.attribute.get_value(Ae.SECTIONS)
 
     @property
     def add_mid_anims(self):
-        return self.get_attribute_value(Ae.ADD_MID_ANIMS)
+        return self.limb.attribute.get_value(Ae.ADD_MID_ANIMS)
 
     @property
     def skin_proxy_builder(self):
@@ -129,15 +134,15 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
     @property
     def leader_skin_joints(self):
-        return self.get_elements(Ae.LEADER_SKIN_JOINTS)
+        return self.limb.elements.get_list(Ae.LEADER_SKIN_JOINTS)
 
     @property
     def follower_skin_joints(self):
-        return self.get_elements(Ae.FOLLOWER_SKIN_JOINTS)
+        return self.limb.elements.get_list(Ae.FOLLOWER_SKIN_JOINTS)
 
     @property
     def mid_skin_joint(self):
-        return self.skin_joints[-1]
+        return self.limb.elements.get_list.skin_joints[-1]
 
     @property
     def controls(self):
@@ -155,23 +160,23 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
     @property
     def bend_anims_display_attr(self):
-        return self.get_attribute(Ae.BEND_ANIMS_DISPLAY)
+        return self.limb.attribute.get(Ae.BEND_ANIMS_DISPLAY)
 
     @property
     def micro_anims_display_attr(self):
-        return self.get_attribute(Ae.MICRO_ANIMS_DISPLAY)
+        return self.limb.attribute.get(Ae.MICRO_ANIMS_DISPLAY)
 
     @property
     def bend_color(self):
-        return MAYA_RGB_COLORS[AnimTypes.BEND][self.side]
+        return MAYA_RGB_COLORS[AnimTypes.BEND][self.limb.attribute.side]
 
     @property
     def blend_color(self):
-        return MAYA_RGB_COLORS[AnimTypes.BLEND][self.side]
+        return MAYA_RGB_COLORS[AnimTypes.BLEND][self.limb.attribute.side]
 
     @property
     def micro_color(self):
-        return MAYA_RGB_COLORS[AnimTypes.MICRO][self.side]
+        return MAYA_RGB_COLORS[AnimTypes.MICRO][self.limb.attribute.side]
 
     @property
     def default_stretch_blender(self):
@@ -205,15 +210,15 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         if not self.bend_system_grp:
             raise RuntimeError('No bend_system_grp were created.')
 
-    def _add_attr(self, *args, **kwargs):
+    def _add_attr(self, *args, **kwargs) -> Attribute:
         """
         Add a new attribute to self.system_grp
-        :param args:
-        :type args:
-        :param kwargs:
-        :type kwargs:
-        :return: new attr
-        :rtype: pm.Attribute
+        Args:
+            *args:
+            **kwargs:
+
+        Returns:
+            Newly added attribute Pymel instance.
         """
         assert self.bend_system_grp, f'Expected a bend_system_grp, got: ' \
                                      f'{self.bend_system_grp}'
@@ -223,20 +228,14 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         """
         DEPRECATED - Create width curves (at each desired control point)
         """
-        self.curves = []
-        for i in range(self.split_guides):
-            offset = -self.length * .5 + (
-                        (self.length / (self.split_guides - 1)) * i)
-            curve = pm.curve(
-                d=1,
-                p=[(0, 0, self.width * .5),
-                   (0, 0, -self.width * .5)],
-                k=[0, 1],
-                name=f'{self.base_name}_{i}_build_crv')
-            position = [a * offset for a in self.aim_vector]
-            pm.xform(curve, ws=True, t=position)
-            self.curves.append(curve)
-        pm.parent(self.curves, self.bend_system_grp)
+        split_guides = self.limb.elements.split_guides
+
+        self.curves = create_width_curves(split_amount=len(split_guides),
+                                          length=self.limb.attribute.length,
+                                          width=self.width,
+                                          base_name=self.base_name,
+                                          aim_vector=self.limb.attribute.aim_vector,
+                                          parent=self.bend_system_grp)
 
     def _create_curve(self, *args, pymonk_type=Ae.SYSTEM_NODES,
                       **kwargs):
