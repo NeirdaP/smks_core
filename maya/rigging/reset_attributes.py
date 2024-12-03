@@ -275,7 +275,8 @@ def store_reset_data(item: str, data: dict,
 
     filtered_data = {}
     for attribute_name, value in data.items():
-        if attribute_name in user_defined_attributes:
+        if (user_defined_attributes
+                and attribute_name in user_defined_attributes):
             full_attr = f'{item}.{attribute_name}'
             print(f'Storing value {value} directly into user defined '
                   f'attribute {full_attr}\'s dv.')
