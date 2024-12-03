@@ -8,7 +8,7 @@ from smks_core.maya.display import get_rgb_code_from_index
 from smks_core.maya.controllers.rigging_controller import MayaRiggingController
 from smks_core.maya.nodes.shapes.enums import MayaShape
 
-from smks_core.pymonk.maya.maya_limb_model import (
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.pymonk.maya.attribute_registry import (
     AttributeRegistry as Ar)

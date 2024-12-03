@@ -13,7 +13,7 @@ from smks_core.pymonk.maya.builders.eye.abstract_eye_builder import (
     AbstractEyeBuilder)
 
 from smks_core.pymonk.exceptions import EditUvAlreadyActiveError
-from smks_core.pymonk.maya.limb_model_decorators import unlock_limb_model
+from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import unlock_limb_model
 
 
 class DeprecatedCoreEyeBuilder(AbstractEyeBuilder):

@@ -2,7 +2,6 @@ import pymel.core as pm
 from maya import cmds
 from pymel.core import PyNode, Attribute
 
-from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.attributes.connections import (
     get_output_connections_from_attribute)
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
@@ -12,12 +11,10 @@ from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
 from smks_core.pymonk.maya.builders.builder_tools import (
     disconnect_connected_elements)
 
-from smks_core.pymonk.maya.maya_limb_model import MayaLimbModel
 from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
-from smks_core.pymonk.maya.limb_model_decorators import unlock_limb_model
+from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import unlock_limb_model
 from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
                                          LimbModelMultiAttributeError)
-from smks_core.maya.nodes.tools import add_model_attribute
 
 
 class MayaLimbConnectionManager(BaseLimbExtension):

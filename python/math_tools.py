@@ -1,5 +1,5 @@
 import math
-from typing import Iterable, Tuple, List
+from typing import Iterable, Tuple, List, cast
 
 from smks_core.logging import LOGGER, SPACE
 from smks_core.exceptions import ListSizeError
@@ -197,21 +197,29 @@ def normalize(value, old_range=(0, 10), new_range=(0, 1)):
     return (float(value - old_min) / old_range_width) * new_range_width
 
 
-def get_normalized_vector(vector_3d) -> tuple:
+def get_normalized_vector(
+        vector_3d: Tuple[float, float, float]) -> Tuple[float, float, float]:
     """
     Return a normalized version of vector_3d in which the highest possible
     value is 1.
-    :param vector_3d: 3D vector
-    :type vector_3d: tuple, list
-    :return: normalized 3d vector
-    :rtype: tuple
+    Args:
+        vector_3d: 3D vector
+
+    Returns:
+        normalized 3d vector
+
+    Raises:
+        ValueError: if vector_3d does not have a length of 3.
     """
+    if not vector_3d or not len(vector_3d) == 3:
+        raise ValueError(f'Expected a 3d vector, got: {vector_3d} of type: '
+                         f'{type(vector_3d)}')
     x, y, z = vector_3d
     magnitude = math.sqrt(x ** 2 + y ** 2 + z ** 2)
     if magnitude == 0:
         raise ValueError("Cannot normalize a zero vector")
-    result = (x / magnitude, y / magnitude, z / magnitude)
-    return result
+
+    return x / magnitude, y / magnitude, z / magnitude
 
 
 def perpendicular_vector(v1, v2):
@@ -291,14 +299,16 @@ def float_range(start: float, end: float, num_values: int) -> list:
     return [start + i * step_size for i in range(num_values)]
 
 
-def get_end_position(start: Iterable, direction: Iterable,
-                     length: float) -> list:
+def get_end_position(start: Tuple[float, float, float],
+                     direction: Tuple[float, float, float],
+                     length: float) -> Tuple[float, float, float]:
     """
     Calculate the end position of a 3D line segment given a start position,
     direction vector, and length value.
     """
     norm_direction = get_normalized_vector(direction)
-    return [a + b * length for a, b in zip(start, norm_direction)]
+    result = tuple(a + b * length for a, b in zip(start, norm_direction))
+    return cast(Tuple[float, float, float], result)
 
 
 def get_axis_from_vector(vector_axis):

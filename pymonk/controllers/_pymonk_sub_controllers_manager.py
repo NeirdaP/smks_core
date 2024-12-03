@@ -6,13 +6,13 @@ from pymel.core.nodetypes import Transform, Joint
 from smks_core.logging import LOGGER
 from smks_core.logging.report import Report
 from smks_core.pymonk.api.limb_models import get_root_limb_models
-from smks_core.pymonk.maya.maya_limb_model_updater import (
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_updater import (
     MayaLimbModelUpdater)
-from smks_core.pymonk.maya.maya_limb_model import (
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.pymonk.maya.maya_limb_model_tools import get_limb_models
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import get_limb_models
 from smks_core.pymonk.asset import Asset
-from smks_core.pymonk.maya.maya_asset_tools import get_maya_asset_from_root_limb_model
+from smks_core.pymonk.maya.maya_assets.maya_asset_tools import get_maya_asset_from_root_limb_model
 from smks_core.pymonk.controllers.pymonk_pipe_controller import (
     PymonkPipeController)
 
@@ -100,6 +100,7 @@ class _PymonkSubControllersManager(object):
             list of Asset instances for each root LimbModel in the scene.
         """
         root_limb_models = self.root_limb_models
+        LOGGER.info(f'self.root_limb_models: {self.root_limb_models}')
         if not root_limb_models:
             self._assets = []
         else:
@@ -113,6 +114,7 @@ class _PymonkSubControllersManager(object):
                             root_limb_model)
                     if asset:
                         self._assets.append(asset)
+        LOGGER.info(f'self._assets: {self._assets}')
         return self._assets
 
     @property

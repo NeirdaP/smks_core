@@ -8,7 +8,7 @@ from smks_core.maya.nodes.shapes.uvs import transferUV
 from smks_core.pymonk.maya.builders.eye._deprecated_builders.\
     deprecated_core_eye_builder import DeprecatedCoreEyeBuilder
 from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
-from smks_core.pymonk.maya.limb_model_properties import item_limb_property
+from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import item_limb_property
 
 
 class _EyePartsBuilder(DeprecatedCoreEyeBuilder):

@@ -16,7 +16,7 @@ from smks_core.maya.rigging.xforms import position_to_matrix
 
 from smks_core.pymonk.exceptions import (ExistingTipJointError,
                                          MissingLimbModelAttributeError)
-from smks_core.pymonk.maya.limb_model_properties import (
+from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import (
     item_limb_property)
 from smks_core.pymonk.maya.attribute_registry import (
     AttributeRegistry as Ae)

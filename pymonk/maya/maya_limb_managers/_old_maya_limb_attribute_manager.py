@@ -1,17 +1,14 @@
 import json
 
-from maya import cmds
 from pymel.core import Attribute
 
-from smks_core.maya.nodes.attributes.attribute_types import MultiAttr
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.tools import delete_attr
 
-from smks_core.pymonk.exceptions import MissingLimbModelAttributeError
 from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
 
 from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
-from smks_core.pymonk.maya.limb_model_decorators import unlock_model
+from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import unlock_model
 
 
 class _MayaLimbAttributeManager(BaseLimbExtension):

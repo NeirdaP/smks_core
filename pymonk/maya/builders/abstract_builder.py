@@ -14,7 +14,7 @@ from smks_core.maya.nodes.attributes.set.pymel import (hide_item, hide_items,
 from smks_core.maya.nodes.attributes.tools import (delete_attr,
                                                    is_multi_attribute)
 from smks_core.pymonk.builder import Builder
-from smks_core.pymonk.maya.limb_model_decorators import unlock_limb_model
+from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import unlock_limb_model
 
 from smks_core.python.math_tools import (get_axis_from_vector,
                                          get_has_min_value,
@@ -49,7 +49,7 @@ from smks_core.pymonk.exceptions import (MultipleChildrenLimbsError,
                                          ExistingGlobalGroupError,
                                          MissingLimbModelAttributeError,
                                          LimbModelMultiAttributeError, )
-from smks_core.pymonk.maya.limb_model_properties import (
+from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import (
     item_limb_property, item_root_limb_property)
 from smks_core.python.object_types import check_type
 
@@ -156,12 +156,6 @@ class AbstractBuilder(Builder):
     #             AttributeRegistry.BASE_GUIDE_JOINT)
 
     @property
-    def split_guide_joints(self):
-        return [guide_joint for guide_joint in
-                self.limb.elements.guide_joints if
-                guide_joint not in (self.base_guide_joint,)]
-
-    @property
     def fly_controller(self):
         return self.limb.root.fk_anims[2]
 
@@ -263,7 +257,7 @@ class AbstractBuilder(Builder):
             Newly created joint node.
         """
         joint = create_joint(matrix=matrix, extra_part=name, parent=parent,
-                             radius=radius, **self.naming_args)
+                             radius=radius, **self.limb.naming.naming_args)
         try:
             if isinstance(parent, Joint):
                 pm.connectAttr(parent.scale, joint.inverseScale)
@@ -337,7 +331,7 @@ class AbstractBuilder(Builder):
             Newly created locator transform node.
         """
         locator = create_locator(extra_part=name, parent=parent, matrix=matrix,
-                                 **self.naming_args)
+                                 **self.limb.naming.naming_args)
         self.limb.connections.connect_multi_element(locator, pymonk_type)
         return locator
 
@@ -345,7 +339,7 @@ class AbstractBuilder(Builder):
             self, name, parent=None,
             pymonk_type=AttributeRegistry.SYSTEM_NODES) -> Transform:
         pole_vector = create_pole_vector(extra_part=name, parent=parent,
-                                         **self.naming_args)
+                                         **self.limb.naming.naming_args)
         self.limb.connections.connect_multi_element(pole_vector, pymonk_type)
         return pole_vector
 
@@ -406,7 +400,7 @@ class AbstractBuilder(Builder):
         Returns:
             transform node
         """
-        self.naming_args.update(kwargs)
+        self.limb.naming.naming_args.update(kwargs)
         if shape_direction is None:
             shape_direction = self.limb.attribute.aim_vector
         controller = create_controller(extra_part=name,
@@ -415,7 +409,7 @@ class AbstractBuilder(Builder):
                                        parent=parent, matrix=matrix,
                                        line_width=line_width,
                                        transform_type=transform_type,
-                                       **self.naming_args)
+                                       **self.limb.naming.naming_args)
         assert isinstance(pymonk_type, CustomAttribute), (
             f'Expected a pymonk_type of type ModelAttribute, '
             f'got: {pymonk_type} of type: {type(pymonk_type)}.')

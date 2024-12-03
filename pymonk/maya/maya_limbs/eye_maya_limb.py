@@ -1,7 +1,7 @@
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
 from smks_core.pymonk.maya.builders.limb_initializers.eye_limb_initializer import \
     EyeLimbInitializer
-from smks_core.pymonk.maya.maya_limb import MayaLimb
+from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 
 

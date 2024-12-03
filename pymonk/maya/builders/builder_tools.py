@@ -11,8 +11,8 @@ from smks_core.maya.pymel.virtual_instances.get import (
     get_virtual_instance_from_name)
 from smks_core.maya.references.api import (is_referenced,
                                            unparent_referenced_relatives)
-from smks_core.pymonk.maya.maya_limb_model import MayaLimbModel
-from smks_core.pymonk.maya.maya_limb_model_tools import (
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import MayaLimbModel
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
     is_limb_model, get_non_limb_model_elements)
 
 

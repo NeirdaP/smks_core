@@ -5,7 +5,7 @@ from smks_core.logging import LOGGER
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import ExistingAssetStructureError
 from smks_core.pymonk.limbs.limb import Limb
-from smks_core.pymonk.maya.maya_limb_model_manager import MayaLimbModelManager
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_manager import MayaLimbModelManager
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
 from smks_core.pymonk.limbs.settings.tools import get_limb_settings
 from smks_core.python.object_types import check_type

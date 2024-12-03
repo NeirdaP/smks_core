@@ -6,7 +6,7 @@ from smks_core.pymonk.maya.builders.rig_builders.fk_rig_builder import (
 
 from smks_core.pymonk.maya.attribute_registry import (
     AttributeRegistry as Ae)
-from smks_core.pymonk.maya.limb_model_properties import item_limb_property
+from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import item_limb_property
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.maya.rigging.smart_create import get_matrix_from_position
 from smks_core.maya.nodes.xforms.pymel import get_projected_position

@@ -68,10 +68,10 @@ def filter_limbs(limbs: List[Limb],
     LOGGER.info(f'namespace: {namespace}')
     limbs_of_type = []
     for limb in limbs:
-        if all([limb.attribute.matches_label(limb_label),
-                limb.attribute.matches_side(side),
-                limb.attribute.matches_increment(increment),
-                limb.attribute.matches_namespace(namespace)]):
+        if all([limb.matches_label(limb_label),
+                limb.matches_side(side),
+                limb.matches_increment(increment),
+                limb.matches_namespace(namespace)]):
             limbs_of_type.append(limb)
     return limbs_of_type
 

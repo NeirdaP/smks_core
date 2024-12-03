@@ -1,9 +1,9 @@
 import pytest
 
-from smks_core.pymonk.maya.maya_limb_model import (
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.pymonk.asset import Asset
-from smks_core.pymonk.maya.extended_maya_limb import (
+from smks_core.pymonk.maya.maya_limbs.extended_maya_limb import (
     ExtendedMayaLimb)
 
 
@@ -31,7 +31,7 @@ def root_limb(root_limb_model: MayaLimbModel) -> ExtendedMayaLimb:
         Limb instance.
 
     """
-    from smks_core.pymonk.maya.extended_maya_limb import (
+    from smks_core.pymonk.maya.maya_limbs.extended_maya_limb import (
     ExtendedMayaLimb)
     root_limb = ExtendedMayaLimb(root_limb_model)
     return root_limb

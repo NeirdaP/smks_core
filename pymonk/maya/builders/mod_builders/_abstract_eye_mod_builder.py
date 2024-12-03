@@ -12,7 +12,7 @@ from smks_core.pymonk.maya.builders.abstract_builder import (
     AbstractBuilder)
 from smks_core.pymonk.maya.attribute_registry import (
     AttributeRegistry as Ae)
-from smks_core.pymonk.maya.limb_model_properties import (
+from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import (
     item_limb_property)
 from smks_core.python.object_types import check_type
 

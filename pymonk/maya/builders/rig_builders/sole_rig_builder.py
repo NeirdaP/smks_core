@@ -7,7 +7,6 @@ from smks_core.maya.bounding_boxes import (
 from smks_core.maya.nodes.attributes.add import add_separator, add_attr
 from smks_core.maya.rigging.smart_create import get_matrix_from_position
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
-from smks_core.pymonk.limbs.limb import Limb
 from smks_core.pymonk.maya.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
 
@@ -15,7 +14,7 @@ from smks_core.pymonk.exceptions import (SolePlacementError,
                                          LimbTypeError,
                                          NoFootError,
                                          BuilderError, )
-from smks_core.pymonk.maya.limb_model_properties import item_limb_property
+from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import item_limb_property
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.pymonk.maya.attribute_registry import (
     AttributeRegistry as Ae)

@@ -5,7 +5,7 @@ from smks_core.maya.convert_geometries import convert_nurbs_to_poly
 from smks_core.maya.nodes.attributes.attribute_types import BoolAttr
 from smks_core.maya.scene import load_plugin
 from smks_core.pymonk.maya.builders.eye._deprecated_builders._eye_parts_builder import _EyePartsBuilder
-from smks_core.pymonk.maya.limb_model_properties import item_limb_property
+from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import item_limb_property
 from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.shapes.enums import MayaShape
 

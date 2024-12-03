@@ -5,7 +5,7 @@ import pymel.core as pm
 from smks_core.pymonk.exceptions import (MirrorLimbModelError,
                                          NoGuidesError,
                                          GuidesMismatchError)
-from smks_core.pymonk.maya.limb_model_properties import item_limb_property
+from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import item_limb_property
 
 from smks_core.maya.nodes.xforms.local_rotation_axes import show_local_axes
 

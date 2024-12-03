@@ -1,9 +1,7 @@
-from pymel.core.nodetypes import Transform
-
 from smks_core.logging import LOGGER
 from smks_core.pymonk.exceptions import MissingLimbModelAttributeError
 from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
-from smks_core.pymonk.maya.maya_limb_attribute_value_manager import (
+from smks_core.pymonk.maya.maya_limb_managers.maya_limb_attribute_value_manager import (
     MayaLimbAttributeValueManager)
 
 

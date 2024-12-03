@@ -7,7 +7,7 @@ from smks_core.pymonk.limbs.base_limb_builder_manager import (
     BaseLimbBuilderManager)
 from smks_core.pymonk.maya.builders.rig_builders.rig_builder import RigBuilder
 
-from smks_core.pymonk.maya.limb_model_decorators import unlock_model
+from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import unlock_model
 
 from smks_core.pymonk.exceptions import NotDeletedError
 

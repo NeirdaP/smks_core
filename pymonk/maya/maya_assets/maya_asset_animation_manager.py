@@ -10,8 +10,8 @@ from smks_core.pymonk.asset_extension import AssetExtension
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
-from smks_core.pymonk.maya.maya_limb import MayaLimb
-from smks_core.pymonk.maya.maya_limb_model import MayaLimbModel
+from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import MayaLimbModel
 from smks_core.python.object_types import check_type
 from smks_core.python.time import measure_elapsed_time
 

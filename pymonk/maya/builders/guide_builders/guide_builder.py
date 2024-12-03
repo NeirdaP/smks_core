@@ -6,19 +6,19 @@ from smks_core.pymonk.maya.builders.guide_builders._base_guide_builder import (
 
 class GuideBuilder(_BaseGuideBuilder):
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
     def _restore_guides_position(self):
-        guides = self.guides
+        elements = self.limb.elements
+        guides = elements.guides
+        splits = elements.split_guides
+        split_joints = elements.split_guide_joints
+        guides_memory = elements.guides_memory
+
         if not guides:
             return
         if len(guides) == 1:
             return
-        splits = self.split_guides
         if not splits:
             return
-        split_joints = self.split_guide_joints
         if not split_joints:
             return
         splits_amount = len(splits)
@@ -28,7 +28,7 @@ class GuideBuilder(_BaseGuideBuilder):
                              f'{splits_amount} splits  and'
                              f' {split_joints_amount} split_joints.')
         splits_amount = len(splits) + 1
-        guides_memory = self.guides_memory
+
 
         for i, (split_guide, split_joint) in enumerate(zip(splits,
                                                            split_joints)):
@@ -49,7 +49,7 @@ class GuideBuilder(_BaseGuideBuilder):
         super().build()
         self._place_tip_and_up_guides()
         poly_plane = self._create_plane()
-        for i, split_guide in enumerate(self.split_guides):
+        for i, split_guide in enumerate(self.limb.elements.split_guides):
             pm.geometryConstraint(poly_plane, split_guide)
         self._restore_guides_position()
         # self._check_distance_between_guides()

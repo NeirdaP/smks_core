@@ -20,7 +20,7 @@ from smks_core.maya.rigging.script_curve import get_curve_dict_from_transforms
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.pymonk.maya.limb_model_properties import item_limb_property
+from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import item_limb_property
 from smks_core.pymonk.maya.attribute_registry import (
     AttributeRegistry as Ae)
 from smks_core.pymonk.maya.builders.rig_builders._base_rig_builder import (

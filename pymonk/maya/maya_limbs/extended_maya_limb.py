@@ -3,8 +3,6 @@ from typing import TypeVar
 from smks_core.logging import LOGGER
 from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
 
-from smks_core.pymonk.maya.maya_limb_rig_builder_manager import (
-    MayaLimbRigBuilderManager)
 from smks_core.pymonk.maya.attribute_registry import (
     AttributeRegistry as Ar)
 from smks_core.pymonk.limbs.settings.limb_exceptions import (

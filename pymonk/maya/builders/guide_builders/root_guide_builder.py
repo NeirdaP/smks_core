@@ -6,7 +6,8 @@ from smks_core.pymonk.maya.builders.guide_builders.guide_builder import (
     GuideBuilder)
 from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 
-from smks_core.pymonk.maya.limb_model_properties import item_limb_property
+from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import (
+    item_limb_property)
 
 from smks_core.maya.display import set_color
 
@@ -27,14 +28,14 @@ class RootGuideBuilder(GuideBuilder):
 
     @property
     def traj_guide(self):
-        return self.limb.elements.guides[1]
+        return self.limb.guides[1]
 
     @property
     def fly_guide(self):
-        return self.limb.elements.guides[2]
+        return self.limb.guides[2]
 
     def _create_guide_controllers(self):
-        for i, guide_joint in enumerate(self.limb.elements.guide_joints):
+        for i, guide_joint in enumerate(self.limb.guide_joints):
             extra_part_name = self.controller_names[i]
             ctrl_dict = self.controller_settings.get(extra_part_name)
             if ctrl_dict is None:
@@ -58,9 +59,8 @@ class RootGuideBuilder(GuideBuilder):
                                  f'{destination_attribute}')
                     pm.connectAttr(guide_joint.radius, destination_attribute)
 
-    def _create_guide_node(self, i, parent, radius=1.0):
-        return super()._create_guide_node(i, self.limb.elements.guides_grp,
-                                          radius=radius)
+    def _create_guide_node(self, i, parent, radius: float=1.0):
+        return super()._create_guide_node(i, self.limb.guides_grp, radius)
 
     def _create_base_or_split_node(self, i):
         """
@@ -83,9 +83,9 @@ class RootGuideBuilder(GuideBuilder):
         return self.controller_names[i]
 
     def _create_guide_joints(self):
-        parent = self.guide_joints_grp
-        for i in range(self.limb.attribute.segments):
-            guide = self.limb.elements.guides[i]
+        parent = self.limb.guide_joints_grp
+        for i in range(self.limb.segments):
+            guide = self.limb.guides[i]
             # self._create_base_or_split_node(i)
 
             guide_joint = self._create_guide_joint(i, parent=parent)
@@ -97,17 +97,17 @@ class RootGuideBuilder(GuideBuilder):
             guide_joint.s.set(lock=True)
             guide_joint.v.set(lock=True)
 
-    def _get_default_split_position(self, i, splits_amount):
+    def _get_default_split_position(self, i, splits):
         """
         Calculate split position base on guide index, splits amount on the
         limbs, limbs direction, limbs up direction and base limbs position.
         :return: split 3d position
         :rtype: list
         """
-        length = self.limb.attribute.length
-        direction = self.limb.attribute.direction
-        up_direction = self.limb.attribute.up_direction
-        base_position = self.limb.attribute.base_position
+        length = self.limb.length
+        direction = self.limb.direction
+        up_direction = self.limb.up_direction
+        base_position = self.limb.base_position
 
         if i in (0, 1):
             return 0, 0, 0
@@ -119,15 +119,15 @@ class RootGuideBuilder(GuideBuilder):
             return split_position
         else:
             split_position = [
-                (dir_ * length * (i + 1) / splits_amount) + _base +
+                (dir_ * length * (i + 1) / splits) + _base +
                 (up_ * .02 * length)
                 for dir_, up_, _base
-                in zip(direction, up_direction, self.base_position)]
+                in zip(direction, up_direction, base_position)]
             return split_position
 
     def _lock_guides(self):
-        guides = [guide for guide in self.limb.elements.guides
-                  if guide != self.limb.elements.fly_guide]
+        guides = [guide for guide in self.limb.guides
+                  if guide != self.limb.fly_guide]
         for guide in guides:
             guide.t.set(lock=True)
             guide.r.set(lock=True)
@@ -149,7 +149,7 @@ class RootGuideBuilder(GuideBuilder):
         self._init_global_guide_groups()  # root specific
 
         self._create_and_constrain_guides_and_guide_joints()
-        if not len(self.limb.elements.guides) > 1:
+        if not len(self.limb.guides) > 1:
             return
         self._create_guide_curve()
         self._place_tip_and_up_guides()

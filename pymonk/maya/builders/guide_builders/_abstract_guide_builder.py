@@ -35,8 +35,6 @@ from smks_core.pymonk.exceptions import (
     BaseGuideError, MissingLimbModelAttributeError, MissingGuideParentError,
     SegmentsError, LimbModelMultiAttributeError, )
 from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
-from smks_core.pymonk.maya.limb_model_properties import (
-    item_limb_property, item_root_limb_property)
 
 from smks_core.python.math_tools import is_close, get_end_position
 
@@ -109,21 +107,21 @@ class _AbstractGuideBuilder(AbstractBuilder):
     #                                       None)
     # guides_grp = item_root_limb_property(AttributeRegistry.GUIDES_GRP, None)
 
-    @property
-    def parent_guides(self):
-        return self.limb.parent.elements.guides
-
-    @property
-    def parent_base_guide(self):
-        return self.limb.parent.elements.base_guide
-
-    @property
-    def parent_tip_guide(self):
-        return self.limb.parent.elements.tip_guide
-
-    @property
-    def parent_last_guide(self):
-        return self.limb.parent.guides[-1]
+    # @property
+    # def parent_guides(self):
+    #     return self.limb.parent.elements.guides
+    #
+    # @property
+    # def parent_base_guide(self):
+    #     return self.limb.parent.elements.base_guide
+    #
+    # @property
+    # def parent_tip_guide(self):
+    #     return self.limb.parent.elements.tip_guide
+    #
+    # @property
+    # def parent_last_guide(self):
+    #     return self.limb.parent.guides[-1]
 
     @property
     def base_guides_shader(self):
@@ -211,7 +209,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
             ExistingGuidesError: if some guides already exist for Limb.
         """
         LOGGER.info('Checking existing guides...')
-        if self.limb.elements.guides:
+        if self.limb.guides:
             raise ExistingGuidesError(f'Some guides already exist for Limb '
                                       f'{self.limb.unique_label}.')
 
@@ -337,12 +335,15 @@ class _AbstractGuideBuilder(AbstractBuilder):
         self.limb.connections.connect_multi_element(guide,
                                                     AttributeRegistry.GUIDES)
         if not i:
-            self.base_guide = guide
+            # self.base_guide = guide
+            self.limb.base_guide = guide
             self._place_base_guide()
         elif i == limb_segments:
-            self.tip_guide = guide
+            # self.tip_guide = guide
+            self.limb.tip_guide = guide
         elif i == limb_segments + 1:
-            self.up_guide = guide
+            # self.up_guide = guide
+            self.limb.up_guide = guide
 
         self._set_guide_color(guide, side=side_override)
         return guide
@@ -446,15 +447,15 @@ class _AbstractGuideBuilder(AbstractBuilder):
         if not guide:
             raise ValueError(f'Expected a guide, got: {guide}')
 
-        if guide == self.limb.elements.base_guide:
+        if guide == self.limb.base_guide:
             return GuideTypes.BASE
         try:
-            if guide == self.limb.elements.tip_guide:
+            if guide == self.limb.tip_guide:
                 return GuideTypes.TIP
         except MissingLimbModelAttributeError as e:
             LOGGER.debug(str(e))
         try:
-            if guide == self.limb.elements.up_guide:
+            if guide == self.limb.up_guide:
                 return GuideTypes.UP
         except MissingLimbModelAttributeError as e:
             LOGGER.debug(str(e))
@@ -557,8 +558,12 @@ class _AbstractGuideBuilder(AbstractBuilder):
         pm.xform(self.base_guide, ws=True, t=self.base_position)
 
     def _get_node_position(self, start_position, direction_vector):
+        LOGGER.info(f'start_position: {start_position}')
+        LOGGER.info(f'direction_vector: {direction_vector}')
+        length = self.limb.attribute.length
+        LOGGER.info(f'length: {length}')
         end_position = get_end_position(start_position, direction_vector,
-                                        self.limb.attribute.length)
+                                        length)
         return end_position
 
     def _place_tip_and_up_guides(self):
@@ -672,7 +677,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
         Raises:
             LimbLengthError: if self.limb_segments is not at least equals 2
         """
-        guides = self.limb.elements.guides
+        guides = self.limb.guides
         if len(guides) < 2:
             raise SegmentsError('Guide curve can only be created on limbs '
                                 'guide with 2 or more nodes.')

@@ -4,9 +4,6 @@ from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 
 class EyesGuideBuilder(GuideBuilder):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
     @property
     def shape_preset(self):
         return PymonkEnum.DEFAULT_EYES_CONTROLLER

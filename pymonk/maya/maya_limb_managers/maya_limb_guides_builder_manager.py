@@ -13,11 +13,11 @@ from smks_core.pymonk.limbs.base_limb_builder_manager import (
     BaseLimbBuilderManager)
 from smks_core.pymonk.limbs.tools import get_mirror_limb
 
-from smks_core.pymonk.maya.maya_limb_model import MayaLimbModel
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import MayaLimbModel
 
 from smks_core.pymonk.exceptions import (NoGuidesError, BaseGuideError,
                                          TipGuideError, UpGuideError)
-from smks_core.pymonk.maya.limb_model_decorators import unlock_limb_model
+from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import unlock_limb_model
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.python.serialization import deserialize_list

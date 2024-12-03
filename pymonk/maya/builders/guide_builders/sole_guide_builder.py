@@ -13,7 +13,7 @@ class SoleGuideBuilder(GuideBuilder):
     def build(self):
         super().build()
         for i, scale_offset in enumerate(([.5, 1, 1], [1.5, 1, 1])):
-            guide = self.split_guides[i]
+            guide = self.limb.elements.split_guides[i]
             initial_position = pm.xform(guide, q=True, ws=True, t=True)
             position = [pos * off for pos, off in zip(initial_position,
                                                       scale_offset)]

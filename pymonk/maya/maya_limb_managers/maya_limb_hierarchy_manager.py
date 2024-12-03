@@ -3,9 +3,9 @@ from typing import List, Optional
 from maya import cmds
 
 from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
-from smks_core.pymonk.maya.limb_model_decorators import unlock_limb_model
-from smks_core.pymonk.maya.maya_limb_model import MayaLimbModel
-from smks_core.pymonk.maya.maya_limb_model_tools import (
+from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import unlock_limb_model
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import MayaLimbModel
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
     is_limb_model, get_limb_model_children)
 
 from smks_core.python.object_types import check_type

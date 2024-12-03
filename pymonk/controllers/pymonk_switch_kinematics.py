@@ -5,9 +5,9 @@ from pymel.core.nodetypes import Transform
 from smks_core.logging import LOGGER
 
 from smks_core.maya.rigging.switch_kinematics import snap_item, snap_ik_tip
-from smks_core.pymonk.maya.extended_maya_limb import (
+from smks_core.pymonk.maya.maya_limbs.extended_maya_limb import (
     ExtendedMayaLimb)
-from smks_core.pymonk.maya.maya_limb import MayaLimb
+from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 
 
 class NoSwitchError(Exception):

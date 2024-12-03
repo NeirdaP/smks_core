@@ -25,12 +25,12 @@ from smks_core.maya.nodes.xforms.pymel import (get_world_matrix,
 from smks_core.pymonk.limbs.settings.limb_exceptions import AssetNameError
 from smks_core.pymonk.limbs.settings.tools import get_limb_settings
 from smks_core.pymonk.limbs.tools import filter_limbs
-from smks_core.pymonk.maya.maya_limb import MayaLimb
+from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 
-from smks_core.pymonk.maya.maya_limb_model import MayaLimbModel
-from smks_core.pymonk.maya.maya_limb_model_tools import (
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import MayaLimbModel
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
     get_limb_models, update_all_limb_models_with_build_type_attribute)
-from smks_core.pymonk.maya.maya_root_limb import MayaRootLimb
+from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 from smks_core.pymonk.maya.builders.builder_tools import (
     get_maya_limb_model_from_name)
 from smks_core.python.math_tools import get_symmetric_value, get_signed_value

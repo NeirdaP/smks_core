@@ -32,7 +32,7 @@ from smks_core.maya.rigging.display import (set_auto_color, MAYA_RGB_COLORS,
 from smks_core.pymonk.maya.builders.rig_builders._abstract_rig_builder import _AbstractRigBuilder
 from smks_core.pymonk.exceptions import (ExistingTipJointError,
                                          MissingLimbModelAttributeError)
-from smks_core.pymonk.maya.limb_model_properties import (
+from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import (
     item_root_limb_property, item_limb_property)
 from smks_core.pymonk.maya.attribute_registry import (
     AttributeRegistry as Ar)

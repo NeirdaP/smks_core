@@ -3,7 +3,7 @@ from pymel.core.nodetypes import Transform
 
 from smks_core.maya.nodes.attributes.attribute_types import BoolAttr
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
-from smks_core.pymonk.maya.maya_limb_model_tools import root_model_is_valid
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import root_model_is_valid
 
 
 def item_limb_property(attribute_name: str, item: Transform=None) -> property:

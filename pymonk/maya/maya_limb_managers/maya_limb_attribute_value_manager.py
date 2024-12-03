@@ -1,0 +1,106 @@
+from typing import Optional, Any, List, Tuple, cast
+
+import pymel.core as pm
+from maya import cmds
+
+from smks_core.logging import LOGGER
+from smks_core.maya.naming_conventions.enums import SupaSides
+from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
+from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
+from smks_core.pymonk.exceptions import MissingLimbModelAttributeError
+from smks_core.pymonk.limbs.settings.limb_exceptions import ColorError
+from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import unlock_limb_model
+from smks_core.python.math_tools import get_axis_from_vector
+from smks_core.python.object_types import check_type
+from smks_core.pymonk.maya.maya_limb_managers.maya_limb_attribute_manager import (
+    MayaLimbAttributeManager)
+
+
+class MayaLimbAttributeValueManager(MayaLimbAttributeManager):
+    def __init__(self, limb):
+        super().__init__(limb)
+
+
+
+    def set_side(self, side, lock=False):
+        if side.lower() == 'explicit_center':
+            side = PymonkEnum.CENTER
+        self.limb.model.side.set(lock=False)
+        self.limb.model.side.set(str(side).capitalize(), lock=lock)
+
+    def set_type(self, limb_type: str, lock=False):
+        self.limb.model.otherType.set(lock=False)
+        self.limb.model.otherType.set(limb_type, lock=lock)
+
+    def get_value(self, attribute_model):
+        """
+
+        Args:
+            attribute_model:
+
+        Returns:
+
+        """
+        try:
+            node_attribute_name = f'{self.limb.model}.{attribute_model}'
+            LOGGER.info(f'Getting value from attribute: {node_attribute_name}')
+            value = cmds.getAttr(node_attribute_name)
+            # filter 1 item lists
+            if isinstance(value, list) and len(value) == 1:
+                if isinstance(value[0], tuple):
+                    output = value[0]
+                    LOGGER.info(f'Returning output: {output}')
+                    return value[0]
+            LOGGER.info(f'Returning value: {value}')
+            return value
+        except ValueError as e:
+            raise MissingLimbModelAttributeError(str(e))
+
+    def get_value_or_default(self, attribute_model: CustomAttribute) -> Any:
+        """
+        Get the attribute's value from the MayaLimbModel, unless the attribute
+        is missing, in which case the default value from LimbSettings will
+        be returned.
+        Args:
+            attribute_model: attribute models instance.
+
+        Returns:
+            value.
+        """
+        try:
+            value = self.get_value(attribute_model)
+        except MissingLimbModelAttributeError:
+            self.add(attribute_model)
+            value = self.get_value(attribute_model)
+        return value
+
+    @unlock_limb_model
+    def set(self, attr_name: str, value: Any):
+        """
+        Set self.pymel_limbs's attribute with given attr_name to given value.
+        Args:
+            attr_name: name of a PymelLimb attribute
+            value: new value of the attribute
+        """
+        # Setting side differently than the rest
+        if attr_name == AttributeRegistry.SIDE:
+            check_type(value, str, 'value')
+            value = value.capitalize()
+            self.set_side(value, lock=True)
+        elif attr_name == AttributeRegistry.TYPE:
+            check_type(value, str, 'value')
+            self.set_type(value, lock=True)
+        else:
+            attr = self.get(attr_name)
+
+            # IMPORTANT - Set only non-connected attributes
+            connections = pm.listConnections(attr, d=False, s=True, p=True)
+            if not connections:
+                attr.set(lock=False)
+                attr.set(value, lock=True)
+
+    def set_model_position(self, position=None):
+        default_position = self.limb.get_default_local_position()
+        local_position = position if position else default_position
+        self.limb.model.t.set(*local_position)

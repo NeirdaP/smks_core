@@ -1,4 +1,4 @@
-from typing import Union, Tuple
+from typing import Union, Tuple, cast
 
 import pymel.core as pm
 from pymel.core.nodetypes import Transform, Joint
@@ -45,33 +45,32 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
                 AttributeRegistry.GUIDE_SYSTEM_NODES)
 
     @property
-    def guides_memory(self):
-        return self.limb.elements.get_elements(AttributeRegistry.GUIDES_MEMORY)
-
-    @property
     def shape_preset(self):
         return PymonkEnum.DEFAULT_FK_CONTROLLER
 
 
     def _get_default_split_position(
-            self, i, splits_amount) -> Tuple[float,float, float]:
+            self, i, splits: int) -> Tuple[float,float, float]:
         """
         Calculate split position base on guide index, splits amount on the
         limbs, limbs direction, limbs up direction and base limbs position.
         Args:
             i:
-            splits_amount:
+            splits:
 
         Returns:
             split 3d position
         """
-        split_position = [
-            (dir_ * self.length * (i + 1) / splits_amount) + _base +
-            (up_ * .02 * self.length)
-            for dir_, up_, _base
-            in zip(self.direction, self.up_direction,
-                   self.base_position)]
-        return tuple(split_position)
+        base_pos_ = self.base_position
+
+        attribute = self.limb.attribute
+        l = attribute.length
+        dir_ = attribute.direction
+        up_dir_ = attribute.up_direction
+
+        split_position = [(d * l * (i + 1) / splits) + b + (u * .02 * l)
+                          for d, u, b in zip(dir_, up_dir_, base_pos_)]
+        return cast(Tuple[float, float, float], split_position)
 
     def _get_split_position(
             self, i, splits_amount: int,
