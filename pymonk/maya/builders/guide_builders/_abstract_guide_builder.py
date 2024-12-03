@@ -88,9 +88,9 @@ class _AbstractGuideBuilder(AbstractBuilder):
         self._up_guides_shader = None
 
         self.side_overrides = []
-        side_names = self.limb.attribute.side_names
+        side_names = self.limb.side_names
         if len(side_names) > 1:
-            segments = self.limb.attribute.segments
+            segments = self.limb.segments
             middle_index = segments // 2
             side_index = 0
             for i in range(segments):
@@ -161,40 +161,53 @@ class _AbstractGuideBuilder(AbstractBuilder):
         return shader_name
 
     def _set_guides_display_mode(self):
-        guides_grp = self.limb.elements
+        guides_grp = self.limb.root.guides_grp
         if guides_grp:
             guides_grp.v.set(True)
 
-        hidden = [grp for grp in (self.global_anim_grp,
-                                  self.global_system_grp) if grp]
+        hidden = [grp for grp in (self.limb.root.global_anim_grp,
+                                  self.limb.root.global_system_grp) if grp]
         for grp in hidden:
             grp.v.set(False)
 
     def _init_guides_grp(self):
-        if not self.global_guides_grp:
-            self.global_guides_grp = self._create_global_group(
-                'guides', parent=self.global_rig_root_grp,
-                pymonk_type=AttributeRegistry.GLOBAL_GUIDE_GRPS)
+        if not self.limb.root.global_guides_grp:
+            rig_root_grp = self.global_rig_root_grp
+            guides_grp = self._create_global_group(
+                    'guides', parent=rig_root_grp,
+                    pymonk_type=AttributeRegistry.GLOBAL_GUIDE_GRPS)
+            self.limb.root.connections.connect_multi_element(guides_grp,
+                    AttributeRegistry.GUIDES_GRP)
 
     def _init_guide_joints_grp(self):
-        if not self.guide_joints_grp:
-            self.guide_joints_grp = self._create_global_group(
-                'guide_joints', parent=self.global_guides_grp,
+        if not self.limb.root.guide_joints_grp:
+            global_guides_grp = self.limb.root.global_guides_grp
+            guide_joints_grp = self._create_global_group(
+                'guide_joints', parent=global_guides_grp,
                 pymonk_type=AttributeRegistry.GLOBAL_GUIDE_GRPS)
+            self.limb.root.connections.connect_multi_element(
+                    guide_joints_grp, AttributeRegistry.GUIDE_JOINTS_GRP)
 
     def _init_guide_helpers_grp(self):
-        if not self.guide_helpers_grp:
-            self.guide_helpers_grp = self._create_global_group(
-                'guide_helpers', parent=self.global_guides_grp,
+        if not self.limb.root.guide_helpers_grp:
+            guides_grp = self.limb.root.guides_grp
+            guide_helpers_grp = self._create_global_group(
+                'guide_helpers', parent=guides_grp,
                 pymonk_type=AttributeRegistry.GLOBAL_GUIDE_GRPS)
-            self.guide_helpers_grp.overrideEnabled.set(1)
-            self.guide_helpers_grp.overrideDisplayType.set(2)
+            guide_helpers_grp.overrideEnabled.set(1)
+            guide_helpers_grp.overrideDisplayType.set(2)
+            self.limb.root.connections.connect_multi_element(guide_helpers_grp,
+                    AttributeRegistry.GUIDE_HELPERS_GRP)
 
     def _init_guide_locks_grp(self):
-        if not self.guide_locks_grp:
-            self.guide_locks_grp = self._create_global_group(
-                'guide_locks', parent=self.global_guides_grp,
+        guide_locks_grp = self.limb.root.guide_locks_grp
+        guides_grp = self.limb.root.guides_grp
+        if not guide_locks_grp:
+            guide_locks_grp = self._create_global_group(
+                'guide_locks', parent=guides_grp,
                 pymonk_type=AttributeRegistry.GLOBAL_GUIDE_GRPS)
+            self.limb.root.connections.connect_multi_element(
+                    guide_locks_grp, AttributeRegistry.GUIDE_LOCKS_GRP)
 
     def _init_global_guide_groups(self):
         self._init_guides_grp()
@@ -257,15 +270,15 @@ class _AbstractGuideBuilder(AbstractBuilder):
         LOGGER.info('Getting parent limbs guide...')
         parent = self.limb.parent
         if not parent:
-            guides_grp = self.global_guides_grp
+            guides_grp = self.limb.root.guides_grp
             LOGGER.info(f'Returning guides_grp: {guides_grp} because '
                          f'self.parent is: {parent}')
             return guides_grp
-        parent_guide = self.parent_base_guide
+        parent_guide = self.limb.parent.base_guide
         LOGGER.info(f'parent_guide: {parent_guide}')
         if parent_guide is None:
             LOGGER.info(f'    parent_guide is None.')
-            parent_guide = self.parent_base_guide
+            parent_guide = self.limb.parent.base_guide
             LOGGER.info(f'    parent_guide: {parent_guide}')
         else:
             # if parent has only one child, then set it to follow mode
@@ -386,7 +399,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
             parent = self.limb.elements.guides[0] if i else (
                 self._get_parent_limb_guide())
             if i >= limb_segments:
-                parent = self.base_guide
+                parent = self.limb.base_guide
             if not parent:
                 raise MissingGuideParentError(f'Expected a parent guide, for '
                                               f'new {self.limb.model} guide, '
@@ -572,17 +585,17 @@ class _AbstractGuideBuilder(AbstractBuilder):
         """
         base_p = self.base_position
         for guide, direc in (
-                (self.tip_guide, self.limb.attribute.direction),
-                (self.up_guide, self.limb.attribute.up_direction)):
+                (self.limb.tip_guide, self.limb.attribute.direction),
+                (self.limb.up_guide, self.limb.attribute.up_direction)):
             pm.xform(guide, ws=True, t=self._get_node_position(base_p, direc))
 
     def _check_distance_between_guides(self, check_tol=0.0001):
         """
         # TMP DEBUG - check distance between base and tip
         """
-        base_guide = self.base_guide
-        tip_guide = self.tip_guide
-        up_guide = self.up_guide
+        base_guide = self.limb.base_guide
+        tip_guide = self.limb.tip_guide
+        up_guide = self.limb.up_guide
         length = self.limb.attribute.length
         pymel_limb = self.limb.attribute.model
         for guide, label in ((tip_guide, 'tip'), (up_guide, 'up')):
@@ -693,9 +706,9 @@ class _AbstractGuideBuilder(AbstractBuilder):
 
     def _create_plane(self, side: str=None,
                       extra_part: str='guide') -> Transform:
-        base_guide = self.base_guide
-        tip_guide = self.tip_guide
-        up_guide = self.up_guide
+        base_guide = self.limb.base_guide
+        tip_guide = self.limb.tip_guide
+        up_guide = self.limb.up_guide
         vertices = self.plane_vertices
         if not base_guide:
             raise BaseGuideError(f'Expected a base_guide, got: {base_guide}.')
@@ -719,8 +732,9 @@ class _AbstractGuideBuilder(AbstractBuilder):
         poly_plane = pm.PyNode(poly_plane)
         poly_shape = poly_plane.getShape(type=MayaNodeType.MESH)
         if vertices == 3:
-            for i, guide in enumerate([self.base_guide, self.tip_guide,
-                                       self.up_guide]):
+            for i, guide in enumerate([self.limb.base_guide,
+                                       self.limb.tip_guide,
+                                       self.limb.up_guide]):
                 locator_shape = guide.getShape(type=MayaNodeType.LOCATOR)
                 pm.connectAttr(locator_shape.worldPosition[0],
                                poly_shape.pnts[i])
@@ -731,7 +745,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
                         (1, 1, 1))
             for i, factors in enumerate(settings):
                 if i == 0:
-                    locator_shape = self.up_guide.getShape(
+                    locator_shape = self.limb.up_guide.getShape(
                         type=MayaNodeType.LOCATOR)
                     pm.connectAttr(locator_shape.worldPosition[0],
                                    poly_shape.pnts[i])
@@ -740,7 +754,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
                     square_locator = create_locator(
                         core_name=unique_label,
                         side=self.limb.attribute.side,
-                        parent=self.base_guide,
+                        parent=self.limb.base_guide,
                         naming_convention=self.limb.naming_convention,
                         extra_part=extra_part)
                     square_locator_shape = square_locator.getShape()
@@ -754,13 +768,15 @@ class _AbstractGuideBuilder(AbstractBuilder):
                             side=self.limb.attribute.side,
                             extra_part=extra_part)
                     )
-                    pm.connectAttr(self.up_guide.tx, square_md.input1X)
-                    pm.connectAttr(self.up_guide.ty, square_md.input1Y)
+                    pm.connectAttr(self.limb.up_guide.tx, square_md.input1X)
+                    pm.connectAttr(self.limb.up_guide.ty, square_md.input1Y)
                     if factors[2] is None:
-                        pm.connectAttr(self.up_guide.tz, square_md.input1Z)
+                        pm.connectAttr(self.limb.up_guide.tz,
+                                       square_md.input1Z)
                         square_md.input2.set(factors[0], factors[1], 1)
                     else:
-                        pm.connectAttr(self.tip_guide.tz, square_md.input1Z)
+                        pm.connectAttr(self.limb.tip_guide.tz,
+                                       square_md.input1Z)
                         square_md.input2.set(*factors)
                     pm.connectAttr(square_md.output, square_locator.t)
                     self.limb.connections.connect_multi_element(
@@ -773,7 +789,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
             [poly_plane, ], self.GUIDE_SHADER_NAME, use_existing=True)
         lambert_shader.transparency.set(self.GUIDE_SHADER_ALPHA)
         lambert_shader.incandescence.set(self.GUIDE_SHADER_INCANDESCENCE)
-        pm.parent(poly_plane, self.guide_helpers_grp)
+        pm.parent(poly_plane, self.limb.root.guide_helpers_grp)
         self.limb.connections.connect_multi_element(
                 poly_plane, AttributeRegistry.GUIDE_SYSTEM_NODES)
 

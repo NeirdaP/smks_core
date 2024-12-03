@@ -129,7 +129,7 @@ class FkStretchRigBuilder(FkRigBuilder):
 
     def _get_main_translate_attr(self, transform):
         for axis in AXES:
-            if axis == self.abs_aim_vector_name:
+            if axis == self.limb.abs_aim_vector_name:
                 return pm.PyNode(f'{transform}.t{axis}')
 
     def _create_children_anims_anchor(self):
@@ -147,7 +147,7 @@ class FkStretchRigBuilder(FkRigBuilder):
         matrix = pm.xform(tip_joint, q=True, ws=True, matrix=True)
         self.children_anims_anchor = self._create_null(
             Ae.CHILDREN_ANIMS_ANCHOR,
-            parent=self.last_root_controller,
+            parent=self.limb.root.last_root_controller,
             matrix=matrix)
         pm.parentConstraint(tip_joint, self.children_anims_anchor)
         pm.connectAttr(tip_joint.s, self.children_anims_anchor.s)
@@ -192,7 +192,7 @@ class FkStretchRigBuilder(FkRigBuilder):
 
         self._connect_stretch_and_squash_attrs(
             optional_stretch_ratio_attr, optional_volume_preservation_attr,
-            self.fk_anims[0], self.skin_joints[0])
+            self.limb.fk_anims[0], self.limb.skin_joints[0])
 
         self._create_or_update_limb_anim_set((Ae.FK_ANIMS, ))
         self._post_build()

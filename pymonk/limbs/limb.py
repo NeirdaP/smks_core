@@ -1,8 +1,6 @@
-from smks_core.logging import LOGGER
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
 from smks_core.pymonk.limbs.settings.tools import get_limb_settings
-from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 
 
 class Limb(object):
@@ -47,6 +45,14 @@ class Limb(object):
         return self._model
 
     @property
+    def asset_name(self) -> str:
+        raise NotImplementedError()
+
+    @asset_name.setter
+    def asset_name(self, name: str):
+        raise NotImplementedError()
+
+    @property
     def attribute(self):
         return self._attribute
 
@@ -85,17 +91,17 @@ class Limb(object):
     @property
     def is_root(self) -> bool:
         return all([self.parent is None,
-                    self.attribute.build_type == PymonkEnum.ROOT])
+                    self.build_type == PymonkEnum.ROOT])
 
     @property
     def is_sided(self):
-        return self.attribute.side_index in (1, 2)
+        return self.side_index in (1, 2)
 
     @property
     def settings(self):
         if not self._limb_settings:
-            self._limb_settings = get_limb_settings(self.attribute.build_type,
-                                                    self.attribute.limb_label)
+            self._limb_settings = get_limb_settings(self.build_type,
+                                                    self.limb_label)
             self.update_from_current_settings(self._limb_settings)
         return self._limb_settings
 

@@ -1,9 +1,11 @@
 from typing import Optional, List, Tuple, cast
 
 import pymel.core as pm
+from pymel.core.nodetypes import Joint
 
 from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.enums import SupaSides
+from smks_core.maya.rigging.display import MAYA_RGB_COLORS, AnimTypes
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.limbs.settings.limb_exceptions import ColorError
 from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
@@ -314,4 +316,25 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
             leader_attr = pm.PyNode(input_connections[0])
             LOGGER.warning(f'{e}. Setting leader_attr: {leader_attr} instead.')
             leader_attr.set(state)
+
+
+    @property
+    def ik_color(self):
+        return MAYA_RGB_COLORS[AnimTypes.IK][self.side]
+
+    @property
+    def switch_color(self):
+        return MAYA_RGB_COLORS[AnimTypes.SWITCH][self.side]
+
+    @property
+    def fk_anim_nulls(self):
+        return self.get_elements(AttributeRegistry.FK_ANIM_NULLS)
+
+    @property
+    def display_anim(self):
+        return self.root.fk_anims[0]
+
+    @property
+    def global_scale_attr(self):
+        return self.global_scale_null.sy
     

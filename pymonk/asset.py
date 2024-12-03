@@ -114,13 +114,13 @@ class Asset(object):
 
     @property
     def name(self):
-        return self.root.attribute.asset_name
+        return self.root.asset_name
 
     @name.setter
     @unlock_model
     def name(self, new_name):
-        self.root.attribute.asset_name.set(lock=False)
-        self.root.attribute.asset_name.set(new_name, lock=True)
+        self.root.asset_name.set(lock=False)
+        self.root.asset_name.set(new_name, lock=True)
 
     @property
     def size(self):

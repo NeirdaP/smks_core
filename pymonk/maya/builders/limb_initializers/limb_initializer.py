@@ -14,15 +14,15 @@ from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 class LimbInitializer(BaseLimbExtension):
     def __init__(self, limb, limb_settings: LimbSettings):
         super().__init__(limb)
-        limb.attribute.naming_convention_name = limb_settings.naming_convention_name
-        limb.attribute.color = limb_settings.color
-        limb.attribute.limb_label = limb_settings.get_limb_label()
-        limb.attribute.build_type = limb_settings.get_build_type()
-        limb.attribute.draw_style = self.limb_draw_style
-        limb.attribute.global_index = limb_settings.global_index
-        limb.attribute.limb_sides = limb_settings.limb_sides
-        limb.attribute.graph_position = limb_settings.graph_position
-        limb.attribute.radius = limb_settings.radius
+        limb.naming_convention_name = limb_settings.naming_convention_name
+        limb.color = limb_settings.color
+        limb.limb_label = limb_settings.get_limb_label()
+        limb.build_type = limb_settings.get_build_type()
+        limb.draw_style = self.limb_draw_style
+        limb.global_index = limb_settings.global_index
+        limb.limb_sides = limb_settings.limb_sides
+        limb.graph_position = limb_settings.graph_position
+        limb.radius = limb_settings.radius
 
         for attr_name in AttributeRegistry.LIMB_SETTINGS:
             value = limb_settings.__dict__.get(attr_name)
@@ -40,8 +40,21 @@ class LimbInitializer(BaseLimbExtension):
                         f'AttributesEnum.LIMB_SETTINGS.')
 
         # check aim vector
+        self.check_aim_vector(limb, limb_settings)
+
+    @staticmethod
+    def check_aim_vector(limb, limb_settings):
+        """
+        TODO - To Remove Later
+        Args:
+            limb:
+            limb_settings:
+
+        Returns:
+
+        """
         ref_aim_vector = tuple(limb_settings.aim_vector)
-        limb_aim_vector = tuple(limb.model.aim_vector.get())
+        limb_aim_vector = tuple(limb.aim_vector)
         if limb_aim_vector != ref_aim_vector:
             raise ValueError(f'Expected ref_aim_vector {ref_aim_vector}, '
                              f'got {limb_aim_vector}')

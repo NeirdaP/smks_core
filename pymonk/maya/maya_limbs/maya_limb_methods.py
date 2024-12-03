@@ -1,6 +1,7 @@
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 
 import pymel.core as pm
+from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
@@ -142,12 +143,34 @@ class MayaLimbMethods(MayaLimbManagers):
             default 3D vector models local position calculated from:
             limb settings offset + parent_length * parent_direction
         """
-        parent = self.hierarchy.parent
+        parent = self.parent
         offset = self.settings.offset
         parent_len = parent.attribute.length if parent else 0
         parent_direction = parent.attribute.direction if parent else [0, 0, 0]
         # get new child_pymel_limb position
         return [o + parent_len * pd for o, pd in zip(offset, parent_direction)]
+
+    def get_switch_anim_recursive(
+            self, return_limb: bool=False) -> Optional[Transform]:
+        """
+
+        Args:
+            return_limb: set to True if you want to return the first
+            pymel_limbs with a switch_anim instead of the switch_anim itself.
+
+        Returns:
+            item connected into given pymel_limbs's switch_anim,
+            or recursively returns parent limbs' switch_anim.
+        """
+        switch_anim = self.elements.get_single(AttributeRegistry.SWITCH_ANIM)
+        # switch_anim = self.switch_anim  # TODO - change inheritance order?
+
+        if self.is_root:
+            assert not switch_anim
+            return None
+        if switch_anim:
+            return self if return_limb else switch_anim
+        return self.parent.get_switch_anim_recursive(return_limb=return_limb)
 
     def delete_model(self):
         """
@@ -176,15 +199,15 @@ class MayaLimbMethods(MayaLimbManagers):
             None
         """
         if recursive:
-            for child in self.hierarchy.children:
+            for child in self.children:
                 child.delete(recursive=recursive)
         LOGGER.info(f'Deleting: {self}')
         self.rig.delete_rig()
         self.mod.delete_mod()
         self.guide.delete_guides()
-        if protected_groups and self.elements.protected_groups:
+        if protected_groups and self.root.protected_groups:
             self.rig.delete_protected_groups()
-        if self.attribute.build_type == PymonkEnum.ROOT:
+        if self.build_type == PymonkEnum.ROOT:
             return
         self.delete_model()
         self.progress.run_progress_handlers()

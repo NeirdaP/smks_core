@@ -311,3 +311,32 @@ class MayaLimbElements(MayaLimbBooleanStates):
     @property
     def ik_pv(self):
         return self.elements.get_single(AttributeRegistry.IK_PV_ANIM)
+
+    @property
+    def ik_handles(self):
+        return self.elements.get_list(AttributeRegistry.IK_HANDLES)
+
+    @property
+    def ik_handle(self):
+        return self.elements.get_list(AttributeRegistry.IK_HANDLES)[0]
+
+    @property
+    def switch_anim(self):
+        if self._switch_anim is None:
+            self._switch_anim = self.get_switch_anim_recursive()
+        _switch_anim = self._switch_anim
+        if _switch_anim:
+            return _switch_anim
+        return self.elements.get_single(AttributeRegistry.SWITCH_ANIM)
+
+    @property
+    def skin_joints(self) -> List[Joint]:
+        return self.elements.get_list(AttributeRegistry.SKIN_JOINTS)
+
+    @property
+    def base_skin_joint(self) -> Joint:
+        return self.skin_joints[0]
+
+    @property
+    def fk_joints(self) -> List[Joint]:
+        return self.elements.get_list(AttributeRegistry.FK_JOINTS)

@@ -14,7 +14,8 @@ from smks_core.maya.nodes.attributes.set.pymel import (hide_item, hide_items,
 from smks_core.maya.nodes.attributes.tools import (delete_attr,
                                                    is_multi_attribute)
 from smks_core.pymonk.builder import Builder
-from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import unlock_limb_model
+from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
+    unlock_limb_model)
 
 from smks_core.python.math_tools import (get_axis_from_vector,
                                          get_has_min_value,
@@ -49,8 +50,7 @@ from smks_core.pymonk.exceptions import (MultipleChildrenLimbsError,
                                          ExistingGlobalGroupError,
                                          MissingLimbModelAttributeError,
                                          LimbModelMultiAttributeError, )
-from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import (
-    item_limb_property, item_root_limb_property)
+
 from smks_core.python.object_types import check_type
 
 
@@ -103,34 +103,34 @@ class AbstractBuilder(Builder):
             self.width = None
 
         self.limb.naming.name_args = {'core_name': self.limb.unique_label,
-                          'side': self.limb.attribute.side}
+                          'side': self.limb.side}
 
-    # protected elements
-    system_grp = item_limb_property(AttributeRegistry.SYSTEM_GRP, None)
-    global_rig_root_grp = item_root_limb_property(
-            AttributeRegistry.RIG_ROOT_GRP, None)
-    global_limbs_grp = item_root_limb_property(
-            AttributeRegistry.LIMBS_GRP, None)
-    # global guide groups
-    global_guides_grp = item_root_limb_property(AttributeRegistry.GUIDES_GRP,
-                                                None)
-    guide_helpers_grp = item_root_limb_property(
-            AttributeRegistry.GUIDE_HELPERS_GRP, None)
-    guide_joints_grp = item_root_limb_property(
-            AttributeRegistry.GUIDE_JOINTS_GRP, None)
-    guide_locks_grp = item_root_limb_property(
-            AttributeRegistry.GUIDE_LOCKS_GRP, None)
-    # global mod groups
-    global_msh_grp = item_root_limb_property(
-            AttributeRegistry.MSH_GRP, None)
-    # global rig groups
-    global_system_grp = item_root_limb_property(AttributeRegistry.SYSTEM_GRP,
-                                                None)
-    global_skin_grp = item_root_limb_property(AttributeRegistry.SKIN_GRP, None)
-    global_anim_grp = item_root_limb_property(AttributeRegistry.ANIM_GRP, None)
-    # optional set
-    all_skin_set = item_root_limb_property(AttributeRegistry.ALL_SKIN_SET,
-                                           None)
+    # # protected elements
+    # system_grp = item_limb_property(AttributeRegistry.SYSTEM_GRP, None)
+    # global_rig_root_grp = item_root_limb_property(
+    #         AttributeRegistry.RIG_ROOT_GRP, None)
+    # global_limbs_grp = item_root_limb_property(
+    #         AttributeRegistry.LIMBS_GRP, None)
+    # # global guide groups
+    # global_guides_grp = item_root_limb_property(AttributeRegistry.GUIDES_GRP,
+    #                                             None)
+    # guide_helpers_grp = item_root_limb_property(
+    #         AttributeRegistry.GUIDE_HELPERS_GRP, None)
+    # guide_joints_grp = item_root_limb_property(
+    #         AttributeRegistry.GUIDE_JOINTS_GRP, None)
+    # guide_locks_grp = item_root_limb_property(
+    #         AttributeRegistry.GUIDE_LOCKS_GRP, None)
+    # # global mod groups
+    # global_msh_grp = item_root_limb_property(
+    #         AttributeRegistry.MSH_GRP, None)
+    # # global rig groups
+    # global_system_grp = item_root_limb_property(AttributeRegistry.SYSTEM_GRP,
+    #                                             None)
+    # global_skin_grp = item_root_limb_property(AttributeRegistry.SKIN_GRP, None)
+    # global_anim_grp = item_root_limb_property(AttributeRegistry.ANIM_GRP, None)
+    # # optional set
+    # all_skin_set = item_root_limb_property(AttributeRegistry.ALL_SKIN_SET,
+    #                                        None)
 
     @property
     def builder_type(self):
@@ -139,10 +139,6 @@ class AbstractBuilder(Builder):
     @property
     def auto_follow(self):
         return self.limb.attribute.get_value(AttributeRegistry.AUTO_FOLLOW)
-
-    @property
-    def aim_vector_attr(self):
-        return self.limb.attribute.get_value(AttributeRegistry.AIM_VECTOR)
 
     @property
     def naming_args(self):
@@ -155,13 +151,6 @@ class AbstractBuilder(Builder):
     #     return self.limb.elements.get_single(
     #             AttributeRegistry.BASE_GUIDE_JOINT)
 
-    @property
-    def fly_controller(self):
-        return self.limb.root.fk_anims[2]
-
-    @property
-    def last_root_controller(self):
-        return self.limb.root.fk_anims[-1]
 
     @property
     def up_vector_name(self):
@@ -550,8 +539,8 @@ class AbstractBuilder(Builder):
         except Exception:
             raise
         LOGGER.debug(f'global_group: {global_group}')
-        self.limb.root.connections.connect_multi_element(
-                global_group, pymonk_type)
+        self.limb.root.connections.connect_multi_element(global_group,
+                                                         pymonk_type)
         return global_group
 
     def _create_group(
@@ -830,7 +819,7 @@ class AbstractBuilder(Builder):
             best_fk_parent = parent.best_fk_anim_parent
             if best_fk_parent:
                 return best_fk_parent
-        return self.fly_controller
+        return self.limb.root.fly_controller
 
     def _get_negated_attr(self, attr_to_negate: Attribute) -> Attribute:
         """

@@ -11,7 +11,8 @@ from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.tools import add_model_attribute
 from smks_core.python.maths_constants import AXES_VEC
 from smks_core.maya.rigging.enums import RigModes
-from smks_core.maya.rigging.reset_attributes import store_reset_data_for_all_attributes
+from smks_core.maya.rigging.reset_attributes import (
+    store_reset_data_for_all_attributes)
 from smks_core.maya.nodes.enums import MayaNodeType
 
 from smks_core.python.math_tools import (compare_list_values,
@@ -29,25 +30,27 @@ from smks_core.maya.rigging.curve_tools import copy_curve_shape
 from smks_core.maya.rigging.display import (set_auto_color, MAYA_RGB_COLORS,
                                             AnimTypes)
 
-from smks_core.pymonk.maya.builders.rig_builders._abstract_rig_builder import _AbstractRigBuilder
+from smks_core.pymonk.maya.builders.rig_builders._abstract_rig_builder import (
+    _AbstractRigBuilder)
 from smks_core.pymonk.exceptions import (ExistingTipJointError,
                                          MissingLimbModelAttributeError)
-from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import (
-    item_root_limb_property, item_limb_property)
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry as Ar)
+
+from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 
 
 class _BaseRigBuilder(_AbstractRigBuilder):
 
     @staticmethod
-    def _add_target_to_blend_matrix_node(blend):
+    def _add_target_to_blend_matrix_node(blend) -> int:
         """
         Add a new target entry to the blendMatrix node to allow connection.
         Achieves the same result as clicking on the 'Add New Item' button from
         the Maya Attribute Editor.
-        :param blend: pm.nt.BlendMatrix
-        :return: new added index
+        Args:
+            blend: BlendMatrix
+
+        Returns:
+            new added index
         """
         # Get the existing array indices to figure out what the next index is:
         existing_indices = blend.target.get(mi=True)
@@ -78,37 +81,30 @@ class _BaseRigBuilder(_AbstractRigBuilder):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self._DELETE_ATTRIBUTES.update({Ar.BLEND_SKIN_JOINTS, Ar.IK_JOINTS,
-                                        Ar.IK_ANIMS})
+        self._DELETE_ATTRIBUTES.update({AttributeRegistry.BLEND_SKIN_JOINTS,
+                                        AttributeRegistry.IK_JOINTS,
+                                        AttributeRegistry.IK_ANIMS})
         self._fk_attr = None
         self._switch_anim = None
 
-    global_scale_null = item_root_limb_property(Ar.GLOBAL_SCALE_NULL, None)
-    skin_global_scale_null = item_limb_property(Ar.SKIN_GLOBAL_SCALE_NULL, None)
-    tip_joint = item_limb_property(Ar.TIP_JOINT, None)
-    fk_anim_grp = item_limb_property(Ar.FK_ANIM_GRP, None)
-    children_anims_anchor = item_limb_property(Ar.CHILDREN_ANIMS_ANCHOR, None)
-
-    @property
-    def switch_anim(self):
-        if self._switch_anim is None:
-            self._switch_anim = self.get_switch_anim_recursive()
-        _switch_anim = self._switch_anim
-        if _switch_anim:
-            return _switch_anim
-        return self.limb.elements.get_single(Ar.SWITCH_ANIM)
+    # global_scale_null = item_root_limb_property(AttributeRegistry.GLOBAL_SCALE_NULL, None)
+    # skin_global_scale_null = item_limb_property(AttributeRegistry.SKIN_GLOBAL_SCALE_NULL, None)
+    # tip_joint = item_limb_property(AttributeRegistry.TIP_JOINT, None)
+    # fk_anim_grp = item_limb_property(AttributeRegistry.FK_ANIM_GRP, None)
+    # children_anims_anchor = item_limb_property(AttributeRegistry.CHILDREN_ANIMS_ANCHOR, None)
 
     @property
     def limb_geometries(self):
-        return self.limb.elements.get_list(Ar.LIMB_GEOMETRIES)
+        return self.limb.elements.get_list(AttributeRegistry.LIMB_GEOMETRIES)
 
     @property
     def bend_anim_nulls(self):
-        return self.limb.elements.get_list(Ar.BEND_ANIM_NULLS)
+        return self.limb.elements.get_list(AttributeRegistry.BEND_ANIM_NULLS)
 
     @property
     def bend_extreme_anim_nulls(self):
-        return self.limb.elements.get_list(Ar.BEND_EXTREME_ANIM_NULLS)
+        return self.limb.elements.get_list(
+                AttributeRegistry.BEND_EXTREME_ANIM_NULLS)
 
     @property
     def leader_anim_nulls(self):
@@ -125,50 +121,21 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         return leader_anim_nulls
 
     @property
-    def ik_color(self):
-        # return PymonkEnum.SIDE_TO_COLOR_IK.get(self.side)
-        return MAYA_RGB_COLORS[AnimTypes.IK][self.limb.attribute.side]
-
-    @property
-    def switch_color(self):
-        return MAYA_RGB_COLORS[AnimTypes.SWITCH][self.side]
-
-    @property
-    def base_skin_joint(self):
-        return self.skin_joints[0]
-
-    @property
-    def fk_joints(self):
-        return self.get_elements(Ar.FK_JOINTS)
-
-    @property
-    def fk_anim_nulls(self):
-        return self.get_elements(Ar.FK_ANIM_NULLS)
-
-    @property
-    def display_anim(self):
-        return self.root.fk_anims[0]
-
-    @property
-    def global_scale_attr(self):
-        return self.global_scale_null.sy
-
-    @property
     def blend_skin_joints(self):
-        return self.get_elements(Ar.BLEND_SKIN_JOINTS)
+        return self.get_elements(AttributeRegistry.BLEND_SKIN_JOINTS)
 
     @property
     def blend_skin_joint_attrs(self):
-        return [pm.PyNode(f'{_}.{Ar.ORIENT_BLEND}')
+        return [pm.PyNode(f'{_}.{AttributeRegistry.ORIENT_BLEND}')
                 for _ in self.blend_skin_joints]
 
     @property
     def mass_comp_amount_attr(self):
-        return self.get_attribute(Ar.MASS_COMP_AMOUNT)
+        return self.get_attribute(AttributeRegistry.MASS_COMP_AMOUNT)
 
     @property
     def stretch_amount_attr(self):
-        return self.get_attribute(Ar.STRETCH_AMOUNT)
+        return self.get_attribute(AttributeRegistry.STRETCH_AMOUNT)
 
     @property
     def guide_joint(self):
@@ -177,7 +144,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
     @property
     def rig_mode(self):
         try:
-            return self.get_attribute_value(Ar.RIG_MODE)
+            return self.get_attribute_value(AttributeRegistry.RIG_MODE)
         except MissingLimbModelAttributeError as e:
             return RigModes.DEFAULT
 
@@ -200,26 +167,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
 
     @property
     def fk_chain_connected_anim_nulls(self):
-        return self.get_elements(Ar.FK_CHAIN_CONNECTED_ANIM_NULLS)
-
-    def get_switch_anim_recursive(self, return_limb=False):
-        """
-        Return item connected into given pymel_limbs's switch_anim, or
-        recursively returns parent limbs' switch_anim.
-
-        :param return_limb: set to True if you want to return the first
-        pymel_limbs with a switch_anim instead of the switch_anim itself.
-        :type return_limb: bool
-        :return: switch anim controller
-        :rtype: pm.nt.Transform
-        """
-        switch_anim = self.get_element(Ar.SWITCH_ANIM)
-        if self.is_root:
-            assert not switch_anim
-            return None
-        if switch_anim:
-            return self if return_limb else switch_anim
-        return self.parent.get_switch_anim_recursive(return_limb=return_limb)
+        return self.get_elements(AttributeRegistry.FK_CHAIN_CONNECTED_ANIM_NULLS)
 
     def _create_groups(self):
         """
@@ -238,7 +186,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
                          parent: Transform=None,
                          matrix: List[float]=MAYA_IDENTITY,
                          radius: float=1.0,
-                         pymonk_type: CustomAttribute=Ar.FK_JOINTS) -> Joint:
+                         pymonk_type: CustomAttribute=AttributeRegistry.FK_JOINTS) -> Joint:
         """
         Create a joint named after label and side
         Args:
@@ -323,7 +271,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
                          parent: Transform=None,
                          matrix: List[float]=MAYA_IDENTITY,
                          radius: float=1.0,
-                         pymonk_type: CustomAttribute=Ar.IK_JOINTS) -> Joint:
+                         pymonk_type: CustomAttribute=AttributeRegistry.IK_JOINTS) -> Joint:
         """
         Create a joint named after label and side
         Args:
@@ -351,7 +299,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             parent: Transform=None,
             matrix: List[float]=MAYA_IDENTITY,
             radius: float=1.0,
-            pymonk_type: CustomAttribute=Ar.SYSTEM_NODES) -> Joint:
+            pymonk_type: CustomAttribute=AttributeRegistry.SYSTEM_NODES) -> Joint:
         """
         Create a joint named after label and side
         Args:
@@ -378,26 +326,26 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         """
         Create a base tip joint based on tip_guide's position.
         """
-        if self.tip_joint:
+        if self.lim.tip_joint:
             raise ExistingTipJointError(f'A Tip joint already exists for '
                                         f'{self}.')
 
         LOGGER.debug(f'Creating tip_joint for limb {self}...')
-        source_joints = self.skin_joints
+        source_joints = self.limb.skin_joints
         parent = source_joints[-1]
-        matrix = pm.xform(self.tip_guide, q=True, ws=True, matrix=True)
+        matrix = pm.xform(self.limb.tip_guide, q=True, ws=True, matrix=True)
         radius = parent.radius.get()
         kwargs = {'name': 'tip', 'parent': parent, 'radius': radius, 'matrix':
                   matrix}
         self.tip_joint = self._create_base_joint(**kwargs)
-        tip_joint = self.tip_joint
+        tip_joint = self.limb.tip_joint
         pm.makeIdentity(tip_joint, t=False, r=True, s=True, apply=True)
         tip_joint.jo.set(0, 0, 0)
         tip_joint.r.set(0, 0, 0)
-        LOGGER.debug(f'{self} tip_joint: {self.tip_joint}')
+        LOGGER.debug(f'tip_joint: {tip_joint}')
 
     def _create_ik_anim(self, *args, **kwargs):
-        kwargs['pymonk_type'] = Ar.IK_ANIMS
+        kwargs['pymonk_type'] = AttributeRegistry.IK_ANIMS
         ik_anim = self._create_anim(*args, **kwargs)
         # set_color(ik_anim, self.ik_color)
         self._set_anim_color(ik_anim, self.ik_color)
@@ -470,7 +418,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
 
         pm.connectAttr(bm.outputMatrix, item_c.offsetParentMatrix)
 
-        blend_leader_attr = add_model_attribute(f'{item_c}', Ar.ORIENT_BLEND)
+        blend_leader_attr = add_model_attribute(f'{item_c}', AttributeRegistry.ORIENT_BLEND)
         pm.connectAttr(blend_leader_attr, bm.envelope)
         return blend_leader_attr
 
@@ -488,7 +436,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             blend_joint = self._create_joint(f'{str(i + 1)}_blend',
                                              parent=self.global_skin_grp,
                                              radius=blend_radius,
-                                             pymonk_type=Ar.BLEND_SKIN_JOINTS)
+                                             pymonk_type=AttributeRegistry.BLEND_SKIN_JOINTS)
             blend_attr = self._blend_orients(parent, joint, blend_joint, i)
             parent = joint
 
@@ -521,8 +469,8 @@ class _BaseRigBuilder(_AbstractRigBuilder):
                                          matrix=True)}
             null = self._create_null(name, parent=parent, **kwargs)
             self.connect_multi_element(
-                null, Ar.FK_ANIM_NULLS,
-                element_plug_attribute_name=Ar.LIMB_PART_LABEL)
+                null, AttributeRegistry.FK_ANIM_NULLS,
+                element_plug_attribute_name=AttributeRegistry.LIMB_PART_LABEL)
             parent_controller = anims[-1] if i else \
                 first_controller_parent
             anim = self._create_anim(name, parent=null,
@@ -993,8 +941,8 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             LOGGER.warn(str(e))
         matrix = pm.xform(tip_joint, q=True, ws=True, matrix=True)
         self.children_anims_anchor = self._create_null(
-            Ar.CHILDREN_ANIMS_ANCHOR,
-            parent=self.last_root_controller,
+            AttributeRegistry.CHILDREN_ANIMS_ANCHOR,
+            parent=self.limb.root.last_root_controller,
             matrix=matrix)
         pm.parentConstraint(tip_joint, self.children_anims_anchor)
         pm.connectAttr(tip_joint.s, self.children_anims_anchor.s)
@@ -1118,7 +1066,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         blend_colors.color2R.set(default_value)
         pm.connectAttr(self.mass_comp_amount_attr, blend_colors.blender)
         self.optional_mass_comp_node = blend_colors
-        element = self.get_element(Ar.OPTIONAL_MASS_COMP_NODE)
+        element = self.get_element(AttributeRegistry.OPTIONAL_MASS_COMP_NODE)
         return blend_colors.outputR
 
     def _get_optional_stretch_ratio_attr(self, stretch_ratio_system_attr,

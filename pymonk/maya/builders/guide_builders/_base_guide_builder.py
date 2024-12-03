@@ -1,4 +1,4 @@
-from typing import Union, Tuple, cast
+from typing import Union, Tuple, cast, Optional
 
 import pymel.core as pm
 from pymel.core.nodetypes import Transform, Joint
@@ -63,10 +63,10 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
         """
         base_pos_ = self.base_position
 
-        attribute = self.limb.attribute
-        l = attribute.length
-        dir_ = attribute.direction
-        up_dir_ = attribute.up_direction
+        limb = self.limb
+        l = limb.length
+        dir_ = limb.direction
+        up_dir_ = limb.up_direction
 
         split_position = [(d * l * (i + 1) / splits) + b + (u * .02 * l)
                           for d, u, b in zip(dir_, up_dir_, base_pos_)]
@@ -93,10 +93,10 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
         else:
             return self._get_default_split_position(i, splits_amount)
 
-    def _get_parent_limb_guide_joint(self):
+    def _get_parent_limb_guide_joint(self) -> Optional[Joint]:
         """
-        :return: best parent's guide_joint, usually, last_guide_joint
-        :rtype: Pymel instance of parent limbs guide_joint node
+        Returns:
+            best parent's guide_joint, usually, last_guide_joint
         """
         if not self.limb.parent:
             return None
@@ -107,8 +107,8 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
 
     def _create_guide_joints(self):
         LOGGER.info('Create guide_joints...')
-        guides = self.limb.elements.split_guides
-        guides.insert(0, self.base_guide)
+        guides = self.limb.split_guides
+        guides.insert(0, self.limb.base_guide)
         LOGGER.debug(f'Creating joints for guides: {guides}')
         for i, guide in enumerate(guides):
             LOGGER.debug(f'{guide}')
@@ -123,13 +123,13 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
             pm.pointConstraint(guide, joint)
 
             # orient guide_joint
-            sign = -1 if guide == self.tip_guide else 1
-            pm.aimConstraint(self.limb.elements.guides[i + sign], joint,
+            sign = -1 if guide == self.limb.tip_guide else 1
+            pm.aimConstraint(self.limb.guides[i + sign], joint,
                              aimVector=[sign * _ for _ in
-                                        self.limb.attribute.aim_vector],
-                             upVector=self.limb.attribute.up_vector,
+                                        self.limb.aim_vector],
+                             upVector=self.limb.up_vector,
                              worldUpType='object',
-                             worldUpObject=self.up_guide)
+                             worldUpObject=self.limb.up_guide)
             joint.t.set(lock=True)
             joint.r.set(lock=True)
             joint.s.set(lock=True)
@@ -137,11 +137,11 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
 
     def _create_guide_controllers(self):
         LOGGER.info('Creating guide_controllers...')
-        for i, guide_joint in enumerate(self.limb.elements.guide_joints):
+        for i, guide_joint in enumerate(self.limb.guide_joints):
             size = guide_joint.radius.get() * PymonkEnum.CONTROLLER_SCALE_RATIO
             shapes = self._create_joint_shape(joint=guide_joint,
                                               shape_preset=self.shape_preset,
-                                              color=self.limb.attribute.color)
+                                              color=self.limb.color)
             for j, shape in enumerate(shapes):
                 if self.shape_preset == ShapePreset.CIRCLE:
                     make_circle_node = self._create_node(
@@ -150,7 +150,7 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
                         pymonk_type=AttributeRegistry.GUIDE_SYSTEM_NODES)
                     pm.connectAttr(make_circle_node.outputCurve, shape.create)
                     pm.connectAttr(guide_joint.radius, make_circle_node.radius)
-                    pm.connectAttr(self.aim_vector_attr,
+                    pm.connectAttr(self.limb.aim_vector_attr,
                                    make_circle_node.normal)
                     if not i:
                         self.limb.connections.connect_attr(

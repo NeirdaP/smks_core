@@ -45,3 +45,15 @@ class MayaLimbAttributes(MayaLimbMethods):
                        f'connections. Returning leader_attr ({leader_attr}) '
                        f'instead.')
         return leader_attr
+
+    @property
+    def pin_amount_attr(self):
+        return self.attribute.get(AttributeRegistry.PIN_AMOUNT)
+
+    @property
+    def length1_offset_attr(self):
+        return self.attribute.get(AttributeRegistry.LENGTH1_OFFSET)
+
+    @property
+    def length2_offset_attr(self):
+        return self.attribute.get(AttributeRegistry.LENGTH2_OFFSET)

@@ -1,12 +1,13 @@
 import pymel.core as pm
 
-from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import item_limb_property
+from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import (
+    item_limb_property)
 
 from smks_core.maya.nodes.xforms.local_rotation_axes import show_local_axes
 
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry)
-from smks_core.pymonk.maya.builders.guide_builders._base_guide_builder import _BaseGuideBuilder
+from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.builders.guide_builders._base_guide_builder import (
+    _BaseGuideBuilder)
 
 
 class SimpleGuideBuilder(_BaseGuideBuilder):
@@ -14,7 +15,7 @@ class SimpleGuideBuilder(_BaseGuideBuilder):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.limb.naming.name_args = {'core_name': self.limb.unique_label,
-                                      'side': self.limb.attribute.side}
+                                      'side': self.limb.side}
         self._guides = []
 
         self.tip = False
@@ -28,7 +29,7 @@ class SimpleGuideBuilder(_BaseGuideBuilder):
 
     @property
     def root_guides(self):
-        return self.root.get_guides()
+        return self.limb.root.guides
 
     @property
     def root_guide(self):

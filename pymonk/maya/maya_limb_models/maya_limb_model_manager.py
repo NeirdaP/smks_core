@@ -67,7 +67,7 @@ class MayaLimbModelManager(object):
         transform_depth_pairs = []
         for limb in limbs:
             depth = get_hierarchy_depth(f'{limb.model}')
-            global_index = limb.attribute.global_index
+            global_index = limb.global_index
             transform_depth_pairs.append((limb, depth, global_index))
 
         # Sort based on the depth (the second element of the tuple)
