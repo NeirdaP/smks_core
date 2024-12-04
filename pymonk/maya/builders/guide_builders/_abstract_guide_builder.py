@@ -345,15 +345,15 @@ class _AbstractGuideBuilder(AbstractBuilder):
         # Connect new guide to limb_loc specific attribute
         self.limb.elements.connect.multi(guide, AttributeRegistry.GUIDES)
         if not i:
-            # self.base_guide = guide
-            self.limb.base_guide = guide
+            self.limb.elements.connect.single(guide,
+                                              AttributeRegistry.BASE_GUIDE)
             self._place_base_guide()
         elif i == limb_segments:
-            # self.tip_guide = guide
-            self.limb.tip_guide = guide
+            self.limb.elements.connect.single(guide,
+                                              AttributeRegistry.TIP_GUIDE)
         elif i == limb_segments + 1:
-            # self.up_guide = guide
-            self.limb.up_guide = guide
+            self.limb.elements.connect.single(guide,
+                                              AttributeRegistry.UP_GUIDE)
 
         self._set_guide_color(guide, side=side_override)
         return guide
@@ -389,12 +389,12 @@ class _AbstractGuideBuilder(AbstractBuilder):
     def _create_guides(self):
         tip = self.tip
         up = self.up
+        base_guide = self.limb.guides[0]
         limb_segments = self.limb.segments
         # add 2 for tip and up (if both are True)
         guides_range = limb_segments + tip + up
         for i in range(guides_range):
-            parent = self.limb.elements.guides[0] if i else (
-                self._get_parent_limb_guide())
+            parent = base_guide if i else self._get_parent_limb_guide()
             if i >= limb_segments:
                 parent = self.limb.base_guide
             if not parent:
@@ -550,7 +550,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
         Returns:
 
         """
-        limb_sides = self.limb.attribute.limb_sides
+        limb_sides = self.limb.limb_sides
         if limb_sides == 1:
             # use type to color guides on single sided limbs
             self._set_guide_color_from_type(guide)

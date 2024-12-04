@@ -10,16 +10,16 @@ from smks_core.pymonk.exceptions import (MultipleChildrenLimbsError,
 from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_model)
-from smks_core.pymonk.maya.maya_limbs.maya_limb_multi_elements import (
-    MayaLimbMultiElements)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
     get_limb_model_children)
+from smks_core.pymonk.maya.maya_limbs.maya_limb_sub_parts import (
+    MayaLimbSubParts)
 from smks_core.python.object_types import check_type
 
 
-class MayaLimb(MayaLimbMultiElements):
+class MayaLimb(MayaLimbSubParts):
     """
     Class that controls a Maya PymelLimb (considered a models)
     """
