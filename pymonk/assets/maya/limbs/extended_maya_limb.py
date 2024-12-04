@@ -73,10 +73,7 @@ class ExtendedMayaLimb(_MayaLimbRigBuilderManager):
         Returns:
             True if limb follows self, or False.
         """
-        LOGGER.info(f'Looking if {limb.model} is in follower_names...')
-        LOGGER.info(f'self.follower_names: {self.follower_names}')
         result = f'{limb.model}' in self.follower_names
-        LOGGER.info(f'result: {result}')
         return result
 
 
@@ -87,7 +84,6 @@ class ExtendedMayaLimb(_MayaLimbRigBuilderManager):
         if not children:
             return recursive_anims
         else:
-            LOGGER.info(f'{self} has {len(children)} children.')
             for child in children:
                 LOGGER.info(f'    - {child}')
                 recursive_anims += child.recursive_child_anims
@@ -113,9 +109,7 @@ class ExtendedMayaLimb(_MayaLimbRigBuilderManager):
         """
         user_setting_dict = {}
         for attribute_model in attributes:
-            LOGGER.info(f'getting value from attribute: {attribute_model}')
             value = self.get_attribute_or_default_value(attribute_model)
-            LOGGER.info(f'value: {value}')
             user_setting_dict[attribute_model] = value
         return user_setting_dict
 

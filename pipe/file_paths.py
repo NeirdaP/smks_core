@@ -405,32 +405,23 @@ def get_incremented_file_path(directory_path: str, ext: str,
 
     Returns: <directory>/<file_name><file_suffix>.<ext>
     """
-    LOGGER.info(f'directory_path: {directory_path}')
     file_paths = get_files_from_directory(directory_path, ext)
-    LOGGER.info(f'file_paths: {file_paths}')
 
     file_names = get_file_names_from_file_paths(file_paths)
-    LOGGER.info(f'file_names: {file_names}')
     sorted_file_names = get_sorted_file_names(file_names)
-    LOGGER.info(f'sorted_file_names: {sorted_file_names}')
     sorted_digit_versions = get_sorted_digit_versions(sorted_file_names)
-    LOGGER.info(f'sorted_digit_versions: {sorted_digit_versions}')
-    # new_version = get_three_digits_number(sorted_digit_versions[-1] + 1)
 
-    # increment_file_name()
     if not sorted_digit_versions:
         last_version = 0
     else:
         last_version = sorted_digit_versions[-1]
 
     incremented_version = get_incremented_version(last_version)
-    LOGGER.info(f'incremented_version: {incremented_version}')
     if file_suffix:
         # add optional file suffix between digit and extension
         incremented_version = f'{incremented_version}_{file_suffix}'
     incremented_file_path = os.path.join(directory_path,
                                          f'{incremented_version}.{ext}')
-    LOGGER.info(f'incremented_file_path: {incremented_file_path}')
 
     return Path(incremented_file_path)
 
