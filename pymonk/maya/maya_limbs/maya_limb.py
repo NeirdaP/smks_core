@@ -5,6 +5,7 @@ from pymel.core import PyNode, Attribute
 
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.tools import add_model_attribute
+from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import (MultipleChildrenLimbsError,
                                          FollowerCycleError, FollowerError)
 from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
@@ -87,11 +88,11 @@ class MayaLimb(MayaLimbSubParts):
 
     @property
     def followers(self) -> List['MayaLimb']:
-        return list(map(MayaLimb, self.elements.follower_models))
+        return list(map(MayaLimb, self.follower_models))
 
     @property
     def leader(self) -> Optional['MayaLimb']:
-        leader_model = self.elements.leader_model
+        leader_model = self.leader_model
         if leader_model:
             return MayaLimb(leader_model)
         return None
@@ -128,7 +129,7 @@ class MayaLimb(MayaLimbSubParts):
         Returns:
             MayaLimb instance
         """
-        if self.attribute.build_type == sought_type:
+        if self.build_type == sought_type:
             return self
         if recursive:
             return self.parent.get_first_parent_limb_of_type(
@@ -206,3 +207,33 @@ class MayaLimb(MayaLimbSubParts):
         self.elements.connect.multi(follower.model,
                                     AttributeRegistry.FOLLOWERS,
                                     plug_name=AttributeRegistry.FOLLOWER_PLUG)
+
+    def is_followed_by(self, limb: 'MayaLimb') -> bool:
+        """
+        Args:
+            limb: Limb instance
+
+        Returns:
+            True if limb follows self, or False.
+        """
+        return f'{limb.model}' in self.follower_names
+
+    @property
+    def is_followed(self) -> bool:
+        parent = self.parent
+        if parent:
+            return self.is_followed_by(parent)
+        return False
+
+    @property
+    def edge_color(self) -> str:
+        if self.is_followed:
+            return PymonkEnum.YELLOW
+        return PymonkEnum.GREY
+
+    def build_mod(self, recursive=False):
+        for mod_builder in self.mod.mod_builders:
+            mod_builder.build()
+        if recursive:
+            for child in self.children:
+                child.build_mod(recursive=recursive)

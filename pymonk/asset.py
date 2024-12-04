@@ -140,7 +140,7 @@ class Asset(object):
         of their children to return the sum of all nested children.
         """
         LOGGER.info(f'self: {self}')
-        children = self.root.hierarchy.children
+        children = self.root.children
         LOGGER.info(f'children: {children}')
         sum_children = 0
         if children:
@@ -276,7 +276,7 @@ class Asset(object):
     def build_all_mod(self):
         self.root.progress.add_handlers(self.root.progress.handlers)
         # self.root.build_mod(recursive=True)
-        self.root.mod.build(recursive=True)
+        self.root.build_mod(recursive=True)
 
     def delete_all_mod(self):
         self.root.progress.add_handlers(self.root.progress.handlers)
@@ -371,3 +371,6 @@ class Asset(object):
         """
         root_dict = asset_structure.root_dict
         self.structure.add_recursive_children_limbs(root_dict, self.root)
+
+    def add_handler(self, handler: object):
+        self.root.progress.add_handler(handler)

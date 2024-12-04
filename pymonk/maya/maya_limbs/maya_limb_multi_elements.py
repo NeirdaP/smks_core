@@ -5,6 +5,8 @@ from pymel.core.nodetypes import Transform, Joint
 from smks_core.logging import LOGGER
 from smks_core.pymonk.exceptions import (LimbModelMultiAttributeError)
 from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import \
+    MayaLimbModel
 from smks_core.pymonk.maya.maya_limbs.maya_limb_single_elements import (
     MayaLimbSingleElements)
 
@@ -12,7 +14,7 @@ from smks_core.pymonk.maya.maya_limbs.maya_limb_single_elements import (
 class MayaLimbMultiElements(MayaLimbSingleElements):
 
     @property
-    def follower_models(self) -> List[Transform]:
+    def follower_models(self) -> List[MayaLimbModel]:
         try:
             return  self.elements.get_multi(AttributeRegistry.FOLLOWERS)
         except LimbModelMultiAttributeError:

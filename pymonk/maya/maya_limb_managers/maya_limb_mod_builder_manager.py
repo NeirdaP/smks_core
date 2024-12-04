@@ -20,13 +20,6 @@ class MayaLimbModBuilderManager(BaseLimbBuilderManager):
     def mod_builders(self) -> List:
         return self.get_builders(self.limb, self.mod_builder_names)
 
-    def build_mod(self, recursive=False):
-        for mod_builder in self.mod_builders:
-            mod_builder.build()
-        if recursive:
-            for child in self.limb.children:
-                child.build_mod(recursive=recursive)
-
     def delete_mod(self, recursive: bool=False):
         """
         Delete the rig nodes of the limb.

@@ -627,27 +627,34 @@ class AbstractBuilder(Builder):
         rig_root_grp_name = self.limb.naming_convention.get_name(
             core_name=core_name, item_type='group', extra_part=None)
         if not pm.objExists(rig_root_grp_name):
-            self.global_rig_root_grp = self._create_protected_group(
-                    core_name, parent=None)
-        elif pm.objExists(rig_root_grp_name) and not self.global_rig_root_grp:
-            self.global_rig_root_grp = pm.PyNode(rig_root_grp_name)
-        assert pm.objExists(self.global_rig_root_grp), (
+            rig_root_grp = self._create_protected_group(core_name, parent=None)
+            self.limb.elements.connect.single(rig_root_grp,
+                                              AttributeRegistry.RIG_ROOT_GRP)
+        elif pm.objExists(rig_root_grp_name) and not self.limb.rig_root_grp:
+            rig_root_grp = pm.PyNode(rig_root_grp_name)
+            self.limb.elements.connect.single(rig_root_grp,
+                                              AttributeRegistry.RIG_ROOT_GRP)
+        assert pm.objExists(self.limb.rig_root_grp), (
             f'Expected an existing global_rig_root_grp, got: '
-            f'{self.global_rig_root_grp}.')
-        LOGGER.info(f'self.global_rig_root_grp: {self.global_rig_root_grp}')
+            f'{self.limb.rig_root_grp}.')
+        LOGGER.info(f'self.global_rig_root_grp: {self.limb.rig_root_grp}')
 
     def _init_limbs_grp(self, core_name='limbs'):
         limbs_grp_name = self.limb.naming_convention.get_name(
                 core_name=core_name, item_type='group', extra_part=None)
         if not pm.objExists(limbs_grp_name):
-            self.global_limbs_grp = self._create_protected_group(core_name,
-                    parent=self.global_rig_root_grp)
-        elif pm.objExists(limbs_grp_name) and not self.global_limbs_grp:
-            self.global_limbs_grp = pm.PyNode(limbs_grp_name)
-        assert pm.objExists(self.global_limbs_grp), (
-            f'Expected an existing limbs_grp,'
-            f' got: {self.global_limbs_grp}.')
-        LOGGER.info(f'self.global_limbs_grp: {self.global_limbs_grp}')
+            limbs_grp = self._create_protected_group(core_name,
+                    parent=self.limb.rig_root_grp)
+            self.limb.elements.connect.single(limbs_grp,
+                                              AttributeRegistry.LIMBS_GRP)
+        elif pm.objExists(limbs_grp_name) and not self.limb.limbs_grp:
+            # self.limb.limbs_grp = pm.PyNode(limbs_grp_name)
+            self.limb.elements.connect.single(limbs_grp_name,
+                                              AttributeRegistry.LIMBS_GRP)
+        limbs_grp = self.limb.limbs_grp
+        assert pm.objExists(limbs_grp), (f'Expected an existing limbs_grp, '
+                                         f'got: {limbs_grp}.')
+        LOGGER.info(f'self.limb.limbs_grp: {self.limb.limbs_grp}')
 
     @unlock_limb_model
     def parent_model_to_limbs_grp(self):
@@ -658,7 +665,7 @@ class AbstractBuilder(Builder):
         assert self.limb.is_root, (
             f'Invalid call to parent_root_model() method for '
             f'non root limb {self}.')
-        global_limbs_grp = self.global_limbs_grp
+        global_limbs_grp = self.limb.limbs_grp
         LOGGER.info(f'Parenting models {model} to {global_limbs_grp}...')
         pm.parent(model, global_limbs_grp)
         new_parent = model.getParent()
@@ -668,32 +675,42 @@ class AbstractBuilder(Builder):
                                                 f'{new_parent}.')
 
     def _init_global_msh_grp(self):
-        if not self.global_msh_grp:
-            self.global_msh_grp = self._create_global_group(
-                    'msh', parent=self.global_rig_root_grp,
+        rig_root_grp = self.limb.root.rig_root_grp
+        msh_grp = self.limb.root.msh_grp
+        if not msh_grp:
+            msh_grp = self._create_global_group(
+                    'msh', parent=rig_root_grp,
                     pymonk_type=AttributeRegistry.GLOBAL_MOD_GRPS)
-        msh_grp = self.global_msh_grp
-        rig_root_grp = self.global_rig_root_grp
+            self.limb.elements.connect.single(msh_grp,
+                                              AttributeRegistry.MSH_GRP)
+        msh_grp = self.limb.root.msh_grp
+        rig_root_grp = self.limb.rig_root_grp
         if not msh_grp.getParent() == rig_root_grp:
             pm.parent(msh_grp, rig_root_grp)
-        LOGGER.info(f'self.global_msh_grp: {self.global_msh_grp}')
+        LOGGER.info(f'msh_grp: {msh_grp}')
 
     def _init_global_system_grp(self):
-        if not self.global_system_grp:
-            self.global_system_grp = self._create_global_group('system',
-                    parent=self.global_rig_root_grp)
-            hide_item(self.global_system_grp)
-        LOGGER.info(f'self.global_system_grp: {self.global_system_grp}')
+        if not self.limb.system_grp:
+            system_grp = self._create_global_group('system',
+                    parent=self.limb.rig_root_grp)
+            self.limb.elements.connect.single(system_grp,
+                                              AttributeRegistry.SYSTEM_GRP)
+            hide_item(self.limb.system_grp)
+        LOGGER.info(f'self.limb.system_grp: {self.limb.system_grp}')
 
     def _init_global_skin_grp(self):
-        if not self.global_skin_grp:
-            self.global_skin_grp = self._create_global_group('skin',
-                    parent=self.global_system_grp)
+        if not self.limb.skin_grp:
+            skin_grp = self._create_global_group('skin',
+                                                 parent=self.limb.system_grp)
+            self.limb.elements.connect.single(skin_grp,
+                                              AttributeRegistry.SKIN_GRP)
 
     def _init_global_anim_grp(self):
-        if not self.global_anim_grp:
-            self.global_anim_grp = self._create_global_group('anim',
+        if not self.limb.anim_grp:
+            anim_grp = self._create_global_group('anim',
                     parent=self.global_rig_root_grp)
+            self.limb.elements.connect.single(anim_grp,
+                                              AttributeRegistry.ANIM_GRP)
 
     def _init_attributes(self):
         self.limb.attribute.add(AttributeRegistry.IK)
@@ -870,8 +887,8 @@ class AbstractBuilder(Builder):
 
     def _check_root_model_parent(self, sign=''):
         root_model_parent = self.limb.root.model.getParent()
-        assert root_model_parent == self.global_limbs_grp, (
-            f'{sign}Expected {self.global_limbs_grp} to be '
+        assert root_model_parent == self.limb.root.limbs_grp, (
+            f'{sign}Expected {self.limb.root.limbs_grp} to be '
             f'{self.limb.root.model}\'s '
             f'parent, got: {root_model_parent}.')  # LOGGER.info(
         # f'self.root_model.parent: {root_model_parent}.')

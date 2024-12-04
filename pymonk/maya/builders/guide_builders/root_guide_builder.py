@@ -126,8 +126,7 @@ class RootGuideBuilder(GuideBuilder):
             return split_position
 
     def _lock_guides(self):
-        guides = [guide for guide in self.limb.guides
-                  if guide != self.limb.fly_guide]
+        guides = self.limb.guides[:2]  # do not lock fly_guide
         for guide in guides:
             guide.t.set(lock=True)
             guide.r.set(lock=True)

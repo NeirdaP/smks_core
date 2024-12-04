@@ -170,18 +170,18 @@ class _AbstractGuideBuilder(AbstractBuilder):
 
     def _init_guides_grp(self):
         if not self.limb.root.guides_grp:
-            rig_root_grp = self.global_rig_root_grp
+            rig_root_grp = self.limb.root.rig_root_grp
             guides_grp = self._create_global_group(
                     'guides', parent=rig_root_grp,
                     pymonk_type=AttributeRegistry.GLOBAL_GUIDE_GRPS)
-            self.limb.root.elements.connect.single(guides_grp,
-                                               AttributeRegistry.GUIDES_GRP)
+            self.limb.root.elements.connect.single(
+                    guides_grp, AttributeRegistry.GUIDES_GRP)
 
     def _init_guide_joints_grp(self):
         if not self.limb.root.guide_joints_grp:
-            global_guides_grp = self.limb.root.guides_grp
+            guides_grp = self.limb.root.guides_grp
             guide_joints_grp = self._create_global_group(
-                'guide_joints', parent=global_guides_grp,
+                'guide_joints', parent=guides_grp,
                 pymonk_type=AttributeRegistry.GLOBAL_GUIDE_GRPS)
             self.limb.root.elements.connect.single(
                     guide_joints_grp, AttributeRegistry.GUIDE_JOINTS_GRP)

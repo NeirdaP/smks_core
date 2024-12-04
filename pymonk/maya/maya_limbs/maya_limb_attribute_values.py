@@ -1,6 +1,7 @@
 from typing import Optional, List, Tuple, cast
 
 import pymel.core as pm
+from maya import cmds
 from pymel.core.nodetypes import Joint
 
 from smks_core.logging import LOGGER
@@ -335,6 +336,5 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
         return self.root.fk_anims[0]
 
     @property
-    def global_scale_attr(self):
-        return self.global_scale_null.sy
-    
+    def base_position(self):
+        return cmds.xform(f'{self.model}', q=True, ws=True, t=True)

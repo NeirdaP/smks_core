@@ -1,5 +1,6 @@
 from typing import List
 
+from pymel.core import Attribute
 from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER
@@ -85,8 +86,19 @@ class MayaRootLimb(MayaLimb):
 
     # Elements
     @property
+    def rig_root_grp(self):
+        return self.elements.get_single(AttributeRegistry.RIG_ROOT_GRP)
+
+    @property
+    def limbs_grp(self) -> Transform:
+        return self.elements.get_single(AttributeRegistry.LIMBS_GRP)
+    @property
     def msh_grp(self) -> Transform:
         return self.elements.get_single(AttributeRegistry.MSH_GRP)
+
+    @property
+    def system_grp(self) -> Transform:
+        return self.elements.get_single(AttributeRegistry.SYSTEM_GRP)
 
     @property
     def protected_groups(self) -> List[Transform]:
@@ -109,6 +121,10 @@ class MayaRootLimb(MayaLimb):
         return self.elements.get_single(AttributeRegistry.GUIDE_HELPERS_GRP)
 
     @property
+    def anim_grp(self) -> Transform:
+        return self.elements.get_single(AttributeRegistry.ANIM_GRP)
+
+    @property
     def fly_controller(self) -> Transform:
         fk_anims = self.fk_anims
         if fk_anims and len(fk_anims) > 2:
@@ -119,3 +135,11 @@ class MayaRootLimb(MayaLimb):
         fk_anims = self.fk_anims
         if fk_anims:
             return fk_anims[-1]
+
+    @property
+    def global_scale_null(self) -> Transform:
+        return self.elements.get_single(AttributeRegistry.GLOBAL_SCALE_NULL)
+
+    @property
+    def scale_attr(self) -> Attribute:
+        return self.global_scale_null.sy
