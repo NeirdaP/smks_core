@@ -271,7 +271,7 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
         attr_name = f'{self.model}.{Ae.FOLLOWERS}'
         if not cmds.objExists(attr_name):
             return []
-        return cmds.listConnections(attr_name, d=True, s=False)
+        return cmds.listConnections(attr_name, d=True, s=False) or []
 
     @property
     def leader_model(self) -> MayaLimbModel:

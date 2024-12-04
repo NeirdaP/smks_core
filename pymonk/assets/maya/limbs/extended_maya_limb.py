@@ -73,7 +73,11 @@ class ExtendedMayaLimb(_MayaLimbRigBuilderManager):
         Returns:
             True if limb follows self, or False.
         """
-        return f'{limb.model}' in self.follower_names
+        LOGGER.info(f'Looking if {limb.model} is in follower_names...')
+        LOGGER.info(f'self.follower_names: {self.follower_names}')
+        result = f'{limb.model}' in self.follower_names
+        LOGGER.info(f'result: {result}')
+        return result
 
 
     @property
