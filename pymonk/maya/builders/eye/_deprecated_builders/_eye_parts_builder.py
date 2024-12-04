@@ -65,7 +65,7 @@ class _EyePartsBuilder(DeprecatedCoreEyeBuilder):
     # multiple items properties
     @property
     def eyeball_loft_build_crvs(self):
-        return self.limb.elements.get_list('eyeball_loft_build_crvs')
+        return self.limb.elements.get_multi('eyeball_loft_build_crvs')
 
     @property
     def real_specular_radius_system_grp_attr(self):

@@ -24,18 +24,6 @@ class MayaLimbConnectionManager(BaseLimbExtension):
 
     def __init__(self, limb):
         super().__init__(limb)
-        self.delete_attributes = {AttributeRegistry.FOLLOWERS, }
-        self.setting_attributes = {AttributeRegistry.LIMB_GEOMETRIES,
-                                   AttributeRegistry.FK_ANIMS,
-                                   AttributeRegistry.IK_ANIMS,
-                                   AttributeRegistry.MICRO_ANIMS,
-                                   AttributeRegistry.LEADER_ANIMS}
-
-    @property
-    def _valid_attributes(self):
-        valid_attributes = set(self.delete_attributes)
-        valid_attributes.update(self.setting_attributes)
-        return valid_attributes
 
     def _get_source_attribute_for_connection(self, attribute_name, multi):
         index = None
@@ -163,7 +151,7 @@ class MayaLimbConnectionManager(BaseLimbExtension):
 
         # destination attribute (element)
         try:
-            existing_connections = self.limb.elements.get_list(attribute_name)
+            existing_connections = self.limb.elements.get_multi(attribute_name)
             if element in existing_connections:
                 message = (f'element {element} is already connected to '
                            f'{pymel_attr}. Skipping connection.')
@@ -187,16 +175,16 @@ class MayaLimbConnectionManager(BaseLimbExtension):
         else:
             self.connect_attr(pymel_attr, element_plug_attribute)
 
-    def connect_single_element(self, element, attribute_model,
-                               plug_name=AttributeRegistry.LIMB_PART_LABEL):
+    def single(self, element, attribute_model,
+                    plug_name=AttributeRegistry.LIMB_PART_LABEL):
         self._connect_element(element, attribute_model, plug_name, multi=False)
 
-    def connect_multi_element(
-            self, element: PyNode, attribute_model: CustomAttribute,
-            plug_name: CustomAttribute=AttributeRegistry.LIMB_PART_TYPE):
-        assert attribute_model in self._valid_attributes, (
-            f'{attribute_model} is not in _valid_attributes'
-            f': {self._valid_attributes}.')
+    def multi(self, element: PyNode, attribute_model: CustomAttribute,
+              plug_name: CustomAttribute=AttributeRegistry.LIMB_PART_TYPE):
+        valid_attributes = self.limb.valid_attributes
+        if not attribute_model in valid_attributes:
+            raise AttributeError(f'{attribute_model} is not in '
+                                 f'valid_attributes: {valid_attributes}.')
         self._connect_element(element, attribute_model, plug_name, multi=True)
 
     @unlock_limb_model

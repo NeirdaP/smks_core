@@ -90,11 +90,19 @@ class MayaRootLimb(MayaLimb):
 
     @property
     def protected_groups(self) -> List[Transform]:
-        return self.elements.get_list(AttributeRegistry.PROTECTED_ELEMENTS)
+        return self.elements.get_multi(AttributeRegistry.PROTECTED_ELEMENTS)
 
     @property
     def guides_grp(self) -> Transform:
         return self.elements.get_single(AttributeRegistry.GUIDES_GRP)
+
+    @property
+    def guide_joints_grp(self):
+        return self.elements.get_single(AttributeRegistry.GUIDE_JOINTS_GRP)
+
+    @property
+    def guide_locks_grp(self):
+        return self.elements.get_single(AttributeRegistry.GUIDE_LOCKS_GRP)
 
     @property
     def guide_helpers_grp(self) -> Transform:

@@ -31,7 +31,7 @@ class _AbstractRigBuilder(AbstractBuilder):
 
     @property
     def controller_sets(self):
-        return self.limb.element.get_list(Ae.ANIM_SETS)
+        return self.limb.element.get_multi(Ae.ANIM_SETS)
 
     @property
     def children_anim_anchor(self):
@@ -39,7 +39,7 @@ class _AbstractRigBuilder(AbstractBuilder):
 
     @property
     def skin_joints(self):
-        return self.limb.element.get_list(Ae.SKIN_JOINTS)
+        return self.limb.element.get_multi(Ae.SKIN_JOINTS)
 
     @property
     def extended_skin_joints(self):

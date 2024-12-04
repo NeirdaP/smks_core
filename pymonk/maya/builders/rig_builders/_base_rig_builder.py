@@ -95,15 +95,15 @@ class _BaseRigBuilder(_AbstractRigBuilder):
 
     @property
     def limb_geometries(self):
-        return self.limb.elements.get_list(AttributeRegistry.LIMB_GEOMETRIES)
+        return self.limb.elements.get_multi(AttributeRegistry.LIMB_GEOMETRIES)
 
     @property
     def bend_anim_nulls(self):
-        return self.limb.elements.get_list(AttributeRegistry.BEND_ANIM_NULLS)
+        return self.limb.elements.get_multi(AttributeRegistry.BEND_ANIM_NULLS)
 
     @property
     def bend_extreme_anim_nulls(self):
-        return self.limb.elements.get_list(
+        return self.limb.elements.get_multi(
                 AttributeRegistry.BEND_EXTREME_ANIM_NULLS)
 
     @property

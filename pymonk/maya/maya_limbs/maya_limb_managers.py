@@ -3,8 +3,6 @@ from smks_core.pymonk.limbs.limb import Limb
 from smks_core.pymonk.limbs.limb_progress_manager import LimbProgressManager
 from smks_core.pymonk.maya.maya_limb_managers.maya_limb_attribute_value_manager import (
     MayaLimbAttributeValueManager)
-from smks_core.pymonk.maya.maya_limb_managers.maya_limb_connection_manager import (
-    MayaLimbConnectionManager)
 from smks_core.pymonk.maya.maya_limb_managers.maya_limb_elements_manager import (
     MayaLimbElementsManager)
 from smks_core.pymonk.maya.maya_limb_managers.maya_limb_graph_representation_manager import (
@@ -35,12 +33,6 @@ class MayaLimbManagers(Limb):
         if self._hierarchy is None:
             self._hierarchy = MayaLimbHierarchyManager(self)
         return self._hierarchy
-
-    @property
-    def connections(self) -> MayaLimbConnectionManager:
-        if self._connections is None:
-            self._connections = MayaLimbConnectionManager(self)
-        return self._connections
 
     @property
     def elements(self) -> MayaLimbElementsManager:

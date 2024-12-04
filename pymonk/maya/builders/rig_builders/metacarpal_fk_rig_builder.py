@@ -40,7 +40,7 @@ class MetacarpalFkRigBuilder(FkRigBuilder):
 
     @property
     def connected_nulls(self):
-        return self.limb.element.get_list(Ae.CONNECTED_NULLS)
+        return self.limb.element.get_multi(Ae.CONNECTED_NULLS)
 
     # @property
     # def curl_limit_attr(self):

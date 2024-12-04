@@ -4,7 +4,8 @@ from smks_core.pymonk.maya.attribute_registry import (
 
 
 class _AbstractModBuilder(AbstractBuilder):
-    _DELETE_ATTRIBUTES = {AttributeRegistry.SYSTEM_NODES, }
+    # _DELETE_ATTRIBUTES = {AttributeRegistry.SYSTEM_NODES, }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.limb.deletable_attributes = {AttributeRegistry.SYSTEM_NODES, }

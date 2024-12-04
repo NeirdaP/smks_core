@@ -546,6 +546,6 @@ class MayaLimbModelManager(object):
             self.connect_multi_element(geo, AttributeRegistry.LIMB_GEOMETRIES)
 
     def remove_limb_geometries(self):
-        geometries = self.limb.element.get_list(
+        geometries = self.limb.element.get_multi(
                 AttributeRegistry.LIMB_GEOMETRIES)
         self.delete_attr(AttributeRegistry.LIMB_GEOMETRIES)

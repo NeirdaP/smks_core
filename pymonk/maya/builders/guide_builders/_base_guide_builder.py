@@ -41,7 +41,9 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
 
     def __init__(self, limb: Limb):
         super().__init__(limb)
-        self.limb.connections.delete_attributes.add(
+        LOGGER.info(f'limb: {limb}')
+        LOGGER.info(f'limb.deletable_attributes: {limb.deletable_attributes}')
+        self.limb.deletable_attributes.add(
                 AttributeRegistry.GUIDE_SYSTEM_NODES)
 
     @property

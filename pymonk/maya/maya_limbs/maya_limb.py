@@ -8,15 +8,18 @@ from smks_core.maya.nodes.tools import add_model_attribute
 from smks_core.pymonk.exceptions import (MultipleChildrenLimbsError,
                                          FollowerCycleError, FollowerError)
 from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
-from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import \
-    unlock_model
-from smks_core.pymonk.maya.maya_limbs.maya_limb_elements import MayaLimbElements
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import MayaLimbModel
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import get_limb_model_children
+from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
+    unlock_model)
+from smks_core.pymonk.maya.maya_limbs.maya_limb_multi_elements import (
+    MayaLimbMultiElements)
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
+    MayaLimbModel)
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
+    get_limb_model_children)
 from smks_core.python.object_types import check_type
 
 
-class MayaLimb(MayaLimbElements):
+class MayaLimb(MayaLimbMultiElements):
     """
     Class that controls a Maya PymelLimb (considered a models)
     """
@@ -200,6 +203,6 @@ class MayaLimb(MayaLimbElements):
         elif self.model in follower.follower_models:
             raise FollowerCycleError(f'Limb {self} is already a follower of '
                                      f'{follower}.')
-        self.connections.connect_multi_element(
-                follower.model, AttributeRegistry.FOLLOWERS,
-                plug_name=AttributeRegistry.FOLLOWER_PLUG)
+        self.elements.connect.multi(follower.model,
+                                    AttributeRegistry.FOLLOWERS,
+                                    plug_name=AttributeRegistry.FOLLOWER_PLUG)

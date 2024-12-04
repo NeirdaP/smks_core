@@ -28,7 +28,7 @@ def item_limb_property(attribute_name: str, item: Transform=None) -> property:
         if item is None:
             limb.attribute.add(BoolAttr(attribute_name))
         else:
-            limb.connections.connect_single_element(item, attribute_name)
+            limb.elements.connect.single(item, attribute_name)
     return pro
 
 
@@ -65,5 +65,5 @@ def item_root_limb_property(attribute_name: CustomAttribute,
         if maya_node is None:
             root.attribute.add(attribute_name, multi=False)
         else:
-            root.connections.connect_single_element(maya_node, attribute_name)
+            root.elements.connect.single(maya_node, attribute_name)
     return pro

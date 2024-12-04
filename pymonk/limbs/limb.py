@@ -23,7 +23,6 @@ class Limb(object):
         self._hierarchy = None
 
         self._attribute = None
-        self._connections = None
         self._elements = None
 
         self._naming = None

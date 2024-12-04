@@ -17,83 +17,23 @@ from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_model)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.pymonk.maya.maya_limbs.maya_limb_boolean_states import \
-    MayaLimbBooleanStates
+from smks_core.pymonk.maya.maya_limbs.maya_limb_single_elements import (
+    MayaLimbSingleElements)
 from smks_core.python.object_types import check_type
 
 
-class MayaLimbElements(MayaLimbBooleanStates):
-    @property
-    def model(self):
-        return self._model
-
-    @model.setter
-    def model(self, model: MayaLimbModel):
-        self._model = model
-        self._init_from_model()
+class MayaLimbMultiElements(MayaLimbSingleElements):
 
     @property
-    def namespace(self):
-        return self.model.namespace()
-
-    @property
-    def unique_label(self) -> Optional[str]:
-        """
-        Returns: <limb_label><increment>
-        """
-        if self.model is None:
-            return None
-        core_name = self.limb_label
-        check_type(core_name, str, 'core_name')
-        increment = self.increment
-        increment = str(increment) if increment else ''
-        return f'{core_name}{increment}'
-
-    @property
-    def sided_unique_label(self) -> str:
-        """
-        Returns: <side>_<unique_label>
-        """
-        return f'{self.side}_{self.unique_label}'
-
-    @property
-    def naming_convention(self) -> NamingConvention:
-        return get_convention(self.naming_convention_name)
-
-    @unlock_model
-    def update_model_name(self) -> Optional[Tuple[str, MayaLimbModel]]:
-        """
-        Compute name based on increment attribute's value and sets self's
-        name if any different.
-        Returns:
-            New name if renamed, else None
-        """
-        new_name = self.naming_convention.get_name(core_name=self.unique_label,
-                item_type=RiggingNodeType.LIMB, side=self.side,
-                extra_part='')
-        old_name = self.model.nodeName()
-        if old_name != new_name:
-            result = self.model.rename(new_name)
-            return old_name, result
-        return None
-
-    @property
-    def follower_models(self) -> list:
+    def follower_models(self) -> List[Transform]:
         try:
-            return  self.elements.get_list(AttributeRegistry.FOLLOWERS)
+            return  self.elements.get_multi(AttributeRegistry.FOLLOWERS)
         except LimbModelMultiAttributeError:
             return []
 
     @property
     def follower_names(self) -> List[str]:
-        attr_name = f'{self.model}.{AttributeRegistry.FOLLOWERS}'
-        if not cmds.objExists(attr_name):
-            return []
-        return cmds.listConnections(attr_name, d=True, s=False)
-
-    @property
-    def leader_model(self) -> MayaLimbModel:
-        return self.elements.get_single(AttributeRegistry.LEADER)
+        return self.elements.get_multi_names(AttributeRegistry.FOLLOWERS)
 
     @property
     def options_table(self) -> OrderedDict:
@@ -175,16 +115,19 @@ class MayaLimbElements(MayaLimbBooleanStates):
 
     @up_guide.setter
     def up_guide(self, guide: Transform):
-        self.connections.connect_multi_element(guide,
-                                               AttributeRegistry.UP_GUIDE)
+        self.elements.connect.single(guide, AttributeRegistry.UP_GUIDE)
 
     @property
     def tip_guide(self) -> Transform:
         return self.elements.get_single(AttributeRegistry.TIP_GUIDE)
 
+    @tip_guide.setter
+    def tip_guide(self, guide):
+        self.elements.connect.single(guide, AttributeRegistry.TIP_GUIDE)
+
     @property
     def guides(self) -> List[Transform]:
-        return self.elements.get_list(AttributeRegistry.GUIDES)
+        return self.elements.get_multi(AttributeRegistry.GUIDES)
 
     @property
     def split_guides(self) -> List[Transform]:
@@ -203,9 +146,19 @@ class MayaLimbElements(MayaLimbBooleanStates):
         LOGGER.info(f'split_guides: {split_guides}')
         return split_guides
 
+    def get_guides_for_placement(self) -> List[Transform]:
+        """
+        Returns:
+            Guides in a specific order for placement accuracy (base needs to
+            be placed first, then tip, then up, so that split guide can
+            finally be placed on the proper plane).
+        """
+        return ([self.base_guide, self.tip_guide, self.up_guide] +
+                self.split_guides)
+
     @property
     def guide_joints(self) -> List[Joint]:
-        return self.elements.get_list(AttributeRegistry.GUIDE_JOINTS)
+        return self.elements.get_multi(AttributeRegistry.GUIDE_JOINTS)
 
     @property
     def base_guide_joint(self) -> Joint:
@@ -237,7 +190,7 @@ class MayaLimbElements(MayaLimbBooleanStates):
 
     @property
     def guides_memory(self):
-        return self.elements.get_list(AttributeRegistry.GUIDES_MEMORY)
+        return self.elements.get_multi(AttributeRegistry.GUIDES_MEMORY)
 
     #  __     __
     # |__) | / _`
@@ -248,23 +201,23 @@ class MayaLimbElements(MayaLimbBooleanStates):
 
     @property
     def fk_anims(self) -> List[Transform]:
-        return self.elements.get_list(AttributeRegistry.FK_ANIMS)
+        return self.elements.get_multi(AttributeRegistry.FK_ANIMS)
 
     @property
     def ik_anims(self) -> List[Transform]:
-        return self.elements.get_list(AttributeRegistry.IK_ANIMS)
+        return self.elements.get_multi(AttributeRegistry.IK_ANIMS)
 
     @property
     def bend_anims(self) -> List[Transform]:
-        return self.elements.get_list(AttributeRegistry.BEND_ANIMS)
+        return self.elements.get_multi(AttributeRegistry.BEND_ANIMS)
 
     @property
     def bend_extreme_anims(self) -> List[Transform]:
-        return self.elements.get_list(AttributeRegistry.BEND_EXTREME_ANIMS)
+        return self.elements.get_multi(AttributeRegistry.BEND_EXTREME_ANIMS)
 
     @property
     def micro_anims(self) -> List[Transform]:
-        return self.elements.get_list(AttributeRegistry.MICRO_ANIMS)
+        return self.elements.get_multi(AttributeRegistry.MICRO_ANIMS)
 
     @property
     def anims(self) -> List[Transform]:
@@ -294,7 +247,7 @@ class MayaLimbElements(MayaLimbBooleanStates):
 
     @property
     def ik_joints(self) -> List[Joint]:
-        return self.elements.get_list(AttributeRegistry.IK_JOINTS)
+        return self.elements.get_multi(AttributeRegistry.IK_JOINTS)
 
     @property
     def ik_base_anim(self):
@@ -314,24 +267,22 @@ class MayaLimbElements(MayaLimbBooleanStates):
 
     @property
     def ik_handles(self):
-        return self.elements.get_list(AttributeRegistry.IK_HANDLES)
+        return self.elements.get_multi(AttributeRegistry.IK_HANDLES)
 
     @property
     def ik_handle(self):
-        return self.elements.get_list(AttributeRegistry.IK_HANDLES)[0]
+        return self.elements.get_multi(AttributeRegistry.IK_HANDLES)[0]
 
     @property
     def switch_anim(self):
-        if self._switch_anim is None:
-            self._switch_anim = self.get_switch_anim_recursive()
-        _switch_anim = self._switch_anim
-        if _switch_anim:
-            return _switch_anim
+        switch_anim = self.get_switch_anim_recursive()
+        if switch_anim:
+            return switch_anim
         return self.elements.get_single(AttributeRegistry.SWITCH_ANIM)
 
     @property
     def skin_joints(self) -> List[Joint]:
-        return self.elements.get_list(AttributeRegistry.SKIN_JOINTS)
+        return self.elements.get_multi(AttributeRegistry.SKIN_JOINTS)
 
     @property
     def base_skin_joint(self) -> Joint:
@@ -339,4 +290,4 @@ class MayaLimbElements(MayaLimbBooleanStates):
 
     @property
     def fk_joints(self) -> List[Joint]:
-        return self.elements.get_list(AttributeRegistry.FK_JOINTS)
+        return self.elements.get_multi(AttributeRegistry.FK_JOINTS)

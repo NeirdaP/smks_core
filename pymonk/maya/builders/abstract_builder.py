@@ -65,10 +65,8 @@ class AbstractBuilder(Builder):
     """
     def __init__(self, limb):
         super().__init__(limb)
-        self.limb.connections.delete_attributes.add(
+        self.limb.deletable_attributes.add(
                 AttributeRegistry.PROTECTED_ELEMENTS)
-
-        self._LIMB_TYPE = self.__class__
 
         # Get every necessary information from given limb_loc
         # self.auto_follow = self.auto_follow.get()
@@ -214,7 +212,7 @@ class AbstractBuilder(Builder):
             if item_type not in ('arcLengthDimension', 'follicle'):
                 parent = None
             node = pm.createNode(item_type, n=node_name, parent=parent)
-        self.limb.connections.connect_multi_element(node, pymonk_type)
+        self.limb.elements.connect.multi(node, pymonk_type)
         return node
 
     def _initialize_joint_from_maya_limb_model(self, joint):
@@ -253,7 +251,7 @@ class AbstractBuilder(Builder):
         except Exception as e:
             LOGGER.debug(str(e))
         self._initialize_joint_from_maya_limb_model(joint)
-        self.limb.elements.connect_multi_element(joint, pymonk_type)
+        self.limb.elements.connect.multi(joint, pymonk_type)
         return joint
 
     def _create_joint_shape(
@@ -321,7 +319,7 @@ class AbstractBuilder(Builder):
         """
         locator = create_locator(extra_part=name, parent=parent, matrix=matrix,
                                  **self.limb.naming.naming_args)
-        self.limb.connections.connect_multi_element(locator, pymonk_type)
+        self.limb.elements.connect.multi(locator, pymonk_type)
         return locator
 
     def _create_pole_vector(
@@ -329,7 +327,7 @@ class AbstractBuilder(Builder):
             pymonk_type=AttributeRegistry.SYSTEM_NODES) -> Transform:
         pole_vector = create_pole_vector(extra_part=name, parent=parent,
                                          **self.limb.naming.naming_args)
-        self.limb.connections.connect_multi_element(pole_vector, pymonk_type)
+        self.limb.elements.connect.multi(pole_vector, pymonk_type)
         return pole_vector
 
     def _create_curve(
@@ -357,7 +355,7 @@ class AbstractBuilder(Builder):
                 extra_part=name)
         nurbs_curve = pm.curve(n=curve_name, d=degree, periodic=periodic,
                                **curve_kwargs)
-        self.limb.connections.connect_multi_element(nurbs_curve, pymonk_type)
+        self.limb.elements.connect.multi(nurbs_curve, pymonk_type)
         return nurbs_curve
 
     def _create_anim(self, name: str,
@@ -402,7 +400,7 @@ class AbstractBuilder(Builder):
         assert isinstance(pymonk_type, CustomAttribute), (
             f'Expected a pymonk_type of type ModelAttribute, '
             f'got: {pymonk_type} of type: {type(pymonk_type)}.')
-        self.limb.connections.connect_multi_element(controller, pymonk_type)
+        self.limb.elements.connect.multi(controller, pymonk_type)
         pm.select(clear=True)
 
         # controller tags
@@ -412,7 +410,7 @@ class AbstractBuilder(Builder):
             controller_tags = set(
                 pm.listConnections(controller, type='controller'))
             for controller_tag in controller_tags:
-                self.limb.connections.connect_multi_element(
+                self.limb.elements.connect.multi(
                         controller_tag, AttributeRegistry.SYSTEM_NODES)
         kwargs = {'k': False, 'cb': True, 'lock': False}
         controller.rotateOrder.set(**kwargs)
@@ -460,7 +458,7 @@ class AbstractBuilder(Builder):
         assert isinstance(pymonk_type, CustomAttribute), (
             f'Expected a pymonk_type of type ModelAttribute, '
             f'got: {pymonk_type} of type: {type(pymonk_type)}.')
-        self.limb.connections.connect_multi_element(controller, pymonk_type)
+        self.limb.elements.connect.multi(controller, pymonk_type)
         pm.select(clear=True)
 
         # controller tags
@@ -502,7 +500,7 @@ class AbstractBuilder(Builder):
                                            shape_preset=shape_preset,
                                            parent=parent, matrix=matrix,
                                            **self.naming_args)
-        self.limb.connections.connect_multi_element(preset_curve, pymonk_type)
+        self.limb.elements.connect.multi(preset_curve, pymonk_type)
         pm.select(clear=True)
         return preset_curve
 
@@ -539,8 +537,7 @@ class AbstractBuilder(Builder):
         except Exception:
             raise
         LOGGER.debug(f'global_group: {global_group}')
-        self.limb.root.connections.connect_multi_element(global_group,
-                                                         pymonk_type)
+        self.limb.root.elements.connect.multi(global_group, pymonk_type)
         return global_group
 
     def _create_group(
@@ -613,9 +610,9 @@ class AbstractBuilder(Builder):
                                                     MayaNodeType.SET,
                                                     side=side,
                                                     extra_part=attr_name)
-        anims = self.limb.elements.get_list(attr_name)
+        anims = self.limb.elements.get_multi(attr_name)
         anim_set = pm.sets(anims, n=name)
-        self.limb.connections.connect_multi_element(anim_set, pymonk_type)
+        self.limb.elements.connect.multi(anim_set, pymonk_type)
         return anim_set
 
     def _create_protected_group(self, name, parent=None, lock=False):
@@ -624,8 +621,8 @@ class AbstractBuilder(Builder):
                                                      extra_part=None)
         protected_grp = pm.createNode(MayaNodeType.TRANSFORM,
                                       n=group_name, parent=parent)
-        self.limb.connections.connect_multi_element(
-                protected_grp, AttributeRegistry.PROTECTED_ELEMENTS)
+        self.limb.elements.connect.multi(protected_grp,
+                                         AttributeRegistry.PROTECTED_ELEMENTS)
         if lock:
             pm.lockNode(protected_grp, lock=lock)
         return protected_grp
@@ -751,7 +748,7 @@ class AbstractBuilder(Builder):
         node_tuples = matrix_constraint(*args, **kwargs)
         for node_tuple in node_tuples:
             for node in node_tuple:
-                self.limb.connections.connect_multi_element(
+                self.limb.elements.connect.multi(
                         node, AttributeRegistry.SYSTEM_NODES)
 
     def _add_two_attributes(self, attribute1: Attribute, attribute2: Attribute,
@@ -862,7 +859,7 @@ class AbstractBuilder(Builder):
         Returns:
 
         """
-        for attribute_name in self.limb.connections.delete_attributes:
+        for attribute_name in self.limb.deletable_attributes:
             try:
                 self.delete_limb_elements(attribute_name)
             except (MissingLimbModelAttributeError,
@@ -870,9 +867,10 @@ class AbstractBuilder(Builder):
                 continue
 
     def set_limbs_mode(self):
-        hide_items(self.global_guides_grp, self.global_system_grp,
-                         self.global_anim_grp)
-        show_items(self.global_limbs_grp)
+        hide_items(self.limb.root.guides_grp,
+                   self.limb.root.system_grp,
+                   self.limb.root.anim_grp)
+        show_items(self.limb.root.limbs_grp)
 
     def _check_root_model_parent(self, sign=''):
         root_model_parent = self.limb.root.model.getParent()

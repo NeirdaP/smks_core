@@ -23,7 +23,8 @@ class DeprecatedCoreEyeBuilder(AbstractEyeBuilder):
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self._DELETE_ATTRIBUTES = {Ae.SYSTEM_NODES, Ae.GLOBAL_GROUPS}
+        # self._DELETE_ATTRIBUTES = {Ae.SYSTEM_NODES, Ae.GLOBAL_GROUPS}
+        self.limb.deletable_attributes = {Ae.SYSTEM_NODES, Ae.GLOBAL_GROUPS}
 
         self.center_item = None
 

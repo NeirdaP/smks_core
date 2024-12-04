@@ -6,5 +6,4 @@ from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 class _BaseModBuilder(_AbstractModBuilder):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.limb.connections.delete_attributes.add(
-                AttributeRegistry.GLOBAL_MOD_GRPS)
+        self.limb.deleteables.add(AttributeRegistry.GLOBAL_MOD_GRPS)

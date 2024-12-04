@@ -8,8 +8,7 @@ from pymel.core.nodetypes import (Transform, Joint, ArcLengthDimension,
 
 from smks_core.logging import LOGGER
 
-from smks_core.maya.naming_conventions.enums import (
-    RiggingNodeType)
+from smks_core.maya.naming_conventions.enums import RiggingNodeType
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.maya.nodes.attributes.set.pymel import hide_items, show_items
 from smks_core.maya.nodes.enums import MayaNodeType
@@ -27,8 +26,7 @@ from smks_core.maya.nodes.xforms.pymel import (get_distance_between_items,
 
 from smks_core.maya.rigging.script_curve import get_curve_dict_from_transforms
 
-from smks_core.pymonk.maya.builders.abstract_builder import (
-    AbstractBuilder)
+from smks_core.pymonk.maya.builders.abstract_builder import AbstractBuilder
 from smks_core.pymonk.enums.guides_enum import GuideTypes
 from smks_core.pymonk.exceptions import (
     ExistingGuidesError, FollowerError, TipGuideError, UpGuideError,
@@ -59,7 +57,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.limb.connections.delete_attributes.update({
+        self.limb.deletable_attributes.update({
             AttributeRegistry.FOLLOWERS,
             AttributeRegistry.GLOBAL_GUIDE_GRPS,
             AttributeRegistry.GUIDES_GRP,
@@ -165,27 +163,27 @@ class _AbstractGuideBuilder(AbstractBuilder):
         if guides_grp:
             guides_grp.v.set(True)
 
-        hidden = [grp for grp in (self.limb.root.global_anim_grp,
-                                  self.limb.root.global_system_grp) if grp]
+        hidden = [grp for grp in (self.limb.root.anim_grp,
+                                  self.limb.root.system_grp) if grp]
         for grp in hidden:
             grp.v.set(False)
 
     def _init_guides_grp(self):
-        if not self.limb.root.global_guides_grp:
+        if not self.limb.root.guides_grp:
             rig_root_grp = self.global_rig_root_grp
             guides_grp = self._create_global_group(
                     'guides', parent=rig_root_grp,
                     pymonk_type=AttributeRegistry.GLOBAL_GUIDE_GRPS)
-            self.limb.root.connections.connect_multi_element(guides_grp,
-                    AttributeRegistry.GUIDES_GRP)
+            self.limb.root.elements.connect.single(guides_grp,
+                                               AttributeRegistry.GUIDES_GRP)
 
     def _init_guide_joints_grp(self):
         if not self.limb.root.guide_joints_grp:
-            global_guides_grp = self.limb.root.global_guides_grp
+            global_guides_grp = self.limb.root.guides_grp
             guide_joints_grp = self._create_global_group(
                 'guide_joints', parent=global_guides_grp,
                 pymonk_type=AttributeRegistry.GLOBAL_GUIDE_GRPS)
-            self.limb.root.connections.connect_multi_element(
+            self.limb.root.elements.connect.single(
                     guide_joints_grp, AttributeRegistry.GUIDE_JOINTS_GRP)
 
     def _init_guide_helpers_grp(self):
@@ -196,8 +194,8 @@ class _AbstractGuideBuilder(AbstractBuilder):
                 pymonk_type=AttributeRegistry.GLOBAL_GUIDE_GRPS)
             guide_helpers_grp.overrideEnabled.set(1)
             guide_helpers_grp.overrideDisplayType.set(2)
-            self.limb.root.connections.connect_multi_element(guide_helpers_grp,
-                    AttributeRegistry.GUIDE_HELPERS_GRP)
+            self.limb.root.elements.connect.single(guide_helpers_grp,
+                                                  AttributeRegistry.GUIDE_HELPERS_GRP)
 
     def _init_guide_locks_grp(self):
         guide_locks_grp = self.limb.root.guide_locks_grp
@@ -206,7 +204,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
             guide_locks_grp = self._create_global_group(
                 'guide_locks', parent=guides_grp,
                 pymonk_type=AttributeRegistry.GLOBAL_GUIDE_GRPS)
-            self.limb.root.connections.connect_multi_element(
+            self.limb.root.elements.connect.single(
                     guide_locks_grp, AttributeRegistry.GUIDE_LOCKS_GRP)
 
     def _init_global_guide_groups(self):
@@ -333,7 +331,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
                                           f'{self.limb.model} guide, '
                                           f'got: {parent}.')
 
-        limb_segments = self.limb.attribute.segments
+        limb_segments = self.limb.segments
         side_override = self._get_side_override(i)
         extra_part = self._get_base_or_split_node_extra_part(i, side_override)
         print(traceback.print_exc())
@@ -345,8 +343,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
         guide = create_guide(parent=parent, scale=[1, ] * 3, **name_kwargs)
         guide.radius.set(radius)
         # Connect new guide to limb_loc specific attribute
-        self.limb.connections.connect_multi_element(guide,
-                                                    AttributeRegistry.GUIDES)
+        self.limb.elements.connect.multi(guide, AttributeRegistry.GUIDES)
         if not i:
             # self.base_guide = guide
             self.limb.base_guide = guide
@@ -370,7 +367,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
 
         Returns: Extra part str based on given i and side_override values.
         """
-        limb_segments = self.limb.attribute.segments
+        limb_segments = self.limb.segments
         half = limb_segments // 2
         if i == 0 and limb_segments == 1:
             return ''
@@ -392,7 +389,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
     def _create_guides(self):
         tip = self.tip
         up = self.up
-        limb_segments = self.limb.attribute.segments
+        limb_segments = self.limb.segments
         # add 2 for tip and up (if both are True)
         guides_range = limb_segments + tip + up
         for i in range(guides_range):
@@ -439,7 +436,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
         guide_joint = create_base_joint(matrix=matrix, extra_part=extra_part,
                                         parent=parent, **_name_args)
 
-        self.limb.connections.connect_multi_element(guide_joint, pymonk_type)
+        self.limb.elements.connect.multi(guide_joint, pymonk_type)
         return guide_joint
 
     def _constrain_pymel_limb(self):
@@ -568,7 +565,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
         """
         Place base guide.
         """
-        pm.xform(self.base_guide, ws=True, t=self.base_position)
+        pm.xform(self.limb.base_guide, ws=True, t=self.base_position)
 
     def _get_node_position(self, start_position, direction_vector):
         LOGGER.info(f'start_position: {start_position}')
@@ -678,7 +675,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
                 mdl.input2.set(100)
                 pm.connectAttr(mdl.output, length_ratio_attr)
 
-        pm.parent(nurbs_curve, self.guide_helpers_grp)
+        pm.parent(nurbs_curve, self.limb.root.guide_helpers_grp)
 
         return nurbs_curve
 
@@ -779,7 +776,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
                                        square_md.input1Z)
                         square_md.input2.set(*factors)
                     pm.connectAttr(square_md.output, square_locator.t)
-                    self.limb.connections.connect_multi_element(
+                    self.limb.elements.connect.multi(
                             square_locator,
                             AttributeRegistry.GUIDE_SYSTEM_NODES)
         else:
@@ -790,7 +787,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
         lambert_shader.transparency.set(self.GUIDE_SHADER_ALPHA)
         lambert_shader.incandescence.set(self.GUIDE_SHADER_INCANDESCENCE)
         pm.parent(poly_plane, self.limb.root.guide_helpers_grp)
-        self.limb.connections.connect_multi_element(
+        self.limb.elements.connect.multi(
                 poly_plane, AttributeRegistry.GUIDE_SYSTEM_NODES)
 
         return poly_plane
@@ -799,12 +796,12 @@ class _AbstractGuideBuilder(AbstractBuilder):
         LOGGER.info('post_create...')
         # restore leader connections
         leader = self.limb.leader
-        if leader and self.tip_guide:
-            new_best_parent = self.base_guide
-            pm.parent(self.tip_guide, new_best_parent)
-            pm.parentConstraint(leader.model, self.tip_guide)
+        if leader and self.limb.tip_guide:
+            new_best_parent = self.limb.base_guide
+            pm.parent(self.limb.tip_guide, new_best_parent)
+            pm.parentConstraint(leader.model, self.limb.tip_guide)
             if leader.guides:
-                self._set_follower_display(self.tip_guide)
+                self._set_follower_display(self.limb.tip_guide)
                 # parent leader_base_guide to follower_base_guide
                 pm.parent(leader.base_guide, new_best_parent)
 
@@ -830,7 +827,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
 
     def set_guides_mode(self):
         """Show Guides and Hide limbs, system and anim groups."""
-        hide_items(self.global_limbs_grp,
-                         self.global_system_grp,
-                         self.global_anim_grp)
-        show_items(self.global_guides_grp, self.base_guide)
+        hide_items(self.limb.root.limbs_grp,
+                         self.limb.root.system_grp,
+                         self.limb.root.anim_grp)
+        show_items(self.limb.root.guides_grp, self.limb.root.base_guide)

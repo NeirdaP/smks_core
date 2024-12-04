@@ -28,8 +28,6 @@ from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 
 from smks_core.pymonk.exceptions import (JointChainTooShortError,
                                          MissingLimbModelAttributeError)
-from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import (
-    item_limb_property)
 from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 from smks_core.pymonk.maya.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
@@ -67,8 +65,7 @@ class IkRigBuilder(_BaseRigBuilder):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         # self._DELETE_ATTRIBUTES.add(AttributeRegistry.IK_HANDLES)
-        self.limb.connections.delete_attributes.add(
-                AttributeRegistry.IK_HANDLES)
+        self.limb.deletable_attributes.add(AttributeRegistry.IK_HANDLES)
         self._ik_attr = None
 
     # ik_base_anim = item_limb_property(AttributeRegistry.IK_BASE_ANIM, None)

@@ -134,15 +134,15 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
     @property
     def leader_skin_joints(self):
-        return self.limb.elements.get_list(Ae.LEADER_SKIN_JOINTS)
+        return self.limb.elements.get_multi(Ae.LEADER_SKIN_JOINTS)
 
     @property
     def follower_skin_joints(self):
-        return self.limb.elements.get_list(Ae.FOLLOWER_SKIN_JOINTS)
+        return self.limb.elements.get_multi(Ae.FOLLOWER_SKIN_JOINTS)
 
     @property
     def mid_skin_joint(self):
-        return self.limb.elements.get_list.skin_joints[-1]
+        return self.limb.elements.get_multi.skin_joints[-1]
 
     @property
     def controls(self):

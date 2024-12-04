@@ -70,9 +70,8 @@ class SpineFkRigBuilder(FkRigBuilder):
                                          matrix=True)}
 
             null = self._create_null(name, parent=parent, **kwargs)
-            self.limb.elements.connect_multi_element(
-                null, Ae.FK_ANIM_NULLS,
-                plug_name=Ae.LIMB_PART_LABEL)
+            self.limb.elements.connect.multi(null, Ae.FK_ANIM_NULLS,
+                                             plug_name=Ae.LIMB_PART_LABEL)
 
             if i:
                 anim = self._create_anim(name, parent=null,

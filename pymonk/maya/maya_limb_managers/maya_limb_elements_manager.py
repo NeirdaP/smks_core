@@ -1,24 +1,18 @@
-from collections import OrderedDict
 from typing import Optional, List
 
 import pymel.core as pm
 from maya import cmds
 from pymel.core import PyNode
-from pymel.core.nodetypes import Transform, Joint
 
-from smks_core.logging import LOGGER
-
+from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
 from smks_core.pymonk.limbs.limb import Limb
-from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import unlock_limb_model
-
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import MayaLimbModel
-from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 
 from smks_core.pymonk.exceptions import (LimbModelMultiAttributeError,
-                                         MissingLimbModelAttributeError,
-                                         BaseGuideError, FollowerError,
-                                         FollowerCycleError)
+                                         MissingLimbModelAttributeError)
+from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.maya_limb_managers.maya_limb_connection_manager\
+    import MayaLimbConnectionManager
 
 
 class MayaLimbElementsManager(BaseLimbExtension):
@@ -28,8 +22,20 @@ class MayaLimbElementsManager(BaseLimbExtension):
 
     def __init__(self, limb: Limb):
         super().__init__(limb)
+        self._connect = None
 
-    def get_list(self, attribute_name) -> list:
+    @property
+    def connect(self) -> MayaLimbConnectionManager:
+        if self._connect is None:
+            self._connect = MayaLimbConnectionManager(self.limb)
+        return self._connect
+
+    def add_multi(self, element: PyNode, attribute_model: CustomAttribute,
+            plug_name: CustomAttribute=AttributeRegistry.LIMB_PART_TYPE):
+        self.connect.multi(element, attribute_model,
+                                   plug_name=plug_name)
+
+    def get_multi(self, attribute_name) -> List[PyNode]:
         """
         Args:
             attribute_name: attribute name to search connections from
@@ -53,6 +59,25 @@ class MayaLimbElementsManager(BaseLimbExtension):
         except pm.MayaAttributeError:
             return []
 
+    def get_multi_names(self, attribute_name) -> List[str]:
+        """
+        Args:
+            attribute_name: attribute name to search connections from
+
+        Returns:
+            all connections from given attribute or None
+
+        Raises:
+            PymelLimbAttributeError: if self has no attribute named like
+            attribute_name's value.
+            PymelLimbMultiAttributeError: if no connection is found from given
+            attribute.
+        """
+        attr_name = f'{self.limb.model}.{attribute_name}'
+        if not cmds.objExists(attr_name):
+            return []
+        return cmds.listConnections(attr_name, d=True, s=False) or []
+
     def get_single(self, attribute_name: str) -> Optional[PyNode]:
         """
 
@@ -66,7 +91,7 @@ class MayaLimbElementsManager(BaseLimbExtension):
             LimbModelMultiAttributeError: if given attribute has more than
             one node connected.
         """
-        connections = self.get_list(attribute_name)
+        connections = self.get_multi(attribute_name)
         if not connections:
             return None
         if len(connections) > 1:
@@ -75,17 +100,3 @@ class MayaLimbElementsManager(BaseLimbExtension):
                                                f'\'{attribute_name}\', got '
                                                f'{len(connections)}.')
         return connections[0]
-
-    #
-    #  /\  |\ | |  |\/|
-    # /~~\ | \| |  |  |
-    #
-    def get_guides_for_placement(self) -> List[Transform]:
-        """
-        Returns:
-            Guides in a specific order for placement accuracy (base needs to
-            be placed first, then tip, then up, so that split guide can
-            finally be placed on the proper plane).
-        """
-        return [self.base_guide, self.tip_guide,
-                self.up_guide] + self.split_guides

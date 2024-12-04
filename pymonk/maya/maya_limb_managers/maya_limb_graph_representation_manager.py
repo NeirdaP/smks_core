@@ -68,7 +68,7 @@ class MayaLimbGraphRepresentationManager(BaseLimbExtension):
             # if self.guides:
             #     guides_amount = len(self.guides)
             #     return guides_amount
-            return self.limb.attribute.segments
+            return self.limb.segments
         else:
             options_sum = max(len(self.limb.elements.sub_parts), 1)
             return options_sum
