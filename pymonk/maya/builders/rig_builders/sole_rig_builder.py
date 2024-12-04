@@ -73,8 +73,8 @@ class SoleRigBuilder(IkRigBuilder):
         self.foot_parent_limb = self.get_foot_parent_limb()
         self.foot_ik_anim = self._get_foot_ik_base_anim()
         self.foot_ik_offset_anim = self._get_foot_ik_offset_anim()
-        self.guide_transforms = list(self.limb.elements.guide_joints)
-        self.guide_transforms.append(self.limb.elements.tip_guide)
+        self.guide_transforms = list(self.limb.guide_joints)
+        self.guide_transforms.append(self.limb.tip_guide)
         self.guide_transforms.reverse()
 
     in_root_null = item_limb_property(Ae.IN_ROOT_NULL, None)

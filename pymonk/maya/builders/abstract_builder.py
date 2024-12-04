@@ -135,10 +135,6 @@ class AbstractBuilder(Builder):
         return self.__class__.__name__
 
     @property
-    def auto_follow(self):
-        return self.limb.attribute.get_value(AttributeRegistry.AUTO_FOLLOW)
-
-    @property
     def naming_args(self):
         naming_args = dict(self.limb.naming.name_args)
         naming_args['naming_convention'] = self.limb.naming_convention
@@ -152,11 +148,11 @@ class AbstractBuilder(Builder):
 
     @property
     def up_vector_name(self):
-        return get_axis_from_vector(self.limb.elements.up_vector)
+        return get_axis_from_vector(self.limb.up_vector)
 
     @property
     def abs_up_vector_name(self):
-        return get_axis_from_vector(self.limb.attribute.abs_up_vector)
+        return get_axis_from_vector(self.limb.abs_up_vector)
 
     @property
     def child(self):
@@ -170,7 +166,7 @@ class AbstractBuilder(Builder):
 
     @property
     def shape_direction(self):
-        return self.limb.attribute.aim_vector
+        return self.limb.aim_vector
 
     def _create_node(self,
                      item_type: str,
@@ -271,7 +267,7 @@ class AbstractBuilder(Builder):
                 shape_direction=self.shape_direction, scale=(size,) * 3,
                 name=joint, line_width=PymonkEnum.CONTROLLER_WIDTH)
         for shape in shapes:
-            set_color(shape, color if color else self.limb.attribute.color)
+            set_color(shape, color if color else self.limb.color)
         return shapes
 
     def _create_controller_shape(
@@ -286,10 +282,10 @@ class AbstractBuilder(Builder):
         shapes = create_shape(
                 shape_type=RigElements.shape_type(RigElements.CONTROLLER),
                 transform=transform, shape_preset=shape_preset,
-                shape_direction=self.limb.attribute.aim_vector, name=transform,
+                shape_direction=self.limb.aim_vector, name=transform,
                 line_width=PymonkEnum.CONTROLLER_WIDTH)
         for shape in shapes:
-            set_color(shape, color if color else self.limb.attribute.color)
+            set_color(shape, color if color else self.limb.color)
         return shapes
 
     def _create_circle_anim(self, name, *args, **kwargs):

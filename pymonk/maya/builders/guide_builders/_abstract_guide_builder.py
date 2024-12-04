@@ -259,7 +259,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
             shape.overrideEnabled.set(1)
             shape.overrideDisplayType.set(2)
 
-    def _get_parent_limb_guide(self):
+    def get_parent_limb_guide(self):
         """
 
         Returns:
@@ -288,7 +288,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
                 try:
                     LOGGER.info(f'Adding parent_pymel_limb follower '
                                 f'{self.limb.parent}...')
-                    self.limb.elements.add_follower(self.limb.parent)
+                    self.limb.add_follower(self.limb.parent)
                 except FollowerError as e:
                     LOGGER.warning(str(e))
                 LOGGER.info(f'Setting follower display on {parent_tip_guide}')
@@ -389,12 +389,11 @@ class _AbstractGuideBuilder(AbstractBuilder):
     def _create_guides(self):
         tip = self.tip
         up = self.up
-        base_guide = self.limb.guides[0]
         limb_segments = self.limb.segments
         # add 2 for tip and up (if both are True)
         guides_range = limb_segments + tip + up
         for i in range(guides_range):
-            parent = base_guide if i else self._get_parent_limb_guide()
+            parent = self.limb.guides[0] if i else self.get_parent_limb_guide()
             if i >= limb_segments:
                 parent = self.limb.base_guide
             if not parent:
@@ -442,7 +441,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
     def _constrain_pymel_limb(self):
         LOGGER.info('Constraint PymelLimb...')
         # matrix_constraint(self.base_guide, self.pymel_limbs)
-        pm.parentConstraint(self.limb.elements.base_guide, self.limb.model)
+        pm.parentConstraint(self.limb.base_guide, self.limb.model)
 
     def _get_guide_type(self, guide: Transform) -> str:
         """
@@ -570,7 +569,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
     def _get_node_position(self, start_position, direction_vector):
         LOGGER.info(f'start_position: {start_position}')
         LOGGER.info(f'direction_vector: {direction_vector}')
-        length = self.limb.attribute.length
+        length = self.limb.length
         LOGGER.info(f'length: {length}')
         end_position = get_end_position(start_position, direction_vector,
                                         length)
@@ -581,9 +580,8 @@ class _AbstractGuideBuilder(AbstractBuilder):
         Place tip and up guides.
         """
         base_p = self.base_position
-        for guide, direc in (
-                (self.limb.tip_guide, self.limb.attribute.direction),
-                (self.limb.up_guide, self.limb.attribute.up_direction)):
+        for guide, direc in ((self.limb.tip_guide, self.limb.direction),
+                             (self.limb.up_guide, self.limb.up_direction)):
             pm.xform(guide, ws=True, t=self._get_node_position(base_p, direc))
 
     def _check_distance_between_guides(self, check_tol=0.0001):
@@ -593,8 +591,8 @@ class _AbstractGuideBuilder(AbstractBuilder):
         base_guide = self.limb.base_guide
         tip_guide = self.limb.tip_guide
         up_guide = self.limb.up_guide
-        length = self.limb.attribute.length
-        pymel_limb = self.limb.attribute.model
+        length = self.limb.length
+        pymel_limb = self.limb.model
         for guide, label in ((tip_guide, 'tip'), (up_guide, 'up')):
             if guide:
                 distance = get_distance_between_items(base_guide, guide)

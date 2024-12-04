@@ -285,7 +285,7 @@ class IkRigBuilder(_BaseRigBuilder):
         self._set_anim_color(switch_anim, self.switch_color)
         self.connect_single_element(
             switch_anim, AttributeRegistry.SWITCH_ANIM,
-            element_plug_attribute_name=AttributeRegistry.LIMB_PART_LABEL)
+            plug_name=AttributeRegistry.LIMB_PART_LABEL)
 
         self._place_switch_anim_null(switch_anim_null, switch_offset_length)
 

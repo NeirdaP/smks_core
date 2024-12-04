@@ -62,24 +62,23 @@ class MetacarpalFkRigBuilder(FkRigBuilder):
         """
         first_controller_parent = self._get_first_anim_parent()
         parent = None
-        if not self.fk_anim_grp:
+        if not self.limb.fk_anim_grp:
             parent = first_controller_parent
 
         anims = []
-        for i, guide_jnt in enumerate(self.limb.elements.guide_joints):
+        for i, guide_jnt in enumerate(self.limb.guide_joints):
             name = str(i + 1)
             kwargs = {'matrix': pm.xform(guide_jnt, q=True, ws=True,
                                          matrix=True)}
             null = self._create_null(name, parent=parent, **kwargs)
-            self.connect_multi_element(
-                null, Ae.FK_ANIM_NULLS,
-                element_plug_attribute_name=Ae.LIMB_PART_LABEL)
+            self.limb.elements.connect.multi(null, Ae.FK_ANIM_NULLS,
+                                             plug_name=Ae.LIMB_PART_LABEL)
 
             connected_null = self._create_null(f'{name}_connected',
                                                parent=null, **kwargs)
-            self.connect_multi_element(
-                connected_null, Ae.CONNECTED_NULLS,
-                element_plug_attribute_name=Ae.LIMB_PART_LABEL)
+            self.limb.elements.connect.multi(connected_null,
+                                             Ae.CONNECTED_NULLS,
+                                             plug_name=Ae.LIMB_PART_LABEL)
 
             parent_controller = anims[-1] if i else first_controller_parent
             anim = self._create_anim(name, parent=connected_null,

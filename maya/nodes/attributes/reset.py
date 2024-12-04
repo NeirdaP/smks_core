@@ -63,7 +63,6 @@ def get_reset_value(attr: str,
                 reset_attr_data = get_stored_reset_attr_data(item)
             except MissingResetAttributeError as e:
                 reset_attr_data = {}
-                LOGGER.warning(e)
 
             reset_value = reset_attr_data.get(attr_name, None)
             if reset_value is None:

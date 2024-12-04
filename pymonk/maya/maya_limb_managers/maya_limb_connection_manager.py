@@ -123,7 +123,7 @@ class MayaLimbConnectionManager(BaseLimbExtension):
             multi: bool=False):
         """
         Connect:
-        self.model.attribute_name > element.element_plug_attribute_name.
+        self.model.attribute_name > element.plug_name.
         Args:
             element:
             attribute_name:

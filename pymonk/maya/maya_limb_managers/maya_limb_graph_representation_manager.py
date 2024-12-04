@@ -17,9 +17,9 @@ class MayaLimbGraphRepresentationManager(BaseLimbExtension):
             f'Expected either 0 or 1 as graph_direction, got: '
             f'{absolute_graph_direction}.')
         if absolute_graph_direction:
-            if self.limb.elements.guides:
-                guides_amount = max(len(self.limb.elements.guides),
-                                   len(self.limb.elements.guide_joints))
+            if self.limb.guides:
+                guides_amount = max(len(self.limb.guides),
+                                   len(self.limb.guide_joints))
                 return guides_amount
 
             # if self.guides:
@@ -31,18 +31,16 @@ class MayaLimbGraphRepresentationManager(BaseLimbExtension):
             return options_sum
 
     def get_x_units(self):
-        return self.get_axis_units(abs(self.limb.attribute.graph_direction_x))
+        return self.get_axis_units(abs(self.limb.graph_direction_x))
 
     def get_y_units(self):
-        return self.get_axis_units(abs(self.limb.attribute.graph_direction_y))
+        return self.get_axis_units(abs(self.limb.graph_direction_y))
 
     def get_x_guide_units(self):
-        return self.get_guide_axis_units(abs(
-                self.limb.attribute.graph_direction_x))
+        return self.get_guide_axis_units(abs(self.limb.graph_direction_x))
 
     def get_y_guide_units(self):
-        return self.get_guide_axis_units(abs(
-                self.limb.attribute.graph_direction_y))
+        return self.get_guide_axis_units(abs(self.limb.graph_direction_y))
 
     def get_axis_units(self, absolute_graph_direction: int) -> int:
         """

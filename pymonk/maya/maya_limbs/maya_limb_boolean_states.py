@@ -19,6 +19,10 @@ class MayaLimbBooleanStates(MayaLimbAttributeValues):
         return self.attribute.get_value(AttributeRegistry.AUTO_MIRROR)
 
     @property
+    def auto_follow(self) -> bool:
+        return self.attribute.get_value(AttributeRegistry.AUTO_FOLLOW)
+
+    @property
     def add_ribbon(self) -> bool:
         return self.attribute.get_value_or_default(
                 AttributeRegistry.ADD_RIBBON)

@@ -49,7 +49,7 @@ class FkChainRigBuilder(FkRigBuilder):
             fk_chain_connected_anim_null = self._create_null(name, **kwargs)
             self.connect_multi_element(
                 fk_chain_connected_anim_null, Ae.FK_CHAIN_CONNECTED_ANIM_NULLS,
-                element_plug_attribute_name=Ae.LIMB_PART_LABEL)
+                plug_name=Ae.LIMB_PART_LABEL)
             fk_anim.setParent(fk_chain_connected_anim_null)
 
     def _create_fk_chain_anim(self):

@@ -56,7 +56,7 @@ class SkinRigBuilder(_BaseRigBuilder):
         if special_element:
             self.connect_multi_element(
                     joint_null, Ae.CONNECTED_NULLS,
-                    element_plug_attribute_name=Ae.LIMB_PART_LABEL)
+                    plug_name=Ae.LIMB_PART_LABEL)
         pm.parent(joint, joint_null)
         return joint_null
 

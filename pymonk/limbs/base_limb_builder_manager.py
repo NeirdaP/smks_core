@@ -1,4 +1,4 @@
-from typing import List, Optional, Type
+from typing import List, Optional
 
 from smks_core.pymonk.builder import Builder
 from smks_core.pymonk.exceptions import MissingLimbModelAttributeError

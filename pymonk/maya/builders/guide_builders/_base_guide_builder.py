@@ -103,7 +103,7 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
         if not self.limb.parent:
             return None
         if self.limb.parent.is_root:
-            return self.guide_joints_grp
+            return self.limb.root.guide_joints_grp
         else:
             return self.limb.parent.last_guide_joint
 
@@ -115,7 +115,7 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
         for i, guide in enumerate(guides):
             LOGGER.debug(f'{guide}')
             if i:
-                parent = self.limb.elements.guide_joints[-1]
+                parent = self.limb.guide_joints[-1]
             else:
                 parent = self._get_parent_limb_guide_joint()
             pm.select(parent, replace=True)
@@ -293,7 +293,7 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
                 source_position, mirror_vector)])
             destination_guide.radius.set(source_guide.radius.get())
 
-        source_guide_joints = self.limb.elements.guide_joints
+        source_guide_joints = self.limb.guide_joints
         LOGGER.info(f'source_guide_joints: {source_guide_joints}')
         destination_guide_joints = mirror_limb.guide_joints
         LOGGER.info(f'destination_guide_joints: {destination_guide_joints}')

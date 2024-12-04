@@ -72,7 +72,7 @@ class EyeGuideBuilder(_BaseGuideBuilder):
         guides_range = limb_segments + 2  # add 2 for tip and up
         for i in range(guides_range):
             LOGGER.info('Getting parent from self._get_parent_limb_guide()...')
-            parent = self.guides[0] if i else self._get_parent_limb_guide()
+            parent = self.guides[0] if i else self.get_parent_limb_guide()
             LOGGER.info(f'parent: {parent}')
             if i >= limb_segments:
                 LOGGER.info('Getting parent from self.base_guide...')

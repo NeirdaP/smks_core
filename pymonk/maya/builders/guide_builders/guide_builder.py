@@ -7,11 +7,11 @@ from smks_core.pymonk.maya.builders.guide_builders._base_guide_builder import (
 class GuideBuilder(_BaseGuideBuilder):
 
     def _restore_guides_position(self):
-        elements = self.limb.elements
-        guides = elements.guides
-        splits = elements.split_guides
-        split_joints = elements.split_guide_joints
-        guides_memory = elements.guides_memory
+        limb = self.limb
+        guides = limb.guides
+        splits = limb.split_guides
+        split_joints = limb.split_guide_joints
+        guides_memory = limb.guides_memory
 
         if not guides:
             return

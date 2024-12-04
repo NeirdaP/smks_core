@@ -470,7 +470,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             null = self._create_null(name, parent=parent, **kwargs)
             self.connect_multi_element(
                 null, AttributeRegistry.FK_ANIM_NULLS,
-                element_plug_attribute_name=AttributeRegistry.LIMB_PART_LABEL)
+                plug_name=AttributeRegistry.LIMB_PART_LABEL)
             parent_controller = anims[-1] if i else \
                 first_controller_parent
             anim = self._create_anim(name, parent=null,

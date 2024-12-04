@@ -80,12 +80,7 @@ def get_item_task_file_path(asset_data_directory, scene_type, item):
 def get_default_file_path(asset_data_directory, scene_type: DataType,
                           version='VALID', item=None, versioned=False):
     """Get Default File Path."""
-    LOGGER.info(f"get_default_file_path('{scene_type}', version='{version}', "
-                f"item='{item}', versioned={versioned})")
-    LOGGER.info(f'asset_data_directory: {asset_data_directory}')
-
     current_task_name = get_task_name()
-    LOGGER.info(f'current_task_name: {current_task_name}')
 
     facial_directory_path = None
     if scene_type == DataType.FACIAL:
@@ -94,7 +89,6 @@ def get_default_file_path(asset_data_directory, scene_type: DataType,
         from smks_core.pipe.kabaret.burrow.tasks.get import (
             get_current_burrow_task)
         current_task = get_current_burrow_task()
-        LOGGER.info(f'current_task: {current_task}')
         facial_directory_path = get_facial_file_path(current_task)
 
     file_path = get_file_path_from_settings(
@@ -105,10 +99,6 @@ def get_default_file_path(asset_data_directory, scene_type: DataType,
 
 def get_default_versioned_file_path(asset_data_directory, scene_type,
                                     version='VALID', item=None):
-    LOGGER.info(f'asset_data_directory: {asset_data_directory}')
-    LOGGER.info(f'scene_type: {scene_type}')
-    LOGGER.info(f'version: {version}')
-    LOGGER.info(f'item: {item}')
     return get_default_file_path(asset_data_directory, scene_type, version,
                                  item, versioned=True)
 
@@ -126,7 +116,6 @@ def get_item_skin_file_path_from_root(typed_data_directory, item,
         Computed path such as: 'root_path/item.ext'
     """
     item_directory = os.path.join(typed_data_directory, item)
-    LOGGER.info(f'item_directory: {item_directory}')
     return get_latest_file_path_from_directory(item_directory, ext)
 
 
@@ -150,17 +139,12 @@ def get_file_path_from_settings(asset_data_directory, item, versioned,
     if item or versioned:
         item_task_file_path = get_item_task_file_path(asset_data_directory,
                                                       scene_type, item)
-        LOGGER.info(f'Returning item_task_file_path: {item_task_file_path}')
         return item_task_file_path
 
     if current_task_name == scene_type:
-        LOGGER.info(f'current_scene_type == scene_type, returning '
-                    f'asset_data_directory: {asset_data_directory}')
         return asset_data_directory
 
     elif scene_type == DataType.SHAPES:
-        LOGGER.info(f'current_scene_type == {DataType.SHAPES}, returning '
-                    f'shapes_file_path...')
         raise NotImplementedError('PLease use '
                                   'file_paths.get_shapes_file_path() '
                                   'function instead.')
@@ -174,7 +158,6 @@ def get_file_path_from_settings(asset_data_directory, item, versioned,
                              f'got: {facial_directory_path}')
         directory_path = facial_directory_path
 
-    LOGGER.info(f'directory_path: {directory_path}')
     return directory_path
 
 
@@ -241,14 +224,10 @@ def rebuild_file_name(parts_list: List[Union[str, int]]) -> str:
 
 
 def get_version_from_name_parts_and_digit_sequence(name_parts, digit_indices):
-    LOGGER.info(f'name_parts: {name_parts}')
-    LOGGER.info(f'digit_indices: {digit_indices}')
     digit_sequences = [name_parts[i] for i in digit_indices]
     amount = len(digit_sequences)
     assert amount == 1, ('Expected only one digit sequence in the file name, '
                          f'got {amount}: {digit_sequences}.')
-    print('LOL')
-    LOGGER.info(f'digit_sequences: {digit_sequences}')
     if not digit_sequences:
         return 0
     else:
@@ -258,10 +237,8 @@ def get_version_from_name_parts_and_digit_sequence(name_parts, digit_indices):
 def increment_file_name(file_name: str, digit_only: bool=True) -> str:
     name_parts = split_digit_sequences(file_name)
     digit_indices = get_digit_indices(name_parts)
-    LOGGER.info(f'digit_indices: {digit_indices}')
     version = get_version_from_name_parts_and_digit_sequence(name_parts,
                                                              digit_indices)
-    LOGGER.info(f'version: {version}')
     incremented_version = get_incremented_version(version)
     if digit_only:
         return incremented_version
@@ -367,10 +344,8 @@ def get_latest_file_path_from_directory(directory_path: str, ext: str) -> Path:
     latest_file_name = get_latest_file_name_from_directory(directory_path, ext)
     if latest_file_name is None:
         latest_file_name = get_three_digits_number(1)
-    LOGGER.info(f'latest_file_name: {latest_file_name}')
 
     latest_file_path = Path(directory_path, f'{latest_file_name}.{ext}')
-    LOGGER.info(f'latest_file_path: {latest_file_path}')
     return latest_file_path
 
 
@@ -405,16 +380,11 @@ def get_incremented_file_path(directory_path: str, ext: str,
 
     Returns: <directory>/<file_name><file_suffix>.<ext>
     """
-    LOGGER.info(f'directory_path: {directory_path}')
     file_paths = get_files_from_directory(directory_path, ext)
-    LOGGER.info(f'file_paths: {file_paths}')
 
     file_names = get_file_names_from_file_paths(file_paths)
-    LOGGER.info(f'file_names: {file_names}')
     sorted_file_names = get_sorted_file_names(file_names)
-    LOGGER.info(f'sorted_file_names: {sorted_file_names}')
     sorted_digit_versions = get_sorted_digit_versions(sorted_file_names)
-    LOGGER.info(f'sorted_digit_versions: {sorted_digit_versions}')
     # new_version = get_three_digits_number(sorted_digit_versions[-1] + 1)
 
     # increment_file_name()
@@ -424,13 +394,11 @@ def get_incremented_file_path(directory_path: str, ext: str,
         last_version = sorted_digit_versions[-1]
 
     incremented_version = get_incremented_version(last_version)
-    LOGGER.info(f'incremented_version: {incremented_version}')
     if file_suffix:
         # add optional file suffix between digit and extension
         incremented_version = f'{incremented_version}_{file_suffix}'
     incremented_file_path = os.path.join(directory_path,
                                          f'{incremented_version}.{ext}')
-    LOGGER.info(f'incremented_file_path: {incremented_file_path}')
 
     return Path(incremented_file_path)
 
