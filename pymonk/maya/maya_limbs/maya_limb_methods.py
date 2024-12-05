@@ -145,8 +145,8 @@ class MayaLimbMethods(MayaLimbManagers):
         """
         parent = self.parent
         offset = self.settings.offset
-        parent_len = parent.attribute.length if parent else 0
-        parent_direction = parent.attribute.direction if parent else [0, 0, 0]
+        parent_len = parent.length if parent else 0
+        parent_direction = parent.direction if parent else [0, 0, 0]
         # get new child_pymel_limb position
         return [o + parent_len * pd for o, pd in zip(offset, parent_direction)]
 

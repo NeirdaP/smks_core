@@ -55,7 +55,7 @@ class MayaLimb(MayaLimbSubParts):
         return plug_attr
 
     def __init__(self, maya_limb_model: MayaLimbModel):
-        check_type(maya_limb_model, MayaLimbModel, 'maya_limb_model')
+        # check_type(maya_limb_model, MayaLimbModel, 'maya_limb_model')
         super().__init__(maya_limb_model)
 
     def __repr__(self):
