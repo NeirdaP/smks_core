@@ -100,7 +100,7 @@ class MayaLimbAttributeValueManager(MayaLimbAttributeManager):
                 attr.set(lock=False)
                 attr.set(value, lock=True)
 
-    def set_model_position(self, position=None):
+    def set_model_position(self, position: Tuple[float, float, float]=None):
         default_position = self.limb.get_default_local_position()
         local_position = position if position else default_position
         self.limb.model.t.set(*local_position)

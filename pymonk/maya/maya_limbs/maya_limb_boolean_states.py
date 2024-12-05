@@ -1,5 +1,6 @@
 from collections import OrderedDict
 
+from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 from smks_core.pymonk.maya.maya_limbs.maya_limb_attribute_values import (
     MayaLimbAttributeValues)
@@ -46,3 +47,12 @@ class MayaLimbBooleanStates(MayaLimbAttributeValues):
 
     def matches_namespace(self, namespace) -> bool:
         return namespace is None or self.namespace == namespace
+
+    @property
+    def is_root(self) -> bool:
+        return all([self.parent is None,
+                    self.build_type == PymonkEnum.ROOT])
+
+    @property
+    def is_sided(self) -> bool:
+        return self.side_index in (1, 2)

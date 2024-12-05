@@ -1,5 +1,6 @@
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.python.dicts import count_key_occurrences
+from smks_core.python.object_types import check_type
 
 
 class AssetStructure(object):
@@ -14,7 +15,9 @@ class AssetStructure(object):
 
 	@property
 	def depth(self) -> int:
-		return count_key_occurrences(self.dict, PymonkEnum.CHILDREN_KEY)
+		depth = count_key_occurrences(self.dict, PymonkEnum.CHILDREN_KEY)
+		check_type(depth, int, 'depth')  # TODO - Remove later
+		return depth
 
 	@property
 	def root_dict(self) -> dict:

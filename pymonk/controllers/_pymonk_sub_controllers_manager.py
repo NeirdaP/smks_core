@@ -166,7 +166,7 @@ class _PymonkSubControllersManager(object):
 
     @property
     def root_limb_model(self) -> MayaLimbModel:
-        return self.asset.model
+        return self.asset.root.model
 
     @property
     def report(self):

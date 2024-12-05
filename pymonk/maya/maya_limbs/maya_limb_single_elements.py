@@ -21,7 +21,7 @@ from smks_core.python.object_types import check_type
 
 class MayaLimbSingleElements(MayaLimbBooleanStates):
     @property
-    def model(self):
+    def model(self) -> MayaLimbModel:
         return self._model
 
     @model.setter

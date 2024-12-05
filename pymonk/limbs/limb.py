@@ -1,4 +1,6 @@
-from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
+from typing import Optional, List
+
+from smks_core.pymonk.limb_model import LimbModel
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
 from smks_core.pymonk.limbs.settings.tools import get_limb_settings
 
@@ -40,8 +42,28 @@ class Limb(object):
         return f'{self.__class__.__name__}({self.model})'
 
     @property
-    def model(self):
-        return self._model
+    def model(self) -> LimbModel:
+        raise NotImplementedError()
+
+    @property
+    def parent(self) -> Optional['Limb']:
+        raise NotImplementedError()
+
+    @property
+    def children(self) -> Optional[List['Limb']]:
+        raise NotImplementedError()
+
+    @property
+    def build_type(self) -> str:
+        raise NotImplementedError()
+
+    @property
+    def limb_label(self) -> str:
+        raise NotImplementedError()
+
+    @property
+    def namespace(self) -> str:
+        raise NotImplementedError()
 
     @property
     def asset_name(self) -> str:
@@ -52,57 +74,55 @@ class Limb(object):
         raise NotImplementedError()
 
     @property
-    def attribute(self):
-        return self._attribute
-
-    @property
-    def hierarchy(self):
-        return self._hierarchy
-
-    @property
-    def parent(self):
-        return self.hierarchy.parent
-
-    @property
-    def progress(self):
-        raise NotImplementedError()
-
-    @property
-    def guide(self):
-        raise NotImplementedError()
-
-    @property
-    def mod(self):
-        raise NotImplementedError()
-
-    @property
-    def rig(self):
-        raise NotImplementedError()
-
-    @property
-    def post_rig(self):
-        raise NotImplementedError()
-
-    @property
-    def namespace(self):
-        raise NotImplementedError()
-
-    @property
     def is_root(self) -> bool:
-        return all([self.parent is None,
-                    self.build_type == PymonkEnum.ROOT])
+        raise NotImplementedError()
 
     @property
-    def is_sided(self):
-        return self.side_index in (1, 2)
+    def is_sided(self) -> bool:
+        raise NotImplementedError()
 
     @property
-    def settings(self):
+    def attribute(self) -> object:
+        raise NotImplementedError()
+
+    @property
+    def hierarchy(self) -> object:
+        raise NotImplementedError()
+
+    @property
+    def progress(self) -> object:
+        raise NotImplementedError()
+
+    @property
+    def guide(self) -> object:
+        raise NotImplementedError()
+
+    @property
+    def mod(self) -> object:
+        raise NotImplementedError()
+
+    @property
+    def rig(self) -> object:
+        raise NotImplementedError()
+
+    @property
+    def post_rig(self) -> object:
+        raise NotImplementedError()
+
+    @property
+    def settings(self) -> LimbSettings:
         if not self._limb_settings:
             self._limb_settings = get_limb_settings(self.build_type,
                                                     self.limb_label)
             self.update_from_current_settings(self._limb_settings)
         return self._limb_settings
+
+    @settings.setter
+    def settings(self, limb_settings):
+        if not isinstance(limb_settings, LimbSettings):
+            raise TypeError(f'Expected settings of type LimbSettings, got: '
+                            f'{limb_settings} of type {type(limb_settings)}.')
+        self._limb_settings = limb_settings
 
     def update_from_current_settings(self, limb_settings: LimbSettings):
         """
@@ -111,13 +131,6 @@ class Limb(object):
             limb_settings:
         """
         raise NotImplementedError()
-
-    @settings.setter
-    def settings(self, limb_settings):
-        if not isinstance(limb_settings, LimbSettings):
-            raise TypeError(f'Expected settings of type LimbSettings, got: '
-                            f'{limb_settings} of type {type(limb_settings)}.')
-        self._limb_settings = limb_settings
 
     def set_level_of_detail(self, level, recursive):
         raise NotImplementedError()

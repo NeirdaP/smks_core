@@ -81,10 +81,12 @@ class MayaLimbModelManager(object):
     def __init__(self):
         super().__init__()
 
-    def get_limb_model_from_limb_settings(
-            self, limb_settings: LimbSettings=None, build_type: str=None,
+    def _get_limb_model_from_limb_settings(
+            self,
+            limb_settings: LimbSettings=None,
+            build_type: str=None,
             asset_name: str=None,
-            naming_convention_name: str=DEFAULT_NAMING_CONVENTION_NAME):
+            naming_convention_name: str=None) -> MayaLimbModel:
         """
         Create new MayaLimbModel instance from LimbSettings or limb_type.
         Args:
@@ -109,32 +111,29 @@ class MayaLimbModelManager(object):
         else:
             raise ValueError('Expected either limb_settings or limb_type, '
                              f'got: {limb_settings, build_type}.')
-
         if naming_convention_name:
-            check_type(naming_convention_name, str, 'naming_convention_name')
-        limb_settings.naming_convention_name = naming_convention_name
+            limb_settings.naming_convention_name = naming_convention_name
         model = self.create_limb_model(limb_settings)
-        check_type(model, MayaLimbModel, 'model')
+
         return model
 
-    def get_limb_model(self, model: MayaLimbModel=None,
-                 limb_type: str=None,
-                 limb_settings: LimbSettings=None,
-                 parent=None,
-                 position=None,
-                 naming_convention_name: str=DEFAULT_NAMING_CONVENTION_NAME):
-        if model:
-            if isinstance(model, str):
-                model = get_maya_limb_model_from_name(name=model)
-            check_type(model, MayaLimbModel, 'model')
+    def get_limb_model(self,
+                       limb_model: MayaLimbModel=None,
+                       build_type: str=None,
+                       limb_settings: LimbSettings=None,
+                       asset_name=None,
+                       naming_convention_name: str=None) -> MayaLimbModel:
+        if limb_model:
+            if isinstance(limb_model, str):
+                limb_model = get_maya_limb_model_from_name(name=limb_model)
+            check_type(limb_model, MayaLimbModel, 'model')
         else:
-            self.get_limb_model_from_limb_settings(
-                    limb_settings=limb_settings, limb_type=limb_type,
+            limb_model = self._get_limb_model_from_limb_settings(
+                    limb_settings=limb_settings,
+                    build_type=build_type,
+                    asset_name=asset_name,
                     naming_convention_name=naming_convention_name)
-        if parent:
-            self.set_parent(parent)
-            self.limb.attribute.set_model_position(position=position)
-        return model
+        return limb_model
 
     @classmethod
     def get_limb_models_of_build_type(
@@ -378,7 +377,9 @@ class MayaLimbModelManager(object):
             )
 
         # Get a new limb_models
-        return self._get_limb_model(limb_label, limb_settings=ls)
+        limb_model = self._get_limb_model(limb_label, limb_settings=ls)
+        check_type(limb_model, MayaLimbModel, 'model')
+        return limb_model
 
     def symmetries(self, mirror_limb, mirror_vector=(-1, 1, 1)):
         """

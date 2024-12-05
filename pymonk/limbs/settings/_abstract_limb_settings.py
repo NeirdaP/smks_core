@@ -8,6 +8,7 @@ from smks_core.pymonk.limbs.settings.limb_exceptions import (
     ColorError, LimbTypeError)
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
+from smks_core.python.object_types import check_type
 
 
 class _AbstractLimbSettings(object):
@@ -64,7 +65,7 @@ class _AbstractLimbSettings(object):
 
         self.sections = 5
 
-        self.naming_convention_name = DEFAULT_NAMING_CONVENTION_NAME
+        self._naming_convention_name = DEFAULT_NAMING_CONVENTION_NAME
 
         # Maya scene coordinates
         self.length = 10
@@ -95,6 +96,15 @@ class _AbstractLimbSettings(object):
         assert isinstance(value, int), ('Expected a value of type int, '
                                         f'got: {value} of type {type(value)}.')
         self._global_index = value
+
+    @property
+    def naming_convention_name(self) -> str:
+        return self._naming_convention_name
+
+    @naming_convention_name.setter
+    def naming_convention_name(self, name: str):
+        check_type(name, str, 'naming_convention_name')
+        self._naming_convention_name = name
 
     def set_side(self, new_side):
         side = new_side.lower()

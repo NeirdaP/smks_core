@@ -172,7 +172,7 @@ class Asset(object):
                                               parent=mirror_parent.model,
                                               mirror_vector=mirror_vector)
         # child_limb_settings = self.get_limb_settings(original_limb.type)
-        child_limb_settings = original_limb.elements.settings
+        child_limb_settings = original_limb.settings
         LOGGER.info(f'child_limb_settings.segments 1:'
                     f' {child_limb_settings.segments}')
         original_limb.update_from_current_settings(child_limb_settings)
@@ -370,7 +370,7 @@ class Asset(object):
             ExistingAssetStructureError: if limb has children.
         """
         root_dict = asset_structure.root_dict
-        self.structure.add_recursive_children_limbs(root_dict, self.root)
+        self.structure.add_recursive_children_limbs(self.root, root_dict)
 
     def add_handler(self, handler: object):
         self.root.progress.add_handler(handler)

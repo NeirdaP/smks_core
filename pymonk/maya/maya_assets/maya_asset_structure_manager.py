@@ -1,13 +1,14 @@
 from collections import OrderedDict
-from typing import Dict, Optional
+from typing import Dict, Optional, Tuple
 
 from smks_core.logging import LOGGER
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import ExistingAssetStructureError
 from smks_core.pymonk.limbs.limb import Limb
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_manager import MayaLimbModelManager
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
 from smks_core.pymonk.limbs.settings.tools import get_limb_settings
+from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
+from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import get_maya_limb
 from smks_core.python.object_types import check_type
 
 
@@ -17,7 +18,6 @@ class MayaAssetStructureManager(object):
     def __init__(self, root: Limb):
         super().__init__()
         self._root = root
-        self._LIMB_TYPE = MayaLimbModelManager
 
     @property
     def root(self):
@@ -61,14 +61,14 @@ class MayaAssetStructureManager(object):
             return 0
 
     def add_child_limb(self,
-                       parent_limb: MayaLimbModelManager,
+                       parent: MayaLimb,
                        limb_settings: LimbSettings=None,
-                       position=None) -> MayaLimbModelManager:
+                       position: Tuple[float, float,float]=None) -> MayaLimb:
         """
         Store the next available global index value inside given
         limb_settings and add a new child limb to the given parent
         Args:
-            parent_limb: MayaLimb
+            parent: MayaLimb
             limb_settings:
             position: 
 
@@ -77,10 +77,21 @@ class MayaAssetStructureManager(object):
         """
         print(limb_settings.global_index)
         limb_settings.global_index = self.get_next_global_index()
-        new_limb = self._LIMB_TYPE(limb_settings=limb_settings,
-                                   parent=parent_limb, position=position)
-        self.run_progress_handlers()
-        return new_limb
+        # new_limb = self._LIMB_TYPE(limb_settings=limb_settings,
+        #                            parent=parent_limb, position=position)
+
+        # limb_model = self.get_new_or_existing_limb_model(limb_model_name)
+        # LOGGER.info(f'limb_model: {limb_model}')
+        limb = get_maya_limb(limb_model=None,
+                             build_type=None,
+                             limb_label=None,
+                             asset_name=None,
+                             limb_settings=limb_settings,
+                             parent=parent,
+                             position=position,
+                             naming_convention_name=None)
+        limb.progress.run_progress_handlers()
+        return limb
 
     @staticmethod
     def get_limb_settings(build_type: str,
@@ -99,8 +110,7 @@ class MayaAssetStructureManager(object):
         LOGGER.info(f'limb_settings: {limb_settings}')
         return limb_settings
 
-    def add_recursive_children_limbs(self, hierarchy_dict: Dict,
-                                     limb: Limb):
+    def add_recursive_children_limbs(self, limb: Limb, hierarchy_dict: Dict):
         """
         Recursively add children based on given children_structure_dict of
         child_limb_types.
@@ -147,4 +157,4 @@ class MayaAssetStructureManager(object):
 
                 child = self.add_child_limb(limb, child_limb_settings)
                 # method recursively runs itself
-                self.add_recursive_children_limbs(child_limb_dict, child)
+                self.add_recursive_children_limbs(child, child_limb_dict)
