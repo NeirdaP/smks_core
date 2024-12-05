@@ -60,12 +60,6 @@ def filter_limbs(limbs: List[Limb],
     Returns:
         A list of MayaLimb instances with the given limb_type
     """
-    LOGGER.info('Filtering limbs...')
-    LOGGER.info(f'limb_label: {limb_label}')
-    LOGGER.info(f'build_type: {build_type}')
-    LOGGER.info(f'side: {side}')
-    LOGGER.info(f'increment: {increment}')
-    LOGGER.info(f'namespace: {namespace}')
     limbs_of_type = []
     for limb in limbs:
         if all([limb.matches_label(limb_label),
@@ -89,32 +83,29 @@ def get_mirror_limb(limb: Limb, ignore_increment: bool=False) -> Limb:
         NoMirrorLimbError: if no mirror LimbModel could be found.
         IndexError: if more than 1 mirror LimbModel has been found.
     """
-    LOGGER.info(f'Getting mirror_limb from: {limb}...')
-    kwargs = {'limb_label': limb.attribute.limb_label,
-              'build_type': limb.attribute.build_type,
-              'side': get_mirror_side_name(limb.attribute.side),
-              'increment': None if ignore_increment else
-              limb.attribute.increment,
+    kwargs = {'limb_label': limb.limb_label,
+              'build_type': limb.build_type,
+              'side': get_mirror_side_name(limb.side),
+              'increment': None if ignore_increment else limb.increment,
               'namespace': limb.namespace}
     print_dict(kwargs, 'kwargs')
     mirror_limbs = filter_limbs(**kwargs)
-    LOGGER.info(f'mirror_limbs: {mirror_limbs}')
     if not mirror_limbs:
         raise NoMirrorLimbError(f'Could not find any mirror limb from {limb}.')
     if len(mirror_limbs) > 1:
         raise IndexError(f'Expected only 1 mirror limb, got '
                          f'{len(mirror_limbs)}')
     mirror_child = mirror_limbs[0]
-    LOGGER.info(f'mirror_child: {mirror_child}...')
     return mirror_child
 
 
-def get_mirror_parent(limb: Limb):
+def get_mirror_parent(limb: Limb) -> Limb:
     """
-    Get a mirror PymelLimb with similar attribute settings but opposite
-    side.
-    :return: mirror PymelLimb with a different side
-    :rtype: PymelLimb
+    Args:
+        limb:
+
+    Returns:
+        Mirror PymelLimb with similar attribute settings but opposite side.
     """
     if limb.is_sided:
         try:

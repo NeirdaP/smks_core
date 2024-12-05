@@ -4,11 +4,11 @@ from smks_core.logging import LOGGER, Indent
 from smks_core.maya.rigging.actor_config import ActorizeModes
 
 from smks_core.maya.rigging.attributes import add_scale_attributes
-from smks_core.maya.rigging.connections import get_xform_incoming_connection_nodes
+from smks_core.maya.rigging.connections import (
+    get_xform_incoming_connection_nodes)
 from smks_core.pymonk.maya.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry as Ae)
+from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
                                          ActorizeModeError, )
 from smks_core.maya.nodes.tools import add_model_attribute
@@ -18,16 +18,16 @@ class RootRigBuilder(_BaseRigBuilder):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self._DELETE_ATTRIBUTES.add(Ae.GLOBAL_GROUPS)
-        self.name_args['core_name'] = ''
-        self.naming_args['core_name'] = ''
+        self.limb.deletable_attributes.add(AttributeRegistry.GLOBAL_GROUPS)
+        self.limb.naming.name_args['core_name'] = ''
+        self.limb.naming.naming_args['core_name'] = ''
 
     def _create_anims(self):
         """
         Create anim controllers for every guide_joint the limbs has
         """
         parent = self._get_first_anim_parent()
-        for i, guide_jnt in enumerate(self.guide_joints):
+        for i, guide_jnt in enumerate(self.limb.guide_joints):
             kwargs = {'matrix': pm.xform(guide_jnt, q=True, ws=True,
                                          matrix=True)}
             null = self._create_null(self.controller_names[i], parent=parent,
@@ -41,21 +41,21 @@ class RootRigBuilder(_BaseRigBuilder):
             parent = controller
 
     def _connect_global_msh_grp_visibility(self):
-        position_anim = self.fk_anims[0]
-        geometry_visibility_attr = add_model_attribute(f'{position_anim}',
-                                                       Ae.GEOMETRY_VISIBILITY)
-        geometry_visibility_attr.connect(self.global_msh_grp.v)
+        position_anim = self.limb.fk_anims[0]
+        geometry_visibility_attr = add_model_attribute(
+                f'{position_anim}', AttributeRegistry.GEOMETRY_VISIBILITY)
+        geometry_visibility_attr.connect(self.limb.root.msh_grp.v)
 
     def _create_global_scale_null(self):
         self.global_scale_null = self._create_group(
-            'global_scale', parent=self.global_system_grp)
-        pm.scaleConstraint(self.anims[0], self.global_scale_null)
+            'global_scale', parent=self.limb.root.system_grp)
+        pm.scaleConstraint(self.limb.anims[0], self.global_scale_null)
 
     def _pre_build(self):
         LOGGER.info(f'Rigging {self}...')
 
     def _post_build(self):
-        for child in self.children:
+        for child in self.limb.children:
             if child.skin_joints:
                 child.set_parent(self)
 
@@ -63,7 +63,7 @@ class RootRigBuilder(_BaseRigBuilder):
         print('')
 
     def _create_or_update_limb_anim_set(self,
-                                        anim_type_attributes=(Ae.FK_ANIMS,)):
+                                        anim_type_attributes=(AttributeRegistry.FK_ANIMS,)):
         ind = Indent(0)
         LOGGER.debug(f'{ind.nt()}Creating root controllers selection set...')
         controller_sets = []
@@ -74,13 +74,16 @@ class RootRigBuilder(_BaseRigBuilder):
             except MissingLimbModelAttributeError as e:
                 LOGGER.debug(str(e))
 
-        all_anim_set = pm.sets(controller_sets, n=Ae.ALL_ANIM_SET)
-        self.connect_multi_element(all_anim_set, Ae.SYSTEM_NODES)
+        all_anim_set = pm.sets(controller_sets,
+                               n=AttributeRegistry.ALL_ANIM_SET)
+        # self.connect_multi_element(all_anim_set, AttributeRegistry.SYSTEM_NODES)
+        self.limb.elements.connect.multi(all_anim_set,
+                                         AttributeRegistry.SYSTEM_NODES)
         self.all_anim_set = all_anim_set
 
     def _add_last_root_anim_to_gpu_controller_set(self):
         selection = pm.ls(sl=True)
-        pm.select(self.last_root_controller, r=True)
+        pm.select(self.limb.last_root_controller, r=True)
         try:
             from smks_core.pipe.kabaret.burrow.tasks.rig import (
                 add_selected_to_gpu_controller_set)
@@ -96,11 +99,11 @@ class RootRigBuilder(_BaseRigBuilder):
 
         if mode is ActorizeModes.MATRIX:
             LOGGER.info('Actorizing msh grp with matrix connections...')
-            self._matrix_constraint(self.last_root_controller,
-                                    [self.global_msh_grp,], mo=True)
+            self._matrix_constraint(self.limb.last_root_controller,
+                                    [self.limb.root.msh_grp,], mo=True)
         elif mode is ActorizeModes.CONSTRAINTS:
             LOGGER.info('Actorizing msh grp with constraints...')
-            args = (self.last_root_controller, self.global_msh_grp)
+            args = (self.limb.last_root_controller, self.limb.root.msh_grp)
             pm.parentConstraint(*args, maintainOffset=True)
             pm.scaleConstraint(*args, maintainOffset=True)
 
@@ -111,14 +114,15 @@ class RootRigBuilder(_BaseRigBuilder):
         offset (especially when the fly is not at the identity).
         """
         try:
-            msh_grp = self.global_msh_grp
-            rig_root_grp = self.global_rig_root_grp
+            msh_grp = self.limb.root.msh_grp
+            rig_root_grp = self.limb.root.rig_root_grp
         except MissingLimbModelAttributeError as e:
             LOGGER.info(str(e))
             return
         # self._parent_transforms(msh_grp, rig_root_grp, unlock=True)
 
-        incoming_connection_nodes = get_xform_incoming_connection_nodes(msh_grp)
+        incoming_connection_nodes = get_xform_incoming_connection_nodes(
+                msh_grp)
         pm.delete(incoming_connection_nodes)
 
 
@@ -128,7 +132,7 @@ class RootRigBuilder(_BaseRigBuilder):
         # self._create_skin_joints()
         self._create_anims()
         self._connect_global_msh_grp_visibility()
-        add_scale_attributes(self.anims[0])
+        add_scale_attributes(self.limb.anims[0])
         self._create_global_scale_null()
         self._set_anim_display_mode()
         self._create_or_update_limb_anim_set()

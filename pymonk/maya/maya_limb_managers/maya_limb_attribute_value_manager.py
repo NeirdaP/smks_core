@@ -33,6 +33,23 @@ class MayaLimbAttributeValueManager(MayaLimbAttributeManager):
         self.limb.model.otherType.set(lock=False)
         self.limb.model.otherType.set(limb_type, lock=lock)
 
+    @staticmethod
+    def filter_fake_list_value(value) -> Tuple:
+        """
+        cmds.getAttr sometimes returns a list containing a single tuple.
+        Make sure that the value returned is the tuple and not a list with a
+        tuple in it.
+        Args:
+            value:
+
+        Returns:
+
+        """
+        if isinstance(value, list) and len(value) == 1:
+            if isinstance(value[0], tuple):
+                return value[0]
+        return value
+
     def get_value(self, attribute_model):
         """
 
@@ -44,16 +61,8 @@ class MayaLimbAttributeValueManager(MayaLimbAttributeManager):
         """
         try:
             node_attribute_name = f'{self.limb.model}.{attribute_model}'
-            LOGGER.info(f'Getting value from attribute: {node_attribute_name}')
             value = cmds.getAttr(node_attribute_name)
-            # filter 1 item lists
-            if isinstance(value, list) and len(value) == 1:
-                if isinstance(value[0], tuple):
-                    output = value[0]
-                    LOGGER.info(f'Returning output: {output}')
-                    return value[0]
-            LOGGER.info(f'Returning value: {value}')
-            return value
+            return self.filter_fake_list_value(value)
         except ValueError as e:
             raise MissingLimbModelAttributeError(str(e))
 

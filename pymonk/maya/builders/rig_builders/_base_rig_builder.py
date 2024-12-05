@@ -79,11 +79,16 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         else:
             return f'{name_suffix}{i}'
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._DELETE_ATTRIBUTES.update({AttributeRegistry.BLEND_SKIN_JOINTS,
-                                        AttributeRegistry.IK_JOINTS,
-                                        AttributeRegistry.IK_ANIMS})
+    def __init__(self, limb):
+        super().__init__(limb)
+        # self._DELETE_ATTRIBUTES.update({AttributeRegistry.BLEND_SKIN_JOINTS,
+        #                                 AttributeRegistry.IK_JOINTS,
+        #                                 AttributeRegistry.IK_ANIMS})
+        self.limb.deletable_attributes.update({
+            AttributeRegistry.BLEND_SKIN_JOINTS,
+            AttributeRegistry.IK_JOINTS,
+            AttributeRegistry.IK_ANIMS})
+
         self._fk_attr = None
         self._switch_anim = None
 

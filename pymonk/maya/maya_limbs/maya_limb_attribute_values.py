@@ -2,7 +2,6 @@ from typing import Optional, List, Tuple, cast
 
 import pymel.core as pm
 from maya import cmds
-from pymel.core.nodetypes import Joint
 
 from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.enums import SupaSides
@@ -66,14 +65,10 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
 
     @property
     def build_type(self) -> str:
-        LOGGER.info('Getting build_type...')
-        LOGGER.info(f'build_type_attr: '
-                    f'{self.attribute.get(AttributeRegistry.BUILD_TYPE)}')
         return self.attribute.get_value(AttributeRegistry.BUILD_TYPE)
 
     @build_type.setter
     def build_type(self, new_build_type: str):
-        LOGGER.info(f'Setting {self}\'s new_build_type: {new_build_type} ...')
         if not isinstance(new_build_type, str):
             raise ValueError('Expected a new_build_type of type str, got: '
                              f'{new_build_type} of type: '
@@ -338,3 +333,11 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
     @property
     def base_position(self):
         return cmds.xform(f'{self.model}', q=True, ws=True, t=True)
+
+    @property
+    def sections(self):
+        return self.attribute.get_value(AttributeRegistry.SECTIONS)
+
+    @property
+    def add_mid_anims(self):
+        return self.attribute.get_value(AttributeRegistry.ADD_MID_ANIMS)

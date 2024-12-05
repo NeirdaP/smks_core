@@ -30,7 +30,7 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.base_name = self.unique_label
+        self.base_name = self.limb.unique_label
         self._controls = None
 
         # should the stretch ratio be active (1.0) or not (0.0) by default

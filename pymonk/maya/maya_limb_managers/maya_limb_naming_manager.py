@@ -7,6 +7,7 @@ class MayaLimbNamingManager(BaseLimbExtension):
     def __init__(self, limb):
         super().__init__(limb)
         self._name_args = None
+        self._naming_args = None
 
     @property
     def name_args(self) -> Dict[str, str]:
@@ -15,6 +16,14 @@ class MayaLimbNamingManager(BaseLimbExtension):
     @name_args.setter
     def name_args(self, name_args_dict: dict):
         self._name_args = name_args_dict
+
+    @property
+    def naming_args(self) -> Dict[str, str]:
+        return self._naming_args
+
+    @naming_args.setter
+    def naming_args(self, naming_args_dict: dict):
+        self._naming_args = naming_args_dict
 
     def get_name(self, item_type, extra_part='') -> str:
         """

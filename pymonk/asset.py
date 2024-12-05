@@ -1,6 +1,7 @@
 from typing import Tuple
 
 from smks_core.logging import LOGGER, SPACE
+from smks_core.maya.decorators import undoable
 
 from smks_core.maya.rigging.actor_config import ActorizeModes
 from smks_core.pymonk.asset_structures.asset_structure import (
@@ -360,6 +361,7 @@ class Asset(object):
     def set_asset_level_of_detail(self, level):
         self.root.set_level_of_detail(level, recursive=True)
 
+    @undoable
     def apply_preset(self, asset_structure: AssetStructure):
         """
         Apply an asset preset on self.root_limb_model

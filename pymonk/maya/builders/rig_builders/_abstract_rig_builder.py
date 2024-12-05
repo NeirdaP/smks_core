@@ -9,13 +9,14 @@ from smks_core.pymonk.maya.builders.abstract_builder import AbstractBuilder
 from smks_core.pymonk.maya.attribute_registry import (AttributeRegistry as Ae)
 from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
                                          NoLimbAnimSetError)
-from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import item_root_limb_property, item_limb_property
+from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import (
+    item_root_limb_property, item_limb_property)
 from smks_core.maya.nodes.enums import MayaNodeType
 
 
 class _AbstractRigBuilder(AbstractBuilder):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, limb):
+        super().__init__(limb)
         self._DELETE_ATTRIBUTES = {Ae.SKIN_JOINTS,
                                    Ae.FK_JOINTS,
                                    Ae.FK_ANIMS,

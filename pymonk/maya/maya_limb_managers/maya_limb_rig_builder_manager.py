@@ -27,18 +27,21 @@ class MayaLimbRigBuilderManager(BaseLimbBuilderManager):
     def rig_builders(self) -> List[RigBuilder]:
         return self.get_builders(self.limb, self.rig_builder_names)
 
-    def build_rig(self, recursive=False):
+    def build(self, recursive=False):
         LOGGER.info(f'Building {self} rig...')
-        for rig_builder in self.rig_builders:
-            LOGGER.info(f'    rig_builder {rig_builder}...')
-            rig_builder.build()
+
+        # for rig_builder in self.rig_builders:
+        #     LOGGER.info(f'    rig_builder {rig_builder}...')
+        [rig_builder.build() for rig_builder in self.rig_builders]
+
         self.limb.progress.run_progress_handlers()
+
         if recursive:
             for child in self.limb.children:
-                child.add_handlers(self.limb.progress.handlers)
-                child.build_rig(recursive=recursive)
+                child.progress.add_handlers(self.limb.progress.handlers)
+                child.rig.build(recursive=recursive)
 
-    def delete_rig(self, recursive: bool=False):
+    def delete(self, recursive: bool=False):
         """
         Delete the rig nodes of the limb.
         Args:
@@ -49,11 +52,13 @@ class MayaLimbRigBuilderManager(BaseLimbBuilderManager):
         """
         if recursive:
             for child in self.limb.children:
-                child.add_handlers(self.limb.progress.handlers)
-                child.delete_rig(recursive=recursive)
+                child.progress.add_handlers(self.limb.progress.handlers)
+                child.rig.delete(recursive=recursive)
+
         LOGGER.info(f'Deleting: {self} rig...')
         for builder in self.rig_builders:
             builder.delete()
+
         self.limb.progress.run_progress_handlers()
 
     @unlock_model

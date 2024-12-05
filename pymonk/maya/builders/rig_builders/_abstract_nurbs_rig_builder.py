@@ -5,8 +5,8 @@ from pymel.core import Attribute
 
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.nodes.dag.nurbs import create_width_curves
-from smks_core.maya.nodes.deformers.skin_clusters.get.pymel import \
-    get_skin_cluster
+from smks_core.maya.nodes.deformers.skin_clusters.get.pymel import (
+    get_skin_cluster)
 from smks_core.maya.rigging.display import AnimTypes, MAYA_RGB_COLORS
 
 from smks_core.maya.nodes.enums import MayaNodeType
@@ -20,9 +20,8 @@ from smks_core.maya.rigging.script_curve import get_curve_dict_from_transforms
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import item_limb_property
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry as Ae)
+
+from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 from smks_core.pymonk.maya.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
 from smks_core.pymonk.maya.builders.rig_builders.skin_proxy_builder import (
@@ -67,26 +66,27 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
     @classmethod
     def _get_bend_null_pymonk_type(cls, i, ref_items_length):
-        return (Ae.BEND_EXTREME_ANIM_NULLS
+        return (AttributeRegistry.BEND_EXTREME_ANIM_NULLS
                 if cls._is_extreme(i, ref_items_length)
-                else Ae.BEND_ANIM_NULLS)
+                else AttributeRegistry.BEND_ANIM_NULLS)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self._DELETE_ATTRIBUTES.update({Ae.BEND_SYSTEM_GROUPS,
-                                        Ae.LEADER_SKIN_JOINTS,
-                                        Ae.FOLLOWER_SKIN_JOINTS,
-                                        Ae.LEADER_ANIM_NULLS,  # obsolete
-                                        Ae.LEADER_ANIMS,  # obsolete
-                                        Ae.BEND_ANIM_NULLS,
-                                        Ae.BEND_EXTREME_ANIM_NULLS,
-                                        Ae.BEND_ANIMS,
-                                        Ae.BEND_EXTREME_ANIMS,
-                                        Ae.MICRO_ANIMS,
-                                        Ae.MICRO_ANIM_NULLS,
-                                        Ae.BEND_ANIMS_DISPLAY,
-                                        Ae.MICRO_ANIMS_DISPLAY})
-
+        # self._DELETE_ATTRIBUTES.update()
+        self.limb.deletable_attributes.update({
+            AttributeRegistry.BEND_SYSTEM_GROUPS,
+            AttributeRegistry.LEADER_SKIN_JOINTS,
+            AttributeRegistry.FOLLOWER_SKIN_JOINTS,
+            AttributeRegistry.LEADER_ANIM_NULLS,  # obsolete
+            AttributeRegistry.LEADER_ANIMS,  # obsolete
+            AttributeRegistry.BEND_ANIM_NULLS,
+            AttributeRegistry.BEND_EXTREME_ANIM_NULLS,
+            AttributeRegistry.BEND_ANIMS,
+            AttributeRegistry.BEND_EXTREME_ANIMS,
+            AttributeRegistry.MICRO_ANIMS,
+            AttributeRegistry.MICRO_ANIM_NULLS,
+            AttributeRegistry.BEND_ANIMS_DISPLAY,
+            AttributeRegistry.MICRO_ANIMS_DISPLAY})
         unique_label = self.limb.unique_label
 
         self.base_name = unique_label
@@ -118,15 +118,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         self.optional_mass_comp_node = None
 
     # Properties for items to be created
-    anim_grp = item_limb_property(Ae.ANIM_GRP, None)
-
-    @property
-    def sections(self):
-        return self.limb.attribute.get_value(Ae.SECTIONS)
-
-    @property
-    def add_mid_anims(self):
-        return self.limb.attribute.get_value(Ae.ADD_MID_ANIMS)
+    # anim_grp = item_limb_property(AttributeRegistry.ANIM_GRP, None)
 
     @property
     def skin_proxy_builder(self):
@@ -134,11 +126,11 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
     @property
     def leader_skin_joints(self):
-        return self.limb.elements.get_multi(Ae.LEADER_SKIN_JOINTS)
+        return self.limb.elements.get_multi(AttributeRegistry.LEADER_SKIN_JOINTS)
 
     @property
     def follower_skin_joints(self):
-        return self.limb.elements.get_multi(Ae.FOLLOWER_SKIN_JOINTS)
+        return self.limb.elements.get_multi(AttributeRegistry.FOLLOWER_SKIN_JOINTS)
 
     @property
     def mid_skin_joint(self):
@@ -160,11 +152,11 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
     @property
     def bend_anims_display_attr(self):
-        return self.limb.attribute.get(Ae.BEND_ANIMS_DISPLAY)
+        return self.limb.attribute.get(AttributeRegistry.BEND_ANIMS_DISPLAY)
 
     @property
     def micro_anims_display_attr(self):
-        return self.limb.attribute.get(Ae.MICRO_ANIMS_DISPLAY)
+        return self.limb.attribute.get(AttributeRegistry.MICRO_ANIMS_DISPLAY)
 
     @property
     def bend_color(self):
@@ -193,7 +185,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
     def _create_system_grp(self):
         self.system_grp = self._create_group('system',
-                                             parent=self.global_system_grp)
+                                             parent=self.limb.root.system_grp)
         if not self.system_grp:
             raise RuntimeError('No system_grp were created.')
 
@@ -206,7 +198,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
             self._create_system_grp()
         self.bend_system_grp = self._create_group(
             'bend_system', parent=self.system_grp,
-            pymonk_type=Ae.BEND_SYSTEM_GROUPS)
+            pymonk_type=AttributeRegistry.BEND_SYSTEM_GROUPS)
         if not self.bend_system_grp:
             raise RuntimeError('No bend_system_grp were created.')
 
@@ -234,10 +226,10 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                                           length=self.limb.attribute.length,
                                           width=self.width,
                                           base_name=self.base_name,
-                                          aim_vector=self.limb.attribute.aim_vector,
+                                          aim_vector=self.limb.aim_vector,
                                           parent=self.bend_system_grp)
 
-    def _create_curve(self, *args, pymonk_type=Ae.SYSTEM_NODES,
+    def _create_curve(self, *args, pymonk_type=AttributeRegistry.SYSTEM_NODES,
                       **kwargs):
         return super()._create_curve(*args, pymonk_type=pymonk_type, **kwargs)
 
@@ -263,11 +255,11 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         :return: list of curve transforms
         :rtype: list
         """
-        width = self.width  # width of each split
-        length = self.length  # length of each split
-        aim_vector = self.aim_vector
+        width = self.limb.width  # width of each split
+        length = self.limb.length  # length of each split
+        aim_vector = self.limb.aim_vector
         # up_vector = perpendicular_vector(aim_vector, self.up_vector)
-        up_vector = self.up_vector
+        up_vector = self.limb.up_vector
         controls = self.controls
         LOGGER.info(f'degree: {degree}')
         if degree == 1:
@@ -360,7 +352,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
     def _create_micro_anim(self, *args,
                            shape_preset=ShapePreset.OCTAGON,
-                           pymonk_type=Ae.MICRO_ANIMS,
+                           pymonk_type=AttributeRegistry.MICRO_ANIMS,
                            **kwargs):
         micro_anim = self._create_anim(*args, line_width=self.line_width,
                                           pymonk_type=pymonk_type, **kwargs)
@@ -369,7 +361,8 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         pm.connectAttr(self.micro_anims_display_attr, micro_anim.lodVisibility)
         return micro_anim
 
-    def _create_bend_anim(self, *args, pymonk_type=Ae.BEND_EXTREME_ANIMS,
+    def _create_bend_anim(self, *args,
+                          pymonk_type=AttributeRegistry.BEND_EXTREME_ANIMS,
                           shape_preset=ShapePreset.OCTAGON,
                           **kwargs):
         bend_anim = self._create_anim(*args, line_width=self.line_width,
@@ -396,9 +389,9 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         """
         sign = signs[end]
         name = ('start', 'end')[end]
-        abs_aim_vector_name = self.abs_aim_vector_name
+        abs_aim_vector_name = self.limb.abs_aim_vector_name
         aim_axis_index = AXES.index(abs_aim_vector_name)
-        aim_sign = self.aim_vector[aim_axis_index]
+        aim_sign = self.limb.aim_vector[aim_axis_index]
         final_sign = sign * aim_sign
         label = self.segment_labels[end]
         mdl = self._create_node(MayaNodeType.MULT_DOUBLE_LINEAR,
@@ -442,11 +435,11 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                 leader_anim = self._create_bend_anim(
                     name=labels[i],
                     parent=null,
-                    shape_direction=self.aim_vector,
+                    shape_direction=self.limb.aim_vector,
                     shape_preset=shape_preset,
                     scale=_scale,
                     matrix=pm.xform(null, q=True, ws=True, matrix=True),
-                    pymonk_type=Ae.BEND_EXTREME_ANIMS
+                    pymonk_type=AttributeRegistry.BEND_EXTREME_ANIMS
                 )
                 leader_anims[null] = leader_anim
         return leader_anims
@@ -472,7 +465,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
             leader_anim = self._create_micro_anim(
                 **{'name': f'micro_{i + 1}',
                    'parent': null,
-                   'shape_direction': self.aim_vector,
+                   'shape_direction': self.limb.aim_vector,
                    'shape_preset': shape_preset,
                    'scale': [_ * radius for _ in scale],
                    'matrix': pm.xform(null, q=True, ws=True, matrix=True)})
@@ -497,7 +490,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         assert rest_length_attr.get() > 0, 'Rest Length should not be equal ' \
                                            'to 0 to avoid divisions y 0.'
         # rest_length_attr.set(current_length)
-        attr_model = Ae.CURRENT_LENGTH
+        attr_model = AttributeRegistry.CURRENT_LENGTH
         attr_model.dv = current_length
         # current_length_attr = self._add_attr('double', 'current_length',
         #                                      dv=current_length)
@@ -577,7 +570,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                                                dv=1.0)
 
         global_scaled_length_attr = self._get_mult_double_attr(
-            self.rest_length_attr, self.global_scale_attr,
+            self.rest_length_attr, self.limb.root.global_scale_attr,
             extra_part='global_scaled_length')
 
         stretch_ratio_attr = self._get_stretch_ratio_attr(
@@ -586,7 +579,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
         mass_comp_output = add_mass_conservation(system_stretch_ratio_attr,
                                                  core_name=self.base_name,
-                                                 side=self.side)
+                                                 side=self.limb.side)
         pm.connectAttr(mass_comp_output, system_mass_comp_attr)
 
         optional_stretch_ratio_attr = self._get_optional_stretch_ratio_attr(
@@ -599,7 +592,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                 # source = self._get_mass_comp_source_attr(
                 #     axis, optional_stretch_ratio_attr, optional_mass_comp_attr)
                 source = optional_mass_comp_attr
-                if axis == self.abs_aim_vector_name:
+                if axis == self.limb.abs_aim_vector_name:
                     source = optional_stretch_ratio_attr
                 destination = self._get_mass_comp_destination_attr(joint, axis)
                 pm.connectAttr(source, destination)
@@ -607,7 +600,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
     def _add_skin_proxy_on_joints(self, joints_list):
         """Add Skin Proxy on given joints."""
         self.skin_proxy_builder.items = joints_list
-        self.skin_proxy_builder.name = self.unique_label
+        self.skin_proxy_builder.name = self.limb.unique_label
         self.skin_proxy_builder.build()
         # if self.system_grp:
         #     pm.parent(self.skin_proxy_builder.system_grp, self.system_grp)
@@ -656,7 +649,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         :return: null transform node
         :rtype: pm.nt.Transform
         """
-        assert pymonk_type in (Ae.BEND_ANIM_NULLS, Ae.BEND_EXTREME_ANIM_NULLS)
+        assert pymonk_type in (AttributeRegistry.BEND_ANIM_NULLS, AttributeRegistry.BEND_EXTREME_ANIM_NULLS)
         null = self._create_null(*args, pymonk_type=pymonk_type, **kwargs)
         return null
 
@@ -697,8 +690,12 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
             LOGGER.info(f'curves: {curves}')
             # node = pm.blendShape(*curves, topologyCheck=True)
             node = add_input_blendshape(
-                *curves, front_of_chain=False, prefix='', topology_check=True,
-                naming_convention=self.naming_convention, blendshape_weight=0)
+                    *curves,
+                    front_of_chain=False,
+                    prefix='',
+                    topology_check=True,
+                    naming_convention=self.limb.naming_convention,
+                    blendshape_weight=0)
             blend_shape_nodes.append(node)
         return blend_shape_nodes
 
@@ -709,10 +706,11 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         TODO - Fix this if any other limb than cog appears to be a root child.
         :return:
         """
-        children_amount = len(self.root.children)
-        assert children_amount == 1, (f'Expected only 1 child to {self.root}, '
+        children_amount = len(self.limb.root.children)
+        assert children_amount == 1, (f'Expected only 1 child to '
+                                      f'{self.limb.root}, '
                                       f'got: {children_amount}.')
-        return self.root.children[0]
+        return self.limb.root.children[0]
 
     def _get_best_bend_anim_grp_parent(self):
         """
