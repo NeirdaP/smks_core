@@ -67,7 +67,6 @@ def disconnect_potentially_locked_attrs(source, destination):
     Returns:
 
     """
-
     source_lock = unlock_attr(source)
     destination_lock = unlock_attr(destination)
 

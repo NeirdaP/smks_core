@@ -59,7 +59,7 @@ class RootModBuilder(_BaseModBuilder):
 
                 if pm.objExists('msh_grp') :
                     LOGGER.warning('msh_grp should be deleted.')
-                self.delete_limb_elements(attribute_name)
+                self.limb.elements.delete(attribute_name)
             except (MissingLimbModelAttributeError,
                     LimbModelMultiAttributeError) as e:
                 continue

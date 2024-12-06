@@ -137,3 +137,6 @@ class Limb(object):
 
     def delete(self, recursive: bool, protected_groups=None):
         raise NotImplementedError()
+
+    def get_dict(self, config: bool=True) -> dict:
+        raise NotImplementedError()

@@ -1,7 +1,5 @@
 from typing import Union, List, Optional, Tuple
 
-from maya import cmds
-
 import pymel.core as pm
 from pymel.core import Attribute, PyNode
 from pymel.core.nodetypes import Transform, ObjectSet, Joint
@@ -11,8 +9,6 @@ from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.duplicate import duplicate_attribute
 from smks_core.maya.nodes.attributes.set.pymel import (hide_item, hide_items,
                                                        show_items)
-from smks_core.maya.nodes.attributes.tools import (delete_attr,
-                                                   is_multi_attribute)
 from smks_core.pymonk.builder import Builder
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_limb_model)
@@ -37,8 +33,6 @@ from smks_core.maya.rigging.constants import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
                                               DEFAULT_FK_CONTROLLER)
 from smks_core.maya.nodes.create.elements import RigElements
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
-from smks_core.pymonk.maya.builders.builder_tools import (
-    disconnect_connected_elements, delete_elements_by_name)
 from smks_core.python.math_enums import Operation
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
@@ -48,8 +42,7 @@ from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 from smks_core.pymonk.exceptions import (MultipleChildrenLimbsError,
                                          NoAllSkinSetError,
                                          ExistingGlobalGroupError,
-                                         MissingLimbModelAttributeError,
-                                         LimbModelMultiAttributeError, )
+                                         MissingLimbModelAttributeError)
 
 from smks_core.python.object_types import check_type
 
@@ -848,36 +841,12 @@ class AbstractBuilder(Builder):
         negate_mdl.input2.set(-1)
         return negate_mdl.output
 
-    def delete_limb_elements(self, attribute_name: str):
-        """
-        Delete limbs elements connected to an attribute with given
-        attribute_name
-        Args:
-            attribute_name: name of the attribute to delete connections from
-        """
-        # attr = self.limb.get_full_attribute_name(attribute_name)
-        attr = self.limb.attribute.get(attribute_name)
-        if not cmds.objExists(attr):
-            return 0
-        connected_elements = disconnect_connected_elements(attr)
-        delete_elements_by_name(connected_elements)
-        if is_multi_attribute(attr):
-            self.limb.attribute.reset_multi_attr(attribute_name)
-        else:
-            delete_attr(attr)
-
     def delete(self):
         """
         Delete all the builder's parts, using the declared delete_attributes.
-        Returns:
-
         """
         for attribute_name in self.limb.deletable_attributes:
-            try:
-                self.delete_limb_elements(attribute_name)
-            except (MissingLimbModelAttributeError,
-                    LimbModelMultiAttributeError) as e:
-                continue
+            self.limb.elements.delete(attribute_name)
 
     def set_limbs_mode(self):
         hide_items(self.limb.root.guides_grp,

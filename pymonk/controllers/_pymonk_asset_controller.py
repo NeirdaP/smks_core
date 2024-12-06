@@ -40,7 +40,7 @@ class _PymonkAssetController(_PymonkSubControllersManager):
             file_path = self.maya_controller.get_user_file_path(False,
                                                                 directory)
         LOGGER.info(f'file_path: {file_path}')
-        data = self.asset.structure.get_dict(config=True)
+        data = self.asset.root.get_dict(config=True)
         if write_json_file(data, file_path):
             return file_path
 

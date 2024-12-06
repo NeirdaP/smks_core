@@ -15,10 +15,14 @@ class MayaLimbNamingManager(BaseLimbExtension):
 
     @name_args.setter
     def name_args(self, name_args_dict: dict):
+        if self._name_args is None:
+            self._name_args = {}
         self._name_args = name_args_dict
 
     @property
     def naming_args(self) -> Dict[str, str]:
+        if self._naming_args is None:
+            self._naming_args = {}
         return self._naming_args
 
     @naming_args.setter

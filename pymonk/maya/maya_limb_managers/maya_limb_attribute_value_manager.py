@@ -21,8 +21,6 @@ class MayaLimbAttributeValueManager(MayaLimbAttributeManager):
     def __init__(self, limb):
         super().__init__(limb)
 
-
-
     def set_side(self, side, lock=False):
         if side.lower() == 'explicit_center':
             side = PymonkEnum.CENTER

@@ -446,6 +446,7 @@ class AttributeRegistry:
         # TYPE,
         SIDE,
         # BUILD_TYPE,
+        LIMB_LABEL,
         SEGMENTS, AUTO_FOLLOW, AUTO_MIRROR, ADD_FK,
         IS_FK_CHAIN,
         ADD_IK,

@@ -21,22 +21,6 @@ from smks_core.pymonk.settings.graph_settings import get_units_from_pixels
 
 
 class MayaLimbMethods(MayaLimbManagers):
-    @property
-    def config(self) -> Dict[CustomAttribute, Any]:
-        config_dict = {}
-        for attr_name in AttributeRegistry.LIMB_SETTINGS:
-            try:
-                value = self.attribute.get_value(attr_name)
-                if attr_name in (AttributeRegistry.GRAPH_POSITION,
-                                 AttributeRegistry.GRAPH_OFFSET):
-                    config_dict[attr_name] = get_units_from_pixels(value)
-                else:
-                    config_dict[attr_name] = value
-            except pm.MayaAttributeError:
-                continue
-        config_dict[AttributeRegistry.RADIUS] = self.attribute.radius
-        return config_dict
-
     def initialize(self, limb_settings: LimbSettings):
         return LimbInitializer(self, limb_settings)
 
@@ -129,13 +113,13 @@ class MayaLimbMethods(MayaLimbManagers):
             dict: A hierarchical structure dictionary with limb and its
             children.
         """
-        children = self.hierarchy.children
+        children = self.children
         children_key = PymonkEnum.CHILDREN_KEY  # 'children' str
         children_dicts_list = [_.get_dict(config=config) for _ in children]
         limb_dict = {children_key: children_dicts_list}
         if config:
             limb_dict.update(self.config)
-        return {self.attribute.type: limb_dict}
+        return {self.build_type: limb_dict}
 
     def get_default_local_position(self) -> List[float]:
         """

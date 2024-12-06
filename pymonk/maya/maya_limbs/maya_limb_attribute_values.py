@@ -1,16 +1,18 @@
-from typing import Optional, List, Tuple, cast
+from typing import Optional, List, Tuple, cast, Dict, Any
 
 import pymel.core as pm
 from maya import cmds
 
 from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.enums import SupaSides
+from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.rigging.display import MAYA_RGB_COLORS, AnimTypes
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.limbs.settings.limb_exceptions import ColorError
 from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 from smks_core.pymonk.maya.maya_limbs.maya_limb_attributes import (
     MayaLimbAttributes)
+from smks_core.pymonk.settings.graph_settings import get_units_from_pixels
 from smks_core.python.math_tools import get_axis_from_vector
 from smks_core.python.object_types import check_type
 
@@ -173,12 +175,6 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
         return [abs(_) for _ in self.up_vector]
 
     @property
-    def is_foot(self):
-        if self.build_type == PymonkEnum.FOOT:
-            return True
-        return False
-
-    @property
     def segments(self) -> int:
         return self.attribute.get_value_or_default(AttributeRegistry.SEGMENTS)
 
@@ -194,10 +190,9 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
     def side_names(self) -> List[str]:
         limb_sides = self.limb_sides
         if limb_sides == 1:
-            side_names = [self.side,]
+            side_names = [self.side, ]
         elif limb_sides == 3:
-            side_names = [SupaSides.EXPLICIT_CENTER,
-                          SupaSides.LEFT,
+            side_names = [SupaSides.EXPLICIT_CENTER, SupaSides.LEFT,
                           SupaSides.RIGHT]
         else:
             raise ValueError(f'Expected either a limb_sides value of 1 or 3, '
@@ -212,6 +207,28 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
     @radius.setter
     def radius(self, radius: float):
         self.attribute.set(AttributeRegistry.RADIUS, radius)
+
+    @property
+    def config(self) -> Dict[CustomAttribute, Any]:
+        config_dict = {}
+        for attr_name in AttributeRegistry.LIMB_SETTINGS:
+            try:
+                value = self.attribute.get_value(attr_name)
+                if attr_name in (AttributeRegistry.GRAPH_POSITION,
+                                 AttributeRegistry.GRAPH_OFFSET):
+                    config_dict[attr_name] = get_units_from_pixels(value)
+                else:
+                    config_dict[attr_name] = value
+            except pm.MayaAttributeError:
+                continue
+        config_dict[AttributeRegistry.RADIUS] = self.radius
+        return config_dict
+
+    @property
+    def is_foot(self):
+        if self.build_type == PymonkEnum.FOOT:
+            return True
+        return False
 
     @property
     def parent_radius(self) -> float:

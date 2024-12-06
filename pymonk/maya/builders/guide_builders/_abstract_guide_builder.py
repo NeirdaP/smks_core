@@ -818,7 +818,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
 
     def delete_memory_locs(self):
         try:
-            self.delete_limb_elements(AttributeRegistry.GUIDES_MEMORY)
+            self.limb.elements.delete(AttributeRegistry.GUIDES_MEMORY)
         except (MissingLimbModelAttributeError,
                 LimbModelMultiAttributeError) as e:
             LOGGER.warning(str(e))

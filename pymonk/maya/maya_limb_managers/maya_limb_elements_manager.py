@@ -4,13 +4,18 @@ import pymel.core as pm
 from maya import cmds
 from pymel.core import PyNode
 
+from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
+from smks_core.maya.nodes.attributes.tools import (is_multi_attribute,
+                                                   delete_attr)
 from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
 from smks_core.pymonk.limbs.limb import Limb
 
 from smks_core.pymonk.exceptions import (LimbModelMultiAttributeError,
                                          MissingLimbModelAttributeError)
 from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.builders.builder_tools import (
+    disconnect_connected_elements, delete_elements_by_name)
 from smks_core.pymonk.maya.maya_limb_managers.maya_limb_connection_manager\
     import MayaLimbConnectionManager
 
@@ -100,3 +105,30 @@ class MayaLimbElementsManager(BaseLimbExtension):
                                                f'\'{attribute_name}\', got '
                                                f'{len(connections)}.')
         return connections[0]
+
+    def delete(self, attribute_name: str):
+        """
+        Delete limbs elements connected to an attribute with given
+        attribute_name
+        Args:
+            attribute_name: name of the attribute to delete connections from
+        """
+        # attr = self.limb.get_full_attribute_name(attribute_name)
+        if attribute_name == AttributeRegistry.PROTECTED_ELEMENTS:
+            LOGGER.info(f'{self.limb}.{attribute_name} will be skipped.')
+            return 0
+
+        attr = f'{self.limb.model}.{attribute_name}'
+        if not cmds.objExists(attr):
+            LOGGER.info(f'attr: {attr} does not exist.')
+            return 0
+        LOGGER.info(f'attr: {attr} exists.')
+
+
+        connected_elements = disconnect_connected_elements(attr)
+        delete_elements_by_name(connected_elements)
+
+        if is_multi_attribute(attr):
+            self.limb.attribute.reset_multi_attr(attribute_name)
+        else:
+            delete_attr(attr)
