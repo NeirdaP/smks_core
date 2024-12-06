@@ -188,7 +188,7 @@ class _PymonkGuidesController(_PymonkAssetController):
     @staticmethod
     @undoable
     def delete_limb_guides(limb):
-        limb.delete_guides()
+        limb.guides.delete()
 
     @undoable
     def delete_asset_guides(self):

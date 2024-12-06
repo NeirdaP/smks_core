@@ -186,9 +186,9 @@ class MayaLimbMethods(MayaLimbManagers):
             for child in self.children:
                 child.delete(recursive=recursive)
         LOGGER.info(f'Deleting: {self}')
-        self.rig.delete_rig()
-        self.mod.delete_mod()
-        self.guide.delete_guides()
+        self.rig.delete()
+        self.mod.delete()
+        self.guide.delete()
         if protected_groups and self.root.protected_groups:
             self.rig.delete_protected_groups()
         if self.build_type == PymonkEnum.ROOT:

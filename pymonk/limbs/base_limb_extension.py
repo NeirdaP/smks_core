@@ -8,6 +8,9 @@ class BaseLimbExtension(object):
         check_type(limb, Limb, 'limb')
         self._limb = limb
 
+    def __repr__(self):
+        return f'{self.__class__.__name__}({self.limb.sided_unique_label})'
+
     @property
     def limb(self):
         return self._limb

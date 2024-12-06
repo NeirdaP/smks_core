@@ -20,7 +20,7 @@ class MayaLimbModBuilderManager(BaseLimbBuilderManager):
     def mod_builders(self) -> List:
         return self.get_builders(self.limb, self.mod_builder_names)
 
-    def delete_mod(self, recursive: bool=False):
+    def delete(self, recursive: bool=False):
         """
         Delete the rig nodes of the limb.
         Args:
@@ -29,10 +29,10 @@ class MayaLimbModBuilderManager(BaseLimbBuilderManager):
         Returns:
             None
         """
-        LOGGER.info(f'Deleting: {self} mod...')
+        LOGGER.info(f'Deleting: {self.limb} mod...')
         if recursive:
             for child in self.limb.children:
-                child.delete_mod(recursive=recursive)
+                child.mod.delete(recursive=recursive)
         for builder in self.mod_builders:
             builder.delete()
         self.limb.progress.run_progress_handlers()

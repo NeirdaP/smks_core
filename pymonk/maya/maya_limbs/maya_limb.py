@@ -58,8 +58,8 @@ class MayaLimb(MayaLimbSubParts):
         # check_type(maya_limb_model, MayaLimbModel, 'maya_limb_model')
         super().__init__(maya_limb_model)
 
-    def __repr__(self):
-        return f'{self.__class__.__name__}({self.model})'
+    # def __repr__(self):
+    #     return f'{self.__class__.__name__}({self.model})'
 
     @property
     def parent(self) -> Optional['MayaLimb']:

@@ -171,7 +171,7 @@ class MayaLimbGuidesBuilderManager(BaseLimbBuilderManager):
         self.build_guide_elements()
         if recursive:
             for child in self.limb.children:
-                child.add_handlers(self.limb.progress.handlers)
+                child.progress.add_handlers(self.limb.progress.handlers)
                 child.guide.build(recursive=recursive)
 
     def mirror_guides(self, from_side=PymonkEnum.LEFT,
@@ -211,13 +211,13 @@ class MayaLimbGuidesBuilderManager(BaseLimbBuilderManager):
         self.limb.progress.run_progress_handlers()
         if recursive:
             for child in self.limb.children:
-                child.add_handlers(self.limb.progress.handlers)
-                child.mirror_guides(from_side=from_side,
-                                    mirror_vector=mirror_vector,
-                                    custom_shapes=custom_shapes,
-                                    recursive=recursive)
+                child.progress.add_handlers(self.limb.progress.handlers)
+                child.guide.mirror_guides(from_side=from_side,
+                                           mirror_vector=mirror_vector,
+                                           custom_shapes=custom_shapes,
+                                           recursive=recursive)
 
-    def delete_guides(self, memory_locs: bool=False, recursive: bool=False):
+    def delete(self, memory_locs: bool=False, recursive: bool=False):
         """
         Delete the rig nodes of the limb.
         Args:
@@ -226,10 +226,10 @@ class MayaLimbGuidesBuilderManager(BaseLimbBuilderManager):
         """
         if recursive:
             for child in self.limb.children:
-                child.add_handlers(self.limb.progress.handlers)
-                child.delete_guides(memory_locs=memory_locs,
+                child.progress.add_handlers(self.limb.progress.handlers)
+                child.guide.delete(memory_locs=memory_locs,
                                     recursive=recursive)
-        LOGGER.info(f'Deleting: {self} guides...')
+        LOGGER.info(f'Deleting: {self.limb} guides...')
         for builder in self.guide_builders:
             builder.delete()
             if memory_locs:

@@ -23,7 +23,7 @@ class MayaLimbPostRigBuilderManager(BaseLimbExtension):
     def post_rig_builders(self) -> List[PostRigBuilder]:
         return self._get_builder_instances(self.post_rig_builder_names)
 
-    def build_post_rig(self, recursive: bool=False):
+    def build(self, recursive: bool=False):
         """
         Run any post rig builders found from the limbs. Post rig builders are
         optional builder that should be run after the build rig method.
@@ -43,5 +43,5 @@ class MayaLimbPostRigBuilderManager(BaseLimbExtension):
         self.limb.progress.run_progress_handlers()
         if recursive:
             for child in self.limb.children:
-                child.add_handlers(self.limb.progress.handlers)
-                child.build_post_rig(recursive=recursive)
+                child.progress.add_handlers(self.limb.progress.handlers)
+                child.post_rig.build(recursive=recursive)

@@ -55,7 +55,7 @@ class MayaLimbRigBuilderManager(BaseLimbBuilderManager):
                 child.progress.add_handlers(self.limb.progress.handlers)
                 child.rig.delete(recursive=recursive)
 
-        LOGGER.info(f'Deleting: {self} rig...')
+        LOGGER.info(f'Deleting: {self.limb} rig...')
         for builder in self.rig_builders:
             builder.delete()
 

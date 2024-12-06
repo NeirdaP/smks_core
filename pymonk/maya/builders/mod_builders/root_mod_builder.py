@@ -14,16 +14,12 @@ class RootModBuilder(_BaseModBuilder):
         super().__init__(limb)
         self.limb.deletable_attributes.add(AttributeRegistry.GLOBAL_MOD_GRPS)
 
-    @property
-    def global_mod_grps(self):
-        return self.limb.elements.get_multi(AttributeRegistry.GLOBAL_MOD_GRPS)
-
     def _parent_root_limb(self):
         root_model = self.limb.root.model
         lock = pm.lockNode(root_model, q=True, lock=True)
         if lock:
             pm.lockNode(root_model, lock=False)
-        root_model.setParent(self.global_system_grp)
+        root_model.setParent(self.limb.system_grp)
         if lock:
             pm.lockNode(root_model, lock=True)
 
@@ -41,7 +37,7 @@ class RootModBuilder(_BaseModBuilder):
         for attribute_name in self.limb.deletable_attributes:
             try:
                 if attribute_name == AttributeRegistry.GLOBAL_MOD_GRPS:
-                    global_mod_grps = self.limb.root.mod_grps
+                    global_mod_grps = self.limb.root.global_mod_grps
                     LOGGER.info(
                         f'Found {len(global_mod_grps)} global_mod_grps...')
                     for grp in global_mod_grps:

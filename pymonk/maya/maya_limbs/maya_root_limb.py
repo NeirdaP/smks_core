@@ -1,4 +1,5 @@
-from typing import List
+from pathlib import Path
+from typing import List, Tuple, Optional
 
 from pymel.core import Attribute
 from pymel.core.nodetypes import Transform
@@ -38,18 +39,20 @@ class MayaRootLimb(MayaLimb):
             return None
 
     @background_path.setter
-    def background_path(self, path):
-        bg_attr_model = AttributeRegistry.BACKGROUND_PATH
+    def background_path(self, path) -> Path:
+        bg_path_attr = AttributeRegistry.BACKGROUND_PATH
         attr = None
         try:
-            attr = self.attribute.get(bg_attr_model)
+            attr = self.attribute.get(bg_path_attr)
         except MissingLimbModelAttributeError as e:
             LOGGER.warning(f'{e}')
-            attr = self.attribute.add(bg_attr_model)
-        attr = self.attribute.set(bg_attr_model)
+            LOGGER.info(f'Adding attribute: {bg_path_attr} ...')
+            attr = self.attribute.add(bg_path_attr)
+            LOGGER.info(f'bg_path_attr: {attr}')
+        attr.set(path)
 
     @property
-    def background_pos(self):
+    def background_pos(self) -> Optional[Tuple[int, int]]:
         try:
             return self.attribute.get_value(AttributeRegistry.BACKGROUND_POS)
         except MissingLimbModelAttributeError:
@@ -57,13 +60,15 @@ class MayaRootLimb(MayaLimb):
 
     @background_pos.setter
     def background_pos(self, path):
-        bg_attr_model = AttributeRegistry.BACKGROUND_POS
+        bg_pos_attr = AttributeRegistry.BACKGROUND_POS
         try:
-            attr = self.attribute.get(bg_attr_model)
+            attr = self.attribute.get(bg_pos_attr)
             LOGGER.info(f'attr1: {attr}')
-        except MissingLimbModelAttributeError:
-            attr = self.attribute.add(bg_attr_model)
-            LOGGER.info(f'attr2: {attr}')
+        except MissingLimbModelAttributeError as e:
+            LOGGER.warning(f'{e}')
+            LOGGER.info(f'Adding attribute: {bg_pos_attr} ...')
+            attr = self.attribute.add(bg_pos_attr)
+            LOGGER.info(f'bg_pos_attr: {attr}')
         attr.set(path)
 
     @property
@@ -74,15 +79,17 @@ class MayaRootLimb(MayaLimb):
             return None
 
     @background_scale.setter
-    def background_scale(self, pos):
-        bg_attr_model = AttributeRegistry.BACKGROUND_SCALE
+    def background_scale(self, scale):
+        bg_scale_attr = AttributeRegistry.BACKGROUND_SCALE
         try:
-            attr = self.attribute.get(bg_attr_model)
+            attr = self.attribute.get(bg_scale_attr)
             LOGGER.info(f'attr1: {attr}')
-        except MissingLimbModelAttributeError:
-            attr = self.attribute.add(bg_attr_model)
-            LOGGER.info(f'attr2: {attr}')
-        attr.set(pos)
+        except MissingLimbModelAttributeError as e:
+            LOGGER.warning(f'{e}')
+            LOGGER.info(f'Adding attribute: {bg_scale_attr} ...')
+            attr = self.attribute.add(bg_scale_attr)
+            LOGGER.info(f'bg_scale_attr: {attr}')
+        attr.set(scale)
 
     # Elements
     @property
@@ -95,6 +102,10 @@ class MayaRootLimb(MayaLimb):
     @property
     def msh_grp(self) -> Transform:
         return self.elements.get_single(AttributeRegistry.MSH_GRP)
+
+    @property
+    def global_mod_grps(self):
+        return self.elements.get_multi(AttributeRegistry.GLOBAL_MOD_GRPS)
 
     @property
     def system_grp(self) -> Transform:
