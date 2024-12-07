@@ -111,7 +111,7 @@ class AttributeRegistry:
 #
     # String attributes
     TYPE = StringAttr('type')
-    LIMB_LABEL = StringAttr('otherType')  # Maya defined
+    OTHER_TYPE = StringAttr('otherType')  # Maya defined
     BUILD_TYPE = StringAttr('build_type')
     SIDE = StringAttr('side')
     COLOR = StringAttr('color')
@@ -446,7 +446,7 @@ class AttributeRegistry:
         # TYPE,
         SIDE,
         # BUILD_TYPE,
-        LIMB_LABEL,
+        # OTHER_TYPE,
         SEGMENTS, AUTO_FOLLOW, AUTO_MIRROR, ADD_FK,
         IS_FK_CHAIN,
         ADD_IK,

@@ -29,7 +29,7 @@ from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import MayaLimbModel
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
-    get_limb_models, update_all_limb_models_with_build_type_attribute)
+    get_limb_models, get_limb_models_of_build_type, make_sure_root_is_unique)
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 from smks_core.pymonk.maya.builders.builder_tools import (
     get_maya_limb_model_from_name)
@@ -135,67 +135,6 @@ class MayaLimbModelManager(object):
                     naming_convention_name=naming_convention_name)
         return limb_model
 
-    @classmethod
-    def get_limb_models_of_build_type(
-            cls,
-            limb_type: str,
-            side: str=None,
-            increment: int=None,
-            cached_limb_models: list=None,
-            ignore_referenced: bool=False) -> List[MayaLimbModel]:
-        """
-        Return a list of PymelLimb instances with the given limb_type
-        Args:
-            limb_type (str, unicode): limb_type
-            side (str, unicode): limbs side name
-            increment (int, None): limbs increment (when more than one of the
-                                   same type)
-            cached_limb_models (int, None): limbs increment (when more than one
-                                            of the same type)
-            ignore_referenced (bool):
-
-        Returns (list): PymelLimb instances
-        """
-        if not cached_limb_models:
-            limb_models = get_limb_models(ignore_referenced)
-
-            auto_update = not cmds.ls('*.build_type')
-            if auto_update:
-                LOGGER.warning('auto_update is ACTIVE (may slow '
-                               'significantly the display.)')
-                # TODO - Remove Later (fix build_type)
-                update_all_limb_models_with_build_type_attribute()
-
-        else:
-            limb_models = cached_limb_models
-
-        limb_models_of_type = set()
-        for limb_model in limb_models:
-            # limb_label = cmds.getAttr(f'{limb_model}.otherType')
-            build_type = cmds.getAttr(f'{limb_model}.build_type')
-            if build_type == limb_type:
-                if side is None and increment is None:
-                    # pymel limbs matches specified type
-                    limb_models_of_type.add(limb_model)
-                else:
-                    pymel_side_name = limb_model.get_side_name()
-                    pymel_increment = limb_model.increment.get()
-                    if all([side,
-                            increment,
-                            pymel_side_name == side,
-                            pymel_increment == increment]):
-                        limb_models_of_type.add(limb_model)
-                    elif all([side,
-                              not increment,
-                              pymel_side_name == side]):
-                        # pymel limbs matches specified type and side
-                        limb_models_of_type.add(limb_model)
-                    elif all([not side,
-                              increment,
-                              pymel_increment == increment]):
-                        # pymel limbs matches specified type and increment
-                        limb_models_of_type.add(limb_model)
-        return list(limb_models_of_type)
 
     @classmethod
     def _get_limb_type_next_increment(cls, limb_label: str,
@@ -210,7 +149,7 @@ class MayaLimbModelManager(object):
         Returns:
             increment value
         """
-        limb_models_of_type = cls.get_limb_models_of_build_type(limb_label,
+        limb_models_of_type = get_limb_models_of_build_type(limb_label,
                                                                 side=side,
                                                                 increment=None)
         if limb_models_of_type:
@@ -222,23 +161,7 @@ class MayaLimbModelManager(object):
         check_type(limb_model_name, str, 'limb_model_name')
         return get_virtual_instance_from_name(limb_model_name, MayaLimbModel)
 
-    def _make_sure_root_is_unique(self, is_root: bool,
-                                  ignore_referenced: bool=False):
-        """
-        Check of required limb_models is of type root and if no other root
-        exists.
-        Args:
-            is_root: True if trying to create a new root, or False otherwise
-            ignore_referenced:
 
-        Raises:
-            ExistingRootError: if a root PymelLimb already exist in the scene.
-        """
-        existing_root_models = self.get_limb_models_of_build_type(
-            PymonkEnum.ROOT, ignore_referenced=ignore_referenced)
-        if is_root and existing_root_models:
-            raise ExistingRootError('Only one single Asset Root can exist '
-                                    'in a scene.')
 
     def _get_limb_model(self,
                         limb_label: str,
@@ -276,8 +199,8 @@ class MayaLimbModelManager(object):
 
         is_root = limb_label == PymonkEnum.ROOT
         if get_limb_models(ignore_referenced=ignore_referenced):
-            self._make_sure_root_is_unique(is_root,
-                                           ignore_referenced=ignore_referenced)
+            make_sure_root_is_unique(is_root,
+                                     ignore_referenced=ignore_referenced)
 
         if force_create:
             limb_model = None

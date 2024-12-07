@@ -50,6 +50,10 @@ class Limb(object):
         raise NotImplementedError()
 
     @property
+    def root(self) -> Optional['Limb']:
+        raise NotImplementedError()
+
+    @property
     def children(self) -> Optional[List['Limb']]:
         raise NotImplementedError()
 
@@ -91,6 +95,10 @@ class Limb(object):
 
     @property
     def progress(self) -> object:
+        raise NotImplementedError()
+
+    @property
+    def protected_groups(self) -> List:
         raise NotImplementedError()
 
     @property

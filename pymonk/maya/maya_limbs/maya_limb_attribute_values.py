@@ -102,11 +102,19 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
 
     @property
     def limb_label(self) -> str:
-        return self.attribute.get_value(AttributeRegistry.LIMB_LABEL)
+        """
+        Note:
+            limb_label is stored into the maya joint's otherType attribute.
+        """
+        return self.attribute.get_value(AttributeRegistry.OTHER_TYPE)
 
     @limb_label.setter
     def limb_label(self, limb_label: str):
-        self.attribute.set(AttributeRegistry.LIMB_LABEL, limb_label)
+        """
+        Note:
+            limb_label is stored into the maya joint's otherType attribute.
+        """
+        self.attribute.set(AttributeRegistry.OTHER_TYPE, limb_label)
 
     @property
     def color(self):

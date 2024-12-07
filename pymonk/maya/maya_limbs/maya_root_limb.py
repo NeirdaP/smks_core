@@ -24,6 +24,10 @@ class MayaRootLimb(MayaLimb):
         return RootLimbInitializer(self, limb_settings)
 
     @property
+    def parent(self) -> None:
+        return None
+
+    @property
     def asset_name(self) -> str:
         return self.attribute.get_value(AttributeRegistry.ASSET_NAME)
 
@@ -39,7 +43,7 @@ class MayaRootLimb(MayaLimb):
             return None
 
     @background_path.setter
-    def background_path(self, path) -> Path:
+    def background_path(self, path: Path):
         bg_path_attr = AttributeRegistry.BACKGROUND_PATH
         attr = None
         try:
@@ -154,3 +158,20 @@ class MayaRootLimb(MayaLimb):
     @property
     def scale_attr(self) -> Attribute:
         return self.global_scale_null.sy
+
+    def delete(self, recursive: bool=None, protected_groups: bool=None):
+        """
+        Delete current limb.
+        Args:
+            protected_groups: Set to True to delete protected groups.
+            recursive: Set to True to recursively delete children limbs first.
+
+        Returns:
+            None
+        """
+        self._shared_delete(recursive)
+
+        if protected_groups:
+            self.rig.delete_protected_groups()
+
+        self.progress.run_progress_handlers()

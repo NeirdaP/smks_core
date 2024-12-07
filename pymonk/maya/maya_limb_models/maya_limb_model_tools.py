@@ -4,15 +4,20 @@ from maya import cmds
 from pymel.core import Attribute
 
 from smks_core.logging import LOGGER
+
 from smks_core.maya.nodes.attributes.attribute_types import StringAttr
 from smks_core.maya.nodes.tools import (add_model_attribute)
+
 from smks_core.maya.pymel.virtual_instances.get import list_virtual_instances
 from smks_core.maya.references.api import is_referenced
-from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 
-from smks_core.pymonk.maya.constants import ID_ATTR, ID_ATTR_TYPE, ID_TYPE
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import MayaLimbModel
+from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
+from smks_core.pymonk.exceptions import ExistingRootError
 from smks_core.pymonk.limbs.tools import get_build_type_from_limb_label
+from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.constants import ID_ATTR, ID_ATTR_TYPE, ID_TYPE
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
+    MayaLimbModel)
 
 
 def list_limb_models() -> List[MayaLimbModel]:
@@ -37,6 +42,104 @@ def get_limb_models(ignore_referenced: bool=False) -> List[MayaLimbModel]:
         # return [_ for _ in limb_models if not cls.is_referenced(_)]
         return [_ for _ in limb_models if not is_referenced(f'{_}')]
     return limb_models
+
+def get_limb_models_of_build_type(
+        limb_type: str,
+        side: str=None,
+        increment: int=None,
+        cached_limb_models: list=None,
+        ignore_referenced: bool=False) -> List[MayaLimbModel]:
+    """
+    Return a list of PymelLimb instances with the given limb_type
+    Args:
+        limb_type (str, unicode): limb_type
+        side (str, unicode): limbs side name
+        increment (int, None): limbs increment (when more than one of the
+                               same type)
+        cached_limb_models (int, None): limbs increment (when more than one
+                                        of the same type)
+        ignore_referenced (bool):
+
+    Returns (list): PymelLimb instances
+    """
+    if not cached_limb_models:
+        limb_models = get_limb_models(ignore_referenced)
+
+        auto_update = not cmds.ls('*.build_type')
+        if auto_update:
+            LOGGER.warning('auto_update is ACTIVE (may slow '
+                           'significantly the display.)')
+            # TODO - Remove Later (fix build_type)
+            update_all_limb_models_with_build_type_attribute()
+
+    else:
+        limb_models = cached_limb_models
+
+    limb_models_of_type = set()
+    for limb_model in limb_models:
+        # limb_label = cmds.getAttr(f'{limb_model}.otherType')
+        build_type = cmds.getAttr(f'{limb_model}.build_type')
+        if build_type == limb_type:
+            if side is None and increment is None:
+                # pymel limbs matches specified type
+                limb_models_of_type.add(limb_model)
+            else:
+                pymel_side_name = limb_model.get_side_name()
+                pymel_increment = limb_model.increment.get()
+                if all([side,
+                        increment,
+                        pymel_side_name == side,
+                        pymel_increment == increment]):
+                    limb_models_of_type.add(limb_model)
+                elif all([side,
+                          not increment,
+                          pymel_side_name == side]):
+                    # pymel limbs matches specified type and side
+                    limb_models_of_type.add(limb_model)
+                elif all([not side,
+                          increment,
+                          pymel_increment == increment]):
+                    # pymel limbs matches specified type and increment
+                    limb_models_of_type.add(limb_model)
+    return list(limb_models_of_type)
+
+
+def get_root_limb_models(ignore_referenced: bool=True) -> List[MayaLimbModel]:
+    return get_limb_models_of_build_type( PymonkEnum.ROOT, side=None,
+                                          ignore_referenced=ignore_referenced)
+
+
+def delete_root_limb_models() -> int:
+    root_limb_models = get_root_limb_models(ignore_referenced=True)
+    names = [f'{_}' for _ in root_limb_models]
+    amount = cmds.ls(names)
+    cmds.lockNode(names, lock=False)
+    cmds.delete(names)
+
+    remains = cmds.ls(names)
+    post_amount = len(remains)
+    if post_amount:
+        raise RuntimeError(f'Could not delete {post_amount} limb_models:'
+                           f' {remains}.')
+    return amount
+
+
+def make_sure_root_is_unique(is_root: bool, ignore_referenced: bool=False):
+    """
+    Check of required limb_models is of type root and if no other root
+    exists.
+    Args:
+        is_root: True if trying to create a new root, or False otherwise
+        ignore_referenced:
+
+    Raises:
+        ExistingRootError: if a root PymelLimb already exist in the scene.
+    """
+    existing_root_models = get_limb_models_of_build_type(
+        PymonkEnum.ROOT, ignore_referenced=ignore_referenced)
+    if is_root and existing_root_models:
+        raise ExistingRootError('Only one single Asset Root can exist '
+                                'in a scene.')
 
 
 def is_limb_model(node_name: str):
@@ -68,8 +171,12 @@ def get_limb_model_children(limb_model_name: str) -> List[str]:
     Returns:
         List of children limb_model names.
     """
-    return cmds.listRelatives(limb_model_name, type=ID_TYPE,
+    LOGGER.info(f'Listing {limb_model_name}\'s relatives...')
+
+    relatives = cmds.listRelatives(limb_model_name, type=ID_TYPE,
                                children=True) or []
+    LOGGER.info(f'relatives: {relatives}')
+    return relatives
 
 
 def add_build_type_attribute_from_other_type(

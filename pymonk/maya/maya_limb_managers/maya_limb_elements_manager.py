@@ -120,10 +120,7 @@ class MayaLimbElementsManager(BaseLimbExtension):
 
         attr = f'{self.limb.model}.{attribute_name}'
         if not cmds.objExists(attr):
-            LOGGER.info(f'attr: {attr} does not exist.')
             return 0
-        LOGGER.info(f'attr: {attr} exists.')
-
 
         connected_elements = disconnect_connected_elements(attr)
         delete_elements_by_name(connected_elements)

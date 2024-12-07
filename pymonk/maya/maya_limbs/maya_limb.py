@@ -3,11 +3,13 @@ from typing import List, Optional
 import pymel.core as pm
 from pymel.core import PyNode, Attribute
 
+from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.tools import add_model_attribute
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import (MultipleChildrenLimbsError,
-                                         FollowerCycleError, FollowerError)
+                                         FollowerCycleError, FollowerError,
+                                         PymonkException)
 from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_model)
@@ -58,9 +60,6 @@ class MayaLimb(MayaLimbSubParts):
         # check_type(maya_limb_model, MayaLimbModel, 'maya_limb_model')
         super().__init__(maya_limb_model)
 
-    # def __repr__(self):
-    #     return f'{self.__class__.__name__}({self.model})'
-
     @property
     def parent(self) -> Optional['MayaLimb']:
         parent_model = self.hierarchy.get_parent_model()
@@ -82,9 +81,23 @@ class MayaLimb(MayaLimbSubParts):
         return self._recursively_get_root_limb(self)
 
     @property
+    def children_maya_limb_models(self) -> List[MayaLimbModel]:
+        model_children = self.get_models_children()
+        LOGGER.info(f'model_children: {model_children}')
+        children_maya_limb_models = list(map(MayaLimbModel,
+                                             self.get_models_children()))
+        LOGGER.info(f'children_maya_limb_models: {children_maya_limb_models}')
+        if model_children and not children_maya_limb_models:
+            raise PymonkException(f'Expected {len(model_children)}, '
+                                  f'got: {len(children_maya_limb_models)}.')
+        return children_maya_limb_models
+
+
+    @property
     def children(self) -> Optional[List['MayaLimb']]:
-        return [MayaLimb(_)
-                for _ in map(MayaLimbModel, self.get_models_children())]
+        children = [MayaLimb(_) for _ in self.children_maya_limb_models]
+        LOGGER.info(f'children: {children}')
+        return children
 
     @property
     def followers(self) -> List['MayaLimb']:

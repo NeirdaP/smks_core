@@ -161,7 +161,7 @@ class MayaLimbMethods(MayaLimbManagers):
         Unlock, then delete given pymel limbs.
         """
         model = self.model
-        LOGGER.info(f'Deleting limb models: {model}')
+        LOGGER.info(f'Deleting {self} model: {model}...')
         pm.select(clear=True)
         pm.lockNode(model, lock=False)
         pm.delete(model)
@@ -172,26 +172,33 @@ class MayaLimbMethods(MayaLimbManagers):
             raise NotDeletedError(f' Cannot delete \'{model}\' as it has '
                                   'locked or read-only children.')
 
-    def delete(self, protected_groups: bool=False, recursive: bool=False):
+    def _delete_children(self, recursive: bool=False):
+        LOGGER.info(f'Deleting {self} children...')
+        for child in self.children:
+            LOGGER.info(f'- child: {child}')
+            child.delete(recursive=recursive)
+
+    def _delete_buildable_elements(self):
+        self.rig.delete()
+        self.mod.delete()
+        self.guide.delete()
+
+    def _shared_delete(self, recursive: bool=False):
+        if recursive:
+            self._delete_children(recursive=recursive)  # delete children first
+        self._delete_buildable_elements()  # delete self elements afterwards
+
+    def delete(self, recursive: bool=None, protected_groups: bool=None):
         """
         Delete current limb.
         Args:
-            protected_groups: Set to True to delete protected groups.
+            protected_groups: Has no effect on MayaLimb.
             recursive: Set to True to recursively delete children limbs first.
 
         Returns:
             None
         """
-        if recursive:
-            for child in self.children:
-                child.delete(recursive=recursive)
-        LOGGER.info(f'Deleting: {self}')
-        self.rig.delete()
-        self.mod.delete()
-        self.guide.delete()
-        if protected_groups and self.root.protected_groups:
-            self.rig.delete_protected_groups()
-        if self.build_type == PymonkEnum.ROOT:
-            return
+        self._shared_delete(recursive)
+
         self.delete_model()
         self.progress.run_progress_handlers()
