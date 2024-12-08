@@ -79,6 +79,8 @@ class MayaLimbAttributeValueManager(MayaLimbAttributeManager):
             value.
         """
         check_type(self.limb.model, MayaLimbModel)
+        if attribute_model == AttributeRegistry.SIDE:
+            return self.limb.side
         try:
             value = self.get_value(attribute_model)
         except MissingLimbModelAttributeError:

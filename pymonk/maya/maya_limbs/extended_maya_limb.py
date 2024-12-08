@@ -82,21 +82,7 @@ class ExtendedMayaLimb(BaseLimbExtension):
     def ik_leader(self):
         return self._get_ik_leader_recursive(self)
 
-    def get_user_settings_attributes_dict(self, attributes=Ar.USER_SETTINGS):
-        """
-        Get a dict with the names of every settable attribute of a
-        PymelLimb as keys, and either their current corresponding value if not
-        None, or their default value from self.settings.
-        :return: dict of every settable attribute of self.pymel_limb
-        :rtype: dict
-        """
-        user_setting_dict = {}
-        for attribute_model in attributes:
-            LOGGER.info(f'getting value from attribute: {attribute_model}')
-            value = self.get_attribute_or_default_value(attribute_model)
-            LOGGER.info(f'value: {value}')
-            user_setting_dict[attribute_model] = value
-        return user_setting_dict
+
 
     def set_level_of_detail(self, level, recursive=False):
         """

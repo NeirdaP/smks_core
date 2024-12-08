@@ -332,3 +332,20 @@ class MayaLimb(MayaLimbSubParts):
                 return parent.get_mirror_limb(ignore_increment=True)
         else:
             return self
+
+    def get_user_settings_attributes_dict(
+            self, attributes=AttributeRegistry.USER_SETTINGS):
+        """
+        Get a dict with the names of every settable attribute of a
+        PymelLimb as keys, and either their current corresponding value if not
+        None, or their default value from self.settings.
+        :return: dict of every settable attribute of self.pymel_limb
+        :rtype: dict
+        """
+        user_setting_dict = {}
+        for attribute_model in attributes:
+            LOGGER.info(f'getting value from attribute: {attribute_model}')
+            value = self.attribute.get_value_or_default(attribute_model)
+            LOGGER.info(f'value: {value}')
+            user_setting_dict[attribute_model] = value
+        return user_setting_dict
