@@ -16,6 +16,9 @@ class MissingRootError(PymonkException): pass
 class MultipleRootsError(PymonkException): pass
 
 
+class RootTypeError(PymonkException): pass
+
+
 class ParentingError(PymonkException): pass
 
 

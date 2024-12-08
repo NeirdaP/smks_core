@@ -11,6 +11,8 @@ from smks_core.pymonk.exceptions import MissingLimbModelAttributeError
 from smks_core.pymonk.limbs.settings.limb_exceptions import ColorError
 from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import unlock_limb_model
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import \
+    MayaLimbModel
 from smks_core.python.math_tools import get_axis_from_vector
 from smks_core.python.object_types import check_type
 from smks_core.pymonk.maya.maya_limb_managers.maya_limb_attribute_manager import (
@@ -57,6 +59,7 @@ class MayaLimbAttributeValueManager(MayaLimbAttributeManager):
         Returns:
 
         """
+        check_type(self.limb.model, MayaLimbModel)
         try:
             node_attribute_name = f'{self.limb.model}.{attribute_model}'
             value = cmds.getAttr(node_attribute_name)
@@ -75,6 +78,7 @@ class MayaLimbAttributeValueManager(MayaLimbAttributeManager):
         Returns:
             value.
         """
+        check_type(self.limb.model, MayaLimbModel)
         try:
             value = self.get_value(attribute_model)
         except MissingLimbModelAttributeError:
@@ -95,9 +99,9 @@ class MayaLimbAttributeValueManager(MayaLimbAttributeManager):
             check_type(value, str, 'value')
             value = value.capitalize()
             self.set_side(value, lock=True)
-        elif attr_name == AttributeRegistry.TYPE:
-            check_type(value, str, 'value')
-            self.set_type(value, lock=True)
+        # elif attr_name == AttributeRegistry.OTHER_TYPE:
+        #     check_type(value, str, 'value')
+        #     self.set_type(value, lock=True)
         else:
             attr = self.get(attr_name)
 
@@ -108,6 +112,7 @@ class MayaLimbAttributeValueManager(MayaLimbAttributeManager):
                 attr.set(value, lock=True)
 
     def set_model_position(self, position: Tuple[float, float, float]=None):
+        check_type(self.limb.model, MayaLimbModel)
         default_position = self.limb.get_default_local_position()
         local_position = position if position else default_position
         self.limb.model.t.set(*local_position)

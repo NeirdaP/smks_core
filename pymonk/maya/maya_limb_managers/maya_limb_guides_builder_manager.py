@@ -11,7 +11,6 @@ from smks_core.maya.nodes.xforms.pymel import (get_local_normalized_vector,
                                                get_distance_between_items)
 from smks_core.pymonk.limbs.base_limb_builder_manager import (
     BaseLimbBuilderManager)
-from smks_core.pymonk.limbs.tools import get_mirror_limb
 
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
@@ -194,7 +193,7 @@ class MayaLimbGuidesBuilderManager(BaseLimbBuilderManager):
         LOGGER.info(f'custom_shapes: {custom_shapes}')
         LOGGER.info(f'recursive: {recursive}')
         if self.limb.is_sided and self.limb.attribute.side == from_side:
-            mirror_limb = get_mirror_limb(self.limb)
+            mirror_limb = self.limb.get_mirror_limb()
             LOGGER.info(f'    mirror_limb: {mirror_limb}')
             if mirror_limb:
                 LOGGER.info(f'custom_shapes: {custom_shapes}')

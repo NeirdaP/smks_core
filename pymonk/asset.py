@@ -11,7 +11,6 @@ from smks_core.maya.nodes.xforms.pymel import get_mirror_position
 from smks_core.maya.naming_conventions.sides import get_mirror_side_name
 from smks_core.pymonk.limbs.limb import Limb
 from smks_core.pymonk.limbs.limb_progress_manager import LimbProgressManager
-from smks_core.pymonk.limbs.tools import get_mirror_parent, get_mirror_limb
 from smks_core.pymonk.maya.maya_assets.maya_asset_animation_manager import (
     MayaAssetAnimationManager)
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
@@ -22,7 +21,9 @@ from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.pymonk.exceptions import NoMirrorLimbError, LimbTypeError
 from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
-from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import unlock_model
+from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
+    unlock_model)
+from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import sort_limbs
 
 from smks_core.python.time import measure_elapsed_time
 
@@ -168,7 +169,7 @@ class Asset(object):
         Returns:
 
         """
-        mirror_parent = get_mirror_parent(original_parent)
+        mirror_parent = original_parent.get_mirror_parent()
         mirror_position = get_mirror_position(item=original_limb.model,
                                               parent=mirror_parent.model,
                                               mirror_vector=mirror_vector)
@@ -186,7 +187,7 @@ class Asset(object):
         new_mirror_child = self.structure.add_child_limb(
                 mirror_parent, child_limb_settings, position=mirror_position)
 
-        mirror_child = get_mirror_limb(original_limb)
+        mirror_child = original_limb.get_mirror_limb()
 
         if mirror_child.model != new_mirror_child.model:
             raise RuntimeError(f'Expected mirror_child: {new_mirror_child}, '
@@ -277,7 +278,7 @@ class Asset(object):
     def build_all_mod(self):
         self.root.progress.add_handlers(self.root.progress.handlers)
         # self.root.build_mod(recursive=True)
-        self.root.build_mod(recursive=True)
+        self.root.mod.build(recursive=True)
 
     def delete_all_mod(self):
         self.root.progress.add_handlers(self.root.progress.handlers)
@@ -334,7 +335,7 @@ class Asset(object):
         Returns:
 
         """
-        sorted_limbs = self.model_manager.sort_limbs(limbs)
+        sorted_limbs = sort_limbs(limbs)
         sorted_limbs.reverse()
         deleted_limbs = []
         for limb in sorted_limbs:

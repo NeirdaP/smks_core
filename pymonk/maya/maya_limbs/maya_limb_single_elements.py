@@ -14,6 +14,8 @@ from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_model)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import \
+    get_unique_label
 from smks_core.pymonk.maya.maya_limbs.maya_limb_boolean_states import (
     MayaLimbBooleanStates)
 from smks_core.python.object_types import check_type
@@ -22,10 +24,12 @@ from smks_core.python.object_types import check_type
 class MayaLimbSingleElements(MayaLimbBooleanStates):
     @property
     def model(self) -> MayaLimbModel:
+        check_type(self._model, MayaLimbModel)
         return self._model
 
     @model.setter
     def model(self, model: MayaLimbModel):
+        check_type(model, MayaLimbModel)
         self._model = model
         self._init_from_model()
 
@@ -40,11 +44,7 @@ class MayaLimbSingleElements(MayaLimbBooleanStates):
         """
         if self.model is None:
             return None
-        core_name = self.limb_label
-        check_type(core_name, str, 'core_name')
-        increment = self.increment
-        increment = str(increment) if increment else ''
-        return f'{core_name}{increment}'
+        return get_unique_label(self.limb_label, self.increment)
 
     @property
     def sided_unique_label(self) -> str:

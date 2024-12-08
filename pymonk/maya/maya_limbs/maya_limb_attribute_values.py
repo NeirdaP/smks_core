@@ -114,6 +114,7 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
         Note:
             limb_label is stored into the maya joint's otherType attribute.
         """
+        self.attribute.set(AttributeRegistry.TYPE, 18)
         self.attribute.set(AttributeRegistry.OTHER_TYPE, limb_label)
 
     @property

@@ -1,24 +1,26 @@
-from typing import List, Optional
+from typing import List, Optional, Tuple
 
 import pymel.core as pm
 from pymel.core import PyNode, Attribute
 
 from smks_core.logging import LOGGER
+from smks_core.maya.naming_conventions.sides import get_mirror_side_name
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.tools import add_model_attribute
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import (MultipleChildrenLimbsError,
                                          FollowerCycleError, FollowerError,
-                                         PymonkException)
+                                         PymonkException, NoMirrorLimbError)
 from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_model)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
-    get_limb_model_children)
+    get_limb_model_children, filter_limb_models, get_limb_models)
 from smks_core.pymonk.maya.maya_limbs.maya_limb_sub_parts import (
     MayaLimbSubParts)
+from smks_core.python.math_tools import get_symmetric_value, get_signed_value
 from smks_core.python.object_types import check_type
 
 
@@ -58,6 +60,10 @@ class MayaLimb(MayaLimbSubParts):
 
     def __init__(self, maya_limb_model: MayaLimbModel):
         # check_type(maya_limb_model, MayaLimbModel, 'maya_limb_model')
+        # if maya_limb_model in get_root_limb_models(ignore_referenced=False):
+        #     raise RootTypeError(f'maya_limb_model: {maya_limb_model} is of '
+        #                         f'type root. Please cast a MayaRootLimb '
+        #                         f'instead.')
         super().__init__(maya_limb_model)
 
     @property
@@ -244,9 +250,85 @@ class MayaLimb(MayaLimbSubParts):
             return PymonkEnum.YELLOW
         return PymonkEnum.GREY
 
-    def build_mod(self, recursive=False):
-        for mod_builder in self.mod.mod_builders:
-            mod_builder.build()
-        if recursive:
-            for child in self.children:
-                child.build_mod(recursive=recursive)
+    def symmetries(self, mirror_limb: 'MayaLimb',
+                   mirror_vector: Tuple[int, int, int] = None):
+        """
+        Set self SYMMETRIC_ATTRIBUTES values the same as given pymel_limbs, but
+        negated through the mirror_vector.
+        Args:
+            mirror_limb: symmetries self's attributes from given mirror_limb
+            mirror_vector: mirror vector to negate coordinates from.
+            Default is: (-1, 1, 1).
+
+        Returns:
+
+        """
+        if mirror_vector is None:
+            mirror_vector = (-1, 1, 1)
+
+        for attr_list, method, kwargs in [
+            (AttributeRegistry.SYMMETRIC_ATTRIBUTES, get_symmetric_value,
+             {'mirror_vector': mirror_vector}),
+            (AttributeRegistry.SIGNED_ATTRIBUTES, get_signed_value, {})]:
+            for attr in attr_list:
+                source_value = mirror_limb.attribute.get_value(attr)
+                kwargs['source_value'] = source_value
+                destination_value = method(**kwargs)
+                try:
+                    # self.model.set_locked_attribute(attr, destination_value)
+                    # self.set_attribute(attr, destination_value)
+                    self.attribute.set(attr, destination_value)
+                except RuntimeError as e:
+                    LOGGER.warning(str(e))
+
+    def get_mirror_limb(self, ignore_increment: bool = False) -> 'MayaLimb':
+        """
+        Return a limb with the same type and increment as self, but the
+        opposite side. If given pymel limbs is center sided, returns None.
+        Args:
+            ignore_increment: True if increment should match of False.
+
+        Returns:
+            mirror pymel limb instance.
+        Raises:
+            NoMirrorLimbError: if no mirror LimbModel could be found.
+            IndexError: if more than 1 mirror LimbModel has been found.
+        """
+        LOGGER.info(f'Getting mirror_limb from: {self}...')
+
+        mirror_limb_models = filter_limb_models(
+                limb_models=get_limb_models(),
+                limb_label=self.limb_label,
+                build_type=self.build_type,
+                side=get_mirror_side_name(self.side),
+                increment=None if ignore_increment else self.increment,
+                namespace=self.namespace)
+        LOGGER.info(f'mirror_limb_models: {mirror_limb_models}')
+
+        mirror_limbs = list(map(MayaLimb, mirror_limb_models))
+        LOGGER.info(f'mirror_limbs: {mirror_limbs}')
+        if not mirror_limbs:
+            raise NoMirrorLimbError(f'Could not find any mirror limb from '
+                                    f'{self}.')
+        if len(mirror_limbs) > 1:
+            raise IndexError(f'Expected only 1 mirror limb, got '
+                             f'{len(mirror_limbs)}.')
+        mirror_child = mirror_limbs[0]
+        return mirror_child
+
+    def get_mirror_parent(self) -> 'MayaLimb':
+        """
+        Args:
+
+        Returns:
+            Mirror PymelLimb with similar attribute settings but opposite side.
+        """
+        parent = self.parent
+        if parent.is_sided:
+            try:
+                return parent.get_mirror_limb()
+            except NoMirrorLimbError as e:
+                LOGGER.warning(str(e))
+                return parent.get_mirror_limb(ignore_increment=True)
+        else:
+            return self

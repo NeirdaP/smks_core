@@ -78,6 +78,14 @@ class Limb(object):
         raise NotImplementedError()
 
     @property
+    def increment(self) -> int:
+        raise NotImplementedError()
+
+    @property
+    def side(self) -> str:
+        raise NotImplementedError()
+
+    @property
     def is_root(self) -> bool:
         raise NotImplementedError()
 
@@ -148,3 +156,18 @@ class Limb(object):
 
     def get_dict(self, config: bool=True) -> dict:
         raise NotImplementedError()
+
+    def matches_build_type(self, limb_type) -> bool:
+        return self.build_type == limb_type.lower()
+
+    def matches_label(self, label) -> bool:
+        return self.limb_label == label.lower()
+
+    def matches_side(self, side) -> bool:
+        return side is None or self.side == side
+
+    def matches_increment(self, increment) -> bool:
+        return increment is None or self.increment == increment
+
+    def matches_namespace(self, namespace) -> bool:
+        return namespace is None or self.namespace == namespace

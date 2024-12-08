@@ -33,7 +33,7 @@ class MayaLimbBooleanStates(MayaLimbAttributeValues):
         return self.attribute.get_value_or_default(
                 AttributeRegistry.ADD_IK_SPLINE)
 
-    def matches_type(self, limb_type) -> bool:
+    def matches_build_type(self, limb_type) -> bool:
         return self.type == limb_type.lower()
 
     def matches_label(self, label) -> bool:

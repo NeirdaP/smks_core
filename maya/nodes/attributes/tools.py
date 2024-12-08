@@ -1,3 +1,5 @@
+from typing import Any
+
 from maya import cmds
 
 from smks_core.logging import LOGGER
@@ -74,6 +76,22 @@ def disconnect_potentially_locked_attrs(source, destination):
 
     lock_attr(source, source_lock)
     lock_attr(destination, destination_lock)
+
+
+def set_potentially_locked_attribute(attribute: str, value: Any):
+    """
+    Allows to set an attribute's value, whether it is locked, or not,
+    by unlocking them then sets their lock state back the way they were.
+    Args:
+        attribute:
+        value:
+
+    Returns:
+
+    """
+    lock = unlock_attr(attribute)
+    cmds.setAttr(attribute, value)
+    lock_attr(attribute, lock)
 
 
 def check_attribute(attribute: str):

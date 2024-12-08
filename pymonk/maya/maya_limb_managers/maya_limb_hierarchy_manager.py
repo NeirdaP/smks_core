@@ -3,10 +3,12 @@ from typing import List, Optional
 from maya import cmds
 
 from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
-from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import unlock_limb_model
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import MayaLimbModel
+from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
+    unlock_limb_model)
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
+    MayaLimbModel)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
-    is_limb_model, get_limb_model_children)
+    is_limb_model, get_limb_model_children, get_maya_limb_model)
 
 from smks_core.python.object_types import check_type
 
@@ -30,7 +32,7 @@ class MayaLimbHierarchyManager(BaseLimbExtension):
             parent_models = [parent for parent in parent_relatives if
                              is_limb_model(parent)]
             if len(parent_models) == 1:
-                return parent_models[0]
+                return get_maya_limb_model(parent_models[0])
             elif len(parent_models) > 1:
                 raise IndexError(f'Expected only one parent models for '
                                  f'{model}, got {parent_models}.')

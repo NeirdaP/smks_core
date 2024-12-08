@@ -1,4 +1,4 @@
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List, Optional, Tuple
 
 import pymel.core as pm
 from pymel.core.nodetypes import Transform
@@ -15,9 +15,12 @@ from smks_core.pymonk.maya.builders.limb_initializers.limb_initializer import (
     LimbInitializer)
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_model)
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import \
+    MayaLimbModel
 from smks_core.pymonk.maya.maya_limbs.maya_limb_managers import (
     MayaLimbManagers)
 from smks_core.pymonk.settings.graph_settings import get_units_from_pixels
+from smks_core.python.object_types import check_type
 
 
 class MayaLimbMethods(MayaLimbManagers):
@@ -127,7 +130,9 @@ class MayaLimbMethods(MayaLimbManagers):
             default 3D vector models local position calculated from:
             limb settings offset + parent_length * parent_direction
         """
+        check_type(self.model, MayaLimbModel)
         parent = self.parent
+        check_type(self.parent.model, MayaLimbModel)
         offset = self.settings.offset
         parent_len = parent.length if parent else 0
         parent_direction = parent.direction if parent else [0, 0, 0]

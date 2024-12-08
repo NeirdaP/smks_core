@@ -46,6 +46,7 @@ class AttributeRegistry:
     INCREMENT = ShortAttr('increment')
     SEGMENTS = ShortAttr('segments',
                          tooltip='Amount of sub-parts the limbs should have.')
+    TYPE = ShortAttr('type')
     LIMB_SIDES = ShortAttr('limb_sides')
     SECTIONS = ShortAttr('sections', tooltip='Amount of follower joints the '
                                              'limbs Ribbon should have.')
@@ -110,7 +111,6 @@ class AttributeRegistry:
 # .__/  |  |  \ | | \| \__>    /~~\  |   |  |  \
 #
     # String attributes
-    TYPE = StringAttr('type')
     OTHER_TYPE = StringAttr('otherType')  # Maya defined
     BUILD_TYPE = StringAttr('build_type')
     SIDE = StringAttr('side')

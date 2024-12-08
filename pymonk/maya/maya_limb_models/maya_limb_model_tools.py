@@ -1,14 +1,21 @@
-from typing import List, Optional
+from typing import List, Optional, Tuple, cast
 
 from maya import cmds
 from pymel.core import Attribute
 
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, get_
+from smks_core.maya.naming_conventions.enums import RiggingNodeType
+from smks_core.maya.naming_conventions.sides import get_ordered_sides
+from smks_core.maya.naming_conventions.tools import get_convention
 
 from smks_core.maya.nodes.attributes.attribute_types import StringAttr
+from smks_core.maya.nodes.attributes.tools import (
+    set_potentially_locked_attribute)
+from smks_core.maya.nodes.dag.hierarchy import get_hierarchy_depth
 from smks_core.maya.nodes.tools import (add_model_attribute)
 
-from smks_core.maya.pymel.virtual_instances.get import list_virtual_instances
+from smks_core.maya.pymel.virtual_instances.get import (list_virtual_instances,
+                                                        get_virtual_instance)
 from smks_core.maya.references.api import is_referenced
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
@@ -18,17 +25,15 @@ from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 from smks_core.pymonk.maya.constants import ID_ATTR, ID_ATTR_TYPE, ID_TYPE
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
+from smks_core.python.lists import print_list
+from smks_core.python.time import measure_elapsed_time
 
 
-def list_limb_models() -> List[MayaLimbModel]:
-    """
-    Returns:
-        list of all MayaLimbModel instances in the scene.
-    """
-    return list_virtual_instances(MayaLimbModel, ID_ATTR, ID_ATTR_TYPE)
+def get_maya_limb_model(name: str) -> MayaLimbModel:
+    return cast(MayaLimbModel, get_virtual_instance(name, MayaLimbModel))
 
 
-def get_limb_models(ignore_referenced: bool=False) -> List[MayaLimbModel]:
+def get_limb_models(ignore_referenced: bool=None) -> List[MayaLimbModel]:
     """
 
     Args:
@@ -37,18 +42,20 @@ def get_limb_models(ignore_referenced: bool=False) -> List[MayaLimbModel]:
     Returns:
         List of limb models
     """
-    limb_models = list_limb_models()
+    limb_models = list_virtual_instances(MayaLimbModel, ID_ATTR, ID_ATTR_TYPE)
+    LOGGER.info(f'limb_models: {limb_models}')
     if ignore_referenced:
         # return [_ for _ in limb_models if not cls.is_referenced(_)]
         return [_ for _ in limb_models if not is_referenced(f'{_}')]
     return limb_models
+
 
 def get_limb_models_of_build_type(
         limb_type: str,
         side: str=None,
         increment: int=None,
         cached_limb_models: list=None,
-        ignore_referenced: bool=False) -> List[MayaLimbModel]:
+        ignore_referenced: bool=None) -> List[MayaLimbModel]:
     """
     Return a list of PymelLimb instances with the given limb_type
     Args:
@@ -102,6 +109,123 @@ def get_limb_models_of_build_type(
                     # pymel limbs matches specified type and increment
                     limb_models_of_type.add(limb_model)
     return list(limb_models_of_type)
+
+
+def matches_namespace(limb_model: MayaLimbModel,
+                      sought_namespace: str) -> bool:
+    if sought_namespace is None:
+        return True
+    name_parts = limb_model.split(':')
+    namespaces = name_parts[:-1]
+    namespace = ':'.join(namespaces)
+    result = namespace == sought_namespace
+    return result
+
+
+def matches_label(limb_model: MayaLimbModel, sought_label: str) -> bool:
+    if sought_label is None:
+        return True
+    label = cmds.getAttr(f'{limb_model}.{AttributeRegistry.OTHER_TYPE}')
+    result = label == sought_label
+    return result
+
+
+def matches_build_type(limb_model: MayaLimbModel,
+                       sought_build_type: str) -> bool:
+    if sought_build_type is None:
+        return True
+    build_type = cmds.getAttr(f'{limb_model}.{AttributeRegistry.BUILD_TYPE}')
+    result = build_type == sought_build_type
+    return result
+
+
+def matches_side(limb_model: MayaLimbModel, sought_side: str) -> bool:
+    if sought_side is None:
+        return True
+    side = cmds.getAttr(f'{limb_model}.{AttributeRegistry.SIDE}',
+                        asString=True)  # enum specific argument
+    result = side.lower() == sought_side.lower()
+    LOGGER.info(f'limb_model: {limb_model}, matches sought_side: '
+                f'{sought_side}: {result}')
+    return result
+
+
+def matches_increment(limb_model: MayaLimbModel, sought_increment: int) -> bool:
+    if sought_increment is None:
+        return True
+    increment = cmds.getAttr(f'{limb_model}.{AttributeRegistry.INCREMENT}')
+    result = increment == sought_increment
+    return result
+
+
+@measure_elapsed_time
+def filter_limb_models(limb_models: List[MayaLimbModel],
+                       limb_label: str,
+                       build_type: str,
+                       side: str = None,
+                       increment: int = None,
+                       namespace: str = None) -> List[MayaLimbModel]:
+    """
+    Args:
+        limb_models: list of limb_models
+        limb_label: limb label
+        build_type: build type
+        side: limbs side name
+        increment: limbs increment (when more than one of the same type)
+        namespace: limbs namespace
+
+    Returns:
+        A list of MayaLimb instances with the given limb_type
+    """
+    LOGGER.info(f'Filtering {len(limb_models)} limb_models...')
+    LOGGER.info(f'limb_label: {limb_label}')
+    LOGGER.info(f'build_type: {build_type}')
+    LOGGER.info(f'side: {side}')
+    LOGGER.info(f'increment: {increment}')
+    LOGGER.info(f'namespace: {namespace}')
+
+    limbs_of_type = []
+    for limb_model in limb_models:
+        LOGGER.info(f'{get_(1)}limb_model: {limb_model}')
+        if all([
+            matches_label(limb_model, limb_label),
+            matches_build_type(limb_model, build_type),
+            matches_side(limb_model, side),
+            matches_increment(limb_model, increment),
+            matches_namespace(limb_model, namespace)]):
+            LOGGER.info(f'{get_(2)}matches all!')
+            limbs_of_type.append(limb_model)
+        else:
+            LOGGER.info(f'{get_(2)}does not match.')
+    print_list(limbs_of_type, 'limbs_of_type')
+    return limbs_of_type
+
+
+def sort_limb_models(limb_models: List[MayaLimbModel]) -> List[MayaLimbModel]:
+    """
+    Sorts a list of Maya transforms by their hierarchy depth.
+    Transforms with fewer ancestors (higher up in the hierarchy) appear
+    first.
+    Args:
+        limb_models: list of MayaLimbModels
+
+    Returns: sorted list of MayaLimbs based on their ascending global index
+    """
+    # Create a list of tuples (transform, depth)
+    transform_depth_pairs = []
+    for limb_model in limb_models:
+        depth = get_hierarchy_depth(f'{limb_model}')
+        global_index = cmds.getAttr(
+                f'{limb_model}.{AttributeRegistry.GLOBAL_INDEX}')
+        transform_depth_pairs.append((limb_model, depth, global_index))
+
+    # Sort based on the depth (the second element of the tuple)
+    sorted_transforms = sorted(transform_depth_pairs,
+                               key=lambda pair: (pair[1], pair[2]))
+
+    # Return only the transforms (first element of each tuple) in sorted
+    # order
+    return [transform for transform, depth, index in sorted_transforms]
 
 
 def get_root_limb_models(ignore_referenced: bool=True) -> List[MayaLimbModel]:
@@ -206,6 +330,94 @@ def add_build_type_attribute_from_other_type(
 
     LOGGER.info(f'Added {new_attr} with value: {new_attr.get()}')
     return new_attr
+
+
+def get_value_from_limb_models_amount(items: List, adding: bool,
+                                      i: int) -> int:
+    if len(items) > 1 or adding:
+        return i + 1
+    else:
+        return 0
+
+
+def get_unique_label(limb_label, increment: int) -> str:
+    increment = str(increment) if increment else ''
+    return f'{limb_label}{increment}'
+
+
+def update_limb_model_name(
+        limb_model: MayaLimbModel) -> Optional[Tuple[str, MayaLimbModel]]:
+    """
+    Compute name based on increment attribute's value and sets self's
+    name if any different.
+    Returns:
+        New name if renamed, else None
+    """
+    limb_model = f'{limb_model}'
+    naming_convention_name = cmds.getAttr(
+            f'{limb_model}.{AttributeRegistry.NAMING_CONVENTION_NAME}')
+
+    limb_label = cmds.getAttr(f'{limb_model}.{AttributeRegistry.OTHER_TYPE}')
+    increment = cmds.getAttr(f'{limb_model}.{AttributeRegistry.INCREMENT}')
+    unique_label = get_unique_label(limb_label=limb_label, increment=increment)
+
+    side = cmds.getAttr(f'{limb_model}.{AttributeRegistry.SIDE}')
+
+    naming_convention = get_convention(naming_convention_name)
+
+    new_name = naming_convention.get_name(core_name=unique_label,
+            item_type=RiggingNodeType.LIMB, side=side, extra_part='')
+    old_name = limb_model
+    if old_name != new_name:
+        # result = self.model.rename(new_name)
+        cmds.lockNode(limb_model, lock=False)
+        result = cmds.rename(limb_model, new_name)
+        cmds.lockNode(result, lock=True)
+        return old_name, result
+    return None
+
+
+def rename_existing_limb_models_of_same_type(limb_type: str,
+                                             side: str,
+                                             adding: bool=False) -> list:
+    """
+    Rename previously existing limb_models of the same type and side to
+    avoid, based on their global_index to avoid situations like:
+    left_arm_limbs =
+        - [l_arm_limb, l_arm2_limb, l_arm3_limb, etc...]
+        or
+        - left_arm_limbs = [l_arm1_limb, l_arm4_limb, l_arm_5_limb, etc...]
+    Args:
+        limb_type: limbs type name
+        side: side name
+        adding: True to force increment even when only one of his type
+        exists. Necessary when adding a second limb_models of particular
+        type for the first time.
+
+    Returns:
+        a list of tuples (before and after renamed limb models)
+    """
+    renamed_limb_models = []
+    for ordered_side in get_ordered_sides(side):
+        limbs_models = get_limb_models()
+        limbs_model_of_type = filter_limb_models(limb_models=limbs_models,
+                                           limb_label=limb_type,
+                                           build_type=limb_type,
+                                           side=ordered_side)
+        if limbs_model_of_type:
+            sorted_limb_models_of_type = sort_limb_models(limbs_model_of_type)
+
+            for i, limb_model in enumerate(sorted_limb_models_of_type):
+                attribute = f'{limb_model}.{AttributeRegistry.INCREMENT}'
+                value = get_value_from_limb_models_amount(
+                        sorted_limb_models_of_type, adding, i)
+                cmds.lockNode(f'{limb_model}', lock=False)
+                set_potentially_locked_attribute(attribute, value)
+                cmds.lockNode(f'{limb_model}', lock=True)
+                result = update_limb_model_name(limb_model)
+                if result:
+                    renamed_limb_models.append(result)
+    return renamed_limb_models
 
 
 def update_all_limb_models_with_build_type_attribute() -> int:
