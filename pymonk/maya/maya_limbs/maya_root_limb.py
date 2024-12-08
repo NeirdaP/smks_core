@@ -2,15 +2,15 @@ from pathlib import Path
 from typing import List, Tuple, Optional
 
 from pymel.core import Attribute
-from pymel.core.nodetypes import Transform
+from pymel.core.nodetypes import Transform, ObjectSet
 
 from smks_core.logging import LOGGER
 from smks_core.pymonk.exceptions import (LimbTypeError,
                                          MissingLimbModelAttributeError)
 from smks_core.pymonk.maya.builders.limb_initializers.root_limb_initializer\
     import RootLimbInitializer
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
 
 
 class MayaRootLimb(MayaLimb):
@@ -20,6 +20,7 @@ class MayaRootLimb(MayaLimb):
             raise LimbTypeError(f'Expected root, got: {maya_limb_model}')
 
     def initialize(self, limb_settings):
+        """Initialize limb from limb settings."""
         LOGGER.info(f'initializing: {self}')
         return RootLimbInitializer(self, limb_settings)
 
@@ -29,22 +30,22 @@ class MayaRootLimb(MayaLimb):
 
     @property
     def asset_name(self) -> str:
-        return self.attribute.get_value(AttributeRegistry.ASSET_NAME)
+        return self.attribute.get_value(LimbAttribute.ASSET_NAME)
 
     @asset_name.setter
     def asset_name(self, new_name):
-        self.attribute.set(AttributeRegistry.ASSET_NAME, new_name)
+        self.attribute.set(LimbAttribute.ASSET_NAME, new_name)
 
     @property
     def background_path(self):
         try:
-            return self.attribute.get_value(AttributeRegistry.BACKGROUND_PATH)
+            return self.attribute.get_value(LimbAttribute.BACKGROUND_PATH)
         except MissingLimbModelAttributeError:
             return None
 
     @background_path.setter
     def background_path(self, path: Path):
-        bg_path_attr = AttributeRegistry.BACKGROUND_PATH
+        bg_path_attr = LimbAttribute.BACKGROUND_PATH
         attr = None
         try:
             attr = self.attribute.get(bg_path_attr)
@@ -58,13 +59,13 @@ class MayaRootLimb(MayaLimb):
     @property
     def background_pos(self) -> Optional[Tuple[int, int]]:
         try:
-            return self.attribute.get_value(AttributeRegistry.BACKGROUND_POS)
+            return self.attribute.get_value(LimbAttribute.BACKGROUND_POS)
         except MissingLimbModelAttributeError:
             return None
 
     @background_pos.setter
     def background_pos(self, path):
-        bg_pos_attr = AttributeRegistry.BACKGROUND_POS
+        bg_pos_attr = LimbAttribute.BACKGROUND_POS
         try:
             attr = self.attribute.get(bg_pos_attr)
             LOGGER.info(f'attr1: {attr}')
@@ -78,13 +79,13 @@ class MayaRootLimb(MayaLimb):
     @property
     def background_scale(self):
         try:
-            return self.attribute.get_value(AttributeRegistry.BACKGROUND_SCALE)
+            return self.attribute.get_value(LimbAttribute.BACKGROUND_SCALE)
         except MissingLimbModelAttributeError:
             return None
 
     @background_scale.setter
     def background_scale(self, scale):
-        bg_scale_attr = AttributeRegistry.BACKGROUND_SCALE
+        bg_scale_attr = LimbAttribute.BACKGROUND_SCALE
         try:
             attr = self.attribute.get(bg_scale_attr)
             LOGGER.info(f'attr1: {attr}')
@@ -97,47 +98,51 @@ class MayaRootLimb(MayaLimb):
 
     # Elements
     @property
-    def rig_root_grp(self):
-        return self.elements.get_single(AttributeRegistry.RIG_ROOT_GRP)
+    def rig_root_grp(self) -> Transform:
+        return self.elements.get_single(LimbAttribute.RIG_ROOT_GRP)
 
     @property
     def limbs_grp(self) -> Transform:
-        return self.elements.get_single(AttributeRegistry.LIMBS_GRP)
+        return self.elements.get_single(LimbAttribute.LIMBS_GRP)
     @property
     def msh_grp(self) -> Transform:
-        return self.elements.get_single(AttributeRegistry.MSH_GRP)
+        return self.elements.get_single(LimbAttribute.MSH_GRP)
 
     @property
-    def global_mod_grps(self):
-        return self.elements.get_multi(AttributeRegistry.GLOBAL_MOD_GRPS)
+    def global_mod_grps(self) -> List[Transform]:
+        return self.elements.get_multi(LimbAttribute.GLOBAL_MOD_GRPS)
 
     @property
     def system_grp(self) -> Transform:
-        return self.elements.get_single(AttributeRegistry.SYSTEM_GRP)
+        return self.elements.get_single(LimbAttribute.SYSTEM_GRP)
 
     @property
     def protected_groups(self) -> List[Transform]:
-        return self.elements.get_multi(AttributeRegistry.PROTECTED_ELEMENTS)
+        return self.elements.get_multi(LimbAttribute.PROTECTED_ELEMENTS)
 
     @property
     def guides_grp(self) -> Transform:
-        return self.elements.get_single(AttributeRegistry.GUIDES_GRP)
+        return self.elements.get_single(LimbAttribute.GUIDES_GRP)
 
     @property
-    def guide_joints_grp(self):
-        return self.elements.get_single(AttributeRegistry.GUIDE_JOINTS_GRP)
+    def guide_joints_grp(self) -> Transform:
+        return self.elements.get_single(LimbAttribute.GUIDE_JOINTS_GRP)
 
     @property
-    def guide_locks_grp(self):
-        return self.elements.get_single(AttributeRegistry.GUIDE_LOCKS_GRP)
+    def guide_locks_grp(self) -> Transform:
+        return self.elements.get_single(LimbAttribute.GUIDE_LOCKS_GRP)
 
     @property
     def guide_helpers_grp(self) -> Transform:
-        return self.elements.get_single(AttributeRegistry.GUIDE_HELPERS_GRP)
+        return self.elements.get_single(LimbAttribute.GUIDE_HELPERS_GRP)
+
+    @property
+    def skin_grp(self) -> Transform:
+        return self.elements.get_single(LimbAttribute.SKIN_GRP)
 
     @property
     def anim_grp(self) -> Transform:
-        return self.elements.get_single(AttributeRegistry.ANIM_GRP)
+        return self.elements.get_single(LimbAttribute.ANIM_GRP)
 
     @property
     def fly_controller(self) -> Transform:
@@ -153,7 +158,11 @@ class MayaRootLimb(MayaLimb):
 
     @property
     def global_scale_null(self) -> Transform:
-        return self.elements.get_single(AttributeRegistry.GLOBAL_SCALE_NULL)
+        return self.elements.get_single(LimbAttribute.GLOBAL_SCALE_NULL)
+
+    @property
+    def all_anim_set(self) -> ObjectSet:
+        return self.elements.get_single(LimbAttribute.ALL_ANIM_SET)
 
     @property
     def scale_attr(self) -> Attribute:

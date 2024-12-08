@@ -2,7 +2,7 @@ import pymel.core as pm
 from pymel.core import Attribute
 
 from smks_core.logging import LOGGER
-from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limbs.maya_limb_methods import MayaLimbMethods
 
 
@@ -10,12 +10,12 @@ class MayaLimbAttributes(MayaLimbMethods):
 
     def __init__(self, model):
         super().__init__(model)
-        self._setting_attributes = {AttributeRegistry.LIMB_GEOMETRIES,
-                                   AttributeRegistry.FK_ANIMS,
-                                   AttributeRegistry.IK_ANIMS,
-                                   AttributeRegistry.MICRO_ANIMS,
-                                   AttributeRegistry.LEADER_ANIMS}
-        self.deletable_attributes = {AttributeRegistry.FOLLOWERS, }
+        self._setting_attributes = {LimbAttribute.LIMB_GEOMETRIES,
+                                    LimbAttribute.FK_ANIMS,
+                                    LimbAttribute.IK_ANIMS,
+                                    LimbAttribute.MICRO_ANIMS,
+                                    LimbAttribute.LEADER_ANIMS}
+        self.deletable_attributes = {LimbAttribute.FOLLOWERS, }
 
     @property
     def valid_attributes(self):
@@ -25,27 +25,27 @@ class MayaLimbAttributes(MayaLimbMethods):
 
     @property
     def side_attr(self) -> Attribute:
-        return self.attribute.get(AttributeRegistry.SIDE)
+        return self.attribute.get(LimbAttribute.SIDE)
 
     @property
     def radius_attr(self) -> Attribute:
-        return self.attribute.get(AttributeRegistry.RADIUS)
+        return self.attribute.get(LimbAttribute.RADIUS)
 
     @property
     def add_fk_attr(self) -> Attribute:
-        return self.attribute.get(AttributeRegistry.ADD_FK)
+        return self.attribute.get(LimbAttribute.ADD_FK)
 
     @property
     def add_ik_attr(self) -> Attribute:
-        return self.attribute.get(AttributeRegistry.ADD_IK)
+        return self.attribute.get(LimbAttribute.ADD_IK)
 
     @property
     def fk_attr(self) -> Attribute:
-        return self.attribute.get(AttributeRegistry.FK)
+        return self.attribute.get(LimbAttribute.FK)
 
     @property
     def ik_attr(self) -> Attribute:
-        return self.attribute.get(AttributeRegistry.IK)
+        return self.attribute.get(LimbAttribute.IK)
 
     @property
     def ik_anim_attr(self) -> Attribute:
@@ -64,12 +64,12 @@ class MayaLimbAttributes(MayaLimbMethods):
 
     @property
     def pin_amount_attr(self):
-        return self.attribute.get(AttributeRegistry.PIN_AMOUNT)
+        return self.attribute.get(LimbAttribute.PIN_AMOUNT)
 
     @property
     def length1_offset_attr(self):
-        return self.attribute.get(AttributeRegistry.LENGTH1_OFFSET)
+        return self.attribute.get(LimbAttribute.LENGTH1_OFFSET)
 
     @property
     def length2_offset_attr(self):
-        return self.attribute.get(AttributeRegistry.LENGTH2_OFFSET)
+        return self.attribute.get(LimbAttribute.LENGTH2_OFFSET)

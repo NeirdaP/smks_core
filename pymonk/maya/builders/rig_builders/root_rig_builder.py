@@ -8,7 +8,7 @@ from smks_core.maya.rigging.connections import (
     get_xform_incoming_connection_nodes)
 from smks_core.pymonk.maya.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
-from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
                                          ActorizeModeError, )
 from smks_core.maya.nodes.tools import add_model_attribute
@@ -18,7 +18,7 @@ class RootRigBuilder(_BaseRigBuilder):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.limb.deletable_attributes.add(AttributeRegistry.GLOBAL_GROUPS)
+        self.limb.deletable_attributes.add(LimbAttribute.GLOBAL_GROUPS)
         self.limb.naming.name_args['core_name'] = ''
         self.limb.naming.naming_args['core_name'] = ''
 
@@ -43,7 +43,7 @@ class RootRigBuilder(_BaseRigBuilder):
     def _connect_global_msh_grp_visibility(self):
         position_anim = self.limb.fk_anims[0]
         geometry_visibility_attr = add_model_attribute(
-                f'{position_anim}', AttributeRegistry.GEOMETRY_VISIBILITY)
+                f'{position_anim}', LimbAttribute.GEOMETRY_VISIBILITY)
         geometry_visibility_attr.connect(self.limb.root.msh_grp.v)
 
     def _create_global_scale_null(self):
@@ -63,7 +63,7 @@ class RootRigBuilder(_BaseRigBuilder):
         print('')
 
     def _create_or_update_limb_anim_set(self,
-                                        anim_type_attributes=(AttributeRegistry.FK_ANIMS,)):
+                                        anim_type_attributes=(LimbAttribute.FK_ANIMS,)):
         ind = Indent(0)
         LOGGER.debug(f'{ind.nt()}Creating root controllers selection set...')
         controller_sets = []
@@ -75,10 +75,10 @@ class RootRigBuilder(_BaseRigBuilder):
                 LOGGER.debug(str(e))
 
         all_anim_set = pm.sets(controller_sets,
-                               n=AttributeRegistry.ALL_ANIM_SET)
+                               n=LimbAttribute.ALL_ANIM_SET)
         # self.connect_multi_element(all_anim_set, AttributeRegistry.SYSTEM_NODES)
         self.limb.elements.connect.multi(all_anim_set,
-                                         AttributeRegistry.SYSTEM_NODES)
+                                         LimbAttribute.SYSTEM_NODES)
         self.all_anim_set = all_anim_set
 
     def _add_last_root_anim_to_gpu_controller_set(self):

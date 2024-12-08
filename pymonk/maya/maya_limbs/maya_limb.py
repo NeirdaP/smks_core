@@ -7,21 +7,21 @@ from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.sides import get_mirror_side_name
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.tools import add_model_attribute
-from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import (MultipleChildrenLimbsError,
                                          FollowerCycleError, FollowerError,
                                          PymonkException, NoMirrorLimbError)
-from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_model)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
-    get_limb_model_children, filter_limb_models, get_limb_models)
+    get_limb_model_children, filter_limb_models, get_limb_models,
+    get_maya_limb_model)
 from smks_core.pymonk.maya.maya_limbs.maya_limb_sub_parts import (
     MayaLimbSubParts)
+
 from smks_core.python.math_tools import get_symmetric_value, get_signed_value
-from smks_core.python.object_types import check_type
 
 
 class MayaLimb(MayaLimbSubParts):
@@ -67,42 +67,18 @@ class MayaLimb(MayaLimbSubParts):
         super().__init__(maya_limb_model)
 
     @property
-    def parent(self) -> Optional['MayaLimb']:
-        parent_model = self.hierarchy.get_parent_model()
-        if parent_model is None:
-            return
-        parent_limb = MayaLimb(parent_model)
-        return parent_limb
-
-    @parent.setter
-    def parent(self, parent: 'MayaLimb'):
-        self.hierarchy.set_parent(parent.model)
-
-    @property
-    def root(self) -> 'MayaLimb':
-        """
-        Returns:
-            root maya limbs
-        """
-        return self._recursively_get_root_limb(self)
-
-    @property
     def children_maya_limb_models(self) -> List[MayaLimbModel]:
         model_children = self.get_models_children()
-        LOGGER.info(f'model_children: {model_children}')
-        children_maya_limb_models = list(map(MayaLimbModel,
-                                             self.get_models_children()))
-        LOGGER.info(f'children_maya_limb_models: {children_maya_limb_models}')
+        children_maya_limb_models = [get_maya_limb_model(_) for _ in
+                                     model_children]
         if model_children and not children_maya_limb_models:
             raise PymonkException(f'Expected {len(model_children)}, '
                                   f'got: {len(children_maya_limb_models)}.')
         return children_maya_limb_models
 
-
     @property
     def children(self) -> Optional[List['MayaLimb']]:
         children = [MayaLimb(_) for _ in self.children_maya_limb_models]
-        LOGGER.info(f'children: {children}')
         return children
 
     @property
@@ -135,38 +111,6 @@ class MayaLimb(MayaLimbSubParts):
             for child in children:
                 children += child.get_children(recursive=recursive)
         return children
-
-    def get_first_parent_limb_of_type(self, sought_type: str,
-                                      recursive: bool=True) -> 'MayaLimb':
-        """
-        Return the first pymel_limbs instance of sought_type (assuming there
-        is one.)
-        Args:
-            sought_type: build type name.
-            recursive: defaults to True.
-
-        Returns:
-            MayaLimb instance
-        """
-        if self.build_type == sought_type:
-            return self
-        if recursive:
-            return self.parent.get_first_parent_limb_of_type(
-                    sought_type, recursive=recursive)
-
-    def _recursively_get_root_limb(self, limb: 'MayaLimb') -> 'MayaLimb':
-        """
-
-        Args:
-            limb:
-
-        Returns:
-            highest limbs of type root of the chain (Bottom-up method).
-        """
-        check_type(limb, MayaLimb, 'limb')
-        if limb.is_root:
-            return limb
-        return self._recursively_get_root_limb(limb.parent)
 
     def get_child_of_types(self, limb_types: List[str]) -> 'MayaLimb':
         children_of_type = []
@@ -224,31 +168,8 @@ class MayaLimb(MayaLimbSubParts):
             raise FollowerCycleError(f'Limb {self} is already a follower of '
                                      f'{follower}.')
         self.elements.connect.multi(follower.model,
-                                    AttributeRegistry.FOLLOWERS,
-                                    plug_name=AttributeRegistry.FOLLOWER_PLUG)
-
-    def is_followed_by(self, limb: 'MayaLimb') -> bool:
-        """
-        Args:
-            limb: Limb instance
-
-        Returns:
-            True if limb follows self, or False.
-        """
-        return f'{limb.model}' in self.follower_names
-
-    @property
-    def is_followed(self) -> bool:
-        parent = self.parent
-        if parent:
-            return self.is_followed_by(parent)
-        return False
-
-    @property
-    def edge_color(self) -> str:
-        if self.is_followed:
-            return PymonkEnum.YELLOW
-        return PymonkEnum.GREY
+                                    LimbAttribute.FOLLOWERS,
+                                    plug_name=LimbAttribute.FOLLOWER_PLUG)
 
     def symmetries(self, mirror_limb: 'MayaLimb',
                    mirror_vector: Tuple[int, int, int] = None):
@@ -267,9 +188,9 @@ class MayaLimb(MayaLimbSubParts):
             mirror_vector = (-1, 1, 1)
 
         for attr_list, method, kwargs in [
-            (AttributeRegistry.SYMMETRIC_ATTRIBUTES, get_symmetric_value,
+            (LimbAttribute.SYMMETRIC_ATTRIBUTES, get_symmetric_value,
              {'mirror_vector': mirror_vector}),
-            (AttributeRegistry.SIGNED_ATTRIBUTES, get_signed_value, {})]:
+            (LimbAttribute.SIGNED_ATTRIBUTES, get_signed_value, {})]:
             for attr in attr_list:
                 source_value = mirror_limb.attribute.get_value(attr)
                 kwargs['source_value'] = source_value
@@ -316,25 +237,8 @@ class MayaLimb(MayaLimbSubParts):
         mirror_child = mirror_limbs[0]
         return mirror_child
 
-    def get_mirror_parent(self) -> 'MayaLimb':
-        """
-        Args:
-
-        Returns:
-            Mirror PymelLimb with similar attribute settings but opposite side.
-        """
-        parent = self.parent
-        if parent.is_sided:
-            try:
-                return parent.get_mirror_limb()
-            except NoMirrorLimbError as e:
-                LOGGER.warning(str(e))
-                return parent.get_mirror_limb(ignore_increment=True)
-        else:
-            return self
-
     def get_user_settings_attributes_dict(
-            self, attributes=AttributeRegistry.USER_SETTINGS):
+            self, attributes=LimbAttribute.USER_SETTINGS):
         """
         Get a dict with the names of every settable attribute of a
         PymelLimb as keys, and either their current corresponding value if not

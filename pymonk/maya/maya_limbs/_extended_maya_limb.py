@@ -3,11 +3,11 @@ from typing import TypeVar
 from smks_core.logging import LOGGER
 from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
 
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry as Ar)
+from smks_core.pymonk.maya.limb_attributes import (
+    LimbAttribute as Ar)
 from smks_core.pymonk.limbs.settings.limb_exceptions import (
     LimbModelError)
-from smks_core.pymonk.limbs.settings.tools import get_limb_settings
+from smks_core.pymonk.limbs.settings.tools import get_default_limb_settings
 
 from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
                                          MissingBuildTypeAttributeError)
@@ -57,8 +57,8 @@ class ExtendedMayaLimb(BaseLimbExtension):
             limb_label = self.limb_label
             # build_type = cmds.getAttr(f'{model}.{Ar.BUILD_TYPE}')
             # limb_label = cmds.getAttr(f'{model}.otherType')
-            self.limb_settings = get_limb_settings(build_type=build_type,
-                                                   limb_label=limb_label)
+            self.limb_settings = get_default_limb_settings(build_type=build_type,
+                                                           limb_label=limb_label)
         except ValueError as e:
             LOGGER.error(f'{e}')
 

@@ -1,7 +1,7 @@
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 
-from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.limbs.tools import get_build_type_from_limb_label
 from smks_core.python.lists import print_list
 
@@ -26,7 +26,7 @@ class MayaLimbModelUpdater(object):
 
     def check_missing_attributes(self):
         self._missing_attrs = []
-        for attr in AttributeRegistry.CREATION_ATTRIBUTES:
+        for attr in LimbAttribute.CREATION_ATTRIBUTES:
             try:
                 self.get_attribute(attr)
             except Exception as e:
@@ -61,11 +61,11 @@ class MayaLimbModelUpdater(object):
         return get_build_type_from_limb_label(limb_label)
 
     def add_missing_guide_attributes(self):
-        settings = ((AttributeRegistry.BASE_GUIDE, self._guess_base_guide),
-                    (AttributeRegistry.TIP_GUIDE, self._guess_tip_guide),
-                    (AttributeRegistry.UP_GUIDE, self._guess_up_guide),
-                    # (AttributeRegistry.BUILD_TYPE, self._guess_build_type),
-                    )
+        settings = (
+            (LimbAttribute.BASE_GUIDE, self._guess_base_guide),
+            (LimbAttribute.TIP_GUIDE, self._guess_tip_guide),
+            (LimbAttribute.UP_GUIDE, self._guess_up_guide),
+        )
         assert self.guides, f'Expected guides, got: {self.guides}'
         for attribute_model, find_method in settings:
             try:

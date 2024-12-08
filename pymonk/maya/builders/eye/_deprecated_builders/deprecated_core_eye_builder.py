@@ -7,7 +7,7 @@ from smks_core.maya.rigging.blendshape_tools import add_output_blendshape
 
 from smks_core.maya.nodes.shapes.enums import MayaShape
 
-from smks_core.pymonk.maya.attribute_registry import AttributeRegistry as Ae
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute as Ae
 
 from smks_core.pymonk.maya.builders.eye.abstract_eye_builder import (
     AbstractEyeBuilder)

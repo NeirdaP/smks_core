@@ -1,14 +1,28 @@
-from maya import cmds as mc
+from typing import List
 
+from maya import cmds
+
+from smks_core.logging import LOGGER
 from smks_core.maya.nodes.xforms.enums import MayaXform
 
 TRANSFORM_TYPES = (MayaXform.TRANSFORM, MayaXform.JOINT)
 
 
 def get_item_position(item):
-    if len(mc.ls(item, fl=True)) != 1:
+    if len(cmds.ls(item, fl=True)) != 1:
         raise RuntimeError('Please provide only a single item')
-    return mc.xform(item, q=True, ws=True, t=True)
+    return cmds.xform(item, q=True, ws=True, t=True)
+
+
+def set_world_matrix(transform_name: str, matrix: List[float]):
+    """
+    Args:
+        transform_name: name of the transform node to apply the matrix to.
+        matrix: list of 16 floats that represents a matrix.
+    """
+    LOGGER.info(f'Setting {transform_name} matrix {matrix} ...')
+    cmds.xform(transform_name, ws=True, matrix=matrix)
+    # pm.refresh()
 
 
 def update_matrix_position(origin_matrix, new_position):

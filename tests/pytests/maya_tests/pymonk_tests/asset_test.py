@@ -1,5 +1,5 @@
 # Import necessary modules
-from smks_core.pymonk.limbs.settings.tools import get_limb_settings
+from smks_core.pymonk.limbs.settings.tools import get_default_limb_settings
 from .._maya_fixtures import maya_scene
 from ._fixtures import asset, root_limb_model, root_limb
 
@@ -37,7 +37,7 @@ def test_root_limb_model_type(maya_scene, root_limb):
 
 
 def test_asset_root_property(maya_scene, asset):
-    from smks_core.pymonk.maya.maya_limbs.extended_maya_limb import (
+    from smks_core.pymonk.maya.maya_limbs._extended_maya_limb import (
         ExtendedMayaLimb)
     root = asset.root
     assert isinstance(root, ExtendedMayaLimb), (
@@ -57,7 +57,7 @@ def test_naming_convention_property(maya_scene, asset):
 
 def test_build_guides(maya_scene, asset):
     from maya import cmds
-    cog_limb_settings = get_limb_settings('cog')
+    cog_limb_settings = get_default_limb_settings('cog')
     cog = asset.structure.add_child_limb(asset,
                                          limb_settings=cog_limb_settings)
     asset.build_all_guides()
@@ -67,7 +67,7 @@ def test_build_guides(maya_scene, asset):
 
 def test_build_rig(maya_scene, asset):
     from maya import cmds
-    cog_limb_settings = get_limb_settings('cog')
+    cog_limb_settings = get_default_limb_settings('cog')
     cog = asset.structure.add_child_limb(asset,
                                          limb_settings=cog_limb_settings)
     asset.build_all_guides()
@@ -83,7 +83,7 @@ def test_delete_guides(maya_scene, asset):
 
 def test_delete_limbs_removes_guides(maya_scene, asset):
     from maya import cmds
-    cog_limb_settings = get_limb_settings('cog')
+    cog_limb_settings = get_default_limb_settings('cog')
     cog = asset.structure.add_child_limb(asset,
                                          limb_settings=cog_limb_settings)
     asset.build_all_guides()
@@ -94,7 +94,7 @@ def test_delete_limbs_removes_guides(maya_scene, asset):
 
 def test_delete_limbs_removes_rig(maya_scene, asset):
     from maya import cmds
-    cog_limb_settings = get_limb_settings('cog')
+    cog_limb_settings = get_default_limb_settings('cog')
     cog = asset.structure.add_child_limb(asset,
                                          limb_settings=cog_limb_settings)
     asset.build_all_guides()
@@ -107,7 +107,7 @@ def test_delete_limbs_removes_rig(maya_scene, asset):
 
 def test_delete_limbs(maya_scene, asset):
     from maya import cmds
-    cog_limb_settings = get_limb_settings('cog')
+    cog_limb_settings = get_default_limb_settings('cog')
     cog = asset.structure.add_child_limb(asset,
                                          limb_settings=cog_limb_settings)
     asset.delete_all_limbs()

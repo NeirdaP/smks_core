@@ -8,7 +8,7 @@ from smks_core.pymonk.exceptions import MissingLimbModelAttributeError
 
 from smks_core.pymonk.settings.graph_settings import get_pixels_from_units
 
-from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
 
 class LimbInitializer(BaseLimbExtension):
@@ -24,13 +24,13 @@ class LimbInitializer(BaseLimbExtension):
         limb.graph_position = limb_settings.graph_position
         limb.radius = limb_settings.radius
 
-        for attr_name in AttributeRegistry.LIMB_SETTINGS:
+        for attr_name in LimbAttribute.LIMB_SETTINGS:
             value = limb_settings.__dict__.get(attr_name)
             if value is None:
                 raise ValueError(f'Expected a value from '
                                  f'limb_settings.__dict__.get({attr_name}), '
                                  f'got: {value}.')
-            if attr_name == AttributeRegistry.GRAPH_OFFSET:
+            if attr_name == LimbAttribute.GRAPH_OFFSET:
                 value = get_pixels_from_units(value)
             try:
                 limb.attribute.set(attr_name, value)
@@ -81,4 +81,4 @@ class LimbInitializer(BaseLimbExtension):
         if global_index is None:
             raise ValueError(f'Expected a global_index of type int, got '
                              f'{global_index}')
-        self.limb.set_attribute(AttributeRegistry.GLOBAL_INDEX, global_index)
+        self.limb.set_attribute(LimbAttribute.GLOBAL_INDEX, global_index)

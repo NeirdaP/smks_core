@@ -4,7 +4,7 @@ from smks_core.logging import LOGGER
 
 from smks_core.pymonk.maya.builders.mod_builders._base_mod_builder import (
     _BaseModBuilder)
-from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
                                          LimbModelMultiAttributeError, )
 
@@ -12,7 +12,7 @@ from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
 class RootModBuilder(_BaseModBuilder):
     def __init__(self, limb):
         super().__init__(limb)
-        self.limb.deletable_attributes.add(AttributeRegistry.GLOBAL_MOD_GRPS)
+        self.limb.deletable_attributes.add(LimbAttribute.GLOBAL_MOD_GRPS)
 
     def _parent_root_limb(self):
         root_model = self.limb.root.model
@@ -36,7 +36,7 @@ class RootModBuilder(_BaseModBuilder):
         """
         for attribute_name in self.limb.deletable_attributes:
             try:
-                if attribute_name == AttributeRegistry.GLOBAL_MOD_GRPS:
+                if attribute_name == LimbAttribute.GLOBAL_MOD_GRPS:
                     global_mod_grps = self.limb.root.global_mod_grps
                     LOGGER.info(
                         f'Found {len(global_mod_grps)} global_mod_grps...')

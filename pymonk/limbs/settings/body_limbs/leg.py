@@ -1,7 +1,7 @@
 from smks_core.pymonk.limbs.settings.side_limb_settings import (
     SideLimbSettings)
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry)
+from smks_core.pymonk.maya.limb_attributes import (
+    LimbAttribute)
 
 
 class Leg(SideLimbSettings):
@@ -24,15 +24,15 @@ class Leg(SideLimbSettings):
 
         self._conditional_rig_builders = [
             (True, 'PreRigBuilder'),
-            (AttributeRegistry.ADD_FK, 'FkRigBuilder'),
-            (AttributeRegistry.ADD_IK, 'LegIkRigBuilder'),
+            (LimbAttribute.ADD_FK, 'FkRigBuilder'),
+            (LimbAttribute.ADD_IK, 'LegIkRigBuilder'),
             (True, 'SkinRigBuilder'),
-            (AttributeRegistry.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
+            (LimbAttribute.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
             # (AttributesEnum.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),
             # (AttributesEnum.ADD_RIBBON, 'RibbonRigBuilder'),
-            (AttributeRegistry.ADD_RIBBON, 'LegIkSplineRigBuilder'),
+            (LimbAttribute.ADD_RIBBON, 'LegIkSplineRigBuilder'),
             (True, 'PostRigBuilder'),
         ]
         self._conditional_post_rig_builders = [
-            (AttributeRegistry.IK_PARENT_SWITCH, 'LegIkParentSwitchPostRigBuilder'),
+            (LimbAttribute.IK_PARENT_SWITCH, 'LegIkParentSwitchPostRigBuilder'),
         ]

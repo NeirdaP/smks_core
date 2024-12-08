@@ -20,7 +20,8 @@ class PymonkBaseController(_PymonkGuidesController):
         """
         Print guides matrix dict
         """
-        pprint.pprint(self.asset.get_guides_matrix())
+        # pprint.pprint(self.asset.get_guides_matrix())
+        pprint.pprint(self.asset.root.get_guides_matrices(recursive=True))
 
     def select_all_asset_controllers(self, asset):
         assert asset, f'Expected an asset, got: {asset}'

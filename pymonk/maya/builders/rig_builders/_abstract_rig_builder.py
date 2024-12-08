@@ -1,65 +1,34 @@
 from abc import abstractmethod
+from typing import List
 
 import pymel.core as pm
+from pymel.core.nodetypes import ObjectSet
 
-from smks_core.logging import LOGGER, Indent
+from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.set.pymel import hide_items, show_items
 
 from smks_core.pymonk.maya.builders.abstract_builder import AbstractBuilder
-from smks_core.pymonk.maya.attribute_registry import (AttributeRegistry as Ae)
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
                                          NoLimbAnimSetError)
-from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import (
-    item_root_limb_property, item_limb_property)
 from smks_core.maya.nodes.enums import MayaNodeType
 
 
 class _AbstractRigBuilder(AbstractBuilder):
     def __init__(self, limb):
         super().__init__(limb)
-        self._DELETE_ATTRIBUTES = {Ae.SKIN_JOINTS,
-                                   Ae.FK_JOINTS,
-                                   Ae.FK_ANIMS,
-                                   Ae.FK_ANIM_NULLS,
-                                   Ae.SYSTEM_NODES,
-                                   Ae.ANIM_SETS,
-                                   Ae.FK,
-                                   Ae.IK}
-
-    all_anim_set = item_root_limb_property(Ae.ALL_ANIM_SET, None)
-    limb_anim_set = item_limb_property(Ae.LIMB_ANIM_SET, None)
-
+        self.limb.deletable_attributes = {LimbAttribute.SKIN_JOINTS,
+                                          LimbAttribute.FK_JOINTS,
+                                          LimbAttribute.FK_ANIMS,
+                                          LimbAttribute.FK_ANIM_NULLS,
+                                          LimbAttribute.SYSTEM_NODES,
+                                          LimbAttribute.ANIM_SETS,
+                                          LimbAttribute.FK,
+                                          LimbAttribute.IK}
 
     @property
     def controller_sets(self):
-        return self.limb.element.get_multi(Ae.ANIM_SETS)
-
-    @property
-    def children_anim_anchor(self):
-        return self.limb.element.get_single(Ae.CHILDREN_ANIMS_ANCHOR)
-
-    @property
-    def skin_joints(self):
-        return self.limb.element.get_multi(Ae.SKIN_JOINTS)
-
-    @property
-    def extended_skin_joints(self):
-        """
-        Return an extended list of skin_joints with tip_joint (if
-        any) as
-        last element of the list even though it's not a skin_joint
-        strictly
-        speaking.
-        :return: (self.skin_joints + self.tip_joint)
-        :rtype: list
-        """
-        LOGGER.debug(f'Getting limbs {self}\'s extended_skin_joints...')
-        extended_skin_joints = list(self.skin_joints)
-        tip_joint = self.limb.elements.tip_joint
-        if tip_joint:
-            extended_skin_joints.append(tip_joint)
-        LOGGER.debug(f'{self} extended_skin_joints: {extended_skin_joints}')
-        return extended_skin_joints
+        return self.limb.elements.get_multi(LimbAttribute.ANIM_SETS)
 
     def _initialize_attribute(self, attribute_model):
         """
@@ -79,9 +48,9 @@ class _AbstractRigBuilder(AbstractBuilder):
         :return:
         :rtype:
         """
-        parent = self.limb.parent
+        parent = self.parent
         if not parent:
-            return self.global_skin_grp
+            return self.root.skin_grp
 
         parent_extended_skin_joints = parent.extended_skin_joints
         if parent_extended_skin_joints:
@@ -91,7 +60,7 @@ class _AbstractRigBuilder(AbstractBuilder):
         if parent_skin_joints:
             return parent_skin_joints[-1]
 
-        return self.global_skin_grp
+        return self.root.skin_grp
 
 
     def _get_best_fk_joint_parent(self):
@@ -100,9 +69,9 @@ class _AbstractRigBuilder(AbstractBuilder):
         :return:
         :rtype:
         """
-        parent = self.limb.parent
+        parent = self.parent
         if not parent:
-            return self.global_skin_grp
+            return self.root.skin_grp
 
         if parent.fk_joints:
             return parent.fk_joints[-1]
@@ -110,22 +79,22 @@ class _AbstractRigBuilder(AbstractBuilder):
         return self._get_best_skin_joint_parent()
 
     def _set_anim_display_mode(self):
-        visible = (self.global_anim_grp, )
+        visible = (self.root.anim_grp, )
         for grp in visible:
             grp.v.set(True)
-        hidden = (self.global_system_grp, )
+        hidden = (self.root.system_grp, )
         for grp in hidden:
             grp.v.set(False)
 
-    def _create_anim_type_sets(self, anim_type_attributes):
+    def _create_anim_type_sets(self, anim_type_attributes) -> List[ObjectSet]:
         """
-        Return a list of sets, created from a list of given anim_controller
-        types such as fk_anim, ik_anim, etc...
-        :return: list of anim controllers sets (one for
-        each anim_type_attribute)
-        :rtype: list
+        Args:
+            anim_type_attributes:
+
+        Returns:
+            list of sets, created from a list of given anim_controller types
+            such as fk_anim, ik_anim, etc... (one for each anim_type_attribute)
         """
-        ind = Indent(0)
         anim_type_sets = []
         for anim_type_attribute in anim_type_attributes:
             try:
@@ -135,20 +104,25 @@ class _AbstractRigBuilder(AbstractBuilder):
                 LOGGER.info(str(e))
         return anim_type_sets
 
-    def _create_limb_anim_set(self, anim_type_sets):
+    def _create_limb_anim_set(self,
+                              anim_type_sets: List[ObjectSet]) -> ObjectSet:
         """
-        Create a set for the entire limbs, including all sets in anim_type_sets.
-        :param anim_type_sets: list of selectionSets
-        :type anim_type_sets: list, tuple
-        :return: limbs objectSet
-        :rtype: pm.ObjectSet
+        Create a set for the entire limbs, including all sets in
+        anim_type_sets.
+        Args:
+            anim_type_sets:
+
+        Returns:
+
         """
         for anim_type_set in anim_type_sets:
             if not isinstance(anim_type_set, pm.nt.ObjectSet):
                 raise TypeError(f'Expected an ObjectSet, got: '
                                 f'{type(anim_type_set)}')
         name = self.limb.naming.get_name(MayaNodeType.SET, 'anim')
-        self.limb_anim_set = pm.sets(anim_type_sets, n=name)
+        anim_set = pm.sets(anim_type_sets, n=name)
+        self.limb_anim_set = anim_set
+        return anim_set
 
     def _update_limb_anim_set(self, anim_type_sets):
         """
@@ -179,14 +153,15 @@ class _AbstractRigBuilder(AbstractBuilder):
                                      f'{limb_anim_set}')
         pm.sets(limb_anim_set, addElement=anim_type_sets)
 
-    def _create_or_update_limb_anim_set(self,
-                                        anim_type_attributes=(Ae.FK_ANIMS,)):
+    def _create_or_update_limb_anim_set(
+            self, anim_type_attributes=(LimbAttribute.FK_ANIMS,)):
         """
-        Create or update an existing limbs animation controllers sets regrouping
-        sets of animation controllers for each of given anim_type_attributes.
-        :param anim_type_attributes: list of anim type names ('fk_anims',
-        'ik_anims', etc...).
-        :type anim_type_attributes: tuple, list
+        Create or update an existing limbs animation controllers sets
+        regrouping sets of animation controllers for each of given
+        anim_type_attributes.
+        Args:
+            anim_type_attributes: list of anim type names ('fk_anims',
+            'ik_anims', etc...).
         """
         anim_type_sets = self._create_anim_type_sets(anim_type_attributes)
         try:
@@ -195,7 +170,7 @@ class _AbstractRigBuilder(AbstractBuilder):
             LOGGER.info(str(e))
             self._create_limb_anim_set(anim_type_sets)
         finally:
-            pm.sets(self.all_anim_set, addElement=self.limb_anim_set)
+            pm.sets(self.root.all_anim_set, addElement=self.limb_anim_set)
 
     def _get_reversed_attr(self, attr_to_reverse):
         """
@@ -216,9 +191,9 @@ class _AbstractRigBuilder(AbstractBuilder):
         """
         Initializes the limb system group for the current instance.
 
-        This method checks if the `system_grp` attribute is already set. If not,
-        it creates a new group with a name derived from the instance label,
-        and associates it with the global system group.
+        This method checks if the `system_grp` attribute is already set. If
+        not, it creates a new group with a name derived from the instance
+        label, and associates it with the global system group.
 
         Parameters:
         - None
@@ -237,34 +212,23 @@ class _AbstractRigBuilder(AbstractBuilder):
         """
         limb_system_grp_name = f'{self.limb.unique_label}_system_grp'
         try:
-            LOGGER.info(f'self.system_grp: {self.system_grp}')
-            if not self.system_grp:
+            LOGGER.info(f'self.system_grp: {self.root.system_grp}')
+            if not self.root.system_grp:
                 self.system_grp = self._create_group(
-                    limb_system_grp_name, parent=self.global_system_grp,
+                    limb_system_grp_name, parent=self.root.system_grp,
                     name_override=limb_system_grp_name)
         except MissingLimbModelAttributeError as e:
             LOGGER.warning(str(e))
             self.system_grp = self._create_group(limb_system_grp_name,
-                                                 parent=self.global_system_grp)
-
-    @property
-    def best_fk_anim_parent(self) -> pm.nt.Transform:
-        """
-        :return: children_anim_anchor null if any, or the last fk controller.
-        :rtype: pm.nt.Transform
-        """
-        children_anim_anchor = self.children_anim_anchor
-        if children_anim_anchor:
-            return children_anim_anchor
-        return self.fk_anims[-1]
+                                                 parent=self.root.system_grp)
 
     def set_animation_mode(self):
         """
         Show Animation Controllers and Hide limbs, system and guides.
         """
-        hide_items(self.global_limbs_grp, self.guides_grp,
+        hide_items(self.root.limbs_grp, self.root.guides_grp,
                          self.system_grp)
-        show_items(self.global_anim_grp)
+        show_items(self.root.anim_grp)
 
     @abstractmethod
     def build(self):

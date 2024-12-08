@@ -5,8 +5,8 @@ from smks_core.pymonk.maya.builders.eye.abstract_eye_builder import AbstractEyeB
 
 from smks_core.maya.nodes.shapes.uvs import layout_uvs
 
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry as Ae)
+from smks_core.pymonk.maya.limb_attributes import (
+    LimbAttribute as Ae)
 
 
 class EyeModBuilder(AbstractEyeBuilder):

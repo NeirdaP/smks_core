@@ -6,10 +6,12 @@ from maya import cmds
 from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.enums import SupaSides
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
+from smks_core.maya.nodes.attributes.set.cmds import \
+    get_set_attribute_kwargs_from_value_type
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import MissingLimbModelAttributeError
 from smks_core.pymonk.limbs.settings.limb_exceptions import ColorError
-from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import unlock_limb_model
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import \
     MayaLimbModel
@@ -79,7 +81,7 @@ class MayaLimbAttributeValueManager(MayaLimbAttributeManager):
             value.
         """
         check_type(self.limb.model, MayaLimbModel)
-        if attribute_model == AttributeRegistry.SIDE:
+        if attribute_model == LimbAttribute.SIDE:
             return self.limb.side
         try:
             value = self.get_value(attribute_model)
@@ -97,13 +99,10 @@ class MayaLimbAttributeValueManager(MayaLimbAttributeManager):
             value: new value of the attribute
         """
         # Setting side differently than the rest
-        if attr_name == AttributeRegistry.SIDE:
+        if attr_name == LimbAttribute.SIDE:
             check_type(value, str, 'value')
             value = value.capitalize()
             self.set_side(value, lock=True)
-        # elif attr_name == AttributeRegistry.OTHER_TYPE:
-        #     check_type(value, str, 'value')
-        #     self.set_type(value, lock=True)
         else:
             attr = self.get(attr_name)
 
@@ -111,7 +110,10 @@ class MayaLimbAttributeValueManager(MayaLimbAttributeManager):
             connections = pm.listConnections(attr, d=False, s=True, p=True)
             if not connections:
                 attr.set(lock=False)
-                attr.set(value, lock=True)
+                LOGGER.info(f'value: {value} (type: {type(value)})')
+                kwargs = get_set_attribute_kwargs_from_value_type(value)
+                LOGGER.info(f'kwargs: {kwargs}')
+                attr.set(value, lock=True, **kwargs)
 
     def set_model_position(self, position: Tuple[float, float, float]=None):
         check_type(self.limb.model, MayaLimbModel)

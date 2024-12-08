@@ -21,7 +21,7 @@ from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
-from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
 from smks_core.pymonk.maya.builders.rig_builders.skin_proxy_builder import (
@@ -66,27 +66,27 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
     @classmethod
     def _get_bend_null_pymonk_type(cls, i, ref_items_length):
-        return (AttributeRegistry.BEND_EXTREME_ANIM_NULLS
+        return (LimbAttribute.BEND_EXTREME_ANIM_NULLS
                 if cls._is_extreme(i, ref_items_length)
-                else AttributeRegistry.BEND_ANIM_NULLS)
+                else LimbAttribute.BEND_ANIM_NULLS)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         # self._DELETE_ATTRIBUTES.update()
         self.limb.deletable_attributes.update({
-            AttributeRegistry.BEND_SYSTEM_GROUPS,
-            AttributeRegistry.LEADER_SKIN_JOINTS,
-            AttributeRegistry.FOLLOWER_SKIN_JOINTS,
-            AttributeRegistry.LEADER_ANIM_NULLS,  # obsolete
-            AttributeRegistry.LEADER_ANIMS,  # obsolete
-            AttributeRegistry.BEND_ANIM_NULLS,
-            AttributeRegistry.BEND_EXTREME_ANIM_NULLS,
-            AttributeRegistry.BEND_ANIMS,
-            AttributeRegistry.BEND_EXTREME_ANIMS,
-            AttributeRegistry.MICRO_ANIMS,
-            AttributeRegistry.MICRO_ANIM_NULLS,
-            AttributeRegistry.BEND_ANIMS_DISPLAY,
-            AttributeRegistry.MICRO_ANIMS_DISPLAY})
+            LimbAttribute.BEND_SYSTEM_GROUPS,
+            LimbAttribute.LEADER_SKIN_JOINTS,
+            LimbAttribute.FOLLOWER_SKIN_JOINTS,
+            LimbAttribute.LEADER_ANIM_NULLS,  # obsolete
+            LimbAttribute.LEADER_ANIMS,  # obsolete
+            LimbAttribute.BEND_ANIM_NULLS,
+            LimbAttribute.BEND_EXTREME_ANIM_NULLS,
+            LimbAttribute.BEND_ANIMS,
+            LimbAttribute.BEND_EXTREME_ANIMS,
+            LimbAttribute.MICRO_ANIMS,
+            LimbAttribute.MICRO_ANIM_NULLS,
+            LimbAttribute.BEND_ANIMS_DISPLAY,
+            LimbAttribute.MICRO_ANIMS_DISPLAY})
         unique_label = self.limb.unique_label
 
         self.base_name = unique_label
@@ -126,11 +126,11 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
     @property
     def leader_skin_joints(self):
-        return self.limb.elements.get_multi(AttributeRegistry.LEADER_SKIN_JOINTS)
+        return self.limb.elements.get_multi(LimbAttribute.LEADER_SKIN_JOINTS)
 
     @property
     def follower_skin_joints(self):
-        return self.limb.elements.get_multi(AttributeRegistry.FOLLOWER_SKIN_JOINTS)
+        return self.limb.elements.get_multi(LimbAttribute.FOLLOWER_SKIN_JOINTS)
 
     @property
     def mid_skin_joint(self):
@@ -152,11 +152,11 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
     @property
     def bend_anims_display_attr(self):
-        return self.limb.attribute.get(AttributeRegistry.BEND_ANIMS_DISPLAY)
+        return self.limb.attribute.get(LimbAttribute.BEND_ANIMS_DISPLAY)
 
     @property
     def micro_anims_display_attr(self):
-        return self.limb.attribute.get(AttributeRegistry.MICRO_ANIMS_DISPLAY)
+        return self.limb.attribute.get(LimbAttribute.MICRO_ANIMS_DISPLAY)
 
     @property
     def bend_color(self):
@@ -198,7 +198,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
             self._create_system_grp()
         self.bend_system_grp = self._create_group(
             'bend_system', parent=self.system_grp,
-            pymonk_type=AttributeRegistry.BEND_SYSTEM_GROUPS)
+            pymonk_type=LimbAttribute.BEND_SYSTEM_GROUPS)
         if not self.bend_system_grp:
             raise RuntimeError('No bend_system_grp were created.')
 
@@ -229,7 +229,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                                           aim_vector=self.limb.aim_vector,
                                           parent=self.bend_system_grp)
 
-    def _create_curve(self, *args, pymonk_type=AttributeRegistry.SYSTEM_NODES,
+    def _create_curve(self, *args, pymonk_type=LimbAttribute.SYSTEM_NODES,
                       **kwargs):
         return super()._create_curve(*args, pymonk_type=pymonk_type, **kwargs)
 
@@ -352,7 +352,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
     def _create_micro_anim(self, *args,
                            shape_preset=ShapePreset.OCTAGON,
-                           pymonk_type=AttributeRegistry.MICRO_ANIMS,
+                           pymonk_type=LimbAttribute.MICRO_ANIMS,
                            **kwargs):
         micro_anim = self._create_anim(*args, line_width=self.line_width,
                                           pymonk_type=pymonk_type, **kwargs)
@@ -362,7 +362,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         return micro_anim
 
     def _create_bend_anim(self, *args,
-                          pymonk_type=AttributeRegistry.BEND_EXTREME_ANIMS,
+                          pymonk_type=LimbAttribute.BEND_EXTREME_ANIMS,
                           shape_preset=ShapePreset.OCTAGON,
                           **kwargs):
         bend_anim = self._create_anim(*args, line_width=self.line_width,
@@ -439,7 +439,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                     shape_preset=shape_preset,
                     scale=_scale,
                     matrix=pm.xform(null, q=True, ws=True, matrix=True),
-                    pymonk_type=AttributeRegistry.BEND_EXTREME_ANIMS
+                    pymonk_type=LimbAttribute.BEND_EXTREME_ANIMS
                 )
                 leader_anims[null] = leader_anim
         return leader_anims
@@ -490,7 +490,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         assert rest_length_attr.get() > 0, 'Rest Length should not be equal ' \
                                            'to 0 to avoid divisions y 0.'
         # rest_length_attr.set(current_length)
-        attr_model = AttributeRegistry.CURRENT_LENGTH
+        attr_model = LimbAttribute.CURRENT_LENGTH
         attr_model.dv = current_length
         # current_length_attr = self._add_attr('double', 'current_length',
         #                                      dv=current_length)
@@ -649,7 +649,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         :return: null transform node
         :rtype: pm.nt.Transform
         """
-        assert pymonk_type in (AttributeRegistry.BEND_ANIM_NULLS, AttributeRegistry.BEND_EXTREME_ANIM_NULLS)
+        assert pymonk_type in (LimbAttribute.BEND_ANIM_NULLS, LimbAttribute.BEND_EXTREME_ANIM_NULLS)
         null = self._create_null(*args, pymonk_type=pymonk_type, **kwargs)
         return null
 

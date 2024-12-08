@@ -3,8 +3,8 @@ from smks_core.logging import LOGGER, Indent
 from smks_core.maya.decorators import undoable
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.pymonk.maya.builders.rig_builders._abstract_rig_builder import _AbstractRigBuilder
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry as Ae)
+from smks_core.pymonk.maya.limb_attributes import (
+    LimbAttribute as Ae)
 from smks_core.pymonk.exceptions import (ShapePresetError, ShapeTypeError)
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.maya.nodes.shapes.enums import MayaShape

@@ -1,11 +1,14 @@
-from smks_core.pymonk.limbs.limb import Limb
 
 
 class Builder(object):
-    def __init__(self, limb: Limb):
+    def __init__(self):
         super().__init__()
-        self._limb = limb
+        self._limb = None
 
     @property
     def limb(self):
-        return self._limb
+        raise NotImplementedError()
+
+    @property
+    def root(self):
+        raise NotImplementedError()

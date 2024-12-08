@@ -6,9 +6,12 @@ from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import ExistingAssetStructureError
 from smks_core.pymonk.limbs.limb import Limb
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
-from smks_core.pymonk.limbs.settings.tools import get_limb_settings
+from smks_core.pymonk.limbs.settings.tools import get_default_limb_settings
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import get_maya_limb
+from smks_core.pymonk.maya.maya_limbs.maya_limb_type_registry import \
+    get_limb_type_from_limb_model
+from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 from smks_core.python.object_types import check_type
 
 
@@ -104,7 +107,7 @@ class MayaAssetStructureManager(object):
         Returns:
             BaseLimb instance, based on given limb_type name.
         """
-        limb_settings = get_limb_settings(build_type)
+        limb_settings = get_default_limb_settings(build_type)
         if global_index is not None:
             limb_settings.global_index = global_index
         LOGGER.info(f'limb_settings: {limb_settings}')

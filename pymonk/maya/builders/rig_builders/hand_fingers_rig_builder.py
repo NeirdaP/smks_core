@@ -10,7 +10,7 @@ from smks_core.pymonk.limbs.limb import Limb
 
 from smks_core.pymonk.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
-from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import (
     item_limb_property)
 from smks_core.maya.nodes.tools import add_model_attribute
@@ -23,9 +23,9 @@ class HandFingersRigBuilder(FkRigBuilder):
     """
     def __init__(self, limb: Limb):
         super().__init__(limb)
-        self._DELETE_ATTRIBUTES.add(AttributeRegistry.BEND_ANIMS)
+        self._DELETE_ATTRIBUTES.add(LimbAttribute.BEND_ANIMS)
 
-    fingers_anim = item_limb_property(AttributeRegistry.FINGERS_ANIM)
+    fingers_anim = item_limb_property(LimbAttribute.FINGERS_ANIM)
 
     @property
     def children_models(self):
@@ -34,21 +34,21 @@ class HandFingersRigBuilder(FkRigBuilder):
 
     def _add_spread_attr(self, fingers_anim, fingers_null):
         spread_anim_attr = add_model_attribute(fingers_anim,
-                                               AttributeRegistry.SPREAD)
+                                               LimbAttribute.SPREAD)
 
         spread_attr = add_model_attribute(fingers_null,
-                                          AttributeRegistry.SPREAD)
+                                          LimbAttribute.SPREAD)
         spread_min_attr = add_model_attribute(fingers_null,
-                                              AttributeRegistry.SPREAD_MIN)
+                                              LimbAttribute.SPREAD_MIN)
         spread_max_attr = add_model_attribute(fingers_null,
-                                              AttributeRegistry.SPREAD_MAX)
+                                              LimbAttribute.SPREAD_MAX)
 
         # Remap Value
         rv = self._create_node(MayaNodeType.REMAP_VALUE,
-                               extra_part=f'{AttributeRegistry.SPREAD}_remap')
+                               extra_part=f'{LimbAttribute.SPREAD}_remap')
         pm.connectAttr(spread_anim_attr, rv.inputValue)
-        rv.inputMin.set(AttributeRegistry.SPREAD.min_value)
-        rv.inputMax.set(AttributeRegistry.SPREAD.max_value)
+        rv.inputMin.set(LimbAttribute.SPREAD.min_value)
+        rv.inputMax.set(LimbAttribute.SPREAD.max_value)
         pm.connectAttr(spread_min_attr, rv.outputMin)
         pm.connectAttr(spread_max_attr, rv.outputMax)
 
@@ -56,20 +56,20 @@ class HandFingersRigBuilder(FkRigBuilder):
 
     def _add_cup_attr(self, fingers_anim, fingers_null):
         cup_anim_attr = add_model_attribute(fingers_anim,
-                                            AttributeRegistry.CUP)
+                                            LimbAttribute.CUP)
 
-        cup_attr = add_model_attribute(fingers_null, AttributeRegistry.CUP)
+        cup_attr = add_model_attribute(fingers_null, LimbAttribute.CUP)
         cup_min_attr = add_model_attribute(fingers_null,
-                                           AttributeRegistry.CUP_MIN)
+                                           LimbAttribute.CUP_MIN)
         cup_max_attr = add_model_attribute(fingers_null,
-                                           AttributeRegistry.CUP_MAX)
+                                           LimbAttribute.CUP_MAX)
 
         # Remap Value
         rv = self._create_node(MayaNodeType.REMAP_VALUE,
-                               extra_part=f'{AttributeRegistry.CUP}_remap')
+                               extra_part=f'{LimbAttribute.CUP}_remap')
         pm.connectAttr(cup_anim_attr, rv.inputValue)
-        rv.inputMin.set(AttributeRegistry.CUP.min_value)
-        rv.inputMax.set(AttributeRegistry.CUP.max_value)
+        rv.inputMin.set(LimbAttribute.CUP.min_value)
+        rv.inputMax.set(LimbAttribute.CUP.max_value)
         pm.connectAttr(cup_min_attr, rv.outputMin)
         pm.connectAttr(cup_max_attr, rv.outputMax)
 
@@ -100,7 +100,7 @@ class HandFingersRigBuilder(FkRigBuilder):
                 scale=scale,
                 parent=fingers_null,
                 parent_controller=parent_controller,
-                pymonk_type=AttributeRegistry.BEND_ANIMS,
+                pymonk_type=LimbAttribute.BEND_ANIMS,
                 **kwargs)
         # set_color(fingers_anim, self.ik_color)
         self._set_anim_color(fingers_anim, self.limb.ik_color)
@@ -138,4 +138,4 @@ class HandFingersRigBuilder(FkRigBuilder):
             if self.finger_children:
                 self._create_fingers_anim()
                 self._create_or_update_limb_anim_set(
-                        (AttributeRegistry.BEND_ANIMS, ))
+                        (LimbAttribute.BEND_ANIMS,))

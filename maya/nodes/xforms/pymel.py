@@ -1,5 +1,6 @@
-from typing import Tuple
+from typing import Tuple, List
 
+from maya import cmds
 from maya.api import OpenMaya as om
 from pymel import core as pm
 from pymel.core.datatypes import Vector
@@ -127,8 +128,8 @@ def get_chain_length(items):
     return length
 
 
-def get_world_matrix(transform):
-    return pm.xform(transform, q=True, ws=True, matrix=True)
+def get_world_matrix(transform: str) -> List[float]:
+    return cmds.xform(transform, q=True, ws=True, matrix=True)
 
 
 def get_mirror_position(item, parent, mirror_vector=(-1, 1, 1)):
@@ -148,12 +149,6 @@ def get_mirror_position(item, parent, mirror_vector=(-1, 1, 1)):
             pm.xform(item, q=True, ws=True, t=True),
             pm.xform(parent, q=True, ws=True, t=True),
             mirror_vector)]
-
-
-def set_world_matrix(transform, matrix):
-    LOGGER.info(f'Setting {transform} matrix {matrix} ...')
-    pm.xform(transform, ws=True, matrix=matrix)
-    # pm.refresh()
 
 
 def check_item_matrix(item, ref_matrix):

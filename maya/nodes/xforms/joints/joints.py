@@ -1,5 +1,6 @@
 """Joints Module."""
 import pymel.core as pm
+from maya import cmds
 from pymel.core.nodetypes import Joint
 
 from smks_core.logging import LOGGER
@@ -48,8 +49,8 @@ def get_radius(item):
     return radius
 
 
-def get_joint_radius(joint):
-    return joint.radius.get()
+def get_joint_radius(joint_name: str) -> float:
+    return cmds.getAttr(f'{joint_name}.radius')
 
 
 def get_main_axis_old(item, tolerance=0.001):

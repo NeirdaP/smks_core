@@ -7,7 +7,7 @@ from smks_core.maya.nodes.attributes.tools import delete_attr
 
 from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
 
-from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import unlock_model
 
 
@@ -44,22 +44,22 @@ class _MayaLimbAttributeManager(BaseLimbExtension):
 
     def set_guide_builder_names(self, names):
         serialized_builder_names = self.get_serialized_builder_names(names)
-        self.limb.set_attribute(AttributeRegistry.GUIDE_BUILDER_NAMES,
+        self.limb.set_attribute(LimbAttribute.GUIDE_BUILDER_NAMES,
                                 serialized_builder_names)
 
     def set_mod_builder_names(self, names):
         serialized_builder_names = self.get_serialized_builder_names(names)
-        self.limb.set_attribute(AttributeRegistry.MOD_BUILDER_NAMES,
+        self.limb.set_attribute(LimbAttribute.MOD_BUILDER_NAMES,
                                 serialized_builder_names)
 
     def set_rig_builder_names(self, names):
         serialized_builder_names = self.get_serialized_builder_names(names)
-        self.limb.set_attribute(AttributeRegistry.RIG_BUILDER_NAMES,
+        self.limb.set_attribute(LimbAttribute.RIG_BUILDER_NAMES,
                                 serialized_builder_names)
 
     def set_post_rig_builder_names(self, names):
         serialized_builder_names = self.get_serialized_builder_names(names)
-        self.limb.set_attribute(AttributeRegistry.POST_RIG_BUILDER_NAMES,
+        self.limb.set_attribute(LimbAttribute.POST_RIG_BUILDER_NAMES,
                                 serialized_builder_names)
 
     @unlock_model

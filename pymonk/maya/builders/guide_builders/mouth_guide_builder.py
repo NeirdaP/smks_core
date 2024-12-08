@@ -9,8 +9,8 @@ from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import item_li
 
 from smks_core.maya.nodes.xforms.local_rotation_axes import show_local_axes
 
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry)
+from smks_core.pymonk.maya.limb_attributes import (
+    LimbAttribute)
 from smks_core.pymonk.maya.builders.guide_builders._base_guide_builder import _BaseGuideBuilder
 
 
@@ -25,7 +25,7 @@ class MouthGuideBuilder(_BaseGuideBuilder):
         # mode may raise an error if all the given guides have the same
         # coordinates.
 
-    base_guide = item_limb_property(AttributeRegistry.BASE_GUIDE, None)
+    base_guide = item_limb_property(LimbAttribute.BASE_GUIDE, None)
 
     @property
     def root_guides(self):

@@ -21,7 +21,7 @@ from smks_core.maya.references.api import is_referenced
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import ExistingRootError
 from smks_core.pymonk.limbs.tools import get_build_type_from_limb_label
-from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.constants import ID_ATTR, ID_ATTR_TYPE, ID_TYPE
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
@@ -125,7 +125,7 @@ def matches_namespace(limb_model: MayaLimbModel,
 def matches_label(limb_model: MayaLimbModel, sought_label: str) -> bool:
     if sought_label is None:
         return True
-    label = cmds.getAttr(f'{limb_model}.{AttributeRegistry.OTHER_TYPE}')
+    label = cmds.getAttr(f'{limb_model}.{LimbAttribute.OTHER_TYPE}')
     result = label == sought_label
     return result
 
@@ -134,7 +134,7 @@ def matches_build_type(limb_model: MayaLimbModel,
                        sought_build_type: str) -> bool:
     if sought_build_type is None:
         return True
-    build_type = cmds.getAttr(f'{limb_model}.{AttributeRegistry.BUILD_TYPE}')
+    build_type = cmds.getAttr(f'{limb_model}.{LimbAttribute.BUILD_TYPE}')
     result = build_type == sought_build_type
     return result
 
@@ -142,7 +142,7 @@ def matches_build_type(limb_model: MayaLimbModel,
 def matches_side(limb_model: MayaLimbModel, sought_side: str) -> bool:
     if sought_side is None:
         return True
-    side = cmds.getAttr(f'{limb_model}.{AttributeRegistry.SIDE}',
+    side = cmds.getAttr(f'{limb_model}.{LimbAttribute.SIDE}',
                         asString=True)  # enum specific argument
     result = side.lower() == sought_side.lower()
     LOGGER.info(f'limb_model: {limb_model}, matches sought_side: '
@@ -153,7 +153,7 @@ def matches_side(limb_model: MayaLimbModel, sought_side: str) -> bool:
 def matches_increment(limb_model: MayaLimbModel, sought_increment: int) -> bool:
     if sought_increment is None:
         return True
-    increment = cmds.getAttr(f'{limb_model}.{AttributeRegistry.INCREMENT}')
+    increment = cmds.getAttr(f'{limb_model}.{LimbAttribute.INCREMENT}')
     result = increment == sought_increment
     return result
 
@@ -216,7 +216,7 @@ def sort_limb_models(limb_models: List[MayaLimbModel]) -> List[MayaLimbModel]:
     for limb_model in limb_models:
         depth = get_hierarchy_depth(f'{limb_model}')
         global_index = cmds.getAttr(
-                f'{limb_model}.{AttributeRegistry.GLOBAL_INDEX}')
+                f'{limb_model}.{LimbAttribute.GLOBAL_INDEX}')
         transform_depth_pairs.append((limb_model, depth, global_index))
 
     # Sort based on the depth (the second element of the tuple)
@@ -295,12 +295,13 @@ def get_limb_model_children(limb_model_name: str) -> List[str]:
     Returns:
         List of children limb_model names.
     """
-    LOGGER.info(f'Listing {limb_model_name}\'s relatives...')
-
     relatives = cmds.listRelatives(limb_model_name, type=ID_TYPE,
                                children=True) or []
-    LOGGER.info(f'relatives: {relatives}')
     return relatives
+
+
+def get_build_type_from_limb_model(limb_model: MayaLimbModel) -> str:
+    return cmds.getAttr(f'{limb_model}.{LimbAttribute.BUILD_TYPE}')
 
 
 def add_build_type_attribute_from_other_type(
@@ -313,7 +314,7 @@ def add_build_type_attribute_from_other_type(
     Returns:
 
     """
-    model_attribute = AttributeRegistry.BUILD_TYPE
+    model_attribute = LimbAttribute.BUILD_TYPE
     other_type_attr_name = f'{limb_model}.otherType'
     build_type_attr_name = f'{limb_model}.{model_attribute}'
     if cmds.objExists(build_type_attr_name):
@@ -323,7 +324,7 @@ def add_build_type_attribute_from_other_type(
     limb_label = cmds.getAttr(other_type_attr_name)
 
     build_type = get_build_type_from_limb_label(limb_label)
-    build_type_custom_attribute = StringAttr(AttributeRegistry.BUILD_TYPE,
+    build_type_custom_attribute = StringAttr(LimbAttribute.BUILD_TYPE,
                                              dv=build_type, lock=True)
     new_attr = add_model_attribute(f'{limb_model}',
                                    build_type_custom_attribute)
@@ -355,13 +356,13 @@ def update_limb_model_name(
     """
     limb_model = f'{limb_model}'
     naming_convention_name = cmds.getAttr(
-            f'{limb_model}.{AttributeRegistry.NAMING_CONVENTION_NAME}')
+            f'{limb_model}.{LimbAttribute.NAMING_CONVENTION_NAME}')
 
-    limb_label = cmds.getAttr(f'{limb_model}.{AttributeRegistry.OTHER_TYPE}')
-    increment = cmds.getAttr(f'{limb_model}.{AttributeRegistry.INCREMENT}')
+    limb_label = cmds.getAttr(f'{limb_model}.{LimbAttribute.OTHER_TYPE}')
+    increment = cmds.getAttr(f'{limb_model}.{LimbAttribute.INCREMENT}')
     unique_label = get_unique_label(limb_label=limb_label, increment=increment)
 
-    side = cmds.getAttr(f'{limb_model}.{AttributeRegistry.SIDE}')
+    side = cmds.getAttr(f'{limb_model}.{LimbAttribute.SIDE}')
 
     naming_convention = get_convention(naming_convention_name)
 
@@ -408,7 +409,7 @@ def rename_existing_limb_models_of_same_type(limb_type: str,
             sorted_limb_models_of_type = sort_limb_models(limbs_model_of_type)
 
             for i, limb_model in enumerate(sorted_limb_models_of_type):
-                attribute = f'{limb_model}.{AttributeRegistry.INCREMENT}'
+                attribute = f'{limb_model}.{LimbAttribute.INCREMENT}'
                 value = get_value_from_limb_models_amount(
                         sorted_limb_models_of_type, adding, i)
                 cmds.lockNode(f'{limb_model}', lock=False)

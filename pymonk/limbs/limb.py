@@ -1,8 +1,10 @@
 from typing import Optional, List
 
 from smks_core.pymonk.limb_model import LimbModel
+from smks_core.pymonk.limbs.limb_progress_manager import LimbProgressManager
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
-from smks_core.pymonk.limbs.settings.tools import get_limb_settings
+from smks_core.pymonk.limbs.settings.tools import get_default_limb_settings
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
 
 class Limb(object):
@@ -31,11 +33,6 @@ class Limb(object):
 
         self._graph_representation = None
 
-        self._guide = None
-        self._mod = None
-        self._rig = None
-        self._post_rig = None
-
         self._progress = None
 
     def __repr__(self):
@@ -43,14 +40,6 @@ class Limb(object):
 
     @property
     def model(self) -> LimbModel:
-        raise NotImplementedError()
-
-    @property
-    def parent(self) -> Optional['Limb']:
-        raise NotImplementedError()
-
-    @property
-    def root(self) -> Optional['Limb']:
         raise NotImplementedError()
 
     @property
@@ -102,35 +91,26 @@ class Limb(object):
         raise NotImplementedError()
 
     @property
-    def progress(self) -> object:
-        raise NotImplementedError()
+    def progress(self) -> LimbProgressManager:
+        if self._progress is None:
+            self._progress = LimbProgressManager(self)
+        return self._progress
 
     @property
     def protected_groups(self) -> List:
         raise NotImplementedError()
 
     @property
-    def guide(self) -> object:
-        raise NotImplementedError()
-
-    @property
-    def mod(self) -> object:
-        raise NotImplementedError()
-
-    @property
-    def rig(self) -> object:
-        raise NotImplementedError()
-
-    @property
-    def post_rig(self) -> object:
-        raise NotImplementedError()
+    def default_settings(self) -> LimbSettings:
+        return get_default_limb_settings(self.build_type, self.limb_label)
 
     @property
     def settings(self) -> LimbSettings:
         if not self._limb_settings:
-            self._limb_settings = get_limb_settings(self.build_type,
-                                                    self.limb_label)
-            self.update_from_current_settings(self._limb_settings)
+            self._limb_settings = self.default_settings
+            for attr in LimbAttribute.USER_SETTINGS:
+                setattr(self._limb_settings, attr,
+                        self.attribute.get_value(attr))
         return self._limb_settings
 
     @settings.setter
@@ -139,14 +119,6 @@ class Limb(object):
             raise TypeError(f'Expected settings of type LimbSettings, got: '
                             f'{limb_settings} of type {type(limb_settings)}.')
         self._limb_settings = limb_settings
-
-    def update_from_current_settings(self, limb_settings: LimbSettings):
-        """
-        Update given limb_settings from self's settings.
-        Args:
-            limb_settings:
-        """
-        raise NotImplementedError()
 
     def set_level_of_detail(self, level, recursive):
         raise NotImplementedError()
@@ -171,3 +143,9 @@ class Limb(object):
 
     def matches_namespace(self, namespace) -> bool:
         return namespace is None or self.namespace == namespace
+
+    def get_mirror_limb(self):
+        raise NotImplementedError()
+
+    def get_mirror_parent(self):
+        raise NotImplementedError()

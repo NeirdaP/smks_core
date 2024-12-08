@@ -6,7 +6,6 @@ from smks_core.logging import LOGGER
 
 from smks_core.maya.naming_conventions.tools import get_convention
 from smks_core.maya.nodes.xforms.change_shape import set_items_shape_data
-from smks_core.maya.nodes.xforms.joints.joints import get_joint_radius
 from smks_core.maya.rigging.script_curve import get_curve_scripts
 
 from smks_core.maya.pymel.virtual_instances.get import (
@@ -14,10 +13,8 @@ from smks_core.maya.pymel.virtual_instances.get import (
 
 from smks_core.maya.naming_conventions.enums import RiggingNodeType
 
-from smks_core.maya.nodes.xforms.pymel import (get_world_matrix,
-                                               set_world_matrix)
 from smks_core.pymonk.limbs.settings.limb_exceptions import AssetNameError
-from smks_core.pymonk.limbs.settings.tools import get_limb_settings
+from smks_core.pymonk.limbs.settings.tools import get_default_limb_settings
 
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
@@ -31,10 +28,9 @@ from smks_core.python.object_types import check_type
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
-from smks_core.pymonk.exceptions import (NoGuidesError, BaseGuideError,
-                                         GlobalIndexError)
+from smks_core.pymonk.exceptions import NoGuidesError, GlobalIndexError
 
-from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
 
 
@@ -50,14 +46,12 @@ class MayaLimbModelManager(object):
             self,
             limb_settings: LimbSettings=None,
             build_type: str=None,
-            asset_name: str=None,
             naming_convention_name: str=None) -> MayaLimbModel:
         """
         Create new MayaLimbModel instance from LimbSettings or limb_type.
         Args:
             limb_settings: LimbSettings instance.
             build_type: limb type name
-            asset_name: asset name for root limb only.
             naming_convention_name:
 
         Returns:
@@ -67,12 +61,7 @@ class MayaLimbModelManager(object):
             check_type(limb_settings, LimbSettings, 'limb_settings')
         elif build_type:
             check_type(build_type, str, 'build_type')
-            limb_settings = get_limb_settings(build_type)
-            if build_type == PymonkEnum.ROOT:
-                if not asset_name:
-                    raise AssetNameError('Root MayaLimbModels must be given '
-                                         f'an asset name, got: {asset_name}.')
-                limb_settings.asset_name = asset_name
+            limb_settings = get_default_limb_settings(build_type)
         else:
             raise ValueError('Expected either limb_settings or limb_type, '
                              f'got: {limb_settings, build_type}.')
@@ -86,7 +75,6 @@ class MayaLimbModelManager(object):
                        limb_model: MayaLimbModel=None,
                        build_type: str=None,
                        limb_settings: LimbSettings=None,
-                       asset_name=None,
                        naming_convention_name: str=None) -> MayaLimbModel:
         if limb_model:
             if isinstance(limb_model, str):
@@ -95,7 +83,6 @@ class MayaLimbModelManager(object):
             limb_model = self._get_limb_model_from_limb_settings(
                     limb_settings=limb_settings,
                     build_type=build_type,
-                    asset_name=asset_name,
                     naming_convention_name=naming_convention_name)
         check_type(limb_model, MayaLimbModel, 'model')
         return limb_model
@@ -211,53 +198,6 @@ class MayaLimbModelManager(object):
         check_type(limb_model, MayaLimbModel, 'model')
         return limb_model
 
-    def get_guides_matrix(self, recursive=False):
-        """
-        Retrieve a dictionary containing world matrices or joint radii for
-        guides and guide joints.
-
-        Args:
-            recursive (bool, optional): If True, include matrices for child
-            elements recursively.
-                                         Defaults to False.
-
-        Returns:
-            OrderedDict: A dictionary where keys are guide or guide_joint names
-                         , and values are corresponding world matrices or joint
-                         radii.
-
-        Example:
-            The method can be called like this:
-            result = instance_of_class.get_guides_matrix(recursive=True)
-            print(result)
-            {'guide1': matrix1, 'guide2': matrix2, 'joint1': radius1, 'joint2':
-            radius2}
-        """
-        matrices_dict = OrderedDict()
-        try:
-            guides = self.get_guides_for_placement()
-            for guide in guides:
-                if guide:
-                    LOGGER.info(f'Getting world matrix from guide {guide}...')
-                    matrices_dict[guide.name()] = get_world_matrix(guide)
-                    LOGGER.info(f'    matrices_dict[guide.name()]: '
-                                f'{matrices_dict[guide.name()]}')
-            for guide_joint in self.guide_joints:
-                # if guide_joint:
-                LOGGER.info(f'Getting radius from guide_joint {guide_joint}'
-                            f'...')
-                matrices_dict[guide_joint.name()] = get_joint_radius(
-                        guide_joint)
-        except BaseGuideError as e:
-            LOGGER.warning(str(e))
-
-        if recursive:
-            for child in self.children:
-                matrices_dict.update(child.get_guides_matrix(
-                    recursive=recursive))
-
-        return matrices_dict
-
     def get_guide_joints_shape_data(self, recursive=False):
         shapes_dict = get_curve_scripts(self.guide_joints)
         if recursive:
@@ -290,55 +230,6 @@ class MayaLimbModelManager(object):
                 child.set_anims_shape_data(shape_data_dict,
                                            recursive=recursive)
 
-    def _restore_guides_placement(self, matrix_dict):
-        for guide in self.get_guides_for_placement():
-            if guide:
-                matrix = matrix_dict.get(guide.name())
-                if matrix:
-                    set_world_matrix(guide, matrix)
-
-    def _restore_guide_joints_radius(self, matrix_dict):
-        for jnt in self.guide_joints:
-            radius = matrix_dict.get(jnt.name())
-            if radius:
-                jnt.radius.set(radius)
-
-    def set_guides_matrix(self, matrix_dict, recursive=False):
-        """
-        Set the placement matrices and joint radii for guides and guide joints
-        based on the provided dictionary.
-
-        Args:
-            matrix_dict (dict or OrderedDict): A dictionary where keys are
-            guide or guide_joint names,
-                                               and values are corresponding
-                                               world matrices or joint radii.
-            recursive (bool, optional): If True, apply matrices to child
-            elements recursively.
-                                         Defaults to False.
-
-        Raises:
-            TypeError: If matrix_dict is not a dictionary or an ordered
-            dictionary.
-
-        Example:
-            The method can be called like this:
-            matrix_data = {'guide1': matrix1, 'guide2': matrix2,
-            'joint1': radius1, 'joint2': radius2}
-            instance_of_class.set_guides_matrix(matrix_data, recursive=True)
-        """
-        if not isinstance(matrix_dict, (dict, OrderedDict)):
-            raise TypeError(f'Expected a matrix_dict of type'
-                            f' {(dict, OrderedDict)}, got {type(matrix_dict)}')
-        if not self.guides:
-            raise NoGuidesError(f'{self} has no guides.')
-        self._restore_guides_placement(matrix_dict)
-        self._restore_guide_joints_radius(matrix_dict)
-        if recursive:
-            for child in self.children:
-                child.set_guides_matrix(matrix_dict, recursive=recursive)
-
-
     def add_limb_geometries(self, geometries):
         """
         Connect the given transform nodes to the LIMB_GEOMETRIES
@@ -350,9 +241,9 @@ class MayaLimbModelManager(object):
                                                       f'{type(geo)}.')
 
         for geo in geometries:
-            self.connect_multi_element(geo, AttributeRegistry.LIMB_GEOMETRIES)
+            self.connect_multi_element(geo, LimbAttribute.LIMB_GEOMETRIES)
 
     def remove_limb_geometries(self):
         geometries = self.limb.element.get_multi(
-                AttributeRegistry.LIMB_GEOMETRIES)
-        self.delete_attr(AttributeRegistry.LIMB_GEOMETRIES)
+                LimbAttribute.LIMB_GEOMETRIES)
+        self.delete_attr(LimbAttribute.LIMB_GEOMETRIES)

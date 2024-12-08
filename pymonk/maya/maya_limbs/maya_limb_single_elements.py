@@ -9,7 +9,7 @@ from smks_core.maya.naming_conventions.naming_convention import (
 from smks_core.maya.naming_conventions.tools import get_convention
 from smks_core.pymonk.exceptions import (BaseGuideError,
                                          MissingLimbModelAttributeError)
-from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_model)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
@@ -76,7 +76,7 @@ class MayaLimbSingleElements(MayaLimbBooleanStates):
 
     @property
     def leader_model(self) -> MayaLimbModel:
-        return self.elements.get_single(AttributeRegistry.LEADER)
+        return self.elements.get_single(LimbAttribute.LEADER)
 
     #  __          __   ___  __
     # / _` |  | | |  \ |__  /__`
@@ -85,7 +85,7 @@ class MayaLimbSingleElements(MayaLimbBooleanStates):
     @property
     def base_guide(self) -> Transform:
         try:
-            base_guide = self.elements.get_single(AttributeRegistry.BASE_GUIDE)
+            base_guide = self.elements.get_single(LimbAttribute.BASE_GUIDE)
             if not base_guide:
                 raise BaseGuideError(f'Limb {self} does not have any base '
                                      f'guide.')
@@ -95,47 +95,73 @@ class MayaLimbSingleElements(MayaLimbBooleanStates):
             raise BaseGuideError(str(e))
 
     @property
+    def base_guide_name(self) -> str:
+        try:
+            base_guide = self.elements.get_single_name(
+                    LimbAttribute.BASE_GUIDE)
+            if not base_guide:
+                raise BaseGuideError(f'Limb {self} does not have any base '
+                                     f'guide.')
+            return base_guide
+        except MissingLimbModelAttributeError as e:
+            LOGGER.warning(str(e))
+            raise BaseGuideError(str(e))
+
+
+    @property
     def up_guide(self) -> Transform:
-        return self.elements.get_single(AttributeRegistry.UP_GUIDE)
+        return self.elements.get_single(LimbAttribute.UP_GUIDE)
 
     @up_guide.setter
     def up_guide(self, guide: Transform):
-        self.elements.connect.single(guide, AttributeRegistry.UP_GUIDE)
+        self.elements.connect.single(guide, LimbAttribute.UP_GUIDE)
+
+    @property
+    def up_guide_name(self) -> str:
+        return self.elements.get_single_name(LimbAttribute.UP_GUIDE)
 
     @property
     def tip_guide(self) -> Transform:
-        return self.elements.get_single(AttributeRegistry.TIP_GUIDE)
+        return self.elements.get_single(LimbAttribute.TIP_GUIDE)
 
     @tip_guide.setter
     def tip_guide(self, guide):
-        self.elements.connect.single(guide, AttributeRegistry.TIP_GUIDE)
+        self.elements.connect.single(guide, LimbAttribute.TIP_GUIDE)
+
+    @property
+    def tip_guide_name(self) -> str:
+        return self.elements.get_single_name(LimbAttribute.TIP_GUIDE)
 
     #  __     __
     # |__) | / _`
     # |  \ | \__>
     @property
     def tip_joint(self) -> Joint:
-        return self.elements.get_single(AttributeRegistry.TIP_JOINT)
+        return self.elements.get_single(LimbAttribute.TIP_JOINT)
 
     @property
     def ik_base_anim(self):
-        return self.elements.get_single(AttributeRegistry.IK_BASE_ANIM)
+        return self.elements.get_single(LimbAttribute.IK_BASE_ANIM)
 
     @property
     def ik_base_snap(self):
-        return self.elements.get_single(AttributeRegistry.IK_BASE_SNAP)
+        return self.elements.get_single(LimbAttribute.IK_BASE_SNAP)
 
     @property
     def fk_pv(self):
-        return self.elements.get_single(AttributeRegistry.FK_PV)
+        return self.elements.get_single(LimbAttribute.FK_PV)
 
     @property
     def ik_pv(self):
-        return self.elements.get_single(AttributeRegistry.IK_PV_ANIM)
+        return self.elements.get_single(LimbAttribute.IK_PV_ANIM)
 
     @property
     def switch_anim(self):
         switch_anim = self.get_switch_anim_recursive()
         if switch_anim:
             return switch_anim
-        return self.elements.get_single(AttributeRegistry.SWITCH_ANIM)
+        return self.elements.get_single(LimbAttribute.SWITCH_ANIM)
+
+    @property
+    def children_anim_anchor(self) -> Transform:
+        return self.elements.get_single(LimbAttribute.CHILDREN_ANIMS_ANCHOR)

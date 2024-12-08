@@ -1,7 +1,7 @@
 from collections import OrderedDict
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limbs.maya_limb_attribute_values import (
     MayaLimbAttributeValues)
 
@@ -9,29 +9,29 @@ from smks_core.pymonk.maya.maya_limbs.maya_limb_attribute_values import (
 class MayaLimbBooleanStates(MayaLimbAttributeValues):
     @property
     def add_fk(self) -> bool:
-        return self.attribute.get_value_or_default(AttributeRegistry.ADD_FK)
+        return self.attribute.get_value_or_default(LimbAttribute.ADD_FK)
 
     @property
     def add_ik(self) -> bool:
-        return self.attribute.get_value_or_default(AttributeRegistry.ADD_IK)
+        return self.attribute.get_value_or_default(LimbAttribute.ADD_IK)
 
     @property
     def auto_mirror(self) -> bool:
-        return self.attribute.get_value(AttributeRegistry.AUTO_MIRROR)
+        return self.attribute.get_value(LimbAttribute.AUTO_MIRROR)
 
     @property
     def auto_follow(self) -> bool:
-        return self.attribute.get_value(AttributeRegistry.AUTO_FOLLOW)
+        return self.attribute.get_value(LimbAttribute.AUTO_FOLLOW)
 
     @property
     def add_ribbon(self) -> bool:
         return self.attribute.get_value_or_default(
-                AttributeRegistry.ADD_RIBBON)
+                LimbAttribute.ADD_RIBBON)
 
     @property
     def add_ik_spline(self) -> bool:
         return self.attribute.get_value_or_default(
-                AttributeRegistry.ADD_IK_SPLINE)
+                LimbAttribute.ADD_IK_SPLINE)
 
     def matches_build_type(self, limb_type) -> bool:
         return self.type == limb_type.lower()

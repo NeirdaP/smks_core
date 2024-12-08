@@ -7,8 +7,8 @@ from smks_core.maya.nodes.shapes.enums import MayaShape
 
 from smks_core.pymonk.maya.builders.eye._deprecated_builders._eye_parts_builder import _EyePartsBuilder
 from smks_core.python.math_enums import Operation
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry as Ae)
+from smks_core.pymonk.maya.limb_attributes import (
+    LimbAttribute as Ae)
 from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import item_limb_property
 
 

@@ -9,7 +9,7 @@ from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.rigging.display import MAYA_RGB_COLORS, AnimTypes
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.limbs.settings.limb_exceptions import ColorError
-from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limbs.maya_limb_attributes import (
     MayaLimbAttributes)
 from smks_core.pymonk.settings.graph_settings import get_units_from_pixels
@@ -21,12 +21,12 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
 
     @property
     def global_index(self) -> int:
-        return self.attribute.get_value(AttributeRegistry.GLOBAL_INDEX)
+        return self.attribute.get_value(LimbAttribute.GLOBAL_INDEX)
 
     @global_index.setter
     def global_index(self, index: int):
         check_type(index, int, 'index')
-        self.attribute.set(AttributeRegistry.GLOBAL_INDEX, index)
+        self.attribute.set(LimbAttribute.GLOBAL_INDEX, index)
 
     @property
     def side_enums(self) -> dict:
@@ -48,14 +48,14 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
 
     @property
     def limb_sides(self) -> int:
-        return self.attribute.get_value(AttributeRegistry.LIMB_SIDES)
+        return self.attribute.get_value(LimbAttribute.LIMB_SIDES)
 
     @limb_sides.setter
     def limb_sides(self, limb_sides):
         if limb_sides not in (1, 3):
             raise ValueError(f'Expected a limb_sides of either 1 or 3, got '
                              f'{limb_sides}')
-        self.attribute.set(AttributeRegistry.LIMB_SIDES, limb_sides)
+        self.attribute.set(LimbAttribute.LIMB_SIDES, limb_sides)
 
     @property
     def draw_style(self):
@@ -67,7 +67,7 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
 
     @property
     def build_type(self) -> str:
-        return self.attribute.get_value(AttributeRegistry.BUILD_TYPE)
+        return self.attribute.get_value(LimbAttribute.BUILD_TYPE)
 
     @build_type.setter
     def build_type(self, new_build_type: str):
@@ -75,7 +75,7 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
             raise ValueError('Expected a new_build_type of type str, got: '
                              f'{new_build_type} of type: '
                              f'{type(new_build_type)}.')
-        self.attribute.set(AttributeRegistry.BUILD_TYPE, new_build_type)
+        self.attribute.set(LimbAttribute.BUILD_TYPE, new_build_type)
 
     @property
     def type(self) -> str:
@@ -84,21 +84,15 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
         Returns:
             build_type name string.
         """
-        # if self.model is None:
-        #     return None
-        # build_type = f'{self.model}.{AttributeRegistry.BUILD_TYPE}'
-        # value = cmds.getAttr(build_type)
-        # check_type(value, str, 'core_name')
-        # return value
         return self.build_type
 
     @property
     def increment(self) -> int:
-        return self.attribute.get_value(AttributeRegistry.INCREMENT)
+        return self.attribute.get_value(LimbAttribute.INCREMENT)
 
     @increment.setter
     def increment(self, value):
-        self.attribute.set(AttributeRegistry.INCREMENT, value)
+        self.attribute.set(LimbAttribute.INCREMENT, value)
 
     @property
     def limb_label(self) -> str:
@@ -106,7 +100,7 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
         Note:
             limb_label is stored into the maya joint's otherType attribute.
         """
-        return self.attribute.get_value(AttributeRegistry.OTHER_TYPE)
+        return self.attribute.get_value(LimbAttribute.OTHER_TYPE)
 
     @limb_label.setter
     def limb_label(self, limb_label: str):
@@ -114,19 +108,19 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
         Note:
             limb_label is stored into the maya joint's otherType attribute.
         """
-        self.attribute.set(AttributeRegistry.TYPE, 18)
-        self.attribute.set(AttributeRegistry.OTHER_TYPE, limb_label)
+        self.attribute.set(LimbAttribute.TYPE, 18)
+        self.attribute.set(LimbAttribute.OTHER_TYPE, limb_label)
 
     @property
     def color(self):
-        return self.attribute.get_value(AttributeRegistry.COLOR)
+        return self.attribute.get_value(LimbAttribute.COLOR)
 
     @color.setter
     def color(self, color: str):
         if not color:
             raise ColorError(f'Expected a color, got {color} {type(color)}.')
         check_type(color, str, 'color')
-        self.attribute.set(AttributeRegistry.COLOR, color)
+        self.attribute.set(LimbAttribute.COLOR, color)
 
     @property
     def graph_direction_x(self) -> int:
@@ -142,7 +136,7 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
         Returns:
             [1, 0, 0], [0, 1, 0], [0, 0, 1], [-1, 0, 0], [0, -1, 0], [0, 0, -1]
         """
-        return self.attribute.get_value(AttributeRegistry.AIM_VECTOR)
+        return self.attribute.get_value(LimbAttribute.AIM_VECTOR)
 
     @property
     def aim_vector_name(self) -> str:
@@ -173,7 +167,7 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
         Returns:
             [1, 0, 0], [0, 1, 0], [0, 0, 1], [-1, 0, 0], [0, -1, 0], [0, 0, -1]
         """
-        return self.attribute.get_value(AttributeRegistry.UP_VECTOR)
+        return self.attribute.get_value(LimbAttribute.UP_VECTOR)
 
     @property
     def abs_up_vector(self) -> List[int]:
@@ -185,7 +179,7 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
 
     @property
     def segments(self) -> int:
-        return self.attribute.get_value_or_default(AttributeRegistry.SEGMENTS)
+        return self.attribute.get_value_or_default(LimbAttribute.SEGMENTS)
 
     @segments.setter
     def segments(self, value: int):
@@ -193,7 +187,7 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
         Args:
             value: new segments value
         """
-        self.attribute.set(AttributeRegistry.SEGMENTS, value)
+        self.attribute.set(LimbAttribute.SEGMENTS, value)
 
     @property
     def side_names(self) -> List[str]:
@@ -211,26 +205,26 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
 
     @property
     def radius(self) -> float:
-        return self.attribute.get_value(AttributeRegistry.RADIUS)
+        return self.attribute.get_value(LimbAttribute.RADIUS)
 
     @radius.setter
     def radius(self, radius: float):
-        self.attribute.set(AttributeRegistry.RADIUS, radius)
+        self.attribute.set(LimbAttribute.RADIUS, radius)
 
     @property
     def config(self) -> Dict[CustomAttribute, Any]:
         config_dict = {}
-        for attr_name in AttributeRegistry.LIMB_SETTINGS:
+        for attr_name in LimbAttribute.LIMB_SETTINGS:
             try:
                 value = self.attribute.get_value(attr_name)
-                if attr_name in (AttributeRegistry.GRAPH_POSITION,
-                                 AttributeRegistry.GRAPH_OFFSET):
+                if attr_name in (LimbAttribute.GRAPH_POSITION,
+                                 LimbAttribute.GRAPH_OFFSET):
                     config_dict[attr_name] = get_units_from_pixels(value)
                 else:
                     config_dict[attr_name] = value
             except pm.MayaAttributeError:
                 continue
-        config_dict[AttributeRegistry.RADIUS] = self.radius
+        config_dict[LimbAttribute.RADIUS] = self.radius
         return config_dict
 
     @property
@@ -240,94 +234,90 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
         return False
 
     @property
-    def parent_radius(self) -> float:
-        return self.parent.radius
-
-    @property
     def direction(self) -> Tuple[float, float, float]:
         value = self.attribute.get_value_or_default(
-                AttributeRegistry.DIRECTION)
+                LimbAttribute.DIRECTION)
         LOGGER.info(f'value: {value}')
         return cast(Tuple[float, float, float], value)
 
     @direction.setter
     def direction(self, value):
-        self.attribute.set(AttributeRegistry.DIRECTION, value)
+        self.attribute.set(LimbAttribute.DIRECTION, value)
 
     @property
     def up_direction(self) -> Tuple[int, int, int]:
         return self.attribute.get_value_or_default(
-                AttributeRegistry.UP_DIRECTION)
+                LimbAttribute.UP_DIRECTION)
 
     @up_direction.setter
     def up_direction(self, value):
-        self.attribute.set(AttributeRegistry.UP_DIRECTION, value)
+        self.attribute.set(LimbAttribute.UP_DIRECTION, value)
 
     @property
     def length(self) -> float:
-        return self.attribute.get_value_or_default(AttributeRegistry.LENGTH)
+        return self.attribute.get_value_or_default(LimbAttribute.LENGTH)
 
     @length.setter
     def length(self, value):
-        self.attribute.set(AttributeRegistry.LENGTH, value)
+        self.attribute.set(LimbAttribute.LENGTH, value)
 
     @property
     def graph_position(self) -> Tuple[int, int]:
         return self.attribute.get_value_or_default(
-                AttributeRegistry.GRAPH_POSITION)
+                LimbAttribute.GRAPH_POSITION)
 
     @graph_position.setter
     def graph_position(self, value):
-        self.attribute.set(AttributeRegistry.GRAPH_POSITION, value)
+        self.attribute.set(LimbAttribute.GRAPH_POSITION, value)
 
     @property
     def graph_offset(self) -> Tuple[int, int]:
         return self.attribute.get_value_or_default(
-                AttributeRegistry.GRAPH_OFFSET)
+                LimbAttribute.GRAPH_OFFSET)
 
     @graph_offset.setter
     def graph_offset(self, value):
-        self.attribute.set(AttributeRegistry.GRAPH_OFFSET, value)
+        self.attribute.set(LimbAttribute.GRAPH_OFFSET, value)
 
     @property
     def graph_direction(self) -> Tuple[int, int]:
         return self.attribute.get_value_or_default(
-                AttributeRegistry.GRAPH_DIRECTION)
+                LimbAttribute.GRAPH_DIRECTION)
 
     @graph_direction.setter
     def graph_direction(self, value):
-        self.attribute.set(AttributeRegistry.GRAPH_DIRECTION, value)
+        self.attribute.set(LimbAttribute.GRAPH_DIRECTION, value)
 
     @property
     def secondary_graph_direction(self) -> Tuple[int, int]:
         return self.attribute.get_value_or_default(
-                AttributeRegistry.SECONDARY_GRAPH_DIRECTION)
+                LimbAttribute.SECONDARY_GRAPH_DIRECTION)
 
     @property
     def naming_convention_name(self) -> str:
         return self.attribute.get_value(
-                AttributeRegistry.NAMING_CONVENTION_NAME)
+                LimbAttribute.NAMING_CONVENTION_NAME)
 
     @naming_convention_name.setter
     def naming_convention_name(self, name: str):
-        self.attribute.set(AttributeRegistry.NAMING_CONVENTION_NAME, name)
+        self.attribute.set(LimbAttribute.NAMING_CONVENTION_NAME, name)
 
     @property
     def fk(self):
-        return self.attribute.get_value(AttributeRegistry.FK)
+        return self.attribute.get_value(LimbAttribute.FK)
 
     @fk.setter
     def fk(self, state):
-        self.attribute.set(AttributeRegistry.IK, 1 - state)
+        self.attribute.set(LimbAttribute.IK, 1 - state)
 
     @property
     def ik(self):
-        return self.attribute.get_value(AttributeRegistry.IK)
+        return self.attribute.get_value(LimbAttribute.IK)
 
     @ik.setter
     def ik(self, state):
         try:
-            self.attribute.set(AttributeRegistry.IK, state)
+            self.attribute.set(LimbAttribute.IK, state)
         except RuntimeError as e:
 
             input_connections = pm.listConnections(self.ik_attr, p=True,
@@ -350,11 +340,7 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
 
     @property
     def fk_anim_nulls(self):
-        return self.get_elements(AttributeRegistry.FK_ANIM_NULLS)
-
-    @property
-    def display_anim(self):
-        return self.root.fk_anims[0]
+        return self.get_elements(LimbAttribute.FK_ANIM_NULLS)
 
     @property
     def base_position(self):
@@ -362,8 +348,8 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
 
     @property
     def sections(self):
-        return self.attribute.get_value(AttributeRegistry.SECTIONS)
+        return self.attribute.get_value(LimbAttribute.SECTIONS)
 
     @property
     def add_mid_anims(self):
-        return self.attribute.get_value(AttributeRegistry.ADD_MID_ANIMS)
+        return self.attribute.get_value(LimbAttribute.ADD_MID_ANIMS)

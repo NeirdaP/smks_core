@@ -1,5 +1,4 @@
 from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
-from smks_core.pymonk.limbs.limb import Limb
 
 
 class LimbProgressManager(BaseLimbExtension):
@@ -30,7 +29,12 @@ class LimbProgressManager(BaseLimbExtension):
             Run every declared handler method (without any argument passed).
             This is used to notify progress of a given task.
     """
-    def __init__(self, limb: Limb):
+    def __init__(self, limb):
+        """
+
+        Args:
+            limb: Limb instance
+        """
         super().__init__(limb)
         self.handlers = set()
 

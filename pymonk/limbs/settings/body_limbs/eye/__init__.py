@@ -1,5 +1,5 @@
 
-from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.limbs.settings.side_limb_settings import SideLimbSettings
 
 
@@ -55,12 +55,12 @@ class Eye(SideLimbSettings):
                        'cornea': [0, 0, 0]}
 
         self._conditional_guide_builders = [(True, 'EyeGuideBuilder'), ]
-        self._conditional_mod_builders = [(AttributeRegistry.CARTOON_STYLE,
+        self._conditional_mod_builders = [(LimbAttribute.CARTOON_STYLE,
                                            'EyeModBuilder'),]
 
         self._conditional_rig_builders = [
             (True, 'PreRigBuilder'),
-            (AttributeRegistry.CARTOON_STYLE, 'EyeRigBuilder'),
-            (AttributeRegistry.HERGE_STYLE, 'HergeEyeRigBuilder'),
-            (AttributeRegistry.HERGE_STYLE, 'SkinRigBuilder'),
+            (LimbAttribute.CARTOON_STYLE, 'EyeRigBuilder'),
+            (LimbAttribute.HERGE_STYLE, 'HergeEyeRigBuilder'),
+            (LimbAttribute.HERGE_STYLE, 'SkinRigBuilder'),
             (True, 'PostRigBuilder')]

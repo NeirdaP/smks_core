@@ -1,7 +1,7 @@
 from smks_core.pymonk.maya.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry as Ae)
+from smks_core.pymonk.maya.limb_attributes import (
+    LimbAttribute as Ae)
 
 
 class FkRigBuilder(_BaseRigBuilder):

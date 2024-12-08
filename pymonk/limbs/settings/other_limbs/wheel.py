@@ -1,5 +1,5 @@
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry)
+from smks_core.pymonk.maya.limb_attributes import (
+    LimbAttribute)
 from smks_core.pymonk.limbs.settings.other_limbs import Custom
 
 
@@ -21,10 +21,10 @@ class Wheel(Custom):
 
         self._conditional_rig_builders = [
             (True, 'PreRigBuilder'),
-            (AttributeRegistry.ADD_FK, 'FkRigBuilder'),
+            (LimbAttribute.ADD_FK, 'FkRigBuilder'),
             # (AttributesEnum.ADD_IK, 'IkRigBuilder'),
             (True, 'SkinRigBuilder'),
-            (AttributeRegistry.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
+            (LimbAttribute.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
             # (AttributesEnum.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),
             # (AttributesEnum.ADD_RIBBON, 'RibbonRigBuilder'),
             # (AttributesEnum.ADD_RIBBON, 'ArmIkSplineRigBuilder'),

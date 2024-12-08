@@ -6,8 +6,8 @@ from smks_core.maya.create.eye_guide import create_eye_guide
 from smks_core.maya.rigging.curve_tools import add_shape_scale_factor_attribute
 from smks_core.pymonk.maya.builders.guide_builders._base_guide_builder import _BaseGuideBuilder
 
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry as Ae)
+from smks_core.pymonk.maya.limb_attributes import (
+    LimbAttribute as Ae)
 
 from smks_core.pymonk.exceptions import MissingGuideParentError
 from smks_core.maya.nodes.enums import MayaNodeType

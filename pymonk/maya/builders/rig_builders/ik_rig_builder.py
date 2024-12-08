@@ -28,7 +28,7 @@ from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 
 from smks_core.pymonk.exceptions import (JointChainTooShortError,
                                          MissingLimbModelAttributeError)
-from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
 
@@ -65,7 +65,7 @@ class IkRigBuilder(_BaseRigBuilder):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         # self._DELETE_ATTRIBUTES.add(AttributeRegistry.IK_HANDLES)
-        self.limb.deletable_attributes.add(AttributeRegistry.IK_HANDLES)
+        self.limb.deletable_attributes.add(LimbAttribute.IK_HANDLES)
         self._ik_attr = None
 
     # ik_base_anim = item_limb_property(AttributeRegistry.IK_BASE_ANIM, None)
@@ -252,16 +252,16 @@ class IkRigBuilder(_BaseRigBuilder):
         Create a controller that allows to switch between ik and fk at the
         base of the limb.
         """
-        switch_anim = self.switch_anim
+        switch_anim = self.limb.switch_anim
         assert not switch_anim, f'Expected no switch_anim, got: {switch_anim}'
 
-        skin_joints = self.skin_joints
+        skin_joints = self.limb.skin_joints
         base_skin_joint = skin_joints[0]
 
         # base_skin_joint_radius = base_skin_joint.radius.get()
         # scale = [base_skin_joint_radius, ] * 3
 
-        parent = self.parent.best_fk_anim_parent
+        parent = self.get_best_fk_anim_parent(self.parent)
 
         switch_transform_ref_limb = self._get_switch_transform_ref_limb()
         guide_joints = switch_transform_ref_limb.guide_joints
@@ -284,8 +284,8 @@ class IkRigBuilder(_BaseRigBuilder):
         switch_anim = self.switch_anim
         self._set_anim_color(switch_anim, self.switch_color)
         self.connect_single_element(
-            switch_anim, AttributeRegistry.SWITCH_ANIM,
-            plug_name=AttributeRegistry.LIMB_PART_LABEL)
+            switch_anim, LimbAttribute.SWITCH_ANIM,
+            plug_name=LimbAttribute.LIMB_PART_LABEL)
 
         self._place_switch_anim_null(switch_anim_null, switch_offset_length)
 
@@ -407,10 +407,10 @@ class IkRigBuilder(_BaseRigBuilder):
         Create a controller to drive the ikHandle. DEPRECATED
         """
         matrix = pm.xform(self.ik_handle, q=True, ws=True, matrix=True)
-        ik_anim_null = self._create_null(name=AttributeRegistry.IK, matrix=matrix,
+        ik_anim_null = self._create_null(name=LimbAttribute.IK, matrix=matrix,
                                          parent=self.ik_anim_grp)
         self.ik_tip_anim = self._create_ik_anim(
-            name=AttributeRegistry.IK, matrix=matrix, parent=ik_anim_null,
+            name=LimbAttribute.IK, matrix=matrix, parent=ik_anim_null,
             shape_preset=ShapePreset.SQUARE)
         ik_tip_anim = self.ik_tip_anim
         pm.pointConstraint(ik_tip_anim, self.ik_handle)
@@ -448,11 +448,11 @@ class IkRigBuilder(_BaseRigBuilder):
             except MissingLimbModelAttributeError as e:
                 LOGGER.warning(str(e))
             for shape in ik_anim.getShapes():
-                self.connect_attr(AttributeRegistry.IK, shape.visibility)
+                self.connect_attr(LimbAttribute.IK, shape.visibility)
 
         for fk_anim in self.fk_anims:
             for shape in fk_anim.getShapes():
-                self.connect_attr(AttributeRegistry.FK, shape.visibility, lock_source=True)
+                self.connect_attr(LimbAttribute.FK, shape.visibility, lock_source=True)
 
     @unlock_limb_model
     def _connect_follower_ik_attr(self, follower):
@@ -726,13 +726,13 @@ class IkRigBuilder(_BaseRigBuilder):
 
     def _connect_ik_pv_attributes(self):
         pin_anim_attr = add_model_attribute(f'{self.ik_pv_anim}',
-                                            AttributeRegistry.PIN_AMOUNT)
+                                            LimbAttribute.PIN_AMOUNT)
         pm.connectAttr(pin_anim_attr, self.pin_amount_attr)
 
     def _connect_mass_comp_attribute(self):
-        self._initialize_attribute(AttributeRegistry.MASS_COMP_AMOUNT)
+        self._initialize_attribute(LimbAttribute.MASS_COMP_AMOUNT)
         mass_comp_anim_attr = add_model_attribute(f'{self.switch_anim}',
-                                                        AttributeRegistry.MASS_COMP_AMOUNT)
+                                                  LimbAttribute.MASS_COMP_AMOUNT)
         pm.connectAttr(mass_comp_anim_attr, self.mass_comp_amount_attr)
 
     def _add_stretch_and_squash(self):
@@ -753,8 +753,8 @@ class IkRigBuilder(_BaseRigBuilder):
             raise IndexError(f'Expected a 3 joints chain, got {chain_length}.')
 
         # Create MayaLimbModel control attributes
-        settings = (AttributeRegistry.STRETCH_AMOUNT, AttributeRegistry.PIN_AMOUNT, AttributeRegistry.LENGTH1_OFFSET,
-                    AttributeRegistry.LENGTH2_OFFSET)
+        settings = (LimbAttribute.STRETCH_AMOUNT, LimbAttribute.PIN_AMOUNT, LimbAttribute.LENGTH1_OFFSET,
+                    LimbAttribute.LENGTH2_OFFSET)
         for attr_model in settings:
             try:
                 self.add_attribute(attr_model)
@@ -853,7 +853,7 @@ class IkRigBuilder(_BaseRigBuilder):
         for i, follower in enumerate(self.followers):
             for ik_anim in ik_anims:
                 add_attr(ik_anim, 'separator', follower.type)
-            for attr_name in AttributeRegistry.STRETCH_ATTRIBUTES:
+            for attr_name in LimbAttribute.STRETCH_ATTRIBUTES:
                 pymel_limb_attr = follower.get_attribute(attr_name)
                 # if attr_name == AttributeRegistry.PIN_AMOUNT and ik_pv_anim:
                 #     ik_anim = ik_pv_anim
@@ -917,15 +917,15 @@ class IkRigBuilder(_BaseRigBuilder):
             raise RuntimeError('ik_leader_limb should always be different from '
                                f'models: {model}.')
         try:
-            self.connect_attr(leader_ik_limb.ik_attr, AttributeRegistry.IK,
+            self.connect_attr(leader_ik_limb.ik_attr, LimbAttribute.IK,
                               lock_destination=lock_destination)
         except RuntimeError as e:
             LOGGER.warning(str(e))
             if lock_destination:
-                self._lock_attribute(AttributeRegistry.IK)
+                self._lock_attribute(LimbAttribute.IK)
 
         try:
-            self.connect_attr(leader_ik_limb.fk_attr, AttributeRegistry.FK)
+            self.connect_attr(leader_ik_limb.fk_attr, LimbAttribute.FK)
         except RuntimeError as e:
             LOGGER.warning(str(e))
 
@@ -1010,5 +1010,5 @@ class IkRigBuilder(_BaseRigBuilder):
         self._add_stretch_and_squash()
 
         self._create_or_update_limb_anim_set(
-            anim_type_attributes=(AttributeRegistry.IK_ANIMS,))
+            anim_type_attributes=(LimbAttribute.IK_ANIMS,))
         self._post_build()

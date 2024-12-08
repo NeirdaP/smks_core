@@ -4,7 +4,7 @@ from smks_core.logging import LOGGER
 
 from smks_core.pymonk.maya.builders.guide_builders.guide_builder import (
     GuideBuilder)
-from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
 from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import (
     item_limb_property)
@@ -20,7 +20,7 @@ class RootGuideBuilder(GuideBuilder):
         super().__init__(*args, **kwargs)
         self.limb.naming.name_args['core_name'] = ''
 
-    base_guide = item_limb_property(AttributeRegistry.BASE_GUIDE, None)
+    base_guide = item_limb_property(LimbAttribute.BASE_GUIDE, None)
 
     @property
     def position_guide(self):

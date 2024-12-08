@@ -1,5 +1,5 @@
 from smks_core.pymonk.limbs.settings._abstract_limb_settings import _AbstractLimbSettings
-from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
 
 class LimbSettings(_AbstractLimbSettings):
@@ -12,14 +12,14 @@ class LimbSettings(_AbstractLimbSettings):
         self._conditional_mod_builders = []
         self._conditional_rig_builders = [
             (True, 'PreRigBuilder'),
-            (AttributeRegistry.ADD_FK, 'FkRigBuilder'),
-            (AttributeRegistry.IS_FK_CHAIN, 'FkChainRigBuilder'),
-            (AttributeRegistry.ADD_IK, 'IkRigBuilder'),
+            (LimbAttribute.ADD_FK, 'FkRigBuilder'),
+            (LimbAttribute.IS_FK_CHAIN, 'FkChainRigBuilder'),
+            (LimbAttribute.ADD_IK, 'IkRigBuilder'),
             (True, 'SkinRigBuilder'),
-            (AttributeRegistry.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
-            (AttributeRegistry.FK_PARENT_SWITCH, 'FkParentSwitchRigBuilder'),
-            (AttributeRegistry.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),
-            (AttributeRegistry.ADD_RIBBON, 'RibbonRigBuilder'),
+            (LimbAttribute.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
+            (LimbAttribute.FK_PARENT_SWITCH, 'FkParentSwitchRigBuilder'),
+            (LimbAttribute.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),
+            (LimbAttribute.ADD_RIBBON, 'RibbonRigBuilder'),
             (True, 'PostRigBuilder'),
         ]
         self._conditional_post_rig_builders = []

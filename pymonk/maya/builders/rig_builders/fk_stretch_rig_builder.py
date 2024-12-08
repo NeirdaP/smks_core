@@ -6,8 +6,8 @@ from smks_core.python.maths_constants import AXES
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.xforms.pymel import set_limits
 
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry as Ae)
+from smks_core.pymonk.maya.limb_attributes import (
+    LimbAttribute as Ae)
 from smks_core.pymonk.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
 

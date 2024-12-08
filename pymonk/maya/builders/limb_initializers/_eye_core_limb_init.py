@@ -1,5 +1,5 @@
 from smks_core.maya.nodes.attributes.attribute_types import SeparatorAttr
-from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.builders.limb_initializers.limb_initializer import (
     LimbInitializer)
 
@@ -18,7 +18,7 @@ class EyeCoreLimbInit(LimbInitializer):
         :return:
         """
         _eye_radius_attr = self.limb.attribute.get(
-                AttributeRegistry.EYE_RADIUS)
+                LimbAttribute.EYE_RADIUS)
         if eye_radius_attr != _eye_radius_attr:
             raise AttributeError(
                 f'Expected {eye_radius_attr} as self.pymel_limbs.eye_radius, '
@@ -29,9 +29,9 @@ class EyeCoreLimbInit(LimbInitializer):
                 Create eye radius and locator size control attributes on eye_loc
                 """
         self.limb.attribute.add(SeparatorAttr('eye_controls'))
-        eye_radius_model_attribute = AttributeRegistry.EYE_RADIUS
+        eye_radius_model_attribute = LimbAttribute.EYE_RADIUS
         eye_radius_model_attribute.dv = self.limb.attribute.radius
         eye_radius_attr = self.limb.attribute.add(eye_radius_model_attribute)
         self._check_eye_radius_attr(eye_radius_attr)
-        self.limb.connections.connect('radius', AttributeRegistry.EYE_RADIUS)
-        self.limb.attribute.add(AttributeRegistry.LOC_SIZE)
+        self.limb.connections.connect('radius', LimbAttribute.EYE_RADIUS)
+        self.limb.attribute.add(LimbAttribute.LOC_SIZE)

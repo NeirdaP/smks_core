@@ -1,4 +1,4 @@
-from typing import Dict, Any, List, Optional, Tuple
+from typing import Dict, Any, List, Optional
 
 import pymel.core as pm
 from pymel.core.nodetypes import Transform
@@ -10,21 +10,21 @@ from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
                                          NotDeletedError)
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
-from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.builders.limb_initializers.limb_initializer import (
     LimbInitializer)
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_model)
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import \
-    MayaLimbModel
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
+    MayaLimbModel)
 from smks_core.pymonk.maya.maya_limbs.maya_limb_managers import (
     MayaLimbManagers)
-from smks_core.pymonk.settings.graph_settings import get_units_from_pixels
 from smks_core.python.object_types import check_type
 
 
 class MayaLimbMethods(MayaLimbManagers):
     def initialize(self, limb_settings: LimbSettings):
+        """Initialize limb from limb settings."""
         return LimbInitializer(self, limb_settings)
 
 
@@ -44,9 +44,9 @@ class MayaLimbMethods(MayaLimbManagers):
         """
         assert -1 < level < 3, f'Expected a level of 0, 1 or 2, got: {level}.'
         level_0_attributes = (None,)
-        level_1_attributes = (AttributeRegistry.BEND_ANIMS_DISPLAY,)
-        level_2_attributes = (AttributeRegistry.BEND_ANIMS_DISPLAY,
-                              AttributeRegistry.MICRO_ANIMS_DISPLAY)
+        level_1_attributes = (LimbAttribute.BEND_ANIMS_DISPLAY,)
+        level_2_attributes = (LimbAttribute.BEND_ANIMS_DISPLAY,
+                              LimbAttribute.MICRO_ANIMS_DISPLAY)
         visible_attributes = (level_0_attributes, level_1_attributes,
                               level_2_attributes)[level]
         for attribute_name in level_2_attributes:
@@ -65,15 +65,6 @@ class MayaLimbMethods(MayaLimbManagers):
     def set_model_attribute_value(self, attribute_name: str, value):
         set_attribute_value(f'{self.model}.{attribute_name}', value)
 
-    def update_from_current_settings(self, limb_settings: LimbSettings):
-        """
-        Update given limb_settings from self's settings.
-        Args:
-            limb_settings:
-        """
-        for attr in AttributeRegistry.USER_SETTINGS:
-            setattr(limb_settings, attr, self.attribute.get_value(attr))
-
     def apply_settings_dict(self, settings_dict: Dict[CustomAttribute, Any]):
         for attribute_name, value in settings_dict.items():
             try:
@@ -82,10 +73,10 @@ class MayaLimbMethods(MayaLimbManagers):
                 LOGGER.warning(str(e))
 
         # color is not stored and has to be updated from side value (if any).
-        side = settings_dict.pop(AttributeRegistry.SIDE, None)
+        side = settings_dict.pop(LimbAttribute.SIDE, None)
         if side:
             color = PymonkEnum.SIDE_TO_COLOR.get(side)
-            self.attribute.set(AttributeRegistry.COLOR, color)
+            self.attribute.set(LimbAttribute.COLOR, color)
 
     def add_and_set(self, custom_attribute: CustomAttribute):
         """
@@ -151,7 +142,7 @@ class MayaLimbMethods(MayaLimbManagers):
             item connected into given pymel_limbs's switch_anim,
             or recursively returns parent limbs' switch_anim.
         """
-        switch_anim = self.elements.get_single(AttributeRegistry.SWITCH_ANIM)
+        switch_anim = self.elements.get_single(LimbAttribute.SWITCH_ANIM)
         # switch_anim = self.switch_anim  # TODO - change inheritance order?
 
         if self.is_root:

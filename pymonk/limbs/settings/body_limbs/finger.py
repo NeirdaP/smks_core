@@ -1,5 +1,5 @@
-from smks_core.pymonk.maya.attribute_registry import \
-    AttributeRegistry
+from smks_core.pymonk.maya.limb_attributes import \
+    LimbAttribute
 from smks_core.pymonk.limbs.settings.side_limb_settings import \
     SideLimbSettings
 
@@ -18,12 +18,12 @@ class Finger(SideLimbSettings):
         self.curl_max = 90
         self._conditional_rig_builders = [
             (True, 'PreRigBuilder'),
-            (AttributeRegistry.ADD_FK, 'FingerFkRigBuilder'),
-            (AttributeRegistry.ADD_IK, 'FingerIkRigBuilder'),
+            (LimbAttribute.ADD_FK, 'FingerFkRigBuilder'),
+            (LimbAttribute.ADD_IK, 'FingerIkRigBuilder'),
             (True, 'SkinRigBuilder'),
-            (AttributeRegistry.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
-            (AttributeRegistry.FK_PARENT_SWITCH, 'FkParentSwitchRigBuilder'),
-            (AttributeRegistry.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),
-            (AttributeRegistry.ADD_RIBBON, 'RibbonRigBuilder'),
+            (LimbAttribute.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
+            (LimbAttribute.FK_PARENT_SWITCH, 'FkParentSwitchRigBuilder'),
+            (LimbAttribute.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),
+            (LimbAttribute.ADD_RIBBON, 'RibbonRigBuilder'),
             (True, 'PostRigBuilder'),
         ]

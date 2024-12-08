@@ -10,9 +10,9 @@ from smks_core.maya.nodes.shapes.enums import MayaShape
 
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry as Ar)
-from smks_core.pymonk.limbs.settings.tools import get_limb_settings
+from smks_core.pymonk.maya.limb_attributes import (
+    LimbAttribute as Ar)
+from smks_core.pymonk.limbs.settings.tools import get_default_limb_settings
 
 
 class PymonkMayaController(MayaRiggingController):
@@ -63,7 +63,7 @@ class PymonkMayaController(MayaRiggingController):
 
     @staticmethod
     def get_limb_settings_from_pymel_limb(limb_model):
-        limb_settings = get_limb_settings(
+        limb_settings = get_default_limb_settings(
                 build_type=cmds.getAttr(f'{limb_model}.{Ar.BUILD_TYPE}'),
                 limb_label=cmds.getAttr(f'{limb_model}.otherType'),)
         LOGGER.info(f'limb_settings: {limb_settings}')

@@ -20,11 +20,13 @@ from smks_core.pymonk.exceptions import (NoGuidesError, BaseGuideError,
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_limb_model)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
+from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
+from smks_core.python.object_types import check_type
 
 from smks_core.python.serialization import deserialize_list
 
 
-class MayaLimbGuidesBuilderManager(BaseLimbBuilderManager):
+class MayaLimbGuideBuilderManager(BaseLimbBuilderManager):
     def get_conditional_builders(self,
                                  holder_attr_name: StringAttr) -> List[tuple]:
         """
@@ -43,7 +45,8 @@ class MayaLimbGuidesBuilderManager(BaseLimbBuilderManager):
         serialized_list = self.limb.attribute.get_value(holder_attr_name)
         return deserialize_list(serialized_list)
 
-    def __init__(self, limb):
+    def __init__(self, limb: MayaLimb):
+        check_type(limb, MayaLimb)
         super().__init__(limb)
 
     @property

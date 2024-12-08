@@ -9,7 +9,7 @@ from smks_core.maya.nodes.attributes.attribute_types import (BoolAttr,
                                                              MultiAttr)
 
 
-class AttributeRegistry:
+class LimbAttribute:
 
     #  __   __   __               ___ ___  __
     # |__) /  \ /  \ |        /\   |   |  |__)
@@ -444,7 +444,7 @@ class AttributeRegistry:
     # set_parameters_dialog
     USER_SETTINGS = (
         # TYPE,
-        SIDE,
+        # SIDE,
         # BUILD_TYPE,
         # OTHER_TYPE,
         SEGMENTS, AUTO_FOLLOW, AUTO_MIRROR, ADD_FK,

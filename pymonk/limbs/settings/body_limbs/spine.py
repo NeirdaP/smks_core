@@ -1,5 +1,5 @@
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry as Ae)
+from smks_core.pymonk.maya.limb_attributes import (
+    LimbAttribute as Ae)
 from smks_core.pymonk.limbs.settings.center_limb_settings import (
     CenterLimbSettings)
 

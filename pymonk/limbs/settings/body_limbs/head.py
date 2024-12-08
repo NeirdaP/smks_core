@@ -1,5 +1,5 @@
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry)
+from smks_core.pymonk.maya.limb_attributes import (
+    LimbAttribute)
 from smks_core.pymonk.limbs.settings.center_limb_settings import (
     CenterLimbSettings)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
@@ -15,14 +15,14 @@ class Head(CenterLimbSettings):
         self._conditional_guide_builders = [(True, 'HeadGuideBuilder'),]
         self._conditional_rig_builders = [
             (True, 'PreRigBuilder'),
-            (AttributeRegistry.ADD_FK, 'FkRigBuilder'),
-            (AttributeRegistry.IS_FK_CHAIN, 'FkChainRigBuilder'),
-            (AttributeRegistry.ADD_IK, 'IkRigBuilder'),
+            (LimbAttribute.ADD_FK, 'FkRigBuilder'),
+            (LimbAttribute.IS_FK_CHAIN, 'FkChainRigBuilder'),
+            (LimbAttribute.ADD_IK, 'IkRigBuilder'),
             (True, 'HeadSkinRigBuilder'),
-            (AttributeRegistry.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
-            (AttributeRegistry.FK_PARENT_SWITCH, 'FkParentSwitchRigBuilder'),
-            (AttributeRegistry.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),
-            (AttributeRegistry.ADD_RIBBON, 'RibbonRigBuilder'),
+            (LimbAttribute.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
+            (LimbAttribute.FK_PARENT_SWITCH, 'FkParentSwitchRigBuilder'),
+            (LimbAttribute.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),
+            (LimbAttribute.ADD_RIBBON, 'RibbonRigBuilder'),
             (True, 'PostRigBuilder'),
         ]
         self._conditional_post_rig_builders = [(True, 'FkStretchRigBuilder'),]

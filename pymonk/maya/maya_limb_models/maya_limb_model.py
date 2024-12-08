@@ -14,7 +14,7 @@ from smks_core.maya.pymel.virtual_instances.custom import CustomPymelJoint
 
 from smks_core.pymonk.maya.constants import ID_ATTR, ID_ATTR_TYPE
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import unlock
-from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
 
 class MayaLimbModel(CustomPymelJoint):
@@ -55,7 +55,7 @@ class MayaLimbModel(CustomPymelJoint):
         # CustomPymelJoint ID attribute creation
         new_node.addAttr(cls._jointClassID, at=ID_ATTR_TYPE, dv=True)
         new_node.setAttr(cls._jointClassID, lock=True)
-        for attr_name in AttributeRegistry.CREATION_ATTRIBUTES:
+        for attr_name in LimbAttribute.CREATION_ATTRIBUTES:
             cls.add_attr(new_node, attr_name)
 
     # def get_attribute(self, attribute_name: str) -> Attribute:

@@ -89,7 +89,8 @@ class _PymonkGuidesController(_PymonkAssetController):
             file_path = self.maya_controller.get_user_file_path(False,
                                                                 directory)
         LOGGER.info(f'file_path: {file_path}')
-        data = self.asset.get_guides_matrix(recursive=True)
+        # data = self.asset.get_guides_matrix(recursive=True)
+        data = self.asset.root.get_guides_matrices(recursive=True)
         if write_json_file(data, file_path):
             return file_path
 

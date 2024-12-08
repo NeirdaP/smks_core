@@ -9,8 +9,8 @@ from smks_core.maya.nodes.attributes.duplicate import duplicate_attribute
 
 from smks_core.pymonk.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry as Ar)
+from smks_core.pymonk.maya.limb_attributes import (
+    LimbAttribute as Ar)
 from smks_core.pymonk.exceptions import MissingLimbModelAttributeError
 
 

@@ -1,7 +1,7 @@
 from collections import OrderedDict
 from typing import Tuple
 
-from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limbs.maya_limb_multi_elements import (
     MayaLimbMultiElements)
 
@@ -9,10 +9,10 @@ from smks_core.pymonk.maya.maya_limbs.maya_limb_multi_elements import (
 class MayaLimbSubParts(MayaLimbMultiElements):
     @property
     def options_table(self) -> OrderedDict:
-        return OrderedDict([(AttributeRegistry.FK, self.add_fk),
-                            (AttributeRegistry.IK, self.add_ik),
-                            (AttributeRegistry.RIBBON, self.add_ribbon),
-                            (AttributeRegistry.IK_SPLINE, self.add_ik_spline)])
+        return OrderedDict([(LimbAttribute.FK, self.add_fk),
+                            (LimbAttribute.IK, self.add_ik),
+                            (LimbAttribute.RIBBON, self.add_ribbon),
+                            (LimbAttribute.IK_SPLINE, self.add_ik_spline)])
 
     @property
     def options(self) -> object:
@@ -30,25 +30,25 @@ class MayaLimbSubParts(MayaLimbMultiElements):
     @property
     def sub_parts(self) -> OrderedDict:
         """
-        Return the actual sub parts that emanates from the true_options.
-        For instance when Ribbon is True, then both leader and follower
-        controllers are to be created which represents two separated types of
-        sub parts.
-        :return: dict of sub parts, based on true_options.
-        :rtype: OrderedDict
+        Returns:
+            OrderedDict for actual sub parts that emanates from the
+            true_options.
+            For instance when Ribbon is True, then both leader and follower
+            controllers are to be created which represents two separated types
+            of sub parts.
         """
         sub_parts = OrderedDict()
         true_options = self.true_options
         for key, value in true_options.items():
-            if key in (AttributeRegistry.RIBBON, AttributeRegistry.IK_SPLINE):
+            if key in (LimbAttribute.RIBBON, LimbAttribute.IK_SPLINE):
                 if value:
-                    sub_parts[AttributeRegistry.BEND] = self.bend_anims
-                    sub_parts[AttributeRegistry.BEND_EXTREME] = (
+                    sub_parts[LimbAttribute.BEND] = self.bend_anims
+                    sub_parts[LimbAttribute.BEND_EXTREME] = (
                         self.bend_extreme_anims)
-                    sub_parts[AttributeRegistry.MICRO] = self.micro_anims
-            elif key == AttributeRegistry.FK and value:
+                    sub_parts[LimbAttribute.MICRO] = self.micro_anims
+            elif key == LimbAttribute.FK and value:
                 sub_parts[key] = self.fk_anims
-            elif key == AttributeRegistry.IK and value:
+            elif key == LimbAttribute.IK and value:
                 sub_parts[key] = self.ik_anims
         return sub_parts
 
@@ -57,7 +57,8 @@ class MayaLimbSubParts(MayaLimbMultiElements):
         """
 
         Returns:
-            actual sub parts that emanates from the true_options. For instance when Ribbon is True, then both leader and follower
+            actual sub parts that emanates from the true_options. For instance
+            when Ribbon is True, then both leader and follower
         controllers are to be created which represents two separated types of
         sub parts.
         """

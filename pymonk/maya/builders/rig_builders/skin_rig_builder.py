@@ -10,8 +10,8 @@ from smks_core.maya.nodes.xforms.pymel import get_world_matrix
 from smks_core.pymonk.maya.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
 from smks_core.maya.nodes.deformers.skin_clusters.create import create_skin_cluster
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry as Ae)
+from smks_core.pymonk.maya.limb_attributes import (
+    LimbAttribute as Ae)
 
 
 class SkinRigBuilder(_BaseRigBuilder):

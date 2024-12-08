@@ -11,7 +11,7 @@ from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
 from smks_core.pymonk.maya.builders.builder_tools import (
     disconnect_connected_elements)
 
-from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import unlock_limb_model
 from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
                                          LimbModelMultiAttributeError)
@@ -119,7 +119,7 @@ class MayaLimbConnectionManager(BaseLimbExtension):
             self,
             element: PyNode,
             attribute_name: CustomAttribute,
-            plug_name: CustomAttribute=AttributeRegistry.LIMB_PART_TYPE,
+            plug_name: CustomAttribute=LimbAttribute.LIMB_PART_TYPE,
             multi: bool=False):
         """
         Connect:
@@ -176,11 +176,11 @@ class MayaLimbConnectionManager(BaseLimbExtension):
             self.connect_attr(pymel_attr, element_plug_attribute)
 
     def single(self, element, attribute_model,
-                    plug_name=AttributeRegistry.LIMB_PART_LABEL):
+               plug_name=LimbAttribute.LIMB_PART_LABEL):
         self._connect_element(element, attribute_model, plug_name, multi=False)
 
     def multi(self, element: PyNode, attribute_model: CustomAttribute,
-              plug_name: CustomAttribute=AttributeRegistry.LIMB_PART_TYPE):
+              plug_name: CustomAttribute=LimbAttribute.LIMB_PART_TYPE):
         valid_attributes = self.limb.valid_attributes
         if not attribute_model in valid_attributes:
             raise AttributeError(f'{attribute_model} is not in '

@@ -9,8 +9,8 @@ from smks_core.pymonk.maya.builders.rig_builders._base_rig_builder import (
 from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import \
     item_limb_property
 
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry as Ae)
+from smks_core.pymonk.maya.limb_attributes import (
+    LimbAttribute as Ae)
 
 
 class _BaseEyePartRigBuilder(_BaseRigBuilder):

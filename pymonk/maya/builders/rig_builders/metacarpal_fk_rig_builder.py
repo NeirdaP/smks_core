@@ -8,8 +8,8 @@ from smks_core.maya.nodes.xforms.joints.joints import disconnect_inverse_scales
 
 from smks_core.pymonk.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry as Ae)
+from smks_core.pymonk.maya.limb_attributes import (
+    LimbAttribute as Ae)
 from smks_core.maya.nodes.tools import add_model_attribute
 
 

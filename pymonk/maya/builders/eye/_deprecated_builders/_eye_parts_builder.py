@@ -7,7 +7,7 @@ from smks_core.maya.nodes.shapes.uvs import transferUV
 
 from smks_core.pymonk.maya.builders.eye._deprecated_builders.\
     deprecated_core_eye_builder import DeprecatedCoreEyeBuilder
-from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import item_limb_property
 
 
@@ -21,46 +21,46 @@ class _EyePartsBuilder(DeprecatedCoreEyeBuilder):
     @property
     def pupil_radius_pymel_limb_attr(self):
         # return self.model.pupil_radius
-        return self.limb.attribute.get(AttributeRegistry.PUPIL_RADIUS)
+        return self.limb.attribute.get(LimbAttribute.PUPIL_RADIUS)
 
     @property
     def pupil_depth_pymel_limb_attr(self):
         # return self.model.pupil_depth
-        return self.limb.attribute.get(AttributeRegistry.PUPIL_DEPTH)
+        return self.limb.attribute.get(LimbAttribute.PUPIL_DEPTH)
 
     @property
     def pupil_width_pymel_limb_attr(self):
         # return self.model.pupil_width
-        return self.limb.attribute.get(AttributeRegistry.PUPIL_WIDTH)
+        return self.limb.attribute.get(LimbAttribute.PUPIL_WIDTH)
 
     @property
     def pupil_height_pymel_limb_attr(self):
         # return self.model.pupil_height
-        return self.limb.attribute.get(AttributeRegistry.PUPIL_HEIGHT)
+        return self.limb.attribute.get(LimbAttribute.PUPIL_HEIGHT)
 
     @property
     def iris_radius_offset_pymel_limb_attr(self):
         # return self.model.iris_radius_offset
-        return self.limb.attribute.get(AttributeRegistry.IRIS_RADIUS_OFFSET)
+        return self.limb.attribute.get(LimbAttribute.IRIS_RADIUS_OFFSET)
 
     @property
     def iris_inner_depth_pymel_limb_attr(self):
         # return self.model.iris_inner_depth
-        return self.limb.attribute.get(AttributeRegistry.IRIS_INNER_DEPTH)
+        return self.limb.attribute.get(LimbAttribute.IRIS_INNER_DEPTH)
 
     @property
     def iris_outer_depth_pymel_limb_attr(self):
         # return self.model.iris_outer_depth
-        return self.limb.attribute.get(AttributeRegistry.IRIS_OUTER_DEPTH)
+        return self.limb.attribute.get(LimbAttribute.IRIS_OUTER_DEPTH)
 
     @property
     def iris_width_pymel_limb_attr(self):
         # return self.model.iris_width
-        return self.limb.attribute.get(AttributeRegistry.IRIS_WIDTH)
+        return self.limb.attribute.get(LimbAttribute.IRIS_WIDTH)
 
     @property
     def iris_height_pymel_limb_attr(self):
-        return self.limb.attribute.get(AttributeRegistry.IRIS_HEIGHT)
+        return self.limb.attribute.get(LimbAttribute.IRIS_HEIGHT)
 
     # multiple items properties
     @property
@@ -72,10 +72,10 @@ class _EyePartsBuilder(DeprecatedCoreEyeBuilder):
         return self.system_grp.specular_radius
 
     eyeball_revolve_crv = item_limb_property(
-            AttributeRegistry.EYEBALL_REVOLVE_CRV, None)
-    system_msh = item_limb_property(AttributeRegistry.SYSTEM_MSH, None)
+            LimbAttribute.EYEBALL_REVOLVE_CRV, None)
+    system_msh = item_limb_property(LimbAttribute.SYSTEM_MSH, None)
     pupil_revolve_surf = item_limb_property(
-            AttributeRegistry.PUPIL_REVOLVE_SURF, None)
+            LimbAttribute.PUPIL_REVOLVE_SURF, None)
 
     def _check_uv_geometies(self):
         source_msh = self.limb.elements.uv_msh

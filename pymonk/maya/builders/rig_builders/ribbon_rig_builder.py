@@ -1,9 +1,9 @@
 from smks_core.pymonk.maya.builders.rig_builders._base_ribbon_rig_builder import _BaseRibbonRigBuilder
 
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry)
+from smks_core.pymonk.maya.limb_attributes import (
+    LimbAttribute)
 
-SYSTEM_NODES = AttributeRegistry.SYSTEM_NODES
+SYSTEM_NODES = LimbAttribute.SYSTEM_NODES
 
 
 class RibbonRigBuilder(_BaseRibbonRigBuilder):

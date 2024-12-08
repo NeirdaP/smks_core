@@ -2,15 +2,19 @@ from typing import List, Optional
 
 from smks_core.pymonk.builder import Builder
 from smks_core.pymonk.exceptions import MissingLimbModelAttributeError
-from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
 from smks_core.pymonk.limbs.limb import Limb
 from smks_core.python.object_types import check_type
 
 
-class BaseLimbBuilderManager(BaseLimbExtension):
+class BaseLimbBuilderManager(object):
     def __init__(self, limb):
-        super().__init__(limb)
+        super().__init__()
         check_type(limb, Limb, 'limb')
+        self._limb = limb
+
+    @property
+    def limb(self):
+        return self._limb
 
     def _get_active_builder(self, attr_name, builder_name) -> Optional[str]:
         if attr_name is True:

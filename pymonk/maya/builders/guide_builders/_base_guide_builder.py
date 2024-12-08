@@ -22,7 +22,7 @@ from smks_core.pymonk.limbs.limb import Limb
 
 from smks_core.pymonk.maya.builders.guide_builders._abstract_guide_builder\
     import _AbstractGuideBuilder
-from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.exceptions import (MirrorLimbModelError, NoGuidesError,
                                          GuidesMismatchError, TipGuideError,
                                          UpGuideError)
@@ -44,7 +44,7 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
         LOGGER.info(f'limb: {limb}')
         LOGGER.info(f'limb.deletable_attributes: {limb.deletable_attributes}')
         self.limb.deletable_attributes.add(
-                AttributeRegistry.GUIDE_SYSTEM_NODES)
+                LimbAttribute.GUIDE_SYSTEM_NODES)
 
     @property
     def shape_preset(self):
@@ -100,12 +100,12 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
         Returns:
             best parent's guide_joint, usually, last_guide_joint
         """
-        if not self.limb.parent:
+        if not self.parent:
             return None
-        if self.limb.parent.is_root:
-            return self.limb.root.guide_joints_grp
+        if self.parent.is_root:
+            return self.root.guide_joints_grp
         else:
-            return self.limb.parent.last_guide_joint
+            return self.parent.last_guide_joint
 
     def _create_guide_joints(self):
         LOGGER.info('Create guide_joints...')
@@ -120,7 +120,7 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
                 parent = self._get_parent_limb_guide_joint()
             pm.select(parent, replace=True)
             joint = self._create_guide_joint(i, parent=parent)
-            joint.radius.set(self.limb.attribute.radius)
+            joint.radius.set(self.limb.radius)
             show_local_axes(joint)
             pm.pointConstraint(guide, joint)
 
@@ -149,15 +149,14 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
                     make_circle_node = self._create_node(
                         MayaNodeType.MAKE_NURB_CIRCLE,
                         extra_part=f'{i + 1}_jntSha{j}',
-                        pymonk_type=AttributeRegistry.GUIDE_SYSTEM_NODES)
+                        pymonk_type=LimbAttribute.GUIDE_SYSTEM_NODES)
                     pm.connectAttr(make_circle_node.outputCurve, shape.create)
                     pm.connectAttr(guide_joint.radius, make_circle_node.radius)
                     pm.connectAttr(self.limb.aim_vector_attr,
                                    make_circle_node.normal)
                     if not i:
                         self.limb.connections.connect_attr(
-                                make_circle_node.radius,
-                                          self.limb.attribute.radius_attr)
+                                make_circle_node.radius, self.limb.radius_attr)
                 else:
                     scale_factor_attribute = add_shape_scale_factor_attribute(
                         shape)
@@ -186,7 +185,7 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
         #                            transform_type=DEFAULT_TRANSFORM_TYPE)
         lock_item = create_guide_lock(
             guide, matrix=pm.xform(guide, q=True, ws=True, matrix=True),
-            parent=self.guide_locks_grp,
+            parent=self.root.guide_locks_grp,
             # extra_part='lock',
             scale=(guide.radius.get() * .75,) * 3,
             shape_preset=ShapePreset.AXES,
@@ -332,7 +331,7 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
             LOGGER.info(f'matrix: {matrix}')
             memory_locator = self._create_locator(
                     f'guide_{i + 2}_memory', parent=self.guide_helpers_grp,
-                    pymonk_type=AttributeRegistry.GUIDES_MEMORY)
+                    pymonk_type=LimbAttribute.GUIDES_MEMORY)
             pm.xform(memory_locator, ws=True, matrix=matrix)
             radius = guide_joint.radius.get()
             for shape in memory_locator.getShapes():

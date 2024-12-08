@@ -1,6 +1,6 @@
 from smks_core.pymonk.limbs.settings.body_limbs.fingers import Fingers
-from smks_core.pymonk.maya.attribute_registry import (
-    AttributeRegistry)
+from smks_core.pymonk.maya.limb_attributes import (
+    LimbAttribute)
 
 
 class Toes(Fingers):
@@ -20,8 +20,8 @@ class Toes(Fingers):
 
         self._conditional_rig_builders = [
             (True, 'PreRigBuilder'),
-            (AttributeRegistry.ADD_FK, 'FkRigBuilder'),
-            (AttributeRegistry.ADD_IK, 'ToesRigBuilder'),
+            (LimbAttribute.ADD_FK, 'FkRigBuilder'),
+            (LimbAttribute.ADD_IK, 'ToesRigBuilder'),
             (True, 'SkinRigBuilder'),
             # (AttributesEnum.ORIENT_SWITCH, 'OrientSwitchRigBuilder'),
             # (AttributesEnum.RIBBON, 'RibbonRigBuilder')

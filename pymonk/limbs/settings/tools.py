@@ -1,13 +1,13 @@
 from typing import Optional
 
 from smks_core.pymonk.limbs.settings.body_limbs import Root
-from smks_core.pymonk.limbs.settings.limb_settings import (
-    LimbSettings)
-from smks_core.pymonk.limbs.settings.limb_settings_registry import LimbSettingsRegistry
+from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
+from smks_core.pymonk.limbs.settings.limb_settings_registry import (
+    LimbSettingsRegistry)
 
 
-def get_limb_settings(build_type: str,
-                      limb_label: Optional[str] = None) -> LimbSettings:
+def get_default_limb_settings(
+        build_type: str, limb_label: Optional[str] = None) -> LimbSettings:
     return LimbSettingsRegistry.get_limb_settings(build_type, limb_label)
 
 

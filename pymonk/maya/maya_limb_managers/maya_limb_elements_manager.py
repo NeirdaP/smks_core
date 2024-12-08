@@ -13,7 +13,7 @@ from smks_core.pymonk.limbs.limb import Limb
 
 from smks_core.pymonk.exceptions import (LimbModelMultiAttributeError,
                                          MissingLimbModelAttributeError)
-from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.builders.builder_tools import (
     disconnect_connected_elements, delete_elements_by_name)
 from smks_core.pymonk.maya.maya_limb_managers.maya_limb_connection_manager\
@@ -36,7 +36,7 @@ class MayaLimbElementsManager(BaseLimbExtension):
         return self._connect
 
     def add_multi(self, element: PyNode, attribute_model: CustomAttribute,
-            plug_name: CustomAttribute=AttributeRegistry.LIMB_PART_TYPE):
+                  plug_name: CustomAttribute=LimbAttribute.LIMB_PART_TYPE):
         self.connect.multi(element, attribute_model,
                                    plug_name=plug_name)
 
@@ -106,6 +106,29 @@ class MayaLimbElementsManager(BaseLimbExtension):
                                                f'{len(connections)}.')
         return connections[0]
 
+    def get_single_name(self, attribute_name: str) -> Optional[str]:
+        """
+
+        Args:
+            attribute_name: attribute name to search a connection from.
+
+        Returns:
+            first and unique connection found from given attribute.
+
+        Raises:
+            LimbModelMultiAttributeError: if given attribute has more than
+            one node connected.
+        """
+        connections = self.get_multi_names(attribute_name)
+        if not connections:
+            return None
+        if len(connections) > 1:
+            raise LimbModelMultiAttributeError(f'Expected a single connection '
+                                               f'in attribute named '
+                                               f'\'{attribute_name}\', got '
+                                               f'{len(connections)}.')
+        return connections[0]
+
     def delete(self, attribute_name: str):
         """
         Delete limbs elements connected to an attribute with given
@@ -114,7 +137,7 @@ class MayaLimbElementsManager(BaseLimbExtension):
             attribute_name: name of the attribute to delete connections from
         """
         # attr = self.limb.get_full_attribute_name(attribute_name)
-        if attribute_name == AttributeRegistry.PROTECTED_ELEMENTS:
+        if attribute_name == LimbAttribute.PROTECTED_ELEMENTS:
             LOGGER.info(f'{self.limb}.{attribute_name} will be skipped.')
             return 0
 

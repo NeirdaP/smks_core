@@ -6,15 +6,14 @@ from smks_core.maya.constraints.tools.pymel import matrix_constraint
 from smks_core.pymonk.maya.builders.mod_builders._abstract_eye_mod_builder\
     import _AbstractEyeModBuilder
 from smks_core.pymonk.exceptions import ExistingModError
-from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
 
 class EyeCoreModBuilder(_AbstractEyeModBuilder):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # self._DELETE_ATTRIBUTES = {AttributeRegistry.SYSTEM_NODES, AttributeRegistry.GLOBAL_GROUPS}
-        self.limb.deletable_attributes = {AttributeRegistry.SYSTEM_NODES,
-                                          AttributeRegistry.GLOBAL_GROUPS}
+        self.limb.deletable_attributes = {LimbAttribute.SYSTEM_NODES,
+                                          LimbAttribute.GLOBAL_GROUPS}
 
     def _connect_attributes(self):
         """

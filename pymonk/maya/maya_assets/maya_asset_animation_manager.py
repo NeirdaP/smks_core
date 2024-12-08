@@ -9,7 +9,7 @@ from smks_core.pymonk.asset_extension import AssetExtension
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
-from smks_core.pymonk.maya.attribute_registry import AttributeRegistry
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import MayaLimbModel
 from smks_core.python.object_types import check_type
@@ -74,7 +74,7 @@ class MayaAssetAnimationManager(AssetExtension):
             MayaLimb instance, index
         """
         try:
-            attribute = pm.PyNode(f'{anim}.{AttributeRegistry.LIMB_PART_TYPE}')
+            attribute = pm.PyNode(f'{anim}.{LimbAttribute.LIMB_PART_TYPE}')
         except pm.MayaAttributeError:
             return None, None
         connections = pm.listConnections(attribute, p=True)
@@ -94,7 +94,7 @@ class MayaAssetAnimationManager(AssetExtension):
 
     @measure_elapsed_time
     def get_mirror_table(self, anims, from_side=PymonkEnum.LEFT,
-                         attr_filter=(AttributeRegistry.FK_ANIMS,)):
+                         attr_filter=(LimbAttribute.FK_ANIMS,)):
         """
         Get mirror table from given animation controllers.
         If recursive argument is set to True, also runs on every child limb
@@ -110,7 +110,7 @@ class MayaAssetAnimationManager(AssetExtension):
         mirror_table = {}
         for anim in anims:
             limb, index = self.get_limb_from_anim(
-                    anim, attr_filter=[AttributeRegistry.FK_ANIMS, ])
+                    anim, attr_filter=[LimbAttribute.FK_ANIMS, ])
             if limb is None and index is None:
                 LOGGER.warning(f'anim controller {anim} if not in the '
                                f'attr_filter {attr_filter} list and will be '
