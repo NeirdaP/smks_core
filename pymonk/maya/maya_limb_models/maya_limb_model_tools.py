@@ -19,7 +19,7 @@ from smks_core.maya.pymel.virtual_instances.get import (list_virtual_instances,
 from smks_core.maya.references.api import is_referenced
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.pymonk.exceptions import ExistingRootError
+from smks_core.pymonk.exceptions import ExistingRootError, LimbTypeError
 from smks_core.pymonk.limbs.tools import get_build_type_from_limb_label
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.constants import ID_ATTR, ID_ATTR_TYPE, ID_TYPE
@@ -452,3 +452,13 @@ def get_non_limb_model_elements(elements_names: List[str]) -> List[str]:
 def root_model_is_valid(limb_model: MayaLimbModel):
     assert f'{limb_model}' == 'root_limb', (
         f'Expected limb.root equal to: \'root_limb\', got: {limb_model.root}.')
+
+
+def get_foot_parent_limb_model(limb_model: MayaLimbModel):
+    parent_pymel_limb = limb_model.getParent()
+    parent_build_type = parent_pymel_limb.build_type.get()
+    if parent_build_type != PymonkEnum.FOOT:
+        raise LimbTypeError(f'expected a {PymonkEnum.FOOT} parent limbs, '
+                            f'got {parent_pymel_limb} of type '
+                            f'{parent_build_type}.')
+    return parent_pymel_limb

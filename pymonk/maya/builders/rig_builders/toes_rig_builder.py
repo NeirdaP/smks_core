@@ -1,10 +1,7 @@
 from smks_core.maya.nodes.xforms.joints.joints import disconnect_inverse_scales
 from smks_core.pymonk.maya.builders.rig_builders.ik_rig_builder import (
     IkRigBuilder)
-from smks_core.pymonk.maya.limb_attributes import (
-    LimbAttribute)
-
-SYSTEM_NODES = LimbAttribute.SYSTEM_NODES
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
 
 class ToesRigBuilder(IkRigBuilder):
@@ -61,9 +58,9 @@ class ToesRigBuilder(IkRigBuilder):
         self._rig_visibility()
         self._connect_ik_state()
 
-        disconnect_inverse_scales(self.fk_joints)
-        disconnect_inverse_scales(self.ik_joints)
-        disconnect_inverse_scales(self.extended_skin_joints)
+        disconnect_inverse_scales(self.limb.fk_joints)
+        disconnect_inverse_scales(self.limb.ik_joints)
+        disconnect_inverse_scales(self.limb.extended_skin_joints)
 
         # self._create_children_controllers_anchor()
         self._create_or_update_limb_anim_set(

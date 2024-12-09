@@ -136,7 +136,9 @@ class RootRigBuilder(_BaseRigBuilder):
         self._connect_global_msh_grp_visibility()
         add_scale_attributes(self.limb.anims[0])
         self._create_global_scale_null()
-        self._set_anim_display_mode()
+
+        self.root.set_animation_mode()
+
         self._create_or_update_limb_anim_set()
         try:
             self._add_last_root_anim_to_gpu_controller_set()

@@ -21,8 +21,8 @@ class SkinRigBuilder(_BaseRigBuilder):
     corresponding fk_joint (in case any other rig like IK rig would have been
     built).
     """
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, limb):
+        super().__init__(limb)
 
     def _add_joint_orig_null(self, joint, i: int):
         """

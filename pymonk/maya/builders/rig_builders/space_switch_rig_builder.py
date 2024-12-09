@@ -1,5 +1,4 @@
 from abc import abstractmethod
-from typing import Union
 
 import pymel.core as pm
 
@@ -8,10 +7,10 @@ from smks_core.maya.nodes.attributes.set.pymel import set_default_value
 
 from smks_core.maya.rigging.constraint_switches import add_constraint_switch
 
-from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.maya.builders.rig_builders.ik_rig_builder import (
     IkRigBuilder)
-
+from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import (
+    recursive_get_space_switch_leaders)
 
 
 class SpaceSwitchRigBuilder(IkRigBuilder):
@@ -19,51 +18,21 @@ class SpaceSwitchRigBuilder(IkRigBuilder):
     Space Switch Rig builder that creates space switch attributes.
     """
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, limb):
+        super().__init__(limb)
 
     @property
     def ik_switch_holder(self):
-        return self.ik_pv_anim
+        return self.limb.ik_pv_anim
 
     @property
     def default_ik_parent_leader_index(self):
         return 1
 
-    def _recursive_get_space_switch_leaders(
-            self, limb,
-            exceptions=(PymonkEnum.HIP, PymonkEnum.CLAVICLE, PymonkEnum.ARM,
-                        PymonkEnum.LEG)) -> Union[list, tuple]:
-        """
-        Returns all the elements we need for a constraint switch (parent
-        controllers + World) through a recursive method.
-        Args:
-            limb:
-            exceptions:
-
-        Returns:
-            List of leaders
-        """
-        # assert isinstance(limb, MayaLimbModelManager), (
-        #     f'Expected a limb of type MayaLimbModelManager, got: {limb} of '
-        #     f'type {type(limb)}).')
-        if limb.is_root:
-            leaders_list = limb.fk_anims
-            leaders_list.reverse()
-            leaders_list.append('World')
-            return leaders_list
-        else:
-            leaders_list = list()
-            if limb.type not in exceptions:
-                leaders_list.append(limb.fk_anims[-1])
-            leaders_list.extend(self._recursive_get_space_switch_leaders(
-                limb.parent, exceptions=exceptions))
-        return leaders_list
-
     def _create_fk_orient_space_switch(self):
-        switch_holder = self.fk_anims[0]
+        switch_holder = self.limb.fk_anims[0]
         constrained_null = switch_holder.getParent()
-        leader_items = self._recursive_get_space_switch_leaders(self.parent,
+        leader_items = recursive_get_space_switch_leaders(self.parent,
                                                                 exceptions=())
         add_constraint_switch(constraint_types=(ConstraintType.ORIENT,),
                               leader_items=leader_items,
@@ -72,9 +41,9 @@ class SpaceSwitchRigBuilder(IkRigBuilder):
                               default_leader_index=0)
 
     def _create_fk_parent_space_switch(self):
-        switch_holder = self.fk_anims[0]
+        switch_holder = self.limb.fk_anims[0]
         constrained_null = switch_holder.getParent()
-        leader_items = self._recursive_get_space_switch_leaders(self.parent)
+        leader_items = recursive_get_space_switch_leaders(self.parent)
         add_constraint_switch(constraint_types=(ConstraintType.PARENT,),
                               leader_items=leader_items,
                               constrained_items=(constrained_null, ),

@@ -9,6 +9,8 @@ from pymel.core.nodetypes import Transform, Joint
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.tools import add_model_attribute
+from smks_core.maya.nodes.dg.matrix_nodes import (
+    add_target_to_blend_matrix_node)
 from smks_core.python.maths_constants import AXES_VEC
 from smks_core.maya.rigging.enums import RigModes
 from smks_core.maya.rigging.reset_attributes import (
@@ -39,29 +41,6 @@ from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 class _BaseRigBuilder(_AbstractRigBuilder):
 
     @staticmethod
-    def _add_target_to_blend_matrix_node(blend) -> int:
-        """
-        Add a new target entry to the blendMatrix node to allow connection.
-        Achieves the same result as clicking on the 'Add New Item' button from
-        the Maya Attribute Editor.
-        Args:
-            blend: BlendMatrix
-
-        Returns:
-            new added index
-        """
-        # Get the existing array indices to figure out what the next index is:
-        existing_indices = blend.target.get(mi=True)
-        if existing_indices:
-            next_idx = max(existing_indices) + 1
-        else:
-            next_idx = 0
-
-        # Read an attribute on the element to cause it to be created.
-        blend.target[next_idx].targetMatrix.get()
-        return next_idx
-
-    @staticmethod
     def _get_extra_part(name_suffix, i):
         """
 
@@ -82,9 +61,15 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         self.limb.deletable_attributes.update({LimbAttribute.BLEND_SKIN_JOINTS,
                                                LimbAttribute.IK_JOINTS,
                                                LimbAttribute.IK_ANIMS})
-
+        self._guides = None
         self._fk_attr = None
         self._switch_anim = None
+
+    @property
+    def guides(self):
+        if self._guides is None:
+            self._guides = self.limb.guides
+        return self._guides
 
     @property
     def limb_geometries(self):
@@ -233,11 +218,8 @@ class _BaseRigBuilder(_AbstractRigBuilder):
 
 
 
-    def _create_ik_joint(self,
-                         name: str,
-                         parent: Transform=None,
-                         matrix: List[float]=None,
-                         radius: float=None,
+    def _create_ik_joint(self, name: str, parent: Transform=None,
+                         matrix: List[float]=None, radius: float=None,
                          pymonk_type: CustomAttribute=None) -> Joint:
         """
         Create a joint named after label and side
@@ -254,28 +236,18 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         Returns:
             Newly created joint
         """
-        if matrix is None:
-            matrix = MAYA_IDENTITY
-
-        if radius is None:
-            radius = 1.0
-
         if pymonk_type is None:
             pymonk_type = LimbAttribute.IK_JOINTS
 
         joint = create_ik_joint(matrix=matrix, extra_part=name, parent=parent,
                                 radius=radius, **self.naming_args)
         self._initialize_joint_from_maya_limb_model(joint)
-        self.connect_multi_element(joint, pymonk_type)
+        self.limb.elements.connect.multi(joint, pymonk_type)
         return joint
 
-    def _create_base_joint(
-            self,
-            name: str,
-            parent: Transform=None,
-            matrix: List[float]=MAYA_IDENTITY,
-            radius: float=1.0,
-            pymonk_type: CustomAttribute=LimbAttribute.SYSTEM_NODES) -> Joint:
+    def _create_base_joint(self, name: str, parent: Transform=None,
+                           matrix: List[float]=None, radius: float=None,
+                           pymonk_type: CustomAttribute=None) -> Joint:
         """
         Create a joint named after label and side
         Args:
@@ -291,18 +263,21 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         Returns:
             Newly created joint
         """
+        if pymonk_type is None:
+            pymonk_type = LimbAttribute.SYSTEM_NODES
+
         joint = create_base_joint(matrix=matrix, extra_part=name,
                                   parent=parent, radius=radius,
                                   **self.naming_args)
         self._initialize_joint_from_maya_limb_model(joint)
-        self.connect_multi_element(joint, pymonk_type)
+        self.limb.elements.connect.multi(joint, pymonk_type)
         return joint
 
     def _create_tip_joint(self):
         """
         Create a base tip joint based on tip_guide's position.
         """
-        if self.lim.tip_joint:
+        if self.limb.tip_joint:
             raise ExistingTipJointError(f'A Tip joint already exists for '
                                         f'{self}.')
 
@@ -324,14 +299,14 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         kwargs['pymonk_type'] = LimbAttribute.IK_ANIMS
         ik_anim = self._create_anim(*args, **kwargs)
         # set_color(ik_anim, self.ik_color)
-        self._set_anim_color(ik_anim, self.ik_color)
+        self._set_anim_color(ik_anim, self.limb.ik_color)
 
         return ik_anim
 
     def _get_skin_joint_parent(self, name, parent, matrix=MAYA_IDENTITY):
         if parent is None:
             parent = self._get_best_skin_joint_parent()
-        if parent == self.global_skin_grp:
+        if parent == self.root.skin_grp:
             self.skin_global_scale_null = self._create_null(
                 f'{name}_skin_global_scale', parent=parent,
                 matrix=matrix)
@@ -350,7 +325,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         Create skin joints for every guide_joint the limbs has
         """
         parent = None
-        for i, guide_jnt in enumerate(self.guide_joints):
+        for i, guide_jnt in enumerate(self.limb.guide_joints):
             kwargs = {'matrix': pm.xform(guide_jnt, q=True, ws=True, m=True)}
             name = str(i + 1)
             radius = guide_jnt.radius.get()
@@ -389,7 +364,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         bm = self._create_node(MayaNodeType.BLEND_MATRIX,
                                extra_part=f'blend_{i}_{mixed_name}_orient')
         pm.connectAttr(mixed_matrix, bm.inputMatrix)
-        added_index = self._add_target_to_blend_matrix_node(bm)
+        added_index = add_target_to_blend_matrix_node(bm)
         pm.connectAttr(item_b.worldMatrix, bm.target[added_index].targetMatrix)
 
         pm.connectAttr(bm.outputMatrix, item_c.offsetParentMatrix)
@@ -405,12 +380,12 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         switch between the skin_joint's and its parent's orientation.
         :return:
         """
-        skin_joints = self.skin_joints
+        skin_joints = self.limb.skin_joints
         parent = self._get_best_skin_joint_parent()
         for i, joint in enumerate(skin_joints):
             blend_radius = joint.radius.get() * .95
             blend_joint = self._create_joint(f'{str(i + 1)}_blend',
-                                             parent=self.global_skin_grp,
+                                             parent=self.skin_grp,
                                              radius=blend_radius,
                                              pymonk_type=LimbAttribute.BLEND_SKIN_JOINTS)
             blend_attr = self._blend_orients(parent, joint, blend_joint, i)

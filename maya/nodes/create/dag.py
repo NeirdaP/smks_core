@@ -1,10 +1,16 @@
+from typing import List, Tuple
+
 from pymel import core as pm
+from pymel.core.nodetypes import Transform, DagNode
 
 from smks_core.exceptions import TransformError
 from smks_core.logging import LOGGER, SPACE, get_
 from smks_core.maya.decorators import undoable
 from smks_core.maya.display import set_color
-from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
+from smks_core.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION)
+from smks_core.maya.naming_conventions.naming_convention import (
+    NamingConvention)
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.shapes.constants import SHAPE_TYPES
 from smks_core.maya.nodes.shapes.create.pymel import create_surface_shape
@@ -15,7 +21,8 @@ from smks_core.maya.nodes.shapes.presets.controller import (
     ShapePresetController)
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.maya.nodes.xforms.cmds import TRANSFORM_TYPES
-from smks_core.maya.nodes.xforms.constants import (MAYA_IDENTITY, DEFAULT_SCALE,
+from smks_core.maya.nodes.xforms.constants import (MAYA_IDENTITY,
+                                                   DEFAULT_SCALE,
                                                    PM_TRANSFORM_TYPES)
 from smks_core.maya.nodes.xforms.enums import MayaXform
 from smks_core.maya.pymel.virtual_instances.get import get_pymel_item
@@ -26,10 +33,32 @@ from smks_core.maya.rigging.create.config import DefaultNames
 from smks_core.maya.nodes.create.elements import RigElement
 
 
-def dag_node(name='new_item#', parent=None, shape_type=None,
-             matrix=tuple(MAYA_IDENTITY), scale=DEFAULT_SCALE,
-             shape_direction=DEFAULT_AIM_AXIS, shape_preset=DEFAULT_CONTROLLER,
-             transform_type=DEFAULT_TRANSFORM_TYPE, line_width=-1):
+def dag_node(name: str='new_item#', parent: Transform=None, shape_type=None,
+             matrix: List[float]=None,
+             scale=None,
+             shape_direction: Tuple[float, float, float]=None,
+             shape_preset: ShapePreset=None,
+             transform_type: MayaXform=None,
+             line_width: float=None) -> DagNode:
+
+    # set defaults # Check inputs #############################################
+    if transform_type is None:
+        transform_type = DEFAULT_TRANSFORM_TYPE
+
+    if shape_direction is None:
+        shape_direction = DEFAULT_AIM_AXIS
+
+    if scale is None:
+        scale = DEFAULT_SCALE
+
+    if shape_preset is None:
+        shape_preset = DEFAULT_CONTROLLER
+
+    if matrix is None:
+        matrix = MAYA_IDENTITY
+
+    if line_width is None:
+        line_width = -1
 
     # Check inputs ############################################################
     if not transform_type and not parent:
@@ -99,16 +128,21 @@ def create_controller(core_name=DefaultNames.CONTROLLER, matrix=MAYA_IDENTITY,
     return new_controller
 
 
-def create_sys_controller(core_name='new_sys_controller#', matrix=MAYA_IDENTITY,
-                          naming_convention=DEFAULT_NAMING_CONVENTION,
+def create_sys_controller(core_name='new_sys_controller#',
+                          matrix=None,
+                          naming_convention: NamingConvention=None,
                           parent=None, side=None, extra_part='',
-                          scale=DEFAULT_SCALE,
-                          shape_direction=DEFAULT_AIM_AXIS,
-                          shape_preset=DEFAULT_CONTROLLER, line_width=-1,
+                          scale=None,
+                          shape_direction=None,
+                          shape_preset=None,
+                          line_width=None,
                           transform_type=DEFAULT_TRANSFORM_TYPE):
     """
     Return a new controller item
     """
+    if naming_convention is None:
+        naming_convention = DEFAULT_NAMING_CONVENTION
+
     _rig_element = RigElement.SYS_CONTROLLER
     name = naming_convention.get_name(core_name=core_name,
                                       item_type=_rig_element, side=side,
@@ -117,7 +151,8 @@ def create_sys_controller(core_name='new_sys_controller#', matrix=MAYA_IDENTITY,
     transform_type = transform_type if transform_type else (
         RigElement.transform_type(_rig_element))
     new_controller = dag_node(name=name, parent=parent,
-                              shape_type=shape_type, matrix=matrix,
+                              shape_type=shape_type,
+                              matrix=matrix,
                               scale=scale,
                               shape_direction=shape_direction,
                               shape_preset=shape_preset,

@@ -2,11 +2,11 @@ from abc import abstractmethod
 from typing import List
 
 import pymel.core as pm
+from pymel.core import Attribute
 from pymel.core.nodetypes import ObjectSet
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
-from smks_core.maya.nodes.attributes.set.pymel import hide_items, show_items
 
 from smks_core.pymonk.maya.builders.abstract_builder import AbstractBuilder
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
@@ -26,6 +26,20 @@ class _AbstractRigBuilder(AbstractBuilder):
                                           LimbAttribute.ANIM_SETS,
                                           LimbAttribute.FK,
                                           LimbAttribute.IK}
+        self._skin_grp = None
+        self._system_grp = None
+
+    @property
+    def skin_grp(self):
+        if self._skin_grp is None:
+            self._skin_grp = self.root.skin_grp
+        return self._skin_grp
+
+    @property
+    def global_system_grp(self):
+        if self._system_grp is None:
+            self._system_grp = self.root.system_grp
+        return self._system_grp
 
     @property
     def controller_sets(self):
@@ -45,13 +59,12 @@ class _AbstractRigBuilder(AbstractBuilder):
 
     def _get_best_skin_joint_parent(self):
         """
-        Return the best suitable joint parent from parent_pymel_limb.
-        :return:
-        :rtype:
+        Returns:
+            best suitable joint parent from parent_pymel_limb.
         """
         parent = self.parent
         if not parent:
-            return self.root.skin_grp
+            return self.skin_grp
 
         parent_extended_skin_joints = parent.extended_skin_joints
         if parent_extended_skin_joints:
@@ -61,31 +74,21 @@ class _AbstractRigBuilder(AbstractBuilder):
         if parent_skin_joints:
             return parent_skin_joints[-1]
 
-        return self.root.skin_grp
-
+        return self.skin_grp
 
     def _get_best_fk_joint_parent(self):
         """
-        Return the best suitable joint parent from parent_pymel_limb.
-        :return:
-        :rtype:
+        Returns:
+            Best suitable joint parent from parent_pymel_limb.
         """
         parent = self.parent
         if not parent:
-            return self.root.skin_grp
+            return self.skin_grp
 
         if parent.fk_joints:
             return parent.fk_joints[-1]
 
         return self._get_best_skin_joint_parent()
-
-    def _set_anim_display_mode(self):
-        visible = (self.root.anim_grp, )
-        for grp in visible:
-            grp.v.set(True)
-        hidden = (self.root.system_grp, )
-        for grp in hidden:
-            grp.v.set(False)
 
     def _create_anim_type_sets(self, anim_type_attributes) -> List[ObjectSet]:
         """
@@ -173,15 +176,15 @@ class _AbstractRigBuilder(AbstractBuilder):
         finally:
             pm.sets(self.root.all_anim_set, addElement=self.limb_anim_set)
 
-    def _get_reversed_attr(self, attr_to_reverse):
+    def _get_reversed_attr(self, attr_to_reverse: Attribute) -> Attribute:
         """
-        Return an attribute which value is equal to: 1 - attr_to_reverse.
-        :param attr_to_reverse: numeric attribute which value you wish to value
-        reversed.
-        :type attr_to_reverse: pm.Attribute
-        :return: new node output attribute which value is equal to:
-        1 - attr_to_reverse
-        :rtype: pm.Attribute
+        Args:
+            attr_to_reverse: numeric attribute which value you wish to value
+            reversed.
+
+        Returns:
+            new node output attribute which value is equal to:
+            1 - attr_to_reverse
         """
         reverse = self._create_node('reverse',
                                     extra_part=f'{attr_to_reverse}_negate')
@@ -222,14 +225,6 @@ class _AbstractRigBuilder(AbstractBuilder):
             LOGGER.warning(str(e))
             self.system_grp = self._create_group(limb_system_grp_name,
                                                  parent=self.root.system_grp)
-
-    def set_animation_mode(self):
-        """
-        Show Animation Controllers and Hide limbs, system and guides.
-        """
-        hide_items(self.root.limbs_grp, self.root.guides_grp,
-                         self.system_grp)
-        show_items(self.root.anim_grp)
 
     @abstractmethod
     def build(self):

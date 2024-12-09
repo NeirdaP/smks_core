@@ -263,21 +263,15 @@ class Asset(AssetManagers):
     def set_limbs_mode(self):
         """Set limb mode"""
         LOGGER.info(f'Setting limbs mode for {self}')
-        # for builder in self.guide_builders:
-        #     builder.set_limbs_mode()
-        self.root.guide.set_limbs_mode()
+        self.root.set_limbs_mode()
 
     def set_guides_mode(self):
         LOGGER.info(f'Setting guides mode for {self}')
-        # for builder in self.guide_builders:
-        #     builder.set_guides_mode()
-        self.root.guide.set_guides_mode()
+        self.root.set_guides_mode()
 
     def set_animation_mode(self):
         LOGGER.info(f'Setting animation mode for {self}')
-        # for builder in self.rig_builders:
-        #     builder.set_animation_mode()
-        self.root.rig.set_animation_mode()
+        self.root.set_animation_mode()
 
     def build_all_rig(self, actorize_msh_grp=False):
         LOGGER.info(f'build_all_rig...')

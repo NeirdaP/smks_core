@@ -824,10 +824,3 @@ class _AbstractGuideBuilder(AbstractBuilder):
         except (MissingLimbModelAttributeError,
                 LimbModelMultiAttributeError) as e:
             LOGGER.warning(str(e))
-
-    def set_guides_mode(self):
-        """Show Guides and Hide limbs, system and anim groups."""
-        hide_items(self.root.limbs_grp,
-                         self.root.system_grp,
-                         self.root.anim_grp)
-        show_items(self.root.guides_grp, self.root.base_guide)

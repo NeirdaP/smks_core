@@ -5,6 +5,7 @@ from pymel.core import Attribute
 from pymel.core.nodetypes import Transform, ObjectSet
 
 from smks_core.logging import LOGGER
+from smks_core.maya.nodes.attributes.set.pymel import hide_items, show_items
 from smks_core.pymonk.exceptions import (LimbTypeError,
                                          MissingLimbModelAttributeError)
 from smks_core.pymonk.maya.builders.limb_initializers.root_limb_initializer\
@@ -167,6 +168,22 @@ class MayaRootLimb(MayaLimb):
     @property
     def global_scale_attr(self) -> Attribute:
         return self.global_scale_null.sy
+
+    def set_limbs_mode(self):
+        hide_items(self.guides_grp, self.system_grp, self.anim_grp)
+        show_items(self.limbs_grp)
+
+    def set_guides_mode(self):
+        """Show Guides and Hide limbs, system and anim groups."""
+        hide_items(self.limbs_grp, self.system_grp, self.anim_grp)
+        show_items(self.guides_grp, self.base_guide)
+
+    def set_animation_mode(self):
+        """
+        Show Animation Controllers and Hide limbs, system and guides.
+        """
+        hide_items(self.limbs_grp, self.guides_grp, self.system_grp)
+        show_items(self.anim_grp)
 
     def delete(self, recursive: bool=None, protected_groups: bool=None):
         """

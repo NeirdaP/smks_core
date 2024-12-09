@@ -433,7 +433,7 @@ def add_constraint_switch(
         constraint_types: Union[List, Tuple],
         leader_items: Union[List, Tuple],
         constrained_items: Union[List, Tuple],
-        control_object: PyNode,
+        control_object: Transform,
         default_leader_index: int=0,
         maintain_offset: bool=True,
         ignore_namespaces: bool=True):

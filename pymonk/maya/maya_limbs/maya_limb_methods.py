@@ -6,6 +6,7 @@ from pymel.core.nodetypes import Transform
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.set.cmds import set_attribute_value
+from smks_core.maya.nodes.attributes.set.pymel import hide_items, show_items
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
                                          NotDeletedError)

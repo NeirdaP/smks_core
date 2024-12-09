@@ -6,11 +6,10 @@ from smks_core.maya.nodes.deformers.add import add_non_linear
 from smks_core.maya.nodes.xforms.joints.joints import disconnect_inverse_scales
 from smks_core.pymonk.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
-from smks_core.pymonk.maya.limb_attributes import (
-    LimbAttribute as Ae)
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.maya.naming_conventions.enums import RiggingNodeType
 from smks_core.maya.bounding_boxes import (get_dimensions_from_transforms,
-                                           get_dimensions, )
+                                           get_dimensions)
 
 
 class TeethRigBuilder(FkRigBuilder):
@@ -33,7 +32,6 @@ class TeethRigBuilder(FkRigBuilder):
     def _create_geometry(self):
         """
         Create a system geometry meant to hold the bend deformers.
-        :return:
         """
         limb_geometries = self.limb_geometries
         LOGGER.info(f'limb_geometries: {limb_geometries}')
@@ -42,13 +40,13 @@ class TeethRigBuilder(FkRigBuilder):
         else:
             dimensions = get_dimensions_from_transforms(self.guides)
         name = self.limb.naming.get_name(item_type=RiggingNodeType.SYSTEM_MSH,
-                              extra_part='')
+                                         extra_part='')
         transform, node = pm.polyCube(width=dimensions[0],
                                       height=dimensions[1],
                                       depth=dimensions[2],
                                       subdivisionsWidth=8,
                                       name=name)
-        self.connect_multi_element(transform, Ae.SYSTEM_NODES)
+        self.limb.elements.connect.multi(transform, LimbAttribute.SYSTEM_NODES)
         return transform
 
     def _create_bend_system(self):
@@ -64,11 +62,12 @@ class TeethRigBuilder(FkRigBuilder):
         geometries = list(self.limb_geometries)
         geometries.append(proxy)
         for direction in 'vh':
-            bend_name = self.limb.naming.get_name(item_type='bend', extra_part=direction)
+            bend_name = self.limb.naming.get_name(item_type='bend',
+                                                  extra_part=direction)
             self.bend_handle = add_non_linear(geometries,
                                               deformer_type='bend',
                                               name=bend_name,
-                                              controller=self.fk_anims[0],
+                                              controller=self.limb.fk_anims[0],
                                               custom_name=direction,
                                               remove_list=[
                                                   'r', 'l', 'High' 'Low'],
@@ -79,7 +78,8 @@ class TeethRigBuilder(FkRigBuilder):
             self.bend_handle.rz.set(90)
             if direction == 'h':
                 self.bend_handle.ry.set(90)
-            self.connect_multi_element(self.bend_handle, Ae.SYSTEM_NODES)
+            self.limb.elements.connect.multi(self.bend_handle,
+                                             LimbAttribute.SYSTEM_NODES)
 
     def build(self):
         self._pre_build()
@@ -89,5 +89,5 @@ class TeethRigBuilder(FkRigBuilder):
         self._create_anims()
         self._create_bend_system()
         self._create_or_update_limb_anim_set()
-        disconnect_inverse_scales(self.skin_joints)
+        disconnect_inverse_scales(self.limb.skin_joints)
         self._post_build()

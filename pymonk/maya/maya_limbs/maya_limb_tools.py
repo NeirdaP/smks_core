@@ -1,9 +1,12 @@
-from typing import Tuple, List
+from typing import Tuple, List, Union
+
+from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.dag.hierarchy import get_hierarchy_depth
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.pymonk.exceptions import RootTypeError, NoMirrorLimbError
+from smks_core.pymonk.exceptions import (RootTypeError, NoMirrorLimbError,
+                                         NoFootError, BuilderError)
 from smks_core.pymonk.limbs.enums import BuildType
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
 from smks_core.pymonk.limbs.settings.tools import get_default_limb_settings
@@ -212,3 +215,229 @@ def get_maya_limb_of_type(limb_type: str):
                                       f'got: {filtered_limbs}.')
     head_limb = filtered_limbs[0]
     return head_limb
+
+
+def get_foot_parent_limb(limb: MayaLimb, recursive=True) -> MayaLimb:
+    """
+    Recursively return the first foot limbs found from given pymel_limbs,
+    up to every parent in the asset_structure.
+    Args:
+        limb:
+        recursive:
+
+    Returns:
+
+    """
+    if limb.is_root:
+        raise NoFootError('Reached Root without finding any foot.')
+    if limb.is_foot:
+        return limb
+    if recursive:
+        parent = get_limb_parent(limb)
+        return get_foot_parent_limb(parent, recursive)
+
+
+def get_parent_ik_handle_nulls(limb: MayaLimb,
+                               recursive: bool=None) -> List[Transform]:
+    """
+    Recursively return a list of ik_handle_nulls from given pymel_limbs,
+    up to every parent that has at least one. Recursion stops at the
+    first limbs that has none.
+    Args:
+        limb:
+        recursive: Defaults to True.
+
+    Returns:
+        list of ik_handles for given PymelLimb of its parents, if any
+    """
+    if recursive is None:
+        recursive = True
+
+    ik_handle_nulls = []
+    ik_handle_null = limb.ik_handle_null
+    if not ik_handle_null:
+        return ik_handle_nulls
+    ik_handle_nulls.append(ik_handle_null)
+
+    parent = get_limb_parent(limb)
+    if parent and recursive:
+        parent_ik_handle_nulls = get_parent_ik_handle_nulls(parent, recursive)
+        ik_handle_nulls.extend(parent_ik_handle_nulls)
+    return ik_handle_nulls
+
+
+def get_parent_last_ik_anims(limb: MayaLimb, recursive=None) -> list:
+    """
+    Recursively return a list of ik controllers, starting from given
+    pymel_limbs, all the way up to the root of the hierarchy. Recursion
+    stops at the first limbs that has none.
+    Args:
+        limb
+        recursive: defaults to True
+
+    Returns:
+        list of last ik controllers
+    """
+    if recursive is None:
+        recursive = True
+
+    ik_anims = limb.ik_anims
+    if not ik_anims:
+        return ik_anims
+    recursive_ik_anims = [limb.ik_anims[-1], ]
+
+    parent = get_limb_parent(limb)
+    if parent and recursive:
+        parent_ik_anims = get_parent_last_ik_anims(parent, recursive)
+        if parent_ik_anims:
+            recursive_ik_anims.extend(parent_ik_anims)
+    return recursive_ik_anims
+
+
+def get_parent_last_ik_root_null(limb: MayaLimb,
+                                 recursive: bool=None) -> List[Transform]:
+    """
+    Recursively return a list of ik root nulls, starting from given
+    limb, all the way up to the root of the hierarchy. Recursion
+    stops at the first limbs that has none.
+    Args:
+        limb
+        recursive: defaults to True.
+
+    Returns:
+        list of last ik root nulls
+    """
+    if recursive is None:
+        recursive = True
+    ik_root_null = limb.ik_root_null
+    if not ik_root_null:
+        return []
+
+    parent = get_limb_parent(limb)
+    ik_root_nulls = [ik_root_null, ]
+    if parent:
+        parent_ik_root_nulls = get_parent_last_ik_root_null(parent, recursive)
+        if parent_ik_root_nulls:
+            ik_root_nulls.extend(parent_ik_root_nulls)
+    return ik_root_nulls
+
+
+def get_ik_offset_null(limb: MayaLimb, recursive: bool=None) -> Transform:
+    """
+    Recursively return the first ik_offset null found from given
+    pymel_limbs, up to every parent.
+    Args:
+        limb:
+        recursive: defaults to True.
+
+    Returns:
+        List of ik_handles for given PymelLimb of its parents, if any.
+    """
+    if recursive is None:
+        recursive = True
+    ik_offset_null = limb.ik_offset_null
+    if limb.is_root and not ik_offset_null:
+        raise BuilderError('Reached the root without finding any '
+                           'ik_offset_null.')
+    if ik_offset_null:
+        return ik_offset_null
+    if recursive:
+        parent = get_limb_parent(limb)
+        return get_ik_offset_null(parent, recursive)
+
+
+def get_parent_last_ik_offset_null(limb: MayaLimb, recursive=None) -> list:
+    """
+    Recursively return a list of ik controllers, starting from given
+    pymel_limbs, all the way up to the root of the hierarchy. Recursion
+    stops at the first limbs that has none.
+    Args:
+        limb:
+        recursive: defaults to True.
+
+    Returns:
+        List of last ik root nulls.
+
+    """
+    if recursive is None:
+        recursive = True
+
+    ik_offset_null = limb.ik_offset_null
+    if not ik_offset_null:
+        return ik_offset_null
+    ik_offset_nulls = [ik_offset_null, ]
+
+    parent = get_limb_parent(limb)
+    if parent and recursive:
+        parent_ik_offset_nulls = get_parent_last_ik_offset_null(parent,
+                                                                recursive)
+        if parent_ik_offset_nulls:
+            ik_offset_nulls.extend(parent_ik_offset_nulls)
+    return ik_offset_nulls
+
+
+def get_label_connected_item(limb: MayaLimb, label_attribute: str,
+                             recursive: bool=None) -> Transform:
+    """
+    Recursively return the first element that is connected to given
+    pymel_limbs label attribute, starting from given pymel_limbs,
+    up to every parent limbs.
+    Args:
+        limb:
+        label_attribute: label attribute name
+        recursive: defaults to True.
+
+    Returns:
+        Node connected to given label attribute if any.
+
+    """
+    if recursive is None:
+        recursive = True
+
+    # element = self.get_element(label_attribute)
+    element = limb.elements.get_single(label_attribute)
+    if element:
+        return element
+    if recursive:
+        parent = get_limb_parent(limb)
+        return get_label_connected_item(parent, label_attribute, recursive)
+
+def recursive_get_space_switch_leaders(
+        limb, exceptions=(PymonkEnum.HIP, PymonkEnum.CLAVICLE, PymonkEnum.ARM,
+                          PymonkEnum.LEG)) -> Union[list, tuple]:
+    """
+    Returns all the elements we need for a constraint switch (parent
+    controllers + World) through a recursive method.
+    Args:
+        limb:
+        exceptions:
+
+    Returns:
+        List of leaders
+    """
+    # assert isinstance(limb, MayaLimbModelManager), (
+    #     f'Expected a limb of type MayaLimbModelManager, got: {limb} of '
+    #     f'type {type(limb)}).')
+    if limb.is_root:
+        leaders_list = limb.fk_anims
+        leaders_list.reverse()
+        leaders_list.append('World')
+        return leaders_list
+    else:
+        leaders_list = list()
+        if limb.type not in exceptions:
+            leaders_list.append(limb.fk_anims[-1])
+        leaders_list.extend(recursive_get_space_switch_leaders(
+            limb.parent, exceptions=exceptions))
+    return leaders_list
+
+
+def get_pelvis_limb() -> MayaLimb:
+    limb_type = PymonkEnum.PELVIS
+    pelvis_limbs = filter_limbs(get_all_limbs(),
+                                limb_label=limb_type,
+                                build_type=limb_type)
+    amount = len(pelvis_limbs)
+    assert amount == 1, (f'Expected only 1 pelvis limb, got {amount}: '
+                         f'{pelvis_limbs}.')
+    return pelvis_limbs[0]

@@ -43,8 +43,8 @@ class SpineIkSplineRigBuilder(_BaseIkSplineRigBuilder):
                      (extended_skin_joints[-1], None)]]
         return settings, None
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, limb):
+        super().__init__(limb)
         self.limb_labels = ('belt', 'belly', 'chest')
 
     def _connect_leader_anim_nulls(self, start_blend_joint=None,
@@ -100,17 +100,6 @@ class SpineIkSplineRigBuilder(_BaseIkSplineRigBuilder):
             pm.connectAttr(self.limb.fk_anims[1].t, connected_null.t)
             pm.connectAttr(self.limb.fk_anims[1].r, connected_null.r)
             pm.connectAttr(self.limb.fk_anims[1].s, connected_null.s)
-
-    # def _initialize_mass_comp_amount_attr(self):
-    #     """
-    #     override MASS_COMP_AMOUNT default value to 1 for the spine
-    #     TODO - USELESS SINCE MASS COMP AMOUNT IS OVERITTEN BY LIMBSETTINGS
-    #     Returns:
-    #
-    #     """
-    #     mass_comp_amount_attr_model = Ae.MASS_COMP_AMOUNT
-    #     mass_comp_amount_attr_model.dv = 1
-    #     self._initialize_attribute(mass_comp_amount_attr_model)
 
     @property
     def default_stretch_blender(self):

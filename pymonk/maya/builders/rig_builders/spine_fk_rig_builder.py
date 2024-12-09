@@ -1,5 +1,6 @@
 import pymel.core as pm
 
+from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.lock import lock_item_xforms
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
 
@@ -8,8 +9,9 @@ from smks_core.maya.rigging.constants import (DEFAULT_AIM_AXIS,
 
 from smks_core.pymonk.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
-from smks_core.pymonk.maya.limb_attributes import (
-    LimbAttribute as Ae)
+from smks_core.pymonk.maya.limb_attributes import (LimbAttribute as Ae,
+                                                   LimbAttribute)
+from supa.third_party.dwpicker.dwpicker.geometry import Transform
 
 
 class SpineFkRigBuilder(FkRigBuilder):
@@ -20,30 +22,37 @@ class SpineFkRigBuilder(FkRigBuilder):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-    def _create_spine_0_ctrl(
-            self, name, shape_direction=DEFAULT_AIM_AXIS,
-            shape_preset=DEFAULT_FK_CONTROLLER, parent=None, matrix=MAYA_IDENTITY,
-            pymonk_type=Ae.FK_ANIMS, **kwargs):
+    def _create_spine_0_ctrl(self, name: str, shape_direction=None,
+                             shape_preset=None, parent: Transform=None,
+                             matrix=None, pymonk_type: CustomAttribute=None,
+                             **kwargs) -> Transform:
         """
         Create a sys controller named after label and side
-        :param name: extra string to be added to the name after side and
-        limb_name
-        :type name: str
-        :param shape_direction:
-        :type shape_direction: tuple, list
-        :param shape_preset: name of the shape preset ('Circle', 'Cube', etc...)
-        :type shape_preset: str
-        :param line_width: thickness of the nurbs lines
-        :type line_width: float
-        :param parent: optional transform parent (optional)
-        :type parent: pm.nt.Transform
-        :param matrix: optional transform matrix
-        :type matrix: tuple, list
-        :param pymonk_type: optional pymonk item type. Default is fk_anims
-        :type pymonk_type: str
-        :return: transform node
-        :rtype: pm.nt.Transform
+        Args:
+            name: extra string to be added to the name after side and
+            shape_direction:
+            shape_preset: name of the shape preset ('Circle', 'Cube', etc...)
+            parent: Transform parent (optional)
+            matrix: optional transform matrix
+            pymonk_type: optional pymonk item type. Default to fk_anims.
+            **kwargs: keyword arguments dict (optional)
+
+        Returns:
+            transform node
+
         """
+        if shape_direction is None:
+            shape_direction = DEFAULT_AIM_AXIS
+
+        if shape_preset is None:
+            shape_preset = DEFAULT_FK_CONTROLLER
+
+        if matrix is None:
+            matrix = MAYA_IDENTITY
+
+        if pymonk_type is None:
+            pymonk_type = LimbAttribute.FK_ANIMS
+
         controller = self._create_sys_controller(
             name, shape_direction=shape_direction, shape_preset=shape_preset,
             parent=parent, matrix=matrix, pymonk_type=pymonk_type, **kwargs)
@@ -58,12 +67,12 @@ class SpineFkRigBuilder(FkRigBuilder):
         """
         first_controller_parent = self._get_first_anim_parent()
         parent = None
-        if not self.fk_anim_grp:
+        if not self.limb.fk_anim_grp:
             parent = first_controller_parent
 
         parent_controller = first_controller_parent
         anims = []
-        for i, guide_jnt in enumerate(self.guide_joints):
+        for i, guide_jnt in enumerate(self.limb.guide_joints):
             # name = str(i + 1)
             name = str(i)
             kwargs = {'matrix': pm.xform(guide_jnt, q=True, ws=True,

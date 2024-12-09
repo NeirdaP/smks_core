@@ -48,25 +48,27 @@ class RigElement:
 
 
     @classmethod
-    def transform_type(cls, rig_element_type):
+    def transform_type(cls, rig_element_type: str) -> MayaXform:
         """
-        :param rig_element_type: rig element type name
-        :type rig_element_type: str
-        :return: transform type associated with given rig element
-        :rtype: str
+        Args:
+            rig_element_type: rig element type name
+
+        Returns:
+            transform type associated with given rig element
         """
-        return cls._MAYA_TRANSFORMS_TYPES.get(rig_element_type)
+        return cls._MAYA_TRANSFORMS_TYPES[rig_element_type]
 
 
     @classmethod
-    def shape_type(cls, rig_element_type):
+    def shape_type(cls, rig_element_type: str) -> MayaShape:
         """
-        :param rig_element_type: rig element type name
-        :type rig_element_type: str
-        :return: shape type associated with given rig element
-        :rtype: str
+        Args:
+            rig_element_type: rig element type name
+
+        Returns:
+            shape type associated with given rig element
         """
-        return cls._MAYA_SHAPE_TYPES.get(rig_element_type)
+        return cls._MAYA_SHAPE_TYPES[rig_element_type]
 
 
     @classmethod

@@ -143,6 +143,10 @@ class MayaLimbSingleElements(MayaLimbBooleanStates):
         return self.elements.get_single(LimbAttribute.IK_BASE_ANIM)
 
     @property
+    def ik_root_null(self) -> Transform:
+        return self.elements.get_single(LimbAttribute.IK_ROOT_NULL)
+
+    @property
     def ik_base_snap(self) -> Transform:
         return self.elements.get_single(LimbAttribute.IK_BASE_SNAP)
 
@@ -182,9 +186,37 @@ class MayaLimbSingleElements(MayaLimbBooleanStates):
         return self.elements.get_single(LimbAttribute.IK_HANDLE_NULL)
 
     @property
+    def ik_offset_null(self):
+        return self.elements.get_single(LimbAttribute.IK_OFFSET_NULL)
+
+    @property
     def ribbon_geometry(self) -> Transform:
         return self.elements.get_single(LimbAttribute.RIBBON_GEOMETRY)
 
     @property
     def fingers_anim(self):
         return self.elements.get_single(LimbAttribute.FINGERS_ANIM)
+
+    @property
+    def out_offset_null(self):
+        return self.elements.get_single(LimbAttribute.OUT_OFFSET_NULL)
+
+    @property
+    def in_offset_null(self):
+        return self.elements.get_single(LimbAttribute.IN_OFFSET_NULL)
+
+    @property
+    def tip_offset_null(self):
+        return self.elements.get_single(LimbAttribute.TIP_OFFSET_NULL)
+
+    @property
+    def heel_offset_null(self):
+        return self.elements.get_single(LimbAttribute.HEEL_OFFSET_NULL)
+
+    @property
+    def fk_anim_grp(self):
+        return self.elements.get_single(LimbAttribute.FK_ANIM_GRP)
+
+    @property
+    def anim_offset_grp(self):
+        return self.elements.get_single(LimbAttribute.ANIM_OFFSET_GRP)

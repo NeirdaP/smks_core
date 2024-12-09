@@ -299,8 +299,8 @@ class AbstractBuilder(Builder):
 
     def _create_locator(
             self, name: str, parent: Optional[Transform]=None,
-            matrix: Optional[List[float]]=MAYA_IDENTITY,
-            pymonk_type: CustomAttribute=LimbAttribute.SYSTEM_NODES) -> Transform:
+            matrix: Optional[List[float]]=None,
+            pymonk_type: CustomAttribute=None) -> Transform:
         """
         Create a locator named after label and side
         Args:
@@ -314,6 +314,9 @@ class AbstractBuilder(Builder):
         Returns:
             Newly created locator transform node.
         """
+        if pymonk_type is None:
+            pymonk_type = LimbAttribute.SYSTEM_NODES
+
         locator = create_locator(extra_part=name, parent=parent, matrix=matrix,
                                  **self.limb.naming.naming_args)
         self.limb.elements.connect.multi(locator, pymonk_type)
@@ -450,6 +453,7 @@ class AbstractBuilder(Builder):
 
         if scale is None:
             scale = DEFAULT_SCALE
+
         if line_width is None:
             line_width = PymonkEnum.CONTROLLER_WIDTH
 
@@ -878,11 +882,7 @@ class AbstractBuilder(Builder):
         for attribute_name in self.limb.deletable_attributes:
             self.limb.elements.delete(attribute_name)
 
-    def set_limbs_mode(self):
-        hide_items(self.limb.root.guides_grp,
-                   self.limb.root.system_grp,
-                   self.limb.root.anim_grp)
-        show_items(self.limb.root.limbs_grp)
+
 
     def _check_root_model_parent(self, sign=''):
         """TODO - make this a pytest instead"""
@@ -945,11 +945,13 @@ class AbstractBuilder(Builder):
                            'hasMaxValue': False,
                            'dv': dv}
 
-        anim_offset_attr = duplicate_attribute(
-                limb_model_attr, self.limb.elements.anim_offset_grp, prefix='',
-                kwargs_override=kwargs_override)
+        anim_offset_attr = duplicate_attribute(limb_model_attr,
+                                               self.limb.anim_offset_grp,
+                                               prefix='',
+                                               kwargs_override=kwargs_override)
         anim_offset_attr.set(dv)
-        system_grp_attr = duplicate_attribute(limb_model_attr, self.system_grp,
+        system_grp_attr = duplicate_attribute(limb_model_attr,
+                                              self.root.system_grp,
                                               prefix='')
         LOGGER.info(f'{ind.nt(1)}anim_offset_attr: {anim_offset_attr}')
         LOGGER.info(f'{ind.nt(1)}system_grp_attr: {system_grp_attr}')

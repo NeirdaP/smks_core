@@ -15,8 +15,7 @@ from smks_core.maya.nodes.shapes.enums import MayaShape
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
 
 from smks_core.maya.maths.pymel import get_end_position
-from smks_core.maya.rigging.constants import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
-                                              DEFAULT_CONTROLLER)
+from smks_core.maya.rigging.constants import DEFAULT_SCALE
 from smks_core.maya.rigging.create.config import DefaultNames
 from smks_core.maya.nodes.create.elements import RigElement
 from smks_core.maya.rigging.joints import set_joint_side
@@ -304,20 +303,16 @@ def set_limits(item, channel, settings):
     pm.transformLimits(item, **kwargs)
 
 
-def create_transform(core_name=DefaultNames.TRANSFORM, matrix=MAYA_IDENTITY,
+def create_transform(core_name=DefaultNames.TRANSFORM, matrix=None,
                      naming_convention=DEFAULT_NAMING_CONVENTION, parent=None,
-                     side=None, scale=DEFAULT_SCALE):
+                     side=None, scale=None):
     """
     Return a new joint item with a suffix _skin
     """
-    _rig_element = RigElement.TRANSFORM
-    return dag_node(
-        name=naming_convention.get_name(core_name=core_name,
-                                        item_type=_rig_element, side=side),
-        matrix=matrix,
-        parent=parent,
-        scale=scale,
-        transform_type=RigElement.transform_type(_rig_element))
+    rig_el = RigElement.TRANSFORM
+    name = naming_convention.get_name(core_name, rig_el, side=side)
+    return dag_node(name=name, matrix=matrix, parent=parent, scale=scale,
+                    transform_type=RigElement.transform_type(rig_el))
 
 
 def create_group(core_name=DefaultNames.GROUP, matrix=MAYA_IDENTITY,
@@ -348,9 +343,6 @@ def create_joint(core_name: str=DefaultNames.JOINT,
     """
     Return a new joint item with a suffix _skin
     """
-    if matrix is None:
-        matrix = MAYA_IDENTITY
-
     if rig_element is None:
         rig_element = RigElement.JOINT
 
@@ -360,15 +352,6 @@ def create_joint(core_name: str=DefaultNames.JOINT,
     if extra_part is None:
         extra_part = ''
 
-    if scale is None:
-        scale = DEFAULT_SCALE
-
-    if shape_direction is None:
-        shape_direction = DEFAULT_AIM_AXIS
-
-    if shape_preset is None:
-        shape_preset = DEFAULT_CONTROLLER
-
     if naming_convention is None:
         naming_convention = DEFAULT_NAMING_CONVENTION
 
@@ -377,12 +360,11 @@ def create_joint(core_name: str=DefaultNames.JOINT,
     name = naming_convention.get_name(core_name=core_name,
                                       item_type=rig_element,
                                       extra_part=extra_part, side=side)
-    transform_type = RigElement.transform_type(rig_element)
     new_joint = dag_node(name=name, parent=parent, shape_type=shape_type,
                          matrix=matrix, scale=scale,
                          shape_direction=shape_direction,
                          shape_preset=shape_preset,
-                         transform_type=transform_type)
+                         transform_type=RigElement.transform_type(rig_element))
     pm.makeIdentity(new_joint, t=False, r=True, s=False, apply=True)
     value = new_joint.r.get()
     assert tuple(value) == (0, 0, 0), (f'Expected {new_joint}.r of: 0, 0, 0, '
