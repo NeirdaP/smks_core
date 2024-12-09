@@ -6,11 +6,13 @@ from .chest_rig_builder import ChestRigBuilder as _ChestRigBuilder
 from .ear_fk_rig_builder import EarFkRigBuilder as _EarFkRigBuilder
 from .eye_core_rig_builder import EyeCoreRigBuilder as _EyeCoreRigBuilder
 from .eye_cornea_rig_builder import EyeCorneaRigBuilder as _EyeCorneaRigBuilder
-from .eye_eyeball_rig_builder import EyeEyeballRigBuilder as _EyeEyeballRigBuilder
+from .eye_eyeball_rig_builder import (EyeEyeballRigBuilder as
+                                      _EyeEyeballRigBuilder)
 from .eye_iris_rig_builder import EyeIrisRigBuilder as _EyeIrisRigBuilder
 from .eye_pupil_rig_builder import EyePupilRigBuilder as _EyePupilRigBuilder
 from .eye_rig_builder import EyeRigBuilder as _EyeRigBuilder
-from .eye_specular_rig_builder import EyeSpecularRigBuilder as _EyeSpecularRigBuilder
+from .eye_specular_rig_builder import (EyeSpecularRigBuilder as
+                                       _EyeSpecularRigBuilder)
 from .eyes_post_rig_builder import EyesPostRigBuilder as _EyesPostRigBuilder
 from .finger_ik_rig_builder import FingerIkRigBuilder as _FingerIkRigBuilder
 from .finger_fk_rig_builder import FingerFkRigBuilder as _FingerFkRigBuilder

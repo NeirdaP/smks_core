@@ -35,6 +35,8 @@ class Limb(object):
 
         self._progress = None
 
+        self._default_settings = None
+
     def __repr__(self):
         return f'{self.__class__.__name__}({self.model})'
 
@@ -75,10 +77,6 @@ class Limb(object):
         raise NotImplementedError()
 
     @property
-    def is_root(self) -> bool:
-        raise NotImplementedError()
-
-    @property
     def is_sided(self) -> bool:
         raise NotImplementedError()
 
@@ -102,7 +100,10 @@ class Limb(object):
 
     @property
     def default_settings(self) -> LimbSettings:
-        return get_default_limb_settings(self.build_type, self.limb_label)
+        if self._default_settings is None:
+            self._default_settings = get_default_limb_settings(self.build_type,
+                                                               self.limb_label)
+        return self._default_settings
 
     @property
     def settings(self) -> LimbSettings:

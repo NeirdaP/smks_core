@@ -6,7 +6,7 @@ from smks_core.pymonk.maya.maya_limb_managers.maya_limb_elements_manager\
     import MayaLimbElementsManager
 from smks_core.pymonk.maya.maya_limb_managers.\
     maya_limb_graph_representation_manager import (
-    MayaLimbGraphRepresentationManager)
+        MayaLimbGraphRepresentationManager)
 
 from smks_core.pymonk.maya.maya_limb_managers.maya_limb_hierarchy_manager\
     import MayaLimbHierarchyManager

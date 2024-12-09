@@ -1,4 +1,5 @@
-from smks_core.pymonk.maya.builders.rig_builders.ik_parent_switch_rig_builder import IkParentSwitchRigBuilder
+from smks_core.pymonk.maya.builders.rig_builders.ik_parent_switch_rig_builder\
+    import IkParentSwitchRigBuilder
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 
@@ -7,8 +8,8 @@ class LegIkParentSwitchPostRigBuilder(IkParentSwitchRigBuilder):
     Space Switch Rig builder that creates space switch attributes.
     """
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, limb):
+        super().__init__(limb)
 
     @property
     def leader_items(self):

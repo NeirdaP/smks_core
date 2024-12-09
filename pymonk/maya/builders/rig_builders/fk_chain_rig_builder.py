@@ -4,9 +4,7 @@ from smks_core.maya.nodes.attributes.connect import connect_attr
 from smks_core.pymonk.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
 
-from smks_core.pymonk.maya.limb_attributes import (
-    LimbAttribute as Ae)
-from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import item_limb_property
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.maya.rigging.smart_create import get_matrix_from_position
 from smks_core.maya.nodes.xforms.pymel import get_projected_position
@@ -17,18 +15,15 @@ class FkChainRigBuilder(FkRigBuilder):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self._DELETE_ATTRIBUTES.update({Ae.FK_CHAIN_CONNECTED_SKIN_NULLS,
-                                        Ae.FK_CHAIN_CONNECTED_ANIM_NULLS})
+        self.limb.deletable_attributes.update({
+            LimbAttribute.FK_CHAIN_CONNECTED_SKIN_NULLS,
+            LimbAttribute.FK_CHAIN_CONNECTED_ANIM_NULLS})
 
-    fk_chain_anim = item_limb_property(Ae.FK_CHAIN_ANIM, None)
-
-    @property
-    def fk_chain_connected_skin_nulls(self):
-        return self.get_elements(Ae.FK_CHAIN_CONNECTED_SKIN_NULLS)
+    # fk_chain_anim = item_limb_property(LimbAttribute.FK_CHAIN_ANIM, None)
 
     def _create_fk_anim_connected_nulls(self):
-        fk_anim_nulls = self.fk_anim_nulls
-        fk_anims = self.fk_anims
+        fk_anim_nulls = self.limb.fk_anim_nulls
+        fk_anims = self.limb.fk_anims
 
         fk_anim_nulls_amount = len(fk_anim_nulls)
         fk_anims_amount = len(fk_anims)
@@ -47,14 +42,15 @@ class FkChainRigBuilder(FkRigBuilder):
 
             name = f'{i + 1}_fk_chain_connected_anim'
             fk_chain_connected_anim_null = self._create_null(name, **kwargs)
-            self.connect_multi_element(
-                fk_chain_connected_anim_null, Ae.FK_CHAIN_CONNECTED_ANIM_NULLS,
-                plug_name=Ae.LIMB_PART_LABEL)
+            self.limb.elements.connect.multi(
+                    fk_chain_connected_anim_null,
+                    LimbAttribute.FK_CHAIN_CONNECTED_ANIM_NULLS,
+                    plug_name=LimbAttribute.LIMB_PART_LABEL)
             fk_anim.setParent(fk_chain_connected_anim_null)
 
     def _create_fk_chain_anim(self):
-        fk_anims = self.fk_anims
-        fk_anim_nulls = self.fk_anim_nulls
+        fk_anims = self.limb.fk_anims
+        fk_anim_nulls = self.limb.fk_anim_nulls
 
         last_fk_anim_nulls_matrix = pm.xform(fk_anim_nulls[-1], q=True,
                                              ws=True, matrix=True)
@@ -66,21 +62,21 @@ class FkChainRigBuilder(FkRigBuilder):
                                  **kwargs)
         parent_controller = pm.controller(self.parent.fk_anims[-1],
                                           q=True, parent=True)
-        scale = (self.base_guide_joint.radius.get() * .333, ) * 3
+        scale = (self.limb.base_guide_joint.radius.get() * .333, ) * 3
         self.fk_chain_anim = self._create_anim(
             'chain', parent=null, scale=scale,
                 shape_preset=ShapePreset.SPHERE,
             parent_controller=parent_controller, **kwargs)
         # set_color(self.fk_chain_anim, self.ik_color)
-        self._set_anim_color(self.fk_chain_anim, self.ik_color)
-        offset_visibility_attr = add_model_attribute(f'{self.fk_chain_anim}',
-                                                         Ae.OFFSET_VISIBILITY)
+        self._set_anim_color(self.fk_chain_anim, self.limb.ik_color)
+        offset_visibility_attr = add_model_attribute(
+                f'{self.fk_chain_anim}', LimbAttribute.OFFSET_VISIBILITY)
         for fk_anim in fk_anims:
             for fk_anim_shape in fk_anim.getShapes():
                 connect_attr(offset_visibility_attr, fk_anim_shape.v)
 
     def _connect_fk_anim_nulls(self):
-        for null in self.fk_chain_connected_anim_nulls:
+        for null in self.limb.fk_chain_connected_anim_nulls:
             self.fk_chain_anim.t.connect(null.t)
             self.fk_chain_anim.r.connect(null.r)
             self.fk_chain_anim.s.connect(null.s)
@@ -88,11 +84,11 @@ class FkChainRigBuilder(FkRigBuilder):
 
 
     def build(self):
-        amount = len(self.fk_anim_nulls)
+        amount = len(self.limb.fk_anim_nulls)
         assert amount > 1, (f'Expected at least two fk_anim_nulls, got: '
                             f'{amount}.')
         self._create_fk_anim_connected_nulls()
         self._create_fk_chain_anim()
         self._connect_fk_anim_nulls()
         self._create_or_update_limb_anim_set(
-            anim_type_attributes=(Ae.FK_ANIMS,))
+            anim_type_attributes=(LimbAttribute.FK_ANIMS,))

@@ -1,3 +1,5 @@
+from typing import Set
+
 import pymel.core as pm
 from pymel.core import Attribute
 
@@ -18,7 +20,7 @@ class MayaLimbAttributes(MayaLimbMethods):
         self.deletable_attributes = {LimbAttribute.FOLLOWERS, }
 
     @property
-    def valid_attributes(self):
+    def valid_attributes(self) -> Set[Attribute]:
         valid_attributes = set(self.deletable_attributes)
         valid_attributes.update(self._setting_attributes)
         return valid_attributes
@@ -30,6 +32,10 @@ class MayaLimbAttributes(MayaLimbMethods):
     @property
     def radius_attr(self) -> Attribute:
         return self.attribute.get(LimbAttribute.RADIUS)
+
+    @property
+    def aim_vector_attr(self) -> Attribute:
+        return self.attribute.get(LimbAttribute.AIM_VECTOR)
 
     @property
     def add_fk_attr(self) -> Attribute:
@@ -63,13 +69,21 @@ class MayaLimbAttributes(MayaLimbMethods):
         return leader_attr
 
     @property
-    def pin_amount_attr(self):
+    def stretch_amount_attr(self) -> Attribute:
+        return self.attribute.get(LimbAttribute.STRETCH_AMOUNT)
+
+    @property
+    def mass_comp_amount_attr(self) -> Attribute:
+        return self.attribute.get(LimbAttribute.MASS_COMP_AMOUNT)
+
+    @property
+    def pin_amount_attr(self) -> Attribute:
         return self.attribute.get(LimbAttribute.PIN_AMOUNT)
 
     @property
-    def length1_offset_attr(self):
+    def length1_offset_attr(self) -> Attribute:
         return self.attribute.get(LimbAttribute.LENGTH1_OFFSET)
 
     @property
-    def length2_offset_attr(self):
+    def length2_offset_attr(self) -> Attribute:
         return self.attribute.get(LimbAttribute.LENGTH2_OFFSET)

@@ -5,7 +5,7 @@ from smks_core.logging import LOGGER
 from smks_core.maya.display import set_color
 
 from smks_core.maya.rigging.axes import get_closest_axis
-from smks_core.maya.nodes.create.elements import RigElements
+from smks_core.maya.nodes.create.elements import RigElement
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.maya.nodes.xforms.api import get_lines_intersection_point
 
@@ -44,7 +44,7 @@ class EyeCoreRigBuilder(_BaseEyePartRigBuilder):
         pm.parent(self.skin_system_grp, self.system_grp)
 
     def _create_skin_jnt(self):
-        self.eye_skin = self._create_node(RigElements.SKIN_JOINT, 'eye')
+        self.eye_skin = self._create_node(RigElement.SKIN_JOINT, 'eye')
         pm.parent(self.eye_skin, self.skin_system_grp)
 
     def _create_aim_anim(self):

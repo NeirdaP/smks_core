@@ -18,8 +18,7 @@ from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.python.math_tools import (compare_list_values,
                                          similar_float_lists)
 
-from smks_core.maya.display import (get_color_targets,
-                                    copy_color_settings)
+from smks_core.maya.display import get_color_targets, copy_color_settings
 from smks_core.maya.nodes.shapes.enums import MayaShape
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
 
@@ -27,8 +26,7 @@ from smks_core.maya.nodes.xforms.pymel import (create_base_joint,
                                                create_fk_joint,
                                                create_ik_joint, set_limits)
 from smks_core.maya.rigging.curve_tools import copy_curve_shape
-from smks_core.maya.rigging.display import (set_auto_color, MAYA_RGB_COLORS,
-                                            AnimTypes)
+from smks_core.maya.rigging.display import set_auto_color
 
 from smks_core.pymonk.maya.builders.rig_builders._abstract_rig_builder import (
     _AbstractRigBuilder)
@@ -81,19 +79,12 @@ class _BaseRigBuilder(_AbstractRigBuilder):
 
     def __init__(self, limb):
         super().__init__(limb)
-        self.limb.deletable_attributes.update({
-            LimbAttribute.BLEND_SKIN_JOINTS,
-            LimbAttribute.IK_JOINTS,
-            LimbAttribute.IK_ANIMS})
+        self.limb.deletable_attributes.update({LimbAttribute.BLEND_SKIN_JOINTS,
+                                               LimbAttribute.IK_JOINTS,
+                                               LimbAttribute.IK_ANIMS})
 
         self._fk_attr = None
         self._switch_anim = None
-
-    # global_scale_null = item_root_limb_property(AttributeRegistry.GLOBAL_SCALE_NULL, None)
-    # skin_global_scale_null = item_limb_property(AttributeRegistry.SKIN_GLOBAL_SCALE_NULL, None)
-    # tip_joint = item_limb_property(AttributeRegistry.TIP_JOINT, None)
-    # fk_anim_grp = item_limb_property(AttributeRegistry.FK_ANIM_GRP, None)
-    # children_anims_anchor = item_limb_property(AttributeRegistry.CHILDREN_ANIMS_ANCHOR, None)
 
     @property
     def limb_geometries(self):
@@ -110,7 +101,6 @@ class _BaseRigBuilder(_AbstractRigBuilder):
 
     @property
     def leader_anim_nulls(self):
-        # return self.get_elements(Ae.LEADER_ANIM_NULLS)
         bend_anim_nulls = self.bend_anim_nulls
         leader_anim_nulls = list(bend_anim_nulls)
         bend_extreme_anim_nulls = self.bend_extreme_anim_nulls
@@ -123,32 +113,13 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         return leader_anim_nulls
 
     @property
-    def blend_skin_joints(self):
-        return self.get_elements(LimbAttribute.BLEND_SKIN_JOINTS)
-
-    @property
-    def blend_skin_joint_attrs(self):
+    def blend_skin_joint_attrs(self) -> List[Attribute]:
         return [pm.PyNode(f'{_}.{LimbAttribute.ORIENT_BLEND}')
-                for _ in self.blend_skin_joints]
-
-    @property
-    def mass_comp_amount_attr(self):
-        return self.get_attribute(LimbAttribute.MASS_COMP_AMOUNT)
-
-    @property
-    def stretch_amount_attr(self):
-        return self.get_attribute(LimbAttribute.STRETCH_AMOUNT)
+                for _ in self.limb.blend_skin_joints]
 
     @property
     def guide_joint(self):
-        return self.guide_joints[0]
-
-    @property
-    def rig_mode(self):
-        try:
-            return self.get_attribute_value(LimbAttribute.RIG_MODE)
-        except MissingLimbModelAttributeError as e:
-            return RigModes.DEFAULT
+        return self.limb.guide_joints[0]
 
     @property
     def is_attached_to_skeleton(self):
@@ -158,18 +129,6 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             False otherwise.
         """
         return self.parent.rig_mode == RigModes.PARENT_CONSTRAINT
-
-    @property
-    def rig_mode_is_connection(self):
-        return self.rig_mode == RigModes.CONNECTION
-
-    @property
-    def rig_mode_is_constraint(self):
-        return self.rig_mode == RigModes.PARENT_CONSTRAINT
-
-    @property
-    def fk_chain_connected_anim_nulls(self):
-        return self.get_elements(LimbAttribute.FK_CHAIN_CONNECTED_ANIM_NULLS)
 
     def _create_groups(self):
         """
@@ -183,12 +142,9 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         """
         LOGGER.info(f'Running {self}...')
 
-    def _create_fk_joint(self,
-                         name: str,
-                         parent: Transform=None,
-                         matrix: List[float]=MAYA_IDENTITY,
-                         radius: float=1.0,
-                         pymonk_type: CustomAttribute=LimbAttribute.FK_JOINTS) -> Joint:
+    def _create_fk_joint(self, name: str, parent: Transform=None,
+                         matrix: List[float]=None, radius: float=None,
+                         pymonk_type: CustomAttribute=None) -> Joint:
         """
         Create a joint named after label and side
         Args:
@@ -203,12 +159,21 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         Returns:
 
         """
+        if matrix is None:
+            matrix = MAYA_IDENTITY
+
+        if radius is None:
+            radius = 1.0
+
+        if pymonk_type is None:
+            pymonk_type = LimbAttribute.FK_JOINTS
+
         joint = create_fk_joint(matrix=matrix, extra_part=name, parent=parent,
                                 radius=radius, **self.naming_args)
-        self.connect_multi_element(joint, pymonk_type)
+        self.limb.elements.connect.multi(joint, pymonk_type)
         return joint
 
-    def get_ancestor_of_type(self, limb_type, recursive=False):
+    def get_ancestor_of_type(self, limb, limb_type, recursive=False):
         """
         Retrieve the first parent of the current limb with a specific type.
 
@@ -233,7 +198,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         ```
 
         """
-        if self.is_root:
+        if limb.is_root:
             return None
 
         parent = self.parent
@@ -241,11 +206,11 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             return parent
 
         if recursive:
-            return parent.get_ancestor_of_type(limb_type, recursive=recursive)
+            return self.get_ancestor_of_type(parent, limb_type, recursive)
         return None
 
     def get_child_of_type(self, limb_type):
-        children = self.children
+        children = self.limb.children
         if not children:
             LOGGER.info('No children, returning None')
             return None
@@ -271,9 +236,9 @@ class _BaseRigBuilder(_AbstractRigBuilder):
     def _create_ik_joint(self,
                          name: str,
                          parent: Transform=None,
-                         matrix: List[float]=MAYA_IDENTITY,
-                         radius: float=1.0,
-                         pymonk_type: CustomAttribute=LimbAttribute.IK_JOINTS) -> Joint:
+                         matrix: List[float]=None,
+                         radius: float=None,
+                         pymonk_type: CustomAttribute=None) -> Joint:
         """
         Create a joint named after label and side
         Args:
@@ -289,6 +254,15 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         Returns:
             Newly created joint
         """
+        if matrix is None:
+            matrix = MAYA_IDENTITY
+
+        if radius is None:
+            radius = 1.0
+
+        if pymonk_type is None:
+            pymonk_type = LimbAttribute.IK_JOINTS
+
         joint = create_ik_joint(matrix=matrix, extra_part=name, parent=parent,
                                 radius=radius, **self.naming_args)
         self._initialize_joint_from_maya_limb_model(joint)

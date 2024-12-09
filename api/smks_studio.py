@@ -21,7 +21,7 @@ from smks_core.maya.animation import remove_all_anim_curves
 
 from smks_core.maya.nodes.shapes.get.pymel import get_children_shapes
 
-from smks_core.maya.nodes.create.elements import RigElements
+from smks_core.maya.nodes.create.elements import RigElement
 
 from smks_core.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)

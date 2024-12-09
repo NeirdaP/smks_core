@@ -5,7 +5,7 @@ from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.python.maths_constants import AXES
 from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
 from smks_core.maya.nodes.create.dag import dag_node, create_axes_locator_shape
-from smks_core.maya.nodes.create.elements import RigElements
+from smks_core.maya.nodes.create.elements import RigElement
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
 from smks_core.maya.rigging.constants import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
@@ -21,14 +21,14 @@ def create_eye_guide(core_name='new_guide_node#', matrix=MAYA_IDENTITY,
                      shape_direction=DEFAULT_AIM_AXIS,
                      # shape_preset=DEFAULT_CONTROLLER,
                      transform_type=DEFAULT_TRANSFORM_TYPE):
-    _rig_element = RigElements.GUIDE
+    _rig_element = RigElement.GUIDE
     name = naming_convention.get_name(core_name=core_name,
                                       item_type=_rig_element, side=side,
                                       extra_part=extra_part)
     transform_type = transform_type if transform_type else (
-        RigElements.transform_type(_rig_element))
+        RigElement.transform_type(_rig_element))
     new_guide = dag_node(name=name, parent=parent,
-                         shape_type=RigElements.NURBS_CURVE, matrix=matrix,
+                         shape_type=RigElement.NURBS_CURVE, matrix=matrix,
                          scale=scale, shape_direction=shape_direction,
                          shape_preset='Cube', transform_type=transform_type)
     create_axes_locator_shape(new_guide)

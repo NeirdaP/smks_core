@@ -23,7 +23,7 @@ from smks_core.maya.rigging.constants import (DEFAULT_AIM_AXIS,
                                               DEFAULT_CONTROLLER,
                                               DEFAULT_TRANSFORM_TYPE)
 from smks_core.maya.rigging.create.config import DefaultNames
-from smks_core.maya.nodes.create.elements import RigElements
+from smks_core.maya.nodes.create.elements import RigElement
 
 
 def dag_node(name='new_item#', parent=None, shape_type=None,
@@ -83,13 +83,13 @@ def create_controller(core_name=DefaultNames.CONTROLLER, matrix=MAYA_IDENTITY,
     """
     Return a new controller item
     """
-    _rig_element = RigElements.CONTROLLER
-    shape_type = RigElements.shape_type(_rig_element)
+    _rig_element = RigElement.CONTROLLER
+    shape_type = RigElement.shape_type(_rig_element)
     name = naming_convention.get_name(core_name=core_name,
                                       item_type=_rig_element, side=side,
                                       extra_part=extra_part)
     transform_type = transform_type if transform_type else (
-        RigElements.transform_type(_rig_element))
+        RigElement.transform_type(_rig_element))
     new_controller = dag_node(name=name, parent=parent,
                               shape_type=shape_type, matrix=matrix,
                               scale=scale, shape_direction=shape_direction,
@@ -109,13 +109,13 @@ def create_sys_controller(core_name='new_sys_controller#', matrix=MAYA_IDENTITY,
     """
     Return a new controller item
     """
-    _rig_element = RigElements.SYS_CONTROLLER
+    _rig_element = RigElement.SYS_CONTROLLER
     name = naming_convention.get_name(core_name=core_name,
                                       item_type=_rig_element, side=side,
                                       extra_part=extra_part)
-    shape_type = RigElements.shape_type(_rig_element)
+    shape_type = RigElement.shape_type(_rig_element)
     transform_type = transform_type if transform_type else (
-        RigElements.transform_type(_rig_element))
+        RigElement.transform_type(_rig_element))
     new_controller = dag_node(name=name, parent=parent,
                               shape_type=shape_type, matrix=matrix,
                               scale=scale,
@@ -137,7 +137,7 @@ def create_preset_curve(core_name='new_preset_curve#',
     """
     Return a new nurbsCurve item
     """
-    _rig_element = RigElements.NURBS_CURVE
+    _rig_element = RigElement.NURBS_CURVE
     name = naming_convention.get_name(core_name=core_name,
                                       item_type=_rig_element, side=side,
                                       extra_part=extra_part)

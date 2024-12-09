@@ -59,6 +59,10 @@ class MayaLimbAttributeManager(BaseLimbExtension):
         new_attr_dv = pm.addAttr(new_attr, q=True, dv=True)
         return new_attr
 
+    def lock(self, attribute_name: str):
+        attribute = self.get(attribute_name)
+        attribute.set(lock=True)
+
     def get_full_attribute_name(self, attribute_name) -> str:
         if '.' in attribute_name:
             raise ValueError(f'Expected an attribute_name without any ".", '

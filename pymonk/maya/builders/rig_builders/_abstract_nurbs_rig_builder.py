@@ -1,7 +1,9 @@
 from abc import abstractmethod
+from typing import List
 
 import pymel.core as pm
 from pymel.core import Attribute
+from pymel.core.nodetypes import Transform, BlendShape
 
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.nodes.dag.nurbs import create_width_curves
@@ -95,6 +97,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         self.line_width = PymonkEnum.FOLLOWER_CONTROLLER_WIDTH
 
         self._length_curve = None
+        self._bend_system_grp = None
         # self._length_attr = None
 
         # self.curves = []
@@ -103,7 +106,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         # self.radii = []
 
         self.periodic = False
-        self.width = 1.0
+        self._width = 1.0
 
         # self.u_joints = 1
         # self.v_joints = int(self.sections)
@@ -124,17 +127,6 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
     def skin_proxy_builder(self):
         return self._skin_proxy_builder
 
-    @property
-    def leader_skin_joints(self):
-        return self.limb.elements.get_multi(LimbAttribute.LEADER_SKIN_JOINTS)
-
-    @property
-    def follower_skin_joints(self):
-        return self.limb.elements.get_multi(LimbAttribute.FOLLOWER_SKIN_JOINTS)
-
-    @property
-    def mid_skin_joint(self):
-        return self.limb.elements.get_multi.skin_joints[-1]
 
     @property
     def controls(self):
@@ -160,15 +152,15 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
     @property
     def bend_color(self):
-        return MAYA_RGB_COLORS[AnimTypes.BEND][self.limb.attribute.side]
+        return MAYA_RGB_COLORS[AnimTypes.BEND][self.limb.side]
 
     @property
     def blend_color(self):
-        return MAYA_RGB_COLORS[AnimTypes.BLEND][self.limb.attribute.side]
+        return MAYA_RGB_COLORS[AnimTypes.BLEND][self.limb.side]
 
     @property
     def micro_color(self):
-        return MAYA_RGB_COLORS[AnimTypes.MICRO][self.limb.attribute.side]
+        return MAYA_RGB_COLORS[AnimTypes.MICRO][self.limb.side]
 
     @property
     def default_stretch_blender(self):
@@ -181,26 +173,28 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
     def create_anim_grp(self):
         parent = self._get_best_bend_anim_grp_parent()
-        return self._create_group('anim', parent=parent)
+        anim_grp = self._create_group('anim', parent=parent)
+        self.root.elements.connect.single(anim_grp, LimbAttribute.ANIM_GRP)
 
     def _create_system_grp(self):
-        self.system_grp = self._create_group('system',
-                                             parent=self.limb.root.system_grp)
+        system_grp = self._create_group('system', parent=self.root.system_grp)
+        self.root.elements.connect.single(system_grp, LimbAttribute.SYSTEM_GRP)
         if not self.system_grp:
             raise RuntimeError('No system_grp were created.')
 
     def _create_bend_system_grp(self):
         """
-        Create a self.bend_system_grp that will receive all necessary attribute
-        to modify the bend settings.
+        Create a self._bend_system_grp that will receive all necessary
+        attribute to modify the bend settings.
         """
         if not self.system_grp:
             self._create_system_grp()
-        self.bend_system_grp = self._create_group(
+        amount = len(self.limb.bend_system_grps)
+        self._bend_system_grp = self._create_group(
             'bend_system', parent=self.system_grp,
             pymonk_type=LimbAttribute.BEND_SYSTEM_GROUPS)
-        if not self.bend_system_grp:
-            raise RuntimeError('No bend_system_grp were created.')
+        if len(self.limb.bend_system_grps) == amount:
+            raise RuntimeError('No now bend_system_grp were created.')
 
     def _add_attr(self, *args, **kwargs) -> Attribute:
         """
@@ -212,50 +206,53 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         Returns:
             Newly added attribute Pymel instance.
         """
-        assert self.bend_system_grp, f'Expected a bend_system_grp, got: ' \
-                                     f'{self.bend_system_grp}'
-        return add_attr(self.bend_system_grp, *args, **kwargs)
+        bend_system_grp = self._bend_system_grp
+        assert bend_system_grp, (f'Expected a bend_system_grp, got: '
+                                 f'{bend_system_grp}.')
+        return add_attr(bend_system_grp, *args, **kwargs)
 
     def _create_width_curves(self):
         """
         DEPRECATED - Create width curves (at each desired control point)
         """
-        split_guides = self.limb.elements.split_guides
+        split_guides = self.limb.split_guides
 
         self.curves = create_width_curves(split_amount=len(split_guides),
-                                          length=self.limb.attribute.length,
-                                          width=self.width,
+                                          length=self.limb.length,
+                                          width=self._width,
                                           base_name=self.base_name,
                                           aim_vector=self.limb.aim_vector,
-                                          parent=self.bend_system_grp)
+                                          parent=self._bend_system_grp)
 
     def _create_curve(self, *args, pymonk_type=LimbAttribute.SYSTEM_NODES,
                       **kwargs):
         return super()._create_curve(*args, pymonk_type=pymonk_type, **kwargs)
 
-    def _get_degree_to_cvs_amount(self, degree):
+    def _get_degree_to_cvs_amount(self, degree: int) -> int:
         """
-        :param degree: 3 for cubic
-        :type degree: int
-        :return: amount of points based on self.controls and given degree.
-        :rtype: int
+        Args:
+            degree: 3 for cubic
+
+        Returns:
+            Amount of points based on controls and given degree.
         """
         if degree != 3:
-            raise NotImplementedError('non cubic curves are not yet supported.')
+            raise NotImplementedError('Non-cubic curves are not supported.')
         return (self.controls * degree) - 2
 
-    def _create_length_curves(self, input_name='', degree=1):
+    def _create_length_curves(self, input_name: str='',
+                              degree: int=1) -> List[Transform]:
         """
         Create in and out length curves based on given degree and input_name.
-        :param input_name: optional name. Default is ''
-        :type input_name: str
-        :param degree: optional degree value. 1 for linear, 3 for cubic.
-        Default is 1
-        :type degree: int
-        :return: list of curve transforms
-        :rtype: list
+        Args:
+            input_name: optional name. Default is ''
+            degree: optional degree value. 1 for linear, 3 for cubic.
+            Defaults to 1.
+
+        Returns:
+            List of curve transforms
         """
-        width = self.limb.width  # width of each split
+        width = self._width  # width of each split
         length = self.limb.length  # length of each split
         aim_vector = self.limb.aim_vector
         # up_vector = perpendicular_vector(aim_vector, self.up_vector)
@@ -294,7 +291,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                 LOGGER.info(f'{SPACE}- {point}')
             curve = self._create_curve(name=name, degree=degree,
                                        periodic=self.periodic, **{'p': points})
-            pm.parent(curve, self.bend_system_grp)
+            pm.parent(curve, self._bend_system_grp)
             curves.append(curve)
         return curves
 
@@ -323,7 +320,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
         half_name = ('start', 'end')[half]
         arclen = self._create_node('arcLengthDimension', extra_part=half_name,
-                                   parent=self.bend_system_grp)
+                                   parent=self._bend_system_grp)
         # arclen.uParamValue.set((num_cvs - 1) * .5)
         pm.setAttr(f'{arclen}.uParamValue', (num_cvs - 1) * .5)
 
@@ -373,18 +370,20 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         pm.connectAttr(self.micro_anims_display_attr, bend_anim.lodVisibility)
         return bend_anim
 
-    def _get_tangent_value_attr(self, length, bend_attr, end, signs=SIGNS):
+    def _get_tangent_value_attr(self, length: float, bend_attr: Attribute,
+                                end: bool, signs=SIGNS) -> Attribute:
         """
         Get the translation value attribute to connect in the tangent nulls
         to increase/decrease stretch.
         Args:
-            length (float): total length of the bend segment (shoulder to elbow)
-            bend_attr (pm.nt.Attribute): Double attribute that should drive the
+            length: total length of the bend segment (shoulder to elbow)
+            bend_attr: Double attribute that should drive the
             amount from 0 to 1
-            end (bool): determines the direction (1, -1) 0 for start, 1 for end.
+            end: determines the direction (1, -1) 0 for start, 1 for end.
 
-        Returns (pm.nt.Attribute): double attribute that drives the
-        leader_anim_null's translation to stretch/shrink the ik spline tangents.
+        Returns:
+            double attribute that drives the leader_anim_null's translation
+            to stretch/shrink the ik spline tangents.
 
         """
         sign = signs[end]
@@ -396,12 +395,12 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         label = self.segment_labels[end]
         mdl = self._create_node(MayaNodeType.MULT_DOUBLE_LINEAR,
                                 extra_part=f'{label}_tangent')
-        if isinstance(length, pm.Attribute):
+        if isinstance(length, Attribute):
             pm.connectAttr(length, mdl.input1)
         else:
             mdl.input1.set(length)
 
-        if isinstance(bend_attr, pm.Attribute):
+        if isinstance(bend_attr, Attribute):
             signed_attr = self._get_mult_double_attr(
                 bend_attr, final_sign, extra_part=f'{name}_tangent_offset_sign')
             pm.connectAttr(signed_attr, mdl.input2)
@@ -494,7 +493,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         attr_model.dv = current_length
         # current_length_attr = self._add_attr('double', 'current_length',
         #                                      dv=current_length)
-        current_length_attr = add_model_attribute(f'{self.bend_system_grp}',
+        current_length_attr = add_model_attribute(f'{self._bend_system_grp}',
                                                         attr_model)
 
         # self._add_attr('separator', ln='stretch_info', nn='[STRETCH INFO]')
@@ -521,7 +520,8 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
             compensation is needed.
 
         Returns:
-            str: The destination attribute representing the final result of mass compensation.
+            str: The destination attribute representing the final result of
+            mass compensation.
         """
         destination = f'{joint}.s{axis}'
         connections = set(pm.listConnections(destination, p=True))
@@ -570,7 +570,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                                                dv=1.0)
 
         global_scaled_length_attr = self._get_mult_double_attr(
-            self.rest_length_attr, self.limb.root.global_scale_attr,
+            self.rest_length_attr, self.root.global_scale_attr,
             extra_part='global_scaled_length')
 
         stretch_ratio_attr = self._get_stretch_ratio_attr(
@@ -610,10 +610,8 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         """
         Set skinWeights of the given curve based on the actual distance
         between CV and the two nearest joints.
-        :param curve:
-        :type curve:
-        :return:
-        :rtype:
+        Args:
+            curve:
         """
         # get the number of CVs in the curve
         num_cvs = curve.numCVs()
@@ -624,7 +622,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
             print(f"CV {i}: {cv_pos}")
 
     def _create_skin_proxy_curve(self):
-        joints = self.leader_skin_joints
+        joints = self.limb.leader_skin_joints
 
         curve_kwargs = get_curve_dict_from_transforms(joints)
         self.skin_proxy_curve = self._create_curve(name='skin_proxy',
@@ -634,22 +632,23 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                                       bindMethod=0, maximumInfluences=1,
                                       obeyMaxInfluences=True,
                                       n=f'{self.skin_proxy_curve}_skinCluster')
-        pm.parent(self.skin_proxy_curve, self.bend_system_grp)
+        pm.parent(self.skin_proxy_curve, self._bend_system_grp)
         pm.skinCluster(skin_cluster, edit=True, maximumInfluences=2)
 
-    def _create_bend_anim_null(self, pymonk_type, *args, **kwargs):
+    def _create_bend_anim_null(self, pymonk_type, *args,
+                               **kwargs) -> Transform:
         """
         Create a null of given pymonk_type
-        :param args:
-        :type args:
-        :param pymonk_type:
-        :type pymonk_type:
-        :param kwargs:
-        :type kwargs:
-        :return: null transform node
-        :rtype: pm.nt.Transform
+        Args:
+            pymonk_type:
+            *args:
+            **kwargs:
+
+        Returns:
+            Null transform node
         """
-        assert pymonk_type in (LimbAttribute.BEND_ANIM_NULLS, LimbAttribute.BEND_EXTREME_ANIM_NULLS)
+        assert pymonk_type in (LimbAttribute.BEND_ANIM_NULLS,
+                               LimbAttribute.BEND_EXTREME_ANIM_NULLS)
         null = self._create_null(*args, pymonk_type=pymonk_type, **kwargs)
         return null
 
@@ -658,7 +657,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
             particle = 'out' if i else 'in'
             name = f'straight_{particle}'
             shape = self._create_node('nurbsCurve', extra_part=name,
-                                      parent=self.bend_system_grp)
+                                      parent=self._bend_system_grp)
             rebuild_node = self._create_node('rebuildCurve', extra_part=name)
             pm.connectAttr(curve.getShape().worldSpace[0],
                            rebuild_node.inputCurve)
@@ -675,49 +674,46 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
             rebuild_node.keepRange.set(1)
             pm.connectAttr(rebuild_node.outputCurve, shape.create)
             transform = shape.getTransform()
-            pm.parent(transform, self.bend_system_grp)
+            pm.parent(transform, self._bend_system_grp)
             self.straight_curves[i] = transform
 
-    def _blendshape_curves(self):
+    def _blendshape_curves(self) -> List[BlendShape]:
         """
-        Create a blendshape node to deform main_crv to follow straight_crv
+        Create a blendShape node to deform main_crv to follow straight_crv
         and/or round_crv.
-        :return:
-        :rtype:
+        Returns:
+
         """
+        naming_convention = self.limb.naming_convention
         blend_shape_nodes = []
         for curves in zip(self.straight_curves, self.curves):
             LOGGER.info(f'curves: {curves}')
-            # node = pm.blendShape(*curves, topologyCheck=True)
-            node = add_input_blendshape(
-                    *curves,
-                    front_of_chain=False,
-                    prefix='',
-                    topology_check=True,
-                    naming_convention=self.limb.naming_convention,
-                    blendshape_weight=0)
+            node = add_input_blendshape(*curves, front_of_chain=False,
+                                        prefix='', topology_check=True,
+                                        naming_convention=naming_convention,
+                                        blendshape_weight=0)
             blend_shape_nodes.append(node)
         return blend_shape_nodes
 
     def _get_cog_limb_from_root(self):
         """
-        return the cog limb, assuming root hase only one child and that is
-        the cog.
         TODO - Fix this if any other limb than cog appears to be a root child.
-        :return:
+        Returns:
+            return the cog limb, assuming root hase only one child and that
+            is the cog.
         """
-        children_amount = len(self.limb.root.children)
-        assert children_amount == 1, (f'Expected only 1 child to '
-                                      f'{self.limb.root}, '
+        children_amount = len(self.root.children)
+        assert children_amount == 1, (f'Expected only 1 child to {self.root}, '
                                       f'got: {children_amount}.')
-        return self.limb.root.children[0]
+        return self.root.children[0]
 
     def _get_best_bend_anim_grp_parent(self):
         """
         Return the best controller to parent the bend anim groups to. This
         fixes the global scale issue occurring when those groups were parented
         to global anim grp: self.anim_grp.
-        :return: best controller to parent the bend anim groups to and have
+        Returns:
+            best controller to parent the bend anim groups to and have
         the global scale behaving normally on ribbons and ikSpine rigged limbs.
         """
         # parent = self.global_anim_grp

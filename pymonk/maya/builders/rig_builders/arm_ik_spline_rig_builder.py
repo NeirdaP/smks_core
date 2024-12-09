@@ -1,4 +1,5 @@
-from smks_core.pymonk.maya.builders.rig_builders._base_ik_spline_rig_builder import _BaseIkSplineRigBuilder
+from smks_core.pymonk.maya.builders.rig_builders._base_ik_spline_rig_builder\
+    import _BaseIkSplineRigBuilder
 
 
 class ArmIkSplineRigBuilder(_BaseIkSplineRigBuilder):

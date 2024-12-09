@@ -1,29 +1,27 @@
 import pymel.core as pm
+from pymel.core import Attribute
+from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.tools import is_null
+from smks_core.pymonk.limbs.tools import filter_limbs
 
 from smks_core.pymonk.maya.builders.rig_builders.ik_rig_builder import (
     IkRigBuilder)
-from smks_core.pymonk.maya.limb_attributes import (
-    LimbAttribute as Ae)
 from smks_core.maya.constraints.get.pymel import get_weight_alias_list
+from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 
 
 class AutoAimIkChainPostRigBuilder(IkRigBuilder):
     """
     Post Rig Builder (should always be run after the common rig builders.)
     """
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, limb):
+        super().__init__(limb)
 
     # @property
     # def ik_anim(self):
     #     return self.limb.element.get(Ae.IK_ANIM)
-
-    @property
-    def ik_offset_anim(self):
-        return self.limb.element.get(Ae.IK_OFFSET_ANIM)
 
     @property
     def aim_ancestor_type(self):
@@ -50,10 +48,10 @@ class AutoAimIkChainPostRigBuilder(IkRigBuilder):
         :return:
         """
         limb_type = self.aim_ancestor_type
-        filtered_limbs = self.filter_limbs(limb_label=limb_type,
-                                           build_type=limb_type,
-                                           side=self.side,
-                                           increment=self.increment)
+        filtered_limbs = filter_limbs(limb_label=limb_type,
+                                      build_type=limb_type,
+                                      side=self.limb.side,
+                                      increment=self.limb.increment)
         assert len(filtered_limbs) == 1, ('Expected only 1 head limb, '
                                           f'got: {filtered_limbs}.')
         hip_limb = filtered_limbs[0]
@@ -63,7 +61,8 @@ class AutoAimIkChainPostRigBuilder(IkRigBuilder):
         """
         Blend the weights of a specified constraint.
 
-        This method takes a constraint and blends the weights associated with it.
+        This method takes a constraint and blends the weights associated with
+        it.
         The constraint is expected to have exactly two weights, and their
         connection is modified by reversing the leader attribute and connecting
         it to the follower attribute.
@@ -84,13 +83,15 @@ class AutoAimIkChainPostRigBuilder(IkRigBuilder):
         pm.connectAttr(reversed_leader_attr, blend_follower_attr)
         return blend_leader_attr
 
-    def _add_aim_constraint(self, ancestor, foot_ik_anim, blend_attr):
+    def _add_aim_constraint(self, ancestor: MayaLimb, foot_ik_anim: Transform,
+                            blend_attr: Attribute):
         """
         Add an aim constraint to align an ancestor limb's IK joint with a foot
         IK anim controller.
 
         Parameters:
-        - ancestor (MayaLimb): The ancestor limb whose IK joint needs alignment.
+        - ancestor (MayaLimb): The ancestor limb whose IK joint needs
+        alignment.
         - foot_ik_anim (pm.nt.Transform): The foot IK animation target.
 
         Returns:
@@ -110,8 +111,9 @@ class AutoAimIkChainPostRigBuilder(IkRigBuilder):
                         constrained with a constraint of the same type).
 
         """
-        ancestor_ik_joints = self._get_limb_ik_joints(ancestor)
+        ancestor_ik_joints = ancestor.ik_joints
         ancestor_ik_joint = ancestor_ik_joints[0]
+
         ancestor_parent_joint = ancestor_ik_joint.getParent()
         ancestor_ik_base_anim = ancestor.ik_base_anim
         ancestor_ik_base_anim_null = ancestor_ik_base_anim.getParent()
@@ -130,13 +132,14 @@ class AutoAimIkChainPostRigBuilder(IkRigBuilder):
         offset_jnt = self._create_base_joint(f'{_type}_aim_offset', **kwargs)
         zero_jnt = self._create_base_joint(f'{_type}_aim_zero', **kwargs)
         up_loc = self._create_locator(f'{_type}_aim_up', **kwargs)
-        self._offset_item_along_axis(up_loc, self.up_vector, ancestor.length)
+        self._offset_item_along_axis(up_loc, self.limb.up_vector,
+                                     ancestor.length)
 
         pm.aimConstraint(foot_ik_anim, aim_jnt,
                          o=(0, 0, 0),
                          w=1,
-                         aimVector=self.aim_vector,
-                         upVector=self.up_vector,
+                         aimVector=self.limb.aim_vector,
+                         upVector=self.limb.up_vector,
                          worldUpType='object', worldUpObject=up_loc)
 
 
@@ -148,16 +151,17 @@ class AutoAimIkChainPostRigBuilder(IkRigBuilder):
         pm.orientConstraint(ancestor_ik_base_anim, ancestor_ik_joint)
 
     def build(self):
-        ik_anim = self.ik_anims[0]
+        ik_anim = self.limb.ik_anims[0]
         LOGGER.info(f'ik_anim: {ik_anim}')
 
-        ik_offset_anim = self.ik_offset_anim
+        ik_offset_anim = self.limb.ik_offset_anim
         LOGGER.info(f'ik_offset_anim: {ik_offset_anim}')
 
         ancestor_type = self.aim_ancestor_type
-        ancestor = self.get_ancestor_of_type(ancestor_type, recursive=True)
+        ancestor = self.get_ancestor_of_type(self.limb, ancestor_type,
+                                             recursive=True)
         LOGGER.info(f'ancestor: {ancestor}')
 
-        blend_attr = self._get_auto_orient_weight_attr(ik_anim, ancestor_type)
+        blend_attr = get_auto_orient_weight_attr(ik_anim, ancestor_type)
         self._add_aim_constraint(ancestor, ik_offset_anim, blend_attr)
         # pm.connectAttr(blend_attr, aim_const_weight)

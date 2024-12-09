@@ -19,3 +19,11 @@ class MayaEyeLimb(MayaLimb):
 
     def initialize(self, limb_settings: LimbSettings):
         return EyeLimbInitializer(self, limb_settings)
+
+    @property
+    def eye_skin(self):
+        return self.elements.get_single(LimbAttribute.EYE_SKIN)
+
+    @property
+    def aim_anim(self):
+        return self.elements.get_single(LimbAttribute.AIM_ANIM)

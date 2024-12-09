@@ -165,7 +165,7 @@ class MayaRootLimb(MayaLimb):
         return self.elements.get_single(LimbAttribute.ALL_ANIM_SET)
 
     @property
-    def scale_attr(self) -> Attribute:
+    def global_scale_attr(self) -> Attribute:
         return self.global_scale_null.sy
 
     def delete(self, recursive: bool=None, protected_groups: bool=None):

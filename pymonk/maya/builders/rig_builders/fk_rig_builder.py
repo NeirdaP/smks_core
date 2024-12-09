@@ -1,7 +1,6 @@
 from smks_core.pymonk.maya.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
-from smks_core.pymonk.maya.limb_attributes import (
-    LimbAttribute as Ae)
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
 
 class FkRigBuilder(_BaseRigBuilder):
@@ -9,11 +8,11 @@ class FkRigBuilder(_BaseRigBuilder):
     Rig builder that creates basic skin joints and controllers based on guides
     joints.
     """
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, limb):
+        super().__init__(limb)
 
     def _init_attributes(self):
-        self.add_attribute(Ae.FK)
+        self.limb.attribute.add(LimbAttribute.FK)
 
     def build(self):
         self._pre_build()

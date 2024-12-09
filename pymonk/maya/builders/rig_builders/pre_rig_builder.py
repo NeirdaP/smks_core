@@ -1,7 +1,6 @@
 from smks_core.pymonk.maya.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
-from smks_core.pymonk.exceptions import (NoGuidesError,
-                                         ExistingRigError)
+from smks_core.pymonk.exceptions import NoGuidesError, ExistingRigError
 
 
 class PreRigBuilder(_BaseRigBuilder):
@@ -18,9 +17,9 @@ class PreRigBuilder(_BaseRigBuilder):
             NoGuidesError: if self.pymel_limbs has no guides.
         """
         self._check_root_model_parent()
-        if not self.guides:
-            raise NoGuidesError('No guides exist for this limbs, please create '
-                                'them first.')
+        if not self.limb.guides:
+            raise NoGuidesError('No guides exist for this limbs, please '
+                                'create them first.')
 
     def _check_skin_joints(self):
         """
@@ -29,9 +28,9 @@ class PreRigBuilder(_BaseRigBuilder):
         :raises:
             ExistingRigError: if self.pymel_limbs has skin_joints.
         """
-        if self.skin_joints:
+        if self.limb.skin_joints:
             raise ExistingRigError(f'Some joints already exist for Limb '
-                                   f'{self.unique_label}')
+                                   f'{self.limb.unique_label}')
 
     def _check_anims(self):
         """
@@ -40,9 +39,9 @@ class PreRigBuilder(_BaseRigBuilder):
             :raises:
                 ExistingRigError: if self.pymel_limbs has skin_joints.
             """
-        if self.anims:
+        if self.limb.anims:
             raise ExistingRigError(f'Some animation controllers already exist '
-                                   f'for Limb {self.unique_label}')
+                                   f'for Limb {self.limb.unique_label}')
 
     def build(self):
         self._pre_build()

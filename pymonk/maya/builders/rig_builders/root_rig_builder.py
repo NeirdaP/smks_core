@@ -12,12 +12,13 @@ from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
                                          ActorizeModeError, )
 from smks_core.maya.nodes.tools import add_model_attribute
+from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 
 
 class RootRigBuilder(_BaseRigBuilder):
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, limb: MayaRootLimb):
+        super().__init__(limb)
         self.limb.deletable_attributes.add(LimbAttribute.GLOBAL_GROUPS)
         self.limb.naming.name_args['core_name'] = ''
         self.limb.naming.naming_args['core_name'] = ''
@@ -44,11 +45,11 @@ class RootRigBuilder(_BaseRigBuilder):
         position_anim = self.limb.fk_anims[0]
         geometry_visibility_attr = add_model_attribute(
                 f'{position_anim}', LimbAttribute.GEOMETRY_VISIBILITY)
-        geometry_visibility_attr.connect(self.limb.root.msh_grp.v)
+        geometry_visibility_attr.connect(self.root.msh_grp.v)
 
     def _create_global_scale_null(self):
         self.global_scale_null = self._create_group(
-            'global_scale', parent=self.limb.root.system_grp)
+            'global_scale', parent=self.root.system_grp)
         pm.scaleConstraint(self.limb.anims[0], self.global_scale_null)
 
     def _pre_build(self):
@@ -83,7 +84,7 @@ class RootRigBuilder(_BaseRigBuilder):
 
     def _add_last_root_anim_to_gpu_controller_set(self):
         selection = pm.ls(sl=True)
-        pm.select(self.limb.last_root_controller, r=True)
+        pm.select(self.root.last_root_controller, r=True)
         try:
             from smks_core.pipe.kabaret.burrow.tasks.rig import (
                 add_selected_to_gpu_controller_set)
@@ -97,13 +98,14 @@ class RootRigBuilder(_BaseRigBuilder):
         if mode is None:
             raise ActorizeModeError(f'Expected an actorize Mode, got: {mode}')
 
+        last_root_controller = self.root.last_root_controller
+        msh_grp = self.root.msh_grp
         if mode is ActorizeModes.MATRIX:
             LOGGER.info('Actorizing msh grp with matrix connections...')
-            self._matrix_constraint(self.limb.last_root_controller,
-                                    [self.limb.root.msh_grp,], mo=True)
+            self._matrix_constraint(last_root_controller, [msh_grp,], mo=True)
         elif mode is ActorizeModes.CONSTRAINTS:
             LOGGER.info('Actorizing msh grp with constraints...')
-            args = (self.limb.last_root_controller, self.limb.root.msh_grp)
+            args = (last_root_controller, msh_grp)
             pm.parentConstraint(*args, maintainOffset=True)
             pm.scaleConstraint(*args, maintainOffset=True)
 
@@ -114,8 +116,8 @@ class RootRigBuilder(_BaseRigBuilder):
         offset (especially when the fly is not at the identity).
         """
         try:
-            msh_grp = self.limb.root.msh_grp
-            rig_root_grp = self.limb.root.rig_root_grp
+            msh_grp = self.root.msh_grp
+            rig_root_grp = self.root.rig_root_grp
         except MissingLimbModelAttributeError as e:
             LOGGER.info(str(e))
             return

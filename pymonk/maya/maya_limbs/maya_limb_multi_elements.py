@@ -265,6 +265,10 @@ class MayaLimbMultiElements(MayaLimbSingleElements):
         return extended_skin_joints
 
     @property
+    def mid_skin_joint(self) -> Joint:
+        return self.skin_joints[-1]
+
+    @property
     def ik_joints(self) -> List[Joint]:
         return self.elements.get_multi(LimbAttribute.IK_JOINTS)
 
@@ -281,8 +285,44 @@ class MayaLimbMultiElements(MayaLimbSingleElements):
         return self.elements.get_multi(LimbAttribute.SKIN_JOINTS)
 
     @property
+    def leader_skin_joints(self) -> List[Joint]:
+        return self.elements.get_multi(LimbAttribute.LEADER_SKIN_JOINTS)
+
+
+    @property
+    def follower_skin_joints(self) -> List[Joint]:
+        return self.elements.get_multi(LimbAttribute.FOLLOWER_SKIN_JOINTS)
+
+
+    @property
+    def blend_skin_joints(self) -> List[Joint]:
+        return self.elements.get_multi(LimbAttribute.BLEND_SKIN_JOINTS)
+
+    @property
     def fk_joints(self) -> List[Joint]:
         return self.elements.get_multi(LimbAttribute.FK_JOINTS)
+
+    @property
+    def fk_chain_connected_anim_nulls(self) -> List[Transform]:
+        return self.elements.get_multi(
+                LimbAttribute.FK_CHAIN_CONNECTED_ANIM_NULLS)
+
+    @property
+    def fk_anim_nulls(self) -> List[Transform]:
+        return self.elements.get_multi(LimbAttribute.FK_ANIM_NULLS)
+
+    @property
+    def fk_chain_connected_skin_nulls(self) -> List[Transform]:
+        return self.elements.get_multi(
+                LimbAttribute.FK_CHAIN_CONNECTED_SKIN_NULLS)
+
+    @property
+    def bend_system_grps(self) -> List[Transform]:
+        return self.elements.get_multi(LimbAttribute.BEND_SYSTEM_GROUPS)
+
+    @property
+    def connected_nulls(self) -> List[Transform]:
+        return self.elements.get_multi(LimbAttribute.CONNECTED_NULLS)
 
     #  __        __   __  ___  __       ___  __
     # /__` |__| /  \ |__)  |  /  ` |  |  |  /__`

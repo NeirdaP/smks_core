@@ -2,9 +2,9 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, Indent
 from smks_core.maya.decorators import undoable
 from smks_core.maya.nodes.enums import MayaNodeType
-from smks_core.pymonk.maya.builders.rig_builders._abstract_rig_builder import _AbstractRigBuilder
-from smks_core.pymonk.maya.limb_attributes import (
-    LimbAttribute as Ae)
+from smks_core.pymonk.maya.builders.rig_builders._abstract_rig_builder import (
+    _AbstractRigBuilder)
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.exceptions import (ShapePresetError, ShapeTypeError)
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.maya.nodes.shapes.enums import MayaShape
@@ -12,8 +12,8 @@ from smks_core.maya.nodes.shapes.enums import MayaShape
 
 class SkinProxyBuilder(_AbstractRigBuilder):
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, limb):
+        super().__init__(limb)
         self._items = []
         self._shape_preset = ShapePreset.SQUARE
         self._pre_inter = 0
@@ -76,7 +76,7 @@ class SkinProxyBuilder(_AbstractRigBuilder):
         matrix = pm.xform(joint, q=True, ws=True, matrix=True)
         scale = [joint.radius.get() * .5] * 3
         curve_item = self._create_preset_curve(
-            f'skin_proxy_build_{i}', shape_direction=self.aim_vector,
+            f'skin_proxy_build_{i}', shape_direction=self.limb.aim_vector,
             shape_preset=self.shape_preset, matrix=matrix, scale=scale,
             parent=self.build_grp)
         LOGGER.debug(f'curve_item: {curve_item}')
@@ -120,9 +120,9 @@ class SkinProxyBuilder(_AbstractRigBuilder):
         """
         LOGGER.info(f'inter: {inter}')
         LOGGER.info(f'sign: {sign}')
-        LOGGER.info(f'self.aim_vector: {self.aim_vector} (type: '
-                    f'{type(self.aim_vector)})')
-        move_vector = [float(_) * float(inter) * sign for _ in self.aim_vector]
+        aim_vector = self.limb.aim_vector
+        LOGGER.info(f'aim_vector: {aim_vector} (type: {type(aim_vector)})')
+        move_vector = [float(_) * float(inter) * sign for _ in aim_vector]
         LOGGER.info(f'move_vector: {move_vector}')
         LOGGER.info(f'item: {item}')
         pm.move(*move_vector, item, objectSpace=True, relative=True)
@@ -160,16 +160,20 @@ class SkinProxyBuilder(_AbstractRigBuilder):
         """
         Apply skinCluster deformation to self.skin_proxy.
         """
-        name = self.naming_convention.get_name(self.unique_label, 'skinCluster',
-                                               side=self.side)
+        name = self.limb.naming_convention.get_name(self.limb.unique_label,
+                                               'skinCluster',
+                                               side=self.limb.side)
         return pm.skinCluster(self.items, self.skin_proxy, tsb=True,
                               maximumInfluences=1, n=name)
 
     def _improve_skin_weights(self, skin_cluster):
         """
         Set optimized skinWeights.
-        :param skin_cluster: skin proxy skinCluster node.
-        :type skin_cluster: pm.nt.SkinCluster
+        Args:
+            skin_cluster: skin proxy skinCluster node.
+
+        Returns:
+
         """
         vertices = pm.ls(f'{self.skin_proxy}.vtx[*]', flatten=True)
         start = 0
@@ -204,13 +208,14 @@ class SkinProxyBuilder(_AbstractRigBuilder):
         LOGGER.debug(f'Creating loft from {len(curve_items)} curve_items: '
                     f'{curve_items}')
         self.check_curve_items(curve_items)
-        name = self.naming_convention.get_name(self.unique_label, 'loft',
-                                               extra_part='skin_proxy',
-                                               side=self.side)
+        name = self.limb.naming_convention.get_name(
+                self.limb.unique_label, 'loft', extra_part='skin_proxy',
+                side=self.limb.side)
         nodes = pm.loft(curve_items, degree=1, sectionSpans=1, polygon=1,
                         autoReverse=True, reverseSurfaceNormals=False, n=name)
         self.skin_proxy = nodes[0]
-        self.connect_multi_element(self.skin_proxy, Ae.SYSTEM_NODES)
+        self.limb.elements.connect.multi(self.skin_proxy,
+                                         LimbAttribute.SYSTEM_NODES)
         LOGGER.debug(f'{ind.nt(2)}nodes: {nodes}')
         for node in nodes:
             if pm.objectType(node) == MayaNodeType.LOFT:

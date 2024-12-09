@@ -1,4 +1,5 @@
-from smks_core.pymonk.maya.builders.rig_builders.ik_parent_switch_rig_builder import IkParentSwitchRigBuilder
+from smks_core.pymonk.maya.builders.rig_builders.ik_parent_switch_rig_builder\
+    import IkParentSwitchRigBuilder
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 

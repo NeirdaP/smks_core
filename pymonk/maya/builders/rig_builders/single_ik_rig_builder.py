@@ -1,16 +1,7 @@
 from smks_core.pymonk.maya.builders.rig_builders.ik_rig_builder import (
     IkRigBuilder)
 
-from smks_core.pymonk.maya.limb_attributes import (
-    LimbAttribute as Ae)
-
-
-IK = Ae.IK
-IK_JOINTS = Ae.IK_JOINTS
-IK_ANIMS = Ae.IK_ANIMS
-FK = Ae.FK
-SYSTEM_NODES = Ae.SYSTEM_NODES
-IK_HANDLES = Ae.IK_HANDLES
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
 
 class SingleIkRigBuilder(IkRigBuilder):
@@ -24,8 +15,6 @@ class SingleIkRigBuilder(IkRigBuilder):
     def build(self):
         """
         create the whole rig of this limb
-        :return:
-        :rtype:
         """
         self._pre_build()
         self._init_attributes()
@@ -38,22 +27,23 @@ class SingleIkRigBuilder(IkRigBuilder):
         if ik_switch_mode == 1:
             self._create_switch_anim()
         elif ik_switch_mode == 2:
-            # Poor code design? (breaks modularity) -> try to have all visibility
+            # Poor code design? (breaks modularity) -> try to have all
+            # visibility
             # controls on each PymelLimb?
             self._connect_switch_attribute_to_root_switch_anim()
 
-        assert self.fk_attr.get() == 1, (f'Expected fk is reversed ik, '
-                                         f'got ik = {self.ik_attr}, '
-                                         f'fk = {self.fk_attr}.')
+        assert self.limb.fk_attr.get() == 1, (f'Expected fk is reversed ik, '
+                                         f'got ik = {self.limb.ik_attr}, '
+                                         f'fk = {self.limb.fk_attr}.')
 
         self._create_ik_base_anim()
-        self._duplicate_guide_jnt_shape(self.guide_joints[0],
-                                        self.ik_base_anim)
+        self._duplicate_guide_jnt_shape(self.limb.guide_joints[0],
+                                        self.limb.ik_base_anim)
 
         self._blend_joint_chains()
         self._create_children_anims_anchor()
         self._rig_visibility()
 
         self._create_or_update_limb_anim_set(
-            anim_type_attributes=(Ae.IK_ANIMS,))
+            anim_type_attributes=(LimbAttribute.IK_ANIMS,))
         self._post_build()

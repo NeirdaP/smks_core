@@ -3,15 +3,18 @@ from typing import List, Any
 from maya import cmds
 
 from smks_core.logging import LOGGER
+from smks_core.maya.nodes.attributes.attribute_types import DoubleAttr
 from smks_core.maya.nodes.attributes.connections import (
     get_connected_elements, get_output_connections_from_attribute)
 from smks_core.maya.nodes.attributes.tools import (
     disconnect_potentially_locked_attrs, check_attribute)
+from smks_core.maya.nodes.tools import add_model_attribute
 from smks_core.maya.pymel.virtual_instances.get import (
     get_virtual_instance_from_name)
 from smks_core.maya.references.api import (is_referenced,
                                            unparent_referenced_relatives)
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import MayaLimbModel
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
+    MayaLimbModel)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
     is_limb_model, get_non_limb_model_elements)
 
@@ -101,3 +104,10 @@ def delete_elements_by_name(elements_names: List[str]):
 
         # safely delete elements and all of their children.
         cmds.delete(elements_to_delete)
+
+
+def get_auto_orient_weight_attr(attr_holder, ln, dv=0.3):
+    attr_model = DoubleAttr(f'{ln}_auto_orient', min_value=0, max_value=1,
+                            dv=dv, keyable=True)
+    blend_attr = add_model_attribute(f'{attr_holder}', attr_model)
+    return blend_attr

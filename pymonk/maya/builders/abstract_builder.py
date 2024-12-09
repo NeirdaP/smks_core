@@ -35,7 +35,7 @@ from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
 from smks_core.maya.rigging.constants import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
                                               DEFAULT_TRANSFORM_TYPE,
                                               DEFAULT_FK_CONTROLLER)
-from smks_core.maya.nodes.create.elements import RigElements
+from smks_core.maya.nodes.create.elements import RigElement
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.python.math_enums import Operation
 
@@ -164,8 +164,13 @@ class AbstractBuilder(Builder):
     def shape_direction(self):
         return self.limb.aim_vector
 
+    @property
+    def display_anim(self) -> Transform:
+        """Return position_anim"""
+        return self.root.fk_anims[0]
+
     def _create_node(
-            self, item_type: str, extra_part: str='', parent: Transform=None,
+            self, item_type: str, extra_part: str=None, parent: Transform=None,
             name_override: str=None,
             pymonk_type: CustomAttribute=None) -> PyNode:
         """
@@ -197,7 +202,7 @@ class AbstractBuilder(Builder):
 
         if pm.objExists(node_name):
             raise NameError(f'A node named {node_name} already exists.')
-        transform_type = RigElements.transform_type(item_type)
+        transform_type = RigElement.transform_type(item_type)
         if transform_type:
             node = pm.createNode(transform_type, n=node_name, parent=parent)
         else:
@@ -258,7 +263,7 @@ class AbstractBuilder(Builder):
         """
         size = joint.radius.get() * PymonkEnum.CONTROLLER_SCALE_RATIO
         shapes = create_shape(
-                shape_type=RigElements.shape_type(RigElements.CONTROLLER),
+                shape_type=RigElement.shape_type(RigElement.CONTROLLER),
                 transform=joint, shape_preset=shape_preset,
                 shape_direction=self.shape_direction, scale=(size,) * 3,
                 name=joint, line_width=PymonkEnum.CONTROLLER_WIDTH)
@@ -276,7 +281,7 @@ class AbstractBuilder(Builder):
 
         """
         shapes = create_shape(
-                shape_type=RigElements.shape_type(RigElements.CONTROLLER),
+                shape_type=RigElement.shape_type(RigElement.CONTROLLER),
                 transform=transform, shape_preset=shape_preset,
                 shape_direction=self.limb.aim_vector, name=transform,
                 line_width=PymonkEnum.CONTROLLER_WIDTH)
@@ -342,7 +347,7 @@ class AbstractBuilder(Builder):
         name_args = self.limb.naming.name_args
         curve_name = self.limb.naming_convention.get_name(
                 name_args.get('core_name'),
-                RigElements.NURBS_CURVE,
+                RigElement.NURBS_CURVE,
                 side=name_args.get('side'),
                 extra_part=name)
         nurbs_curve = pm.curve(n=curve_name, d=degree, periodic=periodic,
@@ -358,7 +363,7 @@ class AbstractBuilder(Builder):
                      parent_controller: Transform=None,
                      matrix: list=MAYA_IDENTITY,
                      transform_type: str=DEFAULT_TRANSFORM_TYPE,
-                     shape_direction: tuple=None,
+                     shape_direction: Tuple[int, int, int]=None,
                      pymonk_type: CustomAttribute=LimbAttribute.FK_ANIMS,
                      **kwargs) -> Transform:
         """

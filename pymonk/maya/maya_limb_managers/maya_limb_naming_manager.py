@@ -29,7 +29,7 @@ class MayaLimbNamingManager(BaseLimbExtension):
     def naming_args(self, naming_args_dict: dict):
         self._naming_args = naming_args_dict
 
-    def get_name(self, item_type, extra_part='') -> str:
+    def get_name(self, item_type, extra_part: str=None) -> str:
         """
 
         Args:

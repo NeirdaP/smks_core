@@ -1,4 +1,5 @@
-from smks_core.pymonk.maya.builders.rig_builders.space_switch_rig_builder import SpaceSwitchRigBuilder
+from smks_core.pymonk.maya.builders.rig_builders.space_switch_rig_builder\
+    import SpaceSwitchRigBuilder
 
 
 class FkOrientSwitchRigBuilder(SpaceSwitchRigBuilder):

@@ -4,18 +4,21 @@ from maya import cmds
 from maya.api import OpenMaya as om
 from pymel import core as pm
 from pymel.core.datatypes import Vector
+from pymel.core.nodetypes import Transform
 
-from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
+from smks_core.maya.naming_conventions.naming_convention import (
+    NamingConvention)
 from smks_core.maya.nodes.create.dag import dag_node
+from smks_core.maya.nodes.shapes.enums import MayaShape
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
 
 from smks_core.maya.maths.pymel import get_end_position
 from smks_core.maya.rigging.constants import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
                                               DEFAULT_CONTROLLER)
 from smks_core.maya.rigging.create.config import DefaultNames
-from smks_core.maya.nodes.create.elements import RigElements
+from smks_core.maya.nodes.create.elements import RigElement
 from smks_core.maya.rigging.joints import set_joint_side
 
 from smks_core.python.lists import is_empty_list_of_lists
@@ -307,14 +310,14 @@ def create_transform(core_name=DefaultNames.TRANSFORM, matrix=MAYA_IDENTITY,
     """
     Return a new joint item with a suffix _skin
     """
-    _rig_element = RigElements.TRANSFORM
+    _rig_element = RigElement.TRANSFORM
     return dag_node(
         name=naming_convention.get_name(core_name=core_name,
                                         item_type=_rig_element, side=side),
         matrix=matrix,
         parent=parent,
         scale=scale,
-        transform_type=RigElements.transform_type(_rig_element))
+        transform_type=RigElement.transform_type(_rig_element))
 
 
 def create_group(core_name=DefaultNames.GROUP, matrix=MAYA_IDENTITY,
@@ -323,34 +326,58 @@ def create_group(core_name=DefaultNames.GROUP, matrix=MAYA_IDENTITY,
     """
     Return a new joint item with a suffix _skin
     """
-    _rig_element = RigElements.GROUP
+    _rig_element = RigElement.GROUP
     name = naming_convention.get_name(core_name=core_name,
                                       item_type=_rig_element, side=side,
                                       extra_part=extra_part)
-    transform_type = RigElements.transform_type(_rig_element)
+    transform_type = RigElement.transform_type(_rig_element)
     return dag_node(name=name, matrix=matrix, parent=parent, scale=scale,
                     transform_type=transform_type)
 
 
-def create_joint(core_name=DefaultNames.JOINT,
-                 matrix=MAYA_IDENTITY,
-                 naming_convention=DEFAULT_NAMING_CONVENTION,
-                 rig_element=RigElements.JOINT,
-                 parent=None,
-                 shape_type=None,
+def create_joint(core_name: str=DefaultNames.JOINT,
+                 matrix: List[float]=None,
+                 naming_convention: NamingConvention=None,
+                 rig_element: RigElement=None,
+                 parent: Transform=None,
+                 shape_type: MayaShape=None,
                  side=None,
-                 radius=1.0,
-                 extra_part='',
-                 scale=DEFAULT_SCALE,
-                 shape_direction=DEFAULT_AIM_AXIS,
-                 shape_preset=DEFAULT_CONTROLLER):
+                 radius: float=None, extra_part: str=None, scale=None,
+                 shape_direction=None,
+                 shape_preset=None):
     """
     Return a new joint item with a suffix _skin
     """
-    assert isinstance(side, str), f'Expected a side of type string, got: {side}'
-    name = naming_convention.get_name(core_name=core_name, item_type=rig_element,
+    if matrix is None:
+        matrix = MAYA_IDENTITY
+
+    if rig_element is None:
+        rig_element = RigElement.JOINT
+
+    if radius is None:
+        radius = 1.0
+
+    if extra_part is None:
+        extra_part = ''
+
+    if scale is None:
+        scale = DEFAULT_SCALE
+
+    if shape_direction is None:
+        shape_direction = DEFAULT_AIM_AXIS
+
+    if shape_preset is None:
+        shape_preset = DEFAULT_CONTROLLER
+
+    if naming_convention is None:
+        naming_convention = DEFAULT_NAMING_CONVENTION
+
+    assert isinstance(side, str), (f'Expected a side of type string, got: '
+                                   f'{side}.')
+    name = naming_convention.get_name(core_name=core_name,
+                                      item_type=rig_element,
                                       extra_part=extra_part, side=side)
-    transform_type = RigElements.transform_type(rig_element)
+    transform_type = RigElement.transform_type(rig_element)
     new_joint = dag_node(name=name, parent=parent, shape_type=shape_type,
                          matrix=matrix, scale=scale,
                          shape_direction=shape_direction,
@@ -366,20 +393,20 @@ def create_joint(core_name=DefaultNames.JOINT,
 
 
 def create_skin_joint(*args, **kwargs):
-    kwargs['rig_element'] = RigElements.SKIN_JOINT
+    kwargs['rig_element'] = RigElement.SKIN_JOINT
     return create_joint(*args, **kwargs)
 
 
 def create_base_joint(*args, **kwargs):
-    kwargs['rig_element'] = RigElements.BASE_JOINT
+    kwargs['rig_element'] = RigElement.BASE_JOINT
     return create_joint(*args, **kwargs)
 
 
 def create_fk_joint(*args, **kwargs):
-    kwargs['rig_element'] = RigElements.FK_JOINT
+    kwargs['rig_element'] = RigElement.FK_JOINT
     return create_joint(*args, **kwargs)
 
 
 def create_ik_joint(*args, **kwargs):
-    kwargs['rig_element'] = RigElements.IK_JOINT
+    kwargs['rig_element'] = RigElement.IK_JOINT
     return create_joint(*args, **kwargs)

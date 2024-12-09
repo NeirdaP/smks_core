@@ -14,8 +14,8 @@ from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_model)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import \
-    get_unique_label
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
+    get_unique_label)
 from smks_core.pymonk.maya.maya_limbs.maya_limb_boolean_states import (
     MayaLimbBooleanStates)
 from smks_core.python.object_types import check_type
@@ -81,7 +81,6 @@ class MayaLimbSingleElements(MayaLimbBooleanStates):
     #  __          __   ___  __
     # / _` |  | | |  \ |__  /__`
     # \__> \__/ | |__/ |___ .__/
-
     @property
     def base_guide(self) -> Transform:
         try:
@@ -140,23 +139,31 @@ class MayaLimbSingleElements(MayaLimbBooleanStates):
         return self.elements.get_single(LimbAttribute.TIP_JOINT)
 
     @property
-    def ik_base_anim(self):
+    def ik_base_anim(self) -> Transform:
         return self.elements.get_single(LimbAttribute.IK_BASE_ANIM)
 
     @property
-    def ik_base_snap(self):
+    def ik_base_snap(self) -> Transform:
         return self.elements.get_single(LimbAttribute.IK_BASE_SNAP)
 
     @property
-    def fk_pv(self):
+    def fk_pv(self) -> Transform:
         return self.elements.get_single(LimbAttribute.FK_PV)
 
     @property
-    def ik_pv(self):
+    def ik_pv_anim(self) -> Transform:
         return self.elements.get_single(LimbAttribute.IK_PV_ANIM)
 
     @property
-    def switch_anim(self):
+    def ik_tip_anim(self) -> Transform:
+        return self.elements.get_single(LimbAttribute.IK_TIP_ANIM)
+
+    @property
+    def ik_offset_anim(self) -> Transform:
+        return self.elements.get_single(LimbAttribute.IK_OFFSET_ANIM)
+
+    @property
+    def switch_anim(self) -> Transform:
         switch_anim = self.get_switch_anim_recursive()
         if switch_anim:
             return switch_anim
@@ -165,3 +172,19 @@ class MayaLimbSingleElements(MayaLimbBooleanStates):
     @property
     def children_anim_anchor(self) -> Transform:
         return self.elements.get_single(LimbAttribute.CHILDREN_ANIMS_ANCHOR)
+
+    @property
+    def ik_anim_grp(self) -> Transform:
+        return self.elements.get_single(LimbAttribute.IK_ANIM_GRP)
+
+    @property
+    def ik_handle_null(self) -> Transform:
+        return self.elements.get_single(LimbAttribute.IK_HANDLE_NULL)
+
+    @property
+    def ribbon_geometry(self) -> Transform:
+        return self.elements.get_single(LimbAttribute.RIBBON_GEOMETRY)
+
+    @property
+    def fingers_anim(self):
+        return self.elements.get_single(LimbAttribute.FINGERS_ANIM)

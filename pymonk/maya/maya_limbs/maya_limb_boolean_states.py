@@ -1,5 +1,4 @@
-from collections import OrderedDict
-
+from smks_core.maya.rigging.enums import RigModes
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limbs.maya_limb_attribute_values import (
@@ -7,6 +6,11 @@ from smks_core.pymonk.maya.maya_limbs.maya_limb_attribute_values import (
 
 
 class MayaLimbBooleanStates(MayaLimbAttributeValues):
+
+    @property
+    def is_root(self) -> bool:
+        return self.build_type == PymonkEnum.ROOT
+
     @property
     def add_fk(self) -> bool:
         return self.attribute.get_value_or_default(LimbAttribute.ADD_FK)
@@ -33,6 +37,18 @@ class MayaLimbBooleanStates(MayaLimbAttributeValues):
         return self.attribute.get_value_or_default(
                 LimbAttribute.ADD_IK_SPLINE)
 
+    @property
+    def is_sided(self) -> bool:
+        return self.side_index in (1, 2)
+
+    @property
+    def rig_mode_is_connection(self) -> bool:
+        return self.rig_mode == RigModes.CONNECTION
+
+    @property
+    def rig_mode_is_constraint(self) -> bool:
+        return self.rig_mode == RigModes.PARENT_CONSTRAINT
+
     def matches_build_type(self, limb_type) -> bool:
         return self.type == limb_type.lower()
 
@@ -47,12 +63,3 @@ class MayaLimbBooleanStates(MayaLimbAttributeValues):
 
     def matches_namespace(self, namespace) -> bool:
         return namespace is None or self.namespace == namespace
-
-    @property
-    def is_root(self) -> bool:
-        return all([self.parent is None,
-                    self.build_type == PymonkEnum.ROOT])
-
-    @property
-    def is_sided(self) -> bool:
-        return self.side_index in (1, 2)

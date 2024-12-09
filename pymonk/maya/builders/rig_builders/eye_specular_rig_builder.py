@@ -1,5 +1,5 @@
-from smks_core.pymonk.maya.builders.rig_builders._base_eye_part_rig_builder import (
-    _BaseEyePartRigBuilder)
+from smks_core.pymonk.maya.builders.rig_builders._base_eye_part_rig_builder\
+    import _BaseEyePartRigBuilder
 
 
 class EyeSpecularRigBuilder(_BaseEyePartRigBuilder):

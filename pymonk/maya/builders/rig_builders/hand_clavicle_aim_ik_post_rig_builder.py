@@ -1,4 +1,5 @@
-from smks_core.pymonk.maya.builders.rig_builders.auto_aim_ik_chain_post_rig_builder import AutoAimIkChainPostRigBuilder
+from smks_core.pymonk.maya.builders.rig_builders.\
+    auto_aim_ik_chain_post_rig_builder import AutoAimIkChainPostRigBuilder
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
@@ -10,8 +11,8 @@ class HandClavicleAimIkPostRigBuilder(AutoAimIkChainPostRigBuilder):
     around the clavicle area depending on the arm's pose.
     """
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, limb):
+        super().__init__(limb)
 
     @property
     def aim_ancestor_type(self):

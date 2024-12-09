@@ -270,7 +270,7 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
                         f'auto_mirror {auto_mirror} and will be ignored.')
             return
         try:
-            source_guides = self.limb.elements.get_guides_for_placement()
+            source_guides = self.limb.get_guides_for_placement()
         except NoGuidesError as e:
             LOGGER.warning(str(e))
             source_guides = []
@@ -313,13 +313,14 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
         # return message
 
     def _delete_memory_locators(self):
-        LOGGER.info(f'Deleting {len(self.guides_memory)} guides_memory...')
-        pm.delete(self.guides_memory)
+        guides_memory = self.limb.guides_memory
+        LOGGER.info(f'Deleting {len(guides_memory)} guides_memory...')
+        pm.delete(guides_memory)
 
     def store_split_guides_matrices(self):
         self._delete_memory_locators()
-        split_guides = self.limb.elements.split_guides
-        split_guide_joints = self.split_guide_joints
+        split_guides = self.limb.split_guides
+        split_guide_joints = self.limb.split_guide_joints
         LOGGER.info(f'split_guides: {split_guides}')
         LOGGER.info(f'split_guide_joints: {split_guide_joints}')
         LOGGER.info(f'Storing matrices from {len(split_guides)} split_guides '
@@ -330,7 +331,8 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
             matrix = pm.xform(guide, q=True, ws=True, m=True)
             LOGGER.info(f'matrix: {matrix}')
             memory_locator = self._create_locator(
-                    f'guide_{i + 2}_memory', parent=self.guide_helpers_grp,
+                    f'guide_{i + 2}_memory',
+                    parent=self.root.guide_helpers_grp,
                     pymonk_type=LimbAttribute.GUIDES_MEMORY)
             pm.xform(memory_locator, ws=True, matrix=matrix)
             radius = guide_joint.radius.get()
@@ -349,13 +351,13 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
         self._create_guide_controllers()
 
     def _restore_guides_position(self):
-        splits = self.limb.elements.split_guides
-        split_joints = self.split_guide_joints
+        splits = self.limb.split_guides
+        split_joints = self.limb.split_guide_joints
 
-        if len(self.limb.elements.guides) > 1:
+        if len(self.limb.guides) > 1:
 
             splits_amount = len(splits) + 1
-            guides_memory = self.guides_memory
+            guides_memory = self.limb.guides_memory
 
             for i, (split_guide, split_joint) in enumerate(zip(splits,
                                                                split_joints)):
@@ -374,7 +376,7 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
     def build(self):
         self._check_existing_guides()
         self._create_and_constrain_guides_and_guide_joints()
-        if not len(self.limb.elements.guides) > 1:
+        if not len(self.limb.guides) > 1:
             return
         self._create_guide_curve()
 
@@ -383,15 +385,15 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
         Calculate current direction and up_direction normalized vectors and
         store them in their respective PymelLimb attributes
         """
-        base_guide = self.base_guide
+        base_guide = self.limb.base_guide
 
         try:
-            tip_guide = self.tip_guide
+            tip_guide = self.limb.tip_guide
         except TipGuideError:
             tip_guide = None
 
         try:
-            up_guide = self.up_guide
+            up_guide = self.limb.up_guide
         except UpGuideError:
             up_guide = None
 

@@ -6,11 +6,11 @@ from smks_core.logging import LOGGER, Indent
 
 from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.attributes.duplicate import duplicate_attribute
+from smks_core.maya.nodes.attributes.enums import ExtendedAttributeType
 
 from smks_core.pymonk.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
-from smks_core.pymonk.maya.limb_attributes import (
-    LimbAttribute as Ar)
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.exceptions import MissingLimbModelAttributeError
 
 
@@ -19,8 +19,8 @@ class ChestRigBuilder(FkRigBuilder):
     Rig builder that creates basic skin joints and controllers based on guides
     joints.
     """
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, limb):
+        super().__init__(limb)
 
     def _connect_followers_stretch_attributes(self):
         """
@@ -29,18 +29,18 @@ class ChestRigBuilder(FkRigBuilder):
         from follower to self.fk_anim and then connects them backward,
         from self.fk_anim.attr to follower.attr.
         """
-        assert self.followers, (f'Expected followers for {self}, got: '
-                                f'{self.followers}.')
+        followers = self.limb.followers
+        assert followers, f'Expected followers for {self}, got: {followers}.'
 
         ind = Indent(0)
-        fk_anim = self.fk_anims[0]
+        fk_anim = self.limb.fk_anims[0]
         LOGGER.debug('Connecting followers...')
-        attributes = list(Ar.STRETCH_ATTRIBUTES)
-        attributes.remove(Ar.STRETCH_AMOUNT)
-        attributes.append(Ar.MASS_COMP_AMOUNT)
+        attributes = list(LimbAttribute.STRETCH_ATTRIBUTES)
+        attributes.remove(LimbAttribute.STRETCH_AMOUNT)
+        attributes.append(LimbAttribute.MASS_COMP_AMOUNT)
 
-        for i, follower in enumerate(self.followers):
-            add_attr(fk_anim, 'separator', follower.type)
+        for i, follower in enumerate(self.limb.followers):
+            add_attr(fk_anim, ExtendedAttributeType.SEPARATOR, follower.type)
             LOGGER.debug(f'{ind.nt(1)}- {i}: {follower}')
             for attr_name in attributes:
                 LOGGER.debug(f'{ind.nt(2)}- {attr_name}')
@@ -63,7 +63,7 @@ class ChestRigBuilder(FkRigBuilder):
         LOGGER.info(f'Creating {self} anims...')
         self._create_anims()
 
-        if self.followers:   # TODO replace followers with spine parent
+        if self.limb.followers:   # TODO replace followers with spine parent
             self._connect_followers_stretch_attributes()
             self._constrain_parent_last_bend_extreme_anim_null()
         self._create_or_update_limb_anim_set()

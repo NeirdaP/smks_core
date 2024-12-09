@@ -1,4 +1,4 @@
-from typing import Tuple, List, Optional, Union
+from typing import Tuple, List
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.dag.hierarchy import get_hierarchy_depth
@@ -7,6 +7,7 @@ from smks_core.pymonk.exceptions import RootTypeError, NoMirrorLimbError
 from smks_core.pymonk.limbs.enums import BuildType
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
 from smks_core.pymonk.limbs.settings.tools import get_default_limb_settings
+from smks_core.pymonk.limbs.tools import filter_limbs
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_manager import (
@@ -198,13 +199,16 @@ def recursively_get_root_limb(limb: MayaLimb) -> MayaRootLimb:
     return recursively_get_root_limb(parent)
 
 
-def display_anim(limb):
+def get_maya_limb_of_type(limb_type: str):
     """
-    TODO - Fix later
-    Args:
-        limb:
-
-    Returns:
-
+    Get the head limb through the filter_limb method, and returns its
+    first fk anim controller.
+    :return:
     """
-    return limb.root.fk_anims[0]
+    filtered_limbs = filter_limbs(get_all_limbs(),
+                                  limb_label=limb_type,
+                                  build_type=limb_type)
+    assert len(filtered_limbs) == 1, ('Expected only 1 head limb, '
+                                      f'got: {filtered_limbs}.')
+    head_limb = filtered_limbs[0]
+    return head_limb

@@ -1,8 +1,7 @@
 from smks_core.logging import LOGGER
 from smks_core.pymonk.maya.builders.rig_builders.ik_rig_builder import (
     IkRigBuilder)
-from smks_core.pymonk.maya.limb_attributes import (
-    LimbAttribute)
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.exceptions import JointChainTooShortError
 
 
@@ -10,14 +9,12 @@ class FingerIkRigBuilder(IkRigBuilder):
     """
     Rig builder that creates ik rigging system with Ik-Fk switch.
     """
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, limb):
+        super().__init__(limb)
 
     def build(self):
         """
         create the whole rig of this limbs
-        :return:
-        :rtype:
         """
         self._pre_build()
         self._init_attributes()

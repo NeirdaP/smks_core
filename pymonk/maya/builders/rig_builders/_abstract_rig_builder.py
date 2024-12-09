@@ -5,6 +5,7 @@ import pymel.core as pm
 from pymel.core.nodetypes import ObjectSet
 
 from smks_core.logging import LOGGER
+from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.set.pymel import hide_items, show_items
 
 from smks_core.pymonk.maya.builders.abstract_builder import AbstractBuilder
@@ -30,11 +31,11 @@ class _AbstractRigBuilder(AbstractBuilder):
     def controller_sets(self):
         return self.limb.elements.get_multi(LimbAttribute.ANIM_SETS)
 
-    def _initialize_attribute(self, attribute_model):
+    def _initialize_attribute(self, attribute_model: CustomAttribute):
         """
         Check if queried attribute exists or add it.
-        :param attribute_model:
-        :return:
+        Args:
+            attribute_model:
         """
         try:
             attr = self.limb.attribute.get(attribute_model)

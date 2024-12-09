@@ -31,7 +31,7 @@ from smks_core.pymonk.enums.guides_enum import GuideTypes
 from smks_core.pymonk.exceptions import (
     ExistingGuidesError, FollowerError, TipGuideError, UpGuideError,
     BaseGuideError, MissingLimbModelAttributeError, MissingGuideParentError,
-    SegmentsError, LimbModelMultiAttributeError, )
+    SegmentsError, LimbModelMultiAttributeError)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import get_limb_parent
 

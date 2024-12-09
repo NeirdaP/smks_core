@@ -2,7 +2,7 @@ from smks_core.maya.nodes.shapes.enums import MayaShape
 from smks_core.maya.nodes.xforms.enums import MayaXform
 
 
-class RigElements:
+class RigElement:
     """
     Enum class of Rig Element labels such as controller, guide, frame or pole
     vector

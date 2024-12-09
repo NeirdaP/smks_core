@@ -6,7 +6,6 @@ from smks_core.maya.bounding_boxes import get_dimensions_from_transforms
 from smks_core.maya.nodes.enums import MayaNodeType
 
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
-from smks_core.pymonk.limbs.limb import Limb
 
 from smks_core.pymonk.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
@@ -21,9 +20,9 @@ class HandFingersRigBuilder(FkRigBuilder):
     Rig builder that creates basic skin joints and controllers based on guides
     joints.
     """
-    def __init__(self, limb: Limb):
+    def __init__(self, limb):
         super().__init__(limb)
-        self._DELETE_ATTRIBUTES.add(LimbAttribute.BEND_ANIMS)
+        self.limb.deletable_attributes.add(LimbAttribute.BEND_ANIMS)
 
     fingers_anim = item_limb_property(LimbAttribute.FINGERS_ANIM)
 
@@ -89,7 +88,7 @@ class HandFingersRigBuilder(FkRigBuilder):
         # TODO - Find a better parent controller (IK/FK, both?)
         parent_controller = self.limb.fk_anims[0]
 
-        parent = self.children_anim_anchor
+        parent = self.limb.children_anim_anchor
         kwargs = {'matrix': pm.xform(parent, q=True, ws=True, matrix=True)}
         fingers_null = self._create_null('fingers',
                                            parent=parent, **kwargs)

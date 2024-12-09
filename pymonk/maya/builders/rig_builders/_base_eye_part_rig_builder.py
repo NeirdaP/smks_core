@@ -6,26 +6,26 @@ from smks_core.logging import LOGGER
 
 from smks_core.pymonk.maya.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
-from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import \
-    item_limb_property
-
-from smks_core.pymonk.maya.limb_attributes import (
-    LimbAttribute as Ae)
+from smks_core.pymonk.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
 
 
 class _BaseEyePartRigBuilder(_BaseRigBuilder):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, limb: MayaEyeLimb):
+        super().__init__(limb)
         self._system_msh = None
 
-    eye_skin = item_limb_property(Ae.EYE_SKIN, None)
-    aim_anim = item_limb_property(Ae.AIM_ANIM, None)
-
-    anim_offset_grp = item_limb_property(Ae.ANIM_OFFSET_GRP, None)
+    # eye_skin = item_limb_property(LimbAttribute.EYE_SKIN, None)
+    # aim_anim = item_limb_property(LimbAttribute.AIM_ANIM, None)
+    #
+    # anim_offset_grp = item_limb_property(LimbAttribute.ANIM_OFFSET_GRP, None)
 
     @property
     def name(self):
         return self.__class__.__name__.lower()
+
+    @property
+    def limb(self) -> MayaEyeLimb:
+        return self._limb
 
     @property
     def system_msh(self):
@@ -36,7 +36,7 @@ class _BaseEyePartRigBuilder(_BaseRigBuilder):
         self._system_msh = system_msh
 
     def _bind_skin(self):
-        pm.skinCluster(self.eye_skin, self.system_msh,
+        pm.skinCluster(self.limb.eye_skin, self.system_msh,
                        maximumInfluences=1, obeyMaxInfluences=True)
 
     @property
@@ -46,9 +46,9 @@ class _BaseEyePartRigBuilder(_BaseRigBuilder):
     @abstractmethod
     def _create_part_anim(self):
         self.anim, self.anim_node = pm.circle(
-            normal=self.aim_vector,
+            normal=self.limb.aim_vector,
             n=self.limb.naming.get_name('controller', self.name))
-        pm.parent(self.anim, self.aim_anim, relative=True)
+        pm.parent(self.anim, self.limb.aim_anim, relative=True)
         pm.connectAttr(self.eyeball_aperture_system_grp_attr,
                        self.anim_node.radius)
         # self.anim.overrideEnabled.set(True)
@@ -58,8 +58,9 @@ class _BaseEyePartRigBuilder(_BaseRigBuilder):
         self.ffd_system_grp = self._create_group('ffd_system')
         self.ffd_null = self._create_null('ffd')
         pm.select(clear=True)
-        name = self.naming_convention.get_name(self.unique_label, 'lattice',
-                                               side=self.side)
+        name = self.limb.naming_convention.get_name(self.limb.unique_label,
+                                               'lattice',
+                                                    side=self.limb.side)
         lattice_nodes = pm.lattice(divisions=(3, ) * 3, ldivisions=(3, ) * 3,
                                    name=name)
         LOGGER.debug(f'lattice_nodes: {lattice_nodes}')
@@ -80,7 +81,7 @@ class _BaseEyePartRigBuilder(_BaseRigBuilder):
 
         pm.xform(self.ffd_null, matrix=pm.xform(
             self.guide_joint, q=True, ws=True, matrix=True))
-        self.ffd_null.s.set((self.radius * 2, ) * 3)
+        self.ffd_null.s.set((self.limb.radius * 2, ) * 3)
 
         self._add_geometries_to_skin_set((self.lattice, ))
 

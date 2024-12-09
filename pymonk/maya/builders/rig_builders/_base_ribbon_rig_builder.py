@@ -1,12 +1,13 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
-from smks_core.pymonk.maya.builders.rig_builders._abstract_nurbs_rig_builder import _AbstractNurbsRigBuilder
+from smks_core.pymonk.maya.builders.rig_builders._abstract_nurbs_rig_builder\
+    import _AbstractNurbsRigBuilder
 from smks_core.maya.rigging.ribbon_tools import attach_ribbon
 from smks_core.maya.nodes.enums import MayaNodeType
 
-from smks_core.maya.nodes.deformers.skin_clusters.tools import (copy_skin,
-                                                                prune_skin_weights)
+from smks_core.maya.nodes.deformers.skin_clusters.tools import (
+    copy_skin, prune_skin_weights)
 
 from smks_core.python.math_tools import (similar_float_lists,
                                          compare_list_values)
@@ -16,11 +17,9 @@ from smks_core.maya.rigging.xforms import position_to_matrix
 
 from smks_core.pymonk.exceptions import (ExistingTipJointError,
                                          MissingLimbModelAttributeError)
-from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import (
-    item_limb_property)
-from smks_core.pymonk.maya.limb_attributes import (
-    LimbAttribute as Ae)
-from smks_core.pymonk.maya.builders.rig_builders.skin_proxy_builder import SkinProxyBuilder
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
+from smks_core.pymonk.maya.builders.rig_builders.skin_proxy_builder import (
+    SkinProxyBuilder)
 
 
 class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
@@ -44,15 +43,16 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         self.periodic = False
 
         self.u_joints = 1
-        self.v_joints = int(self.sections)
+        self.v_joints = int(self.limb.sections)
 
         self.use_history = True
-        self.name_args['core_name'] = f'{self.unique_label}_ribbon'
+        self.limb.naming.name_args['core_name'] = (
+            f'{self.limb.unique_label}_ribbon')
 
         self._skin_proxy_builder = SkinProxyBuilder(*args, **kwargs)
 
     # Properties for items to be created
-    ribbon_geometry = item_limb_property(Ae.RIBBON_GEOMETRY, None)
+    # ribbon_geometry = item_limb_property(LimbAttribute.RIBBON_GEOMETRY, None)
 
     def _initialize_parameters(self):
         """
@@ -82,17 +82,20 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         extended skin joints
           and whether mid animations are added.
         """
-        mid_joint = self.skin_joints[-1]
-        self.ribbon_width = mid_joint.radius.get() * .5
-        controllers = self.extended_skin_joints
+        mid_joint = self.limb.skin_joints[-1]
+        add_mid_anims = self.limb.add_mid_anims
+        extended_skin_joints = self.limb.extended_skin_joints
 
-        for i, jnt in enumerate(self.extended_skin_joints):
+        self.ribbon_width = mid_joint.radius.get() * .5
+        controllers = extended_skin_joints
+
+        for i, jnt in enumerate(extended_skin_joints):
             radius = jnt.radius.get()
             self.radii.append((radius, jnt))
-            if self.add_mid_anims and i != len(self.extended_skin_joints) - 1:
+            if add_mid_anims and i != len(extended_skin_joints) - 1:
                 self.radii.append((radius, None))
 
-        if self.add_mid_anims:
+        if add_mid_anims:
             self.controls = len(controllers) * 2 - 1  # start, mid, end
         else:
             self.controls = len(controllers)
@@ -101,26 +104,30 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         """
         Create a loft surface
         """
-        name = self.naming_convention.get_name(self.name_args.get('core_name'),
-                                               MayaNodeType.LOFT,
-                                               side=self.name_args.get('side'))
-        self.ribbon_geometry, loft_node = pm.loft(self.curves, degree=1,
+        name_args = self.limb.naming.name_args
+        core_name = name_args['core_name']
+        side = name_args['side']
+        name = self.limb.naming_convention.get_name(core_name,
+                                                    MayaNodeType.LOFT,
+                                                    side=side)
+        ribbon_geometry, loft_node = pm.loft(self.curves, degree=1,
                                                   autoReverse=False, name=name)
+        self.limb.elements.connect.single(ribbon_geometry,
+                                          LimbAttribute.RIBBON_GEOMETRY)
 
     def _create_nurbs_surface_geometry(self):
         self._create_build_curves()
         self._create_loft_surface()
 
-        assert self.system_grp, f'Expected a system_grp, got: {self.system_grp}'
-        assert self.ribbon_geometry, f'Expected a ribbon_geometry, got: ' \
-                                     f'{self.ribbon_geometry}'
+        system_grp = self.root.system_grp
+        bend_system_grp = self._bend_system_grp
+        ribbon_geometry = self.limb.ribbon_geometry
 
-        ribbon_geometry = self.ribbon_geometry
+        assert system_grp, f'Expected a system_grp, got: {system_grp}.'
+        assert ribbon_geometry, (f'Expected a ribbon_geometry, got: '
+                                 f'{ribbon_geometry}')
         pm.select(clear=True)
-
-        pm.parent(ribbon_geometry, self.bend_system_grp)
-        if not self.ribbon_geometry:
-            raise RuntimeError('No geometry were created.')
+        pm.parent(ribbon_geometry, bend_system_grp)
 
     def _create_follicles(self):
         """
@@ -143,15 +150,15 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         on the surface.
         - Follicles are stored in the `follicles` list for further reference.
         """
-        nurbs_surface = self.ribbon_geometry
+        nurbs_surface = self.limb.ribbon_geometry
 
         self.follicles = []
         follicles_grp = self._create_group('follicles',
-                                           parent=self.bend_system_grp)
+                                           parent=self._bend_system_grp)
         for u in range(self.u_joints):
             u_step = 1.0 / self.u_joints
             for v in range(self.v_joints):
-                v_step = 1.0 / (self.v_joints)
+                v_step = 1.0 / self.v_joints
                 name = f'{u}_{v}'
 
                 # follicle_transform = self._create_transform(
@@ -185,7 +192,7 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         curve_from_surf_node = self._create_node(
             MayaNodeType.CURVE_FROM_SURFACE_ISO)
         LOGGER.debug(f'{ind.nt(1)}curve_from_surf_node: {curve_from_surf_node}')
-        pm.connectAttr(self.ribbon_geometry.getShape().worldSpace[0],
+        pm.connectAttr(self.limb.ribbon_geometry.getShape().worldSpace[0],
                        curve_from_surf_node.inputSurface)
         curve_from_surf_node.isoparmDirection.set(1)
         curve_from_surf_node.isoparmValue.set(1)
@@ -194,19 +201,23 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
 
     def _add_skin_proxy(self):
         """Add Skin Proxy."""
-        assert self.follower_skin_joints, f'Expected self.follower_skin_joints'\
-                                          f', got: {self.follower_skin_joints}.'
-        if not self.follower_skin_joints:
+        follower_skin_joints = self.limb.follower_skin_joints
+        leader_skin_joints = self.limb.leader_skin_joints
+
+        assert follower_skin_joints, (f'Expected self.follower_skin_joints, '
+                                      f'got: {follower_skin_joints}.')
+        if not follower_skin_joints:
             LOGGER.error('No follower_joints created yet.')
-        assert self.leader_skin_joints, f'Expected self.leader_skin_joints, ' \
-                                        f'got: {self.leader_skin_joints}.'
-        amount = len(self.leader_skin_joints)
+
+        assert leader_skin_joints, (f'Expected self.leader_skin_joints, got: '
+                                    f'{leader_skin_joints}.')
+        amount = len(leader_skin_joints)
         # if amount != 2:
         #     LOGGER.warning(f'Expected 2 leader_skin_joints, got: {amount}.')
 
-        joints_list = list(self.follower_skin_joints)
-        joints_list.insert(0, self.leader_skin_joints[0])
-        joints_list.append(self.leader_skin_joints[-1])
+        joints_list = list(follower_skin_joints)
+        joints_list.insert(0, leader_skin_joints[0])
+        joints_list.append(leader_skin_joints[-1])
         super()._add_skin_proxy_on_joints(joints_list)
 
     # def skin_width_build_curves(self):
@@ -231,31 +242,32 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
 
     def skin_geometry(self):
         """Skin Geometry."""
-        pm.skinCluster(self.ribbon_geometry, self.leader_skin_joints, tsb=True)
+        pm.skinCluster(self.limb.ribbon_geometry, self.limb.leader_skin_joints,
+                       tsb=True)
 
     def _create_anims(self):
         """
         Create Ribbon Controllers for bend, bend_extremes and micro joints.
         """
-        self.anim_grp = self.create_anim_grp()
-        if not self.anim_grp:
+        self.create_anim_grp()
+        if not self.root.anim_grp:
             raise RuntimeError('No anim_grp could be created')
 
-        for model_attribute in (Ae.BEND_ANIMS_DISPLAY, Ae.MICRO_ANIMS_DISPLAY):
-            self.add_attribute(model_attribute)
+        for model_attribute in (LimbAttribute.BEND_ANIMS_DISPLAY, LimbAttribute.MICRO_ANIMS_DISPLAY):
+            self.limb.attribute.add(model_attribute)
 
         follicles = self.follicles
-        aim_vector = self.aim_vector
-        anim_grp = self.anim_grp
+        aim_vector = self.limb.aim_vector
+        anim_grp = self.root.anim_grp
 
         MICRO = 'micro'
         BEND = 'bend'
         methods = {MICRO: self._create_micro_anim,
                    BEND: self._create_bend_anim}
 
-        settings = ((self.follower_skin_joints,
+        settings = ((self.limb.follower_skin_joints,
                      ShapePreset.OCTAGON, (1,) * 3, MICRO),
-                    (self.leader_skin_joints,
+                    (self.limb.leader_skin_joints,
                      ShapePreset.OCTAGON, (1,) * 3, BEND))
         for joints, shape_type, scale, label in settings:
             sub_anim_grp = self._create_group(f'{label}_anim', parent=anim_grp)
@@ -270,14 +282,14 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
                           'matrix': matrix}
                 if label == BEND:
                     if joint in extremes:
-                        null_pymonk_type = Ae.BEND_EXTREME_ANIM_NULLS
-                        anim_pymonk_type = Ae.BEND_EXTREME_ANIMS
+                        null_pymonk_type = LimbAttribute.BEND_EXTREME_ANIM_NULLS
+                        anim_pymonk_type = LimbAttribute.BEND_EXTREME_ANIMS
                     else:
-                        null_pymonk_type = Ae.BEND_ANIM_NULLS
-                        anim_pymonk_type = Ae.BEND_ANIMS
+                        null_pymonk_type = LimbAttribute.BEND_ANIM_NULLS
+                        anim_pymonk_type = LimbAttribute.BEND_ANIMS
                 else:
-                    null_pymonk_type = Ae.MICRO_ANIM_NULLS
-                    anim_pymonk_type = Ae.MICRO_ANIMS
+                    null_pymonk_type = LimbAttribute.MICRO_ANIM_NULLS
+                    anim_pymonk_type = LimbAttribute.MICRO_ANIMS
 
                 null = self._create_null(pymonk_type=null_pymonk_type, **kwargs)
 
@@ -299,7 +311,7 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
                                      f'{controller_matrix}')
 
                 # set_color(controller, self.ik_color)
-                self._set_anim_color(controller, self.ik_color)
+                self._set_anim_color(controller, self.limb.ik_color)
                 if label == MICRO:
                     pm.parentConstraint(follicles[i], null, mo=True)
                     constraint_null = self.constraint_nulls[i]
@@ -311,11 +323,11 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
                     pm.scaleConstraint(controller, joint)
 
     def _create_leader_joint(self, *args, **kwargs):
-        kwargs['pymonk_type'] = Ae.LEADER_SKIN_JOINTS
+        kwargs['pymonk_type'] = LimbAttribute.LEADER_SKIN_JOINTS
         return self._create_joint(*args, **kwargs)
 
     def _create_follower_joint(self, *args, **kwargs):
-        kwargs['pymonk_type'] = Ae.FOLLOWER_SKIN_JOINTS
+        kwargs['pymonk_type'] = LimbAttribute.FOLLOWER_SKIN_JOINTS
         return self._create_joint(*args, **kwargs)
 
     def _create_follower_skin_joints(self, width):
@@ -331,9 +343,8 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
                                     matrix=True)
             LOGGER.debug(f'after_matrix: {after_matrix}')
             if not all(compare_list_values(matrix, after_matrix)):
-                message = f'Expected matrix 1, got 2: ' \
-                          f'\n1: {matrix}' \
-                          f'\n2: {after_matrix}.'
+                message = (f'Expected matrix 1, got 2: \n1: {matrix}\n2: '
+                           f'{after_matrix}.')
                 raise RuntimeError(message)
 
             self.constraint_nulls.append(constraint_null)
@@ -341,10 +352,17 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
                                                 radius=width, matrix=matrix)
             pm.xform(joint, ws=True, ro=(0, 0, 0))
 
-    def _create_leader_skin_joints(self, width):
-        length = self.length
+    def _create_leader_skin_joints(self, width: float):
+        """
+        TODO - Use width value?
+        Args:
+            width:
+
+        Returns:
+        """
+        length = self.limb.length
         controls = self.controls
-        aim_vector = self.aim_vector
+        aim_vector = self.limb.aim_vector
 
         # Create leader skin joints
         for i in range(controls):
@@ -356,10 +374,9 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
             LOGGER.info(f'Getting index {i} / {controls}...')
             radius, jnt = self.radii[i]
             joint = self._create_leader_joint(f'leader_{str(i + 1)}',
-                                              parent=self.bend_system_grp,
+                                              parent=self._bend_system_grp,
                                               radius=radius)
             pm.xform(joint, ws=True, t=pos)
-            self.leader_skin_joints.append(joint)
 
     def _create_joints(self):
         """
@@ -371,7 +388,7 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         self._create_leader_skin_joints(width)
 
     def _attach_mid_anim(self):
-        bend_extreme_anims = self.bend_extreme_anims
+        bend_extreme_anims = self.limb.bend_extreme_anims
         bend_anims_nulls = self.bend_anim_nulls
         assert len(bend_anims_nulls) == 1, (f'Expected only 1 bend_anim_null, '
                                             f'got: {bend_anims_nulls}')
@@ -409,9 +426,10 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         self._attach_mid_anim()
 
     def _tmp_check_display_attributes(self):
-        for attribute_name in (Ae.BEND_ANIMS_DISPLAY, Ae.MICRO_ANIMS_DISPLAY):
+        for attribute_name in (LimbAttribute.BEND_ANIMS_DISPLAY,
+                               LimbAttribute.MICRO_ANIMS_DISPLAY):
             try:
-                if pm.objExists(self.get_attribute(attribute_name)):
+                if pm.objExists(self.limb.attribute.get(attribute_name)):
                     raise RuntimeError(f'{self} should not have any '
                                        f'{attribute_name} attribute at this '
                                        f'point.')
@@ -424,7 +442,6 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         having stretch situation by default.
         """
         self.rest_length_attr.set(self.current_length_attr.get())
-
 
     def build(self):
         """
@@ -460,16 +477,17 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         self._get_length_curve_from_ribbon_geometry()
         self._get_length_attr(self.length_curve)
 
-        self._initialize_attribute(Ae.STRETCH_AMOUNT)
-        self._initialize_attribute(Ae.MASS_COMP_AMOUNT)
+        self._initialize_attribute(LimbAttribute.STRETCH_AMOUNT)
+        self._initialize_attribute(LimbAttribute.MASS_COMP_AMOUNT)
 
-        self._add_mass_compensation(self.follower_skin_joints)
+        self._add_mass_compensation(self.limb.follower_skin_joints)
         self._add_skin_proxy()
         pm.select(self.system_grp, replace=True)
         self._attach_ribbon()
         self._update_rest_length()
 
         self._create_or_update_limb_anim_set(
-            anim_type_attributes=(Ae.BEND_ANIMS, Ae.BEND_EXTREME_ANIMS,
-                                  Ae.MICRO_ANIMS))
+            anim_type_attributes=(LimbAttribute.BEND_ANIMS,
+                                  LimbAttribute.BEND_EXTREME_ANIMS,
+                                  LimbAttribute.MICRO_ANIMS))
         self._post_build()

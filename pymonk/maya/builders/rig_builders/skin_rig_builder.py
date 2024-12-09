@@ -9,9 +9,9 @@ from smks_core.maya.nodes.xforms.pymel import get_world_matrix
 
 from smks_core.pymonk.maya.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
-from smks_core.maya.nodes.deformers.skin_clusters.create import create_skin_cluster
-from smks_core.pymonk.maya.limb_attributes import (
-    LimbAttribute as Ae)
+from smks_core.maya.nodes.deformers.skin_clusters.create import (
+    create_skin_cluster)
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
 
 class SkinRigBuilder(_BaseRigBuilder):
@@ -40,7 +40,7 @@ class SkinRigBuilder(_BaseRigBuilder):
         """
         return self._add_joint_null(
                 joint, i, extra_part='fk_chain_connected',
-                special_element=Ae.FK_CHAIN_CONNECTED_SKIN_NULLS)
+                special_element=LimbAttribute.FK_CHAIN_CONNECTED_SKIN_NULLS)
 
     def _add_joint_null(self, joint, i: int, extra_part: str,
                         special_element=None):
@@ -54,18 +54,18 @@ class SkinRigBuilder(_BaseRigBuilder):
                                        matrix=get_world_matrix(joint),
                                        parent=joint.getParent())
         if special_element:
-            self.connect_multi_element(
-                    joint_null, Ae.CONNECTED_NULLS,
-                    plug_name=Ae.LIMB_PART_LABEL)
+            self.limb.elements.connect.multi(
+                    joint_null, LimbAttribute.CONNECTED_NULLS,
+                    plug_name=LimbAttribute.LIMB_PART_LABEL)
         pm.parent(joint, joint_null)
         return joint_null
 
 
     def _constrain_transforms(self, leader, follower):
-        rig_mode = self.rig_mode
-        if self.rig_mode_is_constraint:
+        rig_mode = self.limb.rig_mode
+        if self.limb.rig_mode_is_constraint:
             pm.parentConstraint(leader, follower)
-        elif self.rig_mode_is_connection:
+        elif self.limb.rig_mode_is_connection:
             for channel in 'tr':
                 for axis in 'xyz':
                     attr = f'{channel}{axis}'
@@ -77,9 +77,6 @@ class SkinRigBuilder(_BaseRigBuilder):
         leader.sy.connect(follower.sy)
         leader.sz.connect(follower.sz)
 
-    def _get_fk_anims(self):
-        return self.fk_anims
-
     def _connect_fk_controllers(self):
         """
         Connect each fk controller either to corresponding skin_joint,
@@ -89,12 +86,12 @@ class SkinRigBuilder(_BaseRigBuilder):
             RuntimeError: if no target can be identified for a particular
             fk_controller.
         """
-        fk_joints = self.fk_joints
-        joints = fk_joints if fk_joints else self.skin_joints
-        anims = self.fk_anims
+        fk_joints = self.limb.fk_joints
+        joints = fk_joints if fk_joints else self.limb.skin_joints
+        anims = self.limb.fk_anims
 
         for i, (fk_controller, joint) in enumerate(zip(anims, joints)):
-            if self.rig_mode_is_connection:
+            if self.limb.rig_mode_is_connection:
                 orig_null = self._add_joint_orig_null(joint, i)
                 connected_null = self._add_fk_chain_connected_skin_null(joint,
                                                                         i)
@@ -106,7 +103,7 @@ class SkinRigBuilder(_BaseRigBuilder):
                 parent_limb_hook = first_joint.getParent()
                 parent_tip_joint = self.parent.tip_joint
                 if orig_null and self.is_attached_to_skeleton:
-                    pm.parent(orig_null, self.global_skin_grp)
+                    pm.parent(orig_null, self.root.skin_grp)
                 if parent_limb_hook:
                     if parent_limb_hook == parent_tip_joint:
                         assert fk_controller, (f'Expected fk_controller, '
@@ -121,11 +118,11 @@ class SkinRigBuilder(_BaseRigBuilder):
             assert joint, f'Expected joint, got: {joint}'
 
             self._constrain_transforms(fk_controller, joint)
-            if (self.rig_mode_is_connection and
-                    self.fk_chain_connected_anim_nulls):
+            if (self.limb.rig_mode_is_connection and
+                    self.limb.fk_chain_connected_anim_nulls):
                 LOGGER.info(f'Trying to connect connected_null '
                             f'{connected_null}...')
-                anim_null = self.fk_chain_connected_anim_nulls[i]
+                anim_null = self.limb.fk_chain_connected_anim_nulls[i]
                 anim_null.t.connect(connected_null.t)
                 anim_null.r.connect(connected_null.r)
                 anim_null.s.connect(connected_null.s)
@@ -136,13 +133,13 @@ class SkinRigBuilder(_BaseRigBuilder):
 
     def auto_skin(self):
         for geometry in self.limb_geometries:
-            skin_cluster = create_skin_cluster(geometry, self.skin_joints)
+            skin_cluster = create_skin_cluster(geometry, self.limb.skin_joints)
 
     def build(self):
         self._pre_build()
         self._check_limb_geometries()
         try:
-            first_fk_controller = self.fk_anims[0]
+            first_fk_controller = self.limb.fk_anims[0]
             scale_null = self.skin_global_scale_null
             LOGGER.info(f'Trying to apply scale constraint from '
                         f'{first_fk_controller} to {scale_null}...')

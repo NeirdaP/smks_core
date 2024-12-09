@@ -1,5 +1,5 @@
-from smks_core.pymonk.maya.builders.rig_builders.ik_parent_switch_rig_builder import \
-    IkParentSwitchRigBuilder
+from smks_core.pymonk.maya.builders.rig_builders.ik_parent_switch_rig_builder\
+    import IkParentSwitchRigBuilder
 
 
 class FootIkParentSpaceSwitchRigBuilder(IkParentSwitchRigBuilder):
@@ -13,7 +13,7 @@ class FootIkParentSpaceSwitchRigBuilder(IkParentSwitchRigBuilder):
     @property
     def ik_switch_holder(self):
         # return self.ik_anims[0]
-        return self.ik_base_anim
+        return self.limb.ik_base_anim
 
     @property
     def default_ik_parent_leader_index(self):

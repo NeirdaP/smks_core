@@ -2,7 +2,8 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 
-from smks_core.pymonk.maya.builders.rig_builders._base_ik_spline_rig_builder import _BaseIkSplineRigBuilder
+from smks_core.pymonk.maya.builders.rig_builders._base_ik_spline_rig_builder\
+    import _BaseIkSplineRigBuilder
 
 
 class SpineIkSplineRigBuilder(_BaseIkSplineRigBuilder):
@@ -46,26 +47,6 @@ class SpineIkSplineRigBuilder(_BaseIkSplineRigBuilder):
         super().__init__(*args, **kwargs)
         self.limb_labels = ('belt', 'belly', 'chest')
 
-    # def _create_curve_between_joints(self, start_joint, end_joint, parent=None,
-    #                                  spans=2):
-    #     """
-    #     Override to create 2 spans (5 CVs instead of 4 CVs on a single Span)
-    #     Args:
-    #         start_joint:
-    #         end_joint:
-    #         parent:
-    #         spans: set to 2 to get 5 CVs. Defaults 1 (4 CVs on a single Span)
-    #
-    #     Returns:
-    #
-    #     """
-    #     return super()._create_curve_between_joints(start_joint, end_joint,
-    #                                                 parent=None, spans=spans)
-
-    # @property
-    # def current_length_attr(self):
-    #     return pm.PyNode(f'{self.bend_system_grp}.{Ae.CURRENT_LENGTH}')
-
     def _connect_leader_anim_nulls(self, start_blend_joint=None,
                                    end_blend_joint=None):
         """
@@ -80,7 +61,7 @@ class SpineIkSplineRigBuilder(_BaseIkSplineRigBuilder):
         """
         settings = (self.start_tangent_null, self.end_tangent_null)
 
-        axis = self.abs_aim_vector_name
+        axis = self.limb.abs_aim_vector_name
 
         for end, null in enumerate(settings):
             bend_sys_attr = self._get_tangent_sys_attr(end, blend_value=0.333)
@@ -89,7 +70,7 @@ class SpineIkSplineRigBuilder(_BaseIkSplineRigBuilder):
 
             label = self.segment_labels[end]
             divided_tangent_value_attr_name = self._get_quotient_attr(
-                    str(tangent_value_attr), str(self.global_scale_attr),
+                    str(tangent_value_attr), str(self.root.global_scale_attr),
                     f'{label}_global_scale_divided')
             divided_tangent_value_attr = pm.PyNode(
                     divided_tangent_value_attr_name)
@@ -100,11 +81,11 @@ class SpineIkSplineRigBuilder(_BaseIkSplineRigBuilder):
                            pm.PyNode(f'{null}.t{axis}'))
 
     def _constraint_first_leader_anim_null(self, first_leader_anim_null):
-        pm.parentConstraint(self.skin_joints[0],
+        pm.parentConstraint(self.limb.skin_joints[0],
                             first_leader_anim_null, mo=True)
 
     def _connect_extreme_anim_nulls(self):
-        anims = self.bend_extreme_anims
+        anims = self.limb.bend_extreme_anims
         nulls = self.bend_extreme_anim_nulls
         for i, (anim, null) in enumerate(zip(anims, nulls)):
             LOGGER.info(f'null: {null}')
@@ -116,9 +97,9 @@ class SpineIkSplineRigBuilder(_BaseIkSplineRigBuilder):
                                                parent=null,
                                                matrix=matrix)
             pm.parent(anim, connected_null)
-            pm.connectAttr(self.fk_anims[1].t, connected_null.t)
-            pm.connectAttr(self.fk_anims[1].r, connected_null.r)
-            pm.connectAttr(self.fk_anims[1].s, connected_null.s)
+            pm.connectAttr(self.limb.fk_anims[1].t, connected_null.t)
+            pm.connectAttr(self.limb.fk_anims[1].r, connected_null.r)
+            pm.connectAttr(self.limb.fk_anims[1].s, connected_null.s)
 
     # def _initialize_mass_comp_amount_attr(self):
     #     """
@@ -134,7 +115,7 @@ class SpineIkSplineRigBuilder(_BaseIkSplineRigBuilder):
     @property
     def default_stretch_blender(self):
         # should the stretch ratio be active (1.0) or not (0.0) by default
-        return self.stretch_amount_attr
+        return self.limb.stretch_amount_attr
 
     def build(self):
         super().build()

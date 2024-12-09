@@ -6,8 +6,7 @@ from smks_core.python.maths_constants import AXES
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.xforms.pymel import set_limits
 
-from smks_core.pymonk.maya.limb_attributes import (
-    LimbAttribute as Ae)
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
 
@@ -19,17 +18,18 @@ class FkStretchRigBuilder(FkRigBuilder):
     """
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self._DELETE_ATTRIBUTES.update({Ae.STRETCH_AMOUNT,
-                                        Ae.MASS_COMP_AMOUNT})
+        self.limb.deletable_attributes.update({LimbAttribute.STRETCH_AMOUNT,
+                                               LimbAttribute.MASS_COMP_AMOUNT})
 
     @property
     def default_stretch_blender(self):
         # should the stretch ratio be active (1.0) or not (0.0) by default
-        return self.stretch_amount_attr
+        return self.limb.stretch_amount_attr
 
     def _get_default_length_attr(self):
-        return self._get_length_attr(self.extended_skin_joints[0],
-                                     self.extended_skin_joints[-1])
+        extended_skin_joints = self.limb.extended_skin_joints
+        return self._get_length_attr(extended_skin_joints[0],
+                                     extended_skin_joints[-1])
 
     def _get_current_length_attr(self, attr_1, attr_2, extra_part=''):
         add = self._create_node(MayaNodeType.ADD_DOUBLE_LINEAR,
@@ -44,12 +44,12 @@ class FkStretchRigBuilder(FkRigBuilder):
     def _create_stretch_anim(self, joint, length_value):
         kwargs = {'matrix': pm.xform(joint, q=True, ws=True, matrix=True)}
         radius = joint.radius.get() * .2
-        parent = self.fk_anims[-1]
+        parent = self.limb.fk_anims[-1]
         stretch_null = self._create_null('stretch', parent=parent, **kwargs)
         stretch_cancel_null = self._create_null('stretch_cancel',
                                                 parent=stretch_null, **kwargs)
         stretch_anim = self._create_anim('stretch',
-                                         shape_direction=self.aim_vector,
+                                         shape_direction=self.limb.aim_vector,
                                          shape_preset='Arrow',
                                          scale=(radius, ) * 3,
                                          parent=stretch_cancel_null, **kwargs)
@@ -58,7 +58,7 @@ class FkStretchRigBuilder(FkRigBuilder):
                                                          # (-1, -1, -1),
                                                          extra_part='cancel')
         pm.connectAttr(neg_translate_attr, stretch_cancel_null.t)
-        self._set_anim_color(stretch_anim, self.switch_color)
+        self._set_anim_color(stretch_anim, self.limb.switch_color)
         pm.parentConstraint(stretch_anim, joint)
 
         settings = []
@@ -67,7 +67,7 @@ class FkStretchRigBuilder(FkRigBuilder):
             for channel in 'rs':
                 to_lock.append(pm.PyNode(f'{stretch_anim}.{channel}{axis}'))
             values = (0, 0)
-            if axis == self.abs_aim_vector_name:
+            if axis == self.limb.abs_aim_vector_name:
                 values = (length_value * -0.8, length_value * .8)
             else:
                 to_lock.append(pm.PyNode(f'{stretch_anim}.t{axis}'))
@@ -76,21 +76,24 @@ class FkStretchRigBuilder(FkRigBuilder):
         for attr_to_lock in to_lock:
             attr_to_lock.set(lock=True)
 
-        model_attr = Ae.MASS_COMP_AMOUNT
+        model_attr = LimbAttribute.MASS_COMP_AMOUNT
         model_attr.dv = 1
-        anim_mass_comp_attr = add_model_attribute(stretch_anim, model_attr)
-        pm.connectAttr(anim_mass_comp_attr, self.mass_comp_amount_attr)
+        anim_mass_comp_attr = add_model_attribute(f'{stretch_anim}',
+                                                  model_attr)
+        pm.connectAttr(anim_mass_comp_attr, self.limb.mass_comp_amount_attr)
 
         return stretch_anim
 
     def _connect_stretch_and_squash_attrs(self, optional_stretch_ratio_attr,
-                                          optional_mass_comp_attr, anim, joint):
-        md = self._create_node(MayaNodeType.MULTIPLY_DIVIDE, extra_part='scale')
+                                          optional_mass_comp_attr, anim,
+                                          joint):
+        md = self._create_node(MayaNodeType.MULTIPLY_DIVIDE,
+                               extra_part='scale')
         for axis in AXES:
             # source = self._get_mass_comp_source_attr(
             #     axis, optional_stretch_ratio_attr, optional_mass_comp_attr)
             source = optional_mass_comp_attr
-            if axis == self.abs_aim_vector_name:
+            if axis == self.limb.abs_aim_vector_name:
                 source = optional_stretch_ratio_attr
             # destination = self._get_mass_comp_destination_attr(item, axis)
             destination = f'{md}.i2{axis}'
@@ -125,7 +128,7 @@ class FkStretchRigBuilder(FkRigBuilder):
 
     def _create_tip_joint(self):
         super()._create_tip_joint()
-        pm.parent(self.tip_joint, self.global_skin_grp)
+        pm.parent(self.tip_joint, self.root.skin_grp)
 
     def _get_main_translate_attr(self, transform):
         for axis in AXES:
@@ -138,7 +141,7 @@ class FkStretchRigBuilder(FkRigBuilder):
         can parent to it and follow the limbs, whether it's in Ik or Fk mode.
         Better to use on limbs without ik-fk switch, but with ik-fk parent.
         """
-        tip_joint = self.skin_joints[-1]
+        tip_joint = self.limb.skin_joints[-1]
         # try:
         #     if self.tip_joint:
         #         tip_joint = self.tip_joint
@@ -146,8 +149,8 @@ class FkStretchRigBuilder(FkRigBuilder):
         #     LOGGER.warn(str(e))
         matrix = pm.xform(tip_joint, q=True, ws=True, matrix=True)
         self.children_anims_anchor = self._create_null(
-            Ae.CHILDREN_ANIMS_ANCHOR,
-            parent=self.limb.root.last_root_controller,
+            LimbAttribute.CHILDREN_ANIMS_ANCHOR,
+            parent=self.root.last_root_controller,
             matrix=matrix)
         pm.parentConstraint(tip_joint, self.children_anims_anchor)
         pm.connectAttr(tip_joint.s, self.children_anims_anchor.s)
@@ -155,14 +158,16 @@ class FkStretchRigBuilder(FkRigBuilder):
     def build(self):
         self._pre_build()
         self._create_tip_joint()
-        self.system_grp = self._create_group('system',
-                                             parent=self.global_system_grp)
+        system_grp = self._create_group('system',
+                                             parent=self.root.system_grp)
+        self.limb.elements.connect.single(system_grp, LimbAttribute.SYSTEM_GRP)
 
-        self._initialize_attribute(Ae.STRETCH_AMOUNT)
-        self._initialize_attribute(Ae.MASS_COMP_AMOUNT)
+        self._initialize_attribute(LimbAttribute.STRETCH_AMOUNT)
+        self._initialize_attribute(LimbAttribute.MASS_COMP_AMOUNT)
 
-        length_attr = self._get_length_attr(self.extended_skin_joints[0],
-                                     self.extended_skin_joints[-1])
+        extended_skin_joints = self.limb.extended_skin_joints
+        length_attr = self._get_length_attr(extended_skin_joints[0],
+                                            extended_skin_joints[-1])
         dv = length_attr.get()  # default length value
 
         stretch_anim = self._create_stretch_anim(self.tip_joint, dv)
@@ -172,7 +177,7 @@ class FkStretchRigBuilder(FkRigBuilder):
         current_length_attr = self._get_current_length_attr(
             system_default_length_attr, main_translate_attr)
         global_scaled_length_attr = self._get_mult_double_attr(
-            dv, self.global_scale_attr)
+            dv, self.root.global_scale_attr)
         global_scaled_length_attr.connect(system_default_length_attr)
 
         system_current_length_attr = self._get_system_current_length_attr(dv)
@@ -183,7 +188,8 @@ class FkStretchRigBuilder(FkRigBuilder):
             system_current_length_attr, system_default_length_attr)
 
         system_volume_preservation_attr = (
-            self._get_system_volume_preservation_attr(system_stretch_ratio_attr))
+            self._get_system_volume_preservation_attr(
+                    system_stretch_ratio_attr))
 
         optional_stretch_ratio_attr = self._get_optional_stretch_ratio_attr(
             system_stretch_ratio_attr, blender=self.default_stretch_blender)
@@ -194,5 +200,5 @@ class FkStretchRigBuilder(FkRigBuilder):
             optional_stretch_ratio_attr, optional_volume_preservation_attr,
             self.limb.fk_anims[0], self.limb.skin_joints[0])
 
-        self._create_or_update_limb_anim_set((Ae.FK_ANIMS, ))
+        self._create_or_update_limb_anim_set((LimbAttribute.FK_ANIMS, ))
         self._post_build()

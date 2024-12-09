@@ -4,13 +4,12 @@ from smks_core.maya.nodes.attributes.lock import lock_item_xforms
 from smks_core.maya.nodes.xforms.joints.joints import disconnect_inverse_scales
 from smks_core.pymonk.maya.builders.rig_builders.ik_rig_builder import (
     IkRigBuilder)
-from smks_core.pymonk.maya.limb_attributes import (
-    LimbAttribute as Ae)
-from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import item_limb_property
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
+
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.maya.rigging.smart_create import get_matrix_from_position
 
-SYSTEM_NODES = Ae.SYSTEM_NODES
+SYSTEM_NODES = LimbAttribute.SYSTEM_NODES
 
 
 class FootIkRigBuilder(IkRigBuilder):
@@ -20,11 +19,13 @@ class FootIkRigBuilder(IkRigBuilder):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-    ik_tip_anim = item_limb_property(Ae.IK_TIP_ANIM, None)
-    ik_base_anim = item_limb_property(Ae.IK_BASE_ANIM, None)
-    foot_reverse_ik_anim = item_limb_property(Ae.FOOT_REVERSE_IK_ANIM, None)
-    ik_offset_anim = item_limb_property(Ae.IK_OFFSET_ANIM, None)
-    ik_base_snap = item_limb_property(Ae.IK_BASE_SNAP, None)
+    # ik_tip_anim = item_limb_property(LimbAttribute.IK_TIP_ANIM, None)
+    # ik_base_anim = item_limb_property(LimbAttribute.IK_BASE_ANIM, None)
+    # foot_reverse_ik_anim = item_limb_property(LimbAttribute.FOOT_REVERSE_IK_ANIM, None)
+    # ik_offset_anim = item_limb_property(LimbAttribute.IK_OFFSET_ANIM, None)
+    # ik_base_snap = item_limb_property(LimbAttribute.IK_BASE_SNAP, None)
+
+
     # foot_reverse_ik_anim_offset_null = item_limb_property(
     #     AttributesEnum.FOOT_REVERSE_IK_ANIM_OFFSET, None)
 
@@ -37,7 +38,7 @@ class FootIkRigBuilder(IkRigBuilder):
         """
         Create a Cube shaped ik_controller for the foot.
         """
-        guide_jnt = self.guide_joints[0]
+        guide_jnt = self.limb.guide_joints[0]
         scale = self._get_default_foot_ik_anim_scale(guide_jnt)
         foot_position = pm.xform(guide_jnt, q=True, ws=True, t=True)
         matrix = get_matrix_from_position(foot_position)
@@ -48,17 +49,18 @@ class FootIkRigBuilder(IkRigBuilder):
             **kwargs)
 
         # create a 'snap target' locator for kinematics switch fk > ik
-        ik_base_snap = self._create_locator('ik_snap', parent=self.fk_anims[0],
+        ik_base_snap = self._create_locator('ik_snap',
+                                            parent=self.limb.fk_anims[0],
                                             **kwargs)
         ik_base_snap.v.set(False)
         lock_item_xforms(ik_base_snap)
         self.ik_base_snap = ik_base_snap
         self._create_ik_offset_anim(scale, matrix)
 
-        mult_scale_attr = self._get_mult_double3_attr(self.ik_base_anim.s,
-                                                      self.ik_offset_anim.s,
-                                                      extra_part='scale')
-        pm.connectAttr(mult_scale_attr, self.ik_joints[0].s)
+        mult_scale_attr = self._get_mult_double3_attr(
+                self.ik_base_anim.s, self.limb.ik_offset_anim.s,
+                extra_part='scale')
+        pm.connectAttr(mult_scale_attr, self.limb.ik_joints[0].s)
 
     def build(self):
         """
@@ -88,12 +90,12 @@ class FootIkRigBuilder(IkRigBuilder):
         self._rig_visibility()
         self._connect_ik_state()
 
-        disconnect_inverse_scales(self.fk_joints)
-        disconnect_inverse_scales(self.ik_joints)
-        disconnect_inverse_scales(self.extended_skin_joints)
+        disconnect_inverse_scales(self.limb.fk_joints)
+        disconnect_inverse_scales(self.limb.ik_joints)
+        disconnect_inverse_scales(self.limb.extended_skin_joints)
 
         self._create_or_update_limb_anim_set(anim_type_attributes=(
-            Ae.IK_ANIMS,))
+            LimbAttribute.IK_ANIMS,))
 
         self._connect_stretch_attributes()
 

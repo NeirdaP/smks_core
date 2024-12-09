@@ -1,6 +1,7 @@
 from typing import List
 
 import pymel.core as pm
+from pymel.core import Attribute
 from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.logging import LOGGER
@@ -106,10 +107,6 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         return self._skin_proxy_builder
 
     @property
-    def mid_skin_joint(self):
-        return self.skin_joints[-1]
-
-    @property
     def controls(self):
         """
         Integer property that holds the amount of sub controls desired along
@@ -146,7 +143,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         for i, jnt in enumerate(skin_joints):
             radius = jnt.radius.get()
             radii.append((radius, jnt))
-            if i != len(self.extended_skin_joints) - 1:
+            if i != len(self.limb.extended_skin_joints) - 1:
                 radii.append((radius, None))
         return radii
 
@@ -319,7 +316,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         return self._create_locator(name=f'{ref_transform}_up',
                                     parent=parent, matrix=matrix)
 
-    def _get_tangent_sys_attr(self, end, blend_value=0):
+    def _get_tangent_sys_attr(self, end, blend_value=0) -> Attribute:
         """
 
         Args:
@@ -385,7 +382,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         return half_roundness_rv.outValue
 
     def _constraint_first_leader_anim_null(self, first_leader_anim_null):
-        leader = self.limb.parent.skin_joints[-1]
+        leader = self.parent.skin_joints[-1]
         follower = first_leader_anim_null
         pm.parentConstraint(leader, follower, mo=True)
 
@@ -720,14 +717,16 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
     def _add_skin_proxy(self):
         """Add Skin Proxy."""
         # TODO - make sure the second proxy doesn't re-use the same joints.
-        if not self.follower_skin_joints:
+        follower_skin_joints = self.limb.follower_skin_joints
+        leader_skin_joints = self.limb.leader_skin_joints
+        if not follower_skin_joints:
             LOGGER.error('No follower_joints created yet.')
-        if not self.leader_skin_joints:
+        if not leader_skin_joints:
             LOGGER.error('No leader_skin_joints created yet.')
 
-        joints_list = list(self.follower_skin_joints)
-        joints_list.insert(0, self.leader_skin_joints[0])
-        joints_list.append(self.leader_skin_joints[-1])
+        joints_list = list(follower_skin_joints)
+        joints_list.insert(0, leader_skin_joints[0])
+        joints_list.append(leader_skin_joints[-1])
 
         self.skin_proxy_builder.items = joints_list
         self.skin_proxy_builder.name = self.limb.unique_label
@@ -921,7 +920,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         assert blend_anim, (f'Expected a blend_anim controller, '
                             f'got: {blend_anim}.')
         kwargs = {'radius': blend_joint.radius.get(),
-                  'parent': self.skin_joints[0],
+                  'parent': self.limb.skin_joints[0],
                   'matrix': pm.xform(blend_anim, q=True, ws=True, matrix=True)}
         blend_skin = self._create_skin_joint(self.limb_labels[1], **kwargs)
         pm.parentConstraint(blend_anim, blend_skin)
@@ -960,12 +959,12 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             self._create_tip_joint()
         except ExistingTipJointError as e:
             LOGGER.warning(str(e))
-        extended_skin_joints = self.extended_skin_joints
+        extended_skin_joints = self.limb.extended_skin_joints
         self._check_joints_amount(extended_skin_joints)
 
         self.radii = self._get_radii_from_joints(extended_skin_joints)
         self.controls = self._get_controls_from_degree(self.degree)
-        self.anim_grp = self.create_anim_grp()
+        self.create_anim_grp()
 
         for attribute_name in (LimbAttribute.BEND_ANIMS_DISPLAY,
                                LimbAttribute.MICRO_ANIMS_DISPLAY):
@@ -974,7 +973,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         self._initialize_attribute(LimbAttribute.STRETCH_AMOUNT)
         self._initialize_attribute(LimbAttribute.MASS_COMP_AMOUNT)
 
-        blend_skin_joints = self.blend_skin_joints
+        blend_skin_joints = self.limb.blend_skin_joints
         settings, mid_blend_joint = self._get_settings_from_joints(
             extended_skin_joints, blend_skin_joints)
         LOGGER.info(f'mid_blend_joint: {mid_blend_joint}')

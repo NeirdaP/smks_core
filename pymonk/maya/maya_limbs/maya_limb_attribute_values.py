@@ -7,7 +7,9 @@ from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.enums import SupaSides
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.rigging.display import MAYA_RGB_COLORS, AnimTypes
+from smks_core.maya.rigging.enums import RigModes
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
+from smks_core.pymonk.exceptions import MissingLimbModelAttributeError
 from smks_core.pymonk.limbs.settings.limb_exceptions import ColorError
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limbs.maya_limb_attributes import (
@@ -131,7 +133,7 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
         return self.graph_direction[1]
 
     @property
-    def aim_vector(self) -> List[int]:
+    def aim_vector(self) -> Tuple[int, int, int]:
         """
         Returns:
             [1, 0, 0], [0, 1, 0], [0, 0, 1], [-1, 0, 0], [0, -1, 0], [0, 0, -1]
@@ -146,12 +148,12 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
         return get_axis_from_vector(self.aim_vector)
 
     @property
-    def abs_aim_vector(self) -> List[int]:
+    def abs_aim_vector(self) -> Tuple[int, int, int]:
         """
         Returns:
             [1, 0, 0], [0, 1, 0] or [0, 0, 1]
         """
-        return [abs(_) for _ in self.aim_vector]
+        return cast(Tuple[int, int, int], [abs(_) for _ in self.aim_vector])
 
     @property
     def abs_aim_vector_name(self) -> str:
@@ -339,10 +341,6 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
         return MAYA_RGB_COLORS[AnimTypes.SWITCH][self.side]
 
     @property
-    def fk_anim_nulls(self):
-        return self.get_elements(LimbAttribute.FK_ANIM_NULLS)
-
-    @property
     def base_position(self):
         return cmds.xform(f'{self.model}', q=True, ws=True, t=True)
 
@@ -353,3 +351,11 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
     @property
     def add_mid_anims(self):
         return self.attribute.get_value(LimbAttribute.ADD_MID_ANIMS)
+
+    @property
+    def rig_mode(self) -> int:
+        try:
+            return self.attribute.get_value(LimbAttribute.RIG_MODE)
+        except MissingLimbModelAttributeError as e:
+            LOGGER.info(f'{e}')
+            return RigModes.DEFAULT
