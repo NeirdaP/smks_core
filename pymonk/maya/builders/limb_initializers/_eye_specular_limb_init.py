@@ -19,7 +19,7 @@ class EyeSpecularLimbInit(LimbInitializer):
 
     def create_control_attributes(self):
         # create control attribute
-        self.add_attribute(SeparatorAttr(f'{self._name}_controls'))
+        self.limb.attribute.add(SeparatorAttr(f'{self._name}_controls'))
         settings = (
             ('radius', self.default_specular_radius, (0.001, 10)),
             ('depth_ratio', self.default_specular_depth_ratio, (-10, 10)),
@@ -32,4 +32,4 @@ class EyeSpecularLimbInit(LimbInitializer):
                                     dv=default_value,
                                     min_value=min_value,
                                     max_value=max_value)
-            attributes.append(self.add_attribute(model_attr))
+            attributes.append(self.limb.attribute.add(model_attr))

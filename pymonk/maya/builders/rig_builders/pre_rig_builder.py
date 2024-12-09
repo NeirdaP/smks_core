@@ -7,9 +7,6 @@ class PreRigBuilder(_BaseRigBuilder):
     """
     RigBuilder that should be run prior to any other rig builder.
     """
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
     def _check_guides(self):
         """
         Check if pymel_limbs has guides and raise an error if it doesn't.

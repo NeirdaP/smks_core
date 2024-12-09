@@ -112,7 +112,7 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
                                                     side=side)
         ribbon_geometry, loft_node = pm.loft(self.curves, degree=1,
                                                   autoReverse=False, name=name)
-        self.limb.elements.connect.single(ribbon_geometry,
+        self.connect_single(ribbon_geometry,
                                           LimbAttribute.RIBBON_GEOMETRY)
 
     def _create_nurbs_surface_geometry(self):

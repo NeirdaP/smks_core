@@ -56,7 +56,7 @@ class RigElement:
         Returns:
             transform type associated with given rig element
         """
-        return cls._MAYA_TRANSFORMS_TYPES[rig_element_type]
+        return cls._MAYA_TRANSFORMS_TYPES.get(rig_element_type)
 
 
     @classmethod

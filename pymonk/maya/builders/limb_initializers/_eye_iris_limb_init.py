@@ -25,7 +25,7 @@ class EyeIrisLimbInit(LimbInitializer):
         Create PymelLimb attributes to control the iris settings
         """
         # create control attribute
-        self.add_attribute(SeparatorAttr(f'{self._name}_controls'))
+        self.limb.attribute.add(SeparatorAttr(f'{self._name}_controls'))
         settings = (
             ('radius', self.default_iris_radius, (0, 10)),
             ('fade', self.default_iris_fade, (0, 10)),
@@ -39,4 +39,4 @@ class EyeIrisLimbInit(LimbInitializer):
             model_attr = DoubleAttr(f'{self._name}_{label}',
                                     min_value=min_value, max_value=max_value,
                                     dv=default_value)
-            self.add_attribute(model_attr)
+            self.limb.attribute.add(model_attr)

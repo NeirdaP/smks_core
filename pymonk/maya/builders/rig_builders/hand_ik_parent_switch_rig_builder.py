@@ -9,10 +9,6 @@ class HandIkParentSwitchRigBuilder(IkParentSwitchRigBuilder):
     """
     Space Switch Rig builder that creates space switch attributes.
     """
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
     @property
     def leader_items(self):
         head_limb = get_maya_limb_of_type(PymonkEnum.HEAD)

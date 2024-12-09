@@ -17,6 +17,10 @@ class MayaEyeLimb(MayaLimb):
     def loc_size_attr(self):
         return self.attribute.get(LimbAttribute.LOC_SIZE)
 
+    @property
+    def definition(self):
+        return self.attribute.get_value(LimbAttribute.DEFINITION)
+
     def initialize(self, limb_settings: LimbSettings):
         return EyeLimbInitializer(self, limb_settings)
 

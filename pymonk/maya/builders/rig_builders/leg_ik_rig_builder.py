@@ -3,9 +3,6 @@ from smks_core.pymonk.maya.builders.rig_builders.ik_rig_builder import (
 
 
 class LegIkRigBuilder(IkRigBuilder):
-    def __init__(self, limb):
-        super().__init__(limb)
-
     def build(self):
         super().build()
         self._set_ik_state(1)

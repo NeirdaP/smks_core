@@ -15,12 +15,6 @@ class HandIkRigBuilder(IkRigBuilder):
     """
     Rig builder that creates ik rigging system with Ik-Fk switch.
     """
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
-    # ik_base_anim = item_limb_property(Ae.IK_BASE_ANIM, None)
-    # ik_offset_anim = item_limb_property(Ae.IK_OFFSET_ANIM, None)
-
     @property
     def default_leader_index(self):
         return 1
@@ -44,7 +38,7 @@ class HandIkRigBuilder(IkRigBuilder):
         ik_base_anim = self._create_ik_anim('ik',
                 shape_preset=ShapePreset.SHIFTEDCUBE, parent=null, scale=scale,
                 matrix=matrix, transform_type=MayaXform.JOINT)
-        self.limb.elements.connect.single(ik_base_anim,
+        self.connect_single(ik_base_anim,
                                           LimbAttribute.IK_BASE_ANIM)
         pm.makeIdentity(ik_base_anim, t=False, r=True, s=False, apply=True)
         ik_base_anim.drawStyle.set(2)

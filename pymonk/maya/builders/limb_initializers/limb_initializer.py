@@ -1,6 +1,3 @@
-import pymel.core as pm
-
-from smks_core.logging import LOGGER
 from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
 
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings

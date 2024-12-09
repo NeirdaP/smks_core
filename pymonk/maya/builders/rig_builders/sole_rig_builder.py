@@ -268,24 +268,24 @@ class SoleRigBuilder(IkRigBuilder):
         if name not in self.controller_names:
             raise NameError(f'Unable to identify sub part name {name}.')
         if name == self.SolePart.IN:
-            self.limb.elements.connect.single(root_null,
+            self.connect_single(root_null,
                                               LimbAttribute.IN_ROOT_NULL)
-            self.limb.elements.connect.single(offset_null,
+            self.connect_single(offset_null,
                                               LimbAttribute.IN_OFFSET_NULL)
         elif name == self.SolePart.OUT:
-            self.limb.elements.connect.single(root_null,
+            self.connect_single(root_null,
                                               LimbAttribute.OUT_ROOT_NULL)
-            self.limb.elements.connect.single(offset_null,
+            self.connect_single(offset_null,
                                               LimbAttribute.OUT_OFFSET_NULL)
         elif name == self.SolePart.HEEL:
-            self.limb.elements.connect.single(root_null,
+            self.connect_single(root_null,
                                               LimbAttribute.HEEL_ROOT_NULL)
-            self.limb.elements.connect.single(offset_null,
+            self.connect_single(offset_null,
                                               LimbAttribute.HEEL_OFFSET_NULL)
         elif name == self.SolePart.TIP:
-            self.limb.elements.connect.single(root_null,
+            self.connect_single(root_null,
                                               LimbAttribute.TIP_ROOT_NULL)
-            self.limb.elements.connect.single(offset_null,
+            self.connect_single(offset_null,
                                               LimbAttribute.TIP_OFFSET_NULL)
 
     def _create_null_and_locator(
@@ -658,7 +658,7 @@ class SoleRigBuilder(IkRigBuilder):
         self._init_attributes()
         system_grp = self._create_group(name='system',
                                         parent=self.root.system_grp)
-        self.limb.elements.connect.single(system_grp, LimbAttribute.SYSTEM_GRP)
+        self.connect_single(system_grp, LimbAttribute.SYSTEM_GRP)
         self._create_sole_anims()
         self._parent_followers_ik_handles()
 

@@ -17,10 +17,6 @@ class SpaceSwitchRigBuilder(IkRigBuilder):
     """
     Space Switch Rig builder that creates space switch attributes.
     """
-
-    def __init__(self, limb):
-        super().__init__(limb)
-
     @property
     def ik_switch_holder(self):
         return self.limb.ik_pv_anim

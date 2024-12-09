@@ -62,11 +62,10 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.limb.deletable_attributes.update({
-            LimbAttribute.IK_SPLINE_JOINTS,
-            LimbAttribute.BEND_ANIMS,
-            LimbAttribute.STRETCH_AMOUNT,
-            LimbAttribute.MASS_COMP_AMOUNT})
+        self.allowed_elements.update({LimbAttribute.IK_SPLINE_JOINTS,
+                                      LimbAttribute.BEND_ANIMS,
+                                      LimbAttribute.STRETCH_AMOUNT,
+                                      LimbAttribute.MASS_COMP_AMOUNT})
 
         self.base_name = self.limb.unique_label
         self._controls = None
@@ -389,8 +388,8 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
     def _create_bend_anims_system_from_bend_joints(self, leader_skin_joints,
                                                    start_couple, end_couple,
                                                    blend_anim=None):
-        assert pm.objExists(self.anim_grp), (f'Expected anim_grp, got: '
-                                             f'{self.anim_grp}.')
+        anim_grp = self.anim_grp
+        assert pm.objExists(anim_grp), f'Expected anim_grp, got: {anim_grp}.'
 
         start_joint, start_blend_joint = start_couple
         end_joint, end_blend_joint = end_couple

@@ -10,10 +10,6 @@ class HandClavicleAimIkPostRigBuilder(AutoAimIkChainPostRigBuilder):
     onto first Clavicle Ik Joint. Helps to have more cartoony deformations
     around the clavicle area depending on the arm's pose.
     """
-
-    def __init__(self, limb):
-        super().__init__(limb)
-
     @property
     def aim_ancestor_type(self):
         """

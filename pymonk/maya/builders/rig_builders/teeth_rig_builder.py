@@ -46,7 +46,7 @@ class TeethRigBuilder(FkRigBuilder):
                                       depth=dimensions[2],
                                       subdivisionsWidth=8,
                                       name=name)
-        self.limb.elements.connect.multi(transform, LimbAttribute.SYSTEM_NODES)
+        self.connect_multi(transform, LimbAttribute.SYSTEM_NODES)
         return transform
 
     def _create_bend_system(self):
@@ -78,7 +78,7 @@ class TeethRigBuilder(FkRigBuilder):
             self.bend_handle.rz.set(90)
             if direction == 'h':
                 self.bend_handle.ry.set(90)
-            self.limb.elements.connect.multi(self.bend_handle,
+            self.connect_multi(self.bend_handle,
                                              LimbAttribute.SYSTEM_NODES)
 
     def build(self):

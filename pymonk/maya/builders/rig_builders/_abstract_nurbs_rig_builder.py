@@ -75,7 +75,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         # self._DELETE_ATTRIBUTES.update()
-        self.limb.deletable_attributes.update({
+        self.allowed_elements.update({
             LimbAttribute.BEND_SYSTEM_GROUPS,
             LimbAttribute.LEADER_SKIN_JOINTS,
             LimbAttribute.FOLLOWER_SKIN_JOINTS,

@@ -18,7 +18,7 @@ class EyePupilLimbInit(LimbInitializer):
         """
         Create pupil control attribute
         """
-        self.add_attribute(SeparatorAttr(f'{self._name}_controls'))
+        self.limb.attribute.add(SeparatorAttr(f'{self._name}_controls'))
         shared_kwargs = {'min_value': 0.0, 'max_value': 10.0}
         settings = (('radius', self.default_pupil_radius),
                     ('depth', self.default_pupil_depth),
@@ -29,4 +29,4 @@ class EyePupilLimbInit(LimbInitializer):
             #                          dv=default_value, **shared_kwargs)
             model_attr = DoubleAttr(f'{self._name}_{label}', dv=default_value,
                                     **shared_kwargs)
-            self.add_attribute(model_attr)
+            self.limb.attribute.add(model_attr)

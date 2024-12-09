@@ -12,14 +12,14 @@ from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
 class RootModBuilder(_BaseModBuilder):
     def __init__(self, limb):
         super().__init__(limb)
-        self.limb.deletable_attributes.add(LimbAttribute.GLOBAL_MOD_GRPS)
+        self.allowed_elements.add(LimbAttribute.GLOBAL_MOD_GRPS)
 
     def _parent_root_limb(self):
-        root_model = self.limb.root.model
+        root_model = self.root.model
         lock = pm.lockNode(root_model, q=True, lock=True)
         if lock:
             pm.lockNode(root_model, lock=False)
-        root_model.setParent(self.limb.system_grp)
+        root_model.setParent(self.root.system_grp)
         if lock:
             pm.lockNode(root_model, lock=True)
 
@@ -34,10 +34,10 @@ class RootModBuilder(_BaseModBuilder):
         Override of the AbstractBuilder.delete() method specific to the
         RootModBuilder.
         """
-        for attribute_name in self.limb.deletable_attributes:
+        for attribute_name in self.allowed_elements:
             try:
                 if attribute_name == LimbAttribute.GLOBAL_MOD_GRPS:
-                    global_mod_grps = self.limb.root.global_mod_grps
+                    global_mod_grps = self.root.global_mod_grps
                     LOGGER.info(
                         f'Found {len(global_mod_grps)} global_mod_grps...')
                     for grp in global_mod_grps:
@@ -47,10 +47,12 @@ class RootModBuilder(_BaseModBuilder):
                         LOGGER.info(f'Parenting {grp} children to the world')
                         if children:
                             pm.parent(children, world=True)
-                            LOGGER.info(f'Re-checking {grp} children afterwards')
+                            LOGGER.info(f'Re-checking {grp} children '
+                                        f'afterwards')
                             children = pm.listRelatives(grp, c=True)
                             LOGGER.info(f'{grp} children: {children}')
-                        assert not children, f'Expected no children, got: {children}.'
+                        assert not children, (f'Expected no children, got: '
+                                              f'{children}.')
                         pm.delete(grp)
 
                 if pm.objExists('msh_grp') :

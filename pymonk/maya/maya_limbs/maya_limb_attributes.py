@@ -9,22 +9,6 @@ from smks_core.pymonk.maya.maya_limbs.maya_limb_methods import MayaLimbMethods
 
 
 class MayaLimbAttributes(MayaLimbMethods):
-
-    def __init__(self, model):
-        super().__init__(model)
-        self._setting_attributes = {LimbAttribute.LIMB_GEOMETRIES,
-                                    LimbAttribute.FK_ANIMS,
-                                    LimbAttribute.IK_ANIMS,
-                                    LimbAttribute.MICRO_ANIMS,
-                                    LimbAttribute.LEADER_ANIMS}
-        self.deletable_attributes = {LimbAttribute.FOLLOWERS, }
-
-    @property
-    def valid_attributes(self) -> Set[Attribute]:
-        valid_attributes = set(self.deletable_attributes)
-        valid_attributes.update(self._setting_attributes)
-        return valid_attributes
-
     @property
     def side_attr(self) -> Attribute:
         return self.attribute.get(LimbAttribute.SIDE)

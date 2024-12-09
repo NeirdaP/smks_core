@@ -12,7 +12,8 @@ from smks_core.pymonk.maya.builders.builder_tools import (
     disconnect_connected_elements)
 
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import unlock_limb_model
+from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
+    unlock_limb_model)
 from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
                                          LimbModelMultiAttributeError)
 
@@ -21,10 +22,6 @@ class MayaLimbConnectionManager(BaseLimbExtension):
     """
     Class that controls a Maya PymelLimb (considered a models)
     """
-
-    def __init__(self, limb):
-        super().__init__(limb)
-
     def _get_source_attribute_for_connection(self, attribute_name, multi):
         index = None
         try:
@@ -116,26 +113,30 @@ class MayaLimbConnectionManager(BaseLimbExtension):
             return connections[0]
 
     def _connect_element(
-            self,
-            element: PyNode,
-            attribute_name: CustomAttribute,
-            plug_name: CustomAttribute=LimbAttribute.LIMB_PART_TYPE,
-            multi: bool=False):
+            self, element: PyNode, attribute_name: CustomAttribute,
+            plug_name: CustomAttribute=None, multi: bool=None):
         """
         Connect:
         self.model.attribute_name > element.plug_name.
         Args:
             element:
             attribute_name:
-            plug_name:
-            multi:
+            plug_name: Defaults to LimbAttribute.LIMB_PART_TYPE.
+            multi: Defaults to False.
 
         Raises:
             IndexError: if multi is True, but index is None.
-            PymelLimbMultiAttributeError: if pymel_attr multi state is different
+            PymelLimbMultiAttributeError: if pymel_attr multi state is
+            different
             from given multi argument.
 
         """
+        if plug_name is None:
+            plug_name = LimbAttribute.LIMB_PART_TYPE
+
+        if multi is None:
+            multi = False
+
         if not element:
             raise ValueError(f'Expected a Maya node element, got {element}')
         if not attribute_name:
@@ -181,10 +182,6 @@ class MayaLimbConnectionManager(BaseLimbExtension):
 
     def multi(self, element: PyNode, attribute_model: CustomAttribute,
               plug_name: CustomAttribute=LimbAttribute.LIMB_PART_TYPE):
-        valid_attributes = self.limb.valid_attributes
-        if not attribute_model in valid_attributes:
-            raise AttributeError(f'{attribute_model} is not in '
-                                 f'valid_attributes: {valid_attributes}.')
         self._connect_element(element, attribute_model, plug_name, multi=True)
 
     @unlock_limb_model

@@ -20,7 +20,6 @@ from smks_core.python.object_types import check_type
 
 
 class MayaLimbAttributeValues(MayaLimbAttributes):
-
     @property
     def global_index(self) -> int:
         return self.attribute.get_value(LimbAttribute.GLOBAL_INDEX)

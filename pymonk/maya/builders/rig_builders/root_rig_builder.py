@@ -6,20 +6,20 @@ from smks_core.maya.rigging.actor_config import ActorizeModes
 from smks_core.maya.rigging.attributes import add_scale_attributes
 from smks_core.maya.rigging.connections import (
     get_xform_incoming_connection_nodes)
-from smks_core.pymonk.maya.builders.rig_builders._base_rig_builder import (
-    _BaseRigBuilder)
+
+from smks_core.pymonk.maya.builders.rig_builders.rig_builder import RigBuilder
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
-                                         ActorizeModeError, )
+                                         ActorizeModeError)
 from smks_core.maya.nodes.tools import add_model_attribute
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 
 
-class RootRigBuilder(_BaseRigBuilder):
+class RootRigBuilder(RigBuilder):
 
     def __init__(self, limb: MayaRootLimb):
         super().__init__(limb)
-        self.limb.deletable_attributes.add(LimbAttribute.GLOBAL_GROUPS)
+        self.allowed_elements.add(LimbAttribute.GLOBAL_GROUPS)
         self.limb.naming.name_args['core_name'] = ''
         self.limb.naming.naming_args['core_name'] = ''
 
@@ -78,7 +78,7 @@ class RootRigBuilder(_BaseRigBuilder):
         all_anim_set = pm.sets(controller_sets,
                                n=LimbAttribute.ALL_ANIM_SET)
         # self.connect_multi_element(all_anim_set, AttributeRegistry.SYSTEM_NODES)
-        self.limb.elements.connect.multi(all_anim_set,
+        self.connect_multi(all_anim_set,
                                          LimbAttribute.SYSTEM_NODES)
         self.all_anim_set = all_anim_set
 
@@ -126,7 +126,6 @@ class RootRigBuilder(_BaseRigBuilder):
         incoming_connection_nodes = get_xform_incoming_connection_nodes(
                 msh_grp)
         pm.delete(incoming_connection_nodes)
-
 
     def build(self):
         self._pre_build()

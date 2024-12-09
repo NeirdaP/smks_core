@@ -7,10 +7,6 @@ class LegIkParentSwitchPostRigBuilder(IkParentSwitchRigBuilder):
     """
     Space Switch Rig builder that creates space switch attributes.
     """
-
-    def __init__(self, limb):
-        super().__init__(limb)
-
     @property
     def leader_items(self):
         leader_items = self._recursive_get_space_switch_leaders(self.parent)

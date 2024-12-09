@@ -1,4 +1,5 @@
 import pymel.core as pm
+from pymel.core.nodetypes import Transform
 
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.lock import lock_item_xforms
@@ -9,9 +10,7 @@ from smks_core.maya.rigging.constants import (DEFAULT_AIM_AXIS,
 
 from smks_core.pymonk.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
-from smks_core.pymonk.maya.limb_attributes import (LimbAttribute as Ae,
-                                                   LimbAttribute)
-from supa.third_party.dwpicker.dwpicker.geometry import Transform
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
 
 class SpineFkRigBuilder(FkRigBuilder):
@@ -19,9 +18,6 @@ class SpineFkRigBuilder(FkRigBuilder):
     Rig builder that creates basic skin joints and controllers based on guides
     joints.
     """
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
     def _create_spine_0_ctrl(self, name: str, shape_direction=None,
                              shape_preset=None, parent: Transform=None,
                              matrix=None, pymonk_type: CustomAttribute=None,
@@ -79,9 +75,9 @@ class SpineFkRigBuilder(FkRigBuilder):
                                          matrix=True)}
 
             null = self._create_null(name, parent=parent, **kwargs)
-            self.limb.elements.connect.multi(null, Ae.FK_ANIM_NULLS,
-                                             plug_name=Ae.LIMB_PART_LABEL)
-
+            self.connect_multi(
+                    null, LimbAttribute.FK_ANIM_NULLS,
+                    plug_name=LimbAttribute.LIMB_PART_LABEL)
             if i:
                 anim = self._create_anim(name, parent=null,
                                          parent_controller=parent_controller,

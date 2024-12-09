@@ -1,3 +1,4 @@
+from enum import Enum
 from typing import Type
 
 from smks_core.pymonk.maya.builders.builder_managers.\
@@ -15,6 +16,12 @@ from smks_core.pymonk.maya.maya_assets.maya_asset_structure_manager import (
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 
+class PartBuilder(Enum):
+    GUIDE = MayaLimbGuideBuilderManager
+    MOD = MayaLimbModBuilderManager
+    RIG = MayaLimbRigBuilderManager
+    POST_RIG = MayaLimbPostRigBuilderManager
+
 
 class AssetManagers(object):
     def __init__(self, root: MayaRootLimb):
@@ -24,9 +31,9 @@ class AssetManagers(object):
         self._animation = None
 
         # self._guide = None
-        self._mod = None
-        self._rig = None
-        self._post_rig = None
+        # self._mod = None
+        # self._rig = None
+        # self._post_rig = None
 
         # self._progress = LimbProgressManager(self.root)
 
@@ -52,28 +59,35 @@ class AssetManagers(object):
     #         self._guide = MayaLimbGuideBuilderManager
     #     return self._guide
 
-    @property
-    def mod(self) -> Type[MayaLimbModBuilderManager]:
-        if not self._mod:
-            self._mod = MayaLimbModBuilderManager
-        return self._mod
+    # @property
+    # def mod(self) -> Type[MayaLimbModBuilderManager]:
+    #     if not self._mod:
+    #         self._mod = MayaLimbModBuilderManager
+    #     return self._mod
 
-    @property
-    def rig(self) -> Type[MayaLimbRigBuilderManager]:
-        if not self._rig:
-            self._rig = MayaLimbRigBuilderManager
-        return self._rig
+    # @property
+    # def rig(self) -> Type[MayaLimbRigBuilderManager]:
+    #     if not self._rig:
+    #         self._rig = MayaLimbRigBuilderManager
+    #     return self._rig
+    #
+    # @property
+    # def post_rig(self) -> Type[MayaLimbPostRigBuilderManager]:
+    #     if not self._post_rig:
+    #         self._post_rig = MayaLimbPostRigBuilderManager
+    #     return self._post_rig
 
-    @property
-    def post_rig(self) -> Type[MayaLimbPostRigBuilderManager]:
-        if not self._post_rig:
-            self._post_rig = MayaLimbPostRigBuilderManager
-        return self._post_rig
-
-    def build_limb_guides(self, limb: MayaLimb, recursive: bool=None):
-        builder_manager = MayaLimbGuideBuilderManager(limb)
+    def build_limb(self, limb: MayaLimb, part_builder: PartBuilder,
+                   recursive: bool=None):
+        builder_manager_type = part_builder.value
+        builder_manager = builder_manager_type(limb)
         builder_manager.build()
 
         if recursive:
             for child in limb.children:
-                self.build_limb_guides(child, recursive)
+                self.build_limb(child, part_builder, recursive)
+
+    def actorize_msh_grp(self, limb: MayaLimb):
+        builder_manager_type = PartBuilder.RIG.value
+        builder_manager = builder_manager_type(limb)
+        builder_manager.actorize_msh_grp()

@@ -16,18 +16,17 @@ class FootIkRigBuilder(IkRigBuilder):
     """
     Rig builder that creates ik rigging system with Ik-Fk switch.
     """
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    @property
+    def ik_joints(self):
+        return self.limb.ik_joints
 
-    # ik_tip_anim = item_limb_property(LimbAttribute.IK_TIP_ANIM, None)
-    # ik_base_anim = item_limb_property(LimbAttribute.IK_BASE_ANIM, None)
-    # foot_reverse_ik_anim = item_limb_property(LimbAttribute.FOOT_REVERSE_IK_ANIM, None)
-    # ik_offset_anim = item_limb_property(LimbAttribute.IK_OFFSET_ANIM, None)
-    # ik_base_snap = item_limb_property(LimbAttribute.IK_BASE_SNAP, None)
+    @property
+    def ik_base_anim(self):
+        return self.limb.ik_base_anim
 
-
-    # foot_reverse_ik_anim_offset_null = item_limb_property(
-    #     AttributesEnum.FOOT_REVERSE_IK_ANIM_OFFSET, None)
+    @property
+    def ik_offset_anim(self):
+        return self.limb.ik_offset_anim
 
     @staticmethod
     def _get_default_foot_ik_anim_scale(guide_jnt):
@@ -44,9 +43,11 @@ class FootIkRigBuilder(IkRigBuilder):
         matrix = get_matrix_from_position(foot_position)
         kwargs = {'matrix': matrix}
         null = self._create_null('ik', parent=self.ik_anim_grp, **kwargs)
-        self.ik_base_anim = self._create_ik_anim(
+        ik_base_anim = self._create_ik_anim(
             'ik', shape_preset=ShapePreset.CUBE, parent=null, scale=scale,
             **kwargs)
+        self.connect_single(ik_base_anim,
+                                          LimbAttribute.IK_BASE_ANIM)
 
         # create a 'snap target' locator for kinematics switch fk > ik
         ik_base_snap = self._create_locator('ik_snap',
@@ -54,13 +55,14 @@ class FootIkRigBuilder(IkRigBuilder):
                                             **kwargs)
         ik_base_snap.v.set(False)
         lock_item_xforms(ik_base_snap)
-        self.ik_base_snap = ik_base_snap
+        self.connect_single(ik_base_snap,
+                                          LimbAttribute.IK_BASE_SNAP)
         self._create_ik_offset_anim(scale, matrix)
 
-        mult_scale_attr = self._get_mult_double3_attr(
-                self.ik_base_anim.s, self.limb.ik_offset_anim.s,
-                extra_part='scale')
-        pm.connectAttr(mult_scale_attr, self.limb.ik_joints[0].s)
+        mult_scale_attr = self._get_mult_double3_attr(self.ik_base_anim.s,
+                                                      self.ik_offset_anim.s,
+                                                      extra_part='scale')
+        pm.connectAttr(mult_scale_attr, self.ik_joints[0].s)
 
     def build(self):
         """

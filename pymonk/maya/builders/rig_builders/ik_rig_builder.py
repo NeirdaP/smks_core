@@ -45,7 +45,7 @@ class IkRigBuilder(_BaseRigBuilder):
     """
     def __init__(self, limb):
         super().__init__(limb)
-        self.limb.deletable_attributes.add(LimbAttribute.IK_HANDLES)
+        self.allowed_elements.add(LimbAttribute.IK_HANDLES)
         self._ik_attr = None
 
     def _set_ik_state(self, value):
@@ -178,7 +178,7 @@ class IkRigBuilder(_BaseRigBuilder):
         """
         Connect the ik attribute from switch_anim to MayaLimbModel's.
         """
-        self.limb.elements.connect.connect_attr(ik_anim_attr, LimbAttribute.IK,
+        self.connect.connect_attr(ik_anim_attr, LimbAttribute.IK,
                                                 lock_source=False,
                                                 lock_destination=False)
 
@@ -254,7 +254,7 @@ class IkRigBuilder(_BaseRigBuilder):
             parent=switch_anim_null, matrix=matrix, scale=scale)
         switch_anim = self.limb.switch_anim
         self._set_anim_color(switch_anim, self.limb.switch_color)
-        self.limb.elements.connect.single(
+        self.connect_single(
                 switch_anim, LimbAttribute.SWITCH_ANIM,
                 plug_name=LimbAttribute.LIMB_PART_LABEL)
 
@@ -298,7 +298,7 @@ class IkRigBuilder(_BaseRigBuilder):
         ik_base_anim = self._create_ik_anim(
             'ik', shape_preset=ShapePreset.SQUARE, parent=null,
             scale=scale, matrix=matrix)
-        self.limb.elements.connect.single(ik_base_anim,
+        self.connect_single(ik_base_anim,
                                           LimbAttribute.IK_BASE_ANIM)
         pm.pointConstraint(self.limb.ik_base_anim, root_ik_jnt)
 
@@ -316,7 +316,7 @@ class IkRigBuilder(_BaseRigBuilder):
         ik_tip_anim = self._create_ik_anim(
             'ik', shape_preset=ShapePreset.SQUARE, parent=ik_tip_anim_null,
             scale=[radius, ] * 3, matrix=matrix)
-        self.limb.elements.connect.single(ik_tip_anim,
+        self.connect_single(ik_tip_anim,
                                           LimbAttribute.IK_TIP_ANIM)
         pm.parentConstraint(self.limb.ik_tip_anim, joint)
 
@@ -327,7 +327,7 @@ class IkRigBuilder(_BaseRigBuilder):
         """
         reversed_ik_attr = self._get_reversed_attr(self.limb.ik_attr)
         fk_attr = pm.PyNode(f'{self.limb.model}.{LimbAttribute.FK}')
-        self.limb.elements.connect.connect_attr(reversed_ik_attr, fk_attr)
+        self.connect.connect_attr(reversed_ik_attr, fk_attr)
         self.limb.ik_attr.set(0)
 
     def _get_solver_type(self):
@@ -361,7 +361,7 @@ class IkRigBuilder(_BaseRigBuilder):
         ik_handle, effector = pm.ikHandle(sj=start_joint, ee=end_joint,
                                           solver=solver, n=name)
         pm.hide(ik_handle)
-        self.limb.elements.connect.multi(ik_handle, LimbAttribute.IK_HANDLES)
+        self.connect_multi(ik_handle, LimbAttribute.IK_HANDLES)
 
         pm.parent(ik_handle, ik_handle_null)
         self.ik_handle_null = ik_handle_null
@@ -378,7 +378,7 @@ class IkRigBuilder(_BaseRigBuilder):
         ik_pv_anim = self._create_ik_anim(
             name='pv', matrix=matrix, parent=pv_null, scale=[radius, ] * 3,
             shape_preset=ShapePreset.AXES)
-        self.limb.elements.connect.multi(ik_pv_anim, LimbAttribute.IK_PV_ANIM)
+        self.connect_multi(ik_pv_anim, LimbAttribute.IK_PV_ANIM)
         pm.poleVectorConstraint(self.limb.ik_pv_anim, self.limb.ik_handles[0])
 
     def _create_ik_handle_anim(self):
@@ -392,7 +392,7 @@ class IkRigBuilder(_BaseRigBuilder):
         ik_tip_anim = self._create_ik_anim(
             name=LimbAttribute.IK, matrix=matrix, parent=ik_anim_null,
             shape_preset=ShapePreset.SQUARE)
-        self.limb.elements.connect.single(ik_tip_anim,
+        self.connect_single(ik_tip_anim,
                                           LimbAttribute.IK_TIP_ANIM)
         pm.pointConstraint(ik_tip_anim, ik_handle)
 
@@ -430,12 +430,12 @@ class IkRigBuilder(_BaseRigBuilder):
             except MissingLimbModelAttributeError as e:
                 LOGGER.warning(str(e))
             for shape in ik_anim.getShapes():
-                self.limb.elements.connect.connect_attr(LimbAttribute.IK,
+                self.connect.connect_attr(LimbAttribute.IK,
                                                         shape.visibility)
 
         for fk_anim in self.limb.fk_anims:
             for shape in fk_anim.getShapes():
-                self.limb.elements.connect.connect_attr(LimbAttribute.FK,
+                self.connect.connect_attr(LimbAttribute.FK,
                                                         shape.visibility,
                                                         lock_source=True)
 
@@ -544,7 +544,7 @@ class IkRigBuilder(_BaseRigBuilder):
         """
         blend = self._create_node(MayaNodeType.BLEND_COLORS,
                                   extra_part='flex_stretch')
-        self.limb.elements.connect.connect_attr(self.limb.stretch_amount_attr,
+        self.connect.connect_attr(self.limb.stretch_amount_attr,
                                                 blend.blender)
         pm.connectAttr(flex_stretch_attr, blend.color1R)
         blend.color2R.set(1.0)
@@ -925,7 +925,7 @@ class IkRigBuilder(_BaseRigBuilder):
             raise RuntimeError('ik_leader_limb should always be different '
                                f'from models: {model}.')
         try:
-            self.limb.elements.connect.connect_attr(
+            self.connect.connect_attr(
                     leader_ik_limb.ik_attr, LimbAttribute.IK,
                     lock_destination=lock_destination)
         except RuntimeError as e:
@@ -935,7 +935,7 @@ class IkRigBuilder(_BaseRigBuilder):
                 self.limb.attribute.lock(LimbAttribute.IK)
 
         try:
-            self.limb.elements.connect.connect_attr(leader_ik_limb.fk_attr,
+            self.connect.connect_attr(leader_ik_limb.fk_attr,
                                                     LimbAttribute.FK)
         except RuntimeError as e:
             LOGGER.warning(str(e))
@@ -945,7 +945,7 @@ class IkRigBuilder(_BaseRigBuilder):
         ik_offset_anim = self._create_ik_anim(
                 'ik_offset', shape_preset=ShapePreset.FOCUS,
                 parent=ik_base_anim, scale=scale, matrix=matrix)
-        self.limb.elements.connect.single(ik_offset_anim,
+        self.connect_single(ik_offset_anim,
                                           LimbAttribute.IK_OFFSET_ANIM)
         offset_visibility_attr = add_attr(ik_base_anim, MayaAttributeType.BOOL,
                                           ln=LimbAttribute.OFFSET_VISIBILITY,

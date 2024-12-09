@@ -4,7 +4,7 @@ from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.decorators import undoable
 
 from smks_core.maya.rigging.actor_config import ActorizeModes
-from smks_core.pymonk.asset_managers import AssetManagers
+from smks_core.pymonk.asset_managers import AssetManagers, PartBuilder
 from smks_core.pymonk.asset_structures.asset_structure import AssetStructure
 
 from smks_core.maya.nodes.xforms.pymel import get_mirror_position
@@ -108,10 +108,6 @@ class Asset(AssetManagers):
             Sum of all limbs in the asset structure (for progress bar mostly).
         """
         return self.recursive_get_sum()
-
-    @property
-    def structure(self):
-        return self._structure
 
     def recursive_get_sum(self) -> int:
         """
@@ -228,7 +224,7 @@ class Asset(AssetManagers):
     def build_all_guides(self):
         """Build all asset guides."""
         self.root.progress.add_handlers(self.root.progress.handlers)
-        self.build_limb_guides(self.root, recursive=True)
+        self.build_limb(self.root, PartBuilder.GUIDE, recursive=True)
 
 
     def mirror_all_guides(self, from_side=PymonkEnum.LEFT,
@@ -253,7 +249,8 @@ class Asset(AssetManagers):
     def build_all_mod(self):
         self.root.progress.add_handlers(self.root.progress.handlers)
         # self.root.build_mod(recursive=True)
-        self.root.mod.build(recursive=True)
+        # self.root.mod.build(recursive=True)
+        self.build_limb(self.root, PartBuilder.MOD, recursive=True)
 
     def delete_all_mod(self):
         self.root.progress.add_handlers(self.root.progress.handlers)
@@ -276,8 +273,10 @@ class Asset(AssetManagers):
     def build_all_rig(self, actorize_msh_grp=False):
         LOGGER.info(f'build_all_rig...')
         self.root.progress.add_handlers(self.root.progress.handlers)
-        self.root.rig.build(recursive=True)
-        self.root.post_rig.build(recursive=True)
+        # self.root.rig.build(recursive=True)
+        # self.root.post_rig.build(recursive=True)
+        self.build_limb(self.root, PartBuilder.RIG, recursive=True)
+        self.build_limb(self.root, PartBuilder.POST_RIG, recursive=True)
         if actorize_msh_grp:
             self.root.rig.actorize_msh_grp(mode=ActorizeModes.CONSTRAINTS)
 

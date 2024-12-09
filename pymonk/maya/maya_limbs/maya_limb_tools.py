@@ -37,10 +37,15 @@ def get_maya_limb(
 
     manager = MayaLimbModelManager()
 
+    LOGGER.info(f'build_type: {build_type}')
     if build_type:
         build_type = str(build_type.value)
+        LOGGER.info(f'build_type: {build_type}')
         if limb_label is None:
             limb_settings = get_default_limb_settings(build_type)
+
+    if build_type is None:
+        build_type = limb_settings.get_build_type()
 
     if asset_name:
         limb_settings.asset_name = asset_name
@@ -52,7 +57,13 @@ def get_maya_limb(
             naming_convention_name=naming_convention_name)
     check_type(limb_model, MayaLimbModel)
 
+    LOGGER.info(f'build_type: {build_type}')
+
     limb_type = get_limb_type_from_build_type(build_type)
+    if limb_type is None:
+        limb_type = MayaLimb
+
+    LOGGER.info(f'limb_type: {limb_type}')
     limb = limb_type(limb_model)
     check_type(limb, MayaLimb)
 

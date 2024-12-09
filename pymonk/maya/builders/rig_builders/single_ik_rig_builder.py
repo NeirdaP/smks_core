@@ -8,10 +8,6 @@ class SingleIkRigBuilder(IkRigBuilder):
     """
     Rig builder that creates ik rigging system with Ik-Fk switch.
     """
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
     def build(self):
         """
         create the whole rig of this limb

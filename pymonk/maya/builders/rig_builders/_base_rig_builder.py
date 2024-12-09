@@ -58,9 +58,15 @@ class _BaseRigBuilder(_AbstractRigBuilder):
 
     def __init__(self, limb):
         super().__init__(limb)
-        self.limb.deletable_attributes.update({LimbAttribute.BLEND_SKIN_JOINTS,
-                                               LimbAttribute.IK_JOINTS,
-                                               LimbAttribute.IK_ANIMS})
+        self.allowed_elements.update({LimbAttribute.BLEND_SKIN_JOINTS,
+                                      LimbAttribute.IK_JOINTS,
+                                      LimbAttribute.IK_ANIMS,
+                                      LimbAttribute.LIMB_GEOMETRIES})
+        self._setting_attributes = {
+                                    LimbAttribute.IK_ANIMS,
+                                    LimbAttribute.MICRO_ANIMS,
+                                    LimbAttribute.LEADER_ANIMS
+        }
         self._guides = None
         self._fk_attr = None
         self._switch_anim = None
@@ -155,7 +161,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
 
         joint = create_fk_joint(matrix=matrix, extra_part=name, parent=parent,
                                 radius=radius, **self.naming_args)
-        self.limb.elements.connect.multi(joint, pymonk_type)
+        self.connect_multi(joint, pymonk_type)
         return joint
 
     def get_ancestor_of_type(self, limb, limb_type, recursive=False):
@@ -242,7 +248,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         joint = create_ik_joint(matrix=matrix, extra_part=name, parent=parent,
                                 radius=radius, **self.naming_args)
         self._initialize_joint_from_maya_limb_model(joint)
-        self.limb.elements.connect.multi(joint, pymonk_type)
+        self.connect_multi(joint, pymonk_type)
         return joint
 
     def _create_base_joint(self, name: str, parent: Transform=None,
@@ -270,7 +276,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
                                   parent=parent, radius=radius,
                                   **self.naming_args)
         self._initialize_joint_from_maya_limb_model(joint)
-        self.limb.elements.connect.multi(joint, pymonk_type)
+        self.connect_multi(joint, pymonk_type)
         return joint
 
     def _create_tip_joint(self):

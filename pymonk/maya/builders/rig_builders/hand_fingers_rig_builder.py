@@ -22,7 +22,7 @@ class HandFingersRigBuilder(FkRigBuilder):
     """
     def __init__(self, limb):
         super().__init__(limb)
-        self.limb.deletable_attributes.add(LimbAttribute.BEND_ANIMS)
+        self.allowed_elements.add(LimbAttribute.BEND_ANIMS)
 
     fingers_anim = item_limb_property(LimbAttribute.FINGERS_ANIM)
 

@@ -138,7 +138,7 @@ class RootGuideBuilder(GuideBuilder):
         """
         LOGGER.info(f'Building {self}...')
 
-        self._init_global_rig_root_grp()
+        self._init_rig_root_grp()
         self._init_limbs_grp()
         # pm.parent(self.models, self.limbs_grp)
         self.parent_model_to_limbs_grp()

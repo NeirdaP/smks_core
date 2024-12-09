@@ -21,11 +21,11 @@ class MetacarpalFkRigBuilder(FkRigBuilder):
     Rig builder that creates basic skin joints and controllers based on guides
     joints.
     """
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.limb.deletable_attributes.update({LimbAttribute.CONNECTED_NULLS,
-                                               LimbAttribute.SPREAD_FACTOR,
-                                               LimbAttribute.CURL_LIMIT})
+    def __init__(self, limb):
+        super().__init__(limb)
+        self.allowed_elements.update({LimbAttribute.CONNECTED_NULLS,
+                                      LimbAttribute.SPREAD_FACTOR,
+                                      LimbAttribute.CURL_LIMIT})
         self.curl_limit_attr = None
         self.spread_factor_attr = None
         self.cup_factor_attr = None
@@ -69,13 +69,13 @@ class MetacarpalFkRigBuilder(FkRigBuilder):
             kwargs = {'matrix': pm.xform(guide_jnt, q=True, ws=True,
                                          matrix=True)}
             null = self._create_null(name, parent=parent, **kwargs)
-            self.limb.elements.connect.multi(
+            self.connect_multi(
                     null, LimbAttribute.FK_ANIM_NULLS,
                     plug_name=LimbAttribute.LIMB_PART_LABEL)
 
             connected_null = self._create_null(f'{name}_connected',
                                                parent=null, **kwargs)
-            self.limb.elements.connect.multi(
+            self.connect_multi(
                     connected_null, LimbAttribute.CONNECTED_NULLS,
                     plug_name=LimbAttribute.LIMB_PART_LABEL)
 

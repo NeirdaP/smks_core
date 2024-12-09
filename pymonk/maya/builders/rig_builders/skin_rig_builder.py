@@ -21,9 +21,6 @@ class SkinRigBuilder(_BaseRigBuilder):
     corresponding fk_joint (in case any other rig like IK rig would have been
     built).
     """
-    def __init__(self, limb):
-        super().__init__(limb)
-
     def _add_joint_orig_null(self, joint, i: int):
         """
         Detach first fk joint from its parent.
@@ -54,7 +51,7 @@ class SkinRigBuilder(_BaseRigBuilder):
                                        matrix=get_world_matrix(joint),
                                        parent=joint.getParent())
         if special_element:
-            self.limb.elements.connect.multi(
+            self.connect_multi(
                     joint_null, LimbAttribute.CONNECTED_NULLS,
                     plug_name=LimbAttribute.LIMB_PART_LABEL)
         pm.parent(joint, joint_null)

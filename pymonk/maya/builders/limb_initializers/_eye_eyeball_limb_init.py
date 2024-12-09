@@ -15,8 +15,8 @@ class EyeEyeballLimbInit(LimbInitializer):
         """
         Create Eyeball control attributes on PymelLimb
         """
-        self.add_attribute(SeparatorAttr(f'{self._name}_controls'))
+        self.limb.attribute.add(SeparatorAttr(f'{self._name}_controls'))
         default_eyeball_ratio_model_attr = DoubleAttr(
                 f'{self._name}_ratio', min_value=0.01, max_value=1.0,
                 dv=self.default_eyeball_ratio)
-        self.add_attribute(default_eyeball_ratio_model_attr)
+        self.limb.attribute.add(default_eyeball_ratio_model_attr)

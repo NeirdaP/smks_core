@@ -18,7 +18,6 @@ from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.maya.nodes.xforms.pymel import (check_item_matrix,
                                                get_local_normalized_vector,
                                                get_distance_between_items)
-from smks_core.pymonk.limbs.limb import Limb
 
 from smks_core.pymonk.maya.builders.guide_builders._abstract_guide_builder\
     import _AbstractGuideBuilder
@@ -39,20 +38,16 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
             LOGGER.debug(str(e))
             return None
 
-    def __init__(self, limb: Limb):
+    def __init__(self, limb):
         super().__init__(limb)
-        LOGGER.info(f'limb: {limb}')
-        LOGGER.info(f'limb.deletable_attributes: {limb.deletable_attributes}')
-        self.limb.deletable_attributes.add(
-                LimbAttribute.GUIDE_SYSTEM_NODES)
+        self.allowed_elements.add(LimbAttribute.GUIDE_SYSTEM_NODES)
 
     @property
     def shape_preset(self):
         return PymonkEnum.DEFAULT_FK_CONTROLLER
 
-
-    def _get_default_split_position(
-            self, i, splits: int) -> Tuple[float,float, float]:
+    def _get_default_split_position(self, i,
+                                    splits: int) -> Tuple[float,float, float]:
         """
         Calculate split position base on guide index, splits amount on the
         limbs, limbs direction, limbs up direction and base limbs position.
@@ -76,8 +71,7 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
 
     def _get_split_position(
             self, i, splits_amount: int,
-            guide_memory: Union[Transform, Joint]=None) -> Tuple[float,
-    float, float]:
+            guide_memory: Union[Transform, Joint]=None) -> Tuple[float, float, float]:
         """
         Get split guide position either from optional guide_memory's world
         position, or based on the split guide index and the amount of splits in
@@ -95,7 +89,8 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
         else:
             return self._get_default_split_position(i, splits_amount)
 
-    def _get_parent_limb_guide_joint(self) -> Optional[Joint]:
+    def _get_parent_limb_guide_joint(
+            self) -> Optional[Union[Transform, Joint]]:
         """
         Returns:
             best parent's guide_joint, usually, last_guide_joint
@@ -155,16 +150,15 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
                     pm.connectAttr(self.limb.aim_vector_attr,
                                    make_circle_node.normal)
                     if not i:
-                        self.limb.connections.connect_attr(
+                        self.limb.elements.connect.connect_attr(
                                 make_circle_node.radius, self.limb.radius_attr)
                 else:
                     scale_factor_attribute = add_shape_scale_factor_attribute(
                         shape)
                     for axis in pm.listAttr(scale_factor_attribute)[1:]:
-                        destination_attribute = \
-                            f'{scale_factor_attribute.node()}.{axis}'
-                        pm.connectAttr(guide_joint.radius,
-                                       destination_attribute)
+                        pm.connectAttr(
+                                guide_joint.radius,
+                                f'{scale_factor_attribute.node()}.{axis}')
                 # set_color(shape, self.color)
 
     def lock_guide(self, guide: Transform):

@@ -1,4 +1,5 @@
 from smks_core.maya.nodes.create.dag import create_axes_locator_shape
+from smks_core.pymonk.limbs.settings.body_limbs import Eye
 
 from smks_core.pymonk.maya.builders.limb_initializers._eye_core_limb_init\
     import EyeCoreLimbInit
@@ -19,15 +20,19 @@ from smks_core.pymonk.maya.builders.limb_initializers.limb_initializer import (
 
 
 class EyeLimbInitializer(LimbInitializer):
+
     def _set_eye_shape(self):
-        create_axes_locator_shape(self.model)
+        create_axes_locator_shape(self.limb.model)
 
     def _set_definition(self, definition):
         definition_attribute_model = LimbAttribute.DEFINITION
         definition_attribute_model.dv = definition
-        new_attr = self.add_attribute(definition_attribute_model)
+
+        new_attr = self.limb.attribute.add(definition_attribute_model)
         assert new_attr, f'Expected a new_attr, got: {new_attr}.'
-        value = self.get_attribute_value(LimbAttribute.DEFINITION)
+        # value = self.get_attribute_value(LimbAttribute.DEFINITION)
+
+        value = self.limb.definition
         assert value == definition, (f'Expected that the new_attr\'s'
                                      f'value be: {definition}, 'f'got: '
                                      f'{value}.')
@@ -45,7 +50,7 @@ class EyeLimbInitializer(LimbInitializer):
     #     """
     #     return [part for part in self.parts if self.build_filter.get(part)]
 
-    def __init__(self, limb, limb_settings):
+    def __init__(self, limb, limb_settings: Eye):
         super().__init__(limb, limb_settings)
 
         self._set_eye_shape()
@@ -59,7 +64,7 @@ class EyeLimbInitializer(LimbInitializer):
                  EyeSpecularLimbInit)
 
         for part_class in parts:
-            part = part_class(model, limb_settings)
+            part = part_class(limb, limb_settings)
             part.create_control_attributes()
 
         # self.core = CoreEyeBuilder(self, models, limb_settings)

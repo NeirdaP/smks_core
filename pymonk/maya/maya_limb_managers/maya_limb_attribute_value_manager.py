@@ -110,9 +110,7 @@ class MayaLimbAttributeValueManager(MayaLimbAttributeManager):
             connections = pm.listConnections(attr, d=False, s=True, p=True)
             if not connections:
                 attr.set(lock=False)
-                LOGGER.info(f'value: {value} (type: {type(value)})')
                 kwargs = get_set_attribute_kwargs_from_value_type(value)
-                LOGGER.info(f'kwargs: {kwargs}')
                 attr.set(value, lock=True, **kwargs)
 
     def set_model_position(self, position: Tuple[float, float, float]=None):

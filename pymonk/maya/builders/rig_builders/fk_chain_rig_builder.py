@@ -15,7 +15,7 @@ class FkChainRigBuilder(FkRigBuilder):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.limb.deletable_attributes.update({
+        self.allowed_elements.update({
             LimbAttribute.FK_CHAIN_CONNECTED_SKIN_NULLS,
             LimbAttribute.FK_CHAIN_CONNECTED_ANIM_NULLS})
 
@@ -42,7 +42,7 @@ class FkChainRigBuilder(FkRigBuilder):
 
             name = f'{i + 1}_fk_chain_connected_anim'
             fk_chain_connected_anim_null = self._create_null(name, **kwargs)
-            self.limb.elements.connect.multi(
+            self.connect_multi(
                     fk_chain_connected_anim_null,
                     LimbAttribute.FK_CHAIN_CONNECTED_ANIM_NULLS,
                     plug_name=LimbAttribute.LIMB_PART_LABEL)

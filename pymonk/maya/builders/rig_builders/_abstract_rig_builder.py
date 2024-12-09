@@ -27,7 +27,8 @@ class _AbstractRigBuilder(AbstractBuilder):
                                           LimbAttribute.FK,
                                           LimbAttribute.IK}
         self._skin_grp = None
-        self._system_grp = None
+        self._global_system_grp = None
+        self._anim_grp = None
 
     @property
     def skin_grp(self):
@@ -37,9 +38,15 @@ class _AbstractRigBuilder(AbstractBuilder):
 
     @property
     def global_system_grp(self):
-        if self._system_grp is None:
-            self._system_grp = self.root.system_grp
-        return self._system_grp
+        if self._global_system_grp is None:
+            self._global_system_grp = self.root.system_grp
+        return self._global_system_grp
+
+    @property
+    def anim_grp(self):
+        if self._anim_grp is None:
+            self._anim_grp = self.root.anim_grp
+        return self._anim_grp
 
     @property
     def controller_sets(self):

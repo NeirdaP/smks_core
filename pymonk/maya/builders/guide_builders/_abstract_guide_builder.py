@@ -10,7 +10,6 @@ from smks_core.logging import LOGGER
 
 from smks_core.maya.naming_conventions.enums import RiggingNodeType
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
-from smks_core.maya.nodes.attributes.set.pymel import hide_items, show_items
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.display import get_rgb_code_from_name
@@ -34,6 +33,7 @@ from smks_core.pymonk.exceptions import (
     SegmentsError, LimbModelMultiAttributeError)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import get_limb_parent
+from smks_core.python.lists import print_list
 
 from smks_core.python.math_tools import is_close, get_end_position
 
@@ -56,9 +56,9 @@ class _AbstractGuideBuilder(AbstractBuilder):
         LEFT = 'light_blue'
         RIGHT = 'orange'
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.limb.deletable_attributes.update({
+    def __init__(self, limb):
+        super().__init__(limb)
+        self.allowed_elements.update({
             LimbAttribute.FOLLOWERS,
             LimbAttribute.GLOBAL_GUIDE_GRPS,
             LimbAttribute.GUIDES_GRP,
@@ -345,16 +345,16 @@ class _AbstractGuideBuilder(AbstractBuilder):
         guide = create_guide(parent=parent, scale=[1, ] * 3, **name_kwargs)
         guide.radius.set(radius)
         # Connect new guide to limb_loc specific attribute
-        self.limb.elements.connect.multi(guide, LimbAttribute.GUIDES)
+        self.connect_multi(guide, LimbAttribute.GUIDES)
         if not i:
-            self.limb.elements.connect.single(guide,
+            self.connect_single(guide,
                                               LimbAttribute.BASE_GUIDE)
             self._place_base_guide()
         elif i == limb_segments:
-            self.limb.elements.connect.single(guide,
+            self.connect_single(guide,
                                               LimbAttribute.TIP_GUIDE)
         elif i == limb_segments + 1:
-            self.limb.elements.connect.single(guide,
+            self.connect_single(guide,
                                               LimbAttribute.UP_GUIDE)
 
         self._set_guide_color(guide, side=side_override)
@@ -437,7 +437,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
         guide_joint = create_base_joint(matrix=matrix, extra_part=extra_part,
                                         parent=parent, **_name_args)
 
-        self.limb.elements.connect.multi(guide_joint, pymonk_type)
+        self.connect_multi(guide_joint, pymonk_type)
         return guide_joint
 
     def _constrain_pymel_limb(self):
@@ -653,7 +653,6 @@ class _AbstractGuideBuilder(AbstractBuilder):
                 arc_length_nodes.append(
                     self._create_arc_length_dimension_node(nurbs_curve,
                                                            curve_shape, i))
-
         if arc_length_nodes:
             total_length = arc_length_nodes[-1]
             for i, arc_length_node in enumerate(arc_length_nodes[:-1]):
@@ -758,13 +757,10 @@ class _AbstractGuideBuilder(AbstractBuilder):
                     pm.connectAttr(square_locator_shape.worldPosition[0],
                                    poly_shape.pnts[i])
                     md_type = MayaNodeType.MULTIPLY_DIVIDE
-                    square_md = pm.createNode(
-                        md_type, n=self.limb.naming_convention.get_name(
-                            core_name=self.limb.unique_label,
-                            item_type=md_type,
-                            side=self.limb.side,
-                            extra_part=extra_part)
-                    )
+                    name = self.limb.naming_convention.get_name(
+                                    self.limb.unique_label, md_type,
+                                    side=self.limb.side, extra_part=extra_part)
+                    square_md = pm.createNode(md_type, n=name)
                     pm.connectAttr(self.limb.up_guide.tx, square_md.input1X)
                     pm.connectAttr(self.limb.up_guide.ty, square_md.input1Y)
                     if factors[2] is None:
@@ -776,7 +772,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
                                        square_md.input1Z)
                         square_md.input2.set(*factors)
                     pm.connectAttr(square_md.output, square_locator.t)
-                    self.limb.elements.connect.multi(
+                    self.connect_multi(
                             square_locator,
                             LimbAttribute.GUIDE_SYSTEM_NODES)
         else:
@@ -787,7 +783,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
         lambert_shader.transparency.set(self.GUIDE_SHADER_ALPHA)
         lambert_shader.incandescence.set(self.GUIDE_SHADER_INCANDESCENCE)
         pm.parent(poly_plane, self.root.guide_helpers_grp)
-        self.limb.elements.connect.multi(
+        self.connect_multi(
                 poly_plane, LimbAttribute.GUIDE_SYSTEM_NODES)
 
         return poly_plane

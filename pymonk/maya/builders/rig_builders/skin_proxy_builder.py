@@ -214,7 +214,7 @@ class SkinProxyBuilder(_AbstractRigBuilder):
         nodes = pm.loft(curve_items, degree=1, sectionSpans=1, polygon=1,
                         autoReverse=True, reverseSurfaceNormals=False, n=name)
         self.skin_proxy = nodes[0]
-        self.limb.elements.connect.multi(self.skin_proxy,
+        self.connect_multi(self.skin_proxy,
                                          LimbAttribute.SYSTEM_NODES)
         LOGGER.debug(f'{ind.nt(2)}nodes: {nodes}')
         for node in nodes:

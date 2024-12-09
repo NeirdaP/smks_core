@@ -18,7 +18,7 @@ class FkStretchRigBuilder(FkRigBuilder):
     """
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.limb.deletable_attributes.update({LimbAttribute.STRETCH_AMOUNT,
+        self.allowed_elements.update({LimbAttribute.STRETCH_AMOUNT,
                                                LimbAttribute.MASS_COMP_AMOUNT})
 
     @property
@@ -160,7 +160,7 @@ class FkStretchRigBuilder(FkRigBuilder):
         self._create_tip_joint()
         system_grp = self._create_group('system',
                                              parent=self.root.system_grp)
-        self.limb.elements.connect.single(system_grp, LimbAttribute.SYSTEM_GRP)
+        self.connect_single(system_grp, LimbAttribute.SYSTEM_GRP)
 
         self._initialize_attribute(LimbAttribute.STRETCH_AMOUNT)
         self._initialize_attribute(LimbAttribute.MASS_COMP_AMOUNT)
