@@ -9,6 +9,7 @@ from smks_core.maya.naming_conventions.sides import get_ordered_sides
 from smks_core.maya.naming_conventions.tools import get_convention
 
 from smks_core.maya.nodes.attributes.attribute_types import StringAttr
+from smks_core.maya.nodes.attributes.get.cmds import (get_node_attribute_value)
 from smks_core.maya.nodes.attributes.tools import (
     set_potentially_locked_attribute)
 from smks_core.maya.nodes.dag.hierarchy import get_hierarchy_depth
@@ -20,12 +21,14 @@ from smks_core.maya.references.api import is_referenced
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import ExistingRootError, LimbTypeError
+from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
 from smks_core.pymonk.limbs.tools import get_build_type_from_limb_label
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.constants import ID_ATTR, ID_ATTR_TYPE, ID_TYPE
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.python.lists import print_list
+from smks_core.python.object_types import check_type
 from smks_core.python.time import measure_elapsed_time
 
 
@@ -233,6 +236,37 @@ def get_root_limb_models(ignore_referenced: bool=True) -> List[MayaLimbModel]:
                                           ignore_referenced=ignore_referenced)
 
 
+def parent_limb_models(limb_model: MayaLimbModel, parent_model: MayaLimbModel):
+    limb_model = f'{limb_model}'
+    parent_model = f'{parent_model}'
+
+    cmds.lockNode(limb_model, lock=False)
+    cmds.lockNode(parent_model, lock=False)
+    cmds.parent(limb_model, parent_model)
+    cmds.lockNode(limb_model, lock=True)
+    cmds.lockNode(parent_model, lock=True)
+
+
+def get_parent_limb_model(
+        limb_model: MayaLimbModel) -> Optional[MayaLimbModel]:
+
+    check_type(limb_model, MayaLimbModel, 'model')
+
+    parent_relatives = cmds.listRelatives(str(limb_model), type='transform',
+                                          p=True)
+    if parent_relatives:
+        parent_limb_model = [parent for parent in parent_relatives if
+                             is_limb_model(parent)]
+        if len(parent_limb_model) == 1:
+            return get_maya_limb_model(parent_limb_model[0])
+        elif len(parent_limb_model) > 1:
+            raise IndexError(f'Expected only one parent models for '
+                             f'{limb_model}, got {parent_limb_model}.')
+
+    # Return None explicitly if no valid parent models are found
+    return None
+
+
 def delete_root_limb_models() -> int:
     root_limb_models = get_root_limb_models(ignore_referenced=True)
     names = [f'{_}' for _ in root_limb_models]
@@ -378,6 +412,14 @@ def update_limb_model_name(
     return None
 
 
+def get_limb_model_length(limb_model: MayaLimbModel):
+    return get_node_attribute_value(limb_model, LimbAttribute.LENGTH)
+
+
+def get_limb_model_direction(limb_model: MayaLimbModel):
+    return get_node_attribute_value(limb_model, LimbAttribute.DIRECTION)
+
+
 def rename_existing_limb_models_of_same_type(limb_type: str,
                                              side: str,
                                              adding: bool=False) -> list:
@@ -462,3 +504,27 @@ def get_foot_parent_limb_model(limb_model: MayaLimbModel):
                             f'got {parent_pymel_limb} of type '
                             f'{parent_build_type}.')
     return parent_pymel_limb
+
+
+def get_default_local_position(limb_model: MayaLimbModel,
+                               limb_settings: LimbSettings) -> List[float]:
+    """
+    Returns:
+        default 3D vector models local position calculated from:
+        limb settings offset + parent_length * parent_direction
+    """
+    check_type(limb_model, MayaLimbModel)
+
+    parent_model = get_parent_limb_model(limb_model)
+    check_type(parent_model, MayaLimbModel)
+
+    offset = limb_settings.offset  # offset comes from LimbSettings
+
+    parent_len = 0
+    parent_direction = [0, 0, 0]
+    if parent_model:
+        parent_len = get_limb_model_length(parent_model)
+        parent_direction = get_limb_model_direction(parent_model)
+
+    # get new child_pymel_limb position
+    return [o + parent_len * pd for o, pd in zip(offset, parent_direction)]

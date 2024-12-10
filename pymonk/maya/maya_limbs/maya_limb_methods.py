@@ -116,21 +116,6 @@ class MayaLimbMethods(MayaLimbManagers):
             limb_dict.update(self.config)
         return {self.build_type: limb_dict}
 
-    def get_default_local_position(self) -> List[float]:
-        """
-        Returns:
-            default 3D vector models local position calculated from:
-            limb settings offset + parent_length * parent_direction
-        """
-        check_type(self.model, MayaLimbModel)
-        parent = self.parent
-        check_type(self.parent.model, MayaLimbModel)
-        offset = self.settings.offset
-        parent_len = parent.length if parent else 0
-        parent_direction = parent.direction if parent else [0, 0, 0]
-        # get new child_pymel_limb position
-        return [o + parent_len * pd for o, pd in zip(offset, parent_direction)]
-
     def get_switch_anim_recursive(
             self, return_limb: bool=False) -> Optional[Transform]:
         """

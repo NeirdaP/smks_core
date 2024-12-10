@@ -1,4 +1,4 @@
-from typing import Tuple, List, Union
+from typing import Tuple, List, Union, Optional
 
 from pymel.core.nodetypes import Transform
 
@@ -16,12 +16,16 @@ from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_manager import (
     MayaLimbModelManager)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
-    get_limb_models)
+    get_limb_models, parent_limb_models, get_parent_limb_model)
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.pymonk.maya.maya_limbs.maya_limb_type_registry import (
     get_limb_type_from_build_type, get_limb_type_from_limb_model)
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 from smks_core.python.object_types import check_type
+
+
+def parent_limb(limb: MayaLimb, parent: MayaLimb):
+    parent_limb_models(limb.model, parent.model)
 
 
 def get_maya_limb(
@@ -51,8 +55,7 @@ def get_maya_limb(
         limb_settings.asset_name = asset_name
 
     limb_model = manager.get_limb_model(
-            limb_model=limb_model,
-            build_type=build_type,
+            limb_model=limb_model, build_type=build_type,
             limb_settings=limb_settings,
             naming_convention_name=naming_convention_name)
     check_type(limb_model, MayaLimbModel)
@@ -72,7 +75,7 @@ def get_maya_limb(
     check_type(limb.model, MayaLimbModel)
 
     if parent:
-        limb.parent = parent
+        parent_limb(limb, parent)
         check_type(limb.model, MayaLimbModel)
         limb.attribute.set_model_position(position=position)
 
@@ -117,16 +120,16 @@ def sort_limbs(limbs: List[MayaLimb]) -> list:
     return [transform for transform, depth, index in sorted_transforms]
 
 
-def get_limb_parent(limb: MayaLimb):
-    parent_model = limb.hierarchy.get_parent_model()
+def get_parent_limb(limb: MayaLimb) -> Optional[MayaLimb]:
+    parent_model = get_parent_limb_model(limb.model)
     if parent_model is None:
         return None
     limb_type = get_limb_type_from_limb_model(parent_model)
     if limb_type is None:
         limb_type = MayaLimb
 
-    parent_limb = limb_type(parent_model)
-    return parent_limb
+    parent_limb_instance = limb_type(parent_model)
+    return parent_limb_instance
 
 
 def set_limb_parent(limb: MayaLimb, parent: MayaLimb):
@@ -146,7 +149,7 @@ def is_followed_by(limb: MayaLimb, parent: MayaLimb) -> bool:
 
 
 def limb_is_followed(limb) -> bool:
-    parent = get_limb_parent(limb)
+    parent = get_parent_limb(limb)
     if parent:
         return is_followed_by(limb, parent)
     return False
@@ -165,7 +168,7 @@ def get_mirror_parent(limb) -> MayaLimb:
     Returns:
         Mirror PymelLimb with similar attribute settings but opposite side.
     """
-    parent = get_limb_parent(limb)
+    parent = get_parent_limb(limb)
     if parent.is_sided:
         try:
             return parent.get_mirror_limb()
@@ -192,7 +195,7 @@ def get_first_parent_limb_of_type(limb: MayaLimb, sought_type: str,
     if limb.build_type == sought_type:
         return limb
     if recursive:
-        parent = get_limb_parent(limb)
+        parent = get_parent_limb(limb)
         return get_first_parent_limb_of_type(parent, sought_type, recursive)
 
 
@@ -207,9 +210,9 @@ def recursively_get_root_limb(limb: MayaLimb) -> MayaRootLimb:
     """
     check_type(limb, MayaLimb, 'limb')
     if limb.is_root:
-        assert get_limb_parent(limb) is None
+        assert get_parent_limb(limb) is None
         return MayaRootLimb(limb.model)
-    parent = get_limb_parent(limb)
+    parent = get_parent_limb(limb)
     return recursively_get_root_limb(parent)
 
 
@@ -244,7 +247,7 @@ def get_foot_parent_limb(limb: MayaLimb, recursive=True) -> MayaLimb:
     if limb.is_foot:
         return limb
     if recursive:
-        parent = get_limb_parent(limb)
+        parent = get_parent_limb(limb)
         return get_foot_parent_limb(parent, recursive)
 
 
@@ -270,7 +273,7 @@ def get_parent_ik_handle_nulls(limb: MayaLimb,
         return ik_handle_nulls
     ik_handle_nulls.append(ik_handle_null)
 
-    parent = get_limb_parent(limb)
+    parent = get_parent_limb(limb)
     if parent and recursive:
         parent_ik_handle_nulls = get_parent_ik_handle_nulls(parent, recursive)
         ik_handle_nulls.extend(parent_ik_handle_nulls)
@@ -297,7 +300,7 @@ def get_parent_last_ik_anims(limb: MayaLimb, recursive=None) -> list:
         return ik_anims
     recursive_ik_anims = [limb.ik_anims[-1], ]
 
-    parent = get_limb_parent(limb)
+    parent = get_parent_limb(limb)
     if parent and recursive:
         parent_ik_anims = get_parent_last_ik_anims(parent, recursive)
         if parent_ik_anims:
@@ -324,7 +327,7 @@ def get_parent_last_ik_root_null(limb: MayaLimb,
     if not ik_root_null:
         return []
 
-    parent = get_limb_parent(limb)
+    parent = get_parent_limb(limb)
     ik_root_nulls = [ik_root_null, ]
     if parent:
         parent_ik_root_nulls = get_parent_last_ik_root_null(parent, recursive)
@@ -353,7 +356,7 @@ def get_ik_offset_null(limb: MayaLimb, recursive: bool=None) -> Transform:
     if ik_offset_null:
         return ik_offset_null
     if recursive:
-        parent = get_limb_parent(limb)
+        parent = get_parent_limb(limb)
         return get_ik_offset_null(parent, recursive)
 
 
@@ -378,7 +381,7 @@ def get_parent_last_ik_offset_null(limb: MayaLimb, recursive=None) -> list:
         return ik_offset_null
     ik_offset_nulls = [ik_offset_null, ]
 
-    parent = get_limb_parent(limb)
+    parent = get_parent_limb(limb)
     if parent and recursive:
         parent_ik_offset_nulls = get_parent_last_ik_offset_null(parent,
                                                                 recursive)
@@ -410,7 +413,7 @@ def get_label_connected_item(limb: MayaLimb, label_attribute: str,
     if element:
         return element
     if recursive:
-        parent = get_limb_parent(limb)
+        parent = get_parent_limb(limb)
         return get_label_connected_item(parent, label_attribute, recursive)
 
 def recursive_get_space_switch_leaders(

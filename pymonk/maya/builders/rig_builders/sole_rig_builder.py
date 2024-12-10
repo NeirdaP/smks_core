@@ -22,7 +22,7 @@ from smks_core.pymonk.maya.builders.rig_builders.ik_rig_builder import (
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import (
-    get_limb_parent, get_first_parent_limb_of_type, get_label_connected_item,
+    get_parent_limb, get_first_parent_limb_of_type, get_label_connected_item,
     get_foot_parent_limb, get_parent_ik_handle_nulls, get_parent_last_ik_anims,
     get_parent_last_ik_root_null, get_parent_last_ik_offset_null)
 
@@ -146,7 +146,7 @@ class SoleRigBuilder(IkRigBuilder):
         ik_handles = limb.ik_handles
         if not ik_handles:
             return []
-        parent = get_limb_parent(limb)
+        parent = get_parent_limb(limb)
         if parent and recursive:
             ik_handles.extend(cls.get_parent_ik_handles(parent, recursive))
         return ik_handles

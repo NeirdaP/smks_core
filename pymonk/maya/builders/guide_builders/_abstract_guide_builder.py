@@ -32,7 +32,7 @@ from smks_core.pymonk.exceptions import (
     BaseGuideError, MissingLimbModelAttributeError, MissingGuideParentError,
     SegmentsError, LimbModelMultiAttributeError)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import get_limb_parent
+from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import get_parent_limb
 from smks_core.python.lists import print_list
 
 from smks_core.python.math_tools import is_close, get_end_position
@@ -268,7 +268,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
             Best parent's guide tip_guide if exists, else, last_guide
         """
         LOGGER.info('Getting parent limbs guide...')
-        parent = get_limb_parent(self.limb)
+        parent = get_parent_limb(self.limb)
         if not parent:
             guides_grp = self.root.guides_grp
             LOGGER.info(f'Returning guides_grp: {guides_grp} because '

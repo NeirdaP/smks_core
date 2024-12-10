@@ -1,4 +1,5 @@
-from smks_core.pymonk.limbs.settings._abstract_limb_settings import _AbstractLimbSettings
+from smks_core.pymonk.limbs.settings._abstract_limb_settings import (
+    _AbstractLimbSettings)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
 
@@ -8,6 +9,9 @@ class LimbSettings(_AbstractLimbSettings):
     """
     def __init__(self):
         super().__init__()
+
+        self.offset = (0, 0, 0)
+
         self._conditional_guide_builders = [(True, 'GuideBuilder'), ]
         self._conditional_mod_builders = []
         self._conditional_rig_builders = [

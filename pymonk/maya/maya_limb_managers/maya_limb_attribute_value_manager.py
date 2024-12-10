@@ -1,24 +1,24 @@
-from typing import Optional, Any, List, Tuple, cast
+from typing import Any, Tuple
 
 import pymel.core as pm
 from maya import cmds
 
-from smks_core.logging import LOGGER
-from smks_core.maya.naming_conventions.enums import SupaSides
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
-from smks_core.maya.nodes.attributes.set.cmds import \
-    get_set_attribute_kwargs_from_value_type
+from smks_core.maya.nodes.attributes.set.cmds import (
+    get_set_attribute_kwargs_from_value_type)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import MissingLimbModelAttributeError
-from smks_core.pymonk.limbs.settings.limb_exceptions import ColorError
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import unlock_limb_model
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import \
-    MayaLimbModel
-from smks_core.python.math_tools import get_axis_from_vector
+from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
+    unlock_limb_model)
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
+    MayaLimbModel)
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
+    get_default_local_position)
+from smks_core.maya.nodes.attributes.get.cmds import get_node_attribute_value
 from smks_core.python.object_types import check_type
-from smks_core.pymonk.maya.maya_limb_managers.maya_limb_attribute_manager import (
-    MayaLimbAttributeManager)
+from smks_core.pymonk.maya.maya_limb_managers.maya_limb_attribute_manager\
+    import MayaLimbAttributeManager
 
 
 class MayaLimbAttributeValueManager(MayaLimbAttributeManager):
@@ -35,23 +35,6 @@ class MayaLimbAttributeValueManager(MayaLimbAttributeManager):
         self.limb.model.otherType.set(lock=False)
         self.limb.model.otherType.set(limb_type, lock=lock)
 
-    @staticmethod
-    def filter_fake_list_value(value) -> Tuple:
-        """
-        cmds.getAttr sometimes returns a list containing a single tuple.
-        Make sure that the value returned is the tuple and not a list with a
-        tuple in it.
-        Args:
-            value:
-
-        Returns:
-
-        """
-        if isinstance(value, list) and len(value) == 1:
-            if isinstance(value[0], tuple):
-                return value[0]
-        return value
-
     def get_value(self, attribute_model):
         """
 
@@ -63,9 +46,10 @@ class MayaLimbAttributeValueManager(MayaLimbAttributeManager):
         """
         check_type(self.limb.model, MayaLimbModel)
         try:
-            node_attribute_name = f'{self.limb.model}.{attribute_model}'
-            value = cmds.getAttr(node_attribute_name)
-            return self.filter_fake_list_value(value)
+            # node_attribute_name = f'{self.limb.model}.{attribute_model}'
+            # value = cmds.getAttr(node_attribute_name)
+            # return filter_fake_list_value(value)
+            return get_node_attribute_value(self.limb.model, attribute_model)
         except ValueError as e:
             raise MissingLimbModelAttributeError(str(e))
 
@@ -115,6 +99,7 @@ class MayaLimbAttributeValueManager(MayaLimbAttributeManager):
 
     def set_model_position(self, position: Tuple[float, float, float]=None):
         check_type(self.limb.model, MayaLimbModel)
-        default_position = self.limb.get_default_local_position()
+        default_position = get_default_local_position(
+                self.limb.model, self.limb.default_settings)
         local_position = position if position else default_position
         self.limb.model.t.set(*local_position)

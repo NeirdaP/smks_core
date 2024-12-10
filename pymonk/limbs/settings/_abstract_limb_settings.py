@@ -1,11 +1,10 @@
-from abc import abstractmethod
 from typing import Tuple
 
 from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION_NAME)
-from smks_core.pymonk.limbs.settings.limb_exceptions import (
-    ColorError, LimbTypeError)
+from smks_core.pymonk.limbs.settings.limb_exceptions import (ColorError,
+                                                             LimbTypeError)
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.python.object_types import check_type
