@@ -724,7 +724,7 @@ class AbstractBuilder(Builder):
         LOGGER.info(f'self.limb.limbs_grp: {self.root.limbs_grp}')
 
     @unlock_limb_model
-    def parent_model_to_limbs_grp(self):
+    def parent_root_model_to_limbs_grp(self):
         """
         Parent root models as a child of limb_grp
         """
@@ -920,8 +920,7 @@ class AbstractBuilder(Builder):
         root_model_parent = root_limb.model.getParent()
         assert root_model_parent == root_limb.limbs_grp, (
             f'{sign}Expected {self.limbs_grp} to be {self.root.model}\'s '
-            f'parent, got: {root_model_parent}.')  # LOGGER.info(
-        # f'self.root_model.parent: {root_model_parent}.')
+            f'parent, got: {root_model_parent}.')
 
     def _offset_item_along_axis(self, item, local_axis, offset_value,
                                 offset_blend_attr=None):

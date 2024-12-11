@@ -14,7 +14,7 @@ from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
-from smks_core.pymonk.exceptions import NoMirrorLimbError, LimbTypeError
+from smks_core.pymonk.exceptions import LimbTypeError, NoMirrorLimbModelError
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_model)
@@ -198,7 +198,7 @@ class Asset(AssetManagers):
                 if mirror_side:
                     try:
                         mirror_child = child.get_mirror_limb()
-                    except NoMirrorLimbError:
+                    except NoMirrorLimbModelError:
                         mirror_child = self.add_mirror_limb(
                             original_limb=child, mirror_side=mirror_side,
                             original_parent=limb, mirror_vector=mirror_vector)

@@ -8,8 +8,9 @@ from smks_core.maya.nodes.attributes.connect import connect_attributes
 from smks_core.maya.nodes.attributes.connections import (get_input_connections,
                                                          get_output_connections)
 from smks_core.maya.nodes.attributes.duplicate import duplicate_attribute
+from smks_core.maya.nodes.attributes.get.pymel import (
+    get_pymel_attribute_instance)
 
-from smks_core.maya.pymel.virtual_instances.get import get_pymel_attribute
 
 from smks_core.maya.rigging.create.rig_elements import create_add_double_linear
 from smks_core.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES
@@ -69,7 +70,8 @@ def add_proxy_attribute(original_item: List[Union[Transform,Joint]],
     ind = Indent(indent)
     LOGGER.debug(f'{ind.nt(1)}- {attribute_name}')
 
-    original_attribute = get_pymel_attribute(original_item, attribute_name)
+    original_attribute = get_pymel_attribute_instance(original_item,
+                                                      attribute_name)
 
     if original_attribute.type() in REPORT_ATTRIBUTE_IGNORE_TYPES:
         LOGGER.warning(f'source_attr {original_attribute} will be ignored '

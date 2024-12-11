@@ -1,0 +1,37 @@
+from typing import cast, List
+
+from smks_core.logging import LOGGER
+from smks_core.maya.pymel.virtual_instances.get import (
+    get_virtual_instance, get_virtual_instance_from_name,
+    list_virtual_instances)
+from smks_core.maya.references.api import is_referenced
+from smks_core.pymonk.maya.constants import ID_ATTR, ID_ATTR_TYPE
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
+    MayaLimbModel)
+from smks_core.python.object_types import check_type
+
+
+def get_maya_limb_model(name: str) -> MayaLimbModel:
+    return cast(MayaLimbModel, get_virtual_instance(name, MayaLimbModel))
+
+
+def get_new_or_existing_limb_model(limb_model_name) -> MayaLimbModel:
+    check_type(limb_model_name, str, 'limb_model_name')
+    return get_virtual_instance_from_name(limb_model_name, MayaLimbModel)
+
+
+def get_limb_models(ignore_referenced: bool=None) -> List[MayaLimbModel]:
+    """
+
+    Args:
+        ignore_referenced: Set to True to ignore referenced limb models.
+
+    Returns:
+        List of limb models
+    """
+    limb_models = list_virtual_instances(MayaLimbModel, ID_ATTR, ID_ATTR_TYPE)
+    LOGGER.info(f'limb_models: {limb_models}')
+    if ignore_referenced:
+        # return [_ for _ in limb_models if not cls.is_referenced(_)]
+        return [_ for _ in limb_models if not is_referenced(f'{_}')]
+    return limb_models

@@ -1,7 +1,6 @@
 from typing import List
 
 from smks_core.logging import LOGGER
-from smks_core.pymonk.exceptions import NoMirrorLimbError
 from smks_core.pymonk.limbs.limb import Limb
 from smks_core.pymonk.limbs.settings.tools import (is_custom_build_type,
                                                    get_limb_settings_names)

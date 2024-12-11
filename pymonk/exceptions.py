@@ -22,11 +22,17 @@ class RootTypeError(PymonkException): pass
 class ParentingError(PymonkException): pass
 
 
-class MultipleChildrenLimbsError(PymonkException):
-    pass
+class MultipleChildrenLimbsError(PymonkException): pass
 
 
 class NoMirrorLimbError(PymonkException): pass
+
+
+class NoMirrorLimbModelError(PymonkException): pass
+
+
+class MirrorLimbModelAmountError(PymonkException): pass
+
 
 class NotDeletedError(PymonkException): pass
 

@@ -10,7 +10,7 @@ from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_updater import (
     MayaLimbModelUpdater)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import get_limb_models
+from smks_core.pymonk.maya.maya_limb_models.get import get_limb_models
 from smks_core.pymonk.asset import Asset
 from smks_core.pymonk.maya.maya_assets.maya_asset_tools import get_maya_asset_from_root_limb_model
 from smks_core.pymonk.controllers.pymonk_pipe_controller import (

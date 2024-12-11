@@ -9,18 +9,11 @@ from smks_core.maya.nodes.attributes.connections import (
 from smks_core.maya.nodes.attributes.tools import (
     disconnect_potentially_locked_attrs, check_attribute)
 from smks_core.maya.nodes.tools import add_model_attribute
-from smks_core.maya.pymel.virtual_instances.get import (
-    get_virtual_instance_from_name)
+
 from smks_core.maya.references.api import (is_referenced,
                                            unparent_referenced_relatives)
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
-    MayaLimbModel)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
     is_limb_model, get_non_limb_model_elements)
-
-
-def get_maya_limb_model_from_name(name):
-    return get_virtual_instance_from_name(name, MayaLimbModel)
 
 
 def disconnect_connected_elements(attribute: str) -> List[str]:

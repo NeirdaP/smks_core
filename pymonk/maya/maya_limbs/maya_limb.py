@@ -4,20 +4,19 @@ import pymel.core as pm
 from pymel.core import PyNode, Attribute
 
 from smks_core.logging import LOGGER
-from smks_core.maya.naming_conventions.sides import get_mirror_side_name
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.tools import add_model_attribute
 from smks_core.pymonk.exceptions import (MultipleChildrenLimbsError,
                                          FollowerCycleError, FollowerError,
-                                         PymonkException, NoMirrorLimbError)
+                                         PymonkException)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_model)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
-    get_limb_model_children, filter_limb_models, get_limb_models,
-    get_maya_limb_model)
+    get_limb_model_children, get_mirror_limb_model)
+from smks_core.pymonk.maya.maya_limb_models.get import get_maya_limb_model
 from smks_core.pymonk.maya.maya_limbs.maya_limb_sub_parts import (
     MayaLimbSubParts)
 
@@ -216,26 +215,10 @@ class MayaLimb(MayaLimbSubParts):
             IndexError: if more than 1 mirror LimbModel has been found.
         """
         LOGGER.info(f'Getting mirror_limb from: {self}...')
-
-        mirror_limb_models = filter_limb_models(
-                limb_models=get_limb_models(),
-                limb_label=self.limb_label,
-                build_type=self.build_type,
-                side=get_mirror_side_name(self.side),
-                increment=None if ignore_increment else self.increment,
-                namespace=self.namespace)
-        LOGGER.info(f'mirror_limb_models: {mirror_limb_models}')
-
-        mirror_limbs = list(map(MayaLimb, mirror_limb_models))
-        LOGGER.info(f'mirror_limbs: {mirror_limbs}')
-        if not mirror_limbs:
-            raise NoMirrorLimbError(f'Could not find any mirror limb from '
-                                    f'{self}.')
-        if len(mirror_limbs) > 1:
-            raise IndexError(f'Expected only 1 mirror limb, got '
-                             f'{len(mirror_limbs)}.')
-        mirror_child = mirror_limbs[0]
-        return mirror_child
+        mirror_limb_model = get_mirror_limb_model(
+                self.limb_label, self.build_type, self.side, ignore_increment,
+                self.increment, self.namespace)
+        return MayaLimb(mirror_limb_model)
 
     def get_user_settings_attributes_dict(
             self, attributes=LimbAttribute.USER_SETTINGS):

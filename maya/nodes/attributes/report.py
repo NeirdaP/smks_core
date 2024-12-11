@@ -1,9 +1,8 @@
 from smks_core.logging import LOGGER, Indent
 
-from smks_core.maya.pymel.virtual_instances.get import get_pymel_attribute
 from .duplicate import duplicate_attribute
 from .connect import connect_attributes
-
+from .get.pymel import get_pymel_attribute_instance
 
 REPORT_ATTRIBUTE_IGNORE_TYPES = ('TdataCompound',)
 
@@ -37,8 +36,8 @@ def report_attribute(new_leader_item, original_attribute_holder_item,
     ind = Indent(indent)
     LOGGER.debug(f'{ind.nt(1)}- {attribute_name}')
 
-    original_attribute = get_pymel_attribute(original_attribute_holder_item,
-                                             attribute_name)
+    original_attribute = get_pymel_attribute_instance(
+            original_attribute_holder_item, attribute_name)
 
     if original_attribute.type() in REPORT_ATTRIBUTE_IGNORE_TYPES:
         LOGGER.warning(f'source_attr {original_attribute} will be ignored '

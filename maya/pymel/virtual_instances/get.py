@@ -3,7 +3,7 @@ from typing import Type, Union
 from maya import cmds
 from pymel import core as pm
 from pymel.core import PyNode
-from pymel.core.general import MayaNodeError
+from pymel.core.general import MayaNodeError, Attribute
 
 from smks_core.logging import LOGGER
 from smks_core.maya.pymel.constants import STR_TO_PYMEL_TYPE_DICT
@@ -19,7 +19,7 @@ def get_pm_types(types_constant):
 def get_virtual_instance_from_name(
         name: str,
         class_type: Union[Type[CustomPymelTransform],
-        Type[CustomPymelJoint]]) -> PyNode:
+        Type[CustomPymelJoint]]) -> CustomPymelTransform:
     """
     Return a Pymel instance of given class_type
     Important: Only registered virtualClasses can be managed,
@@ -84,13 +84,11 @@ def get_virtual_instance(
     Returns:
         Pymel Instance of given class_type
     """
-    pymel_transform = class_type(instance_name)
-    LOGGER.debug(f'pymel_transform: {pymel_transform}')
-    return pymel_transform
+    return class_type(instance_name)
 
 
 def get_existing_virtual_instance(name: str, class_type: Type, id_attr: str,
-                                  id_attr_type: str):
+                                  id_attr_type: str) -> PyNode:
     """
     Args:
         name:
@@ -115,12 +113,13 @@ def get_existing_virtual_instance(name: str, class_type: Type, id_attr: str,
     return listed_instances[0]
 
 
-def get_namespace(py_node):
+def get_namespace(py_node: PyNode) -> str:
     """
-    Return item's namespace using builtin pymel method namespace()
+    Args:
+        py_node: PyNode instance.
 
-    :return: namespace or '' if none
-    :rtype: unicode
+    Returns:
+        item's namespace using builtin pymel method namespace() or '' if none
     """
     return py_node.namespace()
 
@@ -137,19 +136,6 @@ def get_pymel_item(item) -> PyNode:
     if item is None:
         raise NameError('Expected a string or a Pymel item, got \'None\'')
     return pm.PyNode(item)
-
-
-def get_pymel_attribute(item, attribute_name):
-    """
-    Return Pymel Attribute instance
-    :param item: item name
-    :type item: str
-    :param attribute_name: attribute name
-    :type attribute_name: str
-    :return: Pymel Attribute instance
-    :rtype: pm.Attribute
-    """
-    return pm.PyNode(f'{item}.{attribute_name}')
 
 
 def check_pymel_types():
@@ -174,12 +160,14 @@ def check_pymel_types():
             pm.PyNode(pm.ls(type=eachType)[0])
 
 
-def cast_node(name):
+def cast_node(name: str) -> PyNode:
     """
     Get a PyNode instance from given item name. return type depends on the
     original maya type of item
+    Args:
+        name:
 
-    :return: A PyNode instance of given item
-    :rtype: pm.PyNode
+    Returns:
+        A PyNode instance of given item
     """
     return pm.PyNode(name)

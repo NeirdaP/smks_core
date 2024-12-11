@@ -8,8 +8,8 @@ from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
-    is_limb_model, get_limb_model_children, get_maya_limb_model,
-    get_parent_limb_model)
+    is_limb_model, get_limb_model_children, get_parent_limb_model)
+from smks_core.pymonk.maya.maya_limb_models.get import get_maya_limb_model
 
 from smks_core.python.object_types import check_type
 

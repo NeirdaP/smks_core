@@ -13,10 +13,9 @@ from smks_core.pymonk.limbs.settings.tools import get_default_limb_settings
 from smks_core.pymonk.limbs.tools import filter_limbs
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_manager import (
-    MayaLimbModelManager)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
-    get_limb_models, parent_limb_models, get_parent_limb_model)
+    parent_limb_models, get_parent_limb_model, get_existing_limb_model)
+from smks_core.pymonk.maya.maya_limb_models.get import get_limb_models
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.pymonk.maya.maya_limbs.maya_limb_type_registry import (
     get_limb_type_from_build_type, get_limb_type_from_limb_model)
@@ -39,8 +38,6 @@ def get_maya_limb(
         naming_convention_name: str=None) -> MayaLimb:
     LOGGER.info(f'asset_name: {asset_name}')
 
-    manager = MayaLimbModelManager()
-
     LOGGER.info(f'build_type: {build_type}')
     if build_type:
         build_type = str(build_type.value)
@@ -54,7 +51,7 @@ def get_maya_limb(
     if asset_name:
         limb_settings.asset_name = asset_name
 
-    limb_model = manager.get_limb_model(
+    limb_model = get_existing_limb_model(
             limb_model=limb_model, build_type=build_type,
             limb_settings=limb_settings,
             naming_convention_name=naming_convention_name)
@@ -80,6 +77,7 @@ def get_maya_limb(
         limb.attribute.set_model_position(position=position)
 
     return limb
+
 
 def get_all_limbs(ignore_referenced: bool=None) -> List[MayaLimb]:
     maya_limb_models = get_limb_models(ignore_referenced=ignore_referenced)
@@ -429,9 +427,6 @@ def recursive_get_space_switch_leaders(
     Returns:
         List of leaders
     """
-    # assert isinstance(limb, MayaLimbModelManager), (
-    #     f'Expected a limb of type MayaLimbModelManager, got: {limb} of '
-    #     f'type {type(limb)}).')
     if limb.is_root:
         leaders_list = limb.fk_anims
         leaders_list.reverse()
