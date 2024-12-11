@@ -77,11 +77,9 @@ def reset_item_attrs(item, attr_exceptions=(), type_exceptions=('string',)):
     kwargs['user_defined'] = True
     user_attrs = get_item_attrs(item, **kwargs)
 
-    try:
-        reset_attr_data = get_stored_reset_attr_data(item)
-    except MissingResetAttributeError as e:
+    reset_attr_data = get_stored_reset_attr_data(item)
+    if reset_attr_data is None:
         reset_attr_data = {}
-        LOGGER.warning(e)
 
     # Adding exceptions for visibility
     for _ in ('v', 'visibility'):

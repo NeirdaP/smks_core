@@ -1,10 +1,13 @@
-class NoResultSetError(Exception):
+from smks_core.exceptions import SupaException
+
+
+class NoResultSetError(SupaException):
     pass
 
 
-class EmptyResultSetError(Exception):
+class EmptyResultSetError(SupaException):
     pass
 
 
-class SceneTypeError(Exception):
+class SceneTypeError(SupaException):
     pass
