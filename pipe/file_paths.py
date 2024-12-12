@@ -385,9 +385,7 @@ def get_incremented_file_path(directory_path: str, ext: str,
     file_names = get_file_names_from_file_paths(file_paths)
     sorted_file_names = get_sorted_file_names(file_names)
     sorted_digit_versions = get_sorted_digit_versions(sorted_file_names)
-    # new_version = get_three_digits_number(sorted_digit_versions[-1] + 1)
 
-    # increment_file_name()
     if not sorted_digit_versions:
         last_version = 0
     else:

@@ -1,24 +1,19 @@
 """Reset Attributes."""
 import ast
 import traceback
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 
 import pymel.core as pm
 from maya import cmds
 from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER
-from smks_core.exceptions import MissingResetAttributeError
 from smks_core.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 
-from smks_core.maya.nodes.attributes.add import add_attr
+from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.naming_conventions.naming_convention import (
     NamingConvention)
-from smks_core.maya.nodes.attributes.enums import MayaAttributeType
-from smks_core.maya.nodes.attributes.old_get import get_item_attrs
-from smks_core.maya.nodes.attributes.lock import (ensure_attribute_is_unlocked,
-                                                  restore_attribute_lock_state)
 
 from smks_core.maya.rigging.constants import PM_NON_RESETABLE_ATTRIBUTE_TYPES
 from smks_core.maya.rigging.naming import get_reset_attr_name
@@ -123,7 +118,7 @@ def store_default_values(anim_controllers=[]):
 
 def get_stored_reset_attr_data(
         item: str,
-        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION) -> Dict[str, Any]:
+        naming_convention: NamingConvention=None) -> Optional[Dict[str, Any]]:
     """
     Retrieves the stored reset attribute data for a given item, formatted
     according to the naming convention.
@@ -143,11 +138,13 @@ def get_stored_reset_attr_data(
         MissingResetAttributeError: If the specified item does not have the
         required reset attribute.
     """
+    if naming_convention is None:
+        naming_convention = DEFAULT_NAMING_CONVENTION
     reset_attr_name = get_reset_attr_name(naming_convention)
     full_name_attr = f'{item}.{reset_attr_name}'
     if not pm.objExists(full_name_attr):
-        raise MissingResetAttributeError(f'Item \'{item}\' has no '
-                                         f'\'{reset_attr_name}\' attribute.')
+        return None
+
     reset_data_attr = pm.PyNode(full_name_attr)
     print(f'reset_data_attr: {reset_data_attr}')
     value = reset_data_attr.get()
@@ -273,7 +270,8 @@ def store_reset_data(item: str, data: dict,
 
     filtered_data = {}
     for attribute_name, value in data.items():
-        if attribute_name in user_defined_attributes:
+        if (user_defined_attributes
+                and attribute_name in user_defined_attributes):
             full_attr = f'{item}.{attribute_name}'
             print(f'Storing value {value} directly into user defined '
                   f'attribute {full_attr}\'s dv.')
@@ -290,9 +288,8 @@ def store_reset_data(item: str, data: dict,
         # get data attr as a Pymel Attribute
         attr = get_reset_data_attribute(item,
                                         naming_convention=naming_convention)
-        stored_data = get_stored_reset_attr_data(item,
-                naming_convention=naming_convention)
-        print(f'stored_data: {stored_data}')
+        stored_data = get_stored_reset_attr_data(
+                item, naming_convention=naming_convention)
         attr_name = f'{attr}'  # turn it into a str to use it with cmds
 
         lock_state = ensure_attribute_is_unlocked(attr_name)  # unlock data attr
@@ -305,9 +302,6 @@ def store_reset_data(item: str, data: dict,
 
         serialized_data = serialize_dict(new_data)  # turn dict it into str
 
-        print(f'storing serialized data: {serialized_data}')
-
-        print(f'cmds.setAttr(\'{attr}\', {serialized_data}, type="string")')
         pymel_attr = pm.PyNode(attr)
         pymel_attr.set(serialized_data)
         # cmds.setAttr(attr, filtered_data, type="string")  # set data attr

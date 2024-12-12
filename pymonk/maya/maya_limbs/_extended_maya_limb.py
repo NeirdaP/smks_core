@@ -65,6 +65,13 @@ class ExtendedMayaLimb(BaseLimbExtension):
             raise MissingBuildTypeAttributeError(f'{e}')
 
 
+        Returns:
+            True if limb follows self, or False.
+        """
+        result = f'{limb.model}' in self.follower_names
+        return result
+
+
     @property
     def recursive_child_anims(self):
         recursive_anims = self.anims
@@ -72,7 +79,6 @@ class ExtendedMayaLimb(BaseLimbExtension):
         if not children:
             return recursive_anims
         else:
-            LOGGER.info(f'{self} has {len(children)} children.')
             for child in children:
                 LOGGER.info(f'    - {child}')
                 recursive_anims += child.recursive_child_anims
