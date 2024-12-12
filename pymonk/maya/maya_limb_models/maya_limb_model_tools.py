@@ -20,7 +20,8 @@ from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import (ExistingRootError, LimbTypeError,
                                          NoMirrorLimbModelError,
                                          MirrorLimbModelAmountError,
-                                         GlobalIndexError)
+                                         GlobalIndexError,
+                                         MayaLimbModelParentError)
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
 from smks_core.pymonk.limbs.settings.tools import get_default_limb_settings
 from smks_core.pymonk.limbs.tools import get_build_type_from_limb_label
@@ -506,7 +507,18 @@ def parent_limb_models(limb_model: MayaLimbModel, parent_model: MayaLimbModel):
     parent_model = f'{parent_model}'
     LOGGER.info(f'Parenting: {limb_model} to {parent_model}...')
 
-    cmds.listRelatives(limb_model, p=True)
+    parents = cmds.listRelatives(limb_model, p=True)
+    if not parents:
+        return
+
+    initial_parent_model = parents[0]
+    LOGGER.info(f'initial_parent_model: {initial_parent_model}')
+    if initial_parent_model == parent_model:
+        LOGGER.info(f'initial_parent_model: {initial_parent_model} == '
+                    f'parent_model: {parent_model}')
+        raise MayaLimbModelParentError(f'limb_model: {limb_model} is already '
+                                       f'parented to parent_model: '
+                                       f'{parent_model}')
 
     cmds.lockNode(limb_model, lock=False)
     cmds.lockNode(parent_model, lock=False)

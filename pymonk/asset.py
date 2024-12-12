@@ -287,6 +287,7 @@ class Asset(AssetManagers):
 
     def delete_all_limbs(self, memory_locs=True, protected_groups=False):
         self.root.progress.add_handlers(self.root.progress.handlers)
+
         self.root.rig.delete(recursive=True)
         self.root.mod.delete(recursive=True)
         self.root.guide.delete(memory_locs=memory_locs, recursive=True)

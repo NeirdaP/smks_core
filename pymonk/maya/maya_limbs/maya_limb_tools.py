@@ -6,7 +6,8 @@ from smks_core.logging import LOGGER
 from smks_core.maya.nodes.dag.hierarchy import get_hierarchy_depth
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import (RootTypeError, NoMirrorLimbError,
-                                         NoFootError, BuilderError)
+                                         NoFootError, BuilderError,
+                                         MayaLimbModelParentError)
 from smks_core.pymonk.limbs.enums import BuildType
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
 from smks_core.pymonk.limbs.settings.tools import get_default_limb_settings
@@ -72,7 +73,10 @@ def get_maya_limb(
     check_type(limb.model, MayaLimbModel)
 
     if parent:
-        parent_limb(limb, parent)
+        try:
+            parent_limb(limb, parent)
+        except MayaLimbModelParentError as e:
+            LOGGER.warning(f'{e}')
         check_type(limb.model, MayaLimbModel)
         limb.attribute.set_model_position(position=position)
 

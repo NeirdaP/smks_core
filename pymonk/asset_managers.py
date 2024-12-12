@@ -91,3 +91,9 @@ class AssetManagers(object):
         builder_manager_type = PartBuilder.RIG.value
         builder_manager = builder_manager_type(limb)
         builder_manager.actorize_msh_grp()
+
+    def unbuild_limb(self, limb: MayaLimb, part_builder: PartBuilder,
+                     recursive: bool=None):
+        builder_manager_type = part_builder.value
+        builder_manager = builder_manager_type(limb)
+        builder_manager.delete()

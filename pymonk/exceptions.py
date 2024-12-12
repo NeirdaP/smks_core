@@ -67,6 +67,9 @@ class MirrorLimbModelError(PymonkException): pass
 class PymonkSetException(PymonkException): pass
 
 
+class MayaLimbModelParentError(PymonkException): pass
+
+
 class NoLimbAnimSetError(PymonkSetException): pass
 
 
