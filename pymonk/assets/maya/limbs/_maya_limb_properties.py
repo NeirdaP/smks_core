@@ -36,6 +36,7 @@ MAYA_LIMB = TypeVar('MAYA_LIMB', bound='_MayaLimbProperties')
 
 class _MayaLimbProperties(_MayaLimbConnectionManager):
     """
+    OBSOLETE?
     Class that controls a Maya PymelLimb (considered a models)
     """
 

@@ -11,9 +11,13 @@ from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 
-from smks_core.maya.attributes.add import add_attr
 from smks_core.maya.naming_conventions.naming_convention import (
     NamingConvention)
+from smks_core.maya.nodes.attributes.add import add_attr
+from smks_core.maya.nodes.attributes.enums import MayaAttributeType
+from smks_core.maya.nodes.attributes.lock import (ensure_attribute_is_unlocked,
+                                                  restore_attribute_lock_state)
+from smks_core.maya.nodes.attributes.old_get import get_item_attrs
 
 from smks_core.maya.rigging.constants import PM_NON_RESETABLE_ATTRIBUTE_TYPES
 from smks_core.maya.rigging.naming import get_reset_attr_name

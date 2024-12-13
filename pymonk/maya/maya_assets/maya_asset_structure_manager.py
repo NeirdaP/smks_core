@@ -7,11 +7,11 @@ from smks_core.pymonk.exceptions import ExistingAssetStructureError
 from smks_core.pymonk.limbs.limb import Limb
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
 from smks_core.pymonk.limbs.settings.tools import get_default_limb_settings
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
+    get_next_global_index)
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import get_maya_limb
-from smks_core.pymonk.maya.maya_limbs.maya_limb_type_registry import \
-    get_limb_type_from_limb_model
-from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
+from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import (
+    get_maya_limb, create_maya_limb_from_limb_settings)
 from smks_core.python.object_types import check_type
 
 
@@ -25,43 +25,6 @@ class MayaAssetStructureManager(object):
     @property
     def root(self):
         return self._root
-
-    @classmethod
-    def _recursive_get_highest_index(cls, limb: Limb, indent=0) -> int:
-        """
-        Return the highest index among limbs and its children's global index
-        value.
-        Args:
-            limb: pymel limbs
-            indent: logging indentation value
-
-        Returns:
-            the highest global_index found in limbs and all of its children.
-        """
-        global_index = limb.global_index
-        indexes = [global_index, ]
-        for child in limb.children:
-            indexes.append(cls._recursive_get_highest_index(child,
-                                                            indent=indent + 1))
-        return max(indexes)
-
-    def _get_max_global_index(self):
-        max_global_index = self._recursive_get_highest_index(self.root)
-        return max_global_index
-
-    def get_next_global_index(self):
-        root = self.root
-        if root:
-            children = root.model.get_children(ad=True)
-            min_global_index = len(children)
-            max_global_index = self._get_max_global_index()
-            if max_global_index < min_global_index:
-                raise IndexError(f'Expected a minimum global index of '
-                                 f'{min_global_index}, got {max_global_index}')
-            next_global_index = max_global_index + 1
-            return next_global_index
-        else:
-            return 0
 
     def add_child_limb(self,
                        parent: MayaLimb,
@@ -79,7 +42,9 @@ class MayaAssetStructureManager(object):
             Newly created MayaLimb instance.
         """
         print(limb_settings.global_index)
-        limb_settings.global_index = self.get_next_global_index()
+        root_model = f'{self.root.model}'
+        naming_convention_name = self.root.naming_convention_name
+        limb_settings.global_index = get_next_global_index(root_model)
         # new_limb = self._LIMB_TYPE(limb_settings=limb_settings,
         #                            parent=parent_limb, position=position)
 
@@ -93,6 +58,9 @@ class MayaAssetStructureManager(object):
                              parent=parent,
                              position=position,
                              naming_convention_name=None)
+        limb = create_maya_limb_from_limb_settings(
+                limb_settings, parent, position,
+                naming_convention_name=naming_convention_name)
         limb.progress.run_progress_handlers()
         return limb
 

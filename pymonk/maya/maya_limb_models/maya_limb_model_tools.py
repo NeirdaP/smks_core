@@ -331,22 +331,6 @@ def get_limb_model_from_limb_settings(
     return model
 
 
-def get_existing_limb_model(limb_model: MayaLimbModel=None,
-                            build_type: str=None,
-                            limb_settings: LimbSettings=None,
-                            naming_convention_name: str=None) -> MayaLimbModel:
-    if limb_model:
-        if isinstance(limb_model, str):
-            limb_model = get_new_or_existing_limb_model(limb_model)
-    else:
-        limb_model = get_limb_model_from_limb_settings(
-                limb_settings=limb_settings,
-                build_type=build_type,
-                naming_convention_name=naming_convention_name)
-    check_type(limb_model, MayaLimbModel, 'model')
-    return limb_model
-
-
 def matches_namespace(limb_model: MayaLimbModel,
                       sought_namespace: str) -> bool:
     if sought_namespace is None:
@@ -497,6 +481,39 @@ def sort_limb_models(limb_models: List[MayaLimbModel]) -> List[MayaLimbModel]:
     return [transform for transform, depth, index in sorted_transforms]
 
 
+def get_max_global_index(limb_model: str) -> int:
+    """
+    Return the highest index among limbs and its children's global index
+    value.
+    Args:
+        limb_model: Maya limb Model
+
+    Returns:
+        the highest global_index found in limbs and all of its children.
+    """
+    global_index = cmds.getAttr(f'{limb_model}.{LimbAttribute.GLOBAL_INDEX}')
+    indexes = [global_index, ]
+    for child in get_limb_model_children(limb_model):
+        indexes.append(get_max_global_index(child))
+    return max(indexes)
+
+
+def get_min_global_index(root_model: str) -> int:
+    children = get_limb_model_children(root_model, ad=True)
+    return len(children)
+
+
+def get_next_global_index(root_model: str=None):
+    if root_model is None:
+        return 0
+    min_global_index = get_min_global_index(root_model)
+    max_global_index = get_max_global_index(root_model)
+    if max_global_index < min_global_index:
+        raise IndexError(f'Expected a minimum global index of '
+                         f'{min_global_index}, got {max_global_index}')
+    return max_global_index + 1
+
+
 def get_root_limb_models(ignore_referenced: bool=True) -> List[MayaLimbModel]:
     return get_limb_models_of_build_type( PymonkEnum.ROOT, side=None,
                                           ignore_referenced=ignore_referenced)
@@ -583,16 +600,19 @@ def is_limb_model(node_name: str):
         return False
 
 
-def get_limb_model_children(limb_model_name: str) -> List[str]:
+def get_limb_model_children(limb_model_name: str, ad: bool=None) -> List[str]:
     """
     Args:
         limb_model_name: Name of the limb_model to get children from.
+        ad: Set to True to get all descendants.
 
     Returns:
         List of children limb_model names.
     """
+    if ad is None:
+        ad = False
     relatives = cmds.listRelatives(limb_model_name, type=ID_TYPE,
-                               children=True) or []
+                                   children=True, ad=ad) or []
     return relatives
 
 

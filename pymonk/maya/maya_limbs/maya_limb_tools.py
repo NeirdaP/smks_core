@@ -15,8 +15,10 @@ from smks_core.pymonk.limbs.tools import filter_limbs
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
-    parent_limb_models, get_parent_limb_model, get_existing_limb_model)
-from smks_core.pymonk.maya.maya_limb_models.get import get_limb_models
+    parent_limb_models, get_parent_limb_model,
+    get_limb_model_from_limb_settings, get_build_type_from_limb_model)
+from smks_core.pymonk.maya.maya_limb_models.get import (
+    get_limb_models, get_new_or_existing_limb_model)
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.pymonk.maya.maya_limbs.maya_limb_type_registry import (
     get_limb_type_from_build_type, get_limb_type_from_limb_model)
@@ -26,6 +28,42 @@ from smks_core.python.object_types import check_type
 
 def parent_limb(limb: MayaLimb, parent: MayaLimb):
     parent_limb_models(limb.model, parent.model)
+
+
+def create_maya_limb(build_type: BuildType=None,
+                     limb_label: str=None,
+                     asset_name=None,
+                     parent=None, position=None,
+                     naming_convention_name: str=None) -> MayaLimb:
+    LOGGER.info(f'asset_name: {asset_name}')
+
+    LOGGER.info(f'build_type: {build_type}')
+    if build_type:
+        build_type = str(build_type.value)
+        LOGGER.info(f'build_type: {build_type}')
+        if limb_label is None:
+            limb_settings = get_default_limb_settings(build_type)
+
+            create_maya_limb_from_limb_settings(
+                    limb_settings, parent=parent, position=position,
+                    naming_convention_name=naming_convention_name)
+
+
+def create_maya_limb_from_limb_settings(limb_settings: LimbSettings,
+                                        parent=None, position=None,
+                                        naming_convention_name: str=None):
+
+    build_type = limb_settings.get_build_type()
+    limb_model = get_limb_model_from_limb_settings(limb_settings=limb_settings,
+            build_type=build_type,
+            naming_convention_name=naming_convention_name)
+    limb_type = get_limb_type_from_build_type(build_type)
+    if limb_type is None:
+        limb_type = MayaLimb
+
+    LOGGER.info(f'limb_type: {limb_type}')
+    limb = limb_type(limb_model)
+    limb.initialize(limb_settings)  # initialize limb from limb_settings
 
 
 def get_maya_limb(
@@ -52,10 +90,19 @@ def get_maya_limb(
     if asset_name:
         limb_settings.asset_name = asset_name
 
-    limb_model = get_existing_limb_model(
-            limb_model=limb_model, build_type=build_type,
-            limb_settings=limb_settings,
-            naming_convention_name=naming_convention_name)
+    # limb_model = get_existing_limb_model(
+    #         limb_model=limb_model, build_type=build_type,
+    #         limb_settings=limb_settings,
+    #         naming_convention_name=naming_convention_name)
+    if limb_model:
+        if isinstance(limb_model, str):
+            limb_model = get_new_or_existing_limb_model(limb_model)
+    else:
+        limb_model = get_limb_model_from_limb_settings(
+                limb_settings=limb_settings,
+                build_type=build_type,
+                naming_convention_name=naming_convention_name)
+
     check_type(limb_model, MayaLimbModel)
 
     LOGGER.info(f'build_type: {build_type}')
@@ -80,6 +127,16 @@ def get_maya_limb(
         check_type(limb.model, MayaLimbModel)
         limb.attribute.set_model_position(position=position)
 
+    return limb
+
+def get_maya_limb_from_model(limb_model: MayaLimbModel) -> MayaLimb:
+    build_type = get_build_type_from_limb_model(limb_model)
+    limb_type = get_limb_type_from_build_type(build_type)
+    if limb_type is None:
+        limb_type = MayaLimb
+
+    LOGGER.info(f'limb_type: {limb_type}')
+    limb = limb_type(limb_model)
     return limb
 
 

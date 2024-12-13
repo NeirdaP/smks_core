@@ -1,4 +1,4 @@
-from typing import List, Optional, Tuple
+from typing import List, Optional, Tuple, Dict
 
 import pymel.core as pm
 from pymel.core import PyNode, Attribute
@@ -220,8 +220,7 @@ class MayaLimb(MayaLimbSubParts):
                 self.increment, self.namespace)
         return MayaLimb(mirror_limb_model)
 
-    def get_user_settings_attributes_dict(
-            self, attributes=LimbAttribute.USER_SETTINGS):
+    def get_user_settings_attributes_dict(self, attributes=None) -> Dict:
         """
         Get a dict with the names of every settable attribute of a
         PymelLimb as keys, and either their current corresponding value if not
@@ -229,6 +228,9 @@ class MayaLimb(MayaLimbSubParts):
         :return: dict of every settable attribute of self.pymel_limb
         :rtype: dict
         """
+        if attributes is None:
+            attributes = LimbAttribute.USER_SETTINGS
+
         user_setting_dict = {}
         for attribute_model in attributes:
             LOGGER.info(f'getting value from attribute: {attribute_model}')
