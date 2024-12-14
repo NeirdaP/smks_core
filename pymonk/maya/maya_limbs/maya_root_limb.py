@@ -197,7 +197,4 @@ class MayaRootLimb(MayaLimb):
         """
         self._shared_delete(recursive)
 
-        if protected_groups:
-            self.rig.delete_protected_groups()
-
         self.progress.run_progress_handlers()

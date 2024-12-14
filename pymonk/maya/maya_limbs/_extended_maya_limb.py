@@ -3,14 +3,14 @@ from typing import TypeVar
 from smks_core.logging import LOGGER
 from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
 
-from smks_core.pymonk.maya.limb_attributes import (
-    LimbAttribute as Ar)
 from smks_core.pymonk.limbs.settings.limb_exceptions import (
     LimbModelError)
 from smks_core.pymonk.limbs.settings.tools import get_default_limb_settings
 
-from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
-                                         MissingBuildTypeAttributeError)
+from smks_core.pymonk.exceptions import (MissingBuildTypeAttributeError,
+                                         MissingLimbModelAttributeError)
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
+
 
 # Define a type variable that is bound to MayaLimbProperties or any subclass
 MAYA_LIMB = TypeVar('MAYA_LIMB', bound='ExtendedMayaLimb')
@@ -48,6 +48,10 @@ class ExtendedMayaLimb(BaseLimbExtension):
         return f'{self.__class__.__name__}({self.model})'
 
     def _init_from_model(self):
+        """
+        Returns:
+            True if limb follows self, or False.
+        """
         model = self.model
         if not model:
             raise LimbModelError(f'Expected a MayaLimbModel, got: {model}.')
@@ -64,10 +68,6 @@ class ExtendedMayaLimb(BaseLimbExtension):
 
             raise MissingBuildTypeAttributeError(f'{e}')
 
-
-        Returns:
-            True if limb follows self, or False.
-        """
         result = f'{limb.model}' in self.follower_names
         return result
 
@@ -106,9 +106,9 @@ class ExtendedMayaLimb(BaseLimbExtension):
         """
         assert -1 < level < 3, f'Expected a level of 0, 1 or 2, got: {level}.'
         level_0_attributes = (None, )
-        level_1_attributes = (Ar.BEND_ANIMS_DISPLAY,)
-        level_2_attributes = (Ar.BEND_ANIMS_DISPLAY,
-                              Ar.MICRO_ANIMS_DISPLAY)
+        level_1_attributes = (LimbAttribute.BEND_ANIMS_DISPLAY,)
+        level_2_attributes = (LimbAttribute.BEND_ANIMS_DISPLAY,
+                              LimbAttribute.MICRO_ANIMS_DISPLAY)
         visible_attributes = (level_0_attributes, level_1_attributes,
                               level_2_attributes)[level]
         for attribute_name in level_2_attributes:

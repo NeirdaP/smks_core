@@ -40,12 +40,13 @@ class MayaLimbRigBuilderManager(BaseLimbBuilderManager):
                 child.progress.add_handlers(self.limb.progress.handlers)
                 child.rig.build(recursive=recursive)
 
-    def actorize_msh_grp(self):
+    def actorize_msh_grp(self, mode=None):
         LOGGER.info(f'Actorizing {self} msh_grp...')
 
         # for rig_builder in self.rig_builders:
         #     LOGGER.info(f'    rig_builder {rig_builder}...')
-        [rig_builder.actorize_msh_grp() for rig_builder in self.rig_builders]
+        [rig_builder.actorize_msh_grp(mode)
+         for rig_builder in self.rig_builders]
 
         self.limb.progress.run_progress_handlers()
 

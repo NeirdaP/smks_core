@@ -1,18 +1,23 @@
 import pytest
 
+from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
+from smks_core.pymonk.maya.maya_assets.maya_asset_tools import (
+    create_maya_asset)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.pymonk.asset import Asset
-from smks_core.pymonk.maya.maya_limbs._extended_maya_limb import (
-    ExtendedMayaLimb)
+from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import (
+    get_maya_limb_from_model)
+from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 
 
 @pytest.fixture(scope='function')
 def asset() -> Asset:
     from smks_core.maya.naming_conventions.constants import (
         DEFAULT_NAMING_CONVENTION_NAME)
-    return Asset(model=None, name='TestAsset',
-                 naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME)
+    return create_maya_asset(
+            name='TestAsset',
+            naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME)
 
 
 @pytest.fixture(scope='function')
@@ -21,7 +26,7 @@ def root_limb_model(asset):
 
 
 @pytest.fixture(scope='function')
-def root_limb(root_limb_model: MayaLimbModel) -> ExtendedMayaLimb:
+def root_limb(root_limb_model: MayaLimbModel) -> MayaRootLimb:
     """
     Initialize and root_limb from root_pymel_limb.
     Args:
@@ -31,14 +36,13 @@ def root_limb(root_limb_model: MayaLimbModel) -> ExtendedMayaLimb:
         Limb instance.
 
     """
-    from smks_core.pymonk.maya.maya_limbs._extended_maya_limb import (
-    ExtendedMayaLimb)
-    root_limb = ExtendedMayaLimb(root_limb_model)
+    # root_limb = MayaLimb(root_limb_model)
+    root_limb = get_maya_limb_from_model(root_limb_model)
     return root_limb
 
 
 @pytest.fixture(scope='function')
-def spine_limb_settings(root_limb_model) -> ExtendedMayaLimb:
+def spine_limb_settings(root_limb_model) -> LimbSettings:
     """
     Initialize and root_limb from root_pymel_limb.
     Args:

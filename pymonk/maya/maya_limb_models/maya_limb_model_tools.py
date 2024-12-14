@@ -302,16 +302,13 @@ def create_limb_model(limb_settings: LimbSettings) -> MayaLimbModel:
     return limb_model
 
 
-def get_limb_model_from_limb_settings(
-        limb_settings: LimbSettings=None,
-        build_type: str=None,
-        naming_convention_name: str=None) -> MayaLimbModel:
+def get_limb_model_from_limb_settings(limb_settings: LimbSettings=None,
+                                      build_type: str=None) -> MayaLimbModel:
     """
     Create new MayaLimbModel instance from LimbSettings or limb_type.
     Args:
         limb_settings: LimbSettings instance.
         build_type: limb type name
-        naming_convention_name:
 
     Returns:
 
@@ -324,8 +321,6 @@ def get_limb_model_from_limb_settings(
     else:
         raise ValueError('Expected either limb_settings or limb_type, '
                          f'got: {limb_settings, build_type}.')
-    if naming_convention_name:
-        limb_settings.naming_convention_name = naming_convention_name
     model = create_limb_model(limb_settings)
 
     return model
@@ -712,14 +707,14 @@ def get_default_local_position(limb_model: MayaLimbModel,
     """
     check_type(limb_model, MayaLimbModel)
 
-    parent_model = get_parent_limb_model(limb_model)
-    check_type(parent_model, MayaLimbModel)
-
     offset = limb_settings.offset  # offset comes from LimbSettings
 
     parent_len = 0
     parent_direction = [0, 0, 0]
+
+    parent_model = get_parent_limb_model(limb_model)
     if parent_model:
+        check_type(parent_model, MayaLimbModel)
         parent_len = get_limb_model_length(parent_model)
         parent_direction = get_limb_model_direction(parent_model)
 

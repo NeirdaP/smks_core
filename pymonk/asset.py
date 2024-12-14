@@ -4,7 +4,8 @@ from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.decorators import undoable
 
 from smks_core.maya.rigging.actor_config import ActorizeModes
-from smks_core.pymonk.asset_managers import AssetManagers, PartBuilder
+from smks_core.pymonk.asset_managers import AssetManagers
+from smks_core.pymonk.maya.builders.enums import PartBuilder
 from smks_core.pymonk.asset_structures.asset_structure import AssetStructure
 
 from smks_core.maya.nodes.xforms.pymel import get_mirror_position
@@ -276,22 +277,32 @@ class Asset(AssetManagers):
         # self.root.rig.build(recursive=True)
         # self.root.post_rig.build(recursive=True)
         self.build_limb(self.root, PartBuilder.RIG, recursive=True)
-        self.build_limb(self.root, PartBuilder.POST_RIG, recursive=True)
         if actorize_msh_grp:
-            self.root.rig.actorize_msh_grp(mode=ActorizeModes.CONSTRAINTS)
+            self._actorize_msh_grp()
+        self.build_limb(self.root, PartBuilder.POST_RIG, recursive=True)
 
     @measure_elapsed_time
     def delete_all_rig(self):
         self.root.progress.add_handlers(self.root.progress.handlers)
-        self.root.rig.delete(recursive=True)
+        # self.root.rig.delete(recursive=True)
+        self.unbuild_limb(self.root, PartBuilder.RIG, recursive=True)
 
     def delete_all_limbs(self, memory_locs=True, protected_groups=False):
         self.root.progress.add_handlers(self.root.progress.handlers)
 
-        self.root.rig.delete(recursive=True)
-        self.root.mod.delete(recursive=True)
-        self.root.guide.delete(memory_locs=memory_locs, recursive=True)
+        self.unbuild_limb(self.root, PartBuilder.RIG, recursive=True)
+
+        self.unbuild_limb(self.root, PartBuilder.MOD, recursive=True)
+        self.unbuild_limb(self.root, PartBuilder.GUIDE, recursive=True)
+
+        # self.root.rig.delete(recursive=True)
+        # self.root.mod.delete(recursive=True)
+        # self.root.guide.delete(memory_locs=memory_locs, recursive=True)
+
         self.root.delete(protected_groups=protected_groups, recursive=True)
+
+        if protected_groups:
+            self._delete_protected_groups()
 
     def delete_limbs(self, limbs):
         """

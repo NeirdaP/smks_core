@@ -5,8 +5,6 @@ from pymel.core.nodetypes import Transform
 from smks_core.logging import LOGGER
 
 from smks_core.maya.rigging.switch_kinematics import snap_item, snap_ik_tip
-from smks_core.pymonk.maya.maya_limbs._extended_maya_limb import (
-    ExtendedMayaLimb)
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 
 
@@ -74,7 +72,7 @@ class SwitchKinematics(object):
 
 
     @classmethod
-    def set_limb_ik_mode(cls, limb: ExtendedMayaLimb, recursive: bool=False):
+    def set_limb_ik_mode(cls, limb: MayaLimb, recursive: bool=False):
 
         item_to_snap = limb.ik_base_anim
         snap_target = limb.ik_base_snap
@@ -93,7 +91,7 @@ class SwitchKinematics(object):
                 cls.set_limb_ik_mode(child, recursive=recursive)
 
     @classmethod
-    def disable_auto_orient(cls, limb: ExtendedMayaLimb, recursive: bool=False):
+    def disable_auto_orient(cls, limb: MayaLimb, recursive: bool=False):
         """
         Disable the auto orient feature to ensure the FK > IK matching is
         accurate. The auto_orient, when enables, induces a bias when

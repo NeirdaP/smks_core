@@ -1,26 +1,10 @@
-from enum import Enum
-from typing import Type
-
-from smks_core.pymonk.maya.builders.builder_managers.\
-    maya_limb_guide_builder_manager import MayaLimbGuideBuilderManager
-from smks_core.pymonk.maya.builders.builder_managers.\
-    maya_limb_mod_builder_manager import MayaLimbModBuilderManager
-from smks_core.pymonk.maya.builders.builder_managers.\
-    maya_limb_post_rig_builder_manager import MayaLimbPostRigBuilderManager
-from smks_core.pymonk.maya.builders.builder_managers.\
-    maya_limb_rig_builder_manager import MayaLimbRigBuilderManager
+from smks_core.pymonk.maya.builders.enums import PartBuilder
 from smks_core.pymonk.maya.maya_assets.maya_asset_animation_manager import (
     MayaAssetAnimationManager)
 from smks_core.pymonk.maya.maya_assets.maya_asset_structure_manager import (
     MayaAssetStructureManager)
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
-
-class PartBuilder(Enum):
-    GUIDE = MayaLimbGuideBuilderManager
-    MOD = MayaLimbModBuilderManager
-    RIG = MayaLimbRigBuilderManager
-    POST_RIG = MayaLimbPostRigBuilderManager
 
 
 class AssetManagers(object):
@@ -87,13 +71,22 @@ class AssetManagers(object):
             for child in limb.children:
                 self.build_limb(child, part_builder, recursive)
 
-    def actorize_msh_grp(self, limb: MayaLimb):
+    def _actorize_msh_grp(self):
         builder_manager_type = PartBuilder.RIG.value
-        builder_manager = builder_manager_type(limb)
-        builder_manager.actorize_msh_grp()
+        builder_manager = builder_manager_type(self.root)
+        builder_manager.actorize_msh_grp(mode=None)
+
+    def _delete_protected_groups(self):
+        builder_manager_type = PartBuilder.RIG.value
+        builder_manager = builder_manager_type(self.root)
+        builder_manager.delete_protected_groups()
 
     def unbuild_limb(self, limb: MayaLimb, part_builder: PartBuilder,
                      recursive: bool=None):
         builder_manager_type = part_builder.value
         builder_manager = builder_manager_type(limb)
         builder_manager.delete()
+
+        if recursive:
+            for child in limb.children:
+                self.unbuild_limb(child, part_builder, recursive)

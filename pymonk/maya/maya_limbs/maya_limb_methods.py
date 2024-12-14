@@ -160,15 +160,9 @@ class MayaLimbMethods(MayaLimbManagers):
             LOGGER.info(f'- child: {child}')
             child.delete(recursive=recursive)
 
-    def _delete_buildable_elements(self):
-        self.rig.delete()
-        self.mod.delete()
-        self.guide.delete()
-
     def _shared_delete(self, recursive: bool=False):
         if recursive:
             self._delete_children(recursive=recursive)  # delete children first
-        self._delete_buildable_elements()  # delete self elements afterwards
 
     def delete(self, recursive: bool=None, protected_groups: bool=None):
         """

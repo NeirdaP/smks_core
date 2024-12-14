@@ -96,7 +96,7 @@ class RootRigBuilder(RigBuilder):
 
     def actorize_msh_grp(self, mode=None):
         if mode is None:
-            raise ActorizeModeError(f'Expected an actorize Mode, got: {mode}')
+            mode = ActorizeModes.CONSTRAINTS
 
         last_root_controller = self.root.last_root_controller
         msh_grp = self.root.msh_grp

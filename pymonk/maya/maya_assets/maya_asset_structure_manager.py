@@ -1,24 +1,24 @@
 from collections import OrderedDict
-from typing import Dict, Optional, Tuple
+from typing import Optional, Tuple
 
 from smks_core.logging import LOGGER
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import ExistingAssetStructureError
-from smks_core.pymonk.limbs.limb import Limb
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
 from smks_core.pymonk.limbs.settings.tools import get_default_limb_settings
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
     get_next_global_index)
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import (
-    get_maya_limb, create_maya_limb_from_limb_settings)
+    create_maya_limb_from_limb_settings)
+from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 from smks_core.python.object_types import check_type
 
 
 class MayaAssetStructureManager(object):
     _CHILDREN_KEY = PymonkEnum.CHILDREN_KEY
 
-    def __init__(self, root: Limb):
+    def __init__(self, root: MayaRootLimb):
         super().__init__()
         self._root = root
 
@@ -29,38 +29,41 @@ class MayaAssetStructureManager(object):
     def add_child_limb(self,
                        parent: MayaLimb,
                        limb_settings: LimbSettings=None,
-                       position: Tuple[float, float,float]=None) -> MayaLimb:
+                       position: Tuple[float, float,float]=None,
+                       naming_convention_name: Optional[str]=None) -> MayaLimb:
         """
         Store the next available global index value inside given
         limb_settings and add a new child limb to the given parent
         Args:
             parent: MayaLimb
             limb_settings:
-            position: 
+            position:
+            naming_convention_name:
 
         Returns:
             Newly created MayaLimb instance.
         """
         print(limb_settings.global_index)
         root_model = f'{self.root.model}'
-        naming_convention_name = self.root.naming_convention_name
         limb_settings.global_index = get_next_global_index(root_model)
+        if naming_convention_name:
+            limb_settings.naming_convention_name = naming_convention_name
+
         # new_limb = self._LIMB_TYPE(limb_settings=limb_settings,
         #                            parent=parent_limb, position=position)
 
         # limb_model = self.get_new_or_existing_limb_model(limb_model_name)
         # LOGGER.info(f'limb_model: {limb_model}')
-        limb = get_maya_limb(limb_model=None,
-                             build_type=None,
-                             limb_label=None,
-                             asset_name=None,
-                             limb_settings=limb_settings,
-                             parent=parent,
-                             position=position,
-                             naming_convention_name=None)
-        limb = create_maya_limb_from_limb_settings(
-                limb_settings, parent, position,
-                naming_convention_name=naming_convention_name)
+        # limb = get_maya_limb(limb_model=None,
+        #                      build_type=None,
+        #                      limb_label=None,
+        #                      asset_name=None,
+        #                      limb_settings=limb_settings,
+        #                      parent=parent,
+        #                      position=position,
+        #                      naming_convention_name=None)
+        limb = create_maya_limb_from_limb_settings(limb_settings, parent,
+                                                   position)
         limb.progress.run_progress_handlers()
         return limb
 
@@ -81,7 +84,7 @@ class MayaAssetStructureManager(object):
         LOGGER.info(f'limb_settings: {limb_settings}')
         return limb_settings
 
-    def add_recursive_children_limbs(self, limb: Limb, hierarchy_dict: Dict):
+    def add_recursive_children_limbs(self, limb: MayaLimb, hierarchy_dict):
         """
         Recursively add children based on given children_structure_dict of
         child_limb_types.
