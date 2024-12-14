@@ -11,8 +11,6 @@ from smks_core.python.object_types import check_type
 
 def create_maya_asset(name: str, naming_convention_name: str) -> Asset:
     LOGGER.info(f'name: {name}')
-    # root_limb = get_maya_limb(build_type=BuildType.ROOT, asset_name=name,
-    #                           naming_convention_name=naming_convention_name)
     root_limb = create_maya_limb(
             build_type=BuildType.ROOT, asset_name=name, parent=None,
             position=None, naming_convention_name=naming_convention_name)

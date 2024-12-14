@@ -10,10 +10,6 @@ class FootHipAimIkPostRigBuilder(AutoAimIkChainPostRigBuilder):
     onto first Hip Ik Joint. Helps to have more cartoony deformations around
     the hip area depending on the leg's pose.
     """
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
     @property
     def aim_ancestor_type(self):
         """

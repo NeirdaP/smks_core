@@ -25,9 +25,5 @@ class MayaLimbHierarchyManager(BaseLimbExtension):
     def get_parent_model(self) -> Optional[MayaLimbModel]:
         get_parent_limb_model(self.limb.model)
 
-    @unlock_limb_model
-    def set_parent(self, parent_limb_model: MayaLimbModel):
-        return self.limb.model.setParent(parent_limb_model)
-
     def get_models_children(self) -> List[str]:
         return get_limb_model_children(str(self.limb.model))

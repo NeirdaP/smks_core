@@ -1,4 +1,4 @@
-from typing import Tuple, List, Union, Optional
+from typing import List, Union, Optional
 
 from pymel.core.nodetypes import Transform
 
@@ -7,18 +7,17 @@ from smks_core.maya.nodes.dag.hierarchy import get_hierarchy_depth
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import (RootTypeError, NoMirrorLimbError,
                                          NoFootError, BuilderError,
-                                         MayaLimbModelParentError)
+                                         TooManyLimbsError, LimbCreationError)
 from smks_core.pymonk.limbs.enums import BuildType
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
 from smks_core.pymonk.limbs.settings.tools import get_default_limb_settings
-from smks_core.pymonk.limbs.tools import filter_limbs
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
     parent_limb_models, get_parent_limb_model,
-    get_limb_model_from_limb_settings, get_build_type_from_limb_model)
-from smks_core.pymonk.maya.maya_limb_models.get import (
-    get_limb_models, get_new_or_existing_limb_model)
+    get_limb_model_from_limb_settings, get_build_type_from_limb_model,
+    filter_limb_models)
+from smks_core.pymonk.maya.maya_limb_models.get import get_limb_models
 from smks_core.pymonk.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.pymonk.maya.maya_limbs.maya_limb_type_registry import (
@@ -34,8 +33,11 @@ def parent_limb(limb: MayaLimb, parent: MayaLimb):
 def create_maya_limb_from_limb_settings(
         limb_settings: LimbSettings, parent=None, position=None) -> MayaLimb:
     build_type = limb_settings.get_build_type()
+    LOGGER.info(f'build_type: {build_type}')
     limb_model = get_limb_model_from_limb_settings(limb_settings=limb_settings,
                                                    build_type=build_type)
+    LOGGER.info(f'limb_model: {limb_model}')
+
     limb_type = get_limb_type_from_build_type(build_type)
     if limb_type is None:
         limb_type = MayaLimb
@@ -44,11 +46,12 @@ def create_maya_limb_from_limb_settings(
     limb = limb_type(limb_model)
     limb.initialize(limb_settings)  # initialize limb from limb_settings
 
+    limb_parent = get_parent_limb(limb)
+    LOGGER.info(f'limb_parent: {limb_parent}')
     if parent:
-        set_limb_parent(limb, parent)
+        parent_limb_models(limb.model, parent.model)
 
-    if position:
-        limb.attribute.set_model_position(position=position)
+    limb.attribute.set_model_position(position)
 
     return limb
 
@@ -69,73 +72,83 @@ def create_maya_limb(build_type: BuildType=None,
 
             if asset_name:
                 limb_settings.asset_name = asset_name
+
+            if naming_convention_name:
                 limb_settings.naming_convention_name = naming_convention_name
-            create_maya_limb_from_limb_settings(limb_settings, parent=parent,
-                                                position=position)
+            limb = create_maya_limb_from_limb_settings(limb_settings,
+                                                       parent=parent,
+                                                       position=position)
+            return limb
+    settings = {label: value for label, value in (
+        ('build_type', build_type), ('limb_label', limb_label),
+        ('asset_name', asset_name), ('parent', parent), ('position', position),
+        ('naming_convention_name', naming_convention_name))}
+    raise LimbCreationError('Unable to create any MayaLimb from settings: '
+                            f'{settings}')
 
 
-def get_maya_limb(
-        limb_model=None,
-        build_type: BuildType =None,
-        limb_label: str=None,
-        asset_name=None,
-        limb_settings: LimbSettings=None,
-        parent: MayaLimb=None,
-        position: Tuple[float, float, float]=None,
-        naming_convention_name: str=None) -> MayaLimb:
-    LOGGER.info(f'asset_name: {asset_name}')
-
-    LOGGER.info(f'build_type: {build_type}')
-    if build_type:
-        build_type = str(build_type.value)
-        LOGGER.info(f'build_type: {build_type}')
-        if limb_label is None:
-            limb_settings = get_default_limb_settings(build_type)
-
-    if build_type is None:
-        build_type = limb_settings.get_build_type()
-
-    if asset_name:
-        limb_settings.asset_name = asset_name
-
-    # limb_model = get_existing_limb_model(
-    #         limb_model=limb_model, build_type=build_type,
-    #         limb_settings=limb_settings,
-    #         naming_convention_name=naming_convention_name)
-    if limb_model:
-        if isinstance(limb_model, str):
-            limb_model = get_new_or_existing_limb_model(limb_model)
-    else:
-        limb_model = get_limb_model_from_limb_settings(
-                limb_settings=limb_settings,
-                build_type=build_type,
-                naming_convention_name=naming_convention_name)
-
-    check_type(limb_model, MayaLimbModel)
-
-    LOGGER.info(f'build_type: {build_type}')
-
-    limb_type = get_limb_type_from_build_type(build_type)
-    if limb_type is None:
-        limb_type = MayaLimb
-
-    LOGGER.info(f'limb_type: {limb_type}')
-    limb = limb_type(limb_model)
-    check_type(limb, MayaLimb)
-
-    limb.initialize(limb_settings)  # initialize limb from limb_settings
-
-    check_type(limb.model, MayaLimbModel)
-
-    if parent:
-        try:
-            parent_limb(limb, parent)
-        except MayaLimbModelParentError as e:
-            LOGGER.warning(f'{e}')
-        check_type(limb.model, MayaLimbModel)
-        limb.attribute.set_model_position(position=position)
-
-    return limb
+# def get_maya_limb(
+#         limb_model=None,
+#         build_type: BuildType =None,
+#         limb_label: str=None,
+#         asset_name=None,
+#         limb_settings: LimbSettings=None,
+#         parent: MayaLimb=None,
+#         position: Tuple[float, float, float]=None,
+#         naming_convention_name: str=None) -> MayaLimb:
+#     LOGGER.info(f'asset_name: {asset_name}')
+#
+#     LOGGER.info(f'build_type: {build_type}')
+#     if build_type:
+#         build_type = str(build_type.value)
+#         LOGGER.info(f'build_type: {build_type}')
+#         if limb_label is None:
+#             limb_settings = get_default_limb_settings(build_type)
+#
+#     if build_type is None:
+#         build_type = limb_settings.get_build_type()
+#
+#     if asset_name:
+#         limb_settings.asset_name = asset_name
+#
+#     # limb_model = get_existing_limb_model(
+#     #         limb_model=limb_model, build_type=build_type,
+#     #         limb_settings=limb_settings,
+#     #         naming_convention_name=naming_convention_name)
+#     if limb_model:
+#         if isinstance(limb_model, str):
+#             limb_model = get_new_or_existing_limb_model(limb_model)
+#     else:
+#         limb_model = get_limb_model_from_limb_settings(
+#                 limb_settings=limb_settings,
+#                 build_type=build_type,
+#                 naming_convention_name=naming_convention_name)
+#
+#     check_type(limb_model, MayaLimbModel)
+#
+#     LOGGER.info(f'build_type: {build_type}')
+#
+#     limb_type = get_limb_type_from_build_type(build_type)
+#     if limb_type is None:
+#         limb_type = MayaLimb
+#
+#     LOGGER.info(f'limb_type: {limb_type}')
+#     limb = limb_type(limb_model)
+#     check_type(limb, MayaLimb)
+#
+#     limb.initialize(limb_settings)  # initialize limb from limb_settings
+#
+#     check_type(limb.model, MayaLimbModel)
+#
+#     if parent:
+#         try:
+#             parent_limb(limb, parent)
+#         except MayaLimbModelParentError as e:
+#             LOGGER.warning(f'{e}')
+#         check_type(limb.model, MayaLimbModel)
+#         limb.attribute.set_model_position(position=position)
+#
+#     return limb
 
 
 def get_maya_limb_from_model(
@@ -199,10 +212,6 @@ def get_parent_limb(limb: MayaLimb) -> Optional[MayaLimb]:
 
     parent_limb_instance = limb_type(parent_model)
     return parent_limb_instance
-
-
-def set_limb_parent(limb: MayaLimb, parent: MayaLimb):
-    limb.hierarchy.set_parent(parent.model)
 
 
 def is_followed_by(limb: MayaLimb, parent: MayaLimb) -> bool:
@@ -285,19 +294,22 @@ def recursively_get_root_limb(limb: MayaLimb) -> MayaRootLimb:
     return recursively_get_root_limb(parent)
 
 
-def get_maya_limb_of_type(limb_type: str):
+def get_maya_limb_of_build_type(build_type: str):
     """
-    Get the head limb through the filter_limb method, and returns its
-    first fk anim controller.
-    :return:
+    Get the head limb through the filter_limb method, and returns its first
+    fk anim controller.
+    Args:
+        build_type:
+
+    Returns:
+
     """
-    filtered_limbs = filter_limbs(get_all_limbs(),
-                                  limb_label=limb_type,
-                                  build_type=limb_type)
-    assert len(filtered_limbs) == 1, ('Expected only 1 head limb, '
-                                      f'got: {filtered_limbs}.')
-    head_limb = filtered_limbs[0]
-    return head_limb
+    filtered_limb_models = filter_limb_models(build_type=build_type)
+    amount = len(filtered_limb_models)
+    if not amount == 1:
+        raise TooManyLimbsError(f'Expected exactly 1 head limb, '
+                                f'got {amount}: {filtered_limb_models}.')
+    return MayaLimb(filtered_limb_models[0])
 
 
 def get_foot_parent_limb(limb: MayaLimb, recursive=True) -> MayaLimb:
@@ -513,11 +525,11 @@ def recursive_get_space_switch_leaders(
 
 
 def get_pelvis_limb() -> MayaLimb:
-    limb_type = PymonkEnum.PELVIS
-    pelvis_limbs = filter_limbs(get_all_limbs(),
-                                limb_label=limb_type,
-                                build_type=limb_type)
-    amount = len(pelvis_limbs)
-    assert amount == 1, (f'Expected only 1 pelvis limb, got {amount}: '
-                         f'{pelvis_limbs}.')
-    return pelvis_limbs[0]
+    build_type = PymonkEnum.PELVIS
+    filtered_limb_models = filter_limb_models(build_type=build_type)
+    amount = len(filtered_limb_models)
+    if not amount == 1:
+        raise TooManyLimbsError(f'Expected exactly 1 pelvis limb_model, got '
+                                f'{amount}: {filtered_limb_models}.')
+
+    return MayaLimb(filtered_limb_models[0])

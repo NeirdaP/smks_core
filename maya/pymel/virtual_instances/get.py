@@ -3,13 +3,12 @@ from typing import Type, Union
 from maya import cmds
 from pymel import core as pm
 from pymel.core import PyNode
-from pymel.core.general import MayaNodeError, Attribute
+from pymel.core.general import MayaNodeError
 
 from smks_core.logging import LOGGER
 from smks_core.maya.pymel.constants import STR_TO_PYMEL_TYPE_DICT
 from smks_core.maya.pymel.virtual_instances.custom import (
     CustomPymelTransform, CustomPymelJoint)
-from smks_core.python.time import measure_elapsed_time
 
 
 def get_pm_types(types_constant):
@@ -46,6 +45,7 @@ def get_virtual_instance_from_name(
         # if Pymel cannot find an existing node, create a new one
         LOGGER.info(f'Returning a new Pymel instance of type: {class_type}, '
                     f'using name: {name}')
+        cmds.select(clear=True)  # clear selection to avoid unwanted parenting
         return class_type(name=name)
     except BaseException as e:
         raise e

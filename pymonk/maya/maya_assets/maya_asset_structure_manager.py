@@ -43,25 +43,17 @@ class MayaAssetStructureManager(object):
         Returns:
             Newly created MayaLimb instance.
         """
-        print(limb_settings.global_index)
+        LOGGER.info(f'limb_settings.global_index: '
+                    f'{limb_settings.global_index}')
         root_model = f'{self.root.model}'
         limb_settings.global_index = get_next_global_index(root_model)
+        LOGGER.info(f'limb_settings.global_index: '
+                    f'{limb_settings.global_index}')
         if naming_convention_name:
             limb_settings.naming_convention_name = naming_convention_name
 
-        # new_limb = self._LIMB_TYPE(limb_settings=limb_settings,
-        #                            parent=parent_limb, position=position)
-
-        # limb_model = self.get_new_or_existing_limb_model(limb_model_name)
-        # LOGGER.info(f'limb_model: {limb_model}')
-        # limb = get_maya_limb(limb_model=None,
-        #                      build_type=None,
-        #                      limb_label=None,
-        #                      asset_name=None,
-        #                      limb_settings=limb_settings,
-        #                      parent=parent,
-        #                      position=position,
-        #                      naming_convention_name=None)
+        LOGGER.info(f'parent: {parent}')
+        LOGGER.info(f'position: {position}')
         limb = create_maya_limb_from_limb_settings(limb_settings, parent,
                                                    position)
         limb.progress.run_progress_handlers()

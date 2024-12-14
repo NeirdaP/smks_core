@@ -31,6 +31,7 @@ from smks_core.pymonk.maya.maya_limb_models.get import (
     get_maya_limb_model, get_new_or_existing_limb_model, get_limb_models)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
+from smks_core.python.dicts import print_dict
 from smks_core.python.lists import print_list
 from smks_core.python.object_types import check_type
 from smks_core.python.time import measure_elapsed_time
@@ -175,9 +176,9 @@ def _make_sure_root_is_unique(is_root: bool, ignore_referenced: bool=False):
                                 'in a scene.')
 
 
-def rename_existing_limb_models_of_same_type(limb_type: str,
-                                             side: str,
-                                             adding: bool=False) -> list:
+def rename_existing_limb_models_of_same_label_and_type(
+        limb_label: str, build_type: str, side: str,
+        adding: bool=False) -> list:
     """
     Rename previously existing limb_models of the same type and side to
     avoid, based on their global_index to avoid situations like:
@@ -186,24 +187,24 @@ def rename_existing_limb_models_of_same_type(limb_type: str,
         or
         - left_arm_limbs = [l_arm1_limb, l_arm4_limb, l_arm_5_limb, etc...]
     Args:
-        limb_type: limbs type name
+        limb_label: limb label (Any, spine, arm)
+        build_type: limbs type name (custom, spine, arm)
         side: side name
         adding: True to force increment even when only one of his type
-        exists. Necessary when adding a second limb_models of particular
-        type for the first time.
+        exists. Necessary when adding a second limb_model of particular type
+        for the first time.
 
     Returns:
         a list of tuples (before and after renamed limb models)
     """
+    rename_table = {}
     renamed_limb_models = []
     for ordered_side in get_ordered_sides(side):
-        limbs_models = get_limb_models()
-        limbs_model_of_type = filter_limb_models(limb_models=limbs_models,
-                                           limb_label=limb_type,
-                                           build_type=limb_type,
-                                           side=ordered_side)
-        if limbs_model_of_type:
-            sorted_limb_models_of_type = sort_limb_models(limbs_model_of_type)
+        limb_models = filter_limb_models(build_type=build_type,
+                                         limb_label=limb_label,
+                                         side=ordered_side)
+        if limb_models:
+            sorted_limb_models_of_type = sort_limb_models(limb_models)
 
             for i, limb_model in enumerate(sorted_limb_models_of_type):
                 attribute = f'{limb_model}.{LimbAttribute.INCREMENT}'
@@ -212,23 +213,27 @@ def rename_existing_limb_models_of_same_type(limb_type: str,
                 cmds.lockNode(f'{limb_model}', lock=False)
                 set_potentially_locked_attribute(attribute, value)
                 cmds.lockNode(f'{limb_model}', lock=True)
+                limb_model_name = f'{limb_model}'
                 result = update_limb_model_name(limb_model)
                 if result:
                     renamed_limb_models.append(result)
+                    rename_table[limb_model_name] = result
+
+    print_dict(rename_table, 'renamed limb_models:', separator='->')
     return renamed_limb_models
 
 
-def get_limb_model(limb_label: str,
-                    limb_settings: LimbSettings=None,
-                    force_create: bool=False,
-                    ignore_referenced: bool=False) -> MayaLimbModel:
+def get_limb_model(limb_settings: LimbSettings=None,
+                   limb_label: str=None,
+                   force_create: bool=False,
+                   ignore_referenced: bool=False) -> MayaLimbModel:
     """
     Return a MayaLimbModel from a given name, whether it exists or not.
     If it exists, return an instance of the LimbLoc PymelNode, and if
     not, create one and return it.
     Args:
-        limb_label: label of the desired limb_model (arm, leg, spine, ...)
         limb_settings: Limb settings instance
+        limb_label: label of the desired limb_model (arm, leg, spine, yolo...)
         force_create: Set to True if you want to force the creation of a new
         MayaLimbModel.
         ignore_referenced:
@@ -236,19 +241,31 @@ def get_limb_model(limb_label: str,
     Returns:
         New or already existing LimbLoc Pymel instance.
     """
-    check_type(limb_label, str, 'limb_label')
+    LOGGER.info('')
+    LOGGER.info('Getting limb_model...')
+    LOGGER.info(f'limb_settings: {limb_settings}')
+    LOGGER.info(f'limb_label: {limb_label}')
+    LOGGER.info(f'force_create: {force_create}')
+    LOGGER.info(f'ignore_referenced: {ignore_referenced}')
+    check_type(limb_settings, LimbSettings)  # check limb_settings
 
-    ls = limb_settings
-    if not isinstance(ls, LimbSettings):
-        raise TypeError(f'Expected settings inheriting from {LimbSettings}'
-                        f', got: {type(ls)} inheriting from {super(ls)}.')
-    naming_convention = get_convention(ls.naming_convention_name)
-    side = ls.side
-    rename_existing_limb_models_of_same_type(limb_label, side, adding=True)
+    if limb_label is None:
+        limb_label = limb_settings.get_limb_label()  # get default limb_label.
+    LOGGER.info(f'limb_label: {limb_label}')
+    check_type(limb_label, str, 'limb_label')  # check limb_label
+
+    side = limb_settings.side
+    check_type(side, str)  # check side
+
+    build_type = limb_settings.get_build_type()
+    LOGGER.info(f'build_type: {build_type}')
+
+    rename_existing_limb_models_of_same_label_and_type(limb_label, build_type,
+                                                       side=side, adding=True)
+
     # override settings increment with next available increment for
     # this limb_type and side
-    ls.increment = _get_limb_type_next_increment(limb_label=limb_label,
-                                                 side=side)
+    limb_settings.increment = _get_limb_type_next_increment(limb_label, side)
 
     is_root = limb_label == PymonkEnum.ROOT
     if get_limb_models(ignore_referenced=ignore_referenced):
@@ -258,24 +275,28 @@ def get_limb_model(limb_label: str,
         limb_model = None
     else:
         # Build limb_models name
+        naming_convention = get_convention(
+                limb_settings.naming_convention_name)
         limb_model_name = naming_convention.get_name(
-                core_name=limb_label,
-                item_type=RiggingNodeType.LIMB,
-                side=side,
-                extra_part='')
-        LOGGER.info(f'ls.get_limb_label(): {ls.get_limb_label()}')
-        LOGGER.info(f'ls.get_build_type(): {ls.get_build_type()}')
+                core_name=limb_label, item_type=RiggingNodeType.LIMB,
+                side=side, extra_part='')
+
         limb_model = get_new_or_existing_limb_model(limb_model_name)
         LOGGER.info(f'limb_model: {limb_model}')
+        parent_limb_model = get_parent_limb_model(limb_model)
+        LOGGER.info(f'parent_limb_model: {parent_limb_model}')
 
-        rename_existing_limb_models_of_same_type(limb_label, side)
+        rename_existing_limb_models_of_same_label_and_type(limb_label,
+                                                           build_type, side)
     return limb_model
 
 
-def create_limb_model(limb_settings: LimbSettings) -> MayaLimbModel:
+def create_limb_model(limb_settings: LimbSettings,
+                      limb_label: str=None) -> MayaLimbModel:
     """
     Args:
         limb_settings: required limbs settings
+        limb_label: specify a specific limb_label CustomLimbs (optional).
 
     Returns:
         a limbs instance of the required limb_type
@@ -284,20 +305,18 @@ def create_limb_model(limb_settings: LimbSettings) -> MayaLimbModel:
         TypeError: if limb_settings argument is not of type LimbSetting
         GlobalIndexError: if limb_settings.global_index is None
     """
-    ls = limb_settings
-    check_type(ls, LimbSettings, 'ls')
-    global_index = ls.global_index
-    limb_label = ls.get_limb_label()
-    LOGGER.info(f'global_index: {global_index}')
-    LOGGER.info(f'limb_label: {limb_label}')
+    check_type(limb_settings, LimbSettings, 'ls')
 
+    global_index = limb_settings.global_index
+    LOGGER.info(f'global_index: {global_index}')
     if global_index is None:
         raise GlobalIndexError('Expected limb_settings with a specified '
                                'global_index. Please set the '
                                'limb_settings.global_index property first.')
 
     # Get a new limb_models
-    limb_model = get_limb_model(limb_label, limb_settings=ls)
+    limb_model = get_limb_model(limb_settings=limb_settings,
+                                limb_label=limb_label)
     check_type(limb_model, MayaLimbModel, 'model')
     return limb_model
 
@@ -374,15 +393,15 @@ def matches_increment(limb_model: MayaLimbModel, sought_increment: int) -> bool:
 
 
 @measure_elapsed_time
-def filter_limb_models(limb_models: List[MayaLimbModel],
-                       limb_label: str,
-                       build_type: str,
-                       side: str = None,
-                       increment: int = None,
-                       namespace: str = None) -> List[MayaLimbModel]:
+def filter_limb_models(limb_models: List[MayaLimbModel]=None,
+                       build_type: str=None,
+                       limb_label: str=None,
+                       side: str=None,
+                       increment: int=None,
+                       namespace: str=None) -> List[MayaLimbModel]:
     """
     Args:
-        limb_models: list of limb_models
+        limb_models: list of limb_models. all limb models are used if None.
         limb_label: limb label
         build_type: build type
         side: limbs side name
@@ -392,6 +411,9 @@ def filter_limb_models(limb_models: List[MayaLimbModel],
     Returns:
         A list of MayaLimb instances with the given limb_type
     """
+    if limb_models is None:
+        limb_models = get_limb_models()  # use all limb models by default.
+
     LOGGER.info(f'Filtering {len(limb_models)} limb_models...')
     LOGGER.info(f'limb_label: {limb_label}')
     LOGGER.info(f'build_type: {build_type}')
@@ -420,9 +442,7 @@ def filter_limb_models(limb_models: List[MayaLimbModel],
 def get_mirror_limb_models(limb_label, build_type, side, ignore_increment,
                            increment, namespace) -> List[MayaLimbModel]:
     mirror_limb_models = filter_limb_models(
-            limb_models=get_limb_models(),
-            limb_label=limb_label,
-            build_type=build_type,
+            limb_label=limb_label, build_type=build_type,
             side=get_mirror_side_name(side),
             increment=None if ignore_increment else increment,
             namespace=namespace)
@@ -514,23 +534,35 @@ def get_root_limb_models(ignore_referenced: bool=True) -> List[MayaLimbModel]:
                                           ignore_referenced=ignore_referenced)
 
 
-def parent_limb_models(limb_model: MayaLimbModel, parent_model: MayaLimbModel):
-    limb_model = f'{limb_model}'
-    parent_model = f'{parent_model}'
-    LOGGER.info(f'Parenting: {limb_model} to {parent_model}...')
+def _check_initial_parent(limb_model: MayaLimbModel,
+                          parent_model: MayaLimbModel):
+    """
+    Args:
+        limb_model:
+        parent_model:
 
-    parents = cmds.listRelatives(limb_model, p=True)
-    if not parents:
-        return
+    Raises:
+        MayaLimbModelParentError: if given parent_model is already a parent
+        of limb_model.
 
-    initial_parent_model = parents[0]
-    LOGGER.info(f'initial_parent_model: {initial_parent_model}')
-    if initial_parent_model == parent_model:
-        LOGGER.info(f'initial_parent_model: {initial_parent_model} == '
+    """
+    parent_limb_model = get_parent_limb_model(limb_model)
+    LOGGER.info(f'parent_limb_model: {parent_limb_model}')
+
+    if parent_limb_model == parent_model:
+        LOGGER.info(f'initial_parent_model: {parent_limb_model} == '
                     f'parent_model: {parent_model}')
         raise MayaLimbModelParentError(f'limb_model: {limb_model} is already '
                                        f'parented to parent_model: '
                                        f'{parent_model}')
+
+
+def parent_limb_models(limb_model: MayaLimbModel, parent_model: MayaLimbModel):
+    LOGGER.info(f'Parenting: {limb_model} to {parent_model}...')
+    _check_initial_parent(limb_model, parent_model)
+
+    limb_model = f'{limb_model}'
+    parent_model = f'{parent_model}'
 
     cmds.lockNode(limb_model, lock=False)
     cmds.lockNode(parent_model, lock=False)
@@ -544,7 +576,7 @@ def get_parent_limb_model(
 
     check_type(limb_model, MayaLimbModel, 'model')
 
-    parent_relatives = cmds.listRelatives(str(limb_model), type='transform',
+    parent_relatives = cmds.listRelatives(f'{limb_model}', type=ID_TYPE,
                                           p=True)
     if parent_relatives:
         parent_limb_model = [parent for parent in parent_relatives if
@@ -613,6 +645,14 @@ def get_limb_model_children(limb_model_name: str, ad: bool=None) -> List[str]:
 
 def get_build_type_from_limb_model(limb_model: MayaLimbModel) -> str:
     return cmds.getAttr(f'{limb_model}.{LimbAttribute.BUILD_TYPE}')
+
+
+def get_limb_label_from_limb_model(limb_model: MayaLimbModel) -> str:
+    return cmds.getAttr(f'{limb_model}.{LimbAttribute.OTHER_TYPE}')
+
+
+def get_side_from_limb_model(limb_model: MayaLimbModel) -> str:
+    return limb_model.get_side_name()
 
 
 def get_value_from_limb_models_amount(items: List, adding: bool,

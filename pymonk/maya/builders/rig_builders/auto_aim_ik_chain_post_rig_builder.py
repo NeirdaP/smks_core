@@ -1,14 +1,16 @@
 import pymel.core as pm
 from pymel.core import Attribute
-from pymel.core.nodetypes import Transform
+from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.tools import is_null
-from smks_core.pymonk.limbs.tools import filter_limbs
 
 from smks_core.pymonk.maya.builders.rig_builders.ik_rig_builder import (
     IkRigBuilder)
 from smks_core.maya.constraints.get.pymel import get_weight_alias_list
+from smks_core.pymonk.maya.maya_limb_models.get import get_limb_models
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import \
+    filter_limb_models
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 
 
@@ -16,9 +18,6 @@ class AutoAimIkChainPostRigBuilder(IkRigBuilder):
     """
     Post Rig Builder (should always be run after the common rig builders.)
     """
-    def __init__(self, limb):
-        super().__init__(limb)
-
     # @property
     # def ik_anim(self):
     #     return self.limb.element.get(Ae.IK_ANIM)
@@ -41,20 +40,20 @@ class AutoAimIkChainPostRigBuilder(IkRigBuilder):
         """
         raise NotImplementedError('Please implement first')
 
-    def _get_hip_ik_joint(self, limb_type):
+    def _get_hip_ik_joint(self) -> Joint:
         """
         Get the hip limb through the filter_limb method, and returns its
         first ik anim controller.
-        :return:
+        Returns:
+            first ik anim controller from hip limb.
         """
-        limb_type = self.aim_ancestor_type
-        filtered_limbs = filter_limbs(limb_label=limb_type,
-                                      build_type=limb_type,
-                                      side=self.limb.side,
-                                      increment=self.limb.increment)
-        assert len(filtered_limbs) == 1, ('Expected only 1 head limb, '
-                                          f'got: {filtered_limbs}.')
-        hip_limb = filtered_limbs[0]
+        filtered_limb_models = filter_limb_models(
+                build_type=self.aim_ancestor_type)
+        assert len(filtered_limb_models) == 1, ('Expected only 1 head '
+                                                'limb_model, got: '
+                                                f'{filtered_limb_models}.')
+        hip_limb_model = filtered_limb_models[0]
+        hip_limb = MayaLimb(hip_limb_model)
         return hip_limb.ik_joints[0]
 
     def _blend_constraint_weights(self, constraint):

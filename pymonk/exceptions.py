@@ -22,6 +22,9 @@ class RootTypeError(PymonkException): pass
 class ParentingError(PymonkException): pass
 
 
+class LimbCreationError(PymonkException): pass
+
+
 class MultipleChildrenLimbsError(PymonkException): pass
 
 
@@ -68,6 +71,9 @@ class PymonkSetException(PymonkException): pass
 
 
 class MayaLimbModelParentError(PymonkException): pass
+
+
+class TooManyLimbsError(PymonkException): pass
 
 
 class NoLimbAnimSetError(PymonkSetException): pass

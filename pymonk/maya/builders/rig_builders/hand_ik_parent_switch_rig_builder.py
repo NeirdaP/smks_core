@@ -2,7 +2,7 @@ from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.maya.builders.rig_builders.ik_parent_switch_rig_builder\
     import IkParentSwitchRigBuilder
 from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import (
-    get_maya_limb_of_type)
+    get_maya_limb_of_build_type)
 
 
 class HandIkParentSwitchRigBuilder(IkParentSwitchRigBuilder):
@@ -11,7 +11,7 @@ class HandIkParentSwitchRigBuilder(IkParentSwitchRigBuilder):
     """
     @property
     def leader_items(self):
-        head_limb = get_maya_limb_of_type(PymonkEnum.HEAD)
+        head_limb = get_maya_limb_of_build_type(PymonkEnum.HEAD)
         head_anim = head_limb.fk_anims[0]
 
         leader_items = self._recursive_get_space_switch_leaders(self.parent)

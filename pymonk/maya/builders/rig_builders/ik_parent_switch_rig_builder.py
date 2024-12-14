@@ -1,6 +1,10 @@
-from smks_core.pymonk.limbs.tools import filter_limbs
+from smks_core.pymonk.exceptions import TooManyLimbsError
 from smks_core.pymonk.maya.builders.rig_builders.space_switch_rig_builder\
     import SpaceSwitchRigBuilder
+from smks_core.pymonk.maya.maya_limb_models.get import get_limb_models
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
+    filter_limb_models)
+from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 
 
 class IkParentSwitchRigBuilder(SpaceSwitchRigBuilder):
@@ -11,19 +15,25 @@ class IkParentSwitchRigBuilder(SpaceSwitchRigBuilder):
     def leader_items(self):
         return self._recursive_get_space_switch_leaders(self.parent)
 
-    def _get_limb_ik_anim(self, limb_type):
+    def _get_limb_ik_anim(self, build_type: str):
         """
         Get the foot limb through the filter_limb method, and returns its
         first ik anim controller.
-        :return:
+        Args:
+            build_type:
+
+        Returns:
+            first ik anim controller from foot limb.
         """
-        filtered_limbs = filter_limbs(limb_label=limb_type,
-                                      build_type=limb_type,
-                                      side=self.limb.side,
-                                      increment=self.limb.increment)
-        assert len(filtered_limbs) == 1, (f'Expected only 1 {limb_type} limb, '
-                                          f'got: {filtered_limbs}.')
-        limb = filtered_limbs[0]
+        filtered_limb_models = filter_limb_models(
+                build_type=build_type, side=self.limb.side,
+                increment=self.limb.increment)
+
+        amount = len(filtered_limb_models)
+        if not amount == 1:
+            raise TooManyLimbsError(f'Expected exactly 1 {build_type} limb, '
+                                    f'got: {filtered_limb_models}.')
+        limb = MayaLimb(filtered_limb_models[0])
         return limb.ik_anims[0]
 
     def build(self):

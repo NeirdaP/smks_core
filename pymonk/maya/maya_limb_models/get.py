@@ -16,6 +16,8 @@ def get_maya_limb_model(name: str) -> MayaLimbModel:
 
 
 def get_new_or_existing_limb_model(limb_model_name) -> MayaLimbModel:
+    LOGGER.info(f'Getting new or existing limb_model...')
+    LOGGER.info(f'limb_model_name: {limb_model_name}')
     check_type(limb_model_name, str, 'limb_model_name')
     return get_virtual_instance_from_name(limb_model_name, MayaLimbModel)
 
