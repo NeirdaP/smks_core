@@ -100,12 +100,16 @@ class MayaAssetAnimationManager(AssetExtension):
         Get mirror table from given animation controllers.
         If recursive argument is set to True, also runs on every child limb
         with the same side as from_side
-        :param anims: animation controllers to mirror
-        :param from_side: Side name from which operate the mirror (example:
-        from Left to Right). (str)
-        :param attr_filter: LimbModel attributes names to filter. If the
-        filter is not an empty tuple, any anim that is not connected to one
-        of the attributes mentioned in the attr_filter is ignored.
+        Args:
+            anims: animation controllers to mirror
+            from_side: Side name from which operate the mirror (example:
+            from Left to Right). (str)
+            attr_filter: LimbModel attributes names to filter. If the filter is
+            not an empty tuple, any anim that is not connected to one of the
+            attributes mentioned in the attr_filter is ignored.
+
+        Returns:
+
         """
         LOGGER.info(f'Getting mirror table from side: {from_side}...')
         mirror_table = {}

@@ -8,81 +8,23 @@ from smks_core.pymonk.maya.builders.builder_tools import mirror_limb_part
 from smks_core.pymonk.maya.builders.enums import PartBuilder
 from smks_core.pymonk.asset_structures.asset_structure import AssetStructure
 
-from smks_core.maya.naming_conventions.sides import get_mirror_side_name
 from smks_core.pymonk.limbs.limb import Limb
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
-from smks_core.pymonk.exceptions import LimbTypeError, NoMirrorLimbModelError
-from smks_core.pymonk.maya.limb_attributes import LimbAttribute
+from smks_core.pymonk.exceptions import LimbTypeError
 from smks_core.pymonk.maya.maya_limb_managers.maya_limb_progress_tools import (
     add_limb_handler)
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_model)
-from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.pymonk.maya.limb_tools import (get_children_limbs, delete_limb,
-                                              get_mirror_limb, add_mirror_limb)
+                                              get_mirror_limb)
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
-from smks_core.python.object_types import check_type
 
 from smks_core.python.time import measure_elapsed_time
 
 
 class Asset(AssetManagers):
-
-    @classmethod
-    def _check_mirrored_vector(cls, child_limb: MayaLimb, mirror_child_limb,
-                               attribute):
-        """
-        Check if a mirrored vector matches the expected mirror image.
-
-        Args:
-            child_limb (Limb): The original limb or object.
-            mirror_child_limb (Limb): The mirrored limb or object to compare
-            with.
-            attribute (str): The name of the attribute representing the vector.
-
-        Raises:
-            ValueError: If the mirrored vector doesn't match the expected
-            mirror image.
-
-        The method compares the vector of the 'child_limb' with the expected
-        mirrored vector
-        and raises a ValueError if they are not equal.
-
-        Example:
-        If 'child_limb.get_attribute_value(attribute)' returns (1, 2, 3), then
-        'mirror_child_limb.get_attribute_value(attribute)' should return
-        (-1, -2, -3).
-        If not, a ValueError is raised with a descriptive error message.
-
-        Args:
-            child_limb (Limb): The original limb or object.
-            mirror_child_limb (Limb): The mirrored limb or object to compare
-            with.
-            attribute (str): The name of the attribute representing the vector.
-
-        Raises:
-            ValueError: If the mirrored vector doesn't match the expected
-            mirror image.
-        """
-        source_vector = child_limb.attribute.get_value(attribute)
-        mirror_vector = mirror_child_limb.attribute.get_value(attribute)
-        expected_vector = tuple([-1 * _ for _ in source_vector])
-        if mirror_vector != expected_vector:
-            raise ValueError(f'Expected mirror {attribute} {expected_vector} '
-                             f'from {source_vector}, got {mirror_vector}.')
-
-    @classmethod
-    def _check_mirrored_aim_vector(cls, child_limb, mirror_child_limb):
-        cls._check_mirrored_vector(child_limb, mirror_child_limb,
-                                   LimbAttribute.AIM_VECTOR)
-
-    @classmethod
-    def _check_mirrored_up_vector(cls, child_limb, mirror_child_limb):
-        cls._check_mirrored_vector(child_limb, mirror_child_limb,
-                                   LimbAttribute.UP_VECTOR)
-
     def __init__(self, root: MayaRootLimb):
         """
         """
@@ -128,50 +70,6 @@ class Asset(AssetManagers):
             LOGGER.info(f'sum_children: {sum_children}')
         return sum_children + 1
 
-    def _get_mirror_limb(self, limb: Limb, parent: Limb=None,
-                         mirror_vector: Tuple[int, int, int]=None):
-        """
-        Get mirror side from limb and then get mirror_limb.
-        Args:
-            limb: Limb to mirror
-            mirror_vector: vector to mirror across. Defaults to -X: (-1, 1, 1).
-
-        Returns:
-
-        """
-        check_type(limb, Limb)
-
-        if mirror_vector is None:
-            mirror_vector = (-1, 1, 1)
-        LOGGER.info(f'mirror_vector: {mirror_vector}')
-
-        side = limb.side
-        LOGGER.info(f'side: {side}')
-        if side in PymonkEnum.MIRROR_SIDES:
-            mirror_side = get_mirror_side_name(side)
-            LOGGER.info(f'mirror_side: {mirror_side}')
-            if mirror_side:
-                try:
-                    # try to get an already existing mirror limb
-                    mirror_limb = get_mirror_limb(limb)
-                    LOGGER.info('Found an already existing mirror_limb: '
-                                f'{mirror_limb}.')
-                except NoMirrorLimbModelError:
-                    # add new mirror limb.
-                    mirror_limb = add_mirror_limb(
-                            self.root, original_limb=limb,
-                            mirror_side=mirror_side,
-                            mirror_parent=parent,
-                            mirror_vector=mirror_vector)
-                    LOGGER.info('Added a new  mirror_limb: {mirror_limb}.')
-                LOGGER.info(f'mirror_limb: {mirror_limb}')
-
-                LOGGER.info(f'symmetrizing mirror_limb...')
-                mirror_limb.symmetries(limb)
-                self._check_mirrored_aim_vector(limb, mirror_limb)
-                self._check_mirrored_up_vector(limb, mirror_limb)
-                return mirror_limb
-
     def mirror_children_limb(self, limb: Limb, mirror_vector: tuple=None,
                              recursive: bool=None) -> Limb:
         """
@@ -188,13 +86,12 @@ class Asset(AssetManagers):
         """
         LOGGER.info('')
         LOGGER.info(f'Mirroring: {limb}...')
-        mirror_limb = self._get_mirror_limb(limb, mirror_vector)
+        mirror_limb = get_mirror_limb(self.root, limb, mirror_vector)
         LOGGER.info(f'{get_(1)}mirror_limb: {mirror_limb}')
 
         for child in get_children_limbs(limb):
-            mirror_child = self._get_mirror_limb(child,
-                                                 parent=limb,
-                                                 mirror_vector=mirror_vector)
+            mirror_child = get_mirror_limb(self.root, child,
+                                           mirror_vector=mirror_vector)
             LOGGER.info(f'{get_(2)}mirror_child: {mirror_child}')
 
             limb.progress.run_progress_handlers()
