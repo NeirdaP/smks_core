@@ -1,31 +1,27 @@
 from typing import Tuple
 
-import smks_core.pymonk.maya.maya_limb_models.maya_limb_model_hierarchy
-from smks_core.logging import LOGGER, SPACE
+from smks_core.logging import LOGGER, get_
 from smks_core.maya.decorators import undoable
 
 from smks_core.pymonk.asset_managers import AssetManagers
+from smks_core.pymonk.maya.builders.builder_tools import mirror_limb_part
 from smks_core.pymonk.maya.builders.enums import PartBuilder
 from smks_core.pymonk.asset_structures.asset_structure import AssetStructure
 
-from smks_core.maya.nodes.xforms.pymel import get_mirror_position
 from smks_core.maya.naming_conventions.sides import get_mirror_side_name
 from smks_core.pymonk.limbs.limb import Limb
-from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.pymonk.exceptions import LimbTypeError, NoMirrorLimbModelError
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.pymonk.maya.maya_limb_managers.maya_limb_progress_tools import \
-    add_limb_handler
+from smks_core.pymonk.maya.maya_limb_managers.maya_limb_progress_tools import (
+    add_limb_handler)
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_model)
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import (sort_limbs,
-                                                              get_mirror_limb,
-                                                              get_children_limbs,
-                                                              delete_limb)
+from smks_core.pymonk.maya.limb_tools import (get_children_limbs, delete_limb,
+                                              get_mirror_limb, add_mirror_limb)
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 from smks_core.python.object_types import check_type
 
@@ -132,58 +128,7 @@ class Asset(AssetManagers):
             LOGGER.info(f'sum_children: {sum_children}')
         return sum_children + 1
 
-    @staticmethod
-    def get_mirror_limb_settings(limb_settings: LimbSettings, mirror_side):
-        LOGGER.info(f'child_limb_settings.segments 1:'
-                    f' {limb_settings.segments}')
-        LOGGER.info(f'child_limb_settings.segments 2:'
-                    f' {limb_settings.segments}')
-        limb_settings.set_side(mirror_side)
-        return limb_settings
-
-
-    def add_mirror_limb(self, original_limb: Limb, mirror_side: str,
-                        original_parent: Limb, mirror_vector=(-1, 1, 1)):
-        """
-        Identify a mirror parent from given original_limb and add a new mirror
-        child to it with same settings as original_limb, but a mirrored side
-        and position.
-        Args:
-            original_limb:
-            mirror_side: mirror side name (str)
-            original_parent:
-            mirror_vector: mirror vector to compute mirror position (tuple,
-            list)
-
-        Returns:
-
-        """
-        # mirror parent
-        mirror_parent = original_parent.get_mirror_parent()
-
-        # mirror settings
-        limb_settings = original_limb.settings
-        mirror_settings = self.get_mirror_limb_settings(limb_settings,
-                                                        mirror_side)
-        mirror_settings.global_index = smks_core.pymonk.maya.maya_limb_models.maya_limb_model_hierarchy.get_next_global_index()
-
-        # mirror position
-        mirror_position = get_mirror_position(item=original_limb.model,
-                                              parent=mirror_parent.model,
-                                              mirror_vector=mirror_vector)
-        # mirror child
-        new_mirror_child = self.structure.add_child_limb(mirror_parent,
-                mirror_settings, position=mirror_position)
-
-        # check mirror child
-        mirror_child = get_mirror_limb(original_limb)
-
-        if mirror_child.model != new_mirror_child.model:
-            raise RuntimeError(f'Expected mirror_child: {new_mirror_child}, '
-                               f'got: {mirror_child}.')
-        return mirror_child
-
-    def _get_mirror_limb(self, limb: Limb,
+    def _get_mirror_limb(self, limb: Limb, parent: Limb=None,
                          mirror_vector: Tuple[int, int, int]=None):
         """
         Get mirror side from limb and then get mirror_limb.
@@ -198,24 +143,37 @@ class Asset(AssetManagers):
 
         if mirror_vector is None:
             mirror_vector = (-1, 1, 1)
+        LOGGER.info(f'mirror_vector: {mirror_vector}')
 
         side = limb.side
+        LOGGER.info(f'side: {side}')
         if side in PymonkEnum.MIRROR_SIDES:
             mirror_side = get_mirror_side_name(side)
+            LOGGER.info(f'mirror_side: {mirror_side}')
             if mirror_side:
                 try:
+                    # try to get an already existing mirror limb
                     mirror_limb = get_mirror_limb(limb)
+                    LOGGER.info('Found an already existing mirror_limb: '
+                                f'{mirror_limb}.')
                 except NoMirrorLimbModelError:
-                    mirror_limb = self.add_mirror_limb(original_limb=limb,
-                            mirror_side=mirror_side, original_parent=limb,
+                    # add new mirror limb.
+                    mirror_limb = add_mirror_limb(
+                            self.root, original_limb=limb,
+                            mirror_side=mirror_side,
+                            mirror_parent=parent,
                             mirror_vector=mirror_vector)
+                    LOGGER.info('Added a new  mirror_limb: {mirror_limb}.')
+                LOGGER.info(f'mirror_limb: {mirror_limb}')
+
+                LOGGER.info(f'symmetrizing mirror_limb...')
                 mirror_limb.symmetries(limb)
                 self._check_mirrored_aim_vector(limb, mirror_limb)
                 self._check_mirrored_up_vector(limb, mirror_limb)
                 return mirror_limb
 
-    def mirror_limb(self, limb: Limb, mirror_vector: tuple=None,
-                    recursive: bool=None) -> Limb:
+    def mirror_children_limb(self, limb: Limb, mirror_vector: tuple=None,
+                             recursive: bool=None) -> Limb:
         """
         Mirror the children of the given limb along the specified
         mirror_vector, provided a mirror_side can be found for each child.
@@ -230,12 +188,19 @@ class Asset(AssetManagers):
         """
         LOGGER.info('')
         LOGGER.info(f'Mirroring: {limb}...')
+        mirror_limb = self._get_mirror_limb(limb, mirror_vector)
+        LOGGER.info(f'{get_(1)}mirror_limb: {mirror_limb}')
+
         for child in get_children_limbs(limb):
-            self._get_mirror_limb(limb, mirror_vector)
-            self.root.progress.run_progress_handlers()
+            mirror_child = self._get_mirror_limb(child,
+                                                 parent=limb,
+                                                 mirror_vector=mirror_vector)
+            LOGGER.info(f'{get_(2)}mirror_child: {mirror_child}')
+
+            limb.progress.run_progress_handlers()
             if recursive:
-                self.mirror_limb(child, mirror_vector=mirror_vector,
-                            recursive=recursive)
+                self.mirror_children_limb(child, mirror_vector=mirror_vector,
+                                          recursive=recursive)
 
     @measure_elapsed_time
     def mirror_all_limbs(self, mirror_vector: Tuple[int, int, int]=(-1, 1, 1)):
@@ -244,8 +209,8 @@ class Asset(AssetManagers):
         Args:
             mirror_vector:
         """
-        self.mirror_limb(self.root, mirror_vector=mirror_vector,
-                         recursive=True)
+        self.mirror_children_limb(self.root, mirror_vector=mirror_vector,
+                                  recursive=True)
 
     def build_all_guides(self):
         """Build all asset guides."""
@@ -257,14 +222,18 @@ class Asset(AssetManagers):
                           mirror_vector=(-1, 1, 1), custom_shapes=False):
         """Mirror all asset guides."""
         self.root.progress.add_handlers(self.root.progress.handlers)
+
         # self.root.mirror_guides(from_side=from_side,
         #                         mirror_vector=mirror_vector,
         #                         custom_shapes=custom_shapes,
         #                         recursive=True)
-        self.root.guide.mirror(from_side=from_side,
-                                mirror_vector=mirror_vector,
-                                custom_shapes=custom_shapes,
-                                recursive=True)
+        # self.root.guide.mirror(from_side=from_side,
+        #                         mirror_vector=mirror_vector,
+        #                         custom_shapes=custom_shapes,
+        #                         recursive=True)
+        mirror_limb_part(self.root, PartBuilder.GUIDE, from_side=from_side,
+                         mirror_vector=mirror_vector,
+                         custom_shapes=custom_shapes, recursive=True)
 
     def delete_all_guides(self):
         """Delete all asset guides."""

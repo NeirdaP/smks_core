@@ -244,10 +244,17 @@ class NamingConvention(object):
 
     @abstractmethod
     def get_name(self, core_name: str, item_type: str, side: str=None,
-                 extra_part: str=None):
+                 extra_part: str=None) -> str:
         """
-        :return:
-        :rtype: string
+
+        Args:
+            core_name:
+            item_type:
+            side:
+            extra_part:
+
+        Returns:
+            result name
         """
         core_name = self.get_special_core_name(str(core_name))
         side_particle = self.get_side_particle(side)
@@ -260,8 +267,9 @@ class NamingConvention(object):
         if core_name.startswith(side_prefix):
             core_name = core_name.replace(side_prefix, '')
 
-        name_parts = [_f for _f in [side_particle, core_name, extra_part,
-                                    type_particle] if _f]
+        name_parts = [
+            _f for _f in (side_particle, core_name, extra_part, type_particle)
+            if _f]
         result_name = '_'.join(name_parts)
         return result_name
 

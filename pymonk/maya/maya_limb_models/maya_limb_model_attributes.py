@@ -15,6 +15,7 @@ from smks_core.pymonk.limbs.tools import get_build_type_from_limb_label
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
+from smks_core.python.object_types import check_type
 
 
 def get_element_plug_attribute(model: MayaLimbModel, element: PyNode,
@@ -76,12 +77,16 @@ def _add_build_type_attribute_from_other_type(
 
 def matches_namespace(limb_model: MayaLimbModel,
                       sought_namespace: str) -> bool:
+    LOGGER.info(f'sought_namespace: {sought_namespace}')
     if sought_namespace is None:
         return True
     name_parts = limb_model.split(':')
     namespaces = name_parts[:-1]
     namespace = ':'.join(namespaces)
     result = namespace == sought_namespace
+    if result:
+        LOGGER.info(f'{limb_model} matches sought_namespace: '
+                    f'{sought_namespace}')
     return result
 
 
@@ -90,6 +95,8 @@ def matches_label(limb_model: MayaLimbModel, sought_label: str) -> bool:
         return True
     label = cmds.getAttr(f'{limb_model}.{LimbAttribute.OTHER_TYPE}')
     result = label == sought_label
+    if result:
+        LOGGER.info(f'{limb_model} matches sought_label: {sought_label}')
     return result
 
 
@@ -99,25 +106,46 @@ def matches_build_type(limb_model: MayaLimbModel,
         return True
     build_type = cmds.getAttr(f'{limb_model}.{LimbAttribute.BUILD_TYPE}')
     result = build_type == sought_build_type
+    if result:
+        LOGGER.info(f'{limb_model} matches sought_build_type: '
+                    f'{sought_build_type}')
     return result
+
+
+def check_valid_increment(increment: int):
+    check_type(increment, int)
+    if not increment >= 0:
+        raise ValueError('Increment should be superior or equal to 0, '
+                         f'got: {increment}.')
 
 
 def matches_side(limb_model: MayaLimbModel, sought_side: str) -> bool:
     if sought_side is None:
-        return True
-    side = cmds.getAttr(f'{limb_model}.{LimbAttribute.SIDE}',
-                        asString=True)  # enum specific argument
-    result = side.lower() == sought_side.lower()
+        result = True
+    else:
+        side = cmds.getAttr(f'{limb_model}.{LimbAttribute.SIDE}',
+                            asString=True)  # enum specific argument
+        result = side.lower() == sought_side.lower()
+
     # LOGGER.info(f'limb_model: {limb_model}, matches sought_side: '
     #             f'{sought_side}: {result}')
+    if result:
+        LOGGER.info(f'{limb_model} matches sought_side: {sought_side}')
     return result
 
 
 def matches_increment(limb_model: MayaLimbModel, sought_increment: int) -> bool:
+    LOGGER.info(f'sought_increment: {sought_increment}')
     if sought_increment is None:
-        return True
-    increment = cmds.getAttr(f'{limb_model}.{LimbAttribute.INCREMENT}')
-    result = increment == sought_increment
+        result = True
+    else:
+        check_type(sought_increment, int)
+        increment = cmds.getAttr(f'{limb_model}.{LimbAttribute.INCREMENT}')
+        result = increment == sought_increment
+
+    if result:
+        LOGGER.info(f'{limb_model} matches sought_increment:'
+                    f' {sought_increment}')
     return result
 
 

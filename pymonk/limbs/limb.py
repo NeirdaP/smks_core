@@ -127,23 +127,22 @@ class Limb(object):
     def get_dict(self, config: bool=True) -> dict:
         raise NotImplementedError()
 
-    def matches_build_type(self, limb_type) -> bool:
-        return self.build_type == limb_type.lower()
+    # def matches_build_type(self, limb_type) -> bool:
+    #     return self.build_type == limb_type.lower()
+    #
+    # def matches_label(self, label) -> bool:
+    #     return self.limb_label == label.lower()
+    #
+    # def matches_side(self, side) -> bool:
+    #     return side is None or self.side == side
+    #
+    # def matches_increment(self, increment) -> bool:
+    #     return increment is None or self.increment == increment
+    #
+    # def matches_namespace(self, namespace) -> bool:
+    #     if namespace is None:
+    #         return True
+    #     return namespace is None or self.namespace == namespace
 
-    def matches_label(self, label) -> bool:
-        return self.limb_label == label.lower()
-
-    def matches_side(self, side) -> bool:
-        return side is None or self.side == side
-
-    def matches_increment(self, increment) -> bool:
-        return increment is None or self.increment == increment
-
-    def matches_namespace(self, namespace) -> bool:
-        return namespace is None or self.namespace == namespace
-
-    def get_mirror_limb(self):
-        raise NotImplementedError()
-
-    def get_mirror_parent(self):
-        raise NotImplementedError()
+    # def get_mirror_limb(self):
+    #     raise NotImplementedError()

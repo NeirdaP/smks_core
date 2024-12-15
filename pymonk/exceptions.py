@@ -25,6 +25,9 @@ class ParentingError(PymonkException): pass
 class LimbCreationError(PymonkException): pass
 
 
+class LimbSideError(PymonkException): pass
+
+
 class MultipleChildrenLimbsError(PymonkException): pass
 
 

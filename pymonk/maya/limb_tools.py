@@ -1,30 +1,43 @@
-from typing import List, Union
+from typing import List, Union, Tuple, Optional
 
+# pymel ------------------
 import pymel.core as pm
 from pymel.core.nodetypes import Transform
 
+# smks_core ------------------
 from smks_core.logging import LOGGER, get_
 from smks_core.maya.nodes.dag.hierarchy import get_hierarchy_depth
+from smks_core.maya.nodes.xforms.pymel import get_mirror_position
+
+# Pymonk ------------------
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
+
 from smks_core.pymonk.exceptions import (NoMirrorLimbError, NoFootError,
                                          BuilderError, TooManyLimbsError,
                                          LimbCreationError, NotDeletedError)
+
 from smks_core.pymonk.limbs.enums import BuildType
+
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
-from smks_core.pymonk.limbs.settings.tools import get_default_limb_settings
+from smks_core.pymonk.limbs.settings.tools import (get_default_limb_settings,
+                                                   get_mirror_limb_settings)
+from smks_core.pymonk.maya.limb_mirror_tools import check_mirror_parent
+
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
-    get_limb_model_from_limb_settings, filter_limb_models, get_mirror_limb_model)
+    get_limb_model_from_limb_settings, filter_limb_models,
+    get_mirror_limb_model)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_hierarchy import (
-    parent_limb_models, get_children_limb_models)
+    parent_limb_models, get_children_limb_models, get_next_global_index)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_attributes import (
     get_build_type_from_limb_model)
 from smks_core.pymonk.maya.maya_limb_models.get import get_limb_models
+
 from smks_core.pymonk.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.maya.maya_limbs.maya_limb_hierarchy_tools import \
-    get_parent_limb
+from smks_core.pymonk.maya.maya_limbs.maya_limb_hierarchy_tools import (
+    get_parent_limb)
 from smks_core.pymonk.maya.maya_limbs.maya_limb_type_registry import (
     get_limb_type_from_build_type)
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
@@ -194,30 +207,40 @@ def sort_limbs(limbs: List[MayaLimb]) -> list:
     return [transform for transform, depth, index in sorted_transforms]
 
 
-def get_mirror_limb(limb: MayaLimb, ignore_increment: bool =False):
+def add_child_limb(root_model_name: str, parent: MayaLimb,
+                   limb_settings: LimbSettings=None,
+                   position: Tuple[float, float,float]=None,
+                   naming_convention_name: Optional[str]=None) -> MayaLimb:
     """
-    Return a limb with the same type and increment as self, but the
-    opposite side. If given pymel limbs is center sided, returns None.
+    Store the next available global index value inside given
+    limb_settings and add a new child limb to the given parent
     Args:
-        limb:
-        ignore_increment: True if increment should match of False.
+        root_model_name: root_model name
+        parent: MayaLimb
+        limb_settings:
+        position:
+        naming_convention_name:
 
     Returns:
-        mirror pymel limb instance.
-
-    Raises:
-        NoMirrorLimbError: if no mirror LimbModel could be found.
-        IndexError: if more than 1 mirror LimbModel has been found.
+        Newly created MayaLimb instance.
     """
-    LOGGER.info(f'Getting mirror_limb from: {limb}...')
-    mirror_limb_model = get_mirror_limb_model(
-            limb.limb_label, limb.build_type, limb.side, limb.increment,
-            limb.namespace, ignore_increment)
+    LOGGER.info(f'limb_settings.global_index: '
+                f'{limb_settings.global_index}')
+    limb_settings.global_index = get_next_global_index(root_model_name)
+    LOGGER.info(f'limb_settings.global_index: '
+                f'{limb_settings.global_index}')
+    if naming_convention_name:
+        limb_settings.naming_convention_name = naming_convention_name
 
-    return get_maya_limb_from_model(mirror_limb_model)
+    LOGGER.info(f'parent: {parent}')
+    LOGGER.info(f'position: {position}')
+    limb = create_maya_limb_from_limb_settings(limb_settings, parent,
+                                               position)
+    limb.progress.run_progress_handlers()
+    return limb
 
 
-def get_mirror_parent(limb) -> MayaLimb:
+def get_mirror_parent(limb: MayaLimb) -> MayaLimb:
     """
     Args:
 
@@ -609,3 +632,96 @@ def delete_limbs(limbs):
         LOGGER.info(f'{get_(1)}Deleted {limb_name}.')
         deleted_limbs.append(limb_name)
     LOGGER.info(f'Deleted {len(deleted_limbs)} limbs.')
+
+
+def get_mirror_limb(limb: MayaLimb, ignore_increment: bool=None):
+    """
+    Return a limb with the same type and increment as self, but the
+    opposite side. If given pymel limbs is center sided, returns None.
+    Args:
+        limb:
+        ignore_increment: True if increment should be ignored or False.
+        Defaults to True.
+
+    Returns:
+        mirror pymel limb instance.
+
+    Raises:
+        NoMirrorLimbError: if no mirror LimbModel could be found.
+        IndexError: if more than 1 mirror LimbModel has been found.
+    """
+    if ignore_increment is None:
+        ignore_increment = True
+        increment = None
+    else:
+        increment = limb.increment
+
+    LOGGER.info(f'Getting mirror_limb from: {limb}...')
+    mirror_limb_model = get_mirror_limb_model(
+            limb_label=limb.limb_label, build_type=limb.build_type,
+            side=limb.side, ignore_increment=ignore_increment,
+            increment=increment, namespace=limb.namespace)
+
+    return get_maya_limb_from_model(mirror_limb_model)
+
+
+def check_mirror_limb(original_limb, new_mirror_limb):
+    LOGGER.info('Check if original_limb now has a mirror_limb identical '
+                'to new_mirror_limb')
+
+    LOGGER.info(f'original_limb: {original_limb}')
+    LOGGER.info(f'new_mirror_limb: {new_mirror_limb}')
+
+    mirror_limb = get_mirror_limb(original_limb, ignore_increment=True)
+    mirror_limb_model = f'{mirror_limb.model}'
+    new_mirror_limb_model = f'{new_mirror_limb.model}'
+
+    if mirror_limb_model != new_mirror_limb_model:
+        raise RuntimeError(f'Expected new_mirror_limb: {new_mirror_limb}, '
+                           f'got: {mirror_limb}.')
+
+def add_mirror_limb(root: MayaRootLimb, original_limb: MayaLimb,
+                    mirror_side: str, mirror_parent: MayaLimb,
+                    mirror_vector: Tuple[int, int, int]=None):
+    """
+    Identify a mirror parent from given original_limb and add a new mirror
+    child to it with same settings as original_limb, but a mirrored side
+    and position.
+    Args:
+        root:
+        original_limb:
+        mirror_side: mirror side name (str)
+        mirror_parent:
+        mirror_vector: mirror vector to compute mirror position (tuple,
+        list)
+
+    Returns:
+
+    """
+    if mirror_vector is None:
+        mirror_vector = -1, 1, 1
+
+    check_mirror_parent(mirror_parent, mirror_side)
+
+    # mirror settings
+    limb_settings = original_limb.settings
+    mirror_settings = get_mirror_limb_settings(limb_settings, mirror_side)
+    mirror_settings.global_index = get_next_global_index()
+
+    # mirror position
+    mirror_position = get_mirror_position(item=original_limb.model,
+                                          parent=mirror_parent.model,
+                                          mirror_vector=mirror_vector)
+    # mirror child
+    # new_mirror_child = self.structure.add_child_limb(mirror_parent,
+    #         mirror_settings, position=mirror_position)
+
+    new_mirror_child = add_child_limb(root_model_name=root.model.name(),
+                                      parent=mirror_parent,
+                                      position=mirror_position,
+                                      limb_settings=mirror_settings)
+
+    # check mirror child
+    check_mirror_limb(original_limb, new_mirror_child)
+
+    return new_mirror_child

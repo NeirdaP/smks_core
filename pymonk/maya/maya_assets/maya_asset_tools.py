@@ -3,7 +3,7 @@ from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.pymonk.asset import Asset
 
-from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import create_maya_limb
+from smks_core.pymonk.maya.limb_tools import create_maya_limb
 from smks_core.pymonk.limbs.enums import BuildType
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 from smks_core.python.object_types import check_type

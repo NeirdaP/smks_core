@@ -1,16 +1,21 @@
-from typing import List
+from typing import List, Any
 
 from maya import cmds
 
-from smks_core.logging import LOGGER, get_
+from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.enums import RiggingNodeType
 from smks_core.maya.naming_conventions.sides import (get_ordered_sides,
                                                      get_mirror_side_name)
 from smks_core.maya.naming_conventions.tools import get_convention
+from smks_core.maya.nodes.attributes.connections import (
+    get_output_connections_from_attribute)
 
 from smks_core.maya.nodes.attributes.tools import (
-    set_potentially_locked_attribute)
+    set_potentially_locked_attribute, check_attribute,
+    disconnect_potentially_locked_attrs)
 from smks_core.maya.nodes.dag.hierarchy import get_hierarchy_depth
+from smks_core.maya.references.api import (is_referenced,
+                                           unparent_referenced_relatives)
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import (LimbTypeError, NoMirrorLimbModelError,
@@ -30,11 +35,10 @@ from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_attributes import (
     _add_build_type_attribute_from_other_type, matches_namespace,
     matches_label, matches_build_type, matches_side, matches_increment,
-    get_limb_model_length, get_limb_model_direction)
+    get_limb_model_length, get_limb_model_direction, check_valid_increment)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_hierarchy import (
     get_parent_limb_model)
 from smks_core.python.dicts import print_dict
-from smks_core.python.lists import print_list
 from smks_core.python.object_types import check_type
 from smks_core.python.time import measure_elapsed_time
 
@@ -201,7 +205,7 @@ def rename_existing_limb_models_of_same_label_and_type(
                     renamed_limb_models.append(result)
                     rename_table[limb_model_name] = result
 
-    print_dict(rename_table, 'renamed limb_models:', separator='->')
+    print_dict(rename_table, 'renamed limb_models', separator='->')
     return renamed_limb_models
 
 
@@ -346,50 +350,77 @@ def filter_limb_models(limb_models: List[MayaLimbModel]=None,
     Returns:
         A list of MayaLimb instances with the given limb_type
     """
+
     if limb_models is None:
         limb_models = get_limb_models()  # use all limb models by default.
 
-    LOGGER.info(f'Filtering {len(limb_models)} limb_models...')
-    LOGGER.info(f'limb_label: {limb_label}')
-    LOGGER.info(f'build_type: {build_type}')
-    LOGGER.info(f'side: {side}')
-    LOGGER.info(f'increment: {increment}')
-    LOGGER.info(f'namespace: {namespace}')
+    if not increment is None:
+        check_valid_increment(increment)
 
-    limbs_of_type = []
+    filtered_limb_models = []
     for limb_model in limb_models:
-        LOGGER.info(f'{get_(1)}limb_model: {limb_model}')
-        if all([
-            matches_label(limb_model, limb_label),
-            matches_build_type(limb_model, build_type),
-            matches_side(limb_model, side),
-            matches_increment(limb_model, increment),
-            matches_namespace(limb_model, namespace)]):
-            LOGGER.info(f'{get_(2)}matches all!')
-            limbs_of_type.append(limb_model)
-        else:
-            LOGGER.info(f'{get_(2)}does not match.')
-    print_list(limbs_of_type, 'limbs_of_type')
-    return limbs_of_type
+        if matches_label(limb_model, limb_label)\
+            and matches_build_type(limb_model, build_type)\
+            and matches_side(limb_model, side)\
+            and matches_increment(limb_model, increment)\
+            and matches_namespace(limb_model, namespace):
+            LOGGER.info(f'Adding {limb_model} to filtered_limb_models...')
+            filtered_limb_models.append(limb_model)
+
+    LOGGER.info(f'Found {len(filtered_limb_models)} filtered_limb_models: '
+                f'{filtered_limb_models}')
+    return filtered_limb_models
 
 
-def get_mirror_limb_models(limb_label, build_type, side, ignore_increment,
-                           increment, namespace) -> List[MayaLimbModel]:
-    mirror_limb_models = filter_limb_models(
-            limb_label=limb_label, build_type=build_type,
-            side=get_mirror_side_name(side),
-            increment=None if ignore_increment else increment,
-            namespace=namespace)
+def get_mirror_limb_models(limb_label, build_type, side,
+                           ignore_increment: bool=None,
+                           increment: int=None,
+                           namespace: str=None) -> List[MayaLimbModel]:
+    """
+
+    Args:
+        limb_label:
+        build_type:
+        side:
+        ignore_increment:
+        increment:
+        namespace:
+
+    Returns:
+
+    """
+
+    mirror_side_name = get_mirror_side_name(side)
+    LOGGER.info(f'mirror_side_name: {mirror_side_name}')
+
+    if ignore_increment:
+        increment = None  # disable increment
+    else:
+        check_valid_increment(increment)
+
+    LOGGER.info(f'increment: {increment}')
+
+    mirror_limb_models = filter_limb_models(limb_label=limb_label,
+                                            build_type=build_type,
+                                            side=mirror_side_name,
+                                            increment=increment,
+                                            namespace=namespace)
     LOGGER.info(f'mirror_limb_models: {mirror_limb_models}')
     return mirror_limb_models
 
 
-def get_mirror_limb_model(limb_label, build_type, side, ignore_increment,
-                           increment, namespace) -> MayaLimbModel:
+def get_mirror_limb_model(limb_label: str,
+                          build_type: str,
+                          side: str,
+                          ignore_increment: bool,
+                           increment: int,
+                          namespace: str) -> MayaLimbModel:
+    if not increment is None:
+        check_valid_increment(increment)
 
-    mirror_limb_models = get_mirror_limb_models(
-            limb_label, build_type, side, ignore_increment, increment,
-            namespace)
+    mirror_limb_models = get_mirror_limb_models(limb_label, build_type, side,
+                                                ignore_increment, increment,
+                                                namespace)
 
     args = (f'limb_label: {limb_label}, build_type: {build_type}, side: '
             f'{side}, ignore_increment: {ignore_increment}, increment: '
@@ -496,3 +527,86 @@ def _make_sure_root_is_unique(is_root: bool, ignore_referenced: bool=False):
     if is_root and existing_root_models:
         raise ExistingRootError('Only one single Asset Root can exist '
                                 'in a scene.')
+
+
+def disconnect_connected_elements(attribute: str) -> List[str]:
+    """
+    Disconnect nodes that are connected to a limb_model attribute.
+    Args:
+        attribute: name of the limb_model attribute.
+
+    Returns:
+
+    """
+    try:
+        check_attribute(attribute)
+    except AttributeError as e:
+        return []
+
+    # connected_elements = get_connected_elements(attribute)
+    output_connections = get_output_connections_from_attribute(attribute)
+    connected_elements = []
+    for source, destination in output_connections:
+        source_node, attribute_name = source.split('.')
+        source_limb_model = unlock_and_return_if_limb_model(source_node)
+
+        dest_node, attribute_name = destination.split('.')
+        dest_limb_model = unlock_and_return_if_limb_model(dest_node)
+
+        disconnect_potentially_locked_attrs(source, destination)
+
+        # re-lock limb models.
+        [cmds.lockNode(limb_model, lock=False)
+         for limb_model in (source_limb_model, dest_limb_model) if limb_model]
+
+        connected_elements.append(dest_node)
+    return connected_elements
+
+
+def unlock_and_return_if_limb_model(element: Any):
+    """
+    Unlock element if it is a limb_model and return it.
+    Args:
+        element:
+
+    Returns:
+        element if it is a limb_model, or None.
+
+    """
+    if is_limb_model(element):
+        cmds.lockNode(element, lock=False)
+        return element
+    return None
+
+
+def delete_elements_by_name(elements_names: List[str]):
+    if not elements_names:
+        return 0
+
+    non_limb_model_elements = get_non_limb_model_elements(elements_names)
+
+    # make sure that no referenced node are children of the elements to be
+    # deleted.
+    elements_to_delete = []
+    for element in non_limb_model_elements:
+        if is_referenced(element):
+            LOGGER.warning(f'element: {element} is referenced and will be '
+                           f'ignored.')
+            continue
+
+        # make sure the none of the elements to delete have referenced
+        # relatives that might prevent from deleting them.
+        unparent_referenced_relatives(element)
+
+        elements_to_delete.append(element)
+
+    if elements_to_delete:
+        # unlock all descendant nodes
+        all_descendants = cmds.listRelatives(elements_to_delete,
+                                              fullPath=True, ad=True) or []
+        if all_descendants:
+            cmds.lockNode(all_descendants, lock=False)
+        cmds.lockNode(elements_to_delete, lock=False)
+
+        # safely delete elements and all of their children.
+        cmds.delete(elements_to_delete)

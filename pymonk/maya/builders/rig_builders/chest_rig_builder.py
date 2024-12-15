@@ -12,7 +12,7 @@ from smks_core.pymonk.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.exceptions import MissingLimbModelAttributeError
-from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import get_limb_followers
+from smks_core.pymonk.maya.limb_tools import get_limb_followers
 
 
 class ChestRigBuilder(FkRigBuilder):

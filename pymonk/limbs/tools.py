@@ -38,31 +38,31 @@ def get_build_type_from_limb_label(limb_label: str) -> str:
     return build_type
 
 
-@measure_elapsed_time
-def filter_limbs(limbs: List[Limb],
-                 limb_label: str,
-                 build_type: str,  # TODO - ADD build_type recognition
-                 side: str=None,
-                 increment: int=None,
-                 namespace: str=None) -> List[Limb]:
-    """
-
-    Args:
-        limbs: list of limbs
-        limb_label: limb label
-        build_type: build type
-        side: limbs side name
-        increment: limbs increment (when more than one of the same type)
-        namespace: limbs namespace
-
-    Returns:
-        A list of MayaLimb instances with the given limb_type
-    """
-    limbs_of_type = []
-    for limb in limbs:
-        if all([limb.matches_label(limb_label),
-                limb.matches_side(side),
-                limb.matches_increment(increment),
-                limb.matches_namespace(namespace)]):
-            limbs_of_type.append(limb)
-    return limbs_of_type
+# @measure_elapsed_time
+# def filter_limbs(limbs: List[Limb],
+#                  limb_label: str,
+#                  build_type: str,  # TODO - ADD build_type recognition
+#                  side: str=None,
+#                  increment: int=None,
+#                  namespace: str=None) -> List[Limb]:
+#     """
+#
+#     Args:
+#         limbs: list of limbs
+#         limb_label: limb label
+#         build_type: build type
+#         side: limbs side name
+#         increment: limbs increment (when more than one of the same type)
+#         namespace: limbs namespace
+#
+#     Returns:
+#         A list of MayaLimb instances with the given limb_type
+#     """
+#     limbs_of_type = []
+#     for limb in limbs:
+#         if all([limb.matches_label(limb_label),
+#                 limb.matches_side(side),
+#                 limb.matches_increment(increment),
+#                 limb.matches_namespace(namespace)]):
+#             limbs_of_type.append(limb)
+#     return limbs_of_type

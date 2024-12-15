@@ -89,7 +89,12 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
 
     @property
     def increment(self) -> int:
-        return self.attribute.get_value(LimbAttribute.INCREMENT)
+        increment = self.attribute.get_value(LimbAttribute.INCREMENT)
+        check_type(increment, int)
+        if not increment >= 0:
+            raise ValueError('Increment should be superior or equal to 0, '
+                             f'got: {increment}.')
+        return increment
 
     @increment.setter
     def increment(self, value):

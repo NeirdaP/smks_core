@@ -21,7 +21,7 @@ from smks_core.pymonk.maya.builders.rig_builders.ik_rig_builder import (
     IkRigBuilder)
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import (
+from smks_core.pymonk.maya.limb_tools import (
     get_first_parent_limb_of_type, get_label_connected_item,
     get_foot_parent_limb, get_parent_ik_handle_nulls, get_parent_last_ik_anims,
     get_parent_last_ik_root_null, get_parent_last_ik_offset_null)

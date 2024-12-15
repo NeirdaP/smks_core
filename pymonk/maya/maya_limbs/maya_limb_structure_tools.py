@@ -1,6 +1,6 @@
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.limbs.limb import Limb
-from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import get_children_limbs
+from smks_core.pymonk.maya.limb_tools import get_children_limbs
 
 
 def get_dict(limb: Limb, config: bool = True) -> dict:

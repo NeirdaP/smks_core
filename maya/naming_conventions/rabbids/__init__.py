@@ -96,8 +96,8 @@ class Rabbids(NamingConvention):
                 '{}_'.format(self.get_item_type_particle('controller')),
                 ''
             )
-        return '_'.join(
-            [_f for _f in [type_particle, core_name, side_particle] if _f])
+        return '_'.join([_f for _f in (type_particle, core_name, side_particle)
+                         if _f])
 
     # def get_name(self, core_name, item_type, side=None, extra_part=''):
     #     """

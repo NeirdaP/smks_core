@@ -96,7 +96,14 @@ def get_min_global_index(root_model: str) -> int:
     return len(children)
 
 
-def get_next_global_index(root_model: str=None):
+def get_next_global_index(root_model: str=None) -> int:
+    """
+    Args:
+        root_model:
+
+    Returns:
+        Next available global index based on given root_model's hierarchy.
+    """
     if root_model is None:
         return 0
     min_global_index = get_min_global_index(root_model)

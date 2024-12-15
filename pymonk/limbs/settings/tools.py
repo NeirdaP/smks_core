@@ -1,5 +1,6 @@
 from typing import Optional
 
+from smks_core.logging import LOGGER
 from smks_core.pymonk.limbs.settings.body_limbs import Root
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
 from smks_core.pymonk.limbs.settings.limb_settings_registry import (
@@ -9,6 +10,13 @@ from smks_core.pymonk.limbs.settings.limb_settings_registry import (
 def get_default_limb_settings(
         build_type: str, limb_label: Optional[str] = None) -> LimbSettings:
     return LimbSettingsRegistry.get_limb_settings(build_type, limb_label)
+
+
+def get_mirror_limb_settings(limb_settings: LimbSettings, mirror_side):
+    LOGGER.info(f'child_limb_settings.segments 1: {limb_settings.segments}')
+    LOGGER.info(f'child_limb_settings.segments 2: {limb_settings.segments}')
+    limb_settings.set_side(mirror_side)
+    return limb_settings
 
 
 def get_root_limb_settings_from_name(name) -> LimbSettings:

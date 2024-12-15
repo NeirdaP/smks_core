@@ -4,7 +4,7 @@ from smks_core.pymonk.maya.maya_assets.maya_asset_animation_manager import (
 from smks_core.pymonk.maya.maya_assets.maya_asset_structure_manager import (
     MayaAssetStructureManager)
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import get_children_limbs
+from smks_core.pymonk.maya.limb_tools import get_children_limbs
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 
 

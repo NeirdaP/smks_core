@@ -9,10 +9,9 @@ from smks_core.maya.rigging.connections import (
 
 from smks_core.pymonk.maya.builders.rig_builders.rig_builder import RigBuilder
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
-                                         ActorizeModeError)
+from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError)
 from smks_core.maya.nodes.tools import add_model_attribute
-from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import get_children_limbs
+from smks_core.pymonk.maya.limb_tools import get_children_limbs
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 
 

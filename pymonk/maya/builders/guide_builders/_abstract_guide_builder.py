@@ -34,9 +34,8 @@ from smks_core.pymonk.exceptions import (
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limbs.maya_limb_hierarchy_tools import \
     get_parent_limb
-from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import (get_limb_leader,
-                                                              get_limb_followers)
-from smks_core.python.lists import print_list
+from smks_core.pymonk.maya.limb_tools import (get_limb_leader,
+                                              get_limb_followers)
 
 from smks_core.python.math_tools import is_close, get_end_position
 

@@ -5,7 +5,7 @@ from smks_core.maya.nodes.tools import is_null
 
 from smks_core.pymonk.maya.builders.rig_builders.skin_rig_builder import (
     SkinRigBuilder)
-from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import get_pelvis_limb
+from smks_core.pymonk.maya.limb_tools import get_pelvis_limb
 
 
 class SpineSkinRigBuilder(SkinRigBuilder):

@@ -13,8 +13,8 @@ from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.pymonk.maya.maya_limbs.maya_limb_single_elements import (
     MayaLimbSingleElements)
-from smks_core.pymonk.maya.maya_tools import (restore_guides_placement,
-                                              restore_guide_joints_radius)
+from smks_core.pymonk.maya.guide_tools import (restore_guides_placement,
+                                               restore_guide_joints_radius)
 
 
 class MayaLimbMultiElements(MayaLimbSingleElements):

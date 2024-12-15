@@ -1,7 +1,7 @@
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.maya.builders.rig_builders.ik_parent_switch_rig_builder\
     import IkParentSwitchRigBuilder
-from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import (
+from smks_core.pymonk.maya.limb_tools import (
     get_maya_limb_of_build_type)
 
 

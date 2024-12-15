@@ -14,7 +14,7 @@ from smks_core.pymonk.limbs.limb import Limb
 from smks_core.pymonk.exceptions import (LimbModelMultiAttributeError,
                                          MissingLimbModelAttributeError)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.pymonk.maya.builders.builder_tools import (
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
     disconnect_connected_elements, delete_elements_by_name)
 from smks_core.pymonk.maya.maya_limb_managers.maya_limb_connection_manager\
     import MayaLimbConnectionManager

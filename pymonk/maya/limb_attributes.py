@@ -444,7 +444,7 @@ class LimbAttribute:
     # set_parameters_dialog
     USER_SETTINGS = (
         # TYPE,
-        # SIDE,
+        SIDE,
         # BUILD_TYPE,
         # OTHER_TYPE,
         SEGMENTS, AUTO_FOLLOW, AUTO_MIRROR, ADD_FK,

@@ -8,11 +8,10 @@ from smks_core.maya.nodes.tools import is_null
 from smks_core.pymonk.maya.builders.rig_builders.ik_rig_builder import (
     IkRigBuilder)
 from smks_core.maya.constraints.get.pymel import get_weight_alias_list
-from smks_core.pymonk.maya.maya_limb_models.get import get_limb_models
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import \
     filter_limb_models
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import \
+from smks_core.pymonk.maya.limb_tools import \
     get_maya_limb_from_model
 
 

@@ -1,4 +1,4 @@
-from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import get_children_limbs
+from smks_core.pymonk.maya.limb_tools import get_children_limbs
 
 
 def add_limb_handler(limb, handler, recursive: bool = None):

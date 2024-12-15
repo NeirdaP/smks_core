@@ -2,6 +2,7 @@ from typing import Optional, Tuple
 
 from maya import cmds
 
+from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.enums import RiggingNodeType
 from smks_core.maya.naming_conventions.tools import get_convention
 
@@ -31,16 +32,19 @@ def update_limb_model_name(
     increment = cmds.getAttr(f'{limb_model}.{LimbAttribute.INCREMENT}')
     unique_label = get_unique_label(limb_label=limb_label, increment=increment)
 
-    side = cmds.getAttr(f'{limb_model}.{LimbAttribute.SIDE}')
+    side = cmds.getAttr(f'{limb_model}.{LimbAttribute.SIDE}', asString=True)
+    LOGGER.info(f'side: {side}')
 
     naming_convention = get_convention(naming_convention_name)
 
     new_name = naming_convention.get_name(core_name=unique_label,
             item_type=RiggingNodeType.LIMB, side=side, extra_part='')
+    LOGGER.info(f'new_name: {new_name}')
     old_name = limb_model
     if old_name != new_name:
         # result = self.model.rename(new_name)
         cmds.lockNode(limb_model, lock=False)
+        LOGGER.info(f'Renaming {limb_model} into: {new_name}')
         result = cmds.rename(limb_model, new_name)
         cmds.lockNode(result, lock=True)
         return old_name, result
