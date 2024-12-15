@@ -46,16 +46,10 @@ class MayaLimbMultiElements(MayaLimbSingleElements):
         base_guide = self.base_guide
         tip_guide = self.tip_guide
         up_guide = self.up_guide
-        LOGGER.info(f'base_guide: {base_guide}')
-        LOGGER.info(f'tip_guide: {tip_guide}')
-        LOGGER.info(f'up_guide: {up_guide}')
 
         guides = self.guides
-        LOGGER.info(f'guides: {guides}')
         core_guides = (base_guide, tip_guide, up_guide)
-        LOGGER.info(f'core_guides: {core_guides}')
         split_guides = [guide for guide in guides if guide not in core_guides]
-        LOGGER.info(f'split_guides: {split_guides}')
         return split_guides
 
     @property
@@ -63,16 +57,10 @@ class MayaLimbMultiElements(MayaLimbSingleElements):
         base_guide = self.base_guide_name
         tip_guide = self.tip_guide_name
         up_guide = self.up_guide_name
-        LOGGER.info(f'base_guide: {base_guide}')
-        LOGGER.info(f'tip_guide: {tip_guide}')
-        LOGGER.info(f'up_guide: {up_guide}')
 
         guides = self.guide_names
-        LOGGER.info(f'guides: {guides}')
         core_guides = (base_guide, tip_guide, up_guide)
-        LOGGER.info(f'core_guides: {core_guides}')
         split_guides = [guide for guide in guides if guide not in core_guides]
-        LOGGER.info(f'split_guides: {split_guides}')
         return split_guides
 
     def get_guides_for_placement(self) -> List[Transform]:
@@ -181,17 +169,10 @@ class MayaLimbMultiElements(MayaLimbSingleElements):
         #         if guide_joint not in (self.base_guide_joint,)]
 
         base_guide_joint = self.base_guide_joint
-        LOGGER.info(f'base_guide_joint: {base_guide_joint}')
-
         guide_joints = self.guide_joints
-        LOGGER.info(f'guide_joints: {guide_joints}')
-
         core_guide_joints = (base_guide_joint,)
-        LOGGER.info(f'core_guide_joints: {core_guide_joints}')
-
         split_guide_joints = [guide_joint for guide_joint in guide_joints if
                               guide_joint not in core_guide_joints]
-        LOGGER.info(f'split_guide_joints: {split_guide_joints}')
 
         return split_guide_joints
 

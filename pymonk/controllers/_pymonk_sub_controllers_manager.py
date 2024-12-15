@@ -85,13 +85,10 @@ class _PymonkSubControllersManager(object):
         if not self._root_limb_models:
             _root_limb_models = get_root_limb_models(
                     ignore_referenced=self.ignore_referenced_roots)
-            LOGGER.info(f'_root_limb_models: {_root_limb_models}')
             self._remove_ghost_root_limb_models()
-            LOGGER.info(f'_root_limb_models: {_root_limb_models}')
             for root_limb_model in _root_limb_models:
                 if root_limb_model not in self._root_limb_models:
                     self._root_limb_models.append(root_limb_model)
-        LOGGER.info(f'self._root_limb_models: {self._root_limb_models}')
         return self._root_limb_models
 
     @property
@@ -103,7 +100,6 @@ class _PymonkSubControllersManager(object):
             list of Asset instances for each root LimbModel in the scene.
         """
         root_limb_models = self.root_limb_models
-        LOGGER.info(f'root_limb_models: {root_limb_models}')
         if not root_limb_models:
             self._assets = []
         else:
@@ -117,7 +113,6 @@ class _PymonkSubControllersManager(object):
                             root_limb_model)
                     if asset:
                         self._assets.append(asset)
-        LOGGER.info(f'self._assets: {self._assets}')
         return self._assets
 
     @property

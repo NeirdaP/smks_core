@@ -243,7 +243,6 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
     def direction(self) -> Tuple[float, float, float]:
         value = self.attribute.get_value_or_default(
                 LimbAttribute.DIRECTION)
-        LOGGER.info(f'value: {value}')
         return cast(Tuple[float, float, float], value)
 
     @direction.setter

@@ -1,4 +1,5 @@
-from typing import List, Union, Tuple, Optional
+from collections import OrderedDict
+from typing import List, Union, Tuple, Optional, Dict
 
 # pymel ------------------
 import pymel.core as pm
@@ -16,13 +17,15 @@ from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import (NoMirrorLimbError, NoFootError,
                                          BuilderError, TooManyLimbsError,
                                          LimbCreationError, NotDeletedError,
-                                         NoMirrorLimbModelError)
+                                         NoMirrorLimbModelError,
+                                         ExistingAssetStructureError)
 
 from smks_core.pymonk.limbs.enums import BuildType
 
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
 from smks_core.pymonk.limbs.settings.tools import (get_default_limb_settings,
-                                                   get_mirror_limb_settings)
+                                                   get_mirror_limb_settings,
+                                                   get_limb_settings)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.limb_mirror_tools import check_mirror_parent
 
@@ -50,21 +53,16 @@ from smks_core.python.object_types import check_type
 def create_maya_limb_from_limb_settings(
         limb_settings: LimbSettings, parent=None, position=None) -> MayaLimb:
     build_type = limb_settings.get_build_type()
-    LOGGER.info(f'build_type: {build_type}')
     limb_model = get_limb_model_from_limb_settings(limb_settings=limb_settings,
                                                    build_type=build_type)
-    LOGGER.info(f'limb_model: {limb_model}')
 
     limb_type = get_limb_type_from_build_type(build_type)
     if limb_type is None:
         limb_type = MayaLimb
 
-    LOGGER.info(f'limb_type: {limb_type}')
     limb = limb_type(limb_model)
     limb.initialize(limb_settings)  # initialize limb from limb_settings
 
-    limb_parent = get_parent_limb(limb)
-    LOGGER.info(f'limb_parent: {limb_parent}')
     if parent:
         parent_limb_models(limb.model, parent.model)
 
@@ -78,12 +76,8 @@ def create_maya_limb(build_type: BuildType=None,
                      asset_name=None,
                      parent=None, position=None,
                      naming_convention_name: str=None) -> MayaLimb:
-    LOGGER.info(f'asset_name: {asset_name}')
-
-    LOGGER.info(f'build_type: {build_type}')
     if build_type:
         build_type = str(build_type.value)
-        LOGGER.info(f'build_type: {build_type}')
         if limb_label is None:
             limb_settings = get_default_limb_settings(build_type)
 
@@ -96,76 +90,13 @@ def create_maya_limb(build_type: BuildType=None,
                                                        parent=parent,
                                                        position=position)
             return limb
+
     settings = {label: value for label, value in (
         ('build_type', build_type), ('limb_label', limb_label),
         ('asset_name', asset_name), ('parent', parent), ('position', position),
         ('naming_convention_name', naming_convention_name))}
     raise LimbCreationError('Unable to create any MayaLimb from settings: '
                             f'{settings}')
-
-
-# def get_maya_limb(
-#         limb_model=None,
-#         build_type: BuildType =None,
-#         limb_label: str=None,
-#         asset_name=None,
-#         limb_settings: LimbSettings=None,
-#         parent: MayaLimb=None,
-#         position: Tuple[float, float, float]=None,
-#         naming_convention_name: str=None) -> MayaLimb:
-#     LOGGER.info(f'asset_name: {asset_name}')
-#
-#     LOGGER.info(f'build_type: {build_type}')
-#     if build_type:
-#         build_type = str(build_type.value)
-#         LOGGER.info(f'build_type: {build_type}')
-#         if limb_label is None:
-#             limb_settings = get_default_limb_settings(build_type)
-#
-#     if build_type is None:
-#         build_type = limb_settings.get_build_type()
-#
-#     if asset_name:
-#         limb_settings.asset_name = asset_name
-#
-#     # limb_model = get_existing_limb_model(
-#     #         limb_model=limb_model, build_type=build_type,
-#     #         limb_settings=limb_settings,
-#     #         naming_convention_name=naming_convention_name)
-#     if limb_model:
-#         if isinstance(limb_model, str):
-#             limb_model = get_new_or_existing_limb_model(limb_model)
-#     else:
-#         limb_model = get_limb_model_from_limb_settings(
-#                 limb_settings=limb_settings,
-#                 build_type=build_type,
-#                 naming_convention_name=naming_convention_name)
-#
-#     check_type(limb_model, MayaLimbModel)
-#
-#     LOGGER.info(f'build_type: {build_type}')
-#
-#     limb_type = get_limb_type_from_build_type(build_type)
-#     if limb_type is None:
-#         limb_type = MayaLimb
-#
-#     LOGGER.info(f'limb_type: {limb_type}')
-#     limb = limb_type(limb_model)
-#     check_type(limb, MayaLimb)
-#
-#     limb.initialize(limb_settings)  # initialize limb from limb_settings
-#
-#     check_type(limb.model, MayaLimbModel)
-#
-#     if parent:
-#         try:
-#             parent_limb(limb, parent)
-#         except MayaLimbModelParentError as e:
-#             LOGGER.warning(f'{e}')
-#         check_type(limb.model, MayaLimbModel)
-#         limb.attribute.set_model_position(position=position)
-#
-#     return limb
 
 
 def get_maya_limb_from_model(
@@ -175,7 +106,6 @@ def get_maya_limb_from_model(
     if limb_type is None:
         limb_type = MayaLimb
 
-    LOGGER.info(f'limb_type: {limb_type}')
     limb = limb_type(limb_model)
     return limb
 
@@ -228,11 +158,7 @@ def add_child_limb(root_model_name: str, parent: MayaLimb,
     Returns:
         Newly created MayaLimb instance.
     """
-    LOGGER.info(f'limb_settings.global_index: '
-                f'{limb_settings.global_index}')
     limb_settings.global_index = get_next_global_index(root_model_name)
-    LOGGER.info(f'limb_settings.global_index: '
-                f'{limb_settings.global_index}')
     if naming_convention_name:
         limb_settings.naming_convention_name = naming_convention_name
 
@@ -845,3 +771,63 @@ def get_mirror_limb(root: MayaRootLimb, limb: MayaLimb,
             check_mirrored_aim_vector(limb, mirror_limb)
             check_mirrored_up_vector(limb, mirror_limb)
             return mirror_limb
+
+def add_recursive_children_limbs(root_model_name: str, limb: MayaLimb,
+                                 hierarchy_dict: Dict):
+    """
+    Recursively add children based on given children_structure_dict of
+    child_limb_types.
+    Args:
+        root_model_name:
+        hierarchy_dict: dict describing each children limb_type as a
+        key, and a list of dict for grand children
+        {'child_type': [{'grand_child_type': []}]}
+        limb:
+
+    Raises:
+        ExistingAssetStructureError: if limb has children.
+        TypeError: if :
+            - given children_structure_dict is not a dict
+            - child_limb_type key of children_structure_dict is not a
+            string
+            - grand_children_dicts_list value of children_structure_dict is
+            not a list.
+    """
+    children_key = PymonkEnum.CHILDREN_KEY
+    # parent = get_parent_limb(limb)
+
+    children = get_children_limbs(limb)
+    if children:
+        raise ExistingAssetStructureError(
+                f'Asset structures can only be applied to a single root '
+                f'limb. Current limb {limb} already has '
+                f'{len(children)} limbs. Please delete them all '
+                f'before applying asset structure to a limb.')
+    check_type(hierarchy_dict, (dict, OrderedDict),
+               'hierarchy_dict')
+    children_limbs_list = hierarchy_dict.get(children_key)
+    side = hierarchy_dict.get('side')
+
+    if not isinstance(children_limbs_list, list):
+        raise TypeError(f'Expected a children_limbs_list of type {list}, '
+                        f'got {type(children_limbs_list)}.')
+
+    for child_structure_dict in children_limbs_list:
+        if not isinstance(child_structure_dict, dict):
+            raise TypeError(f'Expected a child_structure_dict of type'
+                            f' {dict}, got {type(child_structure_dict)}.')
+        for child_limb_type, child_limb_dict in child_structure_dict.items():
+            limb_creation_dict = child_limb_dict.copy()
+            limb_creation_dict.pop(children_key)
+
+            child_limb_settings = get_limb_settings(child_limb_type)
+            child_limb_settings.set_config(limb_creation_dict)
+
+            # child = self.add_child_limb(limb, child_limb_settings)
+
+            child = add_child_limb(root_model_name=root_model_name,
+                                   parent=limb,
+                                   limb_settings=child_limb_settings)
+            # method recursively runs itself
+            add_recursive_children_limbs(root_model_name, child,
+                                         child_limb_dict)

@@ -32,10 +32,9 @@ from smks_core.pymonk.exceptions import (
     BaseGuideError, MissingLimbModelAttributeError, MissingGuideParentError,
     SegmentsError, LimbModelMultiAttributeError)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.pymonk.maya.maya_limbs.maya_limb_hierarchy_tools import \
-    get_parent_limb
 from smks_core.pymonk.maya.limb_tools import (get_limb_leader,
-                                              get_limb_followers)
+                                              get_limb_followers,
+                                              get_children_limbs)
 
 from smks_core.python.math_tools import is_close, get_end_position
 
@@ -219,11 +218,9 @@ class _AbstractGuideBuilder(AbstractBuilder):
 
     def _check_existing_guides(self):
         """
-        Check if some guides connected to PymelLimb already exist.
-        :raises:
+        Raises:
             ExistingGuidesError: if some guides already exist for Limb.
         """
-        LOGGER.info('Checking existing guides...')
         if self.limb.guides:
             raise ExistingGuidesError(f'Some guides already exist for Limb '
                                       f'{self.limb.unique_label}.')
@@ -265,40 +262,27 @@ class _AbstractGuideBuilder(AbstractBuilder):
 
     def get_parent_limb_guide(self):
         """
-
         Returns:
             Best parent's guide tip_guide if exists, else, last_guide
         """
-        LOGGER.info('Getting parent limbs guide...')
-        parent = get_parent_limb(self.limb)
+        parent = self.parent
         if not parent:
             guides_grp = self.root.guides_grp
-            LOGGER.info(f'Returning guides_grp: {guides_grp} because '
-                         f'self.parent is: {parent}')
             return guides_grp
-        parent_guide = self.parent.base_guide
-        LOGGER.info(f'parent_guide: {parent_guide}')
+        parent_guide = parent.base_guide
         if parent_guide is None:
-            LOGGER.info(f'    parent_guide is None.')
-            parent_guide = self.parent.base_guide
-            LOGGER.info(f'    parent_guide: {parent_guide}')
+            parent_guide = parent.base_guide
         else:
             # if parent has only one child, then set it to follow mode
-            LOGGER.info(f'self.parent_pymel_limb.auto_follow.get(): '
-                        f'{self.parent.auto_follow})')
-            if (len(self.parent.children) == 1 and
-                    self.parent.auto_follow):
-                parent_tip_guide = self.parent.tip_guide
+            children = get_children_limbs(parent)
+            if (len(children) == 1 and
+                    parent.auto_follow):
+                parent_tip_guide = parent.tip_guide
                 try:
-                    LOGGER.info(f'Adding parent_pymel_limb follower '
-                                f'{self.parent}...')
-                    self.limb.add_follower(self.parent)
+                    self.limb.add_follower(parent)
                 except FollowerError as e:
                     LOGGER.warning(str(e))
-                LOGGER.info(f'Setting follower display on {parent_tip_guide}')
                 self._set_follower_display(parent_tip_guide)
-                # parent leader_base_guide to follower_base_guide
-                # parent_guide = parent_guide.getParent()
         return parent_guide
 
     def _get_side_override(self, i):
@@ -343,21 +327,17 @@ class _AbstractGuideBuilder(AbstractBuilder):
         name_kwargs['extra_part'] = extra_part
         if side_override:
             name_kwargs['side'] = side_override
-        LOGGER.info(f'parent: {parent}')
         guide = create_guide(parent=parent, scale=[1, ] * 3, **name_kwargs)
         guide.radius.set(radius)
         # Connect new guide to limb_loc specific attribute
         self.connect_multi(guide, LimbAttribute.GUIDES)
         if not i:
-            self.connect_single(guide,
-                                              LimbAttribute.BASE_GUIDE)
+            self.connect_single(guide, LimbAttribute.BASE_GUIDE)
             self._place_base_guide()
         elif i == limb_segments:
-            self.connect_single(guide,
-                                              LimbAttribute.TIP_GUIDE)
+            self.connect_single(guide, LimbAttribute.TIP_GUIDE)
         elif i == limb_segments + 1:
-            self.connect_single(guide,
-                                              LimbAttribute.UP_GUIDE)
+            self.connect_single(guide, LimbAttribute.UP_GUIDE)
 
         self._set_guide_color(guide, side=side_override)
         return guide
@@ -571,10 +551,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
         pm.xform(self.limb.base_guide, ws=True, t=self.base_position)
 
     def _get_node_position(self, start_position, direction_vector):
-        LOGGER.info(f'start_position: {start_position}')
-        LOGGER.info(f'direction_vector: {direction_vector}')
         length = self.limb.length
-        LOGGER.info(f'length: {length}')
         end_position = get_end_position(start_position, direction_vector,
                                         length)
         return end_position

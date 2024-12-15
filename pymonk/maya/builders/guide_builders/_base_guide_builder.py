@@ -338,7 +338,6 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
         Create the limbs guides, constraint pymel_limbs with root_guide,
         create_guide_joints and guide_controllers .
         """
-        LOGGER.info('Create and constraint guides and guide_joints...')
         self._create_guides()
         self._constrain_pymel_limb()
         self._create_guide_joints()

@@ -12,6 +12,22 @@ def get_default_limb_settings(
     return LimbSettingsRegistry.get_limb_settings(build_type, limb_label)
 
 
+def get_limb_settings(build_type: str,
+                      global_index: Optional[int]=None) -> LimbSettings:
+    """
+    Args:
+        build_type: limb build_type name string
+        global_index: optional global index integer (for creation mostly)
+
+    Returns:
+        BaseLimb instance, based on given limb_type name.
+    """
+    limb_settings = get_default_limb_settings(build_type)
+    if global_index is not None:
+        limb_settings.global_index = global_index
+    return limb_settings
+
+
 def get_mirror_limb_settings(limb_settings: LimbSettings, mirror_side):
     LOGGER.info(f'child_limb_settings.segments 1: {limb_settings.segments}')
     LOGGER.info(f'child_limb_settings.segments 2: {limb_settings.segments}')

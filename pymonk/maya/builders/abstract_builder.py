@@ -9,13 +9,13 @@ from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.duplicate import duplicate_attribute
 from smks_core.maya.nodes.attributes.set.pymel import hide_item
 from smks_core.pymonk.builder import Builder
+from smks_core.pymonk.maya.limb_tools import get_children_limbs
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_limb_model)
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.maya.maya_limbs.maya_limb_hierarchy_tools import \
-    recursively_get_root_limb
+from smks_core.pymonk.maya.maya_limbs.maya_limb_hierarchy_tools import (
+    recursively_get_root_limb, get_parent_limb)
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
-from smks_core.python.lists import print_list
 
 from smks_core.python.math_tools import (get_axis_from_vector,
                                          get_has_min_value,
@@ -79,7 +79,6 @@ class AbstractBuilder(Builder):
         self.allowed_elements.update({LimbAttribute.PROTECTED_ELEMENTS,
                                       LimbAttribute.FOLLOWERS,
                                       LimbAttribute.FK_ANIMS})
-        print_list(self.allowed_elements, 'allowed_elements')
 
         self._parent = None
         self._root = None
@@ -143,7 +142,8 @@ class AbstractBuilder(Builder):
     @property
     def parent(self) -> MayaLimb:
         if self._parent is None:
-            self._parent = recursively_get_root_limb(self.limb)
+            # self._parent = recursively_get_root_limb(self.limb)
+            self._parent = get_parent_limb(self.limb)
         return self._parent
 
     @property
@@ -172,7 +172,8 @@ class AbstractBuilder(Builder):
 
     @property
     def child(self):
-        children = self.limb.children
+        # children = self.limb.children
+        children = get_children_limbs(self.limb)
         if not children:
             return None
         if len(children) > 1:
@@ -691,8 +692,6 @@ class AbstractBuilder(Builder):
             self.connect_single(rig_root_grp, LimbAttribute.RIG_ROOT_GRP)
         rig_root_grp = self.rig_root_grp
 
-        LOGGER.info(f'rig_root_grp: {rig_root_grp}')
-
         rig_root_grp_name = self.limb.naming_convention.get_name(
             core_name=core_name, item_type='group', extra_part=None)
         if not pm.objExists(rig_root_grp_name):
@@ -721,7 +720,6 @@ class AbstractBuilder(Builder):
         limbs_grp = self.root.limbs_grp
         assert pm.objExists(limbs_grp), (f'Expected an existing limbs_grp, '
                                          f'got: {limbs_grp}.')
-        LOGGER.info(f'self.limb.limbs_grp: {self.root.limbs_grp}')
 
     @unlock_limb_model
     def parent_root_model_to_limbs_grp(self):
@@ -733,10 +731,8 @@ class AbstractBuilder(Builder):
             f'Invalid call to parent_root_model() method for '
             f'non root limb {self}.')
         global_limbs_grp = self.root.limbs_grp
-        LOGGER.info(f'Parenting models {model} to {global_limbs_grp}...')
         pm.parent(model, global_limbs_grp)
         new_parent = model.getParent()
-        LOGGER.info(f'{model}\'s new_parent: {new_parent}')
         assert new_parent == global_limbs_grp, (f'Expected {global_limbs_grp} '
                                                 f'to be parent, got: '
                                                 f'{new_parent}.')
@@ -753,7 +749,6 @@ class AbstractBuilder(Builder):
         rig_root_grp = self.root.rig_root_grp
         if not msh_grp.getParent() == rig_root_grp:
             pm.parent(msh_grp, rig_root_grp)
-        LOGGER.info(f'msh_grp: {msh_grp}')
 
     def _init_global_system_grp(self):
         if not self.root.system_grp:
@@ -761,7 +756,6 @@ class AbstractBuilder(Builder):
                     parent=self.root.rig_root_grp)
             self.connect_single(system_grp, LimbAttribute.SYSTEM_GRP)
             hide_item(self.root.system_grp)
-        LOGGER.info(f'self.limb.system_grp: {self.root.system_grp}')
 
     def _init_global_skin_grp(self):
         if not self.root.skin_grp:
@@ -799,7 +793,6 @@ class AbstractBuilder(Builder):
 
     def _update_all_skin_set(self, geometries):
         all_skin_set = self.all_skin_set
-        LOGGER.info(f'all_skin_set: {all_skin_set}')
         if all_skin_set is None:
             raise NoAllSkinSetError(f'Expected a limb_anim_set, got: '
                                     f'{all_skin_set}')

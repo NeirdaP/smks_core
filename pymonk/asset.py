@@ -18,7 +18,8 @@ from smks_core.pymonk.maya.maya_limb_managers.maya_limb_progress_tools import (
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_model)
 from smks_core.pymonk.maya.limb_tools import (get_children_limbs, delete_limb,
-                                              get_mirror_limb)
+                                              get_mirror_limb,
+                                              add_recursive_children_limbs)
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 
 from smks_core.python.time import measure_elapsed_time
@@ -58,16 +59,13 @@ class Asset(AssetManagers):
         Recursive function that loops onto itself to ask every limb and all
         of their children to return the sum of all nested children.
         """
-        LOGGER.info(f'self: {self}')
         children = get_children_limbs(self.root)
-        LOGGER.info(f'children: {children}')
         sum_children = 0
         if children:
             # Change the recursive calls to get the sum of all children
             sum_children = sum(len(child.get_models_children())
                                for child in children)
             assert isinstance(sum_children, int)
-            LOGGER.info(f'sum_children: {sum_children}')
         return sum_children + 1
 
     def mirror_children_limb(self, limb: Limb, mirror_vector: tuple=None,
@@ -200,7 +198,6 @@ class Asset(AssetManagers):
     def add_msh_grp_content(self, transforms):
         import pymel.core as pm
         msh_grp = self.root.msh_grp
-        LOGGER.info(f'parenting: {transforms} to msh_grp {msh_grp}...')
         transforms_set = set(transforms)
         if msh_grp in transforms_set:
             transforms_set.remove(msh_grp)
@@ -224,8 +221,10 @@ class Asset(AssetManagers):
         Raises:
             ExistingAssetStructureError: if limb has children.
         """
-        root_dict = asset_structure.root_dict
-        self.structure.add_recursive_children_limbs(self.root, root_dict)
+        root_model_name = f'{self.root.model}'
+        limb = self.root
+        hierarchy_dict = asset_structure.root_dict
+        add_recursive_children_limbs(root_model_name, limb, hierarchy_dict)
 
     def add_handler(self, handler: object):
         # self.root.progress.add_handler(handler)

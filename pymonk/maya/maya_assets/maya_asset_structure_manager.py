@@ -5,7 +5,8 @@ from smks_core.logging import LOGGER
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import ExistingAssetStructureError
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
-from smks_core.pymonk.limbs.settings.tools import get_default_limb_settings
+from smks_core.pymonk.limbs.settings.tools import (get_default_limb_settings,
+                                                   get_limb_settings)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_hierarchy import \
     get_next_global_index
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
@@ -25,74 +26,3 @@ class MayaAssetStructureManager(object):
     @property
     def root(self):
         return self._root
-
-    @staticmethod
-    def get_limb_settings(build_type: str,
-                          global_index: Optional[int]=None) -> LimbSettings:
-        """
-        Args:
-            build_type: limb build_type name string
-            global_index: optional global index integer (for creation mostly)
-
-        Returns:
-            BaseLimb instance, based on given limb_type name.
-        """
-        limb_settings = get_default_limb_settings(build_type)
-        if global_index is not None:
-            limb_settings.global_index = global_index
-        LOGGER.info(f'limb_settings: {limb_settings}')
-        return limb_settings
-
-    def add_recursive_children_limbs(self, limb: MayaLimb, hierarchy_dict):
-        """
-        Recursively add children based on given children_structure_dict of
-        child_limb_types.
-        Args:
-            hierarchy_dict: dict describing each children limb_type as a
-            key, and a list of dict for grand children
-            {'child_type': [{'grand_child_type': []}]}
-            limb:
-
-        Raises:
-            ExistingAssetStructureError: if limb has children.
-            TypeError: if :
-                - given children_structure_dict is not a dict
-                - child_limb_type key of children_structure_dict is not a
-                string
-                - grand_children_dicts_list value of children_structure_dict is
-                not a list.
-        """
-        children = get_children_limbs(limb)
-        if children:
-            raise ExistingAssetStructureError(
-                    f'Asset structures can only be applied to a single root '
-                    f'limb. Current limb {limb} already has '
-                    f'{len(children)} limbs. Please delete them all '
-                    f'before applying asset structure to a limb.')
-        check_type(hierarchy_dict, (dict, OrderedDict),
-                   'hierarchy_dict')
-        children_limbs_list = hierarchy_dict.get(self._CHILDREN_KEY)
-        side = hierarchy_dict.get('side')
-
-        if not isinstance(children_limbs_list, list):
-            raise TypeError(f'Expected a children_limbs_list of type {list}, '
-                            f'got {type(children_limbs_list)}.')
-
-        for child_structure_dict in children_limbs_list:
-            if not isinstance(child_structure_dict, dict):
-                raise TypeError(f'Expected a child_structure_dict of type'
-                                f' {dict}, got {type(child_structure_dict)}.')
-            for child_limb_type, child_limb_dict in child_structure_dict.items():
-                limb_creation_dict = child_limb_dict.copy()
-                limb_creation_dict.pop(self._CHILDREN_KEY)
-
-                child_limb_settings = self.get_limb_settings(child_limb_type)
-                child_limb_settings.set_config(limb_creation_dict)
-
-                # child = self.add_child_limb(limb, child_limb_settings)
-                root = self.root
-                child = add_child_limb(root_model_name=root.model.name(),
-                                       parent=root,
-                                       limb_settings=child_limb_settings)
-                # method recursively runs itself
-                self.add_recursive_children_limbs(child, child_limb_dict)

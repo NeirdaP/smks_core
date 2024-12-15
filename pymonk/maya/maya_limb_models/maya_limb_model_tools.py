@@ -77,14 +77,6 @@ def get_limb_models_of_build_type(
     """
     if not cached_limb_models:
         limb_models = get_limb_models(ignore_referenced)
-
-        auto_update = not cmds.ls('*.build_type')
-        if auto_update:
-            LOGGER.warning('auto_update is ACTIVE (may slow '
-                           'significantly the display.)')
-            # TODO - Remove Later (fix build_type)
-            _update_all_limb_models_with_build_type_attribute()
-
     else:
         limb_models = cached_limb_models
 
@@ -227,24 +219,16 @@ def get_limb_model(limb_settings: LimbSettings=None,
     Returns:
         New or already existing LimbLoc Pymel instance.
     """
-    LOGGER.info('')
-    LOGGER.info('Getting limb_model...')
-    LOGGER.info(f'limb_settings: {limb_settings}')
-    LOGGER.info(f'limb_label: {limb_label}')
-    LOGGER.info(f'force_create: {force_create}')
-    LOGGER.info(f'ignore_referenced: {ignore_referenced}')
     check_type(limb_settings, LimbSettings)  # check limb_settings
 
     if limb_label is None:
         limb_label = limb_settings.get_limb_label()  # get default limb_label.
-    LOGGER.info(f'limb_label: {limb_label}')
     check_type(limb_label, str, 'limb_label')  # check limb_label
 
     side = limb_settings.side
     check_type(side, str)  # check side
 
     build_type = limb_settings.get_build_type()
-    LOGGER.info(f'build_type: {build_type}')
 
     rename_existing_limb_models_of_same_label_and_type(limb_label, build_type,
                                                        side=side, adding=True)
@@ -268,9 +252,7 @@ def get_limb_model(limb_settings: LimbSettings=None,
                 side=side, extra_part='')
 
         limb_model = get_new_or_existing_limb_model(limb_model_name)
-        LOGGER.info(f'limb_model: {limb_model}')
-        parent_limb_model = get_parent_limb_model(limb_model)
-        LOGGER.info(f'parent_limb_model: {parent_limb_model}')
+        # parent_limb_model = get_parent_limb_model(limb_model)  # Remove?
 
         rename_existing_limb_models_of_same_label_and_type(limb_label,
                                                            build_type, side)
@@ -294,7 +276,6 @@ def create_limb_model(limb_settings: LimbSettings,
     check_type(limb_settings, LimbSettings, 'ls')
 
     global_index = limb_settings.global_index
-    LOGGER.info(f'global_index: {global_index}')
     if global_index is None:
         raise GlobalIndexError('Expected limb_settings with a specified '
                                'global_index. Please set the '
@@ -331,7 +312,7 @@ def get_limb_model_from_limb_settings(limb_settings: LimbSettings=None,
     return model
 
 
-@measure_elapsed_time
+# @measure_elapsed_time
 def filter_limb_models(limb_models: List[MayaLimbModel]=None,
                        build_type: str=None,
                        limb_label: str=None,
@@ -364,11 +345,7 @@ def filter_limb_models(limb_models: List[MayaLimbModel]=None,
             and matches_side(limb_model, side)\
             and matches_increment(limb_model, increment)\
             and matches_namespace(limb_model, namespace):
-            LOGGER.info(f'Adding {limb_model} to filtered_limb_models...')
             filtered_limb_models.append(limb_model)
-
-    LOGGER.info(f'Found {len(filtered_limb_models)} filtered_limb_models: '
-                f'{filtered_limb_models}')
     return filtered_limb_models
 
 

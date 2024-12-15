@@ -37,14 +37,10 @@ def get_virtual_instance_from_name(
         raise ValueError(f'Expected name, got: {name}.')
     try:
         # try to get a Pymel instance of an existing node first
-        LOGGER.info(f'Returning an existing Pymel instance of type:'
-                    f' {class_type}, with name: {name}')
         return class_type(name)
     except MayaNodeError as e:
         LOGGER.warning(f'{e}')
         # if Pymel cannot find an existing node, create a new one
-        LOGGER.info(f'Returning a new Pymel instance of type: {class_type}, '
-                    f'using name: {name}')
         cmds.select(clear=True)  # clear selection to avoid unwanted parenting
         return class_type(name=name)
     except BaseException as e:
