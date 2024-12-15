@@ -2,8 +2,8 @@ from typing import Union, Type, Optional
 
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
-    get_build_type_from_limb_model)
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_attributes import \
+    get_build_type_from_limb_model
 from smks_core.pymonk.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
 from smks_core.pymonk.limbs.enums import BuildType
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb

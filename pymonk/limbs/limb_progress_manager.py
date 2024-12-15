@@ -46,8 +46,6 @@ class LimbProgressManager(BaseLimbExtension):
             handler: The handler to be added to the list.
         """
         self.handlers.add(handler)
-        for child in self.limb.children:
-            child.progress.add_handler(handler)
 
     def remove_handler(self, handler):
         self.handlers.remove(handler)

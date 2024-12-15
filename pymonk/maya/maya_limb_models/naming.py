@@ -1,0 +1,47 @@
+from typing import Optional, Tuple
+
+from maya import cmds
+
+from smks_core.maya.naming_conventions.enums import RiggingNodeType
+from smks_core.maya.naming_conventions.tools import get_convention
+
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
+    MayaLimbModel)
+
+
+def get_unique_label(limb_label, increment: int) -> str:
+    increment = str(increment) if increment else ''
+    return f'{limb_label}{increment}'
+
+
+def update_limb_model_name(
+        limb_model: MayaLimbModel) -> Optional[Tuple[str, MayaLimbModel]]:
+    """
+    Compute name based on increment attribute's value and sets self's
+    name if any different.
+    Returns:
+        New name if renamed, else None
+    """
+    limb_model = f'{limb_model}'
+    naming_convention_name = cmds.getAttr(
+            f'{limb_model}.{LimbAttribute.NAMING_CONVENTION_NAME}')
+
+    limb_label = cmds.getAttr(f'{limb_model}.{LimbAttribute.OTHER_TYPE}')
+    increment = cmds.getAttr(f'{limb_model}.{LimbAttribute.INCREMENT}')
+    unique_label = get_unique_label(limb_label=limb_label, increment=increment)
+
+    side = cmds.getAttr(f'{limb_model}.{LimbAttribute.SIDE}')
+
+    naming_convention = get_convention(naming_convention_name)
+
+    new_name = naming_convention.get_name(core_name=unique_label,
+            item_type=RiggingNodeType.LIMB, side=side, extra_part='')
+    old_name = limb_model
+    if old_name != new_name:
+        # result = self.model.rename(new_name)
+        cmds.lockNode(limb_model, lock=False)
+        result = cmds.rename(limb_model, new_name)
+        cmds.lockNode(result, lock=True)
+        return old_name, result
+    return None

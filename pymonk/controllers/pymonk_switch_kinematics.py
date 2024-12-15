@@ -6,6 +6,7 @@ from smks_core.logging import LOGGER
 
 from smks_core.maya.rigging.switch_kinematics import snap_item, snap_ik_tip
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
+from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import get_children_limbs
 
 
 class NoSwitchError(Exception):
@@ -33,7 +34,7 @@ class SwitchKinematics(object):
             snap_item(fk_anim, ik_joint)
 
         if recursive:
-            for child in limb.children:
+            for child in get_children_limbs(limb):
                 cls.set_limb_fk_mode(child, recursive=recursive)
 
     @staticmethod
@@ -55,7 +56,7 @@ class SwitchKinematics(object):
 
         """
         LOGGER.info(f'limb.type is: {limb.type}')
-        child = limb.hierarchy.get_child_of_types(['hand', 'foot'])
+        child = limb.get_child_of_types(['hand', 'foot'])
         LOGGER.info(f'Found child of type: {child}')
 
         for i, fk_anim in enumerate(limb.fk_anims):
@@ -87,7 +88,7 @@ class SwitchKinematics(object):
             cls.snap_if_exist(limb.ik_pv, limb.fk_pv)
 
         if recursive:
-            for child in limb.children:
+            for child in get_children_limbs(limb):
                 cls.set_limb_ik_mode(child, recursive=recursive)
 
     @classmethod
@@ -114,7 +115,7 @@ class SwitchKinematics(object):
                     time = pm.currentTime()
                     pm.setKeyframe(attr, t=(time, time), value=value)
         if recursive:
-            for child in limb.children:
+            for child in get_children_limbs(limb):
                 cls.disable_auto_orient(child, recursive=recursive)
 
     def set_fk_mode(self):

@@ -1,4 +1,4 @@
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, Optional
 
 import pymel.core as pm
 from pymel.core.nodetypes import Transform
@@ -6,7 +6,6 @@ from pymel.core.nodetypes import Transform
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.set.cmds import set_attribute_value
-from smks_core.maya.nodes.attributes.set.pymel import hide_items, show_items
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
                                          NotDeletedError)
@@ -16,11 +15,9 @@ from smks_core.pymonk.maya.builders.limb_initializers.limb_initializer import (
     LimbInitializer)
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_model)
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
-    MayaLimbModel)
+
 from smks_core.pymonk.maya.maya_limbs.maya_limb_managers import (
     MayaLimbManagers)
-from smks_core.python.object_types import check_type
 
 
 class MayaLimbMethods(MayaLimbManagers):
@@ -93,29 +90,6 @@ class MayaLimbMethods(MayaLimbManagers):
             attr = self.attribute.add(custom_attribute)
         attr = self.attribute.set(custom_attribute)
 
-    def get_dict(self, config: bool=True) -> dict:
-        """
-        This method generates a hierarchical structure dictionary that
-        represents the limb and its children. The structure includes a
-        dictionary for the limb and its child limbs, forming a tree-like
-        representation.
-
-        Args:
-            config (optional): Indicates whether to include limb
-            configuration data in the structure dictionary (default is True).
-
-        Returns:
-            dict: A hierarchical structure dictionary with limb and its
-            children.
-        """
-        children = self.children
-        children_key = PymonkEnum.CHILDREN_KEY  # 'children' str
-        children_dicts_list = [_.get_dict(config=config) for _ in children]
-        limb_dict = {children_key: children_dicts_list}
-        if config:
-            limb_dict.update(self.config)
-        return {self.build_type: limb_dict}
-
     def get_switch_anim_recursive(
             self, return_limb: bool=False) -> Optional[Transform]:
         """
@@ -137,44 +111,3 @@ class MayaLimbMethods(MayaLimbManagers):
         if switch_anim:
             return self if return_limb else switch_anim
         return self.parent.get_switch_anim_recursive(return_limb=return_limb)
-
-    def delete_model(self):
-        """
-        Unlock, then delete given pymel limbs.
-        """
-        model = self.model
-        LOGGER.info(f'Deleting {self} model: {model}...')
-        pm.select(clear=True)
-        pm.lockNode(model, lock=False)
-        pm.delete(model)
-        if pm.objExists(model):
-            pm.lockNode(model, lock=True)
-            for relative in pm.listRelatives(model, c=True):
-                LOGGER.warning(f'{relative}')
-            raise NotDeletedError(f' Cannot delete \'{model}\' as it has '
-                                  'locked or read-only children.')
-
-    def _delete_children(self, recursive: bool=False):
-        LOGGER.info(f'Deleting {self} children...')
-        for child in self.children:
-            LOGGER.info(f'- child: {child}')
-            child.delete(recursive=recursive)
-
-    def _shared_delete(self, recursive: bool=False):
-        if recursive:
-            self._delete_children(recursive=recursive)  # delete children first
-
-    def delete(self, recursive: bool=None, protected_groups: bool=None):
-        """
-        Delete current limb.
-        Args:
-            protected_groups: Has no effect on MayaLimb.
-            recursive: Set to True to recursively delete children limbs first.
-
-        Returns:
-            None
-        """
-        self._shared_delete(recursive)
-
-        self.delete_model()
-        self.progress.run_progress_handlers()

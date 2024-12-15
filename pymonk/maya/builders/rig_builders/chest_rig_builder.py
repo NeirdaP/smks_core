@@ -12,6 +12,7 @@ from smks_core.pymonk.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.exceptions import MissingLimbModelAttributeError
+from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import get_limb_followers
 
 
 class ChestRigBuilder(FkRigBuilder):
@@ -29,7 +30,7 @@ class ChestRigBuilder(FkRigBuilder):
         from follower to self.fk_anim and then connects them backward,
         from self.fk_anim.attr to follower.attr.
         """
-        followers = self.limb.followers
+        followers = get_limb_followers(self.limb)
         assert followers, f'Expected followers for {self}, got: {followers}.'
 
         ind = Indent(0)
@@ -39,7 +40,7 @@ class ChestRigBuilder(FkRigBuilder):
         attributes.remove(LimbAttribute.STRETCH_AMOUNT)
         attributes.append(LimbAttribute.MASS_COMP_AMOUNT)
 
-        for i, follower in enumerate(self.limb.followers):
+        for i, follower in enumerate(followers):
             add_attr(fk_anim, ExtendedAttributeType.SEPARATOR, follower.type)
             LOGGER.debug(f'{ind.nt(1)}- {i}: {follower}')
             for attr_name in attributes:
@@ -63,7 +64,8 @@ class ChestRigBuilder(FkRigBuilder):
         LOGGER.info(f'Creating {self} anims...')
         self._create_anims()
 
-        if self.limb.followers:   # TODO replace followers with spine parent
+        followers = get_limb_followers(self.limb)
+        if followers:   # TODO replace followers with spine parent
             self._connect_followers_stretch_attributes()
             self._constrain_parent_last_bend_extreme_anim_null()
         self._create_or_update_limb_anim_set()

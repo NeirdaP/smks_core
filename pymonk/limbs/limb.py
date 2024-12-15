@@ -1,4 +1,4 @@
-from typing import Optional, List
+from typing import List
 
 from smks_core.pymonk.limb_model import LimbModel
 from smks_core.pymonk.limbs.limb_progress_manager import LimbProgressManager
@@ -44,9 +44,9 @@ class Limb(object):
     def model(self) -> LimbModel:
         raise NotImplementedError()
 
-    @property
-    def children(self) -> Optional[List['Limb']]:
-        raise NotImplementedError()
+    # @property
+    # def children(self) -> Optional[List['Limb']]:
+    #     raise NotImplementedError()
 
     @property
     def build_type(self) -> str:
@@ -122,9 +122,6 @@ class Limb(object):
         self._limb_settings = limb_settings
 
     def set_level_of_detail(self, level, recursive):
-        raise NotImplementedError()
-
-    def delete(self, recursive: bool, protected_groups=None):
         raise NotImplementedError()
 
     def get_dict(self, config: bool=True) -> dict:

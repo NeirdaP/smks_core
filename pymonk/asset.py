@@ -1,9 +1,9 @@
 from typing import Tuple
 
+import smks_core.pymonk.maya.maya_limb_models.maya_limb_model_hierarchy
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.decorators import undoable
 
-from smks_core.maya.rigging.actor_config import ActorizeModes
 from smks_core.pymonk.asset_managers import AssetManagers
 from smks_core.pymonk.maya.builders.enums import PartBuilder
 from smks_core.pymonk.asset_structures.asset_structure import AssetStructure
@@ -17,11 +17,17 @@ from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.pymonk.exceptions import LimbTypeError, NoMirrorLimbModelError
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
+from smks_core.pymonk.maya.maya_limb_managers.maya_limb_progress_tools import \
+    add_limb_handler
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_model)
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import sort_limbs
+from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import (sort_limbs,
+                                                              get_mirror_limb,
+                                                              get_children_limbs,
+                                                              delete_limb)
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
+from smks_core.python.object_types import check_type
 
 from smks_core.python.time import measure_elapsed_time
 
@@ -63,7 +69,6 @@ class Asset(AssetManagers):
         Raises:
             ValueError: If the mirrored vector doesn't match the expected
             mirror image.
-
         """
         source_vector = child_limb.attribute.get_value(attribute)
         mirror_vector = mirror_child_limb.attribute.get_value(attribute)
@@ -116,7 +121,7 @@ class Asset(AssetManagers):
         of their children to return the sum of all nested children.
         """
         LOGGER.info(f'self: {self}')
-        children = self.root.children
+        children = get_children_limbs(self.root)
         LOGGER.info(f'children: {children}')
         sum_children = 0
         if children:
@@ -160,7 +165,7 @@ class Asset(AssetManagers):
         limb_settings = original_limb.settings
         mirror_settings = self.get_mirror_limb_settings(limb_settings,
                                                         mirror_side)
-        mirror_settings.global_index = self.structure.get_next_global_index()
+        mirror_settings.global_index = smks_core.pymonk.maya.maya_limb_models.maya_limb_model_hierarchy.get_next_global_index()
 
         # mirror position
         mirror_position = get_mirror_position(item=original_limb.model,
@@ -171,15 +176,46 @@ class Asset(AssetManagers):
                 mirror_settings, position=mirror_position)
 
         # check mirror child
-        mirror_child = original_limb.get_mirror_limb()
+        mirror_child = get_mirror_limb(original_limb)
 
         if mirror_child.model != new_mirror_child.model:
             raise RuntimeError(f'Expected mirror_child: {new_mirror_child}, '
                                f'got: {mirror_child}.')
         return mirror_child
 
-    def mirror_limb(self, limb: Limb, mirror_vector: tuple=(-1, 1, 1),
-                    recursive: bool=None):
+    def _get_mirror_limb(self, limb: Limb,
+                         mirror_vector: Tuple[int, int, int]=None):
+        """
+        Get mirror side from limb and then get mirror_limb.
+        Args:
+            limb: Limb to mirror
+            mirror_vector: vector to mirror across. Defaults to -X: (-1, 1, 1).
+
+        Returns:
+
+        """
+        check_type(limb, Limb)
+
+        if mirror_vector is None:
+            mirror_vector = (-1, 1, 1)
+
+        side = limb.side
+        if side in PymonkEnum.MIRROR_SIDES:
+            mirror_side = get_mirror_side_name(side)
+            if mirror_side:
+                try:
+                    mirror_limb = get_mirror_limb(limb)
+                except NoMirrorLimbModelError:
+                    mirror_limb = self.add_mirror_limb(original_limb=limb,
+                            mirror_side=mirror_side, original_parent=limb,
+                            mirror_vector=mirror_vector)
+                mirror_limb.symmetries(limb)
+                self._check_mirrored_aim_vector(limb, mirror_limb)
+                self._check_mirrored_up_vector(limb, mirror_limb)
+                return mirror_limb
+
+    def mirror_limb(self, limb: Limb, mirror_vector: tuple=None,
+                    recursive: bool=None) -> Limb:
         """
         Mirror the children of the given limb along the specified
         mirror_vector, provided a mirror_side can be found for each child.
@@ -192,22 +228,11 @@ class Asset(AssetManagers):
             recursive: A boolean indicating whether to mirror children
             recursively. Default is False.
         """
-        for child in limb.children:
-            side = child.side
-            if side in PymonkEnum.MIRROR_SIDES:
-                mirror_side = get_mirror_side_name(side)
-                if mirror_side:
-                    try:
-                        mirror_child = child.get_mirror_limb()
-                    except NoMirrorLimbModelError:
-                        mirror_child = self.add_mirror_limb(
-                            original_limb=child, mirror_side=mirror_side,
-                            original_parent=limb, mirror_vector=mirror_vector)
-                    mirror_child.symmetries(child)
-                    self._check_mirrored_aim_vector(child, mirror_child)
-                    self._check_mirrored_up_vector(child, mirror_child)
+        LOGGER.info('')
+        LOGGER.info(f'Mirroring: {limb}...')
+        for child in get_children_limbs(limb):
+            self._get_mirror_limb(limb, mirror_vector)
             self.root.progress.run_progress_handlers()
-
             if recursive:
                 self.mirror_limb(child, mirror_vector=mirror_vector,
                             recursive=recursive)
@@ -299,31 +324,12 @@ class Asset(AssetManagers):
         # self.root.mod.delete(recursive=True)
         # self.root.guide.delete(memory_locs=memory_locs, recursive=True)
 
-        self.root.delete(protected_groups=protected_groups, recursive=True)
+        # self.root.delete(protected_groups=protected_groups, recursive=True)
+        delete_limb(self.root, recursive=True,
+                    protected_groups=protected_groups)
 
         if protected_groups:
             self._delete_protected_groups()
-
-    def delete_limbs(self, limbs):
-        """
-        Sort the limb through their global index and then reverts the order
-        to get a deletable list where children are deleted before their
-        parent to minimize the risks of raising an exception.
-        Args:
-            limbs:
-
-        Returns:
-
-        """
-        sorted_limbs = sort_limbs(limbs)
-        sorted_limbs.reverse()
-        deleted_limbs = []
-        for limb in sorted_limbs:
-            limb_name = limb.sided_unique_label
-            limb.delete()
-            LOGGER.info(f'{SPACE}Deleted {limb_name}.')
-            deleted_limbs.append(limb_name)
-        LOGGER.info(f'Deleted {len(deleted_limbs)} limbs.')
 
     def add_msh_grp_content(self, transforms):
         import pymel.core as pm
@@ -356,4 +362,5 @@ class Asset(AssetManagers):
         self.structure.add_recursive_children_limbs(self.root, root_dict)
 
     def add_handler(self, handler: object):
-        self.root.progress.add_handler(handler)
+        # self.root.progress.add_handler(handler)
+        add_limb_handler(self.root, handler, recursive=True)

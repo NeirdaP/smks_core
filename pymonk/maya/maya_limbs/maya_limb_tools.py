@@ -1,33 +1,33 @@
-from typing import List, Union, Optional
+from typing import List, Union
 
+import pymel.core as pm
 from pymel.core.nodetypes import Transform
 
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, get_
 from smks_core.maya.nodes.dag.hierarchy import get_hierarchy_depth
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.pymonk.exceptions import (RootTypeError, NoMirrorLimbError,
-                                         NoFootError, BuilderError,
-                                         TooManyLimbsError, LimbCreationError)
+from smks_core.pymonk.exceptions import (NoMirrorLimbError, NoFootError,
+                                         BuilderError, TooManyLimbsError,
+                                         LimbCreationError, NotDeletedError)
 from smks_core.pymonk.limbs.enums import BuildType
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
 from smks_core.pymonk.limbs.settings.tools import get_default_limb_settings
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
-    parent_limb_models, get_parent_limb_model,
-    get_limb_model_from_limb_settings, get_build_type_from_limb_model,
-    filter_limb_models)
+    get_limb_model_from_limb_settings, filter_limb_models, get_mirror_limb_model)
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_hierarchy import (
+    parent_limb_models, get_children_limb_models)
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_attributes import (
+    get_build_type_from_limb_model)
 from smks_core.pymonk.maya.maya_limb_models.get import get_limb_models
 from smks_core.pymonk.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
+from smks_core.pymonk.maya.maya_limbs.maya_limb_hierarchy_tools import \
+    get_parent_limb
 from smks_core.pymonk.maya.maya_limbs.maya_limb_type_registry import (
-    get_limb_type_from_build_type, get_limb_type_from_limb_model)
+    get_limb_type_from_build_type)
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
-from smks_core.python.object_types import check_type
-
-
-def parent_limb(limb: MayaLimb, parent: MayaLimb):
-    parent_limb_models(limb.model, parent.model)
 
 
 def create_maya_limb_from_limb_settings(
@@ -164,16 +164,8 @@ def get_maya_limb_from_model(
 
 
 def get_all_limbs(ignore_referenced: bool=None) -> List[MayaLimb]:
-    maya_limb_models = get_limb_models(ignore_referenced=ignore_referenced)
-    limbs = []
-    for model in maya_limb_models:
-        try:
-            limb = MayaLimb(model)
-            limbs.append(limb)
-        except RootTypeError as e:
-            limb = MayaRootLimb(model)
-            limbs.append(limb)
-    return limbs
+    return [get_maya_limb_from_model(_)
+            for _ in get_limb_models(ignore_referenced)]
 
 
 def sort_limbs(limbs: List[MayaLimb]) -> list:
@@ -202,41 +194,27 @@ def sort_limbs(limbs: List[MayaLimb]) -> list:
     return [transform for transform, depth, index in sorted_transforms]
 
 
-def get_parent_limb(limb: MayaLimb) -> Optional[MayaLimb]:
-    parent_model = get_parent_limb_model(limb.model)
-    if parent_model is None:
-        return None
-    limb_type = get_limb_type_from_limb_model(parent_model)
-    if limb_type is None:
-        limb_type = MayaLimb
-
-    parent_limb_instance = limb_type(parent_model)
-    return parent_limb_instance
-
-
-def is_followed_by(limb: MayaLimb, parent: MayaLimb) -> bool:
+def get_mirror_limb(limb: MayaLimb, ignore_increment: bool =False):
     """
+    Return a limb with the same type and increment as self, but the
+    opposite side. If given pymel limbs is center sided, returns None.
     Args:
-        limb: Limb instance
-        parent: Limb instance
+        limb:
+        ignore_increment: True if increment should match of False.
 
     Returns:
-        True if limb follows self, or False.
+        mirror pymel limb instance.
+
+    Raises:
+        NoMirrorLimbError: if no mirror LimbModel could be found.
+        IndexError: if more than 1 mirror LimbModel has been found.
     """
-    return f'{limb.model}' in parent.follower_names
+    LOGGER.info(f'Getting mirror_limb from: {limb}...')
+    mirror_limb_model = get_mirror_limb_model(
+            limb.limb_label, limb.build_type, limb.side, limb.increment,
+            limb.namespace, ignore_increment)
 
-
-def limb_is_followed(limb) -> bool:
-    parent = get_parent_limb(limb)
-    if parent:
-        return is_followed_by(limb, parent)
-    return False
-
-
-def get_edge_color(limb: MayaLimb) -> str:
-    if limb_is_followed(limb):
-        return PymonkEnum.YELLOW
-    return PymonkEnum.GREY
+    return get_maya_limb_from_model(mirror_limb_model)
 
 
 def get_mirror_parent(limb) -> MayaLimb:
@@ -249,10 +227,10 @@ def get_mirror_parent(limb) -> MayaLimb:
     parent = get_parent_limb(limb)
     if parent.is_sided:
         try:
-            return parent.get_mirror_limb()
+            return get_mirror_limb(parent)
         except NoMirrorLimbError as e:
             LOGGER.warning(str(e))
-            return parent.get_mirror_limb(ignore_increment=True)
+            return get_mirror_limb(parent, ignore_increment=True)
     else:
         return limb
 
@@ -277,23 +255,6 @@ def get_first_parent_limb_of_type(limb: MayaLimb, sought_type: str,
         return get_first_parent_limb_of_type(parent, sought_type, recursive)
 
 
-def recursively_get_root_limb(limb: MayaLimb) -> MayaRootLimb:
-    """
-
-    Args:
-        limb:
-
-    Returns:
-        highest limbs of type root of the chain (Bottom-up method).
-    """
-    check_type(limb, MayaLimb, 'limb')
-    if limb.is_root:
-        assert get_parent_limb(limb) is None
-        return MayaRootLimb(limb.model)
-    parent = get_parent_limb(limb)
-    return recursively_get_root_limb(parent)
-
-
 def get_maya_limb_of_build_type(build_type: str):
     """
     Get the head limb through the filter_limb method, and returns its first
@@ -309,7 +270,7 @@ def get_maya_limb_of_build_type(build_type: str):
     if not amount == 1:
         raise TooManyLimbsError(f'Expected exactly 1 head limb, '
                                 f'got {amount}: {filtered_limb_models}.')
-    return MayaLimb(filtered_limb_models[0])
+    return get_maya_limb_from_model(filtered_limb_models[0])
 
 
 def get_foot_parent_limb(limb: MayaLimb, recursive=True) -> MayaLimb:
@@ -532,4 +493,119 @@ def get_pelvis_limb() -> MayaLimb:
         raise TooManyLimbsError(f'Expected exactly 1 pelvis limb_model, got '
                                 f'{amount}: {filtered_limb_models}.')
 
-    return MayaLimb(filtered_limb_models[0])
+    return get_maya_limb_from_model(filtered_limb_models[0])
+
+
+def get_limb_followers(limb: MayaLimb):
+    return [get_maya_limb_from_model(_) for _ in limb.follower_models]
+
+
+def get_limb_leader(limb: MayaLimb):
+    leader_model = limb.leader_model
+    if not leader_model:
+        return None
+    return get_maya_limb_from_model(leader_model)
+
+
+def get_children_limbs(limb: MayaLimb):
+    return [get_maya_limb_from_model(_) for _ in
+            limb.children_maya_limb_models]
+
+
+def get_children_limbs_of_type(limb: MayaLimb, build_type: str=None,
+                               limb_label: str=None, side: str=None,
+                               increment: int=None, namespace: str=None):
+    children_limb_models = get_children_limb_models(limb.model)
+    filtered_limb_models = filter_limb_models(limb_model=children_limb_models,
+                                              build_type=build_type,
+                                              limb_label=limb_label,
+                                              side=side,
+                                              increment=increment,
+                                              namespace=namespace)
+    return [get_maya_limb_from_model(_) for _ in
+            limb.children_maya_limb_models]
+
+
+def delete_children(limb, recursive: bool=None):
+    if recursive is None:
+        recursive = False
+
+    LOGGER.info(f'Deleting {limb} children...')
+    for child in get_children_limbs(limb):
+        LOGGER.info(f'- child: {child}')
+        # child.delete(recursive=recursive)
+        delete_limb(child, recursive=recursive)
+
+
+def _delete_limb_children(limb, recursive: bool=None):
+    """
+    Recursively delete children limbs
+    Args:
+        limb: limb to delete children from.
+        recursive: Set to True to delete every child limb of limb before
+        itself. Defaults to False.
+
+    Returns:
+
+    """
+    if recursive is None:
+        recursive = False
+
+    if recursive:
+        delete_children(limb, recursive)  # delete children first
+
+
+def _delete_model(limb):
+    """
+    Unlock, then delete given pymel limbs.
+    """
+    model = limb.model
+    LOGGER.info(f'Deleting {limb} model: {model}...')
+    pm.select(clear=True)
+    pm.lockNode(model, lock=False)
+    pm.delete(model)
+    if pm.objExists(model):
+        pm.lockNode(model, lock=True)
+        for relative in pm.listRelatives(model, c=True):
+            LOGGER.warning(f'{relative}')
+        raise NotDeletedError(f' Cannot delete \'{model}\' as it has '
+                              'locked or read-only children.')
+
+
+def delete_limb(limb, recursive: bool=None, protected_groups: bool=None):
+    """
+    Delete current limb.
+    Args:
+        limb:
+        protected_groups: Has no effect on MayaLimb.
+        recursive: Set to True to recursively delete children limbs first.
+
+    Returns:
+        None
+    """
+    _delete_limb_children(limb, recursive)
+    if not limb.is_root:
+        _delete_model(limb)
+    # self.progress.run_progress_handlers()
+
+
+def delete_limbs(limbs):
+    """
+    Sort the limb through their global index and then reverts the order
+    to get a deletable list where children are deleted before their
+    parent to minimize the risks of raising an exception.
+    Args:
+        limbs:
+
+    Returns:
+
+    """
+    sorted_limbs = sort_limbs(limbs)
+    sorted_limbs.reverse()
+    deleted_limbs = []
+    for limb in sorted_limbs:
+        limb_name = limb.sided_unique_label
+        delete_limb(limb)
+        LOGGER.info(f'{get_(1)}Deleted {limb_name}.')
+        deleted_limbs.append(limb_name)
+    LOGGER.info(f'Deleted {len(deleted_limbs)} limbs.')

@@ -12,6 +12,7 @@ from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
                                          ActorizeModeError)
 from smks_core.maya.nodes.tools import add_model_attribute
+from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import get_children_limbs
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 
 
@@ -56,15 +57,15 @@ class RootRigBuilder(RigBuilder):
         LOGGER.info(f'Rigging {self}...')
 
     def _post_build(self):
-        for child in self.limb.children:
+        for child in get_children_limbs(self.limb):
             if child.skin_joints:
                 child.set_parent(self)
 
         LOGGER.info(f'{self} Rig Done.')
         print('')
 
-    def _create_or_update_limb_anim_set(self,
-                                        anim_type_attributes=(LimbAttribute.FK_ANIMS,)):
+    def _create_or_update_limb_anim_set(
+            self, anim_type_attributes=(LimbAttribute.FK_ANIMS,)):
         ind = Indent(0)
         LOGGER.debug(f'{ind.nt()}Creating root controllers selection set...')
         controller_sets = []

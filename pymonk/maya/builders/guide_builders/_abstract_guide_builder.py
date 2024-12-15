@@ -32,7 +32,10 @@ from smks_core.pymonk.exceptions import (
     BaseGuideError, MissingLimbModelAttributeError, MissingGuideParentError,
     SegmentsError, LimbModelMultiAttributeError)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import get_parent_limb
+from smks_core.pymonk.maya.maya_limbs.maya_limb_hierarchy_tools import \
+    get_parent_limb
+from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import (get_limb_leader,
+                                                              get_limb_followers)
 from smks_core.python.lists import print_list
 
 from smks_core.python.math_tools import is_close, get_end_position
@@ -791,7 +794,8 @@ class _AbstractGuideBuilder(AbstractBuilder):
     def post_create(self):
         LOGGER.info('post_create...')
         # restore leader connections
-        leader = self.limb.leader
+        # leader = self.limb.leader
+        leader = get_limb_leader(self.limb)
         if leader and self.limb.tip_guide:
             new_best_parent = self.limb.base_guide
             pm.parent(self.limb.tip_guide, new_best_parent)
@@ -803,7 +807,8 @@ class _AbstractGuideBuilder(AbstractBuilder):
 
         # restore follower connections
         try:
-            followers = self.limb.followers
+            # followers = self.limb.followers
+            followers = get_limb_followers(self.limb)
             if followers:
                 for follower in followers:
                     follower_tip_guide = follower.tip_guide

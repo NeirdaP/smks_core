@@ -16,6 +16,8 @@ from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_limb_model)
 from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
                                          LimbModelMultiAttributeError)
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_attributes import \
+    get_element_plug_attribute
 
 
 class MayaLimbConnectionManager(BaseLimbExtension):
@@ -160,8 +162,8 @@ class MayaLimbConnectionManager(BaseLimbExtension):
             element_plug_attribute = get_pymel_attribute_instance(element,
                                                                   plug_name)
         except (MissingLimbModelAttributeError, pm.MayaAttributeError):
-            element_plug_attribute = self.limb.get_element_plug_attribute(
-                    element, plug_name)
+            element_plug_attribute = get_element_plug_attribute(
+                    self.limb.model, element, plug_name)
 
         is_multi = pm.addAttr(pymel_attr, q=True, multi=True)
         if is_multi != multi:

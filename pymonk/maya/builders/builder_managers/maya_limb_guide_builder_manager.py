@@ -21,6 +21,8 @@ from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_limb_model)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
+from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import (get_mirror_limb,
+                                                              get_children_limbs)
 from smks_core.python.object_types import check_type
 
 from smks_core.python.serialization import deserialize_list
@@ -76,7 +78,7 @@ class MayaLimbGuideBuilderManager(BaseLimbBuilderManager):
         Returns:
 
         """
-        for child in self.limb.children:
+        for child in get_children_limbs(self.limb):
             try:
                 pm.parent(child.base_guide, self.limb.elements.guides_grp)
             except (NoGuidesError, BaseGuideError) as e:
@@ -172,7 +174,7 @@ class MayaLimbGuideBuilderManager(BaseLimbBuilderManager):
     def build(self, recursive=False):
         self.build_guide_elements()
         if recursive:
-            for child in self.limb.children:
+            for child in get_children_limbs(self.limb):
                 child.progress.add_handlers(self.limb.progress.handlers)
                 child.guide.build(recursive=recursive)
 
@@ -196,7 +198,7 @@ class MayaLimbGuideBuilderManager(BaseLimbBuilderManager):
         LOGGER.info(f'custom_shapes: {custom_shapes}')
         LOGGER.info(f'recursive: {recursive}')
         if self.limb.is_sided and self.limb.attribute.side == from_side:
-            mirror_limb = self.limb.get_mirror_limb()
+            mirror_limb = get_mirror_limb(self.limb)
             LOGGER.info(f'    mirror_limb: {mirror_limb}')
             if mirror_limb:
                 LOGGER.info(f'custom_shapes: {custom_shapes}')
@@ -212,7 +214,7 @@ class MayaLimbGuideBuilderManager(BaseLimbBuilderManager):
                         f'has been skipped.')
         self.limb.progress.run_progress_handlers()
         if recursive:
-            for child in self.limb.children:
+            for child in get_children_limbs(self.limb):
                 child.progress.add_handlers(self.limb.progress.handlers)
                 child.guide.mirror_guides(from_side=from_side,
                                            mirror_vector=mirror_vector,
@@ -227,7 +229,7 @@ class MayaLimbGuideBuilderManager(BaseLimbBuilderManager):
             recursive: Applies to all the limb's children if True.
         """
         if recursive:
-            for child in self.limb.children:
+            for child in get_children_limbs(self.limb):
                 child.progress.add_handlers(self.limb.progress.handlers)
                 child.guide.delete(memory_locs=memory_locs,
                                     recursive=recursive)

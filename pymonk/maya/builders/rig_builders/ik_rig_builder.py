@@ -22,7 +22,8 @@ from smks_core.maya.nodes.tools import add_model_attribute
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_limb_model)
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import get_parent_limb
+from smks_core.pymonk.maya.maya_limbs.maya_limb_hierarchy_tools import \
+    get_parent_limb
 
 from smks_core.python.math_tools import get_axis_from_vector
 from smks_core.python.maths_constants import AXES

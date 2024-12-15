@@ -6,11 +6,11 @@ from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import ExistingAssetStructureError
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
 from smks_core.pymonk.limbs.settings.tools import get_default_limb_settings
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
-    get_next_global_index)
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_hierarchy import \
+    get_next_global_index
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import (
-    create_maya_limb_from_limb_settings)
+    create_maya_limb_from_limb_settings, get_children_limbs)
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 from smks_core.python.object_types import check_type
 
@@ -95,11 +95,12 @@ class MayaAssetStructureManager(object):
                 - grand_children_dicts_list value of children_structure_dict is
                 not a list.
         """
-        if limb.children:
+        children = get_children_limbs(limb)
+        if children:
             raise ExistingAssetStructureError(
                     f'Asset structures can only be applied to a single root '
                     f'limb. Current limb {limb} already has '
-                    f'{len(limb.children)} limbs. Please delete them all '
+                    f'{len(children)} limbs. Please delete them all '
                     f'before applying asset structure to a limb.')
         check_type(hierarchy_dict, (dict, OrderedDict),
                    'hierarchy_dict')

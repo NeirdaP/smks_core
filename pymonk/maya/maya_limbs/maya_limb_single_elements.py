@@ -14,8 +14,7 @@ from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_model)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
-    get_unique_label)
+from smks_core.pymonk.maya.maya_limb_models.naming import get_unique_label
 from smks_core.pymonk.maya.maya_limbs.maya_limb_boolean_states import (
     MayaLimbBooleanStates)
 from smks_core.python.object_types import check_type

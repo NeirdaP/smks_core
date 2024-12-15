@@ -13,6 +13,7 @@ from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import (
     item_limb_property)
 from smks_core.maya.nodes.tools import add_model_attribute
+from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import get_children_limbs
 
 
 class HandFingersRigBuilder(FkRigBuilder):
@@ -126,7 +127,7 @@ class HandFingersRigBuilder(FkRigBuilder):
             bool: True if the object has finger or metacarpal children, False
             otherwise.
         """
-        for child in self.limb.children:
+        for child in get_children_limbs(self.limb):
             child_type = child.build_type
             if 'finger' in child_type or 'metacarpal' in child_type:
                 return True

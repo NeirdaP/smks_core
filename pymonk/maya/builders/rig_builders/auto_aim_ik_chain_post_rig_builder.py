@@ -12,6 +12,8 @@ from smks_core.pymonk.maya.maya_limb_models.get import get_limb_models
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import \
     filter_limb_models
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
+from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import \
+    get_maya_limb_from_model
 
 
 class AutoAimIkChainPostRigBuilder(IkRigBuilder):
@@ -53,7 +55,7 @@ class AutoAimIkChainPostRigBuilder(IkRigBuilder):
                                                 'limb_model, got: '
                                                 f'{filtered_limb_models}.')
         hip_limb_model = filtered_limb_models[0]
-        hip_limb = MayaLimb(hip_limb_model)
+        hip_limb = get_maya_limb_from_model(hip_limb_model)
         return hip_limb.ik_joints[0]
 
     def _blend_constraint_weights(self, constraint):

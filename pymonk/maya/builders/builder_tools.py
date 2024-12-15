@@ -13,7 +13,8 @@ from smks_core.maya.nodes.tools import add_model_attribute
 from smks_core.maya.references.api import (is_referenced,
                                            unparent_referenced_relatives)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
-    is_limb_model, get_non_limb_model_elements)
+    get_non_limb_model_elements)
+from smks_core.pymonk.maya.maya_limb_models.get import is_limb_model
 
 
 def disconnect_connected_elements(attribute: str) -> List[str]:

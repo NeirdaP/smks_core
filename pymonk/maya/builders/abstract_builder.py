@@ -12,8 +12,8 @@ from smks_core.pymonk.builder import Builder
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_limb_model)
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import (
-    recursively_get_root_limb)
+from smks_core.pymonk.maya.maya_limbs.maya_limb_hierarchy_tools import \
+    recursively_get_root_limb
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 from smks_core.python.lists import print_list
 

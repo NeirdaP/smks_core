@@ -12,7 +12,6 @@ from smks_core.maya.nodes.attributes.get.pymel import (
 from smks_core.maya.nodes.attributes.tools import delete_attr
 from smks_core.pymonk.exceptions import MissingLimbModelAttributeError
 from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
-from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import unlock_limb_model
 from smks_core.maya.nodes.tools import add_model_attribute
 

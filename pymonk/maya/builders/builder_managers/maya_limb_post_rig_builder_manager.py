@@ -5,6 +5,7 @@ from smks_core.logging import LOGGER
 from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
 from smks_core.pymonk.maya.builders.rig_builders.post_rig_builder import (
     PostRigBuilder)
+from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import get_children_limbs
 
 
 class MayaLimbPostRigBuilderManager(BaseLimbExtension):
@@ -42,6 +43,6 @@ class MayaLimbPostRigBuilderManager(BaseLimbExtension):
             post_rig_builder.build()
         self.limb.progress.run_progress_handlers()
         if recursive:
-            for child in self.limb.children:
+            for child in get_children_limbs(self.limb):
                 child.progress.add_handlers(self.limb.progress.handlers)
                 child.post_rig.build(recursive=recursive)

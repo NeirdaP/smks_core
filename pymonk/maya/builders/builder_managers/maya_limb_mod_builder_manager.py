@@ -4,6 +4,7 @@ from typing import List
 from smks_core.logging import LOGGER
 from smks_core.pymonk.limbs.base_limb_builder_manager import (
     BaseLimbBuilderManager)
+from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import get_children_limbs
 
 
 class MayaLimbModBuilderManager(BaseLimbBuilderManager):
@@ -24,7 +25,7 @@ class MayaLimbModBuilderManager(BaseLimbBuilderManager):
         for mod_builder in self.mod_builders:
             mod_builder.build()
         if recursive:
-            for child in self.limb.children:
+            for child in get_children_limbs(self.limb):
                 child.mod.build(recursive=recursive)
 
     def delete(self, recursive: bool=False):
@@ -38,7 +39,7 @@ class MayaLimbModBuilderManager(BaseLimbBuilderManager):
         """
         LOGGER.info(f'Deleting: {self.limb} mod...')
         if recursive:
-            for child in self.limb.children:
+            for child in get_children_limbs(self.limb):
                 child.mod.delete(recursive=recursive)
         for builder in self.mod_builders:
             builder.delete()

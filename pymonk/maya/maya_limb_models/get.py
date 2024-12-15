@@ -1,5 +1,7 @@
 from typing import cast, List
 
+from maya import cmds
+
 from smks_core.logging import LOGGER
 from smks_core.maya.pymel.virtual_instances.get import (
     get_virtual_instance, get_virtual_instance_from_name,
@@ -37,3 +39,24 @@ def get_limb_models(ignore_referenced: bool=None) -> List[MayaLimbModel]:
         # return [_ for _ in limb_models if not cls.is_referenced(_)]
         return [_ for _ in limb_models if not is_referenced(f'{_}')]
     return limb_models
+
+
+def is_limb_model(node_name: str):
+    """
+    Args:
+        node_name: name of the node to identify as a limb models.
+
+    Returns:
+        True is given node is a MayaLimbModel and False otherwise.
+    """
+    if not cmds.objExists(node_name):
+        raise NameError(f'Maya node {node_name} doest not exist.')
+    attr = f'{node_name}.{ID_ATTR}'
+
+    try:
+        if cmds.getAttr(attr, type=True) == ID_ATTR_TYPE:
+            return True
+        else:
+            return False
+    except ValueError as e:
+        return False

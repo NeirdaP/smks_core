@@ -15,7 +15,6 @@ from smks_core.pymonk.maya.maya_limb_managers.maya_limb_naming_manager import (
     MayaLimbNamingManager)
 
 
-
 class MayaLimbManagers(Limb):
     @property
     def attribute(self) -> MayaLimbAttributeValueManager:

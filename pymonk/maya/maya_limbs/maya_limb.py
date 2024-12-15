@@ -1,11 +1,7 @@
 from typing import List, Optional, Tuple, Dict
 
-import pymel.core as pm
-from pymel.core import PyNode, Attribute
-
 from smks_core.logging import LOGGER
-from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
-from smks_core.maya.nodes.tools import add_model_attribute
+
 from smks_core.pymonk.exceptions import (MultipleChildrenLimbsError,
                                          FollowerCycleError, FollowerError,
                                          PymonkException)
@@ -14,8 +10,8 @@ from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_model)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
-    get_limb_model_children, get_mirror_limb_model)
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_hierarchy import \
+    get_limb_model_children
 from smks_core.pymonk.maya.maya_limb_models.get import get_maya_limb_model
 from smks_core.pymonk.maya.maya_limbs.maya_limb_sub_parts import (
     MayaLimbSubParts)
@@ -27,42 +23,7 @@ class MayaLimb(MayaLimbSubParts):
     """
     Class that controls a Maya PymelLimb (considered a models)
     """
-    @staticmethod
-    def get_element_plug_attribute(element: PyNode,
-                                   plug_name: CustomAttribute) -> Attribute:
-        """
-        Args:
-            element:
-            plug_name:
-
-        Returns:
-
-        """
-        assert isinstance(plug_name, CustomAttribute), (
-            f'Expected an AttributeModel, got: {plug_name} '
-            f'of type: {type(plug_name)}.')
-        if isinstance(element, MayaLimbModel):
-            limb = MayaLimb(element)
-            plug_attr = limb.attribute.add(plug_name)
-        else:
-            element_locked = pm.lockNode(element, q=True, lock=True)
-            if True in element_locked:
-                pm.lockNode(element, lock=False)
-            # element_plug_attribute = add_attr(element,
-            #                                   plug_name.attribute_type,
-            #                                   plug_name,
-            #                                   **plug_name.get_kwargs())
-            plug_attr = add_model_attribute(f'{element}', plug_name)
-            if True in element_locked:
-                pm.lockNode(element, lock=True)
-        return plug_attr
-
     def __init__(self, maya_limb_model: MayaLimbModel):
-        # check_type(maya_limb_model, MayaLimbModel, 'maya_limb_model')
-        # if maya_limb_model in get_root_limb_models(ignore_referenced=False):
-        #     raise RootTypeError(f'maya_limb_model: {maya_limb_model} is of '
-        #                         f'type root. Please cast a MayaRootLimb '
-        #                         f'instead.')
         super().__init__(maya_limb_model)
 
     @property
@@ -75,21 +36,21 @@ class MayaLimb(MayaLimbSubParts):
                                   f'got: {len(children_maya_limb_models)}.')
         return children_maya_limb_models
 
-    @property
-    def children(self) -> Optional[List['MayaLimb']]:
-        children = [MayaLimb(_) for _ in self.children_maya_limb_models]
-        return children
-
-    @property
-    def followers(self) -> List['MayaLimb']:
-        return list(map(MayaLimb, self.follower_models))
-
-    @property
-    def leader(self) -> Optional['MayaLimb']:
-        leader_model = self.leader_model
-        if leader_model:
-            return MayaLimb(leader_model)
-        return None
+    # @property
+    # def children(self):
+    #     return [get_maya_limb_from_model(_)
+    #             for _ in self.children_maya_limb_models]
+    #
+    # @property
+    # def followers(self):
+    #     return [get_maya_limb_from_model(_) for _ in self.follower_models]
+    #
+    # @property
+    # def leader(self):
+    #     leader_model = self.leader_model
+    #     if not leader_model:
+    #         return None
+    #     return get_maya_limb_from_model(leader_model)
 
     def get_models_children(self) -> List[str]:
         return get_limb_model_children(str(self.model))
@@ -111,6 +72,17 @@ class MayaLimb(MayaLimbSubParts):
                 children += child.get_children(recursive=recursive)
         return children
 
+    def get_child_of_type(self, limb_type: str) -> Optional['MayaLimb']:
+        children_of_type = self.get_children_of_type(limb_type, recursive=True)
+        amount = len(children_of_type)
+        if not amount:
+            return None
+        if amount == 1:
+            return children_of_type[0]
+        raise MultipleChildrenLimbsError(f'Expected a single child of type: '
+                                         f'{limb_type}, got: '
+                                         f'{children_of_type}.')
+
     def get_child_of_types(self, limb_types: List[str]) -> 'MayaLimb':
         children_of_type = []
         for limb_type in limb_types:
@@ -122,17 +94,6 @@ class MayaLimb(MayaLimbSubParts):
             return children_of_type[0]
         raise MultipleChildrenLimbsError(f'Expected a single child of types: '
                                          f'{limb_types}, got: '
-                                         f'{children_of_type}.')
-
-    def get_child_of_type(self, limb_type: str) -> Optional['MayaLimb']:
-        children_of_type = self.get_children_of_type(limb_type, recursive=True)
-        amount = len(children_of_type)
-        if not amount:
-            return None
-        if amount == 1:
-            return children_of_type[0]
-        raise MultipleChildrenLimbsError(f'Expected a single child of type: '
-                                         f'{limb_type}, got: '
                                          f'{children_of_type}.')
 
     def get_children_of_type(self, limb_type,
@@ -200,25 +161,6 @@ class MayaLimb(MayaLimbSubParts):
                     self.attribute.set(attr, destination_value)
                 except RuntimeError as e:
                     LOGGER.warning(str(e))
-
-    def get_mirror_limb(self, ignore_increment: bool = False) -> 'MayaLimb':
-        """
-        Return a limb with the same type and increment as self, but the
-        opposite side. If given pymel limbs is center sided, returns None.
-        Args:
-            ignore_increment: True if increment should match of False.
-
-        Returns:
-            mirror pymel limb instance.
-        Raises:
-            NoMirrorLimbError: if no mirror LimbModel could be found.
-            IndexError: if more than 1 mirror LimbModel has been found.
-        """
-        LOGGER.info(f'Getting mirror_limb from: {self}...')
-        mirror_limb_model = get_mirror_limb_model(
-                self.limb_label, self.build_type, self.side, ignore_increment,
-                self.increment, self.namespace)
-        return MayaLimb(mirror_limb_model)
 
     def get_user_settings_attributes_dict(self, attributes=None) -> Dict:
         """

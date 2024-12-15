@@ -11,6 +11,7 @@ from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_limb_model)
 
 from smks_core.pymonk.exceptions import NotDeletedError
+from smks_core.pymonk.maya.maya_limbs.maya_limb_tools import get_children_limbs
 
 
 class MayaLimbRigBuilderManager(BaseLimbBuilderManager):
@@ -36,7 +37,7 @@ class MayaLimbRigBuilderManager(BaseLimbBuilderManager):
         self.limb.progress.run_progress_handlers()
 
         if recursive:
-            for child in self.limb.children:
+            for child in get_children_limbs(self.limb):
                 child.progress.add_handlers(self.limb.progress.handlers)
                 child.rig.build(recursive=recursive)
 
@@ -60,7 +61,7 @@ class MayaLimbRigBuilderManager(BaseLimbBuilderManager):
             None
         """
         if recursive:
-            for child in self.limb.children:
+            for child in get_children_limbs(self.limb):
                 child.progress.add_handlers(self.limb.progress.handlers)
                 child.rig.delete(recursive=recursive)
 

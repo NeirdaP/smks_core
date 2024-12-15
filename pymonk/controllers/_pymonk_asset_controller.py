@@ -11,14 +11,11 @@ from smks_core.pymonk.controllers._pymonk_sub_controllers_manager import (
     _PymonkSubControllersManager)
 from smks_core.pymonk.exceptions import ParentingError
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
+from smks_core.pymonk.maya.maya_limbs.maya_limb_structure_tools import get_dict
 from smks_core.python.json_tools import write_json_file
 
 
 class _PymonkAssetController(_PymonkSubControllersManager):
-
-
-    def __init__(self):
-        super().__init__()
 
     @undoable
     def reparent_limb(self, limb: MayaLimb, parent_limb: MayaLimb):
@@ -40,7 +37,9 @@ class _PymonkAssetController(_PymonkSubControllersManager):
             file_path = self.maya_controller.get_user_file_path(False,
                                                                 directory)
         LOGGER.info(f'file_path: {file_path}')
-        data = self.asset.root.get_dict(config=True)
+        # data = self.asset.root.get_dict(config=True)
+        data = get_dict(self.asset.root, config=True)
+
         if write_json_file(data, file_path):
             return file_path
 
