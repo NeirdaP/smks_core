@@ -2,6 +2,7 @@ import pymel.core as pm
 from maya import cmds
 from pymel.core import PyNode, Attribute
 
+from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.connections import (
     get_output_connections_from_attribute)
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
@@ -16,8 +17,8 @@ from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_limb_model)
 from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
                                          LimbModelMultiAttributeError)
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_attributes import \
-    get_element_plug_attribute
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_attributes import (
+    get_element_plug_attribute, check_attribute_name)
 
 
 class MayaLimbConnectionManager(BaseLimbExtension):
@@ -91,6 +92,9 @@ class MayaLimbConnectionManager(BaseLimbExtension):
             lock_attrs.append(lock_attr)
             if lock_attr:
                 attr.set(lock=False)
+
+        LOGGER.info(f'Connecting {source_attr} -> {destination_attr}, '
+                    f'lock=False, force={force}')
         pm.connectAttr(source_attr, destination_attr, lock=False, force=force)
 
         for attr, lock_node, lock_attr in zip(attrs, lock_nodes, lock_attrs):
@@ -113,6 +117,30 @@ class MayaLimbConnectionManager(BaseLimbExtension):
                         f'Expected a single connection in attribute named'
                         f'\'{attribute_name}\', got {len(connections)}.')
             return connections[0]
+
+    def _get_destination_attribute_for_connection(
+            self, attribute_name: CustomAttribute, element, pymel_attr,
+            plug_name) -> Attribute:
+        LOGGER.info('Getting destination attribute...')
+        LOGGER.info(f'attribute_name: {attribute_name}')
+        LOGGER.info(f'element: {element}')
+        LOGGER.info(f'pymel_attr: {pymel_attr}')
+        LOGGER.info(f'plug_name: {plug_name}')
+
+        try:
+            existing_connections = self.limb.elements.get_multi(attribute_name)
+            if element in existing_connections:
+                message = (f'element {element} is already connected to '
+                           f'{pymel_attr}. Skipping connection.')
+                raise ConnectionError(message)
+            element_plug_attribute = get_pymel_attribute_instance(element,
+                                                                  plug_name)
+        except (MissingLimbModelAttributeError, pm.MayaAttributeError):
+            element_plug_attribute = get_element_plug_attribute(element,
+                                                                plug_name)
+
+        LOGGER.info(f'element_plug_attribute: {element_plug_attribute}')
+        return element_plug_attribute
 
     def _connect_element(
             self, element: PyNode, attribute_name: CustomAttribute,
@@ -141,29 +169,16 @@ class MayaLimbConnectionManager(BaseLimbExtension):
 
         if not element:
             raise ValueError(f'Expected a Maya node element, got {element}')
-        if not attribute_name:
-            raise ValueError(f'Expected an attribute_name, got '
-                             f'{attribute_name}')
-        if not isinstance(attribute_name, CustomAttribute):
-            raise ValueError(f'Expected an attribute_name of type '
-                             f'ModelAttribute, got {attribute_name} of type:'
-                             f'{type(attribute_name)}.')
+
+        check_attribute_name(attribute_name)
+
         # source attribute (PymelLimb)
         pymel_attr, index = self._get_source_attribute_for_connection(
             attribute_name, multi)
 
         # destination attribute (element)
-        try:
-            existing_connections = self.limb.elements.get_multi(attribute_name)
-            if element in existing_connections:
-                message = (f'element {element} is already connected to '
-                           f'{pymel_attr}. Skipping connection.')
-                raise ConnectionError(message)
-            element_plug_attribute = get_pymel_attribute_instance(element,
-                                                                  plug_name)
-        except (MissingLimbModelAttributeError, pm.MayaAttributeError):
-            element_plug_attribute = get_element_plug_attribute(
-                    self.limb.model, element, plug_name)
+        element_plug_attribute = self._get_destination_attribute_for_connection(
+                attribute_name, element, pymel_attr, plug_name)
 
         is_multi = pm.addAttr(pymel_attr, q=True, multi=True)
         if is_multi != multi:
@@ -171,6 +186,7 @@ class MayaLimbConnectionManager(BaseLimbExtension):
             raise LimbModelMultiAttributeError(
                 f'Cannot connect {pymel_attr} > {element_plug_attribute}.\n'
                 f'({pymel_attr} is {non}multi).')
+
         if multi:
             if index is None:
                 raise IndexError(f'Expected an index got {index}.')
@@ -184,6 +200,10 @@ class MayaLimbConnectionManager(BaseLimbExtension):
 
     def multi(self, element: PyNode, attribute_model: CustomAttribute,
               plug_name: CustomAttribute=LimbAttribute.LIMB_PART_TYPE):
+        LOGGER.info(f'Connecting element: {element} to self.limb:'
+                    f' {self.limb}...')
+        LOGGER.info(f'attribute_model: {attribute_model}...')
+        LOGGER.info(f'plug_name: {plug_name}...')
         self._connect_element(element, attribute_model, plug_name, multi=True)
 
     @unlock_limb_model

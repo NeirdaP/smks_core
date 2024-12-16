@@ -18,7 +18,7 @@ from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
 from smks_core.python.object_types import check_type
 
 
-def get_element_plug_attribute(model: MayaLimbModel, element: PyNode,
+def get_element_plug_attribute(element: PyNode,
                                plug_name: CustomAttribute) -> Attribute:
     """
     Args:
@@ -29,13 +29,12 @@ def get_element_plug_attribute(model: MayaLimbModel, element: PyNode,
     Returns:
 
     """
-    assert isinstance(plug_name, CustomAttribute), (
-        f'Expected an AttributeModel, got: {plug_name} '
-        f'of type: {type(plug_name)}.')
+    check_type(plug_name, CustomAttribute, 'plug_name')
+
     if isinstance(element, MayaLimbModel):
         # limb = get_maya_limb_from_model(element)
         # plug_attr = limb.attribute.add(plug_name)
-        plug_attr = add_model_attribute(f'{model}', plug_name)
+        plug_attr = add_model_attribute(f'{element}', plug_name)
     else:
         element_locked = pm.lockNode(element, q=True, lock=True)
         if True in element_locked:
@@ -167,3 +166,17 @@ def get_limb_model_length(limb_model: MayaLimbModel):
 
 def get_limb_model_direction(limb_model: MayaLimbModel):
     return get_node_attribute_value(limb_model, LimbAttribute.DIRECTION)
+
+
+def check_attribute_name(attribute_name: CustomAttribute):
+    """
+    Args:
+        attribute_name: custom attribute
+
+    Raises:
+        ValueError: if attribute_name is empty.
+        TypeError: if attribute_name is not of type CustomAttribute
+    """
+    if not attribute_name:
+        raise ValueError(f'Expected an attribute_name, got {attribute_name}.')
+    check_type(attribute_name, CustomAttribute, 'attribute_name')

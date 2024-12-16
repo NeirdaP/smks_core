@@ -260,28 +260,30 @@ class _AbstractGuideBuilder(AbstractBuilder):
             shape.overrideEnabled.set(1)
             shape.overrideDisplayType.set(2)
 
-    def get_parent_limb_guide(self):
+    def get_parent_limb_guide(self) -> Transform:
         """
         Returns:
             Best parent's guide tip_guide if exists, else, last_guide
         """
+        limb = self.limb
         parent = self.parent
         if not parent:
-            guides_grp = self.root.guides_grp
-            return guides_grp
+            return self.root.guides_grp
+
         parent_guide = parent.base_guide
-        if parent_guide is None:
-            parent_guide = parent.base_guide
-        else:
+        if parent_guide:
             # if parent has only one child, then set it to follow mode
             children = get_children_limbs(parent)
             if (len(children) == 1 and
                     parent.auto_follow):
                 parent_tip_guide = parent.tip_guide
-                try:
-                    self.limb.add_follower(parent)
-                except FollowerError as e:
-                    LOGGER.warning(str(e))
+                followers = get_limb_followers(limb)
+                LOGGER.info(f'Checking if parent: {parent} is already in '
+                            f'{limb}\'s followers: {followers}')
+                if not parent in followers:
+                    LOGGER.info(f'Adding parent: {parent} as a follower of '
+                                f'{limb}.')
+                    limb.add_follower(parent)
                 self._set_follower_display(parent_tip_guide)
         return parent_guide
 

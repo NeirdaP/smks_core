@@ -109,7 +109,7 @@ class MayaLimb(MayaLimbSubParts):
             return children_of_type
 
     @unlock_model
-    def add_follower(self, follower):
+    def add_follower(self, follower: 'MayaLimb'):
         """
         Args:
             follower:
@@ -121,15 +121,22 @@ class MayaLimb(MayaLimbSubParts):
             FollowerError: if self is already a follower or follower, or if
             follower is already a follower of self
         """
-        if follower.model in self.follower_models:
+        LOGGER.info(f'Adding {follower} as a follower of {self}...')
+        if f'{follower.model}' in self.follower_names:
             raise FollowerError(f'Limb {follower} is already a follower of '
                                 f'{self}.')
-        elif self.model in follower.follower_models:
+        elif f'{self.model}' in follower.follower_names:
             raise FollowerCycleError(f'Limb {self} is already a follower of '
                                      f'{follower}.')
+
+        LOGGER.info(f'self.model: {self.model}')
+        LOGGER.info(f'follower.model: {follower.model}')
+        if f'{self.model}' == f'{follower.model}':
+            raise FollowerError(f'Cannot declare {follower} as {self}\'s '
+                                f'follower.')
         self.elements.connect.multi(follower.model,
                                     LimbAttribute.FOLLOWERS,
-                                    plug_name=LimbAttribute.FOLLOWER_PLUG)
+                                    plug_name=LimbAttribute.LEADER)
 
     def symmetries(self, mirror_limb: 'MayaLimb',
                    mirror_vector: Tuple[int, int, int] = None):
