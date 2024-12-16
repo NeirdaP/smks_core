@@ -49,7 +49,7 @@ class GuideBuilder(_BaseGuideBuilder):
         super().build()
         self._place_tip_and_up_guides()
         poly_plane = self._create_plane()
-        for i, split_guide in enumerate(self.limb.elements.split_guides):
+        for i, split_guide in enumerate(self.limb.split_guides):
             pm.geometryConstraint(poly_plane, split_guide)
         self._restore_guides_position()
         # self._check_distance_between_guides()
