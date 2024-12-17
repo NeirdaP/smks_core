@@ -19,7 +19,6 @@ class MayaLimbHierarchyManager(BaseLimbExtension):
     """
     Class that controls a Maya PymelLimb's hierarchy (considered a models)
     """
-
     def _init_from_model(self):
         pass
 

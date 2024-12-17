@@ -302,6 +302,38 @@ class _AbstractGuideBuilder(AbstractBuilder):
             LOGGER.warning(str(e))
             return None
 
+    def _connect_guide(self, guide: Transform, i: int):
+        """
+        Connect new guide to limb_loc specific attribute
+        Args:
+            guide:
+            i:
+        """
+        limb_segments = self.limb.segments
+
+        self.connect_multi(guide, LimbAttribute.GUIDES)
+        if not i:
+            self.connect_single(guide, LimbAttribute.BASE_GUIDE)
+            self._place_base_guide()
+        elif i == limb_segments:
+            self.connect_single(guide, LimbAttribute.TIP_GUIDE)
+        elif i == limb_segments + 1:
+            self.connect_single(guide, LimbAttribute.UP_GUIDE)
+
+    def _check_guide_parent_exists(self, parent):
+        """
+        Check if parent is not empty.
+        Args:
+            parent:
+
+        Raises:
+            MissingGuideParentError: if parent is empty.
+        """
+        if not parent:
+            raise MissingGuideParentError(f'Expected a parent guide, for new '
+                                          f'{self.limb.model} guide, '
+                                          f'got: {parent}.')
+
     def _create_guide_node(self, i: int, parent: Transform,
                            radius: float=1.0) -> Transform:
         """
@@ -316,30 +348,20 @@ class _AbstractGuideBuilder(AbstractBuilder):
 
         Returns: Newly created guide node's transform.
         """
-        if not parent:
-            raise MissingGuideParentError(f'Expected a parent guide, for new '
-                                          f'{self.limb.model} guide, '
-                                          f'got: {parent}.')
+        self._check_guide_parent_exists(parent)
 
-        limb_segments = self.limb.segments
         side_override = self._get_side_override(i)
         extra_part = self._get_base_or_split_node_extra_part(i, side_override)
-        print(traceback.print_exc())
+
         name_kwargs = self.limb.naming.name_args.copy()
         name_kwargs['extra_part'] = extra_part
         if side_override:
             name_kwargs['side'] = side_override
+
         guide = create_guide(parent=parent, scale=[1, ] * 3, **name_kwargs)
         guide.radius.set(radius)
-        # Connect new guide to limb_loc specific attribute
-        self.connect_multi(guide, LimbAttribute.GUIDES)
-        if not i:
-            self.connect_single(guide, LimbAttribute.BASE_GUIDE)
-            self._place_base_guide()
-        elif i == limb_segments:
-            self.connect_single(guide, LimbAttribute.TIP_GUIDE)
-        elif i == limb_segments + 1:
-            self.connect_single(guide, LimbAttribute.UP_GUIDE)
+
+        self._connect_guide(guide, i)
 
         self._set_guide_color(guide, side=side_override)
         return guide

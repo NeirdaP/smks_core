@@ -22,8 +22,6 @@ from smks_core.pymonk.maya.maya_limb_managers.maya_limb_attribute_manager\
 
 
 class MayaLimbAttributeValueManager(MayaLimbAttributeManager):
-    def __init__(self, limb):
-        super().__init__(limb)
 
     def set_side(self, side, lock=False):
         if side.lower() == 'explicit_center':

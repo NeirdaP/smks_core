@@ -44,8 +44,8 @@ class MayaLimbConnectionManager(BaseLimbExtension):
         cmds.connectAttr(source, dest)
 
     @unlock_limb_model
-    def connect_attr(self, source_attr: Attribute,
-                     destination_attr: Attribute,
+    def connect_attr(self, source_attr,
+                     destination_attr,
                      force: bool=False,
                      lock_source: bool=False,
                      lock_destination: bool=False):

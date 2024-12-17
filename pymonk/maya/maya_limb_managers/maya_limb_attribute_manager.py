@@ -17,9 +17,6 @@ from smks_core.maya.nodes.tools import add_model_attribute
 
 
 class MayaLimbAttributeManager(BaseLimbExtension):
-    def __init__(self, limb):
-        super().__init__(limb)
-
     def get(self, attribute_name: Union[str, CustomAttribute]) -> Attribute:
         """
 
