@@ -2,6 +2,7 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.deformers.add import add_non_linear
+from smks_core.maya.nodes.enums import MayaNodeType
 
 from smks_core.maya.nodes.xforms.joints.joints import disconnect_inverse_scales
 from smks_core.pymonk.maya.builders.rig_builders.fk_rig_builder import (
@@ -26,8 +27,9 @@ class TeethRigBuilder(FkRigBuilder):
         self._bend_handle = bend_handle
 
     def _create_groups(self):
-        self.system_grp = self._create_group('system',
-                                             parent=self.global_system_grp)
+        system_grp = self._create_group('system',
+                                        parent=self.global_system_grp)
+        self.connect_single(system_grp, LimbAttribute.SYSTEM_GRP)
 
     def _create_geometry(self):
         """
@@ -39,8 +41,7 @@ class TeethRigBuilder(FkRigBuilder):
             dimensions = get_dimensions(tuple(limb_geometries))
         else:
             dimensions = get_dimensions_from_transforms(self.guides)
-        name = self.limb.naming.get_name(item_type=RiggingNodeType.SYSTEM_MSH,
-                                         extra_part='')
+        name = self.get_name(RiggingNodeType.SYSTEM_MSH, extra_part='')
         transform, node = pm.polyCube(width=dimensions[0],
                                       height=dimensions[1],
                                       depth=dimensions[2],
@@ -62,15 +63,14 @@ class TeethRigBuilder(FkRigBuilder):
         geometries = list(self.limb_geometries)
         geometries.append(proxy)
         for direction in 'vh':
-            bend_name = self.limb.naming.get_name(item_type='bend',
-                                                  extra_part=direction)
+            bend_name = self.get_name(MayaNodeType.BEND, extra_part=direction)
             self.bend_handle = add_non_linear(geometries,
                                               deformer_type='bend',
                                               name=bend_name,
                                               controller=self.limb.fk_anims[0],
                                               custom_name=direction,
-                                              remove_list=[
-                                                  'r', 'l', 'High' 'Low'],
+                                              remove_list=['r', 'l',
+                                                           'High' 'Low'],
                                               hide=('envelope',
                                                     'lowBound',
                                                     'highBound'))

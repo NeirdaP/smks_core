@@ -1,6 +1,5 @@
 from typing import List
 
-
 from smks_core.logging import LOGGER
 from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
 from smks_core.pymonk.maya.builders.rig_builders.post_rig_builder import (
@@ -9,8 +8,6 @@ from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 
 
 class MayaLimbPostRigBuilderManager(BaseLimbExtension):
-    def __init__(self, limb):
-        super().__init__(limb)
 
     @property
     def post_rig_builder_names(self):

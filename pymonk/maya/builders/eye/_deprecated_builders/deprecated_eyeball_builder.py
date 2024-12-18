@@ -2,11 +2,13 @@ from smks_core.logging import LOGGER
 import pymel.core as pm
 
 from smks_core.maya.convert_geometries import convert_nurbs_to_poly
-from smks_core.maya.nodes.attributes.attribute_types import BoolAttr
+from smks_core.maya.nodes.attributes.enums import MayaAttributeType
+from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.scene import load_plugin
-from smks_core.pymonk.maya.builders.eye._deprecated_builders._eye_parts_builder import _EyePartsBuilder
+from smks_core.pymonk.maya.builders.eye._deprecated_builders.\
+    _eye_parts_builder import _EyePartsBuilder
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import item_limb_property
+
 from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.shapes.enums import MayaShape
 
@@ -14,9 +16,9 @@ from smks_core.maya.nodes.shapes.enums import MayaShape
 class DeprecatedEyeballBuilder(_EyePartsBuilder):
     _name = 'eyeball'
 
-    msh = item_limb_property(BoolAttr(f'{_name}_msh'), None)
-    system_msh = item_limb_property(BoolAttr(f'{_name}_system_msh'), None)
-    uv_msh = item_limb_property(BoolAttr(f'{_name}_uv_msh'), None)
+    # msh = item_limb_property(BoolAttr(f'{_name}_msh'), None)
+    # system_msh = item_limb_property(BoolAttr(f'{_name}_system_msh'), None)
+    # uv_msh = item_limb_property(BoolAttr(f'{_name}_uv_msh'), None)
 
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
@@ -40,33 +42,22 @@ class DeprecatedEyeballBuilder(_EyePartsBuilder):
         #     dv=self.default_eyeball_ratio)
         # self.add_attribute(default_eyeball_ratio_model_attr)
 
-
-
-
-
-
-
-
-
-
-
     def _create_lofted_surface(self):
         loft_nodes = pm.loft(self.eyeball_loft_build_crvs, d=1, ch=True,
-                             n=self.limb.naming.get_name(MayaShape.NURBS_SURFACE,
+                             n=self.get_name(MayaShape.NURBS_SURFACE,
                                               'eyeball_lofted'))
         self.eyeball_lofted_surf = loft_nodes[0]
         self.eyeball_surf_node = loft_nodes[1]
 
-        if not self.lofted_surf_grp:
-            raise RuntimeError(f'self.lofted_surf_grp not found ('
-                               f'{self.lofted_surf_grp})')
-        pm.parent(self.eyeball_lofted_surf, self.lofted_surf_grp)
+        lofted_surf_grp = self.limb.lofted_surf_grp
+        if not lofted_surf_grp:
+            raise RuntimeError(f'lofted_surf_grp {lofted_surf_grp} not found.')
+        pm.parent(self.eyeball_lofted_surf, lofted_surf_grp)
 
     def _create_system_msh(self):
         # generate poly geometry
         name = self.get_name(MayaShape.MESH, f'{self.name}_system')
-        system_msh = convert_nurbs_to_poly(self.eyeball_lofted_surf,
-                                                name=name)
+        system_msh = convert_nurbs_to_poly(self.eyeball_lofted_surf, name=name)
         self.connect_single(system_msh, LimbAttribute.SYSTEM_MSH)
         pm.parent(self.system_msh, self.system_msh_grp)
         LOGGER.debug(f'self.system_msh: {self.system_msh} '
@@ -159,18 +150,18 @@ class DeprecatedEyeballBuilder(_EyePartsBuilder):
                            normalizeDirection=0)
 
     def _create_part_anim(self):
-        self.anim, self.anim_node = pm.circle(normal=self.aim_vector,
-                                              n=self.limb.naming.get_name('controller',
-                                                               self.name))
-        pm.parent(self.anim, self.aim_anim, relative=True)
+        name = self.get_name(MayaNodeType.CONTROLLER, self.name)
+        self.anim, self.anim_node = pm.circle(normal=self.aim_vector, n=name)
+        pm.parent(self.anim, self.limb.aim_anim, relative=True)
         pm.connectAttr(self.system_grp.real_eyeball_radius,
                        self.anim_node.radius)
         self.anim.t.set(lock=True)
         self.anim.r.set(lock=True)
 
-        eyeball_ratio_offset_attr = add_attr(self.anim, 'double', 'radius')
+        eyeball_ratio_offset_attr = add_attr(self.anim,
+                                             MayaAttributeType.DOUBLE,'radius')
         pm.connectAttr(eyeball_ratio_offset_attr,
-                       self.anim_offset_grp.eyeball_ratio)
+                       self.limb.anim_offset_grp.eyeball_ratio)
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`

@@ -1,21 +1,18 @@
 import pymel.core as pm
 
 from smks_core.maya.nodes.attributes.add import add_attr
-from smks_core.pymonk.maya.builders.rig_builders._base_eye_part_rig_builder import (
-    _BaseEyePartRigBuilder)
+from smks_core.maya.nodes.attributes.enums import MayaAttributeType
+from smks_core.pymonk.maya.builders.rig_builders._base_eye_part_rig_builder\
+    import _BaseEyePartRigBuilder
 
 
 class EyeIrisRigBuilder(_BaseEyePartRigBuilder):
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
     def _create_part_anim(self):
-        anim_offset_grp = self.anim_offset_grp
+        anim_offset_grp = self.limb.anim_offset_grp
         self.anim, self.anim_node = pm.circle(normal=self.aim_vector,
-                                              n=self.limb.naming.get_name('controller',
+                                              n=self.get_name('controller',
                                                                self.name))
-        pm.parent(self.anim, self.aim_anim, relative=True)
+        pm.parent(self.anim, self.limb.aim_anim, relative=True)
         pm.connectAttr(self.system_grp.eyeball_aperture,
                        self.anim_node.radius)
         self.anim.t.set(lock=True)
@@ -30,11 +27,12 @@ class EyeIrisRigBuilder(_BaseEyePartRigBuilder):
         pm.transformLimits(self.anim, enableScaleX=(True, True), sx=(0, 1),
                            enableScaleZ=(True, True), sz=(0, 1))
 
-        iris_radius_attr = add_attr(self.anim, 'double', 'radius')
-        iris_radius_offset_attr = add_attr(self.anim, 'double', 'radius_offset')
-        iris_inner_depth_attr = add_attr(self.anim, 'double', 'inner_depth')
-        iris_outer_depth_attr = add_attr(self.anim, 'double', 'outer_depth')
-        iris_fade_attr = add_attr(self.anim, 'double', 'fade')
+        double = MayaAttributeType.DOUBLE
+        iris_radius_attr = add_attr(self.anim, double, 'radius')
+        iris_radius_offset_attr = add_attr(self.anim, double, 'radius_offset')
+        iris_inner_depth_attr = add_attr(self.anim, double, 'inner_depth')
+        iris_outer_depth_attr = add_attr(self.anim, double, 'outer_depth')
+        iris_fade_attr = add_attr(self.anim, double, 'fade')
 
         pm.connectAttr(iris_radius_attr, anim_offset_grp.iris_radius)
         pm.connectAttr(iris_radius_offset_attr,

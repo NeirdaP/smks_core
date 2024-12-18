@@ -14,6 +14,10 @@ class MayaEyeLimb(MayaLimb):
         return self.attribute.get(LimbAttribute.EYE_RADIUS)
 
     @property
+    def system_msh_grp(self):
+        return self.get_single(LimbAttribute.SYSTEM_MSH_GRP)
+
+    @property
     def loc_size_attr(self):
         return self.attribute.get(LimbAttribute.LOC_SIZE)
 
@@ -31,3 +35,7 @@ class MayaEyeLimb(MayaLimb):
     @property
     def aim_anim(self):
         return self.elements.get_single(LimbAttribute.AIM_ANIM)
+
+    @property
+    def anim_offset_grp(self):
+        return self.get_single(LimbAttribute.ANIM_OFFSET_GRP)

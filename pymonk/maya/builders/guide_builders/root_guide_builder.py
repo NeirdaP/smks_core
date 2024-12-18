@@ -4,23 +4,27 @@ from smks_core.logging import LOGGER
 
 from smks_core.pymonk.maya.builders.guide_builders.guide_builder import (
     GuideBuilder)
-from smks_core.pymonk.maya.limb_attributes import LimbAttribute
-
-from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import (
-    item_limb_property)
+from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
+    unlock_limb_model)
 
 from smks_core.maya.display import set_color
 
 from smks_core.maya.rigging.curve_tools import add_shape_scale_factor_attribute
+from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
+from smks_core.python.object_types import check_type
 
 
 class RootGuideBuilder(GuideBuilder):
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, limb):
+        super().__init__(limb)
         self.naming.core_name = ''
 
-    base_guide = item_limb_property(LimbAttribute.BASE_GUIDE, None)
+    # base_guide = item_limb_property(LimbAttribute.BASE_GUIDE, None)
+
+    @property
+    def limb(self) -> MayaRootLimb:
+        return self._limb
 
     @property
     def position_guide(self):
@@ -33,6 +37,21 @@ class RootGuideBuilder(GuideBuilder):
     @property
     def fly_guide(self):
         return self.limb.guides[2]
+
+    @unlock_limb_model
+    def parent_root_model_to_limbs_grp(self):
+        """
+        Parent root models as a child of limb_grp
+        """
+        model = self.limb.model
+        check_type(self.limb, MayaRootLimb)
+
+        global_limbs_grp = self.root.limbs_grp
+        pm.parent(model, global_limbs_grp)
+        new_parent = model.getParent()
+        assert new_parent == global_limbs_grp, (f'Expected {global_limbs_grp} '
+                                                f'to be parent, got: '
+                                                f'{new_parent}.')
 
     def _create_guide_controllers(self):
         for i, guide_joint in enumerate(self.limb.guide_joints):
@@ -59,18 +78,16 @@ class RootGuideBuilder(GuideBuilder):
                                  f'{destination_attribute}')
                     pm.connectAttr(guide_joint.radius, destination_attribute)
 
-    def _create_guide_node(self, i, parent, radius: float=1.0):
-        return super()._create_guide_node(i, self.limb.guides_grp, radius)
-
     def _create_base_or_split_node(self, i):
         """
-        Create either a base or a split guide node
-        (to create tip node, use _create_tip_node method)
-        :param i: node index
+        Create either a base or a split guide node (to create tip node,
+        use _create_tip_node method).
+        Args:
+            i: node index
         """
         extra_part = self.controller_names[i]
         ctrl_dict = self.controller_settings.get(extra_part)
-        guide = self._create_guide_node(i, parent=None, radius=None)
+        guide = self._create_guide_node(i, parent=self.limb.guides_grp)
         if not i:
             self.base_guide = guide
         color = ctrl_dict.get('color', 'yellow')

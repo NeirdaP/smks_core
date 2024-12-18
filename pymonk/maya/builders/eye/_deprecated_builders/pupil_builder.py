@@ -1,10 +1,10 @@
 import pymel.core as pm
 
 from smks_core.maya.nodes.attributes.add import add_attr
-from smks_core.maya.nodes.attributes.attribute_types import BoolAttr
+from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 
 from smks_core.pymonk.maya.builders.eye._deprecated_builders._eye_parts_builder import _EyePartsBuilder
-from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import item_limb_property
+from smks_core.pymonk.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
 
 
 class DeprecatedPupilBuilder(_EyePartsBuilder):
@@ -14,15 +14,17 @@ class DeprecatedPupilBuilder(_EyePartsBuilder):
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     # # Local properties
-    msh = item_limb_property(BoolAttr(f'{_name}_msh'), None)
-    system_msh = item_limb_property(BoolAttr(f'{_name}_system_msh'), None)
-    uv_msh = item_limb_property(BoolAttr(f'{_name}_uv_msh'), None)
+    # msh = item_limb_property(BoolAttr(f'{_name}_msh'), None)
+    # system_msh = item_limb_property(BoolAttr(f'{_name}_system_msh'), None)
+    # uv_msh = item_limb_property(BoolAttr(f'{_name}_uv_msh'), None)
 
-    #  __   __        __  ___  __        __  ___  __   __
-    # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
-    # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    @property
+    def limb(self) -> MayaEyeLimb:
+        return self._limb
+
+    @property
+    def anim_offset_grp(self):
+        return self.limb.anim_offset_grp
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -50,15 +52,12 @@ class DeprecatedPupilBuilder(_EyePartsBuilder):
         #     self.add_attribute(model_attr)
 
 
-
-
-
     def _create_part_anim(self):
-        self.anim, self.anim_node = pm.circle(
-            normal=self.aim_vector,
-            n=self.limb.naming.get_name('controller', self.name))
-        pm.parent(self.anim, self.aim_anim, relative=True)
-        pm.connectAttr(self.system_grp.real_pupil_radius, self.anim_node.radius)
+        name = self.get_name('controller', self.name)
+        self.anim, self.anim_node = pm.circle(normal=self.aim_vector, n=name)
+        pm.parent(self.anim, self.limb.aim_anim, relative=True)
+        pm.connectAttr(self.system_grp.real_pupil_radius,
+                       self.anim_node.radius)
         self.anim.t.set(lock=True)
         self.anim.r.set(lock=True)
         self.anim.sy.set(lock=True)
@@ -78,8 +77,10 @@ class DeprecatedPupilBuilder(_EyePartsBuilder):
         pm.transformLimits(self.anim, enableScaleX=(True, True), sx=(0, 1),
                            enableScaleZ=(True, True), sz=(0, 1))
 
-        pupil_radius_attr = add_attr(self.anim, 'double', 'radius')
-        pupil_depth_attr = add_attr(self.anim, 'double', 'depth')
+        pupil_radius_attr = add_attr(self.anim, MayaAttributeType.DOUBLE,
+                                     'radius')
+        pupil_depth_attr = add_attr(self.anim, MayaAttributeType.DOUBLE,
+                                    'depth')
         pm.connectAttr(pupil_radius_attr, self.anim_offset_grp.pupil_radius)
         pm.connectAttr(pupil_depth_attr, self.anim_offset_grp.pupil_depth)
 

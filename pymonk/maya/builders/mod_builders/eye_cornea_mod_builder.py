@@ -19,7 +19,7 @@ class EyeCorneaModBuilder(_AbstractEyeModBuilder):
         return 'cornea'
 
     def _create_surf(self):
-        name = self.naming.get_name(MayaShape.NURBS_SURFACE)
+        name = self.get_name(MayaShape.NURBS_SURFACE)
         self.surf, self.surf_node = pm.sphere(ax=self.limb.up_vector,
                                               r=self.limb.radius,
                                               s=self.definition, n=name,
@@ -31,7 +31,7 @@ class EyeCorneaModBuilder(_AbstractEyeModBuilder):
         pm.connectAttr(self.system_grp.eye_radius, self.surf_node.radius)
 
     def _create_system_msh(self):
-        name = self.naming.get_name(MayaShape.MESH, f'system')
+        name = self.get_name(MayaShape.MESH, f'system')
         self.system_msh = convert_nurbs_to_poly(self.surf, name=name)
         pm.parent(self.system_msh, self.limb.system_msh_grp)
 

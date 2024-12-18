@@ -5,15 +5,13 @@ from smks_core.maya.convert_geometries import convert_nurbs_to_poly
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.shapes.enums import MayaShape
-from smks_core.pymonk.maya.builders.mod_builders._abstract_eye_mod_builder import (
-    _AbstractEyeModBuilder)
+from smks_core.pymonk.maya.builders.mod_builders._abstract_eye_mod_builder\
+    import _AbstractEyeModBuilder
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.python.math_enums import Operation
 
 
 class EyePupilModBuilder(_AbstractEyeModBuilder):
-    def __init__(self, limb):
-        super().__init__(limb)
 
     @property
     def eye_part(self):
@@ -46,22 +44,22 @@ class EyePupilModBuilder(_AbstractEyeModBuilder):
         pm.parent(self.pupil_revolve_surf, self.revolved_surf_grp)
 
     def _create_system_attributes(self):
-        real_pupil_radius_system_grp_attr = add_attr(self.system_grp,
-                                                     MayaAttributeType.DOUBLE,
-                                                     LimbAttribute.REAL_PUPIL_RADIUS)
+        real_pupil_radius_system_grp_attr = add_attr(
+                self.system_grp, MayaAttributeType.DOUBLE,
+                LimbAttribute.REAL_PUPIL_RADIUS)
 
     def _connect_pupil_attributes(self):
+        model = self.limb.model
         """Connect pupil control attributes."""
         iris_inner_depth_system_grp_attr = self._add_clone_attrs(
             self.iris_inner_depth_attr)
         pupil_radius_system_grp_attr = self._add_clone_attrs(
-            self.model.pupil_radius)
-        pupil_depth_system_grp_attr = self._add_clone_attrs(
-            self.model.pupil_depth)
+                model.pupil_radius)
+        pupil_depth_system_grp_attr = self._add_clone_attrs(model.pupil_depth)
         pupil_height_system_grp_attr = self._add_clone_attrs(
-            self.model.pupil_height, operation=Operation.MULT)
+            model.pupil_height, operation=Operation.MULT)
         pupil_width_system_grp_attr = self._add_clone_attrs(
-            self.model.pupil_width, operation=Operation.MULT)
+                model.pupil_width, operation=Operation.MULT)
 
         # Revolve Curve Set Range
         self.pupil_revolve_crv_set_range = self._create_node(
@@ -143,7 +141,7 @@ class EyePupilModBuilder(_AbstractEyeModBuilder):
 
     def _create_system_msh(self):
         """Create polygon mesh geometry."""
-        name = self.limb.naming.get_name(MayaShape.MESH, 'system')
+        name = self.get_name(MayaShape.MESH, 'system')
         self.system_msh = convert_nurbs_to_poly(self.pupil_revolve_surf,
                                                 name=name)
         pm.parent(self.system_msh, self.system_msh_grp)

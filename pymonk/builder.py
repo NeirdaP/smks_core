@@ -13,6 +13,11 @@ class  Builder(BaseLimbExtension):
         self.allowed_elements = set()
         self._naming = None
 
+        self.unique_label = self.limb.unique_label
+        self.side = self.limb.side
+
+        self.sections = self.limb.sections
+
         self.up_vector = self.limb.up_vector
         self.aim_vector = self.limb.aim_vector
         self.aim_vector_name = self.limb.aim_vector_name
@@ -32,11 +37,14 @@ class  Builder(BaseLimbExtension):
             self._naming = MayaLimbNamingManager(self.limb)
         return self._naming
 
+    @property
+    def convention(self):
+        return self.naming.convention
+
     def get_name(self, item_type: Union[MayaNodeType, str],
                  core_name: str=None, side: str=None,
                  extra_part: str=None) -> str:
         """
-
         Args:
             core_name
             item_type: item type that will define the name suffix
@@ -55,8 +63,6 @@ class  Builder(BaseLimbExtension):
         if extra_part is None:
             extra_part = self.naming.extra_part
 
-        name = self.limb.naming_convention.get_name(core_name,
-                                                    item_type,
-                                                    side=side,
-                                                    extra_part=extra_part)
+        name = self.convention.get_name(core_name, item_type, side=side,
+                                        extra_part=extra_part)
         return name

@@ -234,10 +234,6 @@ class MayaLimbSingleElements(MayaLimbBooleanStates):
         return self.get_single(LimbAttribute.FK_ANIM_GRP)
 
     @property
-    def anim_offset_grp(self):
-        return self.get_single(LimbAttribute.ANIM_OFFSET_GRP)
-
-    @property
     def optional_mass_comp_node(self):
         return self.get_single(LimbAttribute.OPTIONAL_MASS_COMP_NODE)
 

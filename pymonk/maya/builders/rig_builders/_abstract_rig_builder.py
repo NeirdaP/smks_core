@@ -139,7 +139,7 @@ class _AbstractRigBuilder(AbstractBuilder):
             if not isinstance(anim_type_set, pm.nt.ObjectSet):
                 raise TypeError(f'Expected an ObjectSet, got: '
                                 f'{type(anim_type_set)}')
-        name = self.limb.naming.get_name(MayaNodeType.SET, 'anim')
+        name = self.get_name(MayaNodeType.SET, 'anim')
         anim_set = pm.sets(anim_type_sets, n=name)
         self.connect_single(anim_set, LimbAttribute.LIMB_ANIM_SET)
         return anim_set
@@ -231,7 +231,7 @@ class _AbstractRigBuilder(AbstractBuilder):
         - If a `MissingPymelLimbAttributeError` is caught, a warning is logged,
           and a new system group is created without specifying a parent.
         """
-        limb_system_grp_name = f'{self.limb.unique_label}_system_grp'
+        limb_system_grp_name = f'{self.unique_label}_system_grp'
         try:
             LOGGER.info(f'self.system_grp: {self.root.system_grp}')
             if not self.root.system_grp:

@@ -107,16 +107,14 @@ class SkinProxyBuilder(_AbstractRigBuilder):
     def move_item(self, item, inter, sign):
         """
         Move given item along a vector calculated from aim_vector, inter and
-        sign
-        values.
-        :param item:
-        :type item:
-        :param inter:
-        :type inter:
-        :param sign:
-        :type sign:
-        :return:
-        :rtype:
+        sign values.
+        Args:
+            item:
+            inter:
+            sign:
+
+        Returns:
+
         """
         LOGGER.info(f'inter: {inter}')
         LOGGER.info(f'sign: {sign}')

@@ -9,16 +9,14 @@ from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import item_li
 
 from smks_core.maya.nodes.xforms.local_rotation_axes import show_local_axes
 
-from smks_core.pymonk.maya.limb_attributes import (
-    LimbAttribute)
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.builders.guide_builders._base_guide_builder import _BaseGuideBuilder
 
 
 class MouthGuideBuilder(_BaseGuideBuilder):
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.name_args = {'core_name': self.unique_label, 'side': self.side_name}
+    def __init__(self, limb):
+        super().__init__(limb)
         self._guides = []
 
         # if True, the created curve will be periodic (closed curve).periodic
@@ -91,16 +89,16 @@ class MouthGuideBuilder(_BaseGuideBuilder):
     #         AttributesEnum.GUIDE_JOINTS)
 
     def _create_guide_joints(self):
-        guides = self.split_guides
+        guides = self.limb.split_guides
         guides.insert(0, self.base_guide)
         for i, guide in enumerate(guides):
             if i:
-                parent = self.guide_joints[-1]
+                parent = self.limb.guide_joints[-1]
             else:
                 parent = self._get_parent_limb_guide_joint()
             pm.select(parent, replace=True)
             joint = self._create_guide_joint(i, parent=parent)
-            joint.radius.set(self.pymel_limb.radius.get())
+            joint.radius.set(self.limb.radius)
             show_local_axes(joint)
             pm.pointConstraint(guide, joint)
 

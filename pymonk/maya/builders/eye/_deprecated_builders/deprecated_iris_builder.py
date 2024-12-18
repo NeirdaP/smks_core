@@ -71,26 +71,25 @@ class DeprecatedIrisBuilder(_EyePartsBuilder):
 
         # self.iris_inner_loft_build_crv.rotateX.set(180)
         duplicate_curve_node.relativeValue.set(True)
-        pm.parent(self.iris_inner_loft_build_crv, self.loft_build_crv_grp)
+        pm.parent(self.iris_inner_loft_build_crv,
+                  self.loft_build_crv_grp)
 
     def _create_system_lofted_surface(self):
         """
         Create system lofted surface that will guide final iri outer loft build
         curve.
         """
-        loft_nodes = pm.loft(
-            [
-                self.iris_system_outer_loft_build_crv,
-                self.iris_inner_loft_build_crv
-            ],
-            d=1, ch=True, n=self.limb.naming.get_name(
-                MayaShape.NURBS_SURFACE, 'iris_lofted'))
+        curves = [self.iris_system_outer_loft_build_crv,
+                  self.iris_inner_loft_build_crv]
+        name = self.get_name(MayaShape.NURBS_SURFACE, 'iris_lofted')
+        loft_nodes = pm.loft(curves, d=1, ch=True, n=name)
+
         self.iris_system_lofted_surf = loft_nodes[0]
         self.iris_system_lofted_surf_node = loft_nodes[1]
         pm.parent(self.iris_system_lofted_surf, self.lofted_surf_grp)
 
     def _create_iris_outer_loft_build_curve(self):
-        """Create iris outer curve so that a loft can be applyied on it."""
+        """Create iris outer curve so that a loft can be applied on it."""
         crv, node = pm.duplicateCurve(
             self.iris_system_lofted_surf.u[0.0], ch=True, rn=0, local=0,
             n=self.get_name(MayaShape.NURBS_CURVE, 'iris_outer_loft_build'))

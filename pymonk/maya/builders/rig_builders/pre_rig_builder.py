@@ -27,7 +27,7 @@ class PreRigBuilder(_BaseRigBuilder):
         """
         if self.limb.skin_joints:
             raise ExistingRigError(f'Some joints already exist for Limb '
-                                   f'{self.limb.unique_label}')
+                                   f'{self.unique_label}')
 
     def _check_anims(self):
         """
@@ -38,7 +38,7 @@ class PreRigBuilder(_BaseRigBuilder):
             """
         if self.limb.anims:
             raise ExistingRigError(f'Some animation controllers already exist '
-                                   f'for Limb {self.limb.unique_label}')
+                                   f'for Limb {self.unique_label}')
 
     def build(self):
         self._pre_build()

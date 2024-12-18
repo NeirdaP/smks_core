@@ -13,7 +13,7 @@ class GeometriesVisibilitySwitchRigBuilder(_BaseRigBuilder):
 
     def __init__(self, limb):
         super().__init__(limb)
-        self.replace = f'_{self.limb.unique_label}_msh'
+        self.replace = f'_{self.unique_label}_msh'
 
     def build(self):
         limb_geometries = self.limb_geometries

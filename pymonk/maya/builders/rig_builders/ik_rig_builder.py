@@ -374,7 +374,7 @@ class IkRigBuilder(_BaseRigBuilder):
         matrix = pm.xform(end_joint, q=True, ws=True, matrix=True)
         ik_handle_null = self._create_null('ikHandle', matrix=matrix)
 
-        name = self.limb.naming.get_name('ikHandle')
+        name = self.get_name(MayaNodeType.IK_HANDLE)
         solver = self._get_solver_type()
         ik_handle, effector = pm.ikHandle(sj=start_joint, ee=end_joint,
                                           solver=solver, n=name)

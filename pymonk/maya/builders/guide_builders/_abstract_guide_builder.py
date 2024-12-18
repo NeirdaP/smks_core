@@ -1,6 +1,6 @@
 import traceback
 from abc import abstractmethod
-from typing import List
+from typing import List, Optional
 
 import pymel.core as pm
 from pymel.core.nodetypes import (Transform, Joint, ArcLengthDimension,
@@ -223,7 +223,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
         """
         if self.limb.guides:
             raise ExistingGuidesError(f'Some guides already exist for Limb '
-                                      f'{self.limb.unique_label}.')
+                                      f'{self.unique_label}.')
 
     @staticmethod
     def _is_tip_guide(item: Transform) -> bool:
@@ -287,13 +287,14 @@ class _AbstractGuideBuilder(AbstractBuilder):
                 self._set_follower_display(parent_tip_guide)
         return parent_guide
 
-    def _get_side_override(self, i):
+    def _get_side_override(self, i: int) -> Optional[str]:
         """
         Get side override base on guide index i
-        :param i: guide index (position of the guide in the creation)
-        :type i: int
-        :return: either a side name, or None
-        :rtype: str, None
+        Args:
+            i: guide index (position of the guide in the creation)
+
+        Returns:
+            either a side name, or None
         """
         side_overrides = self.side_overrides
         try:
@@ -351,14 +352,13 @@ class _AbstractGuideBuilder(AbstractBuilder):
         self._check_guide_parent_exists(parent)
 
         side_override = self._get_side_override(i)
-        extra_part = self._get_base_or_split_node_extra_part(i, side_override)
 
-        name_kwargs = self.limb.naming.name_args.copy()
-        name_kwargs['extra_part'] = extra_part
+        self.naming.extra_part = self._get_base_or_split_node_extra_part(
+                i, side_override)
         if side_override:
-            name_kwargs['side'] = side_override
+            self.naming.side = side_override
 
-        guide = create_guide(parent=parent, scale=[1, ] * 3, **name_kwargs)
+        guide = create_guide(parent=parent, scale=[1, ] * 3)
         guide.radius.set(radius)
 
         self._connect_guide(guide, i)
@@ -411,10 +411,9 @@ class _AbstractGuideBuilder(AbstractBuilder):
             radius = (0.75 if i else 1) * self.scale_ratio
             self._create_guide_node(i, parent, radius=radius)
 
-    def _create_guide_joint(
-            self, i: int, parent: Transform=None,
-            matrix: List[float]=MAYA_IDENTITY,
-            pymonk_type=LimbAttribute.GUIDE_JOINTS) -> Joint:
+    def _create_guide_joint(self, i: int, parent: Transform=None,
+                            matrix: List[float]=MAYA_IDENTITY,
+                            pymonk_type=LimbAttribute.GUIDE_JOINTS) -> Joint:
         """
         Create a joint named after label and side properties.
         Args:
@@ -427,21 +426,20 @@ class _AbstractGuideBuilder(AbstractBuilder):
 
         Returns: Newly created joint node.
         """
-        _name_args = dict(self.naming_args)
         try:
             side_override = None
             if self.side_overrides:
                 side_override = self.side_overrides[i]
             if side_override:
-                _name_args['side'] = side_override
+                self.naming.side = side_override
         except IndexError as e:
             LOGGER.warning(str(e))
             side_override = None
-        extra_part = self._get_base_or_split_node_extra_part(
-            i, side_override=side_override)
+        extra_part = self._get_base_or_split_node_extra_part(i, side_override)
 
-        guide_joint = create_base_joint(matrix=matrix, extra_part=extra_part,
-                                        parent=parent, **_name_args)
+        guide_joint = create_base_joint(core_name=self.naming.core_name,
+                                        matrix=matrix, extra_part=extra_part,
+                                        parent=parent, side=self.naming.side)
 
         self.connect_multi(guide_joint, pymonk_type)
         return guide_joint
@@ -716,15 +714,14 @@ class _AbstractGuideBuilder(AbstractBuilder):
         if not up_guide:
             raise UpGuideError(f'Expected an up_guide, got {up_guide}.')
 
-        unique_label = self.limb.unique_label
+        unique_label = self.unique_label
         core_name = unique_label
         # force xform output into a tuple to be able to run set in the entire
         # list afterward
 
         plane_points = [(0, 0, 0), ] * vertices
-        plane_name = self.limb.naming_convention.get_name(
-            core_name, RiggingNodeType.SYSTEM_MSH, side=side,
-            extra_part=extra_part)
+        plane_name = self.get_name(core_name, RiggingNodeType.SYSTEM_MSH,
+                                   side=side, extra_part=extra_part)
 
         poly_plane, poly_create_node = pm.polyCreateFacet(n=plane_name,
                                                           p=plane_points)

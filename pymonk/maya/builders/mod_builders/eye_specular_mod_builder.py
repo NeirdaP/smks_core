@@ -18,9 +18,6 @@ class EyeSpecularModBuilder(_AbstractEyeModBuilder):
     def eye_part(self):
         return 'specular'
 
-    def __init__(self, limb):
-        super().__init__(limb)
-
     def _create_build_curves(self):
         normal = [-1 * _ for _ in self.up_vector]
         name = self.get_name(MayaShape.NURBS_CURVE)

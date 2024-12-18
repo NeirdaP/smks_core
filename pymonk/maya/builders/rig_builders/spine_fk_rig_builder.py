@@ -20,8 +20,8 @@ class SpineFkRigBuilder(FkRigBuilder):
     """
     def _create_spine_0_ctrl(self, name: str, shape_direction=None,
                              shape_preset=None, parent: Transform=None,
-                             matrix=None, pymonk_type: CustomAttribute=None,
-                             **kwargs) -> Transform:
+                             matrix=None,
+                             pymonk_type: CustomAttribute=None) -> Transform:
         """
         Create a sys controller named after label and side
         Args:
@@ -31,7 +31,6 @@ class SpineFkRigBuilder(FkRigBuilder):
             parent: Transform parent (optional)
             matrix: optional transform matrix
             pymonk_type: optional pymonk item type. Default to fk_anims.
-            **kwargs: keyword arguments dict (optional)
 
         Returns:
             transform node
@@ -51,7 +50,7 @@ class SpineFkRigBuilder(FkRigBuilder):
 
         controller = self._create_sys_controller(
             name, shape_direction=shape_direction, shape_preset=shape_preset,
-            parent=parent, matrix=matrix, pymonk_type=pymonk_type, **kwargs)
+            parent=parent, matrix=matrix, pymonk_type=pymonk_type)
 
         controller.visibility.set(False, lock=True)
         lock_item_xforms(controller)
@@ -71,17 +70,15 @@ class SpineFkRigBuilder(FkRigBuilder):
         for i, guide_jnt in enumerate(self.limb.guide_joints):
             # name = str(i + 1)
             name = str(i)
-            kwargs = {'matrix': pm.xform(guide_jnt, q=True, ws=True,
-                                         matrix=True)}
+            matrix = pm.xform(guide_jnt, q=True, ws=True, matrix=True)
 
-            null = self._create_null(name, parent=parent, **kwargs)
-            self.connect_multi(
-                    null, LimbAttribute.FK_ANIM_NULLS,
-                    plug_name=LimbAttribute.LIMB_PART_LABEL)
+            null = self._create_null(name, parent=parent, matrix=matrix)
+            self.connect_multi(null, LimbAttribute.FK_ANIM_NULLS,
+                               plug_name=LimbAttribute.LIMB_PART_LABEL)
             if i:
                 anim = self._create_anim(name, parent=null,
                                          parent_controller=parent_controller,
-                                         **kwargs)
+                                         matrix=matrix)
                 anims.append(anim)
                 self._duplicate_guide_jnt_shape(guide_jnt, anim)
 
@@ -89,4 +86,4 @@ class SpineFkRigBuilder(FkRigBuilder):
                 parent = anim
                 parent_controller = anim
             else:
-                self._create_spine_0_ctrl(name, parent=null, **kwargs)
+                self._create_spine_0_ctrl(name, parent=null, matrix=matrix)

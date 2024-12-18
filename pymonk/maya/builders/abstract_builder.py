@@ -2,9 +2,10 @@ from typing import Union, List, Optional, Tuple
 
 import pymel.core as pm
 from pymel.core import Attribute, PyNode
-from pymel.core.nodetypes import Transform, ObjectSet, Joint
+from pymel.core.nodetypes import Transform, ObjectSet, Joint, Shape
 
 from smks_core.logging import LOGGER, Indent
+from smks_core.maya.naming_conventions.enums import RiggingNodeType
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.duplicate import duplicate_attribute
 from smks_core.maya.nodes.attributes.set.pymel import hide_item
@@ -48,7 +49,8 @@ from smks_core.pymonk.exceptions import (MultipleChildrenLimbsError,
                                          NoAllSkinSetError,
                                          ExistingGlobalGroupError,
                                          MissingLimbModelAttributeError,
-                                         PymonkException)
+                                         PymonkException, MissingRootError,
+                                         LimbTypeError)
 
 from smks_core.python.object_types import check_type
 
@@ -93,7 +95,8 @@ class AbstractBuilder(Builder):
 
         if not self.limb:
             raise RuntimeError(f'Expected self.limb, got: {self.limb}')
-        nc = self.limb.naming_convention
+
+        nc = self.convention
         self.first_controller_name = nc.get_first_controller_name()
         self.second_controller_name = nc.get_second_controller_name()
         self.third_controller_name = nc.get_third_controller_name()
@@ -122,8 +125,8 @@ class AbstractBuilder(Builder):
         else:
             self.width = None
 
-        self.naming.name_args = {'core_name': self.limb.unique_label,
-                                 'side': self.limb.side}
+        self.naming.core_name = self.unique_label
+        self.naming.side = self.side
 
     @property
     def rig_root_grp(self):
@@ -171,12 +174,6 @@ class AbstractBuilder(Builder):
         return self.__class__.__name__
 
     @property
-    def naming_args(self):
-        naming_args = dict(self.limb.naming.name_args)
-        naming_args['naming_convention'] = self.limb.naming_convention
-        return naming_args
-
-    @property
     def up_vector_name(self):
         return get_axis_from_vector(self.limb.up_vector)
 
@@ -205,6 +202,7 @@ class AbstractBuilder(Builder):
         return self.root.fk_anims[0]
 
     def connect_multi(self, element, attribute_model, plug_name=None):
+        check_type(attribute_model, CustomAttribute)
         if not attribute_model in self.allowed_elements:
             raise AttributeError(f'{attribute_model} is not in '
                                  f'allowed_elements: {self.allowed_elements}.')
@@ -242,7 +240,7 @@ class AbstractBuilder(Builder):
                                                    f'{type(name_override)}.')
             node_name = name_override
         else:
-            node_name = self.limb.naming.get_name(item_type, extra_part)
+            node_name = self.get_name(item_type, extra_part)
 
         if item_type in MayaShape.get_all_types() and not node_name.endswith(
                 'Shape'):
@@ -288,8 +286,12 @@ class AbstractBuilder(Builder):
         Returns:
             Newly created joint node.
         """
-        joint = create_joint(matrix=matrix, extra_part=name, parent=parent,
-                             radius=radius, **self.limb.naming.naming_args)
+        joint = create_joint(core_name=self.naming.core_name, matrix=matrix,
+                             naming_convention=self.convention,
+                             side=self.naming.side,
+                             extra_part=name,
+                             parent=parent,
+                             radius=radius)
         try:
             if isinstance(parent, Joint):
                 pm.connectAttr(parent.scale, joint.inverseScale)
@@ -299,35 +301,49 @@ class AbstractBuilder(Builder):
         self.connect_multi(joint, pymonk_type)
         return joint
 
-    def _create_joint_shape(
-            self, joint, shape_preset=PymonkEnum.DEFAULT_FK_CONTROLLER,
-            color=None):
+    def _create_joint_shape(self, joint: Joint, shape_preset: ShapePreset=None,
+                            color=None) -> List[Shape]:
         """
         Create a nurbsCurve shape and add it as shape to given joint
-        :param joint:
-        :type joint: pm.nt.Joint
-        :return:
-        :rtype:
+        Args:
+            joint:
+            shape_preset:
+            color:
+
+        Returns:
+            List of shape(s).
+
         """
+        if shape_preset is None:
+            shape_preset = PymonkEnum.DEFAULT_FK_CONTROLLER
+
         size = joint.radius.get() * PymonkEnum.CONTROLLER_SCALE_RATIO
         shapes = create_shape(
                 shape_type=RigElement.shape_type(RigElement.CONTROLLER),
-                transform=joint, shape_preset=shape_preset,
+                transform=joint,
+                shape_preset=shape_preset,
                 shape_direction=self.shape_direction, scale=(size,) * 3,
                 name=joint, line_width=PymonkEnum.CONTROLLER_WIDTH)
         for shape in shapes:
             set_color(shape, color if color else self.limb.color)
         return shapes
 
-    def _create_controller_shape(
-            self, transform, shape_preset=PymonkEnum.DEFAULT_FK_CONTROLLER,
-            color=None):
+    def _create_controller_shape(self, transform: Transform,
+                                 shape_preset: ShapePreset=None,
+                                 color=None) -> List[Shape]:
         """
         Create a nurbsCurve shape and add it as shape to given transform
-        :param transform:
-        :type transform: pm.nt.Transform
+        Args:
+            transform:
+            shape_preset:
+            color:
 
+        Returns:
+            List of shapes.
         """
+        if shape_preset is None:
+            shape_preset = PymonkEnum.DEFAULT_FK_CONTROLLER
+
         shapes = create_shape(
                 shape_type=RigElement.shape_type(RigElement.CONTROLLER),
                 transform=transform, shape_preset=shape_preset,
@@ -338,17 +354,17 @@ class AbstractBuilder(Builder):
         return shapes
 
     def _create_circle_anim(self, name, *args, **kwargs):
-        kwargs.update({'shape_preset': ShapePreset.CIRCLE})
-        anim = self._create_anim(name, *args, **kwargs)
+        old_shape_preset = kwargs.pop('shape_preset')  # change shape preset
+        anim = self._create_anim(name, shape_preset=ShapePreset.CIRCLE,
+                                 *args, **kwargs)
         circle_node = self._create_node(MayaNodeType.MAKE_NURB_CIRCLE,
                                         extra_part=f'{name}_anim')
         pm.connectAttr(circle_node.outputCurve, anim.getShape().create)
         return anim, circle_node
 
-    def _create_locator(
-            self, name: str, parent: Optional[Transform]=None,
-            matrix: Optional[List[float]]=None,
-            pymonk_type: CustomAttribute=None) -> Transform:
+    def _create_locator(self, name: str, parent: Optional[Transform]=None,
+                        matrix: Optional[List[float]]=None,
+                        pymonk_type: CustomAttribute=None) -> Transform:
         """
         Create a locator named after label and side
         Args:
@@ -365,23 +381,27 @@ class AbstractBuilder(Builder):
         if pymonk_type is None:
             pymonk_type = LimbAttribute.SYSTEM_NODES
 
-        locator = create_locator(extra_part=name, parent=parent, matrix=matrix,
-                                 **self.limb.naming.naming_args)
+        locator = create_locator(core_name=self.naming.core_name,
+                                 extra_part=name,
+                                 parent=parent,
+                                 matrix=matrix,
+                                 naming_convention=self.convention)
         self.connect_multi(locator, pymonk_type)
         return locator
 
-    def _create_pole_vector(
-            self, name, parent=None,
-            pymonk_type=LimbAttribute.SYSTEM_NODES) -> Transform:
-        pole_vector = create_pole_vector(extra_part=name, parent=parent,
-                                         **self.limb.naming.naming_args)
+    def _create_pole_vector(self, name, parent=None,
+                            pymonk_type=None) -> Transform:
+        if pymonk_type is None:
+            pymonk_type = LimbAttribute.SYSTEM_NODES
+        pole_vector = create_pole_vector(core_name=self.naming.core_name,
+                                         extra_part=name, parent=parent,
+                                         naming_convention=self.convention)
         self.connect_multi(pole_vector, pymonk_type)
         return pole_vector
 
-    def _create_curve(
-            self, name: str, degree: int=1, periodic: bool=False,
-            pymonk_type: CustomAttribute=LimbAttribute.SYSTEM_NODES,
-            **curve_kwargs) -> Transform:
+    def _create_curve(self, name: str, degree: int=1, periodic: bool=False,
+                      pymonk_type: CustomAttribute=LimbAttribute.SYSTEM_NODES,
+                      **curve_kwargs) -> Transform:
         """
         Create a nurbs curve and connects it in the pymel_limbs's system_nodes
         Args:
@@ -395,12 +415,9 @@ class AbstractBuilder(Builder):
         Returns:
             Newly created curve transform.
         """
-        name_args = self.limb.naming.name_args
         curve_name = self.limb.naming_convention.get_name(
-                name_args.get('core_name'),
-                RigElement.NURBS_CURVE,
-                side=name_args.get('side'),
-                extra_part=name)
+                self.naming.core_name, RigElement.NURBS_CURVE,
+                side=self.naming.side, extra_part=name)
         nurbs_curve = pm.curve(n=curve_name, d=degree, periodic=periodic,
                                **curve_kwargs)
         self.connect_multi(nurbs_curve, pymonk_type)
@@ -409,10 +426,10 @@ class AbstractBuilder(Builder):
     def _create_anim(self, name: str,
                      shape_preset: str=DEFAULT_FK_CONTROLLER,
                      scale: tuple=DEFAULT_SCALE,
-                     line_width: float=PymonkEnum.CONTROLLER_WIDTH,
+                     line_width: float=None,
                      parent: Transform=None,
                      parent_controller: Transform=None,
-                     matrix: list=MAYA_IDENTITY,
+                     matrix: List[float]=None,
                      transform_type: str=DEFAULT_TRANSFORM_TYPE,
                      shape_direction: Tuple[int, int, int]=None,
                      pymonk_type: CustomAttribute=LimbAttribute.FK_ANIMS,
@@ -435,19 +452,33 @@ class AbstractBuilder(Builder):
         Returns:
             transform node
         """
-        self.limb.naming.naming_args.update(kwargs)
+        core_name = self.naming.core_name
+        core_name_override = kwargs.get('core_name')
+        if core_name_override:
+            core_name = core_name_override
+
+        side = self.naming.side
+        side_override = kwargs.get('side')
+        if side_override:
+            side = side_override
+
+        if line_width is None:
+            line_width = PymonkEnum.CONTROLLER_WIDTH
+
+        if matrix is None:
+            matrix = MAYA_IDENTITY
+
         if shape_direction is None:
             shape_direction = self.limb.aim_vector
-        controller = create_controller(extra_part=name,
+        controller = create_controller(core_name=core_name,
+                                       side=side,
+                                       extra_part=name,
                                        shape_direction=shape_direction,
                                        shape_preset=shape_preset, scale=scale,
                                        parent=parent, matrix=matrix,
                                        line_width=line_width,
                                        transform_type=transform_type,
-                                       **self.limb.naming.naming_args)
-        assert isinstance(pymonk_type, CustomAttribute), (
-            f'Expected a pymonk_type of type ModelAttribute, '
-            f'got: {pymonk_type} of type: {type(pymonk_type)}.')
+                                       naming_convention=self.convention)
         self.connect_multi(controller, pymonk_type)
         pm.select(clear=True)
 
@@ -474,8 +505,7 @@ class AbstractBuilder(Builder):
             parent: Optional[Transform]=None,
             matrix: Optional[List[float]]=None,
             transform_type=None,
-            pymonk_type: CustomAttribute=None,
-            **kwargs) -> Transform:
+            pymonk_type: CustomAttribute=None) -> Transform:
         """
         Create a locator named after label and side.
         Args:
@@ -513,7 +543,6 @@ class AbstractBuilder(Builder):
 
         if pymonk_type is None:
             pymonk_type = LimbAttribute.FK_ANIMS
-
 
         self.naming_args.update(kwargs)
         controller = create_sys_controller(extra_part=name,
@@ -677,25 +706,20 @@ class AbstractBuilder(Builder):
         if pymonk_type is None:
            pymonk_type = LimbAttribute.ANIM_SETS
 
-        core_name = self.limb.unique_label
-        side = self.limb.naming.name_args.get('side')
-        name = self.limb.naming_convention.get_name(core_name,
-                                                    MayaNodeType.SET,
-                                                    side=side,
-                                                    extra_part=attr_name)
+        core_name = self.unique_label
+        side = self.naming.side
+        name = self.get_name(MayaNodeType.SET, core_name=core_name, side=side,
+                             extra_part=attr_name)
         anims = self.limb.elements.get_multi(attr_name)
         anim_set = pm.sets(anims, n=name)
         self.connect_multi(anim_set, pymonk_type)
         return anim_set
 
     def _create_protected_group(self, name, parent=None, lock=False):
-        group_name = self.limb.naming_convention.get_name(core_name=name,
-                                                     item_type='group',
-                                                     extra_part=None)
+        group_name = self.get_name(RiggingNodeType.GROUP, core_name=name)
         protected_grp = pm.createNode(MayaNodeType.TRANSFORM,
                                       n=group_name, parent=parent)
-        self.connect_multi(protected_grp,
-                                         LimbAttribute.PROTECTED_ELEMENTS)
+        self.connect_multi(protected_grp, LimbAttribute.PROTECTED_ELEMENTS)
         if lock:
             pm.lockNode(protected_grp, lock=lock)
         return protected_grp
@@ -706,8 +730,8 @@ class AbstractBuilder(Builder):
             self.connect_single(rig_root_grp, LimbAttribute.RIG_ROOT_GRP)
         rig_root_grp = self.rig_root_grp
 
-        rig_root_grp_name = self.limb.naming_convention.get_name(
-            core_name=core_name, item_type='group', extra_part=None)
+        rig_root_grp_name = self.get_name(RiggingNodeType.GROUP,
+                                          core_name=core_name, extra_part=None)
         if not pm.objExists(rig_root_grp_name):
             raise PymonkException(f'Expected a rig_root_grp, name: '
                                   f'{rig_root_grp_name}, got: {rig_root_grp}.')
@@ -735,21 +759,7 @@ class AbstractBuilder(Builder):
         assert pm.objExists(limbs_grp), (f'Expected an existing limbs_grp, '
                                          f'got: {limbs_grp}.')
 
-    @unlock_limb_model
-    def parent_root_model_to_limbs_grp(self):
-        """
-        Parent root models as a child of limb_grp
-        """
-        model = self.limb.model
-        assert self.limb.is_root, (
-            f'Invalid call to parent_root_model() method for '
-            f'non root limb {self}.')
-        global_limbs_grp = self.root.limbs_grp
-        pm.parent(model, global_limbs_grp)
-        new_parent = model.getParent()
-        assert new_parent == global_limbs_grp, (f'Expected {global_limbs_grp} '
-                                                f'to be parent, got: '
-                                                f'{new_parent}.')
+
 
     def _init_global_msh_grp(self):
         rig_root_grp = self.root.rig_root_grp
@@ -820,15 +830,14 @@ class AbstractBuilder(Builder):
             self._update_all_skin_set(geometries)
         except (MissingLimbModelAttributeError, NoAllSkinSetError) as e:
             LOGGER.debug(str(e))
-            all_skin_set_name = self.limb.naming.get_name('all_skin', 'set')
+            all_skin_set_name = self.get_name(MayaNodeType.SET, 'all_skin')
             self.all_skin_set = pm.sets(geometries, n=all_skin_set_name)
 
     def _matrix_constraint(self, *args, **kwargs):
         node_tuples = matrix_constraint(*args, **kwargs)
         for node_tuple in node_tuples:
             for node in node_tuple:
-                self.connect_multi(node,
-                                                 LimbAttribute.SYSTEM_NODES)
+                self.connect_multi(node, LimbAttribute.SYSTEM_NODES)
 
     def _add_two_attributes(self, attribute1: Attribute, attribute2: Attribute,
                             extra_part: str) -> Attribute:

@@ -30,7 +30,8 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
 
     def __init__(self, limb):
         super().__init__(limb)
-        self.base_name = self.limb.unique_label
+
+        self.base_name = self.unique_label
         self._controls = None
 
         # should the stretch ratio be active (1.0) or not (0.0) by default
@@ -44,11 +45,10 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         self.periodic = False
 
         self.u_joints = 1
-        self.v_joints = int(self.limb.sections)
+        self.v_joints = int(self.sections)
 
         self.use_history = True
-        self.limb.naming.name_args['core_name'] = (
-            f'{self.limb.unique_label}_ribbon')
+        self.naming.core_name = f'{self.unique_label}_ribbon'
 
         self._skin_proxy_builder = SkinProxyBuilder(limb)
 
@@ -105,16 +105,12 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         """
         Create a loft surface
         """
-        name_args = self.limb.naming.name_args
-        core_name = name_args['core_name']
-        side = name_args['side']
-        name = self.limb.naming_convention.get_name(core_name,
+        name = self.limb.naming_convention.get_name(self.naming.core_name,
                                                     MayaNodeType.LOFT,
-                                                    side=side)
+                                                    side=self.naming.side)
         ribbon_geometry, loft_node = pm.loft(self.curves, degree=1,
                                                   autoReverse=False, name=name)
-        self.connect_single(ribbon_geometry,
-                                          LimbAttribute.RIBBON_GEOMETRY)
+        self.connect_single(ribbon_geometry, LimbAttribute.RIBBON_GEOMETRY)
 
     def _create_nurbs_surface_geometry(self):
         self._create_build_curves()

@@ -1,33 +1,25 @@
 import pymel.core as pm
 
 from smks_core.maya.nodes.attributes.add import add_attr
-from smks_core.maya.nodes.attributes.attribute_types import BoolAttr
+from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 
 from smks_core.pymonk.maya.builders.eye._deprecated_builders._eye_parts_builder import _EyePartsBuilder
-
-from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import item_limb_property
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
 
 class DeprecatedSpecularBuilder(_EyePartsBuilder):
     _name = 'specular'
 
-    #  __   __        __  ___  __        __  ___  __   __
-    # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
-    # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
-
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
-    msh = item_limb_property(BoolAttr(f'{_name}_msh'), None)
-    system_msh = item_limb_property(BoolAttr(f'{_name}_system_msh'), None)
-    uv_msh = item_limb_property(BoolAttr(f'{_name}_uv_msh'), None)
+    # msh = item_limb_property(BoolAttr(f'{_name}_msh'), None)
+    # system_msh = item_limb_property(BoolAttr(f'{_name}_system_msh'), None)
+    # uv_msh = item_limb_property(BoolAttr(f'{_name}_uv_msh'), None)
 
     @property
     def specular_voffset_attr(self):
-        return self.get_attribute(f'{self._name}_vertical_offset')
+        return self.limb.attribute.get(f'{self._name}_vertical_offset')
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -58,6 +50,9 @@ class DeprecatedSpecularBuilder(_EyePartsBuilder):
         translation to mimic the default placement of the actual specular on the
         controller's default position.
         """
+        model = self.limb.model
+        anim_null = self.anim_null
+
         # get negated radius value
         negated_radius = self._get_negated_attr(self.eye_radius_attr)
 
@@ -65,9 +60,9 @@ class DeprecatedSpecularBuilder(_EyePartsBuilder):
                                                       'specular_offset')
 
         # Specular Horizontal Offset (X Channel)
-        pm.connectAttr(self.model.specular_horizontal_offset,
+        pm.connectAttr(model.specular_horizontal_offset,
                        specular_offset_set_range.valueX)
-        pm.connectAttr(self.model.specular_vertical_offset,
+        pm.connectAttr(model.specular_vertical_offset,
                        specular_offset_set_range.valueZ)
 
         old_min = -10
@@ -81,25 +76,28 @@ class DeprecatedSpecularBuilder(_EyePartsBuilder):
         pm.connectAttr(negated_radius, specular_offset_set_range.minX)
         pm.connectAttr(negated_radius, specular_offset_set_range.minZ)
 
-        pm.connectAttr(self.model.eye_radius, specular_offset_set_range.maxX)
-        pm.connectAttr(self.model.eye_radius, specular_offset_set_range.maxZ)
+        pm.connectAttr(model.eye_radius, specular_offset_set_range.maxX)
+        pm.connectAttr(model.eye_radius, specular_offset_set_range.maxZ)
 
-        pm.connectAttr(specular_offset_set_range.outValueX, self.anim_null.tx)
+        pm.connectAttr(specular_offset_set_range.outValueX, anim_null.tx)
         negated_out_value_z = self._get_negated_attr(
             specular_offset_set_range.outValueZ)
-        pm.connectAttr(negated_out_value_z, self.anim_null.tz)
+        pm.connectAttr(negated_out_value_z, anim_null.tz)
 
     def _create_part_anim(self):
-        matrix = pm.xform(self.aim_anim, q=True, ws=True, matrix=True)
-        self.anim_null = self._create_null('specular_offset_anim',
-                                           parent=self.aim_anim,
-                                           matrix=matrix)
+        aim_anim = self.limb.aim_anim
+        anim_offset_grp = self.limb.anim_offset_grp
+
+        matrix = pm.xform(aim_anim, q=True, ws=True, matrix=True)
+        anim_null = self._create_null('specular_offset_anim',
+                                           parent=aim_anim, matrix=matrix)
         # self.anim, self.anim_node = pm.circle(
-        #     normal=self.aim_vector, n=self.limb.naming.get_name('controller', self.name))
+        #     normal=self.aim_vector,
+        #         n=self.get_name('controller', self.name))
         self.anim, self.anim_node = self._create_circle_anim(
-            self.name, shape_direction=self.aim_vector,
-            parent=self.anim_null, parent_controller=self.aim_anim,
-            matrix=matrix)
+                self.name, shape_direction=self.aim_vector,
+                parent=anim_null, parent_controller=aim_anim,
+                matrix=matrix)
         pm.connectAttr(self.system_grp.real_specular_radius,
                        self.anim_node.radius)
         self._connect_specular_offset_null()
@@ -108,7 +106,7 @@ class DeprecatedSpecularBuilder(_EyePartsBuilder):
         negated_translate_z = self._get_negated_attr(self.anim.translateZ)
 
         specular_anim_offset_set_range = self._create_node(
-            'setRange', 'specular_anim_offset')
+                'setRange','specular_anim_offset')
 
         # Specular Horizontal Offset (X Channel)
         pm.connectAttr(self.anim.translateX,
@@ -119,7 +117,8 @@ class DeprecatedSpecularBuilder(_EyePartsBuilder):
         min_value = -10
         max_value = 10
 
-        negated_eye_radius_attr = self._get_negated_attr(self.eye_radius_attr)
+        negated_eye_radius_attr = self._get_negated_attr(
+                self.limb.eye_radius_attr)
         pm.connectAttr(negated_eye_radius_attr,
                        specular_anim_offset_set_range.oldMinX)
         pm.connectAttr(negated_eye_radius_attr,
@@ -135,24 +134,24 @@ class DeprecatedSpecularBuilder(_EyePartsBuilder):
         specular_anim_offset_set_range.maxZ.set(max_value)
 
         pm.connectAttr(specular_anim_offset_set_range.outValueX,
-                       self.anim_offset_grp.specular_horizontal_offset)
+                       anim_offset_grp.specular_horizontal_offset)
         pm.connectAttr(specular_anim_offset_set_range.outValueZ,
-                       self.anim_offset_grp.specular_vertical_offset)
+                       anim_offset_grp.specular_vertical_offset)
         # ---
 
-        specular_radius_attr = add_attr(self.anim, 'double', 'radius')
-        pm.connectAttr(specular_radius_attr,
-                       self.anim_offset_grp.specular_radius)
-        specular_depth_attr = add_attr(self.anim, 'double', 'depth')
+        specular_radius_attr = add_attr(self.anim, MayaAttributeType.DOUBLE,
+                                        'radius')
+        pm.connectAttr(specular_radius_attr, anim_offset_grp.specular_radius)
+        specular_depth_attr = add_attr(self.anim, MayaAttributeType.DOUBLE,
+                                       'depth')
         pm.connectAttr(specular_depth_attr,
-                       self.anim_offset_grp.specular_depth_ratio)
-        specular_display_attr = add_attr(self.anim, 'bool', 'display', dv=True)
+                       anim_offset_grp.specular_depth_ratio)
+        specular_display_attr = add_attr(self.anim, MayaAttributeType.BOOL,
+                                         'display', dv=True)
         pm.connectAttr(specular_display_attr, self.msh.v)
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-
-
     def delete_mod(self):
         pm.delete(self.msh)

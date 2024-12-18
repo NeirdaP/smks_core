@@ -1,4 +1,5 @@
 from abc import abstractmethod
+from typing import List
 
 from smks_core.logging import LOGGER
 
@@ -9,6 +10,7 @@ from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import(
     item_limb_property)
 
 from smks_core.pymonk.limbs.settings.body_limbs import Eye
+from smks_core.pymonk.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
 
 
 class AbstractEyeBuilder(AbstractBuilder):
@@ -89,6 +91,10 @@ class AbstractEyeBuilder(AbstractBuilder):
     ffd = item_limb_property(LimbAttribute.FFD, None)
 
     @property
+    def limb(self) -> MayaEyeLimb:
+        return self._limb
+
+    @property
     def core(self):
         return None
 
@@ -112,19 +118,20 @@ class AbstractEyeBuilder(AbstractBuilder):
     def specular(self):
         return None
 
-
+    @property
+    def system_msh_grp(self):
+        return self.limb.system_msh_grp
 
     @property
     def buildable_part_names(self):
         return [part for part in self.parts if self.build_filter.get(part)]
 
     @property
-    def sub_builders(self):
+    def sub_builders(self) -> List:
         """
         buildable parts
-
-        :return: every part than can be built including core
-        :rtype: list
+        Returns:
+            Every part than can be built including core.
         """
         names = self.buildable_part_names
         LOGGER.info(f'names: {names}')

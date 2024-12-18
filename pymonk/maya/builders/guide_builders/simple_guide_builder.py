@@ -1,21 +1,16 @@
 import pymel.core as pm
 
-from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import (
-    item_limb_property)
-
 from smks_core.maya.nodes.xforms.local_rotation_axes import show_local_axes
 
-from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.builders.guide_builders._base_guide_builder import (
     _BaseGuideBuilder)
 
 
 class SimpleGuideBuilder(_BaseGuideBuilder):
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.limb.naming.name_args = {'core_name': self.limb.unique_label,
-                                      'side': self.limb.side}
+    def __init__(self, limb):
+        super().__init__(limb)
+
         self._guides = []
 
         self.tip = False
@@ -25,11 +20,11 @@ class SimpleGuideBuilder(_BaseGuideBuilder):
         # mode may raise an error if all the given guides have the same
         # coordinates.
 
-    base_guide = item_limb_property(LimbAttribute.BASE_GUIDE, None)
+    # base_guide = item_limb_property(LimbAttribute.BASE_GUIDE, None)
 
     @property
     def root_guides(self):
-        return self.limb.root.guides
+        return self.root.guides
 
     @property
     def root_guide(self):
@@ -40,16 +35,16 @@ class SimpleGuideBuilder(_BaseGuideBuilder):
         return root_guides[0]
 
     def _create_guide_joints(self):
-        guides = self.split_guides
-        guides.insert(0, self.base_guide)
+        guides = self.limb.split_guides
+        guides.insert(0, self.limb.base_guide)
         for i, guide in enumerate(guides):
             if i:
-                parent = self.guide_joints[-1]
+                parent = self.limb.guide_joints[-1]
             else:
                 parent = self._get_parent_limb_guide_joint()
             pm.select(parent, replace=True)
             joint = self._create_guide_joint(i, parent=parent)
-            joint.radius.set(self.pymel_limb.radius.get())
+            joint.radius.set(self.limb.model.radius.get())
             show_local_axes(joint)
             pm.pointConstraint(guide, joint)
 

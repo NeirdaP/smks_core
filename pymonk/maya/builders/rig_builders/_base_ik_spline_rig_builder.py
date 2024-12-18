@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Union
 
 import pymel.core as pm
 from pymel.core import Attribute
@@ -89,8 +89,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         self.degree = 3
 
         # self.use_history = True
-        core_name = f'{self.limb.unique_label}_ik_spline'
-        self.limb.naming.name_args['core_name'] = core_name
+        self.naming.core_name = f'{self.limb.unique_label}_ik_spline'
 
         self._skin_proxy_builder = SkinProxyBuilder(limb)
 
@@ -326,8 +325,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         Returns:
 
         """
-        core_name = self.limb.naming.name_args.get('core_name')
-
+        core_name = self.naming.core_name
 
         label = self.segment_labels[end]
         model_attribute = DoubleAttr(f'{core_name}_{label}_tangent',
@@ -539,8 +537,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
         Returns: None
         """
-        core_name = self.limb.naming.name_args.get('core_name')
-        joint.otherType.set(core_name)
+        joint.otherType.set(self.naming.core_name)
 
     def _create_follower_skin_joint(self, *args, **kwargs):
         kwargs['pymonk_type'] = LimbAttribute.FOLLOWER_SKIN_JOINTS
@@ -642,26 +639,21 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                         'Closest X')
         return forward_axes.index(self.limb.up_vector)
 
-    def _create_ik_spline(self, ik_joints, curve, start_twist_item=None,
-                          end_twist_item=None):
+    def _create_ik_spline(self, ik_joints: List[Joint], curve,
+                          start_twist_item: Union[Transform, Joint]=None,
+                          end_twist_item: Union[Transform, Joint]=None):
         """
         create an ik spline on given follower joints
-        :param ik_joints:
-        :type ik_joints: (pm.nt.Joint, pm.nt.Joint, ...)
-        :param start_twist_item:
-        :type start_twist_item: pm.nt.Transform, pm.nt.Joint
-        :param end_twist_item:
-        :type end_twist_item: pm.nt.Transform, pm.nt.Joint
-        :return:
-        :rtype:
+        Args:
+            ik_joints:
+            curve:
+            start_twist_item:
+            end_twist_item:
+
+        Returns:
+
         """
-        core_name = self.limb.naming.name_args.get('core_name')
-        side = self.limb.naming.name_args.get('side')
-        name = self.limb.naming_convention.get_name(
-                core_name=core_name,
-                item_type=MayaNodeType.IK_HANDLE,
-                side=side,
-                extra_part='')
+        name = self.get_name(item_type=MayaNodeType.IK_HANDLE, extra_part='')
         ik_handle, effector = pm.ikHandle(sj=ik_joints[0], ee=ik_joints[-1],
                                           sol='ikSplineSolver', curve=curve,
                                           createCurve=False, parentCurve=False,
@@ -737,8 +729,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
     def _build_segment_bend_systems(self, settings, blend_anim=None):
         for i, ((start_couple), (end_couple)) in enumerate(settings):
             increment = i + 1 if len(settings) > 1 else ''
-            core_name = f'{self.limb.unique_label}_bend{increment}'
-            self.limb.naming.name_args['core_name'] = core_name
+            self.naming.core_name = f'{self.limb.unique_label}_bend{increment}'
             self.segment_labels = self.limb_labels[i], self.limb_labels[i+1]
             self._build_segment_bend_system(start_couple, end_couple,
                                             blend_anim=blend_anim)
@@ -785,7 +776,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                                                         radii,
                                                         parent=start_joint)
 
-        name = self.limb.naming.get_name(MayaNodeType.SKIN_CLUSTER, 'bend_crv')
+        name = self.get_name(MayaNodeType.SKIN_CLUSTER, 'bend_crv')
         skin_cluster = pm.skinCluster(leader_curve, leader_joints, tsb=True,
                                       bindMethod=0, maximumInfluences=1,
                                       obeyMaxInfluences=True, n=name)

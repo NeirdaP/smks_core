@@ -1,5 +1,5 @@
 from abc import abstractmethod
-from typing import List
+from typing import List, Tuple
 
 import pymel.core as pm
 from pymel.core import Attribute
@@ -75,7 +75,6 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
     def __init__(self, limb):
         super().__init__(limb)
-        # self._DELETE_ATTRIBUTES.update()
         self.allowed_elements.update({
             LimbAttribute.BEND_SYSTEM_GROUPS,
             LimbAttribute.LEADER_SKIN_JOINTS,
@@ -90,7 +89,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
             LimbAttribute.MICRO_ANIM_NULLS,
             LimbAttribute.BEND_ANIMS_DISPLAY,
             LimbAttribute.MICRO_ANIMS_DISPLAY})
-        unique_label = self.limb.unique_label
+        unique_label = self.unique_label
 
         self.base_name = unique_label
         self._controls = None
@@ -114,7 +113,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
         # self.use_history = True
 
-        self.limb.naming.name_args['core_name'] = f'{unique_label}_nurbs'
+        self.naming.core_name = f'{unique_label}_nurbs'
         self.limb_labels = ('start', 'mid', 'end')
         self.segment_labels = self.limb_labels
 
@@ -347,12 +346,21 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
         return stretch_ratio_md.outputX
 
-    def _create_micro_anim(self, *args,
-                           shape_preset=ShapePreset.OCTAGON,
+    def _create_micro_anim(self, name: str,
+                           side=None,
+                           shape_preset=None,
+                           matrix=None,
                            pymonk_type=LimbAttribute.MICRO_ANIMS,
                            **kwargs):
-        micro_anim = self._create_anim(*args, line_width=self.line_width,
-                                          pymonk_type=pymonk_type, **kwargs)
+        if shape_preset is None:
+            shape_preset = ShapePreset.OCTAGON
+
+        micro_anim = self._create_anim(name=name,
+                                       side=side,
+                                       shape_preset=shape_preset,
+                                       line_width=self.line_width,
+                                       matrix=matrix,
+                                       pymonk_type=pymonk_type, **kwargs)
         # set_color(micro_anim, self.bend_color)
         set_anim_color(micro_anim, self.micro_color)
         pm.connectAttr(self.micro_anims_display_attr, micro_anim.lodVisibility)
@@ -402,7 +410,8 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
         if isinstance(bend_attr, Attribute):
             signed_attr = self._get_mult_double_attr(
-                bend_attr, final_sign, extra_part=f'{name}_tangent_offset_sign')
+                    bend_attr, final_sign,
+                    extra_part=f'{name}_tangent_offset_sign')
             pm.connectAttr(signed_attr, mdl.input2)
         else:
             mdl.input1.set(bend_attr * final_sign)
@@ -443,22 +452,24 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                 leader_anims[null] = leader_anim
         return leader_anims
 
-    def _create_micro_anims_from_nulls(self, nulls, scale, radius,
-                                       shape_preset=ShapePreset.OCTAGON):
+    def _create_micro_anims_from_nulls(
+            self, nulls: List, scale: Tuple[float, float, float],
+            radius: float, shape_preset: ShapePreset=None) -> List[Transform]:
         """
         Create anim controllers from given nulls
-        :param nulls: list of nulls
-        :type nulls: tuple, list
-        :param scale: 3-dimensional scale value for the controller's shape.
-        :type scale: [float, float, float], (float, float, float)
-        :param radius:
-        :type radius: float
-        :param shape_preset: shape preset type (default is CIRCLE from
-        ShapePresets).
-        :type shape_preset: str
-        :return: list of created controllers
-        :rtype: list
+        Args:
+            nulls: list of nulls
+            scale: 3-dimensional scale value for the controller's shape.
+            radius:
+            shape_preset: shape preset type (default is CIRCLE from
+            ShapePresets).
+
+        Returns:
+            list of created controllers
         """
+        if shape_preset is None:
+            shape_preset = ShapePreset.OCTAGON
+
         anims = []
         for i, null in enumerate(nulls):
             leader_anim = self._create_micro_anim(

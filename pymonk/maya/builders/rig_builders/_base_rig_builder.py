@@ -160,7 +160,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             pymonk_type = LimbAttribute.FK_JOINTS
 
         joint = create_fk_joint(matrix=matrix, extra_part=name, parent=parent,
-                                radius=radius, **self.naming_args)
+                                radius=radius)
         self.connect_multi(joint, pymonk_type)
         return joint
 
