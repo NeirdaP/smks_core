@@ -7,13 +7,15 @@ from smks_core.maya.rigging.blendshape_tools import add_output_blendshape
 
 from smks_core.maya.nodes.shapes.enums import MayaShape
 
-from smks_core.pymonk.maya.limb_attributes import LimbAttribute as Ae
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
 from smks_core.pymonk.maya.builders.eye.abstract_eye_builder import (
     AbstractEyeBuilder)
 
 from smks_core.pymonk.exceptions import EditUvAlreadyActiveError
-from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import unlock_limb_model
+from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
+    unlock_limb_model)
+from smks_core.pymonk.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
 
 
 class DeprecatedCoreEyeBuilder(AbstractEyeBuilder):
@@ -21,17 +23,13 @@ class DeprecatedCoreEyeBuilder(AbstractEyeBuilder):
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
     # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        # self._DELETE_ATTRIBUTES = {Ae.SYSTEM_NODES, Ae.GLOBAL_GROUPS}
-        self.limb.deletable_attributes = {Ae.SYSTEM_NODES, Ae.GLOBAL_GROUPS}
-
+    def __init__(self, limb):
+        super().__init__(limb)
+        self.allowed_elements = {LimbAttribute.SYSTEM_NODES,
+                                 LimbAttribute.GLOBAL_GROUPS}
         self.center_item = None
 
         # get width axis that is different from aim_vector and up_vector
-
-
-
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
@@ -43,6 +41,10 @@ class DeprecatedCoreEyeBuilder(AbstractEyeBuilder):
     @property
     def global_builder(self):
         return self._global_builder
+
+    @property
+    def limb(self) -> MayaEyeLimb:
+        return self._limb
 
     #       __   __
     # |    /  \ /  `  /\  |
@@ -87,7 +89,7 @@ class DeprecatedCoreEyeBuilder(AbstractEyeBuilder):
 
     def _create_render_msh(self):
         self.msh, bs_node = add_output_blendshape(self.system_msh)
-        pm.rename(self.msh, self.limb.naming.get_name(MayaShape.MESH, self.name))
+        pm.rename(self.msh, self.get_name(MayaShape.MESH, self.name))
         pm.parent(self.msh, self.msh_grp, r=True)
 
     @unlock_limb_model
@@ -98,10 +100,11 @@ class DeprecatedCoreEyeBuilder(AbstractEyeBuilder):
         other way around so that aim_anim will be the new entry point for
         value modification of these attributes.
         """
+        model = self.limb.model
         attrs = [_.attrName()
-                 for _ in self.model.listAttr(ud=True, keyable=True)
+                 for _ in model.listAttr(ud=True, keyable=True)
                  if _.type() != 'string' and _.attrName() != 'model_loc']
-        report_attributes(self.model, self.aim_anim, attrs)
+        report_attributes(model, self.limb.aim_anim, attrs)
 
     def _create_uv_msh_grp(self):
         try:
@@ -115,8 +118,8 @@ class DeprecatedCoreEyeBuilder(AbstractEyeBuilder):
         pm.hide(self.msh_grp)
 
     def _restore_visibility(self):
-        LOGGER.debug(f'self.global_setup_grp: {self.global_system_grp}')
-        pm.hide(self.global_system_grp)
+        LOGGER.debug(f'self.global_setup_grp: {self.root.system_grp}')
+        pm.hide(self.root.system_grp)
         LOGGER.debug(f'self.msh_grp: {self.msh_grp}')
         pm.showHidden(self.msh_grp, a=True)
 
@@ -127,7 +130,7 @@ class DeprecatedCoreEyeBuilder(AbstractEyeBuilder):
         # self._add_aim_system()
 
     def select(self):
-        pm.select(self.model, replace=True)
+        pm.select(self.limb.model, replace=True)
 
     def edit_uvs(self):
         try:
@@ -142,7 +145,7 @@ class DeprecatedCoreEyeBuilder(AbstractEyeBuilder):
     def delete_uv_msh(self):
         LOGGER.debug(f'Deleting self.uv_msh_grp \'{self.uv_msh_grp}\'...')
         pm.delete(self.uv_msh_grp)
-        self.uv_msh_grp = ''
+        self.limb.uv_msh_grp = ''
 
     def create(self):
         pass

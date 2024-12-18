@@ -6,8 +6,7 @@ from smks_core.pymonk.maya.maya_assets.maya_asset_tools import (
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.pymonk.asset import Asset
-from smks_core.pymonk.maya.limb_tools import (
-    get_maya_limb_from_model)
+from smks_core.pymonk.maya.limb_type_tools import get_maya_limb_from_model
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 
 

@@ -1,5 +1,6 @@
 import pymel.core as pm
 
+from smks_core.maya.display import set_anim_color
 from smks_core.maya.nodes.attributes.connect import connect_attr
 from smks_core.pymonk.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
@@ -68,7 +69,7 @@ class FkChainRigBuilder(FkRigBuilder):
                 shape_preset=ShapePreset.SPHERE,
             parent_controller=parent_controller, **kwargs)
         # set_color(self.fk_chain_anim, self.ik_color)
-        self._set_anim_color(self.fk_chain_anim, self.limb.ik_color)
+        set_anim_color(self.fk_chain_anim, self.limb.ik_color)
         offset_visibility_attr = add_model_attribute(
                 f'{self.fk_chain_anim}', LimbAttribute.OFFSET_VISIBILITY)
         for fk_anim in fk_anims:

@@ -30,7 +30,7 @@ class EyeGuideBuilder(_BaseGuideBuilder):
         naming_kwargs = dict(self.naming_args)
         naming_kwargs['extra_part'] = extra_part
 
-        guide = create_eye_guide(parent=parent, scale=[1, ] * 3,
+        guide = create_eye_guide(parent=parent, scale=(1, ) * 3,
                                  **naming_kwargs)
 
         self._connect_guide(guide, i)
@@ -48,8 +48,8 @@ class EyeGuideBuilder(_BaseGuideBuilder):
         for i, guide in enumerate([self.limb.base_guide, self.limb.tip_guide]):
             pm.connectAttr(guide.getShape(type='locator').worldPosition,
                            f'{dist_between_node}.point{i + 1}')
-        self.limb.elements.connect.connect_attr(
-                dist_between_node.distance, LimbAttribute.RADIUS, force=True)
+        self.connect_attr(dist_between_node.distance, LimbAttribute.RADIUS,
+                          force=True)
         for axis in pm.listAttr(scale_factor_attribute)[1:]:
             self.limb.model.radius.connect(
                     f'{scale_factor_attribute.node()}.{axis}')

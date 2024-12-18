@@ -89,25 +89,3 @@ class MayaLimbMethods(MayaLimbManagers):
             LOGGER.warning(f'{e}')
             attr = self.attribute.add(custom_attribute)
         attr = self.attribute.set(custom_attribute)
-
-    def get_switch_anim_recursive(
-            self, return_limb: bool=False) -> Optional[Transform]:
-        """
-
-        Args:
-            return_limb: set to True if you want to return the first
-            pymel_limbs with a switch_anim instead of the switch_anim itself.
-
-        Returns:
-            item connected into given pymel_limbs's switch_anim,
-            or recursively returns parent limbs' switch_anim.
-        """
-        switch_anim = self.elements.get_single(LimbAttribute.SWITCH_ANIM)
-        # switch_anim = self.switch_anim  # TODO - change inheritance order?
-
-        if self.is_root:
-            assert not switch_anim
-            return None
-        if switch_anim:
-            return self if return_limb else switch_anim
-        return self.parent.get_switch_anim_recursive(return_limb=return_limb)

@@ -1,14 +1,62 @@
+from typing import Union
+
+from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
+from smks_core.pymonk.maya.maya_limb_managers.maya_limb_naming_manager import (
+    MayaLimbNamingManager)
+from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 
 
-class Builder(object):
-    def __init__(self):
-        super().__init__()
+class  Builder(BaseLimbExtension):
+    def __init__(self, limb):
+        super().__init__(limb)
         self.allowed_elements = set()
+        self._naming = None
 
-    @property
-    def limb(self):
-        raise NotImplementedError()
+        self.up_vector = self.limb.up_vector
+        self.aim_vector = self.limb.aim_vector
+        self.aim_vector_name = self.limb.aim_vector_name
+        self.abs_aim_vector_name = self.limb.abs_aim_vector_name
 
     @property
     def root(self):
         raise NotImplementedError()
+
+    @property
+    def limb(self) -> MayaLimb:
+        return self._limb
+
+    @property
+    def naming(self) -> MayaLimbNamingManager:
+        if self._naming is None:
+            self._naming = MayaLimbNamingManager(self.limb)
+        return self._naming
+
+    def get_name(self, item_type: Union[MayaNodeType, str],
+                 core_name: str=None, side: str=None,
+                 extra_part: str=None) -> str:
+        """
+
+        Args:
+            core_name
+            item_type: item type that will define the name suffix
+            side
+            extra_part: optional extra string to add to the end of the name
+
+        Returns:
+            Name based on limb's naming_convention, side and item_type.
+        """
+        if core_name is None:
+            core_name = self.naming.core_name
+
+        if side is None:
+            side = self.naming.side
+
+        if extra_part is None:
+            extra_part = self.naming.extra_part
+
+        name = self.limb.naming_convention.get_name(core_name,
+                                                    item_type,
+                                                    side=side,
+                                                    extra_part=extra_part)
+        return name

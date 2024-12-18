@@ -1,14 +1,16 @@
 import pymel.core as pm
+from pymel.core import Attribute
 
 from smks_core.exceptions import AttributeNameError
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.convert_geometries import convert_nurbs_to_poly
+from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.shapes.enums import MayaShape
 
-from smks_core.pymonk.maya.builders.mod_builders._abstract_eye_mod_builder import (
-    _AbstractEyeModBuilder)
+from smks_core.pymonk.maya.builders.mod_builders._abstract_eye_mod_builder\
+    import _AbstractEyeModBuilder
 
 
 class EyeSpecularModBuilder(_AbstractEyeModBuilder):
@@ -16,12 +18,12 @@ class EyeSpecularModBuilder(_AbstractEyeModBuilder):
     def eye_part(self):
         return 'specular'
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, limb):
+        super().__init__(limb)
 
     def _create_build_curves(self):
         normal = [-1 * _ for _ in self.up_vector]
-        name = self.limb.naming.get_name(MayaShape.NURBS_CURVE)
+        name = self.get_name(MayaShape.NURBS_CURVE)
         circle_nodes = pm.circle(sw=5, normal=normal, n=name)
         self.specular_revolve_crv = circle_nodes[0]
         self.specular_revolve_crv_node = circle_nodes[1]
@@ -29,20 +31,21 @@ class EyeSpecularModBuilder(_AbstractEyeModBuilder):
         pm.parent(self.specular_revolve_crv, self.revolve_build_crv_grp)
 
     def _create_system_attributes(self):
-        specular_depth_attr = add_attr(self.system_grp, 'double',
+        specular_depth_attr = add_attr(self.system_grp,
+                                       MayaAttributeType.DOUBLE,
                                        'specular_depth')
-        real_specular_radius_system_grp_attr = add_attr(self.system_grp,
-                                                        'double',
-                                                        'real_specular_radius')
+        real_specular_radius_system_grp_attr = add_attr(
+                self.system_grp, MayaAttributeType.DOUBLE,
+                'real_specular_radius')
 
     def _connect_system_attributes(self):
         try:
             system_grp_eye_radius_attr = self._add_clone_attrs(
-                self.model.eye_radius)
+                self.limb.model.eye_radius)
         except AttributeNameError as e:
             LOGGER.warning(str(e))
         system_grp_specular_depth_ratio_attr = self._add_clone_attrs(
-            self.model.specular_depth_ratio)
+            self.limb.model.specular_depth_ratio)
 
         specular_depth_ratio_mdl = self._create_node(
                 MayaNodeType.MULT_DOUBLE_LINEAR, extra_part='depth_ratio')
@@ -63,7 +66,7 @@ class EyeSpecularModBuilder(_AbstractEyeModBuilder):
         revolve_nodes = pm.revolve(self.specular_revolve_crv,
                                    axis=self.aim_vector,
                                    sections=self.default_eyeball_sections,
-                                   n=self.limb.naming.get_name(MayaShape.NURBS_SURFACE))
+                                   n=self.get_name(MayaShape.NURBS_SURFACE))
         self.specular_revolve_surf = revolve_nodes[0]
         self.specular_revolve_surf_node = revolve_nodes[1]
 
@@ -88,7 +91,7 @@ class EyeSpecularModBuilder(_AbstractEyeModBuilder):
                        self.system_grp.real_specular_radius)
 
     @staticmethod
-    def _get_radius(input, set_range):
+    def _get_radius(input: Attribute, set_range):
         """Specular Radius (X Channel)"""
         input.connect(set_range.valueX)
         set_range.oldMinX.set(0)
@@ -118,10 +121,10 @@ class EyeSpecularModBuilder(_AbstractEyeModBuilder):
         return set_range.outValueZ
 
     def _connect_control_attributes(self):
-
-        self._add_clone_attrs(self.model.specular_radius)
-        self._add_clone_attrs(self.model.specular_horizontal_offset)
-        self._add_clone_attrs(self.model.specular_vertical_offset)
+        model = self.limb.model
+        self._add_clone_attrs(model.specular_radius)
+        self._add_clone_attrs(model.specular_horizontal_offset)
+        self._add_clone_attrs(model.specular_vertical_offset)
 
         # input attrs
         sys_radius = self.system_grp.specular_radius
@@ -164,7 +167,7 @@ class EyeSpecularModBuilder(_AbstractEyeModBuilder):
 
     def _create_system_msh(self):
         """Create polygon mesh geometry."""
-        name = self.limb.naming.get_name(MayaShape.MESH, extra_part='system')
+        name = self.get_name(MayaShape.MESH, extra_part='system')
         self.system_msh = convert_nurbs_to_poly(self.specular_revolve_surf,
                                                 name=name)
         pm.parent(self.system_msh, self.system_msh_grp)

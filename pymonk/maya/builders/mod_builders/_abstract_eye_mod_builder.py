@@ -2,49 +2,67 @@ from abc import abstractmethod
 
 import pymel.core as pm
 
-from smks_core.pymonk.limbs.settings.limb_settings import (
-    LimbSettings)
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
+from smks_core.pymonk.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
 from smks_core.python.maths_constants import AXES
 from smks_core.maya.rigging.blendshape_tools import add_output_blendshape
 from smks_core.maya.shaders import assign_lambert
 from smks_core.maya.nodes.shapes.enums import MayaShape
-from smks_core.pymonk.maya.builders.abstract_builder import (
-    AbstractBuilder)
-from smks_core.pymonk.maya.limb_attributes import (
-    LimbAttribute as Ae)
-from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import (
-    item_limb_property)
-from smks_core.python.object_types import check_type
+from smks_core.pymonk.maya.builders.abstract_builder import AbstractBuilder
 
 
 class _AbstractEyeModBuilder(AbstractBuilder):
 
-    def __init__(self, model=None, limb_settings: LimbSettings=None):
-        super().__init__(model=model, limb_settings=limb_settings)
+    def __init__(self, limb):
+        super().__init__(limb)
 
-        if model:
-            limb_settings = self.limb_settings
-        check_type(limb_settings, LimbSettings, 'limb_settings')
+        # if model:
+        #     limb_settings = self.limb_settings
+        # check_type(limb_settings, LimbSettings, 'limb_settings')
 
         self._global_builder = None
 
         self.width_axis_name = [axis for axis in AXES if axis not in (
             self.aim_vector_name, self.up_vector_name)][0]
-        self.default_eyeball_sections = (
-            limb_settings.default_eyeball_sections)
+
+        limb_settings = self.limb.default_settings
+        self.default_eyeball_sections = limb_settings.default_eyeball_sections
         # Shader Colors
         self.colors = limb_settings.colors
 
-        self.msh = item_limb_property(f'{self.unique_label}_msh', None)
-        self.system_msh = item_limb_property(f'{self.unique_label}_system_msh', None)
-        self.uv_msh = item_limb_property(f'{self.unique_label}_uv_msh', None)
+    #     self.msh = item_limb_property(f'{self.unique_label}_msh', None)
+    #     self.system_msh = item_limb_property(f'{self.unique_label}_system_msh', None)
+    #     self.uv_msh = item_limb_property(f'{self.unique_label}_uv_msh', None)
+    #
+    # system_msh_grp = item_limb_property(LimbAttribute.SYSTEM_MSH_GRP, None)
+    # revolve_build_crv_grp = item_limb_property(LimbAttribute.REVOLVE_BUILD_CRV_GRP,None)
+    # revolved_surf_grp = item_limb_property(LimbAttribute.REVOLVE_SURF_GRP, None)
+    # loft_build_crv_grp = item_limb_property(LimbAttribute.LOFT_BUILD_CRV_GRP, None)
+    # eyeball_revolve_crv_node = item_limb_property(LimbAttribute.EYEBALL_REVOLVE_CRV_NODE,
+    #                                               None)
 
-    system_msh_grp = item_limb_property(Ae.SYSTEM_MSH_GRP, None)
-    revolve_build_crv_grp = item_limb_property(Ae.REVOLVE_BUILD_CRV_GRP,None)
-    revolved_surf_grp = item_limb_property(Ae.REVOLVE_SURF_GRP, None)
-    loft_build_crv_grp = item_limb_property(Ae.LOFT_BUILD_CRV_GRP, None)
-    eyeball_revolve_crv_node = item_limb_property(Ae.EYEBALL_REVOLVE_CRV_NODE,
-                                                  None)
+    @property
+    def limb(self) -> MayaEyeLimb:
+        return self._limb
+
+    @property
+    def system_msh_grp(self):
+        return self.limb.get_single(LimbAttribute.SYSTEM_MSH_GRP)
+
+    @property
+    def revolved_surf_grp(self):
+        return self.limb.get_single(LimbAttribute.REVOLVE_SURF_GRP)
+
+    @property
+    def loft_build_crv_grp(self):
+        return self.limb.get_single(LimbAttribute.LOFT_BUILD_CRV_GRP)
+
+    @property
+    def aim_vector_name(self):
+        return self.limb.aim_vector_name
+
+    def revolve_build_crv_grp(self):
+        return self.limb.get_single(LimbAttribute.REVOLVE_BUILD_CRV_GRP)
 
     @property
     @abstractmethod
@@ -56,18 +74,26 @@ class _AbstractEyeModBuilder(AbstractBuilder):
         return self._global_builder
 
     @property
+    def build_type(self):
+        return self.limb.build_type
+
+    @property
+    def increment(self):
+        return self.limb.increment
+
+    @property
     def unique_label(self) -> str:
         """
         Returns: <core_name><increment><eye_part>
         """
-        core_name = self.type
+        core_name = self.build_type
         increment = self.increment
         increment = str(increment) if increment else ''
         return f'{core_name}{increment}_{self.eye_part}'
 
     def _create_render_msh(self):
         self.msh, bs_node = add_output_blendshape(self.system_msh)
-        pm.rename(self.msh, self.limb.naming.get_name(MayaShape.MESH))
+        pm.rename(self.msh, self.get_name(MayaShape.MESH))
         pm.parent(self.msh, self.msh_grp, r=True)
 
     def _get_shader_name(self, per_eye=False) -> str:

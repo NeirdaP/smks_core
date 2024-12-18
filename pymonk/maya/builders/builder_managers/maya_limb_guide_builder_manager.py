@@ -21,8 +21,8 @@ from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_limb_model)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.maya.limb_tools import (get_children_limbs,
-                                              get_mirror_limb)
+from smks_core.pymonk.maya.limb_tools import (get_mirror_limb)
+from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 from smks_core.python.object_types import check_type
 
 from smks_core.python.serialization import deserialize_list

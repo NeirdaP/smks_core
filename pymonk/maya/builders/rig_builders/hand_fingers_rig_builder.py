@@ -3,6 +3,7 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 
 from smks_core.maya.bounding_boxes import get_dimensions_from_transforms
+from smks_core.maya.display import set_anim_color
 from smks_core.maya.nodes.enums import MayaNodeType
 
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
@@ -13,7 +14,7 @@ from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import (
     item_limb_property)
 from smks_core.maya.nodes.tools import add_model_attribute
-from smks_core.pymonk.maya.limb_tools import get_children_limbs
+from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 
 
 class HandFingersRigBuilder(FkRigBuilder):
@@ -103,7 +104,7 @@ class HandFingersRigBuilder(FkRigBuilder):
                 pymonk_type=LimbAttribute.BEND_ANIMS,
                 **kwargs)
         # set_color(fingers_anim, self.ik_color)
-        self._set_anim_color(fingers_anim, self.limb.ik_color)
+        set_anim_color(fingers_anim, self.limb.ik_color)
 
         self._add_spread_attr(fingers_anim, fingers_null)
         self._add_cup_attr(fingers_anim, fingers_null)
@@ -134,7 +135,7 @@ class HandFingersRigBuilder(FkRigBuilder):
         return False
 
     def build(self):
-        if self.limb.children:
+        if self.children:
             if self.finger_children:
                 self._create_fingers_anim()
                 self._create_or_update_limb_anim_set(

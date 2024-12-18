@@ -70,7 +70,7 @@ class EyeIrisModBuilder(_AbstractEyeModBuilder):
 
     def _create_iris_system_outer_loft_build_curve(self):
         """Create iris outer curve so that a loft can be applied on it."""
-        name = self.limb.naming.get_name(MayaShape.NURBS_CURVE,
+        name = self.get_name(MayaShape.NURBS_CURVE,
                               'system_outer_loft_build')
         crv, node = pm.duplicateCurve(self.eyeball_revolve_surf.u[0.0],
                                       ch=True, rn=0, local=0, n=name)

@@ -8,8 +8,8 @@ from smks_core.pymonk.maya.constants import ID_TYPE
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limb_models.get import (is_limb_model,
                                                         get_maya_limb_model)
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import \
-    MayaLimbModel
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
+    MayaLimbModel)
 from smks_core.python.object_types import check_type
 
 

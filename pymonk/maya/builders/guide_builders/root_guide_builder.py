@@ -18,7 +18,7 @@ class RootGuideBuilder(GuideBuilder):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.limb.naming.name_args['core_name'] = ''
+        self.naming.core_name = ''
 
     base_guide = item_limb_property(LimbAttribute.BASE_GUIDE, None)
 

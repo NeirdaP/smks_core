@@ -2,19 +2,20 @@ from pathlib import Path
 
 from smks_core.logging import LOGGER
 from smks_core.maya.decorators import undoable
-from smks_core.pipe.config import DataTypesExtension, FilExtension
-from smks_core.pipe.file_paths import (get_incremented_file_path,
-                                       get_latest_file_path_from_directory)
+from smks_core.pipe.config import DataTypesExtension
+from smks_core.pipe.file_paths import get_incremented_file_path
 from smks_core.pymonk.controllers._pymonk_asset_controller import (
     _PymonkAssetController)
 from smks_core.pymonk.exceptions import NoGuidesError, NoShapeDataError
+from smks_core.pymonk.maya.limb_guide_joint_tools import \
+    get_guide_joints_shape_data
+from smks_core.pymonk.maya.limb_guide_tools import (get_guides_matrices,
+                                                    set_guides_matrices)
 from smks_core.python.json_tools import (get_ordered_dict_from_file,
                                          write_json_file, )
 
 
 class _PymonkGuidesController(_PymonkAssetController):
-    def __init__(self):
-        super().__init__()
 
     @property
     def constraint_msh_grp(self):
@@ -26,9 +27,9 @@ class _PymonkGuidesController(_PymonkAssetController):
         """
         LOGGER.info(f'file_path: {file_path}')
         guides_matrix_dict = get_ordered_dict_from_file(file_path)
-
+        root = self.asset.root
         try:
-            self.asset.set_guides_matrix(guides_matrix_dict, recursive=True)
+            set_guides_matrices(root, guides_matrix_dict, recursive=True)
         except NoGuidesError as e:
             raise NoGuidesError(f'{str(e)}.\nPlease build all guides before '
                                 f'importing guides placement data.')
@@ -90,7 +91,7 @@ class _PymonkGuidesController(_PymonkAssetController):
                                                                 directory)
         LOGGER.info(f'file_path: {file_path}')
         # data = self.asset.get_guides_matrix(recursive=True)
-        data = self.asset.root.get_guides_matrices(recursive=True)
+        data = get_guides_matrices(self.asset.root, recursive=True)
         if write_json_file(data, file_path):
             return file_path
 
@@ -113,10 +114,11 @@ class _PymonkGuidesController(_PymonkAssetController):
             file_path = self.maya_controller.get_user_file_path(False,
                                                                 directory)
         LOGGER.info(f'file_path: {file_path}')
-        shape_data = self.asset.get_guide_joints_shape_data(recursive=True)
+        asset = self.asset
+        shape_data = get_guide_joints_shape_data(asset.root, recursive=True)
         if not shape_data:
-            raise NoShapeDataError(f'No shape_data to write for {self.asset}. '
-                                   'File writing aborted.')
+            raise NoShapeDataError(f'No shape_data to write for {asset}. File '
+                                   f'writing aborted.')
         if write_json_file(shape_data, file_path):
             return file_path
 

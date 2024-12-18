@@ -9,6 +9,7 @@ from smks_core.logging import LOGGER
 
 from smks_core.exceptions import AttributeNameError
 from smks_core.maya.bounding_boxes import get_items_bounding_box
+from smks_core.maya.display import set_anim_color
 from smks_core.maya.nodes.attributes.add import add_attr, add_separator
 from smks_core.maya.nodes.attributes.connect import connect_attr
 from smks_core.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
@@ -19,11 +20,11 @@ from smks_core.maya.rigging.constants import DEFAULT_WORLD_UP_AXIS
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.maya.nodes.tools import add_model_attribute
+from smks_core.pymonk.maya.limb_tools import get_switch_anim_recursive
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_limb_model)
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.maya.maya_limbs.maya_limb_hierarchy_tools import \
-    get_parent_limb
+from smks_core.pymonk.maya.limb_hierarchy_tools import get_parent_limb
 
 from smks_core.python.math_tools import get_axis_from_vector
 from smks_core.python.maths_constants import AXES
@@ -49,16 +50,34 @@ class IkRigBuilder(_BaseRigBuilder):
         self.allowed_elements.add(LimbAttribute.IK_HANDLES)
         self._ik_attr = None
 
-    def _set_ik_state(self, value):
+    @property
+    def ik_attr(self):
+        return self.limb.ik_attr
+
+    @property
+    def fk_attr(self):
+        return self.limb.fk_attr
+
+    @property
+    def switch_anim(self):
+        return get_switch_anim_recursive(self.limb)
+
+    def _set_ik_state(self, value: float):
+        """
+        Try to set limb's ik attribute to the given value. If any exception
+        occurs, set the switch_anim's ik attribute instead.
+        Args:
+            value: usually either 0, for fk mode, or 1 for ik mode.
+        """
         try:
             ik_attr = self.limb.ik_attr
-            switch_anim = self.limb.switch_anim
             ik_attr.set(value)
             cmds.addAttr(ik_attr.name(), e=True, dv=value)
         except RuntimeError as e:
             LOGGER.warning(f'{str(e)}. Setting the switch_anim instead.')
-            switch_anim.ik.set(value)
+            switch_anim = self.switch_anim
             LOGGER.info(f'switch_anim: {switch_anim}')
+            switch_anim.ik.set(value)
             cmds.addAttr(switch_anim.ik.name(), e=True, dv=value)
 
     def _get_best_ik_joint_parent(self) -> Transform:
@@ -95,8 +114,8 @@ class IkRigBuilder(_BaseRigBuilder):
         parent = self._get_parent_ik_anim_grp()
 
         self.ik_anim_grp = self._create_group(name='ik_anim', parent=parent)
-        self.system_grp = self._create_group(name='system',
-                                             parent=self.root.system_grp)
+        self.limb.system_grp = self._create_group(name='system',
+                                                  parent=self.root.system_grp)
         pm.connectAttr(self.limb.ik_attr, self.ik_anim_grp.visibility)
 
     def _create_kinematics_joints(self, ik=False):
@@ -179,9 +198,8 @@ class IkRigBuilder(_BaseRigBuilder):
         """
         Connect the ik attribute from switch_anim to MayaLimbModel's.
         """
-        self.connect.connect_attr(ik_anim_attr, LimbAttribute.IK,
-                                                lock_source=False,
-                                                lock_destination=False)
+        self.connect_attr(ik_anim_attr, LimbAttribute.IK, lock_source=False,
+                          lock_destination=False)
 
     @staticmethod
     def _lock_xform_attributes(transform):
@@ -204,7 +222,7 @@ class IkRigBuilder(_BaseRigBuilder):
                            destination=shape.v)
 
     def _get_switch_transform_ref_limb(self):
-        children = self.limb.children
+        children = self.children
         if not children:
             return self
 
@@ -224,7 +242,7 @@ class IkRigBuilder(_BaseRigBuilder):
         Create a controller that allows to switch between ik and fk at the
         base of the limb.
         """
-        switch_anim = self.limb.switch_anim
+        switch_anim = self.switch_anim
         assert not switch_anim, f'Expected no switch_anim, got: {switch_anim}'
 
         skin_joints = self.limb.skin_joints
@@ -249,15 +267,14 @@ class IkRigBuilder(_BaseRigBuilder):
         switch_anim_null = self._create_null('switch',
                                              parent=parent,
                                              matrix=matrix)
-        self._switch_anim = self._create_ik_anim(
+        switch_anim = self._create_ik_anim(
             'switch', shape_preset=ShapePreset.KINEMATICS,
             shape_direction=DEFAULT_WORLD_UP_AXIS,
             parent=switch_anim_null, matrix=matrix, scale=scale)
-        switch_anim = self.limb.switch_anim
-        self._set_anim_color(switch_anim, self.limb.switch_color)
-        self.connect_single(
-                switch_anim, LimbAttribute.SWITCH_ANIM,
-                plug_name=LimbAttribute.LIMB_PART_LABEL)
+        LOGGER.info(f'switch_anim: {switch_anim}')
+        set_anim_color(switch_anim, self.limb.switch_color)
+        self.connect_single(switch_anim, LimbAttribute.SWITCH_ANIM,
+                            plug_name=LimbAttribute.LIMB_PART_LABEL)
 
         self._place_switch_anim_null(switch_anim_null, switch_offset_length)
 
@@ -279,7 +296,7 @@ class IkRigBuilder(_BaseRigBuilder):
         #                           min_value=0, max_value=1)
         remote_ik_attr = add_model_attribute(f'{display_anim}',
                                              LimbAttribute.IK)
-        switch_anim_ik_attr = pm.PyNode(f'{self.limb.switch_anim}.'
+        switch_anim_ik_attr = pm.PyNode(f'{self.switch_anim}.'
                                         f'{LimbAttribute.IK}')
         switch_anim_ik_attr.set(lock=False)
         pm.connectAttr(remote_ik_attr, switch_anim_ik_attr)
@@ -328,7 +345,7 @@ class IkRigBuilder(_BaseRigBuilder):
         """
         reversed_ik_attr = self._get_reversed_attr(self.limb.ik_attr)
         fk_attr = pm.PyNode(f'{self.limb.model}.{LimbAttribute.FK}')
-        self.connect.connect_attr(reversed_ik_attr, fk_attr)
+        self.connect_attr(reversed_ik_attr, fk_attr)
         self.limb.ik_attr.set(0)
 
     def _get_solver_type(self):
@@ -426,19 +443,17 @@ class IkRigBuilder(_BaseRigBuilder):
         """
         for ik_anim in self.limb.ik_anims:
             try:
-                if ik_anim == self.limb.switch_anim:
+                if ik_anim == self.switch_anim:
                     continue
             except MissingLimbModelAttributeError as e:
                 LOGGER.warning(str(e))
             for shape in ik_anim.getShapes():
-                self.connect.connect_attr(LimbAttribute.IK,
-                                                        shape.visibility)
+                self.connect_attr(LimbAttribute.IK, shape.visibility)
 
         for fk_anim in self.limb.fk_anims:
             for shape in fk_anim.getShapes():
-                self.connect.connect_attr(LimbAttribute.FK,
-                                                        shape.visibility,
-                                                        lock_source=True)
+                self.connect_attr(LimbAttribute.FK, shape.visibility,
+                                  lock_source=True)
 
     @unlock_limb_model
     def _connect_follower_ik_attr(self, follower):
@@ -733,7 +748,7 @@ class IkRigBuilder(_BaseRigBuilder):
     def _connect_mass_comp_attribute(self):
         self._initialize_attribute(LimbAttribute.MASS_COMP_AMOUNT)
         mass_comp_anim_attr = add_model_attribute(
-                f'{self.limb.switch_anim}', LimbAttribute.MASS_COMP_AMOUNT)
+                f'{self.switch_anim}', LimbAttribute.MASS_COMP_AMOUNT)
         pm.connectAttr(mass_comp_anim_attr, self.limb.mass_comp_amount_attr)
 
     def _add_stretch_and_squash(self):
@@ -847,7 +862,7 @@ class IkRigBuilder(_BaseRigBuilder):
         """
         ik_base_anim = self.limb.ik_base_anim
         ik_pv_anim = self.limb.ik_pv_anim
-        switch_anim = self.limb.switch_anim
+        switch_anim = self.switch_anim
         ik_anims = [ik_base_anim, ]
         if ik_pv_anim:
             ik_anims.append(ik_pv_anim)

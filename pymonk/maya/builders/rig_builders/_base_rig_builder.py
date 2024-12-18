@@ -11,7 +11,7 @@ from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.tools import add_model_attribute
 from smks_core.maya.nodes.dg.matrix_nodes import (
     add_target_to_blend_matrix_node)
-from smks_core.pymonk.maya.limb_tools import get_children_limbs
+from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 from smks_core.python.maths_constants import AXES_VEC
 from smks_core.maya.rigging.enums import RigModes
 from smks_core.maya.rigging.reset_attributes import (
@@ -21,7 +21,7 @@ from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.python.math_tools import (compare_list_values,
                                          similar_float_lists)
 
-from smks_core.maya.display import get_color_targets, copy_color_settings
+from smks_core.maya.display import copy_color_settings, set_anim_color
 from smks_core.maya.nodes.shapes.enums import MayaShape
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
 
@@ -61,13 +61,13 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         super().__init__(limb)
         self.allowed_elements.update({LimbAttribute.BLEND_SKIN_JOINTS,
                                       LimbAttribute.IK_JOINTS,
+                                      LimbAttribute.FK_ANIM_NULLS,
                                       LimbAttribute.IK_ANIMS,
+                                      LimbAttribute.TIP_JOINT,
                                       LimbAttribute.LIMB_GEOMETRIES})
-        self._setting_attributes = {
-                                    LimbAttribute.IK_ANIMS,
+        self._setting_attributes = {LimbAttribute.IK_ANIMS,
                                     LimbAttribute.MICRO_ANIMS,
-                                    LimbAttribute.LEADER_ANIMS
-        }
+                                    LimbAttribute.LEADER_ANIMS}
         self._guides = None
         self._fk_attr = None
         self._switch_anim = None
@@ -79,21 +79,20 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         return self._guides
 
     @property
+    def tip_joint(self):
+        return self.limb.tip_joint
+
+    @property
     def limb_geometries(self):
         return self.limb.elements.get_multi(LimbAttribute.LIMB_GEOMETRIES)
 
     @property
-    def bend_anim_nulls(self):
-        return self.limb.elements.get_multi(LimbAttribute.BEND_ANIM_NULLS)
-
-    @property
     def bend_extreme_anim_nulls(self):
-        return self.limb.elements.get_multi(
-                LimbAttribute.BEND_EXTREME_ANIM_NULLS)
+        return self.limb.bend_extreme_anim_nulls
 
     @property
     def leader_anim_nulls(self):
-        bend_anim_nulls = self.bend_anim_nulls
+        bend_anim_nulls = self.limb.bend_anim_nulls
         leader_anim_nulls = list(bend_anim_nulls)
         bend_extreme_anim_nulls = self.bend_extreme_anim_nulls
         extreme_amount = len(bend_extreme_anim_nulls)
@@ -202,7 +201,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         return None
 
     def get_child_of_type(self, limb_type):
-        children = self.limb.children
+        children = get_children_limbs(self.limb)
         if not children:
             LOGGER.info('No children, returning None')
             return None
@@ -295,8 +294,9 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         radius = parent.radius.get()
         kwargs = {'name': 'tip', 'parent': parent, 'radius': radius, 'matrix':
                   matrix}
-        self.tip_joint = self._create_base_joint(**kwargs)
-        tip_joint = self.limb.tip_joint
+        self.limb.tip_joint = self._create_base_joint(**kwargs)
+
+        tip_joint = self.tip_joint
         pm.makeIdentity(tip_joint, t=False, r=True, s=True, apply=True)
         tip_joint.jo.set(0, 0, 0)
         tip_joint.r.set(0, 0, 0)
@@ -306,7 +306,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         kwargs['pymonk_type'] = LimbAttribute.IK_ANIMS
         ik_anim = self._create_anim(*args, **kwargs)
         # set_color(ik_anim, self.ik_color)
-        self._set_anim_color(ik_anim, self.limb.ik_color)
+        set_anim_color(ik_anim, self.limb.ik_color)
 
         return ik_anim
 
@@ -376,7 +376,8 @@ class _BaseRigBuilder(_AbstractRigBuilder):
 
         pm.connectAttr(bm.outputMatrix, item_c.offsetParentMatrix)
 
-        blend_leader_attr = add_model_attribute(f'{item_c}', LimbAttribute.ORIENT_BLEND)
+        blend_leader_attr = add_model_attribute(f'{item_c}',
+                                                LimbAttribute.ORIENT_BLEND)
         pm.connectAttr(blend_leader_attr, bm.envelope)
         return blend_leader_attr
 
@@ -385,16 +386,15 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         for each couple of skin_joints and its parent, create a new
         blend_joint placed like the skin_join that holds an attribute to
         switch between the skin_joint's and its parent's orientation.
-        :return:
         """
         skin_joints = self.limb.skin_joints
         parent = self._get_best_skin_joint_parent()
         for i, joint in enumerate(skin_joints):
             blend_radius = joint.radius.get() * .95
-            blend_joint = self._create_joint(f'{str(i + 1)}_blend',
-                                             parent=self.skin_grp,
-                                             radius=blend_radius,
-                                             pymonk_type=LimbAttribute.BLEND_SKIN_JOINTS)
+            blend_joint = self._create_joint(
+                    f'{str(i + 1)}_blend', parent=self.skin_grp,
+                    radius=blend_radius,
+                    pymonk_type=LimbAttribute.BLEND_SKIN_JOINTS)
             blend_attr = self._blend_orients(parent, joint, blend_joint, i)
             parent = joint
 
@@ -417,20 +417,18 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         """
         first_controller_parent = self._get_first_anim_parent()
         parent = None
-        if not self.fk_anim_grp:
+        if not self.limb.fk_anim_grp:
             parent = first_controller_parent
 
         anims = []
-        for i, guide_jnt in enumerate(self.guide_joints):
+        for i, guide_jnt in enumerate(self.limb.guide_joints):
             name = str(i + 1)
             kwargs = {'matrix': pm.xform(guide_jnt, q=True, ws=True,
                                          matrix=True)}
             null = self._create_null(name, parent=parent, **kwargs)
-            self.connect_multi_element(
-                null, LimbAttribute.FK_ANIM_NULLS,
-                plug_name=LimbAttribute.LIMB_PART_LABEL)
-            parent_controller = anims[-1] if i else \
-                first_controller_parent
+            self.connect_multi(null, LimbAttribute.FK_ANIM_NULLS,
+                               plug_name=LimbAttribute.LIMB_PART_LABEL)
+            parent_controller = anims[-1] if i else first_controller_parent
             anim = self._create_anim(name, parent=null,
                                      parent_controller=parent_controller,
                                      **kwargs)
@@ -611,15 +609,16 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         pm.connectAttr(ws_pos_a_attr, delta_pma.input3D[1])
         return delta_pma.output3D
 
-    def _scale_vector(self, delta_vector, core_name, scalar_factor=0.5,
-                      scale_attr=None):
+    def _scale_vector(self, delta_vector: Attribute, core_name: str,
+                      scalar_factor: float=None, scale_attr=None):
         """
         Blend a delta vector with a given core vector using a Multiply/Divide
         node.
 
         Args:
             delta_vector (pm.Attribute): The input vector to be blended.
-            core_name (str): The core vector's name used for naming conventions.
+            core_name (str): The core vector's name used for naming
+            conventions.
             scalar_factor (float, optional): The scalar factor for blending.
                                              Defaults to 0.5.
             scale_attr (pm.Attribute, optional): The vector attribute
@@ -627,9 +626,12 @@ class _BaseRigBuilder(_AbstractRigBuilder):
                                                         Defaults to None.
 
         Returns:
-            str: The name of the output vector attribute from the Multiply/Divide
-            node.
+            str: The name of the output vector attribute from the
+            Multiply/Divide  node.
         """
+        if scalar_factor is None:
+            scalar_factor = 0.5
+
         blend_md = self._create_node(item_type=MayaNodeType.MULTIPLY_DIVIDE,
                                      extra_part=f'{core_name}_blend_vector')
         pm.connectAttr(delta_vector, blend_md.input1)
@@ -664,7 +666,8 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             get_offset_vector('transformA.worldPosition',
                               'transformB.worldPosition', 'offsetAB')
             Returns the name of the output 3D vector attribute representing
-            the offset between the world positions of transformA and transformB.
+            the offset between the world positions of transformA and
+            transformB.
         """
         sum_pma = self._create_node(item_type=MayaNodeType.PLUS_MINUS_AVERAGE,
                                     extra_part=f'{core_name}_origin_offset')
@@ -728,25 +731,6 @@ class _BaseRigBuilder(_AbstractRigBuilder):
                                                        core_name=input1_name)
         pm.connectAttr(output_position_attr, output_xform.t)
         return lerp_attr
-
-    @classmethod
-    def _check_color_format(cls, color):
-        color_type = type(color)
-        assert type(color) in (tuple, list), (f'Expected a color of type '
-                                              f'tuple, list, got: '
-                                              f'{color_type}')
-        assert len(color) == 3, ('Expected an rgb color with 3 components, '
-                                 f'got: {color}.')
-
-    @classmethod
-    def _set_anim_color(cls, item, color):
-        cls._check_color_format(color)
-
-        color_targets = get_color_targets(item)
-        for target in color_targets:
-            target.overrideEnabled.set(1)
-            target.overrideRGBColors.set(True)
-            target.overrideColorRGB.set(color)
 
     def _get_add_double_attr(self, attr_1, attr_2, extra_part=''):
         add = self._create_node(MayaNodeType.ADD_DOUBLE_LINEAR,
@@ -861,18 +845,20 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         the aim_axis.
         """
         settings = []
+        abs_aim_vector = self.limb.abs_aim_vector
         for axis in AXES_VEC:
-            LOGGER.info(f'self.abs_aim_vector: {self.abs_aim_vector}')
+            LOGGER.info(f'abs_aim_vector: {abs_aim_vector}')
             LOGGER.info(f'axis: {axis}')
             LOGGER.info(f'self.abs_aim_vector == axis: '
-                        f'{self.abs_aim_vector == axis}')
-            if tuple(self.abs_aim_vector) == tuple(axis):
+                        f'{abs_aim_vector == axis}')
+            if tuple(abs_aim_vector) == tuple(axis):
                 # do not limit the aim_axis rotation to allow twist
                 value = ()
             else:
                 value = (0, 0)
             settings.append(value)
         LOGGER.info(f'twist limit settings: {settings}')
+
         set_limits(self.parent.bend_extreme_anim_nulls[-1], 'r', settings)
 
     def _constrain_parent_last_bend_extreme_anim_null(self):
@@ -882,7 +868,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         """
         # pm.connectAttr(self.skin_joints[0].ry,
         #                self.parent.bend_extreme_anim_nulls[-1].ry)
-        pm.parentConstraint(self.skin_joints[0],
+        pm.parentConstraint(self.limb.skin_joints[0],
                             self.parent.bend_extreme_anim_nulls[-1], mo=True)
 
     def _create_children_anims_anchor(self):
@@ -891,7 +877,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         can parent to it and follow the limbs, whether it's in Ik or Fk mode.
         Better to use on limbs without ik-fk switch, but with ik-fk parent.
         """
-        tip_joint = self.skin_joints[-1]
+        tip_joint = self.limb.skin_joints[-1]
         try:
             if self.tip_joint:
                 tip_joint = self.tip_joint
@@ -900,8 +886,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         matrix = pm.xform(tip_joint, q=True, ws=True, matrix=True)
         self.children_anims_anchor = self._create_null(
             LimbAttribute.CHILDREN_ANIMS_ANCHOR,
-            parent=self.limb.root.last_root_controller,
-            matrix=matrix)
+            parent=self.root.last_root_controller, matrix=matrix)
         pm.parentConstraint(tip_joint, self.children_anims_anchor)
         pm.connectAttr(tip_joint.s, self.children_anims_anchor.s)
 
@@ -975,8 +960,8 @@ class _BaseRigBuilder(_AbstractRigBuilder):
 
     def _get_mass_conservation_attr(self, stretch_ratio_attr):
         """
-        Return an attribute that allows mass conservation when used in combination
-        with input stretch_ratio_attr
+        Return an attribute that allows mass conservation when used in
+        combination with input stretch_ratio_attr.
         output = 1/input^0.5
         Args:
             stretch_ratio_attr:
@@ -1022,9 +1007,9 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         pm.connectAttr(mass_comp_system_attr, blend_colors.color1R)
         # pm.connectAttr(, bend_colors.color2R)
         blend_colors.color2R.set(default_value)
-        pm.connectAttr(self.mass_comp_amount_attr, blend_colors.blender)
-        self.optional_mass_comp_node = blend_colors
-        element = self.get_element(LimbAttribute.OPTIONAL_MASS_COMP_NODE)
+        pm.connectAttr(self.limb.mass_comp_amount_attr, blend_colors.blender)
+        self.connect_single(blend_colors, LimbAttribute.OPTIONAL_MASS_COMP_NODE)
+        element = self.limb.optional_mass_comp_node
         return blend_colors.outputR
 
     def _get_optional_stretch_ratio_attr(self, stretch_ratio_system_attr,

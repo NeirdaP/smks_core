@@ -33,6 +33,5 @@ class EyeCoreLimbInit(LimbInitializer):
         eye_radius_model_attribute.dv = self.limb.radius
         eye_radius_attr = self.limb.attribute.add(eye_radius_model_attribute)
         self._check_eye_radius_attr(eye_radius_attr)
-        self.limb.elements.connect.connect_attr(LimbAttribute.RADIUS,
-                                                LimbAttribute.EYE_RADIUS)
+        self.connect_attr(LimbAttribute.RADIUS, LimbAttribute.EYE_RADIUS)
         self.limb.attribute.add(LimbAttribute.LOC_SIZE)

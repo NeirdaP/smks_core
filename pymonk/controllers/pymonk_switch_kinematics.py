@@ -6,7 +6,7 @@ from smks_core.logging import LOGGER
 
 from smks_core.maya.rigging.switch_kinematics import snap_item, snap_ik_tip
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.maya.limb_tools import get_children_limbs
+from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 
 
 class NoSwitchError(Exception):

@@ -13,13 +13,17 @@ from smks_core.pymonk.limbs.limb import Limb
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.pymonk.exceptions import LimbTypeError
+from smks_core.pymonk.maya.limb_build_tools import (build_limb_recursively,
+                                                    unbuild_limb_recursively)
 from smks_core.pymonk.maya.maya_limb_managers.maya_limb_progress_tools import (
     add_limb_handler)
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_model)
-from smks_core.pymonk.maya.limb_tools import (get_children_limbs, delete_limb,
+from smks_core.pymonk.maya.limb_tools import (delete_limb,
                                               get_mirror_limb,
                                               add_recursive_children_limbs)
+from smks_core.pymonk.maya.limb_hierarchy_tools import (get_children_limbs,
+                                                        get_hierarchy_sum)
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 
 from smks_core.python.time import measure_elapsed_time
@@ -52,21 +56,8 @@ class Asset(AssetManagers):
         Returns:
             Sum of all limbs in the asset structure (for progress bar mostly).
         """
-        return self.recursive_get_sum()
+        return get_hierarchy_sum(self.root)
 
-    def recursive_get_sum(self) -> int:
-        """
-        Recursive function that loops onto itself to ask every limb and all
-        of their children to return the sum of all nested children.
-        """
-        children = get_children_limbs(self.root)
-        sum_children = 0
-        if children:
-            # Change the recursive calls to get the sum of all children
-            sum_children = sum(len(child.get_models_children())
-                               for child in children)
-            assert isinstance(sum_children, int)
-        return sum_children + 1
 
     def mirror_children_limb(self, limb: Limb, mirror_vector: tuple=None,
                              recursive: bool=None) -> Limb:
@@ -109,9 +100,9 @@ class Asset(AssetManagers):
 
     def build_all_guides(self):
         """Build all asset guides."""
-        self.root.progress.add_handlers(self.root.progress.handlers)
-        self.build_limb(self.root, PartBuilder.GUIDE, recursive=True)
-
+        root = self.root
+        root.progress.add_handlers(root.progress.handlers)
+        build_limb_recursively(root, PartBuilder.GUIDE)
 
     def mirror_all_guides(self, from_side=PymonkEnum.LEFT,
                           mirror_vector=(-1, 1, 1), custom_shapes=False):
@@ -134,18 +125,20 @@ class Asset(AssetManagers):
         """Delete all asset guides."""
         self.root.progress.add_handlers(self.root.progress.handlers)
         # self.root.delete_guides(recursive=True)
-        self.root.guide.delete(recursive=True)
+        # self.root.guide.delete(recursive=True)
+        unbuild_limb_recursively(self.root, PartBuilder.GUIDE)
 
     def build_all_mod(self):
         self.root.progress.add_handlers(self.root.progress.handlers)
         # self.root.build_mod(recursive=True)
         # self.root.mod.build(recursive=True)
-        self.build_limb(self.root, PartBuilder.MOD, recursive=True)
+        build_limb_recursively(self.root, PartBuilder.MOD)
 
     def delete_all_mod(self):
         self.root.progress.add_handlers(self.root.progress.handlers)
         # self.root.delete_mod(recursive=True)
-        self.root.mod.delete(recursive=True)
+        # self.root.mod.delete(recursive=True)
+        unbuild_limb_recursively(self.root, PartBuilder.MOD)
 
     def set_limbs_mode(self):
         """Set limb mode"""
@@ -165,32 +158,31 @@ class Asset(AssetManagers):
         self.root.progress.add_handlers(self.root.progress.handlers)
         # self.root.rig.build(recursive=True)
         # self.root.post_rig.build(recursive=True)
-        self.build_limb(self.root, PartBuilder.RIG, recursive=True)
+        build_limb_recursively(self.root, PartBuilder.RIG)
         if actorize_msh_grp:
             self._actorize_msh_grp()
-        self.build_limb(self.root, PartBuilder.POST_RIG, recursive=True)
+        build_limb_recursively(self.root, PartBuilder.POST_RIG)
 
     @measure_elapsed_time
     def delete_all_rig(self):
         self.root.progress.add_handlers(self.root.progress.handlers)
         # self.root.rig.delete(recursive=True)
-        self.unbuild_limb(self.root, PartBuilder.RIG, recursive=True)
+        unbuild_limb_recursively(self.root, PartBuilder.RIG)
 
     def delete_all_limbs(self, memory_locs=True, protected_groups=False):
-        self.root.progress.add_handlers(self.root.progress.handlers)
+        root = self.root
 
-        self.unbuild_limb(self.root, PartBuilder.RIG, recursive=True)
-
-        self.unbuild_limb(self.root, PartBuilder.MOD, recursive=True)
-        self.unbuild_limb(self.root, PartBuilder.GUIDE, recursive=True)
+        root.progress.add_handlers(root.progress.handlers)
+        unbuild_limb_recursively(root, PartBuilder.RIG)
+        unbuild_limb_recursively(root, PartBuilder.MOD)
+        unbuild_limb_recursively(root, PartBuilder.GUIDE)
 
         # self.root.rig.delete(recursive=True)
         # self.root.mod.delete(recursive=True)
         # self.root.guide.delete(memory_locs=memory_locs, recursive=True)
 
         # self.root.delete(protected_groups=protected_groups, recursive=True)
-        delete_limb(self.root, recursive=True,
-                    protected_groups=protected_groups)
+        delete_limb(self.root, recursive=True)
 
         if protected_groups:
             self._delete_protected_groups()

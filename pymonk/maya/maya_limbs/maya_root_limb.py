@@ -100,22 +100,18 @@ class MayaRootLimb(MayaLimb):
     # Elements
     @property
     def rig_root_grp(self) -> Transform:
-        return self.elements.get_single(LimbAttribute.RIG_ROOT_GRP)
+        return self.get_single(LimbAttribute.RIG_ROOT_GRP)
 
     @property
     def limbs_grp(self) -> Transform:
-        return self.elements.get_single(LimbAttribute.LIMBS_GRP)
+        return self.get_single(LimbAttribute.LIMBS_GRP)
     @property
     def msh_grp(self) -> Transform:
-        return self.elements.get_single(LimbAttribute.MSH_GRP)
+        return self.get_single(LimbAttribute.MSH_GRP)
 
     @property
     def global_mod_grps(self) -> List[Transform]:
         return self.elements.get_multi(LimbAttribute.GLOBAL_MOD_GRPS)
-
-    @property
-    def system_grp(self) -> Transform:
-        return self.elements.get_single(LimbAttribute.SYSTEM_GRP)
 
     @property
     def protected_groups(self) -> List[Transform]:
@@ -123,27 +119,27 @@ class MayaRootLimb(MayaLimb):
 
     @property
     def guides_grp(self) -> Transform:
-        return self.elements.get_single(LimbAttribute.GUIDES_GRP)
+        return self.get_single(LimbAttribute.GUIDES_GRP)
 
     @property
     def guide_joints_grp(self) -> Transform:
-        return self.elements.get_single(LimbAttribute.GUIDE_JOINTS_GRP)
+        return self.get_single(LimbAttribute.GUIDE_JOINTS_GRP)
 
     @property
     def guide_locks_grp(self) -> Transform:
-        return self.elements.get_single(LimbAttribute.GUIDE_LOCKS_GRP)
+        return self.get_single(LimbAttribute.GUIDE_LOCKS_GRP)
 
     @property
     def guide_helpers_grp(self) -> Transform:
-        return self.elements.get_single(LimbAttribute.GUIDE_HELPERS_GRP)
+        return self.get_single(LimbAttribute.GUIDE_HELPERS_GRP)
 
     @property
     def skin_grp(self) -> Transform:
-        return self.elements.get_single(LimbAttribute.SKIN_GRP)
+        return self.get_single(LimbAttribute.SKIN_GRP)
 
     @property
     def anim_grp(self) -> Transform:
-        return self.elements.get_single(LimbAttribute.ANIM_GRP)
+        return self.get_single(LimbAttribute.ANIM_GRP)
 
     @property
     def fly_controller(self) -> Transform:
@@ -159,11 +155,15 @@ class MayaRootLimb(MayaLimb):
 
     @property
     def global_scale_null(self) -> Transform:
-        return self.elements.get_single(LimbAttribute.GLOBAL_SCALE_NULL)
+        return self.get_single(LimbAttribute.GLOBAL_SCALE_NULL)
 
     @property
     def all_anim_set(self) -> ObjectSet:
-        return self.elements.get_single(LimbAttribute.ALL_ANIM_SET)
+        return self.get_single(LimbAttribute.ALL_ANIM_SET)
+
+    @all_anim_set.setter
+    def all_anim_set(self, all_anim_set):
+        self.connect_single(all_anim_set, LimbAttribute.ALL_ANIM_SET)
 
     @property
     def global_scale_attr(self) -> Attribute:
@@ -171,7 +171,7 @@ class MayaRootLimb(MayaLimb):
 
     def set_limbs_mode(self):
         hide_items(self.guides_grp, self.system_grp, self.anim_grp)
-        show_items(self.limbs_grp)
+        show_items(self.limbs_grp, self.model)
 
     def set_guides_mode(self):
         """Show Guides and Hide limbs, system and anim groups."""

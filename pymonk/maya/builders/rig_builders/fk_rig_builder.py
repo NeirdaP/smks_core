@@ -10,6 +10,7 @@ class FkRigBuilder(_BaseRigBuilder):
     """
     def __init__(self, limb):
         super().__init__(limb)
+        self.allowed_elements.update({LimbAttribute.FK, })
 
     def _init_attributes(self):
         self.limb.attribute.add(LimbAttribute.FK)

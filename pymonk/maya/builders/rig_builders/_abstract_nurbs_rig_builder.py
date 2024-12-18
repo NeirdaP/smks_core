@@ -6,6 +6,7 @@ from pymel.core import Attribute
 from pymel.core.nodetypes import Transform, BlendShape
 
 from smks_core.logging import LOGGER, SPACE
+from smks_core.maya.display import set_anim_color
 from smks_core.maya.nodes.dag.nurbs import create_width_curves
 from smks_core.maya.nodes.deformers.skin_clusters.get.pymel import (
     get_skin_cluster)
@@ -72,8 +73,8 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                 if cls._is_extreme(i, ref_items_length)
                 else LimbAttribute.BEND_ANIM_NULLS)
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, limb):
+        super().__init__(limb)
         # self._DELETE_ATTRIBUTES.update()
         self.allowed_elements.update({
             LimbAttribute.BEND_SYSTEM_GROUPS,
@@ -117,8 +118,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         self.limb_labels = ('start', 'mid', 'end')
         self.segment_labels = self.limb_labels
 
-        self._skin_proxy_builder = SkinProxyBuilder(*args, **kwargs)
-        self.optional_mass_comp_node = None
+        self._skin_proxy_builder = SkinProxyBuilder(limb)
 
     # Properties for items to be created
     # anim_grp = item_limb_property(AttributeRegistry.ANIM_GRP, None)
@@ -354,7 +354,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         micro_anim = self._create_anim(*args, line_width=self.line_width,
                                           pymonk_type=pymonk_type, **kwargs)
         # set_color(micro_anim, self.bend_color)
-        self._set_anim_color(micro_anim, self.micro_color)
+        set_anim_color(micro_anim, self.micro_color)
         pm.connectAttr(self.micro_anims_display_attr, micro_anim.lodVisibility)
         return micro_anim
 
@@ -366,7 +366,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                                       shape_preset=shape_preset,
                                       pymonk_type=pymonk_type, **kwargs)
         # set_color(bend_anim, self.bend_color)
-        self._set_anim_color(bend_anim, self.bend_color)
+        set_anim_color(bend_anim, self.bend_color)
         pm.connectAttr(self.micro_anims_display_attr, bend_anim.lodVisibility)
         return bend_anim
 

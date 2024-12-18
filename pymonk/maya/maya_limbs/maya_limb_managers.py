@@ -11,9 +11,6 @@ from smks_core.pymonk.maya.maya_limb_managers.\
 from smks_core.pymonk.maya.maya_limb_managers.maya_limb_hierarchy_manager\
     import MayaLimbHierarchyManager
 
-from smks_core.pymonk.maya.maya_limb_managers.maya_limb_naming_manager import (
-    MayaLimbNamingManager)
-
 
 class MayaLimbManagers(Limb):
     @property
@@ -40,9 +37,3 @@ class MayaLimbManagers(Limb):
             self._graph_representation = MayaLimbGraphRepresentationManager(
                     self)
         return self._graph_representation
-
-    @property
-    def naming(self) -> MayaLimbNamingManager:
-        if self._naming is None:
-            self._naming = MayaLimbNamingManager(self)
-        return self._naming

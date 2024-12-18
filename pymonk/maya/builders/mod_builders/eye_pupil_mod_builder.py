@@ -2,17 +2,18 @@ import pymel.core as pm
 
 from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.convert_geometries import convert_nurbs_to_poly
+from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.shapes.enums import MayaShape
 from smks_core.pymonk.maya.builders.mod_builders._abstract_eye_mod_builder import (
     _AbstractEyeModBuilder)
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.python.math_enums import Operation
 
 
 class EyePupilModBuilder(_AbstractEyeModBuilder):
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, limb):
+        super().__init__(limb)
 
     @property
     def eye_part(self):
@@ -20,7 +21,7 @@ class EyePupilModBuilder(_AbstractEyeModBuilder):
 
     def _create_build_curves(self):
         circle_nodes = pm.circle(sw=90, normal=self.up_vector,
-                                 n=self.limb.naming.get_name(MayaShape.NURBS_CURVE))
+                                 n=self.get_name(MayaShape.NURBS_CURVE))
         self.pupil_revolve_crv = circle_nodes[0]
         self.pupil_revolve_crv_node = circle_nodes[1]
         self.pupil_revolve_crv.rotate.set(0, 0, 180)
@@ -31,7 +32,7 @@ class EyePupilModBuilder(_AbstractEyeModBuilder):
         revolve_nodes = pm.revolve(self.pupil_revolve_crv,
                                    axis=self.aim_vector,
                                    sections=self.default_eyeball_sections,
-                                   n=self.limb.naming.get_name(MayaShape.NURBS_SURFACE))
+                                   n=self.get_name(MayaShape.NURBS_SURFACE))
         self.pupil_revolve_surf = revolve_nodes[0]
         pupil_revolve_surf_node = revolve_nodes[1]
 
@@ -46,13 +47,13 @@ class EyePupilModBuilder(_AbstractEyeModBuilder):
 
     def _create_system_attributes(self):
         real_pupil_radius_system_grp_attr = add_attr(self.system_grp,
-                                                     'double',
-                                                     'real_pupil_radius')
+                                                     MayaAttributeType.DOUBLE,
+                                                     LimbAttribute.REAL_PUPIL_RADIUS)
 
     def _connect_pupil_attributes(self):
         """Connect pupil control attributes."""
         iris_inner_depth_system_grp_attr = self._add_clone_attrs(
-            self.model.iris_inner_depth)
+            self.iris_inner_depth_attr)
         pupil_radius_system_grp_attr = self._add_clone_attrs(
             self.model.pupil_radius)
         pupil_depth_system_grp_attr = self._add_clone_attrs(

@@ -1,7 +1,6 @@
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.maya.maya_limbs.maya_limb_hierarchy_tools import (
-    get_parent_limb)
+from smks_core.pymonk.maya.limb_hierarchy_tools import get_parent_limb
 
 
 def limb_is_followed(limb) -> bool:

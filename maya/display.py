@@ -201,12 +201,31 @@ def get_color(item):
                 return shape.overrideColor.get()
 
 
+def check_color_format(color):
+    color_type = type(color)
+    assert type(color) in (tuple, list), (f'Expected a color of type '
+                                          f'tuple, list, got: '
+                                          f'{color_type}')
+    assert len(color) == 3, ('Expected an rgb color with 3 components, '
+                             f'got: {color}.')
+
+
 def get_color_targets(item):
     assert pm.objExists(item), f'Expected an existing item, got: {item}'
     if isinstance(item, (pm.nt.Transform, pm.nt.Joint)):
         return list(item.getShapes())
     else:
         return [item]
+
+
+def set_anim_color(item, color):
+    check_color_format(color)
+
+    color_targets = get_color_targets(item)
+    for target in color_targets:
+        target.overrideEnabled.set(1)
+        target.overrideRGBColors.set(True)
+        target.overrideColorRGB.set(color)
 
 
 def set_color_index(item, color_index):

@@ -341,7 +341,9 @@ class LimbAttribute:
     EYEBALL_REVOLVE_CRV = BoolAttr('eyeball_revolve_crv')
     EYEBALL_REVOLVE_CRV_NODE = BoolAttr('eyeball_revolve_crv_node')
     EYEBALL_REVOLVE_SURF = BoolAttr('eyeball_revolve_surf')
+    EYEBALL_LOFT_BUILD_CRVS = BoolAttr('eyeball_loft_build_crvs')
 
+    REAL_PUPIL_RADIUS = DoubleAttr('real_pupil_radius')
     PUPIL_REVOLVE_SURF = BoolAttr('pupil_revolve_surf')
 
     IRIS_INNER_LOFT_BUILD_CRV = BoolAttr('iris_inner_loft_build_crv')

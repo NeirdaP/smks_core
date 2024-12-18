@@ -5,7 +5,7 @@ from smks_core.pymonk.maya.maya_limbs.maya_limb_attribute_values import (
     MayaLimbAttributeValues)
 
 
-class MayaLimbBooleanStates(MayaLimbAttributeValues):
+class  MayaLimbBooleanStates(MayaLimbAttributeValues):
 
     @property
     def is_root(self) -> bool:

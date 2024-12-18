@@ -13,19 +13,20 @@ from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
                                          NoLimbAnimSetError)
 from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 
 
 class _AbstractRigBuilder(AbstractBuilder):
     def __init__(self, limb):
         super().__init__(limb)
-        self.limb.deletable_attributes = {LimbAttribute.SKIN_JOINTS,
-                                          LimbAttribute.FK_JOINTS,
-                                          LimbAttribute.FK_ANIMS,
-                                          LimbAttribute.FK_ANIM_NULLS,
-                                          LimbAttribute.SYSTEM_NODES,
-                                          LimbAttribute.ANIM_SETS,
-                                          LimbAttribute.FK,
-                                          LimbAttribute.IK}
+        self.allowed_elements = {LimbAttribute.SKIN_JOINTS,
+                                 LimbAttribute.FK_JOINTS,
+                                 LimbAttribute.FK_ANIMS,
+                                 LimbAttribute.FK_ANIM_NULLS,
+                                 LimbAttribute.SYSTEM_NODES,
+                                 LimbAttribute.ANIM_SETS,
+                                 LimbAttribute.FK,
+                                 LimbAttribute.IK}
         self._skin_grp = None
         self._global_system_grp = None
         self._anim_grp = None
@@ -49,8 +50,16 @@ class _AbstractRigBuilder(AbstractBuilder):
         return self._anim_grp
 
     @property
+    def children(self):
+        return get_children_limbs(self.limb)
+
+    @property
     def controller_sets(self):
         return self.limb.elements.get_multi(LimbAttribute.ANIM_SETS)
+
+    @property
+    def limb_anim_set(self):
+        return self.limb.limb_anim_set
 
     def _initialize_attribute(self, attribute_model: CustomAttribute):
         """
@@ -132,7 +141,7 @@ class _AbstractRigBuilder(AbstractBuilder):
                                 f'{type(anim_type_set)}')
         name = self.limb.naming.get_name(MayaNodeType.SET, 'anim')
         anim_set = pm.sets(anim_type_sets, n=name)
-        self.limb_anim_set = anim_set
+        self.connect_single(anim_set, LimbAttribute.LIMB_ANIM_SET)
         return anim_set
 
     def _update_limb_anim_set(self, anim_type_sets):
@@ -181,6 +190,7 @@ class _AbstractRigBuilder(AbstractBuilder):
             LOGGER.info(str(e))
             self._create_limb_anim_set(anim_type_sets)
         finally:
+            LOGGER.info(f'self.root.all_anim_set: {self.root.all_anim_set}')
             pm.sets(self.root.all_anim_set, addElement=self.limb_anim_set)
 
     def _get_reversed_attr(self, attr_to_reverse: Attribute) -> Attribute:
@@ -225,12 +235,13 @@ class _AbstractRigBuilder(AbstractBuilder):
         try:
             LOGGER.info(f'self.system_grp: {self.root.system_grp}')
             if not self.root.system_grp:
-                self.system_grp = self._create_group(
+                system_grp = self._create_group(
                     limb_system_grp_name, parent=self.root.system_grp,
                     name_override=limb_system_grp_name)
+                self.connect_single(system_grp, LimbAttribute.SYSTEM_GRP)
         except MissingLimbModelAttributeError as e:
             LOGGER.warning(str(e))
-            self.system_grp = self._create_group(limb_system_grp_name,
+            self.limb.system_grp = self._create_group(limb_system_grp_name,
                                                  parent=self.root.system_grp)
 
     @abstractmethod

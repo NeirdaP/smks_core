@@ -11,8 +11,7 @@ from smks_core.maya.constraints.get.pymel import get_weight_alias_list
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import \
     filter_limb_models
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.maya.limb_tools import \
-    get_maya_limb_from_model
+from smks_core.pymonk.maya.limb_type_tools import get_maya_limb_from_model
 
 
 class AutoAimIkChainPostRigBuilder(IkRigBuilder):

@@ -4,7 +4,7 @@ from smks_core.maya.nodes.tools import add_model_attribute
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.maya.builders.enums import PartBuilder
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.maya.limb_tools import get_children_limbs
+from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 
 
 def get_auto_orient_weight_attr(attr_holder, ln, dv=0.3):

@@ -150,8 +150,8 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
                     pm.connectAttr(self.limb.aim_vector_attr,
                                    make_circle_node.normal)
                     if not i:
-                        self.limb.elements.connect.connect_attr(
-                                make_circle_node.radius, self.limb.radius_attr)
+                        self.connect_attr(make_circle_node.radius,
+                                          self.limb.radius_attr)
                 else:
                     scale_factor_attribute = add_shape_scale_factor_attribute(
                         shape)

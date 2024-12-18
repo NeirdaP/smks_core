@@ -5,6 +5,7 @@ from pymel.core import Attribute
 from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.logging import LOGGER
+from smks_core.maya.display import set_anim_color
 from smks_core.maya.nodes.attributes.attribute_types import DoubleAttr
 from smks_core.maya.nodes.tools import add_model_attribute
 
@@ -25,6 +26,7 @@ from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.pymonk.exceptions import ExistingTipJointError
 from smks_core.python.math_tools import float_range
+from smks_core.python.object_types import check_type
 
 SYSTEM_NODES = LimbAttribute.SYSTEM_NODES
 
@@ -37,11 +39,12 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
     @staticmethod
     def _check_joints_amount(extended_skin_joints):
         amount = len(extended_skin_joints)
-        assert amount == 3, (f'Expected 3 extended_skin_joints, got: {amount} '
+        if not amount == 3:
+            raise ValueError(f'Expected 3 extended_skin_joints, got: {amount} '
                              f'({extended_skin_joints})')
 
     @staticmethod
-    def _get_controls_from_degree(degree):
+    def _get_controls_from_degree(degree) -> int:
         """
         Return the amount of Control Vertices for each segment of the limb
         a segment if for instance: shoulder to elbow, elbow to wrist, hip to
@@ -58,10 +61,9 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             return 4
         else:
             raise RuntimeError(f'Expected degree in (2, 3), got: {degree}')
-        return len(joints) * 2 - 1  # start, mid, end
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, limb):
+        super().__init__(limb)
         self.allowed_elements.update({LimbAttribute.IK_SPLINE_JOINTS,
                                       LimbAttribute.BEND_ANIMS,
                                       LimbAttribute.STRETCH_AMOUNT,
@@ -90,7 +92,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         core_name = f'{self.limb.unique_label}_ik_spline'
         self.limb.naming.name_args['core_name'] = core_name
 
-        self._skin_proxy_builder = SkinProxyBuilder(*args, **kwargs)
+        self._skin_proxy_builder = SkinProxyBuilder(limb)
 
         self.start_null = None
         self.start_tangent_null = None
@@ -115,27 +117,27 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         return self._controls
 
     @controls.setter
-    def controls(self, controls):
+    def controls(self, controls: int):
+        check_type(controls, int)
         if controls < 2:
             raise ValueError('controls should be at minimum 2.')
         self._controls = controls
 
     @property
-    def roundness_attr(self):
+    def roundness_attr(self) -> Attribute:
         return pm.PyNode(f'{self.blend_anim}.{LimbAttribute.ROUNDNESS}')
 
     @property
-    def tension_attr(self):
+    def tension_attr(self) -> Attribute:
         return pm.PyNode(f'{self.system_grp}.{LimbAttribute.TENSION}')
 
     @property
-    def reversed_tension_attr(self):
-        return pm.PyNode(
-                f'{self.system_grp}.{LimbAttribute.REVERSED_TENSION}')
+    def reversed_tension_attr(self) -> Attribute:
+        return pm.PyNode(f'{self.system_grp}.{LimbAttribute.REVERSED_TENSION}')
 
     @property
     def optional_mass_comp_attr(self):
-        return self.optional_mass_comp_node.outputR
+        return self.limb.optional_mass_comp_node.outputR
 
     def _get_radii_from_joints(self, skin_joints):
         radii = []
@@ -899,9 +901,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             pymonk_type=LimbAttribute.BEND_ANIMS,
             line_width=PymonkEnum.LEADER_CONTROLLER_WIDTH,
             **kwargs)
-        # set_color(blend_anim, self.bend_color)
-        self._set_anim_color(blend_anim, self.blend_color)
-        # pm.connectAttr(self.bend_anims_display_attr, blend_anim.lodVisibility)
+        set_anim_color(blend_anim, self.blend_color)
 
         pm.parentConstraint(blend_joint, null)
         return blend_anim
@@ -958,6 +958,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             self._create_tip_joint()
         except ExistingTipJointError as e:
             LOGGER.warning(str(e))
+
         extended_skin_joints = self.limb.extended_skin_joints
         self._check_joints_amount(extended_skin_joints)
 

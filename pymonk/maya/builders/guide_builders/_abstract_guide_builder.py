@@ -33,8 +33,8 @@ from smks_core.pymonk.exceptions import (
     SegmentsError, LimbModelMultiAttributeError)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.limb_tools import (get_limb_leader,
-                                              get_limb_followers,
-                                              get_children_limbs)
+                                              get_limb_followers)
+from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 
 from smks_core.python.math_tools import is_close, get_end_position
 

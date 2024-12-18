@@ -8,7 +8,8 @@ from smks_core.maya.nodes.attributes.tools import delete_attr
 from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
 
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import unlock_model
+from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
+    unlock_model)
 
 
 class _MayaLimbAttributeManager(BaseLimbExtension):
@@ -31,8 +32,6 @@ class _MayaLimbAttributeManager(BaseLimbExtension):
     def __init__(self, limb):
         super().__init__(limb)
         self._limb_settings = None
-
-
 
     def set_radius(self, radius: float):
         self.limb.set_attribute('radius', radius)

@@ -3,6 +3,7 @@ from abc import abstractmethod
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.maya.nodes.enums import MayaNodeType
 
 from smks_core.pymonk.maya.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
@@ -27,14 +28,6 @@ class _BaseEyePartRigBuilder(_BaseRigBuilder):
     def limb(self) -> MayaEyeLimb:
         return self._limb
 
-    @property
-    def system_msh(self):
-        return self._system_msh
-
-    @system_msh.setter
-    def system_msh(self, system_msh):
-        self._system_msh = system_msh
-
     def _bind_skin(self):
         pm.skinCluster(self.limb.eye_skin, self.system_msh,
                        maximumInfluences=1, obeyMaxInfluences=True)
@@ -47,7 +40,7 @@ class _BaseEyePartRigBuilder(_BaseRigBuilder):
     def _create_part_anim(self):
         self.anim, self.anim_node = pm.circle(
             normal=self.limb.aim_vector,
-            n=self.limb.naming.get_name('controller', self.name))
+            n=self.get_name(MayaNodeType.CONTROLLER, self.name))
         pm.parent(self.anim, self.limb.aim_anim, relative=True)
         pm.connectAttr(self.eyeball_aperture_system_grp_attr,
                        self.anim_node.radius)

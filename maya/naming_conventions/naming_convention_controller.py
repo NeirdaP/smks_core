@@ -1,5 +1,5 @@
-from smks_core.maya.naming_conventions.constants import \
-    DEFAULT_NAMING_CONVENTION_NAME
+from smks_core.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION_NAME)
 from smks_core.maya.naming_conventions.tools import (get_convention,
                                                      get_convention_index)
 

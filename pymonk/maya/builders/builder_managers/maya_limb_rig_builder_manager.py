@@ -11,7 +11,7 @@ from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_limb_model)
 
 from smks_core.pymonk.exceptions import NotDeletedError
-from smks_core.pymonk.maya.limb_tools import get_children_limbs
+from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 
 
 class MayaLimbRigBuilderManager(BaseLimbBuilderManager):

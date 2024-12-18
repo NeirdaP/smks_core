@@ -11,7 +11,7 @@ from smks_core.pymonk.maya.builders.rig_builders.rig_builder import RigBuilder
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError)
 from smks_core.maya.nodes.tools import add_model_attribute
-from smks_core.pymonk.maya.limb_tools import get_children_limbs
+from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 
 
@@ -19,9 +19,9 @@ class RootRigBuilder(RigBuilder):
 
     def __init__(self, limb: MayaRootLimb):
         super().__init__(limb)
-        self.allowed_elements.add(LimbAttribute.GLOBAL_GROUPS)
-        self.limb.naming.name_args['core_name'] = ''
-        self.limb.naming.naming_args['core_name'] = ''
+        self.allowed_elements.update({LimbAttribute.GLOBAL_GROUPS,
+                                      LimbAttribute.ANIM_SETS})
+        self.naming.core_name = ''
 
     def _create_anims(self):
         """
@@ -75,12 +75,9 @@ class RootRigBuilder(RigBuilder):
             except MissingLimbModelAttributeError as e:
                 LOGGER.debug(str(e))
 
-        all_anim_set = pm.sets(controller_sets,
-                               n=LimbAttribute.ALL_ANIM_SET)
-        # self.connect_multi_element(all_anim_set, AttributeRegistry.SYSTEM_NODES)
-        self.connect_multi(all_anim_set,
-                                         LimbAttribute.SYSTEM_NODES)
-        self.all_anim_set = all_anim_set
+        all_anim_set = pm.sets(controller_sets, n=LimbAttribute.ALL_ANIM_SET)
+        self.connect_multi(all_anim_set, LimbAttribute.SYSTEM_NODES)
+        self.limb.all_anim_set = all_anim_set
 
     def _add_last_root_anim_to_gpu_controller_set(self):
         selection = pm.ls(sl=True)

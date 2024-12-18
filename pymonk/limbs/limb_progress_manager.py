@@ -1,3 +1,4 @@
+from smks_core.logging import LOGGER
 from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
 
 
@@ -59,4 +60,5 @@ class LimbProgressManager(BaseLimbExtension):
         This is used to notify progress of a given task.
         """
         for handler in self.handlers:
+            LOGGER.info(f'Running hanlder: {handler}')
             handler()

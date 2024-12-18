@@ -9,7 +9,7 @@ from pymel.core.nodetypes import Transform
 from smks_core.logging import LOGGER, get_
 from smks_core.maya.naming_conventions.sides import get_mirror_side_name
 from smks_core.maya.nodes.dag.hierarchy import get_hierarchy_depth
-from smks_core.maya.nodes.xforms.pymel import get_mirror_position
+from smks_core.maya.nodes.xforms.pymel import (get_mirror_position)
 
 # Pymonk ------------------
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
@@ -27,23 +27,19 @@ from smks_core.pymonk.limbs.settings.tools import (get_default_limb_settings,
                                                    get_mirror_limb_settings,
                                                    get_limb_settings)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
+from smks_core.pymonk.maya.limb_hierarchy_tools import (get_children_limbs,
+                                                        get_parent_limb)
 from smks_core.pymonk.maya.limb_mirror_tools import check_mirror_parent
+from smks_core.pymonk.maya.limb_type_tools import get_maya_limb_from_model
 
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
-    MayaLimbModel)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
     get_limb_model_from_limb_settings, filter_limb_models,
     get_mirror_limb_model)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_hierarchy import (
     parent_limb_models, get_children_limb_models, get_next_global_index)
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_attributes import (
-    get_build_type_from_limb_model)
 from smks_core.pymonk.maya.maya_limb_models.get import get_limb_models
 
-from smks_core.pymonk.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.maya.maya_limbs.maya_limb_hierarchy_tools import (
-    get_parent_limb)
 from smks_core.pymonk.maya.maya_limbs.maya_limb_type_registry import (
     get_limb_type_from_build_type)
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
@@ -97,17 +93,6 @@ def create_maya_limb(build_type: BuildType=None,
         ('naming_convention_name', naming_convention_name))}
     raise LimbCreationError('Unable to create any MayaLimb from settings: '
                             f'{settings}')
-
-
-def get_maya_limb_from_model(
-        limb_model: MayaLimbModel) -> Union[MayaRootLimb, MayaEyeLimb, MayaLimb]:
-    build_type = get_build_type_from_limb_model(limb_model)
-    limb_type = get_limb_type_from_build_type(build_type)
-    if limb_type is None:
-        limb_type = MayaLimb
-
-    limb = limb_type(limb_model)
-    return limb
 
 
 def get_all_limbs(ignore_referenced: bool=None) -> List[MayaLimb]:
@@ -465,11 +450,6 @@ def get_limb_leader(limb: MayaLimb):
     return get_maya_limb_from_model(leader_model)
 
 
-def get_children_limbs(limb: MayaLimb):
-    return [get_maya_limb_from_model(_) for _ in
-            limb.children_maya_limb_models]
-
-
 def get_children_limbs_of_type(limb: MayaLimb, build_type: str=None,
                                limb_label: str=None, side: str=None,
                                increment: int=None, namespace: str=None):
@@ -526,16 +506,15 @@ def _delete_model(limb):
         pm.lockNode(model, lock=True)
         for relative in pm.listRelatives(model, c=True):
             LOGGER.warning(f'{relative}')
-        raise NotDeletedError(f' Cannot delete \'{model}\' as it has '
-                              'locked or read-only children.')
+        raise NotDeletedError(f'Cannot delete \'{model}\' as it has locked or '
+                              f'read-only children.')
 
 
-def delete_limb(limb, recursive: bool=None, protected_groups: bool=None):
+def delete_limb(limb, recursive: bool=None):
     """
     Delete current limb.
     Args:
         limb:
-        protected_groups: Has no effect on MayaLimb.
         recursive: Set to True to recursively delete children limbs first.
 
     Returns:
@@ -831,3 +810,28 @@ def add_recursive_children_limbs(root_model_name: str, limb: MayaLimb,
             # method recursively runs itself
             add_recursive_children_limbs(root_model_name, child,
                                          child_limb_dict)
+
+
+def get_switch_anim_recursive(limb: MayaLimb,
+                              return_limb: bool=False) -> Optional[Transform]:
+    """
+
+    Args:
+        limb:
+        return_limb: set to True if you want to return the first
+        pymel_limbs with a switch_anim instead of the switch_anim itself.
+
+    Returns:
+        item connected into given pymel_limbs's switch_anim,
+        or recursively returns parent limbs' switch_anim.
+    """
+    switch_anim = limb.get_single(LimbAttribute.SWITCH_ANIM)
+    # switch_anim = self.switch_anim  # TODO - change inheritance order?
+
+    if limb.is_root:
+        assert not switch_anim
+        return None
+    if switch_anim:
+        return limb if return_limb else switch_anim
+    parent = get_parent_limb(limb)
+    return get_switch_anim_recursive(parent, return_limb=return_limb)

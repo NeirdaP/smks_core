@@ -3,23 +3,25 @@ import pymel.core as pm
 from smks_core.exceptions import AttributeNameError
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.add import add_attr
+from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.shapes.enums import MayaShape
 from smks_core.pymonk.maya.builders.mod_builders._abstract_eye_mod_builder import (
     _AbstractEyeModBuilder)
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
 
 class EyeEyeballModBuilder(_AbstractEyeModBuilder):
+    def __init__(self, limb):
+        super().__init__(limb)
+
     @property
     def eye_part(self):
         return 'eyeball'
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
     def _create_build_curves(self):
         # create circle arc curve
-        name = self.limb.naming.get_name(MayaShape.NURBS_CURVE, extra_part='_revolve')
+        name = self.get_name(MayaShape.NURBS_CURVE, extra_part='_revolve')
         circle_nodes = pm.circle(sw=180, normal=self.up_vector, n=name)
         self.eyeball_revolve_crv = circle_nodes[0]
         self.eyeball_revolve_crv_node = circle_nodes[1]
@@ -33,13 +35,11 @@ class EyeEyeballModBuilder(_AbstractEyeModBuilder):
 
     def _create_nurbs_geometry(self):
         # generate nurbs geometry
-        LOGGER.debug(f'self.aim_vector : {self.aim_vector}')
-        LOGGER.debug(f'self.default_eyeball_sections : '
-                     f'{self.default_eyeball_sections}')
+        aim_vector = self.aim_vector
         revolve_nodes = pm.revolve(self.eyeball_revolve_crv,
-                                   axis=self.aim_vector,
+                                   axis=aim_vector,
                                    sections=self.default_eyeball_sections,
-                                   n=self.limb.naming.get_name(MayaShape.NURBS_SURFACE))
+                                   n=self.get_name(MayaShape.NURBS_SURFACE))
         self.eyeball_revolve_surf = revolve_nodes[0]
         self.eyeball_revolve_surf_node = revolve_nodes[1]
 
@@ -48,8 +48,8 @@ class EyeEyeballModBuilder(_AbstractEyeModBuilder):
     def _create_loft_build_curves(self):
         _eyeball_loft_build_crvs = []
         for u in range(21):
-            name = self.limb.naming.get_name(MayaShape.NURBS_CURVE,
-                                  extra_part=f'eyeball_loft{u + 1}')
+            name = self.get_name(MayaShape.NURBS_CURVE,
+                                 extra_part=f'eyeball_loft{u + 1}')
             crv, node = pm.duplicateCurve(
                     self.eyeball_revolve_surf.u[float(u) / 20],
                     ch=True, rn=0, local=0, n=name)
@@ -57,7 +57,7 @@ class EyeEyeballModBuilder(_AbstractEyeModBuilder):
             node = pm.PyNode(node)
             pm.parent(crv, self.loft_build_crv_grp)
             pm.setAttr(f'{node}.relativeValue', True)
-            self.connect_multi_element(crv, 'eyeball_loft_build_crvs')
+            self.connect_multi(crv, LimbAttribute.EYEBALL_LOFT_BUILD_CRVS)
 
     def _create_system_attributes(self):
         """
@@ -69,12 +69,12 @@ class EyeEyeballModBuilder(_AbstractEyeModBuilder):
         for base_name in (f'real_{self.eye_part}_radius',
                           f'{self.eye_part}_aperture',
                           f'{self.eye_part}_tip'):
-            add_attr(self.system_grp, 'double', base_name)
+            add_attr(self.system_grp, MayaAttributeType.DOUBLE, base_name)
 
     def _connect_system_attributes(self):
         try:
             system_grp_eye_radius_attr = self._add_clone_attrs(
-                self.eye_radius_attr)
+                self.limb.eye_radius_attr)
         except AttributeNameError as e:
             LOGGER.warning(str(e))
         system_grp_eyeball_ratio_attr = self._add_clone_attrs(

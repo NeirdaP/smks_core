@@ -1,42 +1,35 @@
 import pymel.core as pm
 
 from smks_core.maya.convert_geometries import convert_nurbs_to_poly
-from smks_core.maya.nodes.attributes.attribute_types import BoolAttr
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.shapes.enums import MayaShape
 
-from smks_core.pymonk.maya.builders.eye._deprecated_builders._eye_parts_builder import _EyePartsBuilder
+from smks_core.pymonk.maya.builders.eye._deprecated_builders.\
+    _eye_parts_builder import _EyePartsBuilder
 from smks_core.python.math_enums import Operation
-from smks_core.pymonk.maya.limb_attributes import (
-    LimbAttribute as Ae)
-from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import item_limb_property
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
 
 class DeprecatedIrisBuilder(_EyePartsBuilder):
     _name = 'iris'
-    #  __   __        __  ___  __        __  ___  __   __
-    # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
-    # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
     # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
     # # Local properties
     # single item properties
-    eyeball_revolve_crv_node = item_limb_property(
-        Ae.EYEBALL_REVOLVE_CRV_NODE, None)
-    iris_inner_loft_build_crv = item_limb_property(
-        Ae.IRIS_INNER_LOFT_BUILD_CRV, None)
-    iris_outer_loft_build_crv = item_limb_property(
-        Ae.IRIS_OUTER_LOFT_BUILD_CRV, None)
-    iris_system_outer_loft_build_crv = item_limb_property(
-        Ae.IRIS_SYSTEM_OUTER_LOFT_BUILD_CRV, None)
+    # eyeball_revolve_crv_node = item_limb_property(
+    #     Ae.EYEBALL_REVOLVE_CRV_NODE, None)
+    # iris_inner_loft_build_crv = item_limb_property(
+    #     Ae.IRIS_INNER_LOFT_BUILD_CRV, None)
+    # iris_outer_loft_build_crv = item_limb_property(
+    #     Ae.IRIS_OUTER_LOFT_BUILD_CRV, None)
+    # iris_system_outer_loft_build_crv = item_limb_property(
+    #     Ae.IRIS_SYSTEM_OUTER_LOFT_BUILD_CRV, None)
 
-    msh = item_limb_property(BoolAttr(f'{_name}_msh'), None)
-    system_msh = item_limb_property(BoolAttr(f'{_name}_system_msh'), None)
-    uv_msh = item_limb_property(BoolAttr(f'{_name}_uv_msh'), None)
+    # msh = item_limb_property(BoolAttr(f'{_name}_msh'), None)
+    # system_msh = item_limb_property(BoolAttr(f'{_name}_system_msh'), None)
+    # uv_msh = item_limb_property(BoolAttr(f'{_name}_uv_msh'), None)
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -72,8 +65,7 @@ class DeprecatedIrisBuilder(_EyePartsBuilder):
         """
         crv, node = pm.duplicateCurve(
             self.pupil_revolve_surf.u[0.0], ch=True, rn=0, local=0,
-            n=self.limb.naming.get_name(
-                MayaShape.NURBS_CURVE, 'iris_inner_loft_build'))
+            n=self.get_name(MayaShape.NURBS_CURVE, 'iris_inner_loft_build'))
         self.iris_inner_loft_build_crv = pm.PyNode(crv)
         duplicate_curve_node = pm.PyNode(node)
 
@@ -101,7 +93,7 @@ class DeprecatedIrisBuilder(_EyePartsBuilder):
         """Create iris outer curve so that a loft can be applyied on it."""
         crv, node = pm.duplicateCurve(
             self.iris_system_lofted_surf.u[0.0], ch=True, rn=0, local=0,
-            n=self.limb.naming.get_name(MayaShape.NURBS_CURVE, 'iris_outer_loft_build'))
+            n=self.get_name(MayaShape.NURBS_CURVE, 'iris_outer_loft_build'))
         self.iris_outer_loft_build_crv = pm.PyNode(crv)
         self.iris_outer_loft_build_crv_node = pm.PyNode(node)
 
@@ -113,22 +105,19 @@ class DeprecatedIrisBuilder(_EyePartsBuilder):
         """Create lofted surface that will then be converted to polygon mesh"""
         loft_nodes = pm.loft(
             (self.iris_outer_loft_build_crv, self.iris_inner_loft_build_crv),
-            d=1, ch=True, n=self.limb.naming.get_name(
-                MayaShape.NURBS_SURFACE, 'iris_lofted'))
+            d=1, ch=True, n=self.get_name(MayaShape.NURBS_SURFACE, 'iris_lofted'))
         self.iris_lofted_surf = loft_nodes[0]
         self.iris_lofted_surf_node = loft_nodes[1]
         pm.parent(self.iris_lofted_surf, self.lofted_surf_grp)
 
     def _create_system_msh(self):
-        name = self.limb.naming.get_name(MayaShape.MESH, '{}_system'.format(self.name))
-        self.system_msh = convert_nurbs_to_poly(self.iris_lofted_surf,
-                                                name=name)
+        name = self.get_name(MayaShape.MESH, f'{self.name}_system')
+        system_msh = convert_nurbs_to_poly(self.iris_lofted_surf, name=name)
         pm.parent(self.system_msh, self.system_msh_grp)
 
     def _unfold_uvs(self):
-        pm.polyProjection(
-            self.system_msh.faces, ch=False, type='Planar', ibd=True,
-            md=self.aim_vector_name)
+        pm.polyProjection(self.system_msh.faces, ch=False, type='Planar',
+                          ibd=True, md=self.aim_vector_name)
 
     def _finish_connect_control_attributes(self):
         """
@@ -190,13 +179,14 @@ class DeprecatedIrisBuilder(_EyePartsBuilder):
             ch=True,
             rn=0,
             local=0,
-            n=self.limb.naming.get_name(MayaShape.NURBS_CURVE, 'iris_fade'))
+            n=self.get_name(MayaShape.NURBS_CURVE, 'iris_fade'))
         iris_fade_crv = pm.PyNode(iris_fade_crv)
         self.iris_fade_crv_node = pm.PyNode(self.iris_fade_crv_node)
         self.iris_fade_crv_node.relativeValue.set(True)
         # self.iris_fade_crv_node.isoparmValue.set(0.5)
         # self.eyeball_loft_build_crvs.append(iris_fade_crv)
-        self.connect_multi_element(iris_fade_crv,'eyeball_loft_build_crvs')
+        self.connect_multi(iris_fade_crv,
+                           LimbAttribute.EYEBALL_LOFT_BUILD_CRVS)
 
         pm.parent(iris_fade_crv, self.loft_build_crv_grp)
 

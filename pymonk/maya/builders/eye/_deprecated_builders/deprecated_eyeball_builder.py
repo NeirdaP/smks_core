@@ -5,6 +5,7 @@ from smks_core.maya.convert_geometries import convert_nurbs_to_poly
 from smks_core.maya.nodes.attributes.attribute_types import BoolAttr
 from smks_core.maya.scene import load_plugin
 from smks_core.pymonk.maya.builders.eye._deprecated_builders._eye_parts_builder import _EyePartsBuilder
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import item_limb_property
 from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.shapes.enums import MayaShape
@@ -63,9 +64,10 @@ class DeprecatedEyeballBuilder(_EyePartsBuilder):
 
     def _create_system_msh(self):
         # generate poly geometry
-        name = self.limb.naming.get_name(MayaShape.MESH, f'{self.name}_system')
-        self.system_msh = convert_nurbs_to_poly(self.eyeball_lofted_surf,
+        name = self.get_name(MayaShape.MESH, f'{self.name}_system')
+        system_msh = convert_nurbs_to_poly(self.eyeball_lofted_surf,
                                                 name=name)
+        self.connect_single(system_msh, LimbAttribute.SYSTEM_MSH)
         pm.parent(self.system_msh, self.system_msh_grp)
         LOGGER.debug(f'self.system_msh: {self.system_msh} '
                      f'({repr(self.system_msh)})')

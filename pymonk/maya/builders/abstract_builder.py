@@ -9,12 +9,13 @@ from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.duplicate import duplicate_attribute
 from smks_core.maya.nodes.attributes.set.pymel import hide_item
 from smks_core.pymonk.builder import Builder
-from smks_core.pymonk.maya.limb_tools import get_children_limbs
+from smks_core.pymonk.maya.limb_hierarchy_tools import (get_children_limbs,
+                                                        get_parent_limb)
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_limb_model)
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.pymonk.maya.maya_limbs.maya_limb_hierarchy_tools import (
-    recursively_get_root_limb, get_parent_limb)
+    recursively_get_root_limb)
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 
 from smks_core.python.math_tools import (get_axis_from_vector,
@@ -73,11 +74,12 @@ class AbstractBuilder(Builder):
         return limb.fk_anims[-1]
 
     def __init__(self, limb: MayaLimb):
-        super().__init__()
+        super().__init__(limb)
         check_type(limb, MayaLimb)
-        self._limb = limb
         self.allowed_elements.update({LimbAttribute.PROTECTED_ELEMENTS,
+                                      LimbAttribute.SYSTEM_NODES,
                                       LimbAttribute.FOLLOWERS,
+                                      LimbAttribute.SKIN_JOINTS,
                                       LimbAttribute.FK_ANIMS})
 
         self._parent = None
@@ -120,12 +122,14 @@ class AbstractBuilder(Builder):
         else:
             self.width = None
 
-        self.limb.naming.name_args = {'core_name': self.limb.unique_label,
-                          'side': self.limb.side}
+        self.naming.name_args = {'core_name': self.limb.unique_label,
+                                 'side': self.limb.side}
 
     @property
-    def limb(self) -> MayaLimb:
-        return self._limb
+    def rig_root_grp(self):
+        if self._rig_root_grp is None:
+            self._rig_root_grp = self.root.rig_root_grp
+        return self._rig_root_grp
 
     @property
     def limbs_grp(self) -> Transform:
@@ -134,10 +138,20 @@ class AbstractBuilder(Builder):
         return self._limbs_grp
 
     @property
-    def rig_root_grp(self):
-        if self._rig_root_grp is None:
-            self._rig_root_grp = self.root.rig_root_grp
-        return self._rig_root_grp
+    def msh_grp(self):
+        return self.limb.elements.get_single(LimbAttribute.MSH_GRP)
+
+    @property
+    def system_grp(self):
+        return self.limb.elements.get_single(LimbAttribute.SYSTEM_GRP)
+
+    @property
+    def system_msh(self):
+        return self._system_msh
+
+    @system_msh.setter
+    def system_msh(self, system_msh):
+        self._system_msh = system_msh
 
     @property
     def parent(self) -> MayaLimb:

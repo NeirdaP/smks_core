@@ -18,23 +18,6 @@ class _MayaLimbModelManager(object):
     _RIG_NODE_TYPE = RiggingNodeType.LIMB
     _CHILDREN_KEY = PymonkEnum.CHILDREN_KEY
 
-    def get_guide_joints_shape_data(self, recursive=False):
-        shapes_dict = get_curve_scripts(self.guide_joints)
-        if recursive:
-            for child in self.children:
-                shapes_dict.update(child.get_guide_joints_shape_data(
-                    recursive=recursive))
-        return shapes_dict
-
-    def get_anims_shape_data(self, recursive=False):
-        shapes_dict = get_curve_scripts(self.anims)
-        if recursive:
-            for child in self.children:
-                shapes_dict.update(child.get_anims_shape_data(
-                    recursive=recursive))
-
-        return shapes_dict
-
     def set_guide_joints_shape_data(self, shape_data_dict, recursive=False):
         set_items_shape_data(self.guide_joints, shape_data_dict)
         if recursive:

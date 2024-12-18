@@ -1,6 +1,7 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
+from smks_core.maya.display import set_anim_color
 from smks_core.pymonk.maya.builders.rig_builders._abstract_nurbs_rig_builder\
     import _AbstractNurbsRigBuilder
 from smks_core.maya.rigging.ribbon_tools import attach_ribbon
@@ -27,8 +28,8 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
     Ribbon Rig builder that creates Ribbon from skin_joints.
     """
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, limb):
+        super().__init__(limb)
         self.base_name = self.limb.unique_label
         self._controls = None
 
@@ -49,7 +50,7 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         self.limb.naming.name_args['core_name'] = (
             f'{self.limb.unique_label}_ribbon')
 
-        self._skin_proxy_builder = SkinProxyBuilder(*args, **kwargs)
+        self._skin_proxy_builder = SkinProxyBuilder(limb)
 
     # Properties for items to be created
     # ribbon_geometry = item_limb_property(LimbAttribute.RIBBON_GEOMETRY, None)
@@ -311,7 +312,7 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
                                      f'{controller_matrix}')
 
                 # set_color(controller, self.ik_color)
-                self._set_anim_color(controller, self.limb.ik_color)
+                set_anim_color(controller, self.limb.ik_color)
                 if label == MICRO:
                     pm.parentConstraint(follicles[i], null, mo=True)
                     constraint_null = self.constraint_nulls[i]

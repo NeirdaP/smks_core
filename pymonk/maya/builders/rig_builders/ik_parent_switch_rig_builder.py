@@ -3,8 +3,7 @@ from smks_core.pymonk.maya.builders.rig_builders.space_switch_rig_builder\
     import SpaceSwitchRigBuilder
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
     filter_limb_models)
-from smks_core.pymonk.maya.limb_tools import (
-    get_maya_limb_from_model)
+from smks_core.pymonk.maya.limb_type_tools import get_maya_limb_from_model
 
 
 class IkParentSwitchRigBuilder(SpaceSwitchRigBuilder):

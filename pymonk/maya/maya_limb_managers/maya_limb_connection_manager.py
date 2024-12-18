@@ -21,7 +21,7 @@ from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_attributes import (
     get_element_plug_attribute, check_attribute_name)
 
 
-class MayaLimbConnectionManager(BaseLimbExtension):
+class  MayaLimbConnectionManager(BaseLimbExtension):
     """
     Class that controls a Maya PymelLimb (considered a models)
     """

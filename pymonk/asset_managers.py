@@ -3,8 +3,6 @@ from smks_core.pymonk.maya.maya_assets.maya_asset_animation_manager import (
     MayaAssetAnimationManager)
 from smks_core.pymonk.maya.maya_assets.maya_asset_structure_manager import (
     MayaAssetStructureManager)
-from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.maya.limb_tools import get_children_limbs
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 
 
@@ -62,16 +60,6 @@ class AssetManagers(object):
     #         self._post_rig = MayaLimbPostRigBuilderManager
     #     return self._post_rig
 
-    def build_limb(self, limb: MayaLimb, part_builder: PartBuilder,
-                   recursive: bool=None):
-        builder_manager_type = part_builder.value
-        builder_manager = builder_manager_type(limb)
-        builder_manager.build()
-
-        if recursive:
-            for child in get_children_limbs(limb):
-                self.build_limb(child, part_builder, recursive)
-
     def _actorize_msh_grp(self):
         builder_manager_type = PartBuilder.RIG.value
         builder_manager = builder_manager_type(self.root)
@@ -81,13 +69,3 @@ class AssetManagers(object):
         builder_manager_type = PartBuilder.RIG.value
         builder_manager = builder_manager_type(self.root)
         builder_manager.delete_protected_groups()
-
-    def unbuild_limb(self, limb: MayaLimb, part_builder: PartBuilder,
-                     recursive: bool=None):
-        builder_manager_type = part_builder.value
-        builder_manager = builder_manager_type(limb)
-        builder_manager.delete()
-
-        if recursive:
-            for child in get_children_limbs(limb):
-                self.unbuild_limb(child, part_builder, recursive)

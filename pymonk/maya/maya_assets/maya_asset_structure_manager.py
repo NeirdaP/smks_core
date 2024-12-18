@@ -11,7 +11,8 @@ from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_hierarchy import \
     get_next_global_index
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.pymonk.maya.limb_tools import (
-    create_maya_limb_from_limb_settings, get_children_limbs, add_child_limb)
+    create_maya_limb_from_limb_settings, add_child_limb)
+from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 from smks_core.python.object_types import check_type
 

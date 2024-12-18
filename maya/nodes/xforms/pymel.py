@@ -6,6 +6,7 @@ from pymel import core as pm
 from pymel.core.datatypes import Vector
 from pymel.core.nodetypes import Transform
 
+from smks_core.maya.enums import MayaSides
 from smks_core.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.maya.naming_conventions.naming_convention import (
@@ -23,9 +24,10 @@ from smks_core.maya.rigging.joints import set_joint_side
 from smks_core.python.lists import is_empty_list_of_lists
 from smks_core.python.math_tools import (get_coordinates_average,
                                          get_max_distance, similar_float_lists)
+from smks_core.python.object_types import check_type
 
 
-def get_distance_between_items(item_a, item_b) -> Tuple[float, float, float]:
+def get_distance_between_items(item_a, item_b) -> float:
     position_a = pm.xform(item_a, q=True, t=True, ws=True)
     position_b = pm.xform(item_b, q=True, t=True, ws=True)
     # return get_distance_between_positions(position_a, position_b)
@@ -341,6 +343,28 @@ def create_joint(core_name: str=DefaultNames.JOINT,
                  shape_direction=None,
                  shape_preset=None):
     """
+
+    Args:
+        core_name:
+        matrix:
+        naming_convention:
+        rig_element:
+        parent:
+        shape_type:
+        side:
+        radius:
+        extra_part:
+        scale:
+        shape_direction:
+        shape_preset:
+
+    Returns:
+        Newly created joint
+
+    Raises:
+        ValueError: If newly created joint's rotation is not 0, 0, 0.
+    """
+    """
     Return a new joint item with a suffix _skin
     """
     if rig_element is None:
@@ -355,8 +379,11 @@ def create_joint(core_name: str=DefaultNames.JOINT,
     if naming_convention is None:
         naming_convention = DEFAULT_NAMING_CONVENTION
 
-    assert isinstance(side, str), (f'Expected a side of type string, got: '
-                                   f'{side}.')
+    if side is None:
+        side = MayaSides.CENTER
+
+    check_type(side, str)
+
     name = naming_convention.get_name(core_name=core_name,
                                       item_type=rig_element,
                                       extra_part=extra_part, side=side)
@@ -367,8 +394,12 @@ def create_joint(core_name: str=DefaultNames.JOINT,
                          transform_type=RigElement.transform_type(rig_element))
     pm.makeIdentity(new_joint, t=False, r=True, s=False, apply=True)
     value = new_joint.r.get()
-    assert tuple(value) == (0, 0, 0), (f'Expected {new_joint}.r of: 0, 0, 0, '
-                                f'got: {value}.')
+
+    expected = (0, ) *3
+    if not tuple(value) == expected:
+        raise ValueError(f'Expected {new_joint}.r of: {expected}, got: '
+                         f'{value}.')
+
     new_joint.radius.set(radius)
     set_joint_side(new_joint, side)
     return new_joint

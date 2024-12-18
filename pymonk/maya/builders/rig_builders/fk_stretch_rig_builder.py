@@ -1,5 +1,6 @@
 import pymel.core as pm
 
+from smks_core.maya.display import set_anim_color
 from smks_core.maya.nodes.attributes.attribute_types import DoubleAttr
 from smks_core.maya.nodes.tools import add_model_attribute
 from smks_core.python.maths_constants import AXES
@@ -16,10 +17,10 @@ class FkStretchRigBuilder(FkRigBuilder):
     Fk Stretch Rig builder that creates a tip controller at the tip of the
     last children in the chain
     """
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, limb):
+        super().__init__(limb)
         self.allowed_elements.update({LimbAttribute.STRETCH_AMOUNT,
-                                               LimbAttribute.MASS_COMP_AMOUNT})
+                                      LimbAttribute.MASS_COMP_AMOUNT})
 
     @property
     def default_stretch_blender(self):
@@ -58,7 +59,7 @@ class FkStretchRigBuilder(FkRigBuilder):
                                                          # (-1, -1, -1),
                                                          extra_part='cancel')
         pm.connectAttr(neg_translate_attr, stretch_cancel_null.t)
-        self._set_anim_color(stretch_anim, self.limb.switch_color)
+        set_anim_color(stretch_anim, self.limb.switch_color)
         pm.parentConstraint(stretch_anim, joint)
 
         settings = []
