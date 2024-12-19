@@ -714,14 +714,14 @@ class _AbstractGuideBuilder(AbstractBuilder):
         if not up_guide:
             raise UpGuideError(f'Expected an up_guide, got {up_guide}.')
 
-        unique_label = self.unique_label
-        core_name = unique_label
         # force xform output into a tuple to be able to run set in the entire
         # list afterward
 
         plane_points = [(0, 0, 0), ] * vertices
-        plane_name = self.get_name(core_name, RiggingNodeType.SYSTEM_MSH,
-                                   side=side, extra_part=extra_part)
+        plane_name = self.get_name(RiggingNodeType.SYSTEM_MSH,
+                                   core_name=self.unique_label,
+                                   side=side,
+                                   extra_part=extra_part)
 
         poly_plane, poly_create_node = pm.polyCreateFacet(n=plane_name,
                                                           p=plane_points)

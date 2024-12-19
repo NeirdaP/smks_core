@@ -1,4 +1,3 @@
-from abc import abstractmethod
 from typing import List
 
 import pymel.core as pm
@@ -243,7 +242,3 @@ class _AbstractRigBuilder(AbstractBuilder):
             LOGGER.warning(str(e))
             self.limb.system_grp = self._create_group(limb_system_grp_name,
                                                  parent=self.root.system_grp)
-
-    @abstractmethod
-    def build(self):
-        pass

@@ -1,4 +1,3 @@
-from abc import abstractmethod
 from typing import List
 
 import pymel.core as pm
@@ -245,8 +244,11 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         if pymonk_type is None:
             pymonk_type = LimbAttribute.IK_JOINTS
 
-        joint = create_ik_joint(matrix=matrix, extra_part=name, parent=parent,
-                                radius=radius, **self.naming_args)
+        joint = create_ik_joint(core_name=self.naming.core_name,
+                                matrix=matrix,
+                                extra_part=name,
+                                parent=parent,
+                                radius=radius)
         self._initialize_joint_from_maya_limb_model(joint)
         self.connect_multi(joint, pymonk_type)
         return joint
@@ -272,9 +274,13 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         if pymonk_type is None:
             pymonk_type = LimbAttribute.SYSTEM_NODES
 
-        joint = create_base_joint(matrix=matrix, extra_part=name,
-                                  parent=parent, radius=radius,
-                                  **self.naming_args)
+        joint = create_base_joint(matrix=matrix,
+                                  extra_part=name,
+                                  parent=parent,
+                                  radius=radius,
+                                  core_name=self.naming.core_name,
+                                  naming_convention=self.convention,
+                                  side=self.naming.side)
         self._initialize_joint_from_maya_limb_model(joint)
         self.connect_multi(joint, pymonk_type)
         return joint
@@ -1037,6 +1043,5 @@ class _BaseRigBuilder(_AbstractRigBuilder):
 
         return blend_colors.outputR
 
-    @abstractmethod
     def build(self):
         raise NotImplementedError('Please implement the method first.')

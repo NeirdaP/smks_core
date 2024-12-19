@@ -1,7 +1,8 @@
-from typing import Tuple, List
+from typing import List
 
 from maya import cmds
 from maya.api import OpenMaya as om
+
 from pymel import core as pm
 from pymel.core.datatypes import Vector
 from pymel.core.nodetypes import Transform
@@ -75,7 +76,7 @@ def get_facing_ratios(item, world_axis):
 def get_pivots_center(items, create_loc=False):
     """Returns given item pivots average position."""
     if not items:
-        raise RuntimeError('Expected a list of items, got: {}'.format(items))
+        raise ValueError(f'Expected a list of items, got: {items}')
 
     flatten_items = pm.ls(items, flatten=True)
     positions = []
@@ -405,21 +406,86 @@ def create_joint(core_name: str=DefaultNames.JOINT,
     return new_joint
 
 
-def create_skin_joint(*args, **kwargs):
-    kwargs['rig_element'] = RigElement.SKIN_JOINT
-    return create_joint(*args, **kwargs)
+def create_skin_joint(core_name: str=DefaultNames.JOINT,
+                    matrix: List[float]=None,
+                    naming_convention: NamingConvention=None,
+                    parent: Transform=None,
+                    shape_type: MayaShape=None,
+                    side=None,
+                    radius: float=None, extra_part: str=None,
+                    scale=None,
+                    shape_direction=None,
+                    shape_preset=None):
+    return create_joint(core_name=core_name, matrix=matrix,
+                        naming_convention=naming_convention,
+                        rig_element=RigElement.SKIN_JOINT, parent=parent,
+                        shape_type=shape_type, side=side, radius=radius,
+                        extra_part=extra_part, scale=scale,
+                        shape_direction=shape_direction,
+                        shape_preset=shape_preset)
 
 
-def create_base_joint(*args, **kwargs):
-    kwargs['rig_element'] = RigElement.BASE_JOINT
-    return create_joint(*args, **kwargs)
+def create_base_joint(core_name: str=DefaultNames.JOINT,
+                    matrix: List[float]=None,
+                    naming_convention: NamingConvention=None,
+                    parent: Transform=None,
+                    shape_type: MayaShape=None,
+                    side=None,
+                    radius: float=None, extra_part: str=None,
+                    scale=None,
+                    shape_direction=None,
+                    shape_preset=None):
+    return create_joint(core_name=core_name, matrix=matrix,
+                        naming_convention=naming_convention,
+                        rig_element=RigElement.BASE_JOINT,  # specific
+                        parent=parent,
+                        shape_type=shape_type, side=side,
+                        radius=radius,
+                        extra_part=extra_part, scale=scale,
+                        shape_direction=shape_direction,
+                        shape_preset=shape_preset)
 
 
-def create_fk_joint(*args, **kwargs):
-    kwargs['rig_element'] = RigElement.FK_JOINT
-    return create_joint(*args, **kwargs)
+def create_fk_joint(core_name: str=DefaultNames.JOINT,
+                    matrix: List[float]=None,
+                    naming_convention: NamingConvention=None,
+                    parent: Transform=None,
+                    shape_type: MayaShape=None,
+                    side=None,
+                    radius: float=None, extra_part: str=None,
+                    scale=None,
+                    shape_direction=None,
+                    shape_preset=None):
+    return create_joint(core_name=core_name, matrix=matrix,
+                        naming_convention=naming_convention,
+                        rig_element=RigElement.FK_JOINT,  # specific
+                        parent=parent,
+                        shape_type=shape_type, side=side,
+                        radius=radius,
+                        extra_part=extra_part, scale=scale,
+                        shape_direction=shape_direction,
+                        shape_preset=shape_preset)
 
 
-def create_ik_joint(*args, **kwargs):
-    kwargs['rig_element'] = RigElement.IK_JOINT
-    return create_joint(*args, **kwargs)
+def create_ik_joint(core_name: str=DefaultNames.JOINT,
+                    matrix: List[float]=None,
+                    naming_convention: NamingConvention=None,
+                    parent: Transform=None,
+                    shape_type: MayaShape=None,
+                    side=None,
+                    radius: float=None, extra_part: str=None,
+                    scale=None,
+                    shape_direction=None,
+                    shape_preset=None):
+    return create_joint(core_name=core_name,
+                        matrix=matrix,
+                        naming_convention=naming_convention,
+                        rig_element=RigElement.IK_JOINT,  # specific
+                        parent=parent,
+                        shape_type=shape_type,
+                        side=side,
+                        radius=radius,
+                        extra_part=extra_part,
+                        scale=scale,
+                        shape_direction=shape_direction,
+                        shape_preset=shape_preset)

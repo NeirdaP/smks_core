@@ -995,8 +995,6 @@ class IkRigBuilder(_BaseRigBuilder):
     def build(self):
         """
         create the whole rig of this limb
-        :return:
-        :rtype:
         """
         self._pre_build()
         self._init_attributes()
