@@ -5,7 +5,6 @@ from smks_core.maya.decorators import undoable
 
 from smks_core.pymonk.asset_managers import AssetManagers
 from smks_core.pymonk.maya.builders.builder_tools import mirror_limb_part
-from smks_core.pymonk.maya.builders.enums import PartBuilder
 from smks_core.pymonk.asset_structures.asset_structure import AssetStructure
 
 from smks_core.pymonk.limbs.limb import Limb
@@ -13,6 +12,7 @@ from smks_core.pymonk.limbs.limb import Limb
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.pymonk.exceptions import LimbTypeError
+from smks_core.pymonk.maya.builders.enums import Category
 from smks_core.pymonk.maya.limb_build_tools import (build_limb_recursively,
                                                     unbuild_limb_recursively)
 from smks_core.pymonk.maya.maya_limb_managers.maya_limb_progress_tools import (
@@ -102,7 +102,7 @@ class Asset(AssetManagers):
         """Build all asset guides."""
         root = self.root
         root.progress.add_handlers(root.progress.handlers)
-        build_limb_recursively(root, PartBuilder.GUIDE)
+        build_limb_recursively(root, Category.GUIDE)
 
     def mirror_all_guides(self, from_side=PymonkEnum.LEFT,
                           mirror_vector=(-1, 1, 1), custom_shapes=False):
@@ -117,7 +117,7 @@ class Asset(AssetManagers):
         #                         mirror_vector=mirror_vector,
         #                         custom_shapes=custom_shapes,
         #                         recursive=True)
-        mirror_limb_part(self.root, PartBuilder.GUIDE, from_side=from_side,
+        mirror_limb_part(self.root, Category.GUIDE, from_side=from_side,
                          mirror_vector=mirror_vector,
                          custom_shapes=custom_shapes, recursive=True)
 
@@ -126,19 +126,19 @@ class Asset(AssetManagers):
         self.root.progress.add_handlers(self.root.progress.handlers)
         # self.root.delete_guides(recursive=True)
         # self.root.guide.delete(recursive=True)
-        unbuild_limb_recursively(self.root, PartBuilder.GUIDE)
+        unbuild_limb_recursively(self.root, Category.GUIDE)
 
     def build_all_mod(self):
         self.root.progress.add_handlers(self.root.progress.handlers)
         # self.root.build_mod(recursive=True)
         # self.root.mod.build(recursive=True)
-        build_limb_recursively(self.root, PartBuilder.MOD)
+        build_limb_recursively(self.root, Category.MOD)
 
     def delete_all_mod(self):
         self.root.progress.add_handlers(self.root.progress.handlers)
         # self.root.delete_mod(recursive=True)
         # self.root.mod.delete(recursive=True)
-        unbuild_limb_recursively(self.root, PartBuilder.MOD)
+        unbuild_limb_recursively(self.root, Category.MOD)
 
     def set_limbs_mode(self):
         """Set limb mode"""
@@ -158,24 +158,24 @@ class Asset(AssetManagers):
         self.root.progress.add_handlers(self.root.progress.handlers)
         # self.root.rig.build(recursive=True)
         # self.root.post_rig.build(recursive=True)
-        build_limb_recursively(self.root, PartBuilder.RIG)
+        build_limb_recursively(self.root, Category.RIG)
         if actorize_msh_grp:
             self._actorize_msh_grp()
-        build_limb_recursively(self.root, PartBuilder.POST_RIG)
+        build_limb_recursively(self.root, Category.POST_RIG)
 
     @measure_elapsed_time
     def delete_all_rig(self):
         self.root.progress.add_handlers(self.root.progress.handlers)
         # self.root.rig.delete(recursive=True)
-        unbuild_limb_recursively(self.root, PartBuilder.RIG)
+        unbuild_limb_recursively(self.root, Category.RIG)
 
     def delete_all_limbs(self, memory_locs=True, protected_groups=False):
         root = self.root
 
         root.progress.add_handlers(root.progress.handlers)
-        unbuild_limb_recursively(root, PartBuilder.RIG)
-        unbuild_limb_recursively(root, PartBuilder.MOD)
-        unbuild_limb_recursively(root, PartBuilder.GUIDE)
+        unbuild_limb_recursively(root, Category.RIG)
+        unbuild_limb_recursively(root, Category.MOD)
+        unbuild_limb_recursively(root, Category.GUIDE)
 
         # self.root.rig.delete(recursive=True)
         # self.root.mod.delete(recursive=True)

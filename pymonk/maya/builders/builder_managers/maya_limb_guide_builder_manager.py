@@ -1,16 +1,19 @@
-from typing import List, Optional
+from typing import Optional, List
 
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
 
 from smks_core.maya.naming_conventions.enums import RiggingNodeType
-from smks_core.maya.nodes.attributes.attribute_types import StringAttr
 
 from smks_core.maya.nodes.xforms.pymel import (get_local_normalized_vector,
                                                get_distance_between_items)
-from smks_core.pymonk.limbs.base_limb_builder_manager import (
-    BaseLimbBuilderManager)
+from smks_core.pymonk.limbs.limb_builder_manager import (
+    LimbBuilderManager)
+from smks_core.pymonk.maya.builders.builders_registry_setup import (
+    get_guide_builders)
+from smks_core.pymonk.maya.builders.enums import Category
+from smks_core.pymonk.maya.builders.guide_builders import GuideBuilder
 
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
@@ -20,49 +23,17 @@ from smks_core.pymonk.exceptions import (NoGuidesError, BaseGuideError,
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_limb_model)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.maya.limb_tools import (get_mirror_limb)
+from smks_core.pymonk.maya.limb_tools import get_mirror_limb
 from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
-from smks_core.python.object_types import check_type
-
-from smks_core.python.serialization import deserialize_list
 
 
-class MayaLimbGuideBuilderManager(BaseLimbBuilderManager):
-    def get_conditional_builders(self,
-                                 holder_attr_name: StringAttr) -> List[tuple]:
-        """
-        Return a tuple of every builder name if their condition is set to True
-        in the input_tuples_list.
-        Args:
-            holder_attr_name:
-
-        Returns:
-            Tuple((condition, builder_name), ...)
-        """
-        if not isinstance(holder_attr_name, StringAttr):
-            TypeError(f'Expected an attribute name of type AttributeModel, '
-                      f'got: {holder_attr_name} of type: '
-                      f'{type(holder_attr_name)}.')
-        serialized_list = self.limb.attribute.get_value(holder_attr_name)
-        return deserialize_list(serialized_list)
-
-    def __init__(self, limb: MayaLimb):
-        check_type(limb, MayaLimb)
-        super().__init__(limb)
-
-    @property
-    def guide_builder_names(self):
-        settings = self.limb.settings
-        return self._get_active_builders(settings.conditional_guide_builders)
-
-    @property
-    def guide_builders(self) -> List:
-        return self.get_builders(self.limb, self.guide_builder_names)
+class MayaLimbGuideBuilderManager(LimbBuilderManager):
+    category = Category.GUIDE
+    function = get_guide_builders
 
     @property
     def guide_builder(self):
-        guide_builders = self.guide_builders
+        guide_builders = self.get_builders
         builders_amount = len(guide_builders)
         assert builders_amount, (f'Expected a guide_builder for {self}, got: '
                                  f'{builders_amount}.')
@@ -122,13 +93,13 @@ class MayaLimbGuideBuilderManager(BaseLimbBuilderManager):
             self.limb.attribute.length = get_distance_between_items(
                     base_guide, tip_guide)
 
-    def delete_guide_elements(self, memory_locs=True):
+    def delete_guide_elements(self, limb, memory_locs=True):
         """
         Delete all the guide elements of the given pymel limbs and reset all
         its guides attributes
         """
-        model = self.limb.model
-        if not self.limb.elements.guides:
+        model = limb.model
+        if not limb.elements.guides:
             raise NoGuidesError(f'Limb {model} does not have any guide to '
                                 f'delete.')
 
@@ -146,39 +117,34 @@ class MayaLimbGuideBuilderManager(BaseLimbBuilderManager):
         self.guide_builder.restore_matrix(stored_matrix)
 
     @unlock_limb_model
-    def update_name(self) -> Optional[str]:
+    def update_name(self, limb) -> Optional[str]:
         """
         Compute name based on increment attribute's value and sets self's
         name if any different.
         Returns:
             New name if renamed, else None
         """
-        new_name = self.limb.naming_convention.get_name(
-                core_name=self.limb.unique_label,
+        new_name = limb.naming_convention.get_name(
+                core_name=limb.unique_label,
                 item_type=RiggingNodeType.LIMB,
-                side=self.limb.attribute.side,
+                side=limb.attribute.side,
                 extra_part='')
-        model = self.limb.model
+        model = limb.model
         if model.nodeName() != new_name:
             return pm.rename(model, new_name)
         return None
+    
+    @classmethod
+    def get_builders(cls, limb) -> List[GuideBuilder]:
+        return super().get_builders(limb)
 
-    def build_guide_elements(self):
-        # Create an instance of GuideBuilder
-        for guide_builder in self.guide_builders:
-            # Ask the guide_builder to create the guides
-            guide_builder.build()
-            guide_builder.post_create()
-        self.limb.progress.run_progress_handlers()
+    @classmethod
+    def build(cls, limb, recursive=False):
+        for builder in cls.get_builders(limb):
+            builder.build()
+            builder.post_create()
 
-    def build(self, recursive=False):
-        self.build_guide_elements()
-        if recursive:
-            for child in get_children_limbs(self.limb):
-                child.progress.add_handlers(self.limb.progress.handlers)
-                child.guide.build(recursive=recursive)
-
-    def mirror_guides(self, from_side=PymonkEnum.LEFT,
+    def mirror_guides(self, limb, from_side=PymonkEnum.LEFT,
                       mirror_vector=(-1, 1, 1), custom_shapes=False,
                       recursive=False):
         """
@@ -192,50 +158,51 @@ class MayaLimbGuideBuilderManager(BaseLimbBuilderManager):
             custom_shapes: set to True to also mirror the guides shape (bool)
             recursive: (bool)
         """
-        LOGGER.info(f'Mirroring {self}...')
+        LOGGER.info(f'Mirroring {limb}...')
         LOGGER.info(f'from_side: {from_side}')
         LOGGER.info(f'mirror_vector: {mirror_vector}')
         LOGGER.info(f'custom_shapes: {custom_shapes}')
         LOGGER.info(f'recursive: {recursive}')
-        if self.limb.is_sided and self.limb.attribute.side == from_side:
-            mirror_limb = get_mirror_limb(self.limb)
+        if limb.is_sided and limb.attribute.side == from_side:
+            mirror_limb = get_mirror_limb(limb.root, limb)
             LOGGER.info(f'    mirror_limb: {mirror_limb}')
             if mirror_limb:
                 LOGGER.info(f'custom_shapes: {custom_shapes}')
                 self.guide_builder.mirror(mirror_limb=mirror_limb,
                                           mirror_vector=mirror_vector,
                                           custom_shapes=custom_shapes)
-                LOGGER.info(f'        {self} has been mirrored.')
+                LOGGER.info(f'        {limb} has been mirrored.')
             else:
-                LOGGER.info(f'        {self} has no mirror limb and has been '
+                LOGGER.info(f'        {limb} has no mirror limb and has been '
                             f'skipped.')
         else:
-            LOGGER.info(f'    {self} is not from side {from_side} and '
+            LOGGER.info(f'    {limb} is not from side {from_side} and '
                         f'has been skipped.')
-        self.limb.progress.run_progress_handlers()
+        limb.progress.run_progress_handlers()
         if recursive:
-            for child in get_children_limbs(self.limb):
-                child.progress.add_handlers(self.limb.progress.handlers)
+            for child in get_children_limbs(limb):
+                child.progress.add_handlers(limb.progress.handlers)
                 child.guide.mirror_guides(from_side=from_side,
                                            mirror_vector=mirror_vector,
                                            custom_shapes=custom_shapes,
                                            recursive=recursive)
 
-    def delete(self, memory_locs: bool=False, recursive: bool=False):
+    @classmethod
+    def delete(cls, limb, memory_locs: bool=False, recursive: bool=False):
         """
         Delete the rig nodes of the limb.
         Args:
+            limb:
             memory_locs: (bool)
             recursive: Applies to all the limb's children if True.
         """
         if recursive:
-            for child in get_children_limbs(self.limb):
-                child.progress.add_handlers(self.limb.progress.handlers)
-                child.guide.delete(memory_locs=memory_locs,
-                                    recursive=recursive)
-        LOGGER.info(f'Deleting: {self.limb} guides...')
-        for builder in self.guide_builders:
+            for child in get_children_limbs(limb):
+                child.progress.add_handlers(limb.progress.handlers)
+                cls.delete(child, memory_locs=memory_locs, recursive=recursive)
+        LOGGER.info(f'Deleting: {limb} guides...')
+        for builder in cls.get_builders(limb):
             builder.delete()
             if memory_locs:
                 builder.delete_memory_locs()
-        self.limb.progress.run_progress_handlers()
+        limb.progress.run_progress_handlers()

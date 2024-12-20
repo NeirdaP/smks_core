@@ -1,5 +1,4 @@
-from smks_core.pymonk.maya.builders.rig_builders.\
-    auto_aim_ik_chain_post_rig_builder import AutoAimIkChainPostRigBuilder
+from smks_core.pymonk.maya.builders.post_rig_builders.auto_aim_ik_chain_post_rig_builder import AutoAimIkChainPostRigBuilder
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 

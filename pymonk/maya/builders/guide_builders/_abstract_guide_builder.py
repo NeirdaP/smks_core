@@ -1,4 +1,3 @@
-import traceback
 from abc import abstractmethod
 from typing import List, Optional
 
@@ -27,10 +26,12 @@ from smks_core.maya.rigging.script_curve import get_curve_dict_from_transforms
 
 from smks_core.pymonk.maya.builders.abstract_builder import AbstractBuilder
 from smks_core.pymonk.enums.guides_enum import GuideTypes
-from smks_core.pymonk.exceptions import (
-    ExistingGuidesError, FollowerError, TipGuideError, UpGuideError,
-    BaseGuideError, MissingLimbModelAttributeError, MissingGuideParentError,
-    SegmentsError, LimbModelMultiAttributeError)
+from smks_core.pymonk.exceptions import (ExistingGuidesError, TipGuideError,
+                                         UpGuideError, BaseGuideError,
+                                         MissingLimbModelAttributeError,
+                                         MissingGuideParentError,
+                                         SegmentsError,
+                                         LimbModelMultiAttributeError)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.limb_tools import (get_limb_leader,
                                               get_limb_followers)
@@ -59,16 +60,15 @@ class _AbstractGuideBuilder(AbstractBuilder):
 
     def __init__(self, limb):
         super().__init__(limb)
-        self.allowed_elements.update({
-            LimbAttribute.FOLLOWERS,
-            LimbAttribute.GLOBAL_GUIDE_GRPS,
-            LimbAttribute.GUIDES_GRP,
-            LimbAttribute.GUIDE_JOINTS_GRP,
-            LimbAttribute.GUIDES,
-            LimbAttribute.GUIDE_JOINTS,
-            LimbAttribute.GUIDE_HELPERS_GRP,
-            LimbAttribute.GUIDE_LOCKS_GRP,
-            LimbAttribute.GUIDE_SYSTEM_NODES})
+        self.allowed_elements.update({LimbAttribute.FOLLOWERS,
+                                      LimbAttribute.GLOBAL_GUIDE_GRPS,
+                                      LimbAttribute.GUIDES_GRP,
+                                      LimbAttribute.GUIDE_JOINTS_GRP,
+                                      LimbAttribute.GUIDES,
+                                      LimbAttribute.GUIDE_JOINTS,
+                                      LimbAttribute.GUIDE_HELPERS_GRP,
+                                      LimbAttribute.GUIDE_LOCKS_GRP,
+                                      LimbAttribute.GUIDE_SYSTEM_NODES})
 
         # Settings attributes
         self.periodic = False
@@ -358,7 +358,10 @@ class _AbstractGuideBuilder(AbstractBuilder):
         if side_override:
             self.naming.side = side_override
 
-        guide = create_guide(parent=parent, scale=[1, ] * 3)
+        guide = create_guide(core_name=self.naming.core_name,
+                             side=self.naming.side,
+                             extra_part=self.naming.extra_part,
+                             parent=parent)
         guide.radius.set(radius)
 
         self._connect_guide(guide, i)
@@ -444,8 +447,11 @@ class _AbstractGuideBuilder(AbstractBuilder):
         self.connect_multi(guide_joint, pymonk_type)
         return guide_joint
 
-    def _constrain_pymel_limb(self):
-        LOGGER.info('Constraint PymelLimb...')
+    def _constrain_limb_model(self):
+        base_guide = self.limb.base_guide
+        model = self.limb.model
+        LOGGER.info(f'Constraining model {model} with base_guide {base_guide} '
+                    f'using parentConstraint...')
         # matrix_constraint(self.base_guide, self.pymel_limbs)
         pm.parentConstraint(self.limb.base_guide, self.limb.model)
 

@@ -118,8 +118,13 @@ class RootGuideBuilder(GuideBuilder):
         """
         Calculate split position base on guide index, splits amount on the
         limbs, limbs direction, limbs up direction and base limbs position.
-        :return: split 3d position
-        :rtype: list
+        Args:
+            i:
+            splits:
+
+        Returns:
+            split 3d position
+
         """
         length = self.limb.length
         direction = self.limb.direction
@@ -157,7 +162,6 @@ class RootGuideBuilder(GuideBuilder):
 
         self._init_rig_root_grp()
         self._init_limbs_grp()
-        # pm.parent(self.models, self.limbs_grp)
         self.parent_root_model_to_limbs_grp()
         self._check_root_model_parent('a')
 

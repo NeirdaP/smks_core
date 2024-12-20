@@ -1,4 +1,6 @@
-from smks_core.pymonk.maya.builders.enums import PartBuilder
+from smks_core.pymonk.maya.builders.builder_managers.tools import (
+    get_builder_manager, get_rig_builder_manager)
+from smks_core.pymonk.maya.builders.enums import Category
 from smks_core.pymonk.maya.maya_assets.maya_asset_animation_manager import (
     MayaAssetAnimationManager)
 from smks_core.pymonk.maya.maya_assets.maya_asset_structure_manager import (
@@ -36,36 +38,12 @@ class AssetManagers(object):
             self._animation = MayaAssetAnimationManager(self.root)
         return self._animation
 
-    # @property
-    # def guide(self) -> Type[MayaLimbGuideBuilderManager]:
-    #     if not self._guide:
-    #         self._guide = MayaLimbGuideBuilderManager
-    #     return self._guide
-
-    # @property
-    # def mod(self) -> Type[MayaLimbModBuilderManager]:
-    #     if not self._mod:
-    #         self._mod = MayaLimbModBuilderManager
-    #     return self._mod
-
-    # @property
-    # def rig(self) -> Type[MayaLimbRigBuilderManager]:
-    #     if not self._rig:
-    #         self._rig = MayaLimbRigBuilderManager
-    #     return self._rig
-    #
-    # @property
-    # def post_rig(self) -> Type[MayaLimbPostRigBuilderManager]:
-    #     if not self._post_rig:
-    #         self._post_rig = MayaLimbPostRigBuilderManager
-    #     return self._post_rig
-
     def _actorize_msh_grp(self):
-        builder_manager_type = PartBuilder.RIG.value
-        builder_manager = builder_manager_type(self.root)
-        builder_manager.actorize_msh_grp(mode=None)
+        builder_manager_type = get_rig_builder_manager()
+        builder_manager = builder_manager_type()
+        builder_manager.actorize_msh_grp(self.root, mode=None)
 
     def _delete_protected_groups(self):
-        builder_manager_type = PartBuilder.RIG.value
-        builder_manager = builder_manager_type(self.root)
-        builder_manager.delete_protected_groups()
+        builder_manager_type = get_rig_builder_manager()
+        builder_manager = builder_manager_type()
+        builder_manager.delete_protected_groups(self.root)

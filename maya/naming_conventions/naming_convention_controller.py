@@ -2,6 +2,7 @@ from smks_core.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION_NAME)
 from smks_core.maya.naming_conventions.tools import (get_convention,
                                                      get_convention_index)
+from smks_core.python.object_types import check_type
 
 from smks_core.python.properties import model_property
 
@@ -53,37 +54,35 @@ class NamingConventionController(object):
                                                DEFAULT_NAMING_CONVENTION_NAME)
     ui_side = model_property('ui_side', None)
 
-    def set_naming_convention_name(self, naming_convention_name):
+    def set_naming_convention_name(self, naming_convention_name: str):
         """
         Set a new naming_convention name, from which naming_convention (
         instance) and naming_convention_index (int) properties will
         automatically be updated
-        :param naming_convention_name: Name of a registered naming convention
-        :type naming_convention_name: str
-        :raise TypeError: if given naming_convention_name is not in string_types
-        :rtype:
+        Args:
+            naming_convention_name: Name of a registered naming convention
+
+        Raises:
+            TypeError: if given naming_convention_name is not a str instance.
+
         """
-        if not isinstance(naming_convention_name, str):
-            raise TypeError(f'Expected a naming_convention_name, got '
-                            f'{type(naming_convention_name)}')
+        check_type(naming_convention_name, str)
         self.ui_naming_convention_name = naming_convention_name
 
     @property
     def ui_naming_convention(self):
         """
-        Return a naming convention instance based on the current value set in
-        self.naming_convention_name
-        :return: naming convention instance
-        :rtype: NamingConvention
+        Returns:
+            Naming convention instance based on the current value set in
+            self.naming_convention_name.
         """
         return get_convention(self.ui_naming_convention_name)
 
     @property
     def naming_convention_index(self):
         """
-        Return a naming convention index based on the current value set in
-        self.naming_convention_name
-        :return: index
-        :rtype: int
+        Returns:
+            Naming convention index based on the current value set in
+            self.naming_convention_name.
         """
         return get_convention_index(self.ui_naming_convention)

@@ -12,7 +12,7 @@ from smks_core.pymonk.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
 
 
-class FkStretchRigBuilder(FkRigBuilder):
+class FkStretchPostRigBuilder(FkRigBuilder):
     """
     Fk Stretch Rig builder that creates a tip controller at the tip of the
     last children in the chain

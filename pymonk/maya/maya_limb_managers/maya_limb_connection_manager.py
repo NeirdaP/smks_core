@@ -121,12 +121,6 @@ class  MayaLimbConnectionManager(BaseLimbExtension):
     def _get_destination_attribute_for_connection(
             self, attribute_name: CustomAttribute, element, pymel_attr,
             plug_name) -> Attribute:
-        LOGGER.info('Getting destination attribute...')
-        LOGGER.info(f'attribute_name: {attribute_name}')
-        LOGGER.info(f'element: {element}')
-        LOGGER.info(f'pymel_attr: {pymel_attr}')
-        LOGGER.info(f'plug_name: {plug_name}')
-
         try:
             existing_connections = self.limb.elements.get_multi(attribute_name)
             if element in existing_connections:
@@ -138,8 +132,6 @@ class  MayaLimbConnectionManager(BaseLimbExtension):
         except (MissingLimbModelAttributeError, pm.MayaAttributeError):
             element_plug_attribute = get_element_plug_attribute(element,
                                                                 plug_name)
-
-        LOGGER.info(f'element_plug_attribute: {element_plug_attribute}')
         return element_plug_attribute
 
     def _connect_element(

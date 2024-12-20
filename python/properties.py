@@ -23,7 +23,7 @@ def ctrl_property(name, val=None):
 
 def model_property(name, val=None):
     """
-    Add a settable property on models object.
+    Add a settable property on a model object.
     Args:
         name: name of the property
         val: value

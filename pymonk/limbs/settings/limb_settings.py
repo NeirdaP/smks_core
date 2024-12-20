@@ -1,5 +1,9 @@
+from typing import List, Tuple, Union
+
+from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.pymonk.limbs.settings._abstract_limb_settings import (
     _AbstractLimbSettings)
+from smks_core.pymonk.maya.builders.enums import Category
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
 
@@ -43,3 +47,16 @@ class LimbSettings(_AbstractLimbSettings):
     @property
     def conditional_post_rig_builders(self) -> list:
         return self._conditional_post_rig_builders
+
+    def get_conditional_builders(self, category: Category) -> List[
+        Tuple[Union[CustomAttribute, bool],str]]:
+        if category is Category.GUIDE:
+            return self._conditional_guide_builders
+        elif category is Category.MOD:
+            return self._conditional_mod_builders
+        elif category is Category.RIG:
+            return self._conditional_rig_builders
+        elif category is Category.POST_RIG:
+            return self._conditional_post_rig_builders
+        else:
+            raise RuntimeError(f'Unrecognized category: {category}')

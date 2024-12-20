@@ -1,5 +1,3 @@
-from smks_core.logging import LOGGER
-
 from smks_core.pymonk.limbs.settings.center_limb_settings import (
     CenterLimbSettings)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum

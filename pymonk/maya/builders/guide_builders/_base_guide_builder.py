@@ -339,7 +339,7 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
         create_guide_joints and guide_controllers .
         """
         self._create_guides()
-        self._constrain_pymel_limb()
+        self._constrain_limb_model()
         self._create_guide_joints()
         self._create_guide_controllers()
 
