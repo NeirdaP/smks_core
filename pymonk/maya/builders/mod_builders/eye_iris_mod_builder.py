@@ -46,9 +46,9 @@ class EyeIrisModBuilder(_AbstractEyeModBuilder):
 
     def _connect_system_attributes(self):
         # Min
-        iris_depth_min_add = self._create_node('addDoubleLinear',
+        iris_depth_min_add = self._create_node(MayaNodeType.ADD_DOUBLE_LINEAR,
                                                'iris_depth_min')
-        iris_depth_min_mult = self._create_node('multDoubleLinear',
+        iris_depth_min_mult = self._create_node(MayaNodeType.MULT_DOUBLE_LINEAR,
                                                 'iris_depth_min')
 
         pm.connectAttr(self.system_grp.eyeball_tip, iris_depth_min_add.input1)

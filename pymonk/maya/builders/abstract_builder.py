@@ -240,7 +240,9 @@ class AbstractBuilder(Builder):
                                                    f'{type(name_override)}.')
             node_name = name_override
         else:
-            node_name = self.get_name(item_type, extra_part)
+            node_name = self.get_name(item_type, extra_part=extra_part)
+
+        LOGGER.info(f'node_name: {node_name}')
 
         if item_type in MayaShape.get_all_types() and not node_name.endswith(
                 'Shape'):
@@ -544,15 +546,13 @@ class AbstractBuilder(Builder):
         if pymonk_type is None:
             pymonk_type = LimbAttribute.FK_ANIMS
 
-        self.naming_args.update(kwargs)
         controller = create_sys_controller(extra_part=name,
                                            shape_direction=shape_direction,
                                            shape_preset=shape_preset,
                                            scale=scale, parent=parent,
                                            matrix=matrix,
                                            line_width=line_width,
-                                           transform_type=transform_type,
-                                           **self.naming_args)
+                                           transform_type=transform_type)
         assert isinstance(pymonk_type, CustomAttribute), (
             f'Expected a pymonk_type of type ModelAttribute, '
             f'got: {pymonk_type} of type: {type(pymonk_type)}.')
@@ -592,12 +592,10 @@ class AbstractBuilder(Builder):
         Returns:
             Transform node
         """
-        self.naming_args.update(kwargs)
         preset_curve = create_preset_curve(extra_part=name,
                                            shape_direction=shape_direction,
                                            shape_preset=shape_preset,
-                                           parent=parent, matrix=matrix,
-                                           **self.naming_args)
+                                           parent=parent, matrix=matrix)
         self.connect_multi(preset_curve, pymonk_type)
         pm.select(clear=True)
         return preset_curve

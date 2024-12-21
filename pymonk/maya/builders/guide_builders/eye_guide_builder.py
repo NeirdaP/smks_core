@@ -27,11 +27,8 @@ class EyeGuideBuilder(_BaseGuideBuilder):
         side_override = self._get_side_override(i)
         extra_part = self._get_base_or_split_node_extra_part(i, side_override)
 
-        naming_kwargs = dict(self.naming_args)
-        naming_kwargs['extra_part'] = extra_part
-
         guide = create_eye_guide(parent=parent, scale=(1, ) * 3,
-                                 **naming_kwargs)
+                                 extra_part=extra_part)
 
         self._connect_guide(guide, i)
         return guide

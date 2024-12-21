@@ -754,7 +754,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
                 else:
                     extra_part = f'{extra_part}square_corner{i}'
                     square_locator = create_locator(
-                        core_name=unique_label,
+                        core_name=self.unique_label,
                         side=self.limb.side,
                         parent=self.limb.base_guide,
                         naming_convention=self.limb.naming_convention,

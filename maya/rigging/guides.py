@@ -114,9 +114,9 @@ def _place_and_constrain_split_guides(self):
 
     for i, split in enumerate(splits):
         split_number = i + 2
-        slide_attribute = add_attr(split, 'double', 'slide')
-        bend_attribute = add_attr(split, 'double', 'bend')
-        break_attribute = add_attr(split, 'double', 'break')
+        slide_attribute = add_attr(split, MayaAttributeType.DOUBLE, 'slide')
+        bend_attribute = add_attr(split, MayaAttributeType.DOUBLE, 'bend')
+        break_attribute = add_attr(split, MayaAttributeType.DOUBLE, 'break')
         constrained_null = self._create_node(
             RigElements.NULL, extra_part=f'{split_number}_constrained')
         offset_null = self._create_node(RigElements.NULL,
@@ -129,11 +129,11 @@ def _place_and_constrain_split_guides(self):
         pm.parentConstraint(offset_null, split)
 
         extra_part = f'{split_number}_slide_offset'
-        slide_offset_adl = self._create_node('addDoubleLinear',
+        slide_offset_adl = self._create_node(MayaNodeType.ADD_DOUBLE_LINEAR,
                                              extra_part=extra_part)
 
         extra_part = f'{split_number}_slide_normalize'
-        slide_normalize_mdl = self._create_node('multDoubleLinear',
+        slide_normalize_mdl = self._create_node(MayaNodeType.MULT_DOUBLE_LINEAR,
                                                 extra_part=extra_part)
 
         extra_part = f'{split_number}split_number'

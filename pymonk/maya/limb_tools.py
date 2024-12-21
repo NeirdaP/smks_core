@@ -10,6 +10,7 @@ from smks_core.logging import LOGGER, get_
 from smks_core.maya.naming_conventions.sides import get_mirror_side_name
 from smks_core.maya.nodes.dag.hierarchy import get_hierarchy_depth
 from smks_core.maya.nodes.xforms.pymel import (get_mirror_position)
+from smks_core.maya.rigging.constraint_switches import WORLD_PARENT
 
 # Pymonk ------------------
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
@@ -401,9 +402,9 @@ def get_label_connected_item(limb: MayaLimb, label_attribute: str,
         parent = get_parent_limb(limb)
         return get_label_connected_item(parent, label_attribute, recursive)
 
-def recursive_get_space_switch_leaders(
-        limb, exceptions=(PymonkEnum.HIP, PymonkEnum.CLAVICLE, PymonkEnum.ARM,
-                          PymonkEnum.LEG)) -> Union[list, tuple]:
+
+def recursive_get_space_switch_leaders(limb: MayaLimb,
+                                       exceptions=None) -> Union[list, tuple]:
     """
     Returns all the elements we need for a constraint switch (parent
     controllers + World) through a recursive method.
@@ -414,17 +415,22 @@ def recursive_get_space_switch_leaders(
     Returns:
         List of leaders
     """
+    if exceptions is None:
+        exceptions = (PymonkEnum.HIP, PymonkEnum.LEG,
+                      PymonkEnum.CLAVICLE, PymonkEnum.ARM)
+
     if limb.is_root:
         leaders_list = limb.fk_anims
         leaders_list.reverse()
-        leaders_list.append('World')
+        leaders_list.append(WORLD_PARENT)
         return leaders_list
     else:
         leaders_list = list()
         if limb.type not in exceptions:
             leaders_list.append(limb.fk_anims[-1])
+        parent = get_parent_limb(limb)
         leaders_list.extend(recursive_get_space_switch_leaders(
-            limb.parent, exceptions=exceptions))
+                parent, exceptions=exceptions))
     return leaders_list
 
 
@@ -454,7 +460,7 @@ def get_children_limbs_of_type(limb: MayaLimb, build_type: str=None,
                                limb_label: str=None, side: str=None,
                                increment: int=None, namespace: str=None):
     children_limb_models = get_children_limb_models(limb.model)
-    filtered_limb_models = filter_limb_models(limb_model=children_limb_models,
+    filtered_limb_models = filter_limb_models(limb_models=children_limb_models,
                                               build_type=build_type,
                                               limb_label=limb_label,
                                               side=side,

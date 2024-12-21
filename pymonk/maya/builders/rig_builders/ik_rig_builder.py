@@ -47,7 +47,8 @@ class IkRigBuilder(_BaseRigBuilder):
     """
     def __init__(self, limb):
         super().__init__(limb)
-        self.allowed_elements.add(LimbAttribute.IK_HANDLES)
+        self.allowed_elements.update({LimbAttribute.IK_HANDLES,
+                                      LimbAttribute.IK_PV_ANIM})
         self._ik_attr = None
 
     @property
@@ -396,8 +397,9 @@ class IkRigBuilder(_BaseRigBuilder):
         ik_pv_anim = self._create_ik_anim(
             name='pv', matrix=matrix, parent=pv_null, scale=[radius, ] * 3,
             shape_preset=ShapePreset.AXES)
-        self.connect_multi(ik_pv_anim, LimbAttribute.IK_PV_ANIM)
-        pm.poleVectorConstraint(self.limb.ik_pv_anim, self.limb.ik_handles[0])
+        self.connect_single(ik_pv_anim, LimbAttribute.IK_PV_ANIM)
+        pm.poleVectorConstraint(self.limb.ik_pv_anim,
+                                self.limb.ik_handles[0])
 
     def _create_ik_handle_anim(self):
         """
@@ -560,8 +562,7 @@ class IkRigBuilder(_BaseRigBuilder):
         """
         blend = self._create_node(MayaNodeType.BLEND_COLORS,
                                   extra_part='flex_stretch')
-        self.connect.connect_attr(self.limb.stretch_amount_attr,
-                                                blend.blender)
+        self.connect_attr(self.limb.stretch_amount_attr, blend.blender)
         pm.connectAttr(flex_stretch_attr, blend.color1R)
         blend.color2R.set(1.0)
         return blend.outputR
@@ -941,9 +942,8 @@ class IkRigBuilder(_BaseRigBuilder):
             raise RuntimeError('ik_leader_limb should always be different '
                                f'from models: {model}.')
         try:
-            self.connect.connect_attr(
-                    leader_ik_limb.ik_attr, LimbAttribute.IK,
-                    lock_destination=lock_destination)
+            self.connect_attr(leader_ik_limb.ik_attr, LimbAttribute.IK,
+                              lock_destination=lock_destination)
         except RuntimeError as e:
             LOGGER.warning(str(e))
             if lock_destination:
@@ -951,8 +951,7 @@ class IkRigBuilder(_BaseRigBuilder):
                 self.limb.attribute.lock(LimbAttribute.IK)
 
         try:
-            self.connect.connect_attr(leader_ik_limb.fk_attr,
-                                                    LimbAttribute.FK)
+            self.connect_attr(leader_ik_limb.fk_attr, LimbAttribute.FK)
         except RuntimeError as e:
             LOGGER.warning(str(e))
 

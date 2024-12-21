@@ -141,10 +141,12 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
                                               color=self.limb.color)
             for j, shape in enumerate(shapes):
                 if self.shape_preset == ShapePreset.CIRCLE:
+                    LOGGER.info(f'self.core_name: {self.naming.core_name}')
                     make_circle_node = self._create_node(
                         MayaNodeType.MAKE_NURB_CIRCLE,
                         extra_part=f'{i + 1}_jntSha{j}',
                         pymonk_type=LimbAttribute.GUIDE_SYSTEM_NODES)
+                    LOGGER.info(f'make_circle_node: {make_circle_node}')
                     pm.connectAttr(make_circle_node.outputCurve, shape.create)
                     pm.connectAttr(guide_joint.radius, make_circle_node.radius)
                     pm.connectAttr(self.limb.aim_vector_attr,

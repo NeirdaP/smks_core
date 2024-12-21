@@ -26,10 +26,6 @@ class MayaRootLimb(MayaLimb):
         return RootLimbInitializer(self, limb_settings)
 
     @property
-    def parent(self) -> None:
-        return None
-
-    @property
     def asset_name(self) -> str:
         return self.attribute.get_value(LimbAttribute.ASSET_NAME)
 

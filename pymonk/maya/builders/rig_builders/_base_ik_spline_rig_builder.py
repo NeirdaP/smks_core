@@ -79,7 +79,6 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         self.radii = []
         # self.blend_locs = []
         self.blend_anim = None
-        self.bend_system_grp = None
         self.bend_anim_grp = None
         self.blend_skin = None
         self.segment_length = None
@@ -723,7 +722,10 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
         self.skin_proxy_builder.items = joints_list
         self.skin_proxy_builder.name = self.limb.unique_label
-        self.skin_proxy_builder.name_args = self.limb.naming.name_args
+        self.skin_proxy_builder.naming.core_name = self.naming.core_name
+        self.skin_proxy_builder.naming.side = self.naming.side
+        # self.skin_proxy_builder.convention_name = self.convention_name
+        # self.skin_proxy_builder.name_args = self.limb.naming.name_args
         self.skin_proxy_builder.build()
 
     def _build_segment_bend_systems(self, settings, blend_anim=None):

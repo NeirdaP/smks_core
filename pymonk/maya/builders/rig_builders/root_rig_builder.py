@@ -23,33 +23,50 @@ class RootRigBuilder(RigBuilder):
                                       LimbAttribute.ANIM_SETS})
         self.naming.core_name = ''
 
+
+    @property
+    def system_grp(self):
+        return self.root.system_grp
+
+    @property
+    def msh_grp(self):
+        return self.root.msh_grp
+
+    @property
+    def global_scale_null(self):
+        return self.root.global_scale_null
+
+    @property
+    def position_anim(self):
+        return self.limb.fk_anims[0]
+
+    @property
+    def position_anim_name(self):
+        return f'{self.position_anim}'
+
     def _create_anims(self):
         """
         Create anim controllers for every guide_joint the limbs has
         """
         parent = self._get_first_anim_parent()
         for i, guide_jnt in enumerate(self.limb.guide_joints):
-            kwargs = {'matrix': pm.xform(guide_jnt, q=True, ws=True,
-                                         matrix=True)}
+            matrix = pm.xform(guide_jnt, q=True, ws=True, matrix=True)
             null = self._create_null(self.controller_names[i], parent=parent,
-                                     **kwargs)
-            # kwargs.update(self.naming_args)
+                                     matrix=matrix)
             controller = self._create_anim(self.controller_names[i],
-                                           parent=null, **kwargs)
+                                           parent=null, matrix=matrix)
             self._duplicate_guide_jnt_shape(guide_jnt, controller)
-
-            # pm.parentConstraint(controller, self.skin_joints[i])
             parent = controller
 
     def _connect_global_msh_grp_visibility(self):
-        position_anim = self.limb.fk_anims[0]
         geometry_visibility_attr = add_model_attribute(
-                f'{position_anim}', LimbAttribute.GEOMETRY_VISIBILITY)
-        geometry_visibility_attr.connect(self.root.msh_grp.v)
+                self.position_anim_name, LimbAttribute.GEOMETRY_VISIBILITY)
+        geometry_visibility_attr.connect(self.msh_grp.v)
 
     def _create_global_scale_null(self):
-        self.global_scale_null = self._create_group(
-            'global_scale', parent=self.root.system_grp)
+        global_scale_null = self._create_group('global_scale',
+                                               parent=self.system_grp)
+        self.connect_single(global_scale_null, LimbAttribute.GLOBAL_SCALE_NULL)
         pm.scaleConstraint(self.limb.anims[0], self.global_scale_null)
 
     def _pre_build(self):
@@ -75,7 +92,8 @@ class RootRigBuilder(RigBuilder):
             except MissingLimbModelAttributeError as e:
                 LOGGER.debug(str(e))
 
-        all_anim_set = pm.sets(controller_sets, n=LimbAttribute.ALL_ANIM_SET)
+        all_anim_set = pm.sets(controller_sets,
+                               n=LimbAttribute.ALL_ANIM_SET)
         self.connect_multi(all_anim_set, LimbAttribute.SYSTEM_NODES)
         self.limb.all_anim_set = all_anim_set
 

@@ -1,5 +1,6 @@
 from typing import Union
 
+from smks_core.logging import LOGGER
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
 from smks_core.pymonk.maya.maya_limb_managers.maya_limb_naming_manager import (
@@ -56,13 +57,17 @@ class  Builder(BaseLimbExtension):
         """
         if core_name is None:
             core_name = self.naming.core_name
+        LOGGER.info(f'core_name: {core_name}')
 
         if side is None:
             side = self.naming.side
+        LOGGER.info(f'side: {side}')
 
         if extra_part is None:
             extra_part = self.naming.extra_part
+        LOGGER.info(f'extra_part: {extra_part}')
 
         name = self.convention.get_name(core_name, item_type, side=side,
                                         extra_part=extra_part)
+        LOGGER.info(f'name: {name}')
         return name
