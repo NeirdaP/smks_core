@@ -149,10 +149,12 @@ class FkStretchPostRigBuilder(FkRigBuilder):
         # except MissingPymelLimbAttributeError as e:
         #     LOGGER.warn(str(e))
         matrix = pm.xform(tip_joint, q=True, ws=True, matrix=True)
-        self.children_anims_anchor = self._create_null(
+        children_anims_anchor = self._create_null(
             LimbAttribute.CHILDREN_ANIMS_ANCHOR,
             parent=self.root.last_root_controller,
             matrix=matrix)
+        self.connect_single(children_anims_anchor,
+                            LimbAttribute.CHILDREN_ANIMS_ANCHOR)
         pm.parentConstraint(tip_joint, self.children_anims_anchor)
         pm.connectAttr(tip_joint.s, self.children_anims_anchor.s)
 

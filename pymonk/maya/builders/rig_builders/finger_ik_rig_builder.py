@@ -9,9 +9,6 @@ class FingerIkRigBuilder(IkRigBuilder):
     """
     Rig builder that creates ik rigging system with Ik-Fk switch.
     """
-    def __init__(self, limb):
-        super().__init__(limb)
-
     def build(self):
         """
         create the whole rig of this limbs

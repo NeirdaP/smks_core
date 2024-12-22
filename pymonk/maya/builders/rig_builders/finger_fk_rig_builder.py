@@ -12,7 +12,6 @@ class FingerFkRigBuilder(MetacarpalFkRigBuilder):
     def build(self):
         """
         Run Fk Rig builder and then connect the fingers attributes
-        :return:
         """
         super().build()
         disconnect_inverse_scales(self.limb.skin_joints)

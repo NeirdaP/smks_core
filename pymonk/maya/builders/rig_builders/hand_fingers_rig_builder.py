@@ -14,8 +14,8 @@ from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import (
     item_limb_property)
 from smks_core.maya.nodes.tools import add_model_attribute
-from smks_core.pymonk.maya.limb_hierarchy_tools import (get_children_limbs,
-                                                        get_children_limbs_recursive)
+from smks_core.pymonk.maya.limb_hierarchy_tools import (
+    get_children_limbs, get_children_limbs_recursive)
 
 
 class HandFingersRigBuilder(FkRigBuilder):

@@ -120,6 +120,10 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         """
         return self.parent.rig_mode == RigModes.PARENT_CONSTRAINT
 
+    @property
+    def children_anims_anchor(self):
+        return self.limb.get_single(LimbAttribute.CHILDREN_ANIMS_ANCHOR)
+
     def _create_groups(self):
         """
         Create self.ik_anim_grp and self.system_grp.
@@ -854,9 +858,11 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         except MissingLimbModelAttributeError as e:
             LOGGER.warn(str(e))
         matrix = pm.xform(tip_joint, q=True, ws=True, matrix=True)
-        self.children_anims_anchor = self._create_null(
+        children_anims_anchor = self._create_null(
             LimbAttribute.CHILDREN_ANIMS_ANCHOR,
             parent=self.root.last_root_controller, matrix=matrix)
+        self.connect_single(children_anims_anchor,
+                            LimbAttribute.CHILDREN_ANIMS_ANCHOR)
         pm.parentConstraint(tip_joint, self.children_anims_anchor)
         pm.connectAttr(tip_joint.s, self.children_anims_anchor.s)
 

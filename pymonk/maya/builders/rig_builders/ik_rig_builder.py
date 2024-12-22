@@ -375,11 +375,11 @@ class IkRigBuilder(_BaseRigBuilder):
         matrix = pm.xform(root_ik_jnt, q=True, ws=True, matrix=True)
         null = self._create_null('ik_anim', parent=parent_node, matrix=matrix)
         scale = (root_ik_jnt.radius.get(),) * 3
-        ik_base_anim = self._create_ik_anim(
-            'ik', shape_preset=ShapePreset.SQUARE, parent=null,
-            scale=scale, matrix=matrix)
-        self.connect_single(ik_base_anim,
-                                          LimbAttribute.IK_BASE_ANIM)
+        ik_base_anim = self._create_ik_anim('ik',
+                                            shape_preset=ShapePreset.SQUARE,
+                                            parent=null, scale=scale,
+                                            matrix=matrix)
+        self.connect_single(ik_base_anim, LimbAttribute.IK_BASE_ANIM)
         pm.pointConstraint(self.limb.ik_base_anim, root_ik_jnt)
 
     def _create_ik_tip_anim(self):
