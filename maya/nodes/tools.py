@@ -1,3 +1,6 @@
+from collections import OrderedDict
+from typing import List, Dict
+
 from maya import cmds
 import pymel.core as pm
 from pymel.core import Attribute, PyNode
@@ -7,6 +10,7 @@ from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.tools import validate_model_attribute
+from smks_core.python.object_types import check_type
 
 
 def ensure_node_is_unlocked(node: str) -> bool:
@@ -19,15 +23,30 @@ def ensure_node_is_unlocked(node: str) -> bool:
     Returns:
         Initial lock state
     """
+    LOGGER.info(f'node: {node} ({type(node)})')
     lock_state = cmds.lockNode(node, query=True, lock=True)[0]
     if lock_state:
         cmds.lockNode(node, lock=False)
     return lock_state
 
 
-def restore_lock_state(node: str, lock_state: bool):
+def restore_node_lock_state(node: str, lock_state: bool):
     if lock_state:
         cmds.lockNode(node, lock=lock_state)
+
+
+def ensure_nodes_are_unlocked(nodes: List[str]) -> Dict[str, bool]:
+    node_lock_states = OrderedDict()
+    for node in nodes:
+        check_type(node, str)
+        node_lock_states[node] = ensure_node_is_unlocked(node)
+    return node_lock_states
+
+
+def restore_node_lock_states(node_lock_states: Dict[str, bool]):
+    for node, lock_state in node_lock_states.items():
+        check_type(node, str)
+        restore_node_lock_state(node, lock_state)
 
 
 def is_null(item: Transform):
@@ -97,6 +116,6 @@ def add_model_attribute(item_name: str,
     # apply lock state (default is False)
     new_attr.set(lock=model_attribute.lock)
 
-    restore_lock_state(item_name, lock_state)
+    restore_node_lock_state(item_name, lock_state)
 
     return new_attr

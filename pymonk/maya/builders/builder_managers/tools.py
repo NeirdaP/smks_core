@@ -1,6 +1,7 @@
 from enum import Enum
 from typing import Type
 
+from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.limbs.limb_builder_manager import LimbBuilderManager
 from smks_core.pymonk.maya.builders.builder_managers.\
     maya_limb_guide_builder_manager import MayaLimbGuideBuilderManager
@@ -11,6 +12,8 @@ from smks_core.pymonk.maya.builders.builder_managers.\
 from smks_core.pymonk.maya.builders.builder_managers.\
     maya_limb_rig_builder_manager import MayaLimbRigBuilderManager
 from smks_core.pymonk.maya.builders.enums import Category
+from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
+from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 
 
 def get_builder_manager(category: Category) -> Type[LimbBuilderManager]:
@@ -33,3 +36,27 @@ class PartBuilder(Enum):
     MOD = get_builder_manager(Category.MOD)
     RIG = get_builder_manager(Category.RIG)
     POST_RIG = get_builder_manager(Category.POST_RIG)
+
+
+def mirror_limb_part(limb: MayaLimb, category: Category, from_side=None,
+                     mirror_vector=None, custom_shapes=None,
+                     recursive: bool=None):
+    if from_side is None:
+        from_side = PymonkEnum.LEFT
+
+    if mirror_vector is None:
+        mirror_vector = -1, 1, 1
+
+    if custom_shapes is None:
+        custom_shapes = False
+
+    builder_manager_type = get_builder_manager(category)
+    builder_manager = builder_manager_type()
+    builder_manager.mirror(limb, from_side, mirror_vector, custom_shapes)
+
+    limb.progress.run_progress_handlers()
+
+    if recursive:
+        children = get_children_limbs(limb)
+        for child in children:
+            mirror_limb_part(child, from_side, mirror_vector, custom_shapes)

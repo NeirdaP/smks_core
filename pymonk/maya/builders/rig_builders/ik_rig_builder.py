@@ -35,7 +35,8 @@ from smks_core.maya.rigging.smart_create import get_matrix_from_position
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 
 from smks_core.pymonk.exceptions import (JointChainTooShortError,
-                                         MissingLimbModelAttributeError)
+                                         MissingLimbModelAttributeError,
+                                         MissingAnimError)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
@@ -45,6 +46,34 @@ class IkRigBuilder(_BaseRigBuilder):
     """
     Rig builder that creates ik rigging system with Ik-Fk switch.
     """
+    @staticmethod
+    def _connect_follower_stretch_attribute(
+            follower: MayaLimb,
+            ik_anims: List[Transform]):
+        for ik_anim in ik_anims:
+            add_attr(ik_anim, ExtendedAttributeType.SEPARATOR,
+                     follower.build_type)
+        for attr_name in LimbAttribute.STRETCH_ATTRIBUTES:
+            pymel_limb_attr = follower.attribute.get(attr_name)
+            # if attr_name == AttributeRegistry.PIN_AMOUNT and ik_pv_anim:
+            #     ik_anim = ik_pv_anim
+            # elif attr_name == AttributeRegistry.STRETCH_AMOUNT and switch_anim:
+            #     ik_anim = self.switch_anim
+            # else:
+            #     ik_anim = ik_base_anim
+
+            ik_base_anim = ik_anims[0]
+            if ik_base_anim is None:
+                raise ValueError('ik_anim cannot be None.')
+            assert pm.objExists(ik_base_anim), (f'Expecting an existing '
+                                           f'ik_anim, got: {ik_base_anim}.')
+            try:
+                LOGGER.info(f'pymel_limb_attr: {pymel_limb_attr}')
+                attr = duplicate_attribute(pymel_limb_attr, ik_base_anim)
+            except AttributeNameError as e:
+                attr = pm.PyNode(f'{ik_base_anim}.{attr_name}')
+            follower.elements.connect.connect_attr(attr, attr_name)
+
     def __init__(self, limb):
         super().__init__(limb)
         self.allowed_elements.update({LimbAttribute.IK_HANDLES,
@@ -62,6 +91,14 @@ class IkRigBuilder(_BaseRigBuilder):
     @property
     def switch_anim(self):
         return get_switch_anim_recursive(self.limb)
+
+    @property
+    def ik_offset_null(self):
+        return self.limb.ik_offset_null
+
+    @property
+    def ik_handle_null(self):
+        return self.limb.ik_handle_null
 
     def _set_ik_state(self, value: float):
         """
@@ -383,7 +420,7 @@ class IkRigBuilder(_BaseRigBuilder):
         self.connect_multi(ik_handle, LimbAttribute.IK_HANDLES)
 
         pm.parent(ik_handle, ik_handle_null)
-        self.ik_handle_null = ik_handle_null
+        self.connect_single(ik_handle_null, LimbAttribute.IK_HANDLE_NULL)
 
     def _create_ik_pv(self):
         """
@@ -458,14 +495,18 @@ class IkRigBuilder(_BaseRigBuilder):
                                   lock_source=True)
 
     @unlock_limb_model
-    def _connect_follower_ik_attr(self, follower):
+    def _connect_follower_ik_attr(self, follower: MayaLimb):
         follower_ik_attribute = follower.ik_attr
-        ik_attr = self.limb.ik_attr
-        if ik_attr not in pm.listConnections(follower_ik_attribute, p=True):
-            follower.connect_attr(LimbAttribute.IK, ik_attr)
-        else:
-            LOGGER.info(f'Ik connection of {follower_ik_attribute} -> '
-                        f'{ik_attr} has already been made.')
+        # ik_attr = self.limb.ik_attr
+        try:
+            self.connect_attr(follower_ik_attribute, LimbAttribute.IK)
+        except Exception as e:
+            LOGGER.info(f'{e}')
+        # if ik_attr not in pm.listConnections(follower_ik_attribute, p=True):
+        #
+        # else:
+        #     LOGGER.info(f'Ik connection of {follower_ik_attribute} -> '
+        #                 f'{ik_attr} has already been made.')
 
     def _create_reverse_ik_tip_anim(self):
         """
@@ -482,7 +523,7 @@ class IkRigBuilder(_BaseRigBuilder):
         offset_null = self._create_null(f'{base_name}_anim_offset',
                                         parent=self.ik_root_null,
                                         matrix=matrix)
-        self.ik_offset_null = offset_null
+        self.connect_single(offset_null, LimbAttribute.IK_OFFSET_NULL)
 
         self.foot_reverse_ik_anim = self._create_ik_anim(
             base_name, shape_preset=ShapePreset.SQUARE,
@@ -496,7 +537,7 @@ class IkRigBuilder(_BaseRigBuilder):
         Look through all follower limbs and parent their ik handle (if they
         have any) to the first controller.
         """
-        for follower in self.limb.followers:
+        for follower in self.followers:
             try:
                 ik_handles = follower.ik_handle_null
             except Exception as e:
@@ -854,6 +895,22 @@ class IkRigBuilder(_BaseRigBuilder):
             self._connect_ik_pv_attributes()
         self._connect_mass_comp_attribute()
 
+    def _get_ik_anims(self) -> List[Transform]:
+        """
+        Returns:
+            List of ik animation controllers in the order: [base, pv, switch].
+        """
+        ik_base_anim = self.limb.ik_base_anim
+        ik_pv_anim = self.limb.ik_pv_anim
+        switch_anim = self.switch_anim
+
+        ik_anims = [ik_base_anim, ]
+        if ik_pv_anim:
+            ik_anims.append(ik_pv_anim)
+        if switch_anim:
+            ik_anims.append(switch_anim)
+        return ik_anims
+
     def _connect_stretch_attributes(self):
         """
         Get the list of stretch control attributes from AttributesEnum,
@@ -861,37 +918,9 @@ class IkRigBuilder(_BaseRigBuilder):
         from follower to self.ik_anim and then connects them backward,
         from self.ik_anim.attr to follower.attr.
         """
-        ik_base_anim = self.limb.ik_base_anim
-        ik_pv_anim = self.limb.ik_pv_anim
-        switch_anim = self.switch_anim
-        ik_anims = [ik_base_anim, ]
-        if ik_pv_anim:
-            ik_anims.append(ik_pv_anim)
-        if switch_anim:
-            ik_anims.append(switch_anim)
-        for i, follower in enumerate(self.limb.followers):
-            for ik_anim in ik_anims:
-                add_attr(ik_anim, ExtendedAttributeType.SEPARATOR,
-                         follower.build_type)
-            for attr_name in LimbAttribute.STRETCH_ATTRIBUTES:
-                pymel_limb_attr = follower.get_attribute(attr_name)
-                # if attr_name == AttributeRegistry.PIN_AMOUNT and ik_pv_anim:
-                #     ik_anim = ik_pv_anim
-                # elif attr_name == AttributeRegistry.STRETCH_AMOUNT and switch_anim:
-                #     ik_anim = self.switch_anim
-                # else:
-                #     ik_anim = ik_base_anim
-                ik_anim = ik_base_anim
-                if ik_anim is None:
-                    raise ValueError('ik_anim cannot be None.')
-                assert pm.objExists(ik_anim), (f'Expecting an existing '
-                                               f'ik_anim, got: {ik_anim}.')
-                try:
-                    LOGGER.info(f'pymel_limb_attr: {pymel_limb_attr}')
-                    attr = duplicate_attribute(pymel_limb_attr, ik_anim)
-                except AttributeNameError as e:
-                    attr = pm.PyNode(f'{ik_anim}.{attr_name}')
-                follower.connect_attr(attr, attr_name)
+        ik_anims = self._get_ik_anims()
+        for follower in self.followers:
+            self._connect_follower_stretch_attribute(follower, ik_anims)
 
     @classmethod
     def get_leader_ik_attr_recursive(
@@ -921,8 +950,8 @@ class IkRigBuilder(_BaseRigBuilder):
         Lock either a given full attribute (node name . attribute name) or an
         attribute from the limb models (by default if only an attribute name
         is provided)
-        :param destination_attr: full attribute or only attribute name (str)
-        :return: None
+        Args:
+            destination_attr: full attribute or only attribute name (str)
         """
         try:
             destination_attr = pm.PyNode(destination_attr)
@@ -949,7 +978,6 @@ class IkRigBuilder(_BaseRigBuilder):
             if lock_destination:
                 # self._lock_attribute(LimbAttribute.IK)
                 self.limb.attribute.lock(LimbAttribute.IK)
-
         try:
             self.connect_attr(leader_ik_limb.fk_attr, LimbAttribute.FK)
         except RuntimeError as e:
@@ -970,11 +998,14 @@ class IkRigBuilder(_BaseRigBuilder):
 
     @staticmethod
     def _adjust_cube_ik_anim_shape(foot_ik_anim, guide_transforms):
-        foot_ik_anim = foot_ik_anim
+        if not foot_ik_anim:
+            raise MissingAnimError(f'Expected a foot_ik_anim, got: '
+                                   f'{foot_ik_anim}')
         LOGGER.info(f'foot_ik_anim: {foot_ik_anim}')
         guide_transforms.append(foot_ik_anim)
         bbox = [-1, -1, -1, 1, 1, 1]
         LOGGER.debug(f'bbox: {bbox} (before)')
+        LOGGER.info(f'guide_transforms: {guide_transforms}')
         bbox = get_items_bounding_box(guide_transforms, include_shapes=False)
         LOGGER.debug(f'bbox: {bbox} (after)')
         minx, miny, minz, maxx, maxy, maxz = bbox

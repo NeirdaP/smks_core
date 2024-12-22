@@ -55,23 +55,6 @@ class MayaLimb(MayaLimbSubParts):
     def get_models_children(self) -> List[str]:
         return get_limb_model_children(str(self.model))
 
-    def get_children(self, recursive: bool=False) -> List['MayaLimb']:
-        """
-        Allow to recursively query children and return an aggregated list.
-        Args:
-            recursive: Set to True to return a List of  aggregated descendants.
-
-        Returns:
-            List of children, or aggregated descendants if recursive is True.
-        """
-        children = self.children
-        if not recursive:
-            return children
-        if children:
-            for child in children:
-                children += child.get_children(recursive=recursive)
-        return children
-
     def get_child_of_type(self, limb_type: str) -> Optional['MayaLimb']:
         children_of_type = self.get_children_of_type(limb_type, recursive=True)
         amount = len(children_of_type)

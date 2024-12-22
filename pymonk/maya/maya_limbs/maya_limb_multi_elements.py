@@ -3,19 +3,13 @@ from typing import List
 
 from pymel.core.nodetypes import Transform, Joint
 
-from smks_core.logging import LOGGER
-from smks_core.maya.nodes.xforms.joints.joints import get_joint_radius
-from smks_core.maya.nodes.xforms.pymel import get_world_matrix
-from smks_core.pymonk.exceptions import (LimbModelMultiAttributeError,
-                                         NoGuidesError)
+from smks_core.pymonk.exceptions import LimbModelMultiAttributeError
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.pymonk.maya.maya_limbs.maya_limb_single_elements import (
     MayaLimbSingleElements)
-from smks_core.pymonk.maya.guide_tools import (restore_guides_placement,
-                                               restore_guide_joints_radius)
-from smks_core.python.object_types import check_type
+
 
 
 class MayaLimbMultiElements(MayaLimbSingleElements):
@@ -243,6 +237,10 @@ class MayaLimbMultiElements(MayaLimbSingleElements):
     @property
     def bend_extreme_anim_nulls(self):
         return self.elements.get_multi(LimbAttribute.BEND_EXTREME_ANIM_NULLS)
+
+    @property
+    def optional_mass_comp_nodes(self):
+        return self.elements.get_multi(LimbAttribute.OPTIONAL_MASS_COMP_NODE)
 
     #  __        __   __  ___  __       ___  __
     # /__` |__| /  \ |__)  |  /  ` |  |  |  /__`

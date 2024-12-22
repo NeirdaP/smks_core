@@ -1,3 +1,6 @@
+from collections import OrderedDict
+from typing import List, Dict
+
 from maya import cmds
 from pymel import core as pm
 
@@ -24,6 +27,18 @@ def ensure_attribute_is_unlocked(attr: str) -> bool:
 def restore_attribute_lock_state(attr: str, lock_state: bool):
     if lock_state:
         cmds.lockNode(attr, lock=lock_state)
+
+
+def ensure_attrs_are_unlocked(attrs: List[str]) -> Dict[str, bool]:
+    attr_lock_states = OrderedDict()
+    for attr in attrs:
+        attr_lock_states[attr] = ensure_attribute_is_unlocked(attr)
+    return attr_lock_states
+
+
+def restore_attrs_lock_state(attr_lock_states: Dict[str, bool]):
+    for attr, lock_state in attr_lock_states.items():
+        restore_attribute_lock_state(attr, lock_state)
 
 
 def lock_attributes(attributes, lock=True, keyable=False, channel_box=True):

@@ -1,6 +1,6 @@
 from typing import Optional, Tuple
 
-from pymel.core.nodetypes import Transform, Joint
+from pymel.core.nodetypes import Transform, Joint, ObjectSet
 
 from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.enums import RiggingNodeType
@@ -202,7 +202,7 @@ class MayaLimbSingleElements(MayaLimbBooleanStates):
         return self.get_single(LimbAttribute.IK_HANDLE_NULL)
 
     @property
-    def ik_offset_null(self):
+    def ik_offset_null(self) -> Transform:
         return self.get_single(LimbAttribute.IK_OFFSET_NULL)
 
     @property
@@ -210,33 +210,29 @@ class MayaLimbSingleElements(MayaLimbBooleanStates):
         return self.get_single(LimbAttribute.RIBBON_GEOMETRY)
 
     @property
-    def fingers_anim(self):
+    def fingers_anim(self) -> Transform:
         return self.get_single(LimbAttribute.FINGERS_ANIM)
 
     @property
-    def out_offset_null(self):
+    def out_offset_null(self) -> Transform:
         return self.get_single(LimbAttribute.OUT_OFFSET_NULL)
 
     @property
-    def in_offset_null(self):
+    def in_offset_null(self) -> Transform:
         return self.get_single(LimbAttribute.IN_OFFSET_NULL)
 
     @property
-    def tip_offset_null(self):
+    def tip_offset_null(self) -> Transform:
         return self.get_single(LimbAttribute.TIP_OFFSET_NULL)
 
     @property
-    def heel_offset_null(self):
+    def heel_offset_null(self) -> Transform:
         return self.get_single(LimbAttribute.HEEL_OFFSET_NULL)
 
     @property
-    def fk_anim_grp(self):
+    def fk_anim_grp(self) -> Transform:
         return self.get_single(LimbAttribute.FK_ANIM_GRP)
 
     @property
-    def optional_mass_comp_node(self):
-        return self.get_single(LimbAttribute.OPTIONAL_MASS_COMP_NODE)
-
-    @property
-    def limb_anim_set(self):
+    def limb_anim_set(self) -> ObjectSet:
         return self.get_single(LimbAttribute.LIMB_ANIM_SET)

@@ -9,6 +9,8 @@ from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.maya.rigging.smart_create import get_matrix_from_position
 from smks_core.maya.nodes.xforms.enums import MayaXform
+from smks_core.pymonk.maya.limb_hierarchy_tools import (get_children_limbs,
+                                                        get_children_limbs_recursive)
 
 
 class HandIkRigBuilder(IkRigBuilder):
@@ -24,7 +26,8 @@ class HandIkRigBuilder(IkRigBuilder):
         Returns: tuple of three times the greater dimension from the bounding
         box of all descendants' tip guides, including self.base_guide.
         """
-        limbs = self.limb.get_children(recursive=True)
+        # limbs = self.limb.get_children(recursive=True)
+        limbs = get_children_limbs_recursive(self.limb)
         tip_guides = [limb.tip_guide for limb in limbs]
         tip_guides.insert(0, self.limb.base_guide)
         LOGGER.info(f'Getting dimensions from tip_guides: {tip_guides}...')

@@ -1,6 +1,7 @@
 from typing import cast
 
 import pymel.core as pm
+from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.attribute_types import DoubleAttr
@@ -13,6 +14,8 @@ from smks_core.pymonk.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.maya.nodes.tools import add_model_attribute
+from smks_core.pymonk.maya.limb_hierarchy_tools import get_parent_limb
+from smks_core.pymonk.maya.limb_tools import get_fingers_anim
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 
 
@@ -29,16 +32,6 @@ class MetacarpalFkRigBuilder(FkRigBuilder):
         self.curl_limit_attr = None
         self.spread_factor_attr = None
         self.cup_factor_attr = None
-
-    def get_fingers_anim(self, limb: MayaLimb, recursive=True):
-        fingers_anim = limb.fingers_anim
-        if fingers_anim:
-            return fingers_anim
-
-        parent = self.parent
-        if parent:
-            return self.get_fingers_anim(parent, recursive=recursive)
-        return None
 
     # @property
     # def curl_limit_attr(self):
@@ -242,32 +235,33 @@ class MetacarpalFkRigBuilder(FkRigBuilder):
 
         return rv.outValue
 
-    def _connect_curl(self, fingers_anim):
+    def _connect_curl(self, fingers_anim: Transform):
         """
         Add a "self.label_curl" attribute to hand limb's fingers_anim
         controller and then connect it to every connected_null of the fk finger.
-        :param connected_nulls (list): list of self.fk connected_nulls from self
-        :param curl_attr (pm.nt.Attribute):
-        :return: None
+        Args:
+            fingers_anim:
         """
         model_attribute = DoubleAttr(f'{self.limb.unique_label}'
                                      f'_{LimbAttribute.CURL}',
                                      min_value=LimbAttribute.CURL.min_value,
                                      max_value=LimbAttribute.CURL.max_value,
                                      keyable=True)
-        curl_attr = add_model_attribute(f'{fingers_anim}', model_attribute)
+        fingers_anim_name = f'{fingers_anim}'
+        curl_attr = add_model_attribute(fingers_anim_name, model_attribute)
         for i, connected_null in enumerate(self.limb.connected_nulls):
+            connected_null_name = f'{connected_null}'
             limb_settings = self.limb.default_settings
 
             model_attribute = LimbAttribute.CURL_MIN
             model_attribute.dv = limb_settings.curl_min
-            curl_min_attr = add_model_attribute(f'{connected_null}',
-                                                      model_attribute)
+            curl_min_attr = add_model_attribute(connected_null_name,
+                                                model_attribute)
 
             model_attribute = LimbAttribute.CURL_MAX
             model_attribute.dv = limb_settings.curl_max
-            curl_max_attr = add_model_attribute(connected_null,
-                                                      model_attribute)
+            curl_max_attr = add_model_attribute(connected_null_name,
+                                                model_attribute)
 
             normalized_curl_attr = self._get_normalized_curl_attr(
                 i, curl_attr, curl_min_attr, curl_max_attr)
@@ -284,7 +278,7 @@ class MetacarpalFkRigBuilder(FkRigBuilder):
             raise NotImplementedError('Please disconnect inverse scales on '
                                       'both fk and ik scales.')
 
-        fingers_anim = self.get_fingers_anim(self.limb, recursive=True)
+        fingers_anim = get_fingers_anim(self.limb, recursive=True)
         if fingers_anim:
             self._connect_spread(fingers_anim)
             self._connect_cup(fingers_anim)

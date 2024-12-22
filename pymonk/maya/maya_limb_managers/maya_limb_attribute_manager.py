@@ -12,12 +12,14 @@ from smks_core.maya.nodes.attributes.get.pymel import (
 from smks_core.maya.nodes.attributes.tools import delete_attr
 from smks_core.pymonk.exceptions import MissingLimbModelAttributeError
 from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
-from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import unlock_limb_model
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
+from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
+    unlock_limb_model)
 from smks_core.maya.nodes.tools import add_model_attribute
 
 
 class MayaLimbAttributeManager(BaseLimbExtension):
-    def get(self, attribute_name: Union[str, CustomAttribute]) -> Attribute:
+    def get(self, attribute_name: Union[str, LimbAttribute]) -> Attribute:
         """
 
         Args:
@@ -55,6 +57,7 @@ class MayaLimbAttributeManager(BaseLimbExtension):
         new_attr_dv = pm.addAttr(new_attr, q=True, dv=True)
         return new_attr
 
+    @unlock_limb_model
     def lock(self, attribute_name: str):
         attribute = self.get(attribute_name)
         attribute.set(lock=True)

@@ -28,8 +28,6 @@ from .geometries_visibility_switch_rig_builder import (
     as _GeometriesVisibilitySwitchRigBuilder)
 from .hand_fingers_rig_builder import (HandFingersRigBuilder
                                        as _HandFingersRigBuilder)
-from .hand_ik_parent_switch_rig_builder import (
-    HandIkParentSwitchRigBuilder as _HandIkParentSwitchRigBuilder)
 from .hand_ik_rig_builder import HandIkRigBuilder as _HandIkRigBuilder
 from .head_skin_rig_builder import HeadSkinRigBuilder as _HeadSkinRigBuilder
 from .herge_eye_rig_builder import HergeEyeRigBuilder as _HergeEyeRigBuilder
@@ -74,7 +72,6 @@ RIG_BUILDERS = (_PreRigBuilder,
                 _FkChainRigBuilder,
                 _FootIkParentSpaceSwitchRigBuilder,
                 _FootIkRigBuilder,
-                _HandIkParentSwitchRigBuilder,
                 _HandIkRigBuilder,
                 _HandFingersRigBuilder,
                 _MetacarpalFkRigBuilder,

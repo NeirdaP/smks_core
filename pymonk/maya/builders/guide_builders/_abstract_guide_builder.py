@@ -797,8 +797,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
     def post_create(self):
         LOGGER.info('post_create...')
         # restore leader connections
-        # leader = self.limb.leader
-        leader = get_limb_leader(self.limb)
+        leader = self.leader
         if leader and self.limb.tip_guide:
             new_best_parent = self.limb.base_guide
             pm.parent(self.limb.tip_guide, new_best_parent)
@@ -810,13 +809,10 @@ class _AbstractGuideBuilder(AbstractBuilder):
 
         # restore follower connections
         try:
-            # followers = self.limb.followers
-            followers = get_limb_followers(self.limb)
-            if followers:
-                for follower in followers:
-                    follower_tip_guide = follower.tip_guide
-                    pm.parentConstraint(self.limb.model, follower_tip_guide)
-                    # matrix_constraint(self.pymel_limbs, follower_tip_guide)
+            for follower in self.followers:
+                follower_tip_guide = follower.tip_guide
+                pm.parentConstraint(self.limb.model, follower_tip_guide)
+                # matrix_constraint(self.pymel_limbs, follower_tip_guide)
         except MissingLimbModelAttributeError as e:
             LOGGER.warning(str(e))
 

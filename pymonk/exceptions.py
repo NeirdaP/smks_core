@@ -55,6 +55,9 @@ class SegmentsError(PymonkException): pass
 class ExistingRigError(PymonkException): pass
 
 
+class MissingFollowerError(PymonkException): pass
+
+
 class NoGuidesError(PymonkException): pass
 
 
@@ -65,6 +68,12 @@ class JointChainTooShortError(PymonkException): pass
 
 
 class MissingGuideParentError(PymonkException): pass
+
+
+class MissingTipGuideError(PymonkException): pass
+
+
+class MissingAnimError(PymonkException): pass
 
 
 class MirrorLimbModelError(PymonkException): pass

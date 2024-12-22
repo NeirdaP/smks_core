@@ -23,6 +23,7 @@ class Hand(SideLimbSettings):
             (True, 'PostRigBuilder'),
         ]
         self._conditional_post_rig_builders = [
-            (LimbAttribute.IK_PARENT_SWITCH, 'HandIkParentSwitchRigBuilder'),
+            (LimbAttribute.IK_PARENT_SWITCH,
+             'HandIkParentSwitchPostRigBuilder'),
             (True, 'HandClavicleAimIkPostRigBuilder'),
         ]

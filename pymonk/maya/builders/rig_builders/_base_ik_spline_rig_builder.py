@@ -134,8 +134,17 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         return pm.PyNode(f'{self.system_grp}.{LimbAttribute.REVERSED_TENSION}')
 
     @property
+    def optional_mass_comp_nodes(self):
+        return self.limb.optional_mass_comp_nodes
+
+    @property
+    def optional_mass_comp_node(self):
+        """return last mass_comp node only"""
+        return self.optional_mass_comp_nodes[-1]
+
+    @property
     def optional_mass_comp_attr(self):
-        return self.limb.optional_mass_comp_node.outputR
+        return self.optional_mass_comp_node.outputR
 
     def _get_radii_from_joints(self, skin_joints):
         radii = []
@@ -146,28 +155,28 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                 radii.append((radius, None))
         return radii
 
-    def _create_leader_anim_nulls(self, leader_skin_joints, parent=None):
+    def _create_leader_anim_nulls(
+            self, leader_skin_joints: List[Joint],
+            parent: Union[Transform, Joint]=None) -> List[Transform]:
         """
         Create leader_anim_nulls for every given joint in the
         leader_skin_joints list.
-        :param leader_skin_joints:
-        :type leader_skin_joints: list, tuple
-        :param parent: optional parent node
-        :type parent:
-        :return: created leader_anim_nulls
-        :rtype: list, tuple
+        Args:
+            leader_skin_joints:
+            parent: parent node (optional)
+
+        Returns:
+            List of newly created leader_anim_nulls.
         """
         leader_anim_nulls = []
         ref_items_length = len(leader_skin_joints)
         labels = self._get_labels_from_cvs_amount(ref_items_length)
         for i, joint in enumerate(leader_skin_joints):
-            null = self._create_bend_anim_null(
-                name=labels[i],
-                parent=parent,
-                pymonk_type=self._get_bend_null_pymonk_type(i,
-                                                            ref_items_length),
-                matrix=pm.xform(joint, q=True, ws=True, matrix=True)
-            )
+            pymonk_type = self._get_bend_null_pymonk_type(i, ref_items_length)
+            matrix = pm.xform(joint, q=True, ws=True, matrix=True)
+            null = self._create_bend_anim_null(name=labels[i], parent=parent,
+                                               pymonk_type=pymonk_type,
+                                               matrix=matrix)
             leader_anim_nulls.append(null)
         self.start_null = leader_anim_nulls[0]
         self.start_tangent_null = leader_anim_nulls[1]
@@ -234,16 +243,18 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                 pm.connectAttr(weighted_optional_mass_comp_attr,
                                f'{dest_attr}{axis}')
 
-    def _create_micro_anim_nulls(self, ik_spline_joints, parent=None):
+    def _create_micro_anim_nulls(
+            self, ik_spline_joints: List[Joint],
+            parent: Union[Transform, Joint]=None) -> List[Transform]:
         """
         Create a null for each joint in ik_spline_joints list, and apply parent
         and scale constraint between them.
-        :param ik_spline_joints: list of joints
-        :type ik_spline_joints: tuple, list
-        :param parent: optional parent for every created null
-        :type parent: pm.nt.Transform, pm.nt.Joint
-        :return: newly created follower_anim_nulls
-        :rtype: list, tuple
+        Args:
+            ik_spline_joints: list of joints.
+            parent: parent for every created null (optional)
+
+        Returns:
+            newly created follower_anim_nulls
         """
         micro_anim_nulls = []
         for i, joint in enumerate(ik_spline_joints):

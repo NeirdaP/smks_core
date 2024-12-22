@@ -7,6 +7,7 @@ from pymel.core.nodetypes import Transform, BlendShape
 
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.display import set_anim_color
+from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.maya.nodes.dag.nurbs import create_width_curves
 from smks_core.maya.nodes.deformers.skin_clusters.get.pymel import (
     get_skin_cluster)
@@ -180,7 +181,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
     def _create_system_grp(self):
         system_grp = self._create_group('system', parent=self.root.system_grp)
-        self.root.elements.connect.single(system_grp, LimbAttribute.SYSTEM_GRP)
+        self.connect_single(system_grp, LimbAttribute.SYSTEM_GRP)
         if not self.system_grp:
             raise RuntimeError('No system_grp were created.')
 
@@ -587,10 +588,10 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
         # Add attributes
         self._add_attr('separator', ln='stretch_info', nn='[STRETCH INFO]')
-        system_stretch_ratio_attr = self._add_attr('double', 'stretch_ratio',
-                                                   dv=1.0)
-        system_mass_comp_attr = self._add_attr('double', 'mass_compensation',
-                                               dv=1.0)
+        system_stretch_ratio_attr = self._add_attr(MayaAttributeType.DOUBLE,
+                                                   'stretch_ratio', dv=1.0)
+        system_mass_comp_attr = self._add_attr(MayaAttributeType.DOUBLE,
+                                               'mass_compensation', dv=1.0)
 
         global_scaled_length_attr = self._get_mult_double_attr(
             self.rest_length_attr, self.root.global_scale_attr,

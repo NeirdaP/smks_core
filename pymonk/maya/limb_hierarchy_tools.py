@@ -14,6 +14,13 @@ def get_children_limbs(limb: MayaLimb):
             limb.children_maya_limb_models]
 
 
+def get_children_limbs_recursive(limb: MayaLimb):
+    children = get_children_limbs(limb)
+    for child in children:
+        children.extend(get_children_limbs_recursive(child))
+    return children
+
+
 def get_parent_limb(limb: MayaLimb) -> Optional[MayaLimb]:
     parent_model = get_parent_limb_model(limb.model)
     if parent_model is None:

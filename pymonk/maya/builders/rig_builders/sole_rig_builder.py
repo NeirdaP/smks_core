@@ -11,7 +11,8 @@ from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.maya.rigging.smart_create import get_matrix_from_position
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
 
-from smks_core.pymonk.exceptions import SolePlacementError
+from smks_core.pymonk.exceptions import (SolePlacementError,
+                                         MissingTipGuideError)
 
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
@@ -61,8 +62,8 @@ class SoleRigBuilder(IkRigBuilder):
         self.sole_heel_offset_locator = None
 
         # attributes to initialize during init_builder
-        self.foot = None
-        self.foot_ik_anim = None
+        # self.foot = None
+        # self.foot_ik_anim = None
         self.guide_transforms = None
 
         self.controller_names = (self.SolePart.HEEL,
@@ -75,7 +76,10 @@ class SoleRigBuilder(IkRigBuilder):
         self.foot = get_foot_parent_limb(self.limb)
 
         self.guide_transforms = list(self.limb.guide_joints)
-        self.guide_transforms.append(self.limb.tip_guide)
+        tip_guide = self.limb.tip_guide
+        if not tip_guide:
+            raise MissingTipGuideError(f'Expected tip_guide, got: {tip_guide}')
+        self.guide_transforms.append(tip_guide)
         self.guide_transforms.reverse()
 
     @property
@@ -152,7 +156,9 @@ class SoleRigBuilder(IkRigBuilder):
             ik_handles.extend(cls.get_parent_ik_handles(parent, recursive))
         return ik_handles
 
-
+    @property
+    def foot_ik_anim(self):
+        return self.foot.ik_base_anim
 
     def _init_attributes(self):
         """
@@ -201,6 +207,9 @@ class SoleRigBuilder(IkRigBuilder):
         all_parent_ik_offset_nulls = get_parent_last_ik_offset_null(parent)
         all_parent_ik_anims = get_parent_last_ik_anims(parent)
         all_parent_ik_handle_nulls = get_parent_ik_handle_nulls(parent)
+        if not all_parent_ik_handle_nulls:
+            raise RuntimeError(f'Expected all_parent_ik_handle_nulls, '
+                               f'got: {all_parent_ik_handle_nulls}.')
 
         parent = self.offset_locators[-1]
 
@@ -418,7 +427,7 @@ class SoleRigBuilder(IkRigBuilder):
         Create all necessary attribute for the reverse, on the foot controller.
         """
         # Anim attributes
-        foot_ik_anim = self.foot.ik_anim_base_anim
+        foot_ik_anim = self.foot_ik_anim
         add_separator(foot_ik_anim, 'Foot')
         double = MayaAttributeType.DOUBLE
         dv = self.DefaultValue
@@ -629,7 +638,7 @@ class SoleRigBuilder(IkRigBuilder):
         Look through all follower limbs and parent their ik handle (if they
         have any) to the first controller.
         """
-        for follower in self.limb.followers:
+        for follower in self.followers:
             try:
                 ik_handles = follower.ik_handle_null
             except Exception as e:

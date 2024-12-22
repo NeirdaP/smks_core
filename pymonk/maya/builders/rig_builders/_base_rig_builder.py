@@ -163,42 +163,6 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         self.connect_multi(joint, pymonk_type)
         return joint
 
-    def get_ancestor_of_type(self, limb, limb_type, recursive=False):
-        """
-        Retrieve the first parent of the current limb with a specific type.
-
-        Parameters:
-        - limb_type (str): The type of limb to search for in the parent
-                           hierarchy.
-        - recursive (bool, optional): If True, recursively search through
-                                      ancestors. Defaults to False.
-
-        Returns:
-        - Limb or None: The first parent with the specified limb type, or None
-                        if not found.
-
-        Note:
-        If the current limb is the root, the method returns None since the root
-        has no parent.
-
-        Example:
-        ```
-        # Assuming limb is an instance of Limb class
-        parent_arm = limb.get_parent_of_type("arm")
-        ```
-
-        """
-        if limb.is_root:
-            return None
-
-        parent = self.parent
-        if parent.type == limb_type:
-            return parent
-
-        if recursive:
-            return self.get_ancestor_of_type(parent, limb_type, recursive)
-        return None
-
     def get_child_of_type(self, limb_type):
         children = get_children_limbs(self.limb)
         if not children:
@@ -1001,11 +965,15 @@ class _BaseRigBuilder(_AbstractRigBuilder):
 
     def _get_optional_mass_comp_attr(self, mass_comp_system_attr):
         """
-        :param mass_comp_system_attr: attribute that always holds the value
-        of mass compensation of the system.
-        :return: resulting attribute that is equal to:
-        - Default Value (1.0) if mass_comp_anim == 0.
-        - mass_comp_system if mass_comp_anim == 1.
+        Args:
+            mass_comp_system_attr: attribute that always holds the
+            system's mass compensation value.
+
+        Returns:
+            resulting attribute that is equal to:
+                if mass_comp_anim == 0: Default Value (1.0).
+                if mass_comp_anim == 1: mass_comp_system.
+
         """
         default_value = 1.0
         blend_colors = self._create_node(MayaNodeType.BLEND_COLORS,
@@ -1015,7 +983,6 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         blend_colors.color2R.set(default_value)
         pm.connectAttr(self.limb.mass_comp_amount_attr, blend_colors.blender)
         self.connect_single(blend_colors, LimbAttribute.OPTIONAL_MASS_COMP_NODE)
-        element = self.limb.optional_mass_comp_node
         return blend_colors.outputR
 
     def _get_optional_stretch_ratio_attr(self, stretch_ratio_system_attr,

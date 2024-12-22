@@ -266,6 +266,54 @@ def get_parent_ik_handle_nulls(limb: MayaLimb,
     return ik_handle_nulls
 
 
+def get_fingers_anim(limb: MayaLimb, recursive=True):
+    fingers_anim = limb.fingers_anim
+    if fingers_anim:
+        return fingers_anim
+
+    parent = get_parent_limb(limb)
+    if parent:
+        return get_fingers_anim(parent, recursive=recursive)
+    return None
+
+
+def get_ancestor_of_type(limb, limb_type, recursive=False):
+    """
+    Retrieve the first parent of the current limb with a specific type.
+
+    Parameters:
+    - limb_type (str): The type of limb to search for in the parent
+                       hierarchy.
+    - recursive (bool, optional): If True, recursively search through
+                                  ancestors. Defaults to False.
+
+    Returns:
+    - Limb or None: The first parent with the specified limb type, or None
+                    if not found.
+
+    Note:
+    If the current limb is the root, the method returns None since the root
+    has no parent.
+
+    Example:
+    ```
+    # Assuming limb is an instance of Limb class
+    parent_arm = limb.get_parent_of_type("arm")
+    ```
+
+    """
+    if limb.is_root:
+        return None
+
+    parent = get_parent_limb(limb)
+    if parent.type == limb_type:
+        return parent
+
+    if recursive:
+        return get_ancestor_of_type(parent, limb_type, recursive)
+    return None
+
+
 def get_parent_last_ik_anims(limb: MayaLimb, recursive=None) -> list:
     """
     Recursively return a list of ik controllers, starting from given

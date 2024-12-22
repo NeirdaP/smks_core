@@ -8,9 +8,15 @@ from smks_core.maya.nodes.attributes.connections import (
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.get.pymel import (
     get_pymel_attribute_instance)
+from smks_core.maya.nodes.attributes.lock import (restore_attribute_lock_state,
+                                                  ensure_attrs_are_unlocked,
+                                                  restore_attrs_lock_state)
+from smks_core.maya.nodes.tools import (restore_node_lock_state,
+                                        ensure_nodes_are_unlocked,
+                                        restore_node_lock_states)
 from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import \
-    disconnect_connected_elements
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
+    disconnect_connected_elements)
 
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
@@ -79,34 +85,18 @@ class  MayaLimbConnectionManager(BaseLimbExtension):
             destination_attr = self.limb.attribute.get(destination_attr)
 
         attrs = (source_attr, destination_attr)
-        lock_nodes = []
-        lock_attrs = []
-        for attr in attrs:
-            node = attr.node()
-            lock_node = pm.lockNode(node, q=True, lock=True)[0]
-            lock_nodes.append(lock_node)
-            if lock_node:
-                pm.lockNode(node, lock=False)
+        node_names = [f'{attr.node()}' for attr in attrs]
+        attr_names = [f'{attr}' for attr in attrs]
 
-            lock_attr = attr.get(lock=True)
-            lock_attrs.append(lock_attr)
-            if lock_attr:
-                attr.set(lock=False)
+        node_lock_states = ensure_nodes_are_unlocked(node_names)
+        attr_lock_states = ensure_attrs_are_unlocked(attr_names)
 
         LOGGER.info(f'Connecting {source_attr} -> {destination_attr}, '
                     f'lock=False, force={force}')
         pm.connectAttr(source_attr, destination_attr, lock=False, force=force)
 
-        for attr, lock_node, lock_attr in zip(attrs, lock_nodes, lock_attrs):
-            node = attr.node()
-            if lock_node:
-                pm.lockNode(node, lock=True)
-            if lock_attr:
-                attr.set(lock=True)
-        if lock_source:
-            source_attr.set(lock=True)
-        if lock_destination:
-            destination_attr.set(lock=True)
+        restore_attrs_lock_state(attr_lock_states)
+        restore_node_lock_states(node_lock_states)
 
     @staticmethod
     def get_element_name(attribute_name) -> str:

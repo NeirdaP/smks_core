@@ -14,7 +14,8 @@ from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import (
     item_limb_property)
 from smks_core.maya.nodes.tools import add_model_attribute
-from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
+from smks_core.pymonk.maya.limb_hierarchy_tools import (get_children_limbs,
+                                                        get_children_limbs_recursive)
 
 
 class HandFingersRigBuilder(FkRigBuilder):
@@ -34,14 +35,16 @@ class HandFingersRigBuilder(FkRigBuilder):
         return self.limb.children_maya_limb_models
 
     def _add_spread_attr(self, fingers_anim, fingers_null):
-        spread_anim_attr = add_model_attribute(fingers_anim,
+        fingers_anim_name = f'{fingers_anim}'
+        fingers_null_name = f'{fingers_null}'
+        spread_anim_attr = add_model_attribute(fingers_anim_name,
                                                LimbAttribute.SPREAD)
 
-        spread_attr = add_model_attribute(fingers_null,
+        spread_attr = add_model_attribute(fingers_null_name,
                                           LimbAttribute.SPREAD)
-        spread_min_attr = add_model_attribute(fingers_null,
+        spread_min_attr = add_model_attribute(fingers_null_name,
                                               LimbAttribute.SPREAD_MIN)
-        spread_max_attr = add_model_attribute(fingers_null,
+        spread_max_attr = add_model_attribute(fingers_null_name,
                                               LimbAttribute.SPREAD_MAX)
 
         # Remap Value
@@ -56,13 +59,15 @@ class HandFingersRigBuilder(FkRigBuilder):
         pm.connectAttr(rv.outValue, spread_attr)
 
     def _add_cup_attr(self, fingers_anim, fingers_null):
-        cup_anim_attr = add_model_attribute(fingers_anim,
+        fingers_anim_name = f'{fingers_anim}'
+        fingers_null_name = f'{fingers_null}'
+        cup_anim_attr = add_model_attribute(fingers_anim_name,
                                             LimbAttribute.CUP)
 
-        cup_attr = add_model_attribute(fingers_null, LimbAttribute.CUP)
-        cup_min_attr = add_model_attribute(fingers_null,
+        cup_attr = add_model_attribute(fingers_null_name, LimbAttribute.CUP)
+        cup_min_attr = add_model_attribute(fingers_null_name,
                                            LimbAttribute.CUP_MIN)
-        cup_max_attr = add_model_attribute(fingers_null,
+        cup_max_attr = add_model_attribute(fingers_null_name,
                                            LimbAttribute.CUP_MAX)
 
         # Remap Value
@@ -77,7 +82,8 @@ class HandFingersRigBuilder(FkRigBuilder):
         pm.connectAttr(rv.outValue, cup_attr)
 
     def _create_fingers_anim(self):
-        limbs = self.limb.get_children(recursive=True)
+        # limbs = self.limb.get_children(recursive=True)
+        limbs = get_children_limbs_recursive(self.limb)
         limb_models = [limb.model for limb in limbs]
         limb_models.insert(0, self.limb.model)
         LOGGER.info(f'Getting dimensions from limb_models: {limb_models}...')

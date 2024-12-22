@@ -12,6 +12,8 @@ from smks_core.maya.nodes.attributes.set.pymel import hide_item
 from smks_core.pymonk.builder import Builder
 from smks_core.pymonk.maya.limb_hierarchy_tools import (get_children_limbs,
                                                         get_parent_limb)
+from smks_core.pymonk.maya.limb_tools import (get_limb_followers,
+                                              get_limb_leader)
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_limb_model)
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
@@ -127,6 +129,14 @@ class AbstractBuilder(Builder):
 
         self.naming.core_name = self.unique_label
         self.naming.side = self.side
+
+    @property
+    def leader(self):
+        return get_limb_leader(self.limb)
+
+    @property
+    def followers(self):
+        return get_limb_followers(self.limb)
 
     @property
     def rig_root_grp(self):

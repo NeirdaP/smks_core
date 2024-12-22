@@ -4,7 +4,8 @@ from smks_core.logging import LOGGER, get_
 from smks_core.maya.decorators import undoable
 
 from smks_core.pymonk.asset_managers import AssetManagers
-from smks_core.pymonk.maya.builders.builder_tools import mirror_limb_part
+from smks_core.pymonk.maya.builders.builder_managers.tools import \
+    mirror_limb_part
 from smks_core.pymonk.asset_structures.asset_structure import AssetStructure
 
 from smks_core.pymonk.limbs.limb import Limb

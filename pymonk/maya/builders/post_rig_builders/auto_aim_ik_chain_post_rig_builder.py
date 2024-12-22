@@ -4,12 +4,15 @@ from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.tools import is_null
+from smks_core.pymonk.maya.builders.builder_tools import (
+    get_auto_orient_weight_attr)
 
 from smks_core.pymonk.maya.builders.rig_builders.ik_rig_builder import (
     IkRigBuilder)
 from smks_core.maya.constraints.get.pymel import get_weight_alias_list
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import \
-    filter_limb_models
+from smks_core.pymonk.maya.limb_tools import get_ancestor_of_type
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
+    filter_limb_models)
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.pymonk.maya.limb_type_tools import get_maya_limb_from_model
 
@@ -157,7 +160,7 @@ class AutoAimIkChainPostRigBuilder(IkRigBuilder):
         LOGGER.info(f'ik_offset_anim: {ik_offset_anim}')
 
         ancestor_type = self.aim_ancestor_type
-        ancestor = self.get_ancestor_of_type(self.limb, ancestor_type,
+        ancestor = get_ancestor_of_type(self.limb, ancestor_type,
                                              recursive=True)
         LOGGER.info(f'ancestor: {ancestor}')
 
