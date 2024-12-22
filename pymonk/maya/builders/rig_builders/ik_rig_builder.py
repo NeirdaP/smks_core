@@ -55,12 +55,6 @@ class IkRigBuilder(_BaseRigBuilder):
                      follower.build_type)
         for attr_name in LimbAttribute.STRETCH_ATTRIBUTES:
             pymel_limb_attr = follower.attribute.get(attr_name)
-            # if attr_name == AttributeRegistry.PIN_AMOUNT and ik_pv_anim:
-            #     ik_anim = ik_pv_anim
-            # elif attr_name == AttributeRegistry.STRETCH_AMOUNT and switch_anim:
-            #     ik_anim = self.switch_anim
-            # else:
-            #     ik_anim = ik_base_anim
 
             ik_base_anim = ik_anims[0]
             if ik_base_anim is None:
@@ -73,6 +67,32 @@ class IkRigBuilder(_BaseRigBuilder):
             except AttributeNameError as e:
                 attr = pm.PyNode(f'{ik_base_anim}.{attr_name}')
             follower.elements.connect.connect_attr(attr, attr_name)
+
+    @staticmethod
+    def _adjust_cube_ik_anim_shape(foot_ik_anim, guide_transforms):
+        if not foot_ik_anim:
+            raise MissingAnimError(f'Expected a foot_ik_anim, got: '
+                                   f'{foot_ik_anim}')
+        LOGGER.info(f'foot_ik_anim: {foot_ik_anim}')
+        guide_transforms.append(foot_ik_anim)
+        bbox = [-1, -1, -1, 1, 1, 1]
+        LOGGER.debug(f'bbox: {bbox} (before)')
+        LOGGER.info(f'guide_transforms: {guide_transforms}')
+        bbox = get_items_bounding_box(guide_transforms, include_shapes=False)
+        LOGGER.debug(f'bbox: {bbox} (after)')
+        minx, miny, minz, maxx, maxy, maxz = bbox
+        coordinates = (((5, 9), (minx, miny, maxz)),
+                       ((6, 14), (minx, miny, minz)),
+                       ((3, 15), (minx, maxy, minz)),
+                       ((0, 4), (minx, maxy, maxz)),
+
+                       ((8, 10), (maxx, miny, maxz)),
+                       ((7, 13), (maxx, miny, minz)),
+                       ((2, 12), (maxx, maxy, minz)),
+                       ((1, 11), (maxx, maxy, maxz)))
+        for indexes, position in coordinates:
+            vertices = [f'{foot_ik_anim}.cv[{i}]' for i in indexes]
+            pm.xform(vertices, ws=True, t=position)
 
     def __init__(self, limb):
         super().__init__(limb)
@@ -99,6 +119,10 @@ class IkRigBuilder(_BaseRigBuilder):
     @property
     def ik_handle_null(self):
         return self.limb.ik_handle_null
+
+    @property
+    def ik_root_null(self):
+        return self.limb.ik_root_null
 
     def _set_ik_state(self, value: float):
         """
@@ -517,9 +541,10 @@ class IkRigBuilder(_BaseRigBuilder):
         radius = joint.radius.get()
         matrix = pm.xform(joint, q=True, ws=True, matrix=True)
         base_name = 'reverse_ik'
-        self.ik_root_null = self._create_null(f'{base_name}_root_anim',
+        ik_root_null = self._create_null(f'{base_name}_root_anim',
                                               parent=self.root.anim_grp,
                                               matrix=matrix)
+        self.connect_single(ik_root_null, LimbAttribute.IK_ROOT_NULL)
         offset_null = self._create_null(f'{base_name}_anim_offset',
                                         parent=self.ik_root_null,
                                         matrix=matrix)
@@ -849,7 +874,8 @@ class IkRigBuilder(_BaseRigBuilder):
 
                 extra_part = self._get_extra_part('stretch_ratio', i)
                 pin_ratio_attr = self._get_stretch_ratio_attr(
-                    pin_length_attr, default_length_attr, extra_part=extra_part)
+                    pin_length_attr, default_length_attr,
+                        extra_part=extra_part)
                 default_length_attrs.append(default_length_attr)
                 pin_ratio_attrs.append(pin_ratio_attr)
 
@@ -996,32 +1022,6 @@ class IkRigBuilder(_BaseRigBuilder):
         connect_attr(offset_visibility_attr, ik_offset_anim.v)
         return ik_offset_anim
 
-    @staticmethod
-    def _adjust_cube_ik_anim_shape(foot_ik_anim, guide_transforms):
-        if not foot_ik_anim:
-            raise MissingAnimError(f'Expected a foot_ik_anim, got: '
-                                   f'{foot_ik_anim}')
-        LOGGER.info(f'foot_ik_anim: {foot_ik_anim}')
-        guide_transforms.append(foot_ik_anim)
-        bbox = [-1, -1, -1, 1, 1, 1]
-        LOGGER.debug(f'bbox: {bbox} (before)')
-        LOGGER.info(f'guide_transforms: {guide_transforms}')
-        bbox = get_items_bounding_box(guide_transforms, include_shapes=False)
-        LOGGER.debug(f'bbox: {bbox} (after)')
-        minx, miny, minz, maxx, maxy, maxz = bbox
-        coordinates = (((5, 9), (minx, miny, maxz)),
-                       ((6, 14), (minx, miny, minz)),
-                       ((3, 15), (minx, maxy, minz)),
-                       ((0, 4), (minx, maxy, maxz)),
-
-                       ((8, 10), (maxx, miny, maxz)),
-                       ((7, 13), (maxx, miny, minz)),
-                       ((2, 12), (maxx, maxy, minz)),
-                       ((1, 11), (maxx, maxy, maxz)))
-        for indexes, position in coordinates:
-            vertices = [f'{foot_ik_anim}.cv[{i}]' for i in indexes]
-            pm.xform(vertices, ws=True, t=position)
-
     def build(self):
         """
         create the whole rig of this limb
@@ -1041,8 +1041,8 @@ class IkRigBuilder(_BaseRigBuilder):
             if not self.switch_anim:
                 self._create_switch_anim()
         elif ik_switch_mode == 2:
-            # Poor code design? (breaks modularity) -> try to have all visibility
-            # controls on each PymelLimb?
+            # Poor code design? (breaks modularity)
+            # -> try to have all visibility controls on each PymelLimb?
             self._connect_switch_attribute_to_root_switch_anim()
 
         assert self.fk_attr.get() == 1, (f'Expected fk is reversed ik, '

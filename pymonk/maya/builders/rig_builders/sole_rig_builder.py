@@ -1,6 +1,7 @@
 from typing import List, Tuple
 
 import pymel.core as pm
+from pymel.core import Attribute
 from pymel.core.nodetypes import Transform, IkHandle
 
 from smks_core.logging import LOGGER, Indent
@@ -44,6 +45,28 @@ class SoleRigBuilder(IkRigBuilder):
         BREAK = 45
         BREAK_DECREASE = 90
 
+    @classmethod
+    def get_parent_ik_handles(
+            cls, limb: MayaLimb, recursive: bool = True) -> List[IkHandle]:
+        """
+        Recursively return a list of ik_handles from given pymel_limbs,
+        up to every parent that has at least one. Recursion stops at the
+        first limbs that has none.
+        Args:
+            limb:
+            recursive:
+
+        Returns:
+            list of ik_handles for given PymelLimb of its parents, if any.
+        """
+        ik_handles = limb.ik_handles
+        if not ik_handles:
+            return []
+        parent = get_parent_limb(limb)
+        if parent and recursive:
+            ik_handles.extend(cls.get_parent_ik_handles(parent, recursive))
+        return ik_handles
+
     def __init__(self, limb):
         super().__init__(limb)
         self._roll_anim_attr = None
@@ -71,51 +94,40 @@ class SoleRigBuilder(IkRigBuilder):
                                  self.SolePart.OUT,
                                  self.SolePart.TIP)
 
-
-    def _init_builder(self):
-        self.foot = get_foot_parent_limb(self.limb)
-
-        self.guide_transforms = list(self.limb.guide_joints)
-        tip_guide = self.limb.tip_guide
-        if not tip_guide:
-            raise MissingTipGuideError(f'Expected tip_guide, got: {tip_guide}')
-        self.guide_transforms.append(tip_guide)
-        self.guide_transforms.reverse()
-
     @property
-    def roll_attr(self):
+    def roll_attr(self) -> Attribute:
         return self._roll_attr
 
     @property
-    def roll_anim_attr(self):
+    def roll_anim_attr(self) -> Attribute:
         return self._roll_anim_attr
 
     @property
-    def roll_offset_attr(self):
+    def roll_offset_attr(self) -> Attribute:
         return self._roll_offset_attr
 
     @property
-    def roll_break_angle_attr(self):
+    def roll_break_angle_attr(self) -> Attribute:
         return self._roll_break_angle_attr
 
     @property
-    def roll_break_decrease_limit_attr(self):
+    def roll_break_decrease_limit_attr(self) -> Attribute:
         return self._roll_break_decrease_limit_attr
 
     @property
-    def foot_flex_attr(self):
+    def foot_flex_attr(self) -> Attribute:
         return self._foot_flex_attr
 
     @property
-    def toes_flex_attr(self):
+    def toes_flex_attr(self) -> Attribute:
         return self._toes_flex_attr
 
     @property
-    def toes_twist_attr(self):
+    def toes_twist_attr(self) -> Attribute:
         return self._toes_twist_attr
 
     @property
-    def bank_attr(self):
+    def bank_attr(self) -> Attribute:
         return self._bank_attr
 
     @property
@@ -134,31 +146,19 @@ class SoleRigBuilder(IkRigBuilder):
                                         LimbAttribute.FOOT_REVERSE_IK_ANIM,
                                         recursive=True)
 
-    @classmethod
-    def get_parent_ik_handles(cls, limb: MayaLimb,
-                              recursive: bool=True) -> List[IkHandle]:
-        """
-        Recursively return a list of ik_handles from given pymel_limbs,
-        up to every parent that has at least one. Recursion stops at the
-        first limbs that has none.
-        Args:
-            limb:
-            recursive:
-
-        Returns:
-            list of ik_handles for given PymelLimb of its parents, if any.
-        """
-        ik_handles = limb.ik_handles
-        if not ik_handles:
-            return []
-        parent = get_parent_limb(limb)
-        if parent and recursive:
-            ik_handles.extend(cls.get_parent_ik_handles(parent, recursive))
-        return ik_handles
-
     @property
     def foot_ik_anim(self):
         return self.foot.ik_base_anim
+
+    def _init_builder(self):
+        self.foot = get_foot_parent_limb(self.limb)
+
+        self.guide_transforms = list(self.limb.guide_joints)
+        tip_guide = self.limb.tip_guide
+        if not tip_guide:
+            raise MissingTipGuideError(f'Expected tip_guide, got: {tip_guide}')
+        self.guide_transforms.append(tip_guide)
+        self.guide_transforms.reverse()
 
     def _init_attributes(self):
         """
@@ -166,6 +166,11 @@ class SoleRigBuilder(IkRigBuilder):
         """
         self.limb.attribute.add(LimbAttribute.FK)
         self.limb.attribute.add(LimbAttribute.IK)
+
+    def _create_system_grp(self):
+        system_grp = self._create_group(name='system',
+                                        parent=self.root.system_grp)
+        self.connect_single(system_grp, LimbAttribute.SYSTEM_GRP)
 
     @classmethod
     def _get_sole_labels_from_guides(cls, guide_transforms):
@@ -475,10 +480,10 @@ class SoleRigBuilder(IkRigBuilder):
                                    min_value=dv.MIN_ROT,
                                    max_value=dv.MAX_ROT)
 
-    def _get_negate_break_angle_attr(self):
+    def _get_negate_break_angle_attr(self) -> Attribute:
         """
-        :return: -1 * break angle
-        :rtype: pm.Attribute
+        Returns:
+            -1 * break angle
         """
         mdl = self._create_node(MayaNodeType.MULT_DOUBLE_LINEAR,
                                 extra_part='negate_break_angle')
@@ -486,10 +491,13 @@ class SoleRigBuilder(IkRigBuilder):
         pm.connectAttr(self.roll_break_angle_attr, mdl.input2)
         return mdl.output
 
-    def _get_negated_attr(self, input_attr):
+    def _get_negated_attr(self, input_attr) -> Attribute:
         """
-        :return: -1 * roll
-        :rtype: pm.Attribute
+        Args:
+            input_attr:
+
+        Returns:
+            -1 * roll
         """
         attr_name = input_attr.attrName()
         mdl = self._create_node(MayaNodeType.MULT_DOUBLE_LINEAR,
@@ -498,7 +506,7 @@ class SoleRigBuilder(IkRigBuilder):
         pm.connectAttr(input_attr, mdl.input2)
         return mdl.output
 
-    def _get_roll_compute_attr(self, flex_compute_attr):
+    def _get_roll_compute_attr(self, flex_compute_attr) -> Attribute:
         """Function that connects flex_compute_attr and
         self.roll_offset_attr to an addDoubleLinear node to get the sum of
         them, then connects the output value to the self.roll_attr"""
@@ -509,7 +517,7 @@ class SoleRigBuilder(IkRigBuilder):
         pm.connectAttr(self.roll_offset_attr, add.input2)
         return add.output
 
-    def _get_roll_minus_break_angle_attr(self):
+    def _get_roll_minus_break_angle_attr(self) -> Attribute:
         negate_break_angle_attr = self._get_negate_break_angle_attr()
         add = self._create_node(MayaNodeType.ADD_DOUBLE_LINEAR,
                                 extra_part='foot_roll_minus_break_angle')
@@ -517,7 +525,7 @@ class SoleRigBuilder(IkRigBuilder):
         pm.connectAttr(negate_break_angle_attr, add.input2)
         return add.output
 
-    def _get_roll_break_decrease_attr(self):
+    def _get_roll_break_decrease_attr(self) -> Attribute:
         roll_attr = self.roll_attr
         roll_break_angle_attr = self.roll_break_angle_attr
         roll_break_decrease_limit_attr = self.roll_break_decrease_limit_attr
@@ -529,14 +537,17 @@ class SoleRigBuilder(IkRigBuilder):
         pm.connectAttr(roll_break_angle_attr, remap.outputMin)
         return remap.outValue
 
-    def _get_toes_break_angle_attr(self, roll_break_decrease_attr):
+    def _get_toes_break_angle_attr(
+            self, roll_break_decrease_attr: Attribute) -> Attribute:
         """
-        :param roll_break_decrease_attr: decreasing value to apply when roll
-        reaches and progresses over the break angle value.
-        :type roll_break_decrease_attr: pm.Attribute
-        :return: rotation value for the toes, with decreasing value to 90
-        degrees, as roll progressively goes over the break angle value.
-        :rtype: pm.Attribute
+
+        Args:
+            roll_break_decrease_attr: decreasing value to apply when roll
+            reaches and progresses over the break angle value.
+
+        Returns:
+            rotation value for the toes, with decreasing value to 90 degrees,
+            as roll progressively goes over the break angle value.
         """
         cnd = self._create_node(MayaNodeType.CONDITION,
                                 extra_part='toes_break_angle')
@@ -547,12 +558,14 @@ class SoleRigBuilder(IkRigBuilder):
         self.positive_roll_attr.connect(cnd.colorIfTrueR)
         return cnd.outColorR
 
-    def _get_tip_break_angle_attr(self, roll_minus_break_angle_attr):
+    def _get_tip_break_angle_attr(
+            self, roll_minus_break_angle_attr: Attribute) -> Attribute:
         """
-        :param roll_minus_break_angle_attr: roll value - break_angle
-        :type roll_minus_break_angle_attr: pm.Attribute
-        :return: foot tip rotation value based on foot roll and break angle.
-        :rtype: pm.Attribute
+        Args:
+            roll_minus_break_angle_attr: roll value - break_angle
+
+        Returns:
+            Foot tip rotation value based on foot roll and break angle.
         """
         cnd = self._create_node(MayaNodeType.CONDITION,
                                 extra_part='tip_break_angle')
@@ -666,9 +679,9 @@ class SoleRigBuilder(IkRigBuilder):
         self._pre_build()
         self._init_builder()
         self._init_attributes()
-        system_grp = self._create_group(name='system',
-                                        parent=self.root.system_grp)
-        self.connect_single(system_grp, LimbAttribute.SYSTEM_GRP)
+
+        self._create_system_grp()
+
         self._create_sole_anims()
         self._parent_followers_ik_handles()
 
