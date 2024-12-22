@@ -21,6 +21,12 @@ class SkinRigBuilder(_BaseRigBuilder):
     corresponding fk_joint (in case any other rig like IK rig would have been
     built).
     """
+    def __init__(self, limb):
+        super().__init__(limb)
+        self.allowed_elements.update({
+            LimbAttribute.FK_CHAIN_CONNECTED_SKIN_NULLS,
+            LimbAttribute.CONNECTED_NULLS})
+
     def _add_joint_orig_null(self, joint, i: int):
         """
         Detach first fk joint from its parent.
@@ -48,15 +54,13 @@ class SkinRigBuilder(_BaseRigBuilder):
         """
         LOGGER.info(f'self: {self} joint: {joint}.')
         joint_null = self._create_null(f'{i}_fk_{extra_part}',
-                                       matrix=get_world_matrix(joint),
+                                       matrix=get_world_matrix(f'{joint}'),
                                        parent=joint.getParent())
         if special_element:
-            self.connect_multi(
-                    joint_null, LimbAttribute.CONNECTED_NULLS,
-                    plug_name=LimbAttribute.LIMB_PART_LABEL)
+            self.connect_multi(joint_null, LimbAttribute.CONNECTED_NULLS,
+                               plug_name=LimbAttribute.LIMB_PART_LABEL)
         pm.parent(joint, joint_null)
         return joint_null
-
 
     def _constrain_transforms(self, leader, follower):
         rig_mode = self.limb.rig_mode
@@ -123,7 +127,6 @@ class SkinRigBuilder(_BaseRigBuilder):
                 anim_null.t.connect(connected_null.t)
                 anim_null.r.connect(connected_null.r)
                 anim_null.s.connect(connected_null.s)
-
 
     def _check_limb_geometries(self):
         check_skinnable_geometries(self.limb_geometries)

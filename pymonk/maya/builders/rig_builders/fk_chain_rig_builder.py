@@ -14,11 +14,9 @@ from smks_core.maya.nodes.tools import add_model_attribute
 
 class FkChainRigBuilder(FkRigBuilder):
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.allowed_elements.update({
-            LimbAttribute.FK_CHAIN_CONNECTED_SKIN_NULLS,
-            LimbAttribute.FK_CHAIN_CONNECTED_ANIM_NULLS})
+    def __init__(self, limb):
+        super().__init__(limb)
+        self.allowed_elements.add(LimbAttribute.FK_CHAIN_CONNECTED_ANIM_NULLS)
 
     # fk_chain_anim = item_limb_property(LimbAttribute.FK_CHAIN_ANIM, None)
 

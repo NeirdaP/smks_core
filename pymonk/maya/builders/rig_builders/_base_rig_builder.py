@@ -62,11 +62,11 @@ class _BaseRigBuilder(_AbstractRigBuilder):
                                       LimbAttribute.IK_JOINTS,
                                       LimbAttribute.FK_ANIM_NULLS,
                                       LimbAttribute.IK_ANIMS,
-                                      LimbAttribute.TIP_JOINT,
-                                      LimbAttribute.LIMB_GEOMETRIES})
+                                      LimbAttribute.TIP_JOINT})
         self._setting_attributes = {LimbAttribute.IK_ANIMS,
                                     LimbAttribute.MICRO_ANIMS,
-                                    LimbAttribute.LEADER_ANIMS}
+                                    LimbAttribute.LEADER_ANIMS,
+                                    LimbAttribute.LIMB_GEOMETRIES}
         self._guides = None
         self._fk_attr = None
         self._switch_anim = None
