@@ -4,7 +4,7 @@ import pymel.core as pm
 from smks_core.maya.convert_geometries import convert_nurbs_to_poly
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.maya.nodes.enums import MayaNodeType
-from smks_core.maya.scene import load_plugin
+from smks_core.maya.plugins import load_plugin
 from smks_core.pymonk.maya.builders.eye._deprecated_builders.\
     _eye_parts_builder import _EyePartsBuilder
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute

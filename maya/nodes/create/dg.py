@@ -1,7 +1,7 @@
 from maya.api import OpenMaya as om
 from pymel import core as pm
 
-from smks_core.maya.scene import load_plugin
+from smks_core.maya.plugins import load_plugin
 
 
 def dg_node(node_type, name):

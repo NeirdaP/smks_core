@@ -1,6 +1,6 @@
 from typing import List
 
-from maya import cmds
+from maya import cmds, cmds as mc
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.xforms.enums import MayaXform
@@ -38,3 +38,13 @@ def update_matrix_position(origin_matrix, new_position):
     length = len(output_matrix)
     assert length == 16, f'Invalid output_matrix size: {length}.'
     return output_matrix
+
+
+def get_all_transforms():
+    """
+    Get all transforms
+
+    :return: a list of all scene transform nodes
+    :rtype: List
+    """
+    return mc.ls(type='transform')

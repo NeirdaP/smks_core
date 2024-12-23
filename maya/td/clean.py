@@ -11,7 +11,7 @@ from smks_core.maya.create_items import create_system_grp
 from smks_core.maya.decorators import undoable
 from smks_core.maya.files.actions import import_file, export_obj
 from smks_core.maya.shaders import get_assigned_shaders, assign_shader
-from smks_core.maya.scene import get_multiple_shaped_items
+from smks_core.maya.nodes.tools import get_multiple_shaped_items
 from smks_core.python.time import get_timestamp
 
 

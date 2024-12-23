@@ -4,7 +4,7 @@ from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.naming import (get_replaced_items,
                                    get_namespaces_from_items,
                                    get_pattern_from_name_parts)
-from smks_core.maya.scene import mPrint
+from smks_core.maya.ui.messgae import mPrint
 from smks_core.maya.selection.pymel import get_selected_items
 
 
@@ -179,3 +179,8 @@ def get_controllers_from_namespaces_seq(ns_seq, anim_suffix='*_anim'):
     for controller in controllers:
         LOGGER.debug('{} - {}'.format(SPACE * 2, controller))
     return controllers
+
+
+def get_selection(long_name=True):
+    selected_items = mc.ls(selection=True, int=long_name)
+    return selected_items

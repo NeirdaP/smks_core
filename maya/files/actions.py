@@ -4,7 +4,7 @@ from maya import mel as mel
 from pymel import core as pm
 
 from smks_core.logging import LOGGER
-from smks_core.maya.scene import load_plugin
+from smks_core.maya.plugins import load_plugin
 
 
 def import_mixamo_file(file_path):

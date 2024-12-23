@@ -1,17 +1,22 @@
 """Curve Tools."""
 import os
 import copy
-import pprint
+from typing import List, Dict, Any
 
-import maya.cmds as mc
+from maya import cmds
 import pymel.core as pm
+from pymel.core import Attribute
+from pymel.core.nodetypes import NurbsCurve, Transform
 
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.decorators import undoable
+from smks_core.maya.nodes.attributes.enums import MayaAttributeType
+from smks_core.maya.nodes.enums import MayaNodeType
 
 from smks_core.maya.rigging.script_curve import (get_curve_scripts,
                                                  get_curve_script_from_items)
 from smks_core.maya.nodes.attributes.add import add_attr
+from smks_core.python.math_tools import get_scaled_positions
 from smks_core.python.maths_constants import AXES
 
 from smks_core.maya.rigging.update_item_shape import add_nurbs_shape_to_item
@@ -22,108 +27,85 @@ from smks_core.python import json_tools
 @undoable
 def curve_from_vertices(transform_ref=None, components_selection=None,
                         delete_original_shapes=False, scale=(1, 1.1, 1.1)):
-    scale = (1, ) * 3
     """old: shape_from_vertices."""
-    LOGGER.debug('transform_ref: {}'.format(transform_ref))
+    scale = (1, ) * 3
+
     if not transform_ref:
         raise RuntimeError('Please provide a transform ref.')
-    if not mc.objExists(transform_ref):
+    if not cmds.objExists(transform_ref):
         raise RuntimeError("Given transform_ref '{}' does not exist.".format(
             transform_ref))
-
-    LOGGER.debug('components_selection:')
-    for component in components_selection:
-        LOGGER.debug('{}- {}'.format(SPACE, component))
 
     vertices = components_selection
     auto_convert_to_vertices = 0
 
     if auto_convert_to_vertices:
-        LOGGER.debug('Converting component selection to vertices...')
-        vertices = mc.polyListComponentConversion(
+        vertices = cmds.polyListComponentConversion(
             components_selection,
             fe=True, fv=True, fuv=True, ff=True, tv=True)
 
-        LOGGER.debug('vertices:')
-        for vertex in vertices:
-            LOGGER.info('{}- {}'.format(SPACE, vertex))
-
-    LOGGER.debug('Getting vertices position...')
     vertices_position = []
     vtx = 0
     for vertex in vertices:
-        LOGGER.debug(f'{SPACE}- {vertex}')
-        vertex_position = mc.xform(vertex, q=True, ws=True, t=True)
-        LOGGER.debug(f"{SPACE}vertex_position: {vertex_position}")
+        vertex_position = cmds.xform(vertex, q=True, ws=True, t=True)
         vertices_position.append(vertex_position)
         vtx += 1
 
-    LOGGER.debug('vertices_position: ')
-    for vp in vertices_position:
-        LOGGER.debug(f'{SPACE}- {vp}')
-
     create_curve = 1
     if create_curve:
-        new_crv = mc.curve(p=vertices_position, d=1, name='curve_tmp')
-        new_crv = mc.parent(new_crv, transform_ref, r=True)
+        new_crv = cmds.curve(p=vertices_position, d=1, name='curve_tmp')
+        new_crv = cmds.parent(new_crv, transform_ref, r=True)
         new_crv_transform = new_crv[0]
 
     create_locators = 0
-    for i in range(0, len(vertices_position)):
-        LOGGER.info("i: {}".format(i))
-        LOGGER.info('vertices_position: {}'.format(vertices_position))
-
-        position = vertices_position[i]
-        LOGGER.info(f"position: {position}")
-
+    for i, position in enumerate(vertices_position):
         if create_locators:
-            null = mc.group(em=True, n="null_tmp_{}".format(i))
-            mc.xform(null, ws=True, t=vertices_position[i])
+            null = cmds.group(em=True, n="null_tmp_{}".format(i))
+            cmds.xform(null, ws=True, t=position)
 
         if create_curve:
             curve_point = f'{new_crv_transform}.cv[{i}]'
-            LOGGER.info(f"curve_point: {curve_point}")
-            mc.xform(curve_point, ws=True, t=position)
+            cmds.xform(curve_point, ws=True, t=position)
 
     # Get Existing ref shapes
-    ref_shapes = mc.listRelatives(transform_ref, shapes=True)
+    ref_shapes = cmds.listRelatives(transform_ref, shapes=True)
     color_index = 0
     for ref_shape in ref_shapes:
-        color_index = mc.getAttr(f'{ref_shape}.overrideColor')
-        LOGGER.debug(f"{SPACE}color_index: {color_index}")
+        color_index = cmds.getAttr(f'{ref_shape}.overrideColor')
         if delete_original_shapes:
-            LOGGER.debug(f"{SPACE * 2}Deletting '{ref_shape}'...")
-            mc.delete(ref_shape)
+            cmds.delete(ref_shape)
 
-    mc.scale(scale[0], scale[1], scale[2], f'{new_crv_transform}.cv[*]',
+    cmds.scale(scale[0], scale[1], scale[2], f'{new_crv_transform}.cv[*]',
              relative=True)
 
-    new_crv_shapes = mc.listRelatives(new_crv_transform, shapes=True)
+    new_crv_shapes = cmds.listRelatives(new_crv_transform, shapes=True)
     for shape in new_crv_shapes:
-
-        LOGGER.debug(f"{SPACE}Setting overrideEnabled to 1...")
-        mc.setAttr(f'{shape}.overrideEnabled', 1)
-
-        LOGGER.debug(f"{SPACE}Applying index '{color_index}' to shape "
-                     f"'{shape}'...")
-        mc.setAttr(f'{shape}.overrideColor', color_index)
-
-        mc.parent(shape, transform_ref, r=True, s=True)
+        cmds.setAttr(f'{shape}.overrideEnabled', 1)
+        cmds.setAttr(f'{shape}.overrideColor', color_index)
+        cmds.parent(shape, transform_ref, r=True, s=True)
 
 
-def create_curve_from_transforms(transforms, name='curve_from_transforms#'):
+def create_curve_from_transforms(
+        transforms: List[Transform],
+        name: str='curve_from_transforms#') -> Transform:
     """Create and return a curve generated from given transforms."""
     curve_script = get_curve_script_from_items(transforms)
     return build_curve(curve_script, name=name)
 
 
 @undoable
-def build_curve(curve_script, direction=(0, 1, 0), scale=(1, 1, 1), name='',
-                suffix='scripted#'):
+def build_curve(curve_script: Dict[str, List[Dict[str, Any]]],
+                direction=(0, 1, 0), scale=(1, 1, 1), name=None, suffix=None):
     """Build curve."""
     assert curve_script, f"Expected a curve_script, got: {curve_script}."
 
-    root_transform = ''
+    if name is None:
+        name = ''
+
+    if suffix is None:
+        suffix = 'scripted#'
+
+    root_transform = None
 
     for item_name, shape_dicts in curve_script.items():
         if not shape_dicts:
@@ -135,13 +117,11 @@ def build_curve(curve_script, direction=(0, 1, 0), scale=(1, 1, 1), name='',
             root_name = str(name)
 
         if suffix:
-            root_name = '_'.join((root_name, suffix))
-        root_transform = pm.createNode('transform', name=root_name)
-        for shape_dict in shape_dicts:
+            root_name = f'{root_name}_{suffix}'
+        root_transform = pm.createNode(MayaNodeType.TRANSFORM, name=root_name)
+        for _shape_dict in shape_dicts:
 
-            fresh_dict = copy.deepcopy(shape_dict)
-            LOGGER.info('fresh_dict:')
-            pprint.pprint(fresh_dict)
+            fresh_dict = copy.deepcopy(_shape_dict)
             removed_index = fresh_dict.pop('overrideColor', None)
             removed_line_width = fresh_dict.pop('lineWidth', 'bob')
             assert removed_line_width != 'bob', (f'Expected a lineWidth from '
@@ -150,14 +130,8 @@ def build_curve(curve_script, direction=(0, 1, 0), scale=(1, 1, 1), name='',
 
             # Mirror --------------------------------------------------
             if scale != (1, 1, 1):
-                points = fresh_dict.get('point')
-                scaled_points = []
-                for point in points:
-                    x, y, z = point
-                    sx, sy, sz = scale
-                    scaled_values = [x * sx, y * sy, z * sz]
-                    scaled_points.append(scaled_values)
-                fresh_dict['point'] = scaled_points
+                positions =  fresh_dict['point']
+                fresh_dict['point'] = get_scaled_positions(positions, scale)
             # -------------------------------------------------------------
             transform = pm.curve(**fresh_dict)
             if name:
@@ -204,7 +178,7 @@ def export_curve_scripts(items, destination_file_path=None,
         message = "destination_file_path '{}' already exists.".format(
             destination_file_path)
         if override:
-            mc.warning(message + "\nOverriding it...")
+            cmds.warning(message + "\nOverriding it...")
         else:
             raise RuntimeError(message + "\nSaving aborted.".format(
                 destination_file_path))
@@ -299,77 +273,61 @@ def copy_cv_position(curves):
         raise RuntimeError(message)
 
     src_crv, dest_crv = curves
-    LOGGER.debug('src_crv: {}'.format(src_crv))
-    LOGGER.debug('dest_crv: {}'.format(dest_crv))
 
-    src_cvs = mc.ls('{}.cv[*]'.format(src_crv), flatten=True)
-    dest_cvs = mc.ls('{}.cv[*]'.format(dest_crv), flatten=True)
+    src_cvs = cmds.ls('{}.cv[*]'.format(src_crv), flatten=True)
+    dest_cvs = cmds.ls('{}.cv[*]'.format(dest_crv), flatten=True)
 
     if len(src_cvs) != len(dest_cvs):
         raise RuntimeError(message)
 
     base_offset = None
     for src_cv, dest_cv in zip(src_cvs, dest_cvs):
-        LOGGER.debug('{}src_cv: {}'.format(SPACE, src_cv))
-        LOGGER.debug('{}dest_cv: {}'.format(SPACE, dest_cv))
-
-        LOGGER.debug(
-            '{}Calculating source_position from src_cv...'.format(
-                SPACE * 2))
-        source_position = mc.xform(src_cv, q=True, os=True, t=True)
-        LOGGER.debug(
-            '{}source_position: {}'.format(SPACE * 2, source_position))
+        source_position = cmds.xform(src_cv, q=True, os=True, t=True)
         if base_offset is None:
-            LOGGER.debug('{}Calculating base_offset...'.format(
-                SPACE * 3))
-            dest_position = mc.xform(
+            dest_position = cmds.xform(
                 dest_cv, q=True, os=True, t=True)
             base_offset = []
             for s_pos, d_pos in zip(source_position, dest_position):
                 base_offset.append(d_pos - s_pos)
-            LOGGER.debug(
-                '{}base_offset: {}'.format(SPACE * 4, base_offset))
-        mc.xform(
-            dest_cv,
-            os=True,
-            t=[src + o for src, o in zip(
-                source_position, base_offset)])
+        cmds.xform(dest_cv, os=True,
+                   t=[src + o for src, o in zip(source_position, base_offset)])
 
 
-def add_shape_scale_factor_attribute(shape):
+def add_shape_scale_factor_attribute(shape: NurbsCurve) -> Attribute:
     """
     Add a scale_factor attribute on given shape that will multiply the
     coordinates of every shape points
-    :param shape: nurbsCurve shape to be multiplied
-    :type shape: NurbsCurve
-    :return: new shape_factor attribute
-    :rtype: pm.Attribute
+    Args:
+        shape: nurbsCurve shape to be multiplied
+
+    Returns:
+        new shape_factor attribute
     """
     attr = 'scale'
     children_attrs = [f'{attr}{axis.upper()}' for axis in AXES]
-    scale_factor_attr = add_attr(shape, attr_type='double3', ln=attr,
+    scale_factor_attr = add_attr(shape, MayaAttributeType.DOUBLE3, attr,
                                  children=children_attrs, dv=1)
     all_points = [point.get() for point in shape.controlPoints]
     for i, point in enumerate(shape.controlPoints):
         point_coordinates = all_points[i]
         all_points.append(point_coordinates)
-        md = pm.createNode('multiplyDivide', n=f'{shape}_pt{i}_scale_md')
+        md = pm.createNode(MayaNodeType.MULTIPLY_DIVIDE,
+                           n=f'{shape}_pt{i}_scale_md')
         md.input1.set(point_coordinates)
         pm.connectAttr(scale_factor_attr, md.input2)
         pm.connectAttr(md.output, point)
     return scale_factor_attr
 
 
-def copy_curve_shape(source_shape, destination_shape):
+def copy_curve_shape(source_shape: NurbsCurve, destination_shape: NurbsCurve):
     """
     Duplicate source shape on destination shape (destination_shape initial
     form is then lost) by connecting briefly the source.local attribute,
     into the destination.create attribute.
-    :param source_shape: source shape you want to duplicate
-    :type source_shape: pm.nt.NurbsCurve
-    :param destination_shape: destination shape to be modified to look just
-    like the source shape
-    :type destination_shape: pm.nt.NurbsCurve
+    Args:
+        source_shape: source shape that should be duplicated.
+        destination_shape: destination shape to be modified to look just
+        like the source shape
     """
     pm.connectAttr(source_shape.local, destination_shape.create)
     pm.refresh()

@@ -1,12 +1,13 @@
 from typing import List, Tuple
 
+from maya import cmds
 from pymel import core as pm
-from pymel.core.nodetypes import Transform, DagNode
+from pymel.core.nodetypes import Transform, DagNode, Locator, Shape
 
 from smks_core.exceptions import TransformError
 from smks_core.logging import LOGGER, SPACE, get_
 from smks_core.maya.decorators import undoable
-from smks_core.maya.display import set_color
+from smks_core.maya.display import set_color, get_color, set_color_index
 from smks_core.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.maya.naming_conventions.naming_convention import (
@@ -15,6 +16,7 @@ from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.shapes.constants import SHAPE_TYPES
 from smks_core.maya.nodes.shapes.create.pymel import create_surface_shape
 from smks_core.maya.nodes.shapes.get.pymel import get_atomic_components
+from smks_core.maya.nodes.shapes.nurbs import set_shape_line_width
 from smks_core.maya.nodes.shapes.presets.constants import (
     AXIS_TO_ROTATION_DICT, DEFAULT_ORIENTATION)
 from smks_core.maya.nodes.shapes.presets.controller import (
@@ -31,6 +33,7 @@ from smks_core.maya.rigging.constants import (DEFAULT_AIM_AXIS,
                                               DEFAULT_TRANSFORM_TYPE)
 from smks_core.maya.rigging.create.config import DefaultNames
 from smks_core.maya.nodes.create.elements import RigElement
+from smks_core.python.object_types import check_type
 
 
 def dag_node(name: str='new_item#', parent: Transform=None, shape_type=None,
@@ -320,20 +323,22 @@ def create_curve_shape(shape_dict: dict, transform=DEFAULT_TRANSFORM_TYPE,
     return shapes
 
 
-def create_axes_locator_shape(transform, scale=DEFAULT_SCALE):
+def create_axes_locator_shape(
+        transform: Transform,
+        scale: Tuple[int, int, int]=DEFAULT_SCALE) -> List[Locator]:
     """
-     Create and parent a triple coloured locator shape to given transform
-     :param transform: transform that will be parent of the new shapes
-     :type transform: pymel.core.nt.Transform
-     :param scale: scale value
-     :type scale: Tuple(int, int, int)
-     :return: new shapes
-     :rtype: list
-     """
+    Create and parent a triple coloured locator shape to given transform
+    Args:
+        transform: transform that will be the parent of the new shapes.
+        scale: scale value
+
+    Returns:
+        new shapes
+    """
     color_dict = {'x': 'red', 'y': 'green', 'z': 'blue'}
     new_shapes = []
     for axis in 'xyz':
-        new_axis_shapes = create_shape(shape_type='locator',
+        new_axis_shapes = create_shape(shape_type=MayaNodeType.LOCATOR,
                                        transform=transform, scale=scale,
                                        name=f'{transform.shortName()}_{axis}')
         if len(new_axis_shapes) > 1:
@@ -347,37 +352,99 @@ def create_axes_locator_shape(transform, scale=DEFAULT_SCALE):
     return new_shapes
 
 
+def parent_shapes_to_item(shapes: List[Shape], item: Transform):
+    pm.parent(shapes, item, s=True, r=True)
+
+
+def set_shape_color(shape, color):
+    if color:
+        if isinstance(color, int):
+            set_color_index(shape, color)
+
+
+def set_shape_name(shape, name):
+    pm.rename(shape, name)
+
+
+def check_new_curve_transform(transform):
+    """
+    Make sure that transform has no shape left, and no children whatsoever.
+    Args:
+        transform: transform to check.
+
+    Raises:
+        AssertError: if transform has shapes or children of any kind.
+    """
+    remaining_shapes = transform.getShapes()
+    relatives = transform.listRelatives(ad=True)
+    assert not remaining_shapes, (
+        f'temporary transform new_curve_transform {transform} '
+        f'still has remaining shapes: {remaining_shapes}.')
+    assert not relatives, (f'temporary transform new_curve_transform '
+                           f'{transform} has unexpected '
+                           f'relatives: {relatives}.')
+
+
+def add_nurbs_curve_shape_to_item(
+        item: Transform,
+        naming_convention=DEFAULT_NAMING_CONVENTION,
+        scale=DEFAULT_SCALE,
+        shape_direction= DEFAULT_AIM_AXIS,
+        shape_preset=DEFAULT_CONTROLLER,
+        replace: bool=False):
+    LOGGER.info(f'item: {item}')
+    # new_curve_transforms = preset_curves(core_names=[], matrices=[],
+    #                                      naming_convention=naming_convention,
+    #                                      parents=items, side=None, scale=scale,
+    #                                      shape_direction=shape_direction,
+    #                                      shape_preset=shape_preset,
+    #                                      transform_type=None)
+    new_curve_transform = create_preset_curve(
+            naming_convention=naming_convention,
+            scale=scale,
+            shape_direction=shape_direction,
+            shape_preset=shape_preset)
+    LOGGER.info(f'new_curve_transform: {new_curve_transform}')
+
+    color = get_color(item)
+    LOGGER.info(f'color: {color}')
+    if isinstance(color, (list, tuple)):  # assume item has one color.
+        raise NotImplementedError('Please implement multi shapes feature.')
+
+    line_width = cmds.getAttr(f'{item}.lineWidth')
+    if isinstance(color, (list, tuple)):  # assume item has one color.
+        raise NotImplementedError('Please implement multi shapes feature.')
+
+    if replace:
+        delete_item_shapes(item)
+
+    shapes = new_curve_transform.getShapes()
+    parent_shapes_to_item(shapes, item)
+    for i, shape in enumerate(shapes):
+        set_shape_color(shape, color)
+        set_shape_line_width(shape, line_width)
+        set_shape_name(shape, f'{item.nodeName()}{i + 1}Shape')
+
+    check_new_curve_transform(new_curve_transform)
+
+    pm.delete(new_curve_transform)
+
+
 @undoable
 def update_with_nurbs(items, replace=False,
                       naming_convention=DEFAULT_NAMING_CONVENTION,
                       scale=DEFAULT_SCALE, shape_direction=DEFAULT_AIM_AXIS,
                       shape_preset=DEFAULT_CONTROLLER):
-    if not isinstance(items, (list, tuple)):
-        raise TypeError('Expected an items argument of type {}, got {}'.format(
-            (list, tuple), type(items)))
-    if replace:
-        delete_items_shapes(items)
-    new_curve_transforms = preset_curves(core_names=[], matrices=[],
-                                         naming_convention=naming_convention,
-                                         parents=items, side=None, scale=scale,
-                                         shape_direction=shape_direction,
-                                         shape_preset=shape_preset,
-                                         transform_type=None)
-    for item, new_curve_transform in zip(items, new_curve_transforms):
-        shapes = new_curve_transform.getShapes()
-        pm.parent(shapes, item, s=True, r=True)
-        for i, shape in enumerate(shapes):
-            pm.rename(shape, f'{item.nodeName()}{i + 1}Shape')
+    check_type(items, list, 'items')
 
-        remaining_shapes = new_curve_transform.getShapes()
-        relatives = new_curve_transform.listRelatives(ad=True)
-        assert not remaining_shapes, (
-            f'temporary transform new_curve_transform {new_curve_transform} '
-            f'still has remaining shapes: {remaining_shapes}.')
-        assert not relatives, (f'temporary transform new_curve_transform '
-                               f'{new_curve_transform} has unexpected '
-                               f'relatives: {relatives}.')
-        pm.delete(new_curve_transform)
+    for item in items:
+        add_nurbs_curve_shape_to_item(item,
+                                      naming_convention=naming_convention,
+                                      scale=scale,
+                                      shape_direction=shape_direction,
+                                      shape_preset=shape_preset,
+                                      replace=replace)
+
 
     LOGGER.debug(f'{SPACE}updated {len(items)} items.')
     LOGGER.debug(f'{SPACE}results: {items}')

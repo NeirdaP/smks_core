@@ -1,5 +1,5 @@
 from smks_core.logging import LOGGER
-from smks_core.maya.scene import get_selection
+from smks_core.maya.selection.cmds import get_selection
 
 FLOW = 'Organ'
 SUFFIX = f'({FLOW})...'

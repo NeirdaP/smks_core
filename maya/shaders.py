@@ -6,7 +6,7 @@ import pymel.core as pm
 
 from smks_core.exceptions import ReferencedShadingError
 from smks_core.logging import LOGGER, SPACE
-from smks_core.maya.scene import mPrint
+from smks_core.maya.ui.messgae import mPrint
 from smks_core.maya.pymel.virtual_instances.get import get_pm_types
 
 SHADER_TYPES = ('lambert', 'blinn', 'phong')

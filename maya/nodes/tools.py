@@ -1,8 +1,10 @@
 from collections import OrderedDict
 from typing import List, Dict
 
+import maya.mel
 from maya import cmds
 import pymel.core as pm
+from pymel import core as pm
 from pymel.core import Attribute, PyNode
 from pymel.core.nodetypes import Transform
 
@@ -119,3 +121,39 @@ def add_model_attribute(item_name: str,
     restore_node_lock_state(item_name, lock_state)
 
     return new_attr
+
+
+def lock_node(item, state):
+    if not cmds.objExists(item):
+        raise RuntimeError(f'item {item} does not exist.')
+    action = '{}lock'.format((1 - state) * 'un')
+    node_state = cmds.lockNode(item, q=True)[0]
+    if node_state != state:
+        cmds.lockNode(item, lock=state)
+
+
+def lock_nodes(items, state):
+    for item in items:
+        lock_node(item, state)
+
+
+def delete_unused_nodes():
+    maya.mel.eval('MLdeleteUnused;')
+    return 0
+
+
+def get_multiple_shaped_items(items=None):
+    if items is None:
+        items = []
+    multiple_shaped_items = []
+    if not items:
+        items = pm.ls(type='transform')
+    LOGGER.info(len(items))
+    for item in items:
+        shapes = item.getShapes()
+        if len(shapes) > 1:
+            multiple_shaped_items.append(item)
+
+    for item in multiple_shaped_items:
+        LOGGER.info(str(item))
+    return multiple_shaped_items

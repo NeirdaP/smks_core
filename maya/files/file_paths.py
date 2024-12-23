@@ -1,5 +1,7 @@
 import os
 
+from maya import cmds as mc
+
 
 def get_normalized_maya_path(file_path) -> str:
     """
@@ -34,3 +36,7 @@ def get_maya_path(windows_file_path):
     """
     maya_path = windows_file_path.replace('\\', '/')
     return maya_path
+
+
+def get_scene_full_path():
+    return mc.file(q=True, sn=True)

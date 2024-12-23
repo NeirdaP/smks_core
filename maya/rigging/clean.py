@@ -4,7 +4,8 @@ from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.decorators import undoable
 from smks_core.maya.display import get_viewport_visiblity
 from smks_core.maya.get_type_objects import get_items_of_type
-from smks_core.maya.scene import delete_unused_nodes, wipe_plugins
+from smks_core.maya.nodes.tools import delete_unused_nodes
+from smks_core.maya.plugins import wipe_plugins
 
 
 def clean_item(item):

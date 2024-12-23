@@ -12,6 +12,19 @@ PI = math.pi
 SIGNS = (1, -1)
 
 
+def get_scaled_position(
+        position: Tuple[float, float, float],
+        scale: Tuple[float, float, float]) -> Tuple[float, float, float]:
+    """For 3d position and scale."""
+    return  cast(Tuple, [p * s for p, s in zip(position, scale)])
+
+
+def get_scaled_positions(
+        positions: List[Tuple[float, float, float]],
+        scale: Tuple[float, float, float]) -> List[Tuple[float, float, float]]:
+    """For 3d position and scale."""
+    return [get_scaled_position(_, scale) for _ in positions]
+
 def get_higher_val(values):
     higher = 0
     for value in values:

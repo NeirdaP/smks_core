@@ -1,4 +1,4 @@
-from smks_core.maya.display import MayaColorNames
+from smks_core.maya.enums import MayaColorNames
 from smks_core.maya.naming_conventions.enums import SupaSides
 
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
