@@ -1,7 +1,8 @@
-from typing import Tuple, Type, Dict, List, Union
+from typing import Tuple, Type, Dict, List, Union, Set
 
 from smks_core.logging import LOGGER
 from smks_core.pymonk.builder import Builder
+from smks_core.pymonk.exceptions.builders import UnregisteredBuilderError
 from smks_core.pymonk.maya.builders.enums import Category
 
 
@@ -78,7 +79,9 @@ class BuildersRegistry(object):
         self._category_builders[category][builder_name] = builder_class
 
     def register_builders(self, category: Category,
-                          builder_classes: List[Type]) -> int:
+                          builder_classes: Set[Type]) -> int:
+        if not builder_classes:
+            raise ValueError(f'Expected builders, got: {builder_classes}')
         count = 0
         for builder_class in builder_classes:
             self.register_builder(category, builder_class)
@@ -103,7 +106,12 @@ class BuildersRegistry(object):
         LOGGER.info(f'category: {category}')
         LOGGER.info(f'builder_name: {builder_name}')
         self.check_builder_name(builder_name)
-        builder_type = self.category_builders[category][builder_name]
+        try:
+            builder_type = self.category_builders[category][builder_name]
+        except KeyError as e:
+            raise UnregisteredBuilderError(f'Unable to find a '
+                                           f'{category.value} builder named: '
+                                           f'{builder_name}.')
         LOGGER.info(f'builder_type: {builder_type}')
         return builder_type
 

@@ -8,7 +8,7 @@ class Eye(SideLimbSettings):
     Class that hold every default setting for an Eye limb.
     """
 
-    def __init__(self, indent=0):
+    def __init__(self):
         super().__init__()
         self._eye_loc = None
         self.graph_offset = [2, 0]
@@ -55,12 +55,30 @@ class Eye(SideLimbSettings):
                        'cornea': [0, 0, 0]}
 
         self._conditional_guide_builders = [(True, 'EyeGuideBuilder'), ]
-        self._conditional_mod_builders = [(LimbAttribute.CARTOON_STYLE,
-                                           'EyeModBuilder'),]
+        self._conditional_mod_builders = [
+            (LimbAttribute.CARTOON_STYLE, 'EyeModBuilder'),
+            (LimbAttribute.CARTOON_STYLE, 'EyeCoreModBuilder'),
+            (LimbAttribute.CARTOON_STYLE, 'EyeCorneaModBuilder'),
+            (LimbAttribute.CARTOON_STYLE, 'EyeEyeballModBuilder'),
+            (LimbAttribute.CARTOON_STYLE, 'EyeIrisModBuilder'),
+            (LimbAttribute.CARTOON_STYLE, 'EyePupilModBuilder'),
+            (LimbAttribute.CARTOON_STYLE, 'EyeIrisFinishModBuilder'),
+            (LimbAttribute.CARTOON_STYLE, 'EyeEyeballFinishModBuilder'),
+            (LimbAttribute.CARTOON_STYLE, 'EyeSpecularModBuilder'),
+        ]
 
         self._conditional_rig_builders = [
             (True, 'PreRigBuilder'),
             (LimbAttribute.CARTOON_STYLE, 'EyeRigBuilder'),
+            (LimbAttribute.CARTOON_STYLE, 'EyeCoreRigBuilder'),
+            (LimbAttribute.CARTOON_STYLE, 'EyeCorneaRigBuilder'),
+            (LimbAttribute.CARTOON_STYLE, 'EyeEyeballRigBuilder'),
+            (LimbAttribute.CARTOON_STYLE, 'EyeIrisRigBuilder'),
+            (LimbAttribute.CARTOON_STYLE, 'EyePupilRigBuilder'),
+            (LimbAttribute.CARTOON_STYLE, 'EyeSpecularRigBuilder'),
+
             (LimbAttribute.HERGE_STYLE, 'HergeEyeRigBuilder'),
             (LimbAttribute.HERGE_STYLE, 'SkinRigBuilder'),
             (True, 'PostRigBuilder')]
+
+        self._conditional_post_rig_builders = []

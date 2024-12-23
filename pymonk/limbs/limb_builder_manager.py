@@ -3,8 +3,8 @@ from typing import List, Optional, Tuple
 from smks_core.logging import LOGGER
 from smks_core.pymonk.builder import Builder
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.pymonk.exceptions.limb_models import \
-    MissingLimbModelAttributeError
+from smks_core.pymonk.exceptions.limb_models import (
+    MissingLimbModelAttributeError)
 from smks_core.pymonk.maya.constants import MIRROR_VECTOR
 from smks_core.python.lists import print_list
 

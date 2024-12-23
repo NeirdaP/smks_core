@@ -1,68 +1,26 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
-from smks_core.pymonk.maya.builders.eye.abstract_eye_builder import AbstractEyeBuilder
+from smks_core.pymonk.maya.builders.eye.abstract_eye_builder import (
+    AbstractEyeBuilder)
 
 from smks_core.maya.nodes.shapes.uvs import layout_uvs
 
-from smks_core.pymonk.maya.limb_attributes import (
-    LimbAttribute as Ae)
-
 
 class EyeModBuilder(AbstractEyeBuilder):
-    _DELETE_ATTRIBUTES = {Ae.SYSTEM_NODES, }
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
-    @property
-    def core(self):
-        return 'EyeCoreModBuilder'
-
-    @property
-    def cornea(self):
-        return 'EyeCorneaModBuilder'
-
-    @property
-    def eyeball(self):
-        return 'EyeEyeballModBuilder'
-
-    @property
-    def iris(self):
-        return 'EyeIrisModBuilder'
-
-    @property
-    def pupil(self):
-        return 'EyePupilModBuilder'
-
-    @property
-    def specular(self):
-        return 'EyeSpecularModBuilder'
-
-    # @property
-    # def builders(self):
-    #     """
-    #     builders
-    #
-    #     :return: every part than can be built and inherits from
-    #     _abstract_builder
-    #     :rtype: list
-    #     """
-    #     return [part for part in self.buildable_parts if isinstance(
-    #         part, EyeBuilder)]
 
     def build(self):
         ind = Indent(0)
         LOGGER.info(f'{ind.nt(1)}Building rig for: {self} ...')
         LOGGER.debug(f'{ind.nt()}Initializing eye_loc_hierarchy...')
 
-        sub_builders = self.sub_builders
+        sub_builders = self._sub_builders
         LOGGER.info('_deprecated_builders:')
         for i, sub_builder in enumerate(sub_builders):
             LOGGER.info(f'sub_builder: {sub_builder}')
             sub_builder.set_global_builder(self)
             if i == 0:
-                LOGGER.info(f'self.limb_settings: {self.limb_settings}')
+                LOGGER.info(f'self.limb_settings: {self.limb.settings}')
                 LOGGER.info(f'part.limb_settings: {sub_builder.settings}')
                 # try:
                 #     part.initialize_eye_loc_hierarchy()
@@ -93,16 +51,12 @@ class EyeModBuilder(AbstractEyeBuilder):
         self.core.select()
         LOGGER.info(f'Done creating msh for {self}.\n')
 
-    def finish_eyeball_creation(self):
-        """Callback that allows pupil class to trigger iris finish creation."""
-        self.eyeball.finish_creation()
 
-    def finish_iris_creation(self):
-        """Callback that allows pupil class to trigger iris finish creation."""
-        self.iris.finish_creation()
 
-    def delete_mod(self, recursive=False):
+    def delete_old(self, recursive=False):
         """
+        DEPRECATED
+        TODO - Remove later
         Runs usual delete and runs it on every part
         :return:
         """

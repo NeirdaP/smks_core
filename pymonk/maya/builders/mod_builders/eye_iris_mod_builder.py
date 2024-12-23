@@ -6,19 +6,19 @@ from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.shapes.enums import MayaShape
 from smks_core.pymonk.maya.builders.mod_builders._abstract_eye_mod_builder\
     import _AbstractEyeModBuilder
-from smks_core.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import (
-    item_limb_property)
 
 
 class EyeIrisModBuilder(_AbstractEyeModBuilder):
+    @property
+    def eye_part(self):
+        return 'iris'
 
     @property
     def iris_radius_pymel_limb_attr(self):
         return self.limb.model.iris_radius
 
-    eyeball_revolve_surf = item_limb_property(
-            LimbAttribute.EYEBALL_REVOLVE_SURF, None)
+    # eyeball_revolve_surf = item_limb_property(
+    #         LimbAttribute.EYEBALL_REVOLVE_SURF, None)
 
     def _connect_control_attributes(self):
         system_iris_radius_attr = self._add_clone_attrs(

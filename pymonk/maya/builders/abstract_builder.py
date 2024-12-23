@@ -14,8 +14,7 @@ from smks_core.pymonk.maya.limb_hierarchy_tools import (get_children_limbs,
                                                         get_parent_limb)
 from smks_core.pymonk.maya.limb_tools import (get_limb_followers,
                                               get_limb_leader, get_mirror_limb)
-from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
-    unlock_limb_model)
+
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.pymonk.maya.maya_limbs.maya_limb_hierarchy_tools import (
     recursively_get_root_limb)
@@ -50,11 +49,9 @@ from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.exceptions.builders import (NoAllSkinSetError,
                                                   ExistingGlobalGroupError)
 from smks_core.pymonk.exceptions import PymonkException
-from smks_core.pymonk.exceptions.limbs.limb import (MultipleChildrenLimbsError,
-                                                    LimbTypeError)
-from smks_core.pymonk.exceptions.limbs.root import MissingRootError
-from smks_core.pymonk.exceptions.limb_models import \
-    MissingLimbModelAttributeError
+from smks_core.pymonk.exceptions.limbs.limb import MultipleChildrenLimbsError
+from smks_core.pymonk.exceptions.limb_models import (
+    MissingLimbModelAttributeError)
 
 from smks_core.python.object_types import check_type
 

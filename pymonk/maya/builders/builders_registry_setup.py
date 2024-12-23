@@ -1,26 +1,57 @@
+import pkgutil
+import importlib
 from typing import List, Type
 
+from smks_core.pymonk.maya.builders import (mod_builders, guide_builders,
+                                            rig_builders, post_rig_builders)
 from smks_core.pymonk.maya.builders.builders_registry import BuildersRegistry
 from smks_core.pymonk.maya.builders.enums import Category
-from smks_core.pymonk.maya.builders.eye.config import (EYE_SUB_BUILDERS as
-                                                       _EYE_SUB_BUILDERS)
-from smks_core.pymonk.maya.builders.guide_builders import (
-    GUIDE_BUILDERS as _GUIDE_BUILDERS, GuideBuilder)
-from smks_core.pymonk.maya.builders.mod_builders import (MOD_BUILDERS as
-                                                         _MOD_BUILDERS)
+from smks_core.pymonk.maya.builders.guide_builders.guide_builder import (
+    GuideBuilder)
 from smks_core.pymonk.maya.builders.mod_builders.mod_builder import ModBuilder
-from smks_core.pymonk.maya.builders.post_rig_builders import (
-    POST_RIG_BUILDERS as _POST_RIG_BUILDERS)
-from smks_core.pymonk.maya.builders.rig_builders import (RIG_BUILDERS as
-                                                         _RIG_BUILDERS)
 from smks_core.pymonk.maya.builders.rig_builders.rig_builder import RigBuilder
 
+
+def get_builders(imported_package: object, suffix: str) -> set:
+    """
+
+    Args:
+        imported_package:
+        suffix:
+
+    Returns:
+
+    """
+    builders = set()
+
+    # Dynamically discover and load all mod builder classes
+    for _, module_name, is_pkg in pkgutil.iter_modules(
+            imported_package.__path__, imported_package.__name__ + "."):
+        if not is_pkg:  # Skip sub-packages if any
+            # Dynamically import the module
+            module = importlib.import_module(module_name)
+
+            # Look for builder classes in the module
+            for attr_name in dir(module):
+                attr = getattr(module, attr_name)
+                if isinstance(attr, type): # is a class
+                    if hasattr(attr, '__module__'):  # has __module__ attr
+                        if attr.__module__ == module.__name__:  # is local
+                            # TODO - Filter Private Classes and non matching
+                            #  suffix.
+                            builders.add(attr)
+
+    return builders
+
+
+setup = {Category.GUIDE: guide_builders,
+         Category.MOD: mod_builders,
+         Category.RIG: rig_builders,
+         Category.POST_RIG: post_rig_builders}
+
 BUILDERS_REGISTRY = BuildersRegistry()
-BUILDERS_REGISTRY.register_builders(Category.GUIDE, _GUIDE_BUILDERS)
-BUILDERS_REGISTRY.register_builders(Category.MOD, _MOD_BUILDERS)
-BUILDERS_REGISTRY.register_builders(Category.RIG, _RIG_BUILDERS)
-BUILDERS_REGISTRY.register_builders(Category.RIG, _EYE_SUB_BUILDERS)
-BUILDERS_REGISTRY.register_builders(Category.POST_RIG, _POST_RIG_BUILDERS)
+for _, _pkg in setup.items():
+    BUILDERS_REGISTRY.register_builders(_, get_builders(_pkg, _.value))
 
 
 def get_guide_builders(builder_names: List[str]) -> List[Type[GuideBuilder]]:

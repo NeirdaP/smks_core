@@ -1,6 +1,7 @@
 from abc import abstractmethod
 
 import pymel.core as pm
+from pymel.core.nodetypes import Transform
 
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
@@ -46,6 +47,15 @@ class _AbstractEyeModBuilder(AbstractBuilder):
         return self._limb
 
     @property
+    def name(self) -> str:
+        raise NotImplementedError('Please implement first.')
+        return
+
+    @property
+    def lofted_surf_grp(self) -> Transform:
+        return self.limb.lofted_surf_grp
+
+    @property
     def system_msh_grp(self):
         return self.limb.get_single(LimbAttribute.SYSTEM_MSH_GRP)
 
@@ -68,10 +78,6 @@ class _AbstractEyeModBuilder(AbstractBuilder):
     @abstractmethod
     def eye_part(self):
         pass
-
-    @property
-    def global_builder(self):
-        return self._global_builder
 
     @property
     def build_type(self):

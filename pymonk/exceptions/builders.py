@@ -1,6 +1,9 @@
 from smks_core.pymonk.exceptions import PymonkException
 
 
+class UnregisteredBuilderError(PymonkException): pass
+
+
 class NotDeletedError(PymonkException): pass
 
 

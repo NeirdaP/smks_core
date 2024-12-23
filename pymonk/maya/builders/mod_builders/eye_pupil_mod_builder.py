@@ -159,4 +159,4 @@ class EyePupilModBuilder(_AbstractEyeModBuilder):
         self._unfold_uvs()
         self._create_render_msh()
         self._assign_shader()
-        self.global_builder.finish_iris_creation()
+        # self.global_builder.finish_iris_creation()

@@ -1,12 +1,16 @@
 import re
 
+from smks_core.logging import LOGGER
+
 
 def get_float_iterable(input_string) -> list:
     """
     Return a float list from given input_string
-    :param input_string:
-    :return: list containing floats
-    :rtype: list
+    Args:
+        input_string:
+
+    Returns:
+        list containing floats
     """
     iterables = {'()': tuple, '[]': list}
     _type = None
@@ -47,3 +51,11 @@ def get_digit_sequences_from_string(input_string: str) -> list:
 
     """
     return re.findall(r'\d+', input_string)
+
+
+def get_camel_from_lower_snake(lower_snake_case_text: str):
+    category_name_parts = lower_snake_case_text.split('_')
+    capitalized_parts = [part.capitalize() for part in category_name_parts]
+    camel_case_text = ''.join(capitalized_parts)
+    LOGGER.info(f'camel_case_text: {camel_case_text}')
+    return camel_case_text

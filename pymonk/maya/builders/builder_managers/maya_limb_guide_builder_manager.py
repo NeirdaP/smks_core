@@ -13,7 +13,8 @@ from smks_core.pymonk.limbs.limb_builder_manager import (
 from smks_core.pymonk.maya.builders.builders_registry_setup import (
     get_guide_builders)
 from smks_core.pymonk.maya.builders.enums import Category
-from smks_core.pymonk.maya.builders.guide_builders import GuideBuilder
+from smks_core.pymonk.maya.builders.guide_builders.guide_builder import \
+    GuideBuilder
 
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)

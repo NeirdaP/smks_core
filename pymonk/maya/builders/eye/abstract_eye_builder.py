@@ -1,13 +1,8 @@
-from abc import abstractmethod
 from typing import List
 
 from smks_core.logging import LOGGER
 
 from smks_core.pymonk.maya.builders.abstract_builder import AbstractBuilder
-
-from smks_core.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import(
-    item_limb_property)
 
 from smks_core.pymonk.limbs.settings.body_limbs import Eye
 from smks_core.pymonk.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
@@ -52,26 +47,6 @@ class AbstractEyeBuilder(AbstractBuilder):
 
         self.center_item = self.limb.model
 
-        self.parts = (self.core,
-                      self.cornea,
-                      self.eyeball,
-                      self.iris,
-                      self.pupil,
-                      self.specular,
-                      # self.eyelid,
-                      )
-
-        self.build_filter = {
-            self.core: True,
-            self.cornea: True,
-            self.eyeball: True,
-            self.iris: True,
-            self.pupil: True,
-            self.specular: True,
-            # self.eyelid: True,
-        }
-
-
     # system_grp = item_limb_property(LimbAttribute.SYSTEM_GRP, None)
     #
     #
@@ -86,61 +61,13 @@ class AbstractEyeBuilder(AbstractBuilder):
     # lofted_surf_grp = item_limb_property(LimbAttribute.LOFTED_SURF_GRP, None)
     # uv_msh_grp = item_limb_property(LimbAttribute.UV_MSH_GRP, None)
 
-
     # rigging nodes
-    ffd = item_limb_property(LimbAttribute.FFD, None)
+    # ffd = item_limb_property(LimbAttribute.FFD, None)
 
     @property
     def limb(self) -> MayaEyeLimb:
         return self._limb
 
     @property
-    def core(self):
-        return None
-
-    @property
-    def cornea(self):
-        return None
-
-    @property
-    def eyeball(self):
-        return None
-
-    @property
-    def iris(self):
-        return None
-
-    @property
-    def pupil(self):
-        return None
-
-    @property
-    def specular(self):
-        return None
-
-    @property
     def system_msh_grp(self):
         return self.limb.system_msh_grp
-
-    @property
-    def buildable_part_names(self):
-        return [part for part in self.parts if self.build_filter.get(part)]
-
-    @property
-    def sub_builders(self) -> List:
-        """
-        buildable parts
-        Returns:
-            Every part than can be built including core.
-        """
-        names = self.buildable_part_names
-        LOGGER.info(f'names: {names}')
-        builder_instances = self._get_builder_instances(names)
-        return builder_instances
-
-    #  __        __          __            ___ ___       __   __   __
-    # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
-    # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    # @abstractmethod
-    # def build(self):
-    #     pass
