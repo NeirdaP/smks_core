@@ -6,7 +6,8 @@ from smks_core.pipe.config import DataTypesExtension
 from smks_core.pipe.file_paths import get_incremented_file_path
 from smks_core.pymonk.controllers._pymonk_asset_controller import (
     _PymonkAssetController)
-from smks_core.pymonk.exceptions import NoGuidesError, NoShapeDataError
+from smks_core.pymonk.exceptions.shapes import NoShapeDataError
+from smks_core.pymonk.exceptions.limbs.guides import NoGuidesError
 from smks_core.pymonk.maya.limb_guide_joint_tools import \
     get_guide_joints_shape_data
 from smks_core.pymonk.maya.limb_guide_tools import (get_guides_matrices,

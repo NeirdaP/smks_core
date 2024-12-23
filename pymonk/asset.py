@@ -12,10 +12,12 @@ from smks_core.pymonk.limbs.limb import Limb
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
-from smks_core.pymonk.exceptions import LimbTypeError
+from smks_core.pymonk.exceptions.limbs.limb import LimbTypeError
 from smks_core.pymonk.maya.builders.enums import Category
+from smks_core.pymonk.maya.constants import MIRROR_VECTOR
 from smks_core.pymonk.maya.limb_build_tools import (build_limb_recursively,
-                                                    unbuild_limb_recursively)
+                                                    unbuild_limb_recursively,
+                                                    mirror_limb_recursively)
 from smks_core.pymonk.maya.maya_limb_managers.maya_limb_progress_tools import (
     add_limb_handler)
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
@@ -105,8 +107,10 @@ class Asset(AssetManagers):
         root.progress.add_handlers(root.progress.handlers)
         build_limb_recursively(root, Category.GUIDE)
 
-    def mirror_all_guides(self, from_side=PymonkEnum.LEFT,
-                          mirror_vector=(-1, 1, 1), custom_shapes=False):
+    def mirror_all_guides(self,
+                          from_side=PymonkEnum.LEFT,
+                          mirror_vector: Tuple[int, int, int]=MIRROR_VECTOR,
+                          custom_shapes: bool=False):
         """Mirror all asset guides."""
         self.root.progress.add_handlers(self.root.progress.handlers)
 
@@ -118,9 +122,18 @@ class Asset(AssetManagers):
         #                         mirror_vector=mirror_vector,
         #                         custom_shapes=custom_shapes,
         #                         recursive=True)
-        mirror_limb_part(self.root, Category.GUIDE, from_side=from_side,
-                         mirror_vector=mirror_vector,
-                         custom_shapes=custom_shapes, recursive=True)
+
+        root = self.root
+        root.progress.add_handlers(root.progress.handlers)
+        mirror_limb_recursively(root, Category.GUIDE,
+                                from_side=from_side,
+                                mirror_vector = mirror_vector,
+                                custom_shapes=custom_shapes)
+
+        # mirror_limb_part(self.root, category=Category.GUIDE,
+        #                  from_side=from_side,
+        #                  mirror_vector=mirror_vector,
+        #                  custom_shapes=custom_shapes, recursive=True)
 
     def delete_all_guides(self):
         """Delete all asset guides."""

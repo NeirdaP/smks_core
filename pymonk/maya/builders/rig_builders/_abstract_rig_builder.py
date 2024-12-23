@@ -9,8 +9,9 @@ from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 
 from smks_core.pymonk.maya.builders.abstract_builder import AbstractBuilder
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
-                                         NoLimbAnimSetError)
+from smks_core.pymonk.exceptions.builders import NoLimbAnimSetError
+from smks_core.pymonk.exceptions.limb_models import \
+    MissingLimbModelAttributeError
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 

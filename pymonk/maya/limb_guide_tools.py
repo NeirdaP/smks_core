@@ -3,7 +3,7 @@ from collections import OrderedDict
 from smks_core.maya.nodes.xforms.joints.joints import get_joint_radius
 from smks_core.maya.nodes.xforms.pymel import get_world_matrix
 
-from smks_core.pymonk.exceptions import NoGuidesError
+from smks_core.pymonk.exceptions.limbs.guides import NoGuidesError
 from smks_core.pymonk.maya.guide_tools import (restore_guides_placement,
                                                restore_guide_joints_radius)
 

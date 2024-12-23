@@ -12,8 +12,8 @@ from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.maya.rigging.smart_create import get_matrix_from_position
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
 
-from smks_core.pymonk.exceptions import (SolePlacementError,
-                                         MissingTipGuideError)
+from smks_core.pymonk.exceptions.builders import SolePlacementError
+from smks_core.pymonk.exceptions.limbs.guides import MissingTipGuideError
 
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute

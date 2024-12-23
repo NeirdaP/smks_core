@@ -2,7 +2,7 @@ from smks_core.logging import LOGGER
 from smks_core.pymonk.maya.builders.rig_builders.ik_rig_builder import (
     IkRigBuilder)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.pymonk.exceptions import JointChainTooShortError
+from smks_core.pymonk.exceptions.builders import JointChainTooShortError
 
 
 class FingerIkRigBuilder(IkRigBuilder):

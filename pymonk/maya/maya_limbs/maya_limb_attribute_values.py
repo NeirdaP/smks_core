@@ -9,7 +9,8 @@ from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.rigging.display import MAYA_RGB_COLORS, AnimTypes
 from smks_core.maya.rigging.enums import RigModes
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.pymonk.exceptions import MissingLimbModelAttributeError
+from smks_core.pymonk.exceptions.limb_models import \
+    MissingLimbModelAttributeError
 from smks_core.pymonk.limbs.settings.limb_exceptions import ColorError
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limbs.maya_limb_attributes import (

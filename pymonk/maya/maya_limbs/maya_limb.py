@@ -2,9 +2,10 @@ from typing import List, Optional, Tuple, Dict
 
 from smks_core.logging import LOGGER
 
-from smks_core.pymonk.exceptions import (MultipleChildrenLimbsError,
-                                         FollowerCycleError, FollowerError,
-                                         PymonkException)
+from smks_core.pymonk.exceptions import PymonkException
+from smks_core.pymonk.exceptions.limbs.limb import (MultipleChildrenLimbsError,
+                                                    FollowerError,
+                                                    FollowerCycleError)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_model)

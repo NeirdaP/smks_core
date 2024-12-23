@@ -19,8 +19,8 @@ from smks_core.pymonk.controllers.pymonk_pipe_controller import (
 
 from smks_core.pymonk.controllers.pymonk_maya_controller import (
     PymonkMayaController)
-from smks_core.pymonk.exceptions import (MultipleRootsError,
-                                         UndeclaredPipeControllerError)
+from smks_core.pymonk.exceptions.builders import UndeclaredPipeControllerError
+from smks_core.pymonk.exceptions.limbs.root import MultipleRootsError
 
 
 class _PymonkSubControllersManager(object):

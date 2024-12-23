@@ -1,4 +1,4 @@
-from typing import Union, Tuple, cast, Optional
+from typing import Union, Tuple, cast, Optional, List
 
 import pymel.core as pm
 from pymel.core.nodetypes import Transform, Joint
@@ -6,6 +6,7 @@ from pymel.core.nodetypes import Transform, Joint
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.lock import (lock_item_xforms,
                                                   unlock_item_xforms)
+from smks_core.maya.nodes.shapes.tools import mirror_nurbs_curve
 
 from smks_core.maya.nodes.xforms.local_rotation_axes import show_local_axes
 from smks_core.maya.display import set_color
@@ -21,12 +22,17 @@ from smks_core.maya.nodes.xforms.pymel import (check_item_matrix,
 
 from smks_core.pymonk.maya.builders.guide_builders._abstract_guide_builder\
     import _AbstractGuideBuilder
+from smks_core.pymonk.maya.constants import MIRROR_VECTOR
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.pymonk.exceptions import (MirrorLimbModelError, NoGuidesError,
-                                         GuidesMismatchError, TipGuideError,
-                                         UpGuideError)
+from smks_core.pymonk.exceptions.limb_models import MirrorLimbModelError
+from smks_core.pymonk.exceptions.shapes import MissingShapeError
+from smks_core.pymonk.exceptions.limbs.guides import (NoGuidesError,
+                                                      GuidesMismatchError,
+                                                      TipGuideError,
+                                                      UpGuideError)
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
+from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 
 
 class _BaseGuideBuilder(_AbstractGuideBuilder):
@@ -37,6 +43,16 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
         except IndexError as e:
             LOGGER.debug(str(e))
             return None
+
+    @staticmethod
+    def _mirror_guide(guide: Transform, mirror_guide: Transform,
+                      mirror_vector: Tuple[int, int , int]=MIRROR_VECTOR):
+        LOGGER.debug(f'Mirroring guide: {guide} -> mirror_guide: {mirror_guide}')
+
+        source_position = pm.xform(guide, q=True, ws=True, t=True)
+        pm.xform(mirror_guide, ws=True,
+                 t=[a * b for a, b in zip(source_position, mirror_vector)])
+        mirror_guide.radius.set(guide.radius.get())
 
     def __init__(self, limb):
         super().__init__(limb)
@@ -196,10 +212,11 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
     def unlock_guide(self, guide):
         """
 
-        :param guide:
-        :type guide:
-        :return:
-        :rtype:
+        Args:
+            guide:
+
+        Returns:
+
         """
         LOGGER.info(f'Unlocking guide {guide}...')
         constraints = set(pm.listConnections(guide, s=True, d=False,
@@ -223,90 +240,140 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
         unlock_item_xforms(guide)
         pm.xform(guide, ws=True, matrix=matrix)
 
+
+
+    def _check_mirror_limb_model(self, mirror_limb: MayaLimb):
+        """
+        Args:
+            mirror_limb:
+
+        Raises:
+            MirrorLimbModelError: if mirror_limb and self.Limb have the same
+            MayaLimbModel.
+        """
+        limb_model = self.limb.model
+        mirror_limb_model = mirror_limb.model
+        if mirror_limb_model == limb_model:
+            raise MirrorLimbModelError(
+                    f'Expected a mirror_limb.model different from self.model '
+                    f'({limb_model}), got: {mirror_limb_model}.')
+
+    def _mirror_limb_is_valid(self, mirror_limb: MayaLimb) -> bool:
+        self._check_mirror_limb_model(mirror_limb)
+        return mirror_limb.auto_mirror
+
     @staticmethod
-    def _mirror_nurbs_curve(source_shape, dest_shape):
-        LOGGER.info(f'Mirroring source_shape: {source_shape} -> '
-                     f'dest_shape: {dest_shape}...')
-        source_points = pm.ls(f'{source_shape}.cv[*]', fl=True)
-        dest_points = pm.ls(f'{dest_shape}.cv[*]', fl=True)
+    def _check_guides_amount(source_guides: List[Transform],
+                             destination_guides: List[Transform]):
+        """
 
-        pm.connectAttr(source_shape.worldSpace[0], dest_shape.create,
-                       force=True)
-        for source_cv, dest_cv in zip(source_points, dest_points):
-            position = source_cv.getPosition(space="world")
-            mirror_vector = [-1, 1, 1]
-            mirror_position = [a * b for a, b in zip(position, mirror_vector)]
-            dest_cv.setPosition(mirror_position, space="world")
-        pm.refresh()
-        pm.disconnectAttr(source_shape.worldSpace[0], dest_shape.create)
+        Args:
+            source_guides:
+            destination_guides:
 
-    def mirror(self, mirror_limb, mirror_vector=(-1, 1, 1),
-               custom_shapes=False):
+        Raises:
+            GuidesMismatchError: if the amount of source and destination
+            guides are different.
+        """
+        source_guides_amount = len(source_guides)
+        destination_guides_amount = len(destination_guides)
+        if source_guides_amount != destination_guides_amount:
+            raise GuidesMismatchError(
+                    f'source {source_guides_amount} and destination '
+                    f'{destination_guides_amount} guides do not have the same '
+                    f'amount.')
+
+    def _mirror_guides(self,
+                       guides: List[Transform],
+                       mirror_guides: List[Transform],
+                       mirror_vector: Tuple[int, int, int]=MIRROR_VECTOR):
+        LOGGER.info(f'guides: {guides}')
+        LOGGER.info(f'mirror_guides: {mirror_guides}')
+
+        LOGGER.info(f'mirror_vector: {mirror_vector}')
+
+        for guide, mirror_guide in zip(guides, mirror_guides):
+            self._mirror_guide(guide, mirror_guide, mirror_vector=mirror_vector)
+
+    @staticmethod
+    def _mirror_guide_joints(guide_joints, mirror_guide_joints):
+        LOGGER.info(f'guide_joints: {guide_joints}')
+        LOGGER.info(f'mirror_guide_joints: {mirror_guide_joints}')
+
+        for guide_joint, mirror_guide_joint in zip(
+                guide_joints, mirror_guide_joints):
+            mirror_guide_joint.radius.set(guide_joint.radius.get())
+
+    @classmethod
+    def _mirror_custom_shapes(cls, guide_joints, mirror_guide_joints):
+        LOGGER.info(f'guide_joints: {guide_joints}')
+        LOGGER.info(f'mirror_guide_joints: {mirror_guide_joints}')
+
+        for guide_joint, mirror_guide_joint in zip(guide_joints,
+                                                   mirror_guide_joints):
+            mirror_guide_joint.radius.set(guide_joint.radius.get())
+            source_shape = guide_joint.getShape()
+            dest_shape = mirror_guide_joint.getShape()
+            if not all([source_shape, dest_shape]):
+                raise MissingShapeError('Expected both source and dest '
+                                        f'shapes, got: {source_shape}, '
+                                        f'{dest_shape} ')
+            mirror_nurbs_curve(source_shape, dest_shape)
+
+    @staticmethod
+    def _get_limb_guides(limb: MayaLimb) -> Optional[List[Transform]]:
+        try:
+            source_guides = limb.get_guides_for_placement()
+            if source_guides:
+                return source_guides
+            LOGGER.warning(f'Limb {limb} has no guides.')
+            return None
+        except NoGuidesError as e:
+            LOGGER.warning(str(e))
+            return None
+
+    def mirror(self,
+               from_side: PymonkEnum.LEFT,
+               mirror_vector: Tuple[int, int, int]=MIRROR_VECTOR,
+               custom_shapes: bool=False):
         """
         Mirror guides based on given mirror_limb
         Args:
-            mirror_limb:
+            from_side:
             mirror_vector:
             custom_shapes:
 
         Returns:
 
         """
-        mirror_limb_model = mirror_limb.model
-        if mirror_limb_model == self.limb.model:
-            raise MirrorLimbModelError(
-                    f'Expected a mirror_limb.model different from self.model '
-                    f'({self.limb.model}), got: {mirror_limb.model}.')
+        limb = self.limb
 
-        auto_mirror = mirror_limb.auto_mirror
-        LOGGER.info(f'mirror_limb: {mirror_limb}.auto_mirror:'
-                    f' {mirror_limb.auto_mirror}')
-        if not auto_mirror:
-            LOGGER.info(f'mirror_limb.models {mirror_limb.model} has '
-                        f'auto_mirror {auto_mirror} and will be ignored.')
+        if not self._limb_is_valid_for_mirror(limb, from_side):
             return
-        try:
-            source_guides = self.limb.get_guides_for_placement()
-        except NoGuidesError as e:
-            LOGGER.warning(str(e))
-            source_guides = []
-        destination_guides = mirror_limb.get_guides_for_placement()
-        source_guides_amount = len(source_guides)
-        destination_guides_amount = len(destination_guides)
-        if source_guides_amount != destination_guides_amount:
-            raise GuidesMismatchError(
-                f'source {source_guides_amount} and destination '
-                f'{destination_guides_amount} guides do not have the same '
-                f'amount.')
-        for source_guide, destination_guide in zip(source_guides,
-                                                   destination_guides):
-            LOGGER.debug(f'Mirroring source_guide: {source_guide} -> '
-                         f'destination_guide: {destination_guide}')
 
-            source_position = pm.xform(source_guide, q=True, ws=True, t=True)
-            pm.xform(destination_guide, ws=True, t=[a * b for a, b in zip(
-                source_position, mirror_vector)])
-            destination_guide.radius.set(source_guide.radius.get())
+        guides = self._get_limb_guides(limb)
+        if not guides:
+            return
 
-        source_guide_joints = self.limb.guide_joints
-        LOGGER.info(f'source_guide_joints: {source_guide_joints}')
-        destination_guide_joints = mirror_limb.guide_joints
-        LOGGER.info(f'destination_guide_joints: {destination_guide_joints}')
-        LOGGER.info(f'custom_shapes: {custom_shapes}')
-        for source_guide_joint, destination_guide_joint in zip(
-                source_guide_joints, destination_guide_joints):
-            destination_guide_joint.radius.set(source_guide_joint.radius.get())
-            if custom_shapes:
-                LOGGER.info('Mirroring custom_shapes...')
-                source_shape = source_guide_joint.getShape()
-                LOGGER.info(f'source_shape: {source_shape}')
-                dest_shape = destination_guide_joint.getShape()
-                LOGGER.info(f'dest_shape: {dest_shape}')
-                if source_shape and dest_shape:
-                    self._mirror_nurbs_curve(source_shape, dest_shape)
+        LOGGER.info(f'Mirroring {limb}...')
 
-        # message = 'Mirror limbs guides complete'
-        # return message
+        mirror_limb = self.mirror_limb
+        LOGGER.info(f'    mirror_limb: {mirror_limb}')
+        if not self._mirror_limb_is_valid(mirror_limb):
+            LOGGER.warning(f'mirror_limb: {mirror_limb} is not valid for '
+                           f'mirror and will be skipped.')
+            return
+
+        mirror_guides = self._get_limb_guides(mirror_limb)
+
+        self._check_guides_amount(guides, mirror_guides)
+        self._mirror_guides(guides, mirror_guides, mirror_vector=mirror_vector)
+
+        guide_joints = limb.guide_joints
+        mirror_guide_joints = mirror_limb.guide_joints
+        self._mirror_guide_joints(guide_joints, mirror_guide_joints)
+        if custom_shapes:
+            self._mirror_custom_shapes(guide_joints, mirror_guide_joints)
 
     def _delete_memory_locators(self):
         guides_memory = self.limb.guides_memory

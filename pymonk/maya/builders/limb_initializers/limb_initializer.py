@@ -1,7 +1,8 @@
 from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
 
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
-from smks_core.pymonk.exceptions import MissingLimbModelAttributeError
+from smks_core.pymonk.exceptions.limb_models import \
+    MissingLimbModelAttributeError
 
 from smks_core.pymonk.settings.graph_settings import get_pixels_from_units
 

@@ -13,7 +13,7 @@ from smks_core.pymonk.builder import Builder
 from smks_core.pymonk.maya.limb_hierarchy_tools import (get_children_limbs,
                                                         get_parent_limb)
 from smks_core.pymonk.maya.limb_tools import (get_limb_followers,
-                                              get_limb_leader)
+                                              get_limb_leader, get_mirror_limb)
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_limb_model)
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
@@ -47,12 +47,14 @@ from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
-from smks_core.pymonk.exceptions import (MultipleChildrenLimbsError,
-                                         NoAllSkinSetError,
-                                         ExistingGlobalGroupError,
-                                         MissingLimbModelAttributeError,
-                                         PymonkException, MissingRootError,
-                                         LimbTypeError)
+from smks_core.pymonk.exceptions.builders import (NoAllSkinSetError,
+                                                  ExistingGlobalGroupError)
+from smks_core.pymonk.exceptions import PymonkException
+from smks_core.pymonk.exceptions.limbs.limb import (MultipleChildrenLimbsError,
+                                                    LimbTypeError)
+from smks_core.pymonk.exceptions.limbs.root import MissingRootError
+from smks_core.pymonk.exceptions.limb_models import \
+    MissingLimbModelAttributeError
 
 from smks_core.python.object_types import check_type
 
@@ -76,6 +78,15 @@ class AbstractBuilder(Builder):
         if children_anim_anchor:
             return children_anim_anchor
         return limb.fk_anims[-1]
+
+    @staticmethod
+    def _limb_is_valid_for_mirror(limb: MayaLimb,
+                                  from_side: PymonkEnum.LEFT) -> bool:
+        LOGGER.info(f'from_side: {from_side}')
+        valid = limb.is_sided and limb.side == from_side
+        if not valid:
+            LOGGER.info(f'Limb {limb} is not valid for mirror.')
+        return valid
 
     def __init__(self, limb: MayaLimb):
         super().__init__(limb)
@@ -137,6 +148,10 @@ class AbstractBuilder(Builder):
     @property
     def followers(self):
         return get_limb_followers(self.limb)
+
+    @property
+    def mirror_limb(self):
+        return get_mirror_limb(self.root, self.limb)
 
     @property
     def rig_root_grp(self):

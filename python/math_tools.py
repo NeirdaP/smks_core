@@ -2,8 +2,7 @@ import math
 from typing import Iterable, Tuple, List, cast
 
 from smks_core.logging import LOGGER, SPACE
-from smks_core.exceptions import ListSizeError
-from smks_core.pymonk.exceptions import NodeOperationError
+from smks_core.exceptions import ListSizeError, NodeOperationError
 from smks_core.python.math_enums import Operation
 from smks_core.python.maths_constants import (ALL_AXES_2D, ALL_AXES_VEC_2D,
                                               ALL_AXES, ALL_AXES_VEC)

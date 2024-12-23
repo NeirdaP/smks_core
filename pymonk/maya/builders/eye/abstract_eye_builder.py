@@ -141,6 +141,6 @@ class AbstractEyeBuilder(AbstractBuilder):
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-    @abstractmethod
-    def build(self):
-        pass
+    # @abstractmethod
+    # def build(self):
+    #     pass

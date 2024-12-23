@@ -24,7 +24,7 @@ from smks_core.pymonk.maya.builders.rig_builders.skin_proxy_builder import (
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
-from smks_core.pymonk.exceptions import ExistingTipJointError
+from smks_core.pymonk.exceptions.builders import ExistingTipJointError
 from smks_core.python.math_tools import float_range
 from smks_core.python.object_types import check_type
 

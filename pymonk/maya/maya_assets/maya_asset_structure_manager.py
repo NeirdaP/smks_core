@@ -3,7 +3,7 @@ from typing import Optional, Tuple
 
 from smks_core.logging import LOGGER
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.pymonk.exceptions import ExistingAssetStructureError
+from smks_core.pymonk.exceptions.assets import ExistingAssetStructureError
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
 from smks_core.pymonk.limbs.settings.tools import (get_default_limb_settings,
                                                    get_limb_settings)

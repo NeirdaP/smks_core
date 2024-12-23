@@ -1,6 +1,5 @@
 from smks_core.pymonk.maya.builders.builder_managers.tools import (
-    get_builder_manager, get_rig_builder_manager)
-from smks_core.pymonk.maya.builders.enums import Category
+    get_rig_builder_manager)
 from smks_core.pymonk.maya.maya_assets.maya_asset_animation_manager import (
     MayaAssetAnimationManager)
 from smks_core.pymonk.maya.maya_assets.maya_asset_structure_manager import (

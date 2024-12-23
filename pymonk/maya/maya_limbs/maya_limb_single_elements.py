@@ -7,8 +7,9 @@ from smks_core.maya.naming_conventions.enums import RiggingNodeType
 from smks_core.maya.naming_conventions.naming_convention import (
     NamingConvention)
 from smks_core.maya.naming_conventions.tools import get_convention
-from smks_core.pymonk.exceptions import (BaseGuideError,
-                                         MissingLimbModelAttributeError)
+from smks_core.pymonk.exceptions.limbs.guides import BaseGuideError
+from smks_core.pymonk.exceptions.limb_models import \
+    MissingLimbModelAttributeError
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_model)

@@ -3,7 +3,7 @@ from typing import List, Optional
 from maya import cmds
 
 from smks_core.logging import LOGGER
-from smks_core.pymonk.exceptions import MayaLimbModelParentError
+from smks_core.pymonk.exceptions.limb_models import MayaLimbModelParentError
 from smks_core.pymonk.maya.constants import ID_TYPE
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limb_models.get import (is_limb_model,

@@ -4,14 +4,10 @@ from smks_core.python.lists import print_list
 class SupaException(Exception): pass
 
 
-class FileTypeError(SupaException):
-    def __init__(self, message):
-        super(FileTypeError, self).__init__(message)
+class FileTypeError(SupaException): pass
 
 
-class ListSizeError(SupaException):
-    def __init__(self, message):
-        super(ListSizeError, self).__init__(message)
+class ListSizeError(SupaException): pass
 
 
 # |\/|  /\  \ /  /\
@@ -154,3 +150,6 @@ class NoInMeshConnectionError(SupaException): pass
 class TooManyInMeshConnectionsError(SupaException): pass
 
 class DeprecatedDeformerDataError(SupaException): pass
+
+
+class NodeOperationError(SupaException): pass

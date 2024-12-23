@@ -9,7 +9,7 @@ from smks_core.pipe.config import DataTypesExtension
 from smks_core.pipe.file_paths import get_incremented_file_path
 from smks_core.pymonk.controllers._pymonk_sub_controllers_manager import (
     _PymonkSubControllersManager)
-from smks_core.pymonk.exceptions import ParentingError
+from smks_core.pymonk.exceptions.limbs.hierarchy import ParentingError
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.pymonk.maya.maya_limbs.maya_limb_structure_tools import get_dict
 from smks_core.python.json_tools import write_json_file

@@ -15,11 +15,13 @@ from smks_core.maya.rigging.constraint_switches import WORLD_PARENT
 # Pymonk ------------------
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
-from smks_core.pymonk.exceptions import (NoMirrorLimbError, NoFootError,
-                                         BuilderError, TooManyLimbsError,
-                                         LimbCreationError, NotDeletedError,
-                                         NoMirrorLimbModelError,
-                                         ExistingAssetStructureError)
+from smks_core.pymonk.exceptions.assets import ExistingAssetStructureError
+from smks_core.pymonk.exceptions.builders import NotDeletedError, BuilderError
+from smks_core.pymonk.exceptions.limb_models import NoMirrorLimbModelError
+from smks_core.pymonk.exceptions.limbs.limb import (LimbCreationError,
+                                                    NoMirrorLimbError,
+                                                    TooManyLimbsError,
+                                                    NoFootError)
 
 from smks_core.pymonk.limbs.enums import BuildType
 

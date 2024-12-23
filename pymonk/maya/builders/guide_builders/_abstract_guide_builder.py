@@ -26,12 +26,14 @@ from smks_core.maya.rigging.script_curve import get_curve_dict_from_transforms
 
 from smks_core.pymonk.maya.builders.abstract_builder import AbstractBuilder
 from smks_core.pymonk.enums.guides_enum import GuideTypes
-from smks_core.pymonk.exceptions import (ExistingGuidesError, TipGuideError,
-                                         UpGuideError, BaseGuideError,
-                                         MissingLimbModelAttributeError,
-                                         MissingGuideParentError,
-                                         SegmentsError,
-                                         LimbModelMultiAttributeError)
+from smks_core.pymonk.exceptions.builders import SegmentsError
+from smks_core.pymonk.exceptions.limbs.guides import (ExistingGuidesError,
+                                                      BaseGuideError,
+                                                      TipGuideError,
+                                                      UpGuideError,
+                                                      MissingGuideParentError)
+from smks_core.pymonk.exceptions.limb_models import (
+    MissingLimbModelAttributeError, LimbModelMultiAttributeError)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.limb_tools import (get_limb_leader,
                                               get_limb_followers)

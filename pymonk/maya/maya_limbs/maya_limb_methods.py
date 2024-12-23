@@ -7,8 +7,9 @@ from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.set.cmds import set_attribute_value
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
-                                         NotDeletedError)
+from smks_core.pymonk.exceptions.builders import NotDeletedError
+from smks_core.pymonk.exceptions.limb_models import \
+    MissingLimbModelAttributeError
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.builders.limb_initializers.limb_initializer import (

@@ -3,7 +3,8 @@ from typing import List
 
 from pymel.core.nodetypes import Transform, Joint
 
-from smks_core.pymonk.exceptions import LimbModelMultiAttributeError
+from smks_core.pymonk.exceptions.limb_models import \
+    LimbModelMultiAttributeError
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)

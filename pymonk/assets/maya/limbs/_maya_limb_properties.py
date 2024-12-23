@@ -23,9 +23,9 @@ from smks_core.maya.attributes.custom_attribute import \
 from smks_core.pymonk.assets.maya.limbs.settings.limb_settings import (
     LimbSettings)
 from smks_core.pymonk.assets.maya.limbs.settings.tools import get_limb_settings
-from smks_core.pymonk.exceptions import (
-    LimbModelMultiAttributeError, MissingLimbModelAttributeError,
-    BaseGuideError)
+from smks_core.pymonk.exceptions.limbs.guides import BaseGuideError
+from smks_core.pymonk.exceptions.limb_models import (
+    MissingLimbModelAttributeError, LimbModelMultiAttributeError)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.python.math_tools import get_axis_from_vector
 from smks_core.python.object_types import check_type

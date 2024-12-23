@@ -6,8 +6,9 @@ from pymel.core.nodetypes import Transform, ObjectSet
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.set.pymel import hide_items, show_items
-from smks_core.pymonk.exceptions import (LimbTypeError,
-                                         MissingLimbModelAttributeError)
+from smks_core.pymonk.exceptions.limbs.limb import LimbTypeError
+from smks_core.pymonk.exceptions.limb_models import \
+    MissingLimbModelAttributeError
 from smks_core.pymonk.maya.builders.limb_initializers.root_limb_initializer\
     import RootLimbInitializer
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute

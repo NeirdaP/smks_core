@@ -9,7 +9,7 @@ from smks_core.pymonk.maya.builders.builders_registry_setup import (
     get_rig_builders)
 from smks_core.pymonk.maya.builders.enums import Category
 
-from smks_core.pymonk.exceptions import NotDeletedError
+from smks_core.pymonk.exceptions.builders import NotDeletedError
 from smks_core.pymonk.maya.builders.rig_builders.rig_builder import RigBuilder
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 

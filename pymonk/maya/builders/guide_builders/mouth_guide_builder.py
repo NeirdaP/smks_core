@@ -2,9 +2,10 @@ from smks_core.logging import LOGGER
 
 import pymel.core as pm
 
-from smks_core.pymonk.exceptions import (MirrorLimbModelError,
-                                         NoGuidesError,
-                                         GuidesMismatchError)
+from smks_core.maya.nodes.shapes.tools import mirror_nurbs_curve
+from smks_core.pymonk.exceptions.limb_models import MirrorLimbModelError
+from smks_core.pymonk.exceptions.limbs.guides import (NoGuidesError,
+                                                      GuidesMismatchError)
 from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import item_limb_property
 
 from smks_core.maya.nodes.xforms.local_rotation_axes import show_local_axes
@@ -73,7 +74,7 @@ class MouthGuideBuilder(_BaseGuideBuilder):
                 source_shape = source_guide_joint.getShape()
                 dest_shape = destination_guide_joint.getShape()
                 if source_shape and dest_shape:
-                    self._mirror_nurbs_curve(source_shape, dest_shape)
+                    mirror_nurbs_curve(source_shape, dest_shape)
 
     @property
     def root_guide(self):

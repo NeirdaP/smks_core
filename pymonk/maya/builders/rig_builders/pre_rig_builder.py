@@ -1,6 +1,7 @@
 from smks_core.pymonk.maya.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
-from smks_core.pymonk.exceptions import NoGuidesError, ExistingRigError
+from smks_core.pymonk.exceptions.builders import ExistingRigError
+from smks_core.pymonk.exceptions.limbs.guides import NoGuidesError
 
 
 class PreRigBuilder(_BaseRigBuilder):

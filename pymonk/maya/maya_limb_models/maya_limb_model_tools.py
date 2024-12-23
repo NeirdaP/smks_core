@@ -18,9 +18,11 @@ from smks_core.maya.references.api import (is_referenced,
                                            unparent_referenced_relatives)
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.pymonk.exceptions import (LimbTypeError, NoMirrorLimbModelError,
-                                         MirrorLimbModelAmountError,
-                                         GlobalIndexError, ExistingRootError)
+from smks_core.pymonk.exceptions.limbs.limb import LimbTypeError
+from smks_core.pymonk.exceptions.limb_models import (GlobalIndexError,
+                                                     NoMirrorLimbModelError,
+                                                     MirrorLimbModelAmountError)
+from smks_core.pymonk.exceptions.limbs.root import ExistingRootError
 from smks_core.pymonk.maya.maya_limb_models.naming import (
     update_limb_model_name)
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings

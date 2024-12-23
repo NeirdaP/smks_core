@@ -16,8 +16,9 @@ from smks_core.python.math_tools import (similar_float_lists,
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.maya.rigging.xforms import position_to_matrix
 
-from smks_core.pymonk.exceptions import (ExistingTipJointError,
-                                         MissingLimbModelAttributeError)
+from smks_core.pymonk.exceptions.builders import ExistingTipJointError
+from smks_core.pymonk.exceptions.limb_models import \
+    MissingLimbModelAttributeError
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.builders.rig_builders.skin_proxy_builder import (
     SkinProxyBuilder)

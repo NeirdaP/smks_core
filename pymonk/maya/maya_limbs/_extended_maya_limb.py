@@ -7,8 +7,10 @@ from smks_core.pymonk.limbs.settings.limb_exceptions import (
     LimbModelError)
 from smks_core.pymonk.limbs.settings.tools import get_default_limb_settings
 
-from smks_core.pymonk.exceptions import (MissingBuildTypeAttributeError,
-                                         MissingLimbModelAttributeError)
+from smks_core.pymonk.exceptions.limbs.limb import \
+    MissingBuildTypeAttributeError
+from smks_core.pymonk.exceptions.limb_models import \
+    MissingLimbModelAttributeError
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
 

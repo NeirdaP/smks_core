@@ -34,9 +34,10 @@ from smks_core.maya.nodes.xforms.pymel import get_distance_between_items
 from smks_core.maya.rigging.smart_create import get_matrix_from_position
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 
-from smks_core.pymonk.exceptions import (JointChainTooShortError,
-                                         MissingLimbModelAttributeError,
-                                         MissingAnimError)
+from smks_core.pymonk.exceptions.builders import (JointChainTooShortError,
+                                                  MissingAnimError)
+from smks_core.pymonk.exceptions.limb_models import \
+    MissingLimbModelAttributeError
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)

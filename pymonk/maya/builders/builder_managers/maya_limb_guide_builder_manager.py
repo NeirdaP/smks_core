@@ -18,8 +18,10 @@ from smks_core.pymonk.maya.builders.guide_builders import GuideBuilder
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 
-from smks_core.pymonk.exceptions import (NoGuidesError, BaseGuideError,
-                                         TipGuideError, UpGuideError)
+from smks_core.pymonk.exceptions.limbs.guides import (NoGuidesError,
+                                                      BaseGuideError,
+                                                      TipGuideError,
+                                                      UpGuideError)
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_limb_model)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
@@ -178,14 +180,15 @@ class MayaLimbGuideBuilderManager(LimbBuilderManager):
         else:
             LOGGER.info(f'    {limb} is not from side {from_side} and '
                         f'has been skipped.')
-        limb.progress.run_progress_handlers()
-        if recursive:
-            for child in get_children_limbs(limb):
-                child.progress.add_handlers(limb.progress.handlers)
-                child.guide.mirror_guides(from_side=from_side,
-                                           mirror_vector=mirror_vector,
-                                           custom_shapes=custom_shapes,
-                                           recursive=recursive)
+        # limb.progress.run_progress_handlers()
+
+        # if recursive:
+        #     for child in get_children_limbs(limb):
+        #         child.progress.add_handlers(limb.progress.handlers)
+        #         child.guide.mirror_guides(from_side=from_side,
+        #                                    mirror_vector=mirror_vector,
+        #                                    custom_shapes=custom_shapes,
+        #                                    recursive=recursive)
 
     @classmethod
     def delete(cls, limb, memory_locs: bool=False, recursive: bool=False):

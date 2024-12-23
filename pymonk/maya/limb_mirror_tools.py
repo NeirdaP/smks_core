@@ -1,5 +1,5 @@
 from smks_core.logging import LOGGER
-from smks_core.pymonk.exceptions import LimbSideError
+from smks_core.pymonk.exceptions.limbs.limb import LimbSideError
 
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 

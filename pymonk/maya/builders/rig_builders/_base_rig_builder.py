@@ -32,8 +32,9 @@ from smks_core.maya.rigging.display import set_auto_color
 
 from smks_core.pymonk.maya.builders.rig_builders._abstract_rig_builder import (
     _AbstractRigBuilder)
-from smks_core.pymonk.exceptions import (ExistingTipJointError,
-                                         MissingLimbModelAttributeError)
+from smks_core.pymonk.exceptions.builders import ExistingTipJointError
+from smks_core.pymonk.exceptions.limb_models import \
+    MissingLimbModelAttributeError
 
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
@@ -1015,6 +1016,3 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             blend_colors.blender.set(blender)
 
         return blend_colors.outputR
-
-    def build(self):
-        raise NotImplementedError('Please implement the method first.')

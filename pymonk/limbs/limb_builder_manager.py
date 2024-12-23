@@ -1,8 +1,11 @@
-from typing import List, Optional
+from typing import List, Optional, Tuple
 
 from smks_core.logging import LOGGER
 from smks_core.pymonk.builder import Builder
-from smks_core.pymonk.exceptions import MissingLimbModelAttributeError
+from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
+from smks_core.pymonk.exceptions.limb_models import \
+    MissingLimbModelAttributeError
+from smks_core.pymonk.maya.constants import MIRROR_VECTOR
 from smks_core.python.lists import print_list
 
 
@@ -76,7 +79,6 @@ class LimbBuilderManager(object):
         Delete the rig nodes of the limb.
         Args:
             limb:
-            recursive: Applies to all the limb's children if True.
 
         Returns:
             None
@@ -89,3 +91,12 @@ class LimbBuilderManager(object):
         for builder in cls.get_builders(limb):
             builder.delete()
         limb.progress.run_progress_handlers()
+
+    @classmethod
+    def mirror(cls, limb,
+               from_side: PymonkEnum.LEFT,
+               mirror_vector: Tuple[int, int, int]=MIRROR_VECTOR,
+               custom_shapes: bool=False):
+        for builder in cls.get_builders(limb):
+            builder.mirror(from_side=from_side, mirror_vector=mirror_vector,
+                           custom_shapes=custom_shapes)

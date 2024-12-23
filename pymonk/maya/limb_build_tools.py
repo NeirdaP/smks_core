@@ -1,7 +1,11 @@
+from typing import Tuple
+
+from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.limbs.limb_builder_manager import LimbBuilderManager
 from smks_core.pymonk.maya.builders.builder_managers.tools import (
     get_builder_manager)
 from smks_core.pymonk.maya.builders.enums import Category
+from smks_core.pymonk.maya.constants import MIRROR_VECTOR
 from smks_core.pymonk.maya.limb_recursive_decorators import (
     from_parent_to_children)
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
@@ -22,6 +26,17 @@ def unbuild_limb(limb: MayaLimb, category: Category):
     limb.progress.run_progress_handlers()
 
 
+def mirror_limb(limb: MayaLimb, category: Category,
+                from_side: PymonkEnum.LEFT,
+                mirror_vector: Tuple[int, int, int] = MIRROR_VECTOR,
+                custom_shapes: bool = False):
+    builder_manager_type = get_builder_manager(category)
+    builder_manager = builder_manager_type()
+    builder_manager.mirror(limb, from_side=from_side,
+                           mirror_vector=mirror_vector,
+                           custom_shapes=custom_shapes)
+
+
 @from_parent_to_children
 def build_limb_recursively(limb: MayaLimb, category: Category):
     build_limb(limb, category)
@@ -30,3 +45,14 @@ def build_limb_recursively(limb: MayaLimb, category: Category):
 @from_parent_to_children
 def unbuild_limb_recursively(limb: MayaLimb, category: Category):
     unbuild_limb(limb, category)
+
+
+@from_parent_to_children
+def mirror_limb_recursively(
+        limb: MayaLimb, category: Category, from_side=PymonkEnum.LEFT,
+        mirror_vector: Tuple[int, int, int] = MIRROR_VECTOR,
+        custom_shapes: bool = False):
+    mirror_limb(limb, category,
+                from_side=from_side,
+                mirror_vector=mirror_vector,
+                custom_shapes=custom_shapes)

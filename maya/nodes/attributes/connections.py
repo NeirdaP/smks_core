@@ -9,7 +9,8 @@ from smks_core.maya.decorators import undoable
 
 from smks_core.maya.nodes.attributes.tools import check_attribute
 from smks_core.maya.nodes.enums import MayaNodeType
-from smks_core.pymonk.exceptions import LimbModelMultiAttributeError
+from smks_core.pymonk.exceptions.limb_models import \
+    LimbModelMultiAttributeError
 from smks_core.python.lists import list_to_tuples
 
 

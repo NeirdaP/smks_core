@@ -1,7 +1,8 @@
-from typing import Union
+from typing import Union, Tuple
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
 from smks_core.pymonk.maya.maya_limb_managers.maya_limb_naming_manager import (
     MayaLimbNamingManager)
@@ -71,3 +72,15 @@ class  Builder(BaseLimbExtension):
                                         extra_part=extra_part)
         LOGGER.info(f'name: {name}')
         return name
+
+    def build(self):
+        raise NotImplementedError(f'Please implement build method for {self}')
+
+    def delete(self):
+        raise NotImplementedError(f'Please implement delete method for {self}')
+
+    def mirror(self,
+               from_side: PymonkEnum.LEFT,
+               mirror_vector: Tuple[int, int, int]=(-1, 1, 1),
+               custom_shapes: bool=False):
+        raise NotImplementedError(f'Please implement mirror method for {self}')
