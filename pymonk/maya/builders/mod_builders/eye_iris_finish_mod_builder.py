@@ -1,8 +1,13 @@
+from typing import Union
+
 import pymel.core as pm
 from pymel.core import Attribute
-from pymel.core.nodetypes import Transform
+from pymel.core.nodetypes import Transform, Loft
 
 from smks_core.maya.convert_geometries import convert_nurbs_to_poly
+from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
+from smks_core.maya.nodes.attributes.get.pymel import (
+    get_pymel_attribute_instance)
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.shapes.enums import MayaShape
 from smks_core.pymonk.maya.builders.mod_builders.eye_iris_mod_builder import (
@@ -37,12 +42,16 @@ class EyeIrisFinishModBuilder(EyeIrisModBuilder):
         return self.limb.iris_width_pymel_limb_attr
 
     @property
-    def iris_system_outer_loft_build_crv_node(self) -> MayaNodeType.LOFT:
+    def iris_system_outer_loft_build_crv_node(self) -> Loft:
         return self.limb.iris_system_outer_loft_build_crv_node
 
     @property
-    def iris_fade(self) -> Attribute:
-        return self.limb.iris_fade
+    def iris_fade_attr(self) -> Attribute:
+        return self.limb.iris_fade_attr
+
+    def get_system_attr(
+            self, attribute_name: Union[CustomAttribute, str]) -> Attribute:
+        return get_pymel_attribute_instance(self.limb.model, attribute_name)
 
     def _create_iris_inner_loft_build_curve(self):
         """
@@ -89,7 +98,8 @@ class EyeIrisFinishModBuilder(EyeIrisModBuilder):
         """Create lofted surface that will then be converted to polygon mesh"""
         loft_nodes = pm.loft(
             (self.iris_outer_loft_build_crv, self.iris_inner_loft_build_crv),
-            d=1, ch=True, n=self.get_name(MayaShape.NURBS_SURFACE, 'iris_lofted'))
+            d=1, ch=True, n=self.get_name(MayaShape.NURBS_SURFACE,
+                                          'iris_lofted'))
         self.iris_lofted_surf = loft_nodes[0]
         self.iris_lofted_surf_node = loft_nodes[1]
         pm.parent(self.iris_lofted_surf, self.lofted_surf_grp)
@@ -109,16 +119,20 @@ class EyeIrisFinishModBuilder(EyeIrisModBuilder):
         Clone the PymelLimb attributes that modifies the iris and connected the
         resulting system_attr into the appropriate graph nodes
         """
+        # self.iris_outer_depth_pymel_limb_attr
         iris_outer_depth_system_grp_attr = self._add_clone_attrs(
-            self.iris_outer_depth_pymel_limb_attr)
+                LimbAttribute.IRIS_OUTER_DEPTH)
+        # self.iris_radius_offset_pymel_limb_attr
         iris_radius_offset_system_grp_attr = self._add_clone_attrs(
-            self.iris_radius_offset_pymel_limb_attr)
+            LimbAttribute.IRIS_RADIUS_OFFSET)
+        # self.iris_height_pymel_limb_attr
         iris_height_system_grp_attr = self._add_clone_attrs(
-            self.iris_height_pymel_limb_attr, operation=Operation.MULT)
+            LimbAttribute.IRIS_HEIGHT, operation=Operation.MULT)
+        # self.iris_width_pymel_limb_attr
         iris_width_system_grp_attr = self._add_clone_attrs(
-            self.iris_width_pymel_limb_attr, operation=Operation.MULT)
+            LimbAttribute.IRIS_WIDTH, operation=Operation.MULT)
 
-        set_range = self._create_node('setRange', 'iris_outer')
+        set_range = self._create_node(MayaNodeType.SET_RANGE, 'iris_outer')
 
         # Iris Outer Depth (X channel)
         pm.connectAttr(self.system_grp.iris_outer_depth, set_range.valueX)
@@ -164,7 +178,7 @@ class EyeIrisFinishModBuilder(EyeIrisModBuilder):
             ch=True,
             rn=0,
             local=0,
-            n=self.get_name(MayaShape.NURBS_CURVE, 'iris_fade'))
+            n=self.get_name(MayaShape.NURBS_CURVE, LimbAttribute.IRIS_FADE))
         iris_fade_crv = pm.PyNode(iris_fade_crv)
         self.iris_fade_crv_node = pm.PyNode(self.iris_fade_crv_node)
         self.iris_fade_crv_node.relativeValue.set(True)
@@ -176,10 +190,11 @@ class EyeIrisFinishModBuilder(EyeIrisModBuilder):
         pm.parent(iris_fade_crv, self.loft_build_crv_grp)
 
     def _connect_iris_fade_attribute(self):
-        iris_fade_system_grp_attr = self._add_clone_attrs(self.iris_fade)
-        iris_fade_mdl = self._create_node(MayaNodeType.MULT_DOUBLE_LINEAR,
-                                          'iris_fade')
-        pm.connectAttr(self.system_grp.iris_fade, iris_fade_mdl.input1)
+        attr = LimbAttribute.IRIS_FADE
+        node_type = MayaNodeType.MULT_DOUBLE_LINEAR
+        system_iris_fade_attr = self._add_clone_attrs(attr)
+        iris_fade_mdl = self._create_node(node_type, attr)
+        pm.connectAttr(self.get_system_attr(attr), iris_fade_mdl.input1)
         iris_fade_mdl.input2.set(0.1)
         pm.connectAttr(iris_fade_mdl.output,
                        self.iris_fade_crv_node.isoparmValue)

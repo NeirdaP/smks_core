@@ -56,7 +56,10 @@ class EyeModBuilder(AbstractEyeBuilder):
 
     def _create_msh_system_groups(self):
         self._init_global_msh_grp()
-        self._init_root_system_grp()
+
+        LOGGER.info('Initializing root_system_grp...')
+        result = self._init_root_system_grp()
+        LOGGER.info(f'result: {result}')
         try:
             msh_grp = self._create_group('msh', parent=self.msh_grp)
             self.connect_single(msh_grp, LimbAttribute.MSH_GRP)

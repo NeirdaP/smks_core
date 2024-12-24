@@ -17,6 +17,10 @@ class EyePupilModBuilder(_AbstractEyeModBuilder):
     def eye_part(self):
         return 'pupil'
 
+    @property
+    def iris_inner_depth_attr(self):
+        return self.limb.iris_inner_depth_attr
+
     def _create_build_curves(self):
         circle_nodes = pm.circle(sw=90, normal=self.up_vector,
                                  n=self.get_name(MayaShape.NURBS_CURVE))
@@ -49,17 +53,20 @@ class EyePupilModBuilder(_AbstractEyeModBuilder):
                 LimbAttribute.REAL_PUPIL_RADIUS)
 
     def _connect_pupil_attributes(self):
-        model = self.limb.model
         """Connect pupil control attributes."""
+
+        model = self.limb.model
+
         iris_inner_depth_system_grp_attr = self._add_clone_attrs(
-            self.iris_inner_depth_attr)
+            LimbAttribute.IRIS_INNER_DEPTH)
         pupil_radius_system_grp_attr = self._add_clone_attrs(
-                model.pupil_radius)
-        pupil_depth_system_grp_attr = self._add_clone_attrs(model.pupil_depth)
+                LimbAttribute.PUPIL_RADIUS)
+        pupil_depth_system_grp_attr = self._add_clone_attrs(
+                LimbAttribute.PUPIL_DEPTH)
         pupil_height_system_grp_attr = self._add_clone_attrs(
-            model.pupil_height, operation=Operation.MULT)
+            LimbAttribute.PUPIL_HEIGHT, operation=Operation.MULT)
         pupil_width_system_grp_attr = self._add_clone_attrs(
-                model.pupil_width, operation=Operation.MULT)
+                LimbAttribute.PUPIL_WIDTH, operation=Operation.MULT)
 
         # Revolve Curve Set Range
         self.pupil_revolve_crv_set_range = self._create_node(

@@ -1,5 +1,5 @@
 from pymel.core import Attribute
-from pymel.core.nodetypes import Joint, Transform, Revolve
+from pymel.core.nodetypes import Joint, Transform, Revolve, Loft
 
 from smks_core.pymonk.limbs.settings.body_limbs import Eye
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
@@ -10,6 +10,7 @@ from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 
 
 class MayaEyeLimb(MayaLimb):
+
     @property
     def default_settings(self) -> Eye:
         return super().default_settings
@@ -70,5 +71,46 @@ class MayaEyeLimb(MayaLimb):
         return self.get_single(LimbAttribute.EYEBALL_REVOLVE_CRV_NODE)
 
     @property
+    def eyeball_revolve_surf(self):
+        return self.get_single(LimbAttribute.EYEBALL_REVOLVE_SURF)
+
+    @property
     def build_surf_grp(self) -> Transform:
         return self.get_single(LimbAttribute.BUILD_SURF_GRP)
+
+    @property
+    def pupil_revolve_surf(self) -> Attribute:
+        return self.get_single(LimbAttribute.PUPIL_REVOLVE_SURF)
+
+    @property
+    def iris_inner_depth_attr(self) -> Attribute:
+        return self.attribute.get(LimbAttribute.IRIS_INNER_DEPTH)
+
+    @property
+    def iris_fade_attr(self) -> Attribute:
+        return self.attribute.get(LimbAttribute.IRIS_FADE)
+
+    @property
+    def iris_outer_depth_pymel_limb_attr(self) -> Attribute:
+        return self.attribute.get(LimbAttribute.IRIS_OUTER_DEPTH)
+
+    @property
+    def iris_radius_offset_pymel_limb_attr(self) -> Attribute:
+        return self.attribute.get(LimbAttribute.IRIS_RADIUS_OFFSET)
+
+    @property
+    def iris_height_pymel_limb_attr(self) -> Attribute:
+        return self.attribute.get(LimbAttribute.IRIS_HEIGHT)
+
+    @property
+    def iris_width_pymel_limb_attr(self) -> Attribute:
+        return self.attribute.get(LimbAttribute.IRIS_WIDTH)
+
+    @property
+    def iris_system_outer_loft_build_crv(self) -> Transform:
+        return self.get_single(LimbAttribute.IRIS_SYSTEM_OUTER_LOFT_BUILD_CRV)
+
+    @property
+    def iris_system_outer_loft_build_crv_node(self) -> Loft:
+        return self.get_single(
+                LimbAttribute.IRIS_SYSTEM_OUTER_LOFT_BUILD_CRV_NODE)

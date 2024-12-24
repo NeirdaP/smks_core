@@ -84,7 +84,7 @@ class EyeIrisModBuilder(_AbstractEyeModBuilder):
         pm.parent(self.iris_system_outer_loft_build_crv,
                   self.loft_build_crv_grp)
 
-    def create_msh(self):
+    def build(self):
         self._connect_control_attributes()
         self._create_system_attributes()
         self._connect_system_attributes()

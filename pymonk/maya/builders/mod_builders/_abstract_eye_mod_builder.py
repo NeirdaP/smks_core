@@ -6,6 +6,7 @@ from pymel.core.nodetypes import Transform
 
 from smks_core.logging import get_, LOGGER
 from smks_core.maya.nodes.attributes.duplicate import duplicate_attribute
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
 from smks_core.python.math_enums import Operation
 from smks_core.python.math_tools import get_dv, get_has_min_value
@@ -99,8 +100,13 @@ class _AbstractEyeModBuilder(AbstractBuilder):
     def anim_offset_grp(self):
         return self.limb.anim_offset_grp
 
-    def _add_clone_attrs(self, limb_model_attr: Attribute,
-                         operation: Operation=Operation.ADD) -> Attribute:
+    @property
+    def eyeball_revolve_surf(self):
+        return self.limb.eyeball_revolve_surf
+
+    def _add_clone_attrs(self, limb_attribute: LimbAttribute,
+                         operation: Operation=Operation.ADD,
+                         factor=None) -> Attribute:
         """
         Duplicate given pymel_limb_attr both onto self.anim_offset_grp and
         self.system_grp.
@@ -108,16 +114,17 @@ class _AbstractEyeModBuilder(AbstractBuilder):
         connected to an addDoubleLinear node to sum up their values and then
         connected into the system_grp_attr
         Args:
-            limb_model_attr: PymelLimb attribute to clone and connect.
+            limb_attribute: Limb attribute to clone and connect.
             operation: add or mult depending on the desired operation.
 
         Returns:
             system_grp_attr
         """
+        limb_model_attr = self.limb.attribute.get(limb_attribute)
         LOGGER.info(f'{get_(1)}pymel_limb_attr: {limb_model_attr}')
         ln = limb_model_attr.attrName()
 
-        dv = get_dv(operation)
+        dv = get_dv(operation, factor=factor)
         kwargs_override = {'hasMinValue': get_has_min_value(operation),
                            'hasMaxValue': False,
                            'dv': dv}

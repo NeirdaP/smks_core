@@ -6,14 +6,14 @@ from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.plugins import load_plugin
 from smks_core.pymonk.maya.builders.eye._deprecated_builders.\
-    _eye_parts_builder import _EyePartsBuilder
+    _deprecated_eye_parts_builder import _DeprecatedEyePartsBuilder
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
 from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.shapes.enums import MayaShape
 
 
-class DeprecatedEyeballBuilder(_EyePartsBuilder):
+class DeprecatedEyeballBuilderDeprecated(_DeprecatedEyePartsBuilder):
     _name = 'eyeball'
 
     # msh = item_limb_property(BoolAttr(f'{_name}_msh'), None)

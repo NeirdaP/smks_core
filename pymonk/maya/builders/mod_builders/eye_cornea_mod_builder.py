@@ -35,7 +35,7 @@ class EyeCorneaModBuilder(_AbstractEyeModBuilder):
         pm.parent(self.surf, self.build_surf_grp)
 
     def _connect_control_attributes(self):
-        self._add_clone_attrs(self.eye_radius_attr)
+        self._add_clone_attrs(LimbAttribute.EYE_RADIUS)
         pm.connectAttr(self.system_grp.eye_radius, self.surf_node.radius)
 
     def _create_system_msh(self):

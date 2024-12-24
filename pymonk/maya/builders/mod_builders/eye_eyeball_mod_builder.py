@@ -48,8 +48,11 @@ class EyeEyeballModBuilder(_AbstractEyeModBuilder):
                                    axis=aim_vector,
                                    sections=self.default_eyeball_sections,
                                    n=self.get_name(MayaShape.NURBS_SURFACE))
-        self.eyeball_revolve_surf = revolve_nodes[0]
-        self.eyeball_revolve_surf_node = revolve_nodes[1]
+        eyeball_revolve_surf = revolve_nodes[0]
+        self.connect_single(eyeball_revolve_surf,
+                            LimbAttribute.EYEBALL_REVOLVE_SURF)
+
+        eyeball_revolve_surf_node = revolve_nodes[1]
 
         pm.parent(self.eyeball_revolve_surf, self.revolved_surf_grp)
 
@@ -87,11 +90,11 @@ class EyeEyeballModBuilder(_AbstractEyeModBuilder):
     def _connect_system_attributes(self):
         try:
             system_grp_eye_radius_attr = self._add_clone_attrs(
-                self.limb.eye_radius_attr)
+                LimbAttribute.EYE_RADIUS)
         except AttributeNameError as e:
             LOGGER.warning(str(e))
         system_grp_eyeball_ratio_attr = self._add_clone_attrs(
-            self.limb.model.eyeball_ratio)
+            LimbAttribute.EYEBALL_RATIO)
 
         # Eyeball Radius Attribute
         real_eyeball_radius_mdl = self._create_node(

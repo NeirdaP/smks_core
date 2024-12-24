@@ -410,7 +410,7 @@ def get_has_min_value(operation: Operation) -> bool:
                                  f'{operation}')
 
 
-def get_dv(operation, factor=None):
+def get_dv(operation: Operation, factor: float=None):
     if operation is Operation.ADD:
         return 0
     elif operation is Operation.MULT:

@@ -1,5 +1,6 @@
 from smks_core.maya.nodes.attributes.attribute_types import (SeparatorAttr,
                                                              DoubleAttr)
+from smks_core.pymonk.limbs.settings.body_limbs import Eye
 from smks_core.pymonk.maya.builders.limb_initializers.limb_initializer import (
     LimbInitializer)
 
@@ -7,7 +8,7 @@ from smks_core.pymonk.maya.builders.limb_initializers.limb_initializer import (
 class EyeIrisLimbInit(LimbInitializer):
     _name = 'iris'
 
-    def __init__(self, limb, limb_settings):
+    def __init__(self, limb, limb_settings: Eye):
         super().__init__(limb, limb_settings)
         self.default_iris_radius = limb_settings.default_iris_radius
         self.default_iris_fade = limb_settings.default_iris_fade

@@ -976,12 +976,28 @@ class AbstractBuilder(Builder):
         self.root.elements.connect.multi(global_group, pymonk_type)
         return global_group
 
-    def _init_root_system_grp(self):
-        if not self.root.system_grp:
-            system_grp = self._create_global_group('system',
-                    parent=self.root.rig_root_grp)
-            self.connect_single(system_grp, LimbAttribute.SYSTEM_GRP)
-            hide_item(self.root.system_grp)
+    def _init_root_system_grp(self) -> bool:
+        """
+        Returns:
+            True if the group did not exist and needed to be created, or False.
+        """
+        root_system_grp = self.root.system_grp
+        LOGGER.info(f'root_system_grp: {root_system_grp}')
+        if root_system_grp:
+            LOGGER.info(f'root_system_grp already exists.')
+            return False
+        LOGGER.info(f'root_system_grp does not exist, creating it...')
+
+        rig_root_grp = self.root.rig_root_grp
+        LOGGER.info(f'rig_root_grp: {rig_root_grp}')
+        if not rig_root_grp:
+            raise PymonkException(f'Expected a rig_root_grp, got: '
+                                  f'{rig_root_grp}.')
+
+        system_grp = self._create_global_group('system', parent=rig_root_grp)
+        self.connect_single(system_grp, LimbAttribute.SYSTEM_GRP)
+        hide_item(self.root.system_grp)
+        return True
 
     def _init_global_msh_grp(self):
         rig_root_grp = self.root.rig_root_grp

@@ -1,8 +1,8 @@
-from smks_core.pymonk.maya.builders.eye._deprecated_builders._eye_parts_builder import (
-    _EyePartsBuilder)
+from smks_core.pymonk.maya.builders.eye._deprecated_builders._deprecated_eye_parts_builder import (
+    _DeprecatedEyePartsBuilder)
 
 
-class DeprecatedCorneaBuilder(_EyePartsBuilder):
+class DeprecatedCorneaBuilderDeprecated(_DeprecatedEyePartsBuilder):
     _name = 'cornea'
 
     def __init__(self, *args, **kwargs):

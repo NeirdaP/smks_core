@@ -3,11 +3,11 @@ import pymel.core as pm
 from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 
-from smks_core.pymonk.maya.builders.eye._deprecated_builders._eye_parts_builder import _EyePartsBuilder
+from smks_core.pymonk.maya.builders.eye._deprecated_builders._deprecated_eye_parts_builder import _DeprecatedEyePartsBuilder
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
 
-class DeprecatedSpecularBuilder(_EyePartsBuilder):
+class DeprecatedSpecularBuilderDeprecated(_DeprecatedEyePartsBuilder):
     _name = 'specular'
 
     #  __   __   __   __   ___  __  ___    ___  __
