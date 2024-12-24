@@ -27,9 +27,7 @@ class TeethRigBuilder(FkRigBuilder):
         self._bend_handle = bend_handle
 
     def _create_groups(self):
-        system_grp = self._create_group('system',
-                                        parent=self.global_system_grp)
-        self.connect_single(system_grp, LimbAttribute.SYSTEM_GRP)
+        self._initialize_limb_system_grp()
 
     def _create_geometry(self):
         """

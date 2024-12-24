@@ -341,7 +341,7 @@ class LimbAttribute:
     EYEBALL_REVOLVE_CRV = BoolAttr('eyeball_revolve_crv')
     EYEBALL_REVOLVE_CRV_NODE = BoolAttr('eyeball_revolve_crv_node')
     EYEBALL_REVOLVE_SURF = BoolAttr('eyeball_revolve_surf')
-    EYEBALL_LOFT_BUILD_CRVS = BoolAttr('eyeball_loft_build_crvs')
+
 
     REAL_PUPIL_RADIUS = DoubleAttr('real_pupil_radius')
     PUPIL_REVOLVE_SURF = BoolAttr('pupil_revolve_surf')
@@ -353,6 +353,7 @@ class LimbAttribute:
         'iris_system_outer_loft_build_crv')
 
     # Abstract Nurbs Attributes
+    EYEBALL_LOFT_BUILD_CRVS = MultiAttr('eyeball_loft_build_crvs')
     LEADER_ANIM_NULLS = MultiAttr('leader_anim_nulls')  # deprecated
     LEADER_ANIMS = MultiAttr('leader_anims')  # deprecated
 

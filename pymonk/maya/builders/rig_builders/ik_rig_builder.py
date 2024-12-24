@@ -174,11 +174,11 @@ class IkRigBuilder(_BaseRigBuilder):
         """
         Create self.ik_anim_grp and self.system_grp.
         """
-        parent = self._get_parent_ik_anim_grp()
+        self._initialize_limb_system_grp()
 
+        parent = self._get_parent_ik_anim_grp()
         self.ik_anim_grp = self._create_group(name='ik_anim', parent=parent)
-        self.limb.system_grp = self._create_group(name='system',
-                                                  parent=self.root.system_grp)
+
         pm.connectAttr(self.limb.ik_attr, self.ik_anim_grp.visibility)
 
     def _create_kinematics_joints(self, ik=False):

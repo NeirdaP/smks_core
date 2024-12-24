@@ -10,8 +10,8 @@ from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.pymonk.maya.builders.abstract_builder import AbstractBuilder
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.exceptions.builders import NoLimbAnimSetError
-from smks_core.pymonk.exceptions.limb_models import \
-    MissingLimbModelAttributeError
+from smks_core.pymonk.exceptions.limb_models import (
+    MissingLimbModelAttributeError)
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 
@@ -207,39 +207,3 @@ class _AbstractRigBuilder(AbstractBuilder):
                                     extra_part=f'{attr_to_reverse}_negate')
         pm.connectAttr(attr_to_reverse, reverse.inputX)
         return reverse.outputX
-
-    def _initialize_limb_system_grp(self):
-        """
-        Initializes the limb system group for the current instance.
-
-        This method checks if the `system_grp` attribute is already set. If
-        not, it creates a new group with a name derived from the instance
-        label, and associates it with the global system group.
-
-        Parameters:
-        - None
-
-        Returns:
-        - None
-
-        Raises:
-        - MissingPymelLimbAttributeError: If there is an issue with Pymel limb
-        attributes.
-
-        Note:
-        - If the `system_grp` attribute is already set, no action is taken.
-        - If a `MissingPymelLimbAttributeError` is caught, a warning is logged,
-          and a new system group is created without specifying a parent.
-        """
-        limb_system_grp_name = f'{self.unique_label}_system_grp'
-        try:
-            LOGGER.info(f'self.system_grp: {self.root.system_grp}')
-            if not self.root.system_grp:
-                system_grp = self._create_group(
-                    limb_system_grp_name, parent=self.root.system_grp,
-                    name_override=limb_system_grp_name)
-                self.connect_single(system_grp, LimbAttribute.SYSTEM_GRP)
-        except MissingLimbModelAttributeError as e:
-            LOGGER.warning(str(e))
-            self.limb.system_grp = self._create_group(limb_system_grp_name,
-                                                 parent=self.root.system_grp)

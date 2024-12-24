@@ -167,11 +167,6 @@ class SoleRigBuilder(IkRigBuilder):
         self.limb.attribute.add(LimbAttribute.FK)
         self.limb.attribute.add(LimbAttribute.IK)
 
-    def _create_system_grp(self):
-        system_grp = self._create_group(name='system',
-                                        parent=self.root.system_grp)
-        self.connect_single(system_grp, LimbAttribute.SYSTEM_GRP)
-
     @classmethod
     def _get_sole_labels_from_guides(cls, guide_transforms):
         positions = [pm.xform(guide, q=True, ws=True, t=True) for guide in
@@ -680,7 +675,7 @@ class SoleRigBuilder(IkRigBuilder):
         self._init_builder()
         self._init_attributes()
 
-        self._create_system_grp()
+        self._initialize_limb_system_grp()
 
         self._create_sole_anims()
         self._parent_followers_ik_handles()

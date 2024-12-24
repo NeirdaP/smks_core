@@ -17,7 +17,6 @@ class EyeModBuilder(AbstractEyeBuilder):
         super().__init__(limb)
         self.allowed_elements = {
             LimbAttribute.SYSTEM_NODES,
-            LimbAttribute.GLOBAL_GROUPS,
 
             LimbAttribute.SYSTEM_GRP,
             LimbAttribute.BUILD_GRP,
@@ -57,7 +56,7 @@ class EyeModBuilder(AbstractEyeBuilder):
 
     def _create_msh_system_groups(self):
         self._init_global_msh_grp()
-        self._init_global_system_grp()
+        self._init_root_system_grp()
         try:
             msh_grp = self._create_group('msh', parent=self.msh_grp)
             self.connect_single(msh_grp, LimbAttribute.MSH_GRP)
@@ -67,8 +66,7 @@ class EyeModBuilder(AbstractEyeBuilder):
             raise ExistingModError(f'A msh_grp already exists for Limb '
                                    f'{self.unique_label}')
 
-        system_grp = self._create_group('system', parent=self.root.system_grp)
-        self.connect_single(system_grp, LimbAttribute.SYSTEM_GRP)
+        self._initialize_limb_system_grp()
 
         build_grp = self._create_group('build', parent=self.system_grp)
         self.connect_single(build_grp, LimbAttribute.BUILD_GRP)

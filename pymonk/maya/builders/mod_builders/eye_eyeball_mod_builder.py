@@ -54,6 +54,11 @@ class EyeEyeballModBuilder(_AbstractEyeModBuilder):
         pm.parent(self.eyeball_revolve_surf, self.revolved_surf_grp)
 
     def _create_loft_build_curves(self):
+        """
+        TODO - Explain why 21?
+        Returns:
+
+        """
         _eyeball_loft_build_crvs = []
         for u in range(21):
             name = self.get_name(MayaShape.NURBS_CURVE,

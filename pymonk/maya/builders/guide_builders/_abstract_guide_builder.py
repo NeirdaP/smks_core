@@ -11,12 +11,10 @@ from smks_core.maya.naming_conventions.enums import RiggingNodeType
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.attributes.add import add_attr
-from smks_core.maya.display import get_rgb_code_from_name
 from smks_core.maya.display import set_color
 from smks_core.maya.create.guide import create_guide
 from smks_core.maya.create.locator import create_locator
 from smks_core.maya.shaders import assign_lambert
-from smks_core.maya.shaders import create_shader
 from smks_core.maya.nodes.shapes.enums import MayaShape
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
 from smks_core.maya.nodes.xforms.pymel import (get_distance_between_items,
@@ -34,31 +32,18 @@ from smks_core.pymonk.exceptions.limbs.guides import (ExistingGuidesError,
                                                       MissingGuideParentError)
 from smks_core.pymonk.exceptions.limb_models import (
     MissingLimbModelAttributeError, LimbModelMultiAttributeError)
+from smks_core.pymonk.maya.builders.builder_tools import (
+    create_guide_shader, get_guide_color_from_type, get_guide_color_from_side,
+    set_follower_display)
+from smks_core.pymonk.maya.builders.enums import GuideSides, GuideColors
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.pymonk.maya.limb_tools import (get_limb_leader,
-                                              get_limb_followers)
+from smks_core.pymonk.maya.limb_tools import get_limb_followers
 from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 
 from smks_core.python.math_tools import is_close, get_end_position
 
 
 class _AbstractGuideBuilder(AbstractBuilder):
-
-    class GuideSides:
-        CENTER = 'center'
-        LEFT = 'left'
-        RIGHT = 'right'
-
-    class GuideColors:
-        BASE = 'green'
-        SPLIT = 'light blue'
-        TIP = 'yellow'
-        UP = 'orange'
-        LOCKED = 'light grey'
-        LOCK_LOC = 'red'
-        CENTER = 'green'
-        LEFT = 'light_blue'
-        RIGHT = 'orange'
 
     def __init__(self, limb):
         super().__init__(limb)
@@ -102,65 +87,32 @@ class _AbstractGuideBuilder(AbstractBuilder):
                 if side_index == 1:
                     side_index += 1
 
-    # base_guide = item_limb_property(AttributeRegistry.BASE_GUIDE, None)
-    # tip_guide = item_limb_property(AttributeRegistry.TIP_GUIDE, None)
-    # up_guide = item_limb_property(AttributeRegistry.UP_GUIDE, None)
-    # base_guide_joint = item_limb_property(AttributeRegistry.BASE_GUIDE_JOINT,
-    #                                       None)
-    # guides_grp = item_root_limb_property(AttributeRegistry.GUIDES_GRP, None)
-
-    # @property
-    # def parent_guides(self):
-    #     return self.limb.parent.elements.guides
-    #
-    # @property
-    # def parent_base_guide(self):
-    #     return self.limb.parent.elements.base_guide
-    #
-    # @property
-    # def parent_tip_guide(self):
-    #     return self.limb.parent.elements.tip_guide
-    #
-    # @property
-    # def parent_last_guide(self):
-    #     return self.limb.parent.guides[-1]
-
     @property
     def base_guides_shader(self):
         if self._base_guides_shader is None:
-            self._base_guides_shader = self._create_guide_shader(
-                'base', self.GuideColors.BASE)
+            self._base_guides_shader = create_guide_shader('base',
+                                                           GuideColors.BASE)
         return self._base_guides_shader
 
     @property
     def split_guides_shader(self):
         if self._split_guides_shader is None:
-            self._split_guides_shader = self._create_guide_shader(
-                'split', self.GuideColors.SPLIT)
+            self._split_guides_shader = create_guide_shader('split',
+                                                            GuideColors.SPLIT)
         return self._split_guides_shader
 
     @property
     def tip_guides_shader(self):
         if self._tip_guides_shader is None:
-            self._tip_guides_shader = self._create_guide_shader(
-                'tip', self.GuideColors.TIP)
+            self._tip_guides_shader = create_guide_shader('tip',
+                                                          GuideColors.TIP)
         return self._tip_guides_shader
 
     @property
     def up_guides_shader(self):
         if self._up_guides_shader is None:
-            self._up_guides_shader = self._create_guide_shader(
-                'up', self.GuideColors.UP)
+            self._up_guides_shader = create_guide_shader('up', GuideColors.UP)
         return self._up_guides_shader
-
-    @staticmethod
-    def _create_guide_shader(core_name, color):
-        shader_name = f'{core_name}_guide_lambert'
-        guide_shader, guide_shading_engine = create_shader(
-            shader_type='lambert', shader_name=shader_name, use_existing=True)
-        guide_shader.incandescence.set(get_rgb_code_from_name(color))
-        guide_shader.transparency.set([1, 1, 1])
-        return shader_name
 
     def _set_guides_display_mode(self):
         guides_grp = self.root.guides_grp
@@ -172,52 +124,6 @@ class _AbstractGuideBuilder(AbstractBuilder):
         for grp in hidden:
             grp.v.set(False)
 
-    def _init_guides_grp(self):
-
-        if not self.root.guides_grp:
-            rig_root_grp = self.root.rig_root_grp
-            guides_grp = self._create_global_group(
-                    'guides', parent=rig_root_grp,
-                    pymonk_type=LimbAttribute.GLOBAL_GUIDE_GRPS)
-            self.root.elements.connect.single(guides_grp,
-                                              LimbAttribute.GUIDES_GRP)
-
-    def _init_guide_joints_grp(self):
-        if not self.root.guide_joints_grp:
-            guides_grp = self.root.guides_grp
-            guide_joints_grp = self._create_global_group(
-                'guide_joints', parent=guides_grp,
-                pymonk_type=LimbAttribute.GLOBAL_GUIDE_GRPS)
-            self.root.elements.connect.single(guide_joints_grp,
-                                              LimbAttribute.GUIDE_JOINTS_GRP)
-
-    def _init_guide_helpers_grp(self):
-        if not self.root.guide_helpers_grp:
-            guides_grp = self.root.guides_grp
-            guide_helpers_grp = self._create_global_group(
-                    'guide_helpers', parent=guides_grp,
-                    pymonk_type=LimbAttribute.GLOBAL_GUIDE_GRPS)
-            guide_helpers_grp.overrideEnabled.set(1)
-            guide_helpers_grp.overrideDisplayType.set(2)
-            self.root.elements.connect.single(guide_helpers_grp,
-                                              LimbAttribute.GUIDE_HELPERS_GRP)
-
-    def _init_guide_locks_grp(self):
-        guide_locks_grp = self.root.guide_locks_grp
-        guides_grp = self.root.guides_grp
-        if not guide_locks_grp:
-            guide_locks_grp = self._create_global_group(
-                'guide_locks', parent=guides_grp,
-                pymonk_type=LimbAttribute.GLOBAL_GUIDE_GRPS)
-            self.root.elements.connect.single(guide_locks_grp,
-                                              LimbAttribute.GUIDE_LOCKS_GRP)
-
-    def _init_global_guide_groups(self):
-        self._init_guides_grp()
-        self._init_guide_joints_grp()
-        self._init_guide_helpers_grp()
-        self._init_guide_locks_grp()
-
     def _check_existing_guides(self):
         """
         Raises:
@@ -226,41 +132,6 @@ class _AbstractGuideBuilder(AbstractBuilder):
         if self.limb.guides:
             raise ExistingGuidesError(f'Some guides already exist for Limb '
                                       f'{self.unique_label}.')
-
-    @staticmethod
-    def _is_tip_guide(item: Transform) -> bool:
-        """
-        Check the source connections from the limb_part_label attribute and
-        verify that it's plugged into a tip_guide attribute.
-        Args:
-            item: item to verify as a tip_guide.
-
-        Returns: True if connected to a tip_guide attribute.
-        """
-        connections = pm.listConnections(item.limb_part_label, s=True,
-                                         d=False, p=True)
-        return connections[0].attrName() == LimbAttribute.TIP_GUIDE
-
-    @classmethod
-    def _set_follower_display(cls, parent_tip_guide: Transform):
-        """
-        Define given parent_tip_guide as a follower, which means that user
-        won't able to directly interact with it.
-        Args:
-            parent_tip_guide: parent limbs's tip_guide.
-
-        Raises:
-            TipGuideError: if parent_tip_guide is not a tip_guide.
-        """
-        if not cls._is_tip_guide(parent_tip_guide):
-            raise TipGuideError(f'Expected a tip guide, got: '
-                                f'{parent_tip_guide}')
-
-        initial_value = parent_tip_guide.radius.get()
-        parent_tip_guide.radius.set(initial_value * .5)
-        for shape in parent_tip_guide.getShapes():
-            shape.overrideEnabled.set(1)
-            shape.overrideDisplayType.set(2)
 
     def get_parent_limb_guide(self) -> Transform:
         """
@@ -286,7 +157,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
                     LOGGER.info(f'Adding parent: {parent} as a follower of '
                                 f'{limb}.')
                     limb.add_follower(parent)
-                self._set_follower_display(parent_tip_guide)
+                set_follower_display(parent_tip_guide)
         return parent_guide
 
     def _get_side_override(self, i: int) -> Optional[str]:
@@ -488,37 +359,6 @@ class _AbstractGuideBuilder(AbstractBuilder):
     def _create_guide_joints(self):
         pass
 
-    def _get_guide_color_from_type(self, guide_type: str) -> str:
-        """
-        Get a guide color based on guide's function in the guide hierarchy
-        (base, tip, up or split)
-        Args:
-            guide_type: guide type name (base, split, up or tip)
-
-        Returns:
-            Color name.
-        """
-        guide_colors = {GuideTypes.BASE: self.GuideColors.BASE,
-                        GuideTypes.TIP: self.GuideColors.TIP,
-                        GuideTypes.UP: self.GuideColors.UP,
-                        GuideTypes.SPLIT: self.GuideColors.SPLIT}
-        return guide_colors.get(guide_type)
-
-    def _get_guide_color_from_side(self, guide_side: str) -> str:
-        """
-        Get a guide color based on guide's function in the guide hierarchy
-        (base, tip, up or split)
-        Args:
-            guide_side: guide side name
-
-        Returns:
-            Color name.
-        """
-        guide_colors = {self.GuideSides.CENTER: self.GuideColors.BASE,
-                        self.GuideSides.LEFT: self.GuideColors.LEFT,
-                        self.GuideSides.RIGHT: self.GuideColors.RIGHT}
-        return guide_colors.get(guide_side)
-
     def _get_guide_shader(self, guide_type: str) -> ShadingEngine:
         """
         Get a guide shader base on guide_type.
@@ -532,20 +372,20 @@ class _AbstractGuideBuilder(AbstractBuilder):
                          GuideTypes.TIP: self.tip_guides_shader,
                          GuideTypes.UP: self.up_guides_shader,
                          GuideTypes.SPLIT: self.split_guides_shader,
-                         self.GuideSides.CENTER: self.base_guides_shader,
-                         self.GuideSides.RIGHT: self.up_guides_shader,
-                         self.GuideSides.LEFT: self.split_guides_shader}
+                         GuideSides.CENTER: self.base_guides_shader,
+                         GuideSides.RIGHT: self.up_guides_shader,
+                         GuideSides.LEFT: self.split_guides_shader}
         return guide_shaders.get(guide_type)
 
     def _set_guide_color_from_type(self, guide):
         guide_type = self._get_guide_type(guide)
-        color = self._get_guide_color_from_type(guide_type)
+        color = get_guide_color_from_type(guide_type)
         shader = self._get_guide_shader(guide_type)
         set_color(guide, color=color)
         assign_lambert(guide, shader, use_existing=True)
 
     def _set_color_from_side(self, guide, side):
-        color = self._get_guide_color_from_side(side)
+        color = get_guide_color_from_side(side)
         shader = self._get_guide_shader(side)
 
         set_color(guide, color=color)
@@ -805,7 +645,7 @@ class _AbstractGuideBuilder(AbstractBuilder):
             pm.parent(self.limb.tip_guide, new_best_parent)
             pm.parentConstraint(leader.model, self.limb.tip_guide)
             if leader.guides:
-                self._set_follower_display(self.limb.tip_guide)
+                set_follower_display(self.limb.tip_guide)
                 # parent leader_base_guide to follower_base_guide
                 pm.parent(leader.base_guide, new_best_parent)
 

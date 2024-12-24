@@ -179,19 +179,20 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         anim_grp = self._create_group('anim', parent=parent)
         self.connect_single(anim_grp, LimbAttribute.ANIM_GRP)
 
-    def _create_system_grp(self):
-        system_grp = self._create_group('system', parent=self.root.system_grp)
-        self.connect_single(system_grp, LimbAttribute.SYSTEM_GRP)
-        if not self.system_grp:
-            raise RuntimeError('No system_grp were created.')
+    # def _create_system_grp(self):
+    #     system_grp = self._create_group('system', parent=self.root.system_grp)
+    #     self.connect_single(system_grp, LimbAttribute.SYSTEM_GRP)
+    #     if not self.system_grp:
+    #         raise RuntimeError('No system_grp were created.')
 
     def _create_bend_system_grp(self):
         """
         Create a self._bend_system_grp that will receive all necessary
         attribute to modify the bend settings.
         """
-        if not self.system_grp:
-            self._create_system_grp()
+        # if not self.system_grp:
+        #     self._create_system_grp()
+        self._initialize_limb_system_grp()
         amount = len(self.limb.bend_system_grps)
         bend_system_grp = self._create_group(
                 'bend_system', parent=self.system_grp,

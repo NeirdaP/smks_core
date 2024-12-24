@@ -161,9 +161,8 @@ class FkStretchPostRigBuilder(FkRigBuilder):
     def build(self):
         self._pre_build()
         self._create_tip_joint()
-        system_grp = self._create_group('system',
-                                             parent=self.root.system_grp)
-        self.connect_single(system_grp, LimbAttribute.SYSTEM_GRP)
+
+        self._initialize_limb_system_grp()
 
         self._initialize_attribute(LimbAttribute.STRETCH_AMOUNT)
         self._initialize_attribute(LimbAttribute.MASS_COMP_AMOUNT)

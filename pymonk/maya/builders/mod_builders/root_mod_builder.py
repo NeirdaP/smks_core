@@ -2,14 +2,13 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 
-from smks_core.pymonk.maya.builders.mod_builders._base_mod_builder import (
-    _BaseModBuilder)
+from smks_core.pymonk.maya.builders.mod_builders.mod_builder import ModBuilder
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.exceptions.limb_models import (
     MissingLimbModelAttributeError, LimbModelMultiAttributeError)
 
 
-class RootModBuilder(_BaseModBuilder):
+class RootModBuilder(ModBuilder):
     def __init__(self, limb):
         super().__init__(limb)
         self.allowed_elements.add(LimbAttribute.GLOBAL_MOD_GRPS)
@@ -25,7 +24,7 @@ class RootModBuilder(_BaseModBuilder):
 
     def build(self):
         self._check_root_model_parent('b')
-        self._init_global_mod_groups()
+        self._init_global_msh_grp()
         # self._parent_root_limb()
         self._check_root_model_parent('c')
 

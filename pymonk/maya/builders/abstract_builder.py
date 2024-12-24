@@ -4,10 +4,9 @@ import pymel.core as pm
 from pymel.core import Attribute, PyNode
 from pymel.core.nodetypes import Transform, ObjectSet, Joint, Shape
 
-from smks_core.logging import LOGGER, Indent
+from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.enums import RiggingNodeType
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
-from smks_core.maya.nodes.attributes.duplicate import duplicate_attribute
 from smks_core.maya.nodes.attributes.set.pymel import hide_item
 from smks_core.pymonk.builder import Builder
 from smks_core.pymonk.maya.limb_hierarchy_tools import (get_children_limbs,
@@ -20,8 +19,7 @@ from smks_core.pymonk.maya.maya_limbs.maya_limb_hierarchy_tools import (
     recursively_get_root_limb)
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 
-from smks_core.python.math_tools import (get_axis_from_vector,
-                                         get_has_min_value, get_dv)
+from smks_core.python.math_tools import get_axis_from_vector
 from smks_core.maya.constraints.tools.pymel import matrix_constraint
 from smks_core.maya.display import set_color
 from smks_core.maya.nodes.enums import MayaNodeType
@@ -533,7 +531,6 @@ class AbstractBuilder(Builder):
             matrix: transformation matrix (optional)
             transform_type:
             pymonk_type: optional pymonk item type. Default is fk_anims.
-            **kwargs:
 
         Returns:
             transform node
@@ -590,7 +587,7 @@ class AbstractBuilder(Builder):
             shape_preset: ShapePreset=DEFAULT_FK_CONTROLLER,
             parent: Transform=None,
             matrix: List[float]=MAYA_IDENTITY,
-            pymonk_type=LimbAttribute.SYSTEM_NODES, **kwargs) -> Transform:
+            pymonk_type=LimbAttribute.SYSTEM_NODES) -> Transform:
         """
         Create a locator named after label and side attributes.
         Args:
@@ -600,7 +597,6 @@ class AbstractBuilder(Builder):
             parent: transform parent (optional)
             matrix: transform matrix (optional)
             pymonk_type:
-            **kwargs:
 
         Returns:
             Transform node
@@ -612,45 +608,6 @@ class AbstractBuilder(Builder):
         self.connect_multi(preset_curve, pymonk_type)
         pm.select(clear=True)
         return preset_curve
-
-    def _create_global_group(
-            self, name: str, extra_part: str=None, parent: Transform=None,
-            pymonk_type: CustomAttribute=None) -> Transform:
-        """
-        Create a single group that does not automatically hold the limbs name.
-        Args:
-            name: core name of the new group
-            extra_part:
-            parent:
-            pymonk_type: type of RootPymelLimb element to be connected to.
-            Default is Ae.SYSTEM_NODES (optional)
-
-        Returns:
-            Newly created group transform.
-
-        """
-        if pymonk_type is None:
-            pymonk_type = LimbAttribute.GLOBAL_GROUPS
-
-        group_name = self.limb.naming_convention.get_name(core_name=name,
-                item_type='group', extra_part=extra_part)
-        global_group = None
-        try:
-            global_group = pm.PyNode(group_name)
-            raise ExistingGlobalGroupError(
-                f'A node named {group_name} already '
-                f'exists: {global_group} '
-                f'({type(global_group)}).')
-        except pm.MayaNodeError:
-            global_group = pm.createNode('transform', n=group_name,
-                                         parent=parent)
-        except ExistingGlobalGroupError as e:
-            LOGGER.warning(str(e))
-        except Exception:
-            raise
-        LOGGER.debug(f'global_group: {global_group}')
-        self.root.elements.connect.multi(global_group, pymonk_type)
-        return global_group
 
     def _create_group(self, name: str, parent: Transform=None,
                       name_override: str=None,
@@ -770,27 +727,40 @@ class AbstractBuilder(Builder):
         assert pm.objExists(limbs_grp), (f'Expected an existing limbs_grp, '
                                          f'got: {limbs_grp}.')
 
+    def _initialize_limb_system_grp(self):
+        """
+        Initializes the limb system group for the current instance.
 
+        This method checks if the `system_grp` attribute is already set. If
+        not, it creates a new group with a name derived from the instance
+        label, and associates it with the global system group.
 
-    def _init_global_msh_grp(self):
-        rig_root_grp = self.root.rig_root_grp
-        msh_grp = self.root.msh_grp
-        if not msh_grp:
-            msh_grp = self._create_global_group(
-                    'msh', parent=rig_root_grp,
-                    pymonk_type=LimbAttribute.GLOBAL_MOD_GRPS)
-            self.connect_single(msh_grp, LimbAttribute.MSH_GRP)
-        msh_grp = self.root.msh_grp
-        rig_root_grp = self.root.rig_root_grp
-        if not msh_grp.getParent() == rig_root_grp:
-            pm.parent(msh_grp, rig_root_grp)
+        Parameters:
+        - None
 
-    def _init_global_system_grp(self):
-        if not self.root.system_grp:
-            system_grp = self._create_global_group('system',
-                    parent=self.root.rig_root_grp)
+        Returns:
+        - None
+
+        Raises:
+        - MissingPymelLimbAttributeError: If there is an issue with Pymel limb
+        attributes.
+
+        Note:
+        - If the `system_grp` attribute is already set, no action is taken.
+        - If a `MissingPymelLimbAttributeError` is caught, a warning is logged,
+          and a new system group is created without specifying a parent.
+        """
+        # limb_system_grp_name = f'{self.unique_label}_system'
+        LOGGER.info(f'self.system_grp: {self.system_grp}')
+        if not self.system_grp:
+            system_grp = self._create_group('system',
+                                            parent=self.root.system_grp,
+                                            # name_override=limb_system_grp_name
+                                            )
             self.connect_single(system_grp, LimbAttribute.SYSTEM_GRP)
-            hide_item(self.root.system_grp)
+        if not self.system_grp:
+            raise RuntimeError(f'Expected a system_grp, got: '
+                               f'{self.system_grp}')
 
     def _init_global_skin_grp(self):
         if not self.root.skin_grp:
@@ -806,25 +776,6 @@ class AbstractBuilder(Builder):
 
     def _init_attributes(self):
         self.limb.attribute.add(LimbAttribute.IK)
-
-    def _init_global_guide_groups(self):
-        """
-        Create and connect (if not already) msh_grp, anim_grp, system_grp and
-        skin_grp to root_limb.
-        """
-        pass
-
-    def _init_global_mod_groups(self):
-        """
-        Create and connect (if not already) msh_grp, anim_grp, system_grp and
-        skin_grp to root_limb.
-        """
-        self._init_global_msh_grp()
-
-    def _init_global_rig_groups(self):
-        self._init_global_anim_grp()
-        self._init_global_system_grp()
-        self._init_global_skin_grp()
 
     def _update_all_skin_set(self, geometries):
         all_skin_set = self.all_skin_set
@@ -985,3 +936,62 @@ class AbstractBuilder(Builder):
         rv.outputMin.set(out_min)
         rv.outputMax.set(out_max)
         return rv.outValue
+
+    def _create_global_group(
+            self, name: str, extra_part: str=None, parent: Transform=None,
+            pymonk_type: CustomAttribute=None) -> Transform:
+        """
+        Create a single group that does not automatically hold the limbs name.
+        Args:
+            name: core name of the new group
+            extra_part:
+            parent:
+            pymonk_type: type of RootPymelLimb element to be connected to.
+            Default is Ae.SYSTEM_NODES (optional)
+
+        Returns:
+            Newly created group transform.
+
+        """
+        if pymonk_type is None:
+            pymonk_type = LimbAttribute.GLOBAL_GROUPS
+
+        group_name = self.limb.naming_convention.get_name(core_name=name,
+                item_type='group', extra_part=extra_part)
+        global_group = None
+        try:
+            global_group = pm.PyNode(group_name)
+            raise ExistingGlobalGroupError(
+                f'A node named {group_name} already '
+                f'exists: {global_group} '
+                f'({type(global_group)}).')
+        except pm.MayaNodeError:
+            global_group = pm.createNode('transform', n=group_name,
+                                         parent=parent)
+        except ExistingGlobalGroupError as e:
+            LOGGER.warning(str(e))
+        except Exception:
+            raise
+        LOGGER.debug(f'global_group: {global_group}')
+        self.root.elements.connect.multi(global_group, pymonk_type)
+        return global_group
+
+    def _init_root_system_grp(self):
+        if not self.root.system_grp:
+            system_grp = self._create_global_group('system',
+                    parent=self.root.rig_root_grp)
+            self.connect_single(system_grp, LimbAttribute.SYSTEM_GRP)
+            hide_item(self.root.system_grp)
+
+    def _init_global_msh_grp(self):
+        rig_root_grp = self.root.rig_root_grp
+        msh_grp = self.root.msh_grp
+        if not msh_grp:
+            msh_grp = self._create_global_group(
+                    'msh', parent=rig_root_grp,
+                    pymonk_type=LimbAttribute.GLOBAL_MOD_GRPS)
+            self.connect_single(msh_grp, LimbAttribute.MSH_GRP)
+        msh_grp = self.root.msh_grp
+        rig_root_grp = self.root.rig_root_grp
+        if not msh_grp.getParent() == rig_root_grp:
+            pm.parent(msh_grp, rig_root_grp)

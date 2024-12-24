@@ -9,8 +9,8 @@ from smks_core.maya.rigging.connections import (
 
 from smks_core.pymonk.maya.builders.rig_builders.rig_builder import RigBuilder
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.pymonk.exceptions.limb_models import \
-    MissingLimbModelAttributeError
+from smks_core.pymonk.exceptions.limb_models import (
+    MissingLimbModelAttributeError)
 from smks_core.maya.nodes.tools import add_model_attribute
 from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
@@ -138,6 +138,11 @@ class RootRigBuilder(RigBuilder):
         incoming_connection_nodes = get_xform_incoming_connection_nodes(
                 msh_grp)
         pm.delete(incoming_connection_nodes)
+
+    def _init_global_rig_groups(self):
+        self._init_global_anim_grp()
+        self._init_root_system_grp()
+        self._init_global_skin_grp()
 
     def build(self):
         self._pre_build()
