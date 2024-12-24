@@ -11,6 +11,7 @@ from smks_core.maya.nodes.shapes.enums import MayaShape
 
 from smks_core.pymonk.maya.builders.mod_builders._abstract_eye_mod_builder\
     import _AbstractEyeModBuilder
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
 
 class EyeSpecularModBuilder(_AbstractEyeModBuilder):
@@ -165,8 +166,9 @@ class EyeSpecularModBuilder(_AbstractEyeModBuilder):
     def _create_system_msh(self):
         """Create polygon mesh geometry."""
         name = self.get_name(MayaShape.MESH, extra_part='system')
-        self.system_msh = convert_nurbs_to_poly(self.specular_revolve_surf,
-                                                name=name)
+        system_msh = convert_nurbs_to_poly(self.specular_revolve_surf,
+                                           name=name)
+        self.connect_single(system_msh, LimbAttribute.SYSTEM_MSH)
         pm.parent(self.system_msh, self.system_msh_grp)
 
     def _unfold_uvs(self):

@@ -1,5 +1,8 @@
 import sys
+from typing import List, Union, Dict
+
 import pymel.core as pm
+from pymel.core.nodetypes import Transform, Joint, Mesh
 
 from smks_core.exceptions import (NoComponentsShapeError, NoShapeError,
                                   TooManyShapesError)
@@ -29,10 +32,14 @@ SAMPLE_SPACE_LABELS = ('world',
 TRANSFER_UVS_LABELS = ('None', 'Single', 'All')
 
 
-def get_sorted_shapes_dict(item, shape_type='all'):
+def get_sorted_shapes_dict(item, shape_type='all') -> List:
     """
-    :return: dict of item's shapes sorted by shape type (orig, deformed)
-    :rtype: dict
+    Args:
+        item:
+        shape_type:
+
+    Returns:
+        dict of item's shapes sorted by shape type (orig, deformed)
     """
     valid_shape_types = ('all', 'orig', 'deformed')
     if shape_type not in valid_shape_types:
@@ -213,7 +220,7 @@ def get_valid_dest_shape(dest_msh):
                     'More than one destination shape found for {}'.format(
                         dest_msh), shapes=shapes)
             valid_dest_shapes = shapes
-    list_tools.print_list(valid_dest_shapes, 'valid_dest_shapes', 1)
+    print_list(valid_dest_shapes, 'valid_dest_shapes', 1)
     if not valid_dest_shapes:
         raise NoShapeError(
             'No suitable dest_shape could be found from item {}'.format(
@@ -233,31 +240,25 @@ def set_intermediate_state(shape, state):
         intermediate_attr.set(state)
 
 
-def transfert_shape_uvs(
-        source_transform,
-        destination_transform,
-        transfer_uvs=1,
-        sample_space=SampleSpaceEnum.WORLD,
-        delete_history=True,
-        relock=False):
+def transfer_shape_uvs(
+        source_transform: Union[Transform, Joint],
+        destination_transform: Union[Transform, Joint],
+        transfer_uvs: int=1,
+        sample_space: int=SampleSpaceEnum.WORLD,
+        delete_history: bool=True,
+        relock: bool=False):
     """
     transfer Uvs from a specific source shape to a destination shape.
-    :param source_transform:
-    :type source_transform: PM_TRANSFORM_TYPES
-    :param destination_transform:
-    :type destination_transform: PM_TRANSFORM_TYPES
-    :param transfer_uvs:
-    :type transfer_uvs: int
-    :param sample_space:
-    :type sample_space: int
-    :param delete_history:
-    :type delete_history: bool
-    :param relock:
-    :type relock: bool
-    :return:
-    :rtype:
+    Args:
+        source_transform:
+        destination_transform:
+        transfer_uvs:
+        sample_space:
+        delete_history:
+        relock:
+
+    Returns:
     """
-    ind = Indent(0)
     if not isinstance(source_transform, PM_TRANSFORM_TYPES):
         raise TypeError(f'Expected a {PM_TRANSFORM_TYPES} node, got '
                         f'{type(source_transform)}.')
@@ -292,30 +293,26 @@ def transfert_shape_uvs(
     # mc.select(source_item, dest_item, replace=True)
 
 
-def transfert_shape_uvs(source_shape, destination_shape, transfer_uvs=1,
-                        sample_space=SampleSpaceEnum.WORLD, delete_history=True,
-                        default_uv_channel = 'UVChannel_1', relock=False):
+def transfer_shape_uvs(source_shape: Mesh, destination_shape: Mesh,
+                       transfer_uvs: int=1,
+                       sample_space: int=SampleSpaceEnum.WORLD,
+                       delete_history: bool=True,
+                       default_uv_channel: str='UVChannel_1',
+                       relock: bool=False):
     """
     Transfer UVs from a source mesh shape to a destination mesh shape.
-    :param source_shape: source shape that hold the desired UV coordinates.
-    :type source_shape: pm.nt.Mesh
-    :param destination_shape: destination shape with wrong UV coordinates.
-    :type destination_shape: pm.nt.Mesh
-    :param transfer_uvs: transfer uvs parameter
-    :type transfer_uvs: int
-    :param sample_space: saple space parameter
-    :type sample_space: int
-    :param delete_history: set to True if you want to delete the
-    transferAttribute node after transferring (recommended).
-    :type delete_history: bool
-    :param default_uv_channel: default uv channel name
-    :type default_uv_channel: str
-    :param relock: set True if the destination_shape need to be re-locked after
-    transferring.
-    :type relock: bool
-    :return:
-    :rtype:
-    :raises
+    Args:
+        source_shape: source shape that hold the desired UV coordinates.
+        destination_shape: destination shape with wrong UV coordinates.
+        transfer_uvs: transfer uvs parameter
+        sample_space: sample space parameter
+        delete_history: set to True if you want to delete the
+        transferAttribute node after transferring (recommended).
+        default_uv_channel: default uv channel name
+        relock: set True if the destination_shape need to be re-locked after
+        transferring.
+
+    Raises:
         TypeError: if source_shape or destination_shape is not of type Mesh.
     """
     ind = Indent(0)
@@ -363,12 +360,11 @@ def transfert_shape_uvs(source_shape, destination_shape, transfer_uvs=1,
         pm.lockNode(destination_shape, lock=destination_shape_lock_state)
 
 
-def transferUV(
-        source_transform, dest_transforms, transferUVs=1,
+def transfer_uv(
+        source_transform, dest_transforms, transfer_uvs=1,
         sample_space=SampleSpaceEnum.WORLD, delete_history=True, relock=False):
     """
     Transfer UVs from source_msh to dest_meshes list.
-
     transferUVs: Controls UV set transfer.
         0 means no UV sets are transferred,
         1 means that a single UV set (specified by sourceUVSet and targetUVSet)
@@ -382,8 +378,16 @@ def transferUV(
         5 is topology-based.
 
         The default is world space.
-    :param source_transform: source shape holding desired UVs (shape)
-    :param dest_shape: destination shapes to update UVs for (shape)
+    Args:
+        source_transform: source shape holding desired UVs (shape)
+        dest_transforms: destination shapes to update UVs for (shape)
+        transfer_uvs:
+        sample_space:
+        delete_history:
+        relock:
+
+    Returns:
+
     """
     if not isinstance(source_transform, PM_TRANSFORM_TYPES):
         raise TypeError(f'Expected a transform or joint node, got '
@@ -401,11 +405,11 @@ def transferUV(
                            f'(Component) (Given Value: {sample_space})')
 
     for dest_shape in dest_transforms:
-        transfert_shape_uvs(source_transform, dest_shape,
-                            transfer_uvs=transferUVs, sample_space=sample_space,
-                            delete_history=delete_history, relock=relock)
+        transfer_shape_uvs(source_transform, dest_shape,
+                           transfer_uvs=transfer_uvs, sample_space=sample_space,
+                           delete_history=delete_history, relock=relock)
 
 
-def layout_uvs(mshs=[]):
+def layout_uvs(mshs: List[Transform]):
     pm.select(mshs)
     pm.runtime.LayoutUV()

@@ -3,7 +3,7 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 
 from smks_core.maya.rigging.safe_duplicate import safe_duplicate
-from smks_core.maya.nodes.shapes.uvs import transferUV
+from smks_core.maya.nodes.shapes.uvs import transfer_uv
 
 from smks_core.pymonk.maya.builders.eye._deprecated_builders.\
     deprecated_core_eye_builder import DeprecatedCoreEyeBuilder
@@ -69,11 +69,11 @@ class _EyePartsBuilder(DeprecatedCoreEyeBuilder):
     def real_specular_radius_system_grp_attr(self):
         return self.system_grp.specular_radius
 
-    eyeball_revolve_crv = item_limb_property(
-            LimbAttribute.EYEBALL_REVOLVE_CRV, None)
-    system_msh = item_limb_property(LimbAttribute.SYSTEM_MSH, None)
-    pupil_revolve_surf = item_limb_property(
-            LimbAttribute.PUPIL_REVOLVE_SURF, None)
+    # eyeball_revolve_crv = item_limb_property(
+    #         LimbAttribute.EYEBALL_REVOLVE_CRV, None)
+    # system_msh = item_limb_property(LimbAttribute.SYSTEM_MSH, None)
+    # pupil_revolve_surf = item_limb_property(
+    #         LimbAttribute.PUPIL_REVOLVE_SURF, None)
 
     def _check_uv_geometies(self):
         source_msh = self.limb.elements.uv_msh
@@ -110,10 +110,10 @@ class _EyePartsBuilder(DeprecatedCoreEyeBuilder):
     def update_uvs(self, sample_space=4, transfer_uvs=1):
         source_msh, dest_meshes = self._check_uv_geometies()
         self.delete_history = True
-        transferUV(
+        transfer_uv(
                 source_transform=self.get_source_shape(source_msh),
                 dest_transforms=self.anim.get_destination_shapes(dest_meshes),
-                transferUVs=transfer_uvs, sample_space=sample_space,
+                transfer_uvs=transfer_uvs, sample_space=sample_space,
                 delete_history=self.delete_history)
 
     def delete_uv_msh(self):

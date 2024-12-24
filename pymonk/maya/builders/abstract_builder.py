@@ -21,8 +21,7 @@ from smks_core.pymonk.maya.maya_limbs.maya_limb_hierarchy_tools import (
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 
 from smks_core.python.math_tools import (get_axis_from_vector,
-                                         get_has_min_value,
-                                         get_operation_value, get_dv)
+                                         get_has_min_value, get_dv)
 from smks_core.maya.constraints.tools.pymel import matrix_constraint
 from smks_core.maya.display import set_color
 from smks_core.maya.nodes.enums import MayaNodeType
@@ -163,20 +162,16 @@ class AbstractBuilder(Builder):
         return self._limbs_grp
 
     @property
-    def msh_grp(self):
-        return self.limb.elements.get_single(LimbAttribute.MSH_GRP)
-
-    @property
     def system_grp(self):
-        return self.limb.elements.get_single(LimbAttribute.SYSTEM_GRP)
+        return self.limb.system_grp
 
     @property
     def system_msh(self):
-        return self._system_msh
+        return self.limb.system_msh
 
-    @system_msh.setter
-    def system_msh(self, system_msh):
-        self._system_msh = system_msh
+    @property
+    def msh_grp(self):
+        return self.root.msh_grp
 
     @property
     def parent(self) -> MayaLimb:
@@ -190,10 +185,6 @@ class AbstractBuilder(Builder):
         if self._root is None:
             self._root = recursively_get_root_limb(self.limb)
         return self._root
-
-    @property
-    def builder_type(self):
-        return self.__class__.__name__
 
     @property
     def up_vector_name(self):
@@ -880,7 +871,8 @@ class AbstractBuilder(Builder):
     def _operate_two_attributes(
             self, attribute1: Attribute, attribute2: Attribute,
             extra_part: str,
-            operation: Operation=Operation.ADD) -> Attribute:
+            operation: Operation=Operation.ADD,
+            operation_value=None) -> Attribute:
         """
         Create a multDoubleLinear node and connects the two given attributes as
         inputs, then returns the output result attribute.
@@ -893,7 +885,7 @@ class AbstractBuilder(Builder):
         Returns:
             Result attribute.
         """
-        operation_value = get_operation_value(operation)
+        # operation_value = get_operation_value(operation)
 
         node_type = f'{operation.value}DoubleLinear'
         operator_node = self._create_node(node_type, extra_part)
@@ -984,47 +976,6 @@ class AbstractBuilder(Builder):
             pm.connectAttr(offset_blend_attr, blend_md.input2X)
             pm.connectAttr(offset_blend_attr, blend_md.input2Y)
             pm.connectAttr(offset_blend_attr, blend_md.input2Z)
-
-    def _add_clone_attrs(self, limb_model_attr: Attribute,
-                         operation: Operation=Operation.ADD) -> Attribute:
-        """
-        Duplicate given pymel_limb_attr both onto self.anim_offset_grp and
-        self.system_grp.
-        original pymel_limb_attr and anim_offset_attr's values are then
-        connected to an addDoubleLinear node to sum up their values and then
-        connected into the system_grp_attr
-        Args:
-            limb_model_attr: PymelLimb attribute to clone and connect.
-            operation: add or mult depending on the desired operation.
-
-        Returns:
-            system_grp_attr
-        """
-        ind = Indent(0)
-        LOGGER.info(f'{ind.nt(1)}pymel_limb_attr: {limb_model_attr}')
-        ln = limb_model_attr.attrName()
-
-        dv = get_dv(operation)
-        kwargs_override = {'hasMinValue': get_has_min_value(operation),
-                           'hasMaxValue': False,
-                           'dv': dv}
-
-        anim_offset_attr = duplicate_attribute(limb_model_attr,
-                                               self.limb.anim_offset_grp,
-                                               prefix='',
-                                               kwargs_override=kwargs_override)
-        anim_offset_attr.set(dv)
-        system_grp_attr = duplicate_attribute(limb_model_attr,
-                                              self.root.system_grp,
-                                              prefix='')
-        LOGGER.info(f'{ind.nt(1)}anim_offset_attr: {anim_offset_attr}')
-        LOGGER.info(f'{ind.nt(1)}system_grp_attr: {system_grp_attr}')
-
-        output_attr = self._operate_two_attributes(limb_model_attr,
-                                                   anim_offset_attr, ln,
-                                                   operation=operation)
-        pm.connectAttr(output_attr, system_grp_attr)
-        return system_grp_attr
 
     def _remap_attr(self, input_attr, in_min, in_max, out_min, out_max):
         rv = self._create_node(MayaNodeType.REMAP_VALUE)

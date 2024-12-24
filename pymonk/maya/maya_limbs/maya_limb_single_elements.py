@@ -87,6 +87,10 @@ class MayaLimbSingleElements(MayaLimbBooleanStates):
     def system_grp(self) -> Transform:
         return self.get_single(LimbAttribute.SYSTEM_GRP)
 
+    @property
+    def system_msh(self) -> Transform:
+        return self.get_single(LimbAttribute.SYSTEM_MSH)
+
     @system_grp.setter
     def system_grp(self, system_grp):
         self.connect_single(system_grp, LimbAttribute.SYSTEM_GRP)

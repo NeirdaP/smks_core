@@ -97,6 +97,7 @@ class EyeIrisFinishModBuilder(EyeIrisModBuilder):
     def _create_system_msh(self):
         name = self.get_name(MayaShape.MESH, f'{self.name}_system')
         system_msh = convert_nurbs_to_poly(self.iris_lofted_surf, name=name)
+        self.connect_single(system_msh, LimbAttribute.SYSTEM_MSH)
         pm.parent(self.system_msh, self.system_msh_grp)
 
     def _unfold_uvs(self):

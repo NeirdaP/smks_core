@@ -57,7 +57,6 @@ class Eye(SideLimbSettings):
         self._conditional_guide_builders = [(True, 'EyeGuideBuilder'), ]
         self._conditional_mod_builders = [
             (LimbAttribute.CARTOON_STYLE, 'EyeModBuilder'),
-            (LimbAttribute.CARTOON_STYLE, 'EyeCoreModBuilder'),
             (LimbAttribute.CARTOON_STYLE, 'EyeCorneaModBuilder'),
             (LimbAttribute.CARTOON_STYLE, 'EyeEyeballModBuilder'),
             (LimbAttribute.CARTOON_STYLE, 'EyeIrisModBuilder'),

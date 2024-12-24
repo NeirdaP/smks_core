@@ -24,6 +24,7 @@ def get_scaled_positions(
     """For 3d position and scale."""
     return [get_scaled_position(_, scale) for _ in positions]
 
+
 def get_higher_val(values):
     higher = 0
     for value in values:
@@ -396,7 +397,7 @@ def get_axis_from_name(axis_name):
     try:
         return ALL_AXES_VEC[ALL_AXES.index(axis_name)]
     except Exception:
-        raise ValueError('{} is not a valid axis name'.format(axis_name))
+        raise ValueError(f'{axis_name} is not a valid axis name')
 
 
 def get_has_min_value(operation: Operation) -> bool:
@@ -409,25 +410,11 @@ def get_has_min_value(operation: Operation) -> bool:
                                  f'{operation}')
 
 
-def get_operation_value(operation):
-    """
-    Return an offset string from given operation
-    Args:
-        operation:
-
-    Returns:
-
-    """
-    offset_string = operation[1:]
-    LOGGER.info(f'offset_string: {offset_string}')
-    return float(offset_string) if offset_string else None
-
-
-def get_dv(operation):
+def get_dv(operation, factor=None):
     if operation is Operation.ADD:
         return 0
     elif operation is Operation.MULT:
-        factor = get_operation_value(operation)
+        # factor = get_operation_value(operation)
         if factor:
             return 1 / factor
         return 1

@@ -15,23 +15,45 @@ class  Builder(BaseLimbExtension):
         self.allowed_elements = set()
         self._naming = None
 
-        self.unique_label = self.limb.unique_label
-        self.side = self.limb.side
+    @property
+    def builder_type(self):
+        return self.__class__.__name__
 
-        self.sections = self.limb.sections
-
-        self.up_vector = self.limb.up_vector
-        self.aim_vector = self.limb.aim_vector
-        self.aim_vector_name = self.limb.aim_vector_name
-        self.abs_aim_vector_name = self.limb.abs_aim_vector_name
+    @property
+    def limb(self) -> MayaLimb:
+        return self._limb
 
     @property
     def root(self):
         raise NotImplementedError()
 
     @property
-    def limb(self) -> MayaLimb:
-        return self._limb
+    def side(self):
+        return self.limb.side
+
+    @property
+    def up_vector(self):
+        return self.limb.up_vector
+
+    @property
+    def aim_vector(self):
+        return self.limb.aim_vector
+
+    @property
+    def aim_vector_name(self):
+        return self.limb.aim_vector_name
+
+    @property
+    def abs_aim_vector_name(self):
+        return self.limb.abs_aim_vector_name
+
+    @property
+    def sections(self):
+        return self.limb.sections
+
+    @property
+    def unique_label(self):
+        return self.limb.unique_label
 
     @property
     def naming(self) -> MayaLimbNamingManager:

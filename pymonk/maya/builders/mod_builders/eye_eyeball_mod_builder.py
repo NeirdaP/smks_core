@@ -6,14 +6,18 @@ from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.shapes.enums import MayaShape
-from smks_core.pymonk.maya.builders.mod_builders._abstract_eye_mod_builder import (
-    _AbstractEyeModBuilder)
+from smks_core.pymonk.maya.builders.mod_builders._abstract_eye_mod_builder\
+    import _AbstractEyeModBuilder
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
+from smks_core.pymonk.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
 
 
 class EyeEyeballModBuilder(_AbstractEyeModBuilder):
-    def __init__(self, limb):
+    def __init__(self, limb: MayaEyeLimb):
         super().__init__(limb)
+        self.allowed_elements.update({LimbAttribute.EYEBALL_REVOLVE_CRV,
+                                      LimbAttribute.EYEBALL_REVOLVE_CRV_NODE,
+                                      LimbAttribute.EYEBALL_LOFT_BUILD_CRVS})
 
     @property
     def eye_part(self):
@@ -23,8 +27,12 @@ class EyeEyeballModBuilder(_AbstractEyeModBuilder):
         # create circle arc curve
         name = self.get_name(MayaShape.NURBS_CURVE, extra_part='_revolve')
         circle_nodes = pm.circle(sw=180, normal=self.up_vector, n=name)
-        self.eyeball_revolve_crv = circle_nodes[0]
-        self.eyeball_revolve_crv_node = circle_nodes[1]
+        eyeball_revolve_crv = circle_nodes[0]
+        self.connect_single(eyeball_revolve_crv,
+                            LimbAttribute.EYEBALL_REVOLVE_CRV)
+        eyeball_revolve_crv_node = circle_nodes[1]
+        self.connect_single(eyeball_revolve_crv_node,
+                            LimbAttribute.EYEBALL_REVOLVE_CRV_NODE)
 
         # Apply 90 degrees rotation on Y to get the correct portion of the arc
         # for the eyeball revolve
@@ -78,7 +86,7 @@ class EyeEyeballModBuilder(_AbstractEyeModBuilder):
         except AttributeNameError as e:
             LOGGER.warning(str(e))
         system_grp_eyeball_ratio_attr = self._add_clone_attrs(
-            self.model.eyeball_ratio)
+            self.limb.model.eyeball_ratio)
 
         # Eyeball Radius Attribute
         real_eyeball_radius_mdl = self._create_node(

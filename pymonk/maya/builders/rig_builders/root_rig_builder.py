@@ -30,10 +30,6 @@ class RootRigBuilder(RigBuilder):
         return self.root.system_grp
 
     @property
-    def msh_grp(self):
-        return self.root.msh_grp
-
-    @property
     def global_scale_null(self):
         return self.root.global_scale_null
 

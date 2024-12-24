@@ -13,7 +13,6 @@ from smks_core.pymonk.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
 class _BaseEyePartRigBuilder(_BaseRigBuilder):
     def __init__(self, limb: MayaEyeLimb):
         super().__init__(limb)
-        self._system_msh = None
 
     # eye_skin = item_limb_property(LimbAttribute.EYE_SKIN, None)
     # aim_anim = item_limb_property(LimbAttribute.AIM_ANIM, None)

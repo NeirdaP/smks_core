@@ -1,10 +1,14 @@
 from abc import abstractmethod
 
 import pymel.core as pm
+from pymel.core import Attribute
 from pymel.core.nodetypes import Transform
 
-from smks_core.pymonk.maya.limb_attributes import LimbAttribute
+from smks_core.logging import get_, LOGGER
+from smks_core.maya.nodes.attributes.duplicate import duplicate_attribute
 from smks_core.pymonk.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
+from smks_core.python.math_enums import Operation
+from smks_core.python.math_tools import get_dv, get_has_min_value
 from smks_core.python.maths_constants import AXES
 from smks_core.maya.rigging.blendshape_tools import add_output_blendshape
 from smks_core.maya.shaders import assign_lambert
@@ -31,20 +35,32 @@ class _AbstractEyeModBuilder(AbstractBuilder):
         # Shader Colors
         self.colors = limb_settings.colors
 
-    #     self.msh = item_limb_property(f'{self.unique_label}_msh', None)
-    #     self.system_msh = item_limb_property(f'{self.unique_label}_system_msh', None)
-    #     self.uv_msh = item_limb_property(f'{self.unique_label}_uv_msh', None)
-    #
-    # system_msh_grp = item_limb_property(LimbAttribute.SYSTEM_MSH_GRP, None)
-    # revolve_build_crv_grp = item_limb_property(LimbAttribute.REVOLVE_BUILD_CRV_GRP,None)
-    # revolved_surf_grp = item_limb_property(LimbAttribute.REVOLVE_SURF_GRP, None)
-    # loft_build_crv_grp = item_limb_property(LimbAttribute.LOFT_BUILD_CRV_GRP, None)
-    # eyeball_revolve_crv_node = item_limb_property(LimbAttribute.EYEBALL_REVOLVE_CRV_NODE,
-    #                                               None)
-
     @property
     def limb(self) -> MayaEyeLimb:
         return self._limb
+
+    @property
+    def build_type(self):
+        return self.limb.build_type
+
+    @property
+    def increment(self):
+        return self.limb.increment
+
+    @property
+    @abstractmethod
+    def eye_part(self):
+        pass
+
+    @property
+    def unique_label(self) -> str:
+        """
+        Returns: <core_name><increment><eye_part>
+        """
+        core_name = self.build_type
+        increment = self.increment
+        increment = str(increment) if increment else ''
+        return f'{core_name}{increment}_{self.eye_part}'
 
     @property
     def name(self) -> str:
@@ -57,45 +73,71 @@ class _AbstractEyeModBuilder(AbstractBuilder):
 
     @property
     def system_msh_grp(self):
-        return self.limb.get_single(LimbAttribute.SYSTEM_MSH_GRP)
+        return self.limb.system_msh_grp
 
     @property
     def revolved_surf_grp(self):
-        return self.limb.get_single(LimbAttribute.REVOLVE_SURF_GRP)
+        return self.limb.revolved_surf_grp
 
     @property
     def loft_build_crv_grp(self):
-        return self.limb.get_single(LimbAttribute.LOFT_BUILD_CRV_GRP)
+        return self.limb.loft_build_crv_grp
 
     @property
-    def aim_vector_name(self):
-        return self.limb.aim_vector_name
-
     def revolve_build_crv_grp(self):
-        return self.limb.get_single(LimbAttribute.REVOLVE_BUILD_CRV_GRP)
+        return self.limb.revolve_build_crv_grp
 
     @property
-    @abstractmethod
-    def eye_part(self):
-        pass
+    def eyeball_revolve_crv(self):
+        return self.limb.eyeball_revolve_crv
 
     @property
-    def build_type(self):
-        return self.limb.build_type
+    def eyeball_revolve_crv_node(self):
+        return self.limb.eyeball_revolve_crv_node
 
     @property
-    def increment(self):
-        return self.limb.increment
+    def anim_offset_grp(self):
+        return self.limb.anim_offset_grp
 
-    @property
-    def unique_label(self) -> str:
+    def _add_clone_attrs(self, limb_model_attr: Attribute,
+                         operation: Operation=Operation.ADD) -> Attribute:
         """
-        Returns: <core_name><increment><eye_part>
+        Duplicate given pymel_limb_attr both onto self.anim_offset_grp and
+        self.system_grp.
+        original pymel_limb_attr and anim_offset_attr's values are then
+        connected to an addDoubleLinear node to sum up their values and then
+        connected into the system_grp_attr
+        Args:
+            limb_model_attr: PymelLimb attribute to clone and connect.
+            operation: add or mult depending on the desired operation.
+
+        Returns:
+            system_grp_attr
         """
-        core_name = self.build_type
-        increment = self.increment
-        increment = str(increment) if increment else ''
-        return f'{core_name}{increment}_{self.eye_part}'
+        LOGGER.info(f'{get_(1)}pymel_limb_attr: {limb_model_attr}')
+        ln = limb_model_attr.attrName()
+
+        dv = get_dv(operation)
+        kwargs_override = {'hasMinValue': get_has_min_value(operation),
+                           'hasMaxValue': False,
+                           'dv': dv}
+
+        anim_offset_attr = duplicate_attribute(limb_model_attr,
+                                               self.anim_offset_grp,
+                                               prefix='',
+                                               kwargs_override=kwargs_override)
+        anim_offset_attr.set(dv)
+        system_grp_attr = duplicate_attribute(limb_model_attr,
+                                              self.system_grp,
+                                              prefix='')
+        LOGGER.info(f'{get_(1)}anim_offset_attr: {anim_offset_attr}')
+        LOGGER.info(f'{get_(1)}system_grp_attr: {system_grp_attr}')
+
+        output_attr = self._operate_two_attributes(limb_model_attr,
+                                                   anim_offset_attr, ln,
+                                                   operation=operation)
+        pm.connectAttr(output_attr, system_grp_attr)
+        return system_grp_attr
 
     def _create_render_msh(self):
         self.msh, bs_node = add_output_blendshape(self.system_msh)
@@ -122,20 +164,6 @@ class _AbstractEyeModBuilder(AbstractBuilder):
             self.shader = assign_lambert(self.msh, shader_name,
                                          use_existing=True)
         return False
-
-    # @property
-    # def msh(self):
-    #     return self.limb.elements.get_single(self._msh_name)
-    #
-    # @msh.setter
-    # def msh(self, item):
-    #     if item is None:
-    #         self.add_attribute(self._msh_name)
-    #     else:
-    #         self.connect_single_element(item, self._msh_name)
-
-    def set_global_builder(self, global_builder):
-        self._global_builder = global_builder
 
     def delete_mod(self):
         pm.delete(self.msh)

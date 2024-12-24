@@ -142,8 +142,8 @@ class EyePupilModBuilder(_AbstractEyeModBuilder):
     def _create_system_msh(self):
         """Create polygon mesh geometry."""
         name = self.get_name(MayaShape.MESH, 'system')
-        self.system_msh = convert_nurbs_to_poly(self.pupil_revolve_surf,
-                                                name=name)
+        system_msh = convert_nurbs_to_poly(self.pupil_revolve_surf, name=name)
+        self.connect_single(system_msh, LimbAttribute.SYSTEM_MSH)
         pm.parent(self.system_msh, self.system_msh_grp)
 
     def _unfold_uvs(self):

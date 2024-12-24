@@ -129,9 +129,6 @@ class DeprecatedCoreEyeBuilder(AbstractEyeBuilder):
         # self._add_skin_system()
         # self._add_aim_system()
 
-    def select(self):
-        pm.select(self.limb.model, replace=True)
-
     def edit_uvs(self):
         try:
             self._create_uv_msh_grp()
