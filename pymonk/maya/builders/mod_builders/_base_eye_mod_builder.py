@@ -1,11 +1,16 @@
 from abc import abstractmethod
+from typing import List
 
 import pymel.core as pm
 from pymel.core import Attribute
 from pymel.core.nodetypes import Transform
 
 from smks_core.logging import get_, LOGGER
+from smks_core.maya.convert_geometries import convert_nurbs_to_poly
+from smks_core.maya.nodes.attributes.attribute_types import BoolAttr
+from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.duplicate import duplicate_attribute
+from smks_core.pymonk.exceptions import PymonkException
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
 from smks_core.python.math_enums import Operation
@@ -17,7 +22,7 @@ from smks_core.maya.nodes.shapes.enums import MayaShape
 from smks_core.pymonk.maya.builders.abstract_builder import AbstractBuilder
 
 
-class _AbstractEyeModBuilder(AbstractBuilder):
+class _BaseEyeModBuilder(AbstractBuilder):
 
     def __init__(self, limb):
         super().__init__(limb)
@@ -54,16 +59,6 @@ class _AbstractEyeModBuilder(AbstractBuilder):
         ...
 
     @property
-    @abstractmethod
-    def system_msh(self):
-        ...
-
-    @property
-    @abstractmethod
-    def msh(self):
-        ...
-
-    @property
     def unique_label(self) -> str:
         """
         Returns: <core_name><increment><eye_part>
@@ -76,6 +71,20 @@ class _AbstractEyeModBuilder(AbstractBuilder):
     @property
     def name(self) -> str:
         return self.unique_label
+
+    @property
+    def system_msh(self):
+        return self.limb.get_single(self.system_msh_attr_name)
+
+    @property
+    @abstractmethod
+    def msh(self):
+        ...
+
+    @msh.setter
+    @abstractmethod
+    def msh(self, msh: Transform):
+        ...
 
     @property
     def lofted_surf_grp(self) -> Transform:
@@ -117,12 +126,52 @@ class _AbstractEyeModBuilder(AbstractBuilder):
     def pupil_revolve_surf(self) -> Attribute:
         return self.limb.pupil_revolve_surf
 
+    @property
+    def lofted_surf_attr_name(self) -> CustomAttribute:
+        return BoolAttr(f'{self.name}_lofted_surf')
+
+    @property
+    def loft_build_crvs_attr_name(self) -> CustomAttribute:
+        return BoolAttr(f'{self.name}_loft_build_crvs')
+
+    @property
+    def lofted_surf(self) -> Transform:
+        return self.limb.get_single(self.lofted_surf_attr_name)
+
+    @lofted_surf.setter
+    def lofted_surf(self, element):
+        self.limb.connect_single(element, self.lofted_surf_attr_name)
+
+    @property
+    def loft_build_crvs(self) -> List[Transform]:
+        return self.limb.get_single(self.loft_build_crvs_attr_name)
+
+    @loft_build_crvs.setter
+    def loft_build_crvs(self, element):
+        self.limb.connect_single(element, self.loft_build_crvs_attr_name)
+
+    @property
+    @abstractmethod
+    def system_msh_attr_name(self) -> CustomAttribute:
+        raise NotImplementedError('Please implement first.')
+
+    @property
+    @abstractmethod
+    def surf(self):
+        raise NotImplementedError('Please implement first')
+
+    def _create_system_msh(self):
+        name = self.get_name(MayaShape.MESH, extra_part='system')
+        system_msh = convert_nurbs_to_poly(self.surf, name=name)
+        self.connect_single(system_msh, self.system_msh_attr_name)
+        pm.parent(system_msh, self.system_msh_grp, r=True)
+
     def _add_clone_attrs(self, limb_attribute: LimbAttribute,
                          operation: Operation=Operation.ADD,
                          factor=None) -> Attribute:
         """
         Duplicate given pymel_limb_attr both onto self.anim_offset_grp and
-        self.system_grp.
+        self.limb_system_grp.
         original pymel_limb_attr and anim_offset_attr's values are then
         connected to an addDoubleLinear node to sum up their values and then
         connected into the system_grp_attr
@@ -148,7 +197,7 @@ class _AbstractEyeModBuilder(AbstractBuilder):
                                                kwargs_override=kwargs_override)
         anim_offset_attr.set(dv)
         system_grp_attr = duplicate_attribute(limb_model_attr,
-                                              self.system_grp,
+                                              self.limb_system_grp,
                                               prefix='')
         LOGGER.info(f'{get_(1)}anim_offset_attr: {anim_offset_attr}')
         LOGGER.info(f'{get_(1)}system_grp_attr: {system_grp_attr}')
@@ -163,6 +212,21 @@ class _AbstractEyeModBuilder(AbstractBuilder):
         self.msh, bs_node = add_output_blendshape(self.system_msh)
         pm.rename(self.msh, self.get_name(MayaShape.MESH))
         pm.parent(self.msh, self.limb_msh_grp, r=True)
+
+    def _create_lofted_surface(self):
+        LOGGER.info(f'Creating lofted surface from self.loft_build_crvs: '
+                    f'{self.loft_build_crvs}')
+        loft_nodes = pm.loft(self.loft_build_crvs, d=1, ch=True,
+                             n=self.get_name(MayaShape.NURBS_SURFACE,
+                                             extra_part='lofted'))
+        self.lofted_surf = loft_nodes[0]
+        eyeball_surf_node = loft_nodes[1]
+
+        lofted_surf_grp = self.lofted_surf_grp
+        if not lofted_surf_grp:
+            raise PymonkException(f'lofted_surf_grp {lofted_surf_grp} not '
+                                  f'found.')
+        pm.parent(self.lofted_surf, lofted_surf_grp)
 
     def _get_shader_name(self, per_eye=False) -> str:
         if per_eye:

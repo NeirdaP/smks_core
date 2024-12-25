@@ -28,10 +28,6 @@ class RootRigBuilder(RigBuilder):
 
 
     @property
-    def system_grp(self):
-        return self.root.system_grp
-
-    @property
     def global_scale_null(self):
         return self.root.global_scale_null
 
@@ -60,11 +56,11 @@ class RootRigBuilder(RigBuilder):
     def _connect_global_msh_grp_visibility(self):
         geometry_visibility_attr = add_model_attribute(
                 self.position_anim_name, LimbAttribute.GEOMETRY_VISIBILITY)
-        geometry_visibility_attr.connect(self.msh_grp.v)
+        geometry_visibility_attr.connect(self.root_msh_grp.v)
 
     def _create_global_scale_null(self):
         global_scale_null = self._create_group('global_scale',
-                                               parent=self.system_grp)
+                                               parent=self.root_system_grp)
         self.connect_single(global_scale_null, LimbAttribute.GLOBAL_SCALE_NULL)
         pm.scaleConstraint(self.limb.anims[0], self.global_scale_null)
 

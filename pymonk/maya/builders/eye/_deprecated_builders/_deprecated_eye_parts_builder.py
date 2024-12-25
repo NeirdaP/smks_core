@@ -66,7 +66,7 @@ class _DeprecatedEyePartsBuilder(DeprecatedCoreEyeBuilder):
 
     @property
     def real_specular_radius_system_grp_attr(self):
-        return self.system_grp.specular_radius
+        return self.limb_system_grp.specular_radius
 
     # eyeball_revolve_crv = item_limb_property(
     #         LimbAttribute.EYEBALL_REVOLVE_CRV, None)

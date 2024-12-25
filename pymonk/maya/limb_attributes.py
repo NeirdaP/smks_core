@@ -34,8 +34,8 @@ class LimbAttribute:
                                      'during build.')
     ADD_MID_ANIMS = BoolAttr('add_mid_anims',
                              tooltip='Whether or not the Ribbon should have '
-                                     'extra middle controllers in between main '
-                                     'controllers.')
+                                     'extra middle controllers in between main'
+                                     ' controllers.')
     FINGERS_ANIM = BoolAttr('fingers_anim')
 
 #  __        __   __  ___         ___ ___  __
@@ -305,18 +305,7 @@ class LimbAttribute:
                                 keyable=True)
 
     # Eye Attributes
-    DEFINITION = ShortAttr('definition',
-                           min_value=1,
-                           keyable=False)
-    EYE_RADIUS = DoubleAttr('eye_radius',
-                            min_value=0.01,
-                            max_value=None,
-                            dv=1.0,
-                            keyable=True)
-    LOC_SIZE = DoubleAttr('loc_size',
-                          min_value=0.01,
-                          max_value=None,
-                          dv=2)
+
     CARTOON_STYLE = BoolAttr('cartoon_style')
     HERGE_STYLE = BoolAttr('herge_style')
 
@@ -332,53 +321,14 @@ class LimbAttribute:
     EYE_SKIN = BoolAttr('eye_skin')
     FFD = BoolAttr('ffd')
 
+    # Eye
     SYSTEM_MSH_GRP = BoolAttr('system_msh_grp')
     SYSTEM_MSH = BoolAttr('system_msh')
     ANIM_OFFSET_GRP = BoolAttr('anim_offset_grp')
     EYE_PLACEMENT_NULL = BoolAttr('eye_placement_null')
     AIM_ANIM = BoolAttr('aim_anim')
 
-    CORNEA_MSH = BoolAttr('cornea_msh')
-    CORNEA_SYSTEM_MSH = BoolAttr('cornea_system_msh')
 
-    EYEBALL_REVOLVE_CRV = BoolAttr('eyeball_revolve_crv')
-    EYEBALL_REVOLVE_CRV_NODE = BoolAttr('eyeball_revolve_crv_node')
-    EYEBALL_REVOLVE_SURF = BoolAttr('eyeball_revolve_surf')
-    EYEBALL_MSH = BoolAttr('eyeball_msh')
-    EYEBALL_SYSTEM_MSH = BoolAttr('eyeball_system_msh')
-    EYEBALL_RATIO = DoubleAttr('eyeball_ratio')
-
-    PUPIL_RADIUS = DoubleAttr('pupil_radius')
-    PUPIL_DEPTH = DoubleAttr('pupil_depth')
-    PUPIL_HEIGHT = DoubleAttr('pupil_height')
-    PUPIL_WIDTH = DoubleAttr('pupil_width')
-    REAL_PUPIL_RADIUS = DoubleAttr('real_pupil_radius')
-    PUPIL_REVOLVE_SURF = BoolAttr('pupil_revolve_surf')
-    PUPIL_MSH = BoolAttr('pupil_msh')
-    PUPIL_SYSTEM_MSH = BoolAttr('pupil_system_msh')
-
-
-    IRIS_INNER_LOFT_BUILD_CRV = BoolAttr('iris_inner_loft_build_crv')
-    IRIS_OUTER_LOFT_BUILD_CRV = BoolAttr('iris_outer_loft_build_crv')
-    IRIS_INNER_DEPTH = DoubleAttr('iris_inner_depth')
-    IRIS_OUTER_DEPTH = DoubleAttr('iris_outer_depth')
-    IRIS_RADIUS_OFFSET = DoubleAttr('iris_radius_offset')
-    IRIS_HEIGHT = DoubleAttr('iris_height')
-    IRIS_WIDTH = DoubleAttr('iris_width')
-    IRIS_FADE = DoubleAttr('iris_fade')
-    IRIS_MSH = BoolAttr('iris_msh')
-    IRIS_SYSTEM_MSH = BoolAttr('iris_system_msh')
-
-    IRIS_SYSTEM_OUTER_LOFT_BUILD_CRV = BoolAttr(
-        'iris_system_outer_loft_build_crv')
-    IRIS_SYSTEM_OUTER_LOFT_BUILD_CRV_NODE = BoolAttr(
-            'iris_system_outer_loft_build_crv_node')
-
-    SPECULAR_MSH = BoolAttr('specular_msh')
-    SPECULAR_SYSTEM_MSH = BoolAttr('specular_system_msh')
-
-    # Abstract Nurbs Attributes
-    EYEBALL_LOFT_BUILD_CRVS = MultiAttr('eyeball_loft_build_crvs')
     LEADER_ANIM_NULLS = MultiAttr('leader_anim_nulls')  # deprecated
     LEADER_ANIMS = MultiAttr('leader_anims')  # deprecated
 

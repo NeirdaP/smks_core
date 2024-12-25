@@ -67,7 +67,7 @@ class SkinProxyBuilder(_AbstractRigBuilder):
     def _create_groups(self):
         self._initialize_limb_system_grp()
         self.skin_proxy_system_grp = self._create_group('skin_proxy_system',
-                                                        self.system_grp)
+                                                        self.limb_system_grp)
         self.build_grp = self._create_group('build',
                                             self.skin_proxy_system_grp)
 

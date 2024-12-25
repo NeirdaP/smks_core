@@ -13,7 +13,7 @@ class EyeIrisRigBuilder(_BaseEyePartRigBuilder):
                                               n=self.get_name('controller',
                                                                self.name))
         pm.parent(self.anim, self.limb.aim_anim, relative=True)
-        pm.connectAttr(self.system_grp.eyeball_aperture,
+        pm.connectAttr(self.limb_system_grp.eyeball_aperture,
                        self.anim_node.radius)
         self.anim.t.set(lock=True)
         self.anim.r.set(lock=True)

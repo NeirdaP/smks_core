@@ -320,9 +320,9 @@ class SoleRigBuilder(IkRigBuilder):
                                      f'placement.')
 
         parent = self.foot.ik_offset_anim
-        sys_parent = self.system_grp
+        sys_parent = self.limb_system_grp
         pos_parent = create_plane_from_items_bounding_box(
-                self.guide_transforms, parent=self.system_grp)
+                self.guide_transforms, parent=self.limb_system_grp)
         for i, guide in enumerate(guide_transforms):
             position = pm.xform(guide, q=True, ws=True, t=True)
             kwargs = {'matrix': get_matrix_from_position(position)}

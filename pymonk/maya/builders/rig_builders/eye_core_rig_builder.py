@@ -41,19 +41,19 @@ class EyeCoreRigBuilder(_BaseEyePartRigBuilder):
 
     def _create_skin_system_grp(self):
         self.skin_system_grp = self._create_group('skin_system')
-        pm.parent(self.skin_system_grp, self.system_grp)
+        pm.parent(self.skin_system_grp, self.root_system_grp)
 
     def _create_skin_jnt(self):
         self.eye_skin = self._create_node(RigElement.SKIN_JOINT, 'eye')
         pm.parent(self.eye_skin, self.skin_system_grp)
 
     def _create_aim_anim(self):
-        shape_scale = [self.radius, ] * 3
+        shape_scale = [self.limb.radius, ] * 3
         self.aim_anim = self._create_anim('aim',
                                           shape_preset=ShapePreset.SQUARE,
                                           scale=shape_scale,
                                           shape_direction=self.aim_vector)
-        set_color(self.aim_anim, self.color)
+        set_color(self.aim_anim, self.limb.color)
         LOGGER.debug(f'self.aim_anim: {self.aim_anim}')
 
         self.aim_anim_null = self._create_null('aim_anim')
@@ -97,7 +97,7 @@ class EyeCoreRigBuilder(_BaseEyePartRigBuilder):
 
     def _create_aim_system_grp(self):
         self.aim_system_grp = self._create_group('aim_system')
-        pm.parent(self.aim_system_grp, self.system_grp)
+        pm.parent(self.aim_system_grp, self.limb_system_grp)
 
     def _create_aim_loc(self):
         self.aim_loc = self._create_locator('eye_aim')
@@ -110,7 +110,7 @@ class EyeCoreRigBuilder(_BaseEyePartRigBuilder):
         pm.parent(self.aim_loc, self.aim_loc_null)
         pm.parent(self.aim_loc_null, self.aim_system_grp)
 
-        old_offset = [a + b * self.radius
+        old_offset = [a + b * self.limb.radius
                       for a, b in zip(offset, self.aim_vector)]
         LOGGER.info(f'Comparing old offset: {old_offset}')
 
@@ -130,10 +130,11 @@ class EyeCoreRigBuilder(_BaseEyePartRigBuilder):
         pm.parent(self.up_loc, self.aim_system_grp)
 
         offset = (0, ) * 3
-        up_axis = get_closest_axis(self.model, ignore_axis=self.aim_vector,
+        up_axis = get_closest_axis(self.limb.model,
+                                   ignore_axis=self.aim_vector,
                                         target_world_axis=self.up_vector)
 
-        offset = [a + b * self.radius for a, b in zip(offset, up_axis)]
+        offset = [a + b * self.limb.radius for a, b in zip(offset, up_axis)]
         pm.move(*offset, self.up_loc, objectSpace=True, relative=True)
 
     def _connect_aim_system(self):
@@ -167,7 +168,7 @@ class EyeCoreRigBuilder(_BaseEyePartRigBuilder):
         pass
 
     def build(self):
-        LOGGER.debug(f'Creating rig base on self.model: {self.model}')
+        LOGGER.debug(f'Creating rig base on self.model: {self.limb.model}')
         self._add_skin_system()
         self._add_aim_system()
 

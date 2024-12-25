@@ -172,7 +172,7 @@ class IkRigBuilder(_BaseRigBuilder):
 
     def _create_groups(self):
         """
-        Create self.ik_anim_grp and self.system_grp.
+        Create self.ik_anim_grp and self.limb_system_grp.
         """
         self._initialize_limb_system_grp()
 
@@ -233,7 +233,8 @@ class IkRigBuilder(_BaseRigBuilder):
         # make a 3d scale vector from radius
         scale_factor = (mid_jnt.radius.get(), ) * 3
 
-        mid_loc = self._create_locator('fk_middle', parent=self.system_grp)
+        mid_loc = self._create_locator('fk_middle',
+                                       parent=self.limb_system_grp)
         fk_pv = self._create_pole_vector('fk', parent=mid_loc)
         self.fk_pv = fk_pv
 

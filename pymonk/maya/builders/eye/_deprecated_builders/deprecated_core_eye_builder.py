@@ -90,7 +90,7 @@ class DeprecatedCoreEyeBuilder(AbstractEyeBuilder):
     def _create_render_msh(self):
         self.msh, bs_node = add_output_blendshape(self.system_msh)
         pm.rename(self.msh, self.get_name(MayaShape.MESH, self.name))
-        pm.parent(self.msh, self.msh_grp, r=True)
+        pm.parent(self.msh, self.limb_msh_grp, r=True)
 
     @unlock_limb_model
     def _report_pymel_limb_attributes(self):
@@ -111,17 +111,17 @@ class DeprecatedCoreEyeBuilder(AbstractEyeBuilder):
             self.uv_msh_grp = self._create_group('uv_msh')
         except NameError:
             raise EditUvAlreadyActiveError('uv_msh_grp already exists')
-        pm.parent(self.uv_msh_grp, self.system_grp)
+        pm.parent(self.uv_msh_grp, self.limb_system_grp)
 
     def _set_edit_uvs_visibility(self):
         pm.showHidden(self.uv_msh_grp, a=True)
-        pm.hide(self.msh_grp)
+        pm.hide(self.limb_msh_grp)
 
     def _restore_visibility(self):
         LOGGER.debug(f'self.global_setup_grp: {self.root.system_grp}')
         pm.hide(self.root.system_grp)
-        LOGGER.debug(f'self.msh_grp: {self.msh_grp}')
-        pm.showHidden(self.msh_grp, a=True)
+        LOGGER.debug(f'self.msh_grp: {self.limb_msh_grp}')
+        pm.showHidden(self.limb_msh_grp, a=True)
 
     def create_rig(self):
         raise DeprecationWarning('use the EyeCoreRigBuilder.build() method.')

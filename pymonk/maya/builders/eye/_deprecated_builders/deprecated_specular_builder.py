@@ -3,8 +3,8 @@ import pymel.core as pm
 from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 
-from smks_core.pymonk.maya.builders.eye._deprecated_builders._deprecated_eye_parts_builder import _DeprecatedEyePartsBuilder
-from smks_core.pymonk.maya.limb_attributes import LimbAttribute
+from smks_core.pymonk.maya.builders.eye._deprecated_builders.\
+    _deprecated_eye_parts_builder import _DeprecatedEyePartsBuilder
 
 
 class DeprecatedSpecularBuilderDeprecated(_DeprecatedEyePartsBuilder):
@@ -98,7 +98,7 @@ class DeprecatedSpecularBuilderDeprecated(_DeprecatedEyePartsBuilder):
                 self.name, shape_direction=self.aim_vector,
                 parent=anim_null, parent_controller=aim_anim,
                 matrix=matrix)
-        pm.connectAttr(self.system_grp.real_specular_radius,
+        pm.connectAttr(self.limb_system_grp.real_specular_radius,
                        self.anim_node.radius)
         self._connect_specular_offset_null()
         self.anim.r.set(lock=True)
@@ -123,9 +123,9 @@ class DeprecatedSpecularBuilderDeprecated(_DeprecatedEyePartsBuilder):
                        specular_anim_offset_set_range.oldMinX)
         pm.connectAttr(negated_eye_radius_attr,
                        specular_anim_offset_set_range.oldMinZ)
-        pm.connectAttr(self.system_grp.eye_radius,
+        pm.connectAttr(self.limb_system_grp.eye_radius,
                        specular_anim_offset_set_range.oldMaxX)
-        pm.connectAttr(self.system_grp.eye_radius,
+        pm.connectAttr(self.limb_system_grp.eye_radius,
                        specular_anim_offset_set_range.oldMaxZ)
 
         specular_anim_offset_set_range.minX.set(min_value)

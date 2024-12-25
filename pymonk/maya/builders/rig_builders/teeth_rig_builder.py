@@ -53,7 +53,7 @@ class TeethRigBuilder(FkRigBuilder):
         ref_matrix = pm.xform(self.guides[0], q=True, ws=True, matrix=True)
         ref_position = pm.xform(self.guides[0], q=True, ws=True, t=True)
         self.bend_system_null = self._create_null('bend_system',
-                                                  parent=self.system_grp,
+                                                  parent=self.limb_system_grp,
                                                   matrix=ref_matrix)
         proxy = self._create_geometry()
         proxy.setParent(self.bend_system_null)

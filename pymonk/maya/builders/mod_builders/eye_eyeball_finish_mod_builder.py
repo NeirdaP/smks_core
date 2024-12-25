@@ -5,45 +5,20 @@ from maya import cmds
 from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER
-from smks_core.maya.convert_geometries import convert_nurbs_to_poly
-from smks_core.maya.nodes.shapes.enums import MayaShape
 from smks_core.maya.plugins import load_plugin
 from smks_core.pymonk.maya.builders.mod_builders.eye_eyeball_mod_builder\
     import EyeEyeballModBuilder
-from smks_core.pymonk.maya.limb_attributes import LimbAttribute
+from smks_core.pymonk.maya.eye_limb_attributes import EyeLimbAttribute
 
 
 class EyeEyeballFinishModBuilder(EyeEyeballModBuilder):
     def __init__(self, limb):
         super().__init__(limb)
-        self.allowed_elements.add(LimbAttribute.EYEBALL_SYSTEM_MSH)
+        self.allowed_elements.add(EyeLimbAttribute.EYEBALL_SYSTEM_MSH)
 
     @property
-    def eyeball_loft_build_crvs(self) -> List[Transform]:
+    def loft_build_crvs(self) -> List[Transform]:
         return self.limb.eyeball_loft_build_crvs
-
-    def _create_lofted_surface(self):
-        loft_nodes = pm.loft(self.eyeball_loft_build_crvs, d=1, ch=True,
-                             n=self.get_name(MayaShape.NURBS_SURFACE,
-                                              'eyeball_lofted'))
-        self.eyeball_lofted_surf = loft_nodes[0]
-        self.eyeball_surf_node = loft_nodes[1]
-
-        lofted_surf_grp = self.lofted_surf_grp
-        if not lofted_surf_grp:
-            raise RuntimeError(f'lofted_surf_grp {lofted_surf_grp} not found.')
-        pm.parent(self.eyeball_lofted_surf, lofted_surf_grp)
-
-    def _create_system_msh(self):
-        # generate poly geometry
-        name = self.get_name(MayaShape.MESH, f'{self.name}_system')
-        eyeball_system_msh = convert_nurbs_to_poly(self.eyeball_lofted_surf,
-                                                   name=name)
-        self.connect_single(eyeball_system_msh,
-                            LimbAttribute.EYEBALL_SYSTEM_MSH)
-        pm.parent(eyeball_system_msh, self.system_msh_grp)
-        LOGGER.debug(f'eyeball_system_msh: {eyeball_system_msh} '
-                     f'({repr(eyeball_system_msh)})')
 
     def _unfold_uvs(self):
         LOGGER.debug(f'self.abs_aim_vector_name: {self.abs_aim_vector_name}')

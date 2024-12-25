@@ -1,4 +1,3 @@
-
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.limbs.settings.side_limb_settings import SideLimbSettings
 
@@ -23,26 +22,26 @@ class Eye(SideLimbSettings):
 
         self.definition = 32
         self.default_eyeball_sections = 16
-        self.default_eyeball_ratio = 0.97
+        # self.default_eyeball_ratio = 0.97
         self.default_radius = 1.0
 
-        self.default_iris_radius = 3.0
-        self.default_iris_fade = 5
-        self.default_iris_radius_offset = 1.0
-        self.default_iris_inner_depth = -1.0
-        self.default_iris_outer_depth = -1.0
-        self.default_iris_width = 10.0
-        self.default_iris_height = 10.0
+        # self.default_iris_radius = 3.0  # Moved to EyeLimbAttributes
+        # self.default_iris_fade = 5  # Moved to EyeLimbAttributes
+        # self.default_iris_radius_offset = 1.0   # Moved to EyeLimbAttributes
+        # self.default_iris_inner_depth = -1.0   # Moved to EyeLimbAttributes
+        # self.default_iris_outer_depth = -1.0
+        # self.default_iris_width = 10.0
+        # self.default_iris_height = 10.0
 
-        self.default_pupil_radius = 7.0
-        self.default_pupil_depth = 10.0
-        self.default_pupil_width = 10.0
-        self.default_pupil_height = 10.0
+        # self.default_pupil_radius = 7.0
+        # self.default_pupil_depth = 10.0
+        # self.default_pupil_width = 10.0
+        # self.default_pupil_height = 10.0
 
-        self.default_specular_radius = 3
-        self.default_specular_depth_ratio = 9.8
-        self.default_specular_voffset = 3.5
-        self.default_specular_hoffset = 3.5
+        # self.default_specular_radius = 3
+        # self.default_specular_depth_ratio = 9.8
+        # self.default_specular_voffset = 3.5
+        # self.default_specular_hoffset = 3.5
 
         # Default Colors
         self.cornea_transparency = [1, 1, 1]

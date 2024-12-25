@@ -46,7 +46,7 @@ class DeprecatedEyeballBuilderDeprecated(_DeprecatedEyePartsBuilder):
         name = self.get_name(MayaNodeType.CONTROLLER, self.name)
         self.anim, self.anim_node = pm.circle(normal=self.aim_vector, n=name)
         pm.parent(self.anim, self.limb.aim_anim, relative=True)
-        pm.connectAttr(self.system_grp.real_eyeball_radius,
+        pm.connectAttr(self.limb_system_grp.real_eyeball_radius,
                        self.anim_node.radius)
         self.anim.t.set(lock=True)
         self.anim.r.set(lock=True)

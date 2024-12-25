@@ -127,11 +127,12 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
     @property
     def tension_attr(self) -> Attribute:
-        return pm.PyNode(f'{self.system_grp}.{LimbAttribute.TENSION}')
+        return pm.PyNode(f'{self.limb_system_grp}.{LimbAttribute.TENSION}')
 
     @property
     def reversed_tension_attr(self) -> Attribute:
-        return pm.PyNode(f'{self.system_grp}.{LimbAttribute.REVERSED_TENSION}')
+        return pm.PyNode(
+                f'{self.limb_system_grp}.{LimbAttribute.REVERSED_TENSION}')
 
     @property
     def optional_mass_comp_nodes(self):
@@ -825,11 +826,11 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                                    LimbAttribute.ROUNDNESS)
 
     def _add_tension_attr(self):
-        return add_model_attribute(f'{self.system_grp}',
+        return add_model_attribute(f'{self.limb_system_grp}',
                                    LimbAttribute.TENSION)
 
     def _add_reversed_tension_attr(self):
-        return add_model_attribute(f'{self.system_grp}',
+        return add_model_attribute(f'{self.limb_system_grp}',
                                    LimbAttribute.REVERSED_TENSION)
 
     def _get_distance_between_items_attr(self, start_xform, end_xform,

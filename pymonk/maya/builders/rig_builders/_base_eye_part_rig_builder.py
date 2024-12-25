@@ -33,7 +33,7 @@ class _BaseEyePartRigBuilder(_BaseRigBuilder):
 
     @property
     def eyeball_aperture_system_grp_attr(self):
-        return self.system_grp.eyeball_aperture
+        return self.limb_system_grp.eyeball_aperture
 
     @abstractmethod
     def _create_part_anim(self):
@@ -69,7 +69,7 @@ class _BaseEyePartRigBuilder(_BaseRigBuilder):
         pm.parent(self.lattice, self.ffd_null)
         pm.parent(self.lattice_base, self.ffd_null)
         pm.parent(self.ffd_null, self.ffd_system_grp)
-        pm.parent(self.ffd_system_grp, self.system_grp)
+        pm.parent(self.ffd_system_grp, self.limb_system_grp)
 
         pm.xform(self.ffd_null, matrix=pm.xform(
             self.guide_joint, q=True, ws=True, matrix=True))

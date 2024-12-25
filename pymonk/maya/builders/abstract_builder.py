@@ -7,7 +7,6 @@ from pymel.core.nodetypes import Transform, ObjectSet, Joint, Shape
 from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.enums import RiggingNodeType
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
-from smks_core.maya.nodes.attributes.set.pymel import hide_item
 from smks_core.pymonk.builder import Builder
 from smks_core.pymonk.maya.limb_hierarchy_tools import (get_children_limbs,
                                                         get_parent_limb)
@@ -160,12 +159,16 @@ class AbstractBuilder(Builder):
         return self._limbs_grp
 
     @property
-    def system_grp(self):
-        return self.limb.system_grp
+    def root_system_grp(self):
+        return self.root.system_grp
 
     @property
     def root_msh_grp(self):
         return self.root.msh_grp
+
+    @property
+    def limb_system_grp(self):
+        return self.limb.system_grp
 
     @property
     def limb_msh_grp(self):
@@ -751,16 +754,16 @@ class AbstractBuilder(Builder):
           and a new system group is created without specifying a parent.
         """
         # limb_system_grp_name = f'{self.unique_label}_system'
-        LOGGER.info(f'self.system_grp: {self.system_grp}')
-        if not self.system_grp:
+        LOGGER.info(f'self.limb_system_grp: {self.limb_system_grp}')
+        if not self.limb_system_grp:
             system_grp = self._create_group('system',
-                                            parent=self.root.system_grp,
+                                            parent=self.root_system_grp,
                                             # name_override=limb_system_grp_name
                                             )
             self.connect_single(system_grp, LimbAttribute.SYSTEM_GRP)
-        if not self.system_grp:
+        if not self.limb_system_grp:
             raise RuntimeError(f'Expected a system_grp, got: '
-                               f'{self.system_grp}')
+                               f'{self.limb_system_grp}')
 
     def _init_global_skin_grp(self):
         if not self.root.skin_grp:

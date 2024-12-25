@@ -480,7 +480,7 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
 
         self._add_mass_compensation(self.limb.follower_skin_joints)
         self._add_skin_proxy()
-        pm.select(self.system_grp, replace=True)
+        pm.select(self.limb_system_grp, replace=True)
         self._attach_ribbon()
         self._update_rest_length()
 

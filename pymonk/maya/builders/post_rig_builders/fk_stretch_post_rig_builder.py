@@ -104,7 +104,7 @@ class FkStretchPostRigBuilder(FkRigBuilder):
 
     def _add_double_sys_attr(self, *args, **kwargs):
         model_attr = DoubleAttr(*args, **kwargs)
-        return add_model_attribute(f'{self.system_grp}', model_attr)
+        return add_model_attribute(f'{self.limb_system_grp}', model_attr)
 
     def _get_system_default_length_attr(self, dv=1):
         return self._add_double_sys_attr('default_length', dv=dv)

@@ -1,7 +1,3 @@
-from typing import List
-
-from smks_core.logging import LOGGER
-
 from smks_core.pymonk.maya.builders.abstract_builder import AbstractBuilder
 
 from smks_core.pymonk.limbs.settings.body_limbs import Eye
@@ -21,26 +17,25 @@ class AbstractEyeBuilder(AbstractBuilder):
         self.default_radius = settings.default_radius
         # Eyeball
         self.default_eyeball_sections = settings.default_eyeball_sections
-        self.default_eyeball_ratio = settings.default_eyeball_ratio
+        # self.default_eyeball_ratio = settings.default_eyeball_ratio
         # Iris
-        self.default_iris_radius = settings.default_iris_radius
-        self.default_iris_fade = settings.default_iris_fade
-        self.default_iris_radius_offset = settings.default_iris_radius_offset
-        self.default_iris_inner_depth = settings.default_iris_inner_depth
-        self.default_iris_outer_depth = settings.default_iris_outer_depth
-        self.default_iris_width = settings.default_iris_width
-        self.default_iris_height = settings.default_iris_height
+        # self.default_iris_radius = settings.default_iris_radius
+        # self.default_iris_fade = settings.default_iris_fade
+        # self.default_iris_radius_offset = settings.default_iris_radius_offset
+        # self.default_iris_inner_depth = settings.default_iris_inner_depth
+        # self.default_iris_outer_depth = settings.default_iris_outer_depth
+        # self.default_iris_width = settings.default_iris_width
+        # self.default_iris_height = settings.default_iris_height
         # Pupil
-        self.default_pupil_radius = settings.default_pupil_radius
-        self.default_pupil_depth = settings.default_pupil_depth
-        self.default_pupil_width = settings.default_pupil_width
-        self.default_pupil_height = settings.default_pupil_height
+        # self.default_pupil_radius = settings.default_pupil_radius
+        # self.default_pupil_depth = settings.default_pupil_depth
+        # self.default_pupil_width = settings.default_pupil_width
+        # self.default_pupil_height = settings.default_pupil_height
         # Specular
-        self.default_specular_radius = settings.default_specular_radius
-        self.default_specular_depth_ratio = (
-            settings.default_specular_depth_ratio)
-        self.default_specular_voffset = settings.default_specular_voffset
-        self.default_specular_hoffset = settings.default_specular_hoffset
+        # self.default_specular_radius = settings.default_specular_radius
+        # self.default_specular_depth_ratio = settings.default_specular_depth_ratio
+        # self.default_specular_voffset = settings.default_specular_voffset
+        # self.default_specular_hoffset = settings.default_specular_hoffset
 
         # Default Colors
         self.cornea_transparency = settings.cornea_transparency

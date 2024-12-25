@@ -2,40 +2,39 @@ import pymel.core as pm
 from pymel.core.nodetypes import Transform
 
 from smks_core.maya.nodes.attributes.add import add_attr
-from smks_core.maya.convert_geometries import convert_nurbs_to_poly
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.shapes.enums import MayaShape
-from smks_core.pymonk.maya.builders.mod_builders._abstract_eye_mod_builder\
-    import _AbstractEyeModBuilder
-from smks_core.pymonk.maya.limb_attributes import LimbAttribute
+from smks_core.pymonk.maya.builders.mod_builders._base_eye_mod_builder\
+    import _BaseEyeModBuilder
+from smks_core.pymonk.maya.eye_limb_attributes import EyeLimbAttribute
 from smks_core.python.math_enums import Operation
 
 
-class EyePupilModBuilder(_AbstractEyeModBuilder):
+class EyePupilModBuilder(_BaseEyeModBuilder):
     def __init__(self, limb):
         super().__init__(limb)
-        self.allowed_elements.add(LimbAttribute.PUPIL_SYSTEM_MSH)
+        self.allowed_elements.add(EyeLimbAttribute.PUPIL_SYSTEM_MSH)
 
     @property
     def eye_part(self):
         return 'pupil'
 
     @property
-    def system_msh(self):
-        return self.limb.get_single(LimbAttribute.PUPIL_SYSTEM_MSH)
-
-    @property
     def msh(self):
-        return self.limb.get_single(LimbAttribute.PUPIL_MSH)
+        return self.limb.get_single(EyeLimbAttribute.PUPIL_MSH)
 
     @msh.setter
     def msh(self, msh: Transform):
-        self.connect_single(msh, LimbAttribute.PUPIL_MSH)
+        self.connect_single(msh, EyeLimbAttribute.PUPIL_MSH)
 
     @property
     def iris_inner_depth_attr(self):
         return self.limb.iris_inner_depth_attr
+
+    @property
+    def system_msh_attr_name(self):
+        return EyeLimbAttribute.PUPIL_SYSTEM_MSH
 
     def _create_build_curves(self):
         circle_nodes = pm.circle(sw=90, normal=self.up_vector,
@@ -53,7 +52,7 @@ class EyePupilModBuilder(_AbstractEyeModBuilder):
                                    n=self.get_name(MayaShape.NURBS_SURFACE))
         pupil_revolve_surf = revolve_nodes[0]
         self.connect_single(pupil_revolve_surf,
-                            LimbAttribute.PUPIL_REVOLVE_SURF)
+                            EyeLimbAttribute.PUPIL_REVOLVE_SURF)
         pupil_revolve_surf_node = revolve_nodes[1]
 
         # Reverse Surface
@@ -67,8 +66,8 @@ class EyePupilModBuilder(_AbstractEyeModBuilder):
 
     def _create_system_attributes(self):
         real_pupil_radius_system_grp_attr = add_attr(
-                self.system_grp, MayaAttributeType.DOUBLE,
-                LimbAttribute.REAL_PUPIL_RADIUS)
+                self.limb_system_grp, MayaAttributeType.DOUBLE,
+                EyeLimbAttribute.REAL_PUPIL_RADIUS)
 
     def _connect_pupil_attributes(self):
         """Connect pupil control attributes."""
@@ -76,15 +75,15 @@ class EyePupilModBuilder(_AbstractEyeModBuilder):
         model = self.limb.model
 
         iris_inner_depth_system_grp_attr = self._add_clone_attrs(
-            LimbAttribute.IRIS_INNER_DEPTH)
+            EyeLimbAttribute.IRIS_INNER_DEPTH)
         pupil_radius_system_grp_attr = self._add_clone_attrs(
-                LimbAttribute.PUPIL_RADIUS)
+                EyeLimbAttribute.PUPIL_RADIUS)
         pupil_depth_system_grp_attr = self._add_clone_attrs(
-                LimbAttribute.PUPIL_DEPTH)
+                EyeLimbAttribute.PUPIL_DEPTH)
         pupil_height_system_grp_attr = self._add_clone_attrs(
-            LimbAttribute.PUPIL_HEIGHT, operation=Operation.MULT, factor=.1)
+            EyeLimbAttribute.PUPIL_HEIGHT, operation=Operation.MULT, factor=.1)
         pupil_width_system_grp_attr = self._add_clone_attrs(
-                LimbAttribute.PUPIL_WIDTH, operation=Operation.MULT, factor=.1)
+                EyeLimbAttribute.PUPIL_WIDTH, operation=Operation.MULT, factor=.1)
 
         # Revolve Curve Set Range
         pupil_revolve_crv_set_range = self._create_node(MayaNodeType.SET_RANGE,
@@ -96,7 +95,7 @@ class EyePupilModBuilder(_AbstractEyeModBuilder):
 
         # Iris Depth (X Channel)
         # new_min = 10 if self.reverse else -10
-        self.system_grp.iris_inner_depth.connect(
+        self.limb_system_grp.iris_inner_depth.connect(
                 pupil_revolve_crv_set_range.valueX)
         pupil_revolve_crv_set_range.oldMinX.set(-10)
         pupil_revolve_crv_set_range.oldMaxX.set(10)
@@ -104,34 +103,35 @@ class EyePupilModBuilder(_AbstractEyeModBuilder):
         # reverse = sum(self.aim_vector) < 0
         reverse = False
         if reverse:
-            self.system_grp.iris_depth_max.connect(
+            self.limb_system_grp.iris_depth_max.connect(
                     pupil_revolve_crv_set_range.minX)
-            self.system_grp.iris_depth_min.connect(
+            self.limb_system_grp.iris_depth_min.connect(
                     pupil_revolve_crv_set_range.maxX)
         else:
-            self.system_grp.iris_depth_min.connect(
+            self.limb_system_grp.iris_depth_min.connect(
                     pupil_revolve_crv_set_range.minX)
-            self.system_grp.iris_depth_max.connect(
+            self.limb_system_grp.iris_depth_max.connect(
                     pupil_revolve_crv_set_range.maxX)
 
         pupil_revolve_crv_set_range.outValueX.connect(
                 f'{self.pupil_revolve_crv}.t{self.abs_aim_vector_name}')
 
         # Pupil Radius (Y channel)
-        self.system_grp.pupil_radius.connect(
+        self.limb_system_grp.pupil_radius.connect(
                 pupil_revolve_crv_set_range.valueY)
         pupil_revolve_crv_set_range.oldMinY.set(0.0)
         pupil_revolve_crv_set_range.oldMaxY.set(10)
         pupil_revolve_crv_set_range.minY.set(0.0)
-        self.system_grp.eyeball_aperture.connect(
+        self.limb_system_grp.eyeball_aperture.connect(
                 pupil_revolve_crv_set_range.maxY)
         pupil_revolve_crv_set_range.outValueY.connect(
-                self.system_grp.real_pupil_radius)
-        self.system_grp.real_pupil_radius.connect(
+                self.limb_system_grp.real_pupil_radius)
+        self.limb_system_grp.real_pupil_radius.connect(
                 self.pupil_revolve_crv_node.radius)
 
         # Pupil Depth (Z channel)
-        self.system_grp.pupil_depth.connect(pupil_revolve_crv_set_range.valueZ)
+        self.limb_system_grp.pupil_depth.connect(
+                pupil_revolve_crv_set_range.valueZ)
         pupil_revolve_crv_set_range.oldMinZ.set(-10)
         pupil_revolve_crv_set_range.oldMaxZ.set(10)
         pupil_revolve_crv_set_range.minZ.set(-1)
@@ -144,7 +144,7 @@ class EyePupilModBuilder(_AbstractEyeModBuilder):
             MayaNodeType.SET_RANGE, 'revolve_surf')
 
         # Pupil Height (Z channel)
-        self.system_grp.pupil_height.connect(
+        self.limb_system_grp.pupil_height.connect(
                 pupil_revolve_surf_set_range.valueZ)
         pupil_revolve_surf_set_range.oldMinZ.set(0)
         pupil_revolve_surf_set_range.oldMaxZ.set(10)
@@ -154,7 +154,7 @@ class EyePupilModBuilder(_AbstractEyeModBuilder):
                 self.pupil_revolve_surf.scaleZ)
 
         # Pupil Width (X channel)
-        self.system_grp.pupil_width.connect(
+        self.limb_system_grp.pupil_width.connect(
                 pupil_revolve_surf_set_range.valueX)
         pupil_revolve_surf_set_range.oldMinX.set(0)
         pupil_revolve_surf_set_range.oldMaxX.set(10)
@@ -163,13 +163,9 @@ class EyePupilModBuilder(_AbstractEyeModBuilder):
         pupil_revolve_surf_set_range.outValueX.connect(
                 self.pupil_revolve_surf.scaleX)
 
-    def _create_system_msh(self):
-        """Create polygon mesh geometry."""
-        name = self.get_name(MayaShape.MESH, 'system')
-        pupil_system_msh = convert_nurbs_to_poly(self.pupil_revolve_surf,
-                                                 name=name)
-        self.connect_single(pupil_system_msh, LimbAttribute.PUPIL_SYSTEM_MSH)
-        pm.parent(self.system_msh, self.system_msh_grp)
+    @property
+    def surf(self):
+        return self.pupil_revolve_surf
 
     def _unfold_uvs(self):
         pm.polyProjection(self.system_msh.faces, ch=False, type='Planar',

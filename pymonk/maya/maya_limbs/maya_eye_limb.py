@@ -6,6 +6,7 @@ from pymel.core.nodetypes import Joint, Transform, Revolve, Loft
 from smks_core.pymonk.limbs.settings.body_limbs import Eye
 from smks_core.pymonk.maya.builders.limb_initializers.eye_limb_initializer\
     import EyeLimbInitializer
+from smks_core.pymonk.maya.eye_limb_attributes import EyeLimbAttribute
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 
@@ -18,7 +19,7 @@ class MayaEyeLimb(MayaLimb):
 
     @property
     def eye_radius_attr(self) -> Attribute:
-        return self.attribute.get(LimbAttribute.EYE_RADIUS)
+        return self.attribute.get(EyeLimbAttribute.EYE_RADIUS)
 
     @property
     def system_msh_grp(self) -> Transform:
@@ -26,11 +27,11 @@ class MayaEyeLimb(MayaLimb):
 
     @property
     def loc_size_attr(self) -> Attribute:
-        return self.attribute.get(LimbAttribute.LOC_SIZE)
+        return self.attribute.get(EyeLimbAttribute.LOC_SIZE)
 
     @property
     def definition(self) -> Attribute:
-        return self.attribute.get_value(LimbAttribute.DEFINITION)
+        return self.attribute.get_value(EyeLimbAttribute.DEFINITION)
 
     @property
     def eye_skin(self) -> Joint:
@@ -62,19 +63,19 @@ class MayaEyeLimb(MayaLimb):
 
     @property
     def eyeball_revolve_crv(self) -> Transform:
-        return self.get_single(LimbAttribute.EYEBALL_REVOLVE_CRV)
+        return self.get_single(EyeLimbAttribute.EYEBALL_REVOLVE_CRV)
 
     @property
     def eyeball_revolve_crv_node(self) -> Revolve:
-        return self.get_single(LimbAttribute.EYEBALL_REVOLVE_CRV_NODE)
+        return self.get_single(EyeLimbAttribute.EYEBALL_REVOLVE_CRV_NODE)
 
     @property
     def eyeball_revolve_surf(self):
-        return self.get_single(LimbAttribute.EYEBALL_REVOLVE_SURF)
+        return self.get_single(EyeLimbAttribute.EYEBALL_REVOLVE_SURF)
 
     @property
     def eyeball_loft_build_crvs(self) -> List[Transform]:
-        return self.elements.get_multi(LimbAttribute.EYEBALL_LOFT_BUILD_CRVS)
+        return self.elements.get_multi(EyeLimbAttribute.EYEBALL_LOFT_BUILD_CRVS)
 
     @property
     def build_surf_grp(self) -> Transform:
@@ -82,40 +83,40 @@ class MayaEyeLimb(MayaLimb):
 
     @property
     def pupil_revolve_surf(self) -> Attribute:
-        return self.get_single(LimbAttribute.PUPIL_REVOLVE_SURF)
+        return self.get_single(EyeLimbAttribute.PUPIL_REVOLVE_SURF)
 
     @property
     def iris_inner_depth_attr(self) -> Attribute:
-        return self.attribute.get(LimbAttribute.IRIS_INNER_DEPTH)
+        return self.attribute.get(EyeLimbAttribute.IRIS_INNER_DEPTH)
 
     @property
     def iris_fade_attr(self) -> Attribute:
-        return self.attribute.get(LimbAttribute.IRIS_FADE)
+        return self.attribute.get(EyeLimbAttribute.IRIS_FADE)
 
     @property
     def iris_outer_depth_pymel_limb_attr(self) -> Attribute:
-        return self.attribute.get(LimbAttribute.IRIS_OUTER_DEPTH)
+        return self.attribute.get(EyeLimbAttribute.IRIS_OUTER_DEPTH)
 
     @property
     def iris_radius_offset_pymel_limb_attr(self) -> Attribute:
-        return self.attribute.get(LimbAttribute.IRIS_RADIUS_OFFSET)
+        return self.attribute.get(EyeLimbAttribute.IRIS_RADIUS_OFFSET)
 
     @property
     def iris_height_pymel_limb_attr(self) -> Attribute:
-        return self.attribute.get(LimbAttribute.IRIS_HEIGHT)
+        return self.attribute.get(EyeLimbAttribute.IRIS_HEIGHT)
 
     @property
     def iris_width_pymel_limb_attr(self) -> Attribute:
-        return self.attribute.get(LimbAttribute.IRIS_WIDTH)
+        return self.attribute.get(EyeLimbAttribute.IRIS_WIDTH)
 
     @property
     def iris_system_outer_loft_build_crv(self) -> Transform:
-        return self.get_single(LimbAttribute.IRIS_SYSTEM_OUTER_LOFT_BUILD_CRV)
+        return self.get_single(EyeLimbAttribute.IRIS_SYSTEM_OUTER_LOFT_BUILD_CRV)
 
     @property
     def iris_system_outer_loft_build_crv_node(self) -> Loft:
         return self.get_single(
-                LimbAttribute.IRIS_SYSTEM_OUTER_LOFT_BUILD_CRV_NODE)
+                EyeLimbAttribute.IRIS_SYSTEM_OUTER_LOFT_BUILD_CRV_NODE)
 
     def initialize(self, limb_settings: Eye):
         return EyeLimbInitializer(self, limb_settings)

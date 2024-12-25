@@ -127,7 +127,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
 
     def _create_groups(self):
         """
-        Create self.ik_anim_grp and self.system_grp.
+        Create self.ik_anim_grp and self.limb_system_grp.
         """
         pass
 
