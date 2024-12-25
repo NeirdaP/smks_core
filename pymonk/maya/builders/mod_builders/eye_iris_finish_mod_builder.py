@@ -17,9 +17,10 @@ from smks_core.python.math_enums import Operation
 
 
 class EyeIrisFinishModBuilder(EyeIrisModBuilder):
-    @property
-    def pupil_revolve_surf(self) -> Attribute:
-        return self.limb.pupil_revolve_surf
+    def __init__(self, limb):
+        super().__init__(limb)
+        self.allowed_elements.update({LimbAttribute.IRIS_SYSTEM_MSH,
+                                      LimbAttribute.EYEBALL_LOFT_BUILD_CRVS})
 
     @property
     def iris_system_outer_loft_build_crv(self) -> Transform:
@@ -105,10 +106,11 @@ class EyeIrisFinishModBuilder(EyeIrisModBuilder):
         pm.parent(self.iris_lofted_surf, self.lofted_surf_grp)
 
     def _create_system_msh(self):
-        name = self.get_name(MayaShape.MESH, f'{self.name}_system')
-        system_msh = convert_nurbs_to_poly(self.iris_lofted_surf, name=name)
-        self.connect_single(system_msh, LimbAttribute.SYSTEM_MSH)
-        pm.parent(self.system_msh, self.system_msh_grp)
+        name = self.get_name(MayaShape.MESH, f'{self.unique_label}_system')
+        iris_system_msh = convert_nurbs_to_poly(self.iris_lofted_surf,
+                                               name=name)
+        self.connect_single(iris_system_msh, LimbAttribute.IRIS_SYSTEM_MSH)
+        pm.parent(iris_system_msh, self.system_msh_grp)
 
     def _unfold_uvs(self):
         pm.polyProjection(self.system_msh.faces, ch=False, type='Planar',
@@ -127,10 +129,10 @@ class EyeIrisFinishModBuilder(EyeIrisModBuilder):
             LimbAttribute.IRIS_RADIUS_OFFSET)
         # self.iris_height_pymel_limb_attr
         iris_height_system_grp_attr = self._add_clone_attrs(
-            LimbAttribute.IRIS_HEIGHT, operation=Operation.MULT)
+            LimbAttribute.IRIS_HEIGHT, operation=Operation.MULT, factor=.1)
         # self.iris_width_pymel_limb_attr
         iris_width_system_grp_attr = self._add_clone_attrs(
-            LimbAttribute.IRIS_WIDTH, operation=Operation.MULT)
+            LimbAttribute.IRIS_WIDTH, operation=Operation.MULT, factor=.1)
 
         set_range = self._create_node(MayaNodeType.SET_RANGE, 'iris_outer')
 

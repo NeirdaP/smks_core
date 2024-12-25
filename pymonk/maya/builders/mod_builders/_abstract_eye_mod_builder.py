@@ -51,7 +51,12 @@ class _AbstractEyeModBuilder(AbstractBuilder):
     @property
     @abstractmethod
     def eye_part(self):
-        pass
+        ...
+
+    @property
+    @abstractmethod
+    def system_msh(self):
+        ...
 
     @property
     def unique_label(self) -> str:
@@ -65,8 +70,7 @@ class _AbstractEyeModBuilder(AbstractBuilder):
 
     @property
     def name(self) -> str:
-        raise NotImplementedError('Please implement first.')
-        return
+        return self.unique_label
 
     @property
     def lofted_surf_grp(self) -> Transform:
@@ -103,6 +107,10 @@ class _AbstractEyeModBuilder(AbstractBuilder):
     @property
     def eyeball_revolve_surf(self):
         return self.limb.eyeball_revolve_surf
+
+    @property
+    def pupil_revolve_surf(self) -> Attribute:
+        return self.limb.pupil_revolve_surf
 
     def _add_clone_attrs(self, limb_attribute: LimbAttribute,
                          operation: Operation=Operation.ADD,

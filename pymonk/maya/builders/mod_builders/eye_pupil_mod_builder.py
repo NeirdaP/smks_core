@@ -12,10 +12,17 @@ from smks_core.python.math_enums import Operation
 
 
 class EyePupilModBuilder(_AbstractEyeModBuilder):
+    def __init__(self, limb):
+        super().__init__(limb)
+        self.allowed_elements.add(LimbAttribute.PUPIL_SYSTEM_MSH)
 
     @property
     def eye_part(self):
         return 'pupil'
+
+    @property
+    def system_msh(self):
+        return self.limb.get_single(LimbAttribute.PUPIL_SYSTEM_MSH)
 
     @property
     def iris_inner_depth_attr(self):
@@ -35,7 +42,9 @@ class EyePupilModBuilder(_AbstractEyeModBuilder):
                                    axis=self.aim_vector,
                                    sections=self.default_eyeball_sections,
                                    n=self.get_name(MayaShape.NURBS_SURFACE))
-        self.pupil_revolve_surf = revolve_nodes[0]
+        pupil_revolve_surf = revolve_nodes[0]
+        self.connect_single(pupil_revolve_surf,
+                            LimbAttribute.PUPIL_REVOLVE_SURF)
         pupil_revolve_surf_node = revolve_nodes[1]
 
         # Reverse Surface
@@ -69,8 +78,8 @@ class EyePupilModBuilder(_AbstractEyeModBuilder):
                 LimbAttribute.PUPIL_WIDTH, operation=Operation.MULT, factor=.1)
 
         # Revolve Curve Set Range
-        self.pupil_revolve_crv_set_range = self._create_node(
-                MayaNodeType.SET_RANGE, 'revolve_crv')
+        pupil_revolve_crv_set_range = self._create_node(MayaNodeType.SET_RANGE,
+                                                        'revolve_crv')
 
         # negate_mdl = self._create_node(
         #     'pupil_revolve_crv_negate', node_type='multDoubleLinear')
@@ -79,78 +88,78 @@ class EyePupilModBuilder(_AbstractEyeModBuilder):
         # Iris Depth (X Channel)
         # new_min = 10 if self.reverse else -10
         self.system_grp.iris_inner_depth.connect(
-                self.pupil_revolve_crv_set_range.valueX)
-        self.pupil_revolve_crv_set_range.oldMinX.set(-10)
-        self.pupil_revolve_crv_set_range.oldMaxX.set(10)
+                pupil_revolve_crv_set_range.valueX)
+        pupil_revolve_crv_set_range.oldMinX.set(-10)
+        pupil_revolve_crv_set_range.oldMaxX.set(10)
 
         # reverse = sum(self.aim_vector) < 0
         reverse = False
         if reverse:
             self.system_grp.iris_depth_max.connect(
-                    self.pupil_revolve_crv_set_range.minX)
+                    pupil_revolve_crv_set_range.minX)
             self.system_grp.iris_depth_min.connect(
-                    self.pupil_revolve_crv_set_range.maxX)
+                    pupil_revolve_crv_set_range.maxX)
         else:
             self.system_grp.iris_depth_min.connect(
-                    self.pupil_revolve_crv_set_range.minX)
+                    pupil_revolve_crv_set_range.minX)
             self.system_grp.iris_depth_max.connect(
-                    self.pupil_revolve_crv_set_range.maxX)
+                    pupil_revolve_crv_set_range.maxX)
 
-        self.pupil_revolve_crv_set_range.outValueX.connect(
+        pupil_revolve_crv_set_range.outValueX.connect(
                 f'{self.pupil_revolve_crv}.t{self.abs_aim_vector_name}')
 
         # Pupil Radius (Y channel)
         self.system_grp.pupil_radius.connect(
-                self.pupil_revolve_crv_set_range.valueY)
-        self.pupil_revolve_crv_set_range.oldMinY.set(0.0)
-        self.pupil_revolve_crv_set_range.oldMaxY.set(10)
-        self.pupil_revolve_crv_set_range.minY.set(0.0)
+                pupil_revolve_crv_set_range.valueY)
+        pupil_revolve_crv_set_range.oldMinY.set(0.0)
+        pupil_revolve_crv_set_range.oldMaxY.set(10)
+        pupil_revolve_crv_set_range.minY.set(0.0)
         self.system_grp.eyeball_aperture.connect(
-                self.pupil_revolve_crv_set_range.maxY)
-        self.pupil_revolve_crv_set_range.outValueY.connect(
+                pupil_revolve_crv_set_range.maxY)
+        pupil_revolve_crv_set_range.outValueY.connect(
                 self.system_grp.real_pupil_radius)
         self.system_grp.real_pupil_radius.connect(
                 self.pupil_revolve_crv_node.radius)
 
         # Pupil Depth (Z channel)
-        self.system_grp.pupil_depth.connect(
-                self.pupil_revolve_crv_set_range.valueZ)
-        self.pupil_revolve_crv_set_range.oldMinZ.set(-10)
-        self.pupil_revolve_crv_set_range.oldMaxZ.set(10)
-        self.pupil_revolve_crv_set_range.minZ.set(-1)
-        self.pupil_revolve_crv_set_range.maxZ.set(1)
-        self.pupil_revolve_crv_set_range.outValueZ.connect(
+        self.system_grp.pupil_depth.connect(pupil_revolve_crv_set_range.valueZ)
+        pupil_revolve_crv_set_range.oldMinZ.set(-10)
+        pupil_revolve_crv_set_range.oldMaxZ.set(10)
+        pupil_revolve_crv_set_range.minZ.set(-1)
+        pupil_revolve_crv_set_range.maxZ.set(1)
+        pupil_revolve_crv_set_range.outValueZ.connect(
                 self.pupil_revolve_crv.scaleY)
 
         # Revolve Surf Set Range
-        self.pupil_revolve_surf_set_range = self._create_node(
+        pupil_revolve_surf_set_range = self._create_node(
             MayaNodeType.SET_RANGE, 'revolve_surf')
 
         # Pupil Height (Z channel)
         self.system_grp.pupil_height.connect(
-                self.pupil_revolve_surf_set_range.valueZ)
-        self.pupil_revolve_surf_set_range.oldMinZ.set(0)
-        self.pupil_revolve_surf_set_range.oldMaxZ.set(10)
-        self.pupil_revolve_surf_set_range.minZ.set(0.0)
-        self.pupil_revolve_surf_set_range.maxZ.set(1.0)
-        self.pupil_revolve_surf_set_range.outValueZ.connect(
+                pupil_revolve_surf_set_range.valueZ)
+        pupil_revolve_surf_set_range.oldMinZ.set(0)
+        pupil_revolve_surf_set_range.oldMaxZ.set(10)
+        pupil_revolve_surf_set_range.minZ.set(0.0)
+        pupil_revolve_surf_set_range.maxZ.set(1.0)
+        pupil_revolve_surf_set_range.outValueZ.connect(
                 self.pupil_revolve_surf.scaleZ)
 
         # Pupil Width (X channel)
-        self.system_grp.pupil_width.connectAttr(
-                self.pupil_revolve_surf_set_range.valueX)
-        self.pupil_revolve_surf_set_range.oldMinX.set(0)
-        self.pupil_revolve_surf_set_range.oldMaxX.set(10)
-        self.pupil_revolve_surf_set_range.minX.set(0.0)
-        self.pupil_revolve_surf_set_range.maxX.set(1.0)
-        self.pupil_revolve_surf_set_range.outValueX.connectAttr(
+        self.system_grp.pupil_width.connect(
+                pupil_revolve_surf_set_range.valueX)
+        pupil_revolve_surf_set_range.oldMinX.set(0)
+        pupil_revolve_surf_set_range.oldMaxX.set(10)
+        pupil_revolve_surf_set_range.minX.set(0.0)
+        pupil_revolve_surf_set_range.maxX.set(1.0)
+        pupil_revolve_surf_set_range.outValueX.connect(
                 self.pupil_revolve_surf.scaleX)
 
     def _create_system_msh(self):
         """Create polygon mesh geometry."""
         name = self.get_name(MayaShape.MESH, 'system')
-        system_msh = convert_nurbs_to_poly(self.pupil_revolve_surf, name=name)
-        self.connect_single(system_msh, LimbAttribute.SYSTEM_MSH)
+        pupil_system_msh = convert_nurbs_to_poly(self.pupil_revolve_surf,
+                                                 name=name)
+        self.connect_single(pupil_system_msh, LimbAttribute.PUPIL_SYSTEM_MSH)
         pm.parent(self.system_msh, self.system_msh_grp)
 
     def _unfold_uvs(self):
@@ -158,6 +167,7 @@ class EyePupilModBuilder(_AbstractEyeModBuilder):
                           ibd=True, md=self.aim_vector_name)
 
     def build(self):
+        # self.naming.core_name = f'{self.unique_label}_{self.eye_part}'
         self._create_build_curves()
         self._create_revolve_surface()
         self._create_system_attributes()

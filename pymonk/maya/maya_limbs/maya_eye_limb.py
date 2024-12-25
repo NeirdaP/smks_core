@@ -1,3 +1,5 @@
+from typing import List
+
 from pymel.core import Attribute
 from pymel.core.nodetypes import Joint, Transform, Revolve, Loft
 
@@ -73,6 +75,10 @@ class MayaEyeLimb(MayaLimb):
     @property
     def eyeball_revolve_surf(self):
         return self.get_single(LimbAttribute.EYEBALL_REVOLVE_SURF)
+
+    @property
+    def eyeball_loft_build_crvs(self) -> List[Transform]:
+        return self.elements.get_multi(LimbAttribute.EYEBALL_LOFT_BUILD_CRVS)
 
     @property
     def build_surf_grp(self) -> Transform:

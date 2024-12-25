@@ -22,6 +22,18 @@ class RootModBuilder(ModBuilder):
         if lock:
             pm.lockNode(root_model, lock=True)
 
+    def _init_global_msh_grp(self):
+        rig_root_grp = self.root.rig_root_grp
+        msh_grp = self.root.msh_grp
+        if not msh_grp:
+            msh_grp = self._create_global_group('msh', parent=rig_root_grp,
+                    pymonk_type=LimbAttribute.GLOBAL_MOD_GRPS)
+            self.connect_single(msh_grp, LimbAttribute.MSH_GRP)
+        msh_grp = self.root.msh_grp
+        rig_root_grp = self.root.rig_root_grp
+        if not msh_grp.getParent() == rig_root_grp:
+            pm.parent(msh_grp, rig_root_grp)
+
     def build(self):
         self._check_root_model_parent('b')
         self._init_global_msh_grp()

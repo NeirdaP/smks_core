@@ -12,11 +12,16 @@ from smks_core.pymonk.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
 class EyeCorneaModBuilder(_AbstractEyeModBuilder):
     def __init__(self, limb: MayaEyeLimb):
         super().__init__(limb)
+        self.allowed_elements.add(LimbAttribute.CORNEA_SYSTEM_MSH)
         self.definition = self.limb.default_settings.definition
 
     @property
     def eye_part(self):
         return 'cornea'
+
+    @property
+    def system_msh(self):
+        return self.limb.get_single(LimbAttribute.CORNEA_SYSTEM_MSH)
 
     @property
     def build_surf_grp(self):
@@ -40,9 +45,9 @@ class EyeCorneaModBuilder(_AbstractEyeModBuilder):
 
     def _create_system_msh(self):
         name = self.get_name(MayaShape.MESH, f'system')
-        system_msh = convert_nurbs_to_poly(self.surf, name=name)
-        self.connect_single(system_msh, LimbAttribute.SYSTEM_MSH)
-        pm.parent(self.system_msh, self.limb.system_msh_grp)
+        cornea_system_msh = convert_nurbs_to_poly(self.surf, name=name)
+        self.connect_single(cornea_system_msh, LimbAttribute.CORNEA_SYSTEM_MSH)
+        pm.parent(cornea_system_msh, self.system_msh_grp)
 
     def build(self):
         self._create_surf()

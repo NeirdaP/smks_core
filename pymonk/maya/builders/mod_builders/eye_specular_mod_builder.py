@@ -15,9 +15,17 @@ from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
 
 class EyeSpecularModBuilder(_AbstractEyeModBuilder):
+    def __init__(self, limb):
+        super().__init__(limb)
+        self.allowed_elements.add(LimbAttribute.SPECULAR_SYSTEM_MSH)
+
     @property
     def eye_part(self):
         return 'specular'
+
+    @property
+    def system_msh(self):
+        return self.limb.get_single(LimbAttribute.SPECULAR_SYSTEM_MSH)
 
     def _create_build_curves(self):
         normal = [-1 * _ for _ in self.up_vector]
@@ -142,16 +150,18 @@ class EyeSpecularModBuilder(_AbstractEyeModBuilder):
         # vertical_offset = self._get_vertical_offset(neg_sys_voffset, sr)
 
         # remap using remapValue nodes
-        specular_radius = self._remap_attr(sys_radius,
-                                           in_min=0, in_max=10,
-                                           out_min=0, out_max=45)
+        specular_radius = self._remap_attr(sys_radius,in_min=0, in_max=10,
+                                           out_min=0, out_max=45,
+                                           extra_part='radius')
 
         horizontal_offset = self._remap_attr(neg_sys_hoffset,
                                              in_min=-10, in_max=10,
-                                             out_min=-45, out_max=45)
+                                             out_min=-45, out_max=45,
+                                             extra_part='horizontal_offset')
         vertical_offset = self._remap_attr(neg_sys_voffset,
                                            in_min=-10, in_max=10,
-                                           out_min=-45, out_max=45)
+                                           out_min=-45, out_max=45,
+                                           extra_part='vertical_offset')
 
         # output attrs
         revolve_surf = self.specular_revolve_surf
@@ -166,15 +176,17 @@ class EyeSpecularModBuilder(_AbstractEyeModBuilder):
     def _create_system_msh(self):
         """Create polygon mesh geometry."""
         name = self.get_name(MayaShape.MESH, extra_part='system')
-        system_msh = convert_nurbs_to_poly(self.specular_revolve_surf,
+        specular_system_msh = convert_nurbs_to_poly(self.specular_revolve_surf,
                                            name=name)
-        self.connect_single(system_msh, LimbAttribute.SYSTEM_MSH)
-        pm.parent(self.system_msh, self.system_msh_grp)
+        self.connect_single(specular_system_msh, 
+                            LimbAttribute.SPECULAR_SYSTEM_MSH)
+        pm.parent(specular_system_msh, self.system_msh_grp)
 
     def _unfold_uvs(self):
         pm.polyAutoProjection(self.system_msh, ch=False)
 
     def build(self):
+        # self.naming.core_name = f'{self.unique_label}_{self.eye_part}'
         self._create_build_curves()
         self._create_system_attributes()
         self._connect_system_attributes()

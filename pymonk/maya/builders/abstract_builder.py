@@ -164,10 +164,6 @@ class AbstractBuilder(Builder):
         return self.limb.system_grp
 
     @property
-    def system_msh(self):
-        return self.limb.system_msh
-
-    @property
     def msh_grp(self):
         return self.root.msh_grp
 
@@ -928,8 +924,12 @@ class AbstractBuilder(Builder):
             pm.connectAttr(offset_blend_attr, blend_md.input2Y)
             pm.connectAttr(offset_blend_attr, blend_md.input2Z)
 
-    def _remap_attr(self, input_attr, in_min, in_max, out_min, out_max):
-        rv = self._create_node(MayaNodeType.REMAP_VALUE)
+    def _remap_attr(self, input_attr: Attribute, in_min: float, in_max: float,
+                    out_min: float, out_max: float,
+                    extra_part=None) -> Attribute:
+        if extra_part is None:
+            extra_part = ''
+        rv = self._create_node(MayaNodeType.REMAP_VALUE, extra_part=extra_part)
         input_attr.connect(rv.inputValue)
         rv.inputMin.set(in_min)
         rv.inputMax.set(in_max)
@@ -975,39 +975,3 @@ class AbstractBuilder(Builder):
         LOGGER.debug(f'global_group: {global_group}')
         self.root.elements.connect.multi(global_group, pymonk_type)
         return global_group
-
-    def _init_root_system_grp(self) -> bool:
-        """
-        Returns:
-            True if the group did not exist and needed to be created, or False.
-        """
-        root_system_grp = self.root.system_grp
-        LOGGER.info(f'root_system_grp: {root_system_grp}')
-        if root_system_grp:
-            LOGGER.info(f'root_system_grp already exists.')
-            return False
-        LOGGER.info(f'root_system_grp does not exist, creating it...')
-
-        rig_root_grp = self.root.rig_root_grp
-        LOGGER.info(f'rig_root_grp: {rig_root_grp}')
-        if not rig_root_grp:
-            raise PymonkException(f'Expected a rig_root_grp, got: '
-                                  f'{rig_root_grp}.')
-
-        system_grp = self._create_global_group('system', parent=rig_root_grp)
-        self.connect_single(system_grp, LimbAttribute.SYSTEM_GRP)
-        hide_item(self.root.system_grp)
-        return True
-
-    def _init_global_msh_grp(self):
-        rig_root_grp = self.root.rig_root_grp
-        msh_grp = self.root.msh_grp
-        if not msh_grp:
-            msh_grp = self._create_global_group(
-                    'msh', parent=rig_root_grp,
-                    pymonk_type=LimbAttribute.GLOBAL_MOD_GRPS)
-            self.connect_single(msh_grp, LimbAttribute.MSH_GRP)
-        msh_grp = self.root.msh_grp
-        rig_root_grp = self.root.rig_root_grp
-        if not msh_grp.getParent() == rig_root_grp:
-            pm.parent(msh_grp, rig_root_grp)

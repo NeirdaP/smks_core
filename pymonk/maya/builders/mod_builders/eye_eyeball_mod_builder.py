@@ -23,6 +23,10 @@ class EyeEyeballModBuilder(_AbstractEyeModBuilder):
     def eye_part(self):
         return 'eyeball'
 
+    @property
+    def system_msh(self):
+        return self.limb.get_single(LimbAttribute.EYEBALL_SYSTEM_MSH)
+
     def _create_build_curves(self):
         # create circle arc curve
         name = self.get_name(MayaShape.NURBS_CURVE, extra_part='_revolve')

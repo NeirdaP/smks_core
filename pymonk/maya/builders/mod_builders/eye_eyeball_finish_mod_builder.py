@@ -14,6 +14,10 @@ from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
 
 class EyeEyeballFinishModBuilder(EyeEyeballModBuilder):
+    def __init__(self, limb):
+        super().__init__(limb)
+        self.allowed_elements.add(LimbAttribute.EYEBALL_SYSTEM_MSH)
+
     @property
     def eyeball_loft_build_crvs(self) -> List[Transform]:
         return self.limb.eyeball_loft_build_crvs
@@ -33,11 +37,13 @@ class EyeEyeballFinishModBuilder(EyeEyeballModBuilder):
     def _create_system_msh(self):
         # generate poly geometry
         name = self.get_name(MayaShape.MESH, f'{self.name}_system')
-        system_msh = convert_nurbs_to_poly(self.eyeball_lofted_surf, name=name)
-        self.connect_single(system_msh, LimbAttribute.SYSTEM_MSH)
-        pm.parent(self.system_msh, self.system_msh_grp)
-        LOGGER.debug(f'self.system_msh: {self.system_msh} '
-                     f'({repr(self.system_msh)})')
+        eyeball_system_msh = convert_nurbs_to_poly(self.eyeball_lofted_surf,
+                                                   name=name)
+        self.connect_single(eyeball_system_msh,
+                            LimbAttribute.EYEBALL_SYSTEM_MSH)
+        pm.parent(eyeball_system_msh, self.system_msh_grp)
+        LOGGER.debug(f'eyeball_system_msh: {eyeball_system_msh} '
+                     f'({repr(eyeball_system_msh)})')
 
     def _unfold_uvs(self):
         LOGGER.debug(f'self.abs_aim_vector_name: {self.abs_aim_vector_name}')

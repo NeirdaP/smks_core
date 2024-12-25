@@ -6,12 +6,17 @@ from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.shapes.enums import MayaShape
 from smks_core.pymonk.maya.builders.mod_builders._abstract_eye_mod_builder\
     import _AbstractEyeModBuilder
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
 
 class EyeIrisModBuilder(_AbstractEyeModBuilder):
     @property
     def eye_part(self):
         return 'iris'
+
+    @property
+    def system_msh(self):
+        return self.limb.get_single(LimbAttribute.IRIS_SYSTEM_MSH)
 
     @property
     def iris_radius_pymel_limb_attr(self):
@@ -77,14 +82,19 @@ class EyeIrisModBuilder(_AbstractEyeModBuilder):
                               'system_outer_loft_build')
         crv, node = pm.duplicateCurve(self.eyeball_revolve_surf.u[0.0],
                                       ch=True, rn=0, local=0, n=name)
-        self.iris_system_outer_loft_build_crv = pm.PyNode(crv)
+        self.connect_single(crv,
+                            LimbAttribute.IRIS_SYSTEM_OUTER_LOFT_BUILD_CRV)
+        self.connect_single(
+                node, LimbAttribute.IRIS_SYSTEM_OUTER_LOFT_BUILD_CRV_NODE)
+        # self.iris_system_outer_loft_build_crv = pm.PyNode(crv)
+
         self.iris_system_outer_loft_build_crv_node = pm.PyNode(node)
 
         self.iris_system_outer_loft_build_crv_node.relativeValue.set(True)
-        pm.parent(self.iris_system_outer_loft_build_crv,
-                  self.loft_build_crv_grp)
+        pm.parent(crv, self.loft_build_crv_grp)
 
     def build(self):
+        # self.naming.core_name = f'{self.unique_label}_{self.eye_part}'
         self._connect_control_attributes()
         self._create_system_attributes()
         self._connect_system_attributes()
