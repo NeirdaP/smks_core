@@ -343,6 +343,10 @@ class LimbAttribute:
     EYEBALL_REVOLVE_SURF = BoolAttr('eyeball_revolve_surf')
 
     EYEBALL_RATIO = DoubleAttr('eyeball_ratio')
+    PUPIL_RADIUS = DoubleAttr('pupil_radius')
+    PUPIL_DEPTH = DoubleAttr('pupil_depth')
+    PUPIL_HEIGHT = DoubleAttr('pupil_height')
+    PUPIL_WIDTH = DoubleAttr('pupil_width')
     REAL_PUPIL_RADIUS = DoubleAttr('real_pupil_radius')
     PUPIL_REVOLVE_SURF = BoolAttr('pupil_revolve_surf')
 

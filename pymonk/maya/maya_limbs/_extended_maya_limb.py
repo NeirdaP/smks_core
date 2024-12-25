@@ -90,41 +90,6 @@ class ExtendedMayaLimb(BaseLimbExtension):
     def ik_leader(self):
         return self._get_ik_leader_recursive(self)
 
-
-
-    def set_level_of_detail(self, level, recursive=False):
-        """
-        Set the level of detail for the display attributes of the current limb.
-
-        Args:
-            level: The level of detail.
-            recursive (bool): recursion state
-
-        Returns:
-            None.
-
-        Raises:
-            ValueError: If the level is not between 1 and 3.
-        """
-        assert -1 < level < 3, f'Expected a level of 0, 1 or 2, got: {level}.'
-        level_0_attributes = (None, )
-        level_1_attributes = (LimbAttribute.BEND_ANIMS_DISPLAY,)
-        level_2_attributes = (LimbAttribute.BEND_ANIMS_DISPLAY,
-                              LimbAttribute.MICRO_ANIMS_DISPLAY)
-        visible_attributes = (level_0_attributes, level_1_attributes,
-                              level_2_attributes)[level]
-        for attribute_name in level_2_attributes:
-            try:
-                attribute = self.get_attribute(attribute_name)
-                state = attribute_name in visible_attributes
-                attribute.set(state)
-            except MissingLimbModelAttributeError as e:
-                pass
-
-        if recursive:
-            for child in self.children:
-                child.set_level_of_detail(level, recursive=recursive)
-
     def actorize_msh_grp(self, mode=None):
         """
         Find a RigBuilder holding an actorize_msn_grp attribute (usually a

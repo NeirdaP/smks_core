@@ -121,9 +121,6 @@ class Limb(object):
                             f'{limb_settings} of type {type(limb_settings)}.')
         self._limb_settings = limb_settings
 
-    def set_level_of_detail(self, level, recursive):
-        raise NotImplementedError()
-
     def get_dict(self, config: bool=True) -> dict:
         raise NotImplementedError()
 

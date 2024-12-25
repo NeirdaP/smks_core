@@ -1,8 +1,8 @@
 from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
 
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
-from smks_core.pymonk.exceptions.limb_models import \
-    MissingLimbModelAttributeError
+from smks_core.pymonk.exceptions.limb_models import (
+    MissingLimbModelAttributeError)
 
 from smks_core.pymonk.settings.graph_settings import get_pixels_from_units
 
@@ -12,6 +12,7 @@ from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 class LimbInitializer(BaseLimbExtension):
     def __init__(self, limb, limb_settings: LimbSettings):
         super().__init__(limb)
+        self._settings = limb_settings
         limb.naming_convention_name = limb_settings.naming_convention_name
         limb.color = limb_settings.color
         limb.limb_label = limb_settings.get_limb_label()
@@ -62,6 +63,10 @@ class LimbInitializer(BaseLimbExtension):
 
     def set_limb_label(self, limb_type):
         self.limb.model.set_maya_joint_type_label(limb_type)
+
+    @property
+    def settings(self) -> LimbSettings:
+        return self._settings
 
     @property
     def limb_draw_style(self):

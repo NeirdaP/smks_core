@@ -64,9 +64,9 @@ class EyePupilModBuilder(_AbstractEyeModBuilder):
         pupil_depth_system_grp_attr = self._add_clone_attrs(
                 LimbAttribute.PUPIL_DEPTH)
         pupil_height_system_grp_attr = self._add_clone_attrs(
-            LimbAttribute.PUPIL_HEIGHT, operation=Operation.MULT)
+            LimbAttribute.PUPIL_HEIGHT, operation=Operation.MULT, factor=.1)
         pupil_width_system_grp_attr = self._add_clone_attrs(
-                LimbAttribute.PUPIL_WIDTH, operation=Operation.MULT)
+                LimbAttribute.PUPIL_WIDTH, operation=Operation.MULT, factor=.1)
 
         # Revolve Curve Set Range
         self.pupil_revolve_crv_set_range = self._create_node(

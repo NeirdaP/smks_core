@@ -17,7 +17,8 @@ from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.pymonk.exceptions.assets import ExistingAssetStructureError
 from smks_core.pymonk.exceptions.builders import NotDeletedError, BuilderError
-from smks_core.pymonk.exceptions.limb_models import NoMirrorLimbModelError
+from smks_core.pymonk.exceptions.limb_models import (NoMirrorLimbModelError,
+                                                     MissingLimbModelAttributeError)
 from smks_core.pymonk.exceptions.limbs.limb import (LimbCreationError,
                                                     NoMirrorLimbError,
                                                     TooManyLimbsError,

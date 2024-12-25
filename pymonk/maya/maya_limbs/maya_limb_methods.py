@@ -1,15 +1,11 @@
-from typing import Dict, Any, Optional
-
-import pymel.core as pm
-from pymel.core.nodetypes import Transform
+from typing import Dict, Any
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.set.cmds import set_attribute_value
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.pymonk.exceptions.builders import NotDeletedError
-from smks_core.pymonk.exceptions.limb_models import \
-    MissingLimbModelAttributeError
+from smks_core.pymonk.exceptions.limb_models import (
+    MissingLimbModelAttributeError)
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.builders.limb_initializers.limb_initializer import (
@@ -25,40 +21,6 @@ class MayaLimbMethods(MayaLimbManagers):
     def initialize(self, limb_settings: LimbSettings):
         """Initialize limb from limb settings."""
         return LimbInitializer(self, limb_settings)
-
-
-    def set_level_of_detail(self, level, recursive):
-        """
-        Set the level of detail for the display attributes of the current limb.
-
-        Args:
-            level: The level of detail.
-            recursive (bool): recursion state
-
-        Returns:
-            None.
-
-        Raises:
-            ValueError: If the level is not between 1 and 3.
-        """
-        assert -1 < level < 3, f'Expected a level of 0, 1 or 2, got: {level}.'
-        level_0_attributes = (None,)
-        level_1_attributes = (LimbAttribute.BEND_ANIMS_DISPLAY,)
-        level_2_attributes = (LimbAttribute.BEND_ANIMS_DISPLAY,
-                              LimbAttribute.MICRO_ANIMS_DISPLAY)
-        visible_attributes = (level_0_attributes, level_1_attributes,
-                              level_2_attributes)[level]
-        for attribute_name in level_2_attributes:
-            try:
-                attribute = self.attribute.get(attribute_name)
-                state = attribute_name in visible_attributes
-                attribute.set(state)
-            except MissingLimbModelAttributeError as e:
-                pass
-
-        if recursive:
-            for child in self.hierarchy.children:
-                child.set_level_of_detail(level, recursive=recursive)
 
     @unlock_model
     def set_model_attribute_value(self, attribute_name: str, value):

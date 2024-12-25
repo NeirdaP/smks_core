@@ -17,7 +17,8 @@ from smks_core.pymonk.maya.builders.enums import Category
 from smks_core.pymonk.maya.constants import MIRROR_VECTOR
 from smks_core.pymonk.maya.limb_build_tools import (build_limb_recursively,
                                                     unbuild_limb_recursively,
-                                                    mirror_limb_recursively)
+                                                    mirror_limb_recursively,
+                                                    set_level_of_detail_recursively)
 from smks_core.pymonk.maya.maya_limb_managers.maya_limb_progress_tools import (
     add_limb_handler)
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
@@ -215,7 +216,7 @@ class Asset(AssetManagers):
             pm.parent(transforms, msh_grp)
 
     def set_asset_level_of_detail(self, level):
-        self.root.set_level_of_detail(level, recursive=True)
+        set_level_of_detail_recursively(self.root, level)
 
     @undoable
     def apply_preset(self, asset_structure: AssetStructure):
