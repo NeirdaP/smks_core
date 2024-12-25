@@ -23,6 +23,10 @@ class EyeIrisFinishModBuilder(EyeIrisModBuilder):
                                       LimbAttribute.EYEBALL_LOFT_BUILD_CRVS})
 
     @property
+    def msh_grp(self):
+        return self.limb.msh_grp
+
+    @property
     def iris_system_outer_loft_build_crv(self) -> Transform:
         return self.limb.iris_system_outer_loft_build_crv
 
@@ -106,11 +110,11 @@ class EyeIrisFinishModBuilder(EyeIrisModBuilder):
         pm.parent(self.iris_lofted_surf, self.lofted_surf_grp)
 
     def _create_system_msh(self):
-        name = self.get_name(MayaShape.MESH, f'{self.unique_label}_system')
+        name = self.get_name(MayaShape.MESH, f'{self.name}_system')
         iris_system_msh = convert_nurbs_to_poly(self.iris_lofted_surf,
                                                name=name)
         self.connect_single(iris_system_msh, LimbAttribute.IRIS_SYSTEM_MSH)
-        pm.parent(iris_system_msh, self.system_msh_grp)
+        pm.parent(iris_system_msh, self.msh_grp)
 
     def _unfold_uvs(self):
         pm.polyProjection(self.system_msh.faces, ch=False, type='Planar',

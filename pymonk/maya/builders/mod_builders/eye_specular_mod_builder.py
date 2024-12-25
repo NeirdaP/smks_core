@@ -1,5 +1,6 @@
 import pymel.core as pm
 from pymel.core import Attribute
+from pymel.core.nodetypes import Transform
 
 from smks_core.exceptions import AttributeNameError
 from smks_core.logging import LOGGER
@@ -17,7 +18,8 @@ from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 class EyeSpecularModBuilder(_AbstractEyeModBuilder):
     def __init__(self, limb):
         super().__init__(limb)
-        self.allowed_elements.add(LimbAttribute.SPECULAR_SYSTEM_MSH)
+        self.allowed_elements.update({LimbAttribute.SPECULAR_SYSTEM_MSH,
+                                      LimbAttribute.SPECULAR_MSH})
 
     @property
     def eye_part(self):
@@ -26,6 +28,14 @@ class EyeSpecularModBuilder(_AbstractEyeModBuilder):
     @property
     def system_msh(self):
         return self.limb.get_single(LimbAttribute.SPECULAR_SYSTEM_MSH)
+
+    @property
+    def msh(self):
+        return self.limb.get_single(LimbAttribute.SPECULAR_MSH)
+
+    @msh.setter
+    def msh(self, msh: Transform):
+        self.connect_single(msh, LimbAttribute.SPECULAR_MSH)
 
     def _create_build_curves(self):
         normal = [-1 * _ for _ in self.up_vector]

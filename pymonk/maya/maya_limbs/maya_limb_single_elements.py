@@ -27,11 +27,11 @@ class MayaLimbSingleElements(MayaLimbBooleanStates):
         check_type(self._model, MayaLimbModel)
         return self._model
 
-    @model.setter
-    def model(self, model: MayaLimbModel):
-        check_type(model, MayaLimbModel)
-        self._model = model
-        self._init_from_model()
+    # @model.setter  # disabled
+    # def model(self, model: MayaLimbModel):
+    #     check_type(model, MayaLimbModel)
+    #     self._model = model
+    #     self._init_from_model()
 
     @property
     def namespace(self):
@@ -90,6 +90,10 @@ class MayaLimbSingleElements(MayaLimbBooleanStates):
     @property
     def system_msh(self) -> Transform:
         return self.get_single(LimbAttribute.SYSTEM_MSH)
+
+    @property
+    def msh_grp(self) -> Transform:
+        return self.get_single(LimbAttribute.MSH_GRP)
 
     # @system_grp.setter
     # def system_grp(self, system_grp):

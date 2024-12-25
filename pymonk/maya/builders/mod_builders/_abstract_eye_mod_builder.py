@@ -59,6 +59,11 @@ class _AbstractEyeModBuilder(AbstractBuilder):
         ...
 
     @property
+    @abstractmethod
+    def msh(self):
+        ...
+
+    @property
     def unique_label(self) -> str:
         """
         Returns: <core_name><increment><eye_part>
@@ -157,7 +162,7 @@ class _AbstractEyeModBuilder(AbstractBuilder):
     def _create_render_msh(self):
         self.msh, bs_node = add_output_blendshape(self.system_msh)
         pm.rename(self.msh, self.get_name(MayaShape.MESH))
-        pm.parent(self.msh, self.msh_grp, r=True)
+        pm.parent(self.msh, self.limb_msh_grp, r=True)
 
     def _get_shader_name(self, per_eye=False) -> str:
         if per_eye:

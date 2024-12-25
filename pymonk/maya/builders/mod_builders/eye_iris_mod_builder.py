@@ -1,4 +1,5 @@
 import pymel.core as pm
+from pymel.core.nodetypes import Transform
 
 from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
@@ -17,6 +18,14 @@ class EyeIrisModBuilder(_AbstractEyeModBuilder):
     @property
     def system_msh(self):
         return self.limb.get_single(LimbAttribute.IRIS_SYSTEM_MSH)
+
+    @property
+    def msh(self):
+        return self.limb.get_single(LimbAttribute.IRIS_MSH)
+
+    @msh.setter
+    def msh(self, msh: Transform):
+        self.connect_single(msh, LimbAttribute.IRIS_MSH)
 
     @property
     def iris_radius_pymel_limb_attr(self):

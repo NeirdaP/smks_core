@@ -4,7 +4,6 @@ from pymel.core import Attribute
 from pymel.core.nodetypes import Joint, Transform, Revolve, Loft
 
 from smks_core.pymonk.limbs.settings.body_limbs import Eye
-from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
 from smks_core.pymonk.maya.builders.limb_initializers.eye_limb_initializer\
     import EyeLimbInitializer
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
@@ -32,9 +31,6 @@ class MayaEyeLimb(MayaLimb):
     @property
     def definition(self) -> Attribute:
         return self.attribute.get_value(LimbAttribute.DEFINITION)
-
-    def initialize(self, limb_settings: LimbSettings):
-        return EyeLimbInitializer(self, limb_settings)
 
     @property
     def eye_skin(self) -> Joint:
@@ -120,3 +116,6 @@ class MayaEyeLimb(MayaLimb):
     def iris_system_outer_loft_build_crv_node(self) -> Loft:
         return self.get_single(
                 LimbAttribute.IRIS_SYSTEM_OUTER_LOFT_BUILD_CRV_NODE)
+
+    def initialize(self, limb_settings: Eye):
+        return EyeLimbInitializer(self, limb_settings)

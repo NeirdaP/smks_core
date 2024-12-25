@@ -1,4 +1,5 @@
 import pymel.core as pm
+from pymel.core.nodetypes import Transform
 
 from smks_core.exceptions import AttributeNameError
 from smks_core.logging import LOGGER
@@ -26,6 +27,14 @@ class EyeEyeballModBuilder(_AbstractEyeModBuilder):
     @property
     def system_msh(self):
         return self.limb.get_single(LimbAttribute.EYEBALL_SYSTEM_MSH)
+
+    @property
+    def msh(self):
+        return self.limb.get_single(LimbAttribute.EYEBALL_MSH)
+
+    @msh.setter
+    def msh(self, msh: Transform):
+        self.connect_single(msh, LimbAttribute.EYEBALL_MSH)
 
     def _create_build_curves(self):
         # create circle arc curve

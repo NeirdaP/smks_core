@@ -1,4 +1,5 @@
 import pymel.core as pm
+from pymel.core.nodetypes import Transform
 
 from smks_core.maya.convert_geometries import convert_nurbs_to_poly
 from smks_core.maya.nodes.shapes.enums import MayaShape
@@ -22,6 +23,14 @@ class EyeCorneaModBuilder(_AbstractEyeModBuilder):
     @property
     def system_msh(self):
         return self.limb.get_single(LimbAttribute.CORNEA_SYSTEM_MSH)
+
+    @property
+    def msh(self):
+        return self.limb.get_single(LimbAttribute.CORNEA_MSH)
+
+    @msh.setter
+    def msh(self, msh: Transform):
+        self.connect_single(msh, LimbAttribute.CORNEA_MSH)
 
     @property
     def build_surf_grp(self):

@@ -27,6 +27,7 @@ class EyeModBuilder(AbstractEyeBuilder):
             LimbAttribute.REVOLVE_SURF_GRP,
             LimbAttribute.LOFTED_SURF_GRP,
             LimbAttribute.SYSTEM_MSH_GRP,
+            LimbAttribute.MSH_GRP,
             LimbAttribute.ANIM_OFFSET_GRP,
         }
 
@@ -54,12 +55,9 @@ class EyeModBuilder(AbstractEyeBuilder):
             for shape in self.limb.model.getShapes(type='locator'):
                 pm.connectAttr(f'{mdl}.o', f'{shape}.localScale{axis}')
 
-    def _create_msh_system_groups(self):
-        # self._init_global_msh_grp()  # disabled - root only.
-
-        # result = self._init_root_system_grp()  # disabled - root only
+    def _initialize_limb_msh_grp(self):
         try:
-            msh_grp = self._create_group('msh', parent=self.msh_grp)
+            msh_grp = self._create_group('msh', parent=self.limb_msh_grp)
             self.connect_single(msh_grp, LimbAttribute.MSH_GRP)
 
         except NameError as e:
@@ -67,6 +65,12 @@ class EyeModBuilder(AbstractEyeBuilder):
             raise ExistingModError(f'A msh_grp already exists for Limb '
                                    f'{self.unique_label}')
 
+    def _create_msh_system_groups(self):
+        # self._init_global_msh_grp()  # disabled - root only.
+
+        # result = self._init_root_system_grp()  # disabled - root only
+
+        self._initialize_limb_msh_grp()
         self._initialize_limb_system_grp()
 
         build_grp = self._create_group('build', parent=self.system_grp)
@@ -118,7 +122,8 @@ class EyeModBuilder(AbstractEyeBuilder):
         self._create_msh_system_groups()
         # self._set_groups_visibility()
         LOGGER.debug(f'self.side: {self.limb.side}')
-        matrix_constraint(self.limb.guide_joints[0], self.msh_grp, mo=False)
+        matrix_constraint(self.limb.guide_joints[0], self.limb_msh_grp,
+                          mo=False)
 
     def select(self):
         LOGGER.debug(f'{get_(2)}Selecting core...')
@@ -132,14 +137,14 @@ class EyeModBuilder(AbstractEyeBuilder):
         self._connect_attributes()
         self.select()
 
-    def delete_old(self, recursive=False):
-        """
-        DEPRECATED
-        TODO - Remove later
-        Runs usual delete and runs it on every part
-        :return:
-        """
-        LOGGER.info('Running delete mod from EyeModBuilder')
-        for part in self.parts:
-            part.delete_mod()
-        pm.delete(self.msh_grp)
+    # def delete_old(self, recursive=False):
+    #     """
+    #     DEPRECATED
+    #     TODO - Remove later
+    #     Runs usual delete and runs it on every part
+    #     :return:
+    #     """
+    #     LOGGER.info('Running delete mod from EyeModBuilder')
+    #     for part in self.parts:
+    #         part.delete_mod()
+    #     pm.delete(self.limb_msh_grp)

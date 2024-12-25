@@ -1,4 +1,5 @@
 import pymel.core as pm
+from pymel.core.nodetypes import Transform
 
 from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.convert_geometries import convert_nurbs_to_poly
@@ -23,6 +24,14 @@ class EyePupilModBuilder(_AbstractEyeModBuilder):
     @property
     def system_msh(self):
         return self.limb.get_single(LimbAttribute.PUPIL_SYSTEM_MSH)
+
+    @property
+    def msh(self):
+        return self.limb.get_single(LimbAttribute.PUPIL_MSH)
+
+    @msh.setter
+    def msh(self, msh: Transform):
+        self.connect_single(msh, LimbAttribute.PUPIL_MSH)
 
     @property
     def iris_inner_depth_attr(self):

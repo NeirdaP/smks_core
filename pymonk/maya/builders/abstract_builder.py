@@ -164,8 +164,12 @@ class AbstractBuilder(Builder):
         return self.limb.system_grp
 
     @property
-    def msh_grp(self):
+    def root_msh_grp(self):
         return self.root.msh_grp
+
+    @property
+    def limb_msh_grp(self):
+        return self.limb.msh_grp
 
     @property
     def parent(self) -> MayaLimb:

@@ -338,11 +338,13 @@ class LimbAttribute:
     EYE_PLACEMENT_NULL = BoolAttr('eye_placement_null')
     AIM_ANIM = BoolAttr('aim_anim')
 
+    CORNEA_MSH = BoolAttr('cornea_msh')
     CORNEA_SYSTEM_MSH = BoolAttr('cornea_system_msh')
 
     EYEBALL_REVOLVE_CRV = BoolAttr('eyeball_revolve_crv')
     EYEBALL_REVOLVE_CRV_NODE = BoolAttr('eyeball_revolve_crv_node')
     EYEBALL_REVOLVE_SURF = BoolAttr('eyeball_revolve_surf')
+    EYEBALL_MSH = BoolAttr('eyeball_msh')
     EYEBALL_SYSTEM_MSH = BoolAttr('eyeball_system_msh')
     EYEBALL_RATIO = DoubleAttr('eyeball_ratio')
 
@@ -352,6 +354,7 @@ class LimbAttribute:
     PUPIL_WIDTH = DoubleAttr('pupil_width')
     REAL_PUPIL_RADIUS = DoubleAttr('real_pupil_radius')
     PUPIL_REVOLVE_SURF = BoolAttr('pupil_revolve_surf')
+    PUPIL_MSH = BoolAttr('pupil_msh')
     PUPIL_SYSTEM_MSH = BoolAttr('pupil_system_msh')
 
 
@@ -363,6 +366,7 @@ class LimbAttribute:
     IRIS_HEIGHT = DoubleAttr('iris_height')
     IRIS_WIDTH = DoubleAttr('iris_width')
     IRIS_FADE = DoubleAttr('iris_fade')
+    IRIS_MSH = BoolAttr('iris_msh')
     IRIS_SYSTEM_MSH = BoolAttr('iris_system_msh')
 
     IRIS_SYSTEM_OUTER_LOFT_BUILD_CRV = BoolAttr(
@@ -370,6 +374,7 @@ class LimbAttribute:
     IRIS_SYSTEM_OUTER_LOFT_BUILD_CRV_NODE = BoolAttr(
             'iris_system_outer_loft_build_crv_node')
 
+    SPECULAR_MSH = BoolAttr('specular_msh')
     SPECULAR_SYSTEM_MSH = BoolAttr('specular_system_msh')
 
     # Abstract Nurbs Attributes
