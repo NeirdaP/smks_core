@@ -28,6 +28,22 @@ def check_duplicate_attribute(source_attribute, duplicated_attribute):
                         f'duplicated_attribute {duplicated_attribute}, got '
                         f'{duplicated_attribute_type}.')
 
+def check_dvs_are_identical(attr_a: Attribute, attr_b: Attribute):
+    """
+    Check that both user defined attributes have the same default value.
+    Args:
+        attr_a:
+        attr_b:
+
+    Raises:
+        ValueError: if attr_a and attr_b do not have the same default value.
+    """
+    dv_a = pm.addAttr(attr_a, q=True, dv=True)
+    dv_b = pm.addAttr(attr_b, q=True, dv=True)
+    if dv_a and dv_b and not dv_a == dv_b:
+        raise ValueError(f'Expected same dv for attr_a {attr_a} and attr_b '
+                         f'{attr_b}, got: {dv_a}, {dv_b}.')
+
 
 def duplicate_attribute(source_attribute: Attribute,
                         destination_item: Transform,
@@ -77,11 +93,7 @@ def duplicate_attribute(source_attribute: Attribute,
     if source_attribute.get(lock=True):
         duplicated_attribute.set(lock=True)
 
-    attr_a = source_attribute
-    attr_b = duplicated_attribute
-    dv_a = pm.addAttr(attr_a, q=True, dv=True)
-    dv_b = pm.addAttr(attr_b, q=True, dv=True)
-    if dv_a and dv_b and not dv_a == dv_b:
-        raise ValueError(f'Expected same dv for attr_a {attr_a} and attr_b '
-                         f'{attr_b}, got: {dv_a}, {dv_b}.')
+    # Disabled because not always relevant.
+    # check_dvs_are_identical(source_attribute, duplicated_attribute)
+
     return duplicated_attribute

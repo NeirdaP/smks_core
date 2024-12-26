@@ -187,8 +187,8 @@ class _BaseEyeModBuilder(AbstractBuilder):
         LOGGER.info(f'{get_(1)}pymel_limb_attr: {limb_model_attr}')
         ln = limb_model_attr.attrName()
 
-        # dv = get_dv(operation, factor=factor)
-        dv = pm.addAttr(limb_model_attr, q=True, dv=True)
+        dv = get_dv(operation, factor=factor)
+        # dv = pm.addAttr(limb_model_attr, q=True, dv=True)
         kwargs_override = {'hasMinValue': get_has_min_value(operation),
                            'hasMaxValue': False,
                            'dv': dv}
