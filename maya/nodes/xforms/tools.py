@@ -1,12 +1,15 @@
 from typing import Union, Tuple, List
 
 from maya import cmds
+from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER
 from smks_core.maya.bounding_boxes import (get_items_bounding_box,
                                            get_dimensions_from_b_box,
                                            get_max_bounding_size)
 from smks_core.maya.hierarchy import get_transforms_recursive
+from smks_core.python.math_tools import (compare_list_values,
+                                         similar_float_lists)
 
 
 def copy_anim_xforms(original_anim: str, mirror_anim: str = None):
@@ -101,3 +104,43 @@ def get_height_and_size_from_items(transforms) -> Tuple[float, float]:
     ground_dimensions = dimensions[0], dimensions[2]
     size = get_max_bounding_size(ground_dimensions)
     return height, size
+
+
+def compare_matrices(matrix1, matrix2):
+    """
+    Args:
+        matrix1: matrix to compared with matrix2.
+        matrix2: matrix to compare with matrix1.
+
+    Raises:
+        ValueError: if some values at the same index are different between
+        given matrices.
+    """
+    if not all(compare_list_values(matrix1, matrix2)):
+        for i1, i2 in zip(matrix1, matrix2):
+            LOGGER.debug(f'{i1} {i2}')
+        raise ValueError(f'Some values do not match between {matrix1} and '
+                         f'{matrix2}.')
+
+
+def check_item_matrix(item: str, ref_matrix: List[float]) -> True:
+    """
+    Check that given item's world matrix is equal to ref_matrix.
+    Args:
+        item: item to check.
+        ref_matrix: list of 16 float values.
+
+    Returns:
+        True if item's world space matrix is identical to ref_matrix.
+
+    Raises:
+        ValueError: if some values are not identical between item's
+        world matrix and ref_matrix.
+
+    """
+    bend_anim_matrix = cmds.xform(item, q=True, ws=True, matrix=True)
+    if not similar_float_lists(bend_anim_matrix, ref_matrix):
+        raise ValueError(f'Expected matrix:\n{ref_matrix}\nfor new '
+                         f'bend_anim {item}, got:\n'
+                         f'{bend_anim_matrix}')
+    return True

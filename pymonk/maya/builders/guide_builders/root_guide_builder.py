@@ -1,10 +1,6 @@
 import pymel.core as pm
-from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER
-from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
-from smks_core.maya.nodes.attributes.set.pymel import hide_item
-from smks_core.pymonk.exceptions.builders import ExistingGlobalGroupError
 
 from smks_core.pymonk.maya.builders.guide_builders.guide_builder import (
     GuideBuilder)
@@ -205,6 +201,7 @@ class RootGuideBuilder(GuideBuilder):
         self._init_guide_joints_grp()
         self._init_guide_helpers_grp()
         self._init_guide_locks_grp()
+        self._init_global_msh_grp()
 
     def build(self):
         """

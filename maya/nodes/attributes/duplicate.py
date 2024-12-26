@@ -28,6 +28,7 @@ def check_duplicate_attribute(source_attribute, duplicated_attribute):
                         f'duplicated_attribute {duplicated_attribute}, got '
                         f'{duplicated_attribute_type}.')
 
+
 def check_dvs_are_identical(attr_a: Attribute, attr_b: Attribute):
     """
     Check that both user defined attributes have the same default value.

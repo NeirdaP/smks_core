@@ -9,6 +9,7 @@ from smks_core.maya.bounding_boxes import (
     create_plane_from_items_bounding_box)
 from smks_core.maya.nodes.attributes.add import add_separator, add_attr
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
+from smks_core.maya.nodes.xforms.tools import compare_matrices
 from smks_core.maya.rigging.smart_create import get_matrix_from_position
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
 
@@ -233,8 +234,8 @@ class SoleRigBuilder(IkRigBuilder):
                                            matrix=True)
             parent = ik_anim
 
-            self._compare_matrices(ik_offset_null_matrix, after_null_matrix)
-            self._compare_matrices(parent_matrix, after_parent_matrix)
+            compare_matrices(ik_offset_null_matrix, after_null_matrix)
+            compare_matrices(parent_matrix, after_parent_matrix)
 
         toes_ik_anim = toes_parent_limb.ik_anims[0]
         reverse_toes_anim = all_parent_ik_anims[1]

@@ -17,9 +17,6 @@ from smks_core.maya.rigging.reset_attributes import (
     store_reset_data_for_all_attributes)
 from smks_core.maya.nodes.enums import MayaNodeType
 
-from smks_core.python.math_tools import (compare_list_values,
-                                         similar_float_lists)
-
 from smks_core.maya.display import copy_color_settings, set_anim_color
 from smks_core.maya.nodes.shapes.enums import MayaShape
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
@@ -33,8 +30,8 @@ from smks_core.maya.rigging.display import set_auto_color
 from smks_core.pymonk.maya.builders.rig_builders._abstract_rig_builder import (
     _AbstractRigBuilder)
 from smks_core.pymonk.exceptions.builders import ExistingTipJointError
-from smks_core.pymonk.exceptions.limb_models import \
-    MissingLimbModelAttributeError
+from smks_core.pymonk.exceptions.limb_models import (
+    MissingLimbModelAttributeError)
 
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
@@ -457,45 +454,9 @@ class _BaseRigBuilder(_AbstractRigBuilder):
     def _post_build(self):
         """
         Display a success message.
-        :return:
-        :rtype:
         """
         LOGGER.info(f'Successfully ran {self}.')
         print('')
-
-    @staticmethod
-    def _check_orientation(joint):
-        orient = pm.xform(joint, q=True, ws=True, ro=True)
-        if not all(compare_list_values(orient, (0, 0, 0))):
-            message = f'Expected an orient of (0, 0 ,0), got {orient}.'
-            LOGGER.warning(message)
-            # raise RuntimeError(message)
-
-    @staticmethod
-    def _compare_matrices(matrix1, matrix2):
-        if not all(compare_list_values(matrix1, matrix2)):
-            for i1, i2 in zip(matrix1, matrix2):
-                LOGGER.debug(f'{i1} {i2}')
-            raise ValueError(f'Some values do not match between {matrix1} and '
-                             f'{matrix2}.')
-
-    @staticmethod
-    def _check_item_matrix(item, ref_matrix):
-        """
-        Check that given item's world matrix is equal to ref_matrix.
-        :param item: item to check
-        :type item: pm.nt.Transform
-        :param ref_matrix: tuple or list of 16 values
-        :type ref_matrix: list, tuple
-        :return: True if items' world matrix is equal to ref_matrix.
-        :rtype: bool
-        """
-        bend_anim_matrix = pm.xform(item, q=True, ws=True, matrix=True)
-        if not similar_float_lists(bend_anim_matrix, ref_matrix):
-            raise ValueError(f'Expected matrix:\n{ref_matrix}\nfor new '
-                             f'bend_anim {item}, got:\n'
-                             f'{bend_anim_matrix}')
-        return True
 
     def _get_decompose_matrix_node(self, transform):
         """
@@ -540,10 +501,11 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         pm.connectAttr(dm_a.outputScale, cm.inputScale)
         return cm.outputMatrix
 
-    def _connect_matrix_to_xforms(self, input_matrix, transform,
-                                  extra_part=''):
+    def _connect_matrix_to_xforms(self,
+                                  input_matrix: Attribute,
+                                  transform: Transform,
+                                  extra_part=None):
         """
-
         Args:
             input_matrix:
             transform:
@@ -552,6 +514,9 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         Returns:
 
         """
+        if extra_part is None:
+            extra_part = ''
+
         dm_c = self._create_node(MayaNodeType.DECOMPOSE_MATRIX,
                                  extra_part=extra_part)
         pm.connectAttr(input_matrix, dm_c.inputMatrix)

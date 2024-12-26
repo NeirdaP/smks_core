@@ -7,6 +7,7 @@ from pymel.core.nodetypes import Transform, ObjectSet, Joint, Shape
 from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.enums import RiggingNodeType
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
+from smks_core.maya.nodes.attributes.set.pymel import hide_item
 from smks_core.pymonk.builder import Builder
 from smks_core.pymonk.maya.limb_hierarchy_tools import (get_children_limbs,
                                                         get_parent_limb)
@@ -716,6 +717,18 @@ class AbstractBuilder(Builder):
                                             f'{rig_root_grp}.')
         LOGGER.info(f'rig_root_grp: {rig_root_grp}')
 
+    def _init_global_msh_grp(self):
+        rig_root_grp = self.root.rig_root_grp
+        msh_grp = self.root.msh_grp
+        if not msh_grp:
+            msh_grp = self._create_global_group('msh', parent=rig_root_grp,
+                    pymonk_type=LimbAttribute.GLOBAL_MOD_GRPS)
+            self.connect_single(msh_grp, LimbAttribute.MSH_GRP)
+        msh_grp = self.root.msh_grp
+        rig_root_grp = self.root.rig_root_grp
+        if not msh_grp.getParent() == rig_root_grp:
+            pm.parent(msh_grp, rig_root_grp)
+
     def _init_limbs_grp(self, core_name='limbs'):
         limbs_grp_name = self.limb.naming_convention.get_name(
                 core_name=core_name, item_type='group', extra_part=None)
@@ -729,6 +742,29 @@ class AbstractBuilder(Builder):
         limbs_grp = self.root.limbs_grp
         assert pm.objExists(limbs_grp), (f'Expected an existing limbs_grp, '
                                          f'got: {limbs_grp}.')
+
+    def _init_root_system_grp(self) -> bool:
+        """
+        Returns:
+            True if the group did not exist and needed to be created, or False.
+        """
+        root_system_grp = self.root.system_grp
+        LOGGER.info(f'root_system_grp: {root_system_grp}')
+        if root_system_grp:
+            LOGGER.info(f'root_system_grp already exists.')
+            return False
+        LOGGER.info(f'root_system_grp does not exist, creating it...')
+
+        rig_root_grp = self.root.rig_root_grp
+        LOGGER.info(f'rig_root_grp: {rig_root_grp}')
+        if not rig_root_grp:
+            raise PymonkException(f'Expected a rig_root_grp, got: '
+                                  f'{rig_root_grp}.')
+
+        system_grp = self._create_global_group('system', parent=rig_root_grp)
+        self.connect_single(system_grp, LimbAttribute.SYSTEM_GRP)
+        hide_item(self.root.system_grp)
+        return True
 
     def _initialize_limb_system_grp(self):
         """
