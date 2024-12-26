@@ -208,6 +208,10 @@ class _AbstractGuideBuilder(AbstractBuilder):
                                           f'{self.limb.model} guide, '
                                           f'got: {parent}.')
 
+    @property
+    def _create_guide_function(self):
+        return create_guide
+
     def _create_guide_node(self, i: int, parent: Transform,
                            radius: float=1.0) -> Transform:
         """
@@ -231,7 +235,10 @@ class _AbstractGuideBuilder(AbstractBuilder):
         if side_override:
             self.naming.side = side_override
 
-        guide = create_guide(core_name=self.naming.core_name,
+        LOGGER.info('Creating guide')
+        LOGGER.info(f'self.naming.core_name: {self.naming.core_name}')
+        LOGGER.info(f'self.naming.side: {self.naming.side}')
+        guide = self._create_guide_function(core_name=self.naming.core_name,
                              side=self.naming.side,
                              extra_part=self.naming.extra_part,
                              parent=parent)
@@ -271,6 +278,8 @@ class _AbstractGuideBuilder(AbstractBuilder):
             return str(i + 1)
 
     def _create_guides(self):
+        LOGGER.info(f'self.naming.core_name: {self.naming.core_name}')
+        LOGGER.info(f'self.naming.side: {self.naming.side}')
         tip = self.tip
         up = self.up
         limb_segments = self.limb.segments

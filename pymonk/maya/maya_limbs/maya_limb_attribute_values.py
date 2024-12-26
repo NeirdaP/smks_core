@@ -227,6 +227,8 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
                 if attr_name in (LimbAttribute.GRAPH_POSITION,
                                  LimbAttribute.GRAPH_OFFSET):
                     config_dict[attr_name] = get_units_from_pixels(value)
+                elif attr_name == LimbAttribute.SIDE:
+                    config_dict[attr_name] = self.side
                 else:
                     config_dict[attr_name] = value
             except pm.MayaAttributeError:

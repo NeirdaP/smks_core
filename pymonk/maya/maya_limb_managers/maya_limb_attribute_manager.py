@@ -37,25 +37,22 @@ class MayaLimbAttributeManager(BaseLimbExtension):
             raise MissingLimbModelAttributeError(str(e))
 
     @unlock_limb_model
-    def add(self, model_attribute: CustomAttribute) -> Attribute:
+    def add(self, attribute: CustomAttribute) -> Attribute:
         """
         Add a new attribute to the MayaLimbModel model and set its default
         value.
         Args:
-            model_attribute: ModelAttribute
+            attribute: LimbAttribute
 
         Returns:
             Newly created Maya Pymel Attribute instance.
         """
         limb_settings = self.limb.settings
-        try:
-            dv = getattr(limb_settings, model_attribute)
+        if hasattr(limb_settings, attribute):
+            dv = getattr(limb_settings, attribute)
             if dv is not None:
-                model_attribute.dv = dv
-        except AttributeError as e:
-            LOGGER.debug(str(e))
-        new_attr = add_model_attribute(f'{self.limb.model}', model_attribute)
-        new_attr_dv = pm.addAttr(new_attr, q=True, dv=True)
+                attribute.dv = dv
+        new_attr = add_model_attribute(f'{self.limb.model}', attribute)
         return new_attr
 
     @unlock_limb_model

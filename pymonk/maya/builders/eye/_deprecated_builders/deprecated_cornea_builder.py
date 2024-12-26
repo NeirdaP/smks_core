@@ -5,15 +5,10 @@ from smks_core.pymonk.maya.builders.eye._deprecated_builders._deprecated_eye_par
 class DeprecatedCorneaBuilderDeprecated(_DeprecatedEyePartsBuilder):
     _name = 'cornea'
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
     # |    |  \ |  \/  /~~\  |  |___     |  | |___  |  |  | \__/ |__/ .__/
-    def _assign_shader(self):
-        super()._assign_shader()
-        self.shader.transparency.set(self.cornea_transparency)
+
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`

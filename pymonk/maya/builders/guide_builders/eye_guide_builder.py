@@ -15,23 +15,28 @@ from smks_core.maya.nodes.enums import MayaNodeType
 
 
 class EyeGuideBuilder(_BaseGuideBuilder):
-    def _create_guide_node(self, i: int, parent: Transform, radius: float=1.0):
-        """
-        Create a single guide node and connect it ti the pymel_Limb
-        Return an appropriate name for specific guide_node, based on the
-        current segment value (i) and the total amount of segments the limbs
-        has.
-        """
-        self._check_guide_parent_exists(parent)
+    @property
+    def _create_guide_function(self):
+        return create_eye_guide
 
-        side_override = self._get_side_override(i)
-        extra_part = self._get_base_or_split_node_extra_part(i, side_override)
-
-        guide = create_eye_guide(parent=parent, scale=(1, ) * 3,
-                                 extra_part=extra_part)
-
-        self._connect_guide(guide, i)
-        return guide
+    # def _create_guide_node(self, i: int, parent: Transform, radius: float=1.0):
+    #     """
+    #     Create a single guide node and connect it ti the pymel_Limb
+    #     Return an appropriate name for specific guide_node, based on the
+    #     current segment value (i) and the total amount of segments the limbs
+    #     has.
+    #     """
+    #     self._check_guide_parent_exists(parent)
+    #
+    #     side_override = self._get_side_override(i)
+    #     self.naming.extra_part = self._get_base_or_split_node_extra_part(
+    #             i, side_override)
+    #
+    #     guide = self._create_guide_function(parent=parent, scale=(1, ) * 3,
+    #                              extra_part=extra_part)
+    #
+    #     self._connect_guide(guide, i)
+    #     return guide
 
     def _guide_eye_radius(self, scale_factor_attribute=None):
         """
@@ -52,6 +57,8 @@ class EyeGuideBuilder(_BaseGuideBuilder):
                     f'{scale_factor_attribute.node()}.{axis}')
 
     def build(self):
+        LOGGER.info(f'self.naming.core_name: {self.naming.core_name}')
+        LOGGER.info(f'self.naming.side: {self.naming.side}')
         super().build()
         self._place_tip_and_up_guides()
 

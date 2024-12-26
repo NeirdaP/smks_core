@@ -124,10 +124,10 @@ class EyeIrisFinishModBuilder(EyeIrisModBuilder):
             EyeLimbAttribute.IRIS_RADIUS_OFFSET)
         # self.iris_height_pymel_limb_attr
         iris_height_system_grp_attr = self._add_clone_attrs(
-            EyeLimbAttribute.IRIS_HEIGHT, operation=Operation.MULT, factor=.1)
+            EyeLimbAttribute.IRIS_HEIGHT, operation=Operation.MULT)
         # self.iris_width_pymel_limb_attr
         iris_width_system_grp_attr = self._add_clone_attrs(
-            EyeLimbAttribute.IRIS_WIDTH, operation=Operation.MULT, factor=.1)
+            EyeLimbAttribute.IRIS_WIDTH, operation=Operation.MULT)
 
         set_range = self._create_node(MayaNodeType.SET_RANGE, 'iris_outer')
 

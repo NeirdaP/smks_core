@@ -1,5 +1,6 @@
 from typing import Tuple
 
+from smks_core.maya.nodes.xforms.change_shape import set_items_shape_data
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions.limb_models import (
     MissingLimbModelAttributeError)
@@ -68,6 +69,11 @@ def set_level_of_detail(limb: MayaLimb, level):
             attribute.set(state)
         except MissingLimbModelAttributeError as e:
             pass
+
+
+@from_parent_to_children
+def set_guide_joints_shape_data_recursively(limb, shape_data_dict):
+    set_items_shape_data(limb.guide_joints, shape_data_dict)
 
 
 @from_parent_to_children

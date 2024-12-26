@@ -81,9 +81,9 @@ class EyePupilModBuilder(_BaseEyeModBuilder):
         pupil_depth_system_grp_attr = self._add_clone_attrs(
                 EyeLimbAttribute.PUPIL_DEPTH)
         pupil_height_system_grp_attr = self._add_clone_attrs(
-            EyeLimbAttribute.PUPIL_HEIGHT, operation=Operation.MULT, factor=.1)
+            EyeLimbAttribute.PUPIL_HEIGHT, operation=Operation.MULT)
         pupil_width_system_grp_attr = self._add_clone_attrs(
-                EyeLimbAttribute.PUPIL_WIDTH, operation=Operation.MULT, factor=.1)
+                EyeLimbAttribute.PUPIL_WIDTH, operation=Operation.MULT)
 
         # Revolve Curve Set Range
         pupil_revolve_crv_set_range = self._create_node(MayaNodeType.SET_RANGE,

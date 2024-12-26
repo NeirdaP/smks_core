@@ -95,28 +95,36 @@ def object_exists(attribute: str) -> bool:
 
 
 def add_model_attribute(item_name: str,
-                        model_attribute: CustomAttribute) -> Attribute:
+                        attribute: CustomAttribute) -> Attribute:
     """
     Add a new attribute to item and set its default value.
     Args:
         item_name:
-        model_attribute:
+        attribute:
 
     Returns:
         newly created Pymel attribute.
     """
-    validate_model_attribute(model_attribute)
+    validate_model_attribute(attribute)
     lock_state = ensure_node_is_unlocked(item_name)
-
-    attr_type = model_attribute.attribute_type
+    LOGGER.info(f'item_name: {item_name}')
+    LOGGER.info(f'attribute: {attribute}')
+    attr_type = attribute.attribute_type
     assert attr_type, f'Expected an attr_type, got: {attr_type}.'
-    attr_name = str(model_attribute)
-    kwargs = model_attribute.get_kwargs()
+    attr_name = str(attribute)
+    kwargs = attribute.get_kwargs()
+    keyable = kwargs.get('keyable')
+    LOGGER.info(f'keyable: {keyable}')
     pymel_item = PyNode(item_name)
     new_attr = add_attr(pymel_item, attr_type, attr_name, **kwargs)
+    keyable_post = pm.addAttr(new_attr, q=True, keyable=True)
+    LOGGER.info(f'keyable_post: {keyable_post}')
+
+    if keyable and keyable_post != keyable:
+        raise ValueError(f'Expected keyable: {keyable}, got: {keyable_post}.')
 
     # apply lock state (default is False)
-    new_attr.set(lock=model_attribute.lock)
+    new_attr.set(lock=attribute.lock)
 
     restore_node_lock_state(item_name, lock_state)
 

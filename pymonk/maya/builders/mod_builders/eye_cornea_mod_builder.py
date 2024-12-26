@@ -13,7 +13,6 @@ class EyeCorneaModBuilder(_BaseEyeModBuilder):
     def __init__(self, limb: MayaEyeLimb):
         super().__init__(limb)
         self.allowed_elements.add(EyeLimbAttribute.CORNEA_SYSTEM_MSH)
-        self.definition = self.limb.default_settings.definition
         self._surf = None
 
     @property
@@ -48,6 +47,14 @@ class EyeCorneaModBuilder(_BaseEyeModBuilder):
     def surf(self, surf: Transform):
         self._surf = surf
 
+    @property
+    def definition(self):
+        return self.limb.default_settings.definition
+
+    @property
+    def cornea_transparency(self):
+        return self.limb.default_settings.cornea_transparency
+
     def _create_surf(self):
         name = self.get_name(MayaShape.NURBS_SURFACE)
         self.surf, self.surf_node = pm.sphere(ax=self.limb.up_vector,
@@ -59,6 +66,10 @@ class EyeCorneaModBuilder(_BaseEyeModBuilder):
     def _connect_control_attributes(self):
         self._add_clone_attrs(EyeLimbAttribute.EYE_RADIUS)
         pm.connectAttr(self.limb_system_grp.eye_radius, self.surf_node.radius)
+
+    def _assign_shader(self):
+        super()._assign_shader()
+        self.shader.transparency.set(self.cornea_transparency)
 
     def build(self):
         self._create_surf()

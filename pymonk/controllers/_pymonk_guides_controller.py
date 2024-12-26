@@ -8,6 +8,8 @@ from smks_core.pymonk.controllers._pymonk_asset_controller import (
     _PymonkAssetController)
 from smks_core.pymonk.exceptions.shapes import NoShapeDataError
 from smks_core.pymonk.exceptions.limbs.guides import NoGuidesError
+from smks_core.pymonk.maya.limb_build_tools import \
+    set_guide_joints_shape_data_recursively
 from smks_core.pymonk.maya.limb_guide_joint_tools import \
     get_guide_joints_shape_data
 from smks_core.pymonk.maya.limb_guide_tools import (get_guides_matrices,
@@ -159,11 +161,10 @@ class _PymonkGuidesController(_PymonkAssetController):
         user_file_path = self.maya_controller.get_user_file_path(True,
                                                                  directory)
         LOGGER.info(f'user_file_path: {user_file_path}')
-        shape_data_dict = get_ordered_dict_from_file(user_file_path)
+        _dict = get_ordered_dict_from_file(user_file_path)
 
         try:
-            self.asset.set_guide_joints_shape_data(shape_data_dict,
-                                                   recursive=True)
+            set_guide_joints_shape_data_recursively(self.asset.root, _dict)
         except NoGuidesError as e:
             raise NoGuidesError(f'{str(e)}.\nPlease build all guides before '
                                 f'importing guide joints shape data.')

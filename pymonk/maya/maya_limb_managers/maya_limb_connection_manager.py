@@ -93,7 +93,8 @@ class  MayaLimbConnectionManager(BaseLimbExtension):
 
         LOGGER.info(f'Connecting {source_attr} -> {destination_attr}, '
                     f'lock=False, force={force}')
-        pm.connectAttr(source_attr, destination_attr, lock=False, force=force)
+        cmds.connectAttr(f'{source_attr}', f'{destination_attr}', lock=False,
+                         force=force)
 
         restore_attrs_lock_state(attr_lock_states)
         restore_node_lock_states(node_lock_states)

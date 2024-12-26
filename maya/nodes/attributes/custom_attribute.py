@@ -1,3 +1,4 @@
+from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.enums import ExtendedAttributeType
 
 
@@ -55,6 +56,7 @@ class CustomAttribute(str):
         instance._attribute_type = attribute_type
         instance._min_value = min_value
         instance._max_value = max_value
+        LOGGER.info(f'setting keyable to {keyable} for value: {value}...')
         instance._keyable = keyable
         instance.dv = dv
         instance.lock = lock
@@ -92,6 +94,7 @@ class CustomAttribute(str):
         return (self.attribute_type, )
 
     def get_kwargs(self):
+        LOGGER.info(f'keyable: {self.keyable} for {self}')
         settings = (('min_value', self.min_value),
                     ('max_value', self.max_value),
                     ('dv', self.dv),

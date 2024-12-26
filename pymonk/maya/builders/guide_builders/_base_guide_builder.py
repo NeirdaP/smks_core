@@ -407,6 +407,8 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
         Create the limbs guides, constraint pymel_limbs with root_guide,
         create_guide_joints and guide_controllers .
         """
+        LOGGER.info(f'self.naming.core_name: {self.naming.core_name}')
+        LOGGER.info(f'self.naming.side: {self.naming.side}')
         self._create_guides()
         self._constrain_limb_model()
         self._create_guide_joints()
@@ -436,6 +438,8 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
                     split_joint.radius.set(scale_x)
 
     def build(self):
+        LOGGER.info(f'self.naming.core_name: {self.naming.core_name}')
+        LOGGER.info(f'self.naming.side: {self.naming.side}')
         self._check_existing_guides()
         self._create_and_constrain_guides_and_guide_joints()
         if not len(self.limb.guides) > 1:
