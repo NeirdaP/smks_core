@@ -13,10 +13,10 @@ from smks_core.pymonk.maya.limb_hierarchy_tools import (get_children_limbs,
                                                         get_parent_limb)
 from smks_core.pymonk.maya.limb_tools import (get_limb_followers,
                                               get_limb_leader, get_mirror_limb)
-from smks_core.pymonk.maya.maya_limb_managers.maya_limb_naming_manager import \
-    MayaLimbNamingManager
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import \
-    MayaLimbModel
+from smks_core.pymonk.maya.maya_limb_managers.maya_limb_naming_manager import (
+    MayaLimbNamingManager)
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
+    MayaLimbModel)
 
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.pymonk.maya.maya_limbs.maya_limb_hierarchy_tools import (
@@ -457,10 +457,21 @@ class MayaBuilder(Builder):
             set_color(shape, color if color else self.limb.color)
         return shapes
 
-    def _create_circle_anim(self, name, *args, **kwargs):
-        old_shape_preset = kwargs.pop('shape_preset')  # change shape preset
+    def _create_circle_anim(
+            self, name: str, scale: tuple=DEFAULT_SCALE,
+            line_width: float=None, parent: Transform=None,
+            parent_controller: Transform=None, matrix: List[float]=None,
+            transform_type: str=DEFAULT_TRANSFORM_TYPE,
+            shape_direction: Tuple[int, int, int]=None,
+            pymonk_type: CustomAttribute=LimbAttribute.FK_ANIMS):
         anim = self._create_anim(name, shape_preset=ShapePreset.CIRCLE,
-                                 *args, **kwargs)
+                                 scale=scale, line_width=line_width,
+                                 parent=parent,
+                                 parent_controller=parent_controller,
+                                 matrix=matrix,
+                                 transform_type=transform_type,
+                                 shape_direction=shape_direction,
+                                 pymonk_type=pymonk_type)
         circle_node = self._create_node(MayaNodeType.MAKE_NURB_CIRCLE,
                                         extra_part=f'{name}_anim')
         pm.connectAttr(circle_node.outputCurve, anim.getShape().create)
@@ -527,6 +538,32 @@ class MayaBuilder(Builder):
         self.connect_multi(nurbs_curve, pymonk_type)
         return nurbs_curve
 
+    def _get_core_name_or_override(self, kwargs: dict) -> str:
+        """
+        Args:
+            kwargs: keyword arguments
+
+        Returns:
+            kwargs['core_name'] if not None, else self.naming.core_name.
+        """
+        core_name_override = kwargs.get('core_name')
+        if core_name_override is not None:
+            return core_name_override
+        return self.naming.core_name
+
+    def _get_side_or_override(self, kwargs: dict) -> str:
+        """
+        Args:
+            kwargs: keyword arguments
+
+        Returns:
+            kwargs['side'] if not None, else self.naming.side.
+        """
+        side_override = kwargs.get('side')
+        if side_override is not None:
+            return side_override
+        return self.naming.side
+
     def _create_anim(self, name: str,
                      shape_preset: str=DEFAULT_FK_CONTROLLER,
                      scale: tuple=DEFAULT_SCALE,
@@ -556,15 +593,8 @@ class MayaBuilder(Builder):
         Returns:
             transform node
         """
-        core_name = self.naming.core_name
-        core_name_override = kwargs.get('core_name')
-        if core_name_override:
-            core_name = core_name_override
-
-        side = self.naming.side
-        side_override = kwargs.get('side')
-        if side_override:
-            side = side_override
+        core_name = self._get_core_name_or_override(kwargs)
+        side = self._get_side_or_override(kwargs)
 
         if line_width is None:
             line_width = PymonkEnum.CONTROLLER_WIDTH
@@ -987,8 +1017,9 @@ class MayaBuilder(Builder):
             new node output attribute which value is equal to -1 * given
             attr_to_negate
         """
+        attr_name = attr_to_negate.attrName()
         negate_mdl = self._create_node(MayaNodeType.MULT_DOUBLE_LINEAR,
-                                       extra_part=f'{attr_to_negate}_negate')
+                                       extra_part=f'{attr_name}_negate')
         pm.connectAttr(attr_to_negate, negate_mdl.input1)
         negate_mdl.input2.set(-1)
         return negate_mdl.output

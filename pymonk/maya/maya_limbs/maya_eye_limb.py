@@ -105,5 +105,26 @@ class MayaEyeLimb(MayaLimb):
         return self.get_single(
                 EyeLimbAttribute.IRIS_SYSTEM_OUTER_LOFT_BUILD_CRV_NODE)
 
+    @property
+    def cornea_msh(self) -> Transform:
+        return self.get_single(EyeLimbAttribute.CORNEA_MSH)
+
+    @property
+    def eyeball_msh(self) -> Transform:
+        return self.get_single(EyeLimbAttribute.EYEBALL_MSH)
+
+    @property
+    def iris_msh(self) -> Transform:
+        return self.get_single(EyeLimbAttribute.IRIS_MSH)
+
+    @property
+    def pupil_msh(self) -> Transform:
+        return self.get_single(EyeLimbAttribute.PUPIL_MSH)
+
+    @property
+    def specular_msh(self) -> Transform:
+        return self.get_single(EyeLimbAttribute.SPECULAR_MSH)
+
     def initialize(self, limb_settings: Eye):
         return EyeLimbInitializer(self, limb_settings)
+

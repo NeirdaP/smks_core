@@ -3,6 +3,7 @@ from abc import abstractmethod
 import pymel.core as pm
 from pymel.core.nodetypes import Transform
 
+from smks_core.logging import LOGGER
 from smks_core.maya.convert_geometries import convert_nurbs_to_poly
 from smks_core.maya.nodes.shapes.enums import MayaShape
 from smks_core.maya.shaders import assign_lambert
@@ -59,6 +60,10 @@ class EyePartMixin(MayaBuilder):
     def system_msh(self):
         return self.limb.get_single(self.system_msh_attr_name)
 
+    @system_msh.setter
+    def system_msh(self, system_msh):
+        self.limb.connect_single(system_msh, self.system_msh_attr_name)
+
     @property
     def colors(self):
         return self.limb.default_settings.colors
@@ -90,13 +95,12 @@ class EyePartMixin(MayaBuilder):
 
     def _create_system_msh(self):
         name = self.get_name(MayaShape.MESH, extra_part='system')
-        system_msh = convert_nurbs_to_poly(self.surf, name=name)
-        self.connect_single(system_msh, self.system_msh_attr_name)
-        pm.parent(system_msh, self.system_msh_grp, r=True)
+        self.system_msh = convert_nurbs_to_poly(self.surf, name=name)
+        LOGGER.info(f'self.system_msh: {self.system_msh}')
+        pm.parent(self.system_msh, self.system_msh_grp, r=True)
 
     def delete(self):
         pm.delete(self.msh)
-
 
 class CorneaMixin(EyePartMixin):
     @property

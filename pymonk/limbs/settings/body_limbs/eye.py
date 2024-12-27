@@ -68,7 +68,6 @@ class Eye(SideLimbSettings):
         self._conditional_rig_builders = [
             (True, 'PreRigBuilder'),
             (EyeLimbAttribute.CARTOON_STYLE, 'EyeRigBuilder'),
-            (EyeLimbAttribute.CARTOON_STYLE, 'EyeCoreRigBuilder'),
             (EyeLimbAttribute.CARTOON_STYLE, 'CorneaRigBuilder'),
             (EyeLimbAttribute.CARTOON_STYLE, 'EyeballRigBuilder'),
             (EyeLimbAttribute.CARTOON_STYLE, 'IrisRigBuilder'),
@@ -79,4 +78,6 @@ class Eye(SideLimbSettings):
             (EyeLimbAttribute.HERGE_STYLE, 'SkinRigBuilder'),
             (True, 'PostRigBuilder')]
 
-        self._conditional_post_rig_builders = []
+        self._conditional_post_rig_builders = [
+            (EyeLimbAttribute.CARTOON_STYLE, 'EyePostRigBuilder'),
+        ]

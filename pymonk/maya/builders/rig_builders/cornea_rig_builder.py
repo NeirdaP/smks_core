@@ -5,5 +5,8 @@ from smks_core.pymonk.maya.builders.rig_builders._eye_part_rig_builder import (
 
 class CorneaRigBuilder(CorneaMixin, _EyePartRigBuilder):
     def build(self):
-        """old deprecated _create_part_anim method"""
+        """
+        Cornea has nothing to build Rig wise.
+        Note: old deprecated _create_part_anim method
+        """
         pass

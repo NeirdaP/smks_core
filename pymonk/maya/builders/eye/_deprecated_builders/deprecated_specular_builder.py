@@ -1,8 +1,3 @@
-import pymel.core as pm
-
-from smks_core.maya.nodes.attributes.add import add_attr
-from smks_core.maya.nodes.attributes.enums import MayaAttributeType
-
 from smks_core.pymonk.maya.builders.eye._deprecated_builders.\
     _deprecated_eye_parts_builder import _DeprecatedEyePartsBuilder
 

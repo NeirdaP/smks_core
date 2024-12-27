@@ -84,8 +84,7 @@ class _DeprecatedEyePartsBuilder(DeprecatedCoreEyeBuilderDeprecated):
             raise RuntimeError('Unable to get destination meshes')
         return source_msh, dest_meshes
 
-    def _assign_ffd(self):
-        pm.lattice(self.ffd, e=True, g=self.msh)
+
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`

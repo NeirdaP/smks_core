@@ -1,4 +1,5 @@
 import pymel.core as pm
+from pymel.core import Attribute
 
 from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
@@ -8,11 +9,16 @@ from smks_core.pymonk.maya.builders.rig_builders._eye_part_rig_builder\
 
 
 class SpecularRigBuilder(SpecularMixin, _EyePartRigBuilder):
+
+    @property
+    def eye_radius_attr(self) -> Attribute:
+        return self.limb.eye_radius_attr
+
     def _connect_specular_offset_null(self):
         """
         Connect the PymelLimb's specular offset attributes into the anim_null's
-        translation to mimic the default placement of the actual specular on the
-        controller's default position.
+        translation to mimic the default placement of the actual specular on
+        the controller's default position.
         """
         model = self.limb.model
         anim_null = self.anim_null

@@ -65,3 +65,6 @@ class ActorizeModeError(PymonkException): pass
 
 
 class UndeclaredPipeControllerError(PymonkException): pass
+
+
+class MissingSystemMshError(PymonkException): pass
