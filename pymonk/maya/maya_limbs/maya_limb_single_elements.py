@@ -251,6 +251,10 @@ class MayaLimbSingleElements(MayaLimbBooleanStates):
         return self.get_single(LimbAttribute.LIMB_ANIM_SET)
 
     @property
+    def all_skin_set(self) -> ObjectSet:
+        return self.get_single(LimbAttribute.ALL_SKIN_SET)
+
+    @property
     def aim_anim(self) -> Transform:
         return self.elements.get_single(LimbAttribute.AIM_ANIM)
 

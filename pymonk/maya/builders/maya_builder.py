@@ -273,6 +273,14 @@ class MayaBuilder(Builder):
     def anim_offset_grp(self):
         return self.limb.anim_offset_grp
 
+    @property
+    def all_skin_set(self):
+        return self.limb.all_skin_set
+
+    @all_skin_set.setter
+    def all_skin_set(self, all_skin_set: ObjectSet):
+        self.connect_single(all_skin_set, LimbAttribute.ALL_SKIN_SET)
+
     def get_name(self, item_type: Union[MayaNodeType, str],
                  core_name: str=None, side: str=None,
                  extra_part: str=None) -> str:
@@ -922,7 +930,9 @@ class MayaBuilder(Builder):
             self._update_all_skin_set(geometries)
         except (MissingLimbModelAttributeError, NoAllSkinSetError) as e:
             LOGGER.debug(str(e))
-            all_skin_set_name = self.get_name(MayaNodeType.SET, 'all_skin')
+            all_skin_set_name = self.get_name(MayaNodeType.OBJECT_SET,
+                                              core_name='all_skin',
+                                              side=PymonkEnum.CENTER)
             self.all_skin_set = pm.sets(geometries, n=all_skin_set_name)
 
     def _matrix_constraint(self, *args, **kwargs):
@@ -1010,9 +1020,9 @@ class MayaBuilder(Builder):
             new node output attribute which value is equal to -1 * given
             attr_to_negate
         """
-        attr_name = attr_to_negate.attrName()
+        # attr_name = attr_to_negate.attrName()
         negate_mdl = self._create_node(MayaNodeType.MULT_DOUBLE_LINEAR,
-                                       extra_part=f'negated_{attr_name}')
+                                       extra_part=f'negated_{attr_to_negate}')
         negate_mdl.input1.set(-1)
         pm.connectAttr(attr_to_negate, negate_mdl.input2)
         return negate_mdl.output
