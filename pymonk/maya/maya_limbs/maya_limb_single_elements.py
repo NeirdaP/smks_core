@@ -8,8 +8,8 @@ from smks_core.maya.naming_conventions.naming_convention import (
     NamingConvention)
 from smks_core.maya.naming_conventions.tools import get_convention
 from smks_core.pymonk.exceptions.limbs.guides import BaseGuideError
-from smks_core.pymonk.exceptions.limb_models import \
-    MissingLimbModelAttributeError
+from smks_core.pymonk.exceptions.limb_models import (
+    MissingLimbModelAttributeError)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_model)
@@ -86,6 +86,10 @@ class MayaLimbSingleElements(MayaLimbBooleanStates):
     @property
     def system_grp(self) -> Transform:
         return self.get_single(LimbAttribute.SYSTEM_GRP)
+
+    @property
+    def system_msh_grp(self) -> Transform:
+        return self.get_single(LimbAttribute.SYSTEM_MSH_GRP)
 
     @property
     def system_msh(self) -> Transform:
@@ -245,3 +249,11 @@ class MayaLimbSingleElements(MayaLimbBooleanStates):
     @property
     def limb_anim_set(self) -> ObjectSet:
         return self.get_single(LimbAttribute.LIMB_ANIM_SET)
+
+    @property
+    def aim_anim(self) -> Transform:
+        return self.elements.get_single(LimbAttribute.AIM_ANIM)
+
+    @property
+    def anim_offset_grp(self) -> Transform:
+        return self.get_single(LimbAttribute.ANIM_OFFSET_GRP)

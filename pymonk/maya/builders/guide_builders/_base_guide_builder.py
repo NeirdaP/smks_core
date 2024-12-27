@@ -21,7 +21,7 @@ from smks_core.maya.nodes.xforms.pymel import (check_item_matrix,
                                                get_distance_between_items)
 
 from smks_core.pymonk.maya.builders.guide_builders._abstract_guide_builder\
-    import _AbstractGuideBuilder
+    import _GuideMayaBuilder
 from smks_core.pymonk.maya.constants import MIRROR_VECTOR
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.exceptions.limb_models import MirrorLimbModelError
@@ -35,7 +35,7 @@ from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 
 
-class _BaseGuideBuilder(_AbstractGuideBuilder):
+class _BaseGuideBuilder(_GuideMayaBuilder):
     @staticmethod
     def _get_guide_memory(guides_memory, i):
         try:

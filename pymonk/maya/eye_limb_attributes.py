@@ -138,3 +138,23 @@ class EyeLimbAttribute:
 
     # Abstract Nurbs Attributes
     EYEBALL_LOFT_BUILD_CRVS = MultiAttr('eyeball_loft_build_crvs')
+
+    EYE_SKIN = BoolAttr('eye_skin')
+
+
+    CARTOON_STYLE = BoolAttr('cartoon_style')
+    HERGE_STYLE = BoolAttr('herge_style')
+
+    REVOLVE_BUILD_CRV_GRP = BoolAttr('revolve_build_crv_grp')
+    REVOLVE_SURF_GRP = BoolAttr('revolved_surf_grp')
+    LOFT_BUILD_CRV_GRP = BoolAttr('loft_build_crv_grp')
+    BUILD_GRP = BoolAttr('build_grp')
+
+    BUILD_CRV_GRP = BoolAttr('build_crv_grp')
+    BUILD_SURF_GRP = BoolAttr('build_surf_grp')
+    LOFTED_SURF_GRP = BoolAttr('lofted_surf_grp')
+    UV_MSH_GRP = BoolAttr('uv_msh_grp')
+    FFD = BoolAttr('ffd')
+
+    # Additional settings only for limbs of type Eye
+    EYE_USER_SETTINGS = (CARTOON_STYLE, HERGE_STYLE)

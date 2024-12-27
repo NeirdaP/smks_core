@@ -20,6 +20,7 @@ from smks_core.maya.rigging.constants import DEFAULT_WORLD_UP_AXIS
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.maya.nodes.tools import add_model_attribute
+from smks_core.pymonk.maya.builders.rig_builders.rig_builder import RigBuilder
 from smks_core.pymonk.maya.limb_tools import get_switch_anim_recursive
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_limb_model)
@@ -36,14 +37,12 @@ from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 
 from smks_core.pymonk.exceptions.builders import (JointChainTooShortError,
                                                   MissingAnimError)
-from smks_core.pymonk.exceptions.limb_models import \
-    MissingLimbModelAttributeError
+from smks_core.pymonk.exceptions.limb_models import (
+    MissingLimbModelAttributeError)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.pymonk.maya.builders.rig_builders._base_rig_builder import (
-    _BaseRigBuilder)
 
 
-class IkRigBuilder(_BaseRigBuilder):
+class IkRigBuilder(RigBuilder):
     """
     Rig builder that creates ik rigging system with Ik-Fk switch.
     """
@@ -1030,7 +1029,6 @@ class IkRigBuilder(_BaseRigBuilder):
         """
         self._pre_build()
         self._init_attributes()
-        self._init_global_rig_groups()
         self._create_groups()
         self._create_tip_joint()
         for ik in (False, True):

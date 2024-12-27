@@ -1,4 +1,4 @@
-from smks_core.pymonk.maya.builders.abstract_builder import AbstractBuilder
+from smks_core.pymonk.maya.builders.maya_builder import MayaBuilder
 
 
-class ModBuilder(AbstractBuilder): pass
+class ModMayaBuilder(MayaBuilder): pass

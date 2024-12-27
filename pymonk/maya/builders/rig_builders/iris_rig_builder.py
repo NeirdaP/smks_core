@@ -2,11 +2,12 @@ import pymel.core as pm
 
 from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
-from smks_core.pymonk.maya.builders.rig_builders._base_eye_part_rig_builder\
-    import _BaseEyePartRigBuilder
+from smks_core.pymonk.maya.builders.eye.eye_part_mixin import IrisMixin
+from smks_core.pymonk.maya.builders.rig_builders._eye_part_rig_builder\
+    import _EyePartRigBuilder
 
 
-class EyeIrisRigBuilder(_BaseEyePartRigBuilder):
+class IrisRigBuilder(IrisMixin, _EyePartRigBuilder):
     def _create_part_anim(self):
         anim_offset_grp = self.limb.anim_offset_grp
         self.anim, self.anim_node = pm.circle(normal=self.aim_vector,

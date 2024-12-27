@@ -1,10 +1,9 @@
-from smks_core.pymonk.maya.builders.rig_builders._base_rig_builder import (
-    _BaseRigBuilder)
 from smks_core.pymonk.exceptions.builders import ExistingRigError
 from smks_core.pymonk.exceptions.limbs.guides import NoGuidesError
+from smks_core.pymonk.maya.builders.rig_builders.rig_builder import RigBuilder
 
 
-class PreRigBuilder(_BaseRigBuilder):
+class PreRigBuilder(RigBuilder):
     """
     RigBuilder that should be run prior to any other rig builder.
     """

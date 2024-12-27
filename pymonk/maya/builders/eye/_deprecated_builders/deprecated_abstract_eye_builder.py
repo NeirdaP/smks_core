@@ -1,10 +1,10 @@
-from smks_core.pymonk.maya.builders.abstract_builder import AbstractBuilder
+from smks_core.pymonk.maya.builders.maya_builder import MayaBuilder
 
 from smks_core.pymonk.limbs.settings.body_limbs import Eye
 from smks_core.pymonk.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
 
 
-class AbstractEyeBuilder(AbstractBuilder):
+class DeprecatedEyeMayaBuilder(MayaBuilder):
     def __init__(self, limb):
         super().__init__(limb)
         settings = self.limb.default_settings
@@ -38,9 +38,9 @@ class AbstractEyeBuilder(AbstractBuilder):
         # self.default_specular_hoffset = settings.default_specular_hoffset
 
         # Default Colors
-        self.cornea_transparency = settings.cornea_transparency
+        # self.cornea_transparency = settings.cornea_transparency
 
-        self.center_item = self.limb.model
+        # self.center_item = self.limb.model
 
     # system_grp = item_limb_property(LimbAttribute.SYSTEM_GRP, None)
     #

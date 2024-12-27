@@ -13,6 +13,10 @@ from smks_core.pymonk.maya.limb_hierarchy_tools import (get_children_limbs,
                                                         get_parent_limb)
 from smks_core.pymonk.maya.limb_tools import (get_limb_followers,
                                               get_limb_leader, get_mirror_limb)
+from smks_core.pymonk.maya.maya_limb_managers.maya_limb_naming_manager import \
+    MayaLimbNamingManager
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import \
+    MayaLimbModel
 
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.pymonk.maya.maya_limbs.maya_limb_hierarchy_tools import (
@@ -53,7 +57,7 @@ from smks_core.pymonk.exceptions.limb_models import (
 from smks_core.python.object_types import check_type
 
 
-class AbstractBuilder(Builder):
+class MayaBuilder(Builder):
     """
     Common maya items creation methods such as:
     - create_locator
@@ -62,6 +66,7 @@ class AbstractBuilder(Builder):
     related to a
     PymelLimb
     """
+
     @staticmethod
     def get_best_fk_anim_parent(limb) -> Transform:
         """
@@ -90,7 +95,6 @@ class AbstractBuilder(Builder):
                                       LimbAttribute.FOLLOWERS,
                                       LimbAttribute.SKIN_JOINTS,
                                       LimbAttribute.FK_ANIMS})
-
         self._parent = None
         self._root = None
 
@@ -118,13 +122,6 @@ class AbstractBuilder(Builder):
 
         self.base_position = pm.xform(self.limb.model, q=True, ws=True, t=True)
 
-        # self.aim_vector = self.aim_vector.get()
-        # self.up_vector = self.up_vector.get()
-
-        # self.direction = self.direction.get()
-        # self.up_direction = self.up_direction.get()
-        # self.length = self.length.get()
-
         # from settings
         limb_settings = limb.settings
         if hasattr(limb_settings, 'width'):
@@ -136,16 +133,51 @@ class AbstractBuilder(Builder):
         self.naming.side = self.side
 
     @property
-    def leader(self):
-        return get_limb_leader(self.limb)
+    def limb(self) -> MayaLimb:
+        return self._limb
 
     @property
-    def followers(self):
-        return get_limb_followers(self.limb)
+    def model(self) -> MayaLimbModel:
+        return self.limb.model
+
+    #       ___  __  ___  __   __   __
+    # \  / |__  /  `  |  /  \ |__) /__`
+    #  \/  |___ \__,  |  \__/ |  \ .__/
+    @property
+    def up_vector(self):
+        return self.limb.up_vector
 
     @property
-    def mirror_limb(self):
-        return get_mirror_limb(self.root, self.limb)
+    def up_vector_name(self):
+        return get_axis_from_vector(self.limb.up_vector)
+
+    @property
+    def abs_up_vector_name(self):
+        return get_axis_from_vector(self.limb.abs_up_vector)
+
+    @property
+    def aim_vector(self):
+        return self.limb.aim_vector
+
+    @property
+    def aim_vector_name(self):
+        return self.limb.aim_vector_name
+
+    @property
+    def abs_aim_vector_name(self):
+        return self.limb.abs_aim_vector_name
+
+    @property
+    def sections(self):
+        return self.limb.sections
+
+    @property
+    def unique_label(self):
+        return self.limb.unique_label
+
+    @property
+    def shape_direction(self):
+        return self.limb.aim_vector
 
     @property
     def rig_root_grp(self):
@@ -175,6 +207,9 @@ class AbstractBuilder(Builder):
     def limb_msh_grp(self):
         return self.limb.msh_grp
 
+    #         ___  __        __   __
+    # |__| | |__  |__)  /\  |__) /  ` |__| \ /
+    # |  | | |___ |  \ /~~\ |  \ \__, |  |  |
     @property
     def parent(self) -> MayaLimb:
         if self._parent is None:
@@ -189,14 +224,6 @@ class AbstractBuilder(Builder):
         return self._root
 
     @property
-    def up_vector_name(self):
-        return get_axis_from_vector(self.limb.up_vector)
-
-    @property
-    def abs_up_vector_name(self):
-        return get_axis_from_vector(self.limb.abs_up_vector)
-
-    @property
     def child(self):
         # children = self.limb.children
         children = get_children_limbs(self.limb)
@@ -204,17 +231,73 @@ class AbstractBuilder(Builder):
             return None
         if len(children) > 1:
             raise MultipleChildrenLimbsError(
-                f'{self} has more than one child.')
+                    f'{self} has more than one child.')
         return children[0]
 
     @property
-    def shape_direction(self):
-        return self.limb.aim_vector
+    def leader(self):
+        return get_limb_leader(self.limb)
+
+    @property
+    def followers(self):
+        return get_limb_followers(self.limb)
+
+    @property
+    def mirror_limb(self):
+        return get_mirror_limb(self.root, self.limb)
 
     @property
     def display_anim(self) -> Transform:
         """Return position_anim"""
         return self.root.fk_anims[0]
+
+    @property
+    def tip_guide(self):
+        return self.limb.tip_guide
+
+    @property
+    def radius(self):
+        return self.limb.radius
+
+    @property
+    def system_msh(self):
+        return self.limb.system_msh
+
+    @property
+    def naming(self) -> MayaLimbNamingManager:
+        if self._naming is None:
+            self._naming = MayaLimbNamingManager(self.limb)
+        return self._naming
+
+    def get_name(self, item_type: Union[MayaNodeType, str],
+                 core_name: str=None, side: str=None,
+                 extra_part: str=None) -> str:
+        """
+        Args:
+            core_name
+            item_type: item type that will define the name suffix
+            side
+            extra_part: optional extra string to add to the end of the name
+
+        Returns:
+            Name based on limb's naming_convention, side and item_type.
+        """
+        if core_name is None:
+            core_name = self.naming.core_name
+        LOGGER.info(f'core_name: {core_name}')
+
+        if side is None:
+            side = self.naming.side
+        LOGGER.info(f'side: {side}')
+
+        if extra_part is None:
+            extra_part = self.naming.extra_part
+        LOGGER.info(f'extra_part: {extra_part}')
+
+        name = self.convention.get_name(core_name, item_type, side=side,
+                                        extra_part=extra_part)
+        LOGGER.info(f'name: {name}')
+        return name
 
     def connect_multi(self, element, attribute_model, plug_name=None):
         check_type(attribute_model, CustomAttribute)
@@ -515,14 +598,14 @@ class AbstractBuilder(Builder):
 
     def _create_sys_controller(
             self, name: str,
-            shape_direction: Union[Tuple[int], List[int]]=None,
-            shape_preset: str=None,
-            scale: Tuple[float, float, float]=None,
-            line_width: float=None,
+            shape_direction: Union[Tuple[int], List[int]]=DEFAULT_AIM_AXIS,
+            shape_preset: str=DEFAULT_FK_CONTROLLER,
+            scale: Tuple[float, float, float]=DEFAULT_SCALE,
+            line_width: float=PymonkEnum.CONTROLLER_WIDTH,
             parent: Optional[Transform]=None,
-            matrix: Optional[List[float]]=None,
-            transform_type=None,
-            pymonk_type: CustomAttribute=None) -> Transform:
+            matrix: Optional[List[float]]=MAYA_IDENTITY,
+            transform_type=DEFAULT_TRANSFORM_TYPE,
+            pymonk_type: CustomAttribute=LimbAttribute.FK_ANIMS) -> Transform:
         """
         Create a locator named after label and side.
         Args:
@@ -539,27 +622,6 @@ class AbstractBuilder(Builder):
         Returns:
             transform node
         """
-        if shape_direction is None:
-            shape_direction = DEFAULT_AIM_AXIS
-
-        if shape_preset is None:
-            shape_preset = DEFAULT_FK_CONTROLLER
-
-        if scale is None:
-            scale = DEFAULT_SCALE
-
-        if line_width is None:
-            line_width = PymonkEnum.CONTROLLER_WIDTH
-
-        if matrix is None:
-            matrix = MAYA_IDENTITY
-
-        if transform_type is None:
-            transform_type = DEFAULT_TRANSFORM_TYPE
-
-        if pymonk_type is None:
-            pymonk_type = LimbAttribute.FK_ANIMS
-
         controller = create_sys_controller(extra_part=name,
                                            shape_direction=shape_direction,
                                            shape_preset=shape_preset,
@@ -589,6 +651,7 @@ class AbstractBuilder(Builder):
             self, name: str,
             shape_direction: Union[tuple, list]=DEFAULT_AIM_AXIS,
             shape_preset: ShapePreset=DEFAULT_FK_CONTROLLER,
+            scale=DEFAULT_SCALE,
             parent: Transform=None,
             matrix: List[float]=MAYA_IDENTITY,
             pymonk_type=LimbAttribute.SYSTEM_NODES) -> Transform:
@@ -608,6 +671,7 @@ class AbstractBuilder(Builder):
         preset_curve = create_preset_curve(extra_part=name,
                                            shape_direction=shape_direction,
                                            shape_preset=shape_preset,
+                                           scale=scale,
                                            parent=parent, matrix=matrix)
         self.connect_multi(preset_curve, pymonk_type)
         pm.select(clear=True)

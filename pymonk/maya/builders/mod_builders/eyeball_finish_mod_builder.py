@@ -6,12 +6,12 @@ from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER
 from smks_core.maya.plugins import load_plugin
-from smks_core.pymonk.maya.builders.mod_builders.eye_eyeball_mod_builder\
-    import EyeEyeballModBuilder
+from smks_core.pymonk.maya.builders.mod_builders.eyeball_mod_builder\
+    import EyeballModBuilder
 from smks_core.pymonk.maya.eye_limb_attributes import EyeLimbAttribute
 
 
-class EyeEyeballFinishModBuilder(EyeEyeballModBuilder):
+class EyeballFinishModBuilder(EyeballModBuilder):
     def __init__(self, limb):
         super().__init__(limb)
         self.allowed_elements.add(EyeLimbAttribute.EYEBALL_SYSTEM_MSH)

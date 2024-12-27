@@ -4,14 +4,15 @@ from smks_core.maya.constraints.tools.pymel import matrix_constraint
 
 from smks_core.logging import LOGGER, get_
 from smks_core.maya.nodes.enums import MayaNodeType
-from smks_core.pymonk.maya.builders.eye.abstract_eye_builder import (
-    AbstractEyeBuilder)
 
 from smks_core.pymonk.exceptions.builders import ExistingModError
+from smks_core.pymonk.maya.builders.mod_builders.mod_builder import ModMayaBuilder
+from smks_core.pymonk.maya.eye_limb_attributes import EyeLimbAttribute
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
+from smks_core.pymonk.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
 
 
-class EyeModBuilder(AbstractEyeBuilder):
+class EyeModBuilder(ModMayaBuilder):
 
     def __init__(self, limb):
         super().__init__(limb)
@@ -19,29 +20,33 @@ class EyeModBuilder(AbstractEyeBuilder):
             LimbAttribute.SYSTEM_NODES,
 
             LimbAttribute.SYSTEM_GRP,
-            LimbAttribute.BUILD_GRP,
-            LimbAttribute.BUILD_CRV_GRP,
-            LimbAttribute.BUILD_SURF_GRP,
-            LimbAttribute.REVOLVE_BUILD_CRV_GRP,
-            LimbAttribute.LOFT_BUILD_CRV_GRP,
-            LimbAttribute.REVOLVE_SURF_GRP,
-            LimbAttribute.LOFTED_SURF_GRP,
+            EyeLimbAttribute.BUILD_GRP,
+            EyeLimbAttribute.BUILD_CRV_GRP,
+            EyeLimbAttribute.BUILD_SURF_GRP,
+            EyeLimbAttribute.REVOLVE_BUILD_CRV_GRP,
+            EyeLimbAttribute.LOFT_BUILD_CRV_GRP,
+            EyeLimbAttribute.REVOLVE_SURF_GRP,
+            EyeLimbAttribute.LOFTED_SURF_GRP,
             LimbAttribute.SYSTEM_MSH_GRP,
             LimbAttribute.MSH_GRP,
             LimbAttribute.ANIM_OFFSET_GRP,
         }
 
     @property
+    def limb(self) -> MayaEyeLimb:
+        return self._limb
+
+    @property
     def build_grp(self):
-        return self.limb.get_single(LimbAttribute.BUILD_GRP)
+        return self.limb.get_single(EyeLimbAttribute.BUILD_GRP)
 
     @property
     def build_crv_grp(self):
-        return self.limb.get_single(LimbAttribute.BUILD_CRV_GRP)
+        return self.limb.get_single(EyeLimbAttribute.BUILD_CRV_GRP)
 
     @property
     def build_surf_grp(self):
-        return self.limb.get_single(LimbAttribute.BUILD_SURF_GRP)
+        return self.limb.get_single(EyeLimbAttribute.BUILD_SURF_GRP)
 
     def _connect_attributes(self):
         """
@@ -74,32 +79,33 @@ class EyeModBuilder(AbstractEyeBuilder):
         self._initialize_limb_system_grp()
 
         build_grp = self._create_group('build', parent=self.limb_system_grp)
-        self.connect_single(build_grp, LimbAttribute.BUILD_GRP)
+        self.connect_single(build_grp, EyeLimbAttribute.BUILD_GRP)
 
         build_crv_grp = self._create_group('build_crv', parent=self.build_grp)
-        self.connect_single(build_crv_grp, LimbAttribute.BUILD_CRV_GRP)
+        self.connect_single(build_crv_grp, EyeLimbAttribute.BUILD_CRV_GRP)
 
         build_surf_grp = self._create_group('build_surf',
                                             parent=self.build_grp)
-        self.connect_single(build_surf_grp, LimbAttribute.BUILD_SURF_GRP)
+        self.connect_single(build_surf_grp, EyeLimbAttribute.BUILD_SURF_GRP)
 
         revolve_build_crv_grp = self._create_group('revolve_build_crv',
                                                    parent=self.build_crv_grp)
         self.connect_single(revolve_build_crv_grp,
-                            LimbAttribute.REVOLVE_BUILD_CRV_GRP)
+                            EyeLimbAttribute.REVOLVE_BUILD_CRV_GRP)
 
         loft_build_crv_grp = self._create_group('loft_build_crv',
                                                      parent=self.build_crv_grp)
         self.connect_single(loft_build_crv_grp,
-                            LimbAttribute.LOFT_BUILD_CRV_GRP)
+                            EyeLimbAttribute.LOFT_BUILD_CRV_GRP)
 
         revolved_surf_grp = self._create_group('revolved_surf',
                                                     parent=self.build_surf_grp)
-        self.connect_single(revolved_surf_grp, LimbAttribute.REVOLVE_SURF_GRP)
+        self.connect_single(revolved_surf_grp,
+                            EyeLimbAttribute.REVOLVE_SURF_GRP)
 
         lofted_surf_grp = self._create_group('lofted_surf',
                                                   parent=self.build_surf_grp)
-        self.connect_single(lofted_surf_grp, LimbAttribute.LOFTED_SURF_GRP)
+        self.connect_single(lofted_surf_grp, EyeLimbAttribute.LOFTED_SURF_GRP)
 
         system_msh_grp = self._create_group('system_msh',
                                             parent=self.limb_system_grp)

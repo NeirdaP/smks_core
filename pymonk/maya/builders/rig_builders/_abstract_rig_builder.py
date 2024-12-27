@@ -7,7 +7,7 @@ from pymel.core.nodetypes import ObjectSet
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 
-from smks_core.pymonk.maya.builders.abstract_builder import AbstractBuilder
+from smks_core.pymonk.maya.builders.maya_builder import MayaBuilder
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.exceptions.builders import NoLimbAnimSetError
 from smks_core.pymonk.exceptions.limb_models import (
@@ -16,7 +16,7 @@ from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 
 
-class _AbstractRigBuilder(AbstractBuilder):
+class _RigMayaBuilder(MayaBuilder):
     def __init__(self, limb):
         super().__init__(limb)
         self.allowed_elements = {LimbAttribute.SKIN_JOINTS,

@@ -304,30 +304,11 @@ class LimbAttribute:
                                 min_value=-0.99,
                                 keyable=True)
 
-    # Eye Attributes
-
-    CARTOON_STYLE = BoolAttr('cartoon_style')
-    HERGE_STYLE = BoolAttr('herge_style')
-
-    REVOLVE_BUILD_CRV_GRP = BoolAttr('revolve_build_crv_grp')
-    REVOLVE_SURF_GRP = BoolAttr('revolved_surf_grp')
-    LOFT_BUILD_CRV_GRP = BoolAttr('loft_build_crv_grp')
-    BUILD_GRP = BoolAttr('build_grp')
-
-    BUILD_CRV_GRP = BoolAttr('build_crv_grp')
-    BUILD_SURF_GRP = BoolAttr('build_surf_grp')
-    LOFTED_SURF_GRP = BoolAttr('lofted_surf_grp')
-    UV_MSH_GRP = BoolAttr('uv_msh_grp')
-    EYE_SKIN = BoolAttr('eye_skin')
-    FFD = BoolAttr('ffd')
-
-    # Eye
+    # Eye used them first - let other limbs use them!
     SYSTEM_MSH_GRP = BoolAttr('system_msh_grp')
     SYSTEM_MSH = BoolAttr('system_msh')
     ANIM_OFFSET_GRP = BoolAttr('anim_offset_grp')
-    EYE_PLACEMENT_NULL = BoolAttr('eye_placement_null')
     AIM_ANIM = BoolAttr('aim_anim')
-
 
     LEADER_ANIM_NULLS = MultiAttr('leader_anim_nulls')  # deprecated
     LEADER_ANIMS = MultiAttr('leader_anims')  # deprecated
@@ -431,8 +412,7 @@ class LimbAttribute:
         FK_ORIENT_SWITCH, FK_PARENT_SWITCH, IK_PARENT_SWITCH, ADD_RIBBON,
         SECTIONS, ADD_MID_ANIMS, AIM_VECTOR, UP_VECTOR, GRAPH_DIRECTION,
         SECONDARY_GRAPH_DIRECTION, GEOMETRIES_VISIBILITY_SWITCH, RIG_MODE)
-    # Additional settings only for limbs of type Eye
-    EYE_USER_SETTINGS = (CARTOON_STYLE, HERGE_STYLE)
+
 
     # List of all attributes that are connected to any type of
     # animation controller.

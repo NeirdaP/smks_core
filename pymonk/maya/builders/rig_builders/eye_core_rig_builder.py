@@ -9,16 +9,17 @@ from smks_core.maya.nodes.create.elements import RigElement
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.maya.nodes.xforms.api import get_lines_intersection_point
 
-from smks_core.pymonk.maya.builders.rig_builders._base_eye_part_rig_builder import (
-    _BaseEyePartRigBuilder)
+from smks_core.pymonk.maya.builders.rig_builders._eye_part_rig_builder\
+    import _EyePartRigBuilder
+from smks_core.pymonk.maya.eye_limb_attributes import EyeLimbAttribute
 
 from smks_core.python.math_tools import get_distance_between_positions
 
 
-class EyeCoreRigBuilder(_BaseEyePartRigBuilder):
+class EyeCoreRigBuilder(_EyePartRigBuilder):
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, limb):
+        super().__init__(limb)
         self._eye_ray_length = None
 
     @property
@@ -44,11 +45,12 @@ class EyeCoreRigBuilder(_BaseEyePartRigBuilder):
         pm.parent(self.skin_system_grp, self.root_system_grp)
 
     def _create_skin_jnt(self):
-        self.eye_skin = self._create_node(RigElement.SKIN_JOINT, 'eye')
+        eye_skin = self._create_node(RigElement.SKIN_JOINT, 'eye')
+        self.connect_single(eye_skin, EyeLimbAttribute.EYE_SKIN)
         pm.parent(self.eye_skin, self.skin_system_grp)
 
     def _create_aim_anim(self):
-        shape_scale = [self.limb.radius, ] * 3
+        shape_scale = (self.radius, ) * 3
         self.aim_anim = self._create_anim('aim',
                                           shape_preset=ShapePreset.SQUARE,
                                           scale=shape_scale,
@@ -149,8 +151,6 @@ class EyeCoreRigBuilder(_BaseEyePartRigBuilder):
                          upVector=self.up_vector,
                          worldUpType='object',
                          worldUpObject=self.up_loc)
-
-
 
     def _add_skin_system(self):
         self._create_skin_system_grp()

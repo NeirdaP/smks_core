@@ -1,4 +1,4 @@
-from smks_core.pymonk.maya.limb_attributes import LimbAttribute
+from smks_core.pymonk.maya.eye_limb_attributes import EyeLimbAttribute
 from smks_core.pymonk.limbs.settings.side_limb_settings import SideLimbSettings
 
 
@@ -55,28 +55,28 @@ class Eye(SideLimbSettings):
 
         self._conditional_guide_builders = [(True, 'EyeGuideBuilder'), ]
         self._conditional_mod_builders = [
-            (LimbAttribute.CARTOON_STYLE, 'EyeModBuilder'),
-            (LimbAttribute.CARTOON_STYLE, 'EyeCorneaModBuilder'),
-            (LimbAttribute.CARTOON_STYLE, 'EyeEyeballModBuilder'),
-            (LimbAttribute.CARTOON_STYLE, 'EyeIrisModBuilder'),
-            (LimbAttribute.CARTOON_STYLE, 'EyePupilModBuilder'),
-            (LimbAttribute.CARTOON_STYLE, 'EyeIrisFinishModBuilder'),
-            (LimbAttribute.CARTOON_STYLE, 'EyeEyeballFinishModBuilder'),
-            (LimbAttribute.CARTOON_STYLE, 'EyeSpecularModBuilder'),
+            (EyeLimbAttribute.CARTOON_STYLE, 'EyeModBuilder'),
+            (EyeLimbAttribute.CARTOON_STYLE, 'CorneaModBuilder'),
+            (EyeLimbAttribute.CARTOON_STYLE, 'EyeballModBuilder'),
+            (EyeLimbAttribute.CARTOON_STYLE, 'IrisModBuilder'),
+            (EyeLimbAttribute.CARTOON_STYLE, 'PupilModBuilder'),
+            (EyeLimbAttribute.CARTOON_STYLE, 'IrisFinishModBuilder'),
+            (EyeLimbAttribute.CARTOON_STYLE, 'EyeballFinishModBuilder'),
+            (EyeLimbAttribute.CARTOON_STYLE, 'SpecularModBuilder'),
         ]
 
         self._conditional_rig_builders = [
             (True, 'PreRigBuilder'),
-            (LimbAttribute.CARTOON_STYLE, 'EyeRigBuilder'),
-            (LimbAttribute.CARTOON_STYLE, 'EyeCoreRigBuilder'),
-            (LimbAttribute.CARTOON_STYLE, 'EyeCorneaRigBuilder'),
-            (LimbAttribute.CARTOON_STYLE, 'EyeEyeballRigBuilder'),
-            (LimbAttribute.CARTOON_STYLE, 'EyeIrisRigBuilder'),
-            (LimbAttribute.CARTOON_STYLE, 'EyePupilRigBuilder'),
-            (LimbAttribute.CARTOON_STYLE, 'EyeSpecularRigBuilder'),
+            (EyeLimbAttribute.CARTOON_STYLE, 'EyeRigBuilder'),
+            (EyeLimbAttribute.CARTOON_STYLE, 'EyeCoreRigBuilder'),
+            (EyeLimbAttribute.CARTOON_STYLE, 'CorneaRigBuilder'),
+            (EyeLimbAttribute.CARTOON_STYLE, 'EyeballRigBuilder'),
+            (EyeLimbAttribute.CARTOON_STYLE, 'IrisRigBuilder'),
+            (EyeLimbAttribute.CARTOON_STYLE, 'PupilRigBuilder'),
+            (EyeLimbAttribute.CARTOON_STYLE, 'SpecularRigBuilder'),
 
-            (LimbAttribute.HERGE_STYLE, 'HergeEyeRigBuilder'),
-            (LimbAttribute.HERGE_STYLE, 'SkinRigBuilder'),
+            (EyeLimbAttribute.HERGE_STYLE, 'HergeEyeRigBuilder'),
+            (EyeLimbAttribute.HERGE_STYLE, 'SkinRigBuilder'),
             (True, 'PostRigBuilder')]
 
         self._conditional_post_rig_builders = []

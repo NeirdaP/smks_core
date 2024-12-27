@@ -5,38 +5,23 @@ from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.shapes.enums import MayaShape
-from smks_core.pymonk.maya.builders.mod_builders._base_eye_mod_builder\
-    import _BaseEyeModBuilder
+from smks_core.pymonk.maya.builders.eye.eye_part_mixin import IrisMixin
+from smks_core.pymonk.maya.builders.mod_builders._eye_part_mod_builder\
+    import _EyePartModBuilder
 from smks_core.pymonk.maya.eye_limb_attributes import EyeLimbAttribute
 
 
-class EyeIrisModBuilder(_BaseEyeModBuilder):
+class IrisModBuilder(IrisMixin, _EyePartModBuilder):
     @property
-    def eye_part(self):
-        return 'iris'
-
-    @property
-    def msh(self):
-        return self.limb.get_single(EyeLimbAttribute.IRIS_MSH)
-
-    @msh.setter
-    def msh(self, msh: Transform):
-        self.connect_single(msh, EyeLimbAttribute.IRIS_MSH)
+    def surf(self):
+        return self.lofted_surf
 
     @property
     def iris_radius_pymel_limb_attr(self):
         return self.limb.model.iris_radius
 
-    @property
-    def system_msh_attr_name(self):
-        return EyeLimbAttribute.IRIS_SYSTEM_MSH
-
     # eyeball_revolve_surf = item_limb_property(
     #         LimbAttribute.EYEBALL_REVOLVE_SURF, None)
-
-    @property
-    def surf(self):
-        return self.lofted_surf
 
     def _connect_control_attributes(self):
         system_iris_radius_attr = self._add_clone_attrs(
@@ -66,8 +51,8 @@ class EyeIrisModBuilder(_BaseEyeModBuilder):
         # Min
         iris_depth_min_add = self._create_node(MayaNodeType.ADD_DOUBLE_LINEAR,
                                                'iris_depth_min')
-        iris_depth_min_mult = self._create_node(MayaNodeType.MULT_DOUBLE_LINEAR,
-                                                'iris_depth_min')
+        iris_depth_min_mult = self._create_node(
+                MayaNodeType.MULT_DOUBLE_LINEAR,'iris_depth_min')
 
         pm.connectAttr(self.limb_system_grp.eyeball_tip,
                        iris_depth_min_add.input1)
@@ -81,8 +66,8 @@ class EyeIrisModBuilder(_BaseEyeModBuilder):
         # Max
         iris_depth_max_add = self._create_node(MayaNodeType.ADD_DOUBLE_LINEAR,
                                                'iris_depth_max')
-        iris_depth_max_mult = self._create_node(MayaNodeType.MULT_DOUBLE_LINEAR,
-                                                'iris_depth_max')
+        iris_depth_max_mult = self._create_node(
+                MayaNodeType.MULT_DOUBLE_LINEAR,'iris_depth_max')
         self.limb_system_grp.eyeball_tip.connect(iris_depth_max_add.input1)
 
         iris_depth_max_mult.input1.set(.5)

@@ -22,7 +22,7 @@ from smks_core.maya.nodes.xforms.pymel import (get_distance_between_items,
 
 from smks_core.maya.rigging.script_curve import get_curve_dict_from_transforms
 
-from smks_core.pymonk.maya.builders.abstract_builder import AbstractBuilder
+from smks_core.pymonk.maya.builders.maya_builder import MayaBuilder
 from smks_core.pymonk.enums.guides_enum import GuideTypes
 from smks_core.pymonk.exceptions.builders import SegmentsError
 from smks_core.pymonk.exceptions.limbs.guides import (ExistingGuidesError,
@@ -43,7 +43,7 @@ from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 from smks_core.python.math_tools import is_close, get_end_position
 
 
-class _AbstractGuideBuilder(AbstractBuilder):
+class _GuideMayaBuilder(MayaBuilder):
 
     def __init__(self, limb):
         super().__init__(limb)

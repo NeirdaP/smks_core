@@ -8,7 +8,7 @@ from smks_core.pymonk.maya.builders.builders_registry import BuildersRegistry
 from smks_core.pymonk.maya.builders.enums import Category
 from smks_core.pymonk.maya.builders.guide_builders.guide_builder import (
     GuideBuilder)
-from smks_core.pymonk.maya.builders.mod_builders.mod_builder import ModBuilder
+from smks_core.pymonk.maya.builders.mod_builders.mod_builder import ModMayaBuilder
 from smks_core.pymonk.maya.builders.rig_builders.rig_builder import RigBuilder
 
 
@@ -62,7 +62,7 @@ def get_rig_builders(builder_names: List[str]) -> List[Type[RigBuilder]]:
     return BUILDERS_REGISTRY.get_category_builders(Category.RIG, builder_names)
 
 
-def get_mod_builders(builder_names: List[str]) -> List[Type[ModBuilder]]:
+def get_mod_builders(builder_names: List[str]) -> List[Type[ModMayaBuilder]]:
     return BUILDERS_REGISTRY.get_category_builders(Category.MOD, builder_names)
 
 

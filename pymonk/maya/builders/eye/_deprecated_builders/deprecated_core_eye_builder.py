@@ -9,8 +9,8 @@ from smks_core.maya.nodes.shapes.enums import MayaShape
 
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
-from smks_core.pymonk.maya.builders.eye.abstract_eye_builder import (
-    AbstractEyeBuilder)
+from smks_core.pymonk.maya.builders.eye._deprecated_builders.deprecated_abstract_eye_builder import (
+    DeprecatedEyeMayaBuilder)
 
 from smks_core.pymonk.exceptions.builders import EditUvAlreadyActiveError
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
@@ -18,7 +18,7 @@ from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
 from smks_core.pymonk.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
 
 
-class DeprecatedCoreEyeBuilder(AbstractEyeBuilder):
+class DeprecatedCoreEyeBuilderDeprecated(DeprecatedEyeMayaBuilder):
 
     #  __   __        __  ___  __        __  ___  __   __
     # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)

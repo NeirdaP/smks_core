@@ -4,31 +4,29 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.pymonk.maya.builders.eye.eye_part_mixin import EyePartMixin
+from smks_core.pymonk.maya.builders.rig_builders.eye_rig_builder import (
+    EyeRigBuilder)
 
-from smks_core.pymonk.maya.builders.rig_builders._base_rig_builder import (
-    _BaseRigBuilder)
 from smks_core.pymonk.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
 
 
-class _BaseEyePartRigBuilder(_BaseRigBuilder):
-    def __init__(self, limb: MayaEyeLimb):
-        super().__init__(limb)
-
-    # eye_skin = item_limb_property(LimbAttribute.EYE_SKIN, None)
-    # aim_anim = item_limb_property(LimbAttribute.AIM_ANIM, None)
-    #
-    # anim_offset_grp = item_limb_property(LimbAttribute.ANIM_OFFSET_GRP, None)
+class _EyePartRigBuilder(EyeRigBuilder):
 
     @property
     def name(self):
         return self.__class__.__name__.lower()
 
     @property
+    def eye_skin(self):
+        return self.limb.eye_skin
+
+    @property
     def limb(self) -> MayaEyeLimb:
         return self._limb
 
     def _bind_skin(self):
-        pm.skinCluster(self.limb.eye_skin, self.system_msh,
+        pm.skinCluster(self.eye_skin, self.system_msh,
                        maximumInfluences=1, obeyMaxInfluences=True)
 
     @property

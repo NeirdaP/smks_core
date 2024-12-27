@@ -1,6 +1,5 @@
 import pymel.core as pm
 from pymel.core import Attribute
-from pymel.core.nodetypes import Transform
 
 from smks_core.exceptions import AttributeNameError
 from smks_core.logging import LOGGER
@@ -8,33 +7,18 @@ from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.shapes.enums import MayaShape
+from smks_core.pymonk.maya.builders.eye.eye_part_mixin import SpecularMixin
 
-from smks_core.pymonk.maya.builders.mod_builders._base_eye_mod_builder\
-    import _BaseEyeModBuilder
+from smks_core.pymonk.maya.builders.mod_builders._eye_part_mod_builder\
+    import _EyePartModBuilder
 from smks_core.pymonk.maya.eye_limb_attributes import EyeLimbAttribute
 
 
-class EyeSpecularModBuilder(_BaseEyeModBuilder):
+class SpecularModBuilder(SpecularMixin, _EyePartModBuilder):
     def __init__(self, limb):
         super().__init__(limb)
         self.allowed_elements.update({EyeLimbAttribute.SPECULAR_SYSTEM_MSH,
                                       EyeLimbAttribute.SPECULAR_MSH})
-
-    @property
-    def eye_part(self):
-        return 'specular'
-
-    @property
-    def msh(self):
-        return self.limb.get_single(EyeLimbAttribute.SPECULAR_MSH)
-
-    @msh.setter
-    def msh(self, msh: Transform):
-        self.connect_single(msh, EyeLimbAttribute.SPECULAR_MSH)
-
-    @property
-    def system_msh_attr_name(self):
-        return EyeLimbAttribute.SPECULAR_SYSTEM_MSH
 
     def _create_build_curves(self):
         normal = [-1 * _ for _ in self.up_vector]

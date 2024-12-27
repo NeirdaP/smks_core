@@ -1,9 +1,11 @@
 from smks_core.logging import LOGGER, Indent
-from smks_core.pymonk.maya.builders.eye.abstract_eye_builder import (
-    AbstractEyeBuilder)
+from smks_core.pymonk.maya.builders.rig_builders.rig_builder import RigBuilder
+from smks_core.pymonk.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
 
 
-class EyeRigBuilder(AbstractEyeBuilder):
+class EyeRigBuilder(RigBuilder):
+    def __init__(self, limb: MayaEyeLimb):
+        super().__init__(limb)
 
     def build(self):
         ind = Indent(0)

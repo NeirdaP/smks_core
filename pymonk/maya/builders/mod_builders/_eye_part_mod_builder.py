@@ -1,4 +1,3 @@
-from abc import abstractmethod
 from typing import List
 
 import pymel.core as pm
@@ -6,94 +5,38 @@ from pymel.core import Attribute
 from pymel.core.nodetypes import Transform
 
 from smks_core.logging import get_, LOGGER
-from smks_core.maya.convert_geometries import convert_nurbs_to_poly
 from smks_core.maya.nodes.attributes.attribute_types import BoolAttr
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.duplicate import duplicate_attribute
 from smks_core.pymonk.exceptions import PymonkException
+from smks_core.pymonk.maya.builders.mod_builders.eye_mod_builder import (
+    EyeModBuilder)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.pymonk.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
 from smks_core.python.math_enums import Operation
 from smks_core.python.math_tools import get_dv, get_has_min_value
 from smks_core.python.maths_constants import AXES
 from smks_core.maya.rigging.blendshape_tools import add_output_blendshape
-from smks_core.maya.shaders import assign_lambert
 from smks_core.maya.nodes.shapes.enums import MayaShape
-from smks_core.pymonk.maya.builders.abstract_builder import AbstractBuilder
 
 
-class _BaseEyeModBuilder(AbstractBuilder):
+class _EyePartModBuilder(EyeModBuilder):
 
     def __init__(self, limb):
         super().__init__(limb)
-
-        # if model:
-        #     limb_settings = self.limb_settings
-        # check_type(limb_settings, LimbSettings, 'limb_settings')
-
-        self._global_builder = None
-
         self.width_axis_name = [axis for axis in AXES if axis not in (
             self.aim_vector_name, self.up_vector_name)][0]
 
-        limb_settings = self.limb.default_settings
-
-        self.default_eyeball_sections = limb_settings.default_eyeball_sections
-        # Shader Colors
-        self.colors = limb_settings.colors
-
     @property
-    def limb(self) -> MayaEyeLimb:
-        return self._limb
-
-    @property
-    def build_type(self):
-        return self.limb.build_type
-
-    @property
-    def increment(self):
-        return self.limb.increment
-
-    @property
-    @abstractmethod
-    def eye_part(self):
-        ...
-
-    @property
-    def unique_label(self) -> str:
-        """
-        Returns: <core_name><increment><eye_part>
-        """
-        core_name = self.build_type
-        increment = self.increment
-        increment = str(increment) if increment else ''
-        return f'{core_name}{increment}_{self.eye_part}'
+    def default_eyeball_sections(self):
+        return self.limb.default_settings.default_eyeball_sections
 
     @property
     def name(self) -> str:
         return self.unique_label
 
     @property
-    def system_msh(self):
-        return self.limb.get_single(self.system_msh_attr_name)
-
-    @property
-    @abstractmethod
-    def msh(self):
-        ...
-
-    @msh.setter
-    @abstractmethod
-    def msh(self, msh: Transform):
-        ...
-
-    @property
     def lofted_surf_grp(self) -> Transform:
         return self.limb.lofted_surf_grp
-
-    @property
-    def system_msh_grp(self):
-        return self.limb.system_msh_grp
 
     @property
     def revolved_surf_grp(self):
@@ -151,21 +94,7 @@ class _BaseEyeModBuilder(AbstractBuilder):
     def loft_build_crvs(self, element):
         self.limb.connect_single(element, self.loft_build_crvs_attr_name)
 
-    @property
-    @abstractmethod
-    def system_msh_attr_name(self) -> CustomAttribute:
-        raise NotImplementedError('Please implement first.')
 
-    @property
-    @abstractmethod
-    def surf(self):
-        raise NotImplementedError('Please implement first')
-
-    def _create_system_msh(self):
-        name = self.get_name(MayaShape.MESH, extra_part='system')
-        system_msh = convert_nurbs_to_poly(self.surf, name=name)
-        self.connect_single(system_msh, self.system_msh_attr_name)
-        pm.parent(system_msh, self.system_msh_grp, r=True)
 
     def _add_clone_attrs(self, limb_attribute: LimbAttribute,
                          operation: Operation=Operation.ADD,
@@ -229,27 +158,6 @@ class _BaseEyeModBuilder(AbstractBuilder):
             raise PymonkException(f'lofted_surf_grp {lofted_surf_grp} not '
                                   f'found.')
         pm.parent(self.lofted_surf, lofted_surf_grp)
-
-    def _get_shader_name(self, per_eye=False) -> str:
-        if per_eye:
-            # use complete label including side, eye and eye_part
-            return f'{self.unique_label}_lambert'
-        else:
-            # use only eye_part
-            return f'{self.eye_part}_lambert'
-
-    def _assign_shader(self):
-        shader_name = self._get_shader_name()
-        if not pm.objExists(shader_name):
-            shader_color = self.colors.get(self.eye_part)
-            self.shader = assign_lambert(self.msh, shader_name,
-                                         use_existing=True)
-            self.shader.color.set(shader_color)
-            return True
-        else:
-            self.shader = assign_lambert(self.msh, shader_name,
-                                         use_existing=True)
-        return False
 
     def delete_mod(self):
         pm.delete(self.msh)

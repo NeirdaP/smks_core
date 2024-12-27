@@ -9,13 +9,13 @@ from smks_core.maya.nodes.attributes.get.pymel import (
     get_pymel_attribute_instance)
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.shapes.enums import MayaShape
-from smks_core.pymonk.maya.builders.mod_builders.eye_iris_mod_builder import (
-    EyeIrisModBuilder)
+from smks_core.pymonk.maya.builders.mod_builders.iris_mod_builder import (
+    IrisModBuilder)
 from smks_core.pymonk.maya.eye_limb_attributes import EyeLimbAttribute
 from smks_core.python.math_enums import Operation
 
 
-class EyeIrisFinishModBuilder(EyeIrisModBuilder):
+class IrisFinishModBuilder(IrisModBuilder):
     def __init__(self, limb):
         super().__init__(limb)
         self.allowed_elements.update({
@@ -49,10 +49,6 @@ class EyeIrisFinishModBuilder(EyeIrisModBuilder):
     @property
     def iris_fade_attr(self) -> Attribute:
         return self.limb.iris_fade_attr
-
-    @property
-    def system_msh_attr_name(self) -> CustomAttribute:
-        return EyeLimbAttribute.IRIS_SYSTEM_MSH
 
     @property
     def loft_build_crvs(self) -> List[Transform]:

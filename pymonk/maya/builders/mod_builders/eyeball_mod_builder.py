@@ -1,5 +1,4 @@
 import pymel.core as pm
-from pymel.core.nodetypes import Transform
 
 from smks_core.exceptions import AttributeNameError
 from smks_core.logging import LOGGER
@@ -7,35 +6,21 @@ from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.shapes.enums import MayaShape
-from smks_core.pymonk.maya.builders.mod_builders._base_eye_mod_builder\
-    import _BaseEyeModBuilder
+from smks_core.pymonk.maya.builders.eye.eye_part_mixin import EyeballMixin
+from smks_core.pymonk.maya.builders.mod_builders._eye_part_mod_builder\
+    import _EyePartModBuilder
 from smks_core.pymonk.maya.eye_limb_attributes import EyeLimbAttribute
-from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
 
 
-class EyeEyeballModBuilder(_BaseEyeModBuilder):
+class EyeballModBuilder(EyeballMixin, _EyePartModBuilder):
     def __init__(self, limb: MayaEyeLimb):
         super().__init__(limb)
-        self.allowed_elements.update({EyeLimbAttribute.EYEBALL_REVOLVE_CRV,
-                                      EyeLimbAttribute.EYEBALL_REVOLVE_CRV_NODE,
-                                      EyeLimbAttribute.EYEBALL_LOFT_BUILD_CRVS})
-
-    @property
-    def eye_part(self):
-        return 'eyeball'
-
-    @property
-    def msh(self):
-        return self.limb.get_single(EyeLimbAttribute.EYEBALL_MSH)
-
-    @msh.setter
-    def msh(self, msh: Transform):
-        self.connect_single(msh, EyeLimbAttribute.EYEBALL_MSH)
-
-    @property
-    def system_msh_attr_name(self):
-        return EyeLimbAttribute.EYEBALL_SYSTEM_MSH
+        self.allowed_elements.update({
+            EyeLimbAttribute.EYEBALL_REVOLVE_CRV,
+            EyeLimbAttribute.EYEBALL_REVOLVE_CRV_NODE,
+            EyeLimbAttribute.EYEBALL_LOFT_BUILD_CRVS,
+        })
 
     @property
     def surf(self):
@@ -116,7 +101,8 @@ class EyeEyeballModBuilder(_BaseEyeModBuilder):
 
         # Eyeball Radius Attribute
         real_eyeball_radius_mdl = self._create_node(
-                MayaNodeType.MULT_DOUBLE_LINEAR, extra_part='real_eyeball_radius')
+                MayaNodeType.MULT_DOUBLE_LINEAR,
+                extra_part='real_eyeball_radius')
 
         self.limb_system_grp.eye_radius.connect(real_eyeball_radius_mdl.input1)
         self.limb_system_grp.eyeball_ratio.connect(
