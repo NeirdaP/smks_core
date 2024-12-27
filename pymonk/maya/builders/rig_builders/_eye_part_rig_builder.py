@@ -1,6 +1,5 @@
 import pymel.core as pm
 
-from smks_core.logging import LOGGER
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.pymonk.exceptions.builders import MissingSystemMshError
 from smks_core.pymonk.maya.builders.rig_builders.eye_rig_builder import (
@@ -24,8 +23,6 @@ class _EyePartRigBuilder(EyeRigBuilder):
         return self._limb
 
     def _bind_skin(self):
-        LOGGER.info(f'self.eye_skin: {self.eye_skin}')
-        LOGGER.info(f'self.system_msh: {self.system_msh}')
         pm.skinCluster(self.eye_skin, self.system_msh,
                        maximumInfluences=1, obeyMaxInfluences=True)
 

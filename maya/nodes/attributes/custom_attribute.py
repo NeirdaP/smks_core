@@ -1,3 +1,5 @@
+from typing import Any
+
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.enums import ExtendedAttributeType
 
@@ -10,12 +12,6 @@ class CustomAttribute(str):
     This class extends the functionality of the built-in str class
     and adds extra properties such as tooltip, attribute_type,
     min_value, and max_value.
-
-    Attributes:
-        tooltip (str): Tooltip text associated with the string.
-        attribute_type (str): Type of the attribute.
-        min_value (int or float): Minimum allowed value.
-        max_value (int or float): Maximum allowed value.
 
     Methods:
         - get_args: provides necessary arguments tu use with add_attr function.
@@ -44,19 +40,30 @@ class CustomAttribute(str):
 
     def __new__(cls,
                 attribute_type: ExtendedAttributeType,
-                value,
-                min_value=None,
-                max_value=None,
-                keyable=False,
-                dv=None,
+                value: Any,
+                min_value: float=None,
+                max_value: float=None,
+                keyable: bool=False,
+                dv: Any=None,
                 tooltip: str=None,
                 lock: bool=False):
+        """
+
+        Args:
+            attribute_type:
+            value:
+            min_value:
+            max_value:
+            keyable:
+            dv:
+            tooltip:
+            lock:
+        """
         instance = super().__new__(cls, value)
         instance._tooltip = tooltip
         instance._attribute_type = attribute_type
         instance._min_value = min_value
         instance._max_value = max_value
-        LOGGER.info(f'setting keyable to {keyable} for value: {value}...')
         instance._keyable = keyable
         instance.dv = dv
         instance.lock = lock
@@ -82,19 +89,10 @@ class CustomAttribute(str):
     def keyable(self):
         return self._keyable
 
-    # @property
-    # def dv(self):
-    #     return self._dv
-    #
-    # @dv.setter
-    # def dv(self, new_dv):
-    #     self._dv = new_dv
-
     def get_args(self):
         return (self.attribute_type, )
 
     def get_kwargs(self):
-        LOGGER.info(f'keyable: {self.keyable} for {self}')
         settings = (('min_value', self.min_value),
                     ('max_value', self.max_value),
                     ('dv', self.dv),

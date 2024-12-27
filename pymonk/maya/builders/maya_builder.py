@@ -288,19 +288,15 @@ class MayaBuilder(Builder):
         """
         if core_name is None:
             core_name = self.naming.core_name
-        LOGGER.info(f'core_name: {core_name}')
 
         if side is None:
             side = self.naming.side
-        LOGGER.info(f'side: {side}')
 
         if extra_part is None:
             extra_part = self.naming.extra_part
-        LOGGER.info(f'extra_part: {extra_part}')
 
         name = self.convention.get_name(core_name, item_type, side=side,
                                         extra_part=extra_part)
-        LOGGER.info(f'name: {name}')
         return name
 
     def connect_multi(self, element, attribute_model, plug_name=None):
@@ -343,8 +339,6 @@ class MayaBuilder(Builder):
             node_name = name_override
         else:
             node_name = self.get_name(item_type, extra_part=extra_part)
-
-        LOGGER.info(f'node_name: {node_name}')
 
         if item_type in MayaShape.get_all_types() and not node_name.endswith(
                 'Shape'):
@@ -888,7 +882,6 @@ class MayaBuilder(Builder):
           and a new system group is created without specifying a parent.
         """
         # limb_system_grp_name = f'{self.unique_label}_system'
-        LOGGER.info(f'self.limb_system_grp: {self.limb_system_grp}')
         if not self.limb_system_grp:
             system_grp = self._create_group('system',
                                             parent=self.root_system_grp,
@@ -1019,9 +1012,9 @@ class MayaBuilder(Builder):
         """
         attr_name = attr_to_negate.attrName()
         negate_mdl = self._create_node(MayaNodeType.MULT_DOUBLE_LINEAR,
-                                       extra_part=f'{attr_name}_negate')
-        pm.connectAttr(attr_to_negate, negate_mdl.input1)
-        negate_mdl.input2.set(-1)
+                                       extra_part=f'negated_{attr_name}')
+        negate_mdl.input1.set(-1)
+        pm.connectAttr(attr_to_negate, negate_mdl.input2)
         return negate_mdl.output
 
     def delete(self):

@@ -91,8 +91,6 @@ class  MayaLimbConnectionManager(BaseLimbExtension):
         node_lock_states = ensure_nodes_are_unlocked(node_names)
         attr_lock_states = ensure_attrs_are_unlocked(attr_names)
 
-        LOGGER.info(f'Connecting {source_attr} -> {destination_attr}, '
-                    f'lock=False, force={force}')
         cmds.connectAttr(f'{source_attr}', f'{destination_attr}', lock=False,
                          force=force)
 
@@ -183,10 +181,6 @@ class  MayaLimbConnectionManager(BaseLimbExtension):
 
     def multi(self, element: PyNode, attribute_model: CustomAttribute,
               plug_name: CustomAttribute=LimbAttribute.LIMB_PART_TYPE):
-        LOGGER.info(f'Connecting element: {element} to self.limb:'
-                    f' {self.limb}...')
-        LOGGER.info(f'attribute_model: {attribute_model}...')
-        LOGGER.info(f'plug_name: {plug_name}...')
         self._connect_element(element, attribute_model, plug_name, multi=True)
 
     @unlock_limb_model

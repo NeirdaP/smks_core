@@ -277,16 +277,12 @@ def store_reset_data(item: str, data: dict,
         if (user_defined_attributes
                 and attribute_name in user_defined_attributes):
             full_attr = f'{item}.{attribute_name}'
-            print(f'Storing value {value} directly into user defined '
-                  f'attribute {full_attr}\'s dv.')
             cmds.addAttr(full_attr, e=True, dv=value)
         else:
             attr_short_name = cmds.attributeQuery(attribute_name, node=item,
                                                   shortName=True)
-            print(f'Adding {attr_short_name}: {value} to the filtered_data.')
             filtered_data[attr_short_name] = value  # store only short name
 
-    print_dict(filtered_data, 'filtered_data')
 
     if filtered_data:
         # get data attr as a Pymel Attribute

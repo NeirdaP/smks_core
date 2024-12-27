@@ -754,7 +754,6 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         Create follower skin joints along an ik spline and then leader
         skin joints.
         """
-        LOGGER.info('Building segment_bend_system...')
         self._create_bend_system_grp()
 
         start_joint, start_blend_joint = start_couple
@@ -777,7 +776,6 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         ik_spline_joints = self._create_ik_spline_joints(micro_matrices,
                                                          micro_radius,
                                                          parent=start_joint)
-
         # bend
         leader_matrices = self._get_cv_matrices_from_curve_cvs(
             leader_curve, ref_joint=start_joint)
@@ -942,7 +940,6 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                 try:
                     blend_joint = blend_skin_joints[i]
                     mid_blend_joint = blend_joint
-                    LOGGER.info(f'mid_blend_joint: {mid_blend_joint}')
                 except IndexError as e:
                     LOGGER.warning('Unable to find any blend_skin_joint from '
                                    f'index: {i}.')
@@ -981,9 +978,6 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         blend_skin_joints = self.limb.blend_skin_joints
         settings, mid_blend_joint = self._get_settings_from_joints(
             extended_skin_joints, blend_skin_joints)
-        LOGGER.info(f'mid_blend_joint: {mid_blend_joint}')
-
-        LOGGER.info(f'len(settings): {len(settings)}')
 
         if len(settings) > 1:
             # tension attr
@@ -995,7 +989,6 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             pm.connectAttr(reversed_tension_attr, self.reversed_tension_attr)
 
             self.blend_anim = self._create_blend_anim(mid_blend_joint)
-            LOGGER.info(f'self.blend_anim: {self.blend_anim}')
             self.blend_skin = self._create_blend_skin(mid_blend_joint)
             self._add_roundness_attr(self.blend_anim)
 

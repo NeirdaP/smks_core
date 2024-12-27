@@ -139,7 +139,7 @@ class _RigMayaBuilder(MayaBuilder):
             if not isinstance(anim_type_set, pm.nt.ObjectSet):
                 raise TypeError(f'Expected an ObjectSet, got: '
                                 f'{type(anim_type_set)}')
-        name = self.get_name(MayaNodeType.SET, 'anim')
+        name = self.get_name(MayaNodeType.SET, extra_part='anim')
         anim_set = pm.sets(anim_type_sets, n=name)
         self.connect_single(anim_set, LimbAttribute.LIMB_ANIM_SET)
         return anim_set
@@ -167,7 +167,6 @@ class _RigMayaBuilder(MayaBuilder):
         limb animation set.
         """
         limb_anim_set = self.limb_anim_set
-        LOGGER.info(f'limb_anim_set: {limb_anim_set}')
         if limb_anim_set is None:
             raise NoLimbAnimSetError(f'Expected a limb_anim_set, got: '
                                      f'{limb_anim_set}')
@@ -190,7 +189,6 @@ class _RigMayaBuilder(MayaBuilder):
             LOGGER.info(str(e))
             self._create_limb_anim_set(anim_type_sets)
         finally:
-            LOGGER.info(f'self.root.all_anim_set: {self.root.all_anim_set}')
             pm.sets(self.root.all_anim_set, addElement=self.limb_anim_set)
 
     def _get_reversed_attr(self, attr_to_reverse: Attribute) -> Attribute:

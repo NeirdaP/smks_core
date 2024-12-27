@@ -178,12 +178,8 @@ def create_plane_from_items_bounding_box(transforms: list,
 
     """
     bbox = get_items_bounding_box(transforms, include_shapes=False)
-    LOGGER.info(f'bbox: {bbox}')
     dimensions = get_dimensions_from_b_box(bbox)
-    LOGGER.info(f'dimensions: {dimensions}')
-
     center = get_bounding_box_center(bbox)
-    LOGGER.info(f'center: {center}')
     transform, poly_plane_node = pm.polyPlane(width=dimensions[0],
                                               height=dimensions[2])
     pm.xform(transform, ws=True, t=center)

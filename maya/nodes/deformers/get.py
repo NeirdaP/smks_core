@@ -1,5 +1,9 @@
+from typing import List, Tuple
+
 from maya import cmds as mc
 from pymel import core as pm
+from pymel.core import PyNode
+from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.deformers.skin_clusters.get.api import (
@@ -64,7 +68,7 @@ def check_skinnable_geometries(transforms):
 
 
 @measure_elapsed_time
-def get_history_deformers(item) -> list:
+def get_history_deformers(item: Transform) -> list:
     """
     Use the listHistory command to find all the deformers affecting given
     geometry.
@@ -74,18 +78,15 @@ def get_history_deformers(item) -> list:
     Returns:
 
     """
-    LOGGER.info(f'item: {item}')
     shapes = item.getShapes()
-    LOGGER.info(f'shapes: {shapes}')
     history = pm.listHistory(item)
     deformers = []
     for connection in history:
-        LOGGER.info(f'connection: {connection}')
         connection_type = connection.type()
         if connection_type in ('skinCluster', ):
             deformers.append(connection)
         else:
-            LOGGER.info(f'{connection} ({connection_type}) is not a valid '
+            LOGGER.warning(f'{connection} ({connection_type}) is not a valid '
                         f'deformer.')
     return deformers
 
@@ -133,12 +134,15 @@ def get_deformers_weights(item):
     return deformers_weights
 
 
-def get_single_influenced_items(items):
+def get_single_influenced_items(
+        items: List[PyNode]) -> List[Tuple[PyNode, List[Joint]]]:
     """
-    :param items: List of maya items
-    :return: items that have only one active influence Useful to switch for a
-    constraint to reduce evaluation time.
-    :rtype: list
+    Args:
+        items: List of maya items
+
+    Returns:
+        items that have only one active influence Useful to switch for a
+        constraint to reduce evaluation time.
     """
     if not items:
         raise RuntimeError('No items given.')

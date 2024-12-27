@@ -73,13 +73,9 @@ class IkRigBuilder(RigBuilder):
         if not foot_ik_anim:
             raise MissingAnimError(f'Expected a foot_ik_anim, got: '
                                    f'{foot_ik_anim}')
-        LOGGER.info(f'foot_ik_anim: {foot_ik_anim}')
         guide_transforms.append(foot_ik_anim)
         bbox = [-1, -1, -1, 1, 1, 1]
-        LOGGER.debug(f'bbox: {bbox} (before)')
-        LOGGER.info(f'guide_transforms: {guide_transforms}')
         bbox = get_items_bounding_box(guide_transforms, include_shapes=False)
-        LOGGER.debug(f'bbox: {bbox} (after)')
         minx, miny, minz, maxx, maxy, maxz = bbox
         coordinates = (((5, 9), (minx, miny, maxz)),
                        ((6, 14), (minx, miny, minz)),
@@ -138,7 +134,6 @@ class IkRigBuilder(RigBuilder):
         except RuntimeError as e:
             LOGGER.warning(f'{str(e)}. Setting the switch_anim instead.')
             switch_anim = self.switch_anim
-            LOGGER.info(f'switch_anim: {switch_anim}')
             switch_anim.ik.set(value)
             cmds.addAttr(switch_anim.ik.name(), e=True, dv=value)
 
@@ -334,7 +329,6 @@ class IkRigBuilder(RigBuilder):
             'switch', shape_preset=ShapePreset.KINEMATICS,
             shape_direction=DEFAULT_WORLD_UP_AXIS,
             parent=switch_anim_null, matrix=matrix, scale=scale)
-        LOGGER.info(f'switch_anim: {switch_anim}')
         set_anim_color(switch_anim, self.limb.switch_color)
         self.connect_single(switch_anim, LimbAttribute.SWITCH_ANIM,
                             plug_name=LimbAttribute.LIMB_PART_LABEL)

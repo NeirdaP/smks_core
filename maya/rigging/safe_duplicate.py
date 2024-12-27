@@ -26,14 +26,10 @@ def safe_duplicate(item, suffix='safe_duplicate', disable_deformers=True,
 
     # Get item node name to avoid weird names including parents on duplicate
     duplicate_name = f'{item.nodeName(stripNamespace=True)}_{suffix}'
-    LOGGER.debug(f'duplicate_name: {duplicate_name}')
 
     duplicate_item = pm.duplicate(item, rr=True, n=duplicate_name)[0]
-    ghost_shapes = get_ghost_shapes(duplicate_item)
+    ghost_shapes = get_ghost_shapes(f'{duplicate_item}')
     if ghost_shapes:
-        LOGGER.debug(f'deleting {len(ghost_shapes)} ghost_shapes:')
-        for ghost_shape in ghost_shapes:
-            LOGGER.debug(f'{SPACE}- {ghost_shape}')
         pm.delete(ghost_shapes)
 
     for envelope in disabled_envelopes:

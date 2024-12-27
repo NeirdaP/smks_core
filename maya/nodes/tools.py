@@ -25,7 +25,6 @@ def ensure_node_is_unlocked(node: str) -> bool:
     Returns:
         Initial lock state
     """
-    LOGGER.info(f'node: {node} ({type(node)})')
     lock_state = cmds.lockNode(node, query=True, lock=True)[0]
     if lock_state:
         cmds.lockNode(node, lock=False)
@@ -107,18 +106,14 @@ def add_model_attribute(item_name: str,
     """
     validate_model_attribute(attribute)
     lock_state = ensure_node_is_unlocked(item_name)
-    LOGGER.info(f'item_name: {item_name}')
-    LOGGER.info(f'attribute: {attribute}')
     attr_type = attribute.attribute_type
     assert attr_type, f'Expected an attr_type, got: {attr_type}.'
     attr_name = str(attribute)
     kwargs = attribute.get_kwargs()
     keyable = kwargs.get('keyable')
-    LOGGER.info(f'keyable: {keyable}')
     pymel_item = PyNode(item_name)
     new_attr = add_attr(pymel_item, attr_type, attr_name, **kwargs)
     keyable_post = pm.addAttr(new_attr, q=True, keyable=True)
-    LOGGER.info(f'keyable_post: {keyable_post}')
 
     if keyable and keyable_post != keyable:
         raise ValueError(f'Expected keyable: {keyable}, got: {keyable_post}.')

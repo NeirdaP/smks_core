@@ -1,11 +1,15 @@
 import pprint
+from typing import List
 
 import pymel.core as pm
 from maya import cmds as mc
+from pymel.core import Attribute
+from pymel.core.nodetypes import Transform
 
-from smks_core.logging import LOGGER, Indent
+from smks_core.logging import LOGGER, Indent, get_
 from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.decorators import undoable
+from smks_core.maya.nodes.attributes.enums import ExtendedAttributeType
 from smks_core.maya.nodes.attributes.report import report_attributes
 from smks_core.maya.nodes.deformers.get import get_history_deformers
 from smks_core.maya.nodes.deformers.non_linears.get import (
@@ -124,13 +128,19 @@ class MirrorFfd(object):
             mc.undoInfo(closeChunk=True)
 
 
-def disable_deformers(item, exclude_types=[]):
+def disable_deformers(item: Transform,
+                      exclude_types: list=None) -> List[Attribute]:
     """Disable Deformers."""
+    if exclude_types is None:
+        exclude_types = []
+
     disabled_envelopes = []
     deformers = get_history_deformers(item)
     envelope_attrs = [deformer.envelope for deformer in deformers]
-    if envelope_attrs:
-        LOGGER.info(f'Found {len(envelope_attrs)} envelope_attrs: {envelope_attrs}')
+    if not envelope_attrs:
+        LOGGER.warning(f'Found {len(envelope_attrs)} envelope_attrs: '
+                       f'{envelope_attrs}')
+        return []
     for envelope_attr in envelope_attrs:
         if pm.getAttr(envelope_attr):
             pm.setAttr(envelope_attr, 0)
@@ -139,41 +149,31 @@ def disable_deformers(item, exclude_types=[]):
 
 
 @undoable
-def report_deformer_attributes(deformer, leader_transform, custom_name='', indent=0):
+def report_deformer_attributes(deformer, leader_transform: Transform,
+                               custom_name: str=None) -> List[Attribute]:
     """
     Report Deformer Attributes onto dest item.
-    :param deformer:
-    :type deformer: deformerHandleShape
-    :param leader_transform: transform node that will hold the new leader
-    attributes
-    :type leader_transform: transform
-    :param custom_name:
-    :type custom_name: str, unicode
-    :param indent: logger indent value
-    :type indent: int
-    :return: True if success
-    :rtype: list
+    Args:
+        deformer: deformerHandleShape
+        leader_transform: transform node that will hold the new leader
+        custom_name:
+
+    Returns:
+        True if sucess.
     """
+    if custom_name is None:
+        custom_name = ''
 
-    ind = Indent(indent)
-
-    LOGGER.info(f'deformer: {deformer}')
-
-    LOGGER.info(f'dest_transform: {leader_transform}')
     if not pm.objExists(leader_transform):
-        raise RuntimeError(f'Given dest_transform {leader_transform} does not exist.')
+        raise RuntimeError(f'Given dest_transform {leader_transform} does not '
+                           f'exist.')
 
     # get attr list
     deformer_attributes = get_non_linear_deformer_attributes(deformer)
 
-    # Reporting Deformer Attributes
-    LOGGER.info(f'Reporting {len(deformer_attributes)} deformer attributes:')
-
     # Adding Separator attribute
-    add_attr(leader_transform, 'separator', deformer.upper())
-
-    for deformer_attribute in deformer_attributes:
-        LOGGER.info(f'{ind.nt(1)}- {deformer_attribute}')
+    add_attr(leader_transform, ExtendedAttributeType.SEPARATOR,
+             deformer.upper())
 
     reported_attributes = report_attributes(source_item=leader_transform,
                                             destination_item=deformer,

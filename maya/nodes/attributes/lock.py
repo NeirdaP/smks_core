@@ -21,7 +21,6 @@ def ensure_attribute_is_unlocked(attr: str) -> bool:
     lock_state = cmds.getAttr(attr, lock=True)
     if lock_state:
         cmds.setAttr(attr, lock=False)
-    LOGGER.info(f'attr: {attr} (lock: {cmds.getAttr(attr, lock=True)})')
     return lock_state
 
 

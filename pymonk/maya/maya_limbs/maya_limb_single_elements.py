@@ -257,3 +257,7 @@ class MayaLimbSingleElements(MayaLimbBooleanStates):
     @property
     def anim_offset_grp(self) -> Transform:
         return self.get_single(LimbAttribute.ANIM_OFFSET_GRP)
+
+    @property
+    def anim_null(self) -> Transform:
+        return self.get_single(LimbAttribute.ANIM_NULL)

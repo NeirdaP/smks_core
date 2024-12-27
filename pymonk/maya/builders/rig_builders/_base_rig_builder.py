@@ -787,17 +787,12 @@ class _BaseRigBuilder(_RigMayaBuilder):
         settings = []
         abs_aim_vector = self.limb.abs_aim_vector
         for axis in AXES_VEC:
-            LOGGER.info(f'abs_aim_vector: {abs_aim_vector}')
-            LOGGER.info(f'axis: {axis}')
-            LOGGER.info(f'self.abs_aim_vector == axis: '
-                        f'{abs_aim_vector == axis}')
             if tuple(abs_aim_vector) == tuple(axis):
                 # do not limit the aim_axis rotation to allow twist
                 value = ()
             else:
                 value = (0, 0)
             settings.append(value)
-        LOGGER.info(f'twist limit settings: {settings}')
 
         set_limits(self.parent.bend_extreme_anim_nulls[-1], 'r', settings)
 

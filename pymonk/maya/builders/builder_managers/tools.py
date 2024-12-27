@@ -19,7 +19,6 @@ from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 
 
 def get_builder_manager(category: Category) -> Type[LimbBuilderManager]:
-    LOGGER.info(f'Getting builder manager for category: {category}')
     if category is Category.GUIDE:
         return MayaLimbGuideBuilderManager
     elif category is Category.MOD:

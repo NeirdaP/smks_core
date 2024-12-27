@@ -76,7 +76,6 @@ class RootRigBuilder(RigBuilder):
     def _create_or_update_limb_anim_set(
             self, anim_type_attributes=(LimbAttribute.FK_ANIMS,)):
         ind = Indent(0)
-        LOGGER.debug(f'{ind.nt()}Creating root controllers selection set...')
         controller_sets = []
         for attr_name in anim_type_attributes:
             LOGGER.debug(f'{ind.nt(1)}- {attr_name}')

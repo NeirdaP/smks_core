@@ -103,8 +103,6 @@ class BuildersRegistry(object):
         Raises:
             LookupError: If the builder is not found.
         """
-        LOGGER.info(f'category: {category}')
-        LOGGER.info(f'builder_name: {builder_name}')
         self.check_builder_name(builder_name)
         try:
             builder_type = self.category_builders[category][builder_name]
@@ -112,7 +110,6 @@ class BuildersRegistry(object):
             raise UnregisteredBuilderError(f'Unable to find a '
                                            f'{category.value} builder named: '
                                            f'{builder_name}.')
-        LOGGER.info(f'builder_type: {builder_type}')
         return builder_type
 
     def get_category_builders(

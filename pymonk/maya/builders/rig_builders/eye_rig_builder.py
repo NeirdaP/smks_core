@@ -8,6 +8,7 @@ from smks_core.maya.nodes.xforms.api import get_lines_intersection_point
 from smks_core.maya.rigging.axes import get_closest_axis
 from smks_core.pymonk.maya.builders.rig_builders.rig_builder import RigBuilder
 from smks_core.pymonk.maya.eye_limb_attributes import EyeLimbAttribute
+from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
 from smks_core.python.math_tools import get_distance_between_positions
 
@@ -32,6 +33,14 @@ class EyeRigBuilder(RigBuilder):
     @eye_skin.setter
     def eye_skin(self, eye_skin: Joint):
         self.limb.connect_single(eye_skin, EyeLimbAttribute.EYE_SKIN)
+
+    @property
+    def anim_null(self):
+        return self.limb.anim_null
+
+    @anim_null.setter
+    def anim_null(self, anim_null):
+        self.limb.connect_single(anim_null, LimbAttribute.ANIM_NULL)
 
     def _calculate_eye_ray_length(self):
         eyes_anim = self._get_first_anim_parent()
@@ -80,7 +89,7 @@ class EyeRigBuilder(RigBuilder):
         Create an aim_anim_loc system to track inherited transformations from
         the eyes_anim controller added to the aim_anim_loc
         """
-        eyes_anim = self._get_first_anim_parent()
+        eyes_anim = self._get_first_anim_parent()  # TODO - improve filter
         eyes_anim_null = eyes_anim.getParent()
         self.aim_anim_loc_null = self._create_null('aim_anim_loc',
                                                    parent=eyes_anim_null)
@@ -101,7 +110,6 @@ class EyeRigBuilder(RigBuilder):
 
     def _create_aim_loc(self):
         self.aim_loc = self._create_locator('eye_aim')
-        LOGGER.debug(f'self.aim_loc: {self.aim_loc}')
 
         offset = (0, ) * 3
 
@@ -112,14 +120,8 @@ class EyeRigBuilder(RigBuilder):
 
         old_offset = [a + b * self.limb.radius
                       for a, b in zip(offset, self.aim_vector)]
-        LOGGER.info(f'Comparing old offset: {old_offset}')
 
-        LOGGER.info(f'Multiplying self.eye_ray_length with self.aim_vector '
-                    f'components...')
-        LOGGER.info(f'self.eye_ray_length: {self.eye_ray_length}')
-        LOGGER.info(f'self.aim_vector: {self.aim_vector}')
         offset = [_ * self.eye_ray_length for _ in self.aim_vector]
-        LOGGER.info(f'Comparing new offset: {offset}')
 
         pm.move(*offset, self.aim_loc_null, objectSpace=True, relative=True)
         pm.connectAttr(self.aim_anim_loc.t, self.aim_loc.t)

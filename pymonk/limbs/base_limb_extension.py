@@ -6,7 +6,7 @@ class  BaseLimbExtension(object):
         self._limb = limb
 
     def __repr__(self):
-        return f'{self.__class__.__name__}({self.limb.sided_unique_label})'
+        return f'{self.__class__.__name__}({self.limb.model})'
 
     @property
     def limb(self):

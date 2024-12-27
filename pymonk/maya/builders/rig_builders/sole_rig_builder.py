@@ -487,21 +487,6 @@ class SoleRigBuilder(IkRigBuilder):
         pm.connectAttr(self.roll_break_angle_attr, mdl.input2)
         return mdl.output
 
-    def _get_negated_attr(self, input_attr) -> Attribute:
-        """
-        Args:
-            input_attr:
-
-        Returns:
-            -1 * roll
-        """
-        attr_name = input_attr.attrName()
-        mdl = self._create_node(MayaNodeType.MULT_DOUBLE_LINEAR,
-                                extra_part=f'negated_{attr_name}')
-        mdl.input1.set(-1)
-        pm.connectAttr(input_attr, mdl.input2)
-        return mdl.output
-
     def _get_roll_compute_attr(self, flex_compute_attr) -> Attribute:
         """Function that connects flex_compute_attr and
         self.roll_offset_attr to an addDoubleLinear node to get the sum of

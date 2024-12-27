@@ -218,6 +218,8 @@ class LimbAttribute:
     FK_JOINTS = MultiAttr('fk_joints')
     FK_ANIMS = MultiAttr('fk_anims')
 
+    ANIM_NULL = BoolAttr('anim_null')
+
     FK_ANIM_NULLS = MultiAttr('fk_anim_nulls')
     # FK_MIRROR = ModelAttribute('fk_mirror')  # check if still needed
     FK_ANIM_GRP = BoolAttr('fk_anim_grp')

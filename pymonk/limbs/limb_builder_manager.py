@@ -56,8 +56,6 @@ class LimbBuilderManager(object):
 
     @classmethod
     def get_builders(cls, limb) -> List[Builder]:
-        LOGGER.info(f'Getting builders for limb: {limb}...')
-        LOGGER.info(f'cls.function: {cls.function}')
         builder_names = cls.get_builder_names(limb)
         builder_types = cls.function(builder_names)
         return [builder(limb) for builder in builder_types]

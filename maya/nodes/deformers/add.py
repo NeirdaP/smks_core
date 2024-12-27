@@ -62,24 +62,17 @@ def add_non_linear(geometries, deformer_type, name=None, controller=None,
             LOGGER.info(f'Renaming {deformer_set} into {new_name}')
             pm.rename(deformer_set, new_name)
 
-    LOGGER.info(f'Created deformer: {deformer}, handle: {handle} and '
-                f'deformer_set: {deformer_set}.')
-
     if controller:
         # Report Attributes on Controller
         # maya.mel.eval('amSrc(amPath()+"librairies/amAttr_lib.mel");')
         remove_cmd = '{'
         if remove_list:
             for idx, item in enumerate(remove_list):
-                LOGGER.info(f'idx: {idx}, item: {item}')
                 if idx > 0:
                     remove_cmd += ', '
-                    LOGGER.info(f'remove_cmd: {remove_cmd}')
                 remove_cmd += f'"{item}"'
-                LOGGER.info(f'remove_cmd: {remove_cmd}')
 
         remove_cmd += '}'
-        LOGGER.debug(f'remove_cmd: {remove_cmd}')
         # mel_command = (
         #     'amReportDeformerAttrs("%s", "%s", %s);'
         #     % (deformer, controller, remove_cmd))
