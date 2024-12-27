@@ -1,14 +1,11 @@
 import pymel.core as pm
 
-from smks_core.maya.nodes.attributes.add import add_attr
-from smks_core.maya.nodes.attributes.enums import MayaAttributeType
-
 from smks_core.pymonk.maya.builders.eye._deprecated_builders._deprecated_eye_parts_builder import _DeprecatedEyePartsBuilder
 from smks_core.pymonk.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
 
 
 class DeprecatedPupilBuilderDeprecated(_DeprecatedEyePartsBuilder):
-    _name = 'pupil'
+    # _name = 'pupil'
 
     #  __   __   __   __   ___  __  ___    ___  __
     # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
@@ -18,13 +15,6 @@ class DeprecatedPupilBuilderDeprecated(_DeprecatedEyePartsBuilder):
     # system_msh = item_limb_property(BoolAttr(f'{_name}_system_msh'), None)
     # uv_msh = item_limb_property(BoolAttr(f'{_name}_uv_msh'), None)
 
-    @property
-    def limb(self) -> MayaEyeLimb:
-        return self._limb
-
-    @property
-    def anim_offset_grp(self):
-        return self.limb.anim_offset_grp
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -53,36 +43,8 @@ class DeprecatedPupilBuilderDeprecated(_DeprecatedEyePartsBuilder):
 
 
     def _create_part_anim(self):
-        name = self.get_name('controller', self.name)
-        self.anim, self.anim_node = pm.circle(normal=self.aim_vector, n=name)
-        pm.parent(self.anim, self.limb.aim_anim, relative=True)
-        pm.connectAttr(self.limb_system_grp.real_pupil_radius,
-                       self.anim_node.radius)
-        self.anim.t.set(lock=True)
-        self.anim.r.set(lock=True)
-        self.anim.sy.set(lock=True)
-
-        settings = (('width', self.anim.scaleX,
-                     self.anim_offset_grp.pupil_width),
-                    ('height', self.anim.scaleZ,
-                     self.anim_offset_grp.pupil_height))
-        for label, anim_attr, offset_grp_attr in settings:
-            # ratio_mdl = self._create_node('multDoubleLinear',
-            #                               f'pupil_{label}_ratio')
-            # pm.connectAttr(anim_attr, ratio_mdl.input1)
-            # ratio_mdl.input2.set(10)
-            # pm.connectAttr(ratio_mdl.output, offset_grp_attr)
-            pm.connectAttr(anim_attr, offset_grp_attr)
-
-        pm.transformLimits(self.anim, enableScaleX=(True, True), sx=(0, 1),
-                           enableScaleZ=(True, True), sz=(0, 1))
-
-        pupil_radius_attr = add_attr(self.anim, MayaAttributeType.DOUBLE,
-                                     'radius')
-        pupil_depth_attr = add_attr(self.anim, MayaAttributeType.DOUBLE,
-                                    'depth')
-        pm.connectAttr(pupil_radius_attr, self.anim_offset_grp.pupil_radius)
-        pm.connectAttr(pupil_depth_attr, self.anim_offset_grp.pupil_depth)
+        raise DeprecationWarning('Moved to '
+                                 'PupilRigBuilder._create_part_anim().')
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`

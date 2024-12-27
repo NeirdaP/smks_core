@@ -1,11 +1,11 @@
 import pymel.core as pm
+from pymel.core.nodetypes import Joint
 
 from smks_core.logging import LOGGER
 
 from smks_core.maya.display import set_color
 
 from smks_core.maya.rigging.axes import get_closest_axis
-from smks_core.maya.nodes.create.elements import RigElement
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.maya.nodes.xforms.api import get_lines_intersection_point
 
@@ -26,6 +26,14 @@ class EyeCoreRigBuilder(_EyePartRigBuilder):
     def eye_ray_length(self):
         return self._eye_ray_length
 
+    @property
+    def eye_skin(self) -> Joint:
+        return self.limb.eye_skin
+
+    @eye_skin.setter
+    def eye_skin(self, eye_skin: Joint):
+        self.limb.connect_single(eye_skin, EyeLimbAttribute.EYE_SKIN)
+
     def calculate_eye_ray_length(self):
         eyes_anim = self._get_first_anim_parent()
 
@@ -43,11 +51,6 @@ class EyeCoreRigBuilder(_EyePartRigBuilder):
     def _create_skin_system_grp(self):
         self.skin_system_grp = self._create_group('skin_system')
         pm.parent(self.skin_system_grp, self.root_system_grp)
-
-    def _create_skin_jnt(self):
-        eye_skin = self._create_node(RigElement.SKIN_JOINT, 'eye')
-        self.connect_single(eye_skin, EyeLimbAttribute.EYE_SKIN)
-        pm.parent(self.eye_skin, self.skin_system_grp)
 
     def _create_aim_anim(self):
         shape_scale = (self.radius, ) * 3
@@ -154,7 +157,8 @@ class EyeCoreRigBuilder(_EyePartRigBuilder):
 
     def _add_skin_system(self):
         self._create_skin_system_grp()
-        self._create_skin_jnt()
+        self.eye_skin = self._create_skin_joint('', radius=self.radius,
+                                                parent=self.skin_system_grp)
 
     def _add_aim_system(self):
         self._create_aim_anim()

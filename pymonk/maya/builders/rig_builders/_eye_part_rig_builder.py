@@ -4,7 +4,6 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.enums import MayaNodeType
-from smks_core.pymonk.maya.builders.eye.eye_part_mixin import EyePartMixin
 from smks_core.pymonk.maya.builders.rig_builders.eye_rig_builder import (
     EyeRigBuilder)
 
@@ -33,7 +32,6 @@ class _EyePartRigBuilder(EyeRigBuilder):
     def eyeball_aperture_system_grp_attr(self):
         return self.limb_system_grp.eyeball_aperture
 
-    @abstractmethod
     def _create_part_anim(self):
         self.anim, self.anim_node = pm.circle(
             normal=self.limb.aim_vector,

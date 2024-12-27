@@ -269,6 +269,10 @@ class MayaBuilder(Builder):
             self._naming = MayaLimbNamingManager(self.limb)
         return self._naming
 
+    @property
+    def anim_offset_grp(self):
+        return self.limb.anim_offset_grp
+
     def get_name(self, item_type: Union[MayaNodeType, str],
                  core_name: str=None, side: str=None,
                  extra_part: str=None) -> str:

@@ -6,7 +6,7 @@ from smks_core.pymonk.maya.builders.eye._deprecated_builders.\
 
 
 class DeprecatedIrisBuilderDeprecated(_DeprecatedEyePartsBuilder):
-    _name = 'iris'
+    # _name = 'iris'
 
 
     #  __   __              ___  ___           ___ ___       __   __   __
@@ -61,4 +61,5 @@ class DeprecatedIrisBuilderDeprecated(_DeprecatedEyePartsBuilder):
         self._assign_shader()
 
     def delete_mod(self):
-        pm.delete(self.msh)
+        raise DeprecationWarning('Moved to EyePartMixin.delete() method.')
+        # pm.delete(self.msh)

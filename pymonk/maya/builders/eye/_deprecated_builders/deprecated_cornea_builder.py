@@ -3,7 +3,7 @@ from smks_core.pymonk.maya.builders.eye._deprecated_builders._deprecated_eye_par
 
 
 class DeprecatedCorneaBuilderDeprecated(_DeprecatedEyePartsBuilder):
-    _name = 'cornea'
+    # _name = 'cornea'
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`

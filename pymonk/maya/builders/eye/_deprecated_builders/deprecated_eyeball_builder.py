@@ -14,17 +14,11 @@ from smks_core.maya.nodes.shapes.enums import MayaShape
 
 
 class DeprecatedEyeballBuilderDeprecated(_DeprecatedEyePartsBuilder):
-    _name = 'eyeball'
+    # _name = 'eyeball'
 
     # msh = item_limb_property(BoolAttr(f'{_name}_msh'), None)
     # system_msh = item_limb_property(BoolAttr(f'{_name}_system_msh'), None)
     # uv_msh = item_limb_property(BoolAttr(f'{_name}_uv_msh'), None)
-
-    #  __   __        __  ___  __        __  ___  __   __
-    # /  ` /  \ |\ | /__`  |  |__) |  | /  `  |  /  \ |__)
-    # \__, \__/ | \| .__/  |  |  \ \__/ \__,  |  \__/ |  \
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
 
     #  __   __              ___  ___           ___ ___       __   __   __
     # |__) |__) | \  /  /\   |  |__      |\/| |__   |  |__| /  \ |  \ /__`
@@ -43,23 +37,15 @@ class DeprecatedEyeballBuilderDeprecated(_DeprecatedEyePartsBuilder):
         # self.add_attribute(default_eyeball_ratio_model_attr)
 
     def _create_part_anim(self):
-        name = self.get_name(MayaNodeType.CONTROLLER, self.name)
-        self.anim, self.anim_node = pm.circle(normal=self.aim_vector, n=name)
-        pm.parent(self.anim, self.limb.aim_anim, relative=True)
-        pm.connectAttr(self.limb_system_grp.real_eyeball_radius,
-                       self.anim_node.radius)
-        self.anim.t.set(lock=True)
-        self.anim.r.set(lock=True)
-
-        eyeball_ratio_offset_attr = add_attr(self.anim,
-                                             MayaAttributeType.DOUBLE,'radius')
-        pm.connectAttr(eyeball_ratio_offset_attr,
-                       self.limb.anim_offset_grp.eyeball_ratio)
+        raise DeprecationWarning('Please use '
+                                 'EyeballRigBuilder._create_part_anim() '
+                                 'method instead.')
 
     #  __        __          __            ___ ___       __   __   __
     # |__) |  | |__) |    | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # |    \__/ |__) |___ | \__,     |  | |___  |  |  | \__/ |__/ .__/
-
-
     def delete_mod(self):
-        pm.delete(self.msh)
+        # pm.delete(self.msh)
+        raise DeprecationWarning('Please use '
+                                 'EyePartMixin.delete() '
+                                 'method instead.')

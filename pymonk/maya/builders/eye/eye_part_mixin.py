@@ -94,6 +94,9 @@ class EyePartMixin(MayaBuilder):
         self.connect_single(system_msh, self.system_msh_attr_name)
         pm.parent(system_msh, self.system_msh_grp, r=True)
 
+    def delete(self):
+        pm.delete(self.msh)
+
 
 class CorneaMixin(EyePartMixin):
     @property

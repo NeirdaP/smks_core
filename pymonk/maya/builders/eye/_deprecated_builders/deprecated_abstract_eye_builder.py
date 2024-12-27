@@ -1,7 +1,6 @@
 from smks_core.pymonk.maya.builders.maya_builder import MayaBuilder
 
 from smks_core.pymonk.limbs.settings.body_limbs import Eye
-from smks_core.pymonk.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
 
 
 class DeprecatedEyeMayaBuilder(MayaBuilder):
@@ -59,10 +58,3 @@ class DeprecatedEyeMayaBuilder(MayaBuilder):
     # rigging nodes
     # ffd = item_limb_property(LimbAttribute.FFD, None)
 
-    @property
-    def limb(self) -> MayaEyeLimb:
-        return self._limb
-
-    @property
-    def system_msh_grp(self):
-        return self.limb.system_msh_grp
