@@ -59,10 +59,6 @@ class _EyePartModBuilder(EyeModBuilder):
         return self.limb.eyeball_revolve_crv_node
 
     @property
-    def anim_offset_grp(self):
-        return self.limb.anim_offset_grp
-
-    @property
     def eyeball_revolve_surf(self):
         return self.limb.eyeball_revolve_surf
 

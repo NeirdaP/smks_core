@@ -1,7 +1,7 @@
 import pymel.core as pm
 from pymel.core.nodetypes import Joint
 
-from smks_core.logging import LOGGER, Indent
+from smks_core.logging import LOGGER, get_
 from smks_core.maya.display import set_color
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.maya.nodes.xforms.api import get_lines_intersection_point
@@ -17,6 +17,9 @@ class EyeRigBuilder(RigBuilder):
     def __init__(self, limb: MayaEyeLimb):
         super().__init__(limb)
         self._eye_ray_length = None
+        self._anim_null = None
+        self._aim_anim = None
+        self._aim_anim_null = None
 
     @property
     def limb(self) -> MayaEyeLimb:
@@ -36,13 +39,33 @@ class EyeRigBuilder(RigBuilder):
 
     @property
     def anim_null(self):
-        return self.limb.anim_null
+        if not self._anim_null:
+            self._anim_null = self.limb.anim_null
+        return self._anim_null
 
     @anim_null.setter
     def anim_null(self, anim_null):
         self.limb.connect_single(anim_null, LimbAttribute.ANIM_NULL)
 
-    def _calculate_eye_ray_length(self):
+    @property
+    def aim_anim(self):
+        if not self._aim_anim:
+            self._aim_anim =  self.limb.aim_anim
+        return self._aim_anim
+
+    @aim_anim.setter
+    def aim_anim(self, aim_anim):
+        self.limb.connect_single(aim_anim, LimbAttribute.AIM_ANIM)
+
+    @property
+    def aim_anim_null(self):
+        return self._aim_anim_null
+
+    @aim_anim_null.setter
+    def aim_anim_null(self, aim_anim_null):
+        self._aim_anim_null = aim_anim_null
+
+    def _get_eye_ray_length(self):
         eyes_anim = self._get_first_anim_parent()
 
         kwargs = {'q': True, 'ws': True, 't': True}
@@ -53,36 +76,32 @@ class EyeRigBuilder(RigBuilder):
                          in zip(eyes_center, [1, 0, 0])]
         intersection = get_lines_intersection_point(eye_center, eye_tip,
                                                     eyes_center, eyes_x_offset)
-        self._eye_ray_length = get_distance_between_positions(eye_center,
-                                                              intersection)
+        return get_distance_between_positions(eye_center, intersection)
 
     def _create_aim_anim(self):
-        shape_scale = (self.radius, ) * 3
+        """Create aim_anim and it parent nulls."""
+        aim_vector = self.aim_vector
+        color = self.color
+        shape_scale = (self.radius,) * 3
+        matrix = pm.xform(self.guide_joint, ws=True, m=True, q=True)
+
+        self.anim_null = self._create_null(
+                'anim', parent=self._get_first_anim_parent(), matrix=matrix)
+        self.aim_anim_null = self._create_null('aim_anim',
+                                               parent=self.anim_null,
+                                               matrix=matrix)
         self.aim_anim = self._create_anim('aim',
+                                          parent=self.aim_anim_null,
                                           shape_preset=ShapePreset.SQUARE,
-                                          scale=shape_scale,
-                                          shape_direction=self.aim_vector)
-        set_color(self.aim_anim, self.limb.color)
-        LOGGER.debug(f'self.aim_anim: {self.aim_anim}')
+                                          shape_direction=aim_vector,
+                                          scale=shape_scale, matrix=matrix)
+        set_color(self.aim_anim, color)
 
-        self.aim_anim_null = self._create_null('aim_anim')
-        self.anim_null = self._create_null('anim')
-        pm.parent(self.aim_anim, self.aim_anim_null)
-        pm.parent(self.aim_anim_null, self.anim_null)
-        parent = self._get_first_anim_parent()
-        pm.parent(self.anim_null, parent)
-
-        self.guide_joint_matrix = pm.xform(self.guide_joint, ws=True, m=True,
-                                           q=True)
-
-        pm.xform(self.anim_null, ws=True, m=self.guide_joint_matrix)
-        LOGGER.debug(f'self.aim_anim: {self.aim_anim}')
-
-        self._calculate_eye_ray_length()
-
-        # Place aim_anim_null
-        self.aim_anim_null.translate.set([axis * self.eye_ray_length
-                                          for axis in self.aim_vector])
+    def _place_aim_anim_null(self):
+        """Place aim_anim_null based on a projection of eye ray onto eyes."""
+        self._eye_ray_length = self._get_eye_ray_length()
+        self.aim_anim_null.translate.set([_ * self.eye_ray_length
+                                          for _ in self.aim_vector])
 
     def _create_aim_anim_loc(self):
         """
@@ -163,6 +182,7 @@ class EyeRigBuilder(RigBuilder):
 
     def _add_aim_system(self):
         self._create_aim_anim()
+        self._place_aim_anim_null()
         self._create_aim_anim_loc()
         self._create_aim_system_grp()
         self._create_aim_loc()
@@ -170,8 +190,7 @@ class EyeRigBuilder(RigBuilder):
         self._connect_aim_system()
 
     def build(self):
-        ind = Indent(0)
-        LOGGER.info(f'{ind.nt(1)}Building rig for: {self} ...')
+        LOGGER.info(f'{get_(1)}Building rig for: {self} ...')
         self._add_skin_system()
         self._add_aim_system()
         LOGGER.info(f'Done building rig for {self}.\n')

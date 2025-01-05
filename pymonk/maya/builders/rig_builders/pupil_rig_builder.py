@@ -10,7 +10,13 @@ from smks_core.pymonk.maya.builders.rig_builders._eye_part_rig_builder import (
 class PupilRigBuilder(PupilMixin, _EyePartRigBuilder):
     def _create_part_anim(self):
         name = self.get_name('controller', self.name)
+        matrix = pm.xform(self.aim_anim, q=True, ws=True, m=True)
         self.anim, self.anim_node = pm.circle(normal=self.aim_vector, n=name)
+
+        self.anim, self.anim_node = self._create_circle_anim(self.name,
+                parent=self.aim_anim, shape_direction=self.aim_vector,
+                parent_controller=self.aim_anim, matrix=matrix)
+
         pm.parent(self.anim, self.limb.aim_anim, relative=True)
         pm.connectAttr(self.limb_system_grp.real_pupil_radius,
                        self.anim_node.radius)

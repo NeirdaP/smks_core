@@ -1,14 +1,48 @@
 import pymel.core as pm
 from pymel.core import Attribute
+from pymel.core.nodetypes import Transform
 
+from smks_core.logging import LOGGER
+from smks_core.maya.display import set_anim_color
 from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
+from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.pymonk.maya.builders.eye.eye_part_mixin import SpecularMixin
 from smks_core.pymonk.maya.builders.rig_builders._eye_part_rig_builder\
     import _EyePartRigBuilder
 
 
 class SpecularRigBuilder(SpecularMixin, _EyePartRigBuilder):
+    
+    def __init__(self, limb):
+        super().__init__(limb)
+        self._offset_anim_null = None
+        self._anim = None
+        self._anim_node = None
+
+    @property
+    def offset_anim_null(self) -> Transform:
+        return self._offset_anim_null
+
+    @offset_anim_null.setter
+    def offset_anim_null(self, offset_anim_null: Transform):
+        self._offset_anim_null = offset_anim_null
+
+    @property
+    def anim(self) -> Transform:
+        return self._anim
+
+    @anim.setter
+    def anim(self, anim: Transform):
+        self._anim = anim
+
+    @property
+    def anim_node(self) -> Transform:
+        return self._anim_node
+
+    @anim_node.setter
+    def anim_node(self, anim_node: Transform):
+        self._anim_node = anim_node
 
     @property
     def eye_radius_attr(self) -> Attribute:
@@ -21,12 +55,12 @@ class SpecularRigBuilder(SpecularMixin, _EyePartRigBuilder):
         the controller's default position.
         """
         model = self.limb.model
-        anim_null = self.anim_null
+        # anim_null = self.anim_null
 
         # get negated radius value
         negated_radius = self._get_negated_attr(self.eye_radius_attr)
 
-        specular_offset_set_range = self._create_node('setRange',
+        specular_offset_set_range = self._create_node(MayaNodeType.SET_RANGE,
                                                       'specular_offset')
 
         # Specular Horizontal Offset (X Channel)
@@ -46,39 +80,54 @@ class SpecularRigBuilder(SpecularMixin, _EyePartRigBuilder):
         pm.connectAttr(negated_radius, specular_offset_set_range.minX)
         pm.connectAttr(negated_radius, specular_offset_set_range.minZ)
 
+        # raise RuntimeError('TMP')  # Still Ok
+
         pm.connectAttr(model.eye_radius, specular_offset_set_range.maxX)
         pm.connectAttr(model.eye_radius, specular_offset_set_range.maxZ)
 
-        pm.connectAttr(specular_offset_set_range.outValueX, anim_null.tx)
+        pm.connectAttr(specular_offset_set_range.outValueX,
+                       self.offset_anim_null.tx)
+        # raise RuntimeError('TMP')  # Not Ok
         negated_out_value_z = self._get_negated_attr(
             specular_offset_set_range.outValueZ)
-        pm.connectAttr(negated_out_value_z, anim_null.tz)
+        pm.connectAttr(negated_out_value_z, self.offset_anim_null.tz)
 
     def build(self):
         aim_anim = self.limb.aim_anim
         anim_offset_grp = self.limb.anim_offset_grp
 
         matrix = pm.xform(aim_anim, q=True, ws=True, matrix=True)
-        anim_null = self._create_null('specular_offset_anim', parent=aim_anim,
-                                      matrix=matrix)
+        self.offset_anim_null = self._create_null('specular_offset_anim',
+                                                  parent=aim_anim,
+                                                  matrix=matrix)
+
         # self.anim, self.anim_node = pm.circle(
         #     normal=self.aim_vector,
         #         n=self.get_name('controller', self.name))
-        anim, anim_node = self._create_circle_anim(self.name,
-                shape_direction=self.aim_vector, parent=anim_null,
+        LOGGER.info(f'self.aim_vector: {self.aim_vector}')
+        name = self.get_name('controller', self.name)
+        self.anim, self.anim_node = self._create_circle_anim(
+                name, parent=self.offset_anim_null,
+                shape_direction=self.aim_vector,
                 parent_controller=aim_anim, matrix=matrix)
+        set_anim_color(self.anim, self.ik_color)
         pm.connectAttr(self.limb_system_grp.real_specular_radius,
-                       anim_node.radius)
+                       self.anim_node.radius)
+
+        # raise RuntimeError('TMP')  # Still Ok
+
         self._connect_specular_offset_null()
-        anim.r.set(lock=True)
+        self.anim.r.set(lock=True)
 
-        negated_translate_z = self._get_negated_attr(anim.translateZ)
+        # raise RuntimeError('TMP') -- Not Ok
 
-        specular_anim_offset_set_range = self._create_node('setRange',
-                'specular_anim_offset')
+        negated_translate_z = self._get_negated_attr(self.anim.translateZ)
+
+        specular_anim_offset_set_range = self._create_node(
+                MayaNodeType.SET_RANGE,'specular_anim_offset')
 
         # Specular Horizontal Offset (X Channel)
-        pm.connectAttr(anim.translateX,
+        pm.connectAttr(self.anim.translateX,
                        specular_anim_offset_set_range.valueX)
         pm.connectAttr(negated_translate_z,
                        specular_anim_offset_set_range.valueZ)
@@ -108,12 +157,13 @@ class SpecularRigBuilder(SpecularMixin, _EyePartRigBuilder):
                        anim_offset_grp.specular_vertical_offset)
         # ---
 
-        specular_radius_attr = add_attr(anim, MayaAttributeType.DOUBLE,
+        specular_radius_attr = add_attr(self.anim, MayaAttributeType.DOUBLE,
                                         'radius')
         pm.connectAttr(specular_radius_attr, anim_offset_grp.specular_radius)
-        specular_depth_attr = add_attr(anim, MayaAttributeType.DOUBLE,'depth')
+        specular_depth_attr = add_attr(self.anim, MayaAttributeType.DOUBLE,
+                                       'depth')
         pm.connectAttr(specular_depth_attr,
                        anim_offset_grp.specular_depth_ratio)
-        specular_display_attr = add_attr(anim, MayaAttributeType.BOOL,
+        specular_display_attr = add_attr(self.anim, MayaAttributeType.BOOL,
                                          'display', dv=True)
         pm.connectAttr(specular_display_attr, self.msh.v)

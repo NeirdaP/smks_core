@@ -12,7 +12,8 @@ class _EyePartRigBuilder(EyeRigBuilder):
 
     @property
     def name(self):
-        return self.__class__.__name__.lower()
+        # return self.__class__.__name__.lower()
+        return self.eye_part
 
     @property
     def eye_skin(self):

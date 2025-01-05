@@ -8,22 +8,13 @@ from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.enums import RiggingNodeType
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.set.pymel import hide_item
-from smks_core.pymonk.builder import Builder
-from smks_core.pymonk.maya.limb_hierarchy_tools import (get_children_limbs,
-                                                        get_parent_limb)
-from smks_core.pymonk.maya.limb_tools import (get_limb_followers,
-                                              get_limb_leader, get_mirror_limb)
-from smks_core.pymonk.maya.maya_limb_managers.maya_limb_naming_manager import (
-    MayaLimbNamingManager)
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
-    MayaLimbModel)
+from smks_core.pymonk.maya.builders.maya_limb_cached_properties import (
+    MayaLimbCachedProperties)
 
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.pymonk.maya.maya_limbs.maya_limb_hierarchy_tools import (
     recursively_get_root_limb)
-from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 
-from smks_core.python.math_tools import get_axis_from_vector
 from smks_core.maya.constraints.tools.pymel import matrix_constraint
 from smks_core.maya.display import set_color
 from smks_core.maya.nodes.enums import MayaNodeType
@@ -50,14 +41,13 @@ from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.exceptions.builders import (NoAllSkinSetError,
                                                   ExistingGlobalGroupError)
 from smks_core.pymonk.exceptions import PymonkException
-from smks_core.pymonk.exceptions.limbs.limb import MultipleChildrenLimbsError
 from smks_core.pymonk.exceptions.limb_models import (
     MissingLimbModelAttributeError)
 
 from smks_core.python.object_types import check_type
 
 
-class MayaBuilder(Builder):
+class MayaBuilder(MayaLimbCachedProperties):
     """
     Common maya items creation methods such as:
     - create_locator
@@ -101,6 +91,10 @@ class MayaBuilder(Builder):
         self._limbs_grp = None
         self._rig_root_grp = None
 
+        self._aim_vector = None
+        self._aim_vector_name = None
+        self._abs_aim_vector_name = None
+
         # Get every necessary information from given limb_loc
         # self.auto_follow = self.auto_follow.get()
 
@@ -131,147 +125,6 @@ class MayaBuilder(Builder):
 
         self.naming.core_name = self.unique_label
         self.naming.side = self.side
-
-    @property
-    def limb(self) -> MayaLimb:
-        return self._limb
-
-    @property
-    def model(self) -> MayaLimbModel:
-        return self.limb.model
-
-    #       ___  __  ___  __   __   __
-    # \  / |__  /  `  |  /  \ |__) /__`
-    #  \/  |___ \__,  |  \__/ |  \ .__/
-    @property
-    def up_vector(self):
-        return self.limb.up_vector
-
-    @property
-    def up_vector_name(self):
-        return get_axis_from_vector(self.limb.up_vector)
-
-    @property
-    def abs_up_vector_name(self):
-        return get_axis_from_vector(self.limb.abs_up_vector)
-
-    @property
-    def aim_vector(self):
-        return self.limb.aim_vector
-
-    @property
-    def aim_vector_name(self):
-        return self.limb.aim_vector_name
-
-    @property
-    def abs_aim_vector_name(self):
-        return self.limb.abs_aim_vector_name
-
-    @property
-    def sections(self):
-        return self.limb.sections
-
-    @property
-    def unique_label(self):
-        return self.limb.unique_label
-
-    @property
-    def shape_direction(self):
-        return self.limb.aim_vector
-
-    @property
-    def rig_root_grp(self):
-        if self._rig_root_grp is None:
-            self._rig_root_grp = self.root.rig_root_grp
-        return self._rig_root_grp
-
-    @property
-    def limbs_grp(self) -> Transform:
-        if self._limbs_grp is None:
-            self._limbs_grp = self.root.limbs_grp
-        return self._limbs_grp
-
-    @property
-    def root_system_grp(self):
-        return self.root.system_grp
-
-    @property
-    def root_msh_grp(self):
-        return self.root.msh_grp
-
-    @property
-    def limb_system_grp(self):
-        return self.limb.system_grp
-
-    @property
-    def limb_msh_grp(self):
-        return self.limb.msh_grp
-
-    #         ___  __        __   __
-    # |__| | |__  |__)  /\  |__) /  ` |__| \ /
-    # |  | | |___ |  \ /~~\ |  \ \__, |  |  |
-    @property
-    def parent(self) -> MayaLimb:
-        if self._parent is None:
-            # self._parent = recursively_get_root_limb(self.limb)
-            self._parent = get_parent_limb(self.limb)
-        return self._parent
-
-    @property
-    def root(self) -> MayaRootLimb:
-        if self._root is None:
-            self._root = recursively_get_root_limb(self.limb)
-        return self._root
-
-    @property
-    def child(self):
-        # children = self.limb.children
-        children = get_children_limbs(self.limb)
-        if not children:
-            return None
-        if len(children) > 1:
-            raise MultipleChildrenLimbsError(
-                    f'{self} has more than one child.')
-        return children[0]
-
-    @property
-    def leader(self):
-        return get_limb_leader(self.limb)
-
-    @property
-    def followers(self):
-        return get_limb_followers(self.limb)
-
-    @property
-    def mirror_limb(self):
-        return get_mirror_limb(self.root, self.limb)
-
-    @property
-    def display_anim(self) -> Transform:
-        """Return position_anim"""
-        return self.root.fk_anims[0]
-
-    @property
-    def tip_guide(self):
-        return self.limb.tip_guide
-
-    @property
-    def radius(self):
-        return self.limb.radius
-
-    @property
-    def system_msh(self):
-        return self.limb.system_msh
-
-    @property
-    def naming(self) -> MayaLimbNamingManager:
-        if self._naming is None:
-            self._naming = MayaLimbNamingManager(self.limb)
-        return self._naming
-
-    @property
-    def anim_offset_grp(self):
-        return self.limb.anim_offset_grp
 
     @property
     def all_skin_set(self):
@@ -477,6 +330,7 @@ class MayaBuilder(Builder):
         circle_node = self._create_node(MayaNodeType.MAKE_NURB_CIRCLE,
                                         extra_part=f'{name}_anim')
         pm.connectAttr(circle_node.outputCurve, anim.getShape().create)
+        pm.setAttr(circle_node.normal, shape_direction)
         return anim, circle_node
 
     def _create_locator(self, name: str, parent: Optional[Transform]=None,
