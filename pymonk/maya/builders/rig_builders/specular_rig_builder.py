@@ -99,7 +99,7 @@ class SpecularRigBuilder(SpecularMixin, _EyePartRigBuilder):
                 f'{self.eye_part}_offset_anim', parent=aim_anim,
                 matrix=matrix)
         self.anim, self.anim_node = self._create_circle_anim(
-                extra_part=self.eye_part,
+                extra_part='',
                 color=self.ik_color,
                 parent=self.offset_anim_null,
                 shape_direction=self.aim_vector,
