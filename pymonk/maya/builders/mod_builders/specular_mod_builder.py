@@ -3,10 +3,9 @@ from pymel.core import Attribute
 
 from smks_core.exceptions import AttributeNameError
 from smks_core.logging import LOGGER
-from smks_core.maya.nodes.attributes.add import add_attr
-from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.shapes.enums import MayaShape
+from smks_core.maya.nodes.tools import add_model_attribute
 from smks_core.pymonk.maya.builders.eye.eye_part_mixin import SpecularMixin
 
 from smks_core.pymonk.maya.builders.mod_builders._eye_part_mod_builder\
@@ -30,12 +29,9 @@ class SpecularModBuilder(SpecularMixin, _EyePartModBuilder):
         pm.parent(self.specular_revolve_crv, self.revolve_build_crv_grp)
 
     def _create_system_attributes(self):
-        specular_depth_attr = add_attr(self.limb_system_grp,
-                                       MayaAttributeType.DOUBLE,
-                                       'specular_depth')
-        real_specular_radius_system_grp_attr = add_attr(
-                self.limb_system_grp, MayaAttributeType.DOUBLE,
-                'real_specular_radius')
+        grp_name = f'{self.limb_system_grp}'
+        add_model_attribute(grp_name, EyeLimbAttribute.SPECULAR_DEPTH)
+        add_model_attribute(grp_name, EyeLimbAttribute.REAL_SPECULAR_RADIUS)
 
     def _connect_system_attributes(self):
         try:

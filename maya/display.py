@@ -1,16 +1,22 @@
-"""Display Moldule."""
+"""Display Module."""
 import operator
+from typing import Union, Tuple, List
 
 from maya import cmds
 import pymel.core as pm
+from pymel.core.nodetypes import Joint, Transform, Shape
 
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.constants import MAYA_COLORS, MAYA_COLOR_INDICES
 from smks_core.maya.decorators import undoable
+from smks_core.python.object_types import check_type
 
 
 def sorted_colors():
-    """Print sorted colors."""
+    """
+    Print sorted colors.
+    TODO - Remove or Finish Implementing
+    """
     my_dict = {'a': 1,
                'b': 2,
                'c': 3,
@@ -30,14 +36,14 @@ def sorted_colors():
         LOGGER.debug('{}- {}'.format(SPACE, color))
 
 
-def display_hud_message(message_text, time=3.0):
+def display_hud_message(message_text: str, time: float=3.0):
     """Display given message as a HeadsUp Message."""
     assert isinstance(message_text, str), f'Expected a message of type str, ' \
                                           f'got: {type(message_text)}'
     cmds.headsUpMessage(message_text, time=time)
 
 
-def get_color_index(queried_color):
+def get_color_index(queried_color: str) -> int:
     """Return Maya index matching with queried color name."""
     return MAYA_COLOR_INDICES.get(queried_color)
 
@@ -53,12 +59,12 @@ def get_rgb_code_from_name(queried_color):
     return get_rgb_code_from_index(index)
 
 
-def get_rgb_code_from_index(queried_index):
+def get_rgb_code_from_index(queried_index: int) -> Tuple[float, float, float]:
     """Return base 1 RGB code. matching with queried maya color index."""
     return MAYA_COLORS[queried_index][1]
 
 
-def get_viewport_visiblity(items, mode=0):
+def get_viewport_visiblity(items: List[str], mode=0):
     """Return items' viewport visibility."""
     visible_items = []
     invisible_items = []
@@ -101,7 +107,7 @@ def get_viewport_visiblity(items, mode=0):
         return invisible_ancestors
 
 
-def get_index_color(item):
+def get_index_color(item: str):
     """Return item's index color."""
     if not cmds.objExists(item):
         LOGGER.warning('item does not exist')
@@ -113,7 +119,7 @@ def get_index_color(item):
     return color_index
 
 
-def get_color(item):
+def get_color(item: Transform):
     """
     Return item's overrideColor.
 
@@ -130,24 +136,32 @@ def get_color(item):
                 return shape.overrideColor.get()
 
 
-def check_color_format(color):
-    color_type = type(color)
-    assert type(color) in (tuple, list), (f'Expected a color of type '
-                                          f'tuple, list, got: '
-                                          f'{color_type}')
-    assert len(color) == 3, ('Expected an rgb color with 3 components, '
-                             f'got: {color}.')
+def check_color_format(color: Union[Tuple, List]):
+    """
+    Args:
+        color:
+
+    Raises:
+        TypeError: if color is not of type tuple or list.
+        ValueError: if color is not of length 3.
+
+    """
+    check_type(color, (tuple, list), 'color')
+    if not len(color) == 3:
+        raise ValueError(f'Expected an rgb color with 3 components, '
+                         f'got: {color}.')
 
 
-def get_color_targets(item):
-    assert pm.objExists(item), f'Expected an existing item, got: {item}'
-    if isinstance(item, (pm.nt.Transform, pm.nt.Joint)):
+def get_color_targets(item) -> List[Shape]:
+    if not pm.objExists(item):
+        raise ValueError(f'Expected an existing item, got: {item}')
+    if isinstance(item, (Transform, Joint)):
         return list(item.getShapes())
     else:
         return [item]
 
 
-def set_anim_color(item, color):
+def set_anim_color(item, color: Union[Tuple, List]):
     check_color_format(color)
 
     color_targets = get_color_targets(item)
@@ -269,8 +283,21 @@ def focus(items):
     pm.select(clear=True)
 
 
-def display_shape(item, state=False):
-    assert item, f'Expected an item, got: {item}.'
+def display_shape(item: str, state=False) -> bool:
+    """
+
+    Args:
+        item: item name
+        state: visibility state of the shape you want to apply.
+
+    Returns:
+        True if done
+
+    Raises:
+        ValueError: if provided item is empty
+    """
+    if not item:
+        raise ValueError(f'Expected an item, got: {item}.')
     shapes = cmds.listRelatives(item, shapes=True)
     for shape in shapes:
         cmds.setAttr(f'{shape}.visibility', state)
@@ -278,7 +305,9 @@ def display_shape(item, state=False):
 
 
 def display_shapes(items, state=False):
-    assert items, f'Expected a list with at least one item, got: {items}.'
+    if not items:
+        raise ValueError('Expected a list with at least one item, got: '
+                         f'{items}.')
     for item in items:
         display_shape(item=item, state=state)
     return True

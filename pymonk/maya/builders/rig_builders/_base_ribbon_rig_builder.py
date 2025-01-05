@@ -292,7 +292,7 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
                 null = self._create_null(pymonk_type=null_pymonk_type, **kwargs)
 
                 kwargs.update({'shape_direction': aim_vector,
-                               'name': name,
+                               'extra_part': name,
                                'shape_preset': shape_type,
                                'parent': null,
                                'scale': [_ * joint.radius.get() for _ in scale]

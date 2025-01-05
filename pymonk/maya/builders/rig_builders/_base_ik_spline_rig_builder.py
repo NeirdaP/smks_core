@@ -12,7 +12,8 @@ from smks_core.maya.nodes.tools import add_model_attribute
 from smks_core.python.maths_constants import AXES
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
-from smks_core.maya.nodes.xforms.cmds import update_matrix_position
+from smks_core.maya.nodes.xforms.cmds import (update_matrix_position,
+                                              get_world_matrix)
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
 from smks_core.maya.nodes.xforms.pymel import get_distance_between_items
 from smks_core.maya.rigging.script_curve import get_curve_dict_from_transforms
@@ -175,7 +176,8 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         for i, joint in enumerate(leader_skin_joints):
             pymonk_type = self._get_bend_null_pymonk_type(i, ref_items_length)
             matrix = pm.xform(joint, q=True, ws=True, matrix=True)
-            null = self._create_bend_anim_null(name=labels[i], parent=parent,
+            null = self._create_bend_anim_null(extra_part=labels[i],
+                                               parent=parent,
                                                pymonk_type=pymonk_type,
                                                matrix=matrix)
             leader_anim_nulls.append(null)
@@ -261,7 +263,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         for i, joint in enumerate(ik_spline_joints):
             matrix = pm.xform(joint, q=True, ws=True, matrix=True)
             null = self._create_null(
-                    name=f'micro_{i + 1}',
+                    extra_part=f'micro_{i + 1}',
                     pymonk_type=LimbAttribute.MICRO_ANIM_NULLS,
                     parent=parent,
                     matrix=matrix)
@@ -307,7 +309,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
     def _create_blend_locator(self, item_a, item_b):
         LOGGER.info(f'Creating blend_loc for {self}')
-        blend_loc = self._create_locator(name=f'blend',
+        blend_loc = self._create_locator(extra_part=f'blend',
                                          parent=self.bend_system_grp)
         blend_attr = self._blend_orients(item_a, item_b, blend_loc, i=0)
         return blend_loc
@@ -324,7 +326,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
         """
         matrix = pm.xform(ref_transform, q=True, ws=True, matrix=True)
-        return self._create_locator(name=f'{ref_transform}_up',
+        return self._create_locator(extra_part=f'{ref_transform}_up',
                                     parent=parent, matrix=matrix)
 
     def _get_tangent_sys_attr(self, end, blend_value=0) -> Attribute:
@@ -419,7 +421,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
         kwargs = {'matrix' :pm.xform(start_joint, q=True, ws=True,
                                      matrix=True)}
-        anim_null = self._create_null(name=f'{label}_anim',
+        anim_null = self._create_null(extra_part=f'{label}_anim',
                                       parent=sub_anim_grp, **kwargs)
 
         pm.parentConstraint(start_joint, anim_null)
@@ -885,17 +887,20 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
         Returns:
 
+        Raises:
+            ValueError: if no blend joint is provided.
+
         """
-        assert blend_joint, f'Expected a blend_joint, got: {blend_joint}.'
+        if not blend_joint:
+            raise ValueError(f'Expected a blend_joint, got: {blend_joint}.')
 
         # radius = self.extended_skin_joints[0].radius.get()
         radius = blend_joint.radius.get()
         scale = (radius,) * 3
         # mid_blend_loc = self._create_blend_locator(*blend_locs)
 
-        kwargs = {'name': self.limb_labels[1],
-                  'matrix': pm.xform(blend_joint, q=True, ws=True,
-                                     matrix=True)}
+        kwargs = {'extra_part': self.limb_labels[1],
+                  'matrix': get_world_matrix(f'{blend_joint}')}
         null = self._create_null(parent=self.anim_grp, **kwargs)
         blend_anim = self._create_anim(
             parent=null, shape_direction=self.limb.aim_vector,

@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Tuple
 
 import pymel.core as pm
 from maya import cmds
@@ -10,6 +10,9 @@ from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.tools import add_model_attribute
 from smks_core.maya.nodes.dg.matrix_nodes import (
     add_target_to_blend_matrix_node)
+from smks_core.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE,
+                                              DEFAULT_FK_CONTROLLER)
+from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 from smks_core.python.maths_constants import AXES_VEC
 from smks_core.maya.rigging.enums import RigModes
@@ -19,7 +22,7 @@ from smks_core.maya.nodes.enums import MayaNodeType
 
 from smks_core.maya.display import copy_color_settings, set_anim_color
 from smks_core.maya.nodes.shapes.enums import MayaShape
-from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
+from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY, DEFAULT_SCALE
 
 from smks_core.maya.nodes.xforms.pymel import (create_base_joint,
                                                create_fk_joint,
@@ -274,13 +277,28 @@ class _BaseRigBuilder(_RigMayaBuilder):
         tip_joint.r.set(0, 0, 0)
         LOGGER.debug(f'tip_joint: {tip_joint}')
 
-    def _create_ik_anim(self, *args, **kwargs):
-        kwargs['pymonk_type'] = LimbAttribute.IK_ANIMS
-        ik_anim = self._create_anim(*args, **kwargs)
-        # set_color(ik_anim, self.ik_color)
-        set_anim_color(ik_anim, self.limb.ik_color)
-
-        return ik_anim
+    def _create_ik_anim(self, extra_part: str,
+                     shape_preset: str=DEFAULT_FK_CONTROLLER,
+                     scale: tuple=DEFAULT_SCALE,
+                     color: str=None,
+                     line_width: float=PymonkEnum.CONTROLLER_WIDTH,
+                     parent: Transform=None,
+                     parent_controller: Transform=None,
+                     matrix: List[float]=MAYA_IDENTITY,
+                     transform_type: str=DEFAULT_TRANSFORM_TYPE,
+                     shape_direction: Tuple[int, int, int]=None,
+                     # pymonk_type: CustomAttribute=LimbAttribute.IK_ANIMS
+                        ):
+        if color is None:
+            color = self.limb.ik_color
+        return self._create_anim(extra_part=extra_part,
+                                 shape_preset=shape_preset, scale=scale,
+                                 color=color, line_width=line_width,
+                                 parent=parent,
+                                 parent_controller=parent_controller,
+                                 matrix=matrix, transform_type=transform_type,
+                                 shape_direction=shape_direction,
+                                 pymonk_type=LimbAttribute.IK_ANIMS)
 
     def _get_skin_joint_parent(self, name, parent, matrix=MAYA_IDENTITY):
         if parent is None:

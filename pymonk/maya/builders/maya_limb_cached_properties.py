@@ -31,14 +31,12 @@ from smks_core.python.object_types import check_type
 
 class MayaLimbCachedProperties(Builder):
     """
-    Common maya items creation methods such as:
-    - create_locator
-    - create_pole_vector
-    Every builder should at least inherit from BaseBuilder if it's
-    related to a
-    PymelLimb
+    Class that gather all cached properties.
+    For each property, if the private attributes are None, they are assigned
+    the corresponding value from limb once, resulting in cached values.
+    Please use with properties that are not meant to be modified during
+    builder runtime.
     """
-
     @staticmethod
     def get_best_fk_anim_parent(limb) -> Transform:
         """
@@ -91,6 +89,8 @@ class MayaLimbCachedProperties(Builder):
         self._color = None
         self._ik_color = None
         self._switch_color= None
+
+        self._naming_convention = None
 
         # Get every necessary information from given limb_loc
         # self.auto_follow = self.auto_follow.get()
@@ -196,6 +196,12 @@ class MayaLimbCachedProperties(Builder):
         if self._switch_color is None:
             self._switch_color = self.limb.switch_color
         return self._switch_color
+
+    @property
+    def naming_convention(self):
+        if self._naming_convention is None:
+            self._naming_convention = self.limb.naming_convention
+        return self._naming_convention
 
     @property
     def rig_root_grp(self):

@@ -30,7 +30,9 @@ from smks_core.pymonk.maya.limb_hierarchy_tools import get_parent_limb
 from smks_core.python.math_tools import get_axis_from_vector
 from smks_core.python.maths_constants import AXES
 from smks_core.maya.nodes.enums import MayaNodeType
-from smks_core.maya.nodes.xforms.pymel import get_distance_between_items
+from smks_core.maya.nodes.xforms.pymel import (get_distance_between_items)
+from smks_core.maya.nodes.xforms.cmds import (get_world_position,
+                                              get_world_matrix)
 
 from smks_core.maya.rigging.smart_create import get_matrix_from_position
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
@@ -171,7 +173,7 @@ class IkRigBuilder(RigBuilder):
         self._initialize_limb_system_grp()
 
         parent = self._get_parent_ik_anim_grp()
-        self.ik_anim_grp = self._create_group(name='ik_anim', parent=parent)
+        self.ik_anim_grp = self._create_group(extra_part='ik_anim', parent=parent)
 
         pm.connectAttr(self.limb.ik_attr, self.ik_anim_grp.visibility)
 
@@ -227,7 +229,7 @@ class IkRigBuilder(RigBuilder):
         # make a 3d scale vector from radius
         scale_factor = (mid_jnt.radius.get(), ) * 3
 
-        mid_loc = self._create_locator('fk_middle',
+        mid_loc = self._create_locator(extra_part='fk_middle',
                                        parent=self.limb_system_grp)
         fk_pv = self._create_pole_vector('fk', parent=mid_loc)
         self.fk_pv = fk_pv
@@ -445,31 +447,32 @@ class IkRigBuilder(RigBuilder):
         """
         Create an ik pole vector controller base on FK PoleVector (self.fk_pv).
         """
-        fk_pv_position = pm.xform(self.fk_pv, q=True, ws=True, t=True)
+        fk_pv_position = get_world_position(f'{self.fk_pv}')
         matrix = get_matrix_from_position(fk_pv_position)
         radius = self.limb.ik_joints[1].radius.get()
-        pv_null = self._create_null(name='pv', matrix=matrix,
+        pv_null = self._create_null(extra_part='pv', matrix=matrix,
                                     parent=self.ik_anim_grp)
-        ik_pv_anim = self._create_ik_anim(
-            name='pv', matrix=matrix, parent=pv_null, scale=[radius, ] * 3,
-            shape_preset=ShapePreset.AXES)
+        ik_pv_anim = self._create_ik_anim(extra_part='pv', matrix=matrix,
+                                          parent=pv_null, scale=(radius, ) * 3,
+                                          shape_preset=ShapePreset.AXES)
         self.connect_single(ik_pv_anim, LimbAttribute.IK_PV_ANIM)
         pm.poleVectorConstraint(self.limb.ik_pv_anim,
                                 self.limb.ik_handles[0])
 
     def _create_ik_handle_anim(self):
         """
-        Create a controller to drive the ikHandle. DEPRECATED
+        TODO - Remove (DEPRECATED)
+        Create a controller to drive the ikHandle.
         """
         ik_handle = self.limb.ik_handle
-        matrix = pm.xform(ik_handle, q=True, ws=True, matrix=True)
-        ik_anim_null = self._create_null(name=LimbAttribute.IK, matrix=matrix,
-                                         parent=self.ik_anim_grp)
-        ik_tip_anim = self._create_ik_anim(
-            name=LimbAttribute.IK, matrix=matrix, parent=ik_anim_null,
-            shape_preset=ShapePreset.SQUARE)
-        self.connect_single(ik_tip_anim,
-                                          LimbAttribute.IK_TIP_ANIM)
+        kwargs = {'matrix': get_world_matrix(ik_handle)}
+        extra_part = LimbAttribute.IK
+        ik_anim_null = self._create_null(extra_part, parent=self.ik_anim_grp,
+                                         **kwargs)
+        ik_tip_anim = self._create_ik_anim(extra_part, parent=ik_anim_null,
+                                           shape_preset=ShapePreset.SQUARE,
+                                           **kwargs)
+        self.connect_single(ik_tip_anim, LimbAttribute.IK_TIP_ANIM)
         pm.pointConstraint(ik_tip_anim, ik_handle)
 
     def _ik_fk_blend(self, ik_jnt, fk_jnt, skin_jnt, i):
@@ -529,25 +532,23 @@ class IkRigBuilder(RigBuilder):
 
     def _create_reverse_ik_tip_anim(self):
         """
-        Create a controller for last ik_joint and parent all the limbs's ik
+        Create a controller for last ik_joint and parent all the limbs' ik
         handles to it.
         """
         joint = self.limb.ik_joints[-1]
         radius = joint.radius.get()
-        matrix = pm.xform(joint, q=True, ws=True, matrix=True)
+        kwargs = {'matrix': get_world_matrix(f'{joint}')}
         base_name = 'reverse_ik'
         ik_root_null = self._create_null(f'{base_name}_root_anim',
-                                              parent=self.root.anim_grp,
-                                              matrix=matrix)
+                                         parent=self.root.anim_grp, **kwargs)
         self.connect_single(ik_root_null, LimbAttribute.IK_ROOT_NULL)
         offset_null = self._create_null(f'{base_name}_anim_offset',
-                                        parent=self.ik_root_null,
-                                        matrix=matrix)
+                                        parent=self.ik_root_null, **kwargs)
         self.connect_single(offset_null, LimbAttribute.IK_OFFSET_NULL)
 
         self.foot_reverse_ik_anim = self._create_ik_anim(
-            base_name, shape_preset=ShapePreset.SQUARE,
-            parent=self.ik_offset_null, matrix=matrix, scale=[radius, ] * 3)
+                base_name, shape_preset=ShapePreset.SQUARE,
+                scale=(radius, ) * 3, parent=self.ik_offset_null, **kwargs)
         self.foot_reverse_ik_anim.t.set(lock=True)
         self.foot_reverse_ik_anim.r.set(lock=True)
         self.foot_reverse_ik_anim.s.set(lock=True)

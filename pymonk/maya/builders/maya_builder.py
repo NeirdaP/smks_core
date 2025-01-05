@@ -2,7 +2,8 @@ from typing import Union, List, Optional, Tuple
 
 import pymel.core as pm
 from pymel.core import Attribute, PyNode
-from pymel.core.nodetypes import Transform, ObjectSet, Joint, Shape
+from pymel.core.nodetypes import (Transform, ObjectSet, Joint, Shape,
+                                  MakeNurbCircle)
 
 from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.enums import RiggingNodeType
@@ -16,7 +17,7 @@ from smks_core.pymonk.maya.maya_limbs.maya_limb_hierarchy_tools import (
     recursively_get_root_limb)
 
 from smks_core.maya.constraints.tools.pymel import matrix_constraint
-from smks_core.maya.display import set_color
+from smks_core.maya.display import set_color, set_anim_color
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.create.dag import (create_controller,
                                              create_sys_controller,
@@ -160,7 +161,8 @@ class MayaBuilder(MayaLimbCachedProperties):
                                         extra_part=extra_part)
         return name
 
-    def connect_multi(self, element, attribute_model, plug_name=None):
+    def connect_multi(self, element, attribute_model,
+                      plug_name=LimbAttribute.LIMB_PART_TYPE):
         check_type(attribute_model, CustomAttribute)
         if not attribute_model in self.allowed_elements:
             raise AttributeError(f'{attribute_model} is not in '
@@ -168,16 +170,15 @@ class MayaBuilder(MayaLimbCachedProperties):
         return self.limb.elements.connect.multi(element, attribute_model,
                                                 plug_name)
 
-    def connect_single(self, element, attribute_model, plug_name=None):
-        if plug_name is None:
-            plug_name = LimbAttribute.LIMB_PART_LABEL
+    def connect_single(self, element, attribute_model,
+                       plug_name=LimbAttribute.LIMB_PART_LABEL):
         return self.limb.elements.connect.single(element, attribute_model,
                                                  plug_name)
 
     def _create_node(
             self, item_type: str, extra_part: str=None, parent: Transform=None,
             name_override: str=None,
-            pymonk_type: CustomAttribute=None) -> PyNode:
+            pymonk_type: CustomAttribute=LimbAttribute.SYSTEM_NODES) -> PyNode:
         """
         Creates a transform node with the given name and type.
         Args:
@@ -190,8 +191,6 @@ class MayaBuilder(MayaLimbCachedProperties):
         Returns:
             Newly created node.
         """
-        if pymonk_type is None:
-            pymonk_type = LimbAttribute.SYSTEM_NODES
         if name_override:
             assert isinstance(name_override, str), (f'Expected a name '
                                                     f'override '
@@ -313,14 +312,17 @@ class MayaBuilder(MayaLimbCachedProperties):
         return shapes
 
     def _create_circle_anim(
-            self, name: str, scale: tuple=DEFAULT_SCALE,
-            line_width: float=None, parent: Transform=None,
+            self, extra_part: str, scale: tuple=DEFAULT_SCALE, color: str=None,
+            line_width: float=PymonkEnum.CONTROLLER_WIDTH,
+            parent: Transform=None,
             parent_controller: Transform=None, matrix: List[float]=None,
             transform_type: str=DEFAULT_TRANSFORM_TYPE,
             shape_direction: Tuple[int, int, int]=None,
-            pymonk_type: CustomAttribute=LimbAttribute.FK_ANIMS):
-        anim = self._create_anim(name, shape_preset=ShapePreset.CIRCLE,
+            pymonk_type: CustomAttribute=LimbAttribute.FK_ANIMS) \
+            -> Tuple[Transform, MakeNurbCircle]:
+        anim = self._create_anim(extra_part, shape_preset=ShapePreset.CIRCLE,
                                  scale=scale, line_width=line_width,
+                                 color=color,
                                  parent=parent,
                                  parent_controller=parent_controller,
                                  matrix=matrix,
@@ -328,35 +330,42 @@ class MayaBuilder(MayaLimbCachedProperties):
                                  shape_direction=shape_direction,
                                  pymonk_type=pymonk_type)
         circle_node = self._create_node(MayaNodeType.MAKE_NURB_CIRCLE,
-                                        extra_part=f'{name}_anim')
+                                        extra_part=f'{extra_part}_anim')
         pm.connectAttr(circle_node.outputCurve, anim.getShape().create)
         pm.setAttr(circle_node.normal, shape_direction)
         return anim, circle_node
 
-    def _create_locator(self, name: str, parent: Optional[Transform]=None,
-                        matrix: Optional[List[float]]=None,
-                        pymonk_type: CustomAttribute=None) -> Transform:
+    def _create_locator(
+            self,
+            extra_part: str=None,
+            parent: Optional[Transform]=None,
+            matrix: Optional[List[float]]=None,
+            pymonk_type: CustomAttribute=LimbAttribute.SYSTEM_NODES) -> Transform:
         """
         Create a locator named after label and side
         Args:
-            name: extra string to be added to the name after side and limb_name
+            extra_part: extra string to be added to the name after side and
+            limb_name.
             parent: optional transform parent (optional)
             matrix: optional transformation matrix to apply to the new
             transform node after creation.
-            pymonk_type: type of PymelLimb element to be connected
-        to. Default is Ae.SYSTEM_NODES (optional)
+            pymonk_type: type of PymelLimb element to be connected to.
+            Default is Ae.SYSTEM_NODES (optional)
 
         Returns:
             Newly created locator transform node.
         """
-        if pymonk_type is None:
-            pymonk_type = LimbAttribute.SYSTEM_NODES
+        LOGGER.info(f'extra_part: {extra_part}')
+        LOGGER.info(f'parent: {parent}')
+        LOGGER.info(f'matrix: {matrix}')
 
         locator = create_locator(core_name=self.naming.core_name,
-                                 extra_part=name,
+                                 extra_part=extra_part,
                                  parent=parent,
                                  matrix=matrix,
                                  naming_convention=self.convention)
+        LOGGER.info(f'locator: {locator}')
+        LOGGER.info(f'pymonk_type: {pymonk_type}')
         self.connect_multi(locator, pymonk_type)
         return locator
 
@@ -420,13 +429,14 @@ class MayaBuilder(MayaLimbCachedProperties):
             return side_override
         return self.naming.side
 
-    def _create_anim(self, name: str,
+    def _create_anim(self, extra_part: str,
                      shape_preset: str=DEFAULT_FK_CONTROLLER,
                      scale: tuple=DEFAULT_SCALE,
-                     line_width: float=None,
+                     color: str=None,
+                     line_width: float=PymonkEnum.CONTROLLER_WIDTH,
                      parent: Transform=None,
                      parent_controller: Transform=None,
-                     matrix: List[float]=None,
+                     matrix: List[float]=MAYA_IDENTITY,
                      transform_type: str=DEFAULT_TRANSFORM_TYPE,
                      shape_direction: Tuple[int, int, int]=None,
                      pymonk_type: CustomAttribute=LimbAttribute.FK_ANIMS,
@@ -434,13 +444,14 @@ class MayaBuilder(MayaLimbCachedProperties):
         """
         Create a locator named after label and side
         Args:
-            name: extra string to be added to the name after side and limb_name
+            extra_part: extra string to be added to the name after side and
+            limb_name.
             shape_preset: name of the shape preset ('Circle', 'Cube', etc...)
             scale:
             line_width: thickness of the nurbs lines
             parent: optional transform parent (optional)
             parent_controller:
-            matrix: optional transform matrix
+            matrix: optional transform matrix. Defaults to MAYA_IDENTITY.
             transform_type:
             shape_direction:
             pymonk_type: optional pymonk item type. Default is fk_anims
@@ -452,17 +463,11 @@ class MayaBuilder(MayaLimbCachedProperties):
         core_name = self._get_core_name_or_override(kwargs)
         side = self._get_side_or_override(kwargs)
 
-        if line_width is None:
-            line_width = PymonkEnum.CONTROLLER_WIDTH
-
-        if matrix is None:
-            matrix = MAYA_IDENTITY
-
         if shape_direction is None:
             shape_direction = self.limb.aim_vector
         controller = create_controller(core_name=core_name,
                                        side=side,
-                                       extra_part=name,
+                                       extra_part=extra_part,
                                        shape_direction=shape_direction,
                                        shape_preset=shape_preset, scale=scale,
                                        parent=parent, matrix=matrix,
@@ -481,13 +486,17 @@ class MayaBuilder(MayaLimbCachedProperties):
             for controller_tag in controller_tags:
                 self.connect_multi(controller_tag,
                                                  LimbAttribute.SYSTEM_NODES)
+
+        if color:
+            set_anim_color(controller, color)
+
         kwargs = {'k': False, 'cb': True, 'lock': False}
         controller.rotateOrder.set(**kwargs)
         controller.visibility.set(**kwargs)
         return controller
 
     def _create_sys_controller(
-            self, name: str,
+            self, extra_part: str,
             shape_direction: Union[Tuple[int], List[int]]=DEFAULT_AIM_AXIS,
             shape_preset: str=DEFAULT_FK_CONTROLLER,
             scale: Tuple[float, float, float]=DEFAULT_SCALE,
@@ -499,7 +508,8 @@ class MayaBuilder(MayaLimbCachedProperties):
         """
         Create a locator named after label and side.
         Args:
-            name: extra string to be added to the name after side and limb_name
+            extra_part: extra string to be added to the name after side and
+            limb_name.
             shape_direction:
             shape_preset: name of the shape preset ('Circle', 'Cube', etc...)
             scale:
@@ -512,7 +522,7 @@ class MayaBuilder(MayaLimbCachedProperties):
         Returns:
             transform node
         """
-        controller = create_sys_controller(extra_part=name,
+        controller = create_sys_controller(extra_part=extra_part,
                                            shape_direction=shape_direction,
                                            shape_preset=shape_preset,
                                            scale=scale, parent=parent,
@@ -538,7 +548,7 @@ class MayaBuilder(MayaLimbCachedProperties):
         return controller
 
     def _create_preset_curve(
-            self, name: str,
+            self, extra_part: str,
             shape_direction: Union[tuple, list]=DEFAULT_AIM_AXIS,
             shape_preset: ShapePreset=DEFAULT_FK_CONTROLLER,
             scale=DEFAULT_SCALE,
@@ -548,7 +558,8 @@ class MayaBuilder(MayaLimbCachedProperties):
         """
         Create a locator named after label and side attributes.
         Args:
-            name: extra string to be added to the name after side and limb_name
+            extra_part: extra string to be added to the name after side and
+            limb_name.
             shape_direction:
             shape_preset: name of the shape preset ('Circle', 'Cube', etc...)
             parent: transform parent (optional)
@@ -558,7 +569,7 @@ class MayaBuilder(MayaLimbCachedProperties):
         Returns:
             Transform node
         """
-        preset_curve = create_preset_curve(extra_part=name,
+        preset_curve = create_preset_curve(extra_part=extra_part,
                                            shape_direction=shape_direction,
                                            shape_preset=shape_preset,
                                            scale=scale,
@@ -567,40 +578,40 @@ class MayaBuilder(MayaLimbCachedProperties):
         pm.select(clear=True)
         return preset_curve
 
-    def _create_group(self, name: str, parent: Transform=None,
-                      name_override: str=None,
-                      pymonk_type: CustomAttribute=None) -> Transform:
+    def _create_group(
+            self, extra_part: str, parent: Transform=None,
+            name_override: str=None,
+            pymonk_type: CustomAttribute=LimbAttribute.SYSTEM_NODES) -> Transform:
         """
         Create a group named after side and label with given name as
         extra_part string.
         Args:
-            name: name of the group. This string will be added after the side
-            and limb_name, but before group suffix.
+            extra_part: name of the group. This string will be added after the
+            side and limb_name, but before group suffix.
             parent: optional parent transform
             name_override: optional name_override to bypass the self.name_args.
             pymonk_type: type of RootPymelLimb element to be connected to.
-            Default is Ae.SYSTEM_NODES (optional)
+            Default is LimbAttribute.SYSTEM_NODES (optional).
 
         Returns:
             Newly created group transform.
         """
-        if pymonk_type is None:
-            pymonk_type = LimbAttribute.SYSTEM_NODES
-
-        new_group = self._create_node(item_type='group', extra_part=name,
+        LOGGER.info(f'pymonk_type: {pymonk_type}')
+        new_group = self._create_node(item_type='group', extra_part=extra_part,
                                       parent=parent,
                                       name_override=name_override,
                                       pymonk_type=pymonk_type)
         return new_group
 
-    def _create_null(self, name: str, parent: Transform=None,
-                     matrix: List[float]=MAYA_IDENTITY,
-                     pymonk_type: CustomAttribute=None) -> Transform:
+    def _create_null(
+            self, extra_part: str, parent: Transform=None,
+            matrix: List[float]=MAYA_IDENTITY,
+            pymonk_type: CustomAttribute=LimbAttribute.SYSTEM_NODES) -> Transform:
         """
         Create a null named after side and label with given
         name as extra_part string.
         Args:
-            name: name of the group. This string will be added after the
+            extra_part: name of the group. This string will be added after the
         side and limb_name, but before group suffix.
             parent: optional parent transform
             matrix: matrix list
@@ -610,10 +621,7 @@ class MayaBuilder(MayaLimbCachedProperties):
         Returns:
             Newly created null transform.
         """
-        if pymonk_type is None:
-            pymonk_type = LimbAttribute.SYSTEM_NODES
-
-        new_null = self._create_node(item_type='null', extra_part=name,
+        new_null = self._create_node(item_type='null', extra_part=extra_part,
                                      parent=parent, pymonk_type=pymonk_type)
         pm.xform(new_null, ws=True, matrix=matrix)
         return new_null
@@ -641,8 +649,8 @@ class MayaBuilder(MayaLimbCachedProperties):
         self.connect_multi(anim_set, pymonk_type)
         return anim_set
 
-    def _create_protected_group(self, name, parent=None, lock=False):
-        group_name = self.get_name(RiggingNodeType.GROUP, core_name=name)
+    def _create_protected_group(self, core_name, parent=None, lock=False):
+        group_name = self.get_name(RiggingNodeType.GROUP, core_name=core_name)
         protected_grp = pm.createNode(MayaNodeType.TRANSFORM,
                                       n=group_name, parent=parent)
         self.connect_multi(protected_grp, LimbAttribute.PROTECTED_ELEMENTS)
@@ -937,12 +945,12 @@ class MayaBuilder(MayaLimbCachedProperties):
         return rv.outValue
 
     def _create_global_group(
-            self, name: str, extra_part: str=None, parent: Transform=None,
+            self, core_name: str, extra_part: str=None, parent: Transform=None,
             pymonk_type: CustomAttribute=None) -> Transform:
         """
         Create a single group that does not automatically hold the limbs name.
         Args:
-            name: core name of the new group
+            core_name: core name of the new group
             extra_part:
             parent:
             pymonk_type: type of RootPymelLimb element to be connected to.
@@ -955,8 +963,8 @@ class MayaBuilder(MayaLimbCachedProperties):
         if pymonk_type is None:
             pymonk_type = LimbAttribute.GLOBAL_GROUPS
 
-        group_name = self.limb.naming_convention.get_name(core_name=name,
-                item_type='group', extra_part=extra_part)
+        group_name = self.get_name(core_name=core_name, item_type='group',
+                                   extra_part=extra_part)
         global_group = None
         try:
             global_group = pm.PyNode(group_name)

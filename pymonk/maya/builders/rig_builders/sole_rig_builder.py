@@ -240,15 +240,15 @@ class SoleRigBuilder(IkRigBuilder):
         toes_ik_anim = toes_parent_limb.ik_anims[0]
         reverse_toes_anim = all_parent_ik_anims[1]
         matrix = pm.xform(reverse_toes_anim, q=True, ws=True, matrix=True)
-        ik_toes_anim_null = self._create_null(name='ik_toes', matrix=matrix,
+        ik_toes_anim_null = self._create_null(extra_part='ik_toes', matrix=matrix,
                                               parent=toes_ik_anim)
         ik_toes_connected_anim_null = self._create_null(
-                name='ik_toes_connected', matrix=matrix,
+                extra_part='ik_toes_connected', matrix=matrix,
                 parent=ik_toes_anim_null)
         radius = toes_guide_joints[0].radius.get()
         scale = (radius, ) * 3
         ik_toes_anim = self._create_anim(
-            name='ik_toes', shape_direction=self.limb.aim_vector,
+            extra_part='ik_toes', shape_direction=self.limb.aim_vector,
             shape_preset=ShapePreset.SHIFTEDCUBE, matrix=matrix,
             scale=scale,
             parent=ik_toes_connected_anim_null)

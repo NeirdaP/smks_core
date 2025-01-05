@@ -2,8 +2,6 @@ import pymel.core as pm
 from pymel.core import Attribute
 from pymel.core.nodetypes import Transform
 
-from smks_core.logging import LOGGER
-from smks_core.maya.display import set_anim_color
 from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.maya.nodes.enums import MayaNodeType
@@ -97,22 +95,17 @@ class SpecularRigBuilder(SpecularMixin, _EyePartRigBuilder):
         anim_offset_grp = self.limb.anim_offset_grp
 
         matrix = pm.xform(aim_anim, q=True, ws=True, matrix=True)
-        self.offset_anim_null = self._create_null('specular_offset_anim',
-                                                  parent=aim_anim,
-                                                  matrix=matrix)
-
-        # self.anim, self.anim_node = pm.circle(
-        #     normal=self.aim_vector,
-        #         n=self.get_name('controller', self.name))
-        LOGGER.info(f'self.aim_vector: {self.aim_vector}')
-        name = self.get_name('controller', self.name)
+        self.offset_anim_null = self._create_null(
+                f'{self.eye_part}_offset_anim', parent=aim_anim,
+                matrix=matrix)
         self.anim, self.anim_node = self._create_circle_anim(
-                name, parent=self.offset_anim_null,
+                extra_part=self.eye_part,
+                color=self.ik_color,
+                parent=self.offset_anim_null,
                 shape_direction=self.aim_vector,
-                parent_controller=aim_anim, matrix=matrix)
-        set_anim_color(self.anim, self.ik_color)
-        pm.connectAttr(self.limb_system_grp.real_specular_radius,
-                       self.anim_node.radius)
+                parent_controller=aim_anim,
+                matrix=matrix)
+        self.real_specular_radius_attr.connect(self.anim_node.radius)
 
         # raise RuntimeError('TMP')  # Still Ok
 

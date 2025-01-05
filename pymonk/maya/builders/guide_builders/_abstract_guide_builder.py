@@ -608,7 +608,7 @@ class _GuideMayaBuilder(MayaBuilder):
                         core_name=self.unique_label,
                         side=self.limb.side,
                         parent=self.limb.base_guide,
-                        naming_convention=self.limb.naming_convention,
+                        naming_convention=self.naming_convention,
                         extra_part=extra_part)
                     square_locator_shape = square_locator.getShape()
                     pm.connectAttr(square_locator_shape.worldPosition[0],

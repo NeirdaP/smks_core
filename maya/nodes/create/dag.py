@@ -1,4 +1,4 @@
-from typing import List, Tuple
+from typing import List, Tuple, Union
 
 from maya import cmds
 from pymel import core as pm
@@ -15,6 +15,7 @@ from smks_core.maya.naming_conventions.naming_convention import (
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.shapes.constants import SHAPE_TYPES
 from smks_core.maya.nodes.shapes.create.pymel import create_surface_shape
+from smks_core.maya.nodes.shapes.enums import MayaShape
 from smks_core.maya.nodes.shapes.get.pymel import get_atomic_components
 from smks_core.maya.nodes.shapes.nurbs import set_shape_line_width
 from smks_core.maya.nodes.shapes.presets.constants import (
@@ -36,34 +37,26 @@ from smks_core.maya.nodes.create.elements import RigElement
 from smks_core.python.object_types import check_type
 
 
-def dag_node(name: str='new_item#', parent: Transform=None, shape_type=None,
-             matrix: List[float]=None,
-             scale=None,
-             shape_direction: Tuple[float, float, float]=None,
-             shape_preset: ShapePreset=None,
-             transform_type: MayaXform=None,
-             line_width: float=None) -> DagNode:
-
-    # set defaults # Check inputs #############################################
-    if transform_type is None:
-        transform_type = DEFAULT_TRANSFORM_TYPE
-
-    if shape_direction is None:
-        shape_direction = DEFAULT_AIM_AXIS
-
-    if scale is None:
-        scale = DEFAULT_SCALE
-
-    if shape_preset is None:
-        shape_preset = DEFAULT_CONTROLLER
-
-    if matrix is None:
-        matrix = MAYA_IDENTITY
-
-    if line_width is None:
-        line_width = -1
-
+def dag_node(name: str='new_item#', parent: Transform=None,
+             shape_type: MayaShape=None,
+             matrix: List[float]=MAYA_IDENTITY,
+             scale=DEFAULT_SCALE,
+             shape_direction: Tuple[float, float, float]=DEFAULT_AIM_AXIS,
+             shape_preset: ShapePreset=DEFAULT_CONTROLLER,
+             transform_type: MayaXform=DEFAULT_TRANSFORM_TYPE,
+             line_width: float=-1) -> DagNode:
     # Check inputs ############################################################
+
+    LOGGER.info(f'name: {name}')
+    LOGGER.info(f'parent: {parent}')
+    LOGGER.info(f'shape_type: {shape_type}')
+    LOGGER.info(f'matrix: {matrix}')
+    LOGGER.info(f'scale: {scale}')
+    LOGGER.info(f'shape_direction: {shape_direction}')
+    LOGGER.info(f'shape_preset: {shape_preset}')
+    LOGGER.info(f'transform_type: {transform_type}')
+    LOGGER.info(f'line_width: {line_width}')
+
     if not transform_type and not parent:
         raise TransformError(f"Expected either a transform_type or a parent, "
                              f"got: {transform_type}, {parent}.")
@@ -106,12 +99,18 @@ def dag_node(name: str='new_item#', parent: Transform=None, shape_type=None,
     return transform
 
 
-def create_controller(core_name=DefaultNames.CONTROLLER, matrix=MAYA_IDENTITY,
-                      naming_convention=DEFAULT_NAMING_CONVENTION, parent=None,
-                      side=None, extra_part='', scale=DEFAULT_SCALE,
-                      shape_direction=DEFAULT_AIM_AXIS,
-                      shape_preset=DEFAULT_CONTROLLER, line_width=-1,
-                      transform_type=DEFAULT_TRANSFORM_TYPE):
+def create_controller(
+        core_name=DefaultNames.CONTROLLER,
+        matrix=MAYA_IDENTITY,
+        naming_convention=DEFAULT_NAMING_CONVENTION,
+        parent=None,
+        side=None,
+        extra_part: str=None,
+        scale: Union[Tuple[float, float, float], List[float]]=DEFAULT_SCALE,
+        shape_direction=DEFAULT_AIM_AXIS,
+        shape_preset=DEFAULT_CONTROLLER,
+        line_width: float=-1,
+        transform_type=DEFAULT_TRANSFORM_TYPE):
     """
     Return a new controller item
     """
@@ -131,15 +130,18 @@ def create_controller(core_name=DefaultNames.CONTROLLER, matrix=MAYA_IDENTITY,
     return new_controller
 
 
-def create_sys_controller(core_name='new_sys_controller#',
-                          matrix=None,
-                          naming_convention: NamingConvention=None,
-                          parent=None, side=None, extra_part='',
-                          scale=None,
-                          shape_direction=None,
-                          shape_preset=None,
-                          line_width=None,
-                          transform_type=DEFAULT_TRANSFORM_TYPE):
+def create_sys_controller(
+        core_name='new_sys_controller#',
+        matrix=MAYA_IDENTITY,
+        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION,
+        parent=None,
+        side=None,
+        extra_part: str=None,
+        scale=DEFAULT_SCALE,
+        shape_direction=DEFAULT_AIM_AXIS,
+        shape_preset: ShapePreset=DEFAULT_CONTROLLER,
+        line_width:float=-1,
+        transform_type=DEFAULT_TRANSFORM_TYPE):
     """
     Return a new controller item
     """
@@ -256,14 +258,17 @@ def preset_curves(core_names: list, matrices: list=None,
     return transforms
 
 
-def create_shape(shape_type, transform, shape_preset=DEFAULT_CONTROLLER,
-                 shape_direction=DEFAULT_AIM_AXIS, scale=DEFAULT_SCALE,
-                 name='new_shape#', line_width=-1):
+def create_shape(shape_type: MayaShape,
+                 transform: Transform,
+                 shape_preset: ShapePreset=DEFAULT_CONTROLLER,
+                 shape_direction=DEFAULT_AIM_AXIS,
+                 scale=DEFAULT_SCALE,
+                 name='new_shape#',
+                 line_width: float=-1):
 
     if shape_type not in SHAPE_TYPES:
         raise TypeError(f'Expected a shape_type {SHAPE_TYPES}, got: '
                         f'{shape_type}.')
-
     new_shapes = []
 
     shape_name = f'{name}Shape'
@@ -518,8 +523,8 @@ def delete_item_shapes(item):
     pm.delete(shapes)
 
 
-def _create_transform(transform_type, name=DefaultNames.TRANSFORM,
-                      parent=None):
+def _create_transform(transform_type, name: str=DefaultNames.TRANSFORM,
+                      parent: Transform=None):
     """Create a transform node with the given transform type and name. If
     both new_transform and parent are joints, automatically connect parent's
     scale into new_transform's inverseScale attribute."""

@@ -1,6 +1,7 @@
 from abc import abstractmethod
 
 import pymel.core as pm
+from pymel.core import Attribute
 from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER
@@ -170,3 +171,13 @@ class SpecularMixin(EyePartMixin):
     @property
     def system_msh_attr_name(self):
         return EyeLimbAttribute.SPECULAR_SYSTEM_MSH
+
+    @property
+    def specular_depth_attr(self) -> Attribute:
+        attribute_name = EyeLimbAttribute.SPECULAR_DEPTH
+        return pm.PyNode(f'{self.limb.system_grp}.{attribute_name}')
+
+    @property
+    def real_specular_radius_attr(self) -> Attribute:
+        attribute_name = EyeLimbAttribute.REAL_SPECULAR_RADIUS
+        return pm.PyNode(f'{self.limb.system_grp}.{attribute_name}')

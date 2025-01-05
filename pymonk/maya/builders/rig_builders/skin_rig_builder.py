@@ -5,7 +5,7 @@ from smks_core.exceptions import RigModeError
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.deformers.get import check_skinnable_geometries
 from smks_core.maya.rigging.enums import RigModes
-from smks_core.maya.nodes.xforms.pymel import get_world_matrix
+from smks_core.maya.nodes.xforms.cmds import get_world_matrix
 
 from smks_core.pymonk.maya.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)

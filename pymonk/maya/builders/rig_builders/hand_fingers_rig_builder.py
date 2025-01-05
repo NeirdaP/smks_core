@@ -101,7 +101,7 @@ class HandFingersRigBuilder(FkRigBuilder):
         fingers_null = self._create_null('fingers',
                                            parent=parent, **kwargs)
         fingers_anim = self._create_anim(
-                name='fingers',
+                extra_part='fingers',
                 shape_direction=self.limb.aim_vector,
                 shape_preset=ShapePreset.SHIFTEDCUBE,
                 scale=scale,

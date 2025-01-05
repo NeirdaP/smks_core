@@ -48,3 +48,11 @@ def get_all_transforms():
     :rtype: List
     """
     return mc.ls(type='transform')
+
+
+def get_world_position(transform: str):
+    return cmds.xform(transform, q=True, ws=True, t=True)
+
+
+def get_world_matrix(transform: str) -> List[float]:
+    return cmds.xform(transform, q=True, ws=True, matrix=True)

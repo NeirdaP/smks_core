@@ -2,6 +2,7 @@ import pymel.core as pm
 
 from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
+from smks_core.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.pymonk.maya.builders.eye.eye_part_mixin import PupilMixin
 from smks_core.pymonk.maya.builders.rig_builders._eye_part_rig_builder import (
     _EyePartRigBuilder)
@@ -9,15 +10,15 @@ from smks_core.pymonk.maya.builders.rig_builders._eye_part_rig_builder import (
 
 class PupilRigBuilder(PupilMixin, _EyePartRigBuilder):
     def _create_part_anim(self):
-        name = self.get_name('controller', self.name)
-        matrix = pm.xform(self.aim_anim, q=True, ws=True, m=True)
-        self.anim, self.anim_node = pm.circle(normal=self.aim_vector, n=name)
+        self.anim, self.anim_node = self._create_circle_anim(
+                extra_part=self.eye_part,
+                color=self.ik_color,
+                parent=self.aim_anim,
+                shape_direction=self.aim_vector,
+                parent_controller=self.aim_anim,
+                matrix=get_world_matrix(f'{self.aim_anim}'))
 
-        self.anim, self.anim_node = self._create_circle_anim(self.name,
-                parent=self.aim_anim, shape_direction=self.aim_vector,
-                parent_controller=self.aim_anim, matrix=matrix)
-
-        pm.parent(self.anim, self.limb.aim_anim, relative=True)
+        # pm.parent(self.anim, self.limb.aim_anim, relative=True)
         pm.connectAttr(self.limb_system_grp.real_pupil_radius,
                        self.anim_node.radius)
         self.anim.t.set(lock=True)

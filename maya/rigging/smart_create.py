@@ -15,8 +15,9 @@ DEFAULT_MATRICES = [list(MAYA_IDENTITY), ]
 
 
 def get_matrix_from_position(position, base_matrix=tuple(MAYA_IDENTITY)):
-    assert len(position) == 3, (f'Expected a 3 dimensional vector position, '
-                                f'got: {position} of type: {type(position)}.')
+    if not len(position) == 3:
+        raise ValueError(f'Expected a 3 dimensional vector position, got: '
+                         f'{position} of type: {type(position)}.')
     matrix = list(base_matrix)
     matrix[12:15] = position
     length = len(matrix)

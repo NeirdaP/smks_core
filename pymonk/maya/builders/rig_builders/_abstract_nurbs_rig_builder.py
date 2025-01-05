@@ -7,10 +7,13 @@ from pymel.core.nodetypes import Transform, BlendShape
 
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.display import set_anim_color
+from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.maya.nodes.dag.nurbs import create_width_curves
 from smks_core.maya.nodes.deformers.skin_clusters.get.pymel import (
     get_skin_cluster)
+from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY, DEFAULT_SCALE
+from smks_core.maya.rigging.constants import DEFAULT_TRANSFORM_TYPE
 from smks_core.maya.rigging.display import AnimTypes, MAYA_RGB_COLORS
 
 from smks_core.maya.nodes.enums import MayaNodeType
@@ -361,7 +364,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         if shape_preset is None:
             shape_preset = ShapePreset.OCTAGON
 
-        micro_anim = self._create_anim(name=name,
+        micro_anim = self._create_anim(extra_part=name,
                                        side=side,
                                        shape_preset=shape_preset,
                                        line_width=self.line_width,
@@ -372,15 +375,27 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         pm.connectAttr(self.micro_anims_display_attr, micro_anim.lodVisibility)
         return micro_anim
 
-    def _create_bend_anim(self, *args,
-                          pymonk_type=LimbAttribute.BEND_EXTREME_ANIMS,
+    def _create_bend_anim(self, extra_part: str,
                           shape_preset=ShapePreset.OCTAGON,
+                          scale: tuple = DEFAULT_SCALE,
+                          parent: Transform = None,
+                          parent_controller: Transform = None,
+                          matrix: List[float] = MAYA_IDENTITY,
+                          transform_type: str = DEFAULT_TRANSFORM_TYPE,
+                          shape_direction: Tuple[int, int, int] = None,
+                          pymonk_type=LimbAttribute.BEND_EXTREME_ANIMS,
                           **kwargs):
-        bend_anim = self._create_anim(*args, line_width=self.line_width,
+        bend_anim = self._create_anim(extra_part=extra_part,
                                       shape_preset=shape_preset,
+                                      scale=scale,
+                                      color=self.bend_color,
+                                      parent=parent,
+                                      parent_controller=parent_controller,
+                                      matrix=matrix,
+                                      transform_type=transform_type,
+                                      shape_direction=shape_direction,
+                                      line_width=self.line_width,
                                       pymonk_type=pymonk_type, **kwargs)
-        # set_color(bend_anim, self.bend_color)
-        set_anim_color(bend_anim, self.bend_color)
         pm.connectAttr(self.micro_anims_display_attr, bend_anim.lodVisibility)
         return bend_anim
 
@@ -447,14 +462,13 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
             _scale = (radius * scale_factor,) * 3
             if i and i < len(nulls) - 1:
                 leader_anim = self._create_bend_anim(
-                    name=labels[i],
+                    extra_part=labels[i],
                     parent=null,
                     shape_direction=self.limb.aim_vector,
                     shape_preset=shape_preset,
                     scale=_scale,
                     matrix=pm.xform(null, q=True, ws=True, matrix=True),
-                    pymonk_type=LimbAttribute.BEND_EXTREME_ANIMS
-                )
+                    pymonk_type=LimbAttribute.BEND_EXTREME_ANIMS)
                 leader_anims[null] = leader_anim
         return leader_anims
 
@@ -650,21 +664,26 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         pm.parent(self.skin_proxy_curve, self.bend_system_grp)
         pm.skinCluster(skin_cluster, edit=True, maximumInfluences=2)
 
-    def _create_bend_anim_null(self, pymonk_type, *args,
-                               **kwargs) -> Transform:
+    def _create_bend_anim_null(
+            self, extra_part: str, parent: Transform=None,
+            matrix: List[float]=MAYA_IDENTITY,
+            pymonk_type: CustomAttribute=LimbAttribute.SYSTEM_NODES) -> Transform:
         """
         Create a null of given pymonk_type
         Args:
+            extra_part:
+            parent:
+            matrix:
             pymonk_type:
-            *args:
-            **kwargs:
 
         Returns:
             Null transform node
         """
         assert pymonk_type in (LimbAttribute.BEND_ANIM_NULLS,
                                LimbAttribute.BEND_EXTREME_ANIM_NULLS)
-        null = self._create_null(*args, pymonk_type=pymonk_type, **kwargs)
+        # null = self._create_null(*args, pymonk_type=pymonk_type, **kwargs)
+        null = self._create_null(extra_part=extra_part, parent=parent,
+                                 matrix=matrix, pymonk_type=pymonk_type)
         return null
 
     def _rebuild_straight_curves(self, degree=3):

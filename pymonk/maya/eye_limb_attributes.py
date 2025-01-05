@@ -62,6 +62,7 @@ class EyeLimbAttribute:
                              keyable=True)
 
     REAL_PUPIL_RADIUS = DoubleAttr('real_pupil_radius', keyable=True)
+    REAL_SPECULAR_RADIUS = DoubleAttr('real_specular_radius', keyable=True)
 
     # Iris sub part attributes
     IRIS_INNER_LOFT_BUILD_CRV = BoolAttr('iris_inner_loft_build_crv')
@@ -135,6 +136,8 @@ class EyeLimbAttribute:
                              max_value=10,
                              dv=3.5,
                              keyable=True)
+
+    SPECULAR_DEPTH = DoubleAttr('specular_depth', keyable=True)
 
     # Abstract Nurbs Attributes
     EYEBALL_LOFT_BUILD_CRVS = MultiAttr('eyeball_loft_build_crvs')

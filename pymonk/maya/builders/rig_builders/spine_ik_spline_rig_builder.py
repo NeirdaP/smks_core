@@ -93,7 +93,7 @@ class SpineIkSplineRigBuilder(_BaseIkSplineRigBuilder):
             LOGGER.info(f'parent: {parent}')
             assert null == parent
             matrix = pm.xform(anim, q=True, ws=True, matrix=True)
-            connected_null = self._create_null(name=f'{i}_connected',
+            connected_null = self._create_null(extra_part=f'{i}_connected',
                                                parent=null,
                                                matrix=matrix)
             pm.parent(anim, connected_null)

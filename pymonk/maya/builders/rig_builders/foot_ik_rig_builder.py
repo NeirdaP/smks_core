@@ -43,11 +43,10 @@ class FootIkRigBuilder(IkRigBuilder):
         matrix = get_matrix_from_position(foot_position)
         kwargs = {'matrix': matrix}
         null = self._create_null('ik', parent=self.ik_anim_grp, **kwargs)
-        ik_base_anim = self._create_ik_anim(
-            'ik', shape_preset=ShapePreset.CUBE, parent=null, scale=scale,
-            **kwargs)
-        self.connect_single(ik_base_anim,
-                                          LimbAttribute.IK_BASE_ANIM)
+        ik_base_anim = self._create_ik_anim('ik',
+                                            shape_preset=ShapePreset.CUBE,
+                                            parent=null, scale=scale, **kwargs)
+        self.connect_single(ik_base_anim, LimbAttribute.IK_BASE_ANIM)
 
         # create a 'snap target' locator for kinematics switch fk > ik
         ik_base_snap = self._create_locator('ik_snap',

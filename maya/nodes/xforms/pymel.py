@@ -1,6 +1,5 @@
-from typing import List
+from typing import List, Tuple
 
-from maya import cmds
 from maya.api import OpenMaya as om
 
 from pymel import core as pm
@@ -133,22 +132,18 @@ def get_chain_length(items):
     return length
 
 
-def get_world_matrix(transform: str) -> List[float]:
-    return cmds.xform(transform, q=True, ws=True, matrix=True)
-
-
-def get_mirror_position(item, parent, mirror_vector=(-1, 1, 1)):
+def get_mirror_position(
+        item, parent,
+        mirror_vector: Tuple[int, int, int]=(-1, 1, 1)) -> List[float]:
     """
     Return a mirror position based on item's world position minus
     mirror_parent's world position, multiplied by mirror_direction
-    :param item:
-    :type item:
-    :param parent:
-    :type parent:
-    :param mirror_vector: to be multiplied with x, y, z positions
-    :type mirror_vector: tuple, list
-    :return:
-    :rtype:
+    Args:
+        item:
+        parent:
+        mirror_vector: to be multiplied with x, y, z positions.
+
+    Returns:
     """
     return [iwp * mir - pwp for iwp, pwp, mir in zip(
             pm.xform(item, q=True, ws=True, t=True),

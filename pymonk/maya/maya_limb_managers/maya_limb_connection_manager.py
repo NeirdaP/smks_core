@@ -2,17 +2,15 @@ import pymel.core as pm
 from maya import cmds
 from pymel.core import PyNode, Attribute
 
-from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.connections import (
     get_output_connections_from_attribute)
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.get.pymel import (
     get_pymel_attribute_instance)
-from smks_core.maya.nodes.attributes.lock import (restore_attribute_lock_state,
-                                                  ensure_attrs_are_unlocked,
+from smks_core.maya.nodes.attributes.lock import (ensure_attrs_are_unlocked,
                                                   restore_attrs_lock_state)
-from smks_core.maya.nodes.tools import (restore_node_lock_state,
-                                        ensure_nodes_are_unlocked,
+from smks_core.maya.nodes.attributes.tools import is_multi_attribute
+from smks_core.maya.nodes.tools import (ensure_nodes_are_unlocked,
                                         restore_node_lock_states)
 from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
@@ -109,7 +107,7 @@ class  MayaLimbConnectionManager(BaseLimbExtension):
 
     def _get_destination_attribute_for_connection(
             self, attribute_name: CustomAttribute, element, pymel_attr,
-            plug_name) -> Attribute:
+            plug_name: CustomAttribute) -> Attribute:
         try:
             existing_connections = self.limb.elements.get_multi(attribute_name)
             if element in existing_connections:
@@ -125,7 +123,8 @@ class  MayaLimbConnectionManager(BaseLimbExtension):
 
     def _connect_element(
             self, element: PyNode, attribute_name: CustomAttribute,
-            plug_name: CustomAttribute=None, multi: bool=None):
+            plug_name: CustomAttribute=LimbAttribute.LIMB_PART_TYPE,
+            multi: bool=False):
         """
         Connect:
         self.model.attribute_name > element.plug_name.
@@ -140,14 +139,7 @@ class  MayaLimbConnectionManager(BaseLimbExtension):
             PymelLimbMultiAttributeError: if pymel_attr multi state is
             different
             from given multi argument.
-
         """
-        if plug_name is None:
-            plug_name = LimbAttribute.LIMB_PART_TYPE
-
-        if multi is None:
-            multi = False
-
         if not element:
             raise ValueError(f'Expected a Maya node element, got {element}')
 
@@ -161,7 +153,8 @@ class  MayaLimbConnectionManager(BaseLimbExtension):
         element_plug_attribute = self._get_destination_attribute_for_connection(
                 attribute_name, element, pymel_attr, plug_name)
 
-        is_multi = pm.addAttr(pymel_attr, q=True, multi=True)
+        # is_multi = pm.addAttr(pymel_attr, q=True, multi=True)
+        is_multi = is_multi_attribute(f'{pymel_attr}')
         if is_multi != multi:
             non = 'non-' * is_multi
             raise LimbModelMultiAttributeError(
@@ -175,13 +168,19 @@ class  MayaLimbConnectionManager(BaseLimbExtension):
         else:
             self.connect_attr(pymel_attr, element_plug_attribute)
 
-    def single(self, element, attribute_model,
-               plug_name=LimbAttribute.LIMB_PART_LABEL):
-        self._connect_element(element, attribute_model, plug_name, multi=False)
+    def single(self,
+               element: PyNode,
+               attribute_name: CustomAttribute,
+               plug_name: CustomAttribute=LimbAttribute.LIMB_PART_LABEL):
+        self._connect_element(element, attribute_name=attribute_name,
+                              plug_name=plug_name, multi=False)
 
-    def multi(self, element: PyNode, attribute_model: CustomAttribute,
+    def multi(self,
+              element: PyNode,
+              attribute_name: CustomAttribute,
               plug_name: CustomAttribute=LimbAttribute.LIMB_PART_TYPE):
-        self._connect_element(element, attribute_model, plug_name, multi=True)
+        self._connect_element(element, attribute_name=attribute_name,
+                              plug_name=plug_name, multi=True)
 
     @unlock_limb_model
     def disconnect(self, attribute_name):
