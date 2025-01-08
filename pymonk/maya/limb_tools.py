@@ -608,7 +608,7 @@ def delete_limbs(limbs):
 def _get_mirror_limb(limb: MayaLimb, ignore_increment: bool=None):
     """
     Return a limb with the same type and increment as self, but the
-    opposite side. If given pymel limbs is center sided, returns None.
+    opposite side. If given MayaLimb is center sided, returns None.
     Args:
         limb:
         ignore_increment: True if increment should be ignored or False.

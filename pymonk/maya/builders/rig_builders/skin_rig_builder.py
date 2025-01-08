@@ -4,7 +4,7 @@ from maya import cmds
 from smks_core.exceptions import RigModeError
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.deformers.get import check_skinnable_geometries
-from smks_core.maya.rigging.enums import RigModes
+from smks_core.maya.rigging.enums import RigMode
 from smks_core.maya.nodes.xforms.cmds import get_world_matrix
 
 from smks_core.pymonk.maya.builders.rig_builders._base_rig_builder import (
@@ -72,7 +72,7 @@ class SkinRigBuilder(_BaseRigBuilder):
                     attr = f'{channel}{axis}'
                     cmds.connectAttr(f'{leader}.{attr}', f'{follower}.{attr}')
         else:
-            raise RigModeError(f'Expected RigMode from {RigModes}, got: '
+            raise RigModeError(f'Expected RigMode from {RigMode}, got: '
                                f'{rig_mode}')
         leader.sx.connect(follower.sx)
         leader.sy.connect(follower.sy)
@@ -82,7 +82,7 @@ class SkinRigBuilder(_BaseRigBuilder):
         """
         Connect each fk controller either to corresponding skin_joint,
         if not already receiving connections, or to corresponding fk_joint (
-        my occur if IK Rig has been built).
+        may occur if IK Rig has been built).
         :raises:
             RuntimeError: if no target can be identified for a particular
             fk_controller.

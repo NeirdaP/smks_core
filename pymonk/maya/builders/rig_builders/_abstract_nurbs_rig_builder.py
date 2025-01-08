@@ -3,12 +3,13 @@ from typing import List, Tuple
 
 import pymel.core as pm
 from pymel.core import Attribute
-from pymel.core.nodetypes import Transform, BlendShape
+from pymel.core.nodetypes import Transform, BlendShape, Joint
 
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.display import set_anim_color
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
-from smks_core.maya.nodes.attributes.enums import MayaAttributeType
+from smks_core.maya.nodes.attributes.enums import (MayaAttributeType,
+                                                   ExtendedAttributeType)
 from smks_core.maya.nodes.dag.nurbs import create_width_curves
 from smks_core.maya.nodes.deformers.skin_clusters.get.pymel import (
     get_skin_cluster)
@@ -17,13 +18,13 @@ from smks_core.maya.rigging.constants import DEFAULT_TRANSFORM_TYPE
 from smks_core.maya.rigging.display import AnimTypes, MAYA_RGB_COLORS
 
 from smks_core.maya.nodes.enums import MayaNodeType
-from smks_core.maya.nodes.attributes.add import add_attr
+from smks_core.maya.nodes.attributes.add import add_attr, add_separator
 from smks_core.maya.nodes.tools import add_model_attribute
 from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 from smks_core.python.maths_constants import AXES
 
 from smks_core.maya.rigging.blendshape_tools import add_input_blendshape
-from smks_core.maya.rigging.mass_conservation import add_mass_conservation
+from smks_core.maya.rigging.mass_conservation import add_volume_preservation
 from smks_core.maya.rigging.script_curve import get_curve_dict_from_transforms
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 
@@ -35,6 +36,7 @@ from smks_core.pymonk.maya.builders.rig_builders._base_rig_builder import (
 from smks_core.pymonk.maya.builders.rig_builders.skin_proxy_builder import (
     SkinProxyBuilder)
 from smks_core.python.math_tools import SIGNS
+from smks_core.python.object_types import check_type
 
 
 class _AbstractNurbsRigBuilder(_BaseRigBuilder):
@@ -584,17 +586,21 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
     #     pm.connectAttr(global_scaled_length_attr, stretch_ratio_md.input2X)
     #     return stretch_ratio_md.outputX
 
-    def _add_mass_compensation(self, follower_skin_joints):
+    def _add_volume_preservation(self, follower_skin_joints: List[Joint]):
         """
-        :param follower_skin_joints: list of follower skin joints (follower
+        Args:
+            follower_skin_joints: list of follower skin joints (follower
         of the bend deformation system)
+
+        Returns:
+
         """
-        assert isinstance(self.current_length_attr, pm.Attribute), \
-            f'Expected a Pymel Attribute, got: {self.current_length_attr} of ' \
-            f'type: {type(self.current_length_attr)}.'
+        check_type(self.current_length_attr, Attribute)
 
         # Add attributes
-        self._add_attr('separator', ln='stretch_info', nn='[STRETCH INFO]')
+        name = 'stretch_info'
+        self._add_attr(ExtendedAttributeType.SEPARATOR, ln=name,
+                       nn=f'[{name}.upper()]')
         system_stretch_ratio_attr = self._add_attr(MayaAttributeType.DOUBLE,
                                                    'stretch_ratio', dv=1.0)
         system_mass_comp_attr = self._add_attr(MayaAttributeType.DOUBLE,
@@ -608,9 +614,9 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
             self.current_length_attr, global_scaled_length_attr)
         pm.connectAttr(stretch_ratio_attr, system_stretch_ratio_attr)
 
-        mass_comp_output = add_mass_conservation(system_stretch_ratio_attr,
-                                                 core_name=self.base_name,
-                                                 side=self.limb.side)
+        mass_comp_output = add_volume_preservation(system_stretch_ratio_attr,
+                                                   core_name=self.base_name,
+                                                   side=self.limb.side)
         pm.connectAttr(mass_comp_output, system_mass_comp_attr)
 
         optional_stretch_ratio_attr = self._get_optional_stretch_ratio_attr(
@@ -620,8 +626,6 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
         for joint in follower_skin_joints:
             for axis in AXES:
-                # source = self._get_mass_comp_source_attr(
-                #     axis, optional_stretch_ratio_attr, optional_mass_comp_attr)
                 source = optional_mass_comp_attr
                 if axis == self.limb.abs_aim_vector_name:
                     source = optional_stretch_ratio_attr

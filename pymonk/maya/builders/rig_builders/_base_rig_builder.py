@@ -15,7 +15,7 @@ from smks_core.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE,
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 from smks_core.python.maths_constants import AXES_VEC
-from smks_core.maya.rigging.enums import RigModes
+from smks_core.maya.rigging.enums import RigMode
 from smks_core.maya.rigging.reset_attributes import (
     store_reset_data_for_all_attributes)
 from smks_core.maya.nodes.enums import MayaNodeType
@@ -119,7 +119,7 @@ class _BaseRigBuilder(_RigMayaBuilder):
             True if parent limb's rig mode is set to Parent Constraint,
             False otherwise.
         """
-        return self.parent.rig_mode == RigModes.PARENT_CONSTRAINT
+        return self.parent.rig_mode == RigMode.PARENT_CONSTRAINT
 
     @property
     def children_anims_anchor(self):

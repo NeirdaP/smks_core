@@ -18,7 +18,7 @@ from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.xforms.joints.joints import get_main_axis
 from smks_core.maya.nodes.xforms.pymel import get_distance_between_items
 
-from smks_core.maya.rigging.mass_conservation import add_mass_conservation
+from smks_core.maya.rigging.mass_conservation import add_volume_preservation
 from smks_core.maya.rigging.rig_tools import add_null
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 
@@ -197,7 +197,7 @@ def _connect_chain_items(chain_items: list, chain_length: float,
     mass_comp_blend = None
     if mass_compensation:
         # base_name = naming_convention.get_name(core_name, side=side)
-        mass_comp_output = add_mass_conservation(
+        mass_comp_output = add_volume_preservation(
             stretch_ratio_attr=stretch_attr,
             core_name=core_name,
             side=side,

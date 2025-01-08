@@ -36,20 +36,20 @@ def get_stretch_ratio_attr(input_attr, base_name, global_scale_attr=None,
     return mass_comp_ratio_md.outputX
 
 
-def add_mass_conservation(stretch_ratio_attr, core_name, side,
-                          naming_convention=DEFAULT_NAMING_CONVENTION):
+def add_volume_preservation(stretch_ratio_attr, core_name, side,
+                            naming_convention=DEFAULT_NAMING_CONVENTION):
     """
     Return an attribute that allows mass conservation when used in combination
-    with input stretch_ratio_attr
-    output = 1/input^0.5
-    :param stretch_ratio_attr:
-    :type stretch_ratio_attr:
-    :param base_name:
-    :type base_name:
-    :param naming_convention:
-    :type naming_convention:
-    :return:
-    :rtype:
+    with input stretch_ratio_attr.
+
+    Args:
+        stretch_ratio_attr:
+        core_name:
+        side:
+        naming_convention:
+
+    Returns:
+        Attribute which value is equal to: 1/stretch_ratio_attr^0.5
     """
     name = naming_convention.get_name(core_name=core_name, side=side,
                                       item_type=MayaNodeType.MULTIPLY_DIVIDE,

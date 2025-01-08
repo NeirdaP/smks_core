@@ -15,7 +15,8 @@ from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.maya.nodes.xforms.cmds import (update_matrix_position,
                                               get_world_matrix)
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
-from smks_core.maya.nodes.xforms.pymel import get_distance_between_items
+from smks_core.maya.nodes.xforms.pymel import (get_distance_between_items,
+                                               get_evenly_spaced_matrices_along_curve)
 from smks_core.maya.rigging.script_curve import get_curve_dict_from_transforms
 
 from smks_core.pymonk.maya.builders.rig_builders._abstract_nurbs_rig_builder\
@@ -62,6 +63,73 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             return 4
         else:
             raise RuntimeError(f'Expected degree in (2, 3), got: {degree}')
+
+    @staticmethod
+    def _get_cv_matrices_from_curve_cvs(curve, ref_joint=None):
+        """
+        Get the position of every control vertex
+        Args:
+            curve (pm.nt.Transform, pm.nt.NurbsCurve):
+            ref_joint (pm.nt.Joint):
+
+        Returns (list): list of matrices
+        """
+        cvs_positions = curve.getCVs(space='world')
+
+        if ref_joint:
+            assert isinstance(ref_joint, pm.nt.Joint), (
+                f'Expected a joint of type pm.nt.Joint, got: {ref_joint} of '
+                f'type {type(ref_joint)}')
+            origin_matrix = pm.xform(ref_joint, q=True, ws=True, matrix=True)
+        else:
+            origin_matrix = MAYA_IDENTITY
+
+        matrices = []
+        for cv_position in cvs_positions:
+            matrix = update_matrix_position(origin_matrix, cv_position)
+            matrices.append(matrix)
+
+        return matrices
+
+    @staticmethod
+    def _mass_constrain_items(leader_nulls, leader_items_dict, follower_items):
+        for null, follower_item in zip(leader_nulls, follower_items):
+            anim = leader_items_dict.get(null)
+            leader_item = anim if anim else null
+            pm.parentConstraint(leader_item, follower_item)
+            pm.scaleConstraint(leader_item, follower_item)
+
+    @staticmethod
+    def _add_roundness_attr(blend_anim):
+        """
+        Add roundness attribute on switch_anim to activate the roundness
+        feature on the elbow or knee.
+        :return: self.switch_anim.roundness attribute (pm.nt.Attribute)
+        """
+        return add_model_attribute(f'{blend_anim}',
+                                   LimbAttribute.ROUNDNESS)
+
+    @staticmethod
+    def _get_settings_from_joints(extended_skin_joints, blend_skin_joints):
+        last_joint = None
+        last_blend_joint = None
+        settings = []
+        mid_blend_joint = None
+        for i, joint in enumerate(extended_skin_joints):
+            blend_joint = None
+            if i:
+                try:
+                    blend_joint = blend_skin_joints[i]
+                    mid_blend_joint = blend_joint
+                except IndexError as e:
+                    LOGGER.warning('Unable to find any blend_skin_joint from '
+                                   f'index: {i}.')
+                    blend_joint = None
+                settings.append([(last_joint, last_blend_joint),
+                                 (joint, blend_joint)])
+            last_joint = joint
+            last_blend_joint = blend_joint
+        return settings, mid_blend_joint
 
     def __init__(self, limb):
         super().__init__(limb)
@@ -281,14 +349,6 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
             micro_anim_nulls.append(null)
         return micro_anim_nulls
-
-    @staticmethod
-    def _mass_constrain_items(leader_nulls, leader_items_dict, follower_items):
-        for null, follower_item in zip(leader_nulls, follower_items):
-            anim = leader_items_dict.get(null)
-            leader_item = anim if anim else null
-            pm.parentConstraint(leader_item, follower_item)
-            pm.scaleConstraint(leader_item, follower_item)
 
     def _create_follower_skin_joints_from_anims(
             self, anims: List[Transform]) -> List[Joint]:
@@ -558,75 +618,6 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         self._override_joint_type_with_core_name(follower_skin_joint)
         return follower_skin_joint
 
-    @staticmethod
-    def _get_evenly_spaced_matrices_along_curve(amount: int, curve: Transform,
-                                                ref_joint: Joint=None) -> list:
-        """
-        Create the queried amount of joints, evenly spaced along the given
-        curve.
-        Args:
-            amount: amount of joint
-            curve: reference curve
-            ref_joint: joint to use as a reference to match for its
-            orientation matrix and radius attribute.
-
-        Returns:
-            List of matrices
-
-        """
-        curve_length = pm.arclen(curve)
-
-        if ref_joint:
-            assert isinstance(ref_joint, pm.nt.Joint), (
-                f'Expected a joint of type pm.nt.Joint, got: {ref_joint} of '
-                f'type {type(ref_joint)}')
-            origin_matrix = pm.xform(ref_joint, q=True, ws=True, matrix=True)
-        else:
-            origin_matrix = MAYA_IDENTITY
-
-        # Calculate the parameter interval between the points
-        param_interval = curve_length / (amount - 1)
-
-        # Iterate through the points and get their coordinates
-        matrices = []
-        for i in range(amount):
-            # Calculate the parameter value for the current point
-            parameter = i * param_interval / curve_length
-
-            # Get the position of the point on the curve at the given parameter
-            point = pm.pointOnCurve(curve, parameter=parameter,
-                                    position=True)
-            matrix = update_matrix_position(origin_matrix, point)
-            matrices.append(matrix)
-        return matrices
-
-    @staticmethod
-    def _get_cv_matrices_from_curve_cvs(curve, ref_joint=None):
-        """
-        Get the position of every control vertex
-        Args:
-            curve (pm.nt.Transform, pm.nt.NurbsCurve):
-            ref_joint (pm.nt.Joint):
-
-        Returns (list): list of matrices
-        """
-        cvs_positions = curve.getCVs(space='world')
-
-        if ref_joint:
-            assert isinstance(ref_joint, pm.nt.Joint), (
-                f'Expected a joint of type pm.nt.Joint, got: {ref_joint} of '
-                f'type {type(ref_joint)}')
-            origin_matrix = pm.xform(ref_joint, q=True, ws=True, matrix=True)
-        else:
-            origin_matrix = MAYA_IDENTITY
-
-        matrices = []
-        for cv_position in cvs_positions:
-            matrix = update_matrix_position(origin_matrix, cv_position)
-            matrices.append(matrix)
-
-        return matrices
-
     def _create_leader_joint(self, *args, **kwargs):
         kwargs['pymonk_type'] = LimbAttribute.LEADER_SKIN_JOINTS
         return self._create_joint(*args, **kwargs)
@@ -772,7 +763,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         micro_radius = end_joint.radius.get() * .6
 
         # micro
-        micro_matrices = self._get_evenly_spaced_matrices_along_curve(
+        micro_matrices = get_evenly_spaced_matrices_along_curve(
             self.limb.sections, leader_curve, ref_joint=start_joint)
 
         ik_spline_joints = self._create_ik_spline_joints(micro_matrices,
@@ -807,23 +798,13 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                                                         blend_anim=blend_anim)
 
         # Mass Compensation (add it before creating follower anims and_joints)
-        self._add_mass_compensation(ik_spline_joints)
+        self._add_volume_preservation(ik_spline_joints)
 
         self._create_follower_anims_and_joints(ik_spline_joints)
         if self.blend_skin and end_blend_joint:
             self._connect_mass_comp_to_scale(self.blend_skin)
 
         self._add_skin_proxy()
-
-    @staticmethod
-    def _add_roundness_attr(blend_anim):
-        """
-        Add roundness attribute on switch_anim to activate the roundness
-        feature on the elbow or knee.
-        :return: self.switch_anim.roundness attribute (pm.nt.Attribute)
-        """
-        return add_model_attribute(f'{blend_anim}',
-                                   LimbAttribute.ROUNDNESS)
 
     def _add_tension_attr(self):
         return add_model_attribute(f'{self.limb_system_grp}',
@@ -932,28 +913,6 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         blend_skin = self._create_skin_joint(self.limb_labels[1], **kwargs)
         pm.parentConstraint(blend_anim, blend_skin)
         return blend_skin
-
-    @staticmethod
-    def _get_settings_from_joints(extended_skin_joints, blend_skin_joints):
-        last_joint = None
-        last_blend_joint = None
-        settings = []
-        mid_blend_joint = None
-        for i, joint in enumerate(extended_skin_joints):
-            blend_joint = None
-            if i:
-                try:
-                    blend_joint = blend_skin_joints[i]
-                    mid_blend_joint = blend_joint
-                except IndexError as e:
-                    LOGGER.warning('Unable to find any blend_skin_joint from '
-                                   f'index: {i}.')
-                    blend_joint = None
-                settings.append([(last_joint, last_blend_joint),
-                                 (joint, blend_joint)])
-            last_joint = joint
-            last_blend_joint = blend_joint
-        return settings, mid_blend_joint
 
     def build(self):
         """

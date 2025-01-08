@@ -478,7 +478,7 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         self._initialize_attribute(LimbAttribute.STRETCH_AMOUNT)
         self._initialize_attribute(LimbAttribute.MASS_COMP_AMOUNT)
 
-        self._add_mass_compensation(self.limb.follower_skin_joints)
+        self._add_volume_preservation(self.limb.follower_skin_joints)
         self._add_skin_proxy()
         pm.select(self.limb_system_grp, replace=True)
         self._attach_ribbon()

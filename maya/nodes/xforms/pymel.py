@@ -4,7 +4,7 @@ from maya.api import OpenMaya as om
 
 from pymel import core as pm
 from pymel.core.datatypes import Vector
-from pymel.core.nodetypes import Transform
+from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.maya.enums import MayaSides
 from smks_core.maya.naming_conventions.constants import (
@@ -13,6 +13,7 @@ from smks_core.maya.naming_conventions.naming_convention import (
     NamingConvention)
 from smks_core.maya.nodes.create.dag import dag_node
 from smks_core.maya.nodes.shapes.enums import MayaShape
+from smks_core.maya.nodes.xforms.cmds import update_matrix_position
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
 
 from smks_core.maya.maths.pymel import get_end_position
@@ -484,3 +485,42 @@ def create_ik_joint(core_name: str=DefaultNames.JOINT,
                         scale=scale,
                         shape_direction=shape_direction,
                         shape_preset=shape_preset)
+
+def get_evenly_spaced_matrices_along_curve(
+        amount: int, curve: Transform, ref_joint: Joint = None) -> list:
+    """
+    Create the queried amount of joints, evenly spaced along the given
+    curve.
+    Args:
+        amount: amount of joint
+        curve: reference curve
+        ref_joint: joint to use as a reference to match for its
+        orientation matrix and radius attribute.
+
+    Returns:
+        List of matrices
+    """
+    curve_length = pm.arclen(curve)
+
+    if ref_joint:
+        assert isinstance(ref_joint, pm.nt.Joint), (
+            f'Expected a joint of type pm.nt.Joint, got: {ref_joint} of '
+            f'type {type(ref_joint)}')
+        origin_matrix = pm.xform(ref_joint, q=True, ws=True, matrix=True)
+    else:
+        origin_matrix = MAYA_IDENTITY
+
+    # Calculate the parameter interval between the points
+    param_interval = curve_length / (amount - 1)
+
+    # Iterate through the points and get their coordinates
+    matrices = []
+    for i in range(amount):
+        # Calculate the parameter value for the current point
+        parameter = i * param_interval / curve_length
+
+        # Get the position of the point on the curve at the given parameter
+        point = pm.pointOnCurve(curve, parameter=parameter, position=True)
+        matrix = update_matrix_position(origin_matrix, point)
+        matrices.append(matrix)
+    return matrices

@@ -1,4 +1,4 @@
-from smks_core.maya.rigging.enums import RigModes
+from smks_core.maya.rigging.enums import RigMode
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limbs.maya_limb_attribute_values import (
@@ -43,11 +43,11 @@ class  MayaLimbBooleanStates(MayaLimbAttributeValues):
 
     @property
     def rig_mode_is_connection(self) -> bool:
-        return self.rig_mode == RigModes.CONNECTION
+        return self.rig_mode == RigMode.CONNECTION
 
     @property
     def rig_mode_is_constraint(self) -> bool:
-        return self.rig_mode == RigModes.PARENT_CONSTRAINT
+        return self.rig_mode == RigMode.PARENT_CONSTRAINT
 
     # def matches_build_type(self, limb_type) -> bool:
     #     return self.type == limb_type.lower()

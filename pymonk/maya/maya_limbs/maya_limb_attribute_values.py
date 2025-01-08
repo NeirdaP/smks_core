@@ -7,7 +7,7 @@ from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.enums import SupaSides
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.rigging.display import MAYA_RGB_COLORS, AnimTypes
-from smks_core.maya.rigging.enums import RigModes
+from smks_core.maya.rigging.enums import RigMode
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions.limb_models import \
     MissingLimbModelAttributeError
@@ -364,4 +364,4 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
             return self.attribute.get_value(LimbAttribute.RIG_MODE)
         except MissingLimbModelAttributeError as e:
             LOGGER.info(f'{e}')
-            return RigModes.DEFAULT
+            return RigMode.DEFAULT

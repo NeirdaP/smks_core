@@ -15,25 +15,6 @@ class SpineIkSplineRigBuilder(_BaseIkSplineRigBuilder):
                              f'({extended_skin_joints})')
 
     @staticmethod
-    def _get_controls_from_degree(degree):
-        """
-        Return the amount of Control Vertices for each segment of the limb
-        a segment if for instance: shoulder to elbow, elbow to wrist, hip to
-        knee, knee to ankle.
-        Args:
-            degree (int): curve's degree (either 1, 2 or 3)
-
-        Returns (int):
-            amount of Control Vertices for each segment of the limb
-        """
-        if degree == 2:
-            return 3
-        elif degree == 3:
-            return 4
-        else:
-            raise RuntimeError(f'Expected degree in (2, 3), got: {degree}')
-
-    @staticmethod
     def _get_settings_from_joints(extended_skin_joints, blend_skin_joints):
         amount = len(extended_skin_joints)
         assert amount == 4, (f'Expected 4 extended_skin_joints, got {amount}: '
@@ -105,6 +86,3 @@ class SpineIkSplineRigBuilder(_BaseIkSplineRigBuilder):
     def default_stretch_blender(self):
         # should the stretch ratio be active (1.0) or not (0.0) by default
         return self.limb.stretch_amount_attr
-
-    def build(self):
-        super().build()

@@ -3,6 +3,6 @@ from smks_core.pymonk.maya.builders.rig_builders._base_ik_spline_rig_builder\
 
 
 class ArmIkSplineRigBuilder(_BaseIkSplineRigBuilder):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, limb):
+        super().__init__(limb)
         self.limb_labels = ('shoulder', 'elbow', 'wrist')
