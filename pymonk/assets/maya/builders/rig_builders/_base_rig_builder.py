@@ -9,7 +9,7 @@ from pymel.core.nodetypes import Transform, Joint
 from smks_core.logging import LOGGER
 from smks_core.maya.attributes.custom_attribute import CustomAttribute
 from smks_core.python.maths_constants import AXES_VEC
-from smks_core.maya.rigging.enums import RigModes
+from smks_core.maya.rigging.enums import RigMode
 from smks_core.maya.rigging.reset_attributes import store_reset_data_for_all_attributes
 from smks_core.maya.nodes.enums import MayaNodeType
 
@@ -179,7 +179,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         try:
             return self.get_attribute_value(Ar.RIG_MODE)
         except MissingLimbModelAttributeError as e:
-            return RigModes.DEFAULT
+            return RigMode.DEFAULT
 
     @property
     def is_attached_to_skeleton(self):
@@ -188,15 +188,15 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             True if parent limb's rig mode is set to Parent Constraint,
             False otherwise.
         """
-        return self.parent.rig_mode == RigModes.PARENT_CONSTRAINT
+        return self.parent.rig_mode == RigMode.PARENT_CONSTRAINT
 
     @property
     def rig_mode_is_connection(self):
-        return self.rig_mode == RigModes.CONNECTION
+        return self.rig_mode == RigMode.CONNECTION
 
     @property
     def rig_mode_is_constraint(self):
-        return self.rig_mode == RigModes.PARENT_CONSTRAINT
+        return self.rig_mode == RigMode.PARENT_CONSTRAINT
 
     @property
     def fk_chain_connected_anim_nulls(self):

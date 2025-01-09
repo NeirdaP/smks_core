@@ -10,7 +10,7 @@ from smks_core.maya.attributes.add import add_attr
 from smks_core.python.maths_constants import AXES
 
 from smks_core.maya.rigging.blendshape_tools import add_input_blendshape
-from smks_core.maya.rigging.mass_conservation import add_mass_conservation
+from smks_core.maya.rigging.volume_preservation import add_volume_preservation
 from smks_core.maya.rigging.script_curve import get_curve_dict_from_transforms
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 
@@ -583,9 +583,9 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
             self.current_length_attr, global_scaled_length_attr)
         pm.connectAttr(stretch_ratio_attr, system_stretch_ratio_attr)
 
-        mass_comp_output = add_mass_conservation(system_stretch_ratio_attr,
-                                                 core_name=self.base_name,
-                                                 side=self.side)
+        mass_comp_output = add_volume_preservation(system_stretch_ratio_attr,
+                                                   core_name=self.base_name,
+                                                   side=self.side)
         pm.connectAttr(mass_comp_output, system_mass_comp_attr)
 
         optional_stretch_ratio_attr = self._get_optional_stretch_ratio_attr(

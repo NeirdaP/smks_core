@@ -1,10 +1,14 @@
 import pymel.core as pm
+from pymel.core import Attribute
 
-from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
+from smks_core.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION)
+from smks_core.maya.naming_conventions.naming_convention import NamingConvention
 from smks_core.maya.nodes.enums import MayaNodeType
 
 
-def get_stretch_ratio_attr(input_attr, base_name, global_scale_attr=None,
+def get_stretch_ratio_attr(input_attr: Attribute, base_name,
+                           global_scale_attr=None,
                            naming_convention=DEFAULT_NAMING_CONVENTION):
     """
     Return an attribute that reflects the stretchiness or squashiness of the
@@ -13,19 +17,19 @@ def get_stretch_ratio_attr(input_attr, base_name, global_scale_attr=None,
     output = input_attr_dynamic_value / input_attr_rest_value (* global_scale_attr)
     """
     if not base_name:
-        base_name = '{}_mass_compensation'.format(input_attr)
+        base_name = f'{input_attr}_volume_preservation'
 
     # Mass Compensation Ratio Multiply Divide
-    mass_comp_ratio_md = pm.createNode(
-        'multiplyDivide', name=naming_convention.get_name(
-            '{}_mass_comp'.format(base_name), 'multiplyDivide'))
+    item_type = MayaNodeType.MULTIPLY_DIVIDE
+    name = naming_convention.get_name(f'{base_name}_volume_preservation', item_type)
+    mass_comp_ratio_md = pm.createNode(item_type, name=name)
     mass_comp_ratio_md.operation.set(2)
     pm.connectAttr(input_attr, mass_comp_ratio_md.input1X)
     if global_scale_attr:
-        glob_scale_mdl = pm.createNode(
-            'multDoubleLinear',
-            n=naming_convention.get_name(
-                '{}_global_scale'.format(base_name), 'multDoubleLinear'))
+        item_type = MayaNodeType.MULT_DOUBLE_LINEAR
+        core_name = f'{base_name}_global_scale'
+        name = naming_convention.get_name(core_name, item_type)
+        glob_scale_mdl = pm.createNode(item_type, n=name)
         glob_scale_mdl.input1.set(input_attr.get())
         pm.connectAttr(global_scale_attr, glob_scale_mdl.input2)
 
@@ -36,20 +40,23 @@ def get_stretch_ratio_attr(input_attr, base_name, global_scale_attr=None,
     return mass_comp_ratio_md.outputX
 
 
-def add_mass_conservation(stretch_ratio_attr, core_name, side,
-                          naming_convention=DEFAULT_NAMING_CONVENTION):
+def add_volume_preservation(
+        stretch_ratio_attr, core_name, side,
+        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION) \
+        -> Attribute:
     """
     Return an attribute that allows mass conservation when used in combination
     with input stretch_ratio_attr
     output = 1/input^0.5
-    :param stretch_ratio_attr:
-    :type stretch_ratio_attr:
-    :param base_name:
-    :type base_name:
-    :param naming_convention:
-    :type naming_convention:
-    :return:
-    :rtype:
+    Args:
+        stretch_ratio_attr: 
+        core_name: 
+        side: 
+        naming_convention: 
+
+    Returns:
+        New attribute
+
     """
     name = naming_convention.get_name(core_name=core_name, side=side,
                                       item_type=MayaNodeType.MULTIPLY_DIVIDE,

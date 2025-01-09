@@ -5,7 +5,6 @@ from smks_core.pymonk.assets.maya.limbs.settings.limb_settings import (
     LimbSettings)
 from smks_core.pymonk.assets.maya.limbs.settings.limb_settings_registry\
     import LimbSettingsRegistry
-from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 
 def get_limb_settings(build_type: str,
