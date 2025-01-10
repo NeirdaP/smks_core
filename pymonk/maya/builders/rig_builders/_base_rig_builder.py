@@ -16,8 +16,7 @@ from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 from smks_core.python.maths_constants import AXES_VEC
 from smks_core.maya.rigging.enums import RigMode
-from smks_core.maya.rigging.reset_attributes import (
-    store_reset_data_for_all_attributes)
+from smks_core.maya.rigging.reset_attributes import store_reset_data_for_all_attributes
 from smks_core.maya.nodes.enums import MayaNodeType
 
 from smks_core.maya.display import copy_color_settings, set_anim_color
@@ -113,6 +112,13 @@ class _BaseRigBuilder(_RigMayaBuilder):
         return self.limb.guide_joints[0]
 
     @property
+    def rig_mode(self):
+        try:
+            return self.get_attribute_value(Ar.RIG_MODE)
+        except MissingLimbModelAttributeError as e:
+            return RigMode.DEFAULT
+
+    @property
     def is_attached_to_skeleton(self):
         """
         Returns (bool):
@@ -124,6 +130,33 @@ class _BaseRigBuilder(_RigMayaBuilder):
     @property
     def children_anims_anchor(self):
         return self.limb.get_single(LimbAttribute.CHILDREN_ANIMS_ANCHOR)
+
+    @property
+    def rig_mode_is_constraint(self):
+        return self.rig_mode == RigMode.PARENT_CONSTRAINT
+
+    @property
+    def fk_chain_connected_anim_nulls(self):
+        return self.get_elements(Ar.FK_CHAIN_CONNECTED_ANIM_NULLS)
+
+    def get_switch_anim_recursive(self, return_limb=False):
+        """
+        Return item connected into given pymel_limbs's switch_anim, or
+        recursively returns parent limbs' switch_anim.
+
+        :param return_limb: set to True if you want to return the first
+        pymel_limbs with a switch_anim instead of the switch_anim itself.
+        :type return_limb: bool
+        :return: switch anim controller
+        :rtype: pm.nt.Transform
+        """
+        switch_anim = self.get_element(Ar.SWITCH_ANIM)
+        if self.is_root:
+            assert not switch_anim
+            return None
+        if switch_anim:
+            return self if return_limb else switch_anim
+        return self.parent.get_switch_anim_recursive(return_limb=return_limb)
 
     def _create_groups(self):
         """

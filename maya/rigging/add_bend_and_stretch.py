@@ -18,7 +18,7 @@ from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.xforms.joints.joints import get_main_axis
 from smks_core.maya.nodes.xforms.pymel import get_distance_between_items
 
-from smks_core.maya.rigging.mass_conservation import add_volume_preservation
+from smks_core.maya.rigging.volume_preservation import add_volume_preservation
 from smks_core.maya.rigging.rig_tools import add_null
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 

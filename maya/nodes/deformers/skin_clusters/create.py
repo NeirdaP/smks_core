@@ -42,6 +42,12 @@ def _can_be_deformed(item) -> bool:
         raise NoIntermediateShapeError(f'Expected no intermediate shapes for '
                                        f'{item}, got: '
                                        f'{no_intermediate_shapes}.')
+
+    amount = len(no_intermediate_shapes)
+    if amount > 1:
+        raise NoIntermediateShapeError(f'Expected exactly 1 intermediate '
+                                       f'shapes for {item}, got: {amount} '
+                                       f'({no_intermediate_shapes}).')
     return True
 
 
@@ -146,7 +152,14 @@ def create_skin_cluster(item: Transform,
     if not influences.valid:
         raise MissingInfluencesError(influences.missing)
 
-    skin_cluster = pm.skinCluster(influences.valid, item, tsb=True, name=name,
+    valid_influences = influences.valid
+    LOGGER.info(f'valid_influences: {valid_influences}')
+    LOGGER.info(f'item: {item}')
+    LOGGER.info(f'kwargs: {kwargs}')
+    inf_names = [f'{_}' for _ in valid_influences]
+    LOGGER.info(f'cmds.skinCluster({inf_names}, {item}, tsb=True, '
+                f'name=\'{name}\', removeUnusedInfluence=False, **{kwargs}')
+    skin_cluster = pm.skinCluster(valid_influences, item, tsb=True, name=name,
                                   removeUnusedInfluence=False, **kwargs)
 
     # TODO - Remove later

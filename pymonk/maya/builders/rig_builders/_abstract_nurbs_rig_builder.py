@@ -24,7 +24,7 @@ from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 from smks_core.python.maths_constants import AXES
 
 from smks_core.maya.rigging.blendshape_tools import add_input_blendshape
-from smks_core.maya.rigging.mass_conservation import add_volume_preservation
+from smks_core.maya.rigging.volume_preservation import add_volume_preservation
 from smks_core.maya.rigging.script_curve import get_curve_dict_from_transforms
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 
@@ -616,7 +616,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
         mass_comp_output = add_volume_preservation(system_stretch_ratio_attr,
                                                    core_name=self.base_name,
-                                                   side=self.limb.side)
+                                                   side=self.side)
         pm.connectAttr(mass_comp_output, system_mass_comp_attr)
 
         optional_stretch_ratio_attr = self._get_optional_stretch_ratio_attr(
