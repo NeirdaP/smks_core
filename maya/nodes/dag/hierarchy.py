@@ -1,7 +1,11 @@
+from typing import List
+
 from maya import cmds
 from pymel import core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.maya.nodes.tools import (restore_node_lock_states,
+                                        ensure_nodes_are_unlocked)
 
 
 def parent_transforms(child, parent, unlock=False):
@@ -21,6 +25,12 @@ def parent_transforms(child, parent, unlock=False):
     if lock:
         LOGGER.info(f'lock: {lock}')
         pm.lockNode(child, lock=lock)
+
+
+def parent_locked_transforms(transforms: List[str]):
+    node_lock_states = ensure_nodes_are_unlocked(transforms)
+    cmds.parent(transforms)
+    restore_node_lock_states(node_lock_states)
 
 
 def get_hierarchy_depth(transform: str) -> int:

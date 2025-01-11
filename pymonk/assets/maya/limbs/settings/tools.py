@@ -1,10 +1,9 @@
 from typing import Optional
 
-from smks_core.pymonk.assets.maya.limbs.settings.body_limbs import Root
-from smks_core.pymonk.assets.maya.limbs.settings.limb_settings import (
-    LimbSettings)
-from smks_core.pymonk.assets.maya.limbs.settings.limb_settings_registry\
-    import LimbSettingsRegistry
+from smks_core.pymonk.limbs.settings.body_limbs import Root
+from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
+from smks_core.pymonk.limbs.settings.limb_settings_registry import (
+    LimbSettingsRegistry)
 
 
 def get_limb_settings(build_type: str,

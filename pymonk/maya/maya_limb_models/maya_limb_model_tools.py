@@ -18,6 +18,7 @@ from smks_core.maya.references.api import (is_referenced,
                                            unparent_referenced_relatives)
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
+from smks_core.pymonk.exceptions import PymonkException
 from smks_core.pymonk.exceptions.limbs.limb import LimbTypeError
 from smks_core.pymonk.exceptions.limb_models import (GlobalIndexError,
                                                      NoMirrorLimbModelError,
@@ -42,7 +43,19 @@ from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_hierarchy import (
     get_parent_limb_model)
 from smks_core.python.dicts import print_dict
 from smks_core.python.object_types import check_type
-from smks_core.python.time import measure_elapsed_time
+
+
+def check_limb_models(limb_models: List[str]):
+    """
+    Args:
+        limb_models: List of limb models.
+
+    Raises:
+        PymonkException: if any item in limb_models list is not a limb model.
+    """
+    for item in limb_models:
+        if not is_limb_model(item):
+            raise PymonkException(f'Expected a MayaLimbModel, got: {item}')
 
 
 def _update_all_limb_models_with_build_type_attribute() -> int:

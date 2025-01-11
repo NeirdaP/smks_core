@@ -40,18 +40,21 @@ from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
     get_limb_model_from_limb_settings, filter_limb_models,
     get_mirror_limb_model)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_hierarchy import (
-    parent_limb_models, get_children_limb_models, get_next_global_index)
+    get_children_limb_models, get_next_global_index)
 from smks_core.pymonk.maya.maya_limb_models.get import get_limb_models
 
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
+from smks_core.pymonk.maya.maya_limbs.maya_limb_hierarchy_tools import (
+    parent_limb)
 from smks_core.pymonk.maya.maya_limbs.maya_limb_type_registry import (
     get_limb_type_from_build_type)
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 from smks_core.python.object_types import check_type
 
 
-def create_maya_limb_from_limb_settings(
-        limb_settings: LimbSettings, parent=None, position=None) -> MayaLimb:
+def create_maya_limb_from_limb_settings(limb_settings: LimbSettings,
+                                        parent: MayaLimb=None,
+                                        position=None) -> MayaLimb:
     build_type = limb_settings.get_build_type()
     limb_model = get_limb_model_from_limb_settings(limb_settings=limb_settings,
                                                    build_type=build_type)
@@ -64,7 +67,7 @@ def create_maya_limb_from_limb_settings(
     limb.initialize(limb_settings)  # initialize limb from limb_settings
 
     if parent:
-        parent_limb_models(limb.model, parent.model)
+        parent_limb(limb, parent)
 
     limb.attribute.set_model_position(position)
 

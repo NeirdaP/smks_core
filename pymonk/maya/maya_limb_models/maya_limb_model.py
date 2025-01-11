@@ -136,6 +136,9 @@ class MayaLimbModel(CustomPymelJoint):
 
     @unlock
     def set_parent(self, new_parent):
+        raise DeprecationWarning(
+                'Please use maya_limb_model_hierarchy.parent_limb_models() '
+                'function instead.')
         LOGGER.info(f'Parenting {self} to new_parent {new_parent}...')
         self.setParent(new_parent)
 

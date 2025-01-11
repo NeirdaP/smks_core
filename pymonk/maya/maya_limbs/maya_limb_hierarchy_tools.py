@@ -7,7 +7,7 @@ from smks_core.python.object_types import check_type
 
 
 def parent_limb(limb: MayaLimb, parent: MayaLimb):
-    parent_limb_models(limb.model, parent.model)
+    parent_limb_models([f'{limb.model}', f'{parent.model}'])
 
 
 def recursively_get_root_limb(limb: MayaLimb) -> MayaRootLimb:

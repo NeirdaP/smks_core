@@ -3,7 +3,12 @@ from typing import List, Optional
 from maya import cmds
 
 from smks_core.logging import LOGGER
+from smks_core.maya.nodes.dag.hierarchy import parent_locked_transforms
+from smks_core.maya.nodes.tools import (ensure_node_is_unlocked,
+                                        ensure_nodes_are_unlocked,
+                                        restore_node_lock_states)
 from smks_core.pymonk.exceptions.limb_models import MayaLimbModelParentError
+from smks_core.pymonk.exceptions.limbs.hierarchy import ParentingError
 from smks_core.pymonk.maya.constants import ID_TYPE
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limb_models.get import (is_limb_model,
@@ -29,18 +34,12 @@ def get_limb_model_children(limb_model_name: str, ad: bool=None) -> List[str]:
     return relatives
 
 
-def parent_limb_models(limb_model: MayaLimbModel, parent_model: MayaLimbModel):
-    LOGGER.info(f'Parenting: {limb_model} to {parent_model}...')
-    _check_initial_parent(limb_model, parent_model)
-
-    limb_model = f'{limb_model}'
-    parent_model = f'{parent_model}'
-
-    cmds.lockNode(limb_model, lock=False)
-    cmds.lockNode(parent_model, lock=False)
-    cmds.parent(limb_model, parent_model)
-    cmds.lockNode(limb_model, lock=True)
-    cmds.lockNode(parent_model, lock=True)
+def parent_limb_models(limb_models: List[str]):
+    amount = len(limb_models)
+    if amount < 2:
+        raise ParentingError(f'Expected at least two limbs selected to '
+                             f'perform parenting, got {amount} {limb_models}.')
+    parent_locked_transforms(limb_models)
 
 
 def get_parent_limb_model(
