@@ -10,6 +10,7 @@ from smks_core.pymonk.maya.builders.builder_managers.tools import (
 from smks_core.pymonk.maya.builders.enums import Category
 from smks_core.pymonk.maya.constants import MIRROR_VECTOR
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
+from smks_core.pymonk.maya.limb_hierarchy_tools import get_dict
 from smks_core.pymonk.maya.limb_recursive_decorators import (
     from_parent_to_children)
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb

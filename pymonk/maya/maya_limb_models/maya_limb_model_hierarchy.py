@@ -4,9 +4,6 @@ from maya import cmds
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.dag.hierarchy import parent_locked_transforms
-from smks_core.maya.nodes.tools import (ensure_node_is_unlocked,
-                                        ensure_nodes_are_unlocked,
-                                        restore_node_lock_states)
 from smks_core.pymonk.exceptions.limb_models import MayaLimbModelParentError
 from smks_core.pymonk.exceptions.limbs.hierarchy import ParentingError
 from smks_core.pymonk.maya.constants import ID_TYPE

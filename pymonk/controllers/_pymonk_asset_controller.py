@@ -2,7 +2,6 @@ import pprint
 from pathlib import Path
 from typing import List
 
-import smks_core.pymonk.maya.limb_hierarchy_tools
 from smks_core.logging import LOGGER
 from smks_core.maya.animation.pymel import reset_items_attrs
 from smks_core.maya.decorators import undoable
@@ -50,16 +49,13 @@ class _PymonkAssetController(_PymonkSubControllersManager):
         user_file_path = self.maya_controller.get_user_file_path(False,
                                                                  directory)
         LOGGER.info(f'user_file_path: {user_file_path}')
-        write_json_file(
-            smks_core.pymonk.maya.limb_hierarchy_tools.get_dict(config=False),
-            user_file_path)
+        write_json_file(get_dict(self.asset.root, config=False), user_file_path)
 
     def print_asset_structure(self):
         """
         Print asset structure dict
         """
-        pprint.pprint(
-            smks_core.pymonk.maya.limb_hierarchy_tools.get_dict(config=True))
+        pprint.pprint(get_dict(self.asset.root, config=True))
 
     def _reset_all(self, asset):
         assert asset, f'Expected an asset, got: {asset}'

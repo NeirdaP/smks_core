@@ -1,7 +1,6 @@
 from typing import Optional
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.pymonk.limbs.limb import Limb
 
 from smks_core.pymonk.maya.limb_type_tools import get_maya_limb_from_model
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_hierarchy import (
@@ -43,7 +42,7 @@ def get_hierarchy_sum(limb: MayaLimb):
     return sum_children + 1
 
 
-def get_dict(limb: Limb, config: bool = True) -> dict:
+def get_dict(limb: MayaLimb, config: bool = True) -> dict:
     """
     This method generates a hierarchical structure dictionary that
     represents the limb and its children. The structure includes a
