@@ -5,7 +5,9 @@ from typing import List
 from smks_core.logging import LOGGER
 from smks_core.maya.animation.pymel import reset_items_attrs
 from smks_core.maya.decorators import undoable
+from smks_core.maya.ui.dialogs import FileMode
 from smks_core.pipe.config import DataTypesExtension
+from smks_core.pipe.directories import get_asset_data_directory
 from smks_core.pipe.file_paths import get_incremented_file_path
 from smks_core.pymonk.controllers._pymonk_sub_controllers_manager import (
     _PymonkSubControllersManager)
@@ -27,29 +29,39 @@ class _PymonkAssetController(_PymonkSubControllersManager):
         """
         limb.set_parent(parent_limb)
 
+    @property
+    def asset_structure_data_directory(self) -> str:
+        if self.asset.data_directory is None:
+            self.asset.data_directory = get_asset_data_directory()
+        return self.pipe_controller.get_asset_structure_data_directory(
+                asset_data_directory=self.asset.data_directory,
+                task_name=self.asset.task_name)
+
+    def get_asset_structure_file_path(self, auto: bool=False,
+                                      ext=DataTypesExtension.ASSET_STRUCTURE):
+        directory = self.asset_structure_data_directory
+        if auto:
+            return get_incremented_file_path(directory, ext)
+        else:
+            return self.maya_controller.get_user_file_path(FileMode.ANY_FILE,
+                                                           directory)
+
     def export_asset_structure(self, auto=False,
                                ext=DataTypesExtension.ASSET_STRUCTURE) -> Path:
         """Export asset structure"""
-        directory = self.pipe_controller.get_asset_structure_data_directory()
-        if auto:
-            file_path = get_incremented_file_path(directory, ext)
-        else:
-            file_path = self.maya_controller.get_user_file_path(False,
-                                                                directory)
-        LOGGER.info(f'file_path: {file_path}')
-        # data = self.asset.root.get_dict(config=True)
+        file_path = self.get_asset_structure_file_path(auto=auto)
         data = get_dict(self.asset.root, config=True)
-
         if write_json_file(data, file_path):
             return file_path
 
     def export_preset_from_asset_structure(self):
         """Export a new preset from current asset structure."""
         directory = self.pipe_controller.get_asset_structure_data_file_path()
-        user_file_path = self.maya_controller.get_user_file_path(False,
-                                                                 directory)
+        user_file_path = self.maya_controller.get_user_file_path(
+                FileMode.ANY_FILE, directory)
         LOGGER.info(f'user_file_path: {user_file_path}')
-        write_json_file(get_dict(self.asset.root, config=False), user_file_path)
+        write_json_file(get_dict(self.asset.root, config=False),
+                        user_file_path)
 
     def print_asset_structure(self):
         """

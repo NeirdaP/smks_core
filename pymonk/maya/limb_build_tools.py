@@ -10,9 +10,9 @@ from smks_core.pymonk.maya.builders.builder_managers.tools import (
 from smks_core.pymonk.maya.builders.enums import Category
 from smks_core.pymonk.maya.constants import MIRROR_VECTOR
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.pymonk.maya.limb_hierarchy_tools import get_dict
 from smks_core.pymonk.maya.limb_recursive_decorators import (
     from_parent_to_children)
+from smks_core.pymonk.maya.limb_tools import delete_limb
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 
 
@@ -85,6 +85,14 @@ def build_limb_recursively(limb: MayaLimb, category: Category):
 @from_parent_to_children
 def unbuild_limb_recursively(limb: MayaLimb, category: Category):
     unbuild_limb(limb, category)
+
+
+def delete_limb_and_children(limb: MayaLimb):
+    limb.progress.add_handlers(limb.progress.handlers)
+    unbuild_limb_recursively(limb, Category.RIG)
+    unbuild_limb_recursively(limb, Category.MOD)
+    unbuild_limb_recursively(limb, Category.GUIDE)
+    delete_limb(limb, recursive=True)
 
 
 @from_parent_to_children

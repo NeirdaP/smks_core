@@ -12,6 +12,7 @@ from smks_core.maya.display import set_color
 
 from smks_core.maya.rigging.curve_tools import add_shape_scale_factor_attribute
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
+from smks_core.pymonk.maya.root_limb_attributes import RootLimbAttribute
 from smks_core.python.object_types import check_type
 
 
@@ -19,9 +20,7 @@ class RootGuideBuilder(GuideBuilder):
 
     def __init__(self, limb):
         super().__init__(limb)
-        self.naming.core_name = ''
-
-    # base_guide = item_limb_property(LimbAttribute.BASE_GUIDE, None)
+        self.naming.core_name = ''  # Root specific, remove any core_name
 
     @property
     def limb(self) -> MayaRootLimb:
@@ -162,7 +161,7 @@ class RootGuideBuilder(GuideBuilder):
             rig_root_grp = self.root.rig_root_grp
             guides_grp = self._create_global_group(
                     'guides', parent=rig_root_grp,
-                    pymonk_type=LimbAttribute.GLOBAL_GUIDE_GRPS)
+                    pymonk_type=RootLimbAttribute.GLOBAL_GUIDE_GRPS)
             self.root.elements.connect.single(guides_grp,
                                               LimbAttribute.GUIDES_GRP)
 
@@ -171,7 +170,7 @@ class RootGuideBuilder(GuideBuilder):
             guides_grp = self.root.guides_grp
             guide_joints_grp = self._create_global_group(
                 'guide_joints', parent=guides_grp,
-                pymonk_type=LimbAttribute.GLOBAL_GUIDE_GRPS)
+                pymonk_type=RootLimbAttribute.GLOBAL_GUIDE_GRPS)
             self.root.elements.connect.single(guide_joints_grp,
                                               LimbAttribute.GUIDE_JOINTS_GRP)
 
@@ -180,7 +179,7 @@ class RootGuideBuilder(GuideBuilder):
             guides_grp = self.root.guides_grp
             guide_helpers_grp = self._create_global_group(
                     'guide_helpers', parent=guides_grp,
-                    pymonk_type=LimbAttribute.GLOBAL_GUIDE_GRPS)
+                    pymonk_type=RootLimbAttribute.GLOBAL_GUIDE_GRPS)
             guide_helpers_grp.overrideEnabled.set(1)
             guide_helpers_grp.overrideDisplayType.set(2)
             self.root.elements.connect.single(guide_helpers_grp,
@@ -192,7 +191,7 @@ class RootGuideBuilder(GuideBuilder):
         if not guide_locks_grp:
             guide_locks_grp = self._create_global_group(
                 'guide_locks', parent=guides_grp,
-                pymonk_type=LimbAttribute.GLOBAL_GUIDE_GRPS)
+                pymonk_type=RootLimbAttribute.GLOBAL_GUIDE_GRPS)
             self.root.elements.connect.single(guide_locks_grp,
                                               LimbAttribute.GUIDE_LOCKS_GRP)
 

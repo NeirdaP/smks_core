@@ -1,9 +1,12 @@
 import os
+from pathlib import Path
 
 from smks_core.exceptions import DirectoryPathError
 from smks_core.logging import LOGGER
+from smks_core.maya.files.file_paths import get_scene_full_path
 
 from smks_core.maya.pymel.virtual_instances.get import get_pymel_item
+from smks_core.maya.ui.dialogs import file_dialog, FileMode
 
 from smks_core.pymonk.data_types import ASSET_STRUCTURE_DATA_TYPE
 from smks_core.python.file_paths import (get_user_directory,
@@ -15,6 +18,11 @@ from smks_core.python.object_types import check_type
 def get_obj_export_temp_directory():
     """'C:\\Users\\SIMON~1.REY\\AppData\\Local\\Temp\\obj_export'"""
     return os.path.join(get_user_temp_directory(), 'obj_export')
+
+
+def get_custom_asset_data_directory():
+    return file_dialog(file_mode=FileMode.DIR_NAME,
+                       starting_directory=get_scene_full_path())
 
 
 def get_asset_data_directory() -> str:
@@ -29,13 +37,17 @@ def get_asset_data_directory() -> str:
             get_best_burrow_asset_data_directory)
         LOGGER.info(f'Trying to get best asset data directory from burrow...')
         burrow_task = get_current_burrow_task()
-        data_directory = get_best_burrow_asset_data_directory(burrow_task)
+        return get_best_burrow_asset_data_directory(burrow_task)
     except Exception as e:
-        LOGGER.error(str(e))
-        LOGGER.info(f'Returning default user_path instead...')
-        data_directory = get_user_directory()
-    # LOGGER.info(f'data_directory: {data_directory}')
-    return data_directory
+        LOGGER.error(f'{e}')
+
+    try:
+        return get_custom_asset_data_directory()
+    except Exception as e:
+        LOGGER.error(f'{e}')
+
+    LOGGER.info(f'Returning default user_path...')
+    return get_user_directory()
 
 
 def get_task_data_directory(asset_data_directory: str, task_name: str):
@@ -130,11 +142,11 @@ def get_item_data_directory(item_data_root_directory, item):
     return os.path.join(item_data_root_directory, node_name)
 
 
-def init_directory(directory_path) -> str:
+def init_directory(directory_path) -> Path:
     if '.' in os.path.basename(directory_path):
         raise DirectoryPathError(f'Expected a directory with no ., got: '
                                  f'{directory_path}')
     if directory_path is None:
         raise RuntimeError('No path selected.')
     prepare_directory(directory_path)
-    return directory_path
+    return Path(directory_path)

@@ -1,11 +1,31 @@
+from enum import Enum
+
 from maya import cmds
 
 
-def file_dialog(load: bool=False, starting_directory: str=None) -> str:
+class FileMode(Enum):
+    """
+    Indicate what the dialog is to return.
+    0 Any file, whether it exists or not.
+    1 A single existing file.
+    2 The name of a directory. Both directories and files are displayed in the
+    dialog.
+    3 The name of a directory. Only directories are displayed in the dialog.
+    4 Then names of one or more existing files.
+    """
+    ANY_FILE = 0
+    SINGLE_EXISTING_FILE = 1
+    DIR_NAME_FILES_VISIBLE = 2
+    DIR_NAME = 3
+    MULTIPLE_EXISTING_FILES = 4
+
+
+def file_dialog(file_mode: FileMode=FileMode.ANY_FILE,
+                starting_directory: str=None) -> str:
     """
     Open a Maya fileDialog2 to get a file path from user.
     Args:
-        load: True for load/open mode, False for write/save mode.
+        file_mode: int value.
         starting_directory: optional starting directory when opening dialog.
 
     Returns:
@@ -14,8 +34,8 @@ def file_dialog(load: bool=False, starting_directory: str=None) -> str:
     if starting_directory is None:
         starting_directory = ''
     return cmds.fileDialog2(fileFilter='Json Files (*.json);;All Files (*.*)',
-                          dialogStyle=2, fileMode=load,
-                          startingDirectory=starting_directory)
+                            dialogStyle=2, fileMode=file_mode.value,
+                            startingDirectory=starting_directory)
 
 
 def get_user_text_input(label: str='text'):

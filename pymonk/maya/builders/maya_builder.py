@@ -33,6 +33,7 @@ from smks_core.maya.rigging.constants import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
                                               DEFAULT_FK_CONTROLLER)
 from smks_core.maya.nodes.create.elements import RigElement
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
+from smks_core.pymonk.maya.root_limb_attributes import RootLimbAttribute
 from smks_core.python.math_enums import Operation
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
@@ -961,7 +962,7 @@ class MayaBuilder(MayaLimbCachedProperties):
 
         """
         if pymonk_type is None:
-            pymonk_type = LimbAttribute.GLOBAL_GROUPS
+            pymonk_type = RootLimbAttribute.GLOBAL_GROUPS
 
         group_name = self.get_name(core_name=core_name, item_type='group',
                                    extra_part=extra_part)

@@ -16,6 +16,7 @@ from smks_core.pymonk.exceptions.builders import EditUvAlreadyActiveError
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_limb_model)
 from smks_core.pymonk.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
+from smks_core.pymonk.maya.root_limb_attributes import RootLimbAttribute
 
 
 class DeprecatedCoreEyeBuilderDeprecated(DeprecatedEyeMayaBuilder):
@@ -26,7 +27,7 @@ class DeprecatedCoreEyeBuilderDeprecated(DeprecatedEyeMayaBuilder):
     def __init__(self, limb):
         super().__init__(limb)
         self.allowed_elements = {LimbAttribute.SYSTEM_NODES,
-                                 LimbAttribute.GLOBAL_GROUPS}
+                                 RootLimbAttribute.GLOBAL_GROUPS}
         self.center_item = None
 
         # get width axis that is different from aim_vector and up_vector

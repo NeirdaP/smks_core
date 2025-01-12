@@ -8,7 +8,7 @@ from smks_core.logging import LOGGER
 from smks_core.maya.animation import get_selected_time_range
 
 from smks_core.maya.display import display_hud_message, focus
-from smks_core.maya.ui.dialogs import file_dialog
+from smks_core.maya.ui.dialogs import file_dialog, FileMode
 
 from smks_core.exceptions import SelectionError, NoSelectedDeformableError
 
@@ -177,18 +177,18 @@ class MayaSceneController(_HandlerController):
         cmds.select(cl=True)
 
     @staticmethod
-    def get_user_file_path(load: bool=False,
+    def get_user_file_path(file_mode: FileMode=FileMode.ANY_FILE,
                            starting_directory: str=None) -> Path:
         """
         Open a maya file dialog to get a file path from user.
         Args:
-            load: True for load/open mode, False for write/save mode.
+            file_mode: True for load/open mode, False for write/save mode.
             starting_directory: starting directory when opening dialog.
 
         Returns:
             Single file path
         """
-        file_path = file_dialog(load=load,
+        file_path = file_dialog(file_mode=file_mode,
                                 starting_directory=starting_directory)[0]
         return Path(file_path)
 
@@ -200,8 +200,11 @@ class MayaSceneController(_HandlerController):
     def display_hud_message(message):
         """
         Display given message in the Maya viewport
-        :param message:
-        :type message:
+        Args:
+            message:
+
+        Returns:
+
         """
         LOGGER.info(message)
         print(message)

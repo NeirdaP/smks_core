@@ -32,6 +32,7 @@ def get_task_name():
         LOGGER.warning('Unable to get task name from '
                        'smks_core.pipe.kabaret.burrow package. '
                        'Getting user input')
+
         user_defined_task_name = get_user_text_input('task name')
         LOGGER.info(f'user_defined_task_name: {user_defined_task_name}')
         return user_defined_task_name

@@ -273,7 +273,7 @@ def increment_file_path(file_path: Path, file_suffix: str=None) -> Path:
     return incremented_file_path
 
 
-def get_files_from_directory(directory_path: str, ext: str) -> list:
+def get_files_from_directory(directory_path: Path, ext: str) -> List[Path]:
     """
     Args:
         directory_path: path to a directory
@@ -285,7 +285,7 @@ def get_files_from_directory(directory_path: str, ext: str) -> list:
     """
     if not ext.startswith('.'):
         ext = f'.{ext}'
-    return glob(f'{directory_path}/*{ext}')
+    return list(map(Path, glob(f'{directory_path}/*{ext}')))
 
 
 def get_file_name_from_file_path(file_path: str) -> str:
@@ -314,7 +314,8 @@ def get_file_names_from_file_paths(file_paths: list) -> list:
     return [get_file_name_from_file_path(_) for _ in file_paths]
 
 
-def get_latest_file_name_from_directory(directory_path: str, ext: str) -> str:
+def get_latest_file_name_from_directory(directory_path: Path,
+                                        ext: str) -> Path:
     """
     Last sorted file_path from given directory_path with given file extension.
     Args:
@@ -330,7 +331,8 @@ def get_latest_file_name_from_directory(directory_path: str, ext: str) -> str:
     return latest_file_name
 
 
-def get_latest_file_path_from_directory(directory_path: str, ext: str) -> Path:
+def get_latest_file_path_from_directory(directory_path: Path,
+                                        ext: str) -> Path:
     """
     Last sorted file_path from given directory_path with given file extension.
     Args:
@@ -349,8 +351,8 @@ def get_latest_file_path_from_directory(directory_path: str, ext: str) -> Path:
     return latest_file_path
 
 
-def get_version_from_file_name(file_name: str) -> int:
-    digit_sequences = get_digit_sequences_from_string(file_name)
+def get_version_from_file_name(file_name: Path) -> int:
+    digit_sequences = get_digit_sequences_from_string(f'{file_name}')
     if len(digit_sequences) > 2:
         raise ValueError(f'Expected only one digit sequence in file name, '
                          f'got: {digit_sequences}')
@@ -362,7 +364,7 @@ def get_version_from_file_name(file_name: str) -> int:
         return int(digit_sequences[0])
 
 
-def get_sorted_digit_versions(sorted_file_names: list) -> list:
+def get_sorted_digit_versions(sorted_file_names: List[Path]):
     sorted_versions = []
     for file_name in sorted_file_names:
         version = get_version_from_file_name(file_name)
@@ -370,7 +372,7 @@ def get_sorted_digit_versions(sorted_file_names: list) -> list:
     return sorted_versions
 
 
-def get_incremented_file_path(directory_path: str, ext: str,
+def get_incremented_file_path(directory_path: Path, ext: str,
                               file_suffix: str=None) -> Path:
     """
     Args:

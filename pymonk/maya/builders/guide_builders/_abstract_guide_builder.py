@@ -39,6 +39,7 @@ from smks_core.pymonk.maya.builders.enums import GuideSides, GuideColors
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.limb_tools import get_limb_followers
 from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
+from smks_core.pymonk.maya.root_limb_attributes import RootLimbAttribute
 
 from smks_core.python.math_tools import is_close, get_end_position
 
@@ -48,7 +49,7 @@ class _GuideMayaBuilder(MayaBuilder):
     def __init__(self, limb):
         super().__init__(limb)
         self.allowed_elements.update({LimbAttribute.FOLLOWERS,
-                                      LimbAttribute.GLOBAL_GUIDE_GRPS,
+                                      RootLimbAttribute.GLOBAL_GUIDE_GRPS,
                                       LimbAttribute.GUIDES_GRP,
                                       LimbAttribute.GUIDE_JOINTS_GRP,
                                       LimbAttribute.GUIDES,

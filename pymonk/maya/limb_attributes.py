@@ -38,10 +38,9 @@ class LimbAttribute:
                                      ' controllers.')
     FINGERS_ANIM = BoolAttr('fingers_anim')
 
-#  __        __   __  ___         ___ ___  __
-# /__` |__| /  \ |__)  |      /\   |   |  |__)
-# .__/ |  | \__/ |  \  |     /~~\  |   |  |  \
-#
+    #  __        __   __  ___         ___ ___  __
+    # /__` |__| /  \ |__)  |      /\   |   |  |__)
+    # .__/ |  | \__/ |  \  |     /~~\  |   |  |  \
     GLOBAL_INDEX = ShortAttr('global_index')
     INCREMENT = ShortAttr('increment')
     SEGMENTS = ShortAttr('segments',
@@ -52,19 +51,18 @@ class LimbAttribute:
                                              'limbs Ribbon should have.')
     RIG_MODE = ShortAttr('rig_mode', min_value=0, max_value=1, keyable=True)
 
-#  __        __   __  ___    ___       __          ___ ___  __
-# /__` |__| /  \ |__)  |      |  |  | /  \     /\   |   |  |__)
-# .__/ |  | \__/ |  \  |      |  |/\| \__/    /~~\  |   |  |  \
-#
+    #  __        __   __  ___    ___       __          ___ ___  __
+    # /__` |__| /  \ |__)  |      |  |  | /  \     /\   |   |  |__)
+    # .__/ |  | \__/ |  \  |      |  |/\| \__/    /~~\  |   |  |  \
     GRAPH_POSITION = Short2Attr('graph_position')
     GRAPH_OFFSET = Short2Attr('graph_offset')
     GRAPH_SIZE = Short2Attr('graph_size')
     GRAPH_DIRECTION = Short2Attr('graph_direction')
     SECONDARY_GRAPH_DIRECTION = Short2Attr('secondary_graph_direction')
-#  __   __        __        ___         ___ ___  __
-# |  \ /  \ |  | |__) |    |__      /\   |   |  |__)
-# |__/ \__/ \__/ |__) |___ |___    /~~\  |   |  |  \
-#
+
+    #  __   __        __        ___         ___ ___  __
+    # |  \ /  \ |  | |__) |    |__      /\   |   |  |__)
+    # |__/ \__/ \__/ |__) |___ |___    /~~\  |   |  |  \
     LENGTH = DoubleAttr('length')
     CURRENT_LENGTH = DoubleAttr('current_length', keyable=True, min_value=0)
     RADIUS = DoubleAttr('radius')
@@ -84,46 +82,28 @@ class LimbAttribute:
     CUP_MIN = DoubleAttr('cup_min', keyable=True, dv=0)
     CUP_MAX = DoubleAttr('cup_max', keyable=True, dv=15)
 
-#  __   __        __        ___    ___       __          ___ ___  __
-# |  \ /  \ |  | |__) |    |__      |  |  | /  \     /\   |   |  |__)
-# |__/ \__/ \__/ |__) |___ |___     |  |/\| \__/    /~~\  |   |  |  \
-#
 
-
-#  __   __        __        ___    ___       __   ___  ___         ___ ___  __
-# |  \ /  \ |  | |__) |    |__      |  |__| |__) |__  |__      /\   |   |  |__)
-# |__/ \__/ \__/ |__) |___ |___     |  |  | |  \ |___ |___    /~~\  |   |  |  \
-#
+    #  __   __        __        ___    ___       __   ___  ___         ___ ___  __
+    # |  \ /  \ |  | |__) |    |__      |  |__| |__) |__  |__      /\   |   |  |__)
+    # |__/ \__/ \__/ |__) |___ |___     |  |  | |  \ |___ |___    /~~\  |   |  |  \
     DIRECTION = Double3Attr('direction')
     UP_DIRECTION = Double3Attr('up_direction')
 
-#  __        __   __  ___    ___       __   ___  ___         ___ ___  __
-# /__` |__| /  \ |__)  |      |  |__| |__) |__  |__      /\   |   |  |__)
-# .__/ |  | \__/ |  \  |      |  |  | |  \ |___ |___    /~~\  |   |  |  \
-#
-    # OFFSET = AttributeModel('offset')
-    # 3d Attributes
+    #  __        __   __  ___    ___       __   ___  ___         ___ ___  __
+    # /__` |__| /  \ |__)  |      |  |__| |__) |__  |__      /\   |   |  |__)
+    # .__/ |  | \__/ |  \  |      |  |  | |  \ |___ |___    /~~\  |   |  |  \
     AIM_VECTOR = Short3Attr('aim_vector')
     UP_VECTOR = Short3Attr('up_vector')
 
-#  __  ___  __          __          ___ ___  __
-# /__`  |  |__) | |\ | / _`     /\   |   |  |__)
-# .__/  |  |  \ | | \| \__>    /~~\  |   |  |  \
-#
-    # String attributes
+    #  __  ___  __          __          ___ ___  __
+    # /__`  |  |__) | |\ | / _`     /\   |   |  |__)
+    # .__/  |  |  \ | | \| \__>    /~~\  |   |  |  \
     OTHER_TYPE = StringAttr('otherType')  # Maya defined
     BUILD_TYPE = StringAttr('build_type')
     SIDE = StringAttr('side')
     COLOR = StringAttr('color')
-    ASSET_NAME = StringAttr('asset_name')
-
-    BACKGROUND_PATH = StringAttr('background_path')
-    BACKGROUND_POS = Short2Attr('background_pos')
-    BACKGROUND_SCALE = DoubleAttr('background_scale',
-                                  min_value=0.1)
 
     NAMING_CONVENTION_NAME = StringAttr('naming_convention_name')
-    # CONTROLLERS = AttributeModel('controllers')
 
     GUIDE_BUILDER_NAMES = StringAttr('guide_builder_names')
     MOD_BUILDER_NAMES = StringAttr('mod_builder_names')
@@ -132,8 +112,6 @@ class LimbAttribute:
 
     # -------------------------------------------------------------------------
     TIP_JOINT = BoolAttr('tip_joint')
-    # SYSTEM_NODES_MIRROR = ModelAttribute('system_nodes_mirror')  # check if still needed
-    # CONTROLLERS_MIRROR = AttributeModel('controllers_mirror')  # check if still needed
 
     # Asset Structure Attributes
     FOLLOWERS = MultiAttr('followers')
@@ -143,9 +121,8 @@ class LimbAttribute:
     LIMB_PART_LABEL = BoolAttr('limb_part_label')
     LIMB_PART_TYPE = BoolAttr('limb_part_type')
 
-    RIG_ROOT_GRP = BoolAttr('rig_root_grp')
     MSH_GRP = BoolAttr('msh_grp')
-    LIMBS_GRP = BoolAttr('limbs_grp')
+
     SYSTEM_GRP = BoolAttr('system_grp')
 
     LIMB_GEOMETRIES = MultiAttr('limb_geometries', keyable=False)
@@ -156,9 +133,7 @@ class LimbAttribute:
                                    tooltip='Elements which should never be '
                                            'deleted when deleting guides or '
                                            'rig.')
-    GLOBAL_GROUPS = MultiAttr('global_groups')
-    GLOBAL_GUIDE_GRPS = MultiAttr('global_guide_grps')
-    GLOBAL_MOD_GRPS = MultiAttr('global_mod_grps')
+
     SYSTEM_NODES = MultiAttr('system_nodes')
 
     # Guides Attributes
@@ -198,11 +173,9 @@ class LimbAttribute:
     BLEND_SKIN_JOINTS = MultiAttr('blend_skin_joints')
     LEADER_SKIN_JOINTS = MultiAttr('leader_skin_joints')
     FOLLOWER_SKIN_JOINTS = MultiAttr('follower_skin_joints')
-    # SKIN_JOINTS_MIRROR = ModelAttribute('skin_joints_mirror')  # check if still needed
 
     ANIM_GRP = BoolAttr('anim_grp')
 
-    GLOBAL_SCALE_NULL = BoolAttr('global_scale_null')
     SKIN_GLOBAL_SCALE_NULL = BoolAttr('skin_global_scale_null')
 
     # Fk Attributes
@@ -231,7 +204,6 @@ class LimbAttribute:
     IK_SPLINE = BoolAttr('ik_spline')
     LEADER = BoolAttr('leader')
     FOLLOWER = BoolAttr('follower')
-    # CONTROLLERS_MIRROR_FK = AttributeModel('controllers_FK_mirror')  # check if still needed
 
     # Ik Attributes
     ADD_IK = BoolAttr('add_ik',
@@ -259,12 +231,8 @@ class LimbAttribute:
     IK_TIP_ANIM = BoolAttr('ik_tip_anim')
     FOOT_REVERSE_IK_ANIM = BoolAttr('foot_reverse_ik_anim')
     FOOT_REVERSE_IK_ANIM_OFFSET = BoolAttr('foot_reverse_ik_anim_offset')
-    # IK_JOINTS_MIRROR = ModelAttribute('ik_joints_mirror')  # check if still needed
-    # IK_MIRROR = ModelAttribute('ik_mirror')  # check if still needed
     SWITCH_ANIM = BoolAttr('switch_anim')
     FK_PV = BoolAttr('fk_pv')
-    # IK_SNAP_MIRROR = AttributeModel('ik_snap_mirror'  # check if still needed
-    # CONTROLLERS_MIRROR_IK = AttributeModel('controllers_IK_mirror'
 
     # Reverse Foot Attributes
     ROLL = DoubleAttr('roll')
@@ -331,7 +299,7 @@ class LimbAttribute:
     RIBBON_GEOMETRY = BoolAttr('ribbon_geometry')
 
     # Anim Sets
-    ALL_ANIM_SET = BoolAttr('all_anim_set')
+
     LIMB_ANIM_SET = BoolAttr('limb_anim_set')
     ANIM_SETS = MultiAttr('anim_sets')
     ALL_SKIN_SET = BoolAttr('all_skin_set')

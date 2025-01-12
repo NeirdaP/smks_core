@@ -77,8 +77,10 @@ class MayaLimbMultiElements(MayaLimbSingleElements):
             be placed first, then tip, then up, so that split guide can
             finally be placed on the proper plane).
         """
-        return ([self.base_guide_name, self.tip_guide_name,
-                 self.up_guide_name] + self.split_guide_names)
+        guides = [self.base_guide_name, self.tip_guide_name,
+                  self.up_guide_name] + self.split_guide_names
+        # Filter out None values
+        return [guide for guide in guides if guide is not None]
 
     @property
     def guide_joints(self) -> List[Joint]:

@@ -1,17 +1,19 @@
 from pathlib import Path
+from typing import Optional
 
 from smks_core.logging import LOGGER
 from smks_core.maya.decorators import undoable
+from smks_core.maya.ui.dialogs import FileMode
 from smks_core.pipe.config import DataTypesExtension
 from smks_core.pipe.file_paths import get_incremented_file_path
 from smks_core.pymonk.controllers._pymonk_asset_controller import (
     _PymonkAssetController)
 from smks_core.pymonk.exceptions.shapes import NoShapeDataError
 from smks_core.pymonk.exceptions.limbs.guides import NoGuidesError
-from smks_core.pymonk.maya.limb_build_tools import \
-    set_guide_joints_shape_data_recursively
-from smks_core.pymonk.maya.limb_guide_joint_tools import \
-    get_guide_joints_shape_data
+from smks_core.pymonk.maya.limb_build_tools import (
+    set_guide_joints_shape_data_recursively)
+from smks_core.pymonk.maya.limb_guide_joint_tools import (
+    get_guide_joints_shape_data)
 from smks_core.pymonk.maya.limb_guide_tools import (get_guides_matrices,
                                                     set_guides_matrices)
 from smks_core.python.json_tools import (get_ordered_dict_from_file,
@@ -43,9 +45,10 @@ class _PymonkGuidesController(_PymonkAssetController):
         """
         Import guides placement
         """
-        directory = self.pipe_controller.get_guides_matrix_data_file_path()
-        user_file_path = self.maya_controller.get_user_file_path(True,
-                                                                 directory)
+        directory = self.pipe_controller.get_guides_matrix_data_file_path(
+                self.asset.data_directory, self.asset.task_name)
+        user_file_path = self.maya_controller.get_user_file_path(
+                FileMode.SINGLE_EXISTING_FILE, directory)
         LOGGER.info(f'user_file_path: {user_file_path}')
         self._import_guides_placement_from_file(user_file_path)
 
@@ -55,9 +58,10 @@ class _PymonkGuidesController(_PymonkAssetController):
         Import guides placement from the latest file
         """
         LOGGER.info('Importing latest guides placement...')
-        latest_file_path = self.pipe_controller.get_guides_matrix_data_file_path()
-        LOGGER.info(f'latest_file_path: {latest_file_path}')
-        self._import_guides_placement_from_file(latest_file_path)
+        file_path = self.pipe_controller.get_guides_matrix_data_file_path(
+                self.asset.data_directory, self.asset.task_name)
+        LOGGER.info(f'file_path: {file_path}')
+        self._import_guides_placement_from_file(file_path)
 
     @undoable
     def lock_selected_guides(self):
@@ -67,7 +71,7 @@ class _PymonkGuidesController(_PymonkAssetController):
         selected_guides = self.maya_controller.selected_guides
         LOGGER.info(f'Locking {len(selected_guides)} selected guides...')
         for guide in selected_guides:
-            self.asset.guide_builder.lock_guide(guide)
+            self.asset.guide_builder.lock_guide(guide)  # TODO - FIX
 
     @undoable
     def unlock_selected_guides(self):
@@ -81,20 +85,24 @@ class _PymonkGuidesController(_PymonkAssetController):
         selected_guides = set(selected_guides)
         LOGGER.info(f'Unlocking {len(selected_guides)} selected guides...')
         for guide in selected_guides:
-            self.asset.guide_builder.unlock_guide(guide)
+            self.asset.guide_builder.unlock_guide(guide)  # TODO - FIX
 
-    def export_guides_matrix(self, auto: bool=False,
-                             ext: str=DataTypesExtension.GUIDES) -> Path:
+    def export_guides_matrix(
+            self, auto: bool=False,
+            ext: str=DataTypesExtension.GUIDES) -> Optional[Path]:
         """Export guides position"""
-        directory = self.pipe_controller.get_guides_matrix_data_directory()
+        directory = self.pipe_controller.get_guides_matrix_data_directory(
+                self.asset.data_directory, self.asset.task_name)
         if auto:
             file_path = get_incremented_file_path(directory, ext)
         else:
-            file_path = self.maya_controller.get_user_file_path(False,
-                                                                directory)
+            file_path = self.maya_controller.get_user_file_path(
+                    FileMode.ANY_FILE, directory)
         LOGGER.info(f'file_path: {file_path}')
         # data = self.asset.get_guides_matrix(recursive=True)
         data = get_guides_matrices(self.asset.root, recursive=True)
+        if not data:
+            return None
         if write_json_file(data, file_path):
             return file_path
 
@@ -110,12 +118,13 @@ class _PymonkGuidesController(_PymonkAssetController):
         Returns: None
         """
         pipe = self.pipe_controller
-        directory = pipe.get_guide_joints_shape_data_directory()
+        directory = pipe.get_guide_joints_shape_data_directory(
+                self.asset.data_directory, self.asset.task_name)
         if auto:
             file_path = get_incremented_file_path(directory, ext)
         else:
-            file_path = self.maya_controller.get_user_file_path(False,
-                                                                directory)
+            file_path = self.maya_controller.get_user_file_path(
+                    FileMode.ANY_FILE, directory)
         LOGGER.info(f'file_path: {file_path}')
         asset = self.asset
         shape_data = get_guide_joints_shape_data(asset.root, recursive=True)
@@ -137,14 +146,15 @@ class _PymonkGuidesController(_PymonkAssetController):
         Returns: None
         """
         pipe = self.pipe_controller
-        directory = pipe.get_anims_shape_data_directory()
+        directory = pipe.get_anims_shape_data_directory(
+                self.asset.data_directory, self.asset.task_name)
         if auto:
             file_path = get_incremented_file_path(directory, ext)
         else:
-            file_path = self.maya_controller.get_user_file_path(False,
-                                                                directory)
+            file_path = self.maya_controller.get_user_file_path(
+                    FileMode.ANY_FILE, directory)
         LOGGER.info(f'file_path: {file_path}')
-        shape_data = self.asset.get_anims_shape_data(recursive=True)
+        shape_data = self.asset.get_anims_shape_data(recursive=True)  # TODO - FIX
         if not shape_data:
             raise NoShapeDataError(f'No shape_data to write for {self.asset}. '
                                    'File writing aborted.')
@@ -156,10 +166,10 @@ class _PymonkGuidesController(_PymonkAssetController):
         """
         Import shape data from a json file.
         """
-        directory = (
-            self.pipe_controller.get_guide_joints_shape_data_file_path())
-        user_file_path = self.maya_controller.get_user_file_path(True,
-                                                                 directory)
+        dir_ = self.pipe_controller.get_guide_joints_shape_data_file_path(
+                self.asset.data_directory, self.asset.task_name)
+        user_file_path = self.maya_controller.get_user_file_path(
+                FileMode.SINGLE_EXISTING_FILE, dir_)
         LOGGER.info(f'user_file_path: {user_file_path}')
         _dict = get_ordered_dict_from_file(user_file_path)
 
@@ -175,14 +185,15 @@ class _PymonkGuidesController(_PymonkAssetController):
         """
         Import shape data from a json file.
         """
-        directory = self.pipe_controller.get_anims_shape_data_file_path()
-        user_file_path = self.maya_controller.get_user_file_path(True,
-                                                                 directory)
+        directory = self.pipe_controller.get_anims_shape_data_file_path(
+                self.asset.data_directory, self.asset.task_name)
+        user_file_path = self.maya_controller.get_user_file_path(
+                FileMode.SINGLE_EXISTING_FILE, directory)
         LOGGER.info(f'user_file_path: {user_file_path}')
         shape_data_dict = get_ordered_dict_from_file(user_file_path)
 
         try:
-            self.asset.set_anims_shape_data(shape_data_dict, recursive=True)
+            self.asset.set_anims_shape_data(shape_data_dict, recursive=True)  # TODO - FIX
         except NoGuidesError as e:
             raise NoGuidesError(
                 f'{str(e)}.\nPlease build all guides before '

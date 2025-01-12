@@ -14,13 +14,14 @@ from smks_core.pymonk.exceptions.limb_models import (
 from smks_core.maya.nodes.tools import add_model_attribute
 from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
+from smks_core.pymonk.maya.root_limb_attributes import RootLimbAttribute
 
 
 class RootRigBuilder(RigBuilder):
 
     def __init__(self, limb: MayaRootLimb):
         super().__init__(limb)
-        self.allowed_elements.update({LimbAttribute.GLOBAL_GROUPS,
+        self.allowed_elements.update({RootLimbAttribute.GLOBAL_GROUPS,
                                       LimbAttribute.ANIM_SETS})
         self.naming.core_name = ''
 
@@ -59,7 +60,8 @@ class RootRigBuilder(RigBuilder):
     def _create_global_scale_null(self):
         global_scale_null = self._create_group('global_scale',
                                                parent=self.root_system_grp)
-        self.connect_single(global_scale_null, LimbAttribute.GLOBAL_SCALE_NULL)
+        self.connect_single(global_scale_null,
+                            RootLimbAttribute.GLOBAL_SCALE_NULL)
         pm.scaleConstraint(self.limb.anims[0], self.global_scale_null)
 
     def _pre_build(self):

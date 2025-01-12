@@ -4,8 +4,6 @@ from smks_core.logging import LOGGER, get_
 from smks_core.maya.decorators import undoable
 
 from smks_core.pymonk.asset_managers import AssetManagers
-from smks_core.pymonk.maya.builders.builder_managers.tools import \
-    mirror_limb_part
 from smks_core.pymonk.asset_structures.asset_structure import AssetStructure
 
 from smks_core.pymonk.limbs.limb import Limb
@@ -18,13 +16,13 @@ from smks_core.pymonk.maya.constants import MIRROR_VECTOR
 from smks_core.pymonk.maya.limb_build_tools import (build_limb_recursively,
                                                     unbuild_limb_recursively,
                                                     mirror_limb_recursively,
-                                                    set_level_of_detail_recursively)
+                                                    set_level_of_detail_recursively,
+                                                    delete_limb_and_children)
 from smks_core.pymonk.maya.maya_limb_managers.maya_limb_progress_tools import (
     add_limb_handler)
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_model)
-from smks_core.pymonk.maya.limb_tools import (delete_limb,
-                                              get_mirror_limb,
+from smks_core.pymonk.maya.limb_tools import (get_mirror_limb,
                                               add_recursive_children_limbs)
 from smks_core.pymonk.maya.limb_hierarchy_tools import (get_children_limbs,
                                                         get_hierarchy_sum)
@@ -53,6 +51,23 @@ class Asset(AssetManagers):
     def name(self, new_name):
         self.root.asset_name.set(lock=False)
         self.root.asset_name.set(new_name, lock=True)
+
+
+    @property
+    def data_directory(self):
+        return self.root.data_directory
+
+    @data_directory.setter
+    def data_directory(self, data_directory):
+        self.root.data_directory = data_directory
+
+    @property
+    def task_name(self):
+        return self.root.task_name
+
+    @task_name.setter
+    def task_name(self, task_name):
+        self.root.task_name = task_name
 
     @property
     def size(self):
@@ -185,20 +200,7 @@ class Asset(AssetManagers):
         unbuild_limb_recursively(self.root, Category.RIG)
 
     def delete_all_limbs(self, memory_locs=True, protected_groups=False):
-        root = self.root
-
-        root.progress.add_handlers(root.progress.handlers)
-        unbuild_limb_recursively(root, Category.RIG)
-        unbuild_limb_recursively(root, Category.MOD)
-        unbuild_limb_recursively(root, Category.GUIDE)
-
-        # self.root.rig.delete(recursive=True)
-        # self.root.mod.delete(recursive=True)
-        # self.root.guide.delete(memory_locs=memory_locs, recursive=True)
-
-        # self.root.delete(protected_groups=protected_groups, recursive=True)
-        delete_limb(self.root, recursive=True)
-
+        delete_limb_and_children(self.root)
         if protected_groups:
             self._delete_protected_groups()
 

@@ -7,12 +7,13 @@ from pymel.core.nodetypes import Transform, ObjectSet
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.set.pymel import hide_items, show_items
 from smks_core.pymonk.exceptions.limbs.limb import LimbTypeError
-from smks_core.pymonk.exceptions.limb_models import \
-    MissingLimbModelAttributeError
+from smks_core.pymonk.exceptions.limb_models import (
+    MissingLimbModelAttributeError)
 from smks_core.pymonk.maya.builders.limb_initializers.root_limb_initializer\
     import RootLimbInitializer
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
+from smks_core.pymonk.maya.root_limb_attributes import RootLimbAttribute
 
 
 class MayaRootLimb(MayaLimb):
@@ -28,42 +29,74 @@ class MayaRootLimb(MayaLimb):
 
     @property
     def asset_name(self) -> str:
-        return self.attribute.get_value(LimbAttribute.ASSET_NAME)
+        return self.attribute.get_value(RootLimbAttribute.ASSET_NAME)
 
     @asset_name.setter
     def asset_name(self, new_name):
-        self.attribute.set(LimbAttribute.ASSET_NAME, new_name)
+        self.attribute.set(RootLimbAttribute.ASSET_NAME, new_name)
+
+    @property
+    def data_directory(self) -> Optional[Path]:
+        try:
+            return Path(self.attribute.get_value(
+                    RootLimbAttribute.DATA_DIRECTORY))
+        except MissingLimbModelAttributeError:
+            return None
+
+    @data_directory.setter
+    def data_directory(self, data_directory):
+        data_dir_attr = RootLimbAttribute.DATA_DIRECTORY
+        try:
+            self.attribute.set(data_dir_attr, data_directory)
+        except MissingLimbModelAttributeError as e:
+            LOGGER.info(f'{e}. Adding it...')
+            attr = self.attribute.add(data_dir_attr)
+            self.attribute.set(data_dir_attr, data_directory)
+
+    @property
+    def task_name(self) -> Optional[str]:
+        try:
+            return self.attribute.get_value(RootLimbAttribute.TASK_NAME)
+        except MissingLimbModelAttributeError:
+            return None
+
+    @task_name.setter
+    def task_name(self, task_name):
+        data_dir_attr = RootLimbAttribute.TASK_NAME
+        try:
+            self.attribute.set(data_dir_attr, task_name)
+        except MissingLimbModelAttributeError as e:
+            LOGGER.info(f'{e}. Adding it...')
+            attr = self.attribute.add(data_dir_attr)
+            self.attribute.set(data_dir_attr, task_name)
 
     @property
     def background_path(self):
         try:
-            return self.attribute.get_value(LimbAttribute.BACKGROUND_PATH)
+            return self.attribute.get_value(RootLimbAttribute.BACKGROUND_PATH)
         except MissingLimbModelAttributeError:
             return None
 
     @background_path.setter
     def background_path(self, path: Path):
-        bg_path_attr = LimbAttribute.BACKGROUND_PATH
-        attr = None
+        bg_path_attr = RootLimbAttribute.BACKGROUND_PATH
         try:
-            attr = self.attribute.get(bg_path_attr)
+            self.attribute.set(bg_path_attr, path)
         except MissingLimbModelAttributeError as e:
-            LOGGER.warning(f'{e}')
-            LOGGER.info(f'Adding attribute: {bg_path_attr} ...')
+            LOGGER.info(f'{e}. Adding it...')
             attr = self.attribute.add(bg_path_attr)
-            LOGGER.info(f'bg_path_attr: {attr}')
-        attr.set(path)
+            self.attribute.set(bg_path_attr, path)
 
     @property
     def background_pos(self) -> Optional[Tuple[int, int]]:
         try:
-            return self.attribute.get_value(LimbAttribute.BACKGROUND_POS)
+            return self.attribute.get_value(RootLimbAttribute.BACKGROUND_POS)
         except MissingLimbModelAttributeError:
             return None
 
     @background_pos.setter
     def background_pos(self, path):
-        bg_pos_attr = LimbAttribute.BACKGROUND_POS
+        bg_pos_attr = RootLimbAttribute.BACKGROUND_POS
         try:
             attr = self.attribute.get(bg_pos_attr)
             LOGGER.info(f'attr1: {attr}')
@@ -77,13 +110,13 @@ class MayaRootLimb(MayaLimb):
     @property
     def background_scale(self):
         try:
-            return self.attribute.get_value(LimbAttribute.BACKGROUND_SCALE)
+            return self.attribute.get_value(RootLimbAttribute.BACKGROUND_SCALE)
         except MissingLimbModelAttributeError:
             return None
 
     @background_scale.setter
     def background_scale(self, scale):
-        bg_scale_attr = LimbAttribute.BACKGROUND_SCALE
+        bg_scale_attr = RootLimbAttribute.BACKGROUND_SCALE
         try:
             attr = self.attribute.get(bg_scale_attr)
             LOGGER.info(f'attr1: {attr}')
@@ -97,18 +130,18 @@ class MayaRootLimb(MayaLimb):
     # Elements
     @property
     def rig_root_grp(self) -> Transform:
-        return self.get_single(LimbAttribute.RIG_ROOT_GRP)
+        return self.get_single(RootLimbAttribute.RIG_ROOT_GRP)
 
     @property
     def limbs_grp(self) -> Transform:
-        return self.get_single(LimbAttribute.LIMBS_GRP)
+        return self.get_single(RootLimbAttribute.LIMBS_GRP)
     @property
     def msh_grp(self) -> Transform:
         return self.get_single(LimbAttribute.MSH_GRP)
 
     @property
     def global_mod_grps(self) -> List[Transform]:
-        return self.elements.get_multi(LimbAttribute.GLOBAL_MOD_GRPS)
+        return self.elements.get_multi(RootLimbAttribute.GLOBAL_MOD_GRPS)
 
     @property
     def protected_groups(self) -> List[Transform]:
@@ -152,15 +185,15 @@ class MayaRootLimb(MayaLimb):
 
     @property
     def global_scale_null(self) -> Transform:
-        return self.get_single(LimbAttribute.GLOBAL_SCALE_NULL)
+        return self.get_single(RootLimbAttribute.GLOBAL_SCALE_NULL)
 
     @property
     def all_anim_set(self) -> ObjectSet:
-        return self.get_single(LimbAttribute.ALL_ANIM_SET)
+        return self.get_single(RootLimbAttribute.ALL_ANIM_SET)
 
     @all_anim_set.setter
     def all_anim_set(self, all_anim_set):
-        self.connect_single(all_anim_set, LimbAttribute.ALL_ANIM_SET)
+        self.connect_single(all_anim_set, RootLimbAttribute.ALL_ANIM_SET)
 
     @property
     def global_scale_attr(self) -> Attribute:
