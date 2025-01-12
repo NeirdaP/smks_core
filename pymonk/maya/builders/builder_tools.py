@@ -5,7 +5,7 @@ from smks_core.maya.display import get_rgb_code_from_name
 from smks_core.maya.nodes.attributes.attribute_types import DoubleAttr
 from smks_core.maya.nodes.tools import add_model_attribute
 from smks_core.maya.shaders import create_shader
-from smks_core.pymonk.enums.guides_enum import GuideTypes
+from smks_core.pymonk.enums.guides_enum import GuideType
 from smks_core.pymonk.exceptions.limbs.guides import TipGuideError
 from smks_core.pymonk.maya.builders.enums import GuideColors, GuideSides
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
@@ -72,10 +72,10 @@ def get_guide_color_from_type(guide_type: str) -> str:
     Returns:
         Color name.
     """
-    guide_colors = {GuideTypes.BASE: GuideColors.BASE,
-                    GuideTypes.TIP: GuideColors.TIP,
-                    GuideTypes.UP: GuideColors.UP,
-                    GuideTypes.SPLIT: GuideColors.SPLIT}
+    guide_colors = {GuideType.BASE : GuideColors.BASE,
+                    GuideType.TIP  : GuideColors.TIP,
+                    GuideType.UP   : GuideColors.UP,
+                    GuideType.SPLIT: GuideColors.SPLIT}
     return guide_colors.get(guide_type)
 
 

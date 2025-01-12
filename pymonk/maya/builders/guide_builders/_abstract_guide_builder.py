@@ -23,7 +23,7 @@ from smks_core.maya.nodes.xforms.pymel import (get_distance_between_items,
 from smks_core.maya.rigging.script_curve import get_curve_dict_from_transforms
 
 from smks_core.pymonk.maya.builders.maya_builder import MayaBuilder
-from smks_core.pymonk.enums.guides_enum import GuideTypes
+from smks_core.pymonk.enums.guides_enum import GuideType
 from smks_core.pymonk.exceptions.builders import SegmentsError
 from smks_core.pymonk.exceptions.limbs.guides import (ExistingGuidesError,
                                                       BaseGuideError,
@@ -351,18 +351,18 @@ class _GuideMayaBuilder(MayaBuilder):
             raise ValueError(f'Expected a guide, got: {guide}')
 
         if guide == self.limb.base_guide:
-            return GuideTypes.BASE
+            return GuideType.BASE
         try:
             if guide == self.limb.tip_guide:
-                return GuideTypes.TIP
+                return GuideType.TIP
         except MissingLimbModelAttributeError as e:
             LOGGER.debug(str(e))
         try:
             if guide == self.limb.up_guide:
-                return GuideTypes.UP
+                return GuideType.UP
         except MissingLimbModelAttributeError as e:
             LOGGER.debug(str(e))
-        return GuideTypes.SPLIT
+        return GuideType.SPLIT
 
     @abstractmethod
     def _create_guide_joints(self):
@@ -377,13 +377,13 @@ class _GuideMayaBuilder(MayaBuilder):
         Returns:
             Guide shader.
         """
-        guide_shaders = {GuideTypes.BASE: self.base_guides_shader,
-                         GuideTypes.TIP: self.tip_guides_shader,
-                         GuideTypes.UP: self.up_guides_shader,
-                         GuideTypes.SPLIT: self.split_guides_shader,
+        guide_shaders = {GuideType.BASE   : self.base_guides_shader,
+                         GuideType.TIP    : self.tip_guides_shader,
+                         GuideType.UP     : self.up_guides_shader,
+                         GuideType.SPLIT  : self.split_guides_shader,
                          GuideSides.CENTER: self.base_guides_shader,
-                         GuideSides.RIGHT: self.up_guides_shader,
-                         GuideSides.LEFT: self.split_guides_shader}
+                         GuideSides.RIGHT : self.up_guides_shader,
+                         GuideSides.LEFT  : self.split_guides_shader}
         return guide_shaders.get(guide_type)
 
     def _set_guide_color_from_type(self, guide):

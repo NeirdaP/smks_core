@@ -1,4 +1,4 @@
-class GuideTypes:
+class GuideType:
     BASE = 'base'
     SPLIT = 'split'
     TIP = 'tip'

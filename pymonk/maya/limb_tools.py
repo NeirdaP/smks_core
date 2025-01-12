@@ -860,7 +860,11 @@ def add_recursive_children_limbs(root_model_name: str, limb: MayaLimb,
             limb_creation_dict.pop(children_key)
 
             child_limb_settings = get_limb_settings(child_limb_type)
+            LOGGER.info(f'child_limb_settings.build_type: '
+                        f'{child_limb_settings.build_type}')
             child_limb_settings.set_config(limb_creation_dict)
+            LOGGER.info(f'child_limb_settings.build_type: '
+                        f'{child_limb_settings.build_type}')
 
             # child = self.add_child_limb(limb, child_limb_settings)
 
