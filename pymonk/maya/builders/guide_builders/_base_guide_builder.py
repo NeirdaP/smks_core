@@ -4,7 +4,8 @@ import pymel.core as pm
 from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.logging import LOGGER
-from smks_core.maya.naming_conventions.enums import SupaSide
+from smks_core.maya.naming_conventions.sides import (get_mirror_side_name,
+                                                     SideName)
 from smks_core.maya.nodes.attributes.lock import (lock_item_xforms,
                                                   unlock_item_xforms)
 from smks_core.maya.nodes.shapes.tools import mirror_nurbs_curve
@@ -20,6 +21,7 @@ from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.maya.nodes.xforms.pymel import (check_item_matrix,
                                                get_local_normalized_vector,
                                                get_distance_between_items)
+from smks_core.pymonk.exceptions.limbs.limb import NoMirrorLimbError
 
 from smks_core.pymonk.maya.builders.guide_builders._abstract_guide_builder\
     import _GuideMayaBuilder
@@ -33,8 +35,10 @@ from smks_core.pymonk.exceptions.limbs.guides import (NoGuidesError,
                                                       UpGuideError)
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.pymonk.maya.limb_guide_tools import (get_mirror_guide,
-                                                    get_mirror_guide_joint)
+from smks_core.pymonk.maya.limb_guide_tools import (
+    get_three_sided_limb_mirror_guide, get_three_sided_limb_mirror_guide_joint,
+    get_three_sided_limb_mirror_guides,
+    get_three_sided_limb_mirror_guide_joints)
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 
 
@@ -335,38 +339,52 @@ class _BaseGuideBuilder(_GuideMayaBuilder):
             LOGGER.warning(str(e))
             return None
 
-    def _mirror_three_sided_limb(
-            self, from_side=SupaSide.LEFT,
-            mirror_vector: Tuple[int, int, int]=MIRROR_VECTOR):
-        """For three sided limbs only."""
-        guides_to_mirror = self.limb.get_guides_from_side(from_side)
+    def _get_three_sided_limb_mirror_guides(self, from_side):
+        guides_to_mirror = self._get_guides_to_mirror(from_side)
+        return get_three_sided_limb_mirror_guides(guides_to_mirror, from_side,
+                                                  self.naming_convention)
+
+    def _get_three_sided_limb_mirror_guide_joints(self, from_side):
         guide_joints_to_mirror = self.limb.get_guide_joints_from_side(
                 from_side)
-        mirror_guides = [get_mirror_guide(_, from_side=from_side)
-                         for _ in guides_to_mirror]
-        mirror_guide_joints = [get_mirror_guide_joint(_)
-                               for _ in guide_joints_to_mirror]
+        return get_three_sided_limb_mirror_guide_joints(
+                guide_joints_to_mirror, from_side, self.naming_convention)
+
+    def _get_three_sided_limb_mirror_guides_and_joints(
+            self,
+            from_side: SideName) -> Tuple[List[Transform], List[Transform]]:
+        """For three sided limbs only."""
+        mirror_guides = self._get_three_sided_limb_mirror_guides(from_side)
+        mirror_guide_joints = self._get_three_sided_limb_mirror_guide_joints(
+                from_side)
         return mirror_guides, mirror_guide_joints
 
-
-    def _mirror_single_sided_limb(
-            self, guides: List[Transform],
-            mirror_vector: Tuple[int, int, int]=MIRROR_VECTOR,
-            custom_shapes: bool=False):
+    def _get_single_sided_limb_mirror_guides_and_joints(
+            self) -> Tuple[List[Transform], List[Transform]]:
         mirror_limb = self.mirror_limb
         LOGGER.info(f'    mirror_limb: {mirror_limb}')
         if not self._mirror_limb_is_valid(mirror_limb):
-            LOGGER.warning(f'mirror_limb: {mirror_limb} is not valid for '
-                           f'mirror and will be skipped.')
-            return
-
+            raise NoMirrorLimbError(f'mirror_limb: {mirror_limb} is not valid '
+                                    f'for mirror and will be skipped.')
         mirror_guides = self._get_limb_guides(mirror_limb)
         mirror_guide_joints = mirror_limb.guide_joints
         return mirror_guides, mirror_guide_joints
 
+    def _get_mirror_guide_tuple(self, from_side):
+        if self.limb.is_three_sided:
+            return self._get_three_sided_limb_mirror_guides_and_joints(
+                    from_side)
+        else:
+            return self._get_single_sided_limb_mirror_guides_and_joints()
+
+    def _get_guides_to_mirror(self, from_side):
+        if self.limb.is_three_sided:
+            return self.limb.get_guides_from_side(from_side)
+        else:
+            return self.limb.guides
 
     def mirror(self,
-               from_side: SupaSide.LEFT,
+               from_side: SideName.LEFT,
                mirror_vector: Tuple[int, int, int]=MIRROR_VECTOR,
                custom_shapes: bool=False):
         """
@@ -389,17 +407,15 @@ class _BaseGuideBuilder(_GuideMayaBuilder):
             return
 
         LOGGER.info(f'Mirroring {limb}...')
-        if limb.is_three_sided:
-            mirror_guides, mirror_guide_joints = self._mirror_three_sided_limb(
-                    guides, mirror_vector=mirror_vector)
-        else:
-            mirror_guides, mirror_guide_joints = (
-                self._mirror_single_sided_limb(guides,
-                                               mirror_vector=mirror_vector,
-                                               custom_shapes=custom_shapes))
 
-        self._check_guides_amount(guides, mirror_guides)
-        self._mirror_guides(guides, mirror_guides, mirror_vector=mirror_vector)
+        mirror_guides, mirror_guide_joints = self._get_mirror_guide_tuple(
+                from_side)
+
+        guides_to_mirror = self._get_guides_to_mirror(from_side)
+        LOGGER.info(f'guides_to_mirror: {guides_to_mirror}')
+        LOGGER.info(f'mirror_guides: {mirror_guides}')
+        self._check_guides_amount(guides_to_mirror, mirror_guides)
+        self._mirror_guides(guides_to_mirror, mirror_guides, mirror_vector=mirror_vector)
 
         guide_joints = self.limb.guide_joints
         self._mirror_guide_joints(guide_joints, mirror_guide_joints)

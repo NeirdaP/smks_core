@@ -4,7 +4,8 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 
-from smks_core.maya.naming_conventions.enums import RiggingNodeType, SupaSide
+from smks_core.maya.naming_conventions.enums import RiggingNodeType
+from smks_core.maya.naming_conventions.sides import SideName
 
 from smks_core.maya.nodes.xforms.pymel import (get_local_normalized_vector,
                                                get_distance_between_items)
@@ -146,7 +147,7 @@ class MayaLimbGuideBuilderManager(LimbBuilderManager):
             builder.build()
             builder.post_create()
 
-    def mirror_guides(self, limb, from_side=SupaSide.LEFT,
+    def mirror_guides(self, limb, from_side=SideName.LEFT,
                       mirror_vector=(-1, 1, 1), custom_shapes=False,
                       recursive=False):
         """

@@ -6,10 +6,6 @@ from smks_core.maya.naming_conventions.supamonks.constants import (
 
 
 class Supamonks(NamingConvention):
-
-    def __init__(self):
-        super().__init__()
-
     @property
     def sides(self):
         return SIDES

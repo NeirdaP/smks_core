@@ -2,10 +2,14 @@ from abc import abstractmethod
 from collections import OrderedDict
 from typing import Any, List, Dict, Optional
 
-from smks_core.maya.naming_conventions.enums import CoreElement, SupaSide
+from smks_core.logging import LOGGER
+from smks_core.maya.naming_conventions.enums import CoreElement
 from smks_core.maya.naming_conventions.naming_exceptions import (
     SpecialCoreNameError, ItemTypeError, AttributeTypeError, SetTypeError,
     EmptyNameError, MultipleSidesError)
+from smks_core.maya.naming_conventions.sides import (get_mirror_side_name,
+                                                     SideName, MIRROR_SIDES)
+from smks_core.python.object_types import check_type
 
 
 class NamingConvention(object):
@@ -290,7 +294,7 @@ class NamingConvention(object):
         """
         return self.get_set_type_particle(set_type)
 
-    def get_side_from_name(self, name: str) -> Optional[SupaSide]:
+    def get_side_from_name(self, name: str) -> Optional[SideName]:
         """
 
         Args:
@@ -299,9 +303,7 @@ class NamingConvention(object):
         Returns:
             A guessed side name from given name.
         """
-        if not isinstance(name, str):
-            raise TypeError(f'Expected a name argument of type str, got: '
-                            f'{type(name)}.')
+        check_type(name, str, 'name')
         if not name:
             raise EmptyNameError(f'Expected a name argument, got: {name}')
         names = name.split('_')
@@ -364,13 +366,42 @@ class NamingConvention(object):
         return [self.attributes.get(_) for _ in self.attributes
                 if _.startswith('rf_')]
 
-    def name_is_of_side(self, name: str, side: SupaSide) -> bool:
+    def name_is_of_side(self, name: str, side: SideName) -> bool:
         _side = self.get_side_from_name(name)
         return  _side == side
 
-    def get_names_of_side(self, names: List[str], side: SupaSide) -> List[str]:
+    def get_names_of_side(self, names: List[str], side: SideName) -> List[str]:
         names_of_side = []
         for name in names:
             if self.name_is_of_side(name, side):
                 names_of_side.append(name)
         return names_of_side
+
+    def get_mirror_name(self, name: str, from_side: SideName):
+        """For three sided limbs, allow to get the appropriate mirror guide."""
+        LOGGER.info('Getting mirror_name...')
+        LOGGER.info(f'name: {name}')
+        LOGGER.info(f'from_side: {from_side}')
+        name_parts = name.split('_')
+        mirror_name_parts = []
+
+        side_particle = self.get_side_particle(from_side)
+
+        count = 0
+        for i, part in enumerate(name_parts):
+            if part in MIRROR_SIDES and part == side_particle:
+                count += 1
+                if count > 1:
+                    raise NameError(f'Found more than 1 side particle in '
+                                    f'name: {name}.')
+                mirror_side = get_mirror_side_name(part)
+                if mirror_side is None:
+                    raise ValueError(f'No valid mirror side found for: {part}')
+                else:
+                    mirror_name_parts.append(mirror_side)
+            else:
+                mirror_name_parts.append(part)
+
+        result = '_'.join(mirror_name_parts)
+        LOGGER.info(f'result: {result}')
+        return result

@@ -3,7 +3,7 @@ from typing import Union, Tuple, List
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
-from smks_core.maya.naming_conventions.enums import SupaSide
+from smks_core.maya.naming_conventions.sides import SideName
 from smks_core.maya.nodes.attributes.connections import filter_connection
 from smks_core.maya.nodes.xforms.tools import flip_anim
 from smks_core.pymonk.asset_extension import AssetExtension
@@ -91,7 +91,7 @@ class MayaAssetAnimationManager(AssetExtension):
         return MayaLimb(limb_model), index
 
     @measure_elapsed_time
-    def get_mirror_table(self, anims, from_side=SupaSide.LEFT,
+    def get_mirror_table(self, anims, from_side=SideName.LEFT,
                          attr_filter=(LimbAttribute.FK_ANIMS,)):
         """
         Get mirror table from given animation controllers.

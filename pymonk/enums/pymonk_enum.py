@@ -1,6 +1,5 @@
 from smks_core.maya.enums import MayaColorNames
-from smks_core.maya.naming_conventions.enums import SupaSide
-from smks_core.maya.naming_conventions.constants import MIRROR_SIDES
+from smks_core.maya.naming_conventions.sides import SideName, MIRROR_SIDES
 
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 
@@ -24,7 +23,7 @@ class PymonkEnum:
     # EXPLICIT_CENTER = 'explicit_center'
     # LEFT = SupaSide.LEFT
     # RIGHT = SupaSide.RIGHT
-    SPECIAL = SupaSide.SPECIAL_CENTER
+    SPECIAL = SideName.SPECIAL_CENTER
     # YELLOW = MayaColorNames.YELLOW
     # BLUE = MayaColorNames.BLUE
     # GREEN = MayaColorNames.GREEN
@@ -33,7 +32,7 @@ class PymonkEnum:
     LIMB = 'limb'
     CHILDREN_KEY = 'children'
 
-    LIMB_SIDES_ENUM_LIST = (SupaSide.LEFT, SupaSide.CENTER, SupaSide.RIGHT)
+    LIMB_SIDES_ENUM_LIST = (SideName.LEFT, SideName.CENTER, SideName.RIGHT)
 
     GREY = MayaColorNames.GREY
     LIGHT_YELLOW = MayaColorNames.LIGHT_YELLOW
@@ -52,18 +51,18 @@ class PymonkEnum:
     LEADER_CONTROLLER_WIDTH = 1.5
     FOLLOWER_CONTROLLER_WIDTH = 1.0
 
-    EXTENDED_SIDES = list(MIRROR_SIDES) + [SupaSide.CENTER, ]
+    EXTENDED_SIDES = list(MIRROR_SIDES) + [SideName.CENTER, ]
 
     COLORS = (MayaColorNames.BLUE, MayaColorNames.RED, MayaColorNames.YELLOW,
               MayaColorNames.GREEN)
 
-    SIDE_TO_COLOR = {SupaSide.CENTER: MayaColorNames.YELLOW,
-                     SupaSide.LEFT: MayaColorNames.BLUE,
-                     SupaSide.RIGHT: MayaColorNames.RED}
+    SIDE_TO_COLOR = {SideName.CENTER: MayaColorNames.YELLOW,
+                     SideName.LEFT  : MayaColorNames.BLUE,
+                     SideName.RIGHT : MayaColorNames.RED}
 
-    SIDE_TO_COLOR_IK = {SupaSide.CENTER: LIGHT_YELLOW,
-                        SupaSide.LEFT: LIGHT_BLUE,
-                        SupaSide.RIGHT: PINK}
+    SIDE_TO_COLOR_IK = {SideName.CENTER: LIGHT_YELLOW,
+                        SideName.LEFT  : LIGHT_BLUE,
+                        SideName.RIGHT : PINK}
 
-    MIRROR_FROM_SIDE = {f'{SupaSide.RIGHT} <- {SupaSide.LEFT}': SupaSide.LEFT,
-                        f'{SupaSide.RIGHT} -> {SupaSide.LEFT}': SupaSide.RIGHT}
+    MIRROR_FROM_SIDE = {f'{SideName.RIGHT} <- {SideName.LEFT}': SideName.LEFT,
+                        f'{SideName.RIGHT} -> {SideName.LEFT}': SideName.RIGHT}

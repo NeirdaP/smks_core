@@ -1,8 +1,3 @@
-from enum import Enum
-
-from smks_core.maya.enums import MayaSide
-
-
 class RiggingNodeType:
     """
     Enumeration of every custom rigging types used at Supamonks for rigging.
@@ -33,15 +28,6 @@ class RiggingNodeType:
 
     # External
     BCS_NODE = 'bcs_node'
-
-
-class SupaSide:
-    CENTER = str(MayaSide.CENTER).lower()
-    LEFT = str(MayaSide.LEFT).lower()
-    RIGHT = str(MayaSide.RIGHT).lower()
-    NONE = str(MayaSide.NONE).lower()
-    EXPLICIT_CENTER = 'explicit_center'
-    SPECIAL_CENTER = 'special_center'
 
 
 class CoreElement:

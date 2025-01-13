@@ -7,9 +7,8 @@ from pymel.core.nodetypes import Transform
 
 # smks_core ------------------
 from smks_core.logging import LOGGER, get_
-from smks_core.maya.naming_conventions.constants import MIRROR_SIDES
-from smks_core.maya.naming_conventions.enums import SupaSide
-from smks_core.maya.naming_conventions.sides import get_mirror_side_name
+from smks_core.maya.naming_conventions.sides import (get_mirror_side_name,
+                                                     SideName, MIRROR_SIDES)
 from smks_core.maya.nodes.dag.hierarchy import get_hierarchy_depth
 from smks_core.maya.nodes.xforms.pymel import (get_mirror_position)
 from smks_core.maya.rigging.constraint_switches import WORLD_PARENT
@@ -711,7 +710,7 @@ def check_mirrored_up_vector(child_limb, mirror_child_limb):
 
 
 def add_mirror_limb(root: MayaRootLimb, original_limb: MayaLimb,
-                    mirror_side: SupaSide, mirror_parent: MayaLimb=None,
+                    mirror_side: SideName, mirror_parent: MayaLimb=None,
                     mirror_vector: Tuple[int, int, int]=None):
     """
     Identify a mirror parent from given original_limb and add a new mirror

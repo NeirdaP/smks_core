@@ -7,10 +7,6 @@ from smks_core.maya.naming_conventions.naming_convention import (
 
 class Karlab(NamingConvention):
 
-    def __init__(self):
-        super().__init__()
-        # self.name = 'rabbids'
-
     @property
     def sides(self):
         return {'left': 'L', 'right': 'R', 'middle': '', None: ''}

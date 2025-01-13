@@ -2,8 +2,8 @@ from typing import Tuple
 
 from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.constants import (
-    DEFAULT_NAMING_CONVENTION_NAME, MIRROR_SIDES)
-from smks_core.maya.naming_conventions.enums import SupaSide
+    DEFAULT_NAMING_CONVENTION_NAME)
+from smks_core.maya.naming_conventions.sides import SideName, MIRROR_SIDES
 from smks_core.pymonk.limbs.settings.limb_exceptions import (ColorError,
                                                              LimbTypeError)
 
@@ -36,7 +36,7 @@ class _AbstractLimbSettings(object):
         super().__init__()
         # Stores the data (useful nodes, limbs settings)
         self._asset_name = None
-        self.side = SupaSide.CENTER
+        self.side = SideName.CENTER
         self._global_index = None
 
         self.limb_sides = 1
@@ -105,7 +105,7 @@ class _AbstractLimbSettings(object):
         check_type(name, str, 'naming_convention_name')
         self._naming_convention_name = name
 
-    def set_side(self, new_side: SupaSide):
+    def set_side(self, new_side: SideName):
         side = new_side.lower()
 
         # Mirror the side if needed

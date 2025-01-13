@@ -1,6 +1,6 @@
 from typing import Tuple
 
-from smks_core.maya.naming_conventions.enums import SupaSide
+from smks_core.maya.naming_conventions.sides import SideName
 from smks_core.maya.nodes.xforms.change_shape import set_items_shape_data
 from smks_core.pymonk.exceptions.limb_models import (
     MissingLimbModelAttributeError)
@@ -32,7 +32,7 @@ def unbuild_limb(limb: MayaLimb, category: Category):
 
 
 def mirror_limb(limb: MayaLimb, category: Category,
-                from_side: SupaSide.LEFT,
+                from_side: SideName.LEFT,
                 mirror_vector: Tuple[int, int, int] = MIRROR_VECTOR,
                 custom_shapes: bool = False):
     builder_manager_type = get_builder_manager(category)
@@ -97,7 +97,7 @@ def delete_limb_and_children(limb: MayaLimb):
 
 @from_parent_to_children
 def mirror_limb_recursively(
-        limb: MayaLimb, category: Category, from_side=SupaSide.LEFT,
+        limb: MayaLimb, category: Category, from_side=SideName.LEFT,
         mirror_vector: Tuple[int, int, int] = MIRROR_VECTOR,
         custom_shapes: bool = False):
     mirror_limb(limb, category,

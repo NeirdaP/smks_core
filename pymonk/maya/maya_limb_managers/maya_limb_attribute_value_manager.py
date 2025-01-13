@@ -2,7 +2,7 @@ from typing import Any, Tuple
 
 import pymel.core as pm
 
-from smks_core.maya.naming_conventions.enums import SupaSide
+from smks_core.maya.naming_conventions.sides import SideName
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.set.cmds import (
     get_set_attribute_kwargs_from_value_type)
@@ -25,7 +25,7 @@ class MayaLimbAttributeValueManager(MayaLimbAttributeManager):
 
     def set_side(self, side, lock=False):
         if side.lower() == 'explicit_center':
-            side = SupaSide.CENTER
+            side = SideName.CENTER
         self.limb.model.side.set(lock=False)
         self.limb.model.side.set(str(side).capitalize(), lock=lock)
 

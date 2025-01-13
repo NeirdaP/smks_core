@@ -3,7 +3,7 @@ from typing import List, Optional, Tuple, Dict
 from pymel.core.nodetypes import Joint, Transform
 
 from smks_core.logging import LOGGER
-from smks_core.maya.naming_conventions.enums import SupaSide
+from smks_core.maya.naming_conventions.sides import SideName
 
 from smks_core.pymonk.exceptions import PymonkException
 from smks_core.pymonk.exceptions.limbs.limb import (MultipleChildrenLimbsError,
@@ -125,18 +125,18 @@ class MayaLimb(MayaLimbSubParts):
                                     LimbAttribute.FOLLOWERS,
                                     plug_name=LimbAttribute.LEADER)
 
-    def is_valid_for_mirror(self, from_side: SupaSide.LEFT) -> bool:
+    def is_valid_for_mirror(self, from_side: SideName.LEFT) -> bool:
         LOGGER.info(f'from_side: {from_side}')
         valid = self.is_sided and self.side == from_side or self.is_three_sided
         if not valid:
             LOGGER.info(f'Limb {self} is not valid for mirror.')
         return valid
 
-    def get_guides_from_side(self, side=SupaSide.LEFT) -> List[Transform]:
+    def get_guides_from_side(self, side=SideName.LEFT) -> List[Transform]:
         return [_ for _ in self.guides if
                 self.naming_convention.name_is_of_side(f'{_}', side)]
 
-    def get_guide_joints_from_side(self, side=SupaSide.LEFT) -> List[Joint]:
+    def get_guide_joints_from_side(self, side=SideName.LEFT) -> List[Joint]:
         return [_ for _ in self.guide_joints
                 if self.naming_convention.name_is_of_side(f'{_}', side)]
 

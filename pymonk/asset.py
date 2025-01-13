@@ -2,7 +2,7 @@ from typing import Tuple
 
 from smks_core.logging import LOGGER, get_
 from smks_core.maya.decorators import undoable
-from smks_core.maya.naming_conventions.enums import SupaSide
+from smks_core.maya.naming_conventions.sides import SideName
 
 from smks_core.pymonk.asset_managers import AssetManagers
 from smks_core.pymonk.asset_structures.asset_structure import AssetStructure
@@ -124,7 +124,7 @@ class Asset(AssetManagers):
 
     @add_progress_handlers
     def mirror_all_guides(self,
-                          from_side=SupaSide.LEFT,
+                          from_side=SideName.LEFT,
                           mirror_vector: Tuple[int, int, int]=MIRROR_VECTOR,
                           custom_shapes: bool=False):
         """Mirror all asset guides."""

@@ -2,7 +2,7 @@ from enum import Enum
 from typing import Type
 
 from smks_core.logging import LOGGER
-from smks_core.maya.naming_conventions.enums import SupaSide
+from smks_core.maya.naming_conventions.sides import SideName
 from smks_core.pymonk.limbs.limb_builder_manager import LimbBuilderManager
 from smks_core.pymonk.maya.builders.builder_managers.\
     maya_limb_guide_builder_manager import MayaLimbGuideBuilderManager
@@ -41,7 +41,7 @@ class PartBuilder(Enum):
 
 
 def mirror_limb_part(limb: MayaLimb, category: Category,
-                     from_side=SupaSide.LEFT,
+                     from_side=SideName.LEFT,
                      mirror_vector=MIRROR_VECTOR, custom_shapes=False,
                      recursive: bool=None):
 

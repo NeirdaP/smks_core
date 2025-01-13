@@ -1,12 +1,13 @@
 from typing import Tuple, Dict, List, Type
 
+from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.constants import (
     SUPAMONKS_NAMING_CONVENTION, RABBIDS_NAMING_CONVENTION,
-    KARLAB_NAMING_CONVENTION, DEFAULT_NAMING_CONVENTION, MIRROR_SIDES)
-from smks_core.maya.naming_conventions.enums import SupaSide
+    KARLAB_NAMING_CONVENTION, DEFAULT_NAMING_CONVENTION)
 from smks_core.maya.naming_conventions.naming_convention import (
     NamingConvention)
-from smks_core.maya.naming_conventions.sides import get_mirror_side_name
+from smks_core.maya.naming_conventions.sides import (get_mirror_side_name,
+                                                     SideName, MIRROR_SIDES)
 from smks_core.python.object_types import check_type
 
 
@@ -110,22 +111,3 @@ def get_convention_index(input_naming_convention: NamingConvention) -> int:
         Index of the naming convention
     """
     return get_conventions().index(input_naming_convention)
-
-
-def get_mirror_name(name: str, from_side=SupaSide.LEFT,
-        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION):
-    """For three sided limbs, allow to get the appropriate mirror guide."""
-    single_side = naming_convention.get_side_from_name(name)
-
-    name_parts = name.split('_')
-    for i, part in enumerate(name_parts):
-        if part in MIRROR_SIDES and part == from_side:
-            if part != single_side:
-                raise ValueError(f'Expected single_side {single_side}, '
-                                 f'got: {part}.')
-            mirror_side = get_mirror_side_name(part)
-            if mirror_side is None:
-                raise ValueError(f'No valid mirror side found for: {part}')
-            else:
-                name_parts[i] = mirror_side
-    return '_'.join(name_parts)

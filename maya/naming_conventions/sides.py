@@ -1,13 +1,21 @@
 from typing import Optional, List
 
 from smks_core.logging import LOGGER
-from smks_core.maya.naming_conventions.constants import (
-    DEFAULT_NAMING_CONVENTION, MIRROR_SIDES, EXTENDED_SIDES)
-from smks_core.maya.naming_conventions.enums import (SupaSide)
+from smks_core.maya.enums import MayaSide
 from smks_core.python.object_types import check_type
 
 
-def get_mirror_side_name(side: SupaSide) -> Optional[SupaSide]:
+class SideName:
+    """Side full name ('left', 'right', 'center')"""
+    CENTER = str(MayaSide.CENTER).lower()
+    LEFT = str(MayaSide.LEFT).lower()
+    RIGHT = str(MayaSide.RIGHT).lower()
+    NONE = str(MayaSide.NONE).lower()
+    EXPLICIT_CENTER = 'explicit_center'
+    SPECIAL_CENTER = 'special_center'
+
+
+def get_mirror_side_name(side: SideName) -> Optional[SideName]:
     """
     Args:
         side: side name
@@ -15,11 +23,15 @@ def get_mirror_side_name(side: SupaSide) -> Optional[SupaSide]:
     Returns:
         The opposite side name from given side name, if Any.
     """
+    LOGGER.info('Getting mirror_side_name...')
+    LOGGER.info(f'side: {side}')
     try:
         check_type(side, str, 'side')
         index = MIRROR_SIDES.index(side)
         mirror_index = 1 - index
-        return MIRROR_SIDES[mirror_index]
+        result = MIRROR_SIDES[mirror_index]
+        LOGGER.info(f'result: {result}')
+        return result
     except ValueError as e:
         LOGGER.error(str(e))
         LOGGER.warning(f'{side} is not sided and will be returned has a '
@@ -27,7 +39,7 @@ def get_mirror_side_name(side: SupaSide) -> Optional[SupaSide]:
     return None
 
 
-def get_ordered_sides(side) -> List[SupaSide]:
+def get_ordered_sides(side) -> List[SideName]:
     """
     Args:
         side: side name to put first in the list.
@@ -42,5 +54,5 @@ def get_ordered_sides(side) -> List[SupaSide]:
     return ordered_sides
 
 
-def get_sides():
-    return DEFAULT_NAMING_CONVENTION.valid_sides
+MIRROR_SIDES = SideName.LEFT, SideName.RIGHT
+EXTENDED_SIDES = list(MIRROR_SIDES) + [SideName.CENTER, ]

@@ -1,7 +1,7 @@
 from typing import Optional
 
 from smks_core.logging import LOGGER
-from smks_core.maya.naming_conventions.enums import SupaSide
+from smks_core.maya.naming_conventions.sides import SideName
 from smks_core.pymonk.limbs.settings.body_limbs import Root
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
 from smks_core.pymonk.limbs.settings.limb_settings_registry import (
@@ -30,7 +30,7 @@ def get_limb_settings(build_type: str,
 
 
 def get_mirror_limb_settings(limb_settings: LimbSettings,
-                             mirror_side: SupaSide):
+                             mirror_side: SideName):
     LOGGER.info(f'child_limb_settings.segments 1: {limb_settings.segments}')
     LOGGER.info(f'child_limb_settings.segments 2: {limb_settings.segments}')
     limb_settings.set_side(mirror_side)

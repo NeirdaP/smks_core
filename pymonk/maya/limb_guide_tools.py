@@ -1,14 +1,15 @@
 from collections import OrderedDict
+from typing import List
 
 from pymel.core import PyNode
 from pymel.core.nodetypes import Transform
 
-from smks_core.maya.naming_conventions.constants import (
-    DEFAULT_NAMING_CONVENTION)
-from smks_core.maya.naming_conventions.enums import SupaSide
+from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.naming_convention import (
     NamingConvention)
-from smks_core.maya.naming_conventions.tools import get_mirror_name
+
+from smks_core.maya.naming_conventions.sides import SideName
+
 from smks_core.maya.nodes.xforms.joints.joints import get_joint_radius
 from smks_core.maya.nodes.xforms.cmds import get_world_matrix
 
@@ -60,23 +61,32 @@ def get_guides_matrices(limb: MayaLimb, recursive: bool=None):
     return matrices_dict
 
 
-def get_mirror_guide(
-        guide: Transform, from_side=SupaSide.LEFT,
-        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION) \
-        -> PyNode:
+def get_three_sided_limb_mirror_guide(
+        guide: Transform, from_side: SideName,
+        naming_convention: NamingConvention) -> PyNode:
     """
     For three sided limbs, allow to get the appropriate mirror guide.
     TODO - Change to avoid using a name based function.
     """
-    mirror_name = get_mirror_name(f'{guide}', from_side=from_side,
-                                  naming_convention=naming_convention)
+    mirror_name = naming_convention.get_mirror_name(f'{guide}', from_side)
+    LOGGER.info(f'mirror_name: {mirror_name}')
     return PyNode(mirror_name)
 
 
-def get_mirror_guide_joint(
-        guide_joint, from_side=SupaSide.LEFT,
-        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION) \
-        -> PyNode:
+def get_three_sided_limb_mirror_guides(
+        guides_to_mirror: List[Transform], from_side: SideName,
+        naming_convention: NamingConvention) -> List[PyNode]:
+    mirror_guides = []
+    for _ in guides_to_mirror:
+        mirror_guide = get_three_sided_limb_mirror_guide(_, from_side,
+                                                         naming_convention)
+        mirror_guides.append(mirror_guide)
+    return mirror_guides
+
+
+def get_three_sided_limb_mirror_guide_joint(
+        guide_joint, from_side: SideName,
+        naming_convention: NamingConvention) -> PyNode:
     """
     TODO - Change to avoid using a name based function.
     Args:
@@ -87,9 +97,19 @@ def get_mirror_guide_joint(
     Returns:
 
     """
-    mirror_name = get_mirror_name(f'{guide_joint}', from_side=from_side,
-                                  naming_convention=naming_convention)
+    mirror_name = naming_convention.get_mirror_name(f'{guide_joint}',
+                                                    from_side)
     return PyNode(mirror_name)
+
+def get_three_sided_limb_mirror_guide_joints(
+        guide_joints_to_mirror: List[Transform], from_side: SideName,
+        naming_convention: NamingConvention) -> List[PyNode]:
+    mirror_guide_joints = []
+    for _ in guide_joints_to_mirror:
+        mirror_guide = get_three_sided_limb_mirror_guide_joint(
+                _, from_side, naming_convention)
+        mirror_guide_joints.append(mirror_guide)
+    return mirror_guide_joints
 
 
 def set_guides_matrices(limb: MayaLimb, matrix_dict: OrderedDict,
