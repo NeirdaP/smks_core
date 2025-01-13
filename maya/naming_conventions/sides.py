@@ -1,29 +1,45 @@
+from typing import Optional, List
+
+from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.constants import (
-    DEFAULT_NAMING_CONVENTION)
-from smks_core.maya.naming_conventions.enums import SupaSides
+    DEFAULT_NAMING_CONVENTION, MIRROR_SIDES, EXTENDED_SIDES)
+from smks_core.maya.naming_conventions.enums import (SupaSide)
+from smks_core.python.object_types import check_type
 
 
-def get_mirror_side_name(side):
+def get_mirror_side_name(side: SupaSide) -> Optional[SupaSide]:
     """
-    Get the opposite side from given side name.
-    :param side: side name
-    :type side: str
-    :return: opposite side name
-    :rtype: str
+    Args:
+        side: side name
+
+    Returns:
+        The opposite side name from given side name, if Any.
     """
-    return SupaSides.get_mirror_side_name(side)
+    try:
+        check_type(side, str, 'side')
+        index = MIRROR_SIDES.index(side)
+        mirror_index = 1 - index
+        return MIRROR_SIDES[mirror_index]
+    except ValueError as e:
+        LOGGER.error(str(e))
+        LOGGER.warning(f'{side} is not sided and will be returned has a '
+                       f'mirror side.')
+    return None
 
 
-def get_ordered_sides(side):
+def get_ordered_sides(side) -> List[SupaSide]:
     """
-    Return a list of all sides, with given side as first side always. This
-    can be useful to deal with both sides in a specific order.
-    :param side: side name to put first in the list.
-    :type side: str
-    :return: list of sides with given side as first index.
-    :rtype: list
+    Args:
+        side: side name to put first in the list.
+
+    Returns:
+        A list of all sides, with given side as the first index.
     """
-    return SupaSides.get_ordered_sides(side)
+    _side = side.lower()
+    ordered_sides = EXTENDED_SIDES
+    ordered_sides.pop(ordered_sides.index(_side))
+    ordered_sides.insert(0, _side)
+    return ordered_sides
 
 
 def get_sides():

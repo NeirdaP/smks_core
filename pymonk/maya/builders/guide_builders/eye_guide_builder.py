@@ -1,5 +1,4 @@
 import pymel.core as pm
-from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER
 from smks_core.maya.create.eye_guide import create_eye_guide

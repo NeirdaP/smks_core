@@ -1,8 +1,8 @@
 from abc import abstractmethod
 from collections import OrderedDict
-from typing import Any, List, Dict
+from typing import Any, List, Dict, Optional
 
-from smks_core.maya.naming_conventions.enums import CoreElement
+from smks_core.maya.naming_conventions.enums import CoreElement, SupaSide
 from smks_core.maya.naming_conventions.naming_exceptions import (
     SpecialCoreNameError, ItemTypeError, AttributeTypeError, SetTypeError,
     EmptyNameError, MultipleSidesError)
@@ -211,13 +211,12 @@ class NamingConvention(object):
 
         Returns:
             special_core_name if defined, otherwise core_name
-
         """
         try:
             return self.special_core_names.get(core_name, core_name)
         except KeyError:
-            raise SpecialCoreNameError(f'Special core name: {core_name} is not '
-                                       f'valid.')
+            raise SpecialCoreNameError(f'Special core name: {core_name} is '
+                                       f'not valid.')
 
     def get_item_type_particle(self, item_type):
         try:
@@ -260,7 +259,7 @@ class NamingConvention(object):
         side_particle = self.get_side_particle(side)
         type_particle = self.get_item_type_particle(item_type)
         try:
-            side = self.get_side(core_name)
+            side = self.get_side_from_name(core_name)
         except EmptyNameError:
             side = 'center'
         side_prefix = f'{side}_'
@@ -291,13 +290,14 @@ class NamingConvention(object):
         """
         return self.get_set_type_particle(set_type)
 
-    def get_side(self, name):
+    def get_side_from_name(self, name: str) -> Optional[SupaSide]:
         """
-        Return a guessed side from given name.
-        :param name: name from which guess the side from
-        :type name: str
-        :return: side name
-        :rtype: str
+
+        Args:
+            name: name from which to guess the side from.
+
+        Returns:
+            A guessed side name from given name.
         """
         if not isinstance(name, str):
             raise TypeError(f'Expected a name argument of type str, got: '
@@ -363,3 +363,14 @@ class NamingConvention(object):
     def get_rf_attributes(self):
         return [self.attributes.get(_) for _ in self.attributes
                 if _.startswith('rf_')]
+
+    def name_is_of_side(self, name: str, side: SupaSide) -> bool:
+        _side = self.get_side_from_name(name)
+        return  _side == side
+
+    def get_names_of_side(self, names: List[str], side: SupaSide) -> List[str]:
+        names_of_side = []
+        for name in names:
+            if self.name_is_of_side(name, side):
+                names_of_side.append(name)
+        return names_of_side

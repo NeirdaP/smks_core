@@ -1,16 +1,16 @@
 from collections import OrderedDict
 
 from smks_core.maya.animation import FRAME
-from smks_core.maya.naming_conventions.enums import (SupaSides,
+from smks_core.maya.naming_conventions.enums import (SupaSide,
                                                      RiggingNodeType,
                                                      CoreElement)
 from smks_core.maya.nodes.enums import MayaNodeType
 
 SIDES = OrderedDict([(None, ''),
-                     (SupaSides.CENTER, ''),
-                     (SupaSides.EXPLICIT_CENTER, 'c'),
-                     (SupaSides.LEFT, 'l'),
-                     (SupaSides.RIGHT, 'r')])
+                     (SupaSide.CENTER, ''),
+                     (SupaSide.EXPLICIT_CENTER, 'c'),
+                     (SupaSide.LEFT, 'l'),
+                     (SupaSide.RIGHT, 'r')])
 
 TYPES = {   FRAME                              : 'frame',
             MayaNodeType.ADD_DOUBLE_LINEAR     : 'adl',

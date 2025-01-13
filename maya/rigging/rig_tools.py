@@ -18,7 +18,7 @@ from smks_core.maya.create_items import create_snapped_locators
 from smks_core.maya.decorators import undoable
 
 from smks_core.maya.display import set_color
-from smks_core.maya.naming_conventions.enums import SupaSides
+from smks_core.maya.naming_conventions.enums import SupaSide
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.shapes.presets.controller import (
     ShapePresetController)
@@ -50,7 +50,7 @@ def create_controller(shape_type, name='new_controller', suffix='anim',
     shapes_dicts = shape_preset_controller.get_shape_dicts(shape_type)
 
     name = naming_convention.get_name(core_name=name, item_type='controller',
-                                      side=naming_convention.get_side(name))
+                                      side=naming_convention.get_side_from_name(name))
     curve_item = build_curve({shape_type: shapes_dicts},
                              direction=direction,
                              scale=scale,
@@ -104,7 +104,7 @@ def add_null(item, naming_convention=DEFAULT_NAMING_CONVENTION,
     null_name = naming_convention.get_name(
         core_name=core_name,
         item_type='null',
-        side=naming_convention.get_side(item.nodeName()),
+        side=naming_convention.get_side_from_name(item.nodeName()),
         # side=None,
         extra_part=smart_extra_part)
     null_name = resolve_name(null_name)
@@ -332,7 +332,7 @@ def rig_items(items,
                                        reparent)
 
         # Get side from item's name through naming_convention -----------------
-        side = naming_convention.get_side(item_name)
+        side = naming_convention.get_side_from_name(item_name)
 
         # Create controller ---------------------------------------------------
         controller = _create_controller(core_name=core_name,
@@ -570,7 +570,7 @@ def set_rotate_orders(items=None):
 
 
 def create_named_node(
-        core_name: str, node_type: MayaNodeType, side: SupaSides=None,
+        core_name: str, node_type: MayaNodeType, side: SupaSide=None,
         naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION) \
         -> PyNode:
     """

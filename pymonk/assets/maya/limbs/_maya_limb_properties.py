@@ -10,7 +10,7 @@ from smks_core.maya.naming_conventions.tools import get_convention
 
 from smks_core.maya.naming_conventions.naming_convention import (
     NamingConvention, )
-from smks_core.maya.naming_conventions.enums import SupaSides
+from smks_core.maya.naming_conventions.enums import SupaSide
 
 from smks_core.pymonk.assets.maya.limbs._maya_limb_connection_manager import (
     _MayaLimbConnectionManager)
@@ -113,8 +113,8 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
         if limb_sides == 1:
             side_names = (self.side, )
         elif limb_sides == 3:
-            side_names = (SupaSides.EXPLICIT_CENTER, SupaSides.LEFT,
-                          SupaSides.RIGHT)
+            side_names = (SupaSide.EXPLICIT_CENTER, SupaSide.LEFT,
+                          SupaSide.RIGHT)
         else:
             raise ValueError(f'Expected either a limb_sides value of 1 or 3, '
                              f'got {limb_sides}.')

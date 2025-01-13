@@ -7,6 +7,7 @@ from pymel.core.nodetypes import Transform, IkHandle
 from smks_core.logging import LOGGER, Indent
 from smks_core.maya.bounding_boxes import (
     create_plane_from_items_bounding_box)
+from smks_core.maya.naming_conventions.enums import SupaSide
 from smks_core.maya.nodes.attributes.add import add_separator, add_attr
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.maya.nodes.xforms.tools import compare_matrices
@@ -593,7 +594,7 @@ class SoleRigBuilder(IkRigBuilder):
         new_range = (-180, 180)
         targets = (self.limb.out_offset_null.rz, self.limb.in_offset_null.rz)
         bank_attr = self.bank_attr
-        if self.limb.side == PymonkEnum.RIGHT:
+        if self.limb.side == SupaSide.RIGHT:
             targets = list(targets)
             targets.reverse()
             new_range = list(new_range)

@@ -4,7 +4,7 @@ import pymel.core as pm
 from maya import cmds
 
 from smks_core.logging import LOGGER
-from smks_core.maya.naming_conventions.enums import SupaSides
+from smks_core.maya.naming_conventions.enums import SupaSide
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.rigging.display import MAYA_RGB_COLORS, AnimTypes
 from smks_core.maya.rigging.enums import RigMode
@@ -202,8 +202,8 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
         if limb_sides == 1:
             side_names = [self.side, ]
         elif limb_sides == 3:
-            side_names = [SupaSides.EXPLICIT_CENTER, SupaSides.LEFT,
-                          SupaSides.RIGHT]
+            side_names = [SupaSide.EXPLICIT_CENTER, SupaSide.LEFT,
+                          SupaSide.RIGHT]
         else:
             raise ValueError(f'Expected either a limb_sides value of 1 or 3, '
                              f'got {limb_sides}.')

@@ -2,6 +2,7 @@ import pymel.core as pm
 from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER
+from smks_core.maya.naming_conventions.enums import SupaSide
 from smks_core.pymonk.builder import Builder
 from smks_core.pymonk.exceptions import PymonkException
 from smks_core.pymonk.maya.limb_hierarchy_tools import (get_children_limbs,
@@ -19,8 +20,6 @@ from smks_core.pymonk.maya.maya_limbs.maya_limb_hierarchy_tools import (
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 
 from smks_core.python.math_tools import get_axis_from_vector
-
-from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
@@ -50,7 +49,7 @@ class MayaLimbCachedProperties(Builder):
 
     @staticmethod
     def _limb_is_valid_for_mirror(limb: MayaLimb,
-                                  from_side: PymonkEnum.LEFT) -> bool:
+                                  from_side: SupaSide.LEFT) -> bool:
         LOGGER.info(f'from_side: {from_side}')
         valid = limb.is_sided and limb.side == from_side
         if not valid:

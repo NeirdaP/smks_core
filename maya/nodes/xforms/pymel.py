@@ -6,7 +6,7 @@ from pymel import core as pm
 from pymel.core.datatypes import Vector
 from pymel.core.nodetypes import Transform, Joint
 
-from smks_core.maya.enums import MayaSides
+from smks_core.maya.enums import MayaSide
 from smks_core.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.maya.naming_conventions.naming_convention import (
@@ -377,7 +377,7 @@ def create_joint(core_name: str=DefaultNames.JOINT,
         naming_convention = DEFAULT_NAMING_CONVENTION
 
     if side is None:
-        side = MayaSides.CENTER
+        side = MayaSide.CENTER
 
     check_type(side, str)
 

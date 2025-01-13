@@ -9,7 +9,7 @@ from smks_core.maya.decorators import undoable
 from smks_core.maya.display import set_color
 from smks_core.maya.enums import MayaColorNames
 
-from smks_core.maya.naming_conventions.enums import SupaSides
+from smks_core.maya.naming_conventions.enums import SupaSide
 from smks_core.maya.rigging.naming import get_item_side
 from smks_core.maya.constants import SIDES
 
@@ -117,7 +117,7 @@ def set_auto_color(items):
         for part in COLOR_SPECIALS:
             if part in str(item):
                 LOGGER.debug(f'{SPACE}- {item}')
-                side = SupaSides.SPECIAL_CENTER
+                side = SupaSide.SPECIAL_CENTER
         LOGGER.debug(f'{SPACE * 3}side: {side}')
 
         LOGGER.debug(f"{SPACE * 2}Getting corresponding color...")
@@ -127,14 +127,14 @@ def set_auto_color(items):
 
 
 DEFAULT_COLOR = MayaColorNames.YELLOW
-COLORS = {'l': MayaColorNames.BLUE,
-          'r': MayaColorNames.RED,
-          'c': DEFAULT_COLOR,
-          'f': DEFAULT_COLOR,
-          'b': DEFAULT_COLOR,
-          SupaSides.LEFT: MayaColorNames.BLUE,
-          SupaSides.RIGHT: MayaColorNames.RED,
-          SupaSides.CENTER: DEFAULT_COLOR,
-          SupaSides.EXPLICIT_CENTER: DEFAULT_COLOR,
-          SupaSides.SPECIAL_CENTER: MayaColorNames.GREEN}
+COLORS = {'l'                     : MayaColorNames.BLUE,
+          'r'                     : MayaColorNames.RED,
+          'c'                     : DEFAULT_COLOR,
+          'f'                     : DEFAULT_COLOR,
+          'b'                     : DEFAULT_COLOR,
+          SupaSide.LEFT           : MayaColorNames.BLUE,
+          SupaSide.RIGHT          : MayaColorNames.RED,
+          SupaSide.CENTER         : DEFAULT_COLOR,
+          SupaSide.EXPLICIT_CENTER: DEFAULT_COLOR,
+          SupaSide.SPECIAL_CENTER : MayaColorNames.GREEN}
 COLOR_SPECIALS = ('_root_', '_head_', '_prop_')

@@ -2,7 +2,8 @@ from typing import Tuple
 
 from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.constants import (
-    DEFAULT_NAMING_CONVENTION_NAME)
+    DEFAULT_NAMING_CONVENTION_NAME, MIRROR_SIDES)
+from smks_core.maya.naming_conventions.enums import SupaSide
 from smks_core.pymonk.limbs.settings.limb_exceptions import (ColorError,
                                                              LimbTypeError)
 
@@ -35,7 +36,7 @@ class _AbstractLimbSettings(object):
         super().__init__()
         # Stores the data (useful nodes, limbs settings)
         self._asset_name = None
-        self.side = PymonkEnum.CENTER
+        self.side = SupaSide.CENTER
         self._global_index = None
 
         self.limb_sides = 1
@@ -92,8 +93,7 @@ class _AbstractLimbSettings(object):
 
     @global_index.setter
     def global_index(self, value):
-        assert isinstance(value, int), ('Expected a value of type int, '
-                                        f'got: {value} of type {type(value)}.')
+        check_type(value, int, 'value')
         self._global_index = value
 
     @property
@@ -105,7 +105,7 @@ class _AbstractLimbSettings(object):
         check_type(name, str, 'naming_convention_name')
         self._naming_convention_name = name
 
-    def set_side(self, new_side):
+    def set_side(self, new_side: SupaSide):
         side = new_side.lower()
 
         # Mirror the side if needed
@@ -125,7 +125,7 @@ class _AbstractLimbSettings(object):
             True if mirroring is necessary based on current side attribute's
             value and given new side argument.
         """
-        return side in PymonkEnum.MIRROR_SIDES and side != self.side
+        return side in MIRROR_SIDES and side != self.side
 
     @property
     def color(self):

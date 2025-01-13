@@ -1,4 +1,4 @@
-from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
+from smks_core.maya.enums import MayaColorNames
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.pymonk.maya.limb_hierarchy_tools import get_parent_limb
 
@@ -12,8 +12,8 @@ def limb_is_followed(limb) -> bool:
 
 def get_edge_color(limb: MayaLimb) -> str:
     if limb_is_followed(limb):
-        return PymonkEnum.YELLOW
-    return PymonkEnum.GREY
+        return MayaColorNames.YELLOW
+    return MayaColorNames.GREY
 
 
 def is_followed_by(limb: MayaLimb, parent: MayaLimb) -> bool:

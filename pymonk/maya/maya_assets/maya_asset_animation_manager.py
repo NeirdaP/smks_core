@@ -3,15 +3,15 @@ from typing import Union, Tuple, List
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.maya.naming_conventions.enums import SupaSide
 from smks_core.maya.nodes.attributes.connections import filter_connection
 from smks_core.maya.nodes.xforms.tools import flip_anim
 from smks_core.pymonk.asset_extension import AssetExtension
 
-from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import MayaLimbModel
+from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
+    MayaLimbModel)
 from smks_core.pymonk.maya.limb_tools import get_mirror_limb
 from smks_core.python.object_types import check_type
 from smks_core.python.time import measure_elapsed_time
@@ -42,7 +42,7 @@ class MayaAssetAnimationManager(AssetExtension):
         - mirror_center_anim(anim, mirror_t_vector=(-1, 1, 1),
         mirror_r_vector=(1, -1, -1)): Mirrors the transformation of a center
         animation controller.
-        - get_mirror_table(anims, from_side=PymonkEnum.LEFT,
+        - get_mirror_table(anims, from_side=SupaSide.LEFT,
         attr_filter=(AttributeRegistry.FK_ANIMS, )): Generates a mirror table
         for animation controllers.
         - flip_anim(anim, mirror_anim, mirror_t_vector=(-1, 1, 1),
@@ -58,9 +58,6 @@ class MayaAssetAnimationManager(AssetExtension):
         mirror_r_vector=(1, -1, -1)): Mirrors transformations of animation
         controllers based on a mirror table.
     """
-    def __init__(self, asset):
-        super().__init__(asset)
-
     @staticmethod
     def get_limb_from_anim(anim, attr_filter=()) -> tuple:
         """
@@ -94,7 +91,7 @@ class MayaAssetAnimationManager(AssetExtension):
         return MayaLimb(limb_model), index
 
     @measure_elapsed_time
-    def get_mirror_table(self, anims, from_side=PymonkEnum.LEFT,
+    def get_mirror_table(self, anims, from_side=SupaSide.LEFT,
                          attr_filter=(LimbAttribute.FK_ANIMS,)):
         """
         Get mirror table from given animation controllers.

@@ -17,7 +17,7 @@ def get_item_side(item, naming_convention=DEFAULT_NAMING_CONVENTION):
     # splits = item_short_name.split('_')
     # return splits[SIDE_INDEX]
     pymel_item = get_pymel_item(item)
-    normalized_side = naming_convention.get_side(
+    normalized_side = naming_convention.get_side_from_name(
         pymel_item.nodeName(stripNamespace=True))
     return naming_convention.get_side_particle(normalized_side)
 

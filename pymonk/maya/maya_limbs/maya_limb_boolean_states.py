@@ -42,6 +42,10 @@ class  MayaLimbBooleanStates(MayaLimbAttributeValues):
         return self.side_index in (1, 2)
 
     @property
+    def is_three_sided(self) -> bool:
+        return self.limb_sides == 3
+
+    @property
     def rig_mode_is_connection(self) -> bool:
         return self.rig_mode == RigMode.CONNECTION
 

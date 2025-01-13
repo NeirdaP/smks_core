@@ -2,9 +2,11 @@ from typing import Tuple
 
 from smks_core.logging import LOGGER, get_
 from smks_core.maya.decorators import undoable
+from smks_core.maya.naming_conventions.enums import SupaSide
 
 from smks_core.pymonk.asset_managers import AssetManagers
 from smks_core.pymonk.asset_structures.asset_structure import AssetStructure
+from smks_core.pymonk.decorators import add_progress_handlers
 
 from smks_core.pymonk.limbs.limb import Limb
 
@@ -13,11 +15,9 @@ from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions.limbs.limb import LimbTypeError
 from smks_core.pymonk.maya.builders.enums import Category
 from smks_core.pymonk.maya.constants import MIRROR_VECTOR
-from smks_core.pymonk.maya.limb_build_tools import (build_limb_recursively,
-                                                    unbuild_limb_recursively,
-                                                    mirror_limb_recursively,
-                                                    set_level_of_detail_recursively,
-                                                    delete_limb_and_children)
+from smks_core.pymonk.maya.limb_build_tools import (
+    build_limb_recursively, unbuild_limb_recursively, mirror_limb_recursively,
+    set_level_of_detail_recursively, delete_limb_and_children)
 from smks_core.pymonk.maya.maya_limb_managers.maya_limb_progress_tools import (
     add_limb_handler)
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
@@ -117,57 +117,33 @@ class Asset(AssetManagers):
         self.mirror_children_limb(self.root, mirror_vector=mirror_vector,
                                   recursive=True)
 
+    @add_progress_handlers
     def build_all_guides(self):
         """Build all asset guides."""
-        root = self.root
-        root.progress.add_handlers(root.progress.handlers)
-        build_limb_recursively(root, Category.GUIDE)
+        build_limb_recursively(self.root, Category.GUIDE)
 
+    @add_progress_handlers
     def mirror_all_guides(self,
-                          from_side=PymonkEnum.LEFT,
+                          from_side=SupaSide.LEFT,
                           mirror_vector: Tuple[int, int, int]=MIRROR_VECTOR,
                           custom_shapes: bool=False):
         """Mirror all asset guides."""
-        self.root.progress.add_handlers(self.root.progress.handlers)
-
-        # self.root.mirror_guides(from_side=from_side,
-        #                         mirror_vector=mirror_vector,
-        #                         custom_shapes=custom_shapes,
-        #                         recursive=True)
-        # self.root.guide.mirror(from_side=from_side,
-        #                         mirror_vector=mirror_vector,
-        #                         custom_shapes=custom_shapes,
-        #                         recursive=True)
-
-        root = self.root
-        root.progress.add_handlers(root.progress.handlers)
-        mirror_limb_recursively(root, Category.GUIDE,
+        mirror_limb_recursively(self.root, Category.GUIDE,
                                 from_side=from_side,
                                 mirror_vector = mirror_vector,
                                 custom_shapes=custom_shapes)
 
-        # mirror_limb_part(self.root, category=Category.GUIDE,
-        #                  from_side=from_side,
-        #                  mirror_vector=mirror_vector,
-        #                  custom_shapes=custom_shapes, recursive=True)
-
+    @add_progress_handlers
     def delete_all_guides(self):
         """Delete all asset guides."""
-        self.root.progress.add_handlers(self.root.progress.handlers)
-        # self.root.delete_guides(recursive=True)
-        # self.root.guide.delete(recursive=True)
         unbuild_limb_recursively(self.root, Category.GUIDE)
 
+    @add_progress_handlers
     def build_all_mod(self):
-        self.root.progress.add_handlers(self.root.progress.handlers)
-        # self.root.build_mod(recursive=True)
-        # self.root.mod.build(recursive=True)
         build_limb_recursively(self.root, Category.MOD)
 
+    @add_progress_handlers
     def delete_all_mod(self):
-        self.root.progress.add_handlers(self.root.progress.handlers)
-        # self.root.delete_mod(recursive=True)
-        # self.root.mod.delete(recursive=True)
         unbuild_limb_recursively(self.root, Category.MOD)
 
     def set_limbs_mode(self):
@@ -183,20 +159,17 @@ class Asset(AssetManagers):
         LOGGER.info(f'Setting animation mode for {self}')
         self.root.set_animation_mode()
 
+    @add_progress_handlers
     def build_all_rig(self, actorize_msh_grp=False):
         LOGGER.info(f'build_all_rig...')
-        self.root.progress.add_handlers(self.root.progress.handlers)
-        # self.root.rig.build(recursive=True)
-        # self.root.post_rig.build(recursive=True)
         build_limb_recursively(self.root, Category.RIG)
         if actorize_msh_grp:
             self._actorize_msh_grp()
         build_limb_recursively(self.root, Category.POST_RIG)
 
+    @add_progress_handlers
     @measure_elapsed_time
     def delete_all_rig(self):
-        self.root.progress.add_handlers(self.root.progress.handlers)
-        # self.root.rig.delete(recursive=True)
         unbuild_limb_recursively(self.root, Category.RIG)
 
     def delete_all_limbs(self, memory_locs=True, protected_groups=False):

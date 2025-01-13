@@ -1,5 +1,14 @@
 from collections import OrderedDict
 
+from pymel.core import PyNode
+from pymel.core.nodetypes import Transform
+
+from smks_core.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION)
+from smks_core.maya.naming_conventions.enums import SupaSide
+from smks_core.maya.naming_conventions.naming_convention import (
+    NamingConvention)
+from smks_core.maya.naming_conventions.tools import get_mirror_name
 from smks_core.maya.nodes.xforms.joints.joints import get_joint_radius
 from smks_core.maya.nodes.xforms.cmds import get_world_matrix
 
@@ -51,6 +60,38 @@ def get_guides_matrices(limb: MayaLimb, recursive: bool=None):
     return matrices_dict
 
 
+def get_mirror_guide(
+        guide: Transform, from_side=SupaSide.LEFT,
+        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION) \
+        -> PyNode:
+    """
+    For three sided limbs, allow to get the appropriate mirror guide.
+    TODO - Change to avoid using a name based function.
+    """
+    mirror_name = get_mirror_name(f'{guide}', from_side=from_side,
+                                  naming_convention=naming_convention)
+    return PyNode(mirror_name)
+
+
+def get_mirror_guide_joint(
+        guide_joint, from_side=SupaSide.LEFT,
+        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION) \
+        -> PyNode:
+    """
+    TODO - Change to avoid using a name based function.
+    Args:
+        guide_joint:
+        from_side:
+        naming_convention:
+
+    Returns:
+
+    """
+    mirror_name = get_mirror_name(f'{guide_joint}', from_side=from_side,
+                                  naming_convention=naming_convention)
+    return PyNode(mirror_name)
+
+
 def set_guides_matrices(limb: MayaLimb, matrix_dict: OrderedDict,
                         recursive: bool=None):
     """
@@ -85,4 +126,3 @@ def set_guides_matrices(limb: MayaLimb, matrix_dict: OrderedDict,
         children = get_children_limbs(limb)
         for child in children:
             set_guides_matrices(child, matrix_dict, recursive=recursive)
-

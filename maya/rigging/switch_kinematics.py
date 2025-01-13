@@ -64,7 +64,7 @@ def get_side(switch_anim, naming_convention=DEFAULT_NAMING_CONVENTION,
     :rtype: str
     """
     ind = Indent(indent)
-    normalized_side = naming_convention.get_side(
+    normalized_side = naming_convention.get_side_from_name(
         switch_anim.nodeName(stripNamespace=True))
     side = naming_convention.get_side_particle(normalized_side)
     LOGGER.debug('{}side: {}'.format(ind.nt(), side))

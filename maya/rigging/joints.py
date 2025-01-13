@@ -1,6 +1,6 @@
 import maya.cmds as mc
 from smks_core.logging import LOGGER, SPACE
-from smks_core.maya.naming_conventions.enums import SupaSides
+from smks_core.maya.naming_conventions.enums import SupaSide
 
 
 def mimic_skeleton(old, new):
@@ -35,8 +35,8 @@ def mimic_skeleton(old, new):
 
 
 def set_joint_side(item, side_override):
-    if side_override == SupaSides.EXPLICIT_CENTER:
-        side = str(SupaSides.CENTER)
+    if side_override == SupaSide.EXPLICIT_CENTER:
+        side = str(SupaSide.CENTER)
     else:
         side = str(side_override)
     item.side.set(side.capitalize())

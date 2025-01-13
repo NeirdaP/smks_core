@@ -1,6 +1,7 @@
 from typing import List, Optional, Tuple
 
 from smks_core.logging import LOGGER
+from smks_core.maya.naming_conventions.enums import SupaSide
 from smks_core.pymonk.builder import Builder
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions.limb_models import (
@@ -90,7 +91,7 @@ class LimbBuilderManager(object):
 
     @classmethod
     def mirror(cls, limb,
-               from_side: PymonkEnum.LEFT,
+               from_side: SupaSide.LEFT,
                mirror_vector: Tuple[int, int, int]=MIRROR_VECTOR,
                custom_shapes: bool=False):
         for builder in cls.get_builders(limb):

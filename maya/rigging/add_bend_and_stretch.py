@@ -300,7 +300,7 @@ def add_bend_and_stretch(chain_items, splits=5, base_name='', create_proxy=True,
     LOGGER.info(f'{get_(1)}main_axis_name: {main_axis_name}\n')
 
     core_name = naming_convention.get_core_name(base_name)
-    side = naming_convention.get_side(base_name)
+    side = naming_convention.get_side_from_name(base_name)
 
     # Perform splits if required
     if splits:

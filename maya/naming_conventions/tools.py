@@ -1,15 +1,17 @@
-from typing import Tuple, Dict
+from typing import Tuple, Dict, List, Type
 
 from smks_core.maya.naming_conventions.constants import (
     SUPAMONKS_NAMING_CONVENTION, RABBIDS_NAMING_CONVENTION,
-    KARLAB_NAMING_CONVENTION)
+    KARLAB_NAMING_CONVENTION, DEFAULT_NAMING_CONVENTION, MIRROR_SIDES)
+from smks_core.maya.naming_conventions.enums import SupaSide
 from smks_core.maya.naming_conventions.naming_convention import (
     NamingConvention)
+from smks_core.maya.naming_conventions.sides import get_mirror_side_name
+from smks_core.python.object_types import check_type
 
 
 def check_convention(item: NamingConvention) -> bool:
     """
-
     Args:
         item: NamingConvention instance.
 
@@ -27,29 +29,26 @@ def check_convention(item: NamingConvention) -> bool:
     return True
 
 
-def get_conventions() -> Tuple[NamingConvention]:
+def get_conventions() -> List[NamingConvention]:
     """
 
     Returns:
         Tuple of naming convention singletons.
 
     """
-    return (SUPAMONKS_NAMING_CONVENTION, RABBIDS_NAMING_CONVENTION,
-            KARLAB_NAMING_CONVENTION)
+    return [SUPAMONKS_NAMING_CONVENTION, RABBIDS_NAMING_CONVENTION,
+            KARLAB_NAMING_CONVENTION]
 
 
-def get_convention(convention_name):
+def get_convention(convention_name: str) -> NamingConvention:
     """
-
     Args:
         convention_name (str): Name of a declared naming convention class
 
-    Returns (NamingConvention):
-
+    Returns:
+        NamingConvention instance
     """
-    assert isinstance(convention_name, str), ('Expected convention_name of '
-                                              'type str, got '
-                                              f'{type(convention_name)}.')
+    check_type(convention_name, str, 'convention_name')
     naming_conventions = {'Default': SUPAMONKS_NAMING_CONVENTION,
                           'Supamonks': SUPAMONKS_NAMING_CONVENTION,
                           'Rabbids': RABBIDS_NAMING_CONVENTION,
@@ -59,30 +58,28 @@ def get_convention(convention_name):
         raise NameError(f'Unable to get a proper naming convention from name '
                         f'{convention_name}')
     return convention
-    # return NAMING_CONVENTION_MANAGER.get_convention(convention_name)
 
 
-def get_convention_names():
+def get_convention_names() -> List[str]:
     """
-    :return: naming convention names.
-    :rtype: list
+    Returns:
+        List of NamingConvention names.
     """
-    return tuple(_.name for _ in get_conventions())
-    # return NAMING_CONVENTION_MANAGER.get_convention_names()
+    return [_.name for _ in get_conventions()]
 
 
-def get_convention_types() -> Tuple[NamingConvention]:
+def get_convention_types() -> List[Type[NamingConvention]]:
     """
     Returns:
         Tuple of naming convention types
     """
-    return tuple(type(_) for _ in get_conventions())
+    return [type(_) for _ in get_conventions()]
 
 
-def get_convention_names_types():
+def get_convention_names_types() -> List[Tuple[str, Type[NamingConvention]]]:
     """
-    :return: aggregated list of names and types tuples
-    :rtype: list
+    Returns:
+        A list of tuples for each NamingConvention, that includes name and type
     """
     convention_names = get_convention_names()
     convention_types = get_convention_types()
@@ -93,7 +90,7 @@ def get_convention_names_types():
     return list(zip(convention_names, convention_types))
 
 
-def get_convention_name_dict() -> Dict:
+def get_convention_name_dict() -> Dict[Type[NamingConvention], str]:
     """
     Returns:
         dict that allows to find naming_convention name from type
@@ -104,7 +101,7 @@ def get_convention_name_dict() -> Dict:
     return convention_name_dict
 
 
-def get_convention_index(input_naming_convention) -> int:
+def get_convention_index(input_naming_convention: NamingConvention) -> int:
     """
     Args:
         input_naming_convention:
@@ -113,3 +110,22 @@ def get_convention_index(input_naming_convention) -> int:
         Index of the naming convention
     """
     return get_conventions().index(input_naming_convention)
+
+
+def get_mirror_name(name: str, from_side=SupaSide.LEFT,
+        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION):
+    """For three sided limbs, allow to get the appropriate mirror guide."""
+    single_side = naming_convention.get_side_from_name(name)
+
+    name_parts = name.split('_')
+    for i, part in enumerate(name_parts):
+        if part in MIRROR_SIDES and part == from_side:
+            if part != single_side:
+                raise ValueError(f'Expected single_side {single_side}, '
+                                 f'got: {part}.')
+            mirror_side = get_mirror_side_name(part)
+            if mirror_side is None:
+                raise ValueError(f'No valid mirror side found for: {part}')
+            else:
+                name_parts[i] = mirror_side
+    return '_'.join(name_parts)

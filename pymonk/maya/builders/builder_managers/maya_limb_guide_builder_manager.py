@@ -4,7 +4,7 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 
-from smks_core.maya.naming_conventions.enums import RiggingNodeType
+from smks_core.maya.naming_conventions.enums import RiggingNodeType, SupaSide
 
 from smks_core.maya.nodes.xforms.pymel import (get_local_normalized_vector,
                                                get_distance_between_items)
@@ -13,8 +13,8 @@ from smks_core.pymonk.limbs.limb_builder_manager import (
 from smks_core.pymonk.maya.builders.builders_registry_setup import (
     get_guide_builders)
 from smks_core.pymonk.maya.builders.enums import Category
-from smks_core.pymonk.maya.builders.guide_builders.guide_builder import \
-    GuideBuilder
+from smks_core.pymonk.maya.builders.guide_builders.guide_builder import (
+    GuideBuilder)
 
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
@@ -25,7 +25,6 @@ from smks_core.pymonk.exceptions.limbs.guides import (NoGuidesError,
                                                       UpGuideError)
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_limb_model)
-from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.maya.limb_tools import get_mirror_limb
 from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 
@@ -147,7 +146,7 @@ class MayaLimbGuideBuilderManager(LimbBuilderManager):
             builder.build()
             builder.post_create()
 
-    def mirror_guides(self, limb, from_side=PymonkEnum.LEFT,
+    def mirror_guides(self, limb, from_side=SupaSide.LEFT,
                       mirror_vector=(-1, 1, 1), custom_shapes=False,
                       recursive=False):
         """

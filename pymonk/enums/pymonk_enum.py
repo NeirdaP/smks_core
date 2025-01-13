@@ -1,5 +1,6 @@
 from smks_core.maya.enums import MayaColorNames
-from smks_core.maya.naming_conventions.enums import SupaSides
+from smks_core.maya.naming_conventions.enums import SupaSide
+from smks_core.maya.naming_conventions.constants import MIRROR_SIDES
 
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 
@@ -19,20 +20,20 @@ class PymonkEnum:
     HAND = 'hand'
     TOES = 'toes'
     SOLE = 'sole'
-    CENTER = 'center'
+    # CENTER = 'center'
     # EXPLICIT_CENTER = 'explicit_center'
-    LEFT = SupaSides.LEFT
-    RIGHT = SupaSides.RIGHT
-    SPECIAL = SupaSides.SPECIAL_CENTER
-    YELLOW = MayaColorNames.YELLOW
-    BLUE = MayaColorNames.BLUE
-    GREEN = MayaColorNames.GREEN
-    RED = MayaColorNames.RED
+    # LEFT = SupaSide.LEFT
+    # RIGHT = SupaSide.RIGHT
+    SPECIAL = SupaSide.SPECIAL_CENTER
+    # YELLOW = MayaColorNames.YELLOW
+    # BLUE = MayaColorNames.BLUE
+    # GREEN = MayaColorNames.GREEN
+    # RED = MayaColorNames.RED
 
     LIMB = 'limb'
     CHILDREN_KEY = 'children'
 
-    LIMB_SIDES_ENUM_LIST = (LEFT, CENTER, RIGHT)
+    LIMB_SIDES_ENUM_LIST = (SupaSide.LEFT, SupaSide.CENTER, SupaSide.RIGHT)
 
     GREY = MayaColorNames.GREY
     LIGHT_YELLOW = MayaColorNames.LIGHT_YELLOW
@@ -51,18 +52,18 @@ class PymonkEnum:
     LEADER_CONTROLLER_WIDTH = 1.5
     FOLLOWER_CONTROLLER_WIDTH = 1.0
 
-    MIRROR_SIDES = SupaSides.MIRROR_SIDES
-    EXTENDED_SIDES = list(MIRROR_SIDES) + [CENTER, ]
+    EXTENDED_SIDES = list(MIRROR_SIDES) + [SupaSide.CENTER, ]
 
-    COLORS = BLUE, RED, YELLOW, GREEN
+    COLORS = (MayaColorNames.BLUE, MayaColorNames.RED, MayaColorNames.YELLOW,
+              MayaColorNames.GREEN)
 
-    SIDE_TO_COLOR = {CENTER: YELLOW,
-                     LEFT: BLUE,
-                     RIGHT: RED}
+    SIDE_TO_COLOR = {SupaSide.CENTER: MayaColorNames.YELLOW,
+                     SupaSide.LEFT: MayaColorNames.BLUE,
+                     SupaSide.RIGHT: MayaColorNames.RED}
 
-    SIDE_TO_COLOR_IK = {CENTER: LIGHT_YELLOW,
-                        LEFT: LIGHT_BLUE,
-                        RIGHT: PINK}
+    SIDE_TO_COLOR_IK = {SupaSide.CENTER: LIGHT_YELLOW,
+                        SupaSide.LEFT: LIGHT_BLUE,
+                        SupaSide.RIGHT: PINK}
 
-    MIRROR_FROM_SIDE = {f'{RIGHT} <- {LEFT}': LEFT,
-                        f'{RIGHT} -> {LEFT}': RIGHT}
+    MIRROR_FROM_SIDE = {f'{SupaSide.RIGHT} <- {SupaSide.LEFT}': SupaSide.LEFT,
+                        f'{SupaSide.RIGHT} -> {SupaSide.LEFT}': SupaSide.RIGHT}

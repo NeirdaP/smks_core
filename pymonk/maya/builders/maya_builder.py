@@ -6,7 +6,7 @@ from pymel.core.nodetypes import (Transform, ObjectSet, Joint, Shape,
                                   MakeNurbCircle)
 
 from smks_core.logging import LOGGER
-from smks_core.maya.naming_conventions.enums import RiggingNodeType
+from smks_core.maya.naming_conventions.enums import RiggingNodeType, SupaSide
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.set.pymel import hide_item
 from smks_core.pymonk.maya.builders.maya_limb_cached_properties import (
@@ -72,9 +72,10 @@ class MayaBuilder(MayaLimbCachedProperties):
 
     @staticmethod
     def _limb_is_valid_for_mirror(limb: MayaLimb,
-                                  from_side: PymonkEnum.LEFT) -> bool:
+                                  from_side: SupaSide.LEFT) -> bool:
         LOGGER.info(f'from_side: {from_side}')
-        valid = limb.is_sided and limb.side == from_side
+        valid = (limb.is_sided and limb.side == from_side
+                 or limb.limb_sides == 3)
         if not valid:
             LOGGER.info(f'Limb {limb} is not valid for mirror.')
         return valid
@@ -795,7 +796,7 @@ class MayaBuilder(MayaLimbCachedProperties):
             LOGGER.debug(str(e))
             all_skin_set_name = self.get_name(MayaNodeType.OBJECT_SET,
                                               core_name='all_skin',
-                                              side=PymonkEnum.CENTER)
+                                              side=SupaSide.CENTER)
             self.all_skin_set = pm.sets(geometries, n=all_skin_set_name)
 
     def _matrix_constraint(self, *args, **kwargs):

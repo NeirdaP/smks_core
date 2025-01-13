@@ -3,7 +3,7 @@ class MayaArgs:
     QUERY = 'query'
 
 
-class MayaSides:
+class MayaSide:
     CENTER = 'Center'
     LEFT = 'Left'
     RIGHT = 'Right'

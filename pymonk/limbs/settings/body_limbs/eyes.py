@@ -1,6 +1,6 @@
+from smks_core.maya.enums import MayaColorNames
 from smks_core.pymonk.limbs.settings.center_limb_settings import (
     CenterLimbSettings)
-from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 
 class Eyes(CenterLimbSettings):
@@ -22,4 +22,4 @@ class Eyes(CenterLimbSettings):
 
     @property
     def color(self):
-        return PymonkEnum.YELLOW
+        return MayaColorNames.YELLOW
