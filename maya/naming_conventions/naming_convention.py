@@ -2,7 +2,6 @@ from abc import abstractmethod
 from collections import OrderedDict
 from typing import Any, List, Dict, Optional
 
-from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.enums import CoreElement
 from smks_core.maya.naming_conventions.naming_exceptions import (
     SpecialCoreNameError, ItemTypeError, AttributeTypeError, SetTypeError,
@@ -379,9 +378,6 @@ class NamingConvention(object):
 
     def get_mirror_name(self, name: str, from_side: SideName):
         """For three sided limbs, allow to get the appropriate mirror guide."""
-        LOGGER.info('Getting mirror_name...')
-        LOGGER.info(f'name: {name}')
-        LOGGER.info(f'from_side: {from_side}')
         name_parts = name.split('_')
         mirror_name_parts = []
 
@@ -389,19 +385,17 @@ class NamingConvention(object):
 
         count = 0
         for i, part in enumerate(name_parts):
-            if part in MIRROR_SIDES and part == side_particle:
+            if from_side in MIRROR_SIDES and part == side_particle:
                 count += 1
                 if count > 1:
                     raise NameError(f'Found more than 1 side particle in '
                                     f'name: {name}.')
-                mirror_side = get_mirror_side_name(part)
+                mirror_side = get_mirror_side_name(from_side)
                 if mirror_side is None:
                     raise ValueError(f'No valid mirror side found for: {part}')
-                else:
-                    mirror_name_parts.append(mirror_side)
+                mirror_side_particle = self.get_side_particle(mirror_side)
+                mirror_name_parts.append(mirror_side_particle)
             else:
                 mirror_name_parts.append(part)
-
         result = '_'.join(mirror_name_parts)
-        LOGGER.info(f'result: {result}')
         return result

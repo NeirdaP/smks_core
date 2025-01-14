@@ -4,7 +4,6 @@ from typing import List
 from pymel.core import PyNode
 from pymel.core.nodetypes import Transform
 
-from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.naming_convention import (
     NamingConvention)
 
@@ -69,7 +68,6 @@ def get_three_sided_limb_mirror_guide(
     TODO - Change to avoid using a name based function.
     """
     mirror_name = naming_convention.get_mirror_name(f'{guide}', from_side)
-    LOGGER.info(f'mirror_name: {mirror_name}')
     return PyNode(mirror_name)
 
 
