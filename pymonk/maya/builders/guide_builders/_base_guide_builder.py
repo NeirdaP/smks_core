@@ -383,6 +383,12 @@ class _BaseGuideBuilder(_GuideMayaBuilder):
         else:
             return self.limb.guides
 
+    def _get_guide_joins_to_mirror(self, from_side):
+        if self.limb.is_three_sided:
+            return self.limb.get_guide_joints_from_side(from_side)
+        else:
+            return self.limb.guide_joints
+
     def mirror(self,
                from_side: SideName.LEFT,
                mirror_vector: Tuple[int, int, int]=MIRROR_VECTOR,
@@ -415,12 +421,14 @@ class _BaseGuideBuilder(_GuideMayaBuilder):
         LOGGER.info(f'guides_to_mirror: {guides_to_mirror}')
         LOGGER.info(f'mirror_guides: {mirror_guides}')
         self._check_guides_amount(guides_to_mirror, mirror_guides)
-        self._mirror_guides(guides_to_mirror, mirror_guides, mirror_vector=mirror_vector)
+        self._mirror_guides(guides_to_mirror, mirror_guides,
+                            mirror_vector=mirror_vector)
 
-        guide_joints = self.limb.guide_joints
-        self._mirror_guide_joints(guide_joints, mirror_guide_joints)
+        guide_joints_to_mirror = self._get_guide_joins_to_mirror(from_side)
+        self._mirror_guide_joints(guide_joints_to_mirror, mirror_guide_joints)
         if custom_shapes:
-            self._mirror_custom_shapes(guide_joints, mirror_guide_joints)
+            self._mirror_custom_shapes(guide_joints_to_mirror,
+                                       mirror_guide_joints)
 
     def _delete_memory_locators(self):
         guides_memory = self.limb.guides_memory
