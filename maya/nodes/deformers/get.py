@@ -105,7 +105,9 @@ def get_serialized_skin_influences(skin_cluster):
     Returns (list): list of influences names.
 
     """
-    return [_.name() for _ in get_skin_influences(skin_cluster)]
+    influence_names = [_.name() for _ in get_skin_influences(skin_cluster)]
+    influence_names.sort()
+    return influence_names
 
 
 def get_deformers_weights(item):
