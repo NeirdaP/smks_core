@@ -534,7 +534,7 @@ def create_destination_skin_cluster_from_source(source: SkinCluster,
 
 
 def check_influences_order(skin_cluster, influences):
-    sc_influences = pm.skinCluster(skin_cluster, q=True, influences=True)
+    sc_influences = pm.skinCluster(skin_cluster, q=True, influence=True)
     sc_amount = len(sc_influences)
     inf_amount = len(influences)
     if not sc_amount == inf_amount:
