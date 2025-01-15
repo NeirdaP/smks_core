@@ -533,6 +533,25 @@ def create_destination_skin_cluster_from_source(source: SkinCluster,
     return skin_cluster
 
 
+def check_influences_order(skin_cluster, influences):
+    sc_influences = pm.skinCluster(skin_cluster, q=True, influences=True)
+    sc_amount = len(sc_influences)
+    inf_amount = len(influences)
+    if not sc_amount == inf_amount:
+        raise ValueError(f'Expected {inf_amount}, got {sc_amount} influences.')
+
+    report = []
+    errors = []
+    for sc_inf, inf in zip(sc_influences, influences):
+        if f'{sc_inf}' == f'{inf}':
+            report.append(f'{sc_inf} matches {inf}')
+        else:
+            message = f'{sc_inf} does not match {inf}'
+            report.append(message)
+            errors.append(message)
+    return errors, report
+
+
 def _import_skin_weights_from_json_file(item, file_path: Path,
                                         remap_dict: dict=None):
     deformers_data_list = get_deformers_weights_data_from_json_file(file_path)
@@ -551,6 +570,10 @@ def _import_skin_weights_from_json_file(item, file_path: Path,
             influences = skin_cluster_data.influences
             weights_dict = skin_cluster_data.weights
             pm.refresh()
+
+            errors, report = check_influences_order(skin_cluster, influences)
+            if errors:
+                print_list(report, 'report')
             set_skin_cluster_weights(item.name(), skin_cluster.name(),
                                      influences, weights_dict)
         except DeprecatedDeformerDataError as e:
