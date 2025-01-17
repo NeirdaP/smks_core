@@ -511,9 +511,9 @@ def add_skin_cluster_to_geometry(geometry, joints):
 def create_destination_skin_cluster_from_source(source: SkinCluster,
                                                 destination: Transform):
     """
-    Create a skinCluster on destination geometry, based on given source
-    skinCluster's parameters. A name is automatically defined with the new
-    skinCluster, based on destination geometry's shortName.
+    Create a new skinCluster on destination geometry, based on given source
+    skinCluster's parameters. A name, based on destination geometry's
+    shortName, is automatically defined for the new skinCluster.
     Args:
         source: source skinCluster node.
         destination: destination geometry transform.
@@ -531,25 +531,6 @@ def create_destination_skin_cluster_from_source(source: SkinCluster,
     skin_cluster = get_initialized_skin_cluster(skin_cluster_data,
                                                destination, i=0)
     return skin_cluster
-
-
-def check_influences_order(skin_cluster, influences):
-    sc_influences = pm.skinCluster(skin_cluster, q=True, influence=True)
-    sc_amount = len(sc_influences)
-    inf_amount = len(influences)
-    if not sc_amount == inf_amount:
-        raise ValueError(f'Expected {inf_amount}, got {sc_amount} influences.')
-
-    report = []
-    errors = []
-    for sc_inf, inf in zip(sc_influences, influences):
-        if f'{sc_inf}' == f'{inf}':
-            report.append(f'{sc_inf} matches {inf}')
-        else:
-            message = f'{sc_inf} does not match {inf}'
-            report.append(message)
-            errors.append(message)
-    return errors, report
 
 
 def _import_skin_weights_from_json_file(item, file_path: Path,
@@ -571,9 +552,6 @@ def _import_skin_weights_from_json_file(item, file_path: Path,
             weights_dict = skin_cluster_data.weights
             pm.refresh()
 
-            errors, report = check_influences_order(skin_cluster, influences)
-            if errors:
-                print_list(report, 'report')
             set_skin_cluster_weights(item.name(), skin_cluster.name(),
                                      influences, weights_dict)
         except DeprecatedDeformerDataError as e:

@@ -1,8 +1,18 @@
+from typing import List
+
 from maya.api import OpenMaya as om, OpenMayaAnim as omAnim
 from maya import cmds
 
 from smks_core.logging import LOGGER
+from smks_core.maya.maya_exceptions import InfluenceOrderError
+from smks_core.python.lists import check_list_items_order, get_list_as_string
 from smks_core.python.object_types import check_type
+
+
+
+def _check_influences_order(skin_cluster: str, influences: List[str]):
+    sc_influences = cmds.skinCluster(skin_cluster, q=True, influence=True)
+    return check_list_items_order(sc_influences, influences)
 
 
 def set_skin_cluster_weights(geometry: str, skin_cluster: str, influences: list,
@@ -22,10 +32,16 @@ def set_skin_cluster_weights(geometry: str, skin_cluster: str, influences: list,
     check_type(weights_dict, dict, 'weights_dict')
 
     # you'll need to know the total number of influences in the cluster
-    if not influences:
+    if influences:
+        errors, report = _check_influences_order(skin_cluster, influences)
+        if errors:
+            get_list_as_string(errors)
+            raise InfluenceOrderError(errors)
+    else:
         LOGGER.warning('Implementation works best if influences are '
                        'provided through the influences argument.')
         influences = cmds.skinCluster(skin_cluster, query=True, inf=True)
+
     inf_count = len(influences)
 
     # Define an index MIntArray for all influences.
