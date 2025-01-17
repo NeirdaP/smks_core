@@ -16,6 +16,7 @@ from smks_core.maya.decorators import undoable
 
 from smks_core.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.maya.nodes.shapes.get.pymel import get_pymel_deformable
+from smks_core.python.lists import print_list, check_list_items_order
 
 
 def _can_be_deformed(item) -> bool:
@@ -111,6 +112,13 @@ def _get_skin_cluster_name(item: Any, extra_part: str = '') -> str:
     return skin_cluster_name
 
 
+def check_influences_order(skin_cluster, influences):
+    sc_influences = pm.skinCluster(skin_cluster, q=True, influence=True)
+    sc_influences_str = [f'_' for _ in sc_influences]
+    influences_str = [f'_' for _ in influences]
+    return check_list_items_order(sc_influences_str, influences_str)
+
+
 @undoable
 def create_skin_cluster(item: Transform,
                         joints: list,
@@ -161,6 +169,9 @@ def create_skin_cluster(item: Transform,
                 f'name=\'{name}\', removeUnusedInfluence=False, **{kwargs}')
     skin_cluster = pm.skinCluster(valid_influences, item, tsb=True, name=name,
                                   removeUnusedInfluence=False, **kwargs)
+
+    check_influences_order(skin_cluster, joints)
+    check_influences_order(skin_cluster, valid_influences)
 
     # TODO - Remove later
     check_skin_cluster_influences(skin_cluster, influences.valid)

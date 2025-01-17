@@ -511,9 +511,9 @@ def add_skin_cluster_to_geometry(geometry, joints):
 def create_destination_skin_cluster_from_source(source: SkinCluster,
                                                 destination: Transform):
     """
-    Create a skinCluster on destination geometry, based on given source
-    skinCluster's parameters. A name is automatically defined with the new
-    skinCluster, based on destination geometry's shortName.
+    Create a new skinCluster on destination geometry, based on given source
+    skinCluster's parameters. A name, based on destination geometry's
+    shortName, is automatically defined for the new skinCluster.
     Args:
         source: source skinCluster node.
         destination: destination geometry transform.
@@ -571,9 +571,6 @@ def _import_skin_weights_from_json_file(item, file_path: Path,
             weights_dict = skin_cluster_data.weights
             pm.refresh()
 
-            errors, report = check_influences_order(skin_cluster, influences)
-            if errors:
-                print_list(report, 'report')
             set_skin_cluster_weights(item.name(), skin_cluster.name(),
                                      influences, weights_dict)
         except DeprecatedDeformerDataError as e:
