@@ -87,7 +87,7 @@ class RootRigBuilder(RigBuilder):
                 LOGGER.debug(str(e))
 
         all_anim_set = pm.sets(controller_sets,
-                               n=LimbAttribute.ALL_ANIM_SET)
+                               n=RootLimbAttribute.ALL_ANIM_SET)
         self.connect_multi(all_anim_set, LimbAttribute.SYSTEM_NODES)
         self.limb.all_anim_set = all_anim_set
 
