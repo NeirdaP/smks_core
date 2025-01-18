@@ -106,7 +106,7 @@ def get_serialized_skin_influences(skin_cluster):
 
     """
     influence_names = [_.name() for _ in get_skin_influences(skin_cluster)]
-    influence_names.sort()
+    # influence_names.sort()  # messing around with weights order
     return influence_names
 
 

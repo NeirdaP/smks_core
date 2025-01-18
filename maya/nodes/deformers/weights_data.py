@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import List, Dict
 
 from smks_core.exceptions import DeprecatedDeformerDataError
 from smks_core.maya.nodes.deformers.skin_clusters.enums import SkinClusterArg
@@ -60,11 +61,11 @@ class DeformerData(object):
         self._name = deformer_name
 
     @property
-    def weights(self) -> dict:
+    def weights(self) -> Dict[int, Dict[int, float]]:
         return self._weights
 
     @weights.setter
-    def weights(self, weights_dict: dict):
+    def weights(self, weights_dict: Dict[str, Dict[str, float]]):
         try:
             check_type(weights_dict, dict, 'weights_dict')
         except TypeError as e:
@@ -81,11 +82,11 @@ class DeformerData(object):
         self._type = deformer_type
 
     @property
-    def influences(self) -> list:
+    def influences(self) -> List[str]:
         return self._influences
 
     @influences.setter
-    def influences(self, influences: list):
+    def influences(self, influences: List[str]):
         check_type(influences, (list, tuple), 'influences')
         self._influences = influences
 
@@ -117,7 +118,9 @@ class DeformerData(object):
             self.weights = _weights
 
     @staticmethod
-    def _get_valid_dict(input_dict: dict) -> dict:
+    def _get_valid_dict(
+            input_dict: Dict[str, Dict[str, float]]) \
+            -> Dict[int, Dict[int, float]]:
         """
         Convert all str index keys from the dict into int index keys. This
         is necessary because json forces all stored dict keys to str type.

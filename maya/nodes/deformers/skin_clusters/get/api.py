@@ -1,6 +1,8 @@
 from maya.api import (OpenMaya as om, OpenMayaAnim as omAnim)
 from maya import cmds, mel
 
+from smks_core.python.object_types import check_type
+
 
 def get_skin_cluster_weights(geometry: str, skin_cluster: str) -> dict:
     """
@@ -16,12 +18,9 @@ def get_skin_cluster_weights(geometry: str, skin_cluster: str) -> dict:
     Returns:
 
     """
-    assert isinstance(geometry, str), (f'Expected geometry of type str, '
-                                       f'got: {geometry} of type: '
-                                       f'{type(geometry)}.')
-    assert isinstance(skin_cluster, str), (f'Expected skin_cluster of type '
-                                           f'str, got: {skin_cluster} of '
-                                           f'type: {type(skin_cluster)}.')
+    check_type(geometry, str, 'geometry')
+    check_type(skin_cluster, str, 'skin_cluster')
+
     if not skin_cluster:
         skin_cluster = mel.eval(f'findRelatedSkinCluster "{geometry}"')
 
@@ -44,10 +43,10 @@ def get_skin_cluster_weights(geometry: str, skin_cluster: str) -> dict:
 
     # NOTE: this supports querying specific components, you do not have to do
     # them all
-    comp_ids = [c for c in range(vertices_amount)]
+    component_indices = [c for c in range(vertices_amount)]
     single_fn = om.MFnSingleIndexedComponent()
     shape_comp = single_fn.create(om.MFn.kMeshVertComponent)
-    single_fn.addElements(comp_ids)
+    single_fn.addElements(component_indices)
 
     # quickly get all weights for all comps and influences as a gigantic flat
     # list
@@ -67,7 +66,7 @@ def get_skin_cluster_weights(geometry: str, skin_cluster: str) -> dict:
 
     # now store into a dictionary where {comp_id: {inf_id: weight}}
     skin_weights = {}
-    for c, comp_id in enumerate(comp_ids):
+    for c, comp_id in enumerate(component_indices):
         weight_plug.selectAncestorLogicalIndex(comp_id, list_plug)
         valid_ids = weight_plug.getExistingArrayAttributeIndices()
 
@@ -79,9 +78,7 @@ def get_skin_cluster_weights(geometry: str, skin_cluster: str) -> dict:
         flat_index = c * inf_count
         for valid_id in valid_ids:
             inf_index = sparse_map[valid_id]
-            assert isinstance (inf_index, int), ('Expected inf_index of type '
-                                                 f'int, got: {inf_index} of '
-                                                 f'type: {type(inf_index)}')
+            check_type(inf_index, int, 'inf_index')
             comp_weights[inf_index] = flat_weights[flat_index + inf_index]
 
         # finally store into main dict

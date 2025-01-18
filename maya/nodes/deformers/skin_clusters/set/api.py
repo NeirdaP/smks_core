@@ -1,55 +1,37 @@
-from typing import List
+from typing import List, Dict
 
 from maya.api import OpenMaya as om, OpenMayaAnim as omAnim
 from maya import cmds
 
 from smks_core.logging import LOGGER
-from smks_core.maya.maya_exceptions import InfluenceOrderError
-from smks_core.python.lists import check_list_items_order, get_list_as_string
+from smks_core.python.dicts import print_dict
+from smks_core.python.lists import (check_list_items_order, get_list_as_string,
+                                    print_list, _get_index_dict)
 from smks_core.python.object_types import check_type
 
 
-
-def _check_influences_order(skin_cluster: str, influences: List[str]):
-    sc_influences = cmds.skinCluster(skin_cluster, q=True, influence=True)
-    return check_list_items_order(sc_influences, influences)
-
-
-def set_skin_cluster_weights(geometry: str, skin_cluster: str, influences: list,
-                             weights_dict: dict):
-    assert isinstance(geometry, str), (f'Expected geometry of type str, '
-                                       f'got: {geometry} of type: '
-                                       f'{type(geometry)}.')
-    assert isinstance(skin_cluster, str), (f'Expected skin_cluster of type '
-                                           f'str, got: {skin_cluster} of '
-                                           f'type: {type(skin_cluster)}.')
-
-    # number of vertices as an int
-    vertices_amount = cmds.polyEvaluate(geometry, vertex=True)
-
-    # the components must be done in order
-    comp_ids = sorted(weights_dict)
-    check_type(weights_dict, dict, 'weights_dict')
-
-    # you'll need to know the total number of influences in the cluster
-    if influences:
-        errors, report = _check_influences_order(skin_cluster, influences)
-        if errors:
-            get_list_as_string(errors)
-            raise InfluenceOrderError(errors)
-    else:
-        LOGGER.warning('Implementation works best if influences are '
-                       'provided through the influences argument.')
-        influences = cmds.skinCluster(skin_cluster, query=True, inf=True)
-
-    inf_count = len(influences)
-
+def _get_influences_m_int_array(influences) -> om.MIntArray:
+    """
     # Define an index MIntArray for all influences.
+    Args:
+        influences:
+
+    Returns (om.MIntArray):
+        Array of integers.
+    """
     influences_m_int_array = om.MIntArray()
     [influences_m_int_array.append(i) for i in range(len(influences))]
+    return influences_m_int_array
 
-    # populate the MDoubleArray entirely with zeroes first, then just update
+
+def _get_weights_m_double_array(comp_ids, inf_count,
+                                weights_dict) -> om.MDoubleArray:
+    """
+        # populate the MDoubleArray entirely with zeroes first, then just update
     # the needed indices
+    Returns (om.MDoubleArray):
+        Array of weights (double)
+    """
     weights_m_double_array = om.MDoubleArray(len(comp_ids) * inf_count, 0)
     for c, comp_id in enumerate(comp_ids):
         start_id = c * inf_count
@@ -60,7 +42,58 @@ def set_skin_cluster_weights(geometry: str, skin_cluster: str, influences: list,
             assert isinstance(inf_id, int), (
                 f'Expected inf_id of type int, got: {inf_id} {type(inf_id)}')
             weights_m_double_array[start_id + inf_id] = weight
+    return weights_m_double_array
 
+
+def set_skin_cluster_weights(geometry: str, skin_cluster: str,
+                             influences: list,
+                             weights_dict: Dict[int, Dict[int, float]]):
+    check_type(geometry, str, 'geometry')
+    check_type(skin_cluster, str, 'skin_cluster')
+    check_type(influences, list, 'influences')
+    check_type(weights_dict, dict, 'weights_dict')
+
+    LOGGER.info(f'Setting skinCluster: {skin_cluster} weights...')
+    print_list(influences, 'influences')
+
+    # number of vertices as an int
+    vertices_amount = cmds.polyEvaluate(geometry, vertex=True)
+
+    # the components must be done in order
+    comp_ids = sorted(weights_dict)
+
+    # you'll need to know the total number of influences in the cluster
+    reorder_dict = {}
+    if influences:
+        sc_influences = cmds.skinCluster(skin_cluster, q=True, influence=True)
+        errors, report = check_list_items_order(influences, sc_influences)
+        if errors:
+            get_list_as_string(errors)
+            LOGGER.error('Some errors occurred with influences order. Using '
+                         'reorder_dict')
+            print_dict(reorder_dict, 'reorder_dict')
+            reorder_dict = _get_index_dict(influences, sc_influences)
+            # raise InfluenceOrderError(errors)
+        else:
+            LOGGER.info('Provided influences\' order is correct.')
+    else:
+        LOGGER.warning('Implementation works best if influences are '
+                       'provided through the influences argument.')
+        influences = cmds.skinCluster(skin_cluster, query=True, inf=True)
+
+    inf_count = len(influences)
+
+    influences_m_int_array = _get_influences_m_int_array(influences)
+    LOGGER.info(f'influences_m_int_array: {influences_m_int_array}')
+    print_dict(reorder_dict, 'reorder_dict')
+    if reorder_dict:
+        influences_m_int_array = om.MIntArray(list(reorder_dict.values()))
+    LOGGER.info(f'influences_m_int_array (after reorder): '
+                f'{influences_m_int_array}')
+
+    weights_m_double_array = _get_weights_m_double_array(comp_ids,
+                                                         inf_count,
+                                                         weights_dict)
     m_selection_list = om.MSelectionList()
     m_selection_list.add(geometry)
     m_selection_list.add(skin_cluster)
