@@ -98,7 +98,6 @@ class HandIkRigBuilder(IkRigBuilder):
             Ae.IK_ANIMS,))
 
         self._connect_stretch_attributes()
-        self._check_attrs_dv(self.parent.stretch_amount_attr, pm.PyNode(
-            self.ik_base_anim.stretch_amount))
+        # self._check_attrs_dv(self.parent.stretch_amount_attr, self.ik_base_anim.stretch_amount)
 
         self._post_build()

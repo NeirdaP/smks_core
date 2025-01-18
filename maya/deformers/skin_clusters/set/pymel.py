@@ -1,19 +1,22 @@
+from typing import List
+
 from maya import cmds as mc
 from pymel import core as pm
-from pymel.core.nodetypes import SkinCluster
+from pymel.core.nodetypes import SkinCluster, Transform
 
 from smks_core.logging import LOGGER
 from smks_core.maya.deformers.skin_clusters.enums import SkinClusterArg
-from smks_core.maya.deformers.skin_clusters.get.pymel import \
-    _get_max_influences
+from smks_core.maya.deformers.skin_clusters.get.pymel import (
+    get_max_influences)
 from smks_core.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.python.dicts import print_dict
 from smks_core.python.time import measure_elapsed_time
 
 
-def add_influences_to_skin_cluster(skin_cluster: SkinCluster, influences:list):
+def add_influences_to_skin_cluster(skin_cluster: SkinCluster,
+                                   influences: List[Transform]):
+    LOGGER.info(f'Adding missing influences to skinCluster: {skin_cluster}...')
     for influence in influences:
-
         pm.skinCluster(skin_cluster, edit=True, addInfluence=influence,
                        dropoffRate=4, lockWeights=True, weight=0)
         pm.skinCluster(skin_cluster, edit=True, influence=influence,
@@ -140,7 +143,7 @@ def _update_max_influence(skin_cluster: SkinCluster,
     Returns:
 
     """
-    max_influences = _get_max_influences(skin_cluster)
+    max_influences = get_max_influences(skin_cluster)
     if target_max_influences > max_influences:
         _set_max_influences(skin_cluster, target_max_influences)
 

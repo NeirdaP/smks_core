@@ -13,10 +13,12 @@ from smks_core.exceptions import (MissingInfluencesError,
 
 from smks_core.logging import LOGGER
 from smks_core.maya.decorators import undoable
+from smks_core.maya.maya_exceptions import InfluenceOrderError
 
 from smks_core.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.maya.nodes.shapes.get.pymel import get_pymel_deformable
-from smks_core.python.lists import print_list, check_list_items_order
+from smks_core.python.lists import (print_list, check_list_items_order,
+                                    get_list_as_string, _get_index_dict)
 
 
 def _can_be_deformed(item) -> bool:
@@ -90,6 +92,11 @@ def _get_valid_influences(influences,
                 missing.append(influence)
     if missing:
         raise MissingInfluencesError(missing)
+
+    errors, report = check_list_items_order(valid, influences)
+    if errors:
+        reorder_dict = _get_index_dict(valid, influences)
+        raise InfluenceOrderError(get_list_as_string(errors))
 
     return Influences(valid, missing, ignored)
 

@@ -230,6 +230,5 @@ def get_mirror_influences(source_influences: list,
     return [_get_mirror_influence(_, mirror) for _ in source_influences]
 
 
-def _get_max_influences(skin_cluster: SkinCluster) -> int:
-    return pm.skinCluster(skin_cluster, query=True,
-                                    maximumInfluences=True)
+def get_max_influences(skin_cluster: SkinCluster) -> int:
+    return pm.skinCluster(skin_cluster, query=True, maximumInfluences=True)

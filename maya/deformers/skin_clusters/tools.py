@@ -1,9 +1,10 @@
 import os
 from pathlib import Path
+from typing import List
 
 from maya import cmds
 from pymel import core as pm
-from pymel.core.nodetypes import Transform, SkinCluster, Mesh, Shape
+from pymel.core.nodetypes import Transform, SkinCluster, Mesh, Shape, Joint
 
 from smks_core.exceptions import (HistoryError, MissingInfluencesError,
                                   DeprecatedDeformerDataError,
@@ -449,12 +450,18 @@ def import_skin(item: object, file_path: str, ext: str=SKIN_DATA_EXT,
     return result
 
 
-def get_initialized_skin_cluster(skin_cluster_data: DeformerData, item, i):
-    skin_cluster_name = skin_cluster_data.name
-    influences = skin_cluster_data.influences
-    LOGGER.info(f'skin_cluster_name: {skin_cluster_name}')
-    LOGGER.info(f'influences: {influences}')
+def check_if_all_influences_exist(influences: List[str]) -> List[Joint]:
+    """
 
+    Args:
+        influences:
+
+    Returns:
+
+    Raises:
+        MissingInfluencesError: if some influences do not exist in the scene
+
+    """
     valid_influences = []
     missing_influences = []
     for influence in influences:
@@ -474,7 +481,27 @@ def get_initialized_skin_cluster(skin_cluster_data: DeformerData, item, i):
         LOGGER.error('Some influences are missing:')
         print(missing_influences)
         raise MissingInfluencesError(missing_influences)
+    return valid_influences
 
+
+def get_initialized_skin_cluster(skin_cluster_data: DeformerData, item, i):
+    """
+
+    Args:
+        skin_cluster_data:
+        item:
+        i: if not 0, skinCluster will be an extra skinCluster (multiple
+        nodes on a single shape)
+
+    Returns:
+
+    """
+    skin_cluster_name = skin_cluster_data.name
+    influences = skin_cluster_data.influences
+    LOGGER.info(f'skin_cluster_name: {skin_cluster_name}')
+    LOGGER.info(f'influences: {influences}')
+
+    valid_influences = check_if_all_influences_exist(influences)
     LOGGER.info(f'valid_influences: {valid_influences}')
 
     skin_cluster = get_existing_skin_cluster(skin_cluster_name, item, i)

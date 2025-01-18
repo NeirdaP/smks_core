@@ -1,5 +1,5 @@
 """List Tools Module."""
-from typing import List, Tuple, Union, Any
+from typing import List, Tuple, Union, Any, Dict
 
 from smks_core.logging import LOGGER, get_
 
@@ -103,7 +103,21 @@ def get_mismatching_items(list1, list2):
     return mismatching_list1, mismatching_list2
 
 
-def check_list_items_order(list1: List[Any], list2: List[Any]):
+def _get_index_dict(list1: List, list2: List) -> Dict[int, int]:
+    assert len(list1) == len(list2)
+    mismatches = [_ for _ in list1 if _ not in list2]
+    if mismatches:
+        raise ValueError(f'Expected same items, got {len(mismatches)} '
+                         f'mismatches: {mismatches}.')
+    reorder_dict = {}
+    for index1, item1 in enumerate(list1):
+        index2 = list2.index(item1)
+        reorder_dict[index1] = index2
+    return reorder_dict
+
+
+def check_list_items_order(list1: List[Any],
+                           list2: List[Any]) -> Tuple[List, List]:
     amount1 = len(list1)
     amount2 = len(list2)
     if amount1 != amount2:
@@ -118,6 +132,7 @@ def check_list_items_order(list1: List[Any], list2: List[Any]):
             message = f'{i} {item1} does not match {item2}'
             report.append(message)
             errors.append(message)
+
     if errors:
         print_list(report, 'report')
     return errors, report
