@@ -152,36 +152,42 @@ def check_color_format(color: Union[Tuple, List]):
                          f'got: {color}.')
 
 
-def get_color_targets(item) -> List[Shape]:
-    if not pm.objExists(item):
+def get_color_targets(item: str) -> List[str]:
+    """
+    Args:
+        item: item to get shapes from.
+
+    Returns:
+        List of shape names
+    """
+    if not cmds.objExists(item):
         raise ValueError(f'Expected an existing item, got: {item}')
     if isinstance(item, (Transform, Joint)):
-        return list(item.getShapes())
+        return cmds.listRelatives(item, shapes=True) or []
     else:
         return [item]
 
 
 def set_anim_color(item, color: Union[Tuple, List]):
     check_color_format(color)
-
     color_targets = get_color_targets(item)
-    for target in color_targets:
-        target.overrideEnabled.set(1)
-        target.overrideRGBColors.set(True)
-        target.overrideColorRGB.set(color)
+    _ = {'overrideEnabled': 1, 'overrideRGBColors': True,
+                'overrideColorRGB': color}
+    [cmds.setAttr(f'{shape}.{attr}', val) for attr, val in _.items()
+     for shape in color_targets]
 
 
-def set_color_index(item, color_index):
+def set_color_index(item: str, color_index: int):
     if color_index:
-        item.overrideEnabled.set(1)
-        item.overrideColor.set(color_index)
+        cmds.setAttr(f'{item}.overrideEnabled', 1)
+        cmds.setAttr(f'{item}.overrideColor', color_index)
 
 
-def set_color(item, color):
+def set_color(item: str, color):
     color_index = get_color_index(color)
     color_targets = get_color_targets(item)
     for target in color_targets:
-        set_color_index(target, color_index)
+        set_color_index(f'{target}', color_index)
 
 
 def copy_color_settings(source_item, destination_item):

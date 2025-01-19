@@ -1,7 +1,7 @@
 import re
 from typing import List
 
-from maya import mel, cmds
+from maya import mel
 from pymel import core as pm
 from pymel.core import PyNode
 from pymel.core.nodetypes import Shape, Transform
@@ -18,7 +18,7 @@ from smks_core.maya.nodes.shapes.constants import (DEFORMABLE_TYPES,
 from smks_core.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 
 
-def get_shapes(item: PyNode, no_intermediate: bool=True) -> list:
+def get_shapes(item: PyNode, no_intermediate: bool=True) -> List[Shape]:
     """
     Return a list with given item's noIntermediate shapes
     If noIntermediate optional argument is set to False, intermediate shapes
@@ -27,8 +27,7 @@ def get_shapes(item: PyNode, no_intermediate: bool=True) -> list:
     # shapes = pm.listRelatives(item, c=True, s=True, fullPath=True)
     # shapes = pm.listRelatives(item, c=True, s=True, fullPath=False)
     item = get_pymel_item(item)
-    shapes = item.getShapes(noIntermediate=no_intermediate)
-    return shapes
+    return item.getShapes(noIntermediate=no_intermediate)
 
 
 def get_shape(item):

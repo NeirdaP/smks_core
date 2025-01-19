@@ -10,6 +10,9 @@ class LimbModelMultiAttributeError(MissingLimbModelAttributeError): pass
 class GlobalIndexError(PymonkException): pass
 
 
+class TooManyLimbModelsError(PymonkException): pass
+
+
 class NoMirrorLimbModelError(PymonkException): pass
 
 

@@ -1,15 +1,18 @@
+from typing import List
+
 from pymel import core as pm
+from pymel.core.nodetypes import Shape
 
 from smks_core.maya.display import set_color_index
 from smks_core.maya.nodes.create.dag import scale_shapes
 
 
-def _set_shape_color(ref_shape, i, color_indexes):
+def _set_shape_color(ref_shape: Shape, i: int, color_indexes: List[int]):
     if i in range(len(color_indexes)):
         color_index = color_indexes[i]
     else:
         color_index = color_indexes[-1]
-    set_color_index(ref_shape, color_index)
+    set_color_index(f'{ref_shape}', color_index)
 
 
 def _parent_shape(ref_shape, item):

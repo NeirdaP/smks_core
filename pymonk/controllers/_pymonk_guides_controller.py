@@ -15,7 +15,9 @@ from smks_core.pymonk.maya.limb_build_tools import (
 from smks_core.pymonk.maya.limb_guide_joint_tools import (
     get_guide_joints_shape_data)
 from smks_core.pymonk.maya.limb_guide_tools import (get_guides_matrices,
-                                                    set_guides_matrices)
+                                                    set_guides_matrices,
+                                                    lock_guides, unlock_guides,
+                                                    get_guides_from_locks)
 from smks_core.python.json_tools import (get_ordered_dict_from_file,
                                          write_json_file, )
 
@@ -65,13 +67,8 @@ class _PymonkGuidesController(_PymonkAssetController):
 
     @undoable
     def lock_selected_guides(self):
-        """
-        Lock selected guides
-        """
-        selected_guides = self.maya_controller.selected_guides
-        LOGGER.info(f'Locking {len(selected_guides)} selected guides...')
-        for guide in selected_guides:
-            self.asset.guide_builder.lock_guide(guide)  # TODO - FIX
+        lock_guides(self.maya_controller.selected_guide_names,
+                    f'{self.asset.root.guide_locks_grp}')
 
     @undoable
     def unlock_selected_guides(self):
@@ -80,12 +77,12 @@ class _PymonkGuidesController(_PymonkAssetController):
         """
         selected_guides = self.maya_controller.selected_guides
         selected_guide_locks = self.maya_controller.selected_guide_locks
-        selected_guides.extend(self.maya_controller.get_guides_from_locks(
-            selected_guide_locks))
-        selected_guides = set(selected_guides)
+        selected_guides.extend(get_guides_from_locks(selected_guide_locks))
+        selected_guides = [f'{_}' for _ in set(selected_guides)]
         LOGGER.info(f'Unlocking {len(selected_guides)} selected guides...')
-        for guide in selected_guides:
-            self.asset.guide_builder.unlock_guide(guide)  # TODO - FIX
+        # for guide in selected_guides:
+        #     self.asset.guide_builder.unlock_guide(guide)  # TODO - FIX
+        unlock_guides(selected_guides)
 
     def export_guides_matrix(
             self, auto: bool=False,

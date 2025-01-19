@@ -4,19 +4,13 @@ import pymel.core as pm
 from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.logging import LOGGER
-from smks_core.maya.naming_conventions.sides import (get_mirror_side_name,
-                                                     SideName)
-from smks_core.maya.nodes.attributes.lock import (lock_item_xforms,
-                                                  unlock_item_xforms)
+from smks_core.maya.naming_conventions.sides import SideName
 from smks_core.maya.nodes.shapes.tools import mirror_nurbs_curve
 
 from smks_core.maya.nodes.xforms.local_rotation_axes import show_local_axes
-from smks_core.maya.display import set_color
 from smks_core.maya.nodes.enums import MayaNodeType
-from smks_core.maya.create.guide_lock import create_guide_lock
 from smks_core.maya.rigging.curve_tools import add_shape_scale_factor_attribute
 
-from smks_core.maya.rigging.constants import DEFAULT_TRANSFORM_TYPE
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.maya.nodes.xforms.pymel import (check_item_matrix,
                                                get_local_normalized_vector,
@@ -36,9 +30,9 @@ from smks_core.pymonk.exceptions.limbs.guides import (NoGuidesError,
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.maya.limb_guide_tools import (
-    get_three_sided_limb_mirror_guide, get_three_sided_limb_mirror_guide_joint,
     get_three_sided_limb_mirror_guides,
-    get_three_sided_limb_mirror_guide_joints)
+    get_three_sided_limb_mirror_guide_joints, mirror_guide_joints,
+    mirror_custom_shapes)
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 
 
@@ -94,7 +88,8 @@ class _BaseGuideBuilder(_GuideMayaBuilder):
 
     def _get_split_position(
             self, i, splits_amount: int,
-            guide_memory: Union[Transform, Joint]=None) -> Tuple[float, float, float]:
+            guide_memory: Union[Transform, Joint]=None) \
+            -> Tuple[float, float, float]:
         """
         Get split guide position either from optional guide_memory's world
         position, or based on the split guide index and the amount of splits in
@@ -186,69 +181,6 @@ class _BaseGuideBuilder(_GuideMayaBuilder):
                                 f'{scale_factor_attribute.node()}.{axis}')
                 # set_color(shape, self.color)
 
-    def lock_guide(self, guide: Transform):
-        """
-
-        Args:
-            guide:
-
-        Returns:
-
-        """
-        LOGGER.info(f'Locking guide {guide}...')
-        # lock_item = create.locator(guide,
-        #                            matrix=pm.xform(guide, q=True, ws=True,
-        #                                            matrix=True),
-        #                            parent=None,
-        #                            extra_part='lock',
-        #                            transform_type=DEFAULT_TRANSFORM_TYPE)
-        lock_item = create_guide_lock(
-            guide, matrix=pm.xform(guide, q=True, ws=True, matrix=True),
-            parent=self.root.guide_locks_grp,
-            # extra_part='lock',
-            scale=(guide.radius.get() * .75,) * 3,
-            shape_preset=ShapePreset.AXES,
-            line_width=PymonkEnum.CONTROLLER_WIDTH,
-            transform_type=DEFAULT_TRANSFORM_TYPE)
-        pm.parentConstraint(lock_item, guide)
-
-        lock_item_xforms(guide)
-        set_color(lock_item, self.GuideColors.LOCK_LOC)
-        set_color(guide, self.GuideColors.LOCKED)
-
-    def unlock_guide(self, guide):
-        """
-
-        Args:
-            guide:
-
-        Returns:
-
-        """
-        LOGGER.info(f'Unlocking guide {guide}...')
-        constraints = set(pm.listConnections(guide, s=True, d=False,
-                                             type='constraint'))
-
-        source_connections = set(pm.listConnections(constraints, s=True,
-                                                    d=False, type='transform'))
-        LOGGER.info(f'source_connections: {source_connections}')
-        dest_connections = set(pm.listConnections(constraints, s=False,
-                                                  d=True, type='transform'))
-        LOGGER.info(f'dest_connections: {dest_connections}')
-        transform = source_connections.difference(dest_connections)
-        LOGGER.info(f'transform: {transform}')
-        if not transform:
-            raise RuntimeError(f'Unable to identify any lock locator '
-                               f'constraining guide {guide}')
-        matrix = pm.xform(guide, q=True, ws=True, matrix=True)
-        pm.delete(transform)
-
-        self._set_guide_color(guide)
-        unlock_item_xforms(guide)
-        pm.xform(guide, ws=True, matrix=matrix)
-
-
-
     def _check_mirror_limb_model(self, mirror_limb: MayaLimb):
         """
         Args:
@@ -302,30 +234,6 @@ class _BaseGuideBuilder(_GuideMayaBuilder):
         for guide, mirror_guide in zip(guides, mirror_guides):
             self._mirror_guide(guide, mirror_guide, mirror_vector=mirror_vector)
 
-    @staticmethod
-    def _mirror_guide_joints(guide_joints, mirror_guide_joints):
-        LOGGER.info(f'guide_joints: {guide_joints}')
-        LOGGER.info(f'mirror_guide_joints: {mirror_guide_joints}')
-
-        for guide_joint, mirror_guide_joint in zip(
-                guide_joints, mirror_guide_joints):
-            mirror_guide_joint.radius.set(guide_joint.radius.get())
-
-    @classmethod
-    def _mirror_custom_shapes(cls, guide_joints, mirror_guide_joints):
-        LOGGER.info(f'guide_joints: {guide_joints}')
-        LOGGER.info(f'mirror_guide_joints: {mirror_guide_joints}')
-
-        for guide_joint, mirror_guide_joint in zip(guide_joints,
-                                                   mirror_guide_joints):
-            mirror_guide_joint.radius.set(guide_joint.radius.get())
-            source_shape = guide_joint.getShape()
-            dest_shape = mirror_guide_joint.getShape()
-            if not all([source_shape, dest_shape]):
-                raise MissingShapeError('Expected both source and dest '
-                                        f'shapes, got: {source_shape}, '
-                                        f'{dest_shape} ')
-            mirror_nurbs_curve(source_shape, dest_shape)
 
     @staticmethod
     def _get_limb_guides(limb: MayaLimb) -> Optional[List[Transform]]:
@@ -355,9 +263,9 @@ class _BaseGuideBuilder(_GuideMayaBuilder):
             from_side: SideName) -> Tuple[List[Transform], List[Transform]]:
         """For three sided limbs only."""
         mirror_guides = self._get_three_sided_limb_mirror_guides(from_side)
-        mirror_guide_joints = self._get_three_sided_limb_mirror_guide_joints(
+        _mirror_guide_joints = self._get_three_sided_limb_mirror_guide_joints(
                 from_side)
-        return mirror_guides, mirror_guide_joints
+        return mirror_guides, _mirror_guide_joints
 
     def _get_single_sided_limb_mirror_guides_and_joints(
             self) -> Tuple[List[Transform], List[Transform]]:
@@ -367,8 +275,8 @@ class _BaseGuideBuilder(_GuideMayaBuilder):
             raise NoMirrorLimbError(f'mirror_limb: {mirror_limb} is not valid '
                                     f'for mirror and will be skipped.')
         mirror_guides = self._get_limb_guides(mirror_limb)
-        mirror_guide_joints = mirror_limb.guide_joints
-        return mirror_guides, mirror_guide_joints
+        _mirror_guide_joints = mirror_limb.guide_joints
+        return mirror_guides, _mirror_guide_joints
 
     def _get_mirror_guide_tuple(self, from_side):
         if self.limb.is_three_sided:
@@ -414,7 +322,7 @@ class _BaseGuideBuilder(_GuideMayaBuilder):
 
         LOGGER.info(f'Mirroring {limb}...')
 
-        mirror_guides, mirror_guide_joints = self._get_mirror_guide_tuple(
+        mirror_guides, _mirror_guide_joints = self._get_mirror_guide_tuple(
                 from_side)
 
         guides_to_mirror = self._get_guides_to_mirror(from_side)
@@ -425,10 +333,10 @@ class _BaseGuideBuilder(_GuideMayaBuilder):
                             mirror_vector=mirror_vector)
 
         guide_joints_to_mirror = self._get_guide_joins_to_mirror(from_side)
-        self._mirror_guide_joints(guide_joints_to_mirror, mirror_guide_joints)
+        mirror_guide_joints(guide_joints_to_mirror, _mirror_guide_joints)
         if custom_shapes:
-            self._mirror_custom_shapes(guide_joints_to_mirror,
-                                       mirror_guide_joints)
+            mirror_custom_shapes(guide_joints_to_mirror,
+                                 _mirror_guide_joints)
 
     def _delete_memory_locators(self):
         guides_memory = self.limb.guides_memory

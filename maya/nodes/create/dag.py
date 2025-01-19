@@ -315,8 +315,8 @@ def create_curve_shape(shape_dict: dict, transform=DEFAULT_TRANSFORM_TYPE,
     set_lib_curve_direction(tmp_transform, shape_direction)
 
     scale_shapes(tmp_transform, scale)
-    # shapes = pm.listRelatives(tmp_transform, c=True, shapes=True)
-    shapes = tmp_transform.getShapes()
+    shapes = cmds.listRelatives(f'{tmp_transform}', c=True, shapes=True)
+    # shapes = tmp_transform.getShapes()
     pm.parent(tmp_transform.getShapes(), transform, relative=True, s=True)
     for s, shape in enumerate(shapes):
         if override_color:
@@ -361,7 +361,7 @@ def parent_shapes_to_item(shapes: List[Shape], item: Transform):
     pm.parent(shapes, item, s=True, r=True)
 
 
-def set_shape_color(shape, color):
+def set_shape_color(shape: str, color: int):
     if color:
         if isinstance(color, int):
             set_color_index(shape, color)
@@ -426,7 +426,7 @@ def add_nurbs_curve_shape_to_item(
     shapes = new_curve_transform.getShapes()
     parent_shapes_to_item(shapes, item)
     for i, shape in enumerate(shapes):
-        set_shape_color(shape, color)
+        set_shape_color(f'{shape}', color)
         set_shape_line_width(shape, line_width)
         set_shape_name(shape, f'{item.nodeName()}{i + 1}Shape')
 

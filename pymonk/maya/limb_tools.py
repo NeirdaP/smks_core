@@ -18,8 +18,7 @@ from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.pymonk.exceptions.assets import ExistingAssetStructureError
 from smks_core.pymonk.exceptions.builders import NotDeletedError, BuilderError
-from smks_core.pymonk.exceptions.limb_models import (NoMirrorLimbModelError,
-                                                     MissingLimbModelAttributeError)
+from smks_core.pymonk.exceptions.limb_models import NoMirrorLimbModelError
 from smks_core.pymonk.exceptions.limbs.limb import (LimbCreationError,
                                                     NoMirrorLimbError,
                                                     TooManyLimbsError,
@@ -39,7 +38,7 @@ from smks_core.pymonk.maya.limb_type_tools import get_maya_limb_from_model
 
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
     get_limb_model_from_limb_settings, filter_limb_models,
-    get_mirror_limb_model)
+    get_mirror_limb_model, get_related_limb_model)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_hierarchy import (
     get_children_limb_models, get_next_global_index)
 from smks_core.pymonk.maya.maya_limb_models.get import get_limb_models
@@ -48,7 +47,7 @@ from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.pymonk.maya.maya_limbs.maya_limb_hierarchy_tools import (
     parent_limb)
 from smks_core.pymonk.maya.maya_limbs.maya_limb_type_registry import (
-    get_limb_type_from_build_type)
+    get_limb_type_from_build_type, get_limb_type_from_limb_model)
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 from smks_core.python.object_types import check_type
 
@@ -900,3 +899,22 @@ def get_switch_anim_recursive(limb: MayaLimb,
         return limb if return_limb else switch_anim
     parent = get_parent_limb(limb)
     return get_switch_anim_recursive(parent, return_limb=return_limb)
+
+
+def get_related_limb(limb_part_node: str) -> Optional[MayaLimb]:
+    """
+
+    Args:
+        limb_part_node: node supposedly connected to a limb.
+
+    Returns:
+        Related limb name
+
+    Raises:
+        TooManyLimbsError: if more than one related limb is identified
+
+    """
+
+    related_limb_model = get_related_limb_model(limb_part_node)
+    limb_type = get_limb_type_from_limb_model(related_limb_model)
+    return limb_type(related_limb_model)

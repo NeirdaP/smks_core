@@ -1,73 +1,21 @@
-import pymel.core as pm
-from maya import cmds
+from typing import List
 
-from smks_core.logging import LOGGER, Indent
+import pymel.core as pm
+
+from smks_core.logging import LOGGER
 from smks_core.maya.nodes.enums import MayaNodeType
 
 from smks_core.maya.display import get_rgb_code_from_index
 from smks_core.maya.controllers.rigging_controller import MayaRiggingController
-from smks_core.maya.nodes.shapes.enums import MayaShape
+from smks_core.maya.nodes.shapes.get.cmds import has_nurbs_shape
+from smks_core.pymonk.maya.limb_guide_tools import is_guide, is_guide_lock
 
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.pymonk.maya.limb_attributes import (
-    LimbAttribute as Ar)
-from smks_core.pymonk.limbs.settings.tools import get_default_limb_settings
 
 
 class PymonkMayaController(MayaRiggingController):
-    def __init__(self):
-        super().__init__()
 
-    @classmethod
-    def is_guide_lock(cls, item):
-        ind = Indent(0)
-        LOGGER.info(f'{ind.nt()}Checking if item: {item} is a guide_lock...')
-        LOGGER.info(f'{ind.nt(1)}Listing constrains...')
-        for constraint in pm.listConnections(f'{item}', p=False,
-                                             type='constraint'):
-            LOGGER.info(f'{ind.nt(2)}- {constraint}')
-            for connection in pm.listConnections(constraint, p=False,
-                                                 type='transform'):
-                if cls.is_guide(connection):
-                    LOGGER.info(f'{ind.nt(3)}connection: {connection} is a '
-                                f'guide!')
-                    return connection
-        return False
-
-    @staticmethod
-    def has_nurbs_shape(transform: str) -> bool:
-        """
-        Args:
-            transform: transform to check the shapes of.
-
-        Returns:
-            True if given transform has a NURBs typed shape, False otherwise.
-        """
-        shapes = cmds.listRelatives(transform, s=True)
-        return any([cmds.objectType(shape) == MayaShape.NURBS_CURVE
-                    for shape in shapes])
-        # return any([isinstance(shape, pm.nt.NurbsCurve) for shape in
-        #             transform.getShapes()])
-
-    @staticmethod
-    def is_guide(item):
-        LOGGER.info(f'Checking if item {item} is a guide...')
-        try:
-            attribute = f'{item}.{Ar.LIMB_PART_TYPE}'
-            connections = pm.listConnections(attribute, p=True)
-            return any([Ar.GUIDES in connection.attrName() for connection in
-                        connections])
-        except pm.MayaAttributeError:
-            return False
-
-    @staticmethod
-    def get_limb_settings_from_pymel_limb(limb_model):
-        limb_settings = get_default_limb_settings(
-                build_type=cmds.getAttr(f'{limb_model}.{Ar.BUILD_TYPE}'),
-                limb_label=cmds.getAttr(f'{limb_model}.otherType'),)
-        LOGGER.info(f'limb_settings: {limb_settings}')
-        return limb_settings
 
     @property
     def selected_limb_models(self):
@@ -78,33 +26,24 @@ class PymonkMayaController(MayaRiggingController):
 
     @property
     def selected_guides(self):
-        return [_ for _ in self.selected_transforms if self.is_guide(_)]
+        return [_ for _ in self.selected_transforms if is_guide(_)]
+
+    @property
+    def selected_guide_names(self) -> List[str]:
+        return [f'{_}' for _ in self.selected_guides]
 
     @property
     def selected_guide_locks(self):
-        return [_ for _ in self.selected_transforms if self.is_guide_lock(_)]
+        return [_ for _ in self.selected_transforms if is_guide_lock(_)]
 
     @property
     def anim_controllers(self, recursive=True):
-        transforms_ending_with_anim = pm.ls('*_anim',
-                                            type=MayaNodeType.TRANSFORM,
-                                            recursive=recursive)
-        LOGGER.info(f'Found {len(transforms_ending_with_anim)} '
-                    f'transforms_ending_with_anim.')
-        anim_controllers = []
-        for transform in transforms_ending_with_anim:
-            if self.has_nurbs_shape(str(transform)):
-                anim_controllers.append(transform)
+        xforms = pm.ls('*_anim', type=MayaNodeType.TRANSFORM,
+                       recursive=recursive)
+        LOGGER.info(f'Found {len(xforms)} transforms_ending_with_anim.')
+        anim_controllers = [_ for _ in xforms if has_nurbs_shape(f'{_}')]
         LOGGER.info(f'Found {len(anim_controllers)} anim_controllers.')
         return anim_controllers
-
-    def get_guides_from_locks(self, guide_locks):
-        ind = Indent(0)
-        guides = []
-        LOGGER.info(f'Returning guides from {len(guide_locks)} guide_locks...')
-        for guide_lock in guide_locks:
-            guides.append(self.is_guide_lock(guide_lock))
-        return guides
 
     @staticmethod
     def set_maya_to_limbs_mode():

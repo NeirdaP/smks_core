@@ -1,4 +1,4 @@
-from typing import List, Any
+from typing import List, Any, Optional
 
 from maya import cmds
 
@@ -19,20 +19,22 @@ from smks_core.maya.references.api import (is_referenced,
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import PymonkException
-from smks_core.pymonk.exceptions.limbs.limb import LimbTypeError
+from smks_core.pymonk.exceptions.limbs.limb import (LimbTypeError,
+                                                    TooManyLimbsError)
 from smks_core.pymonk.exceptions.limb_models import (GlobalIndexError,
                                                      NoMirrorLimbModelError,
-                                                     MirrorLimbModelAmountError)
+                                                     MirrorLimbModelAmountError,
+                                                     TooManyLimbModelsError)
 from smks_core.pymonk.exceptions.limbs.root import ExistingRootError
+from smks_core.pymonk.maya.constants import ID_TYPE
 from smks_core.pymonk.maya.maya_limb_models.naming import (
     update_limb_model_name)
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
 from smks_core.pymonk.limbs.settings.tools import get_default_limb_settings
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limb_models.get import (
-    get_new_or_existing_limb_model,
-    get_limb_models,
-    is_limb_model)
+    get_new_or_existing_limb_model, get_limb_models, is_limb_model,
+    get_maya_limb_model)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_attributes import (
@@ -122,6 +124,35 @@ def get_limb_models_of_build_type(
                     # pymel limbs matches specified type and increment
                     limb_models_of_type.add(limb_model)
     return list(limb_models_of_type)
+
+
+def get_related_limb_model(limb_part_node: str) -> MayaLimbModel:
+    """
+
+    Args:
+        limb_part_node: node supposedly connected to a limb.
+
+    Returns:
+        Related limb name
+
+    Raises:
+        TooManyLimbsError: if more than one related limb is identified
+
+    """
+    attr = f'{limb_part_node}.{LimbAttribute.LIMB_PART_TYPE}'
+    connections = cmds.listConnections(attr, s=True, d=False, type=ID_TYPE)
+
+    related_limbs = set(connections)  # get a single one of each
+    if not related_limbs:
+        return None
+
+    amount = len(related_limbs)
+    if amount == 1:
+        related_limb = list(related_limbs)[0]
+        return get_maya_limb_model(related_limb)
+
+    raise TooManyLimbModelsError(f'Expected exactly one related limb, got '
+                                 f'{amount}: {related_limbs}')
 
 
 def _get_limb_type_next_increment(limb_label: str, side: str=None) -> int:

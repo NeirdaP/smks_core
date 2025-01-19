@@ -3,7 +3,7 @@ from typing import List, Optional
 
 import pymel.core as pm
 from pymel.core.nodetypes import (Transform, Joint, ArcLengthDimension,
-                                  NurbsCurve, ShadingEngine)
+                                  NurbsCurve)
 
 from smks_core.logging import LOGGER
 
@@ -11,7 +11,6 @@ from smks_core.maya.naming_conventions.enums import RiggingNodeType
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.attributes.add import add_attr
-from smks_core.maya.display import set_color
 from smks_core.maya.create.guide import create_guide
 from smks_core.maya.create.locator import create_locator
 from smks_core.maya.shaders import assign_lambert
@@ -23,7 +22,6 @@ from smks_core.maya.nodes.xforms.pymel import (get_distance_between_items,
 from smks_core.maya.rigging.script_curve import get_curve_dict_from_transforms
 
 from smks_core.pymonk.maya.builders.maya_builder import MayaBuilder
-from smks_core.pymonk.enums.guides_enum import GuideType
 from smks_core.pymonk.exceptions.builders import SegmentsError
 from smks_core.pymonk.exceptions.limbs.guides import (ExistingGuidesError,
                                                       BaseGuideError,
@@ -32,11 +30,9 @@ from smks_core.pymonk.exceptions.limbs.guides import (ExistingGuidesError,
                                                       MissingGuideParentError)
 from smks_core.pymonk.exceptions.limb_models import (
     MissingLimbModelAttributeError, LimbModelMultiAttributeError)
-from smks_core.pymonk.maya.builders.builder_tools import (
-    create_guide_shader, get_guide_color_from_type, get_guide_color_from_side,
-    set_follower_display)
-from smks_core.pymonk.maya.builders.enums import GuideSides, GuideColors
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
+from smks_core.pymonk.maya.limb_guide_tools import (set_guide_color,
+                                                    set_follower_display)
 from smks_core.pymonk.maya.limb_tools import get_limb_followers
 from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 from smks_core.pymonk.maya.root_limb_attributes import RootLimbAttribute
@@ -57,7 +53,6 @@ class _GuideMayaBuilder(MayaBuilder):
                                       LimbAttribute.GUIDE_HELPERS_GRP,
                                       LimbAttribute.GUIDE_LOCKS_GRP,
                                       LimbAttribute.GUIDE_SYSTEM_NODES})
-
         # Settings attributes
         self.periodic = False
         self.plane_vertices = 3
@@ -87,33 +82,6 @@ class _GuideMayaBuilder(MayaBuilder):
                 self.side_overrides.append(side_names[side_index])
                 if side_index == 1:
                     side_index += 1
-
-    @property
-    def base_guides_shader(self):
-        if self._base_guides_shader is None:
-            self._base_guides_shader = create_guide_shader('base',
-                                                           GuideColors.BASE)
-        return self._base_guides_shader
-
-    @property
-    def split_guides_shader(self):
-        if self._split_guides_shader is None:
-            self._split_guides_shader = create_guide_shader('split',
-                                                            GuideColors.SPLIT)
-        return self._split_guides_shader
-
-    @property
-    def tip_guides_shader(self):
-        if self._tip_guides_shader is None:
-            self._tip_guides_shader = create_guide_shader('tip',
-                                                          GuideColors.TIP)
-        return self._tip_guides_shader
-
-    @property
-    def up_guides_shader(self):
-        if self._up_guides_shader is None:
-            self._up_guides_shader = create_guide_shader('up', GuideColors.UP)
-        return self._up_guides_shader
 
     def _set_guides_display_mode(self):
         guides_grp = self.root.guides_grp
@@ -247,7 +215,7 @@ class _GuideMayaBuilder(MayaBuilder):
 
         self._connect_guide(guide, i)
 
-        self._set_guide_color(guide, side=side_override)
+        set_guide_color(self.limb, guide, side=side_override)
         return guide
 
     def _get_base_or_split_node_extra_part(self, i: int,
@@ -338,91 +306,9 @@ class _GuideMayaBuilder(MayaBuilder):
         # matrix_constraint(self.base_guide, self.pymel_limbs)
         pm.parentConstraint(self.limb.base_guide, self.limb.model)
 
-    def _get_guide_type(self, guide: Transform) -> str:
-        """
-        Get a guide color based on guide's function in the guide hierarchy
-        (base, tip, up or split)
-        Args:
-            guide: guide transform
-
-        Returns:
-            Color name.
-        """
-        if not guide:
-            raise ValueError(f'Expected a guide, got: {guide}')
-
-        if guide == self.limb.base_guide:
-            return GuideType.BASE
-        try:
-            if guide == self.limb.tip_guide:
-                return GuideType.TIP
-        except MissingLimbModelAttributeError as e:
-            LOGGER.debug(str(e))
-        try:
-            if guide == self.limb.up_guide:
-                return GuideType.UP
-        except MissingLimbModelAttributeError as e:
-            LOGGER.debug(str(e))
-        return GuideType.SPLIT
-
     @abstractmethod
     def _create_guide_joints(self):
         pass
-
-    def _get_guide_shader(self, guide_type: str) -> ShadingEngine:
-        """
-        Get a guide shader base on guide_type.
-        Args:
-            guide_type: guide type name (base, split, up or tip)
-
-        Returns:
-            Guide shader.
-        """
-        guide_shaders = {GuideType.BASE   : self.base_guides_shader,
-                         GuideType.TIP    : self.tip_guides_shader,
-                         GuideType.UP     : self.up_guides_shader,
-                         GuideType.SPLIT  : self.split_guides_shader,
-                         GuideSides.CENTER: self.base_guides_shader,
-                         GuideSides.RIGHT : self.up_guides_shader,
-                         GuideSides.LEFT  : self.split_guides_shader}
-        return guide_shaders.get(guide_type)
-
-    def _set_guide_color_from_type(self, guide):
-        guide_type = self._get_guide_type(guide)
-        color = get_guide_color_from_type(guide_type)
-        shader = self._get_guide_shader(guide_type)
-        set_color(guide, color=color)
-        assign_lambert(guide, shader, use_existing=True)
-
-    def _set_color_from_side(self, guide, side):
-        color = get_guide_color_from_side(side)
-        shader = self._get_guide_shader(side)
-
-        set_color(guide, color=color)
-        assign_lambert(guide, shader, use_existing=True)
-
-    def _set_guide_color(self, guide, side=None):
-        """
-        Assign both a wireframe (shape) color and a shader to the given guide.
-        On three sides limbs a side should be provided.
-        Args:
-            guide:
-            side: this argument is mandatory on three sides limbs such as the
-            Mouth.
-
-        Returns:
-
-        """
-        limb_sides = self.limb.limb_sides
-        if limb_sides == 1:
-            # use type to color guides on single sided limbs
-            self._set_guide_color_from_type(guide)
-        elif limb_sides == 3:
-            # use side to color guides on three sided limbs
-            self._set_color_from_side(guide, side=side)
-        else:
-            raise NotImplementedError(f'Expected a limb with either 1 or 3 '
-                                      f'sides, got: {limb_sides}.')
 
     def _place_base_guide(self):
         """

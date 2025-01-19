@@ -65,7 +65,7 @@ class _PymonkSubControllersManager(object):
         return self._pipe_controller
 
     @property
-    def maya_controller(self):
+    def maya_controller(self) -> PymonkMayaController:
         return self._maya_controller
 
     @property

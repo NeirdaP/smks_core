@@ -148,8 +148,7 @@ class MayaLimbGuideBuilderManager(LimbBuilderManager):
             builder.post_create()
 
     def mirror_guides(self, limb, from_side=SideName.LEFT,
-                      mirror_vector=(-1, 1, 1), custom_shapes=False,
-                      recursive=False):
+                      mirror_vector=(-1, 1, 1), custom_shapes=False):
         """
         Get mirror limb, if any, and runs its guide_builder.mirror method.
         If recursive argument is set to True, also runs on every child limb
@@ -159,13 +158,11 @@ class MayaLimbGuideBuilderManager(LimbBuilderManager):
             Left to Right). (str)
             mirror_vector: (tuple)
             custom_shapes: set to True to also mirror the guides shape (bool)
-            recursive: (bool)
         """
         LOGGER.info(f'Mirroring {limb}...')
         LOGGER.info(f'from_side: {from_side}')
         LOGGER.info(f'mirror_vector: {mirror_vector}')
         LOGGER.info(f'custom_shapes: {custom_shapes}')
-        LOGGER.info(f'recursive: {recursive}')
         if limb.is_sided and limb.attribute.side == from_side:
             mirror_limb = get_mirror_limb(limb.root, limb)
             LOGGER.info(f'    mirror_limb: {mirror_limb}')
@@ -190,6 +187,17 @@ class MayaLimbGuideBuilderManager(LimbBuilderManager):
         #                                    mirror_vector=mirror_vector,
         #                                    custom_shapes=custom_shapes,
         #                                    recursive=recursive)
+
+    def _lock_guides(self):
+        """
+        Lock selected guides
+        """
+        selected_guides = self.maya_controller.selected_guides
+        LOGGER.info(f'Locking {len(selected_guides)} selected guides...')
+        for guide in selected_guides:
+            # self.asset.guide_builder.lock_guide(guide)  # TODO - FIX
+            self.guide_builder.mirror()
+
 
     @classmethod
     def delete(cls, limb, memory_locs: bool=False, recursive: bool=False):

@@ -1,8 +1,10 @@
 """Shaders Module."""
 import os
+from typing import Tuple
 
-import maya.cmds as mc
+from maya import cmds
 import pymel.core as pm
+from pymel.core.nodetypes import ShadingEngine, ShadingDependNode
 
 from smks_core.exceptions import ReferencedShadingError
 from smks_core.logging import LOGGER, SPACE
@@ -39,9 +41,9 @@ def get_shading_group(shader=None):
                     if sg.name() == 'initialShadingGroup':
                         shading_group = sg
                 if not shading_group:
-                    raise RuntimeError(
-                        '{} connected_shading_engines have been found!'.format(
-                            len(connected_shading_engines)))
+                    raise RuntimeError(f'{len(connected_shading_engines)} '
+                                       f'connected_shading_engines have been '
+                                       f'found!')
             else:
                 shading_group = connected_shading_engines[0]
             return shading_group
@@ -110,39 +112,37 @@ def unassign_shader(shape, shader=None):
         SPACE, shading_group, type(shading_group)))
     LOGGER.info("maya.cmds.sets('{}', rm='{}')".format(
         str(shape), str(shading_group)))
-    mc.sets(shape, rm=str(shading_group))
+    cmds.sets(shape, rm=str(shading_group))
 
 
-def create_shader(shader_type='lambert', shader_name=None, use_existing=False):
+def create_shader(
+        shader_type='lambert', shader_name=None,
+        use_existing=False) -> Tuple[ShadingDependNode, ShadingEngine]:
     """
     Create a new shader and return a list containing:
         [shader's name, shading engine's name]
     """
     if not shader_name:
         shader_name = str(shader_type)
-    shading_engine_name = str('{}SG'.format(shader_name))
+    shading_engine_name = f'{shader_name}SG'
 
     if not use_existing:
         for item_type, name in {
                 'shader': shader_name,
                 'shading_engine': shading_engine_name}.items():
             if pm.objExists(name):
-                raise NameError(
-                    "An object nammed '{}' already exists. Aborting {} "
-                    "Creation.".format(name, item_type))
+                raise NameError(f"An object named '{name}' already exists. "
+                                f"Aborting {item_type} Creation.")
     if pm.objExists(shader_name):
         shading_node = pm.PyNode(shader_name)
         shading_engine = get_shading_group(shading_node)
     else:
-        shader_name = (shader_name)
-        shading_engine = ('{}SG'.format(shader_name))
-
-        shading_node = pm.shadingNode(
-            shader_type, asShader=True, name=shader_name)
-
-        shading_engine = pm.sets(
-            renderable=True, noSurfaceShader=True, empty=True,
-            name=shading_engine)
+        shader_name = shader_name
+        shading_engine = f'{shader_name}SG'
+        shading_node = pm.shadingNode(shader_type, asShader=True,
+                                      name=shader_name)
+        shading_engine = pm.sets(renderable=True, noSurfaceShader=True,
+                                 empty=True, name=shading_engine)
 
         # Apply connections
         # pm.connectAttr(
@@ -150,17 +150,17 @@ def create_shader(shader_type='lambert', shader_name=None, use_existing=False):
         #     '.'.join([shading_engine, 'surfaceShader']),
         #     f=True)
         pm.connectAttr(shading_node.outColor, shading_engine.surfaceShader)
-    return [shading_node, shading_engine]
+    return shading_node, shading_engine
 
 
 def set_color(shader, color):
     # setAttr "guide_lambert.color" -type double3 1 1 0 ;
-    mc.setAttr('.'.join([shader, 'color']), *color)
+    cmds.setAttr('.'.join([shader, 'color']), *color)
 
 
 def set_incandescence(shader, color):
     # setAttr "guide_lambert.color" -type double3 1 1 0 ;
-    mc.setAttr('.'.join([shader, 'incandescence']), *color)
+    cmds.setAttr('.'.join([shader, 'incandescence']), *color)
 
 
 def create_new_lambert(base_name):
@@ -203,7 +203,7 @@ def connect_file_to_shader(asset_name, shader, texture_file_path, maps_amount):
         raise RuntimeError('Please provide a shader.')
 
     # check if shader exists
-    if not mc.objExists(shader):
+    if not cmds.objExists(shader):
         raise RuntimeError(f"Given shader '{shader}' doesn't exist. Aborting "
                            f"file connection.")
 
@@ -215,10 +215,10 @@ def connect_file_to_shader(asset_name, shader, texture_file_path, maps_amount):
             "Aborting file connection.".format(SPACE * 2, texture_file_path))
 
     file_name = asset_name + "_file"
-    file = mc.shadingNode('file', asTexture=True, name=file_name)
+    file = cmds.shadingNode('file', asTexture=True, name=file_name)
 
     place2dTexture_name = asset_name + "_place2dTexture"
-    place2dTexture = mc.shadingNode(
+    place2dTexture = cmds.shadingNode(
         'place2dTexture', asUtility=True, name=place2dTexture_name)
 
     attributeToConnect = [
@@ -229,33 +229,33 @@ def connect_file_to_shader(asset_name, shader, texture_file_path, maps_amount):
 
     for attr in attributeToConnect:
         # Connect a lot of attributes between file and placed2dTexture
-        mc.connectAttr(
+        cmds.connectAttr(
             '.'.join((place2dTexture, '.', attr)),
             '.'.join((file, '.', attr)), f=True)
 
     # Connect outAlpha (?!) to Diffuse
-    # mc.connectAttr(file+'.outAlpha', shader+'.diffuse', force=True)
+    # cmds.connectAttr(file+'.outAlpha', shader+'.diffuse', force=True)
 
     # Connect outColor (?!) to Color
-    mc.connectAttr(file + '.outColor', shader + '.color', force=True)
+    cmds.connectAttr(file + '.outColor', shader + '.color', force=True)
 
     # enter texture_file_path into fileTextureName
-    mc.setAttr(
+    cmds.setAttr(
         file + '.fileTextureName', texture_file_path, type="string")
 
     if maps_amount > 1:
         # sets the UV tiling mode to 3 UDIM (Mari)
-        mc.setAttr(file + '.uvTilingMode', 3)
+        cmds.setAttr(file + '.uvTilingMode', 3)
 
 
 def remove_all_shaders():
     """Remove All Shaders."""
     # Remove Anim Curves
 
-    mc.select(clear=True)
+    cmds.select(clear=True)
 
     # list anim_curves (only time typed curves to avoid drivenKey removal)
-    shading_items = mc.ls(
+    shading_items = cmds.ls(
         typ=(
             "anisotropic", "lambert", "blinn", "phong", "phongE",
             "surfaceShader", "layeredShader", "envFog", "rampShader",
@@ -271,10 +271,10 @@ def remove_all_shaders():
         for item in shading_clean:
             shading_item = str(item)
 
-            if mc.objExists(shading_item):
+            if cmds.objExists(shading_item):
                 try:
                     # delete curve
-                    mc.delete(shading_item)
+                    cmds.delete(shading_item)
                 except Exception:
                     pass
 
@@ -356,7 +356,7 @@ def get_new_dest_attr(dest_attr, indent=0):
                                    '{part}')
                 digit = digits[0]
 
-                new_digit = len(mc.listAttr(
+                new_digit = len(cmds.listAttr(
                     raw_dest_attr, multi=True))
 
                 sub_parts = part.split('[')
@@ -371,7 +371,7 @@ def restore_shaders(items):
     """Re Apply shaders from intermediate shapes to non intermediate shapes."""
     for item in items:
         LOGGER.info('{}- item: {}'.format(SPACE, item))
-        # all_shapes = mc.listRelatives(item, shapes=True)
+        # all_shapes = cmds.listRelatives(item, shapes=True)
         all_shapes = item.getShapes()
         # no_intermediate_shapes = pm.listRelatives(
         #     item, shapes=True, noIntermediate=True)
