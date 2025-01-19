@@ -328,7 +328,7 @@ class _BaseRigBuilder(_RigMayaBuilder):
                                  shape_preset=shape_preset, scale=scale,
                                  color=color, line_width=line_width,
                                  parent=parent,
-                                 parent_controller=parent_controller,
+                                 parent_anim=parent_controller,
                                  matrix=matrix, transform_type=transform_type,
                                  shape_direction=shape_direction,
                                  pymonk_type=LimbAttribute.IK_ANIMS)
@@ -453,7 +453,7 @@ class _BaseRigBuilder(_RigMayaBuilder):
                                plug_name=LimbAttribute.LIMB_PART_LABEL)
             parent_controller = anims[-1] if i else first_controller_parent
             anim = self._create_anim(name, parent=null,
-                                     parent_controller=parent_controller,
+                                     parent_anim=parent_controller,
                                      **kwargs)
             anims.append(anim)
             self._duplicate_guide_jnt_shape(guide_jnt, anim)

@@ -182,7 +182,7 @@ def _set_guide_color_from_type(limb, guide):
     guide_type = _get_guide_type(limb, guide)
     color = _get_guide_color_from_type(guide_type)
     shader = get_guide_shader_from_type(guide_type)
-    set_color(guide, color=color)
+    set_color(guide, color_name=color)
     assign_lambert(guide, shader, use_existing=True)
 
 

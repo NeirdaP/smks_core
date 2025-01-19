@@ -23,10 +23,12 @@ class AnimTypes:
     SWITCH = 'switch'
     SPECIAL = 'special'
 
+
 class Sides:
     LEFT = 'left'
     RIGHT = 'right'
     CENTER = 'center'
+
 
 ANIM_TYPES = (AnimTypes.FK, AnimTypes.IK, AnimTypes.BLEND, AnimTypes.MICRO,
               AnimTypes.SWITCH, AnimTypes.SPECIAL)

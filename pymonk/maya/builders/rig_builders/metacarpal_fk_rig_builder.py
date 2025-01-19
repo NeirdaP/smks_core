@@ -1,5 +1,3 @@
-from typing import cast
-
 import pymel.core as pm
 from pymel.core.nodetypes import Transform
 
@@ -7,16 +5,14 @@ from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.attribute_types import DoubleAttr
 
 from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.maya.nodes.xforms.joints.joints import disconnect_inverse_scales
-from smks_core.pymonk.limbs.settings.body_limbs.fingers import Fingers
 
 from smks_core.pymonk.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.maya.nodes.tools import add_model_attribute
-from smks_core.pymonk.maya.limb_hierarchy_tools import get_parent_limb
 from smks_core.pymonk.maya.limb_tools import get_fingers_anim
-from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 
 
 class MetacarpalFkRigBuilder(FkRigBuilder):
@@ -59,12 +55,10 @@ class MetacarpalFkRigBuilder(FkRigBuilder):
         anims = []
         for i, guide_jnt in enumerate(self.limb.guide_joints):
             name = str(i + 1)
-            kwargs = {'matrix': pm.xform(guide_jnt, q=True, ws=True,
-                                         matrix=True)}
+            kwargs = {'matrix': get_world_matrix(f'{guide_jnt}')}
             null = self._create_null(name, parent=parent, **kwargs)
-            self.connect_multi(
-                    null, LimbAttribute.FK_ANIM_NULLS,
-                    plug_name=LimbAttribute.LIMB_PART_LABEL)
+            self.connect_multi(null, LimbAttribute.FK_ANIM_NULLS,
+                               plug_name=LimbAttribute.LIMB_PART_LABEL)
 
             connected_null = self._create_null(f'{name}_connected',
                                                parent=null, **kwargs)
@@ -72,10 +66,9 @@ class MetacarpalFkRigBuilder(FkRigBuilder):
                     connected_null, LimbAttribute.CONNECTED_NULLS,
                     plug_name=LimbAttribute.LIMB_PART_LABEL)
 
-            parent_controller = anims[-1] if i else first_controller_parent
+            parent_anim = anims[-1] if i else first_controller_parent
             anim = self._create_anim(name, parent=connected_null,
-                                     parent_controller=parent_controller,
-                                     **kwargs)
+                                     parent_anim=parent_anim, **kwargs)
             anims.append(anim)
             self._duplicate_guide_jnt_shape(guide_jnt, anim)
 
@@ -87,9 +80,9 @@ class MetacarpalFkRigBuilder(FkRigBuilder):
         Connect this attribute and the SPREAD attribute from fingers_anim
         into a multDoubleLinear node and then connects the output of this
         mult node into the first_null's rotate z attribute.
-        :param fingers_anim: hand limb's fingers_anim controller (
+        Args:
+            fingers_anim: hand limb's fingers_anim controller (
         pm.nt.Transform).
-        :return: None
         """
         connected_nulls = self.limb.connected_nulls
         # first fk_anim_null of self (pm.nt.Transform)

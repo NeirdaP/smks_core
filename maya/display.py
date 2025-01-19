@@ -4,7 +4,7 @@ from typing import Union, Tuple, List
 
 from maya import cmds
 import pymel.core as pm
-from pymel.core.nodetypes import Joint, Transform, Shape
+from pymel.core.nodetypes import Joint, Transform
 
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.constants import MAYA_COLORS, MAYA_COLOR_INDICES
@@ -168,13 +168,13 @@ def get_color_targets(item: str) -> List[str]:
         return [item]
 
 
-def set_anim_color(item, color: Union[Tuple, List]):
-    check_color_format(color)
-    color_targets = get_color_targets(item)
-    _ = {'overrideEnabled': 1, 'overrideRGBColors': True,
-                'overrideColorRGB': color}
-    [cmds.setAttr(f'{shape}.{attr}', val) for attr, val in _.items()
-     for shape in color_targets]
+def set_anim_color(item: str, rgb_color: Union[Tuple, List]):
+    check_color_format(rgb_color)
+    LOGGER.info(f'Setting color: {rgb_color} on item: {item}')
+    for shape in get_color_targets(item):
+        cmds.setAttr(f'{shape}.overrideEnabled', 1)
+        cmds.setAttr(f'{shape}.overrideRGBColors', True)
+        cmds.setAttr(f'{shape}.overrideColorRGB', *rgb_color)
 
 
 def set_color_index(item: str, color_index: int):
@@ -183,8 +183,8 @@ def set_color_index(item: str, color_index: int):
         cmds.setAttr(f'{item}.overrideColor', color_index)
 
 
-def set_color(item: str, color):
-    color_index = get_color_index(color)
+def set_color(item: str, color_name: str):
+    color_index = get_color_index(color_name)
     color_targets = get_color_targets(item)
     for target in color_targets:
         set_color_index(f'{target}', color_index)

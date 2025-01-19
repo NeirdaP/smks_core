@@ -53,13 +53,17 @@ class FkStretchPostRigBuilder(FkRigBuilder):
                                          shape_direction=self.limb.aim_vector,
                                          shape_preset='Arrow',
                                          scale=(radius, ) * 3,
+                                         color=self.limb.switch_color,
                                          parent=stretch_cancel_null, **kwargs)
         neg_translate_attr = self._get_mult_double3_attr(stretch_anim.t,
                                                          (0, 0, 0),
                                                          # (-1, -1, -1),
                                                          extra_part='cancel')
         pm.connectAttr(neg_translate_attr, stretch_cancel_null.t)
-        set_anim_color(stretch_anim, self.limb.switch_color)
+
+        # deprecated, using color argument now
+        # set_anim_color(f'{stretch_anim}', self.limb.switch_color)
+
         pm.parentConstraint(stretch_anim, joint)
 
         settings = []

@@ -106,7 +106,7 @@ class HandFingersRigBuilder(FkRigBuilder):
                 shape_preset=ShapePreset.SHIFTEDCUBE,
                 scale=scale,
                 parent=fingers_null,
-                parent_controller=parent_controller,
+                parent_anim=parent_controller,
                 pymonk_type=LimbAttribute.BEND_ANIMS,
                 **kwargs)
         # set_color(fingers_anim, self.ik_color)

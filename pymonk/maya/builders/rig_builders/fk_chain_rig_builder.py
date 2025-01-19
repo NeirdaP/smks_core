@@ -65,7 +65,7 @@ class FkChainRigBuilder(FkRigBuilder):
         self.fk_chain_anim = self._create_anim(
             'chain', parent=null, scale=scale,
                 shape_preset=ShapePreset.SPHERE,
-            parent_controller=parent_controller, **kwargs)
+            parent_anim=parent_controller, **kwargs)
         # set_color(self.fk_chain_anim, self.ik_color)
         set_anim_color(self.fk_chain_anim, self.limb.ik_color)
         offset_visibility_attr = add_model_attribute(

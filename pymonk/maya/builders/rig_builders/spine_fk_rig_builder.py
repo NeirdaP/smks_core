@@ -77,7 +77,7 @@ class SpineFkRigBuilder(FkRigBuilder):
                                plug_name=LimbAttribute.LIMB_PART_LABEL)
             if i:
                 anim = self._create_anim(name, parent=null,
-                                         parent_controller=parent_controller,
+                                         parent_anim=parent_controller,
                                          matrix=matrix)
                 anims.append(anim)
                 self._duplicate_guide_jnt_shape(guide_jnt, anim)

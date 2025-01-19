@@ -95,7 +95,7 @@ class EyeRigBuilder(RigBuilder):
                                           shape_preset=ShapePreset.SQUARE,
                                           shape_direction=aim_vector,
                                           scale=shape_scale, matrix=matrix)
-        set_color(self.aim_anim, color)
+        set_color(f'{self.aim_anim}', color)
 
     def _place_aim_anim_null(self):
         """Place aim_anim_null based on a projection of eye ray onto eyes."""

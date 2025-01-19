@@ -248,11 +248,12 @@ class SoleRigBuilder(IkRigBuilder):
                 parent=ik_toes_anim_null)
         radius = toes_guide_joints[0].radius.get()
         scale = (radius, ) * 3
-        ik_toes_anim = self._create_anim(
-            extra_part='ik_toes', shape_direction=self.limb.aim_vector,
-            shape_preset=ShapePreset.SHIFTEDCUBE, matrix=matrix,
-            scale=scale,
-            parent=ik_toes_connected_anim_null)
+        ik_toes_anim = self._create_anim(extra_part='ik_toes',
+                                         shape_direction=self.limb.aim_vector,
+                                         shape_preset=ShapePreset.SHIFTEDCUBE,
+                                         matrix=matrix,
+                                         scale=scale,
+                                         parent=ik_toes_connected_anim_null)
 
         negated_toes_height_attr = self._get_negated_attr(self.toes_flex_attr)
 

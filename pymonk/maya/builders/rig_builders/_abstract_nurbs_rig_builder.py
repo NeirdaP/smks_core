@@ -373,7 +373,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                                        matrix=matrix,
                                        pymonk_type=pymonk_type, **kwargs)
         # set_color(micro_anim, self.bend_color)
-        set_anim_color(micro_anim, self.micro_color)
+        set_anim_color(f'{micro_anim}', self.micro_color)
         pm.connectAttr(self.micro_anims_display_attr, micro_anim.lodVisibility)
         return micro_anim
 
@@ -392,7 +392,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                                       scale=scale,
                                       color=self.bend_color,
                                       parent=parent,
-                                      parent_controller=parent_controller,
+                                      parent_anim=parent_controller,
                                       matrix=matrix,
                                       transform_type=transform_type,
                                       shape_direction=shape_direction,

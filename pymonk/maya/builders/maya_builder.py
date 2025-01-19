@@ -315,10 +315,14 @@ class MayaBuilder(MayaLimbCachedProperties):
         return shapes
 
     def _create_circle_anim(
-            self, extra_part: str, scale: tuple=DEFAULT_SCALE, color: str=None,
+            self,
+            extra_part: str,
+            scale: tuple=DEFAULT_SCALE,
+            color: Tuple[float, float, float]=None,
             line_width: float=PymonkEnum.CONTROLLER_WIDTH,
             parent: Transform=None,
-            parent_controller: Transform=None, matrix: List[float]=None,
+            parent_controller: Transform=None,
+            matrix: List[float]=None,
             transform_type: str=DEFAULT_TRANSFORM_TYPE,
             shape_direction: Tuple[int, int, int]=None,
             pymonk_type: CustomAttribute=LimbAttribute.FK_ANIMS) \
@@ -327,7 +331,7 @@ class MayaBuilder(MayaLimbCachedProperties):
                                  scale=scale, line_width=line_width,
                                  color=color,
                                  parent=parent,
-                                 parent_controller=parent_controller,
+                                 parent_anim=parent_controller,
                                  matrix=matrix,
                                  transform_type=transform_type,
                                  shape_direction=shape_direction,
@@ -343,7 +347,8 @@ class MayaBuilder(MayaLimbCachedProperties):
             extra_part: str=None,
             parent: Optional[Transform]=None,
             matrix: Optional[List[float]]=None,
-            pymonk_type: CustomAttribute=LimbAttribute.SYSTEM_NODES) -> Transform:
+            pymonk_type: CustomAttribute=LimbAttribute.SYSTEM_NODES) \
+            -> Transform:
         """
         Create a locator named after label and side
         Args:
@@ -432,13 +437,22 @@ class MayaBuilder(MayaLimbCachedProperties):
             return side_override
         return self.naming.side
 
+    def _add_controller_tag(self, controller, parent_controller=None):
+        pm.controller(controller)
+        if parent_controller:
+            pm.controller(controller, parent_controller, parent=True)
+            controller_tags = set(
+                    pm.listConnections(controller, type='controller'))
+            for controller_tag in controller_tags:
+                self.connect_multi(controller_tag, LimbAttribute.SYSTEM_NODES)
+
     def _create_anim(self, extra_part: str,
                      shape_preset: str=DEFAULT_FK_CONTROLLER,
                      scale: tuple=DEFAULT_SCALE,
-                     color: str=None,
+                     color: Tuple[float, float, float]=None,
                      line_width: float=PymonkEnum.CONTROLLER_WIDTH,
                      parent: Transform=None,
-                     parent_controller: Transform=None,
+                     parent_anim: Transform=None,
                      matrix: List[float]=MAYA_IDENTITY,
                      transform_type: str=DEFAULT_TRANSFORM_TYPE,
                      shape_direction: Tuple[int, int, int]=None,
@@ -453,7 +467,7 @@ class MayaBuilder(MayaLimbCachedProperties):
             scale:
             line_width: thickness of the nurbs lines
             parent: optional transform parent (optional)
-            parent_controller:
+            parent_anim:
             matrix: optional transform matrix. Defaults to MAYA_IDENTITY.
             transform_type:
             shape_direction:
@@ -468,7 +482,7 @@ class MayaBuilder(MayaLimbCachedProperties):
 
         if shape_direction is None:
             shape_direction = self.limb.aim_vector
-        controller = create_controller(core_name=core_name,
+        anim = create_controller(core_name=core_name,
                                        side=side,
                                        extra_part=extra_part,
                                        shape_direction=shape_direction,
@@ -477,31 +491,24 @@ class MayaBuilder(MayaLimbCachedProperties):
                                        line_width=line_width,
                                        transform_type=transform_type,
                                        naming_convention=self.convention)
-        self.connect_multi(controller, pymonk_type)
+        self.connect_multi(anim, pymonk_type)
         pm.select(clear=True)
 
         # controller tags
-        pm.controller(controller)
-        if parent_controller:
-            pm.controller(controller, parent_controller, parent=True)
-            controller_tags = set(
-                pm.listConnections(controller, type='controller'))
-            for controller_tag in controller_tags:
-                self.connect_multi(controller_tag,
-                                                 LimbAttribute.SYSTEM_NODES)
+        self._add_controller_tag(anim, parent_anim)
 
         if color:
-            set_anim_color(controller, color)
+            set_anim_color(f'{anim}', color)
 
         kwargs = {'k': False, 'cb': True, 'lock': False}
-        controller.rotateOrder.set(**kwargs)
-        controller.visibility.set(**kwargs)
-        return controller
+        anim.rotateOrder.set(**kwargs)
+        anim.visibility.set(**kwargs)
+        return anim
 
     def _create_sys_controller(
             self, extra_part: str,
             shape_direction: Union[Tuple[int], List[int]]=DEFAULT_AIM_AXIS,
-            shape_preset: str=DEFAULT_FK_CONTROLLER,
+            shape_preset: ShapePreset=DEFAULT_FK_CONTROLLER,
             scale: Tuple[float, float, float]=DEFAULT_SCALE,
             line_width: float=PymonkEnum.CONTROLLER_WIDTH,
             parent: Optional[Transform]=None,
@@ -584,7 +591,8 @@ class MayaBuilder(MayaLimbCachedProperties):
     def _create_group(
             self, extra_part: str, parent: Transform=None,
             name_override: str=None,
-            pymonk_type: CustomAttribute=LimbAttribute.SYSTEM_NODES) -> Transform:
+            pymonk_type: CustomAttribute=LimbAttribute.SYSTEM_NODES) \
+            -> Transform:
         """
         Create a group named after side and label with given name as
         extra_part string.
@@ -609,7 +617,8 @@ class MayaBuilder(MayaLimbCachedProperties):
     def _create_null(
             self, extra_part: str, parent: Transform=None,
             matrix: List[float]=MAYA_IDENTITY,
-            pymonk_type: CustomAttribute=LimbAttribute.SYSTEM_NODES) -> Transform:
+            pymonk_type: CustomAttribute=LimbAttribute.SYSTEM_NODES) \
+            -> Transform:
         """
         Create a null named after side and label with given
         name as extra_part string.
@@ -664,7 +673,7 @@ class MayaBuilder(MayaLimbCachedProperties):
     def _init_rig_root_grp(self, core_name='rig_root'):
         if not self.rig_root_grp:
             rig_root_grp = self._create_protected_group(core_name, parent=None)
-            self.connect_single(rig_root_grp, LimbAttribute.RIG_ROOT_GRP)
+            self.connect_single(rig_root_grp, RootLimbAttribute.RIG_ROOT_GRP)
         rig_root_grp = self.rig_root_grp
 
         rig_root_grp_name = self.get_name(RiggingNodeType.GROUP,
@@ -676,7 +685,7 @@ class MayaBuilder(MayaLimbCachedProperties):
             LOGGER.info(f'objExists rig_root_grp_name {rig_root_grp_name} and '
                         f'not rig_root_grp: {rig_root_grp}.')
             rig_root_grp = pm.PyNode(rig_root_grp_name)
-            self.connect_single(rig_root_grp, LimbAttribute.RIG_ROOT_GRP)
+            self.connect_single(rig_root_grp, RootLimbAttribute.RIG_ROOT_GRP)
         assert pm.objExists(rig_root_grp), (f'Expected an existing '
                                             f'global_rig_root_grp, got: '
                                             f'{rig_root_grp}.')
@@ -687,7 +696,7 @@ class MayaBuilder(MayaLimbCachedProperties):
         msh_grp = self.root.msh_grp
         if not msh_grp:
             msh_grp = self._create_global_group('msh', parent=rig_root_grp,
-                    pymonk_type=LimbAttribute.GLOBAL_MOD_GRPS)
+                    pymonk_type=RootLimbAttribute.GLOBAL_MOD_GRPS)
             self.connect_single(msh_grp, LimbAttribute.MSH_GRP)
         msh_grp = self.root.msh_grp
         rig_root_grp = self.root.rig_root_grp
@@ -700,10 +709,10 @@ class MayaBuilder(MayaLimbCachedProperties):
         if not pm.objExists(limbs_grp_name):
             limbs_grp = self._create_protected_group(
                     core_name, parent=self.root.rig_root_grp)
-            self.connect_single(limbs_grp, LimbAttribute.LIMBS_GRP)
+            self.connect_single(limbs_grp, RootLimbAttribute.LIMBS_GRP)
         elif pm.objExists(limbs_grp_name) and not self.root.limbs_grp:
             # self.limb.limbs_grp = pm.PyNode(limbs_grp_name)
-            self.connect_single(limbs_grp_name, LimbAttribute.LIMBS_GRP)
+            self.connect_single(limbs_grp_name, RootLimbAttribute.LIMBS_GRP)
         limbs_grp = self.root.limbs_grp
         assert pm.objExists(limbs_grp), (f'Expected an existing limbs_grp, '
                                          f'got: {limbs_grp}.')
@@ -757,9 +766,7 @@ class MayaBuilder(MayaLimbCachedProperties):
         # limb_system_grp_name = f'{self.unique_label}_system'
         if not self.limb_system_grp:
             system_grp = self._create_group('system',
-                                            parent=self.root_system_grp,
-                                            # name_override=limb_system_grp_name
-                                            )
+                                            parent=self.root_system_grp)
             self.connect_single(system_grp, LimbAttribute.SYSTEM_GRP)
         if not self.limb_system_grp:
             raise RuntimeError(f'Expected a system_grp, got: '
