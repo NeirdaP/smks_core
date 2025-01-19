@@ -205,14 +205,7 @@ class _PymonkSubControllersManager(object):
         LOGGER.info(f'Updating {len(limb_models)} limb models...')
         self._report = Report('update', item_type='limb models',
                               max_count=len(limb_models))
-        for pymel_limb in limb_models:
-            updater = MayaLimbModelUpdater(pymel_limb)
-            updater.check_missing_attributes()
+        for limb_model in limb_models:
+            updater = MayaLimbModelUpdater(limb_model)
             updater.run()
-            try:
-                updater.add_missing_guide_attributes()
-                self.report.add_success(pymel_limb)
-            except Exception as e:
-                LOGGER.warning(str(e))
-                self.report.add_exception(e)
         self.report.print_final_report()

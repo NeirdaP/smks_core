@@ -5,6 +5,7 @@ from smks_core.pymonk.maya.builders.guide_builders._base_guide_builder import (
 
 
 class GuideBuilder(_BaseGuideBuilder):
+    """Default GuideBuilder"""
 
     def _restore_guides_position(self):
         limb = self.limb

@@ -244,8 +244,7 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
 
     @property
     def direction(self) -> Tuple[float, float, float]:
-        value = self.attribute.get_value_or_default(
-                LimbAttribute.DIRECTION)
+        value = self.attribute.get_value_or_default(LimbAttribute.DIRECTION)
         return cast(Tuple[float, float, float], value)
 
     @direction.setter
@@ -254,8 +253,7 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
 
     @property
     def up_direction(self) -> Tuple[int, int, int]:
-        return self.attribute.get_value_or_default(
-                LimbAttribute.UP_DIRECTION)
+        return self.attribute.get_value_or_default(LimbAttribute.UP_DIRECTION)
 
     @up_direction.setter
     def up_direction(self, value):

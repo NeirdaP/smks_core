@@ -23,16 +23,17 @@ def get_children_limbs_recursive(limb: MayaLimb):
     return children
 
 
-def get_parent_limb(limb: MayaLimb) -> Optional[MayaLimb]:
+def get_parent_limb(limb: MayaLimb):
     parent_model = get_parent_limb_model(limb.model)
     if parent_model is None:
         return None
-    limb_type = get_limb_type_from_limb_model(parent_model)
-    if limb_type is None:
-        limb_type = MayaLimb
-
-    parent_limb_instance = limb_type(parent_model)
-    return parent_limb_instance
+    # limb_type = get_limb_type_from_limb_model(parent_model)
+    # if limb_type is None:
+    #     limb_type = MayaLimb
+    #
+    # parent_limb_instance = limb_type(parent_model)
+    # return parent_limb_instance
+    return get_maya_limb_from_model(parent_model)
 
 
 def get_hierarchy_sum(limb: MayaLimb):

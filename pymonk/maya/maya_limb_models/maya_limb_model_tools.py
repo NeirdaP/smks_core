@@ -19,8 +19,7 @@ from smks_core.maya.references.api import (is_referenced,
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import PymonkException
-from smks_core.pymonk.exceptions.limbs.limb import (LimbTypeError,
-                                                    TooManyLimbsError)
+from smks_core.pymonk.exceptions.limbs.limb import LimbTypeError
 from smks_core.pymonk.exceptions.limb_models import (GlobalIndexError,
                                                      NoMirrorLimbModelError,
                                                      MirrorLimbModelAmountError,

@@ -5,7 +5,6 @@ from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.sides import SideName
-from smks_core.maya.nodes.shapes.tools import mirror_nurbs_curve
 
 from smks_core.maya.nodes.xforms.local_rotation_axes import show_local_axes
 from smks_core.maya.nodes.enums import MayaNodeType
@@ -22,7 +21,6 @@ from smks_core.pymonk.maya.builders.guide_builders._abstract_guide_builder\
 from smks_core.pymonk.maya.constants import MIRROR_VECTOR
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.exceptions.limb_models import MirrorLimbModelError
-from smks_core.pymonk.exceptions.shapes import MissingShapeError
 from smks_core.pymonk.exceptions.limbs.guides import (NoGuidesError,
                                                       GuidesMismatchError,
                                                       TipGuideError,
@@ -233,7 +231,6 @@ class _BaseGuideBuilder(_GuideMayaBuilder):
 
         for guide, mirror_guide in zip(guides, mirror_guides):
             self._mirror_guide(guide, mirror_guide, mirror_vector=mirror_vector)
-
 
     @staticmethod
     def _get_limb_guides(limb: MayaLimb) -> Optional[List[Transform]]:

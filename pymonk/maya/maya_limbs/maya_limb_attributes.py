@@ -1,5 +1,3 @@
-from typing import Set
-
 import pymel.core as pm
 from pymel.core import Attribute
 
