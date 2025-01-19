@@ -38,8 +38,9 @@ class MayaRootLimb(MayaLimb):
     @property
     def data_directory(self) -> Optional[Path]:
         try:
-            return Path(self.attribute.get_value(
-                    RootLimbAttribute.DATA_DIRECTORY))
+            path = self.attribute.get_value(RootLimbAttribute.DATA_DIRECTORY)
+            return Path(path) if path else None
+
         except MissingLimbModelAttributeError:
             return None
 

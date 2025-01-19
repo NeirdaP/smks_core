@@ -83,14 +83,15 @@ class EyePartMixin(MayaBuilder):
 
     def _assign_shader(self):
         shader_name = self._get_shader_name()
+        msh_name = f'{self.msh}'
         if not pm.objExists(shader_name):
             shader_color = self.colors.get(self.eye_part)
-            self.shader = assign_lambert(self.msh, shader_name,
+            self.shader = assign_lambert([msh_name, ], shader_name,
                                          use_existing=True)
             self.shader.color.set(shader_color)
             return True
         else:
-            self.shader = assign_lambert(self.msh, shader_name,
+            self.shader = assign_lambert([msh_name, ], shader_name,
                                          use_existing=True)
         return False
 

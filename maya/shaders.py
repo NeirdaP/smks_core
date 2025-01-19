@@ -1,17 +1,35 @@
 """Shaders Module."""
 import os
-from typing import Tuple
+from enum import Enum
+from typing import Tuple, List
 
 from maya import cmds
 import pymel.core as pm
 from pymel.core.nodetypes import ShadingEngine, ShadingDependNode
 
-from smks_core.exceptions import ReferencedShadingError
-from smks_core.logging import LOGGER, SPACE
+from smks_core.exceptions import ReferencedShadingError, SupaException
+from smks_core.logging import LOGGER, SPACE, get_
+from smks_core.maya.nodes.attributes.connections import get_connections
+from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.ui.messgae import mPrint
 from smks_core.maya.pymel.virtual_instances.get import get_pm_types
+from smks_core.python.lists import extract_digits
+from smks_core.python.object_types import check_type
+
 
 SHADER_TYPES = ('lambert', 'blinn', 'phong')
+
+class ShaderType(Enum):
+    ANISOTROPIC = 'anisotropic'
+    LAMBERT = 'lambert'
+    BLINN = 'blinn'
+    PHONG = 'phong'
+    PHONG_E = 'phongE'
+    SURFACE_SHADER = 'surfaceShader'
+    LAYERED_SHADER = 'layeredShader'
+    RAMP_SHADER = 'rampShader'
+
+
 PM_SHADER_TYPES = get_pm_types(SHADER_TYPES)
 
 """
@@ -27,72 +45,88 @@ nt.Transform(u'pSphere1')
 """
 
 
-def get_shading_group(shader=None):
+def get_shading_group(shader: str=None):
     """Get the corresponding shadingGroup from a shader's name."""
     if not shader:
-        LOGGER.warning('shader: {}'.format(shader))
+        LOGGER.warning(f'shader: {shader}')
         raise RuntimeError('Please provide an existing shader name.')
-    if pm.objExists(shader):
-        connected_shading_engines = pm.listConnections(
-            shader, d=True, et=True, t='shadingEngine')
+    if cmds.objExists(shader):
+        connected_shading_engines = cmds.listConnections(shader, d=True,
+                                                         et=True,
+                                                         t='shadingEngine')
         if connected_shading_engines:
             if len(connected_shading_engines) != 1:
                 for sg in connected_shading_engines:
-                    if sg.name() == 'initialShadingGroup':
-                        shading_group = sg
-                if not shading_group:
-                    raise RuntimeError(f'{len(connected_shading_engines)} '
-                                       f'connected_shading_engines have been '
-                                       f'found!')
+                    if sg == 'initialShadingGroup':
+                        LOGGER.info('Returning initialShadingGroup...')
+                        return sg
+                raise RuntimeError(f'{len(connected_shading_engines)} '
+                                   f'connected_shading_engines have been '
+                                   f'found!')
             else:
-                shading_group = connected_shading_engines[0]
-            return shading_group
+                return connected_shading_engines[0]
+    raise SupaException(f'Unable to get any shading_group from: {shader}.')
 
-
-def assignObjectListToShader(objList=None, shader=None):
+def _check_shader(shader):
     """
-    Assign the shader to the object list.
+    Args:
+        shader:
+
+    Raises:
+        NameError: if shader does not exist
+        TypeError: if shader is not of a shader type
+    """
+    if not cmds.objExists(shader):
+        raise NameError(f"No item named '{shader}' exists.")
+    if cmds.objectType(shader) not in SHADER_TYPES:
+        raise TypeError(f"Expected a shader ({SHADER_TYPES}), got: "
+                        f"'{type(shader)}'.")
+
+
+def _check_shapes(shapes: List[str]):
+    """
+    Prevent the assignation of a dead referenced shader
+    Args:
+        shapes: list of shape names
+
+    Raises:
+        ReferencedShadingError: if any shape is connected to a reference node.
+    """
+    for shape in shapes:
+        for connection in get_connections(f'{shape}.instObjGroups'):
+            LOGGER.info(f'{get_(1)}- {connection} ({connection.type()})')
+            if cmds.objectType(connection) == 'reference':
+                mPrint(shape)
+                raise ReferencedShadingError(
+                        f'shape "{shape}" is connected to a referenced '
+                        f'shader that seem to no longer exist.\nPlease remove '
+                        f'"failed connectAttr" reference edits concerning '
+                        f'that shape from the Reference Editor.',
+                        reference=connection, shape=shape)
+
+
+def assign_shader_to_items(shapes: List[str], shader: str):
+    """
+    Assign the shader to the given shapes.
 
     arguments:
         objList: list of objects or faces
         shader: Name of the shader to assigne on every object.
     """
-    # assign selection to the shader
-    if not pm.objExists(shader):
-        raise NameError("No item named '{}' exists.".format(shader))
-    if type(shader) not in PM_SHADER_TYPES:
-        raise TypeError(
-            "Expected a an item of type shader ({}), got '{}'.".format(
-            PM_SHADER_TYPES, type(shader))
-        )
-
-    shaderSG = get_shading_group(shader)
-
-    if shaderSG:
-        for shape in objList:
-            for connection in pm.listConnections(
-                    '{}.instObjGroups'.format(shape)):
-                LOGGER.info('{}- {} ({})'.format(
-                    SPACE, connection, connection.type()))
-                if connection.type() == 'reference':
-                    mPrint(shape)
-                    raise ReferencedShadingError(
-                        f'shape "{shape}" is connected to a referenced '
-                        f'shader that '
-                        'seem to no longer exist.\nPlease remove "failed '
-                        'connectAttr" reference edits concerning that shape '
-                        'from the Reference Editor.',
-                        reference=connection,
-                        shape=shape,
-                        shader=shaderSG)
-
-        # pm.sets(objList, e=True, forceElement=shaderSG)
-        pm.sets(shaderSG, forceElement=objList)
+    _check_shapes(shapes)
+    _check_shader(shader)
+    shading_group = get_shading_group(shader)
+    if shading_group:
+        cmds.sets(shapes, edit=True, forceElement=shading_group)
 
 
 def unassign_shader(shape, shader=None):
     """
     Unassign shader
+    Args:
+        shape:
+        shader:
+
     """
     if not shader:
         shader = get_assigned_shaders(shape)
@@ -116,14 +150,19 @@ def unassign_shader(shape, shader=None):
 
 
 def create_shader(
-        shader_type='lambert', shader_name=None,
+        shader_type: ShaderType=ShaderType.LAMBERT,
+        shader_name: str=None,
         use_existing=False) -> Tuple[ShadingDependNode, ShadingEngine]:
     """
     Create a new shader and return a list containing:
         [shader's name, shading engine's name]
     """
+    check_type(shader_type, ShaderType, 'shader_type')
+    check_type(shader_name, str, 'shader_name')
+    check_type(use_existing, bool, 'use_existing')
+
     if not shader_name:
-        shader_name = str(shader_type)
+        shader_name = shader_type.value
     shading_engine_name = f'{shader_name}SG'
 
     if not use_existing:
@@ -135,11 +174,11 @@ def create_shader(
                                 f"Aborting {item_type} Creation.")
     if pm.objExists(shader_name):
         shading_node = pm.PyNode(shader_name)
-        shading_engine = get_shading_group(shading_node)
+        shading_engine = get_shading_group(shader_name)
     else:
         shader_name = shader_name
         shading_engine = f'{shader_name}SG'
-        shading_node = pm.shadingNode(shader_type, asShader=True,
+        shading_node = pm.shadingNode(shader_type.value, asShader=True,
                                       name=shader_name)
         shading_engine = pm.sets(renderable=True, noSurfaceShader=True,
                                  empty=True, name=shading_engine)
@@ -165,39 +204,44 @@ def set_incandescence(shader, color):
 
 def create_new_lambert(base_name):
     """Create a new lambert shader."""
-    return create_shader(shader_type='lambert', shader_name=base_name)
+    return create_shader(shader_type=ShaderType.LAMBERT,
+                         shader_name=base_name,
+                         use_existing=False)
 
 
-def assign_shader(meshes, shader_type, shader_base_name, use_existing=False):
+def assign_shader(meshes: List[str],
+                  shader_type: ShaderType,
+                  shader_name: str,
+                  use_existing: bool=False):
     """
-    Assign a lamber shader to given meshes.
+    Assign a lambert shader to given meshes.
     """
-    shading_node, shading_engine = create_shader(
-        shader_type, shader_base_name, use_existing)
+    shading_node, shading_engine = create_shader(shader_type,
+                                                 shader_name=shader_name,
+                                                 use_existing=use_existing)
     if not shading_node:
-        raise RuntimeError("shading_node: '{}' doesn't exist...".format(
-            shading_node))
+        raise RuntimeError(f'Expected shading_node, got : {shading_node}.')
 
     if not shading_engine:
-        raise RuntimeError("shading_engine: '{}' doesn't exist...".format(
-            shading_engine))
+        raise RuntimeError(f'Expected shading_engine, got : {shading_engine}.')
 
     if type(meshes) not in (tuple, list):
         meshes = [meshes]
-    assignObjectListToShader(meshes, shading_node)
+    assign_shader_to_items(meshes, f'{shading_node}')
     pm.sets(shading_engine, forceElement=meshes)
 
     return shading_node
 
 
-def assign_lambert(meshes, shader_base_name, use_existing=False):
+def assign_lambert(meshes: List[str], shader_name: str, use_existing=False):
     """Assign a lambert shader to given meshes."""
-    shader = assign_shader(meshes, 'lambert', shader_base_name,
-                           use_existing=use_existing)
-    return shader
+    [check_type(_, str) for _ in meshes]
+    return assign_shader(meshes, ShaderType.LAMBERT, shader_name,
+                         use_existing=use_existing)
 
 
-def connect_file_to_shader(asset_name, shader, texture_file_path, maps_amount):
+def connect_file_to_shader(asset_name: str, shader: str,
+                           texture_file_path: str, maps_amount: int):
     """Connect a file to a shader's color attribute."""
     if not shader:
         raise RuntimeError('Please provide a shader.')
@@ -211,41 +255,35 @@ def connect_file_to_shader(asset_name, shader, texture_file_path, maps_amount):
 
     if not os.path.isfile(texture_file_path):
         raise RuntimeError(
-            "{}Given texture_file could not be found at: '{}'. "
-            "Aborting file connection.".format(SPACE * 2, texture_file_path))
+                f"{get_(2)}Given texture_file could not be found at: '"
+                f"{texture_file_path}'. Aborting file connection.")
 
-    file_name = asset_name + "_file"
-    file = cmds.shadingNode('file', asTexture=True, name=file_name)
+    file = cmds.shadingNode('file', asTexture=True, name=f"{asset_name}_file")
+    place_2d_texture = cmds.shadingNode(MayaNodeType.PLACED_2D_TEXTURE,
+                                        asUtility=True,
+                                        name=f"{asset_name}_place2dTexture")
+    attributes = ['coverage', 'translateFrame', 'rotateFrame', 'mirrorU',
+                  'mirrorV', 'stagger', 'wrapU', 'wrapV', 'repeatUV', 'offset',
+                  'rotateUV', 'noiseUV', 'vertexUvOne', 'vertexUvTwo',
+                  'vertexUvThree', 'vertexCameraOne', 'uv', 'uvFilterSize']
 
-    place2dTexture_name = asset_name + "_place2dTexture"
-    place2dTexture = cmds.shadingNode(
-        'place2dTexture', asUtility=True, name=place2dTexture_name)
-
-    attributeToConnect = [
-        'coverage', 'translateFrame', 'rotateFrame', 'mirrorU', 'mirrorV',
-        'stagger', 'wrapU', 'wrapV', 'repeatUV', 'offset', 'rotateUV',
-        'noiseUV', 'vertexUvOne', 'vertexUvTwo', 'vertexUvThree',
-        'vertexCameraOne', 'uv', 'uvFilterSize']
-
-    for attr in attributeToConnect:
+    for attr in attributes:
         # Connect a lot of attributes between file and placed2dTexture
-        cmds.connectAttr(
-            '.'.join((place2dTexture, '.', attr)),
-            '.'.join((file, '.', attr)), f=True)
+        cmds.connectAttr(f'{place_2d_texture}.{attr}', f'{file}.{attr}',
+                         f=True)
 
     # Connect outAlpha (?!) to Diffuse
     # cmds.connectAttr(file+'.outAlpha', shader+'.diffuse', force=True)
 
     # Connect outColor (?!) to Color
-    cmds.connectAttr(file + '.outColor', shader + '.color', force=True)
+    cmds.connectAttr(f'{file}.outColor', f'{shader}.color', force=True)
 
     # enter texture_file_path into fileTextureName
-    cmds.setAttr(
-        file + '.fileTextureName', texture_file_path, type="string")
+    cmds.setAttr(f'{file}.fileTextureName', texture_file_path, type="string")
 
     if maps_amount > 1:
         # sets the UV tiling mode to 3 UDIM (Mari)
-        cmds.setAttr(file + '.uvTilingMode', 3)
+        cmds.setAttr(f'{file}.uvTilingMode', 3)
 
 
 def remove_all_shaders():
@@ -254,12 +292,19 @@ def remove_all_shaders():
 
     cmds.select(clear=True)
 
-    # list anim_curves (only time typed curves to avoid drivenKey removal)
-    shading_items = cmds.ls(
-        typ=(
-            "anisotropic", "lambert", "blinn", "phong", "phongE",
-            "surfaceShader", "layeredShader", "envFog", "rampShader",
-            "lightFog", "shadingEngine", "place2dTexture", "file"))
+    shading_items = cmds.ls(typ=(ShaderType.LAMBERT,
+                                 ShaderType.BLINN,
+                                 ShaderType.PHONG,
+                                 ShaderType.PHONG_E,
+                                 ShaderType.SURFACE_SHADER,
+                                 ShaderType.LAYERED_SHADER,
+                                 ShaderType.RAMP_SHADER,
+                                 ShaderType.ANISOTROPIC,
+                                 "envFog",
+                                 "lightFog",
+                                 "shadingEngine",
+                                 "place2dTexture",
+                                 "file"))
 
     if len(shading_items):
         shading_clean = []
@@ -345,7 +390,7 @@ def get_new_dest_attr(dest_attr, indent=0):
     for i, part in enumerate(dest_attr_parts):
         new_part = str(part)
         if i:
-            digits = list_tools.extract_digits(part)
+            digits = extract_digits(part)
             if digits:
                 amnt = len(digits)
                 if amnt > 1:
@@ -356,8 +401,7 @@ def get_new_dest_attr(dest_attr, indent=0):
                                    '{part}')
                 digit = digits[0]
 
-                new_digit = len(cmds.listAttr(
-                    raw_dest_attr, multi=True))
+                new_digit = len(cmds.listAttr(raw_dest_attr, multi=True))
 
                 sub_parts = part.split('[')
                 new_part = '['.join(
@@ -436,11 +480,8 @@ def restore_shaders(items):
                         SPACE * 4, new_src_attr, new_dest_attr))
 
                     # pm.connectAttr(new_src_attr, new_dest_attr, f=True)
-                    shader = pm.ls(
-                        pm.listConnections(new_dest_attr, d=False, s=True),
-                        materials=True
-                    )
+                    shader = pm.ls(pm.listConnections(new_dest_attr,
+                                                      d=False, s=True),
+                                   materials=True)
                     if shader:
-                        assignObjectListToShader(
-                            objList=[new_src_attr], shader=shader[0]
-                        )
+                        assign_shader_to_items([new_src_attr], shader[0])

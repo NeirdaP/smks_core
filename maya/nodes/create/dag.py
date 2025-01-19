@@ -13,7 +13,8 @@ from smks_core.maya.naming_conventions.constants import (
 from smks_core.maya.naming_conventions.naming_convention import (
     NamingConvention)
 from smks_core.maya.nodes.enums import MayaNodeType
-from smks_core.maya.nodes.shapes.constants import SHAPE_TYPES
+from smks_core.maya.nodes.shapes.constants import (SHAPE_TYPES,
+                                                   DEFAULT_LINE_WIDTH)
 from smks_core.maya.nodes.shapes.create.pymel import create_surface_shape
 from smks_core.maya.nodes.shapes.enums import MayaShape
 from smks_core.maya.nodes.shapes.get.pymel import get_atomic_components
@@ -231,7 +232,7 @@ def preset_curves(core_names: list, matrices: list=None,
             for i, parent in enumerate(parents):
                 core_name = _get_core_name_for_i_in_list(i, core_names)
                 new_transform = create_preset_curve(
-                        core_name=core_name, matrix=list(MAYA_IDENTITY),
+                        core_name=core_name, matrix=MAYA_IDENTITY,
                         naming_convention=naming_convention, parent=parent,
                         side=side, scale=scale,
                         shape_direction=shape_direction,
@@ -244,7 +245,7 @@ def preset_curves(core_names: list, matrices: list=None,
                 for i, core_name in enumerate(core_names):
                     new_transform = create_preset_curve(
                             core_name=core_name,
-                            matrix=list(MAYA_IDENTITY),
+                            matrix=MAYA_IDENTITY,
                             naming_convention=naming_convention, parent=parent,
                             side=side, scale=scale,
                             shape_direction=shape_direction,
@@ -264,7 +265,7 @@ def create_shape(shape_type: MayaShape,
                  shape_direction=DEFAULT_AIM_AXIS,
                  scale=DEFAULT_SCALE,
                  name='new_shape#',
-                 line_width: float=-1):
+                 line_width: float=DEFAULT_LINE_WIDTH) -> List[Shape]:
 
     if shape_type not in SHAPE_TYPES:
         raise TypeError(f'Expected a shape_type {SHAPE_TYPES}, got: '
@@ -282,14 +283,17 @@ def create_shape(shape_type: MayaShape,
         if not shape_dicts:
             raise NameError(f'No shape_dict were found from shape_preset name:'
                             f' {shape_preset}')
+        transform_name = f'{transform}'
         for i, shape_dict in enumerate(shape_dicts):
             shapes = create_curve_shape(shape_dict=shape_dict,
-                                        transform=transform,
+                                        transform=transform_name,
                                         shape_direction=shape_direction,
-                                        scale=scale, name=f'{name}_{i + 1}')
-            new_shapes.extend(shapes)
-            for shape in shapes:
-                shape.lineWidth.set(line_width)
+                                        scale=scale,
+                                        line_width=line_width,
+                                        name=f'{name}_{i + 1}')
+            pymel_shapes = map(pm.PyNode, shapes)
+            new_shapes.extend(pymel_shapes)
+
     else:
         new_shape = pm.createNode(shape_type, p=transform, name=shape_name)
         new_shapes.append(new_shape)
@@ -300,32 +304,65 @@ def create_shape(shape_type: MayaShape,
     return new_shapes
 
 
-def create_curve_shape(shape_dict: dict, transform=DEFAULT_TRANSFORM_TYPE,
-                       shape_direction=DEFAULT_AIM_AXIS, scale=DEFAULT_SCALE,
-                       name='new_curve_shape#'):
-    """Create a curve shape."""
+def _delete_tmp_transform(tmp_transform_name: str):
+    cmds.select(clear=True)
+    pm.delete(tmp_transform_name)
+
+
+def _get_shapes_from_transform(transform: str) -> List[str]:
+    return cmds.listRelatives(transform, c=True, shapes=True)
+
+
+def _parent_shapes_to_transform(shapes: List[str], transform: str):
+    cmds.select(clear=True)
+    cmds.parent(shapes, transform, relative=True, s=True)
+
+
+def create_curve_shape(shape_dict: dict, transform: str,
+                       shape_direction=DEFAULT_AIM_AXIS,
+                       scale=DEFAULT_SCALE,
+                       name='new_curve_shape#',
+                       line_width: float=DEFAULT_LINE_WIDTH):
+    """
+    Create a curve shape
+    Args:
+        shape_dict:
+        transform:
+        shape_direction:
+        scale:
+        name:
+        line_width:
+
+    Returns:
+
+    """
+    _line_width = shape_dict.pop('lineWidth', None)  # remove lindWidth data
+    override_color = shape_dict.pop('overrideColor', None)
 
     transform_name = f'{name}_tmp'
-
-    shape_name = f'{name}Shape'
-    override_color = shape_dict.pop('overrideColor', None)
-    line_width = shape_dict.pop('lineWidth', None)
-
-    tmp_transform = pm.curve(name=transform_name, **shape_dict)
+    tmp_transform = cmds.curve(name=transform_name, **shape_dict)
+    tmp_transform_name = f'{tmp_transform}'
     set_lib_curve_direction(tmp_transform, shape_direction)
 
     scale_shapes(tmp_transform, scale)
-    shapes = cmds.listRelatives(f'{tmp_transform}', c=True, shapes=True)
-    # shapes = tmp_transform.getShapes()
-    pm.parent(tmp_transform.getShapes(), transform, relative=True, s=True)
+    tmp_shapes = _get_shapes_from_transform(tmp_transform_name)
+
+    _parent_shapes_to_transform(tmp_shapes, transform)
+    _delete_tmp_transform(tmp_transform_name)
+
+    shapes = _get_shapes_from_transform(transform)
+
+    shape_name = f'{name}Shape'
+
     for s, shape in enumerate(shapes):
         if override_color:
             set_color(shape, override_color)
-        shapes[s] = pm.rename(shape, shape_name)
-    pm.select(clear=True)
-    pm.delete(tmp_transform)
 
-    return shapes
+        if line_width is not None:
+            cmds.setAttr(f'{shape}.lineWidth', line_width)
+        cmds.rename(shape, shape_name)
+
+    return _get_shapes_from_transform(transform)  # return renamed shapes.
 
 
 def create_axes_locator_shape(
@@ -351,14 +388,11 @@ def create_axes_locator_shape(
                              f'{len(new_axis_shapes)}.')
         new_shape = new_axis_shapes[0]
         new_shape.localScale.set(0, 0, 0)
-        pm.setAttr(f'{new_shape}.localScale{axis.upper()}', 1)
-        set_color(new_shape, color_dict.get(axis))
+        cmds.setAttr(f'{new_shape}.localScale{axis.upper()}', 1)
+        name_shape_name = f'{new_shape}'
+        set_color(name_shape_name, color_dict.get(axis))
         new_shapes.append(new_shape)
     return new_shapes
-
-
-def parent_shapes_to_item(shapes: List[Shape], item: Transform):
-    pm.parent(shapes, item, s=True, r=True)
 
 
 def set_shape_color(shape: str, color: int):
@@ -371,7 +405,7 @@ def set_shape_name(shape, name):
     pm.rename(shape, name)
 
 
-def check_new_curve_transform(transform):
+def _check_transform_has_no_shape(transform: str):
     """
     Make sure that transform has no shape left, and no children whatsoever.
     Args:
@@ -380,8 +414,12 @@ def check_new_curve_transform(transform):
     Raises:
         AssertError: if transform has shapes or children of any kind.
     """
-    remaining_shapes = transform.getShapes()
-    relatives = transform.listRelatives(ad=True)
+    # remaining_shapes = transform.getShapes()
+    remaining_shapes = _get_shapes_from_transform(transform)
+
+    # relatives = transform.listRelatives(ad=True)
+    relatives = cmds.listRelatives(transform, ad=True)
+
     assert not remaining_shapes, (
         f'temporary transform new_curve_transform {transform} '
         f'still has remaining shapes: {remaining_shapes}.')
@@ -409,7 +447,8 @@ def add_nurbs_curve_shape_to_item(
             scale=scale,
             shape_direction=shape_direction,
             shape_preset=shape_preset)
-    LOGGER.info(f'new_curve_transform: {new_curve_transform}')
+    new_curve_transform_name = f'{new_curve_transform}'
+    LOGGER.info(f'new_curve_transform: {new_curve_transform_name}')
 
     color = get_color(item)
     LOGGER.info(f'color: {color}')
@@ -417,20 +456,19 @@ def add_nurbs_curve_shape_to_item(
         raise NotImplementedError('Please implement multi shapes feature.')
 
     line_width = cmds.getAttr(f'{item}.lineWidth')
-    if isinstance(color, (list, tuple)):  # assume item has one color.
-        raise NotImplementedError('Please implement multi shapes feature.')
 
     if replace:
         delete_item_shapes(item)
 
-    shapes = new_curve_transform.getShapes()
-    parent_shapes_to_item(shapes, item)
+    shapes = _get_shapes_from_transform(new_curve_transform_name)
+    _parent_shapes_to_transform(shapes, f'{item}')
     for i, shape in enumerate(shapes):
-        set_shape_color(f'{shape}', color)
+        set_shape_color(shape, color)
         set_shape_line_width(shape, line_width)
         set_shape_name(shape, f'{item.nodeName()}{i + 1}Shape')
 
-    check_new_curve_transform(new_curve_transform)
+    _check_transform_has_no_shape(new_curve_transform_name)
+    _delete_tmp_transform(new_curve_transform_name)
 
     pm.delete(new_curve_transform)
 

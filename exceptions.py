@@ -116,11 +116,11 @@ class InvalidBlendshapeNodeError(SupaException): pass
 # /__` |__|  /\  |  \ | |\ | / _`
 # .__/ |  | /~~\ |__/ | | \| \__>
 class ReferencedShadingError(SupaException):
-    def __init__(self, message, reference, shape, shader):
+    def __init__(self, message, reference, shape):
         super().__init__(message)
         self.reference = reference
         self.shape = shape
-        self.shader = shader
+
 
 
 #  __        __   __             __   __             ___

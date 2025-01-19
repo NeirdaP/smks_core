@@ -32,7 +32,7 @@ from smks_core.pymonk.exceptions.limbs.guides import (NoGuidesError,
                                                       TipGuideError)
 from smks_core.pymonk.exceptions.shapes import MissingShapeError
 from smks_core.pymonk.maya.limb_tools import get_related_limb
-from smks_core.pymonk.maya.builders.enums import GuideColors, GuideSides
+from smks_core.pymonk.maya.builders.enums import GuideColorName
 from smks_core.pymonk.maya.guide_tools import (restore_guides_placement,
                                                restore_guide_joints_radius)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
@@ -99,8 +99,8 @@ def _lock_guide(guide: str, guide_locks_grp):
     cmds.parentConstraint(lock_item_name, guide)
 
     lock_item_xforms(guide)
-    set_color(lock_item_name, GuideColors.LOCK_LOC)
-    set_color(guide, GuideColors.LOCKED)
+    set_color(lock_item_name, GuideColorName.LOCK_LOC)
+    set_color(guide, GuideColorName.LOCKED)
 
 
 def _get_guide_lock_transform(guide: str) -> Optional[str]:
@@ -137,16 +137,17 @@ def _get_guide_color_from_side(guide_side: str) -> str:
     Returns:
         Color name.
     """
-    guide_colors = {
-        GuideSides.CENTER: GuideColors.BASE, GuideSides.LEFT: GuideColors.LEFT,
-        GuideSides.RIGHT : GuideColors.RIGHT}
+    guide_colors = {SideName.CENTER: GuideColorName.BASE,
+                    SideName.LEFT: GuideColorName.LEFT,
+                    SideName.RIGHT : GuideColorName.RIGHT}
     return guide_colors.get(guide_side)
 
 
-def _set_color_from_side(guide, side):
-    set_color(guide, _get_guide_color_from_side(side))
+def _set_color_from_side(guide: Transform, side: SideName):
+    guide_name = f'{guide}'
+    set_color(guide_name, _get_guide_color_from_side(side))
     shader = get_guide_shader_from_side(side)
-    assign_lambert(guide, shader, use_existing=True)
+    assign_lambert([guide_name, ], shader, use_existing=True)
 
 
 def _get_guide_type(limb: MayaLimb, guide: Transform) -> str:
@@ -178,12 +179,13 @@ def _get_guide_type(limb: MayaLimb, guide: Transform) -> str:
     return GuideType.SPLIT
 
 
-def _set_guide_color_from_type(limb, guide):
+def _set_guide_color_from_type(limb, guide: Transform):
     guide_type = _get_guide_type(limb, guide)
     color = _get_guide_color_from_type(guide_type)
     shader = get_guide_shader_from_type(guide_type)
-    set_color(guide, color_name=color)
-    assign_lambert(guide, shader, use_existing=True)
+    guide_name = f'{guide}'
+    set_color(guide_name, color_name=color)
+    assign_lambert([guide_name, ], shader, use_existing=True)
 
 
 def _unlock_guide(guide: str):
@@ -236,8 +238,8 @@ def _get_guide_color_from_type(guide_type: str) -> str:
         Color name.
     """
     guide_colors = {
-        GuideType.BASE: GuideColors.BASE, GuideType.TIP: GuideColors.TIP,
-        GuideType.UP  : GuideColors.UP, GuideType.SPLIT: GuideColors.SPLIT}
+        GuideType.BASE: GuideColorName.BASE, GuideType.TIP: GuideColorName.TIP,
+        GuideType.UP  : GuideColorName.UP, GuideType.SPLIT: GuideColorName.SPLIT}
     return guide_colors.get(guide_type)
 
 
@@ -272,7 +274,7 @@ def unlock_guides(guides: List[str]):
     [_unlock_guide(guide) for guide in guides]
 
 
-def set_guide_color(limb: MayaLimb, guide: str, side=None):
+def set_guide_color(limb: MayaLimb, guide: Transform, side=None):
     """
     Assign both a wireframe (shape) color and a shader to the given guide.
     On three sides limbs a side should be provided.

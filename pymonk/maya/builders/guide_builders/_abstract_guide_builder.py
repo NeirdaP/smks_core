@@ -522,14 +522,14 @@ class _GuideMayaBuilder(MayaBuilder):
         else:
             raise ValueError(f'Expected 3 or 4 vertices, got: {vertices}.')
 
-        lambert_shader = assign_lambert(
-            [poly_plane, ], self.GUIDE_SHADER_NAME, use_existing=True)
+        poly_plane_name = f'{poly_plane}'
+        lambert_shader = assign_lambert([poly_plane_name, ],
+                                        self.GUIDE_SHADER_NAME,
+                                        use_existing=True)
         lambert_shader.transparency.set(self.GUIDE_SHADER_ALPHA)
         lambert_shader.incandescence.set(self.GUIDE_SHADER_INCANDESCENCE)
         pm.parent(poly_plane, self.root.guide_helpers_grp)
-        self.connect_multi(
-                poly_plane, LimbAttribute.GUIDE_SYSTEM_NODES)
-
+        self.connect_multi(poly_plane, LimbAttribute.GUIDE_SYSTEM_NODES)
         return poly_plane
 
     def post_create(self):

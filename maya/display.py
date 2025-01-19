@@ -160,6 +160,9 @@ def get_color_targets(item: str) -> List[str]:
     Returns:
         List of shape names
     """
+    LOGGER.info(f'Getting color targets from item: {item} (type: {type(item)})'
+                f'...')
+    check_type(item, str, 'item')
     if not cmds.objExists(item):
         raise ValueError(f'Expected an existing item, got: {item}')
     if isinstance(item, (Transform, Joint)):

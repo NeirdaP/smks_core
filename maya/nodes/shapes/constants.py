@@ -9,6 +9,8 @@ COMPONENT_NAMES = {'mesh': 'vtx[*]', 'lattice': 'pt[*][*][*]',
                    'nurbsCurve': 'cv[*]', 'nurbsSurface': 'cv[*][*]',
                    'bezierCurve': 'cv[*]'}
 
+DEFAULT_LINE_WIDTH = -1
+
 DEFORMABLE_TYPES = (MayaShape.NURBS_CURVE, MayaShape.NURBS_SURFACE,
                     MayaShape.MESH, MayaShape.LATTICE)
 

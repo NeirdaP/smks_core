@@ -1,8 +1,8 @@
 from smks_core.pymonk.limbs.limb import Limb
 from smks_core.pymonk.limbs.settings.limb_exceptions import AssetNameError
-from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.builders.limb_initializers.limb_initializer import (
     LimbInitializer)
+from smks_core.pymonk.maya.root_limb_attributes import RootLimbAttribute
 
 
 class RootLimbInitializer(LimbInitializer):
@@ -12,5 +12,5 @@ class RootLimbInitializer(LimbInitializer):
         if not asset_name:
             raise AssetNameError('A RootLimb must be given an asset_name.')
 
-        self.limb.attribute.add(LimbAttribute.ASSET_NAME)
+        self.limb.attribute.add(RootLimbAttribute.ASSET_NAME)
         root_limb.asset_name = asset_name

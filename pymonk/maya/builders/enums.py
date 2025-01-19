@@ -8,13 +8,7 @@ class Category(Enum):
     POST_RIG = 'PostRig'
 
 
-class GuideSides:
-    CENTER = 'center'
-    LEFT = 'left'
-    RIGHT = 'right'
-
-
-class GuideColors:
+class GuideColorName:
     BASE = 'green'
     SPLIT = 'light blue'
     TIP = 'yellow'

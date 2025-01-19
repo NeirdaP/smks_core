@@ -286,7 +286,7 @@ class MayaBuilder(MayaLimbCachedProperties):
                 shape_direction=self.shape_direction, scale=(size,) * 3,
                 name=joint, line_width=PymonkEnum.CONTROLLER_WIDTH)
         for shape in shapes:
-            set_color(shape, color if color else self.limb.color)
+            set_color(f'{shape}', color if color else self.limb.color)
         return shapes
 
     def _create_controller_shape(self, transform: Transform,

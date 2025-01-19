@@ -9,8 +9,8 @@ from smks_core.maya.decorators import undoable
 
 from smks_core.maya.nodes.attributes.tools import check_attribute
 from smks_core.maya.nodes.enums import MayaNodeType
-from smks_core.pymonk.exceptions.limb_models import \
-    LimbModelMultiAttributeError
+from smks_core.pymonk.exceptions.limb_models import (
+    LimbModelMultiAttributeError)
 from smks_core.python.lists import list_to_tuples
 
 
@@ -34,7 +34,7 @@ def is_connectable_attribute(attribute: Attribute) -> bool:
     return True
 
 
-def get_available_attr_from_multi(attr):
+def get_available_attr_from_multi(attr: str) -> str:
     """
     return the next available attribute in an attribute list
     (attr[0], attr[1])
@@ -55,6 +55,10 @@ def get_available_attr_from_multi(attr):
         index = 0
 
     return f'{node}.{multi_attr}[{index}]'
+
+
+def get_connections(attribute: str) -> List[str]:
+    return cmds.listConnections(attribute) or []
 
 
 def get_input_connections(attribute):
