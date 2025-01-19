@@ -887,11 +887,10 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             parent=null, shape_direction=self.limb.aim_vector,
             shape_preset=ShapePreset.OCTAGON,
             scale= scale,
+            color=self.blend_color,
             pymonk_type=LimbAttribute.BEND_ANIMS,
             line_width=PymonkEnum.LEADER_CONTROLLER_WIDTH,
             **kwargs)
-        set_anim_color(blend_anim, self.blend_color)
-
         pm.parentConstraint(blend_joint, null)
         return blend_anim
 

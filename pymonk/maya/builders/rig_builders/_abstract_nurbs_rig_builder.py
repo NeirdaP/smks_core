@@ -369,11 +369,10 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         micro_anim = self._create_anim(extra_part=name,
                                        side=side,
                                        shape_preset=shape_preset,
+                                       color=self.micro_color,
                                        line_width=self.line_width,
                                        matrix=matrix,
                                        pymonk_type=pymonk_type, **kwargs)
-        # set_color(micro_anim, self.bend_color)
-        set_anim_color(f'{micro_anim}', self.micro_color)
         pm.connectAttr(self.micro_anims_display_attr, micro_anim.lodVisibility)
         return micro_anim
 

@@ -1,4 +1,4 @@
-from typing import List, Tuple
+from typing import List, Tuple, Union
 
 import pymel.core as pm
 from maya import cmds
@@ -312,7 +312,7 @@ class _BaseRigBuilder(_RigMayaBuilder):
 
     def _create_ik_anim(self, extra_part: str,
                      shape_preset: str=DEFAULT_FK_CONTROLLER,
-                     scale: tuple=DEFAULT_SCALE,
+                     scale: Union[List, Tuple]=DEFAULT_SCALE,
                      color: str=None,
                      line_width: float=PymonkEnum.CONTROLLER_WIDTH,
                      parent: Transform=None,

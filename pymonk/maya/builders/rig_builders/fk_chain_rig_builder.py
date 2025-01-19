@@ -35,16 +35,14 @@ class FkChainRigBuilder(FkRigBuilder):
             assert fk_anim_parent == fk_anim_null, (
                 f'Expected that fk_anim {fk_anim}\'s parent be fk_anim null: '
                 f'{fk_anim_null}, got: {fk_anim_parent}.')
-            kwargs = {'matrix': pm.xform(fk_anim, q=True, ws=True,
-                                         matrix=True),
+            kwargs = {'matrix': pm.xform(fk_anim, q=True, ws=True, matrix=True),
                       'parent': fk_anim_null}
 
             name = f'{i + 1}_fk_chain_connected_anim'
             fk_chain_connected_anim_null = self._create_null(name, **kwargs)
-            self.connect_multi(
-                    fk_chain_connected_anim_null,
-                    LimbAttribute.FK_CHAIN_CONNECTED_ANIM_NULLS,
-                    plug_name=LimbAttribute.LIMB_PART_LABEL)
+            self.connect_multi(fk_chain_connected_anim_null,
+                               LimbAttribute.FK_CHAIN_CONNECTED_ANIM_NULLS,
+                               plug_name=LimbAttribute.LIMB_PART_LABEL)
             fk_anim.setParent(fk_chain_connected_anim_null)
 
     def _create_fk_chain_anim(self):
@@ -63,13 +61,12 @@ class FkChainRigBuilder(FkRigBuilder):
                                           q=True, parent=True)
         scale = (self.limb.base_guide_joint.radius.get() * .333, ) * 3
         self.fk_chain_anim = self._create_anim(
-            'chain', parent=null, scale=scale,
+            'chain', parent=null, scale=scale, color=self.limb.ik_color,
                 shape_preset=ShapePreset.SPHERE,
             parent_anim=parent_controller, **kwargs)
-        # set_color(self.fk_chain_anim, self.ik_color)
-        set_anim_color(self.fk_chain_anim, self.limb.ik_color)
+
         offset_visibility_attr = add_model_attribute(
-                f'{self.fk_chain_anim}', LimbAttribute.OFFSET_VISIBILITY)
+f'{self.fk_chain_anim}', LimbAttribute.OFFSET_VISIBILITY)
         for fk_anim in fk_anims:
             for fk_anim_shape in fk_anim.getShapes():
                 connect_attr(offset_visibility_attr, fk_anim_shape.v)

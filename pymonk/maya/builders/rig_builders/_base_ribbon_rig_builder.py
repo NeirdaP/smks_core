@@ -291,12 +291,11 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
 
                 null = self._create_null(pymonk_type=null_pymonk_type, **kwargs)
 
-                kwargs.update({'shape_direction': aim_vector,
-                               'extra_part': name,
-                               'shape_preset': shape_type,
-                               'parent': null,
-                               'scale': [_ * joint.radius.get() for _ in scale]
-                               })
+                kwargs.update({
+                    'shape_direction': aim_vector, 'extra_part': name,
+                    'shape_preset': shape_type, 'parent': null,
+                    'scale': [_ * joint.radius.get() for _ in scale],
+                    'color':self.limb.ik_color})
                 method = methods.get(label)
                 controller = method(pymonk_type=anim_pymonk_type, **kwargs)
 
@@ -308,8 +307,6 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
                                      f'controller {controller}, got:\n'
                                      f'{controller_matrix}')
 
-                # set_color(controller, self.ik_color)
-                set_anim_color(controller, self.limb.ik_color)
                 if label == MICRO:
                     pm.parentConstraint(follicles[i], null, mo=True)
                     constraint_null = self.constraint_nulls[i]

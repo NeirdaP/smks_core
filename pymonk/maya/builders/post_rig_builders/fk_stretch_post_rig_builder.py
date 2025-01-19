@@ -61,9 +61,6 @@ class FkStretchPostRigBuilder(FkRigBuilder):
                                                          extra_part='cancel')
         pm.connectAttr(neg_translate_attr, stretch_cancel_null.t)
 
-        # deprecated, using color argument now
-        # set_anim_color(f'{stretch_anim}', self.limb.switch_color)
-
         pm.parentConstraint(stretch_anim, joint)
 
         settings = []

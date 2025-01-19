@@ -328,10 +328,13 @@ class IkRigBuilder(RigBuilder):
                                              parent=parent,
                                              matrix=matrix)
         switch_anim = self._create_ik_anim(
-            'switch', shape_preset=ShapePreset.KINEMATICS,
-            shape_direction=DEFAULT_WORLD_UP_AXIS,
-            parent=switch_anim_null, matrix=matrix, scale=scale)
-        set_anim_color(switch_anim, self.limb.switch_color)
+                'switch',
+                shape_preset=ShapePreset.KINEMATICS,
+                shape_direction=DEFAULT_WORLD_UP_AXIS,
+                color=self.limb.switch_color,
+                parent=switch_anim_null,
+                matrix=matrix,
+                scale=scale)
         self.connect_single(switch_anim, LimbAttribute.SWITCH_ANIM,
                             plug_name=LimbAttribute.LIMB_PART_LABEL)
 
