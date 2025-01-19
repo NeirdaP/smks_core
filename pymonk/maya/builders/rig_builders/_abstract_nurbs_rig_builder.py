@@ -6,7 +6,6 @@ from pymel.core import Attribute
 from pymel.core.nodetypes import Transform, BlendShape, Joint
 
 from smks_core.logging import LOGGER, SPACE
-from smks_core.maya.display import set_anim_color
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.enums import (MayaAttributeType,
                                                    ExtendedAttributeType)
@@ -18,7 +17,7 @@ from smks_core.maya.rigging.constants import DEFAULT_TRANSFORM_TYPE
 from smks_core.maya.rigging.display import AnimTypes, MAYA_RGB_COLORS
 
 from smks_core.maya.nodes.enums import MayaNodeType
-from smks_core.maya.nodes.attributes.add import add_attr, add_separator
+from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.tools import add_model_attribute
 from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 from smks_core.python.maths_constants import AXES

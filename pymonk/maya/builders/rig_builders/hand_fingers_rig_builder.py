@@ -3,7 +3,6 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 
 from smks_core.maya.bounding_boxes import get_dimensions_from_transforms
-from smks_core.maya.display import set_anim_color
 from smks_core.maya.nodes.enums import MayaNodeType
 
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset

@@ -5,7 +5,6 @@ from pymel.core import Attribute
 from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.logging import LOGGER
-from smks_core.maya.display import set_anim_color
 from smks_core.maya.nodes.attributes.attribute_types import DoubleAttr
 from smks_core.maya.nodes.tools import add_model_attribute
 

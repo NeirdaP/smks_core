@@ -1,6 +1,5 @@
 import pymel.core as pm
 
-from smks_core.maya.display import set_anim_color
 from smks_core.maya.nodes.attributes.attribute_types import DoubleAttr
 from smks_core.maya.nodes.tools import add_model_attribute
 from smks_core.python.maths_constants import AXES

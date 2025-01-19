@@ -9,7 +9,6 @@ from smks_core.logging import LOGGER
 
 from smks_core.exceptions import AttributeNameError
 from smks_core.maya.bounding_boxes import get_items_bounding_box
-from smks_core.maya.display import set_anim_color
 from smks_core.maya.nodes.attributes.add import add_attr, add_separator
 from smks_core.maya.nodes.attributes.connect import connect_attr
 from smks_core.maya.nodes.attributes.constants import XFORM_ATTRIBUTES

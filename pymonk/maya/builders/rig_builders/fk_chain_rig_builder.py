@@ -1,6 +1,5 @@
 import pymel.core as pm
 
-from smks_core.maya.display import set_anim_color
 from smks_core.maya.nodes.attributes.connect import connect_attr
 from smks_core.pymonk.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)

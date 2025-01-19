@@ -1,7 +1,6 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
-from smks_core.maya.display import set_anim_color
 from smks_core.pymonk.maya.builders.rig_builders._abstract_nurbs_rig_builder\
     import _AbstractNurbsRigBuilder
 from smks_core.maya.rigging.ribbon_tools import attach_ribbon
@@ -17,8 +16,8 @@ from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.maya.rigging.xforms import position_to_matrix
 
 from smks_core.pymonk.exceptions.builders import ExistingTipJointError
-from smks_core.pymonk.exceptions.limb_models import \
-    MissingLimbModelAttributeError
+from smks_core.pymonk.exceptions.limb_models import (
+    MissingLimbModelAttributeError)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.builders.rig_builders.skin_proxy_builder import (
     SkinProxyBuilder)

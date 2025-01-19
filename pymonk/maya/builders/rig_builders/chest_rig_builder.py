@@ -1,4 +1,4 @@
-from typing import cast, List
+from typing import List
 
 import pymel.core as pm
 
@@ -14,8 +14,8 @@ from smks_core.pymonk.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.exceptions.builders import MissingFollowerError
-from smks_core.pymonk.exceptions.limb_models import \
-    MissingLimbModelAttributeError
+from smks_core.pymonk.exceptions.limb_models import (
+    MissingLimbModelAttributeError)
 from smks_core.pymonk.maya.limb_tools import get_limb_followers
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 
