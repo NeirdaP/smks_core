@@ -87,6 +87,8 @@ class _AbstractLimbSettings(object):
 
         self.geometries_visibility_switch = False
 
+        self.right_handed = False
+
     @property
     def global_index(self):
         return self._global_index

@@ -2,7 +2,7 @@ from maya import cmds
 
 from smks_core.maya.display import get_rgb_code_from_name
 from smks_core.maya.naming_conventions.sides import SideName
-from smks_core.maya.shaders import create_shader
+from smks_core.maya.shaders import create_shader, ShaderType
 
 from smks_core.pymonk.enums.guides_enum import GuideType
 from smks_core.pymonk.maya.builders.enums import GuideColorName
@@ -22,9 +22,9 @@ def _check_shader_is_unique(shader_name: str):
 
 def _create_guide_shader(shader_name: str, color) -> str:
 
-    guide_shader, guide_shading_engine = create_shader(shader_type='lambert',
-                                                       shader_name=shader_name,
-                                                       use_existing=True)
+    guide_shader, guide_shading_engine = create_shader(
+            shader_type=ShaderType.LAMBERT, shader_name=shader_name,
+            use_existing=True)
     guide_shader.incandescence.set(get_rgb_code_from_name(color))
     guide_shader.transparency.set([1, 1, 1])
     return f'{guide_shader}'
