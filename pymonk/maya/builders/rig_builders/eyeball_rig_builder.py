@@ -2,7 +2,6 @@ import pymel.core as pm
 
 from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
-from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.pymonk.maya.builders.eye.eye_part_mixin import EyeballMixin
 from smks_core.pymonk.maya.builders.rig_builders._eye_part_rig_builder import (

@@ -1,5 +1,6 @@
 import pymel.core as pm
 
+from smks_core.pymonk.maya.builders.decorators import log_build
 from smks_core.pymonk.maya.builders.rig_builders.skin_rig_builder import (
     SkinRigBuilder)
 
@@ -19,6 +20,7 @@ class HeadSkinRigBuilder(SkinRigBuilder):
         # pm.connectAttr(leader.sy, follower.sy)
         # pm.connectAttr(leader.sz, follower.sz)
 
+    @log_build
     def build(self):
         super().build()
         self._create_children_anims_anchor()

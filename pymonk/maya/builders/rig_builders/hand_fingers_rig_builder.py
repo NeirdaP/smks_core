@@ -6,6 +6,7 @@ from smks_core.maya.bounding_boxes import get_dimensions_from_transforms
 from smks_core.maya.nodes.enums import MayaNodeType
 
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
+from smks_core.pymonk.maya.builders.decorators import log_build
 
 from smks_core.pymonk.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
@@ -26,6 +27,7 @@ class HandFingersRigBuilder(FkRigBuilder):
         super().__init__(limb)
         self.allowed_elements.add(LimbAttribute.BEND_ANIMS)
 
+    # region Properties
     fingers_anim = item_limb_property(LimbAttribute.FINGERS_ANIM)
 
     @property
@@ -33,6 +35,40 @@ class HandFingersRigBuilder(FkRigBuilder):
         # return [child.model for child in self.limb.children]
         return self.limb.children_maya_limb_models
 
+    @property
+    def finger_children(self):
+        """
+        Property that checks if the object has children representing fingers or
+        metacarpals.
+
+        This property iterates through the children of the object and examines
+        their types.
+        If any child has a type containing 'finger' or 'metacarpal', the
+        property returns True.
+        Otherwise, it returns False.
+
+        Returns:
+            bool: True if the object has finger or metacarpal children, False
+            otherwise.
+        """
+        for child in get_children_limbs(self.limb):
+            child_type = child.build_type
+            if 'finger' in child_type or 'metacarpal' in child_type:
+                return True
+        return False
+    # endregion
+
+    # region Public Methods
+    @log_build
+    def build(self):
+        if self.children:
+            if self.finger_children:
+                self._create_fingers_anim()
+                self._create_or_update_limb_anim_set(
+                        (LimbAttribute.BEND_ANIMS,))
+    # endregion
+
+    # region Private Methods
     def _add_spread_attr(self, fingers_anim, fingers_null):
         fingers_anim_name = f'{fingers_anim}'
         fingers_null_name = f'{fingers_null}'
@@ -114,32 +150,4 @@ class HandFingersRigBuilder(FkRigBuilder):
 
         self.fingers_anim = fingers_anim
         return self.fingers_anim
-
-    @property
-    def finger_children(self):
-        """
-        Property that checks if the object has children representing fingers or
-        metacarpals.
-
-        This property iterates through the children of the object and examines
-        their types.
-        If any child has a type containing 'finger' or 'metacarpal', the
-        property returns True.
-        Otherwise, it returns False.
-
-        Returns:
-            bool: True if the object has finger or metacarpal children, False
-            otherwise.
-        """
-        for child in get_children_limbs(self.limb):
-            child_type = child.build_type
-            if 'finger' in child_type or 'metacarpal' in child_type:
-                return True
-        return False
-
-    def build(self):
-        if self.children:
-            if self.finger_children:
-                self._create_fingers_anim()
-                self._create_or_update_limb_anim_set(
-                        (LimbAttribute.BEND_ANIMS,))
+    # endregion

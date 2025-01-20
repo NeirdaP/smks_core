@@ -72,6 +72,7 @@ class _BaseRigBuilder(_RigMayaBuilder):
         self._fk_attr = None
         self._switch_anim = None
 
+    # region Properties
     @property
     def guides(self):
         if self._guides is None:
@@ -128,7 +129,33 @@ class _BaseRigBuilder(_RigMayaBuilder):
     @property
     def fk_chain_connected_anim_nulls(self):
         return self.limb.fk_chain_connected_anim_nulls
+    # endregion
 
+    # region Public Methods
+    def get_child_of_type(self, limb_type):
+        children = get_children_limbs(self.limb)
+        if not children:
+            LOGGER.info('No children, returning None')
+            return None
+        elif len(children) == 1:
+            only_child = children[0]
+            LOGGER.info(f'returning only_child: {only_child}')
+            return only_child
+        else:
+            for child in children:
+                LOGGER.info(f'child: {child}')
+                child_type = child.type
+                LOGGER.info(f'child_type: {child_type}')
+                if child_type == limb_type:
+                    LOGGER.info(f'child_type {child_type} == limb_type '
+                                f'{limb_type}.')
+                    LOGGER.info(f'returning child: {child}')
+                    return child
+            LOGGER.info('No matching child among children, returning None.')
+            return None
+    # endregion
+
+    # region Private Methods
     def _create_groups(self):
         """
         Create self.ik_anim_grp and self.limb_system_grp.
@@ -171,30 +198,6 @@ class _BaseRigBuilder(_RigMayaBuilder):
                                 radius=radius)
         self.connect_multi(joint, pymonk_type)
         return joint
-
-    def get_child_of_type(self, limb_type):
-        children = get_children_limbs(self.limb)
-        if not children:
-            LOGGER.info('No children, returning None')
-            return None
-        elif len(children) == 1:
-            only_child = children[0]
-            LOGGER.info(f'returning only_child: {only_child}')
-            return only_child
-        else:
-            for child in children:
-                LOGGER.info(f'child: {child}')
-                child_type = child.type
-                LOGGER.info(f'child_type: {child_type}')
-                if child_type == limb_type:
-                    LOGGER.info(f'child_type {child_type} == limb_type '
-                                f'{limb_type}.')
-                    LOGGER.info(f'returning child: {child}')
-                    return child
-            LOGGER.info('No matching child among children, returning None.')
-            return None
-
-
 
     def _create_ik_joint(self, name: str, parent: Transform=None,
                          matrix: List[float]=None, radius: float=None,
@@ -998,3 +1001,4 @@ class _BaseRigBuilder(_RigMayaBuilder):
             blend_colors.blender.set(blender)
 
         return blend_colors.outputR
+    # endregion

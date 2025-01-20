@@ -6,10 +6,7 @@ class FootIkParentSpaceSwitchRigBuilder(IkParentSwitchRigBuilder):
     """
     Space Switch Rig builder that creates space switch attributes.
     """
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
+    # region Properties
     @property
     def ik_switch_holder(self):
         # return self.ik_anims[0]
@@ -18,3 +15,4 @@ class FootIkParentSpaceSwitchRigBuilder(IkParentSwitchRigBuilder):
     @property
     def default_ik_parent_leader_index(self):
         return 4
+    # endregion

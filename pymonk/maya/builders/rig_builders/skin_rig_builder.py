@@ -6,6 +6,7 @@ from smks_core.logging import LOGGER
 from smks_core.maya.nodes.deformers.get import check_skinnable_geometries
 from smks_core.maya.rigging.enums import RigMode
 from smks_core.maya.nodes.xforms.cmds import get_world_matrix
+from smks_core.pymonk.maya.builders.decorators import log_build
 
 from smks_core.pymonk.maya.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
@@ -27,6 +28,32 @@ class SkinRigBuilder(_BaseRigBuilder):
             LimbAttribute.FK_CHAIN_CONNECTED_SKIN_NULLS,
             LimbAttribute.CONNECTED_NULLS})
 
+    # region Public Methods
+    def auto_skin(self):
+        for geometry in self.limb_geometries:
+            skin_cluster = create_skin_cluster(geometry, self.limb.skin_joints)
+
+    @log_build
+    def build(self):
+        # self._pre_build()
+        self._check_limb_geometries()
+        try:
+            first_fk_controller = self.limb.fk_anims[0]
+            scale_null = self.skin_global_scale_null
+            LOGGER.info(f'Trying to apply scale constraint from '
+                        f'{first_fk_controller} to {scale_null}...')
+            pm.parentConstraint(first_fk_controller, scale_null)
+            pm.scaleConstraint(first_fk_controller, scale_null)
+        except Exception as e:
+            LOGGER.warning(str(e))
+
+        self._connect_fk_controllers()
+        if self.limb_geometries:
+            self.auto_skin()
+        # self._post_build()
+    # endregion
+
+    # Private Methods
     def _add_joint_orig_null(self, joint, i: int):
         """
         Detach first fk joint from its parent.
@@ -130,25 +157,4 @@ class SkinRigBuilder(_BaseRigBuilder):
 
     def _check_limb_geometries(self):
         check_skinnable_geometries(self.limb_geometries)
-
-    def auto_skin(self):
-        for geometry in self.limb_geometries:
-            skin_cluster = create_skin_cluster(geometry, self.limb.skin_joints)
-
-    def build(self):
-        self._pre_build()
-        self._check_limb_geometries()
-        try:
-            first_fk_controller = self.limb.fk_anims[0]
-            scale_null = self.skin_global_scale_null
-            LOGGER.info(f'Trying to apply scale constraint from '
-                        f'{first_fk_controller} to {scale_null}...')
-            pm.parentConstraint(first_fk_controller, scale_null)
-            pm.scaleConstraint(first_fk_controller, scale_null)
-        except Exception as e:
-            LOGGER.warning(str(e))
-
-        self._connect_fk_controllers()
-        if self.limb_geometries:
-            self.auto_skin()
-        self._post_build()
+    # endregion

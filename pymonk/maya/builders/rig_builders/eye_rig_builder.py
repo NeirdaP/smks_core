@@ -6,6 +6,7 @@ from smks_core.maya.display import set_color
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.maya.nodes.xforms.api import get_lines_intersection_point
 from smks_core.maya.rigging.axes import get_closest_axis
+from smks_core.pymonk.maya.builders.decorators import log_build
 from smks_core.pymonk.maya.builders.rig_builders.rig_builder import RigBuilder
 from smks_core.pymonk.maya.eye_limb_attributes import EyeLimbAttribute
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
@@ -21,6 +22,7 @@ class EyeRigBuilder(RigBuilder):
         self._aim_anim = None
         self._aim_anim_null = None
 
+    # region Properties
     @property
     def limb(self) -> MayaEyeLimb:
         return self._limb
@@ -64,7 +66,18 @@ class EyeRigBuilder(RigBuilder):
     @aim_anim_null.setter
     def aim_anim_null(self, aim_anim_null):
         self._aim_anim_null = aim_anim_null
+    # endregion
 
+    # region Public Methods
+    @log_build
+    def build(self):
+        # LOGGER.info(f'{get_(1)}Building rig for: {self} ...')
+        self._add_skin_system()
+        self._add_aim_system()
+        # LOGGER.info(f'Done building rig for {self}.\n')
+    # endregion
+
+    # region Private Methods
     def _get_eye_ray_length(self):
         eyes_anim = self._get_first_anim_parent()
 
@@ -188,9 +201,4 @@ class EyeRigBuilder(RigBuilder):
         self._create_aim_loc()
         self._create_up_loc()
         self._connect_aim_system()
-
-    def build(self):
-        LOGGER.info(f'{get_(1)}Building rig for: {self} ...')
-        self._add_skin_system()
-        self._add_aim_system()
-        LOGGER.info(f'Done building rig for {self}.\n')
+    # endregion

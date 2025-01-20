@@ -31,6 +31,7 @@ class _RigMayaBuilder(MayaBuilder):
         self._global_system_grp = None
         self._anim_grp = None
 
+    # region Properties
     @property
     def skin_grp(self):
         if self._skin_grp is None:
@@ -60,7 +61,9 @@ class _RigMayaBuilder(MayaBuilder):
     @property
     def limb_anim_set(self):
         return self.limb.limb_anim_set
+    # endregion
 
+    # region Private Methods
     def _initialize_attribute(self, attribute_model: CustomAttribute):
         """
         Check if queried attribute exists or add it.
@@ -205,3 +208,4 @@ class _RigMayaBuilder(MayaBuilder):
                                     extra_part=f'{attr_to_reverse}_negate')
         pm.connectAttr(attr_to_reverse, reverse.inputX)
         return reverse.outputX
+    # endregion

@@ -7,6 +7,7 @@ from smks_core.maya.nodes.attributes.attribute_types import DoubleAttr
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.maya.nodes.xforms.joints.joints import disconnect_inverse_scales
+from smks_core.pymonk.maya.builders.decorators import log_build
 
 from smks_core.pymonk.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
@@ -43,6 +44,26 @@ class MetacarpalFkRigBuilder(FkRigBuilder):
     #     except MissingPymelLimbAttributeError:
     #         return None
 
+    # region Public Methods
+    @log_build
+    def build(self):
+        """
+        Run Fk Rig builder and then connect the fingers attributes
+        :return:
+        """
+        super().build()
+        disconnect_inverse_scales(self.limb.skin_joints)
+        if self.limb.ik_joints:
+            raise NotImplementedError('Please disconnect inverse scales on '
+                                      'both fk and ik scales.')
+
+        fingers_anim = get_fingers_anim(self.limb, recursive=True)
+        if fingers_anim:
+            self._connect_spread(fingers_anim)
+            self._connect_cup(fingers_anim)
+    # endregion
+
+    # region Private Methods
     def _create_anims(self):
         """
         Create anim controllers for every guide_joint the limbs has
@@ -259,19 +280,4 @@ class MetacarpalFkRigBuilder(FkRigBuilder):
             normalized_curl_attr = self._get_normalized_curl_attr(
                 i, curl_attr, curl_min_attr, curl_max_attr)
             pm.connectAttr(normalized_curl_attr, connected_null.rx)
-
-    def build(self):
-        """
-        Run Fk Rig builder and then connect the fingers attributes
-        :return:
-        """
-        super().build()
-        disconnect_inverse_scales(self.limb.skin_joints)
-        if self.limb.ik_joints:
-            raise NotImplementedError('Please disconnect inverse scales on '
-                                      'both fk and ik scales.')
-
-        fingers_anim = get_fingers_anim(self.limb, recursive=True)
-        if fingers_anim:
-            self._connect_spread(fingers_anim)
-            self._connect_cup(fingers_anim)
+    # endregion

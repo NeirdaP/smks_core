@@ -1,4 +1,5 @@
 from smks_core.logging import LOGGER
+from smks_core.pymonk.maya.builders.decorators import log_build
 from smks_core.pymonk.maya.builders.rig_builders.ik_rig_builder import (
     IkRigBuilder)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
@@ -9,11 +10,12 @@ class FingerIkRigBuilder(IkRigBuilder):
     """
     Rig builder that creates ik rigging system with Ik-Fk switch.
     """
+    @log_build
     def build(self):
         """
         create the whole rig of this limbs
         """
-        self._pre_build()
+        # self._pre_build()
         self._init_attributes()
         self._init_global_rig_groups()
         self._create_groups()
@@ -39,4 +41,4 @@ class FingerIkRigBuilder(IkRigBuilder):
 
         self._create_or_update_limb_anim_set(
             anim_type_attributes=(LimbAttribute.IK_ANIMS,))
-        self._post_build()
+        # self._post_build()

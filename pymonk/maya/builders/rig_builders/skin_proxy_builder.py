@@ -2,6 +2,7 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, Indent
 from smks_core.maya.decorators import undoable
 from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.pymonk.maya.builders.decorators import log_build
 from smks_core.pymonk.maya.builders.rig_builders._abstract_rig_builder import (
     _RigMayaBuilder)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
@@ -24,6 +25,7 @@ class SkinProxyBuilder(_RigMayaBuilder):
         # self.name_args['core_name'] = f'{_core_name}_skin_proxy'
         # LOGGER.info(f'self.name_args: {self.name_args}')
 
+    # region Properties
     @property
     def items(self):
         return self._items
@@ -64,6 +66,54 @@ class SkinProxyBuilder(_RigMayaBuilder):
     def name(self, name):
         self._name = name
 
+    @staticmethod
+    def check_curve_items(curve_items):
+        if not curve_items:
+            raise RuntimeError('No curve items.')
+        if len(curve_items) < 2:
+            raise RuntimeError('No enough curve items.')
+        for curve_item in curve_items:
+            orient = pm.xform(curve_item, q=True, ws=True, ro=True)
+            LOGGER.debug(f'{curve_item}: {orient}')
+    # endregion
+
+    # region Public Methods
+    @undoable
+    @log_build
+    def build(self):
+        self._create_groups()
+
+        curve_items = self._get_curve_items()
+        self._create_loft(curve_items)
+
+        pm.select(cl=True)
+        self._apply_skin_deformation()
+
+        return self.skin_proxy
+
+    def move_item(self, item, inter, sign):
+        """
+        Move given item along a vector calculated from aim_vector, inter and
+        sign values.
+        Args:
+            item:
+            inter:
+            sign:
+
+        Returns:
+
+        """
+        LOGGER.info(f'inter: {inter}')
+        LOGGER.info(f'sign: {sign}')
+        aim_vector = self.limb.aim_vector
+        LOGGER.info(f'aim_vector: {aim_vector} (type: {type(aim_vector)})')
+        move_vector = [float(_) * float(inter) * sign for _ in aim_vector]
+        LOGGER.info(f'move_vector: {move_vector}')
+        LOGGER.info(f'item: {item}')
+        pm.move(*move_vector, item, objectSpace=True, relative=True)
+    # endregion
+
+    # region Private Methods
     def _create_groups(self):
         self._initialize_limb_system_grp()
         self.skin_proxy_system_grp = self._create_group('skin_proxy_system',
@@ -93,37 +143,6 @@ class SkinProxyBuilder(_RigMayaBuilder):
         orient = pm.xform(curve_item, q=True, ws=True, ro=True)
         LOGGER.debug(f'{curve_item}: {orient}')
         return curve_item
-
-    @staticmethod
-    def check_curve_items(curve_items):
-        if not curve_items:
-            raise RuntimeError('No curve items.')
-        if len(curve_items) < 2:
-            raise RuntimeError('No enough curve items.')
-        for curve_item in curve_items:
-            orient = pm.xform(curve_item, q=True, ws=True, ro=True)
-            LOGGER.debug(f'{curve_item}: {orient}')
-
-    def move_item(self, item, inter, sign):
-        """
-        Move given item along a vector calculated from aim_vector, inter and
-        sign values.
-        Args:
-            item:
-            inter:
-            sign:
-
-        Returns:
-
-        """
-        LOGGER.info(f'inter: {inter}')
-        LOGGER.info(f'sign: {sign}')
-        aim_vector = self.limb.aim_vector
-        LOGGER.info(f'aim_vector: {aim_vector} (type: {type(aim_vector)})')
-        move_vector = [float(_) * float(inter) * sign for _ in aim_vector]
-        LOGGER.info(f'move_vector: {move_vector}')
-        LOGGER.info(f'item: {item}')
-        pm.move(*move_vector, item, objectSpace=True, relative=True)
 
     def _get_curve_items(self):
         """
@@ -222,15 +241,4 @@ class SkinProxyBuilder(_RigMayaBuilder):
                 for nurbs_tessellate in connections:
                     pm.setAttr(f'{nurbs_tessellate}.format', 3)
         pm.parent(self.skin_proxy, self.skin_proxy_system_grp)
-
-    @undoable
-    def build(self):
-        self._create_groups()
-
-        curve_items = self._get_curve_items()
-        self._create_loft(curve_items)
-
-        pm.select(cl=True)
-        self._apply_skin_deformation()
-
-        return self.skin_proxy
+    # endregion

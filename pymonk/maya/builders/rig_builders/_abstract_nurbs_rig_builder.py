@@ -43,42 +43,6 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
     Abstract Nurbs Rig Builder that holds useful methods to create Ribbons or
     IkSpline rigs.
     """
-    @staticmethod
-    def _is_extreme(i, length):
-        assert length > 2, f'Expected a length of at least 3, got: {length}'
-        return i == 0 or i == length - 1
-
-    def _get_labels_from_cvs_amount(self, cvs_amount):
-        cv_labels = list(self.segment_labels)
-        if cvs_amount == 3:
-            cv_labels.insert(-1, 'mid')
-            return cv_labels
-        elif cvs_amount == 4:
-            # use self.segment_labels[1] twice (e.g. 'elbow', 'knee', 'mid')
-            start, end = cv_labels
-            cv_labels.insert(1, f'{start}_tangent')
-            cv_labels.insert(-1, f'{end}_tangent')
-            return cv_labels
-        elif cvs_amount == 5:
-            cv_labels = list(self.limb_labels)
-            start, mid, end = cv_labels
-            cv_labels.insert(1, f'{start}_tangent')
-            cv_labels.insert(-1, f'{end}_tangent')
-            return cv_labels
-        raise RuntimeError(f'Unexpected cvs_amount: {cvs_amount}.')
-        # extreme = self._is_extreme(i, ref_items_length)
-        # if extreme and i: prefix = 'end'
-        # elif extreme and i == 0: prefix = 'start'
-        # else: prefix = 'mid'
-        # suffix = f'{i + 1}' if ref_items_length > 3 else ''
-        # return f'{prefix}{suffix}'
-
-    @classmethod
-    def _get_bend_null_pymonk_type(cls, i, ref_items_length):
-        return (LimbAttribute.BEND_EXTREME_ANIM_NULLS
-                if cls._is_extreme(i, ref_items_length)
-                else LimbAttribute.BEND_ANIM_NULLS)
-
     def __init__(self, limb):
         super().__init__(limb)
         self.allowed_elements.update({
@@ -124,9 +88,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
         self._skin_proxy_builder = SkinProxyBuilder(limb)
 
-    # Properties for items to be created
-    # anim_grp = item_limb_property(AttributeRegistry.ANIM_GRP, None)
-
+    # region Properties
     @property
     def skin_proxy_builder(self):
         return self._skin_proxy_builder
@@ -178,10 +140,77 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
     # def length_attr(self):
     #     return self._length_attr
 
+    # endregion
+
+    # region Class Methods
+    @classmethod
+    def _get_bend_null_pymonk_type(cls, i, ref_items_length):
+        return (LimbAttribute.BEND_EXTREME_ANIM_NULLS
+                if cls._is_extreme(i, ref_items_length)
+                else LimbAttribute.BEND_ANIM_NULLS)
+    # endregion
+
+    # region Static Methods
+    @staticmethod
+    def _is_extreme(i, length):
+        assert length > 2, f'Expected a length of at least 3, got: {length}'
+        return i == 0 or i == length - 1
+
+    @staticmethod
+    def _set_skin_weights(curve):
+        """
+        Set skinWeights of the given curve based on the actual distance
+        between CV and the two nearest joints.
+        Args:
+            curve:
+        """
+        # get the number of CVs in the curve
+        num_cvs = curve.numCVs()
+        skin_cluster = get_skin_cluster(curve)
+        # loop through each CV and print its position
+        for i in range(num_cvs):
+            cv_pos = curve.getCV(i)
+            print(f"CV {i}: {cv_pos}")
+    # endregion
+
+    # region Public Methods
     def create_anim_grp(self):
         parent = self._get_best_bend_anim_grp_parent()
         anim_grp = self._create_group('anim', parent=parent)
         self.connect_single(anim_grp, LimbAttribute.ANIM_GRP)
+    # endregion
+
+    # region Public Methods
+    @abstractmethod
+    def build(self):
+        pass
+    # endregion
+
+    # region Private Methods
+    def _get_labels_from_cvs_amount(self, cvs_amount):
+        cv_labels = list(self.segment_labels)
+        if cvs_amount == 3:
+            cv_labels.insert(-1, 'mid')
+            return cv_labels
+        elif cvs_amount == 4:
+            # use self.segment_labels[1] twice (e.g. 'elbow', 'knee', 'mid')
+            start, end = cv_labels
+            cv_labels.insert(1, f'{start}_tangent')
+            cv_labels.insert(-1, f'{end}_tangent')
+            return cv_labels
+        elif cvs_amount == 5:
+            cv_labels = list(self.limb_labels)
+            start, mid, end = cv_labels
+            cv_labels.insert(1, f'{start}_tangent')
+            cv_labels.insert(-1, f'{end}_tangent')
+            return cv_labels
+        raise RuntimeError(f'Unexpected cvs_amount: {cvs_amount}.')
+        # extreme = self._is_extreme(i, ref_items_length)
+        # if extreme and i: prefix = 'end'
+        # elif extreme and i == 0: prefix = 'start'
+        # else: prefix = 'mid'
+        # suffix = f'{i + 1}' if ref_items_length > 3 else ''
+        # return f'{prefix}{suffix}'
 
     def _create_bend_system_grp(self):
         """
@@ -636,22 +665,6 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         self.skin_proxy_builder.name = self.limb.unique_label
         self.skin_proxy_builder.build()
 
-    @staticmethod
-    def _set_skin_weights(curve):
-        """
-        Set skinWeights of the given curve based on the actual distance
-        between CV and the two nearest joints.
-        Args:
-            curve:
-        """
-        # get the number of CVs in the curve
-        num_cvs = curve.numCVs()
-        skin_cluster = get_skin_cluster(curve)
-        # loop through each CV and print its position
-        for i in range(num_cvs):
-            cv_pos = curve.getCV(i)
-            print(f"CV {i}: {cv_pos}")
-
     def _create_skin_proxy_curve(self):
         joints = self.limb.leader_skin_joints
 
@@ -758,7 +771,4 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         # parent = self.root.fk_anims[0]
         cog_limb = self._get_cog_limb_from_root()
         return cog_limb.fk_anims[0]
-
-    @abstractmethod
-    def build(self):
-        pass
+    # endregion

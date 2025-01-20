@@ -9,6 +9,7 @@ from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.attributes.duplicate import duplicate_attribute
 from smks_core.maya.nodes.attributes.enums import ExtendedAttributeType
+from smks_core.pymonk.maya.builders.decorators import log_build
 
 from smks_core.pymonk.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
@@ -26,10 +27,31 @@ class ChestRigBuilder(FkRigBuilder):
     joints.
     """
 
+    # region Properties
     @property
     def fk_anim(self):
         return self.limb.fk_anims[0]
+    # endregion
 
+    # region Public Methods
+    @log_build
+    def build(self):
+        # self._pre_build()
+        self._init_attributes()
+        self._create_groups()
+        self._create_skin_joints()
+        LOGGER.info(f'Creating {self} anims...')
+        self._create_anims()
+
+        followers = get_limb_followers(self.limb)
+        if followers:   # TODO replace followers with spine parent
+            self._connect_followers_stretch_attributes()
+            self._constrain_parent_last_bend_extreme_anim_null()
+        self._create_or_update_limb_anim_set()
+        # self._post_build()
+    # endregion
+
+    # region Private Methods
     def _connect_follower_stretch_attribute(self, follower: MayaLimb,
                                             attributes: List[LimbAttribute]):
         fk_anim = self.fk_anim
@@ -63,19 +85,4 @@ class ChestRigBuilder(FkRigBuilder):
 
         for follower in self.followers:
             self._connect_follower_stretch_attribute(follower, attributes)
-
-
-    def build(self):
-        self._pre_build()
-        self._init_attributes()
-        self._create_groups()
-        self._create_skin_joints()
-        LOGGER.info(f'Creating {self} anims...')
-        self._create_anims()
-
-        followers = get_limb_followers(self.limb)
-        if followers:   # TODO replace followers with spine parent
-            self._connect_followers_stretch_attributes()
-            self._constrain_parent_last_bend_extreme_anim_null()
-        self._create_or_update_limb_anim_set()
-        self._post_build()
+    # endregion

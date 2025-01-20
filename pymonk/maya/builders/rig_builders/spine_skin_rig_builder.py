@@ -2,6 +2,7 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.tools import is_null
+from smks_core.pymonk.maya.builders.decorators import log_build
 
 from smks_core.pymonk.maya.builders.rig_builders.skin_rig_builder import (
     SkinRigBuilder)
@@ -13,10 +14,22 @@ class SpineSkinRigBuilder(SkinRigBuilder):
         super().__init__(limb)
         self._pelvis = get_pelvis_limb()
 
+    # Public property
     @property
     def pelvis(self):
         return self._pelvis
 
+    # Public instance methods
+    @log_build
+    def build(self):
+        super().build()
+        pelvis = get_pelvis_limb()
+        spine_0_anim = self.limb.fk_anims[0]
+        spine_0_anim_null = spine_0_anim.getParent()
+        is_null(spine_0_anim_null)
+        pm.parent(spine_0_anim_null, pelvis.fk_anims[0])
+
+    # Private instance methods
     def _get_fk_anims(self):
         """
         Replace first spine fk anim by first pelvis fk anim to let the spine
@@ -29,11 +42,3 @@ class SpineSkinRigBuilder(SkinRigBuilder):
         fk_anims[0] = self.pelvis.fk_anims[0]
         LOGGER.info(f'fk_anims[0]: {fk_anims[0]}')
         return fk_anims
-
-    def build(self):
-        super().build()
-        pelvis = get_pelvis_limb()
-        spine_0_anim = self.limb.fk_anims[0]
-        spine_0_anim_null = spine_0_anim.getParent()
-        is_null(spine_0_anim_null)
-        pm.parent(spine_0_anim_null, pelvis.fk_anims[0])

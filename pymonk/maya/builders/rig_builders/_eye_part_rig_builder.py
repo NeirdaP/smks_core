@@ -1,6 +1,5 @@
 import pymel.core as pm
 
-from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.pymonk.exceptions.builders import MissingSystemMshError
 from smks_core.pymonk.maya.builders.rig_builders.eye_rig_builder import (
@@ -10,7 +9,7 @@ from smks_core.pymonk.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
 
 
 class _EyePartRigBuilder(EyeRigBuilder):
-
+    # region Properties
     @property
     def name(self):
         # return self.__class__.__name__.lower()
@@ -24,14 +23,20 @@ class _EyePartRigBuilder(EyeRigBuilder):
     def limb(self) -> MayaEyeLimb:
         return self._limb
 
-    def _bind_skin(self):
-        pm.skinCluster(self.eye_skin, self.system_msh,
-                       maximumInfluences=1, obeyMaxInfluences=True)
-
     @property
     def eyeball_aperture_system_grp_attr(self):
         return self.limb_system_grp.eyeball_aperture
+    # endregion
 
+    # region Public Methods
+    def build(self):
+        if not self.system_msh:
+            raise MissingSystemMshError('Please build Mod first.')
+        self._bind_skin()
+        self._create_part_anim()
+    # endregion
+
+    # region Private Methods
     def _create_part_anim(self):
         # name = self.get_name(MayaNodeType.CONTROLLER, self.name)
         # self.anim, self.anim_node = pm.circle(normal=self.limb.aim_vector,
@@ -51,8 +56,7 @@ class _EyePartRigBuilder(EyeRigBuilder):
         # self.anim.overrideEnabled.set(True)
         # self.anim.overrideDisplayType.set(1)
 
-    def build(self):
-        if not self.system_msh:
-            raise MissingSystemMshError('Please build Mod first.')
-        self._bind_skin()
-        self._create_part_anim()
+    def _bind_skin(self):
+        pm.skinCluster(self.eye_skin, self.system_msh,
+                       maximumInfluences=1, obeyMaxInfluences=True)
+    # endregion

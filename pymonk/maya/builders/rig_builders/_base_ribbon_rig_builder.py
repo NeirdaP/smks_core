@@ -1,6 +1,7 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, Indent
+from smks_core.pymonk.maya.builders.decorators import log_build
 from smks_core.pymonk.maya.builders.rig_builders._abstract_nurbs_rig_builder\
     import _AbstractNurbsRigBuilder
 from smks_core.maya.rigging.ribbon_tools import attach_ribbon
@@ -52,9 +53,66 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
 
         self._skin_proxy_builder = SkinProxyBuilder(limb)
 
-    # Properties for items to be created
+    # region Properties
     # ribbon_geometry = item_limb_property(LimbAttribute.RIBBON_GEOMETRY, None)
+    # endregion
 
+    # region Public Methods
+    @log_build
+    def build(self):
+        """
+        Create an n subdivisions nurbs plane with sticky joints on it.
+        """
+        # self._pre_build()
+        self._tmp_check_display_attributes()
+        try:
+            self._create_tip_joint()
+        except ExistingTipJointError as e:
+            LOGGER.warning(str(e))
+
+        self._initialize_parameters()
+        self._initialize_limb_system_grp()
+
+        self._create_bend_system_grp()
+        self._create_nurbs_surface_geometry()
+        self._create_follicles()
+        self._create_joints()
+
+        self._create_skin_proxy_curve()
+
+        if self.use_history:
+            self._skin_length_build_curves()
+            self._rebuild_straight_curves()
+            self._blendshape_curves()
+        else:
+            self.skin_geometry()
+
+        self._tmp_check_display_attributes()
+        self._create_anims()
+
+        self._get_length_curve_from_ribbon_geometry()
+        self._get_length_attr(self.length_curve)
+
+        self._initialize_attribute(LimbAttribute.STRETCH_AMOUNT)
+        self._initialize_attribute(LimbAttribute.MASS_COMP_AMOUNT)
+
+        self._add_volume_preservation(self.limb.follower_skin_joints)
+        self._add_skin_proxy()
+        pm.select(self.limb_system_grp, replace=True)
+        self._attach_ribbon()
+        self._update_rest_length()
+
+        self._create_or_update_limb_anim_set(anim_type_attributes=(
+        LimbAttribute.BEND_ANIMS, LimbAttribute.BEND_EXTREME_ANIMS,
+        LimbAttribute.MICRO_ANIMS))  # self._post_build()
+
+    def skin_geometry(self):
+        """Skin Geometry."""
+        pm.skinCluster(self.limb.ribbon_geometry, self.limb.leader_skin_joints,
+                       tsb=True)
+    # endregion
+
+    # region Private Methods
     def _initialize_parameters(self):
         """
         Initializes parameters for the current instance based on the
@@ -236,11 +294,6 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
                     #                               obeyMaxInfluences=True, n=name)
                     # self._set_skin_weights(curve)
                     raise NotImplementedError('Please implement first.')
-
-    def skin_geometry(self):
-        """Skin Geometry."""
-        pm.skinCluster(self.limb.ribbon_geometry, self.limb.leader_skin_joints,
-                       tsb=True)
 
     def _create_anims(self):
         """
@@ -436,52 +489,4 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         having stretch situation by default.
         """
         self.rest_length_attr.set(self.current_length_attr.get())
-
-    def build(self):
-        """
-        Create an n subdivisions nurbs plane with sticky joints on it.
-        """
-        self._pre_build()
-        self._tmp_check_display_attributes()
-        try:
-            self._create_tip_joint()
-        except ExistingTipJointError as e:
-            LOGGER.warning(str(e))
-
-        self._initialize_parameters()
-        self._initialize_limb_system_grp()
-
-        self._create_bend_system_grp()
-        self._create_nurbs_surface_geometry()
-        self._create_follicles()
-        self._create_joints()
-
-        self._create_skin_proxy_curve()
-
-        if self.use_history:
-            self._skin_length_build_curves()
-            self._rebuild_straight_curves()
-            self._blendshape_curves()
-        else:
-            self.skin_geometry()
-
-        self._tmp_check_display_attributes()
-        self._create_anims()
-
-        self._get_length_curve_from_ribbon_geometry()
-        self._get_length_attr(self.length_curve)
-
-        self._initialize_attribute(LimbAttribute.STRETCH_AMOUNT)
-        self._initialize_attribute(LimbAttribute.MASS_COMP_AMOUNT)
-
-        self._add_volume_preservation(self.limb.follower_skin_joints)
-        self._add_skin_proxy()
-        pm.select(self.limb_system_grp, replace=True)
-        self._attach_ribbon()
-        self._update_rest_length()
-
-        self._create_or_update_limb_anim_set(
-            anim_type_attributes=(LimbAttribute.BEND_ANIMS,
-                                  LimbAttribute.BEND_EXTREME_ANIMS,
-                                  LimbAttribute.MICRO_ANIMS))
-        self._post_build()
+    # endregion

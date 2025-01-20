@@ -7,7 +7,17 @@ from smks_core.pymonk.maya.builders.rig_builders._base_ik_spline_rig_builder\
 
 
 class SpineIkSplineRigBuilder(_BaseIkSplineRigBuilder):
+    def __init__(self, limb):
+        super().__init__(limb)
+        self.limb_labels = ('belt', 'belly', 'chest')
 
+    # Public property
+    @property
+    def default_stretch_blender(self):
+        # should the stretch ratio be active (1.0) or not (0.0) by default
+        return self.limb.stretch_amount_attr
+
+    # Static methods
     @staticmethod
     def _check_joints_amount(extended_skin_joints):
         amount = len(extended_skin_joints)
@@ -24,10 +34,7 @@ class SpineIkSplineRigBuilder(_BaseIkSplineRigBuilder):
                      (extended_skin_joints[-1], None)]]
         return settings, None
 
-    def __init__(self, limb):
-        super().__init__(limb)
-        self.limb_labels = ('belt', 'belly', 'chest')
-
+    # Private instance methods
     def _connect_leader_anim_nulls(self, start_blend_joint=None,
                                    end_blend_joint=None):
         """
@@ -81,8 +88,3 @@ class SpineIkSplineRigBuilder(_BaseIkSplineRigBuilder):
             pm.connectAttr(self.limb.fk_anims[1].t, connected_null.t)
             pm.connectAttr(self.limb.fk_anims[1].r, connected_null.r)
             pm.connectAttr(self.limb.fk_anims[1].s, connected_null.s)
-
-    @property
-    def default_stretch_blender(self):
-        # should the stretch ratio be active (1.0) or not (0.0) by default
-        return self.limb.stretch_amount_attr

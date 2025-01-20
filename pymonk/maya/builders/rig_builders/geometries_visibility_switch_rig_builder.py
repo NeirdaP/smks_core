@@ -4,16 +4,18 @@ from smks_core.logging import LOGGER
 
 from smks_core.maya.rigging.attribute_switches import create_switch_attribute
 from smks_core.pymonk.exceptions import PymonkException
+from smks_core.pymonk.maya.builders.decorators import log_build
 from smks_core.pymonk.maya.builders.rig_builders.rig_builder import RigBuilder
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
 
 class GeometriesVisibilitySwitchRigBuilder(RigBuilder):
-
     def __init__(self, limb):
         super().__init__(limb)
         self.replace = f'_{self.unique_label}_msh'
 
+    # region Public Methods
+    @log_build
     def build(self):
         limb_geometries = self.limb_geometries
         assert limb_geometries, (f'Expected limb_geometries, got: '
@@ -50,3 +52,4 @@ class GeometriesVisibilitySwitchRigBuilder(RigBuilder):
                 attr_name=LimbAttribute.GEOMETRY_VISIBILITY_ENUM,
                 inputs=visibility_attrs, add_switch_attr=True, labels=labels)
         LOGGER.info('Successfully created switch_attribute:')
+    # endregion

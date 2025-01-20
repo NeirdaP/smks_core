@@ -1,6 +1,7 @@
 import pymel.core as pm
 
 from smks_core.maya.nodes.attributes.connect import connect_attr
+from smks_core.pymonk.maya.builders.decorators import log_build
 from smks_core.pymonk.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
 
@@ -12,13 +13,26 @@ from smks_core.maya.nodes.tools import add_model_attribute
 
 
 class FkChainRigBuilder(FkRigBuilder):
-
     def __init__(self, limb):
         super().__init__(limb)
         self.allowed_elements.add(LimbAttribute.FK_CHAIN_CONNECTED_ANIM_NULLS)
 
     # fk_chain_anim = item_limb_property(LimbAttribute.FK_CHAIN_ANIM, None)
 
+    # region Public Methods
+    @log_build
+    def build(self):
+        amount = len(self.limb.fk_anim_nulls)
+        assert amount > 1, (f'Expected at least two fk_anim_nulls, got: '
+                            f'{amount}.')
+        self._create_fk_anim_connected_nulls()
+        self._create_fk_chain_anim()
+        self._connect_fk_anim_nulls()
+        self._create_or_update_limb_anim_set(
+            anim_type_attributes=(LimbAttribute.FK_ANIMS,))
+    # endregion
+
+    # region Private Methods
     def _create_fk_anim_connected_nulls(self):
         fk_anim_nulls = self.limb.fk_anim_nulls
         fk_anims = self.limb.fk_anims
@@ -76,14 +90,4 @@ f'{self.fk_chain_anim}', LimbAttribute.OFFSET_VISIBILITY)
             self.fk_chain_anim.r.connect(null.r)
             self.fk_chain_anim.s.connect(null.s)
         self.fk_chain_anim.t.set(lock=True)  # disable translates (JOBS)
-
-
-    def build(self):
-        amount = len(self.limb.fk_anim_nulls)
-        assert amount > 1, (f'Expected at least two fk_anim_nulls, got: '
-                            f'{amount}.')
-        self._create_fk_anim_connected_nulls()
-        self._create_fk_chain_anim()
-        self._connect_fk_anim_nulls()
-        self._create_or_update_limb_anim_set(
-            anim_type_attributes=(LimbAttribute.FK_ANIMS,))
+    # endregion

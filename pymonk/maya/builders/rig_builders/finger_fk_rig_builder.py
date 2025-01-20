@@ -1,4 +1,5 @@
 from smks_core.maya.nodes.xforms.joints.joints import disconnect_inverse_scales
+from smks_core.pymonk.maya.builders.decorators import log_build
 from smks_core.pymonk.maya.builders.rig_builders.metacarpal_fk_rig_builder\
     import MetacarpalFkRigBuilder
 from smks_core.pymonk.maya.limb_tools import get_fingers_anim
@@ -9,6 +10,8 @@ class FingerFkRigBuilder(MetacarpalFkRigBuilder):
     Rig builder that creates basic skin joints and controllers based on guides
     joints.
     """
+
+    @log_build
     def build(self):
         """
         Run Fk Rig builder and then connect the fingers attributes

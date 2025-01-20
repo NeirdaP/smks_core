@@ -1,3 +1,4 @@
+from smks_core.pymonk.maya.builders.decorators import log_build
 from smks_core.pymonk.maya.builders.rig_builders.ik_rig_builder import (
     IkRigBuilder)
 
@@ -8,11 +9,13 @@ class SingleIkRigBuilder(IkRigBuilder):
     """
     Rig builder that creates ik rigging system with Ik-Fk switch.
     """
+
+    @log_build
     def build(self):
         """
         create the whole rig of this limb
         """
-        self._pre_build()
+        # self._pre_build()
         self._init_attributes()
         self._create_groups()
         for ik in (False, True):
@@ -42,4 +45,4 @@ class SingleIkRigBuilder(IkRigBuilder):
 
         self._create_or_update_limb_anim_set(
             anim_type_attributes=(LimbAttribute.IK_ANIMS,))
-        self._post_build()
+        # self._post_build()

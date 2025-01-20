@@ -14,10 +14,11 @@ from smks_core.maya.bounding_boxes import (get_dimensions_from_transforms,
 
 
 class TeethRigBuilder(FkRigBuilder):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, limb):
+        super().__init__(limb)
         self._bend_handle = None
 
+    # Public property
     @property
     def bend_handle(self):
         return self._bend_handle
@@ -26,6 +27,19 @@ class TeethRigBuilder(FkRigBuilder):
     def bend_handle(self, bend_handle):
         self._bend_handle = bend_handle
 
+    # Public instance methods
+    def build(self):
+        self._pre_build()
+        self._init_attributes()
+        self._create_groups()
+        self._create_skin_joints()
+        self._create_anims()
+        self._create_bend_system()
+        self._create_or_update_limb_anim_set()
+        disconnect_inverse_scales(self.limb.skin_joints)
+        self._post_build()
+
+    # Private instance methods
     def _create_groups(self):
         self._initialize_limb_system_grp()
 
@@ -76,16 +90,4 @@ class TeethRigBuilder(FkRigBuilder):
             self.bend_handle.rz.set(90)
             if direction == 'h':
                 self.bend_handle.ry.set(90)
-            self.connect_multi(self.bend_handle,
-                                             LimbAttribute.SYSTEM_NODES)
-
-    def build(self):
-        self._pre_build()
-        self._init_attributes()
-        self._create_groups()
-        self._create_skin_joints()
-        self._create_anims()
-        self._create_bend_system()
-        self._create_or_update_limb_anim_set()
-        disconnect_inverse_scales(self.limb.skin_joints)
-        self._post_build()
+            self.connect_multi(self.bend_handle, LimbAttribute.SYSTEM_NODES)

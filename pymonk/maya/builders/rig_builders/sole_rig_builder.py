@@ -18,6 +18,7 @@ from smks_core.pymonk.exceptions.builders import SolePlacementError
 from smks_core.pymonk.exceptions.limbs.guides import MissingTipGuideError
 
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
+from smks_core.pymonk.maya.builders.decorators import log_build
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
@@ -33,6 +34,7 @@ from smks_core.pymonk.maya.limb_hierarchy_tools import get_parent_limb
 
 
 class SoleRigBuilder(IkRigBuilder):
+    # region Enums
     class SolePart:
         HEEL = 'heel'
         IN = 'in'
@@ -46,28 +48,7 @@ class SoleRigBuilder(IkRigBuilder):
         MAX_BREAK = 180
         BREAK = 45
         BREAK_DECREASE = 90
-
-    @classmethod
-    def get_parent_ik_handles(
-            cls, limb: MayaLimb, recursive: bool = True) -> List[IkHandle]:
-        """
-        Recursively return a list of ik_handles from given pymel_limbs,
-        up to every parent that has at least one. Recursion stops at the
-        first limbs that has none.
-        Args:
-            limb:
-            recursive:
-
-        Returns:
-            list of ik_handles for given PymelLimb of its parents, if any.
-        """
-        ik_handles = limb.ik_handles
-        if not ik_handles:
-            return []
-        parent = get_parent_limb(limb)
-        if parent and recursive:
-            ik_handles.extend(cls.get_parent_ik_handles(parent, recursive))
-        return ik_handles
+    # endregion
 
     def __init__(self, limb):
         super().__init__(limb)
@@ -95,7 +76,7 @@ class SoleRigBuilder(IkRigBuilder):
                                  self.SolePart.IN,
                                  self.SolePart.OUT,
                                  self.SolePart.TIP)
-
+    # region Properties
     @property
     def roll_attr(self) -> Attribute:
         return self._roll_attr
@@ -151,23 +132,30 @@ class SoleRigBuilder(IkRigBuilder):
     @property
     def foot_ik_anim(self):
         return self.foot.ik_base_anim
+    # endregion
 
-    def _init_builder(self):
-        self.foot = get_foot_parent_limb(self.limb)
-
-        self.guide_transforms = list(self.limb.guide_joints)
-        tip_guide = self.limb.tip_guide
-        if not tip_guide:
-            raise MissingTipGuideError(f'Expected tip_guide, got: {tip_guide}')
-        self.guide_transforms.append(tip_guide)
-        self.guide_transforms.reverse()
-
-    def _init_attributes(self):
+    # region Class Methods
+    @classmethod
+    def get_parent_ik_handles(
+            cls, limb: MayaLimb, recursive: bool = True) -> List[IkHandle]:
         """
-        Initialize Fk and Ik attributes.
+        Recursively return a list of ik_handles from given pymel_limbs,
+        up to every parent that has at least one. Recursion stops at the
+        first limbs that has none.
+        Args:
+            limb:
+            recursive:
+
+        Returns:
+            list of ik_handles for given PymelLimb of its parents, if any.
         """
-        self.limb.attribute.add(LimbAttribute.FK)
-        self.limb.attribute.add(LimbAttribute.IK)
+        ik_handles = limb.ik_handles
+        if not ik_handles:
+            return []
+        parent = get_parent_limb(limb)
+        if parent and recursive:
+            ik_handles.extend(cls.get_parent_ik_handles(parent, recursive))
+        return ik_handles
 
     @classmethod
     def _get_sole_labels_from_guides(cls, guide_transforms):
@@ -196,11 +184,53 @@ class SoleRigBuilder(IkRigBuilder):
             raise SolePlacementError(f'Unable to clearly identify tip, heel, '
                                      f'in and out elements.')
         return names
+    # endregion
 
-    # def _get_all_parent_ik_handles(self):
-    #     all_parent_ik_handles = self._recursive_get_parent_ik_handles(
-    #         self.parent_pymel_limb)
-    #     LOGGER.debug(f'all_parent_ik_handles: {all_parent_ik_handles}')
+    # region Public Methods
+    @log_build
+    def build(self):
+        """
+        Returns:
+
+        """
+        # self._pre_build()
+        self._init_builder()
+        self._init_attributes()
+
+        self._initialize_limb_system_grp()
+
+        self._create_sole_anims()
+        self._parent_followers_ik_handles()
+
+        self._adjust_cube_ik_anim_shape(self.foot_ik_anim,
+                                        self.guide_transforms)
+        self._create_sole_attributes()
+        self._connect_sole_attributes()
+
+        self._connect_ik_state()
+        self._connect_all_parent_ik_controllers()
+        self._create_or_update_limb_anim_set(anim_type_attributes=(
+            LimbAttribute.FK_ANIMS, LimbAttribute.IK_ANIMS,))
+        # self._post_build()
+    # endregion
+
+    # region Private Methods
+    def _init_builder(self):
+        self.foot = get_foot_parent_limb(self.limb)
+
+        self.guide_transforms = list(self.limb.guide_joints)
+        tip_guide = self.limb.tip_guide
+        if not tip_guide:
+            raise MissingTipGuideError(f'Expected tip_guide, got: {tip_guide}')
+        self.guide_transforms.append(tip_guide)
+        self.guide_transforms.reverse()
+
+    def _init_attributes(self):
+        """
+        Initialize Fk and Ik attributes.
+        """
+        self.limb.attribute.add(LimbAttribute.FK)
+        self.limb.attribute.add(LimbAttribute.IK)
 
     def _connect_all_parent_ik_controllers(self):
         parent_model = self.parent.model
@@ -241,7 +271,8 @@ class SoleRigBuilder(IkRigBuilder):
         toes_ik_anim = toes_parent_limb.ik_anims[0]
         reverse_toes_anim = all_parent_ik_anims[1]
         matrix = pm.xform(reverse_toes_anim, q=True, ws=True, matrix=True)
-        ik_toes_anim_null = self._create_null(extra_part='ik_toes', matrix=matrix,
+        ik_toes_anim_null = self._create_null(extra_part='ik_toes',
+                                              matrix=matrix,
                                               parent=toes_ik_anim)
         ik_toes_connected_anim_null = self._create_null(
                 extra_part='ik_toes_connected', matrix=matrix,
@@ -654,27 +685,9 @@ class SoleRigBuilder(IkRigBuilder):
         self._connect_bank_attr()
         self._connect_swing_attrs()
 
-    def build(self):
-        """
-        Returns:
+    # def _get_all_parent_ik_handles(self):
+    #     all_parent_ik_handles = self._recursive_get_parent_ik_handles(
+    #         self.parent_pymel_limb)
+    #     LOGGER.debug(f'all_parent_ik_handles: {all_parent_ik_handles}')
 
-        """
-        self._pre_build()
-        self._init_builder()
-        self._init_attributes()
-
-        self._initialize_limb_system_grp()
-
-        self._create_sole_anims()
-        self._parent_followers_ik_handles()
-
-        self._adjust_cube_ik_anim_shape(self.foot_ik_anim,
-                                        self.guide_transforms)
-        self._create_sole_attributes()
-        self._connect_sole_attributes()
-
-        self._connect_ik_state()
-        self._connect_all_parent_ik_controllers()
-        self._create_or_update_limb_anim_set(anim_type_attributes=(
-            LimbAttribute.FK_ANIMS, LimbAttribute.IK_ANIMS,))
-        self._post_build()
+    # endregion

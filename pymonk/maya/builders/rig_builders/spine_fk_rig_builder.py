@@ -18,6 +18,8 @@ class SpineFkRigBuilder(FkRigBuilder):
     Rig builder that creates basic skin joints and controllers based on guides
     joints.
     """
+
+    # region Private Methods
     def _create_spine_0_ctrl(self, name: str, shape_direction=None,
                              shape_preset=None, parent: Transform=None,
                              matrix=None,
@@ -87,3 +89,4 @@ class SpineFkRigBuilder(FkRigBuilder):
                 parent_controller = anim
             else:
                 self._create_spine_0_ctrl(name, parent=null, matrix=matrix)
+    # endregion

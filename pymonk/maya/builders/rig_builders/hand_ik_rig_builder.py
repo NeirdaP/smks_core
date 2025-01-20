@@ -9,17 +9,50 @@ from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.maya.rigging.smart_create import get_matrix_from_position
 from smks_core.maya.nodes.xforms.enums import MayaXform
-from smks_core.pymonk.maya.limb_hierarchy_tools import (get_children_limbs,
-                                                        get_children_limbs_recursive)
+from smks_core.pymonk.maya.limb_hierarchy_tools import (
+    get_children_limbs_recursive)
 
 
 class HandIkRigBuilder(IkRigBuilder):
     """
     Rig builder that creates ik rigging system with Ik-Fk switch.
     """
+    # region Properties
     @property
     def default_leader_index(self):
         return 1
+    # endregion
+
+    # region Public Methods
+    def build(self):
+        """
+        create the whole rig of this limbs
+        """
+        self._pre_build()
+        self._init_attributes()
+        self._create_groups()
+        for ik in (False, True):
+            self._create_kinematics_joints(ik=ik)
+        self._create_ik_base_anim()
+        self._blend_joint_chains()
+
+        self._constrain_parent_last_bend_extreme_anim_null()
+        self._limit_non_twist_rotations()  # allow twist but no other rotation
+
+        self._parent_followers_ik_handles()
+        self._create_children_anims_anchor()
+
+        self._rig_visibility()
+        self._connect_ik_state()
+
+        self._create_or_update_limb_anim_set(
+                anim_type_attributes=(LimbAttribute.IK_ANIMS,))
+
+        self._connect_stretch_attributes()
+        check_attrs_dv(self.parent.stretch_amount_attr, pm.PyNode(
+            self.limb.ik_base_anim.stretch_amount))
+
+        self._post_build()
 
     def get_entire_hand_dimensions(self) -> tuple:
         """
@@ -36,7 +69,9 @@ class HandIkRigBuilder(IkRigBuilder):
         # b_box = get_transforms_bounding_box(limb_models)
         # draw_bounding_box(b_box)
         return (max(dimensions),) * 3
+    # endregion
 
+    # Private Methods
     def _do_create_ik_base_anim(self, null, scale, matrix):
         ik_base_anim = self._create_ik_anim('ik',
                 shape_preset=ShapePreset.SHIFTEDCUBE, parent=null, scale=scale,
@@ -73,33 +108,4 @@ class HandIkRigBuilder(IkRigBuilder):
                                                       ik_offset_anim.s,
                                                       extra_part='scale')
         pm.connectAttr(mult_scale_attr, root_ik_jnt.s)
-
-    def build(self):
-        """
-        create the whole rig of this limbs
-        """
-        self._pre_build()
-        self._init_attributes()
-        self._create_groups()
-        for ik in (False, True):
-            self._create_kinematics_joints(ik=ik)
-        self._create_ik_base_anim()
-        self._blend_joint_chains()
-
-        self._constrain_parent_last_bend_extreme_anim_null()
-        self._limit_non_twist_rotations()  # allow twist but no other rotation
-
-        self._parent_followers_ik_handles()
-        self._create_children_anims_anchor()
-
-        self._rig_visibility()
-        self._connect_ik_state()
-
-        self._create_or_update_limb_anim_set(
-                anim_type_attributes=(LimbAttribute.IK_ANIMS,))
-
-        self._connect_stretch_attributes()
-        check_attrs_dv(self.parent.stretch_amount_attr, pm.PyNode(
-            self.limb.ik_base_anim.stretch_amount))
-
-        self._post_build()
+    # endregion

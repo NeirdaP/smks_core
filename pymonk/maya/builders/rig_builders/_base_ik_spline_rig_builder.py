@@ -7,6 +7,7 @@ from pymel.core.nodetypes import Transform, Joint
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.attribute_types import DoubleAttr
 from smks_core.maya.nodes.tools import add_model_attribute
+from smks_core.pymonk.maya.builders.decorators import log_build
 
 from smks_core.python.maths_constants import AXES
 from smks_core.maya.nodes.enums import MayaNodeType
@@ -14,8 +15,8 @@ from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.maya.nodes.xforms.cmds import (update_matrix_position,
                                               get_world_matrix)
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
-from smks_core.maya.nodes.xforms.pymel import (get_distance_between_items,
-                                               get_evenly_spaced_matrices_along_curve)
+from smks_core.maya.nodes.xforms.pymel import (
+    get_distance_between_items, get_evenly_spaced_matrices_along_curve)
 from smks_core.maya.rigging.script_curve import get_curve_dict_from_transforms
 
 from smks_core.pymonk.maya.builders.rig_builders._abstract_nurbs_rig_builder\
@@ -37,6 +38,91 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
     Base Ik Spline Rig builder that creates and Ik Spline Chain from
     skin_joints.
     """
+
+    def __init__(self, limb):
+        super().__init__(limb)
+        self.allowed_elements.update({LimbAttribute.IK_SPLINE_JOINTS,
+                                      LimbAttribute.BEND_ANIMS,
+                                      LimbAttribute.STRETCH_AMOUNT,
+                                      LimbAttribute.MASS_COMP_AMOUNT})
+
+        self.base_name = self.limb.unique_label
+        self._controls = None
+        self.blend_attrs = dict()
+
+        self.curves = []
+        self.follicles = []
+        self.constraint_nulls = []
+        self.radii = []
+        # self.blend_locs = []
+        self.blend_anim = None
+        self.bend_anim_grp = None
+        self.blend_skin = None
+        self.segment_length = None
+        self.straight_length_attr = None
+
+        self.periodic = False
+        self.degree = 3
+
+        # self.use_history = True
+        self.naming.core_name = f'{self.limb.unique_label}_ik_spline'
+
+        self._skin_proxy_builder = SkinProxyBuilder(limb)
+
+        self.start_null = None
+        self.start_tangent_null = None
+        self.end_tangent_null = None
+        self.end_null = None
+
+    # region Properties
+    @property
+    def skin_proxy_builder(self):
+        return self._skin_proxy_builder
+
+    @property
+    def controls(self):
+        """
+        Integer property that holds the amount of sub controls desired along
+        each bend system.
+        :return:
+        """
+        return self._controls
+
+    @controls.setter
+    def controls(self, controls: int):
+        check_type(controls, int)
+        if controls < 2:
+            raise ValueError('controls should be at minimum 2.')
+        self._controls = controls
+
+    @property
+    def roundness_attr(self) -> Attribute:
+        return pm.PyNode(f'{self.blend_anim}.{LimbAttribute.ROUNDNESS}')
+
+    @property
+    def tension_attr(self) -> Attribute:
+        return pm.PyNode(f'{self.limb_system_grp}.{LimbAttribute.TENSION}')
+
+    @property
+    def reversed_tension_attr(self) -> Attribute:
+        return pm.PyNode(
+                f'{self.limb_system_grp}.{LimbAttribute.REVERSED_TENSION}')
+
+    @property
+    def optional_mass_comp_nodes(self):
+        return self.limb.optional_mass_comp_nodes
+
+    @property
+    def optional_mass_comp_node(self):
+        """return last mass_comp node only"""
+        return self.optional_mass_comp_nodes[-1]
+
+    @property
+    def optional_mass_comp_attr(self):
+        return self.optional_mass_comp_node.outputR
+    # endregion
+
+    # region Static Methods
     @staticmethod
     def _check_joints_amount(extended_skin_joints):
         amount = len(extended_skin_joints)
@@ -105,8 +191,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         feature on the elbow or knee.
         :return: self.switch_anim.roundness attribute (pm.nt.Attribute)
         """
-        return add_model_attribute(f'{blend_anim}',
-                                   LimbAttribute.ROUNDNESS)
+        return add_model_attribute(f'{blend_anim}', LimbAttribute.ROUNDNESS)
 
     @staticmethod
     def _get_settings_from_joints(extended_skin_joints, blend_skin_joints):
@@ -124,97 +209,70 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                     LOGGER.warning('Unable to find any blend_skin_joint from '
                                    f'index: {i}.')
                     blend_joint = None
-                settings.append([(last_joint, last_blend_joint),
-                                 (joint, blend_joint)])
+                settings.append(
+                        [(last_joint, last_blend_joint), (joint, blend_joint)])
             last_joint = joint
             last_blend_joint = blend_joint
         return settings, mid_blend_joint
+    # endregion
 
-    def __init__(self, limb):
-        super().__init__(limb)
-        self.allowed_elements.update({LimbAttribute.IK_SPLINE_JOINTS,
-                                      LimbAttribute.BEND_ANIMS,
-                                      LimbAttribute.STRETCH_AMOUNT,
-                                      LimbAttribute.MASS_COMP_AMOUNT})
-
-        self.base_name = self.limb.unique_label
-        self._controls = None
-        self.blend_attrs = dict()
-
-        self.curves = []
-        self.follicles = []
-        self.constraint_nulls = []
-        self.radii = []
-        # self.blend_locs = []
-        self.blend_anim = None
-        self.bend_anim_grp = None
-        self.blend_skin = None
-        self.segment_length = None
-        self.straight_length_attr = None
-
-        self.periodic = False
-        self.degree = 3
-
-        # self.use_history = True
-        self.naming.core_name = f'{self.limb.unique_label}_ik_spline'
-
-        self._skin_proxy_builder = SkinProxyBuilder(limb)
-
-        self.start_null = None
-        self.start_tangent_null = None
-        self.end_tangent_null = None
-        self.end_null = None
-
-    # Properties for items to be created
-    # anim_grp = item_limb_property(AttributeRegistry.ANIM_GRP, None)
-    # roundness_anim = item_limb_property(AttributeRegistry.ROUNDNESS_ANIM, None)
-
-    @property
-    def skin_proxy_builder(self):
-        return self._skin_proxy_builder
-
-    @property
-    def controls(self):
+    # region Public Methods
+    @log_build
+    def build(self):
         """
-        Integer property that holds the amount of sub controls desired along
-        each bend system.
-        :return:
+        Create an n subdivisions Nurbs curve with ik spline joints on it.
         """
-        return self._controls
+        # self._pre_build()
 
-    @controls.setter
-    def controls(self, controls: int):
-        check_type(controls, int)
-        if controls < 2:
-            raise ValueError('controls should be at minimum 2.')
-        self._controls = controls
+        try:
+            self._create_tip_joint()
+        except ExistingTipJointError as e:
+            LOGGER.warning(str(e))
 
-    @property
-    def roundness_attr(self) -> Attribute:
-        return pm.PyNode(f'{self.blend_anim}.{LimbAttribute.ROUNDNESS}')
+        extended_skin_joints = self.limb.extended_skin_joints
+        self._check_joints_amount(extended_skin_joints)
 
-    @property
-    def tension_attr(self) -> Attribute:
-        return pm.PyNode(f'{self.limb_system_grp}.{LimbAttribute.TENSION}')
+        self.radii = self._get_radii_from_joints(extended_skin_joints)
+        self.controls = self._get_controls_from_degree(self.degree)
+        self.create_anim_grp()
 
-    @property
-    def reversed_tension_attr(self) -> Attribute:
-        return pm.PyNode(
-                f'{self.limb_system_grp}.{LimbAttribute.REVERSED_TENSION}')
+        for attribute_name in (
+        LimbAttribute.BEND_ANIMS_DISPLAY, LimbAttribute.MICRO_ANIMS_DISPLAY):
+            self.limb.attribute.add(attribute_name)
 
-    @property
-    def optional_mass_comp_nodes(self):
-        return self.limb.optional_mass_comp_nodes
+        self._initialize_attribute(LimbAttribute.STRETCH_AMOUNT)
+        self._initialize_attribute(LimbAttribute.MASS_COMP_AMOUNT)
 
-    @property
-    def optional_mass_comp_node(self):
-        """return last mass_comp node only"""
-        return self.optional_mass_comp_nodes[-1]
+        blend_skin_joints = self.limb.blend_skin_joints
+        settings, mid_blend_joint = self._get_settings_from_joints(
+                extended_skin_joints, blend_skin_joints)
 
-    @property
-    def optional_mass_comp_attr(self):
-        return self.optional_mass_comp_node.outputR
+        if len(settings) > 1:
+            # tension attr
+            self._add_tension_attr()
+            self._add_reversed_tension_attr()
+            tension_attr = self._get_tension_attr(extended_skin_joints)
+            pm.connectAttr(tension_attr, self.tension_attr)
+            reversed_tension_attr = self._get_reversed_attr(self.tension_attr)
+            pm.connectAttr(reversed_tension_attr, self.reversed_tension_attr)
 
+            self.blend_anim = self._create_blend_anim(mid_blend_joint)
+            self.blend_skin = self._create_blend_skin(mid_blend_joint)
+            self._add_roundness_attr(self.blend_anim)
+
+        self._build_segment_bend_systems(settings, blend_anim=self.blend_anim)
+
+        self._constraint_first_leader_anim_null(
+                self.bend_extreme_anim_nulls[0])
+
+        self._create_or_update_limb_anim_set((
+            LimbAttribute.BEND_ANIMS, LimbAttribute.BEND_EXTREME_ANIMS,
+            LimbAttribute.MICRO_ANIMS))
+
+        # self._post_build()
+    # endregion
+
+    # region Private Methods
     def _get_radii_from_joints(self, skin_joints):
         radii = []
         for i, jnt in enumerate(skin_joints):
@@ -911,57 +969,4 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         blend_skin = self._create_skin_joint(self.limb_labels[1], **kwargs)
         pm.parentConstraint(blend_anim, blend_skin)
         return blend_skin
-
-    def build(self):
-        """
-        Create an n subdivisions Nurbs curve with ik spline joints on it.
-        """
-        self._pre_build()
-
-        try:
-            self._create_tip_joint()
-        except ExistingTipJointError as e:
-            LOGGER.warning(str(e))
-
-        extended_skin_joints = self.limb.extended_skin_joints
-        self._check_joints_amount(extended_skin_joints)
-
-        self.radii = self._get_radii_from_joints(extended_skin_joints)
-        self.controls = self._get_controls_from_degree(self.degree)
-        self.create_anim_grp()
-
-        for attribute_name in (LimbAttribute.BEND_ANIMS_DISPLAY,
-                               LimbAttribute.MICRO_ANIMS_DISPLAY):
-            self.limb.attribute.add(attribute_name)
-
-        self._initialize_attribute(LimbAttribute.STRETCH_AMOUNT)
-        self._initialize_attribute(LimbAttribute.MASS_COMP_AMOUNT)
-
-        blend_skin_joints = self.limb.blend_skin_joints
-        settings, mid_blend_joint = self._get_settings_from_joints(
-            extended_skin_joints, blend_skin_joints)
-
-        if len(settings) > 1:
-            # tension attr
-            self._add_tension_attr()
-            self._add_reversed_tension_attr()
-            tension_attr = self._get_tension_attr(extended_skin_joints)
-            pm.connectAttr(tension_attr, self.tension_attr)
-            reversed_tension_attr = self._get_reversed_attr(self.tension_attr)
-            pm.connectAttr(reversed_tension_attr, self.reversed_tension_attr)
-
-            self.blend_anim = self._create_blend_anim(mid_blend_joint)
-            self.blend_skin = self._create_blend_skin(mid_blend_joint)
-            self._add_roundness_attr(self.blend_anim)
-
-        self._build_segment_bend_systems(settings, blend_anim=self.blend_anim)
-
-        self._constraint_first_leader_anim_null(
-                self.bend_extreme_anim_nulls[0])
-
-        self._create_or_update_limb_anim_set((
-            LimbAttribute.BEND_ANIMS,
-            LimbAttribute.BEND_EXTREME_ANIMS,
-            LimbAttribute.MICRO_ANIMS))
-
-        self._post_build()
+    # endregion

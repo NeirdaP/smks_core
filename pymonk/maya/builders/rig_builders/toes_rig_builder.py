@@ -1,4 +1,5 @@
 from smks_core.maya.nodes.xforms.joints.joints import disconnect_inverse_scales
+from smks_core.pymonk.maya.builders.decorators import log_build
 from smks_core.pymonk.maya.builders.rig_builders.ik_rig_builder import (
     IkRigBuilder)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
@@ -8,8 +9,6 @@ class ToesRigBuilder(IkRigBuilder):
     """
     Rig builder that creates ik rigging system with Ik-Fk switch.
     """
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
 
     # def _create_sc_ik_handles(self):
     #     """
@@ -40,11 +39,13 @@ class ToesRigBuilder(IkRigBuilder):
     #     pm.hide(self.ik_handle)
     #     self.pymel_limbs.connect_multi_element(self.ik_handle, SYSTEM_NODES)
 
+    # Public instance methods
+    @log_build
     def build(self):
         """
         create the whole rig of this limbs
         """
-        self._pre_build()
+        # self._pre_build()
 
         self._init_attributes()
         self._create_groups()
@@ -65,4 +66,4 @@ class ToesRigBuilder(IkRigBuilder):
         # self._create_children_controllers_anchor()
         self._create_or_update_limb_anim_set(
             anim_type_attributes=(LimbAttribute.IK_ANIMS,))
-        self._post_build()
+        # self._post_build()

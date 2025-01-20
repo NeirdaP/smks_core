@@ -19,6 +19,7 @@ from smks_core.maya.rigging.constants import DEFAULT_WORLD_UP_AXIS
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.maya.nodes.tools import add_model_attribute
+from smks_core.pymonk.maya.builders.decorators import log_build
 from smks_core.pymonk.maya.builders.rig_builders.rig_builder import RigBuilder
 from smks_core.pymonk.maya.limb_tools import get_switch_anim_recursive
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
@@ -47,56 +48,13 @@ class IkRigBuilder(RigBuilder):
     """
     Rig builder that creates ik rigging system with Ik-Fk switch.
     """
-    @staticmethod
-    def _connect_follower_stretch_attribute(
-            follower: MayaLimb,
-            ik_anims: List[Transform]):
-        for ik_anim in ik_anims:
-            add_attr(ik_anim, ExtendedAttributeType.SEPARATOR,
-                     follower.build_type)
-        for attr_name in LimbAttribute.STRETCH_ATTRIBUTES:
-            pymel_limb_attr = follower.attribute.get(attr_name)
-
-            ik_base_anim = ik_anims[0]
-            if ik_base_anim is None:
-                raise ValueError('ik_anim cannot be None.')
-            assert pm.objExists(ik_base_anim), (f'Expecting an existing '
-                                           f'ik_anim, got: {ik_base_anim}.')
-            try:
-                LOGGER.info(f'pymel_limb_attr: {pymel_limb_attr}')
-                attr = duplicate_attribute(pymel_limb_attr, ik_base_anim)
-            except AttributeNameError as e:
-                attr = pm.PyNode(f'{ik_base_anim}.{attr_name}')
-            follower.elements.connect.connect_attr(attr, attr_name)
-
-    @staticmethod
-    def _adjust_cube_ik_anim_shape(foot_ik_anim, guide_transforms):
-        if not foot_ik_anim:
-            raise MissingAnimError(f'Expected a foot_ik_anim, got: '
-                                   f'{foot_ik_anim}')
-        guide_transforms.append(foot_ik_anim)
-        bbox = [-1, -1, -1, 1, 1, 1]
-        bbox = get_items_bounding_box(guide_transforms, include_shapes=False)
-        minx, miny, minz, maxx, maxy, maxz = bbox
-        coordinates = (((5, 9), (minx, miny, maxz)),
-                       ((6, 14), (minx, miny, minz)),
-                       ((3, 15), (minx, maxy, minz)),
-                       ((0, 4), (minx, maxy, maxz)),
-
-                       ((8, 10), (maxx, miny, maxz)),
-                       ((7, 13), (maxx, miny, minz)),
-                       ((2, 12), (maxx, maxy, minz)),
-                       ((1, 11), (maxx, maxy, maxz)))
-        for indexes, position in coordinates:
-            vertices = [f'{foot_ik_anim}.cv[{i}]' for i in indexes]
-            pm.xform(vertices, ws=True, t=position)
-
     def __init__(self, limb):
         super().__init__(limb)
         self.allowed_elements.update({LimbAttribute.IK_HANDLES,
                                       LimbAttribute.IK_PV_ANIM})
         self._ik_attr = None
 
+    # region Properties
     @property
     def ik_attr(self):
         return self.limb.ik_attr
@@ -120,7 +78,135 @@ class IkRigBuilder(RigBuilder):
     @property
     def ik_root_null(self):
         return self.limb.ik_root_null
+    # endregion
 
+    # region Static Methods
+    @staticmethod
+    def _connect_follower_stretch_attribute(
+            follower: MayaLimb, ik_anims: List[Transform]):
+        for ik_anim in ik_anims:
+            add_attr(ik_anim, ExtendedAttributeType.SEPARATOR,
+                     follower.build_type)
+        for attr_name in LimbAttribute.STRETCH_ATTRIBUTES:
+            pymel_limb_attr = follower.attribute.get(attr_name)
+
+            ik_base_anim = ik_anims[0]
+            if ik_base_anim is None:
+                raise ValueError('ik_anim cannot be None.')
+            assert pm.objExists(ik_base_anim), (f'Expecting an existing '
+                                                f'ik_anim, got: {ik_base_anim}.')
+            try:
+                LOGGER.info(f'pymel_limb_attr: {pymel_limb_attr}')
+                attr = duplicate_attribute(pymel_limb_attr, ik_base_anim)
+            except AttributeNameError as e:
+                attr = pm.PyNode(f'{ik_base_anim}.{attr_name}')
+            follower.elements.connect.connect_attr(attr, attr_name)
+
+    @staticmethod
+    def _adjust_cube_ik_anim_shape(foot_ik_anim, guide_transforms):
+        if not foot_ik_anim:
+            raise MissingAnimError(f'Expected a foot_ik_anim, got: '
+                                   f'{foot_ik_anim}')
+        guide_transforms.append(foot_ik_anim)
+        bbox = [-1, -1, -1, 1, 1, 1]
+        bbox = get_items_bounding_box(guide_transforms, include_shapes=False)
+        minx, miny, minz, maxx, maxy, maxz = bbox
+        coordinates = (
+        ((5, 9), (minx, miny, maxz)), ((6, 14), (minx, miny, minz)),
+        ((3, 15), (minx, maxy, minz)), ((0, 4), (minx, maxy, maxz)),
+
+        ((8, 10), (maxx, miny, maxz)), ((7, 13), (maxx, miny, minz)),
+        ((2, 12), (maxx, maxy, minz)), ((1, 11), (maxx, maxy, maxz)))
+        for indexes, position in coordinates:
+            vertices = [f'{foot_ik_anim}.cv[{i}]' for i in indexes]
+            pm.xform(vertices, ws=True, t=position)
+
+    @staticmethod
+    def _lock_xform_attributes(transform):
+        """
+        lock transform attributes
+        Args:
+            transform:
+
+        Returns:
+
+        """
+        for attr in XFORM_ATTRIBUTES:
+            pm.setAttr(f'{transform}.{attr}', cb=True, keyable=False)
+
+    # endregion
+
+    # region Class Methods
+    @classmethod
+    def get_leader_ik_attr_recursive(
+            cls, limb: MayaLimb, return_limb: bool = None) -> Union[
+        Attribute, MayaLimb]:
+        """
+        Recursively seek, bottom up, and return the top ik chain leader limbs
+        or ik attribute which is identified as the first PymelLimb with a True,
+        add_ik attribute value, and a parent with a False add_ik attribute
+        value.
+        Args:
+            limb: limb to look from.
+            return_limb: set to True if you want to return the MayaLimb itself.
+
+        Returns:
+            leader ik attribute, or MayaLimb holding the leader ik attribute.
+        """
+        parent = get_parent_limb(limb)
+        if not parent.add_ik and limb.add_ik:
+            return limb if return_limb else limb.add_ik_attr
+        else:
+            return cls.get_leader_ik_attr_recursive(parent,
+                                                    return_limb=return_limb)
+    # endregion
+
+    # region Public Method
+    @log_build
+    def build(self):
+        """
+        create the whole rig of this limb
+        """
+        # self._pre_build()
+        self._init_attributes()
+        self._create_groups()
+        self._create_tip_joint()
+        for ik in (False, True):
+            self._create_kinematics_joints(ik=ik)
+
+        self._rig_fk_attr()
+        ik_switch_mode = 1
+
+        if ik_switch_mode == 1:
+            if not self.switch_anim:
+                self._create_switch_anim()
+        elif ik_switch_mode == 2:
+            # Poor code design? (breaks modularity)
+            # -> try to have all visibility controls on each PymelLimb?
+            self._connect_switch_attribute_to_root_switch_anim()
+
+        assert self.fk_attr.get() == 1, (f'Expected fk is reversed ik, '
+                                         f'got ik = {self.ik_attr}, '
+                                         f'fk = {self.fk_attr}.')
+
+        self._create_ik_base_anim()
+        self._create_ik_handle()
+
+        try:
+            self._create_pole_vectors()
+        except JointChainTooShortError as e:
+            LOGGER.debug(str(e))
+
+        self._blend_joint_chains()
+        self._rig_visibility()
+        self._connect_ik_state()
+        self._add_stretch_and_squash()
+
+        self._create_or_update_limb_anim_set(anim_type_attributes=(
+        LimbAttribute.IK_ANIMS,))  # self._post_build()
+    # endregion
+
+    # region Private Methods
     def _set_ik_state(self, value: float):
         """
         Try to set limb's ik attribute to the given value. If any exception
@@ -259,19 +345,6 @@ class IkRigBuilder(RigBuilder):
         """
         self.connect_attr(ik_anim_attr, LimbAttribute.IK, lock_source=False,
                           lock_destination=False)
-
-    @staticmethod
-    def _lock_xform_attributes(transform):
-        """
-        lock transform attributes
-        Args:
-            transform:
-
-        Returns:
-
-        """
-        for attr in XFORM_ATTRIBUTES:
-            pm.setAttr(f'{transform}.{attr}', cb=True, keyable=False)
 
     def _connect_switch_anim_shapes_visibility(self, switch_anim,
                                                ik_anim_attr):
@@ -946,29 +1019,6 @@ class IkRigBuilder(RigBuilder):
         for follower in self.followers:
             self._connect_follower_stretch_attribute(follower, ik_anims)
 
-    @classmethod
-    def get_leader_ik_attr_recursive(
-            cls, limb: MayaLimb,
-            return_limb: bool=None) -> Union[Attribute, MayaLimb]:
-        """
-        Recursively seek, bottom up, and return the top ik chain leader limbs
-        or ik attribute which is identified as the first PymelLimb with a True,
-        add_ik attribute value, and a parent with a False add_ik attribute
-        value.
-        Args:
-            limb: limb to look from.
-            return_limb: set to True if you want to return the MayaLimb itself.
-
-        Returns:
-            leader ik attribute, or MayaLimb holding the leader ik attribute.
-        """
-        parent = get_parent_limb(limb)
-        if not parent.add_ik and limb.add_ik:
-            return limb if return_limb else limb.add_ik_attr
-        else:
-            return cls.get_leader_ik_attr_recursive(parent,
-                                                    return_limb=return_limb)
-
     def _lock_attribute(self, destination_attr):
         """
         Lock either a given full attribute (node name . attribute name) or an
@@ -1019,46 +1069,4 @@ class IkRigBuilder(RigBuilder):
                                           dv=False)
         connect_attr(offset_visibility_attr, ik_offset_anim.v)
         return ik_offset_anim
-
-    def build(self):
-        """
-        create the whole rig of this limb
-        """
-        self._pre_build()
-        self._init_attributes()
-        self._create_groups()
-        self._create_tip_joint()
-        for ik in (False, True):
-            self._create_kinematics_joints(ik=ik)
-
-        self._rig_fk_attr()
-        ik_switch_mode = 1
-
-        if ik_switch_mode == 1:
-            if not self.switch_anim:
-                self._create_switch_anim()
-        elif ik_switch_mode == 2:
-            # Poor code design? (breaks modularity)
-            # -> try to have all visibility controls on each PymelLimb?
-            self._connect_switch_attribute_to_root_switch_anim()
-
-        assert self.fk_attr.get() == 1, (f'Expected fk is reversed ik, '
-                                         f'got ik = {self.ik_attr}, '
-                                         f'fk = {self.fk_attr}.')
-
-        self._create_ik_base_anim()
-        self._create_ik_handle()
-
-        try:
-            self._create_pole_vectors()
-        except JointChainTooShortError as e:
-            LOGGER.debug(str(e))
-
-        self._blend_joint_chains()
-        self._rig_visibility()
-        self._connect_ik_state()
-        self._add_stretch_and_squash()
-
-        self._create_or_update_limb_anim_set(
-            anim_type_attributes=(LimbAttribute.IK_ANIMS,))
-        self._post_build()
+    # endregion
