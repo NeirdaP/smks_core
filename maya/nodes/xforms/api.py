@@ -6,6 +6,9 @@ from maya import cmds
 from maya.api import OpenMaya as om
 
 from smks_core.exceptions import ParallelError
+from smks_core.maya.nodes.xforms.constants import \
+    LEFT_HANDED_TRANSFORMATION_MATRIX
+from smks_core.maya.nodes.xforms.tools import check_matrix_is_valid
 
 
 def get_lines_intersection_point(
@@ -125,9 +128,33 @@ def get_facing_ratios(matrix: Iterable, ref_axis: Iterable) -> list:
     return [a * world_vector for a in (x_vector, y_vector, z_vector)]
 
 
+def get_axes_from_matrix(input_matrix: List[float]) \
+        -> Tuple[om.MVector, om.MVector, om.MVector]:
+    """
+    Convenient function to get 3 MVector instances from a 16 floats flat
+    list matrix to perform vector operations (cross product, dot product, etc.)
+    Args:
+        input_matrix: 16 floats flat list matrix.
+
+    Returns:
+        3 MVector tuple for each axis orientation and scale from input_matrix.
+
+    """
+    m_matrix = om.MMatrix(input_matrix)
+
+    # Extract the local axes (X, Y, Z) as MVector
+    rows = m_matrix.get()  # Returns a nested list representing rows
+
+    # Convert rows to MVectors for X, Y, Z axes
+    x_axis = om.MVector(rows[0][:3])  # X-axis (row 0, first 3 elements)
+    y_axis = om.MVector(rows[1][:3])  # Y-axis (row 1, first 3 elements)
+    z_axis = om.MVector(rows[2][:3])  # Z-axis (row 2, first 3 elements)
+    return x_axis, y_axis, z_axis
+
+
 def is_right_handed(transform) -> bool:
     """
-
+    Identify given transform as right or left handed based on its world matrix.
     Args:
         transform:
 
@@ -136,12 +163,8 @@ def is_right_handed(transform) -> bool:
     """
     # Get the world matrix of the transform node
     matrix = cmds.xform(transform, query=True, matrix=True, worldSpace=True)
-    m_matrix = om.MMatrix(matrix)
 
-    # Extract the local axes (X, Y, Z) as MVector
-    x_axis = om.MVector(m_matrix[0], m_matrix[1], m_matrix[2])
-    y_axis = om.MVector(m_matrix[4], m_matrix[5], m_matrix[6])
-    z_axis = om.MVector(m_matrix[8], m_matrix[9], m_matrix[10])
+    x_axis, y_axis, z_axis = get_axes_from_matrix(matrix)
 
     # Compute the cross product of X and Y axes
     cross_product = x_axis ^ y_axis
@@ -151,3 +174,34 @@ def is_right_handed(transform) -> bool:
     # left-handed
     dot_product = cross_product * z_axis
     return dot_product > 0
+
+
+def get_flat_matrix_from_mmatrix(input_mmatrix: om.MMatrix) -> List[float]:
+    """
+    Convenient way to convert a nested MMatrix into a 16 float flat list matrix
+    Args:
+        input_mmatrix: OpenMaya MMatrix instance
+
+    Returns:
+        16 floats flat list matrix
+    """
+    return [input_mmatrix(row, col) for row in range(4) for col in range(4)]
+
+
+def get_left_handed_matrix(input_matrix: List[float]) -> List[float]:
+    """
+    Turn input matrix into an OpenMaya MMatrix and multiply it by a
+    left-handed transformation MMatrix.
+    Args:
+        input_matrix: 16 floats list matrix (from cmds.xform(q=True, m=True))
+
+    Returns:
+        input_matrix multiplied by left-handed matrix (world space -x).
+    """
+    check_matrix_is_valid(input_matrix)
+
+    input_mmatrix = om.MMatrix(input_matrix)
+    transformation_mmatrix = om.MMatrix(LEFT_HANDED_TRANSFORMATION_MATRIX)
+    result_mmatrix = input_mmatrix * transformation_mmatrix
+
+    return get_flat_matrix_from_mmatrix(result_mmatrix)

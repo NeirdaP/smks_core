@@ -15,6 +15,11 @@ ROTATE_ORDERS = ['xyz',
 # MAYA IDENTITY MATRIX
 MAYA_IDENTITY = copy.copy(IDENTITY)
 
+LEFT_HANDED_TRANSFORMATION_MATRIX = [-1.0, 0.0, 0.0, 0.0,
+                                     0.0, 1.0, 0.0, 0.0,
+                                     0.0, 0.0, 1.0, 0.0,
+                                     0.0, 0.0, 0.0, 1.0]
+
 
 DEFAULT_SCALE = (1,) * 3
 PM_TRANSFORM_TYPES = get_pm_types(TRANSFORM_TYPES)

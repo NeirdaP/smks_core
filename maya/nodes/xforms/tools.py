@@ -1,7 +1,6 @@
 from typing import Union, Tuple, List
 
 from maya import cmds
-from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER
 from smks_core.maya.bounding_boxes import (get_items_bounding_box,
@@ -10,6 +9,7 @@ from smks_core.maya.bounding_boxes import (get_items_bounding_box,
 from smks_core.maya.hierarchy import get_transforms_recursive
 from smks_core.python.math_tools import (compare_list_values,
                                          similar_float_lists)
+from smks_core.python.object_types import check_type
 
 
 def copy_anim_xforms(original_anim: str, mirror_anim: str = None):
@@ -144,3 +144,9 @@ def check_item_matrix(item: str, ref_matrix: List[float]) -> True:
                          f'bend_anim {item}, got:\n'
                          f'{bend_anim_matrix}')
     return True
+
+def check_matrix_is_valid(input_matrix: List[float]):
+    check_type(input_matrix, list, 'input_matrix')
+    if not len(input_matrix) == 16:
+        raise ValueError(f'Expected a 16 floats list matrix, got: '
+                         f'{input_matrix}')
