@@ -11,7 +11,7 @@ from smks_core.maya.animation import get_selected_time_range
 
 from smks_core.maya.display import display_hud_message, focus
 from smks_core.maya.selection.api import selection_to_vertex_names
-from smks_core.maya.ui.dialogs import file_dialog
+from smks_core.maya.ui.dialogs import file_dialog, FileMode
 
 from smks_core.exceptions import SelectionError, NoSelectedDeformableError
 
