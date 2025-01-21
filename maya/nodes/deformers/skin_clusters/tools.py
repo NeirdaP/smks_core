@@ -528,6 +528,7 @@ def get_initialized_skin_cluster(skin_cluster_data: DeformerData, item, i):
     return skin_cluster
 
 def add_skin_cluster_to_geometry(geometry, joints):
+    LOGGER.info(f'Adding skin cluster to geometry: {geometry}')
     try:
         create_skin_cluster(geometry, joints)
     except RuntimeError as e:

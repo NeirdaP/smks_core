@@ -1,6 +1,5 @@
 from collections import OrderedDict
 from typing import List, Dict
-
 import maya.mel
 from maya import cmds
 import pymel.core as pm
@@ -10,9 +9,43 @@ from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.add import add_attr
+from smks_core.maya.exceptions import MayaNodeTypeError
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
+from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.attributes.tools import validate_model_attribute
 from smks_core.python.object_types import check_type
+
+
+def check_maya_type(node: str, expected_node_types: List[MayaNodeType]):
+    """
+    Args:
+        node:
+        expected_node_types:
+
+    Raises:
+        MayaNodeTypeError: if node is not of node_type
+    """
+    node_type = cmds.objectType(f'{node}')
+    LOGGER.info(f'node: {node} (object_type: {node_type})')
+    if node_type not in expected_node_types:
+        raise MayaNodeTypeError(f'Expected {expected_node_types}, got: '
+                                f'{node} of type: {node_type}.')
+
+
+def check_maya_geometry(node: str):
+    """
+    Args:
+        node:
+
+    Raises:
+        MayaNodeTypeError: if node is not a geometry transform.
+    """
+    allowed_transform_types = (MayaNodeType.TRANSFORM, MayaNodeType.JOINT)
+    check_maya_type(node, allowed_transform_types)
+    shapes = cmds.listRelatives(node, shapes=True, c=True)
+    if not shapes:
+        raise MayaNodeTypeError(f'node {node} has not shape and cannot be a '
+                                f'geometry.')
 
 
 def ensure_node_is_unlocked(node: str) -> bool:

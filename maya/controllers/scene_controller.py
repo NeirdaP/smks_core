@@ -1,14 +1,17 @@
 from pathlib import Path
+from typing import List
 
 from maya import cmds
 import pymel.core as pm
+from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER
 
 from smks_core.maya.animation import get_selected_time_range
 
 from smks_core.maya.display import display_hud_message, focus
-from smks_core.maya.ui.dialogs import file_dialog, FileMode
+from smks_core.maya.selection.api import selection_to_vertex_names
+from smks_core.maya.ui.dialogs import file_dialog
 
 from smks_core.exceptions import SelectionError, NoSelectedDeformableError
 
@@ -29,6 +32,7 @@ from smks_core.maya.selection.pymel import (get_selected_attributes,
                                             select_items)
 from smks_core.maya.selection.pymel import get_selected_items
 from smks_core.maya.selection.cmds import track_select_order
+from smks_core.python.lists import print_list
 
 
 class _HandlerController(object):
@@ -157,16 +161,22 @@ class MayaSceneController(_HandlerController):
             raise RuntimeError('Please select a ffd first.')
 
     @property
-    def selected_deformables(self):
+    def selected_deformables(self) -> List[Transform]:
         return get_selected_deformables(ordered_selection=self.ordered)
 
     @property
-    def selected_deformable(self):
+    def selected_deformable(self) -> Transform:
         try:
             return self.selected_deformables[0]
         except IndexError as e:
             raise NoSelectedDeformableError('Expected deformable item got: '
                                             f'{self.selected_items}.')
+
+    @property
+    def selected_deformable_components(self):
+        vertices = selection_to_vertex_names()
+        # print_list(vertices, 'vertices')
+        return pm.ls(vertices)
 
     @staticmethod
     def select_items(items):
