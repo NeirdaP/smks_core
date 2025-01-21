@@ -26,7 +26,7 @@ def get_related_transform(item: Any) -> Transform:
         return item.node().getTransform()
 
 
-def get_related_transforms(items: list) -> list:
+def get_related_transforms(items: List[Any]) -> List[Transform]:
     return list({get_related_transform(_) for _ in items})
 
 

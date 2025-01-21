@@ -154,9 +154,6 @@ class EditUvInactiveError(PymonkException): pass
 class EditUvAlreadyActiveError(PymonkException): pass
 
 
-class MayaNodeTypeError(PymonkException): pass
-
-
 class ReferencedGeometryError(PymonkException): pass
 
 
