@@ -1,6 +1,8 @@
 from typing import List, Tuple
 
-import maya.OpenMaya as om
+from maya.api.OpenMaya import (MSelectionList, MGlobal, MDagPath, MObject, MFn,
+                               MItMeshVertex, MItMeshEdge, MItMeshPolygon,
+                               MIntArray)
 
 
 def get_selection_to_vertex_indices() -> List[Tuple[str, List[int]]]:
@@ -10,15 +12,15 @@ def get_selection_to_vertex_indices() -> List[Tuple[str, List[int]]]:
         A sorted list of vertex indices [0, 3, 24, 35, ...]
     """
     # Get the current selection
-    selection_list = om.MSelectionList()
-    om.MGlobal.getActiveSelectionList(selection_list)
+    selection_list = MSelectionList()
+    MGlobal.getActiveSelectionList(selection_list)
 
     mesh_vertices = []
 
     # Iterate through the selection
     for i in range(selection_list.length()):
-        dag_path = om.MDagPath()
-        component = om.MObject()
+        dag_path = MDagPath()
+        component = MObject()
 
         vertex_indices = set()
 
@@ -36,35 +38,35 @@ def get_selection_to_vertex_indices() -> List[Tuple[str, List[int]]]:
                 # Skip if it cannot extend to a shape
                 continue
 
-        if dag_path.node().hasFn(om.MFn.kMesh):  # if the shape is a mesh
+        if dag_path.node().hasFn(MFn.kMesh):  # if the shape is a mesh
             if not component.isNull():  # get components
-                if component.hasFn(om.MFn.kMeshVertComponent):  # Vertices
+                if component.hasFn(MFn.kMeshVertComponent):  # Vertices
                     # Use MItMeshVertex on vertices
-                    vertex_iter = om.MItMeshVertex(dag_path, component)
+                    vertex_iter = MItMeshVertex(dag_path, component)
                     while not vertex_iter.isDone():
                         # Get the vertices
                         vertex_indices.add(vertex_iter.index())
                         vertex_iter.next()
-                elif component.hasFn(om.MFn.kMeshEdgeComponent):  # Edges
+                elif component.hasFn(MFn.kMeshEdgeComponent):  # Edges
                     # Use MItMeshEdge to extract vertices from edges
-                    edge_iter = om.MItMeshEdge(dag_path, component)
+                    edge_iter = MItMeshEdge(dag_path, component)
                     while not edge_iter.isDone():
                         # Get the vertices for the edge
                         vertex_indices.add(edge_iter.index(0))
                         vertex_indices.add(edge_iter.index(1))
                         edge_iter.next()
-                elif component.hasFn(om.MFn.kMeshPolygonComponent):  # Faces
+                elif component.hasFn(MFn.kMeshPolygonComponent):  # Faces
                     # Use MItMeshPolygon to extract vertices from faces
-                    poly_iter = om.MItMeshPolygon(dag_path, component)
+                    poly_iter = MItMeshPolygon(dag_path, component)
                     while not poly_iter.isDone():
                         # Get the vertices for the face
-                        vertex_list = om.MIntArray()
+                        vertex_list = MIntArray()
                         poly_iter.getVertices(vertex_list)
                         vertex_indices.update(vertex_list)
                         poly_iter.next()
             else:  # get vertices from transform
                 # If the whole mesh is selected, get all vertices
-                vertex_iter = om.MItMeshVertex(dag_path)
+                vertex_iter = MItMeshVertex(dag_path)
                 while not vertex_iter.isDone():
                     vertex_indices.add(vertex_iter.index())
                     vertex_iter.next()
