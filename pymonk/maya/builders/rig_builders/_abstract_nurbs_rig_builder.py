@@ -33,7 +33,7 @@ from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
 from smks_core.pymonk.maya.builders.rig_builders.skin_proxy_builder import (
-    SkinProxyBuilder)
+    SkinProxyRigBuilder)
 from smks_core.python.math_tools import SIGNS
 from smks_core.python.object_types import check_type
 
@@ -86,7 +86,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         self.limb_labels = ('start', 'mid', 'end')
         self.segment_labels = self.limb_labels
 
-        self._skin_proxy_builder = SkinProxyBuilder(limb)
+        self._skin_proxy_builder = SkinProxyRigBuilder(limb)
 
     # region Properties
     @property

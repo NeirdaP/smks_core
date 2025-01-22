@@ -400,7 +400,8 @@ def get_ik_offset_null(limb: MayaLimb, recursive: bool=None) -> Transform:
         return get_ik_offset_null(parent, recursive)
 
 
-def get_parent_last_ik_offset_null(limb: MayaLimb, recursive=None) -> list:
+def get_parent_last_ik_offset_null(limb: MayaLimb,
+                                   recursive=None) -> Transform:
     """
     Recursively return a list of ik controllers, starting from given
     pymel_limbs, all the way up to the root of the hierarchy. Recursion

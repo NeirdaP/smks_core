@@ -21,7 +21,7 @@ from smks_core.pymonk.exceptions.limb_models import (
     MissingLimbModelAttributeError)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.builders.rig_builders.skin_proxy_builder import (
-    SkinProxyBuilder)
+    SkinProxyRigBuilder)
 
 
 class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
@@ -51,7 +51,7 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         self.use_history = True
         self.naming.core_name = f'{self.unique_label}_ribbon'
 
-        self._skin_proxy_builder = SkinProxyBuilder(limb)
+        self._skin_proxy_builder = SkinProxyRigBuilder(limb)
 
     # region Properties
     # ribbon_geometry = item_limb_property(LimbAttribute.RIBBON_GEOMETRY, None)

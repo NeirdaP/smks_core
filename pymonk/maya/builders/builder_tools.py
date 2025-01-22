@@ -13,6 +13,6 @@ def get_auto_orient_weight_attr(attr_holder, ln, dv=0.3):
     return blend_attr
 
 
-def get_left_handed_matrix_from_transform(self, transform: Transform):
+def get_left_handed_matrix_from_transform(transform: Transform):
     matrix = get_world_matrix(f'{transform}')
     return get_left_handed_matrix(matrix)

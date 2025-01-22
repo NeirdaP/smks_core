@@ -71,16 +71,6 @@ class MayaBuilder(MayaLimbCachedProperties):
             return children_anim_anchor
         return limb.fk_anims[-1]
 
-    @staticmethod
-    def _limb_is_valid_for_mirror(limb: MayaLimb,
-                                  from_side: SideName.LEFT) -> bool:
-        LOGGER.info(f'from_side: {from_side}')
-        valid = (limb.is_sided and limb.side == from_side
-                 or limb.limb_sides == 3)
-        if not valid:
-            LOGGER.info(f'Limb {limb} is not valid for mirror.')
-        return valid
-
     def __init__(self, limb: MayaLimb):
         super().__init__(limb)
         check_type(limb, MayaLimb)

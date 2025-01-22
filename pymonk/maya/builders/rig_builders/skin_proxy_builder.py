@@ -3,15 +3,15 @@ from smks_core.logging import LOGGER, Indent
 from smks_core.maya.decorators import undoable
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.pymonk.maya.builders.decorators import log_build
-from smks_core.pymonk.maya.builders.rig_builders._abstract_rig_builder import (
-    _RigMayaBuilder)
+from smks_core.pymonk.maya.builders.rig_builders._maya_rig_builder import (
+    _MayaRigBuilder)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.exceptions.shapes import ShapePresetError, ShapeTypeError
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.maya.nodes.shapes.enums import MayaShape
 
 
-class SkinProxyBuilder(_RigMayaBuilder):
+class SkinProxyRigBuilder(_MayaRigBuilder):
 
     def __init__(self, limb):
         super().__init__(limb)

@@ -22,7 +22,7 @@ from smks_core.maya.rigging.script_curve import get_curve_dict_from_transforms
 from smks_core.pymonk.maya.builders.rig_builders._abstract_nurbs_rig_builder\
     import _AbstractNurbsRigBuilder
 from smks_core.pymonk.maya.builders.rig_builders.skin_proxy_builder import (
-    SkinProxyBuilder)
+    SkinProxyRigBuilder)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
@@ -67,7 +67,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         # self.use_history = True
         self.naming.core_name = f'{self.limb.unique_label}_ik_spline'
 
-        self._skin_proxy_builder = SkinProxyBuilder(limb)
+        self._skin_proxy_builder = SkinProxyRigBuilder(limb)
 
         self.start_null = None
         self.start_tangent_null = None

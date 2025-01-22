@@ -30,8 +30,8 @@ from smks_core.maya.nodes.xforms.pymel import (create_base_joint,
 from smks_core.maya.rigging.curve_tools import copy_curve_shape
 from smks_core.maya.rigging.display import set_auto_color
 
-from smks_core.pymonk.maya.builders.rig_builders._abstract_rig_builder import (
-    _RigMayaBuilder)
+from smks_core.pymonk.maya.builders.rig_builders._maya_rig_builder import (
+    _MayaRigBuilder)
 from smks_core.pymonk.exceptions.builders import ExistingTipJointError
 from smks_core.pymonk.exceptions.limb_models import (
     MissingLimbModelAttributeError)
@@ -39,7 +39,7 @@ from smks_core.pymonk.exceptions.limb_models import (
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
 
-class _BaseRigBuilder(_RigMayaBuilder):
+class _BaseRigBuilder(_MayaRigBuilder):
 
     @staticmethod
     def _get_extra_part(name_suffix, i):

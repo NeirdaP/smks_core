@@ -28,5 +28,6 @@ class FkRigBuilder(_BaseRigBuilder):
 
     # region Private Methods
     def _init_attributes(self):
+        """Add an fk attribute to the MayaLimbModel."""
         self.limb.attribute.add(LimbAttribute.FK)
     # endregion

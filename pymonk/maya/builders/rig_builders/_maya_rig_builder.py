@@ -16,7 +16,7 @@ from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 
 
-class _RigMayaBuilder(MayaBuilder):
+class _MayaRigBuilder(MayaBuilder):
     def __init__(self, limb):
         super().__init__(limb)
         self.allowed_elements = {LimbAttribute.SKIN_JOINTS,
