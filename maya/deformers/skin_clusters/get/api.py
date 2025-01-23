@@ -1,3 +1,5 @@
+from typing import Dict
+
 from maya import cmds, mel
 from maya.api.OpenMaya import (MSelectionList, MDagPath, MFn,
                                MFnSingleIndexedComponent)
@@ -7,7 +9,7 @@ from smks_core.maya.nodes.shapes.get.cmds import get_shape_from_transform
 from smks_core.python.object_types import check_type
 
 
-def get_skin_cluster_weights(geometry: str, skin_cluster: str = None) -> dict:
+def get_skin_cluster_weights(geometry: str, skin_cluster: str = None):
     """
     Gets skin cluster weights for a geometry (mesh or NURBS curve).
 
@@ -16,7 +18,9 @@ def get_skin_cluster_weights(geometry: str, skin_cluster: str = None) -> dict:
         skin_cluster: The name of the skin cluster (optional).
 
     Returns:
-        A dictionary of skin weights.
+        A dictionary where keys are component IDs (vertex or CV indices),
+        and values are dictionaries mapping influence IDs to their respective
+        weights.
     """
     check_type(geometry, str, 'geometry')
 
@@ -74,7 +78,7 @@ def _extract_skin_cluster_weights(
         geometry_m_dag_path: MDagPath,
         component_type: MFn,
         component_count: int,
-        skin_cluster: str) -> dict:
+        skin_cluster: str) -> Dict[int, Dict[int, float]]:
     """
     Extracts the skin cluster weights for a given geometry.
 

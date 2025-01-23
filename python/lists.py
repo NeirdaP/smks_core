@@ -103,7 +103,17 @@ def get_mismatching_items(list1, list2):
     return mismatching_list1, mismatching_list2
 
 
-def _get_index_dict(list1: List, list2: List) -> Dict[int, int]:
+def get_index_dict(list1: List, list2: List) -> Dict[int, int]:
+    """
+    Return a remapping dict with corresponding indices between lists.
+    Args:
+        list1: e.g. ['0', '1', '2', '3', '4']
+        list2: e.g. ['2', '0', '4', '3', '1']
+
+    Returns:
+        e.g. {0: 1, 1: 4, 2: 0, 3: 3, 4: 2}
+
+    """
     assert len(list1) == len(list2)
     mismatches = [_ for _ in list1 if _ not in list2]
     if mismatches:
