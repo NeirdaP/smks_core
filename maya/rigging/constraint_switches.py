@@ -3,8 +3,6 @@ from typing import List, Union, Tuple
 
 import pymel.core as pm
 from maya import cmds
-from pymel.core import PyNode
-from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER, Indent
 
@@ -170,7 +168,7 @@ def _check_xforms(constrained_item, leader_null, indent=0):
         #     raise ValueError('{} sign {}'.format(pre_message, message))
 
 
-def _create_leader_duplicate(constrained_item, leader_item) -> Transform:
+def _create_leader_duplicate(constrained_item, leader_item) -> pm.nt.Transform:
     constrained_item_matrix = pm.xform(constrained_item, q=True, ws=True,
                                        matrix=True)
     leader_null_name = '_'.join([constrained_item.shortName(),
@@ -186,7 +184,8 @@ def _create_leader_duplicate(constrained_item, leader_item) -> Transform:
     return leader_null
 
 
-def _consistent_scales(leader_item: Transform, constrained_item: Transform):
+def _consistent_scales(leader_item: pm.nt.Transform,
+                       constrained_item: pm.nt.Transform):
     """
     Return True if scale are consistent (same values and sign on three axes)
     Args:
@@ -214,16 +213,16 @@ def _consistent_scales(leader_item: Transform, constrained_item: Transform):
         return False
 
 
-def _get_valid_leader_item(leader_item: Transform,
-                           constrained_item: Transform,
-                           maintain_offset: bool) -> Transform:
+def _get_valid_leader_item(leader_item: pm.nt.Transform,
+                           constrained_item: pm.nt.Transform,
+                           maintain_offset: bool) -> pm.nt.Transform:
     """
     Create a valid leader item, which is a duplicate of leader item from given
     leader_item, with the exact same world matrix as constrained item,
     to seamlessly constrain it.
     Args:
         leader_item: leader item that will be the parent of new
-        valid_leader_item
+        valid_leader_item.
         constrained_item: item that world matrix need to be matched for
     newly created item.
         maintain_offset: True if maintain offset is required
@@ -244,7 +243,8 @@ def _get_valid_leader_item(leader_item: Transform,
                        f'{leader_item}.')
 
 
-def _get_valid_leader_items(leader_items: list, constrained_item: Transform,
+def _get_valid_leader_items(leader_items: list,
+                            constrained_item: pm.nt.Transform,
                             maintain_offset: bool=True) -> list:
     """
     Get valid leader items from given leader items and constrained items which
@@ -310,8 +310,8 @@ def get_control_attrs(control_node):
 
 
 def _create_constraint(constraint_type: str, leader_items: list,
-                       constrained_item: Transform,
-                       control_object: Transform,
+                       constrained_item: pm.nt.Transform,
+                       control_object: pm.nt.Transform,
                        default_leader_index: int=0,
                        enum_labels: List=None,
                        indent=0):
@@ -433,7 +433,7 @@ def add_constraint_switch(
         constraint_types: Union[List, Tuple],
         leader_items: Union[List, Tuple],
         constrained_items: Union[List, Tuple],
-        control_object: Transform,
+        control_object: pm.nt.Transform,
         default_leader_index: int=0,
         maintain_offset: bool=True,
         ignore_namespaces: bool=True):

@@ -2,13 +2,12 @@
 from typing import List, Union
 
 import pymel.core as pm
-from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.maya.nodes.shapes.constants import SHAPE_TYPES
 
 
-def get_items_of_type(shape_type,
-                      items: list=None) -> List[Union[Transform, Joint]]:
+def get_items_of_type(shape_type, items: list=None) \
+        -> List[Union[pm.nt.Transform, pm.nt.Joint]]:
     """
     Args:
         shape_type:

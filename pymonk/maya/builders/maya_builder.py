@@ -1,9 +1,6 @@
 from typing import Union, List, Optional, Tuple
 
 import pymel.core as pm
-from pymel.core import Attribute, PyNode
-from pymel.core.nodetypes import (Transform, ObjectSet, Joint, Shape,
-                                  MakeNurbCircle)
 
 from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.enums import RiggingNodeType
@@ -61,7 +58,7 @@ class MayaBuilder(MayaLimbCachedProperties):
     """
 
     @staticmethod
-    def get_best_fk_anim_parent(limb) -> Transform:
+    def get_best_fk_anim_parent(limb) -> pm.nt.Transform:
         """
         Returns:
             children_anim_anchor null if any, or the last fk controller.
@@ -125,8 +122,12 @@ class MayaBuilder(MayaLimbCachedProperties):
         return self.limb.all_skin_set
 
     @all_skin_set.setter
-    def all_skin_set(self, all_skin_set: ObjectSet):
+    def all_skin_set(self, all_skin_set: pm.nt.ObjectSet):
         self.connect_single(all_skin_set, LimbAttribute.ALL_SKIN_SET)
+
+    @property
+    def left_handed(self):
+        self.limb.left_handed
 
     def get_name(self, item_type: Union[MayaNodeType, str],
                  core_name: str=None, side: str=None,
@@ -169,9 +170,11 @@ class MayaBuilder(MayaLimbCachedProperties):
                                                  plug_name)
 
     def _create_node(
-            self, item_type: str, extra_part: str=None, parent: Transform=None,
+            self, item_type: str, extra_part: str=None, parent:
+            pm.nt.Transform=None,
             name_override: str=None,
-            pymonk_type: CustomAttribute=LimbAttribute.SYSTEM_NODES) -> PyNode:
+            pymonk_type: CustomAttribute=LimbAttribute.SYSTEM_NODES) \
+            -> pm.PyNode:
         """
         Creates a transform node with the given name and type.
         Args:
@@ -210,7 +213,7 @@ class MayaBuilder(MayaLimbCachedProperties):
         return node
 
     def _initialize_joint_from_maya_limb_model(self, joint):
-        check_type(joint, Joint, 'joint')
+        check_type(joint, pm.nt.Joint, 'joint')
         for attr_name in ('side', 'type', 'otherType'):
             source_attr = self.limb.attribute.get(attr_name)
             destination_attr = pm.PyNode(f'{joint}.{attr_name}')
@@ -219,7 +222,7 @@ class MayaBuilder(MayaLimbCachedProperties):
     def _create_joint(
             self,
             name: str,
-            parent: Transform=None,
+            parent: pm.nt.Transform=None,
             radius: float=1.0,
             matrix: List[float]=MAYA_IDENTITY,
             pymonk_type: CustomAttribute=LimbAttribute.SKIN_JOINTS) -> Joint:

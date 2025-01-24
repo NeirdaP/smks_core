@@ -5,7 +5,6 @@ from typing import Tuple, List
 
 from maya import cmds
 import pymel.core as pm
-from pymel.core.nodetypes import ShadingEngine, ShadingDependNode
 
 from smks_core.exceptions import ReferencedShadingError, SupaException
 from smks_core.logging import LOGGER, SPACE, get_
@@ -17,8 +16,6 @@ from smks_core.python.lists import extract_digits
 from smks_core.python.object_types import check_type
 
 
-SHADER_TYPES = ('lambert', 'blinn', 'phong')
-
 class ShaderType(Enum):
     ANISOTROPIC = 'anisotropic'
     LAMBERT = 'lambert'
@@ -29,6 +26,10 @@ class ShaderType(Enum):
     LAYERED_SHADER = 'layeredShader'
     RAMP_SHADER = 'rampShader'
 
+
+SHADER_TYPES = (ShaderType.LAMBERT.value,
+                ShaderType.BLINN.value,
+                ShaderType.PHONG.value)
 
 PM_SHADER_TYPES = get_pm_types(SHADER_TYPES)
 
@@ -94,7 +95,8 @@ def _check_shapes(shapes: List[str]):
     """
     for shape in shapes:
         for connection in get_connections(f'{shape}.instObjGroups'):
-            LOGGER.info(f'{get_(1)}- {connection} ({connection.type()})')
+            LOGGER.info(f'{get_(1)}- {connection} ('
+                        f'{cmds.objectType(connection)})')
             if cmds.objectType(connection) == 'reference':
                 mPrint(shape)
                 raise ReferencedShadingError(
@@ -122,7 +124,7 @@ def assign_shader_to_items(shapes: List[str], shader: str):
 
 def unassign_shader(shape, shader=None):
     """
-    Unassign shader
+    Un-assign shader
     Args:
         shape:
         shader:
@@ -152,7 +154,8 @@ def unassign_shader(shape, shader=None):
 def create_shader(
         shader_type: ShaderType=ShaderType.LAMBERT,
         shader_name: str=None,
-        use_existing=False) -> Tuple[ShadingDependNode, ShadingEngine]:
+        use_existing=False) \
+        -> Tuple[pm.nt.ShadingDependNode, pm.nt.ShadingEngine]:
     """
     Create a new shader and return a list containing:
         [shader's name, shading engine's name]
@@ -327,12 +330,11 @@ def remove_all_shaders():
 def get_shader_connections(shape):
     """Return given shape's shader connections."""
     shape = pm.PyNode(shape)
-    if not isinstance(shape, pm.nt.Shape):
-        raise RuntimeError('Expected {}, got {}'.format(
-            pm.nt.Shape, type(shape)))
+    check_type(shape, pm.nt.Shape, 'shape')
 
-    connections = pm.listConnections(
-        shape, type='shadingEngine', p=True, c=True)
+    connections = pm.listConnections(shape,
+                                     type=MayaNodeType.SHADING_ENGINE, p=True,
+                                     c=True)
     src_attrs = []
     dest_attrs = []
     ghost_shapes = []
@@ -484,4 +486,5 @@ def restore_shaders(items):
                                                       d=False, s=True),
                                    materials=True)
                     if shader:
-                        assign_shader_to_items([new_src_attr], shader[0])
+                        assign_shader_to_items([new_src_attr],
+                                               shader[0])

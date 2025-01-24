@@ -1,6 +1,4 @@
 import pymel.core as pm
-from pymel.core import Attribute
-from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.tools import is_null
@@ -43,7 +41,7 @@ class AutoAimIkChainPostRigBuilder(IkRigBuilder):
         """
         raise NotImplementedError('Please implement first')
 
-    def _get_hip_ik_joint(self) -> Joint:
+    def _get_hip_ik_joint(self) -> pm.nt.Joint:
         """
         Get the hip limb through the filter_limb method, and returns its
         first ik anim controller.
@@ -85,8 +83,9 @@ class AutoAimIkChainPostRigBuilder(IkRigBuilder):
         pm.connectAttr(reversed_leader_attr, blend_follower_attr)
         return blend_leader_attr
 
-    def _add_aim_constraint(self, ancestor: MayaLimb, foot_ik_anim: Transform,
-                            blend_attr: Attribute):
+    def _add_aim_constraint(self, ancestor: MayaLimb,
+                            foot_ik_anim: pm.nt.Transform,
+                            blend_attr: pm.Attribute):
         """
         Add an aim constraint to align an ancestor limb's IK joint with a foot
         IK anim controller.

@@ -1,8 +1,7 @@
 import pymel.core as pm
-from pymel.core import Attribute
 
 
-def get_pymel_attribute_instance(node, attribute_name: str) -> Attribute:
+def get_pymel_attribute_instance(node, attribute_name: str) -> pm.Attribute:
     """
 
     Args:
@@ -16,7 +15,7 @@ def get_pymel_attribute_instance(node, attribute_name: str) -> Attribute:
     return pm.PyNode(f'{node}.{attribute_name}')
 
 
-def check_attrs_dv(attr_a: Attribute, attr_b: Attribute):
+def check_attrs_dv(attr_a: pm.Attribute, attr_b: pm.Attribute):
     """
     Check if both custom attributes have identical default values.
     Args:

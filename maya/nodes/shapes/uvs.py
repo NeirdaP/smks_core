@@ -1,8 +1,7 @@
 import sys
-from typing import List, Union, Dict
+from typing import List, Union
 
 import pymel.core as pm
-from pymel.core.nodetypes import Transform, Joint, Mesh
 
 from smks_core.exceptions import (NoComponentsShapeError, NoShapeError,
                                   TooManyShapesError)
@@ -241,8 +240,8 @@ def set_intermediate_state(shape, state):
 
 
 def transfer_shape_uvs(
-        source_transform: Union[Transform, Joint],
-        destination_transform: Union[Transform, Joint],
+        source_transform: Union[pm.nt.Transform, pm.nt.Joint],
+        destination_transform: Union[pm.nt.Transform, pm.nt.Joint],
         transfer_uvs: int=1,
         sample_space: int=SampleSpaceEnum.WORLD,
         delete_history: bool=True,
@@ -293,7 +292,7 @@ def transfer_shape_uvs(
     # mc.select(source_item, dest_item, replace=True)
 
 
-def transfer_shape_uvs(source_shape: Mesh, destination_shape: Mesh,
+def transfer_shape_uvs(source_shape: pm.nt.Mesh, destination_shape: pm.nt.Mesh,
                        transfer_uvs: int=1,
                        sample_space: int=SampleSpaceEnum.WORLD,
                        delete_history: bool=True,
@@ -410,6 +409,6 @@ def transfer_uv(
                            delete_history=delete_history, relock=relock)
 
 
-def layout_uvs(mshs: List[Transform]):
+def layout_uvs(mshs: List[pm.nt.Transform]):
     pm.select(mshs)
     pm.runtime.LayoutUV()

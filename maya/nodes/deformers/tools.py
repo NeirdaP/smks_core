@@ -3,10 +3,8 @@ from typing import List
 
 import pymel.core as pm
 from maya import cmds as mc
-from pymel.core import Attribute
-from pymel.core.nodetypes import Transform
 
-from smks_core.logging import LOGGER, Indent, get_
+from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.decorators import undoable
 from smks_core.maya.nodes.attributes.enums import ExtendedAttributeType
@@ -128,8 +126,8 @@ class MirrorFfd(object):
             mc.undoInfo(closeChunk=True)
 
 
-def disable_deformers(item: Transform,
-                      exclude_types: list=None) -> List[Attribute]:
+def disable_deformers(item: pm.nt.Transform,
+                      exclude_types: list=None) -> List[pm.Attribute]:
     """Disable Deformers."""
     if exclude_types is None:
         exclude_types = []
@@ -149,8 +147,8 @@ def disable_deformers(item: Transform,
 
 
 @undoable
-def report_deformer_attributes(deformer, leader_transform: Transform,
-                               custom_name: str=None) -> List[Attribute]:
+def report_deformer_attributes(deformer, leader_transform: pm.nt.Transform,
+                               custom_name: str=None) -> List[pm.Attribute]:
     """
     Report Deformer Attributes onto dest item.
     Args:
@@ -159,7 +157,7 @@ def report_deformer_attributes(deformer, leader_transform: Transform,
         custom_name:
 
     Returns:
-        True if sucess.
+        True if success.
     """
     if custom_name is None:
         custom_name = ''

@@ -2,7 +2,6 @@ from typing import Union
 
 import pymel.core as pm
 from maya import cmds
-from pymel.core import Attribute
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.attribute_types import MultiAttr
@@ -19,8 +18,9 @@ from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
 from smks_core.maya.nodes.tools import add_model_attribute
 
 
+
 class MayaLimbAttributeManager(BaseLimbExtension):
-    def get(self, attribute_name: Union[str, LimbAttribute]) -> Attribute:
+    def get(self, attribute_name: Union[str, LimbAttribute]) -> pm.Attribute:
         """
 
         Args:
@@ -37,7 +37,7 @@ class MayaLimbAttributeManager(BaseLimbExtension):
             raise MissingLimbModelAttributeError(str(e))
 
     @unlock_limb_model
-    def add(self, attribute: CustomAttribute) -> Attribute:
+    def add(self, attribute: CustomAttribute):
         """
         Add a new attribute to the MayaLimbModel model and set its default
         value.
@@ -52,8 +52,7 @@ class MayaLimbAttributeManager(BaseLimbExtension):
             dv = getattr(limb_settings, attribute)
             if dv is not None:
                 attribute.dv = dv
-        new_attr = add_model_attribute(f'{self.limb.model}', attribute)
-        return new_attr
+        return add_model_attribute(f'{self.limb.model}', attribute)
 
     @unlock_limb_model
     def lock(self, attribute_name: str):

@@ -1,8 +1,7 @@
 from pathlib import Path
 from typing import List, Tuple, Optional
 
-from pymel.core import Attribute
-from pymel.core.nodetypes import Transform, ObjectSet
+import pymel.core as pm
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.set.pymel import hide_items, show_items
@@ -130,66 +129,66 @@ class MayaRootLimb(MayaLimb):
 
     # Elements
     @property
-    def rig_root_grp(self) -> Transform:
+    def rig_root_grp(self) -> pm.PyNode:
         return self.get_single(RootLimbAttribute.RIG_ROOT_GRP)
 
     @property
-    def limbs_grp(self) -> Transform:
+    def limbs_grp(self) -> pm.PyNode:
         return self.get_single(RootLimbAttribute.LIMBS_GRP)
     @property
-    def msh_grp(self) -> Transform:
+    def msh_grp(self) -> pm.PyNode:
         return self.get_single(LimbAttribute.MSH_GRP)
 
     @property
-    def global_mod_grps(self) -> List[Transform]:
+    def global_mod_grps(self) -> List[pm.PyNode]:
         return self.elements.get_multi(RootLimbAttribute.GLOBAL_MOD_GRPS)
 
     @property
-    def protected_groups(self) -> List[Transform]:
+    def protected_groups(self) -> List[pm.PyNode]:
         return self.elements.get_multi(LimbAttribute.PROTECTED_ELEMENTS)
 
     @property
-    def guides_grp(self) -> Transform:
+    def guides_grp(self) -> pm.PyNode:
         return self.get_single(LimbAttribute.GUIDES_GRP)
 
     @property
-    def guide_joints_grp(self) -> Transform:
+    def guide_joints_grp(self) -> pm.PyNode:
         return self.get_single(LimbAttribute.GUIDE_JOINTS_GRP)
 
     @property
-    def guide_locks_grp(self) -> Transform:
+    def guide_locks_grp(self) -> pm.PyNode:
         return self.get_single(LimbAttribute.GUIDE_LOCKS_GRP)
 
     @property
-    def guide_helpers_grp(self) -> Transform:
+    def guide_helpers_grp(self) -> pm.PyNode:
         return self.get_single(LimbAttribute.GUIDE_HELPERS_GRP)
 
     @property
-    def skin_grp(self) -> Transform:
+    def skin_grp(self) -> pm.PyNode:
         return self.get_single(LimbAttribute.SKIN_GRP)
 
     @property
-    def anim_grp(self) -> Transform:
+    def anim_grp(self) -> pm.PyNode:
         return self.get_single(LimbAttribute.ANIM_GRP)
 
     @property
-    def fly_controller(self) -> Transform:
+    def fly_controller(self) -> pm.PyNode:
         fk_anims = self.fk_anims
         if fk_anims and len(fk_anims) > 2:
             return fk_anims[2]
 
     @property
-    def last_root_controller(self) -> Transform:
+    def last_root_controller(self) -> pm.PyNode:
         fk_anims = self.fk_anims
         if fk_anims:
             return fk_anims[-1]
 
     @property
-    def global_scale_null(self) -> Transform:
+    def global_scale_null(self) -> pm.PyNode:
         return self.get_single(RootLimbAttribute.GLOBAL_SCALE_NULL)
 
     @property
-    def all_anim_set(self) -> ObjectSet:
+    def all_anim_set(self) -> pm.PyNode:
         return self.get_single(RootLimbAttribute.ALL_ANIM_SET)
 
     @all_anim_set.setter
@@ -197,7 +196,7 @@ class MayaRootLimb(MayaLimb):
         self.connect_single(all_anim_set, RootLimbAttribute.ALL_ANIM_SET)
 
     @property
-    def global_scale_attr(self) -> Attribute:
+    def global_scale_attr(self) -> pm.Attribute:
         return self.global_scale_null.sy
 
     def set_limbs_mode(self):

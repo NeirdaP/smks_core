@@ -2,14 +2,15 @@ from typing import List, Tuple, Union
 
 import pymel.core as pm
 from maya import cmds
+from pymel.api.plugins import Transform
 from pymel.core import Attribute
-from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.tools import add_model_attribute
 from smks_core.maya.nodes.dg.matrix_nodes import (
     add_target_to_blend_matrix_node)
+from smks_core.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE,
                                               DEFAULT_FK_CONTROLLER)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
@@ -324,13 +325,19 @@ class _BaseRigBuilder(_MayaRigBuilder):
         pm.makeIdentity(joint, t=False, r=True, s=True, apply=True)
         return joint
 
+    def _get_world_matrix(self, transform):
+        matrix = get_world_matrix(transform)
+        if self.left_handed:
+            matrix = get_
+        return matrix
+
     def _create_skin_joints(self):
         """
         Create skin joints for every guide_joint the limbs has
         """
         parent = None
         for i, guide_jnt in enumerate(self.limb.guide_joints):
-            kwargs = {'matrix': pm.xform(guide_jnt, q=True, ws=True, m=True)}
+            kwargs = {'matrix': self._get_world_matrix(guide_jnt)}
             name = str(i + 1)
             radius = guide_jnt.radius.get()
             kwargs['parent'] = self._get_skin_joint_parent(name, parent,

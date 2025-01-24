@@ -3,8 +3,6 @@ from typing import Any
 
 from maya import cmds
 from pymel import core as pm
-from pymel.core import Attribute
-from pymel.core.nodetypes import SkinCluster, Shape, Transform
 
 from smks_core.exceptions import (MissingInfluencesError,
                                   NoInMeshConnectionError,
@@ -17,7 +15,7 @@ from smks_core.maya.maya_exceptions import InfluenceOrderError
 
 from smks_core.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.maya.nodes.shapes.get.pymel import get_pymel_deformable
-from smks_core.python.lists import (print_list, check_list_items_order,
+from smks_core.python.lists import (check_list_items_order,
                                     get_list_as_string, get_index_dict)
 
 
@@ -127,12 +125,12 @@ def check_influences_order(skin_cluster, influences):
 
 
 @undoable
-def create_skin_cluster(item: Transform,
+def create_skin_cluster(item: pm.nt.Transform,
                         joints: list,
                         name: str=None,
                         ignore_missing: bool=False,
                         extra_part: str='',
-                        **kwargs) -> SkinCluster:
+                        **kwargs) -> pm.nt.SkinCluster:
     """
     Create a new skinCluster node with given joints as influences.
     Args:
@@ -190,13 +188,13 @@ def create_skin_cluster(item: Transform,
     return skin_cluster
 
 
-def check_remaining_connections(attribute: Attribute):
+def check_remaining_connections(attribute: pm.nt.Attribute):
     connections = attribute.listConnections(destination=True, source=False)
     assert not connections, (f'Expected no connection to attribute '
                              f'{attribute}, got: {connections}.')
 
 
-def disconnect_input_connections(attribute: Attribute):
+def disconnect_input_connections(attribute: pm.nt.Attribute):
     """
     disconnect the connection between the skinCluster and the shape's
     inMesh attribute to allow the creation of a new skinCluster without Maya
@@ -247,7 +245,7 @@ def create_extra_skin_cluster(*args, **kwargs):
     return extra_skin_cluster
 
 
-def get_in_mesh_connection(shape: Shape):
+def get_in_mesh_connection(shape: pm.nt.Shape):
     """
     Store existing connection into the given item's inMesh attribute
     Args:
@@ -345,7 +343,7 @@ def get_names_set(input_list: list):
     return names_set
 
 
-def check_skin_cluster_influences(skin_cluster: SkinCluster,
+def check_skin_cluster_influences(skin_cluster: pm.nt.SkinCluster,
                                   pre_influences: list):
     """
 

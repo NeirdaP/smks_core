@@ -1,15 +1,16 @@
 import pymel.core as pm
-from pymel.core import Attribute
 
 from smks_core.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
-from smks_core.maya.naming_conventions.naming_convention import NamingConvention
+
+from smks_core.maya.naming_conventions.naming_convention import (
+    NamingConvention)
 from smks_core.maya.nodes.enums import MayaNodeType
 
 
-def get_stretch_ratio_attr(input_attr: Attribute, base_name,
-                           global_scale_attr=None,
-                           naming_convention=DEFAULT_NAMING_CONVENTION):
+def get_stretch_ratio_attr(
+        input_attr: pm.Attribute, base_name, global_scale_attr=None,
+        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION):
     """
     Return an attribute that reflects the stretchiness or squashiness of the
     given input_attr, based on its original value (considered its rest value).
@@ -21,7 +22,8 @@ def get_stretch_ratio_attr(input_attr: Attribute, base_name,
 
     # Mass Compensation Ratio Multiply Divide
     item_type = MayaNodeType.MULTIPLY_DIVIDE
-    name = naming_convention.get_name(f'{base_name}_volume_preservation', item_type)
+    name = naming_convention.get_name(f'{base_name}_volume_preservation',
+                                      item_type)
     mass_comp_ratio_md = pm.createNode(item_type, name=name)
     mass_comp_ratio_md.operation.set(2)
     pm.connectAttr(input_attr, mass_comp_ratio_md.input1X)
@@ -43,7 +45,7 @@ def get_stretch_ratio_attr(input_attr: Attribute, base_name,
 def add_volume_preservation(
         stretch_ratio_attr, core_name, side,
         naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION) \
-        -> Attribute:
+        -> pm.Attribute:
     """
     Return an attribute that allows mass conservation when used in combination
     with input stretch_ratio_attr

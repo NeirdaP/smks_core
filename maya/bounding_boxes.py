@@ -2,9 +2,7 @@ import sys
 from typing import Tuple
 
 import pymel.core as pm
-from pymel.core.nodetypes import Transform
 
-from smks_core.logging import LOGGER
 from smks_core.python import math_tools
 
 from smks_core.maya.nodes.shapes.get.pymel import get_shapes
@@ -166,7 +164,7 @@ def get_max_bounding_size(dimensions):
 
 
 def create_plane_from_items_bounding_box(transforms: list,
-                                         parent: Transform=None):
+                                         parent: pm.PyNode=None):
     """
     Create a poly plane that is centered at the average of given item's
     bounding box.

@@ -4,7 +4,6 @@ from typing import Union, Tuple, List
 
 from maya import cmds
 import pymel.core as pm
-from pymel.core.nodetypes import Joint, Transform
 
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.constants import MAYA_COLORS, MAYA_COLOR_INDICES
@@ -119,7 +118,7 @@ def get_index_color(item: str):
     return color_index
 
 
-def get_color(item: Transform):
+def get_color(item: pm.nt.Transform):
     """
     Return item's overrideColor.
 
@@ -165,7 +164,7 @@ def get_color_targets(item: str) -> List[str]:
     check_type(item, str, 'item')
     if not cmds.objExists(item):
         raise ValueError(f'Expected an existing item, got: {item}')
-    if isinstance(item, (Transform, Joint)):
+    if isinstance(item, (pm.nt.Transform, pm.nt.Joint)):
         return cmds.listRelatives(item, shapes=True) or []
     else:
         return [item]

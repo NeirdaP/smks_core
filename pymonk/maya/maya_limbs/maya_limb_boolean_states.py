@@ -53,6 +53,10 @@ class  MayaLimbBooleanStates(MayaLimbAttributeValues):
     def rig_mode_is_constraint(self) -> bool:
         return self.rig_mode == RigMode.PARENT_CONSTRAINT
 
+    @property
+    def left_handed(self) -> bool:
+        return self.attribute.get_value_or_default(LimbAttribute.LEFT_HANDED)
+
     # def matches_build_type(self, limb_type) -> bool:
     #     return self.type == limb_type.lower()
     #

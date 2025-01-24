@@ -2,7 +2,6 @@ from typing import List, Any, Optional
 
 from maya import cmds
 import pymel.core as pm
-from pymel.core import Attribute
 
 from smks_core.logging import LOGGER
 from smks_core.maya.decorators import undoable
@@ -21,7 +20,7 @@ def disconnect_attr(source_attr, dest_attr):
     pm.disconnectAttr(source_attr, dest_attr)
 
 
-def is_connectable_attribute(attribute: Attribute) -> bool:
+def is_connectable_attribute(attribute: pm.Attribute) -> bool:
     """
     Return True if given attribute has no incoming_connection and False
     otherwise.
@@ -203,7 +202,7 @@ def get_connected_elements(attribute: str) -> List[str]:
     except AttributeError as e:
         return []
 
-    # get connections from limb models's attribute to connected nodes.
+    # get connections from limb model's attribute to connected nodes.
     return cmds.listConnections(attribute, s=False, d=True) or []
 
 

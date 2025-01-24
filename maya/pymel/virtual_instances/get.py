@@ -2,7 +2,6 @@ from typing import Type, Union
 
 from maya import cmds
 from pymel import core as pm
-from pymel.core import PyNode
 from pymel.core.general import MayaNodeError
 
 from smks_core.logging import LOGGER
@@ -84,7 +83,7 @@ def get_virtual_instance(
 
 
 def get_existing_virtual_instance(name: str, class_type: Type, id_attr: str,
-                                  id_attr_type: str) -> PyNode:
+                                  id_attr_type: str) -> pm.PyNode:
     """
     Args:
         name:
@@ -109,7 +108,7 @@ def get_existing_virtual_instance(name: str, class_type: Type, id_attr: str,
     return listed_instances[0]
 
 
-def get_namespace(py_node: PyNode) -> str:
+def get_namespace(py_node: pm.PyNode) -> str:
     """
     Args:
         py_node: PyNode instance.
@@ -120,7 +119,7 @@ def get_namespace(py_node: PyNode) -> str:
     return py_node.namespace()
 
 
-def get_pymel_item(item) -> PyNode:
+def get_pymel_item(item) -> pm.PyNode:
     """
     Convert given item into a pymel instance or return item if it already is.
     Args:
@@ -156,7 +155,7 @@ def check_pymel_types():
             pm.PyNode(pm.ls(type=eachType)[0])
 
 
-def cast_node(name: str) -> PyNode:
+def cast_node(name: str) -> pm.PyNode:
     """
     Get a PyNode instance from given item name. return type depends on the
     original maya type of item

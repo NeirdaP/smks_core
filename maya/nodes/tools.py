@@ -1,11 +1,10 @@
 from collections import OrderedDict
 from typing import List, Dict
+
 import maya.mel
 from maya import cmds
+
 import pymel.core as pm
-from pymel import core as pm
-from pymel.core import Attribute, PyNode
-from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.add import add_attr
@@ -83,7 +82,7 @@ def restore_node_lock_states(node_lock_states: Dict[str, bool]):
         restore_node_lock_state(node, lock_state)
 
 
-def is_null(item: Transform):
+def is_null(item: pm.PyNode):
     """
 
     Args:
@@ -127,7 +126,7 @@ def object_exists(attribute: str) -> bool:
 
 
 def add_model_attribute(item_name: str,
-                        attribute: CustomAttribute) -> Attribute:
+                        attribute: CustomAttribute) -> pm.Attribute:
     """
     Add a new attribute to item and set its default value.
     Args:
@@ -144,7 +143,7 @@ def add_model_attribute(item_name: str,
     attr_name = str(attribute)
     kwargs = attribute.get_kwargs()
     keyable = kwargs.get('keyable')
-    pymel_item = PyNode(item_name)
+    pymel_item = pm.PyNode(item_name)
     new_attr = add_attr(pymel_item, attr_type, attr_name, **kwargs)
     keyable_post = pm.addAttr(new_attr, q=True, keyable=True)
 

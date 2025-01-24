@@ -1,10 +1,10 @@
-from pymel.core import Attribute
 
 from smks_core.logging import LOGGER
 import pymel.core as pm
 import maya.cmds as mc
 
 from smks_core.exceptions import AttributeNameError
+from smks_core.python.object_types import check_type
 
 FORBIDDEN_ATTRIBUTE_TYPES = ('Tdata', 'typed', )
 FORBIDDEN_DATA_TYPES = ('TdataNumeric', 'double2')
@@ -26,7 +26,7 @@ DV = 'dv'
 PARENT = 'parent'
 
 
-def get_attr_kwargs(attr: Attribute, prefix: str=None) -> dict:
+def get_attr_kwargs(attr: pm.Attribute, prefix: str=None) -> dict:
     """
     Return the keyword arguments (kwargs) that allow to replicate given Maya
     attribute.
@@ -42,9 +42,7 @@ def get_attr_kwargs(attr: Attribute, prefix: str=None) -> dict:
         ValueError: if both attributeType and dataType have been identified.
 
     """
-    if not isinstance(attr, Attribute):
-        raise TypeError(f'Expected an attribute of type ({Attribute}), '
-                        f'got: {type(attr)}')
+    check_type(attr, pm.Attribute, 'attr')
     kwargs = {}
     for _ in (LN, NN, AT, DT, EN, KEYABLE, HAS_MIN_VALUE, MIN_VALUE,
               HAS_MAX_VALUE, MAX_VALUE, DV, PARENT):
@@ -84,7 +82,7 @@ def get_attr_kwargs(attr: Attribute, prefix: str=None) -> dict:
     return kwargs
 
 
-def add_kwarg_attribute(dest_item, **kwargs) -> Attribute:
+def add_kwarg_attribute(dest_item, **kwargs):
     """
     Function that allows creating a new dynamic attribute with same keyword
     arguments as usually maya uses but returns the newly created attribute.
@@ -101,5 +99,4 @@ def add_kwarg_attribute(dest_item, **kwargs) -> Attribute:
         raise AttributeNameError(f'An attribute named: '
                                  f'\'{new_full_attr_name}\' already exists.')
     pm.addAttr(dest_item, **kwargs)
-    new_attr = pm.PyNode(new_full_attr_name)
-    return new_attr
+    return pm.Attribute(new_full_attr_name)

@@ -17,7 +17,7 @@ class LimbAttribute:
     #
     AUTO_FOLLOW = BoolAttr('auto_follow')
     AUTO_MIRROR = BoolAttr('auto_mirror')
-    RIGHT_HANDED = BoolAttr('right_handed')
+    LEFT_HANDED = BoolAttr('left_handed')
     FK_ORIENT_SWITCH = BoolAttr('fk_orient_switch')
     FK_PARENT_SWITCH = BoolAttr('fk_parent_switch')
     IK_PARENT_SWITCH = BoolAttr('ik_parent_switch')
@@ -328,7 +328,7 @@ class LimbAttribute:
                            ADD_MID_ANIMS,
                            AUTO_FOLLOW,
                            AUTO_MIRROR,
-                           RIGHT_HANDED,
+                           LEFT_HANDED,
                            ADD_FK,
                            IS_FK_CHAIN,
                            ADD_IK,
@@ -378,7 +378,7 @@ class LimbAttribute:
         SIDE,
         # BUILD_TYPE,
         # OTHER_TYPE,
-        SEGMENTS, AUTO_FOLLOW, AUTO_MIRROR, RIGHT_HANDED, ADD_FK,
+        SEGMENTS, AUTO_FOLLOW, AUTO_MIRROR, LEFT_HANDED, ADD_FK,
         IS_FK_CHAIN,
         ADD_IK,
         FK_ORIENT_SWITCH, FK_PARENT_SWITCH, IK_PARENT_SWITCH, ADD_RIBBON,

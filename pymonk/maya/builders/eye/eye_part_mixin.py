@@ -1,8 +1,6 @@
 from abc import abstractmethod
 
 import pymel.core as pm
-from pymel.core import Attribute
-from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER
 from smks_core.maya.convert_geometries import convert_nurbs_to_poly
@@ -44,7 +42,7 @@ class EyePartMixin(MayaBuilder):
         return self.limb.get_single(self.msh_attribute)
 
     @msh.setter
-    def msh(self, msh: Transform):
+    def msh(self, msh: pm.nt.Transform):
         self.connect_single(msh, self.msh_attribute)
 
     @property

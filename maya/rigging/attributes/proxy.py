@@ -1,12 +1,11 @@
 from typing import List, Union
 
-from pymel.core import Attribute
-from pymel.core.nodetypes import Joint, Transform
+import pymel.core as pm
 
-from smks_core.logging import LOGGER, Indent
+from smks_core.logging import LOGGER, get_
 from smks_core.maya.nodes.attributes.connect import connect_attributes
-from smks_core.maya.nodes.attributes.connections import (get_input_connections,
-                                                         get_output_connections)
+from smks_core.maya.nodes.attributes.connections import (
+    get_input_connections, get_output_connections)
 from smks_core.maya.nodes.attributes.duplicate import duplicate_attribute
 from smks_core.maya.nodes.attributes.get.pymel import (
     get_pymel_attribute_instance)
@@ -14,20 +13,21 @@ from smks_core.maya.nodes.attributes.get.pymel import (
 
 from smks_core.maya.rigging.create.rig_elements import create_add_double_linear
 from smks_core.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES
+from smks_core.python.object_types import check_type
 
 REPORT_ATTRIBUTE_IGNORE_TYPES = ('TdataCompound',)
 
 
-def add_proxy_attribute(original_item: List[Union[Transform,Joint]],
-                        proxy_item: List[Union[Transform,Joint]],
-                        attribute_name: str,
-                        prefix: str=None,
-                        force: bool=True,
-                        lock: bool=False,
-                        input: bool=False,
-                        output: bool=True,
-                        add: bool=False,
-                        indent: int=0) -> Attribute:
+def add_proxy_attribute(
+        original_item: List[Union[ pm.nt.Transform, pm.nt.Joint]],
+        proxy_item: List[Union[ pm.nt.Transform, pm.nt.Joint]],
+        attribute_name: str,
+        prefix: str=None,
+        force: bool=True,
+        lock: bool=False,
+        _input: bool=False,
+        output: bool=True,
+        add: bool=False) -> pm.Attribute:
     """
     Add a Proxy attribute named attribute_name from source_item into
     destination_item.
@@ -42,7 +42,7 @@ def add_proxy_attribute(original_item: List[Union[Transform,Joint]],
         lock: If the argument is true, the destination attribute is locked
         after making the connection. If the argument is false, the connection
         is unlocked before making the connection.
-        input: Connects all original_item's incoming connections into the
+        _input: Connects all original_item's incoming connections into the
         proxy instead and then outputs it back from proxy to original.
         output: Connects all original_item's outgoing connections into the
         proxy first and then outputs it back into the original connection
@@ -50,25 +50,15 @@ def add_proxy_attribute(original_item: List[Union[Transform,Joint]],
         add: If the argument is True, an addDoubleLinear node will be
         created and connected before input/output connection (depending on the
         input/output arguments states).
-        indent: logging indentation depth.
 
     Returns:
         New proxy attribute
     """
-    if not isinstance(original_item, PM_TRANSFORM_TYPES):
-        raise TypeError(f'Expected a source_item of type '
-                        f'{PM_TRANSFORM_TYPES}, got {type(original_item)}.')
-    if not isinstance(proxy_item, PM_TRANSFORM_TYPES):
-        raise TypeError(f'Expected a destination_item of type '
-                        f'{PM_TRANSFORM_TYPES}, got {type(proxy_item)}')
-    if not isinstance(attribute_name, str):
-        raise TypeError(f'Expected an attribute_name of type {str}, '
-                        f'got {type(attribute_name)}')
-    if prefix is None:
-        prefix = ''
+    check_type(original_item, PM_TRANSFORM_TYPES, 'original_item')
+    check_type(proxy_item, PM_TRANSFORM_TYPES, 'proxy_item')
+    check_type(attribute_name, str, 'attribute_name')
 
-    ind = Indent(indent)
-    LOGGER.debug(f'{ind.nt(1)}- {attribute_name}')
+    LOGGER.debug(f'{get_(1)}- {attribute_name}')
 
     original_attribute = get_pymel_attribute_instance(original_item,
                                                       attribute_name)
@@ -139,62 +129,62 @@ def add_proxy_attribute(original_item: List[Union[Transform,Joint]],
     return proxy_attribute
 
 
-def add_proxy_attributes(source_item, destination_item, attrs, prefix='',
-                         lock=False, force=1, input=False, output=True,
-                         add=False, indent=0):
+def add_proxy_attributes(source_item: Union[pm.nt.Transform, pm.nt.Joint],
+                         destination_item: Union[pm.nt.Transform, pm.nt.Joint],
+                         attrs: List[str],
+                         prefix: str=None,
+                         lock: bool=False,
+                         force: bool=1,
+                         _input: bool=False,
+                         output=True,
+                         add: bool=False,
+                         indent=0):
     """
     Add Proxy Attributes.
 
     - duplicate attribute onto dest item
-    - Copy it's value
+    - Copy its value
     - re-connecting it from the new dest attribute
-    :param source_item: source item
-    :type source_item: transform
-    :param destination_item: destination item
-    :type destination_item: transform
-    :param attrs: list of attribute name
-    :type attrs: list
-    :param prefix: prefix name to add before the duplicated attribute name
-    :type prefix: str
-    :param force: Forces the connection. If the destination is already
-    connected, the old connection is broken and the new one made.
-    :type force: bool
-    :param lock: If the argument is true, the destination attribute is locked
-    after making the connection. If the argument is false, the connection is
-    unlocked before making the connection.
-    OLD ->
-    specify the locked attribute behavior (-1 for ignore, 0 for raising
-    errors when attributes are locked and 1 to force unlock and connection)
-    :type lock: bool
-    :param input:
-    :type input:
-    :param output:
-    :type output:
-    :param indent:
-    :type indent:
-    :return: new proxy attributes
-    :rtype: list
+    Args:
+        source_item:
+        destination_item:
+        attrs: list of attribute name
+        prefix: prefix name to add before the duplicated attribute name
+        lock: If the argument is true, the destination attribute is locked
+        after making the connection. If the argument is false, the connection
+        is unlocked before making the connection.
+        force: Forces the connection. If the destination is already
+        connected, the old connection is broken and the new one made.
+        OLD ->
+        specify the locked attribute behavior (-1 for ignore, 0 for raising
+        errors when attributes are locked and 1 to force unlock and connection)
+        _input:
+        output:
+        add:
+        indent:
+
+    Returns:
+        new proxy attributes
     """
     if not isinstance(source_item, PM_TRANSFORM_TYPES):
-        raise TypeError(f'Expected a source_item of type {PM_TRANSFORM_TYPES}, '
-                        f'got {type(source_item)}')
+        raise TypeError(f'Expected a source_item of type {PM_TRANSFORM_TYPES}'
+                        f', got {type(source_item)}')
     if not isinstance(destination_item, PM_TRANSFORM_TYPES):
         raise TypeError(f'Expected a destination_item of type '
                         f'{PM_TRANSFORM_TYPES}, got {type(destination_item)}')
     if not isinstance(attrs, (list, tuple)):
         raise TypeError(f'Expected a list of attrs, got {str} {type(attrs)}')
 
-    ind = Indent(indent)
-    LOGGER.debug(f'{ind.nt()}attrs ({attrs}): {len(attrs)}')
-    LOGGER.debug(f'{ind.nt()}source_item: {source_item}')
-    LOGGER.debug(f'{ind.nt()}destination_item: {destination_item}')
+    LOGGER.debug(f'{get_(0)}attrs ({attrs}): {len(attrs)}')
+    LOGGER.debug(f'{get_(0)}source_item: {source_item}')
+    LOGGER.debug(f'{get_(0)}destination_item: {destination_item}')
     proxy_attributes = []
     for attribute_name in attrs:
         proxy_attribute = add_proxy_attribute(source_item, destination_item,
                                               attribute_name, prefix=prefix,
                                               force=force, lock=lock,
-                                              input=input, output=output,
-                                              add=add, indent=1)
+                                              _input=_input, output=output,
+                                              add=add)
         proxy_attributes.append(proxy_attribute)
     plural = 's' * (len(proxy_attributes) > 1)
     LOGGER.info(f'Successfully added {len(proxy_attributes)} '

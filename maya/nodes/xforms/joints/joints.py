@@ -1,7 +1,6 @@
 """Joints Module."""
 import pymel.core as pm
 from maya import cmds
-from pymel.core.nodetypes import Joint
 
 from smks_core.logging import LOGGER
 
@@ -68,11 +67,10 @@ def get_main_axis_old(item, tolerance=0.001):
 def set_draw_style(items, state_index):
     """Set items' draw style."""
     if state_index not in list(range(3)):
-        LOGGER.error(
-            'Invalid state_index {} to set draw style'.format(state_index))
+        LOGGER.error(f'Invalid state_index {state_index} to set draw style')
         return False
     for item in items:
-        pm.setAttr('{}.drawStyle'.format(item), state_index)
+        pm.setAttr(f'{item}.drawStyle', state_index)
 
 
 def valid_axis(axis):
@@ -100,16 +98,14 @@ def get_main_axis(item, child):
     chain_main_axis = [0, 0, 0]
     if listed_homonyms:
         if len(listed_homonyms) > 1:
-            raise RuntimeError(
-                "More than one item is nammed like child '{}'.".format(
-                    child, listed_homonyms))
+            raise RuntimeError(f"More than one item is named like child: "
+                               f"'{child}'.")
         else:
             item = listed_homonyms[0]
 
     if child_parent != item:
-        raise RuntimeError(
-            "child_item '{}' is not an actual child of item '{}'.".format(
-                child, item))
+        raise RuntimeError(f"child_item '{child}' is not an actual child of "
+                           f"item '{item}'.")
         # raise RuntimeError(message)
 
     # translates = pm.getAttr('.'.join((str(child), 't')))[0]
@@ -279,7 +275,7 @@ def add_circle_shape_to_joint(joint):
     shape.lineWidth.set(8)
 
 
-def disconnect_inverse_scale(joint: Joint):
+def disconnect_inverse_scale(joint: pm.nt.Joint):
     """
     Disconnecting whatever is connected to
     Args:

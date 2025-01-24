@@ -87,7 +87,7 @@ class _AbstractLimbSettings(object):
 
         self.geometries_visibility_switch = False
 
-        self.right_handed = False
+        self.left_handed = False  # right-handed by default, like Maya
 
     @property
     def global_index(self):

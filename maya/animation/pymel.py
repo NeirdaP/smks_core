@@ -2,9 +2,7 @@ from typing import Dict, Any, List
 
 from maya import cmds as mc
 from pymel import core as pm
-from pymel.core import Attribute
 
-from smks_core.exceptions import MissingResetAttributeError
 
 from smks_core.logging import LOGGER, get_
 
@@ -21,7 +19,7 @@ from smks_core.python.object_types import check_type
 from smks_core.python.time import measure_elapsed_time
 
 
-def get_reset_value(full_attr: Attribute,
+def get_reset_value(full_attr: pm.Attribute,
                     reset_attr_data: Dict[str, Any],
                     is_user_defined: bool,
                     type_exceptions: List[str]=None):

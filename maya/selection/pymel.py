@@ -1,7 +1,6 @@
 from typing import Any, Union, List
 
 from pymel import core as pm
-from pymel.core.nodetypes import Transform, NonLinear
 from pymel.core.general import MeshVertex, MeshEdge, MeshFace
 
 from smks_core.logging import LOGGER
@@ -12,7 +11,7 @@ from smks_core.maya.nodes.shapes.constants import (PM_COMPONENT_TYPES,
 from smks_core.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 
 
-def get_related_transform(item: Any) -> Transform:
+def get_related_transform(item: Any) -> pm.nt.Transform:
     """
     Args:
         item:
@@ -20,13 +19,13 @@ def get_related_transform(item: Any) -> Transform:
         item if it is a transform node, or the transform related to
         item (assuming it is a component).
     """
-    if isinstance(item, Transform):
+    if isinstance(item, pm.nt.Transform):
         return item
     elif isinstance(item, (MeshVertex, MeshEdge, MeshFace)):
         return item.node().getTransform()
 
 
-def get_related_transforms(items: List[Any]) -> List[Transform]:
+def get_related_transforms(items: List[Any]) -> List[pm.nt.Transform]:
     return list({get_related_transform(_) for _ in items})
 
 
@@ -189,14 +188,14 @@ def get_selected_deformers() -> list:
     selected_deformers = []
     selected_items = get_selected_items()
     for item in selected_items:
-        if type(item) is NonLinear:
+        if type(item) is pm.nt.NonLinear:
             selected_deformers.append(item)
         elif type(item) in TRANSFORM_TYPES:
             raw_connections = pm.listConnections(item, s=True)
             if raw_connections:
                 connections = list(set(raw_connections))
                 for connection in connections:
-                    if type(connection) in NonLinear:
+                    if type(connection) in pm.nt.NonLinear:
                         selected_deformers.append(connection)
 
     amount = len(selected_deformers)
@@ -214,7 +213,8 @@ def get_selected_items_of_shape_type(typ, ordered_selection=False):
     return list(transforms)
 
 
-def get_selected_transforms(ordered_selection: bool=False) -> List[Transform]:
+def get_selected_transforms(ordered_selection: bool=False) \
+        -> List[pm.nt.Transform]:
     """
     Get Selected Transforms.
 

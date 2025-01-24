@@ -3,7 +3,6 @@ from typing import List, Tuple
 from maya import cmds as mc
 from pymel import core as pm
 from pymel.core import PyNode
-from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.deformers.skin_clusters.get.api import (
@@ -68,7 +67,7 @@ def check_skinnable_geometries(transforms):
 
 
 @measure_elapsed_time
-def get_history_deformers(item: Transform) -> list:
+def get_history_deformers(item: pm.nt.Transform) -> list:
     """
     Use the listHistory command to find all the deformers affecting given
     geometry.
@@ -137,7 +136,7 @@ def get_deformers_weights(item):
 
 
 def get_single_influenced_items(
-        items: List[PyNode]) -> List[Tuple[PyNode, List[Joint]]]:
+        items: List[PyNode]) -> List[Tuple[PyNode, List[pm.nt.Joint]]]:
     """
     Args:
         items: List of maya items

@@ -44,6 +44,7 @@ class MayaNodeType:
     REBUILD_CURVE = 'rebuildCurve'
     REVERSE_SURFACE = 'reverseSurface'
     REMAP_VALUE = 'remapValue'
+    SHADING_ENGINE = 'shadingEngine'
     SKIN_CLUSTER = 'skinCluster'
     COMPOSE_MATRIX = 'composeMatrix'
     DECOMPOSE_MATRIX = 'decomposeMatrix'

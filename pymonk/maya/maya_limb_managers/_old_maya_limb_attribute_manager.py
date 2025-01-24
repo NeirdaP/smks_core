@@ -1,6 +1,6 @@
 import json
 
-from pymel.core import Attribute
+import pymel.core as pm
 
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.tools import delete_attr
@@ -16,7 +16,7 @@ class _MayaLimbAttributeManager(BaseLimbExtension):
     """
     Class that controls a Maya PymelLimb's hierarchy (considered a models)
     """
-    def add_attribute(self, attribute_model: CustomAttribute) -> Attribute:
+    def add_attribute(self, attribute_model: CustomAttribute) -> pm.Attribute:
         """
         Add a new attribute to the MayaLimbModel. New attribute's type
         depends on given attribute_model's properties.

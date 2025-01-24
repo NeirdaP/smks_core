@@ -1,7 +1,6 @@
 from typing import List
 
-from pymel.core import Attribute
-from pymel.core.nodetypes import Joint, Transform, Revolve, Loft
+import pymel.core as pm
 
 from smks_core.pymonk.limbs.settings.body_limbs import Eye
 from smks_core.pymonk.maya.builders.limb_initializers.eye_limb_initializer\
@@ -17,43 +16,43 @@ class MayaEyeLimb(MayaLimb):
         return super().default_settings
 
     @property
-    def eye_radius_attr(self) -> Attribute:
+    def eye_radius_attr(self) -> pm.Attribute:
         return self.attribute.get(EyeLimbAttribute.EYE_RADIUS)
 
     @property
-    def loc_size_attr(self) -> Attribute:
+    def loc_size_attr(self) -> pm.Attribute:
         return self.attribute.get(EyeLimbAttribute.LOC_SIZE)
 
     @property
-    def definition(self) -> Attribute:
+    def definition(self) -> pm.Attribute:
         return self.attribute.get_value(EyeLimbAttribute.DEFINITION)
 
     @property
-    def eye_skin(self) -> Joint:
+    def eye_skin(self) -> pm.PyNode:
         return self.elements.get_single(EyeLimbAttribute.EYE_SKIN)
 
     @property
-    def revolved_surf_grp(self) -> Transform:
+    def revolved_surf_grp(self) -> pm.PyNode:
         return self.get_single(EyeLimbAttribute.REVOLVE_SURF_GRP)
 
     @property
-    def loft_build_crv_grp(self) -> Transform:
+    def loft_build_crv_grp(self) -> pm.PyNode:
         return self.get_single(EyeLimbAttribute.LOFT_BUILD_CRV_GRP)
 
     @property
-    def lofted_surf_grp(self) -> Transform:
+    def lofted_surf_grp(self) -> pm.PyNode:
         return self.get_single(EyeLimbAttribute.LOFTED_SURF_GRP)
 
     @property
-    def revolve_build_crv_grp(self) -> Transform:
+    def revolve_build_crv_grp(self) -> pm.PyNode:
         return self.get_single(EyeLimbAttribute.REVOLVE_BUILD_CRV_GRP)
 
     @property
-    def eyeball_revolve_crv(self) -> Transform:
+    def eyeball_revolve_crv(self) -> pm.PyNode:
         return self.get_single(EyeLimbAttribute.EYEBALL_REVOLVE_CRV)
 
     @property
-    def eyeball_revolve_crv_node(self) -> Revolve:
+    def eyeball_revolve_crv_node(self) -> pm.PyNode:
         return self.get_single(EyeLimbAttribute.EYEBALL_REVOLVE_CRV_NODE)
 
     @property
@@ -61,70 +60,70 @@ class MayaEyeLimb(MayaLimb):
         return self.get_single(EyeLimbAttribute.EYEBALL_REVOLVE_SURF)
 
     @property
-    def eyeball_loft_build_crvs(self) -> List[Transform]:
+    def eyeball_loft_build_crvs(self) -> List[pm.PyNode]:
         return self.elements.get_multi(EyeLimbAttribute.EYEBALL_LOFT_BUILD_CRVS)
 
     @property
-    def build_surf_grp(self) -> Transform:
+    def build_surf_grp(self) -> pm.PyNode:
         return self.get_single(EyeLimbAttribute.BUILD_SURF_GRP)
 
     @property
-    def pupil_revolve_surf(self) -> Attribute:
+    def pupil_revolve_surf(self) -> pm.Attribute:
         return self.get_single(EyeLimbAttribute.PUPIL_REVOLVE_SURF)
 
     @property
-    def iris_inner_depth_attr(self) -> Attribute:
+    def iris_inner_depth_attr(self) -> pm.Attribute:
         return self.attribute.get(EyeLimbAttribute.IRIS_INNER_DEPTH)
 
     @property
-    def iris_fade_attr(self) -> Attribute:
+    def iris_fade_attr(self) -> pm.Attribute:
         return self.attribute.get(EyeLimbAttribute.IRIS_FADE)
 
     @property
-    def iris_outer_depth_pymel_limb_attr(self) -> Attribute:
+    def iris_outer_depth_pymel_limb_attr(self) -> pm.Attribute:
         return self.attribute.get(EyeLimbAttribute.IRIS_OUTER_DEPTH)
 
     @property
-    def iris_radius_offset_pymel_limb_attr(self) -> Attribute:
+    def iris_radius_offset_pymel_limb_attr(self) -> pm.Attribute:
         return self.attribute.get(EyeLimbAttribute.IRIS_RADIUS_OFFSET)
 
     @property
-    def iris_height_pymel_limb_attr(self) -> Attribute:
+    def iris_height_pymel_limb_attr(self) -> pm.Attribute:
         return self.attribute.get(EyeLimbAttribute.IRIS_HEIGHT)
 
     @property
-    def iris_width_pymel_limb_attr(self) -> Attribute:
+    def iris_width_pymel_limb_attr(self) -> pm.Attribute:
         return self.attribute.get(EyeLimbAttribute.IRIS_WIDTH)
 
     @property
-    def iris_system_outer_loft_build_crv(self) -> Transform:
-        return self.get_single(EyeLimbAttribute.IRIS_SYSTEM_OUTER_LOFT_BUILD_CRV)
+    def iris_system_outer_loft_build_crv(self) -> pm.PyNode:
+        return self.get_single(
+                EyeLimbAttribute.IRIS_SYSTEM_OUTER_LOFT_BUILD_CRV)
 
     @property
-    def iris_system_outer_loft_build_crv_node(self) -> Loft:
+    def iris_system_outer_loft_build_crv_node(self) -> pm.PyNode:
         return self.get_single(
                 EyeLimbAttribute.IRIS_SYSTEM_OUTER_LOFT_BUILD_CRV_NODE)
 
     @property
-    def cornea_msh(self) -> Transform:
+    def cornea_msh(self) -> pm.PyNode:
         return self.get_single(EyeLimbAttribute.CORNEA_MSH)
 
     @property
-    def eyeball_msh(self) -> Transform:
+    def eyeball_msh(self) -> pm.PyNode:
         return self.get_single(EyeLimbAttribute.EYEBALL_MSH)
 
     @property
-    def iris_msh(self) -> Transform:
+    def iris_msh(self) -> pm.PyNode:
         return self.get_single(EyeLimbAttribute.IRIS_MSH)
 
     @property
-    def pupil_msh(self) -> Transform:
+    def pupil_msh(self) -> pm.PyNode:
         return self.get_single(EyeLimbAttribute.PUPIL_MSH)
 
     @property
-    def specular_msh(self) -> Transform:
+    def specular_msh(self) -> pm.PyNode:
         return self.get_single(EyeLimbAttribute.SPECULAR_MSH)
 
     def initialize(self, limb_settings: Eye):
         return EyeLimbInitializer(self, limb_settings)
-
