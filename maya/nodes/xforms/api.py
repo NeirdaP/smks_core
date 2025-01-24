@@ -6,8 +6,8 @@ from maya import cmds
 from maya.api import OpenMaya as om
 
 from smks_core.exceptions import ParallelError
-from smks_core.maya.nodes.xforms.constants import \
-    LEFT_HANDED_TRANSFORMATION_MATRIX
+from smks_core.maya.nodes.xforms.constants import (
+    LEFT_HANDED_TRANSFORMATION_MATRIX)
 from smks_core.maya.nodes.xforms.tools import check_matrix_is_valid
 
 
@@ -185,7 +185,9 @@ def get_flat_matrix_from_mmatrix(input_mmatrix: om.MMatrix) -> List[float]:
     Returns:
         16 floats flat list matrix
     """
-    return [input_mmatrix(row, col) for row in range(4) for col in range(4)]
+    return [input_mmatrix.getElement(row, col)
+            for row in range(4)
+            for col in range(4)]
 
 
 def get_left_handed_matrix(input_matrix: List[float]) -> List[float]:

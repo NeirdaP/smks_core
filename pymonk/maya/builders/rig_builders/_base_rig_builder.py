@@ -3,6 +3,8 @@ from typing import List, Tuple, Union
 from maya import cmds
 
 import pymel.core as pm
+from pymel.core import Attribute
+from pymel.core.nodetypes import Joint, Transform
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
@@ -169,9 +171,9 @@ class _BaseRigBuilder(_MayaRigBuilder):
         """
         LOGGER.info(f'Running {self}...')
 
-    def _create_fk_joint(self, name: str, parent: pm.PyNode=None,
+    def _create_fk_joint(self, name: str, parent: Transform=None,
                          matrix: List[float]=None, radius: float=None,
-                         pymonk_type: CustomAttribute=None) -> pm.PyNode:
+                         pymonk_type: CustomAttribute=None) -> Joint:
         """
         Create a joint named after label and side
         Args:
@@ -200,9 +202,9 @@ class _BaseRigBuilder(_MayaRigBuilder):
         self.connect_multi(joint, pymonk_type)
         return joint
 
-    def _create_ik_joint(self, name: str, parent: pm.PyNode=None,
+    def _create_ik_joint(self, name: str, parent: Transform=None,
                          matrix: List[float]=None, radius: float=None,
-                         pymonk_type: CustomAttribute=None) -> pm.PyNode:
+                         pymonk_type: CustomAttribute=None) -> Joint:
         """
         Create a joint named after label and side
         Args:
@@ -230,9 +232,9 @@ class _BaseRigBuilder(_MayaRigBuilder):
         self.connect_multi(joint, pymonk_type)
         return joint
 
-    def _create_base_joint(self, name: str, parent: pm.PyNode=None,
+    def _create_base_joint(self, name: str, parent: Transform=None,
                            matrix: List[float]=None, radius: float=None,
-                           pymonk_type: CustomAttribute=None) -> pm.PyNode:
+                           pymonk_type: CustomAttribute=None) -> Joint:
         """
         Create a joint named after label and side
         Args:
@@ -290,8 +292,8 @@ class _BaseRigBuilder(_MayaRigBuilder):
                      scale: Union[List, Tuple]=DEFAULT_SCALE,
                      color: str=None,
                      line_width: float=PymonkEnum.CONTROLLER_WIDTH,
-                     parent: pm.PyNode=None,
-                     parent_controller: pm.PyNode=None,
+                     parent: Transform=None,
+                     parent_controller: Transform=None,
                      matrix: List[float]=MAYA_IDENTITY,
                      transform_type: str=DEFAULT_TRANSFORM_TYPE,
                      shape_direction: Tuple[int, int, int]=None,
@@ -325,7 +327,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
         pm.makeIdentity(joint, t=False, r=True, s=True, apply=True)
         return joint
 
-    def _get_world_matrix(self, transform):
+    def _get_world_matrix(self, transform: str):
         """
         Return given transform's world matrix, of is left-handed version,
         is self.left_handed is True.
@@ -337,7 +339,13 @@ class _BaseRigBuilder(_MayaRigBuilder):
         """
         matrix = get_world_matrix(transform)
         if self.left_handed:
-            return get_left_handed_matrix(matrix)
+            LOGGER.info(f'{self.limb} is left handed!')
+            lh_matrix = get_left_handed_matrix(matrix)
+            LOGGER.info('Changing matrix:')
+            LOGGER.info(matrix)
+            LOGGER.info('into lh_matrix: ')
+            LOGGER.info(lh_matrix)
+            return lh_matrix
         else:
             return matrix
 
@@ -347,7 +355,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
         """
         parent = None
         for i, guide_jnt in enumerate(self.limb.guide_joints):
-            kwargs = {'matrix': self._get_world_matrix(guide_jnt)}
+            kwargs = {'matrix': self._get_world_matrix(f'{guide_jnt}')}
             name = str(i + 1)
             radius = guide_jnt.radius.get()
             kwargs['parent'] = self._get_skin_joint_parent(name, parent,
@@ -437,8 +445,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
         anims = []
         for i, guide_jnt in enumerate(self.limb.guide_joints):
             name = str(i + 1)
-            kwargs = {'matrix': pm.xform(guide_jnt, q=True, ws=True,
-                                         matrix=True)}
+            kwargs = {'matrix': self._get_world_matrix(f'{guide_jnt}')}
             null = self._create_null(name, parent=parent, **kwargs)
             self.connect_multi(null, LimbAttribute.FK_ANIM_NULLS,
                                plug_name=LimbAttribute.LIMB_PART_LABEL)
@@ -544,8 +551,8 @@ class _BaseRigBuilder(_MayaRigBuilder):
         return cm.outputMatrix
 
     def _connect_matrix_to_xforms(self,
-                                  input_matrix: pm.Attribute,
-                                  transform: pm.PyNode,
+                                  input_matrix: Attribute,
+                                  transform: Transform,
                                   extra_part=None):
         """
         Args:
@@ -591,7 +598,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
         pm.connectAttr(ws_pos_a_attr, delta_pma.input3D[1])
         return delta_pma.output3D
 
-    def _scale_vector(self, delta_vector: pm.Attribute, core_name: str,
+    def _scale_vector(self, delta_vector: Attribute, core_name: str,
                       scalar_factor: float=None, scale_attr=None):
         """
         Blend a delta vector with a given core vector using a Multiply/Divide
@@ -719,13 +726,14 @@ class _BaseRigBuilder(_MayaRigBuilder):
                                 extra_part=extra_part)
         for input_obj, mdl_input in ((attr_1, add.input1),
                                      (attr_2, add.input2)):
-            if isinstance(input_obj, pm.Attribute):
+            if isinstance(input_obj, Attribute):
                 pm.connectAttr(input_obj, mdl_input)
             else:
                 mdl_input.set(input_obj)
         return add.output
 
-    def _get_mult_double_attr(self, attr_1, attr_2, extra_part=''):
+    def _get_mult_double_attr(self, attr_1: Attribute, attr_2: Attribute,
+                              extra_part=''):
         """
         Create a multDoubleLinear node to get the result of a multiplication
         between given attributes attr_1 and attr_2 and return the output attr.
@@ -741,7 +749,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
                                 extra_part=extra_part)
         for input_obj, mdl_input in ((attr_1, mdl.input1),
                                      (attr_2, mdl.input2)):
-            if isinstance(input_obj, pm.Attribute):
+            if isinstance(input_obj, Attribute):
                 pm.connectAttr(input_obj, mdl_input)
             else:
                 mdl_input.set(input_obj)
@@ -764,7 +772,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
                                extra_part=extra_part)
         for input_obj, md_input in ((attr_1, md.input1),
                                      (attr_2, md.input2)):
-            if isinstance(input_obj, pm.Attribute):
+            if isinstance(input_obj, Attribute):
                 pm.connectAttr(input_obj, md_input)
             else:
                 md_input.set(input_obj)
@@ -791,7 +799,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
                           (attr_2, blend_colors.color2R),
                           (blender, blend_colors.blender)):
             if src:
-                if isinstance(src, pm.Attribute):
+                if isinstance(src, Attribute):
                     pm.connectAttr(src, dest)
                 else:
                     dest.set(src)
@@ -805,17 +813,17 @@ class _BaseRigBuilder(_MayaRigBuilder):
             item_a (pm.nt.Transform, pm.nt.Joint):
             item_b (pm.nt.Transform, pm.nt.Joint):
             attr (str):
-            blender (float, int, pm.Attribute):
+            blender (float, int, Attribute):
             extra_part (str):
 
-        Returns (pm.Attribute): blended value double3 attributes
+        Returns (Attribute): blended value double3 attributes
 
         """
         blend = self._create_node(MayaNodeType.BLEND_COLORS,
                                   extra_part=extra_part)
         pm.connectAttr(f'{item_a}.{attr}', blend.color1)
         pm.connectAttr(f'{item_b}.{attr}', blend.color2)
-        if isinstance(blender, pm.Attribute):
+        if isinstance(blender, Attribute):
             pm.connectAttr(blender, blend.blender)
         else:
             blend.blender.set(blender)
@@ -912,9 +920,9 @@ class _BaseRigBuilder(_MayaRigBuilder):
         cmds.connectAttr(divisor, f'{md}.input2X')
         return f'{md}.outputX'
 
-    def _get_stretch_ratio_attr(self, length_attr: pm.Attribute,
-                                default_length_attr: pm.Attribute,
-                                extra_part: str=None) -> pm.Attribute:
+    def _get_stretch_ratio_attr(self, length_attr: Attribute,
+                                default_length_attr: Attribute,
+                                extra_part: str=None) -> Attribute:
         """
         Creates nodes to divide given length_attr's value, by given
         total_length value and return the resulting value attribute.
@@ -955,15 +963,15 @@ class _BaseRigBuilder(_MayaRigBuilder):
         pm.connectAttr(stretch_ratio_attr, inv_sqrt_md.input1X)
         return inv_sqrt_md.outputX
 
-    def _get_global_scaled_length_attr(self, default_length_attr,
-                                       global_scale_attr):
+    def _get_global_scaled_length_attr(self, default_length_attr: Attribute,
+                                       global_scale_attr: Attribute):
         """
 
         Args:
-            default_length_attr (pm.Attribute):
-            global_scale_attr (pm.Attribute):
+            default_length_attr (Attribute):
+            global_scale_attr (Attribute):
 
-        Returns (pm.Attribute): multiplied attribute
+        Returns (Attribute): multiplied attribute
 
         """
         mdl = self._create_node(MayaNodeType.MULT_DOUBLE_LINEAR,
@@ -1012,7 +1020,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
 
         # pm.connectAttr(self.limb_stretch_amount_attr, blend_colors.blender)
         # Force stretch to 1 since bend doesn't work that well without it.
-        if type(blender) is pm.Attribute:
+        if type(blender) is Attribute:
             pm.connectAttr(blender, blend_colors.blender)
         else:
             blend_colors.blender.set(blender)

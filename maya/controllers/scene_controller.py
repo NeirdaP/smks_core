@@ -3,6 +3,7 @@ from typing import List
 
 from maya import cmds
 import pymel.core as pm
+from pymel.core.nodetypes import Transform, NurbsCurve
 
 from smks_core.logging import LOGGER
 
@@ -125,7 +126,7 @@ class MayaSceneController(_HandlerController):
         for transform in self.selected_transforms:
             shapes = transform.getShapes()
             valid_shapes = [shape for shape in shapes if isinstance(
-                shape, pm.nt.NurbsCurve)]
+                shape, NurbsCurve)]
             if all([transform.name().endswith('_anim'), valid_shapes]):
                 selected_controllers.append(transform)
         if not selected_controllers:
@@ -160,11 +161,11 @@ class MayaSceneController(_HandlerController):
             raise RuntimeError('Please select a ffd first.')
 
     @property
-    def selected_deformables(self) -> List[pm.nt.Transform]:
+    def selected_deformables(self) -> List[Transform]:
         return get_selected_deformables(ordered_selection=self.ordered)
 
     @property
-    def selected_deformable(self) -> pm.nt.Transform:
+    def selected_deformable(self) -> Transform:
         try:
             return self.selected_deformables[0]
         except IndexError as e:

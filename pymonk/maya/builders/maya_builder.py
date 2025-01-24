@@ -1,6 +1,9 @@
 from typing import Union, List, Optional, Tuple
 
 import pymel.core as pm
+from pymel.core import Attribute
+from pymel.core.nodetypes import (Transform, Joint, Shape, MakeNurbCircle,
+                                  ObjectSet)
 
 from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.enums import RiggingNodeType
@@ -58,7 +61,7 @@ class MayaBuilder(MayaLimbCachedProperties):
     """
 
     @staticmethod
-    def get_best_fk_anim_parent(limb) -> pm.nt.Transform:
+    def get_best_fk_anim_parent(limb) -> Transform:
         """
         Returns:
             children_anim_anchor null if any, or the last fk controller.
@@ -122,12 +125,12 @@ class MayaBuilder(MayaLimbCachedProperties):
         return self.limb.all_skin_set
 
     @all_skin_set.setter
-    def all_skin_set(self, all_skin_set: pm.nt.ObjectSet):
+    def all_skin_set(self, all_skin_set: ObjectSet):
         self.connect_single(all_skin_set, LimbAttribute.ALL_SKIN_SET)
 
     @property
     def left_handed(self):
-        self.limb.left_handed
+        return self.limb.left_handed
 
     def get_name(self, item_type: Union[MayaNodeType, str],
                  core_name: str=None, side: str=None,
@@ -170,8 +173,7 @@ class MayaBuilder(MayaLimbCachedProperties):
                                                  plug_name)
 
     def _create_node(
-            self, item_type: str, extra_part: str=None, parent:
-            pm.nt.Transform=None,
+            self, item_type: str, extra_part: str=None, parent: Transform=None,
             name_override: str=None,
             pymonk_type: CustomAttribute=LimbAttribute.SYSTEM_NODES) \
             -> pm.PyNode:

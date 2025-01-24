@@ -5,6 +5,8 @@ from typing import List, Dict, Any
 
 from maya import cmds
 import pymel.core as pm
+from pymel.core import Attribute
+from pymel.core.nodetypes import Transform, NurbsCurve
 
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.decorators import undoable
@@ -85,7 +87,7 @@ def curve_from_vertices(transform_ref=None, components_selection=None,
 
 def create_curve_from_transforms(
         transforms: List[pm.nt.Transform],
-        name: str='curve_from_transforms#') -> pm.nt.Transform:
+        name: str='curve_from_transforms#') -> Transform:
     """Create and return a curve generated from given transforms."""
     curve_script = get_curve_script_from_items(transforms)
     return build_curve(curve_script, name=name)
@@ -291,7 +293,7 @@ def copy_cv_position(curves):
                    t=[src + o for src, o in zip(source_position, base_offset)])
 
 
-def add_shape_scale_factor_attribute(shape: pm.nt.NurbsCurve) -> pm.Attribute:
+def add_shape_scale_factor_attribute(shape: NurbsCurve) -> Attribute:
     """
     Add a scale_factor attribute on given shape that will multiply the
     coordinates of every shape points
@@ -317,8 +319,8 @@ def add_shape_scale_factor_attribute(shape: pm.nt.NurbsCurve) -> pm.Attribute:
     return scale_factor_attr
 
 
-def copy_curve_shape(source_shape: pm.nt.NurbsCurve,
-                     destination_shape: pm.nt.NurbsCurve):
+def copy_curve_shape(source_shape: NurbsCurve,
+                     destination_shape: NurbsCurve):
     """
     Duplicate source shape on destination shape (destination_shape initial
     form is then lost) by connecting briefly the source.local attribute,

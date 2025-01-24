@@ -1,6 +1,7 @@
 from abc import abstractmethod
 
 import pymel.core as pm
+from pymel.core import Attribute
 
 from smks_core.logging import LOGGER
 from smks_core.maya.convert_geometries import convert_nurbs_to_poly

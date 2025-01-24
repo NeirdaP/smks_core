@@ -2,7 +2,10 @@ from collections import namedtuple
 from typing import Any
 
 from maya import cmds
+
 from pymel import core as pm
+from pymel.core import Attribute
+from pymel.core.nodetypes import SkinCluster
 
 from smks_core.exceptions import (MissingInfluencesError,
                                   NoInMeshConnectionError,
@@ -188,13 +191,13 @@ def create_skin_cluster(item: pm.nt.Transform,
     return skin_cluster
 
 
-def check_remaining_connections(attribute: pm.nt.Attribute):
+def check_remaining_connections(attribute: Attribute):
     connections = attribute.listConnections(destination=True, source=False)
     assert not connections, (f'Expected no connection to attribute '
                              f'{attribute}, got: {connections}.')
 
 
-def disconnect_input_connections(attribute: pm.nt.Attribute):
+def disconnect_input_connections(attribute: Attribute):
     """
     disconnect the connection between the skinCluster and the shape's
     inMesh attribute to allow the creation of a new skinCluster without Maya
@@ -343,7 +346,7 @@ def get_names_set(input_list: list):
     return names_set
 
 
-def check_skin_cluster_influences(skin_cluster: pm.nt.SkinCluster,
+def check_skin_cluster_influences(skin_cluster: SkinCluster,
                                   pre_influences: list):
     """
 

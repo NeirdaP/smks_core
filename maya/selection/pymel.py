@@ -2,6 +2,7 @@ from typing import Any, Union, List
 
 from pymel import core as pm
 from pymel.core.general import MeshVertex, MeshEdge, MeshFace
+from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.enums import MayaNodeType
@@ -11,7 +12,7 @@ from smks_core.maya.nodes.shapes.constants import (PM_COMPONENT_TYPES,
 from smks_core.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 
 
-def get_related_transform(item: Any) -> pm.nt.Transform:
+def get_related_transform(item: Any) -> Transform:
     """
     Args:
         item:
@@ -25,7 +26,7 @@ def get_related_transform(item: Any) -> pm.nt.Transform:
         return item.node().getTransform()
 
 
-def get_related_transforms(items: List[Any]) -> List[pm.nt.Transform]:
+def get_related_transforms(items: List[Any]) -> List[Transform]:
     return list({get_related_transform(_) for _ in items})
 
 
@@ -214,7 +215,7 @@ def get_selected_items_of_shape_type(typ, ordered_selection=False):
 
 
 def get_selected_transforms(ordered_selection: bool=False) \
-        -> List[pm.nt.Transform]:
+        -> List[Transform]:
     """
     Get Selected Transforms.
 
