@@ -1,15 +1,15 @@
 from typing import List, Tuple, Union
 
-import pymel.core as pm
 from maya import cmds
-from pymel.api.plugins import Transform
-from pymel.core import Attribute
+
+import pymel.core as pm
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.tools import add_model_attribute
 from smks_core.maya.nodes.dg.matrix_nodes import (
     add_target_to_blend_matrix_node)
+from smks_core.maya.nodes.xforms.api import get_left_handed_matrix
 from smks_core.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE,
                                               DEFAULT_FK_CONTROLLER)
@@ -106,8 +106,8 @@ class _BaseRigBuilder(_MayaRigBuilder):
         return leader_anim_nulls
 
     @property
-    def blend_skin_joint_attrs(self) -> List[Attribute]:
-        return [pm.PyNode(f'{_}.{LimbAttribute.ORIENT_BLEND}')
+    def blend_skin_joint_attrs(self) -> List[pm.Attribute]:
+        return [pm.Attribute(f'{_}.{LimbAttribute.ORIENT_BLEND}')
                 for _ in self.limb.blend_skin_joints]
 
     @property
@@ -169,9 +169,9 @@ class _BaseRigBuilder(_MayaRigBuilder):
         """
         LOGGER.info(f'Running {self}...')
 
-    def _create_fk_joint(self, name: str, parent: Transform=None,
+    def _create_fk_joint(self, name: str, parent: pm.PyNode=None,
                          matrix: List[float]=None, radius: float=None,
-                         pymonk_type: CustomAttribute=None) -> Joint:
+                         pymonk_type: CustomAttribute=None) -> pm.PyNode:
         """
         Create a joint named after label and side
         Args:
@@ -200,9 +200,9 @@ class _BaseRigBuilder(_MayaRigBuilder):
         self.connect_multi(joint, pymonk_type)
         return joint
 
-    def _create_ik_joint(self, name: str, parent: Transform=None,
+    def _create_ik_joint(self, name: str, parent: pm.PyNode=None,
                          matrix: List[float]=None, radius: float=None,
-                         pymonk_type: CustomAttribute=None) -> Joint:
+                         pymonk_type: CustomAttribute=None) -> pm.PyNode:
         """
         Create a joint named after label and side
         Args:
@@ -230,9 +230,9 @@ class _BaseRigBuilder(_MayaRigBuilder):
         self.connect_multi(joint, pymonk_type)
         return joint
 
-    def _create_base_joint(self, name: str, parent: Transform=None,
+    def _create_base_joint(self, name: str, parent: pm.PyNode=None,
                            matrix: List[float]=None, radius: float=None,
-                           pymonk_type: CustomAttribute=None) -> Joint:
+                           pymonk_type: CustomAttribute=None) -> pm.PyNode:
         """
         Create a joint named after label and side
         Args:
@@ -290,8 +290,8 @@ class _BaseRigBuilder(_MayaRigBuilder):
                      scale: Union[List, Tuple]=DEFAULT_SCALE,
                      color: str=None,
                      line_width: float=PymonkEnum.CONTROLLER_WIDTH,
-                     parent: Transform=None,
-                     parent_controller: Transform=None,
+                     parent: pm.PyNode=None,
+                     parent_controller: pm.PyNode=None,
                      matrix: List[float]=MAYA_IDENTITY,
                      transform_type: str=DEFAULT_TRANSFORM_TYPE,
                      shape_direction: Tuple[int, int, int]=None,
@@ -326,10 +326,20 @@ class _BaseRigBuilder(_MayaRigBuilder):
         return joint
 
     def _get_world_matrix(self, transform):
+        """
+        Return given transform's world matrix, of is left-handed version,
+        is self.left_handed is True.
+        Args:
+            transform:
+
+        Returns:
+            List of 16 floats.
+        """
         matrix = get_world_matrix(transform)
         if self.left_handed:
-            matrix = get_
-        return matrix
+            return get_left_handed_matrix(matrix)
+        else:
+            return matrix
 
     def _create_skin_joints(self):
         """
@@ -534,8 +544,8 @@ class _BaseRigBuilder(_MayaRigBuilder):
         return cm.outputMatrix
 
     def _connect_matrix_to_xforms(self,
-                                  input_matrix: Attribute,
-                                  transform: Transform,
+                                  input_matrix: pm.Attribute,
+                                  transform: pm.PyNode,
                                   extra_part=None):
         """
         Args:
@@ -581,7 +591,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
         pm.connectAttr(ws_pos_a_attr, delta_pma.input3D[1])
         return delta_pma.output3D
 
-    def _scale_vector(self, delta_vector: Attribute, core_name: str,
+    def _scale_vector(self, delta_vector: pm.Attribute, core_name: str,
                       scalar_factor: float=None, scale_attr=None):
         """
         Blend a delta vector with a given core vector using a Multiply/Divide
@@ -902,9 +912,9 @@ class _BaseRigBuilder(_MayaRigBuilder):
         cmds.connectAttr(divisor, f'{md}.input2X')
         return f'{md}.outputX'
 
-    def _get_stretch_ratio_attr(self, length_attr: Attribute,
-                                default_length_attr: Attribute,
-                                extra_part: str=None) -> Attribute:
+    def _get_stretch_ratio_attr(self, length_attr: pm.Attribute,
+                                default_length_attr: pm.Attribute,
+                                extra_part: str=None) -> pm.Attribute:
         """
         Creates nodes to divide given length_attr's value, by given
         total_length value and return the resulting value attribute.
