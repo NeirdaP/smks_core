@@ -11,7 +11,7 @@ from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.tools import add_model_attribute
 from smks_core.maya.nodes.dg.matrix_nodes import (
     add_target_to_blend_matrix_node)
-from smks_core.maya.nodes.xforms.api import get_left_handed_matrix
+from smks_core.maya.nodes.xforms.api.matrices import get_left_handed_matrix
 from smks_core.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE,
                                               DEFAULT_FK_CONTROLLER)
@@ -132,6 +132,10 @@ class _BaseRigBuilder(_MayaRigBuilder):
     @property
     def fk_chain_connected_anim_nulls(self):
         return self.limb.fk_chain_connected_anim_nulls
+
+    @property
+    def left_handed_scale_grp(self):
+        return self.root.left_handed_scale_grp
     # endregion
 
     # region Public Methods
@@ -313,6 +317,10 @@ class _BaseRigBuilder(_MayaRigBuilder):
     def _get_skin_joint_parent(self, name, parent, matrix=MAYA_IDENTITY):
         if parent is None:
             parent = self._get_best_skin_joint_parent()
+
+            if self.left_handed:
+                parent = self._create_left_handed_group('skin', parent=parent)
+
         if parent == self.root.skin_grp:
             self.skin_global_scale_null = self._create_null(
                 f'{name}_skin_global_scale', parent=parent,
@@ -338,16 +346,17 @@ class _BaseRigBuilder(_MayaRigBuilder):
             List of 16 floats.
         """
         matrix = get_world_matrix(transform)
-        if self.left_handed:
-            LOGGER.info(f'{self.limb} is left handed!')
-            lh_matrix = get_left_handed_matrix(matrix)
-            LOGGER.info('Changing matrix:')
-            LOGGER.info(matrix)
-            LOGGER.info('into lh_matrix: ')
-            LOGGER.info(lh_matrix)
-            return lh_matrix
-        else:
-            return matrix
+        # if self.left_handed:
+        #     LOGGER.info(f'{self.limb} is left handed!')
+        #     lh_matrix = get_left_handed_matrix(matrix)
+        #     LOGGER.info('Changing matrix:')
+        #     LOGGER.info(matrix)
+        #     LOGGER.info('into lh_matrix: ')
+        #     LOGGER.info(lh_matrix)
+        #     return lh_matrix
+
+        return matrix
+
 
     def _create_skin_joints(self):
         """
@@ -441,6 +450,8 @@ class _BaseRigBuilder(_MayaRigBuilder):
         parent = None
         if not self.limb.fk_anim_grp:
             parent = first_controller_parent
+        if self.left_handed:
+            parent = self._create_left_handed_group('anim', parent=parent)
 
         anims = []
         for i, guide_jnt in enumerate(self.limb.guide_joints):

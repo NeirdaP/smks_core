@@ -2,7 +2,7 @@ from pymel.core.nodetypes import Transform
 
 from smks_core.maya.nodes.attributes.attribute_types import DoubleAttr
 from smks_core.maya.nodes.tools import add_model_attribute
-from smks_core.maya.nodes.xforms.api import get_left_handed_matrix
+from smks_core.maya.nodes.xforms.api.matrices import get_left_handed_matrix
 from smks_core.maya.nodes.xforms.cmds import get_world_matrix
 
 

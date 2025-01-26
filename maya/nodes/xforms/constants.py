@@ -1,9 +1,12 @@
 import copy
 
-from maya.internal.common.ae.matrix_fields import IDENTITY
+from maya.api.OpenMaya import MMatrix
 
 from smks_core.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 from smks_core.maya.pymel.virtual_instances.get import get_pm_types
+
+
+IDENTITY = list(MMatrix())
 
 ROTATE_ORDERS = ['xyz',
                  'yzx',

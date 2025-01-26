@@ -72,9 +72,8 @@ def flip_anim(
         return 1
 
 
-def mirror_anim(
-        anim, mirror_anim, mirror_t_vector=(-1, 1, 1),
-        mirror_r_vector=(1, -1, -1)):
+def mirror_anim(anim, mirror_anim, mirror_t_vector=(-1, 1, 1),
+                mirror_r_vector=(1, -1, -1)):
     if not mirror_anim:
         LOGGER.warning(f'{anim} has no mirror_anim and will be ignored.')
         return 0
@@ -144,6 +143,7 @@ def check_item_matrix(item: str, ref_matrix: List[float]) -> True:
                          f'bend_anim {item}, got:\n'
                          f'{bend_anim_matrix}')
     return True
+
 
 def check_matrix_is_valid(input_matrix: List[float]):
     check_type(input_matrix, list, 'input_matrix')

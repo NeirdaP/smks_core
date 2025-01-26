@@ -258,7 +258,8 @@ class IkRigBuilder(RigBuilder):
         self._initialize_limb_system_grp()
 
         parent = self._get_parent_ik_anim_grp()
-        self.ik_anim_grp = self._create_group(extra_part='ik_anim', parent=parent)
+        self.ik_anim_grp = self._create_group(extra_part='ik_anim',
+                                              parent=parent)
 
         pm.connectAttr(self.limb.ik_attr, self.ik_anim_grp.visibility)
 

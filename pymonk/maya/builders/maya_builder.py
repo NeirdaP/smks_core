@@ -1,6 +1,7 @@
 from typing import Union, List, Optional, Tuple
 
 import pymel.core as pm
+from maya import cmds
 from pymel.core import Attribute
 from pymel.core.nodetypes import (Transform, Joint, Shape, MakeNurbCircle,
                                   ObjectSet)
@@ -609,6 +610,18 @@ class MayaBuilder(MayaLimbCachedProperties):
                                       pymonk_type=pymonk_type)
         return new_group
 
+    def _create_left_handed_group(
+            self, extra_part: str, parent: Transform=None,
+            name_override: str=None,
+            pymonk_type: CustomAttribute=LimbAttribute.SYSTEM_NODES) \
+            -> Transform:
+        LOGGER.info(f'pymonk_type: {pymonk_type}')
+        new_group = self._create_group(
+                extra_part=f'{extra_part}left_handed_scale', parent=parent,
+                name_override=name_override, pymonk_type=pymonk_type)
+        cmds.setAttr(f'{new_group}.sx', -1)
+        return new_group
+
     def _create_null(
             self, extra_part: str, parent: Transform=None,
             matrix: List[float]=MAYA_IDENTITY,
@@ -951,7 +964,8 @@ class MayaBuilder(MayaLimbCachedProperties):
 
     def _create_global_group(
             self, core_name: str, extra_part: str=None, parent: Transform=None,
-            pymonk_type: CustomAttribute=None) -> Transform:
+            pymonk_type: CustomAttribute=RootLimbAttribute.GLOBAL_GROUPS) \
+            -> Transform:
         """
         Create a single group that does not automatically hold the limbs name.
         Args:
@@ -965,9 +979,6 @@ class MayaBuilder(MayaLimbCachedProperties):
             Newly created group transform.
 
         """
-        if pymonk_type is None:
-            pymonk_type = RootLimbAttribute.GLOBAL_GROUPS
-
         group_name = self.get_name(core_name=core_name, item_type='group',
                                    extra_part=extra_part)
         global_group = None

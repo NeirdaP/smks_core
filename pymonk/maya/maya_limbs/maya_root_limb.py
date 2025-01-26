@@ -1,7 +1,8 @@
 from pathlib import Path
-from typing import List, Tuple, Optional
+from typing import List, Tuple, Optional, Union
 
-import pymel.core as pm
+from pymel.core import Attribute
+from pymel.core.nodetypes import Transform, ObjectSet
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.set.pymel import hide_items, show_items
@@ -21,11 +22,7 @@ class MayaRootLimb(MayaLimb):
         if not f'{maya_limb_model}' == 'root_limb':
             raise LimbTypeError(f'Expected root, got: {maya_limb_model}')
 
-    def initialize(self, limb_settings):
-        """Initialize limb from limb settings."""
-        LOGGER.info(f'initializing: {self}')
-        return RootLimbInitializer(self, limb_settings)
-
+    # region Properties
     @property
     def asset_name(self) -> str:
         return self.attribute.get_value(RootLimbAttribute.ASSET_NAME)
@@ -95,7 +92,7 @@ class MayaRootLimb(MayaLimb):
             return None
 
     @background_pos.setter
-    def background_pos(self, path):
+    def background_pos(self, coordinates: Union[list, tuple]):
         bg_pos_attr = RootLimbAttribute.BACKGROUND_POS
         try:
             attr = self.attribute.get(bg_pos_attr)
@@ -105,17 +102,17 @@ class MayaRootLimb(MayaLimb):
             LOGGER.info(f'Adding attribute: {bg_pos_attr} ...')
             attr = self.attribute.add(bg_pos_attr)
             LOGGER.info(f'bg_pos_attr: {attr}')
-        attr.set(path)
+        attr.set(coordinates)
 
     @property
-    def background_scale(self):
+    def background_scale(self) -> Optional[float]:
         try:
             return self.attribute.get_value(RootLimbAttribute.BACKGROUND_SCALE)
         except MissingLimbModelAttributeError:
             return None
 
     @background_scale.setter
-    def background_scale(self, scale):
+    def background_scale(self, scale: float):
         bg_scale_attr = RootLimbAttribute.BACKGROUND_SCALE
         try:
             attr = self.attribute.get(bg_scale_attr)
@@ -129,75 +126,86 @@ class MayaRootLimb(MayaLimb):
 
     # Elements
     @property
-    def rig_root_grp(self) -> pm.PyNode:
+    def rig_root_grp(self) -> Transform:
         return self.get_single(RootLimbAttribute.RIG_ROOT_GRP)
 
     @property
-    def limbs_grp(self) -> pm.PyNode:
+    def limbs_grp(self) -> Transform:
         return self.get_single(RootLimbAttribute.LIMBS_GRP)
     @property
-    def msh_grp(self) -> pm.PyNode:
+    def msh_grp(self) -> Transform:
         return self.get_single(LimbAttribute.MSH_GRP)
 
     @property
-    def global_mod_grps(self) -> List[pm.PyNode]:
+    def global_mod_grps(self) -> List[Transform]:
         return self.elements.get_multi(RootLimbAttribute.GLOBAL_MOD_GRPS)
 
     @property
-    def protected_groups(self) -> List[pm.PyNode]:
+    def protected_groups(self) -> List[Transform]:
         return self.elements.get_multi(LimbAttribute.PROTECTED_ELEMENTS)
 
     @property
-    def guides_grp(self) -> pm.PyNode:
+    def guides_grp(self) -> Transform:
         return self.get_single(LimbAttribute.GUIDES_GRP)
 
     @property
-    def guide_joints_grp(self) -> pm.PyNode:
+    def guide_joints_grp(self) -> Transform:
         return self.get_single(LimbAttribute.GUIDE_JOINTS_GRP)
 
     @property
-    def guide_locks_grp(self) -> pm.PyNode:
+    def guide_locks_grp(self) -> Transform:
         return self.get_single(LimbAttribute.GUIDE_LOCKS_GRP)
 
     @property
-    def guide_helpers_grp(self) -> pm.PyNode:
+    def guide_helpers_grp(self) -> Transform:
         return self.get_single(LimbAttribute.GUIDE_HELPERS_GRP)
 
     @property
-    def skin_grp(self) -> pm.PyNode:
+    def skin_grp(self) -> Transform:
         return self.get_single(LimbAttribute.SKIN_GRP)
 
     @property
-    def anim_grp(self) -> pm.PyNode:
+    def anim_grp(self) -> Transform:
         return self.get_single(LimbAttribute.ANIM_GRP)
 
     @property
-    def fly_controller(self) -> pm.PyNode:
+    def fly_controller(self) -> Transform:
         fk_anims = self.fk_anims
         if fk_anims and len(fk_anims) > 2:
             return fk_anims[2]
 
     @property
-    def last_root_controller(self) -> pm.PyNode:
+    def last_root_controller(self) -> Transform:
         fk_anims = self.fk_anims
         if fk_anims:
             return fk_anims[-1]
 
     @property
-    def global_scale_null(self) -> pm.PyNode:
+    def global_scale_null(self) -> Transform:
         return self.get_single(RootLimbAttribute.GLOBAL_SCALE_NULL)
 
     @property
-    def all_anim_set(self) -> pm.PyNode:
+    def all_anim_set(self) -> ObjectSet:
         return self.get_single(RootLimbAttribute.ALL_ANIM_SET)
 
     @all_anim_set.setter
-    def all_anim_set(self, all_anim_set):
+    def all_anim_set(self, all_anim_set: ObjectSet):
         self.connect_single(all_anim_set, RootLimbAttribute.ALL_ANIM_SET)
 
     @property
-    def global_scale_attr(self) -> pm.Attribute:
+    def global_scale_attr(self) -> Attribute:
         return self.global_scale_null.sy
+
+    @property
+    def left_handed_scale_grp(self) -> Transform:
+        return self.get_single(RootLimbAttribute.LEFT_HANDED_SCALE_GRP)
+    # end region
+
+    # region Public Method
+    def initialize(self, limb_settings):
+        """Initialize limb from limb settings."""
+        LOGGER.info(f'initializing: {self}')
+        return RootLimbInitializer(self, limb_settings)
 
     def set_limbs_mode(self):
         hide_items(self.guides_grp, self.system_grp, self.anim_grp)
@@ -228,3 +236,4 @@ class MayaRootLimb(MayaLimb):
         self._shared_delete(recursive)
 
         self.progress.run_progress_handlers()
+    # end region
