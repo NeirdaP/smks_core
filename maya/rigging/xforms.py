@@ -12,7 +12,7 @@ from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.decorators import undoable
 from smks_core.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
-from smks_core.maya.nodes.shapes.enums import MayaShape
+from smks_core.maya.nodes.shapes.enums import MayaShapeType
 
 from smks_core.maya.nodes.types.enums import MayaDgType
 from smks_core.maya.nodes.xforms.enums import MayaXform
@@ -175,7 +175,7 @@ def get_lookat_matrix(center, aim_target_position, up_target_position,
     for name, position in settings:
         node = mc.createNode(MayaXform.TRANSFORM.value,
                              name=f'lookat_{name}_tmp')
-        shape = mc.createNode(MayaShape.LOCATOR.value, parent=node,
+        shape = mc.createNode(MayaShapeType.LOCATOR.value, parent=node,
                               name=f'lookat_{name}_tmpShape')
         mc.xform(node, ws=True, t=position)
         nodes.append(node)

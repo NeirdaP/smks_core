@@ -8,7 +8,7 @@ from smks_core.pymonk.maya.builders.rig_builders._maya_rig_builder import (
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.exceptions.shapes import ShapePresetError, ShapeTypeError
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
-from smks_core.maya.nodes.shapes.enums import MayaShape
+from smks_core.maya.nodes.shapes.enums import MayaShapeType
 
 
 class SkinProxyRigBuilder(_MayaRigBuilder):
@@ -136,9 +136,9 @@ class SkinProxyRigBuilder(_MayaRigBuilder):
         if not shapes:
             raise RuntimeError(f'curve_item {curve_item} has no shape')
         for shape in shapes:
-            if pm.objectType(shape) != MayaShape.NURBS_CURVE:
+            if pm.objectType(shape) != MayaShapeType.NURBS_CURVE:
                 raise ShapeTypeError(f"Expected shapes of type "
-                                     f"{MayaShape.NURBS_CURVE}, "
+                                     f"{MayaShapeType.NURBS_CURVE}, "
                                      f"got '{shape}' of type {type(shape)}")
         orient = pm.xform(curve_item, q=True, ws=True, ro=True)
         LOGGER.debug(f'{curve_item}: {orient}')

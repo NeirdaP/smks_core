@@ -1,4 +1,7 @@
-class ShapePreset:
+from enum import Enum
+
+
+class ShapePreset(Enum):
     ARROW = 'Arrow'
     ARROW2 = 'Arrow2'
     ARROW4 = 'Arrow4'

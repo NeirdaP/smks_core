@@ -1,5 +1,8 @@
 from enum import Enum
 
+from smks_core.maya.nodes.shapes.enums import MayaShapeType
+from smks_core.maya.nodes.xforms.enums import MayaXform
+
 
 class MayaDgType(Enum):
     """
@@ -53,27 +56,27 @@ class RigDagType(Enum):
     vector
     """
     # region Transforms
-    TRANSFORM = 'transform'
+    TRANSFORM = MayaXform.TRANSFORM.value
     GROUP = 'group'
     NULL = 'null'
     # endregion
     # region Nurbs Curves
-    NURBS_CURVE = 'nurbs_curve'
-    CONTROLLER = 'controller'
+    NURBS_CURVE = MayaShapeType.NURBS_CURVE.value
+    CONTROLLER = MayaDgType.CONTROLLER.value
     SYS_CONTROLLER = 'sys_controller'
     GUIDE_LOCK = 'guide_lock'
     PRESET_CURVE = 'preset_curve'
     FRAME = 'frame'
     # endregion
     # region Joints
-    JOINT = 'joint'
+    JOINT = MayaXform.JOINT.value
     BASE_JOINT = 'base_joint'
     FK_JOINT = 'fk_joint'
     IK_JOINT = 'ik_joint'
     SKIN_JOINT = 'skin_joint'
     # endregion
     # region Locators
-    LOCATOR = 'locator'
+    LOCATOR = MayaShapeType.LOCATOR.value
     POLE_VECTOR = 'pole_vector'
     RIVET = 'rivet'
     # endregion

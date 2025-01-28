@@ -1,5 +1,5 @@
 from abc import abstractmethod
-from typing import List, Optional
+from typing import List, Optional, Callable
 
 import pymel.core as pm
 from pymel.core.nodetypes import (Transform, Joint, ArcLengthDimension,
@@ -14,7 +14,7 @@ from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.create.guide import create_guide
 from smks_core.maya.create.locator import create_locator
 from smks_core.maya.shaders import assign_lambert
-from smks_core.maya.nodes.shapes.enums import MayaShape
+from smks_core.maya.nodes.shapes.enums import MayaShapeType
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
 from smks_core.maya.nodes.xforms.pymel import (get_distance_between_items,
                                                create_base_joint)
@@ -38,6 +38,7 @@ from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 from smks_core.pymonk.maya.root_limb_attributes import RootLimbAttribute
 
 from smks_core.python.math_tools import is_close, get_end_position
+from smks_core.python.object_types import check_type
 
 
 class _MayaGuideBuilder(MayaBuilder):
@@ -178,7 +179,7 @@ class _MayaGuideBuilder(MayaBuilder):
                                           f'got: {parent}.')
 
     @property
-    def _create_guide_function(self):
+    def _create_guide_function(self) -> Callable:
         return create_guide
 
     def _create_guide_node(self, i: int, parent: Transform,
@@ -291,9 +292,10 @@ class _MayaGuideBuilder(MayaBuilder):
             side_override = None
         extra_part = self._get_base_or_split_node_extra_part(i, side_override)
 
-        guide_joint = create_base_joint(core_name=self.naming.core_name,
-                                        matrix=matrix, extra_part=extra_part,
-                                        parent=parent, side=self.naming.side)
+        guide_joint = create_base_joint(
+                core_name=self.naming.core_name, matrix=matrix,
+                extra_part=extra_part, parent=parent, side=self.naming.side,
+                naming_convention=self.naming_convention)
 
         self.connect_multi(guide_joint, pymonk_type)
         return guide_joint
@@ -387,11 +389,16 @@ class _MayaGuideBuilder(MayaBuilder):
         curve_kwargs = get_curve_dict_from_transforms(list(guides))
         nurbs_curve = self._create_curve(name='guide', periodic=self.periodic,
                                          **curve_kwargs)
-        curve_shape = nurbs_curve.getShape(type=MayaShape.NURBS_CURVE)
+        shape_type = MayaShapeType.NURBS_CURVE.value
+        check_type(shape_type, str, 'shape_type')
+        curve_shape = nurbs_curve.getShape(type=shape_type)
+        assert isinstance(curve_shape, NurbsCurve)
         # connect nurbs point with guide world space position
         arc_length_nodes = []
         for i, guide in enumerate(guides):
-            locator_shapes = guide.getShapes(type=MayaShape.LOCATOR)
+            shape_type = MayaShapeType.LOCATOR.value
+            check_type(shape_type, str, 'shape_type')
+            locator_shapes = guide.getShapes(type=shape_type)
             pm.connectAttr(locator_shapes[0].worldPosition[0],
                            curve_shape.controlPoints[i])
             if i:
@@ -470,12 +477,13 @@ class _MayaGuideBuilder(MayaBuilder):
         poly_plane, poly_create_node = pm.polyCreateFacet(n=plane_name,
                                                           p=plane_points)
         poly_plane = pm.PyNode(poly_plane)
-        poly_shape = poly_plane.getShape(type=MayaDgType.MESH)
+        poly_shape = poly_plane.getShape(type=MayaShapeType.MESH.value)
         if vertices == 3:
             for i, guide in enumerate([self.limb.base_guide,
                                        self.limb.tip_guide,
                                        self.limb.up_guide]):
-                locator_shape = guide.getShape(type=MayaDgType.LOCATOR)
+                locator_shape = guide.getShape(
+                        type=MayaShapeType.LOCATOR.value)
                 pm.connectAttr(locator_shape.worldPosition[0],
                                poly_shape.pnts[i])
         elif vertices == 4:
@@ -486,7 +494,7 @@ class _MayaGuideBuilder(MayaBuilder):
             for i, factors in enumerate(settings):
                 if i == 0:
                     locator_shape = self.limb.up_guide.getShape(
-                        type=MayaDgType.LOCATOR)
+                        type=MayaShapeType.LOCATOR.value)
                     pm.connectAttr(locator_shape.worldPosition[0],
                                    poly_shape.pnts[i])
                 else:

@@ -1,6 +1,8 @@
 import pymel.core as pm
+from pymel.core.nodetypes import NurbsCurve
 
 from smks_core.logging import LOGGER
+from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 
 from smks_core.pymonk.maya.builders.guide_builders.guide_builder import (
     GuideBuilder)
@@ -61,12 +63,13 @@ class RootGuideBuilder(GuideBuilder):
                 raise NameError(f'Expected a valid extra_part_name, got: '
                                 f'{extra_part_name}.')
             color = ctrl_dict.get('color', 'yellow')
-            shape_preset = ctrl_dict.get('shape', 'Square')
+            shape_preset = ctrl_dict.get('shape', ShapePreset.SQUARE)
             shapes = self._create_joint_shape(joint=guide_joint,
                                               shape_preset=shape_preset,
                                               color=color)
             LOGGER.debug(f'shapes: {shapes}')
             for shape in shapes:
+                check_type(shape, NurbsCurve, 'shape')
                 scale_factor_attribute = add_shape_scale_factor_attribute(
                     shape)
                 LOGGER.debug(f'scale_factor_attribute: '

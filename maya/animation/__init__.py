@@ -13,7 +13,6 @@ IN_TAN_TYPES = ['linear', 'spline', 'clamped', 'flat', 'plateau', 'auto']
 
 OUT_TAN_TYPES = list(IN_TAN_TYPES)
 OUT_TAN_TYPES.append('step')
-FRAME = 'frame'
 
 
 def remove_items_anim_curves(items):

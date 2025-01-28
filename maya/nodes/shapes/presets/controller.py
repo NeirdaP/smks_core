@@ -1,12 +1,14 @@
 import os
+from pathlib import Path
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.shapes.presets.constants import (
     SHAPES_LIB_JSON_FILE_PATH)
+from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.maya.nodes.shapes.presets.exceptions import (
     ShapeNameAlreadyExistsError)
 from smks_core.python.json_tools import get_json_content, write_json_file
-
+from smks_core.python.object_types import check_type
 
 
 class ShapePresetController(object):
@@ -16,7 +18,7 @@ class ShapePresetController(object):
             raise RuntimeError(f'File {self.path} does not exist.')
 
     @property
-    def path(self) -> str:
+    def path(self) -> Path:
         return self._path
 
     @property
@@ -73,8 +75,9 @@ class ShapePresetController(object):
 
         return ordered_shapes_list
 
-    def get_shape_dicts(self, shape_name: str) -> list:
-        return self.shape_definitions[shape_name]
+    def get_shape_dicts(self, shape_preset: ShapePreset) -> list:
+        check_type(shape_preset, ShapePreset, 'shape_preset')
+        return self.shape_definitions[shape_preset.value]
 
 # def get_all_shapes_definition_data_from_json(
 #         path: str=SHAPES_LIB_JSON_FILE_PATH) -> dict:

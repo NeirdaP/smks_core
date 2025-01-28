@@ -188,7 +188,7 @@ def create_facial_set(
 
 def create_rig_node(rig_node_type, core_name, naming_convention, parent, side):
     new_node = create_rig_node(
-        rig_node_type=rig_node_type,
+        rig_dag_type=rig_node_type,
         core_name=core_name,
         # matrix=list(IDENTITY),
         naming_convention=naming_convention,
@@ -216,7 +216,7 @@ def create_items(
     nodes = {}
     for i, rig_node_type in enumerate(rig_node_types):
         new_node = create_rig_node(
-            rig_node_type=rig_node_type,
+            rig_dag_type=rig_node_type,
             core_name=core_name,
             naming_convention=naming_convention,
             parent=get_parent(),
@@ -263,7 +263,7 @@ def shape_network(
     core_name = geometry.nodeName()
 
     bs_grp = create_rig_node(
-        rig_node_type='group',
+        rig_dag_type='group',
         core_name=core_name,
         # matrix=list(IDENTITY),
         naming_convention=naming_convention,

@@ -4,7 +4,7 @@ from pymel.core import Attribute
 from smks_core.exceptions import AttributeNameError
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.types.enums import MayaDgType
-from smks_core.maya.nodes.shapes.enums import MayaShape
+from smks_core.maya.nodes.shapes.enums import MayaShapeType
 from smks_core.maya.nodes.attributes.tools import add_model_attribute
 from smks_core.pymonk.maya.builders.eye.eye_part_mixin import SpecularMixin
 
@@ -21,7 +21,7 @@ class SpecularModBuilder(SpecularMixin, _EyePartModBuilder):
 
     def _create_build_curves(self):
         normal = [-1 * _ for _ in self.up_vector]
-        name = self.get_name(MayaShape.NURBS_CURVE)
+        name = self.get_name(MayaShapeType.NURBS_CURVE)
         circle_nodes = pm.circle(sw=5, normal=normal, n=name)
         self.specular_revolve_crv = circle_nodes[0]
         self.specular_revolve_crv_node = circle_nodes[1]
@@ -63,7 +63,7 @@ class SpecularModBuilder(SpecularMixin, _EyePartModBuilder):
         revolve_nodes = pm.revolve(self.specular_revolve_crv,
                                    axis=self.aim_vector,
                                    sections=self.default_eyeball_sections,
-                                   n=self.get_name(MayaShape.NURBS_SURFACE))
+                                   n=self.get_name(MayaShapeType.NURBS_SURFACE))
         self.specular_revolve_surf = revolve_nodes[0]
         self.specular_revolve_surf_node = revolve_nodes[1]
 

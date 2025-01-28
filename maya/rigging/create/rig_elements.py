@@ -1,6 +1,7 @@
 from pymel.core.nodetypes import AddDoubleLinear
 
-from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
+from smks_core.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION)
 from smks_core.maya.naming_conventions.naming_convention import (
     NamingConvention)
 from smks_core.maya.naming_conventions.sides import SideName
@@ -15,7 +16,7 @@ from smks_core.maya.nodes.create.dag import dag_node
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
 
 
-def create_rig_node(rig_node_type: RigDagType, core_name='new_rig_node#',
+def create_rig_node(rig_dag_type: RigDagType, core_name='new_rig_node#',
                     matrix=MAYA_IDENTITY,
                     naming_convention=DEFAULT_NAMING_CONVENTION, parent=None,
                     side=None, scale=DEFAULT_SCALE,
@@ -26,11 +27,10 @@ def create_rig_node(rig_node_type: RigDagType, core_name='new_rig_node#',
     Return a new controller item
     """
     name = naming_convention.get_name(core_name=core_name,
-                                      item_type=rig_node_type, side=side)
-    transform_type = transform_type if transform_type else (
-        rig_node_type.value.xform_type)
-    new_controller = dag_node(name=name, parent=parent,
-                              shape_type=rig_node_type.value.shape_type,
+                                      item_type=rig_dag_type, side=side)
+    new_controller = dag_node(name=name,
+                              rig_dag_type=rig_dag_type,
+                              parent=parent,
                               matrix=matrix, scale=scale,
                               shape_direction=shape_direction,
                               shape_preset=shape_preset,

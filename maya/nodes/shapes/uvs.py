@@ -8,8 +8,9 @@ from smks_core.exceptions import (NoComponentsShapeError, NoShapeError,
 from smks_core.logging import LOGGER, Indent
 from smks_core.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES
 from smks_core.maya.nodes.shapes.get.pymel import get_shape_atomic_components
-from smks_core.maya.nodes.shapes.enums import MayaShape
+from smks_core.maya.nodes.shapes.enums import MayaShapeType
 from smks_core.python.lists import print_list
+from smks_core.python.object_types import check_type
 
 
 class SampleSpaceEnum:
@@ -265,8 +266,10 @@ def transfer_shape_uvs(
         raise TypeError(f'Expected a {PM_TRANSFORM_TYPES} node, got '
                         f'{type(destination_transform)}.')
 
-    source_shapes = source_transform.getShapes(type=MayaShape.MESH)
-    dest_shapes = destination_transform.getShapes(type=MayaShape.MESH)
+    shape_type = MayaShapeType.MESH.value
+    check_type(shape_type, str, 'shape_type')
+    source_shapes = source_transform.getShapes(type=shape_type)
+    dest_shapes = destination_transform.getShapes(type=shape_type)
 
     for source_shape in source_shapes:
         if not isinstance(source_shape, pm.nt.Mesh):

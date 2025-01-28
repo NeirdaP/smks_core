@@ -12,11 +12,10 @@ from smks_core.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.maya.naming_conventions.naming_convention import (
     NamingConvention)
-from smks_core.maya.nodes.types.enums import MayaDgType, RigDagType
-from smks_core.maya.nodes.shapes.constants import (SHAPE_TYPES,
-                                                   DEFAULT_LINE_WIDTH)
+from smks_core.maya.nodes.types.enums import RigDagType
+from smks_core.maya.nodes.shapes.constants import DEFAULT_LINE_WIDTH
 from smks_core.maya.nodes.shapes.create.pymel import create_surface_shape
-from smks_core.maya.nodes.shapes.enums import MayaShape
+from smks_core.maya.nodes.shapes.enums import MayaShapeType
 from smks_core.maya.nodes.shapes.get.pymel import get_atomic_components
 from smks_core.maya.nodes.shapes.nurbs import set_shape_line_width
 from smks_core.maya.nodes.shapes.presets.constants import (
@@ -24,6 +23,7 @@ from smks_core.maya.nodes.shapes.presets.constants import (
 from smks_core.maya.nodes.shapes.presets.controller import (
     ShapePresetController)
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
+from smks_core.maya.nodes.types.tools import get_transform_type, get_shape_type
 from smks_core.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 from smks_core.maya.nodes.xforms.constants import (MAYA_IDENTITY,
                                                    DEFAULT_SCALE,
@@ -37,13 +37,15 @@ from smks_core.maya.rigging.create.config import DefaultNames
 from smks_core.python.object_types import check_type
 
 
-def dag_node(name: str='new_item#', parent: Transform=None,
-             shape_type: MayaShape=None,
+def dag_node(name: str='new_item#',
+             rig_dag_type: RigDagType=None,
+             transform_type: MayaXform=None,
+             shape_type: MayaShapeType=None,
+             parent: Transform=None,
              matrix: List[float]=MAYA_IDENTITY,
              scale=DEFAULT_SCALE,
-             shape_direction: Tuple[float, float, float]=DEFAULT_AIM_AXIS,
              shape_preset: ShapePreset=DEFAULT_CONTROLLER,
-             transform_type: MayaXform=DEFAULT_TRANSFORM_TYPE,
+             shape_direction: Tuple[float, float, float]=DEFAULT_AIM_AXIS,
              line_width: float=-1) -> DagNode:
     # Check inputs ############################################################
 
@@ -57,25 +59,31 @@ def dag_node(name: str='new_item#', parent: Transform=None,
     LOGGER.info(f'transform_type: {transform_type}')
     LOGGER.info(f'line_width: {line_width}')
 
-    if not transform_type and not parent:
-        raise TransformError(f"Expected either a transform_type or a parent, "
-                             f"got: {transform_type}, {parent}.")
+    if not rig_dag_type and not transform_type and not parent:
+        raise TransformError(f'Expected either a rig_dag_type, a '
+                             f'transform_type or a parent, got: '
+                             f'{transform_type}, {parent}.')
+    if not transform_type:
+        if rig_dag_type:
+            transform_type = get_transform_type(rig_dag_type)
+        else:
+            transform_type = DEFAULT_TRANSFORM_TYPE
 
-    if transform_type and transform_type not in MayaXform:
-        raise TypeError(f"Expected a transform of type {MayaXform}, "
-                        f"got: {transform_type}.")
+    if not shape_type and rig_dag_type:
+        shape_type = get_shape_type(rig_dag_type)
 
-    if shape_type and shape_type not in MayaShape:
-        raise TypeError(f"Expected a shape of type {MayaShape}, got: "
-                        f"{shape_type}.")
+    check_type(transform_type, MayaXform, 'transform_type')
+
+    if shape_type:
+        check_type(shape_type, MayaShapeType, 'shape_type')
 
     # Create transform ####################################################
     if transform_type:
         transform = _create_transform(transform_type, name=name, parent=parent)
         LOGGER.info(f'transform: {transform}')
-        LOGGER.info(f'pm.objectType(transform): '
-                    f'{pm.objectType(transform)}')
-        assert pm.objectType(transform) == MayaXform.value
+        LOGGER.info(f'pm.objectType(transform): {pm.objectType(transform)}')
+        assert pm.objectType(transform) in (MayaXform.TRANSFORM.value,
+                                            MayaXform.JOINT.value)
         if matrix:
             length = len(matrix)
             if length != 16:
@@ -104,6 +112,7 @@ def dag_node(name: str='new_item#', parent: Transform=None,
 
 def create_controller(
         core_name=DefaultNames.CONTROLLER,
+        rig_dag_type: RigDagType=RigDagType.CONTROLLER,
         matrix=MAYA_IDENTITY,
         naming_convention=DEFAULT_NAMING_CONVENTION,
         parent=None,
@@ -117,18 +126,13 @@ def create_controller(
     """
     Return a new controller item
     """
-    _rig_element = RigDagType.CONTROLLER
-    shape_type = _rig_element.value.shape_type
     name = naming_convention.get_name(core_name=core_name,
-                                      item_type=_rig_element, side=side,
+                                      item_type=rig_dag_type, side=side,
                                       extra_part=extra_part)
-    if transform_type:
-        check_type(transform_type, MayaXform, 'transform_type')
-    else:
-        transform_type =_rig_element.value.xform_type
-
-    new_controller = dag_node(name=name, parent=parent,
-                              shape_type=shape_type, matrix=matrix,
+    new_controller = dag_node(name=name,
+                              rig_dag_type=rig_dag_type,
+                              parent=parent,
+                              matrix=matrix,
                               scale=scale, shape_direction=shape_direction,
                               shape_preset=shape_preset,
                               transform_type=transform_type,
@@ -138,6 +142,7 @@ def create_controller(
 
 def create_sys_controller(
         core_name='new_sys_controller#',
+        rig_dag_type: RigDagType=RigDagType.SYS_CONTROLLER,
         matrix=MAYA_IDENTITY,
         naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION,
         parent=None,
@@ -151,28 +156,17 @@ def create_sys_controller(
     """
     Return a new controller item
     """
-    if naming_convention is None:
-        naming_convention = DEFAULT_NAMING_CONVENTION
-
-    _rig_element = RigDagType.SYS_CONTROLLER
     name = naming_convention.get_name(core_name=core_name,
-                                      item_type=_rig_element, side=side,
+                                      item_type=rig_dag_type, side=side,
                                       extra_part=extra_part)
-    shape_type = _rig_element.value.shape_type
-    transform_type = transform_type if transform_type else (
-        _rig_element.value.xform_type)
-    new_controller = dag_node(name=name, parent=parent,
-                              shape_type=shape_type,
-                              matrix=matrix,
-                              scale=scale,
-                              shape_direction=shape_direction,
-                              shape_preset=shape_preset,
-                              transform_type=transform_type,
-                              line_width=line_width)
-    return new_controller
+    return dag_node(name=name,rig_dag_type=rig_dag_type, parent=parent,
+                    matrix=matrix, scale=scale,
+                    shape_direction=shape_direction, shape_preset=shape_preset,
+                    transform_type=transform_type, line_width=line_width)
 
 
 def create_preset_curve(core_name='new_preset_curve#',
+                        rig_dag_type: RigDagType=RigDagType.NURBS_CURVE,
                         matrix=MAYA_IDENTITY,
                         naming_convention=DEFAULT_NAMING_CONVENTION,
                         parent=None, side=None, extra_part='',
@@ -183,15 +177,13 @@ def create_preset_curve(core_name='new_preset_curve#',
     """
     Return a new nurbsCurve item
     """
-    _rig_element = RigDagType.NURBS_CURVE
     name = naming_convention.get_name(core_name=core_name,
-                                      item_type=_rig_element, side=side,
+                                      item_type=rig_dag_type, side=side,
                                       extra_part=extra_part)
-    transform_type = transform_type if transform_type else MayaXform.TRANSFORM
-    return dag_node(name=name, parent=parent, shape_type=_rig_element,
+    return dag_node(name=name, rig_dag_type=rig_dag_type, parent=parent,
                     matrix=matrix, scale=scale,
-                    shape_direction=shape_direction,
-                    shape_preset=shape_preset, transform_type=transform_type)
+                    shape_direction=shape_direction, shape_preset=shape_preset,
+                    transform_type=transform_type)
 
 
 @undoable
@@ -264,34 +256,32 @@ def preset_curves(core_names: list, matrices: list=None,
     return transforms
 
 
-def create_shape(shape_type: MayaShape,
+def create_shape(shape_type: MayaShapeType,
                  transform: Transform,
                  shape_preset: ShapePreset=DEFAULT_CONTROLLER,
                  shape_direction=DEFAULT_AIM_AXIS,
                  scale=DEFAULT_SCALE,
                  name='new_shape#',
                  line_width: float=DEFAULT_LINE_WIDTH) -> List[Shape]:
+    check_type(transform, Transform, 'transform')
+    check_type(shape_type, MayaShapeType, 'shape_type')
 
-    if shape_type not in SHAPE_TYPES:
-        raise TypeError(f'Expected a shape_type {SHAPE_TYPES}, got: '
-                        f'{shape_type}.')
+    new_shape = None
     new_shapes = []
 
-    shape_name = f'{name}Shape'
-    # Get shape Amount (from shape_preset if nurbsCurve shape type si required)
-    if 'nurbs' in shape_type and not shape_preset:
-        raise ValueError(f"A shape preset is mandatory with '{shape_type}' "
-                             f"shape type.")
-    if shape_type == MayaDgType.NURBS_CURVE:
+    if shape_type is MayaShapeType.NURBS_CURVE:
+        if not shape_preset:
+            raise ValueError(
+                f"A shape preset is mandatory with '{shape_type}' "
+                f"shape type.")
         shape_preset_controller = ShapePresetController()
         shape_dicts = shape_preset_controller.get_shape_dicts(shape_preset)
         if not shape_dicts:
             raise NameError(f'No shape_dict were found from shape_preset name:'
                             f' {shape_preset}')
-        transform_name = f'{transform}'
         for i, shape_dict in enumerate(shape_dicts):
             shapes = create_curve_shape(shape_dict=shape_dict,
-                                        transform=transform_name,
+                                        transform=f'{transform}',
                                         shape_direction=shape_direction,
                                         scale=scale,
                                         line_width=line_width,
@@ -300,10 +290,11 @@ def create_shape(shape_type: MayaShape,
             new_shapes.extend(pymel_shapes)
 
     else:
-        new_shape = pm.createNode(shape_type, p=transform, name=shape_name)
+        new_shape = pm.createNode(shape_type.value, p=transform,
+                                  name=f'{name}Shape')
         new_shapes.append(new_shape)
 
-    if shape_type == MayaDgType.NURBS_SURFACE:
+    if new_shape and shape_type is MayaShapeType.NURBS_SURFACE:
         create_surface_shape(shape=new_shape, shape_preset=shape_preset,
                              scale=scale)
     return new_shapes
@@ -385,7 +376,7 @@ def create_axes_locator_shape(
     color_dict = {'x': 'red', 'y': 'green', 'z': 'blue'}
     new_shapes = []
     for axis in 'xyz':
-        new_axis_shapes = create_shape(shape_type=MayaDgType.LOCATOR,
+        new_axis_shapes = create_shape(shape_type=MayaShapeType.LOCATOR,
                                        transform=transform, scale=scale,
                                        name=f'{transform.shortName()}_{axis}')
         if len(new_axis_shapes) > 1:
@@ -527,8 +518,10 @@ def _get_core_name_for_i_in_list(i: int, core_names: list):
     return core_name
 
 
-def set_lib_curve_direction(transform, direction):
+def set_lib_curve_direction(transform: str, direction):
     """Set lib curve direction."""
+    assert cmds.objectType(transform) in (MayaXform.TRANSFORM.value,
+                                          MayaXform.JOINT.value)
     LOGGER.debug(f'direction: {direction}')
     rotation_dict = AXIS_TO_ROTATION_DICT
     LOGGER.debug(f'rotation_dict: {rotation_dict}')

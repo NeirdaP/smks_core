@@ -16,24 +16,25 @@ from smks_core.maya.nodes.create.dag import dag_node, create_axes_locator_shape
 from smks_core.maya.nodes.types.enums import RigDagType
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
 from smks_core.maya.rigging.constants import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
-                                              DEFAULT_TRANSFORM_TYPE,
                                               DEFAULT_GUIDE_RADIUS)
 from smks_core.maya.rigging.create.config import MIN_RADIUS
 
 
-def create_eye_guide(core_name='new_guide_node#',
-                     matrix: List[float]=None,
-                     naming_convention: NamingConvention=None,
-                     parent=None,
-                     side=None,
-                     extra_part: str=None,
-                     scale: Tuple[float, float, float]=None,
-                     shape_direction=None,
-                     transform_type=None):
+def create_eye_guide(
+        core_name='new_guide_node#',
+        rig_dag_type: RigDagType=RigDagType.EYE_GUIDE,
+        matrix: List[float]=MAYA_IDENTITY,
+        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION,
+        parent=None,
+        side=None,
+        extra_part: str=None,
+        scale: Tuple[float, float, float]=DEFAULT_SCALE,
+        shape_direction=DEFAULT_AIM_AXIS,
+        transform_type=None):
     """
-
     Args:
         core_name:
+        rig_dag_type:
         matrix: Defaults to MAYA_IDENTITY.
         naming_convention:  Defaults to DEFAULT_NAMING_CONVENTION.
         parent:
@@ -46,35 +47,19 @@ def create_eye_guide(core_name='new_guide_node#',
     Returns:
 
     """
-    if matrix is None:
-        matrix = MAYA_IDENTITY
-
-    if naming_convention is None:
-        naming_convention = DEFAULT_NAMING_CONVENTION
-
     if extra_part is None:
         extra_part = ''
 
-    if scale is None:
-        scale = DEFAULT_SCALE
-
-    if shape_direction is None:
-        shape_direction = DEFAULT_AIM_AXIS
-
-    if transform_type is None:
-        transform_type = DEFAULT_TRANSFORM_TYPE
-
-    _rig_element = RigDagType.EYE_GUIDE
     name = naming_convention.get_name(core_name=core_name,
-                                      item_type=_rig_element, side=side,
+                                      item_type=rig_dag_type, side=side,
                                       extra_part=extra_part)
-    transform_type = transform_type if transform_type \
-        else _rig_element.value.xform_type
-    new_guide = dag_node(name=name, parent=parent,
-                         shape_type=_rig_element.value.shape_type, matrix=matrix,
-                         scale=scale, shape_direction=shape_direction,
-                         shape_preset=ShapePreset.CUBE,
-                         transform_type=transform_type)
+    new_guide = dag_node(name=name,
+                         rig_dag_type=rig_dag_type,
+                         transform_type=transform_type,
+                         parent=parent,
+                         matrix=matrix,
+                         scale=scale, shape_preset=ShapePreset.CUBE,
+                         shape_direction=shape_direction)
     create_axes_locator_shape(new_guide)
 
     # Create leader radius attribute

@@ -6,8 +6,9 @@ from smks_core.logging import LOGGER
 from smks_core.maya.nodes.xforms.enums import MayaXform
 from smks_core.pymonk.maya.constants import MIRROR_VECTOR
 from smks_core.python.math_tools import get_symmetric_value
+from smks_core.python.object_types import check_type
 
-TRANSFORM_TYPES = [MayaXform.TRANSFORM, MayaXform.JOINT]
+TRANSFORM_TYPES = [MayaXform.TRANSFORM.value, MayaXform.JOINT.value]
 
 
 def get_item_position(item):
@@ -56,6 +57,10 @@ def get_world_position(transform: str) -> Tuple[float, float, float]:
     return cmds.xform(transform, q=True, ws=True, t=True)
 
 
+def get_local_orientation(transform: str) -> Tuple[float, float, float]:
+    return cmds.xform(transform, q=True, ws=False, ro=True)
+
+
 def get_world_matrix(transform: str) -> List[float]:
     return cmds.xform(transform, q=True, ws=True, matrix=True)
 
@@ -74,10 +79,41 @@ def get_mirror_position(
 
     Returns:
     """
-    check_maya()
+    check_type(item, str, 'item')
+    check_type(parent, str, 'parent')
+    check_type(mirror_vector, tuple, 'mirror_vector')
+
+    # check_maya_()  # TODO - check maya node type
 
     get_symmetric_value(get_world_position(item), mirror_vector)
-    return [iwp * mir - pwp
-            for iwp, pwp, mir in zip(get_world_position(item),
-                                     get_world_position(parent),
-                                     mirror_vector)]
+    position = [iwp * mir - pwp for iwp, pwp, mir
+                in zip(get_world_position(item), get_world_position(parent),
+                       mirror_vector)]
+    if len(position) != 3:
+        raise ValueError(f'Expected a 3 floats vector, got: {position}.')
+    return position[0], position[1], position[2]
+
+
+def check_joint_rotations_are_null(maya_transform: str):
+    """
+
+    Args:
+        maya_transform:
+
+    Raises:
+        ValueError: if local rotations are not 0, 0, 0.
+
+    """
+    # value = cmds.getAttr(f'{maya_transform}.r')
+    orientation = get_local_orientation(maya_transform)
+    expected = (0,) * 3
+    if not tuple(orientation) == expected:
+        raise ValueError(f'Expected orientation: {expected} from '
+                         f'maya_transform: {maya_transform}, got: '
+                         f'{orientation}.')
+
+
+def reset_xform(maya_transform: str, t=True, r=True, s=True):
+    check_type(maya_transform, str, 'maya_transform')
+    cmds.makeIdentity(maya_transform, t=t, r=r, s=s, apply=True)
+

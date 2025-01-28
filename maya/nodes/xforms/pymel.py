@@ -1,5 +1,5 @@
 from enum import Enum
-from typing import List
+from typing import List, Union
 
 from maya.api import OpenMaya as om
 
@@ -13,9 +13,13 @@ from smks_core.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.maya.naming_conventions.naming_convention import (
     NamingConvention)
+from smks_core.maya.nodes.attributes.set.cmds import set_joint_radius
 from smks_core.maya.nodes.create.dag import dag_node
-from smks_core.maya.nodes.shapes.enums import MayaShape
-from smks_core.maya.nodes.xforms.cmds import (update_matrix_position)
+from smks_core.maya.nodes.shapes.enums import MayaShapeType
+from smks_core.maya.nodes.xforms.cmds import (update_matrix_position,
+                                              get_world_position,
+                                              check_joint_rotations_are_null,
+                                              reset_xform)
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
 
 from smks_core.maya.maths.pymel import get_end_position
@@ -48,7 +52,7 @@ def get_distance_between_items(item_a, item_b) -> float:
 
 def get_projected_position(item_a, item_b, length_factor=1):
 
-    start_position = pm.xform(item_a, q=True, ws=True, t=True)
+    start_position = get_world_position(f'{item_a}')
     end_position = pm.xform(item_b, q=True, ws=True, t=True)
     direction_vector = [end - start for end, start in
                         zip(end_position, start_position)]
@@ -285,49 +289,57 @@ def set_limits(item, channel, settings):
     pm.transformLimits(item, **kwargs)
 
 
-def create_transform(core_name=DefaultNames.TRANSFORM, matrix=None,
+def create_transform(core_name=DefaultNames.TRANSFORM,
+                     rig_dag_type: RigDagType=RigDagType.TRANSFORM,
+                     matrix=None,
                      naming_convention=DEFAULT_NAMING_CONVENTION, parent=None,
                      side=None, scale=None):
     """
     Return a new joint item with a suffix _skin
     """
-    rig_el = RigDagType.TRANSFORM
-    name = naming_convention.get_name(core_name, rig_el, side=side)
-    return dag_node(name=name, matrix=matrix, parent=parent, scale=scale,
-                    transform_type=rig_el.value.xform_type)
+    name = naming_convention.get_name(core_name, rig_dag_type, side=side)
+    return dag_node(name=name, rig_dag_type=rig_dag_type, matrix=matrix,
+                    parent=parent, scale=scale)
 
 
-def create_group(core_name=DefaultNames.GROUP, matrix=MAYA_IDENTITY,
-                 naming_convention=DEFAULT_NAMING_CONVENTION, extra_part='',
-                 parent=None, side=None, scale=DEFAULT_SCALE):
+def create_group(core_name: str,
+                 rig_dag_type: RigDagType=RigDagType.GROUP,
+                 matrix=MAYA_IDENTITY,
+                 naming_convention=DEFAULT_NAMING_CONVENTION,
+                 extra_part=None,
+                 parent=None,
+                 side=None,
+                 scale=DEFAULT_SCALE):
     """
     Return a new joint item with a suffix _skin
     """
-    _rig_element = RigDagType.GROUP
+    if core_name is None:
+        core_name = DefaultNames.GROUP
     name = naming_convention.get_name(core_name=core_name,
-                                      item_type=_rig_element, side=side,
+                                      item_type=rig_dag_type, side=side,
                                       extra_part=extra_part)
-    return dag_node(name=name, matrix=matrix, parent=parent, scale=scale,
-                    transform_type=_rig_element.value.xform_type)
+    return dag_node(name=name, rig_dag_type=rig_dag_type, matrix=matrix,
+                    parent=parent, scale=scale)
+
 
 
 def create_joint(core_name: str=DefaultNames.JOINT,
                  matrix: List[float]=None,
-                 naming_convention: NamingConvention=None,
-                 rig_element: RigDagType=None,
+                 naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION,
+                 rig_dag_type: RigDagType=RigDagType.JOINT,
                  parent: Transform=None,
-                 shape_type: MayaShape=None,
+                 shape_type: MayaShapeType=None,
                  side=None,
-                 radius: float=None, extra_part: str=None, scale=None,
+                 radius: float=1.0, extra_part: str=None, scale=None,
                  shape_direction=None,
                  shape_preset=None):
     """
-
+    Return a new joint item with a suffix _skin
     Args:
         core_name:
         matrix:
         naming_convention:
-        rig_element:
+        rig_dag_type:
         parent:
         shape_type:
         side:
@@ -343,60 +355,46 @@ def create_joint(core_name: str=DefaultNames.JOINT,
     Raises:
         ValueError: If newly created joint's rotation is not 0, 0, 0.
     """
-    """
-    Return a new joint item with a suffix _skin
-    """
-    if rig_element is None:
-        rig_element = RigDagType.JOINT
-
-    if radius is None:
-        radius = 1.0
-
-    if extra_part is None:
-        extra_part = ''
-
-    if naming_convention is None:
-        naming_convention = DEFAULT_NAMING_CONVENTION
-
     if side is None:
         side = MayaSide.CENTER
 
     check_type(side, str)
+    check_type(naming_convention, NamingConvention, 'naming_convention')
 
     name = naming_convention.get_name(core_name=core_name,
-                                      item_type=rig_element,
+                                      item_type=rig_dag_type,
                                       extra_part=extra_part, side=side)
-    new_joint = dag_node(name=name, parent=parent, shape_type=shape_type,
-                         matrix=matrix, scale=scale,
+    new_joint = dag_node(name=name,
+                         rig_dag_type=rig_dag_type,
+                         parent=parent,
+                         shape_type=shape_type,
+                         matrix=matrix,
+                         scale=scale,
                          shape_direction=shape_direction,
-                         shape_preset=shape_preset,
-                         transform_type=rig_element.value.xform)
-    pm.makeIdentity(new_joint, t=False, r=True, s=False, apply=True)
-    value = new_joint.r.get()
+                         shape_preset=shape_preset)
 
-    expected = (0, ) *3
-    if not tuple(value) == expected:
-        raise ValueError(f'Expected {new_joint}.r of: {expected}, got: '
-                         f'{value}.')
+    joint_name =f'{new_joint}'
+    reset_xform(joint_name, t=False, r=True, s=False)
 
-    new_joint.radius.set(radius)
+    check_joint_rotations_are_null(joint_name)
+    set_joint_radius(f'{new_joint}', radius)
     set_joint_side(new_joint, side)
     return new_joint
 
 
 def create_skin_joint(core_name: str=DefaultNames.JOINT,
-                    matrix: List[float]=None,
-                    naming_convention: NamingConvention=None,
-                    parent: Transform=None,
-                    shape_type: MayaShape=None,
-                    side=None,
-                    radius: float=None, extra_part: str=None,
-                    scale=None,
-                    shape_direction=None,
-                    shape_preset=None):
+                      matrix: List[float]=None,
+                      naming_convention: NamingConvention=None,
+                      parent: Transform=None,
+                      shape_type: MayaShapeType=None,
+                      side=None,
+                      radius: float=None, extra_part: str=None,
+                      scale=None,
+                      shape_direction=None,
+                      shape_preset=None):
     return create_joint(core_name=core_name, matrix=matrix,
                         naming_convention=naming_convention,
-                        rig_element=RigDagType.SKIN_JOINT, parent=parent,
+                        rig_dag_type=RigDagType.SKIN_JOINT, parent=parent,
                         shape_type=shape_type, side=side, radius=radius,
                         extra_part=extra_part, scale=scale,
                         shape_direction=shape_direction,
@@ -404,18 +402,18 @@ def create_skin_joint(core_name: str=DefaultNames.JOINT,
 
 
 def create_base_joint(core_name: str=DefaultNames.JOINT,
-                    matrix: List[float]=None,
-                    naming_convention: NamingConvention=None,
-                    parent: Transform=None,
-                    shape_type: MayaShape=None,
-                    side=None,
-                    radius: float=None, extra_part: str=None,
-                    scale=None,
-                    shape_direction=None,
-                    shape_preset=None):
+                      matrix: List[float]=None,
+                      naming_convention: NamingConvention=None,
+                      parent: Transform=None,
+                      shape_type: MayaShapeType=None,
+                      side=None,
+                      radius: float=1.0, extra_part: str=None,
+                      scale=None,
+                      shape_direction=None,
+                      shape_preset=None):
     return create_joint(core_name=core_name, matrix=matrix,
                         naming_convention=naming_convention,
-                        rig_element=RigDagType.BASE_JOINT,  # specific
+                        rig_dag_type=RigDagType.BASE_JOINT,  # specific
                         parent=parent,
                         shape_type=shape_type, side=side,
                         radius=radius,
@@ -428,7 +426,7 @@ def create_fk_joint(core_name: str=DefaultNames.JOINT,
                     matrix: List[float]=None,
                     naming_convention: NamingConvention=None,
                     parent: Transform=None,
-                    shape_type: MayaShape=None,
+                    shape_type: MayaShapeType=None,
                     side=None,
                     radius: float=None, extra_part: str=None,
                     scale=None,
@@ -436,7 +434,7 @@ def create_fk_joint(core_name: str=DefaultNames.JOINT,
                     shape_preset=None):
     return create_joint(core_name=core_name, matrix=matrix,
                         naming_convention=naming_convention,
-                        rig_element=RigDagType.FK_JOINT,  # specific
+                        rig_dag_type=RigDagType.FK_JOINT,  # specific
                         parent=parent,
                         shape_type=shape_type, side=side,
                         radius=radius,
@@ -449,7 +447,7 @@ def create_ik_joint(core_name: str=DefaultNames.JOINT,
                     matrix: List[float]=None,
                     naming_convention: NamingConvention=None,
                     parent: Transform=None,
-                    shape_type: MayaShape=None,
+                    shape_type: MayaShapeType=None,
                     side=None,
                     radius: float=None, extra_part: str=None,
                     scale=None,
@@ -458,7 +456,7 @@ def create_ik_joint(core_name: str=DefaultNames.JOINT,
     return create_joint(core_name=core_name,
                         matrix=matrix,
                         naming_convention=naming_convention,
-                        rig_element=RigDagType.IK_JOINT,  # specific
+                        rig_dag_type=RigDagType.IK_JOINT,  # specific
                         parent=parent,
                         shape_type=shape_type,
                         side=side,
@@ -550,11 +548,13 @@ def mirror_transform(transforms=None, across=MirrorPlane.X, behaviour=True):
         # Invert translation row,
         t = [n * -1 for n in mtx[12:15]]
 
-        # Set matrix based on given plane, and whether to include behaviour or not.
+        # Set matrix based on given plane, and whether to include behaviour or
+        # not.
         if across is 'XY':
             mtx[14] = t[2]  # set inverse of the Z translation
 
-            # Set inverse of all rotation columns but for the one we've set translate to.
+            # Set inverse of all rotation columns but for the one we've set
+            # translate to.
             if behaviour:
                 mtx[0:9:4] = rx
                 mtx[1:10:4] = ry

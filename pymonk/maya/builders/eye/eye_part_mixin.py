@@ -5,7 +5,7 @@ from pymel.core import Attribute
 
 from smks_core.logging import LOGGER
 from smks_core.maya.convert_geometries import convert_nurbs_to_poly
-from smks_core.maya.nodes.shapes.enums import MayaShape
+from smks_core.maya.nodes.shapes.enums import MayaShapeType
 from smks_core.maya.shaders import assign_lambert
 from smks_core.pymonk.maya.builders.eye.enums import EyePart
 from smks_core.pymonk.maya.builders.maya_builder import MayaBuilder
@@ -95,7 +95,7 @@ class EyePartMixin(MayaBuilder):
         return False
 
     def _create_system_msh(self):
-        name = self.get_name(MayaShape.MESH, extra_part='system')
+        name = self.get_name(MayaShapeType.MESH, extra_part='system')
         self.system_msh = convert_nurbs_to_poly(self.surf, name=name)
         LOGGER.info(f'self.system_msh: {self.system_msh}')
         pm.parent(self.system_msh, self.system_msh_grp, r=True)

@@ -161,7 +161,7 @@ class _BaseGuideBuilder(_MayaGuideBuilder):
                                               shape_preset=self.shape_preset,
                                               color=self.limb.color)
             for j, shape in enumerate(shapes):
-                if self.shape_preset == ShapePreset.CIRCLE:
+                if self.shape_preset is ShapePreset.CIRCLE:
                     LOGGER.info(f'self.core_name: {self.naming.core_name}')
                     make_circle_node = self._create_node(
                         MayaDgType.MAKE_NURB_CIRCLE,

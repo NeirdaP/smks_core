@@ -8,7 +8,7 @@ from smks_core.maya.naming_conventions.naming_exceptions import (
     EmptyNameError, MultipleSidesError)
 from smks_core.maya.naming_conventions.sides import (get_mirror_side_name,
                                                      SideName, MIRROR_SIDES)
-from smks_core.maya.nodes.shapes.enums import MayaShape
+from smks_core.maya.nodes.shapes.enums import MayaShapeType
 from smks_core.maya.nodes.types.enums import (MayaDgType, RigDagType,
                                               RigDgType)
 from smks_core.maya.nodes.xforms.enums import MayaXform
@@ -107,10 +107,10 @@ class NamingConvention(object):
         Returns:
             The value associated with the given key from the given input_dict
         """
-        if key not in list(input_dict.keys()):
-            raise KeyError(f'No definition of {label} \'{key}\' in '
-                           f'{self.name} naming convention.\n{valid}.')
-        return input_dict.get(key)
+        # if key not in input_dict.keys():
+        #     raise KeyError(f'No definition of {label} \'{key}\' in '
+        #                    f'{self.name} naming convention.\n{valid}.')
+        return input_dict[key]
 
     @staticmethod
     def get_printable_elements(elements_label: str, elements: list) -> str:
@@ -211,8 +211,9 @@ class NamingConvention(object):
             side = side.lower()
         else:
             side = None
-        return self.get_dict_value('side', side, self.sides,
-                                   self.get_printable_valid_sides())
+        # return self.get_dict_value('side', side, self.sides,
+        #                            self.get_printable_valid_sides())
+        return self.sides[side]
 
     def get_special_core_name(self, core_name: Union[str, CoreElement]) -> str:
         """
@@ -230,34 +231,38 @@ class NamingConvention(object):
                                        f'not valid.')
 
     def get_item_type_particle(
-            self, item_type: Union[MayaXform, MayaShape, MayaDgType,
-            RigDagType, RigDgType]) \
-            -> str:
-        try:
-            return self.get_dict_value('item_type', item_type, self.types,
-                                       self.get_printable_valid_types())
-        except KeyError:
-            raise ItemTypeError(f'Item type: {item_type} is not valid.')
+            self, item_type: Union[MayaXform, MayaShapeType, MayaDgType,
+            RigDagType, RigDgType]) -> str:
+        # try:
+        #     return self.get_dict_value('item_type', item_type, self.types,
+        #                                self.get_printable_valid_types())
+        # except KeyError:
+        #     raise ItemTypeError(f'Item type: {item_type} is not valid.')
+        check_type(item_type, (MayaXform, MayaShapeType, MayaDgType,
+                               RigDagType, RigDgType))
+        return self.types[item_type.value]
 
     def get_attr_type_particle(self, attr_type: str) -> str:
-        try:
-            return self.get_dict_value(
-                'attribute_type', attr_type, self.attributes,
-                self.get_printable_valid_attributes())
-        except KeyError:
-            raise AttributeTypeError(f'Attribute type: {attr_type} is not '
-                                     f'valid.')
+        # try:
+        #     return self.get_dict_value(
+        #         'attribute_type', attr_type, self.attributes,
+        #         self.get_printable_valid_attributes())
+        # except KeyError:
+        #     raise AttributeTypeError(f'Attribute type: {attr_type} is not '
+        #                              f'valid.')
+        return self.attributes[attr_type]
 
-    def get_set_type_particle(self, set_type):
-        try:
-            return self.get_dict_value('set_type', set_type, self.sets,
-                                       self.get_printable_valid_sets())
-        except KeyError:
-            raise SetTypeError(f'Set Type: {set_type} is not valid.')
+    def get_set_type_particle(self, set_type: str):
+        # try:
+        #     return self.get_dict_value('set_type', set_type, self.sets,
+        #                                self.get_printable_valid_sets())
+        # except KeyError:
+        #     raise SetTypeError(f'Set Type: {set_type} is not valid.')
+        return self.sets[set_type]
 
     @abstractmethod
     def get_name(self, core_name: str,
-                 item_type: Union[MayaDgType, RigDagType, MayaShape],
+                 item_type: Union[MayaDgType, RigDagType, MayaShapeType],
                  side: SideName=None, extra_part: str=None) -> str:
         """
         Args:

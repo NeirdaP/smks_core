@@ -3,7 +3,7 @@ import pymel.core as pm
 from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.maya.nodes.types.enums import MayaDgType
-from smks_core.maya.nodes.shapes.enums import MayaShape
+from smks_core.maya.nodes.shapes.enums import MayaShapeType
 from smks_core.pymonk.maya.builders.eye.eye_part_mixin import PupilMixin
 from smks_core.pymonk.maya.builders.mod_builders._eye_part_mod_builder\
     import _EyePartModBuilder
@@ -26,7 +26,7 @@ class PupilModBuilder(PupilMixin, _EyePartModBuilder):
 
     def _create_build_curves(self):
         circle_nodes = pm.circle(sw=90, normal=self.up_vector,
-                                 n=self.get_name(MayaShape.NURBS_CURVE))
+                                 n=self.get_name(MayaShapeType.NURBS_CURVE))
         self.pupil_revolve_crv = circle_nodes[0]
         self.pupil_revolve_crv_node = circle_nodes[1]
         self.pupil_revolve_crv.rotate.set(0, 0, 180)
@@ -37,7 +37,7 @@ class PupilModBuilder(PupilMixin, _EyePartModBuilder):
         revolve_nodes = pm.revolve(self.pupil_revolve_crv,
                                    axis=self.aim_vector,
                                    sections=self.default_eyeball_sections,
-                                   n=self.get_name(MayaShape.NURBS_SURFACE))
+                                   n=self.get_name(MayaShapeType.NURBS_SURFACE))
         pupil_revolve_surf = revolve_nodes[0]
         self.connect_single(pupil_revolve_surf,
                             EyeLimbAttribute.PUPIL_REVOLVE_SURF)

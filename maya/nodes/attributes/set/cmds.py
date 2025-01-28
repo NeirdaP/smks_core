@@ -3,6 +3,7 @@ from typing import Any
 from maya import cmds
 
 from smks_core.maya.nodes.attributes.tools import is_attribute
+from smks_core.python.object_types import check_type
 
 
 def get_set_attribute_kwargs_from_value_type(value) -> dict:
@@ -40,3 +41,8 @@ def set_attribute_value(node_attribute_name: str, value: Any):
                          f'got: {node_attribute_name}.')
     kwargs = get_set_attribute_kwargs_from_value_type(value)
     cmds.setAttr(node_attribute_name, value, **kwargs)
+
+
+def set_joint_radius(maya_joint: str, radius_value):
+    check_type(radius_value, float, 'radius_value')
+    cmds.setAttr(f'{maya_joint}.radius', radius_value)

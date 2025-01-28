@@ -16,7 +16,7 @@ from smks_core.python.math_enums import Operation
 from smks_core.python.math_tools import get_dv, get_has_min_value
 from smks_core.python.maths_constants import AXES
 from smks_core.maya.rigging.blendshape_tools import add_output_blendshape
-from smks_core.maya.nodes.shapes.enums import MayaShape
+from smks_core.maya.nodes.shapes.enums import MayaShapeType
 
 
 class _EyePartModBuilder(EyeModBuilder):
@@ -137,14 +137,14 @@ class _EyePartModBuilder(EyeModBuilder):
 
     def _create_render_msh(self):
         self.msh, bs_node = add_output_blendshape(self.system_msh)
-        pm.rename(self.msh, self.get_name(MayaShape.MESH))
+        pm.rename(self.msh, self.get_name(MayaShapeType.MESH))
         pm.parent(self.msh, self.limb_msh_grp, r=True)
 
     def _create_lofted_surface(self):
         LOGGER.info(f'Creating lofted surface from self.loft_build_crvs: '
                     f'{self.loft_build_crvs}')
         loft_nodes = pm.loft(self.loft_build_crvs, d=1, ch=True,
-                             n=self.get_name(MayaShape.NURBS_SURFACE,
+                             n=self.get_name(MayaShapeType.NURBS_SURFACE,
                                              extra_part='lofted'))
         self.lofted_surf = loft_nodes[0]
         eyeball_surf_node = loft_nodes[1]

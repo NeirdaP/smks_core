@@ -1,19 +1,19 @@
 from collections import namedtuple
 
-from smks_core.maya.nodes.shapes.enums import MayaShape
+from smks_core.maya.nodes.shapes.enums import MayaShapeType
 from smks_core.maya.nodes.types.enums import RigDagType
 from smks_core.maya.nodes.xforms.enums import MayaXform
 
 
 RigElementStructure = namedtuple('RigElementStructure',
                                  ['xform_type', 'shape_type'])
-_MESH = RigElementStructure(MayaXform.TRANSFORM, MayaShape.MESH)
-_NURBS_CURVE = RigElementStructure(MayaXform.TRANSFORM, MayaShape.NURBS_CURVE)
+_MESH = RigElementStructure(MayaXform.TRANSFORM, MayaShapeType.MESH)
+_NURBS_CURVE = RigElementStructure(MayaXform.TRANSFORM, MayaShapeType.NURBS_CURVE)
 _TRANSFORM = RigElementStructure(MayaXform.TRANSFORM, None)
 _JOINT = RigElementStructure(MayaXform.JOINT, None)
-_LOCATOR = RigElementStructure(MayaXform.TRANSFORM, MayaShape.LOCATOR)
+_LOCATOR = RigElementStructure(MayaXform.TRANSFORM, MayaShapeType.LOCATOR)
 _NURBS_SURFACE = RigElementStructure(MayaXform.TRANSFORM,
-                                     MayaShape.NURBS_SURFACE)
+                                     MayaShapeType.NURBS_SURFACE)
 
 
 RIG_DAG_TYPE_TO_STRUCTURE = {

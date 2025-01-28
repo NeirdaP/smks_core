@@ -5,7 +5,7 @@ from smks_core.maya.nodes.attributes.report import report_attributes
 
 from smks_core.maya.rigging.blendshape_tools import add_output_blendshape
 
-from smks_core.maya.nodes.shapes.enums import MayaShape
+from smks_core.maya.nodes.shapes.enums import MayaShapeType
 
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
@@ -90,7 +90,7 @@ class DeprecatedCoreEyeBuilderDeprecated(DeprecatedEyeMayaBuilder):
 
     def _create_render_msh(self):
         self.msh, bs_node = add_output_blendshape(self.system_msh)
-        pm.rename(self.msh, self.get_name(MayaShape.MESH, self.name))
+        pm.rename(self.msh, self.get_name(MayaShapeType.MESH, self.name))
         pm.parent(self.msh, self.limb_msh_grp, r=True)
 
     @unlock_limb_model

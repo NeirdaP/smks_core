@@ -12,6 +12,7 @@ from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.set.pymel import hide_item
 from smks_core.maya.nodes.create.dg import dg_node
 from smks_core.maya.nodes.tools import check_maya_node_name_is_available
+from smks_core.maya.nodes.types.tools import get_shape_type, get_transform_type
 from smks_core.maya.nodes.xforms.enums import MayaXform
 from smks_core.pymonk.maya.builders.builder_tools import \
     get_node_type_from_operation
@@ -33,7 +34,7 @@ from smks_core.maya.nodes.create.dag import (create_controller,
 from smks_core.maya.create.pole_vector import create_pole_vector
 from smks_core.maya.create.locator import create_locator
 from smks_core.maya.nodes.xforms.pymel import create_joint
-from smks_core.maya.nodes.shapes.enums import MayaShape
+from smks_core.maya.nodes.shapes.enums import MayaShapeType
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
 
 from smks_core.maya.rigging.constants import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
@@ -108,8 +109,8 @@ class MayaBuilder(MayaLimbCachedProperties):
 
         self.controller_settings = {
             self.first_controller_name : {'color': 'green'},
-            self.second_controller_name: {'shape': 'Arrow4'},
-            self.third_controller_name : {'shape': 'Fly'}}
+            self.second_controller_name: {'shape': ShapePreset.ARROW4},
+            self.third_controller_name : {'shape': ShapePreset.FLY}}
         self.controller_names = [self.first_controller_name,
                                  self.second_controller_name,
                                  self.third_controller_name, 'tip', 'up']
@@ -181,7 +182,7 @@ class MayaBuilder(MayaLimbCachedProperties):
     def _get_node_name(self, item_type: MayaDgType,
                        extra_part: str=None) -> str:
         node_name = self.get_name(item_type, extra_part=extra_part)
-        if item_type in MayaShape and not node_name.endswith('Shape'):
+        if item_type in MayaShapeType and not node_name.endswith('Shape'):
             node_name = f'{node_name}Shape'
         return node_name
 
@@ -213,18 +214,18 @@ class MayaBuilder(MayaLimbCachedProperties):
         check_maya_node_name_is_available(node_name)
 
         if isinstance(item_type, RigDagType):
-            transform_type = item_type.value.xform_type
+            transform_type = get_transform_type(item_type)
             if not transform_type:
                 raise RuntimeError(f'Expected a transform_type, got: '
                                    f'{transform_type}.')
-            node = pm.createNode(transform_type, n=node_name,
+            node = pm.createNode(transform_type.value, n=node_name,
                                  parent=parent)
         else:
             if item_type not in (MayaDgType.ARC_LENGTH_DIMENSION,
-                                 MayaDgType.FOLLICLE):
+                                 MayaShapeType.FOLLICLE):
                 parent = None
-            node = pm.createNode(item_type, n=node_name, parent=parent)
-            node = dg_node(node_name, item_type, parent=parent)
+            node = pm.createNode(item_type.value, n=node_name, parent=parent)
+            # node = dg_node(node_name, item_type, parent=parent)
         self.connect_multi(node, pymonk_type)
         return node
 
@@ -271,8 +272,10 @@ class MayaBuilder(MayaLimbCachedProperties):
         self.connect_multi(joint, pymonk_type)
         return joint
 
-    def _create_joint_shape(self, joint: Joint, shape_preset: ShapePreset=None,
-                            color=None) -> List[Shape]:
+    def _create_joint_shape(
+            self, joint: Joint,
+            shape_preset: ShapePreset=PymonkEnum.DEFAULT_FK_CONTROLLER,
+            color=None) -> List[Shape]:
         """
         Create a nurbsCurve shape and add it as shape to given joint
         Args:
@@ -284,12 +287,9 @@ class MayaBuilder(MayaLimbCachedProperties):
             List of shape(s).
 
         """
-        if shape_preset is None:
-            shape_preset = PymonkEnum.DEFAULT_FK_CONTROLLER
-
         size = joint.radius.get() * PymonkEnum.CONTROLLER_SCALE_RATIO
         shapes = create_shape(
-                shape_type=RigDagType.CONTROLLER.value.shape_type,
+                shape_type=get_shape_type(RigDagType.CONTROLLER),
                 transform=joint,
                 shape_preset=shape_preset,
                 shape_direction=self.shape_direction, scale=(size,) * 3,

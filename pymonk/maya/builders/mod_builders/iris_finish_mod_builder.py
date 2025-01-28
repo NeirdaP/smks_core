@@ -8,7 +8,7 @@ from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.get.pymel import (
     get_pymel_attribute_instance)
 from smks_core.maya.nodes.types.enums import MayaDgType
-from smks_core.maya.nodes.shapes.enums import MayaShape
+from smks_core.maya.nodes.shapes.enums import MayaShapeType
 from smks_core.pymonk.maya.builders.mod_builders.iris_mod_builder import (
     IrisModBuilder)
 from smks_core.pymonk.maya.eye_limb_attributes import EyeLimbAttribute
@@ -69,7 +69,7 @@ class IrisFinishModBuilder(IrisModBuilder):
         """
         crv, node = pm.duplicateCurve(
             self.pupil_revolve_surf.u[0.0], ch=True, rn=0, local=0,
-            n=self.get_name(MayaShape.NURBS_CURVE, 'iris_inner_loft_build'))
+            n=self.get_name(MayaShapeType.NURBS_CURVE, 'iris_inner_loft_build'))
         self.iris_inner_loft_build_crv = pm.PyNode(crv)
         duplicate_curve_node = pm.PyNode(node)
 
@@ -84,7 +84,7 @@ class IrisFinishModBuilder(IrisModBuilder):
         """
         curves = [self.iris_system_outer_loft_build_crv,
                   self.iris_inner_loft_build_crv]
-        name = self.get_name(MayaShape.NURBS_SURFACE, 'iris_lofted')
+        name = self.get_name(MayaShapeType.NURBS_SURFACE, 'iris_lofted')
         loft_nodes = pm.loft(curves, d=1, ch=True, n=name)
 
         self.iris_system_lofted_surf = loft_nodes[0]
@@ -95,7 +95,7 @@ class IrisFinishModBuilder(IrisModBuilder):
         """Create iris outer curve so that a loft can be applied on it."""
         crv, node = pm.duplicateCurve(
             self.iris_system_lofted_surf.u[0.0], ch=True, rn=0, local=0,
-            n=self.get_name(MayaShape.NURBS_CURVE, 'iris_outer_loft_build'))
+            n=self.get_name(MayaShapeType.NURBS_CURVE, 'iris_outer_loft_build'))
         self.iris_outer_loft_build_crv = pm.PyNode(crv)
         self.iris_outer_loft_build_crv_node = pm.PyNode(node)
 
@@ -172,7 +172,7 @@ class IrisFinishModBuilder(IrisModBuilder):
             ch=True,
             rn=0,
             local=0,
-            n=self.get_name(MayaShape.NURBS_CURVE, EyeLimbAttribute.IRIS_FADE))
+            n=self.get_name(MayaShapeType.NURBS_CURVE, EyeLimbAttribute.IRIS_FADE))
         iris_fade_crv = pm.PyNode(iris_fade_crv)
         self.iris_fade_crv_node = pm.PyNode(self.iris_fade_crv_node)
         self.iris_fade_crv_node.relativeValue.set(True)

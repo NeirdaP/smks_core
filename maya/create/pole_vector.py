@@ -4,23 +4,25 @@ from smks_core.maya.nodes.create.dag import dag_node
 from smks_core.maya.nodes.types.enums import RigDagType
 
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
-from smks_core.maya.rigging.constants import (DEFAULT_SCALE,
-                                              DEFAULT_TRANSFORM_TYPE)
+from smks_core.maya.rigging.constants import DEFAULT_SCALE
 
 
-def create_pole_vector(core_name='new_pole_vector#', matrix=MAYA_IDENTITY,
-                       naming_convention=DEFAULT_NAMING_CONVENTION, parent=None,
-                       extra_part='', scale=DEFAULT_SCALE, side=None,
-                       transform_type=DEFAULT_TRANSFORM_TYPE):
+def create_pole_vector(core_name='new_pole_vector#',
+                       rig_dag_type: RigDagType=RigDagType.POLE_VECTOR,
+                       matrix=MAYA_IDENTITY,
+                       naming_convention=DEFAULT_NAMING_CONVENTION,
+                       parent=None,
+                       extra_part=None,
+                       scale=DEFAULT_SCALE,
+                       side=None,
+                       transform_type=None):
     """
     Return a new locator item
     """
-    _rig_element = RigDagType.POLE_VECTOR
     name = naming_convention.get_name(core_name=core_name,
-                                      item_type=_rig_element, side=side,
+                                      item_type=rig_dag_type, side=side,
                                       extra_part=extra_part)
-    shape_type = _rig_element.value.shape_type
-    transform_type = transform_type if transform_type else (
-        _rig_element.value.xform_type)
-    return dag_node(name=name, parent=parent, shape_type=shape_type,
-                    matrix=matrix, scale=scale, transform_type=transform_type)
+    return dag_node(name=name, rig_dag_type=rig_dag_type,
+                    parent=parent,
+                    matrix=matrix, scale=scale,
+                    transform_type=transform_type)

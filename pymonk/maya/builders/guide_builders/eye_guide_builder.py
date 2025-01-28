@@ -1,8 +1,9 @@
 import pymel.core as pm
+from pymel.core.nodetypes import NurbsCurve
 
 from smks_core.logging import LOGGER
 from smks_core.maya.create.eye_guide import create_eye_guide
-from smks_core.maya.nodes.shapes.enums import MayaShape
+from smks_core.maya.nodes.shapes.enums import MayaShapeType
 
 from smks_core.maya.rigging.curve_tools import add_shape_scale_factor_attribute
 from smks_core.pymonk.maya.builders.guide_builders._base_guide_builder import (
@@ -11,6 +12,7 @@ from smks_core.pymonk.maya.builders.guide_builders._base_guide_builder import (
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
 from smks_core.maya.nodes.types.enums import MayaDgType
+from smks_core.python.object_types import check_type
 
 
 class EyeGuideBuilder(_BaseGuideBuilder):
@@ -66,10 +68,15 @@ class EyeGuideBuilder(_BaseGuideBuilder):
         # guides
         base_guide = self.limb.base_guide
 
-        scale_factor_attribute = add_shape_scale_factor_attribute(
-            base_guide.getShape(type=MayaShape.NURBS_CURVE))
+        shape_type = MayaShapeType.NURBS_CURVE.value
+        check_type(shape_type, str, 'shape_type')
+        shape = base_guide.getShape(type=shape_type)
+        assert isinstance(shape, NurbsCurve)
+        scale_factor_attribute = add_shape_scale_factor_attribute(shape)
         LOGGER.info(f'scale_factor_attribute: {scale_factor_attribute}')
 
-        for locator_shape in base_guide.getShapes(type=MayaShape.LOCATOR):
+        shape_type = MayaShapeType.LOCATOR.value
+        check_type(shape_type, str, 'shape_type')
+        for locator_shape in base_guide.getShapes(type=shape_type):
             pm.connectAttr(scale_factor_attribute, locator_shape.localScale)
         self._guide_eye_radius(scale_factor_attribute)

@@ -11,7 +11,7 @@ from smks_core.maya.decorators import undoable
 from ..constraints.tools.cmds import remove_constraints
 from ..display import set_color
 from ..nodes.create.dag import create_shape
-from ..nodes.shapes.enums import MayaShape
+from ..nodes.shapes.enums import MayaShapeType
 
 
 def create_guide(name, increment, segments, size=1.0):
@@ -19,7 +19,7 @@ def create_guide(name, increment, segments, size=1.0):
     guide = _create_guide(scale=scale)
     shader = assign_lambert([f'{guide}', ], 'root_guide_lambert')
     LOGGER.info(f'shader: {shader}')
-    locator_shape = create_shape(MayaShape.LOCATOR, transform=guide,
+    locator_shape = create_shape(MayaShapeType.LOCATOR, transform=guide,
                                  scale=scale)
     LOGGER.info(f'locator_shape: {locator_shape}')
 

@@ -8,14 +8,19 @@ from pymel.core.nodetypes import Shape, Transform
 
 from smks_core.exceptions import NoShapeError
 from smks_core.logging import LOGGER
+from smks_core.maya.exceptions import MayaNodeTypeError
 from smks_core.maya.naming import check_homonyms
+from smks_core.maya.nodes.types.tools import object_type
+from smks_core.maya.nodes.xforms.enums import MayaXform
 
 from smks_core.maya.pymel.virtual_instances.get import get_pymel_item
 
 from smks_core.maya.nodes.shapes.constants import (DEFORMABLE_TYPES,
                                                    COMPONENT_NAMES,
-                                                   PM_DEFORMABLE_TYPES)
+                                                   PM_DEFORMABLE_TYPES,
+                                                   SHAPE_TYPES)
 from smks_core.maya.nodes.xforms.cmds import TRANSFORM_TYPES
+from smks_core.python.object_types import check_type
 
 
 def get_shapes(item: PyNode, no_intermediate: bool=True) -> List[Shape]:
@@ -216,14 +221,16 @@ def get_geometry_nearest_uv(input_geometry, item_ref_position):
     return output
 
 
-def get_shape_atomic_components(shape):
+def get_shape_atomic_components(shape: Shape):
     """Get Shape Atomic Component."""
 
     if not check_homonyms(shape):
         return []
 
     object_type = pm.objectType(shape)
-
+    if not object_type in DEFORMABLE_TYPES:
+        raise MayaNodeTypeError(f'Expected a shape of type {Shape}, got: '
+                                f'{shape} of type: {object_type}.')
     component_name = COMPONENT_NAMES.get(object_type)
     if not component_name:
         raise TypeError(f'No component_name could be found for object_type: '
@@ -245,9 +252,7 @@ def get_atomic_components(items: List) -> List:
         - control vert (nurbs)
     from selected items (which can be components or objects)
     """
-    if not isinstance(items, (list, tuple)):
-        raise TypeError(f'Expected an items input of type (list, tuple), got: '
-                        f'{type(items)}')
+    check_type(items, (list, tuple), 'items')
     # Convert Items into vertices
     stored_selection = pm.ls(sl=True)
 
@@ -266,17 +271,22 @@ def get_atomic_components(items: List) -> List:
             atomic_components.extend(pm.ls(sl=True, fl=True))
             pm.select(clear=True)
         else:
-            item_type = pm.objectType(item)
-            if item_type in TRANSFORM_TYPES:
+            # item_type = pm.objectType(item)
+            if object_type(item) in MayaXform:
                 shapes = pm.listRelatives(
                     item, shapes=True, fullPath=True, noIntermediate=True)
-                if shapes:
-                    for shape in shapes:
-                        if pm.objectType(shape) == 'locator':
-                            atomic_components.append(item)
-                        else:
-                            atomic_components.extend(
-                                get_shape_atomic_components(shape))
+                LOGGER.info(f'shapes: {shapes}')
+                for shape in shapes:
+                    shape_type = pm.objectType(shape)
+                    if not shape_type in SHAPE_TYPES:
+                        raise MayaNodeTypeError('Expected shape type of '
+                                                f'type: {SHAPE_TYPES}, '
+                                                f'got: {shape_type}.')
+                    if shape_type == 'locator':
+                        atomic_components.append(item)
+                    else:
+                        atomic_components.extend(
+                            get_shape_atomic_components(shape))
             else:
                 atomic_components.extend(get_shape_atomic_components(item))
 

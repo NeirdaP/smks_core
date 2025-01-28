@@ -3,7 +3,7 @@ import pymel.core as pm
 from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.maya.nodes.types.enums import MayaDgType
-from smks_core.maya.nodes.shapes.enums import MayaShape
+from smks_core.maya.nodes.shapes.enums import MayaShapeType
 from smks_core.pymonk.maya.builders.eye.eye_part_mixin import IrisMixin
 from smks_core.pymonk.maya.builders.mod_builders._eye_part_mod_builder\
     import _EyePartModBuilder
@@ -77,7 +77,7 @@ class IrisModBuilder(IrisMixin, _EyePartModBuilder):
 
     def _create_iris_system_outer_loft_build_curve(self):
         """Create iris outer curve so that a loft can be applied on it."""
-        name = self.get_name(MayaShape.NURBS_CURVE,
+        name = self.get_name(MayaShapeType.NURBS_CURVE,
                               'system_outer_loft_build')
         crv, node = pm.duplicateCurve(self.eyeball_revolve_surf.u[0.0],
                                       ch=True, rn=0, local=0, n=name)

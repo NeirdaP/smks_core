@@ -24,7 +24,7 @@ from smks_core.maya.rigging.reset_attributes import (
 from smks_core.maya.nodes.types.enums import MayaDgType
 
 from smks_core.maya.display import copy_color_settings
-from smks_core.maya.nodes.shapes.enums import MayaShape
+from smks_core.maya.nodes.shapes.enums import MayaShapeType
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY, DEFAULT_SCALE
 
 from smks_core.maya.nodes.xforms.pymel import (create_base_joint,
@@ -430,8 +430,9 @@ class _BaseRigBuilder(_MayaRigBuilder):
             parent = joint
 
     def _duplicate_guide_jnt_shape(self, guide_jnt, controller):
-        source_shapes = guide_jnt.getShapes(type=MayaShape.NURBS_CURVE)
-        destination_shapes = controller.getShapes(type=MayaShape.NURBS_CURVE)
+        shape_type = MayaShapeType.NURBS_CURVE.value
+        source_shapes = guide_jnt.getShapes(type=shape_type)
+        destination_shapes = controller.getShapes(type=shape_type)
         for i, source_shape in enumerate(source_shapes):
             if i >= len(destination_shapes):
                 destination_shape = self._create_controller_shape(

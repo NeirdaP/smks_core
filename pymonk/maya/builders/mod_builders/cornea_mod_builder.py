@@ -1,7 +1,7 @@
 import pymel.core as pm
 from pymel.core.nodetypes import Transform
 
-from smks_core.maya.nodes.shapes.enums import MayaShape
+from smks_core.maya.nodes.shapes.enums import MayaShapeType
 from smks_core.maya.nodes.shapes.uvs import layout_uvs
 from smks_core.pymonk.maya.builders.eye.eye_part_mixin import CorneaMixin
 from smks_core.pymonk.maya.builders.mod_builders._eye_part_mod_builder import (
@@ -41,7 +41,7 @@ class CorneaModBuilder(CorneaMixin, _EyePartModBuilder):
         return self.limb.default_settings.cornea_transparency
 
     def _create_surf(self):
-        name = self.get_name(MayaShape.NURBS_SURFACE)
+        name = self.get_name(MayaShapeType.NURBS_SURFACE)
         self.surf, self.surf_node = pm.sphere(ax=self.limb.up_vector,
                                               r=self.limb.radius,
                                               s=self.definition, n=name,

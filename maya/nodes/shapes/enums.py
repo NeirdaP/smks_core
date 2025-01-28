@@ -1,7 +1,7 @@
 from enum import Enum
 
 
-class MayaShape(Enum):
+class MayaShapeType(Enum):
     NURBS_CURVE = 'nurbsCurve'
     NURBS_SURFACE = 'nurbsSurface'
     MESH = 'mesh'

@@ -10,6 +10,7 @@ from smks_core.maya.rigging.constants import DEFAULT_TRANSFORM_TYPE
 
 
 def create_locator(core_name='new_locator#',
+                   rig_dag_type: RigDagType=RigDagType.LOCATOR,
                    matrix=MAYA_IDENTITY,
                    naming_convention=DEFAULT_NAMING_CONVENTION,
                    parent=None,
@@ -25,13 +26,12 @@ def create_locator(core_name='new_locator#',
     LOGGER.info(f'matrix: {matrix}')
     LOGGER.info(f'extra_part: {extra_part}')
 
-    _rig_element = RigDagType.LOCATOR
     name = naming_convention.get_name(core_name=core_name,
-                                      item_type=_rig_element, side=side,
+                                      item_type=rig_dag_type, side=side,
                                       extra_part=extra_part)
     LOGGER.info(f'name: {name}')
-    transform_type = transform_type if transform_type else (
-        _rig_element.value.xform_type)
-    shape_type = RigDagType.shape_type(_rig_element)
-    return dag_node(name=name, parent=parent, shape_type=shape_type,
-                    matrix=matrix, scale=scale, transform_type=transform_type)
+    transform = dag_node(name=name, rig_dag_type=rig_dag_type, parent=parent,
+                         matrix=matrix, scale=scale,
+                         transform_type=transform_type)
+    assert isinstance(transform, Transform)
+    return transform

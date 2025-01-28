@@ -56,6 +56,7 @@ def switch_anims_xforms(original_anims: List[str], mirror_anims: List[str]):
     for original, mirror in zip(original_anims, mirror_anims):
         switch_anim_xforms(original, mirror)
 
+
 def flip_anim(
         anim, mirror_anim, mirror_t_vector=(-1, 1, 1),
         mirror_r_vector=(1, -1, -1)):

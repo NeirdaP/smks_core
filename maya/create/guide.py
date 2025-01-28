@@ -2,7 +2,9 @@ from pymel import core as pm
 
 from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
+from smks_core.maya.nodes.types.constants import RIG_DAG_TYPE_TO_STRUCTURE
 from smks_core.maya.nodes.types.enums import MayaDgType, RigDagType
+from smks_core.maya.nodes.types.tools import get_shape_type, get_transform_type
 from smks_core.python.maths_constants import AXES
 from smks_core.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
@@ -15,29 +17,24 @@ from smks_core.maya.rigging.constants import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
 from smks_core.maya.rigging.create.config import MIN_RADIUS
 
 
-def create_guide(core_name='new_guide_node#', matrix=MAYA_IDENTITY,
+def create_guide(core_name='new_guide_node#',
+                 rig_dag_type: RigDagType=RigDagType.GUIDE,
+                 matrix=MAYA_IDENTITY,
                  naming_convention=DEFAULT_NAMING_CONVENTION, parent=None,
                  side=None,
                  extra_part='', scale=DEFAULT_SCALE,
-                 shape_direction=DEFAULT_AIM_AXIS,
-                 transform_type=DEFAULT_TRANSFORM_TYPE):
-    _rig_element = RigDagType.GUIDE
+                 shape_direction=DEFAULT_AIM_AXIS):
 
     name = naming_convention.get_name(core_name=core_name,
-                                      item_type=_rig_element, side=side,
+                                      item_type=rig_dag_type, side=side,
                                       extra_part=extra_part)
-    
-    shape_type = _rig_element.value.shape_type
-
-    if transform_type is None:
-        transform_type = _rig_element.value.xform_type
-
-    new_guide = dag_node(name=name, parent=parent, shape_type=shape_type,
-                         matrix=matrix, scale=scale,
-                         shape_direction=shape_direction,
+    new_guide = dag_node(name=name,
+                         rig_dag_type=rig_dag_type,
+                         parent=parent,
+                         matrix=matrix,
+                         scale=scale,
                          shape_preset=ShapePreset.SPHERE,
-                         transform_type=transform_type)
-
+                         shape_direction=shape_direction)
     create_axes_locator_shape(new_guide)
 
     # Create leader radius attribute
