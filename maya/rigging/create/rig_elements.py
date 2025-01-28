@@ -1,17 +1,21 @@
-from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
+from pymel.core.nodetypes import AddDoubleLinear
 
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
+from smks_core.maya.naming_conventions.naming_convention import (
+    NamingConvention)
+from smks_core.maya.naming_conventions.sides import SideName
+
+from smks_core.maya.nodes.types.enums import MayaDgType, RigDagType
 
 from smks_core.maya.rigging.constants import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
                                               DEFAULT_TRANSFORM_TYPE,
                                               DEFAULT_CONTROLLER)
 from smks_core.maya.nodes.create.dg import dg_node
 from smks_core.maya.nodes.create.dag import dag_node
-from smks_core.maya.nodes.create.elements import RigElement
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
 
 
-def create_rig_node(rig_node_type, core_name='new_rig_node#',
+def create_rig_node(rig_node_type: RigDagType, core_name='new_rig_node#',
                     matrix=MAYA_IDENTITY,
                     naming_convention=DEFAULT_NAMING_CONVENTION, parent=None,
                     side=None, scale=DEFAULT_SCALE,
@@ -23,10 +27,10 @@ def create_rig_node(rig_node_type, core_name='new_rig_node#',
     """
     name = naming_convention.get_name(core_name=core_name,
                                       item_type=rig_node_type, side=side)
-    shape_type = RigElement.shape_type(rig_node_type)
     transform_type = transform_type if transform_type else (
-        RigElement.transform_type(rig_node_type))
-    new_controller = dag_node(name=name, parent=parent, shape_type=shape_type,
+        rig_node_type.value.xform_type)
+    new_controller = dag_node(name=name, parent=parent,
+                              shape_type=rig_node_type.value.shape_type,
                               matrix=matrix, scale=scale,
                               shape_direction=shape_direction,
                               shape_preset=shape_preset,
@@ -34,20 +38,22 @@ def create_rig_node(rig_node_type, core_name='new_rig_node#',
     return new_controller
 
 
-def create_add_double_linear(core_name, side=None,
-                             naming_convention=DEFAULT_NAMING_CONVENTION):
+def create_add_double_linear(
+        core_name: str,
+        side: SideName=None,
+        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION) \
+        -> AddDoubleLinear:
     """
     Create and return a new addDoubleLinear dg node
-    :param core_name: core name used with the naming convention
-    :type core_name: str
-    :param side: side used with the naming convention
-    :type side: str
-    :param naming_convention: naming convention used to build the name
-    :type naming_convention: NamingConvention
-    :return: new addDoubleLinear node pymel instance
-    :rtype: pm.AddDoubleLinear
+    Args:
+        core_name: core name used with the naming convention.
+        side: side used with the naming convention.
+        naming_convention: naming convention used to compute the name.
+
+    Returns:
+        new addDoubleLinear node pymel instance
     """
-    item_type = MayaNodeType.ADD_DOUBLE_LINEAR
+    item_type = MayaDgType.ADD_DOUBLE_LINEAR
     name = naming_convention.get_name(core_name=core_name, item_type=item_type,
                                       side=side)
     new_node = dg_node(item_type, name=name)

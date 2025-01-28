@@ -4,7 +4,7 @@ from pymel.core.nodetypes import Transform
 
 from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.types.enums import MayaDgType
 from smks_core.pymonk.maya.builders.decorators import log_build
 from smks_core.pymonk.maya.builders.eye.eye_part_mixin import SpecularMixin
 from smks_core.pymonk.maya.builders.rig_builders._eye_part_rig_builder\
@@ -75,7 +75,7 @@ class SpecularRigBuilder(SpecularMixin, _EyePartRigBuilder):
         negated_translate_z = self._get_negated_attr(self.anim.translateZ)
 
         specular_anim_offset_set_range = self._create_node(
-                MayaNodeType.SET_RANGE, 'specular_anim_offset')
+                MayaDgType.SET_RANGE, 'specular_anim_offset')
 
         # Specular Horizontal Offset (X Channel)
         pm.connectAttr(self.anim.translateX,
@@ -133,7 +133,7 @@ class SpecularRigBuilder(SpecularMixin, _EyePartRigBuilder):
         # get negated radius value
         negated_radius = self._get_negated_attr(self.eye_radius_attr)
 
-        specular_offset_set_range = self._create_node(MayaNodeType.SET_RANGE,
+        specular_offset_set_range = self._create_node(MayaDgType.SET_RANGE,
                                                       'specular_offset')
 
         # Specular Horizontal Offset (X Channel)

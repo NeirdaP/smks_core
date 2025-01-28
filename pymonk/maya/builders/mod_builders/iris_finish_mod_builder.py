@@ -7,7 +7,7 @@ from pymel.core.nodetypes import Transform, Loft
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.get.pymel import (
     get_pymel_attribute_instance)
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.types.enums import MayaDgType
 from smks_core.maya.nodes.shapes.enums import MayaShape
 from smks_core.pymonk.maya.builders.mod_builders.iris_mod_builder import (
     IrisModBuilder)
@@ -125,7 +125,7 @@ class IrisFinishModBuilder(IrisModBuilder):
         iris_width_system_grp_attr = self._add_clone_attrs(
             EyeLimbAttribute.IRIS_WIDTH, operation=Operation.MULT)
 
-        set_range = self._create_node(MayaNodeType.SET_RANGE, 'iris_outer')
+        set_range = self._create_node(MayaDgType.SET_RANGE, 'iris_outer')
 
         # Iris Outer Depth (X channel)
         pm.connectAttr(self.limb_system_grp.iris_outer_depth, set_range.valueX)
@@ -185,7 +185,7 @@ class IrisFinishModBuilder(IrisModBuilder):
 
     def _connect_iris_fade_attribute(self):
         attr = EyeLimbAttribute.IRIS_FADE
-        node_type = MayaNodeType.MULT_DOUBLE_LINEAR
+        node_type = MayaDgType.MULT_DOUBLE_LINEAR
         system_iris_fade_attr = self._add_clone_attrs(attr)
         iris_fade_mdl = self._create_node(node_type, attr)
         pm.connectAttr(self.get_system_attr(attr), iris_fade_mdl.input1)

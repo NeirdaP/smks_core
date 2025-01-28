@@ -3,7 +3,7 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 
 from smks_core.maya.bounding_boxes import get_dimensions_from_transforms
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.types.enums import MayaDgType
 
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.pymonk.maya.builders.decorators import log_build
@@ -13,7 +13,7 @@ from smks_core.pymonk.maya.builders.rig_builders.fk_rig_builder import (
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import (
     item_limb_property)
-from smks_core.maya.nodes.tools import add_model_attribute
+from smks_core.maya.nodes.attributes.tools import add_model_attribute
 from smks_core.pymonk.maya.limb_hierarchy_tools import (
     get_children_limbs, get_children_limbs_recursive)
 
@@ -83,7 +83,7 @@ class HandFingersRigBuilder(FkRigBuilder):
                                               LimbAttribute.SPREAD_MAX)
 
         # Remap Value
-        rv = self._create_node(MayaNodeType.REMAP_VALUE,
+        rv = self._create_node(MayaDgType.REMAP_VALUE,
                                extra_part=f'{LimbAttribute.SPREAD}_remap')
         pm.connectAttr(spread_anim_attr, rv.inputValue)
         rv.inputMin.set(LimbAttribute.SPREAD.min_value)
@@ -106,7 +106,7 @@ class HandFingersRigBuilder(FkRigBuilder):
                                            LimbAttribute.CUP_MAX)
 
         # Remap Value
-        rv = self._create_node(MayaNodeType.REMAP_VALUE,
+        rv = self._create_node(MayaDgType.REMAP_VALUE,
                                extra_part=f'{LimbAttribute.CUP}_remap')
         pm.connectAttr(cup_anim_attr, rv.inputValue)
         rv.inputMin.set(LimbAttribute.CUP.min_value)

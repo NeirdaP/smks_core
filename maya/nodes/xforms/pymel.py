@@ -1,5 +1,5 @@
 from enum import Enum
-from typing import List, Tuple
+from typing import List
 
 from maya.api import OpenMaya as om
 
@@ -15,13 +15,13 @@ from smks_core.maya.naming_conventions.naming_convention import (
     NamingConvention)
 from smks_core.maya.nodes.create.dag import dag_node
 from smks_core.maya.nodes.shapes.enums import MayaShape
-from smks_core.maya.nodes.xforms.cmds import update_matrix_position
+from smks_core.maya.nodes.xforms.cmds import (update_matrix_position)
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
 
 from smks_core.maya.maths.pymel import get_end_position
 from smks_core.maya.rigging.constants import DEFAULT_SCALE
 from smks_core.maya.rigging.create.config import DefaultNames
-from smks_core.maya.nodes.create.elements import RigElement
+from smks_core.maya.nodes.types.enums import RigDagType
 from smks_core.maya.rigging.joints import set_joint_side
 
 from smks_core.python.lists import is_empty_list_of_lists
@@ -133,25 +133,6 @@ def get_chain_length(items):
                 items[i - 1], item)
             length += segment_length
     return length
-
-
-def get_mirror_position(
-        item, parent,
-        mirror_vector: Tuple[int, int, int]=(-1, 1, 1)) -> List[float]:
-    """
-    Return a mirror position based on item's world position minus
-    mirror_parent's world position, multiplied by mirror_direction
-    Args:
-        item:
-        parent:
-        mirror_vector: to be multiplied with x, y, z positions.
-
-    Returns:
-    """
-    return [iwp * mir - pwp for iwp, pwp, mir in zip(
-            pm.xform(item, q=True, ws=True, t=True),
-            pm.xform(parent, q=True, ws=True, t=True),
-            mirror_vector)]
 
 
 def check_item_matrix(item, ref_matrix):
@@ -310,10 +291,10 @@ def create_transform(core_name=DefaultNames.TRANSFORM, matrix=None,
     """
     Return a new joint item with a suffix _skin
     """
-    rig_el = RigElement.TRANSFORM
+    rig_el = RigDagType.TRANSFORM
     name = naming_convention.get_name(core_name, rig_el, side=side)
     return dag_node(name=name, matrix=matrix, parent=parent, scale=scale,
-                    transform_type=RigElement.transform_type(rig_el))
+                    transform_type=rig_el.value.xform_type)
 
 
 def create_group(core_name=DefaultNames.GROUP, matrix=MAYA_IDENTITY,
@@ -322,19 +303,18 @@ def create_group(core_name=DefaultNames.GROUP, matrix=MAYA_IDENTITY,
     """
     Return a new joint item with a suffix _skin
     """
-    _rig_element = RigElement.GROUP
+    _rig_element = RigDagType.GROUP
     name = naming_convention.get_name(core_name=core_name,
                                       item_type=_rig_element, side=side,
                                       extra_part=extra_part)
-    transform_type = RigElement.transform_type(_rig_element)
     return dag_node(name=name, matrix=matrix, parent=parent, scale=scale,
-                    transform_type=transform_type)
+                    transform_type=_rig_element.value.xform_type)
 
 
 def create_joint(core_name: str=DefaultNames.JOINT,
                  matrix: List[float]=None,
                  naming_convention: NamingConvention=None,
-                 rig_element: RigElement=None,
+                 rig_element: RigDagType=None,
                  parent: Transform=None,
                  shape_type: MayaShape=None,
                  side=None,
@@ -367,7 +347,7 @@ def create_joint(core_name: str=DefaultNames.JOINT,
     Return a new joint item with a suffix _skin
     """
     if rig_element is None:
-        rig_element = RigElement.JOINT
+        rig_element = RigDagType.JOINT
 
     if radius is None:
         radius = 1.0
@@ -390,7 +370,7 @@ def create_joint(core_name: str=DefaultNames.JOINT,
                          matrix=matrix, scale=scale,
                          shape_direction=shape_direction,
                          shape_preset=shape_preset,
-                         transform_type=RigElement.transform_type(rig_element))
+                         transform_type=rig_element.value.xform)
     pm.makeIdentity(new_joint, t=False, r=True, s=False, apply=True)
     value = new_joint.r.get()
 
@@ -416,7 +396,7 @@ def create_skin_joint(core_name: str=DefaultNames.JOINT,
                     shape_preset=None):
     return create_joint(core_name=core_name, matrix=matrix,
                         naming_convention=naming_convention,
-                        rig_element=RigElement.SKIN_JOINT, parent=parent,
+                        rig_element=RigDagType.SKIN_JOINT, parent=parent,
                         shape_type=shape_type, side=side, radius=radius,
                         extra_part=extra_part, scale=scale,
                         shape_direction=shape_direction,
@@ -435,7 +415,7 @@ def create_base_joint(core_name: str=DefaultNames.JOINT,
                     shape_preset=None):
     return create_joint(core_name=core_name, matrix=matrix,
                         naming_convention=naming_convention,
-                        rig_element=RigElement.BASE_JOINT,  # specific
+                        rig_element=RigDagType.BASE_JOINT,  # specific
                         parent=parent,
                         shape_type=shape_type, side=side,
                         radius=radius,
@@ -456,7 +436,7 @@ def create_fk_joint(core_name: str=DefaultNames.JOINT,
                     shape_preset=None):
     return create_joint(core_name=core_name, matrix=matrix,
                         naming_convention=naming_convention,
-                        rig_element=RigElement.FK_JOINT,  # specific
+                        rig_element=RigDagType.FK_JOINT,  # specific
                         parent=parent,
                         shape_type=shape_type, side=side,
                         radius=radius,
@@ -478,7 +458,7 @@ def create_ik_joint(core_name: str=DefaultNames.JOINT,
     return create_joint(core_name=core_name,
                         matrix=matrix,
                         naming_convention=naming_convention,
-                        rig_element=RigElement.IK_JOINT,  # specific
+                        rig_element=RigDagType.IK_JOINT,  # specific
                         parent=parent,
                         shape_type=shape_type,
                         side=side,

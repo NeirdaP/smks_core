@@ -1,8 +1,8 @@
 from smks_core.maya.nodes.attributes.constants import MULTI_ATTRIBUTE_TYPES
+from smks_core.maya.nodes.xforms.enums import MayaXform
 from smks_core.python.maths_constants import ALL_AXES_VEC
 from smks_core.maya.pymel.constants import STR_TO_PYMEL_TYPE_DICT
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
-from smks_core.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 
 
 RIG_MODES = ['hierarchy',
@@ -43,7 +43,7 @@ UP_DICT = {ALL_AXES_VEC[0]: ALL_AXES_VEC[1],
 # ___      __   ___  __
 #  |  \ / |__) |__  /__`
 #  |   |  |    |___ .__/
-DEFAULT_TRANSFORM_TYPE = TRANSFORM_TYPES[0]
+DEFAULT_TRANSFORM_TYPE = MayaXform.TRANSFORM
 
 NON_RESETABLE_ATTRIBUTE_TYPES = list(MULTI_ATTRIBUTE_TYPES)
 NON_RESETABLE_ATTRIBUTE_TYPES.append('string')

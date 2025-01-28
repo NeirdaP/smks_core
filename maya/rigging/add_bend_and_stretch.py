@@ -14,7 +14,7 @@ from smks_core.maya.decorators import undoable
 from smks_core.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.maya.nodes.create.dag import create_controller
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.types.enums import MayaDgType
 from smks_core.maya.nodes.xforms.joints.joints import get_main_axis
 from smks_core.maya.nodes.xforms.pymel import get_distance_between_items
 
@@ -71,7 +71,7 @@ def _add_splits(chain_items: list, splits: int, chain_length: float,
 def _get_stretch_attr(
         squash_leader_attr, chain_length, core_name, side,
         naming_convention=DEFAULT_NAMING_CONVENTION) -> Attribute:
-    node_type = MayaNodeType.REMAP_VALUE
+    node_type = MayaDgType.REMAP_VALUE
     name = naming_convention.get_name(core_name, node_type, side=side,
                                       extra_part='squash_and_stretch')
     remap_value = pm.createNode(node_type, name=name)
@@ -91,7 +91,7 @@ def _get_mult_name(channel, core_name, side,
     if channel == 'x':
         particle = 'twist'
     return naming_convention.get_name(core_name,
-                                      MayaNodeType.MULT_DOUBLE_LINEAR,
+                                      MayaDgType.MULT_DOUBLE_LINEAR,
                                       side=side,
                                       extra_part=f'{particle}_ratio')
 
@@ -104,7 +104,7 @@ def _create_ratio_nodes(controller: Transform, null: Transform, core_name,
 
     for channel in AXES:
         name = _get_mult_name(channel, core_name, side, naming_convention)
-        node_type = MayaNodeType.MULT_DOUBLE_LINEAR
+        node_type = MayaDgType.MULT_DOUBLE_LINEAR
         ratio_mult = pm.createNode(node_type, name=name)
 
         controller_name = controller.name()
@@ -207,7 +207,7 @@ def _connect_chain_items(chain_items: list, chain_length: float,
 
         mass_comb_blend_attr = add_attr(controller, MayaAttributeType.DOUBLE,
                 'mass_conservation', dv=1, min_value=0, max_value=1)
-        node_type = MayaNodeType.BLEND_COLORS
+        node_type = MayaDgType.BLEND_COLORS
         name = naming_convention.get_name(core_name, side=side,
                                           item_type=node_type)
         mass_comp_blend = pm.createNode(node_type, name=name)
@@ -239,11 +239,11 @@ def _connect_chain_items(chain_items: list, chain_length: float,
                 # Reverse leader_attr value if necessary
                 core_name = f'{item_short}_{follower_channel}'
                 mult_name = naming_convention.get_name(
-                        core_name, MayaNodeType.MULTIPLY_DIVIDE,
+                        core_name, MayaDgType.MULTIPLY_DIVIDE,
                         side=side, extra_part='reverse')
                 LOGGER.info(f'mult_name: {mult_name}')
                 reverse_mult = pm.createNode(
-                        MayaNodeType.MULT_DOUBLE_LINEAR, name=mult_name)
+                        MayaDgType.MULT_DOUBLE_LINEAR, name=mult_name)
                 LOGGER.info(f'{get_(1)}reverse_mult: {reverse_mult}')
                 leader_attr.connect(reverse_mult.input1)
                 pm.setAttr(reverse_mult.input2, sign)

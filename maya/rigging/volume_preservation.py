@@ -5,7 +5,8 @@ from smks_core.maya.naming_conventions.constants import (
 
 from smks_core.maya.naming_conventions.naming_convention import (
     NamingConvention)
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.create.dg import dg_node
+from smks_core.maya.nodes.types.enums import MayaDgType
 
 
 def get_stretch_ratio_attr(
@@ -21,14 +22,14 @@ def get_stretch_ratio_attr(
         base_name = f'{input_attr}_volume_preservation'
 
     # Mass Compensation Ratio Multiply Divide
-    item_type = MayaNodeType.MULTIPLY_DIVIDE
+    item_type = MayaDgType.MULTIPLY_DIVIDE
     name = naming_convention.get_name(f'{base_name}_volume_preservation',
                                       item_type)
     mass_comp_ratio_md = pm.createNode(item_type, name=name)
     mass_comp_ratio_md.operation.set(2)
     pm.connectAttr(input_attr, mass_comp_ratio_md.input1X)
     if global_scale_attr:
-        item_type = MayaNodeType.MULT_DOUBLE_LINEAR
+        item_type = MayaDgType.MULT_DOUBLE_LINEAR
         core_name = f'{base_name}_global_scale'
         name = naming_convention.get_name(core_name, item_type)
         glob_scale_mdl = pm.createNode(item_type, n=name)
@@ -61,10 +62,9 @@ def add_volume_preservation(
 
     """
     name = naming_convention.get_name(core_name=core_name, side=side,
-                                      item_type=MayaNodeType.MULTIPLY_DIVIDE,
+                                      item_type=MayaDgType.MULTIPLY_DIVIDE,
                                       extra_part='inv_sqrt')
-    inv_sqrt_md = pm.createNode(MayaNodeType.MULTIPLY_DIVIDE,
-                                name=name)
+    inv_sqrt_md = dg_node(MayaDgType.MULTIPLY_DIVIDE, name)
     inv_sqrt_md.operation.set(3)
     inv_sqrt_md.input2X.set(-0.5)
     pm.connectAttr(stretch_ratio_attr, inv_sqrt_md.input1X)

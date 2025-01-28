@@ -8,11 +8,11 @@ from pymel.core.nodetypes import Joint, Transform
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
-from smks_core.maya.nodes.tools import add_model_attribute
+from smks_core.maya.nodes.attributes.tools import add_model_attribute
 from smks_core.maya.nodes.dg.matrix_nodes import (
     add_target_to_blend_matrix_node)
-from smks_core.maya.nodes.xforms.api.matrices import get_left_handed_matrix
 from smks_core.maya.nodes.xforms.cmds import get_world_matrix
+from smks_core.maya.nodes.xforms.enums import MayaXform
 from smks_core.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE,
                                               DEFAULT_FK_CONTROLLER)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
@@ -21,7 +21,7 @@ from smks_core.python.maths_constants import AXES_VEC
 from smks_core.maya.rigging.enums import RigMode
 from smks_core.maya.rigging.reset_attributes import (
     store_reset_data_for_all_attributes)
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.types.enums import MayaDgType
 
 from smks_core.maya.display import copy_color_settings
 from smks_core.maya.nodes.shapes.enums import MayaShape
@@ -299,7 +299,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
                      parent: Transform=None,
                      parent_controller: Transform=None,
                      matrix: List[float]=MAYA_IDENTITY,
-                     transform_type: str=DEFAULT_TRANSFORM_TYPE,
+                     transform_type: MayaXform=DEFAULT_TRANSFORM_TYPE,
                      shape_direction: Tuple[int, int, int]=None,
                      # pymonk_type: CustomAttribute=LimbAttribute.IK_ANIMS
                         ):
@@ -399,7 +399,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
                                               extra_part=f'{i}_{mixed_name}')
 
         # blend matrices
-        bm = self._create_node(MayaNodeType.BLEND_MATRIX,
+        bm = self._create_node(MayaDgType.BLEND_MATRIX,
                                extra_part=f'blend_{i}_{mixed_name}_orient')
         pm.connectAttr(mixed_matrix, bm.inputMatrix)
         added_index = add_target_to_blend_matrix_node(bm)
@@ -536,7 +536,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
             AssertionError: If multiple DecomposeMatrix nodes are found for the
                             given transform.
         """
-        node_type = MayaNodeType.DECOMPOSE_MATRIX
+        node_type = MayaDgType.DECOMPOSE_MATRIX
         connections = pm.listConnections(transform.worldMatrix, type=node_type,
                                          d=True, s=False)
         if connections:
@@ -554,7 +554,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
 
     def _get_mixed_matrix(self, dm_a, dm_b, extra_part=''):
         # use translate from item b and rotate scale from item a
-        cm = self._create_node(MayaNodeType.COMPOSE_MATRIX,
+        cm = self._create_node(MayaDgType.COMPOSE_MATRIX,
                                extra_part=f'mixed_{extra_part}')
         pm.connectAttr(dm_b.outputTranslate, cm.inputTranslate)
         pm.connectAttr(dm_a.outputRotate, cm.inputRotate)
@@ -577,7 +577,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
         if extra_part is None:
             extra_part = ''
 
-        dm_c = self._create_node(MayaNodeType.DECOMPOSE_MATRIX,
+        dm_c = self._create_node(MayaDgType.DECOMPOSE_MATRIX,
                                  extra_part=extra_part)
         pm.connectAttr(input_matrix, dm_c.inputMatrix)
         pm.connectAttr(dm_c.outputTranslate, transform.translate)
@@ -600,7 +600,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
                          space positions.
         """
         delta_pma = self._create_node(
-            item_type=MayaNodeType.PLUS_MINUS_AVERAGE,
+            item_type=MayaDgType.PLUS_MINUS_AVERAGE,
             extra_part=f'{ws_pos_a_attr}_{ws_pos_b_attr}_delta')
         delta_pma.operation.set(2)
 
@@ -632,7 +632,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
         if scalar_factor is None:
             scalar_factor = 0.5
 
-        blend_md = self._create_node(item_type=MayaNodeType.MULTIPLY_DIVIDE,
+        blend_md = self._create_node(item_type=MayaDgType.MULTIPLY_DIVIDE,
                                      extra_part=f'{core_name}_blend_vector')
         pm.connectAttr(delta_vector, blend_md.input1)
         if scale_attr:
@@ -669,7 +669,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
             the offset between the world positions of transformA and
             transformB.
         """
-        sum_pma = self._create_node(item_type=MayaNodeType.PLUS_MINUS_AVERAGE,
+        sum_pma = self._create_node(item_type=MayaDgType.PLUS_MINUS_AVERAGE,
                                     extra_part=f'{core_name}_origin_offset')
         sum_pma.operation.set(1)  # set to sum
 
@@ -733,7 +733,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
         return lerp_attr
 
     def _get_add_double_attr(self, attr_1, attr_2, extra_part=''):
-        add = self._create_node(MayaNodeType.ADD_DOUBLE_LINEAR,
+        add = self._create_node(MayaDgType.ADD_DOUBLE_LINEAR,
                                 extra_part=extra_part)
         for input_obj, mdl_input in ((attr_1, add.input1),
                                      (attr_2, add.input2)):
@@ -756,7 +756,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
         Returns:
             (pm.nt.Attribute): multiplication result attribute
         """
-        mdl = self._create_node(MayaNodeType.MULT_DOUBLE_LINEAR,
+        mdl = self._create_node(MayaDgType.MULT_DOUBLE_LINEAR,
                                 extra_part=extra_part)
         for input_obj, mdl_input in ((attr_1, mdl.input1),
                                      (attr_2, mdl.input2)):
@@ -779,7 +779,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
         Returns:
             (pm.nt.Attribute): multiplication result attribute
         """
-        md = self._create_node(MayaNodeType.MULTIPLY_DIVIDE,
+        md = self._create_node(MayaDgType.MULTIPLY_DIVIDE,
                                extra_part=extra_part)
         for input_obj, md_input in ((attr_1, md.input1),
                                      (attr_2, md.input2)):
@@ -804,7 +804,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
         Returns:
             (pm.nt.Attribute): multiplication result attribute
         """
-        blend_colors = self._create_node(MayaNodeType.BLEND_COLORS,
+        blend_colors = self._create_node(MayaDgType.BLEND_COLORS,
                                          extra_part=extra_part)
         for src, dest in ((attr_1, blend_colors.color1R),
                           (attr_2, blend_colors.color2R),
@@ -830,7 +830,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
         Returns (Attribute): blended value double3 attributes
 
         """
-        blend = self._create_node(MayaNodeType.BLEND_COLORS,
+        blend = self._create_node(MayaDgType.BLEND_COLORS,
                                   extra_part=extra_part)
         pm.connectAttr(f'{item_a}.{attr}', blend.color1)
         pm.connectAttr(f'{item_b}.{attr}', blend.color2)
@@ -903,7 +903,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
                                 the distance between start_transform and
                                 end_transform.
         """
-        distance_node = self._create_node(MayaNodeType.DISTANCE_BETWEEN,
+        distance_node = self._create_node(MayaDgType.DISTANCE_BETWEEN,
                                           extra_part=extra_part)
         pm.connectAttr(start_transform.worldMatrix[0], distance_node.inMatrix1)
         pm.connectAttr(end_transform.worldMatrix[0], distance_node.inMatrix2)
@@ -924,7 +924,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
 
 
         """
-        md = self._create_node(MayaNodeType.MULTIPLY_DIVIDE,
+        md = self._create_node(MayaDgType.MULTIPLY_DIVIDE,
                                extra_part=extra_part)
         cmds.setAttr(f'{md}.operation', 2)  # set to divide mode
         cmds.connectAttr(dividend, f'{md}.input1X')
@@ -949,7 +949,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
         if extra_part is None:
             extra_part = ''
 
-        md = self._create_node(MayaNodeType.MULTIPLY_DIVIDE,
+        md = self._create_node(MayaDgType.MULTIPLY_DIVIDE,
                                extra_part=extra_part)
         md.operation.set(2)  # set to divide mode
         pm.connectAttr(length_attr, md.input1X)
@@ -967,7 +967,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
         Returns:
 
         """
-        inv_sqrt_md = self._create_node(MayaNodeType.MULTIPLY_DIVIDE,
+        inv_sqrt_md = self._create_node(MayaDgType.MULTIPLY_DIVIDE,
                                         extra_part='inv_sqrt')
         inv_sqrt_md.operation.set(3)
         inv_sqrt_md.input2X.set(-0.5)
@@ -985,7 +985,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
         Returns (Attribute): multiplied attribute
 
         """
-        mdl = self._create_node(MayaNodeType.MULT_DOUBLE_LINEAR,
+        mdl = self._create_node(MayaDgType.MULT_DOUBLE_LINEAR,
                                 extra_part='global_scaled_length')
         pm.connectAttr(default_length_attr, mdl.input1)
         pm.connectAttr(global_scale_attr, mdl.input2)
@@ -1004,7 +1004,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
 
         """
         default_value = 1.0
-        blend_colors = self._create_node(MayaNodeType.BLEND_COLORS,
+        blend_colors = self._create_node(MayaDgType.BLEND_COLORS,
                                          extra_part='mass_comp')
         pm.connectAttr(mass_comp_system_attr, blend_colors.color1R)
         # pm.connectAttr(, bend_colors.color2R)
@@ -1023,7 +1023,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
         - stretch_ratio_system if stretch_ratio_anim == 1.
         """
         default_stretch_value = 1.0
-        blend_colors = self._create_node(MayaNodeType.BLEND_COLORS,
+        blend_colors = self._create_node(MayaDgType.BLEND_COLORS,
                                          extra_part='stretch_ratio')
         pm.connectAttr(stretch_ratio_system_attr, blend_colors.color1R)
         # pm.connectAttr(, bend_colors.color2R)

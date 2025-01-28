@@ -1,7 +1,8 @@
 from smks_core.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.maya.nodes.create.dag import dag_node
-from smks_core.maya.nodes.create.elements import RigElement
+from smks_core.maya.nodes.types.enums import RigDagType
+
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
 from smks_core.maya.rigging.constants import (DEFAULT_SCALE,
                                               DEFAULT_TRANSFORM_TYPE)
@@ -14,12 +15,12 @@ def create_pole_vector(core_name='new_pole_vector#', matrix=MAYA_IDENTITY,
     """
     Return a new locator item
     """
-    _rig_element = RigElement.POLE_VECTOR
+    _rig_element = RigDagType.POLE_VECTOR
     name = naming_convention.get_name(core_name=core_name,
                                       item_type=_rig_element, side=side,
                                       extra_part=extra_part)
-    shape_type = RigElement.shape_type(_rig_element)
+    shape_type = _rig_element.value.shape_type
     transform_type = transform_type if transform_type else (
-        RigElement.transform_type(_rig_element))
+        _rig_element.value.xform_type)
     return dag_node(name=name, parent=parent, shape_type=shape_type,
                     matrix=matrix, scale=scale, transform_type=transform_type)

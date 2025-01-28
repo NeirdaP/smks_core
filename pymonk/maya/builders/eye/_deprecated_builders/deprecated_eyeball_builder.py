@@ -1,16 +1,5 @@
-from smks_core.logging import LOGGER
-import pymel.core as pm
-
-from smks_core.maya.convert_geometries import convert_nurbs_to_poly
-from smks_core.maya.nodes.attributes.enums import MayaAttributeType
-from smks_core.maya.nodes.enums import MayaNodeType
-from smks_core.maya.plugins import load_plugin
 from smks_core.pymonk.maya.builders.eye._deprecated_builders.\
     _deprecated_eye_parts_builder import _DeprecatedEyePartsBuilder
-from smks_core.pymonk.maya.limb_attributes import LimbAttribute
-
-from smks_core.maya.nodes.attributes.add import add_attr
-from smks_core.maya.nodes.shapes.enums import MayaShape
 
 
 class DeprecatedEyeballBuilderDeprecated(_DeprecatedEyePartsBuilder):

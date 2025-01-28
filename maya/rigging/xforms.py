@@ -12,8 +12,10 @@ from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.decorators import undoable
 from smks_core.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
+from smks_core.maya.nodes.shapes.enums import MayaShape
 
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.types.enums import MayaDgType
+from smks_core.maya.nodes.xforms.enums import MayaXform
 
 from smks_core.maya.rigging.constants import DEFAULT_AIM_AXIS, DEFAULT_UP_AXIS
 from smks_core.maya.nodes.shapes.get.pymel import get_atomic_components
@@ -171,10 +173,10 @@ def get_lookat_matrix(center, aim_target_position, up_target_position,
                 ('aim', aim_target_position),
                 ('up', up_target_position))
     for name, position in settings:
-        node = mc.createNode(MayaNodeType.TRANSFORM,
-                             name='_'.join(['lookat', name, 'tmp']))
-        shape = mc.createNode(MayaNodeType.LOCATOR, parent=node,
-                              name='_'.join(['lookat', name, 'tmp', 'Shape']))
+        node = mc.createNode(MayaXform.TRANSFORM.value,
+                             name=f'lookat_{name}_tmp')
+        shape = mc.createNode(MayaShape.LOCATOR.value, parent=node,
+                              name=f'lookat_{name}_tmpShape')
         mc.xform(node, ws=True, t=position)
         nodes.append(node)
     center_object, aim_object, up_object = nodes
@@ -227,7 +229,7 @@ def position_to_matrix(position_vector):
 
 def get_world_position_attr(transform,
                             naming_convention=DEFAULT_NAMING_CONVENTION):
-    node_type = MayaNodeType.DECOMPOSE_MATRIX
+    node_type = MayaDgType.DECOMPOSE_MATRIX
     node_name = naming_convention.get_name(f'{transform}_ws_pos',
                                            item_type=node_type)
     world_position_dm = pm.createNode(node_type, n=node_name)
@@ -238,7 +240,7 @@ def get_world_position_attr(transform,
 def get_delta_vector(ws_pos_a_attr, ws_pos_b_attr, core_name, extra_part='',
                      naming_convention=DEFAULT_NAMING_CONVENTION):
 
-    node_type = MayaNodeType.PLUS_MINUS_AVERAGE
+    node_type = MayaDgType.PLUS_MINUS_AVERAGE
     node_name = naming_convention.get_name(f'{core_name}_delta',
                                            item_type=node_type,
                                            extra_part=extra_part)
@@ -271,7 +273,7 @@ def blend_vector(delta_vector, core_name,
         str: The name of the output vector attribute from the Multiply/Divide
         node.
     """
-    node_type = MayaNodeType.MULTIPLY_DIVIDE
+    node_type = MayaDgType.MULTIPLY_DIVIDE
     node_name = naming_convention.get_name(f'{core_name}_blend_vector',
                                            item_type=node_type)
     blend_md = pm.createNode(node_type, n=node_name)
@@ -313,7 +315,7 @@ def get_offset_vector(vector_a, vector_b, core_name,
         # between the world positions of transformA and transformB.
     """
 
-    node_type = MayaNodeType.PLUS_MINUS_AVERAGE
+    node_type = MayaDgType.PLUS_MINUS_AVERAGE
     node_name = naming_convention.get_name(f'{core_name}_origin_offset',
     item_type = node_type)
     sum_pma = pm.createNode(node_type, n=node_name)

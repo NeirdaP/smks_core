@@ -1,7 +1,6 @@
 from collections import namedtuple
-from typing import Tuple, Callable
+from typing import Callable
 
-from smks_core.python.lists import print_list
 
 
 # Define the Message namedtuple

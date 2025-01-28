@@ -4,7 +4,7 @@ from pymel.core.nodetypes import Transform
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.attribute_types import DoubleAttr
 
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.types.enums import MayaDgType
 from smks_core.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.maya.nodes.xforms.joints.joints import disconnect_inverse_scales
 from smks_core.pymonk.maya.builders.decorators import log_build
@@ -12,7 +12,7 @@ from smks_core.pymonk.maya.builders.decorators import log_build
 from smks_core.pymonk.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.maya.nodes.tools import add_model_attribute
+from smks_core.maya.nodes.attributes.tools import add_model_attribute
 from smks_core.pymonk.maya.limb_tools import get_fingers_anim
 
 
@@ -123,7 +123,7 @@ class MetacarpalFkRigBuilder(FkRigBuilder):
         spread_attr = pm.PyNode(f'{fingers_anim_null}.{LimbAttribute.SPREAD}')
 
         # Multiply Spread by spread factor (little finger has a -1 factor)
-        spread_mdl = self._create_node(MayaNodeType.MULT_DOUBLE_LINEAR,
+        spread_mdl = self._create_node(MayaDgType.MULT_DOUBLE_LINEAR,
                                        extra_part=LimbAttribute.SPREAD)
         pm.connectAttr(spread_attr, spread_mdl.input1)
         pm.connectAttr(self.spread_factor_attr, spread_mdl.input2)
@@ -161,7 +161,7 @@ class MetacarpalFkRigBuilder(FkRigBuilder):
         cup_attr = pm.PyNode(f'{fingers_anim_null}.{LimbAttribute.CUP}')
 
         # Multiply Spread by spread factor (little finger has a -1 factor)
-        cup_mdl = self._create_node(MayaNodeType.MULT_DOUBLE_LINEAR,
+        cup_mdl = self._create_node(MayaDgType.MULT_DOUBLE_LINEAR,
                                     extra_part=LimbAttribute.CUP)
         pm.connectAttr(cup_attr, cup_mdl.input1)
         pm.connectAttr(self.cup_factor_attr, cup_mdl.input2)
@@ -239,7 +239,7 @@ class MetacarpalFkRigBuilder(FkRigBuilder):
     def _get_normalized_curl_attr(
             self, i, curl_attr, curl_min_attr, curl_max_attr):
         # Remap Value
-        rv = self._create_node(MayaNodeType.REMAP_VALUE,
+        rv = self._create_node(MayaDgType.REMAP_VALUE,
                                extra_part=f'{i}_{LimbAttribute.CURL}')
         pm.connectAttr(curl_attr, rv.inputValue)
         rv.inputMin.set(LimbAttribute.CURL.min_value)

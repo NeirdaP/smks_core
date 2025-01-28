@@ -1,7 +1,7 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.types.enums import MayaDgType
 from smks_core.pymonk.maya.builders.rig_builders.eye_rig_builder import (
     EyeRigBuilder)
 
@@ -24,7 +24,7 @@ class EyePostRigBuilder(EyeRigBuilder):
         ffd_null = self._create_null('ffd', parent=ffd_system_grp)
         pm.select(clear=True)
         lattice_nodes = pm.lattice(divisions=(3, ) * 3, ldivisions=(3, ) * 3,
-                                   name=self.get_name(MayaNodeType.LATTICE))
+                                   name=self.get_name(MayaDgType.LATTICE))
         LOGGER.info(f'lattice_nodes: {lattice_nodes}')
         ffd = lattice_nodes[0]
         LOGGER.info(f'ffd: {ffd}')

@@ -18,7 +18,7 @@ from smks_core.maya.nodes.attributes.enums import (ExtendedAttributeType,
 from smks_core.maya.rigging.constants import DEFAULT_WORLD_UP_AXIS
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.maya.nodes.tools import add_model_attribute
+from smks_core.maya.nodes.attributes.tools import add_model_attribute
 from smks_core.pymonk.maya.builders.decorators import log_build
 from smks_core.pymonk.maya.builders.rig_builders.rig_builder import RigBuilder
 from smks_core.pymonk.maya.limb_tools import get_switch_anim_recursive
@@ -29,7 +29,7 @@ from smks_core.pymonk.maya.limb_hierarchy_tools import get_parent_limb
 
 from smks_core.python.math_tools import get_axis_from_vector
 from smks_core.python.maths_constants import AXES
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.types.enums import MayaDgType
 from smks_core.maya.nodes.xforms.pymel import (get_distance_between_items)
 from smks_core.maya.nodes.xforms.cmds import (get_world_position,
                                               get_world_matrix)
@@ -509,7 +509,7 @@ class IkRigBuilder(RigBuilder):
         matrix = pm.xform(end_joint, q=True, ws=True, matrix=True)
         ik_handle_null = self._create_null('ikHandle', matrix=matrix)
 
-        name = self.get_name(MayaNodeType.IK_HANDLE)
+        name = self.get_name(MayaDgType.IK_HANDLE)
         solver = self._get_solver_type()
         ik_handle, effector = pm.ikHandle(sj=start_joint, ee=end_joint,
                                           solver=solver, n=name)
@@ -659,7 +659,7 @@ class IkRigBuilder(RigBuilder):
         Returns:
             scalable default length attribute
         """
-        mult = self._create_node(MayaNodeType.MULT_DOUBLE_LINEAR,
+        mult = self._create_node(MayaDgType.MULT_DOUBLE_LINEAR,
                                  extra_part=extra_part)
         length_value = get_distance_between_items(start_item, end_item)
         mult.input1.set(length_value)
@@ -677,7 +677,7 @@ class IkRigBuilder(RigBuilder):
             Conditional stretch value (1 in flex mode, stretch_ratio in
             stretch_mode)
         """
-        cnd = self._create_node(MayaNodeType.CONDITION,
+        cnd = self._create_node(MayaDgType.CONDITION,
                                 extra_part='flex_stretch')
         pm.connectAttr(stretch_ratio_attr, cnd.firstTerm)
         cnd.secondTerm.set(1.0)
@@ -698,7 +698,7 @@ class IkRigBuilder(RigBuilder):
         Returns:
             blended attribute
         """
-        blend = self._create_node(MayaNodeType.BLEND_COLORS,
+        blend = self._create_node(MayaDgType.BLEND_COLORS,
                                   extra_part='flex_stretch')
         self.connect_attr(self.limb.stretch_amount_attr, blend.blender)
         pm.connectAttr(flex_stretch_attr, blend.color1R)
@@ -719,7 +719,7 @@ class IkRigBuilder(RigBuilder):
         Returns:
             Blended pin attributes.
         """
-        blend = self._create_node(MayaNodeType.BLEND_COLORS, extra_part='pin')
+        blend = self._create_node(MayaDgType.BLEND_COLORS, extra_part='pin')
         pm.connectAttr(self.limb.pin_amount_attr, blend.blender)
         pm.connectAttr(pin_ratio_attrs[0], blend.color1R)
         pm.connectAttr(pin_ratio_attrs[1], blend.color1G)
@@ -741,7 +741,7 @@ class IkRigBuilder(RigBuilder):
         if extra_part is None:
             extra_part = ''
 
-        add = self._create_node(MayaNodeType.ADD_DOUBLE_LINEAR,
+        add = self._create_node(MayaDgType.ADD_DOUBLE_LINEAR,
                                 extra_part=f'length{extra_part}_offset')
         pm.connectAttr(length_offset_attr, add.input1)
         add.input2.set(1.0)
@@ -764,7 +764,7 @@ class IkRigBuilder(RigBuilder):
         if extra_part is None:
             extra_part = ''
 
-        mdl = self._create_node(MayaNodeType.MULT_DOUBLE_LINEAR,
+        mdl = self._create_node(MayaDgType.MULT_DOUBLE_LINEAR,
                                 extra_part=f'length{extra_part}_offset')
         pm.connectAttr(blended_pin_attr, mdl.input1)
         pm.connectAttr(length_offset_attr, mdl.input2)
@@ -854,7 +854,7 @@ class IkRigBuilder(RigBuilder):
         Returns:
             sum attribute of length_attr1 + length_attr2
         """
-        adl = self._create_node(MayaNodeType.ADD_DOUBLE_LINEAR,
+        adl = self._create_node(MayaDgType.ADD_DOUBLE_LINEAR,
                                 extra_part='total_length')
         pm.connectAttr(length_attr1, adl.input1)
         pm.connectAttr(length_attr2, adl.input2)
@@ -873,7 +873,7 @@ class IkRigBuilder(RigBuilder):
         assert length and type(length) is float, ('Expected a strictly '
                                                   'positive float length, '
                                                   f'got: {length}.')
-        adl = self._create_node(MayaNodeType.ADD_DOUBLE_LINEAR,
+        adl = self._create_node(MayaDgType.ADD_DOUBLE_LINEAR,
                                 extra_part='total_length')
         adl.input1.set(length)
         adl.input2.set(1.0)

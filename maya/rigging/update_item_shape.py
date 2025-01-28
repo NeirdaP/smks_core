@@ -1,10 +1,10 @@
 """Update Item Shape."""
-from smks_core.logging import LOGGER, SPACE, get_
+from smks_core.logging import LOGGER, get_
 import pymel.core as pm
 
 from smks_core.maya.decorators import undoable
 from smks_core.maya.naming import check_homonyms
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.types.enums import MayaDgType
 from smks_core.maya.nodes.shapes.set.pymel import (_set_shape_color,
                                                    _parent_shape,
                                                    _set_shape_scale,
@@ -66,7 +66,7 @@ def add_nurbs_shape_to_item(item, ref_shape_item, replace_shape=False,
 
     # store line width ---------------------------------------------------
     line_widths = [shape.lineWidth.get() for shape in
-                   ref_shape_item.getShapes(type=MayaNodeType.NURBS_CURVE)]
+                   ref_shape_item.getShapes(type=MayaDgType.NURBS_CURVE)]
 
     # Create ref_shapes ---------------------------------------------------
 

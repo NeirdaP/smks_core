@@ -1,11 +1,38 @@
-from maya import cmds as mc
+from typing import List, Union, Tuple
+
+from maya import cmds as mc, cmds
 
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.naming import (get_replaced_items,
                                    get_namespaces_from_items,
                                    get_pattern_from_name_parts)
+from smks_core.maya.nodes.types.enums import MayaDgType
 from smks_core.maya.ui.messgae import mPrint
 from smks_core.maya.selection.pymel import get_selected_items
+from smks_core.python.object_types import check_types
+
+
+def get_node_types_list(
+        node_type_input: Union[MayaDgType,
+        List[MayaDgType], Tuple[MayaDgType]]) -> List[str]:
+    """ Convenient way to turn a MayaNodeType enum into a str."""
+    if isinstance(node_type_input, (tuple, list)):
+        check_types(node_type_input, MayaDgType, 'maya_node_type')
+        node_types_list = [_.value for _ in node_type_input]
+    elif isinstance(node_type_input, MayaDgType):
+        node_types_list = [node_type_input.value, ]
+    else:
+        raise TypeError(f'Expected node_type of type (MayaNodeType, list, '
+                        f'tuple), got: {node_type_input} of type: '
+                        f'{type(node_type_input)}')
+    return [_.value for _ in node_types_list]
+
+
+def get_maya_nodes(
+        node_type_input: Union[MayaDgType, List[MayaDgType],
+        Tuple[MayaDgType]]=None) -> List[str]:
+    node_types = get_node_types_list(node_type_input)
+    return cmds.ls(type=node_types)
 
 
 def get_related_transform(item: str) -> str:

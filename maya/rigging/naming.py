@@ -1,8 +1,10 @@
 """Rigging Name Module."""
+from typing import List, Optional
+
 import maya.cmds as mc
 import maya.mel as mel
 
-from smks_core.logging import LOGGER, SPACE, Indent
+from smks_core.logging import LOGGER, SPACE, get_
 from smks_core.maya.naming import split_name_to_digits
 from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
 from smks_core.maya.pymel.virtual_instances.get import get_pymel_item
@@ -99,44 +101,47 @@ def rename_hik(char, name):
 #     return '_'.join(filter(None, [type_particle, core_name, side_particle]))
 
 
-def get_parent_name_parts_from_digits(name_parts, indent=0):
+def _get_parent_name_parts_from_digits(name_parts: List[str]) -> List[str]:
     """
     Get parent name from digits
-    :param name: maya name (string)
-    :return: list of non-numeric and numeric (reduced by 1) sequences from
-    given name
-    :rtype: list
+    Args:
+        name_parts:
+
+    Returns:
+        list of non-numeric and numeric (reduced by 1) sequences from given
+        name parts.
     """
-    ind = Indent(indent)
     parent_name_parts = []
     for part in name_parts:
         if part.isdigit():
             digit = int(part)
-            LOGGER.info(f'{SPACE * (2 + indent)}digit: {digit}')
+            LOGGER.info(f'{get_(2)}digit: {digit}')
 
             if digit > 0:
-                LOGGER.info(f'{ind.nt(3)}looking for parent digit...')
+                LOGGER.info(f'{get_(3)}looking for parent digit...')
                 parent_digit = '{:02d}'.format(digit - 1)
-                LOGGER.info(f'{ind.nt(4)}parent_digit: {parent_digit}')
+                LOGGER.info(f'{get_(4)}parent_digit: {parent_digit}')
                 parent_name_parts.append(parent_digit)
             else:
                 parent_name_parts.append(part)
         else:
             parent_name_parts.append(part)
 
-    LOGGER.info(f'{SPACE * (0 + indent)}parent_name_parts: '
-                f'{parent_name_parts}')
+    LOGGER.info(f'{get_(0)}parent_name_parts: {parent_name_parts}')
     return parent_name_parts
 
 
-def get_parent_name_from_digits(name):
+def get_parent_name_from_digits(name: str) -> Optional[str]:
     """
-    :return: parent name guessed from digits reduction (-1)
-    :rtype: string
+    Args:
+        name:
+
+    Returns:
+        parent name guessed from digits reduction (-1)
     """
     name_parts = split_name_to_digits(name)
 
-    parent_name_parts = get_parent_name_parts_from_digits(name_parts)
+    parent_name_parts = _get_parent_name_parts_from_digits(name_parts)
 
     if name_parts != parent_name_parts:
         return ''.join(parent_name_parts)

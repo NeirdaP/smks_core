@@ -5,15 +5,15 @@ from pymel import core as pm
 from smks_core.maya.naming_conventions.naming_convention import (
     NamingConvention)
 from smks_core.maya.nodes.attributes.add import add_attr
-from smks_core.maya.nodes.attributes.connections import \
-    get_connected_make_nurb_sphere_nodes
+from smks_core.maya.nodes.attributes.connections import (
+    get_connected_make_nurb_sphere_nodes)
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.python.maths_constants import AXES
-from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
+from smks_core.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION)
 from smks_core.maya.nodes.create.dag import dag_node, create_axes_locator_shape
-from smks_core.maya.nodes.create.elements import RigElement
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.types.enums import RigDagType
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
 from smks_core.maya.rigging.constants import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
                                               DEFAULT_TRANSFORM_TYPE,
@@ -64,15 +64,14 @@ def create_eye_guide(core_name='new_guide_node#',
     if transform_type is None:
         transform_type = DEFAULT_TRANSFORM_TYPE
 
-
-    _rig_element = RigElement.GUIDE
+    _rig_element = RigDagType.EYE_GUIDE
     name = naming_convention.get_name(core_name=core_name,
                                       item_type=_rig_element, side=side,
                                       extra_part=extra_part)
-    transform_type = transform_type if transform_type else (
-        RigElement.transform_type(_rig_element))
+    transform_type = transform_type if transform_type \
+        else _rig_element.value.xform_type
     new_guide = dag_node(name=name, parent=parent,
-                         shape_type=RigElement.NURBS_CURVE, matrix=matrix,
+                         shape_type=_rig_element.value.shape_type, matrix=matrix,
                          scale=scale, shape_direction=shape_direction,
                          shape_preset=ShapePreset.CUBE,
                          transform_type=transform_type)

@@ -3,7 +3,7 @@ from typing import Optional, Tuple
 from pymel.core.nodetypes import Transform, Joint, ObjectSet
 
 from smks_core.logging import LOGGER
-from smks_core.maya.naming_conventions.enums import RiggingNodeType
+from smks_core.maya.nodes.types.enums import RigDagType
 from smks_core.maya.naming_conventions.naming_convention import (
     NamingConvention)
 from smks_core.maya.naming_conventions.tools import get_convention
@@ -66,7 +66,7 @@ class MayaLimbSingleElements(MayaLimbBooleanStates):
             New name if renamed, else None
         """
         new_name = self.naming_convention.get_name(core_name=self.unique_label,
-                item_type=RiggingNodeType.LIMB, side=self.side,
+                item_type=RigDagType.LIMB, side=self.side,
                 extra_part='')
         old_name = self.model.nodeName()
         if old_name != new_name:

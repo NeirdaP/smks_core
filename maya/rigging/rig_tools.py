@@ -19,7 +19,7 @@ from smks_core.maya.decorators import undoable
 
 from smks_core.maya.display import set_color
 from smks_core.maya.naming_conventions.sides import SideName
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.types.enums import MayaDgType
 from smks_core.maya.nodes.shapes.presets.controller import (
     ShapePresetController)
 
@@ -570,7 +570,7 @@ def set_rotate_orders(items=None):
 
 
 def create_named_node(
-        core_name: str, node_type: MayaNodeType, side: SideName=None,
+        core_name: str, node_type: MayaDgType, side: SideName=None,
         naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION) \
         -> PyNode:
     """

@@ -11,7 +11,9 @@ from pymel.core.nodetypes import Transform, NurbsCurve
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.decorators import undoable
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.create.dg import dg_node
+from smks_core.maya.nodes.types.enums import MayaDgType
+from smks_core.maya.nodes.xforms.enums import MayaXform
 
 from smks_core.maya.rigging.script_curve import (get_curve_scripts,
                                                  get_curve_script_from_items)
@@ -20,7 +22,7 @@ from smks_core.python.math_tools import get_scaled_positions
 from smks_core.python.maths_constants import AXES
 
 from smks_core.maya.rigging.update_item_shape import add_nurbs_shape_to_item
-from smks_core.maya.nodes.create.dag import set_lib_curve_direction
+from smks_core.maya.nodes.create.dag import set_lib_curve_direction, dag_node
 from smks_core.python import json_tools
 
 
@@ -118,7 +120,8 @@ def build_curve(curve_script: Dict[str, List[Dict[str, Any]]],
 
         if suffix:
             root_name = f'{root_name}_{suffix}'
-        root_transform = pm.createNode(MayaNodeType.TRANSFORM, name=root_name)
+        root_transform = dag_node(root_name,
+                                  transform_type=MayaXform.TRANSFORM)
         for _shape_dict in shape_dicts:
 
             fresh_dict = copy.deepcopy(_shape_dict)
@@ -311,8 +314,7 @@ def add_shape_scale_factor_attribute(shape: NurbsCurve) -> Attribute:
     for i, point in enumerate(shape.controlPoints):
         point_coordinates = all_points[i]
         all_points.append(point_coordinates)
-        md = pm.createNode(MayaNodeType.MULTIPLY_DIVIDE,
-                           n=f'{shape}_pt{i}_scale_md')
+        md = dg_node(MayaDgType.MULTIPLY_DIVIDE,f'{shape}_pt{i}_scale_md')
         md.input1.set(point_coordinates)
         pm.connectAttr(scale_factor_attr, md.input2)
         pm.connectAttr(md.output, point)

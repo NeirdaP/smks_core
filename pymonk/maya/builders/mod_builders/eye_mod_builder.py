@@ -3,7 +3,7 @@ import pymel.core as pm
 from smks_core.maya.constraints.tools.pymel import matrix_constraint
 
 from smks_core.logging import LOGGER, get_
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.types.enums import MayaDgType
 
 from smks_core.pymonk.exceptions.builders import ExistingModError
 from smks_core.pymonk.maya.builders.mod_builders.mod_builder import ModMayaBuilder
@@ -52,7 +52,7 @@ class EyeModBuilder(ModMayaBuilder):
         """
         Connect control attributes
         """
-        mdl = self._create_node(MayaNodeType.MULT_DOUBLE_LINEAR, 'guide_size')
+        mdl = self._create_node(MayaDgType.MULT_DOUBLE_LINEAR, 'guide_size')
         pm.connectAttr(self.limb.eye_radius_attr, f'{mdl}.i1')
         pm.connectAttr(self.limb.loc_size_attr, f'{mdl}.i2')
 

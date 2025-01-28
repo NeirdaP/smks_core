@@ -3,7 +3,7 @@ from smks_core.logging import LOGGER, SPACE
 import maya.cmds as mc
 import pymel.core as pm
 
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.types.enums import MayaDgType
 
 
 def get_shape_dict_from_items(
@@ -122,7 +122,7 @@ def get_curve_script(curve_item, store_shape_name=False, suffix='scripted',
     if not pm.objExists(curve_item):
         raise ValueError(f"Expected a curve_item, got '{curve_item}'.")
 
-    node_type = MayaNodeType.NURBS_CURVE
+    node_type = MayaDgType.NURBS_CURVE
     shapes = curve_item.getShapes(type=node_type)
 
     if not shapes:
@@ -132,7 +132,7 @@ def get_curve_script(curve_item, store_shape_name=False, suffix='scripted',
     shape_dicts = []
     for shape in shapes:
         LOGGER.info(f'shape: {shape}')
-        node_type = MayaNodeType.MAKE_NURB_CIRCLE
+        node_type = MayaDgType.MAKE_NURB_CIRCLE
         make_circle_nodes = pm.listConnections(shape.create, s=True, d=False,
                                                type=node_type)
         LOGGER.info(f'make_circle_nodes: {make_circle_nodes}')

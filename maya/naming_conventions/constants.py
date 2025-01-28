@@ -1,8 +1,7 @@
-from smks_core.maya.naming_conventions.enums import RiggingNodeType
 from smks_core.maya.naming_conventions.karlab import Karlab
 from smks_core.maya.naming_conventions.rabbids import Rabbids
 from smks_core.maya.naming_conventions.supamonks import Supamonks
-
+from smks_core.maya.nodes.types.enums import RigDagType
 
 GLM_SUFFIX = 'glm'
 LENGTH_PUPPET_NAMESPACE = 'length_puppet'
@@ -17,4 +16,4 @@ DEFAULT_NAMING_CONVENTION = SUPAMONKS_NAMING_CONVENTION
 DEFAULT_WHEEL_BLEND_ATTR_NAME = DEFAULT_NAMING_CONVENTION.get_attr_name('roll')
 DEFAULT_NAMING_CONVENTION_NAME = DEFAULT_NAMING_CONVENTION.name
 DEFAULT_SKIN_PROXY_SUFFIX = DEFAULT_NAMING_CONVENTION.types.get(
-    RiggingNodeType.SKIN_PROXY)
+    RigDagType.SKIN_PROXY)

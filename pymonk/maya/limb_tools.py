@@ -10,7 +10,7 @@ from smks_core.logging import LOGGER, get_
 from smks_core.maya.naming_conventions.sides import (get_mirror_side_name,
                                                      SideName, MIRROR_SIDES)
 from smks_core.maya.nodes.dag.hierarchy import get_hierarchy_depth
-from smks_core.maya.nodes.xforms.pymel import (get_mirror_position)
+from smks_core.maya.nodes.xforms.cmds import get_mirror_position
 from smks_core.maya.rigging.constraint_switches import WORLD_PARENT
 
 # Pymonk ------------------

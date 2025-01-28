@@ -4,7 +4,7 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 
-from smks_core.maya.naming_conventions.enums import RiggingNodeType
+from smks_core.maya.nodes.types.enums import RigDagType
 from smks_core.maya.naming_conventions.sides import SideName
 
 from smks_core.maya.nodes.xforms.pymel import (get_local_normalized_vector,
@@ -129,7 +129,7 @@ class MayaLimbGuideBuilderManager(LimbBuilderManager):
         """
         new_name = limb.naming_convention.get_name(
                 core_name=limb.unique_label,
-                item_type=RiggingNodeType.LIMB,
+                item_type=RigDagType.LIMB,
                 side=limb.attribute.side,
                 extra_part='')
         model = limb.model

@@ -91,7 +91,7 @@ class RootGuideBuilder(GuideBuilder):
         if not i:
             self.base_guide = guide
         color = ctrl_dict.get('color', 'yellow')
-        set_color(guide, color)
+        set_color(f'{guide}', color)
 
     def _get_base_or_split_node_extra_part(self, i, side_override):
         if side_override:

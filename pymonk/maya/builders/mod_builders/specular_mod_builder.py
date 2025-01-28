@@ -3,9 +3,9 @@ from pymel.core import Attribute
 
 from smks_core.exceptions import AttributeNameError
 from smks_core.logging import LOGGER
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.types.enums import MayaDgType
 from smks_core.maya.nodes.shapes.enums import MayaShape
-from smks_core.maya.nodes.tools import add_model_attribute
+from smks_core.maya.nodes.attributes.tools import add_model_attribute
 from smks_core.pymonk.maya.builders.eye.eye_part_mixin import SpecularMixin
 
 from smks_core.pymonk.maya.builders.mod_builders._eye_part_mod_builder\
@@ -43,7 +43,7 @@ class SpecularModBuilder(SpecularMixin, _EyePartModBuilder):
             self.limb.model.specular_depth_ratio)
 
         specular_depth_ratio_mdl = self._create_node(
-                MayaNodeType.MULT_DOUBLE_LINEAR, extra_part='depth_ratio')
+                MayaDgType.MULT_DOUBLE_LINEAR, extra_part='depth_ratio')
         self.limb_system_grp.eye_radius.connect(
                 specular_depth_ratio_mdl.input1)
         self.limb_system_grp.specular_depth_ratio.connect(
@@ -51,7 +51,7 @@ class SpecularModBuilder(SpecularMixin, _EyePartModBuilder):
         specular_depth_ratio_mdl.output.connect(
                 self.limb_system_grp.specular_depth)
 
-        specular_depth_mdl = self._create_node(MayaNodeType.MULT_DOUBLE_LINEAR,
+        specular_depth_mdl = self._create_node(MayaDgType.MULT_DOUBLE_LINEAR,
                                                extra_part='depth')
         self.limb_system_grp.specular_depth.connect(specular_depth_mdl.input1)
         specular_depth_mdl.input2.set(0.1)
@@ -79,7 +79,7 @@ class SpecularModBuilder(SpecularMixin, _EyePartModBuilder):
                        crv_from_surf.inputSurface)
         arc_length_transform = self._create_null('system_radius',
                                                  parent=self.limb_system_grp)
-        arc_length = self._create_node(MayaNodeType.ARC_LENGTH_DIMENSION,
+        arc_length = self._create_node(MayaDgType.ARC_LENGTH_DIMENSION,
                                        'system_radius',
                                        parent=arc_length_transform)
         arc_length.uParamValue.set(self.default_eyeball_sections * .5)

@@ -24,7 +24,7 @@ from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.pymonk.maya.builders.rig_builders.ik_rig_builder import (
     IkRigBuilder)
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.types.enums import MayaDgType
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.pymonk.maya.limb_tools import (
     get_first_parent_limb_of_type, get_label_connected_item,
@@ -396,7 +396,7 @@ class SoleRigBuilder(IkRigBuilder):
     def _create_and_connect_set_range(self, name, old_range, new_range, attr):
         old_min, old_max = old_range
         new_min, new_max = new_range
-        set_range = self._create_node(MayaNodeType.SET_RANGE, extra_part=name)
+        set_range = self._create_node(MayaDgType.SET_RANGE, extra_part=name)
         set_range.oldMinX.set(old_min)
         set_range.oldMaxX.set(old_max)
         set_range.minX.set(new_min)
@@ -421,7 +421,7 @@ class SoleRigBuilder(IkRigBuilder):
         LOGGER.debug(f'positive: {positive}')
         LOGGER.debug(f'target: {target}')
         sign = 'posi' if positive else 'nega'
-        condition = self._create_node(MayaNodeType.CONDITION,
+        condition = self._create_node(MayaDgType.CONDITION,
                                       extra_part=f'{attr_name}_{sign}tive')
         pm.connectAttr(input_angle_attr, condition.firstTerm)
         condition.secondTerm.set(0)
@@ -444,7 +444,7 @@ class SoleRigBuilder(IkRigBuilder):
         attr_name = input_attr.attrName()
         LOGGER.debug(f'positive: {positive}')
         sign = 'posi' if positive else 'nega'
-        condition = self._create_node(MayaNodeType.CONDITION,
+        condition = self._create_node(MayaDgType.CONDITION,
                                       extra_part=f'{attr_name}_{sign}tive')
         pm.connectAttr(input_attr, condition.firstTerm)
         condition.secondTerm.set(0)
@@ -514,7 +514,7 @@ class SoleRigBuilder(IkRigBuilder):
         Returns:
             -1 * break angle
         """
-        mdl = self._create_node(MayaNodeType.MULT_DOUBLE_LINEAR,
+        mdl = self._create_node(MayaDgType.MULT_DOUBLE_LINEAR,
                                 extra_part='negate_break_angle')
         mdl.input1.set(-1)
         pm.connectAttr(self.roll_break_angle_attr, mdl.input2)
@@ -525,7 +525,7 @@ class SoleRigBuilder(IkRigBuilder):
         self.roll_offset_attr to an addDoubleLinear node to get the sum of
         them, then connects the output value to the self.roll_attr"""
 
-        add = self._create_node(MayaNodeType.ADD_DOUBLE_LINEAR,
+        add = self._create_node(MayaDgType.ADD_DOUBLE_LINEAR,
                                 extra_part='foot_roll_compute')
         pm.connectAttr(flex_compute_attr, add.input1)
         pm.connectAttr(self.roll_offset_attr, add.input2)
@@ -533,7 +533,7 @@ class SoleRigBuilder(IkRigBuilder):
 
     def _get_roll_minus_break_angle_attr(self) -> Attribute:
         negate_break_angle_attr = self._get_negate_break_angle_attr()
-        add = self._create_node(MayaNodeType.ADD_DOUBLE_LINEAR,
+        add = self._create_node(MayaDgType.ADD_DOUBLE_LINEAR,
                                 extra_part='foot_roll_minus_break_angle')
         pm.connectAttr(self.roll_attr, add.input1)
         pm.connectAttr(negate_break_angle_attr, add.input2)
@@ -543,7 +543,7 @@ class SoleRigBuilder(IkRigBuilder):
         roll_attr = self.roll_attr
         roll_break_angle_attr = self.roll_break_angle_attr
         roll_break_decrease_limit_attr = self.roll_break_decrease_limit_attr
-        remap = self._create_node(MayaNodeType.REMAP_VALUE,
+        remap = self._create_node(MayaDgType.REMAP_VALUE,
                                   extra_part='roll_break_decrease')
         pm.connectAttr(roll_attr, remap.inputValue)
         pm.connectAttr(roll_break_angle_attr, remap.inputMin)
@@ -563,7 +563,7 @@ class SoleRigBuilder(IkRigBuilder):
             rotation value for the toes, with decreasing value to 90 degrees,
             as roll progressively goes over the break angle value.
         """
-        cnd = self._create_node(MayaNodeType.CONDITION,
+        cnd = self._create_node(MayaDgType.CONDITION,
                                 extra_part='toes_break_angle')
         cnd.operation.set(4)  # set to Less Than
         self.roll_attr.connect(cnd.firstTerm)
@@ -581,7 +581,7 @@ class SoleRigBuilder(IkRigBuilder):
         Returns:
             Foot tip rotation value based on foot roll and break angle.
         """
-        cnd = self._create_node(MayaNodeType.CONDITION,
+        cnd = self._create_node(MayaDgType.CONDITION,
                                 extra_part='tip_break_angle')
         cnd.operation.set(2)  # set to Greater Than
         self.roll_attr.connect(cnd.firstTerm)

@@ -1,11 +1,16 @@
 from typing import Any
 
 from maya import cmds
+from pymel import core as pm
+from pymel.core import Attribute
 
 from smks_core.logging import LOGGER
 from smks_core.maya.maya_exceptions import LockedMayaAttributeError
+from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.lock import unlock_attr, lock_attr
+from smks_core.maya.nodes.tools import (ensure_node_is_unlocked,
+                                        restore_node_lock_state)
 from smks_core.python.object_types import check_type
 
 
@@ -111,3 +116,36 @@ def validate_model_attribute(model_attribute: CustomAttribute):
         TypeError: if model_attribute is not of type CustomAttribute
     """
     check_type(model_attribute, CustomAttribute, 'model_attribute')
+
+
+def add_model_attribute(item_name: str,
+                        attribute: CustomAttribute) -> Attribute:
+    """
+    Add a new attribute to item and set its default value.
+    Args:
+        item_name:
+        attribute:
+
+    Returns:
+        newly created Pymel attribute.
+    """
+    validate_model_attribute(attribute)
+    lock_state = ensure_node_is_unlocked(item_name)
+    attr_type = attribute.attribute_type
+    assert attr_type, f'Expected an attr_type, got: {attr_type}.'
+    attr_name = str(attribute)
+    kwargs = attribute.get_kwargs()
+    keyable = kwargs.get('keyable')
+    pymel_item = pm.PyNode(item_name)
+    new_attr = add_attr(pymel_item, attr_type, attr_name, **kwargs)
+    keyable_post = pm.addAttr(new_attr, q=True, keyable=True)
+
+    if keyable and keyable_post != keyable:
+        raise ValueError(f'Expected keyable: {keyable}, got: {keyable_post}.')
+
+    # apply lock state (default is False)
+    new_attr.set(lock=attribute.lock)
+
+    restore_node_lock_state(item_name, lock_state)
+
+    return new_attr

@@ -3,7 +3,7 @@ from maya import cmds as mc
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.decorators import undoable
 from smks_core.maya.nodes.attributes.connections import break_connections
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.types.enums import MayaDgType
 
 
 @undoable
@@ -117,7 +117,8 @@ def create_motion_path_loft(locators, n=30):
             # Create multDoubleLinear node
             LOGGER.info(f'{SPACE * 2}Creating multDoubleLinear node '
                         f'{mo_path_name}...')
-            md = mc.createNode(MayaNodeType.MULT_DOUBLE_LINEAR, name=md_name)
+            md = mc.createNode(MayaDgType.MULT_DOUBLE_LINEAR.value,
+                               name=md_name)
             LOGGER.info('{}md: {}'.format(SPACE * 3, md))
             mc.connectAttr('.'.join([mo_path, 'uValue']),
                            '.'.join([md, 'input1']))

@@ -3,11 +3,12 @@ from typing import List
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.types.enums import MayaDgType
 
 from smks_core.maya.display import get_rgb_code_from_index
 from smks_core.maya.controllers.rigging_controller import MayaRiggingController
 from smks_core.maya.nodes.shapes.get.cmds import has_nurbs_shape
+from smks_core.maya.nodes.xforms.enums import MayaXform
 from smks_core.pymonk.maya.limb_guide_tools import is_guide, is_guide_lock
 
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
@@ -38,7 +39,7 @@ class PymonkMayaController(MayaRiggingController):
 
     @property
     def anim_controllers(self, recursive=True):
-        xforms = pm.ls('*_anim', type=MayaNodeType.TRANSFORM,
+        xforms = pm.ls('*_anim', type=MayaXform.TRANSFORM.value,
                        recursive=recursive)
         LOGGER.info(f'Found {len(xforms)} transforms_ending_with_anim.')
         anim_controllers = [_ for _ in xforms if has_nurbs_shape(f'{_}')]

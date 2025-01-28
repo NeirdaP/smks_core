@@ -2,7 +2,7 @@ from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.get.pymel import (
     get_pymel_attribute_instance)
-from smks_core.maya.nodes.tools import add_model_attribute
+from smks_core.maya.nodes.attributes.tools import add_model_attribute
 
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.python.lists import print_list

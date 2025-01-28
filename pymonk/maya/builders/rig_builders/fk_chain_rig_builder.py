@@ -9,7 +9,7 @@ from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.maya.rigging.smart_create import get_matrix_from_position
 from smks_core.maya.nodes.xforms.pymel import get_projected_position
-from smks_core.maya.nodes.tools import add_model_attribute
+from smks_core.maya.nodes.attributes.tools import add_model_attribute
 
 
 class FkChainRigBuilder(FkRigBuilder):

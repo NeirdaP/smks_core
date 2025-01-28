@@ -1,9 +1,10 @@
 from enum import Enum
 
 
-class MayaXform:
+class MayaXform(Enum):
     TRANSFORM = 'transform'
     JOINT = 'joint'
+    IK_HANDLE = 'ikHandle'
 
 
 class MirrorMethod(Enum):

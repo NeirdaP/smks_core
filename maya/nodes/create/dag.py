@@ -12,7 +12,7 @@ from smks_core.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.maya.naming_conventions.naming_convention import (
     NamingConvention)
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.types.enums import MayaDgType, RigDagType
 from smks_core.maya.nodes.shapes.constants import (SHAPE_TYPES,
                                                    DEFAULT_LINE_WIDTH)
 from smks_core.maya.nodes.shapes.create.pymel import create_surface_shape
@@ -34,7 +34,6 @@ from smks_core.maya.rigging.constants import (DEFAULT_AIM_AXIS,
                                               DEFAULT_CONTROLLER,
                                               DEFAULT_TRANSFORM_TYPE)
 from smks_core.maya.rigging.create.config import DefaultNames
-from smks_core.maya.nodes.create.elements import RigElement
 from smks_core.python.object_types import check_type
 
 
@@ -62,18 +61,21 @@ def dag_node(name: str='new_item#', parent: Transform=None,
         raise TransformError(f"Expected either a transform_type or a parent, "
                              f"got: {transform_type}, {parent}.")
 
-    if transform_type and transform_type not in TRANSFORM_TYPES:
-        raise TypeError(f"Expected a transform of type {TRANSFORM_TYPES}, "
+    if transform_type and transform_type not in MayaXform:
+        raise TypeError(f"Expected a transform of type {MayaXform}, "
                         f"got: {transform_type}.")
 
-    if shape_type and shape_type not in SHAPE_TYPES:
-        raise TypeError(f"Expected a shape of type {SHAPE_TYPES}, got: "
+    if shape_type and shape_type not in MayaShape:
+        raise TypeError(f"Expected a shape of type {MayaShape}, got: "
                         f"{shape_type}.")
 
     # Create transform ####################################################
     if transform_type:
-        transform = _create_transform(transform_type=transform_type, name=name,
-                                      parent=parent)
+        transform = _create_transform(transform_type, name=name, parent=parent)
+        LOGGER.info(f'transform: {transform}')
+        LOGGER.info(f'pm.objectType(transform): '
+                    f'{pm.objectType(transform)}')
+        assert pm.objectType(transform) == MayaXform.value
         if matrix:
             length = len(matrix)
             if length != 16:
@@ -111,17 +113,20 @@ def create_controller(
         shape_direction=DEFAULT_AIM_AXIS,
         shape_preset=DEFAULT_CONTROLLER,
         line_width: float=-1,
-        transform_type=DEFAULT_TRANSFORM_TYPE):
+        transform_type: MayaXform=DEFAULT_TRANSFORM_TYPE):
     """
     Return a new controller item
     """
-    _rig_element = RigElement.CONTROLLER
-    shape_type = RigElement.shape_type(_rig_element)
+    _rig_element = RigDagType.CONTROLLER
+    shape_type = _rig_element.value.shape_type
     name = naming_convention.get_name(core_name=core_name,
                                       item_type=_rig_element, side=side,
                                       extra_part=extra_part)
-    transform_type = transform_type if transform_type else (
-        RigElement.transform_type(_rig_element))
+    if transform_type:
+        check_type(transform_type, MayaXform, 'transform_type')
+    else:
+        transform_type =_rig_element.value.xform_type
+
     new_controller = dag_node(name=name, parent=parent,
                               shape_type=shape_type, matrix=matrix,
                               scale=scale, shape_direction=shape_direction,
@@ -149,13 +154,13 @@ def create_sys_controller(
     if naming_convention is None:
         naming_convention = DEFAULT_NAMING_CONVENTION
 
-    _rig_element = RigElement.SYS_CONTROLLER
+    _rig_element = RigDagType.SYS_CONTROLLER
     name = naming_convention.get_name(core_name=core_name,
                                       item_type=_rig_element, side=side,
                                       extra_part=extra_part)
-    shape_type = RigElement.shape_type(_rig_element)
+    shape_type = _rig_element.value.shape_type
     transform_type = transform_type if transform_type else (
-        RigElement.transform_type(_rig_element))
+        _rig_element.value.xform_type)
     new_controller = dag_node(name=name, parent=parent,
                               shape_type=shape_type,
                               matrix=matrix,
@@ -178,7 +183,7 @@ def create_preset_curve(core_name='new_preset_curve#',
     """
     Return a new nurbsCurve item
     """
-    _rig_element = RigElement.NURBS_CURVE
+    _rig_element = RigDagType.NURBS_CURVE
     name = naming_convention.get_name(core_name=core_name,
                                       item_type=_rig_element, side=side,
                                       extra_part=extra_part)
@@ -277,7 +282,7 @@ def create_shape(shape_type: MayaShape,
     if 'nurbs' in shape_type and not shape_preset:
         raise ValueError(f"A shape preset is mandatory with '{shape_type}' "
                              f"shape type.")
-    if shape_type == MayaNodeType.NURBS_CURVE:
+    if shape_type == MayaDgType.NURBS_CURVE:
         shape_preset_controller = ShapePresetController()
         shape_dicts = shape_preset_controller.get_shape_dicts(shape_preset)
         if not shape_dicts:
@@ -298,7 +303,7 @@ def create_shape(shape_type: MayaShape,
         new_shape = pm.createNode(shape_type, p=transform, name=shape_name)
         new_shapes.append(new_shape)
 
-    if shape_type == MayaNodeType.NURBS_SURFACE:
+    if shape_type == MayaDgType.NURBS_SURFACE:
         create_surface_shape(shape=new_shape, shape_preset=shape_preset,
                              scale=scale)
     return new_shapes
@@ -380,7 +385,7 @@ def create_axes_locator_shape(
     color_dict = {'x': 'red', 'y': 'green', 'z': 'blue'}
     new_shapes = []
     for axis in 'xyz':
-        new_axis_shapes = create_shape(shape_type=MayaNodeType.LOCATOR,
+        new_axis_shapes = create_shape(shape_type=MayaDgType.LOCATOR,
                                        transform=transform, scale=scale,
                                        name=f'{transform.shortName()}_{axis}')
         if len(new_axis_shapes) > 1:
@@ -561,12 +566,14 @@ def delete_item_shapes(item):
     pm.delete(shapes)
 
 
-def _create_transform(transform_type, name: str=DefaultNames.TRANSFORM,
+def _create_transform(transform_type: MayaXform,
+                      name: str=DefaultNames.TRANSFORM,
                       parent: Transform=None):
     """Create a transform node with the given transform type and name. If
     both new_transform and parent are joints, automatically connect parent's
     scale into new_transform's inverseScale attribute."""
-    new_transform = pm.createNode(transform_type, name=name, parent=parent)
+    new_transform = pm.createNode(transform_type.value, name=name,
+                                  parent=parent)
     if all([isinstance(_, pm.nt.Joint) for _ in (new_transform, parent)]):
         try:
             pm.connectAttr(parent.scale, new_transform.inverseScale)

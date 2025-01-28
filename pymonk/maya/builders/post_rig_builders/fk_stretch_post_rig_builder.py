@@ -1,9 +1,9 @@
 import pymel.core as pm
 
 from smks_core.maya.nodes.attributes.attribute_types import DoubleAttr
-from smks_core.maya.nodes.tools import add_model_attribute
+from smks_core.maya.nodes.attributes.tools import add_model_attribute
 from smks_core.python.maths_constants import AXES
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.types.enums import MayaDgType
 from smks_core.maya.nodes.xforms.pymel import set_limits
 
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
@@ -32,7 +32,7 @@ class FkStretchPostRigBuilder(FkRigBuilder):
                                      extended_skin_joints[-1])
 
     def _get_current_length_attr(self, attr_1, attr_2, extra_part=''):
-        add = self._create_node(MayaNodeType.ADD_DOUBLE_LINEAR,
+        add = self._create_node(MayaDgType.ADD_DOUBLE_LINEAR,
                                 extra_part=extra_part)
         for obj, input_attr in ((attr_1, add.input1), (attr_2, add.input2)):
             if isinstance(obj, pm.Attribute):
@@ -88,7 +88,7 @@ class FkStretchPostRigBuilder(FkRigBuilder):
     def _connect_stretch_and_squash_attrs(self, optional_stretch_ratio_attr,
                                           optional_mass_comp_attr, anim,
                                           joint):
-        md = self._create_node(MayaNodeType.MULTIPLY_DIVIDE,
+        md = self._create_node(MayaDgType.MULTIPLY_DIVIDE,
                                extra_part='scale')
         for axis in AXES:
             # source = self._get_mass_comp_source_attr(

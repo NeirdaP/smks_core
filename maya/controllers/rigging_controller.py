@@ -10,13 +10,14 @@ from smks_core.logging.mass_skin_action_report import MassSkinActionReport
 
 from smks_core.maya.animation.helpers import mirror_items_attrs
 from smks_core.maya.decorators import undoable
+from smks_core.maya.nodes.create.dg import dg_node
 from smks_core.maya.nodes.deformers.skin_clusters.get.pymel import (
     get_skin_clusters)
 from smks_core.maya.nodes.deformers.skin_clusters.tools import (
     export_skin_weights_to_file, import_skin_weights_from_file)
 from smks_core.maya.naming_conventions.constants import (
     DEFAULT_SKIN_PROXY_SUFFIX)
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.types.enums import MayaDgType
 from smks_core.maya.rigging.connections import (select_in_msh, select_out_msh,
                                                 connect_meshes, )
 from smks_core.maya.animation.pymel import reset_item_attrs
@@ -245,7 +246,7 @@ class MayaRiggingController(MayaSceneController):
         try:
             return pm.PyNode(name)
         except pm.MayaNodeError as e:
-            return pm.createNode(MayaNodeType.OBJECT_SET, n=name)
+            return dg_node(MayaDgType.OBJECT_SET, name)
 
     @property
     def all_skin_set_members(self) -> list:

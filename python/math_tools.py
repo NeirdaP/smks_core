@@ -1,8 +1,9 @@
 import math
-from typing import Iterable, Tuple, List, cast, Union
+from typing import Iterable, Tuple, List, cast
 
 from smks_core.logging import LOGGER, SPACE
 from smks_core.exceptions import ListSizeError, NodeOperationError
+from smks_core.pymonk.maya.constants import MIRROR_VECTOR
 from smks_core.python.math_enums import Operation
 from smks_core.python.maths_constants import (ALL_AXES_2D, ALL_AXES_VEC_2D,
                                               ALL_AXES, ALL_AXES_VEC)
@@ -436,7 +437,7 @@ def get_dv(operation: Operation, factor: float=None) -> float:
 
 
 def get_symmetric_value(source_value: Tuple[float, float, float],
-                        mirror_vector: Tuple[int, int, int]=(-1, 1, 1)):
+                        mirror_vector: Tuple[int, int, int]=MIRROR_VECTOR):
     """
     Args:
         source_value:
@@ -445,7 +446,7 @@ def get_symmetric_value(source_value: Tuple[float, float, float],
     Returns:
         given source value multiplied by mirror vector
     """
-    return [a * b for a, b in zip(source_value, mirror_vector)]
+    return [sv * mv for sv, mv in zip(source_value, mirror_vector)]
 
 
 def get_signed_value(source_value) -> List:

@@ -5,9 +5,10 @@ from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.sides import SideName
+from smks_core.maya.nodes.xforms.cmds import get_world_position
 
 from smks_core.maya.nodes.xforms.local_rotation_axes import show_local_axes
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.types.enums import MayaDgType
 from smks_core.maya.rigging.curve_tools import add_shape_scale_factor_attribute
 
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
@@ -15,15 +16,18 @@ from smks_core.maya.nodes.xforms.pymel import (check_item_matrix,
                                                get_local_normalized_vector,
                                                get_distance_between_items)
 from smks_core.pymonk.exceptions.limbs.limb import NoMirrorLimbError
+from smks_core.pymonk.maya.builders.builder_tools import (get_guide_memory,
+                                                          get_mirror_guides,
+                                                          get_limb_guides,
+                                                          get_default_split_position,
+                                                          check_guides_amount)
 
-from smks_core.pymonk.maya.builders.guide_builders._abstract_guide_builder\
-    import _GuideMayaBuilder
+from smks_core.pymonk.maya.builders.guide_builders._maya_guide_builder\
+    import _MayaGuideBuilder
 from smks_core.pymonk.maya.constants import MIRROR_VECTOR
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.exceptions.limb_models import MirrorLimbModelError
-from smks_core.pymonk.exceptions.limbs.guides import (NoGuidesError,
-                                                      GuidesMismatchError,
-                                                      TipGuideError,
+from smks_core.pymonk.exceptions.limbs.guides import (TipGuideError,
                                                       UpGuideError)
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
@@ -34,24 +38,7 @@ from smks_core.pymonk.maya.limb_guide_tools import (
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 
 
-class _BaseGuideBuilder(_GuideMayaBuilder):
-    @staticmethod
-    def _get_guide_memory(guides_memory, i):
-        try:
-            return guides_memory[i]
-        except IndexError as e:
-            LOGGER.debug(str(e))
-            return None
-
-    @staticmethod
-    def _mirror_guide(guide: Transform, mirror_guide: Transform,
-                      mirror_vector: Tuple[int, int , int]=MIRROR_VECTOR):
-        LOGGER.debug(f'Mirroring guide: {guide} -> mirror_guide: {mirror_guide}')
-
-        source_position = pm.xform(guide, q=True, ws=True, t=True)
-        pm.xform(mirror_guide, ws=True,
-                 t=[a * b for a, b in zip(source_position, mirror_vector)])
-        mirror_guide.radius.set(guide.radius.get())
+class _BaseGuideBuilder(_MayaGuideBuilder):
 
     def __init__(self, limb):
         super().__init__(limb)
@@ -60,6 +47,18 @@ class _BaseGuideBuilder(_GuideMayaBuilder):
     @property
     def shape_preset(self):
         return PymonkEnum.DEFAULT_FK_CONTROLLER
+
+    @property
+    def length(self):
+        return self.limb.length
+
+    @property
+    def direction(self):
+        return self.limb.direction
+
+    @property
+    def up_direction(self):
+        return self.limb.up_direction
 
     def _get_default_split_position(self, i,
                                     splits: int) -> Tuple[float,float, float]:
@@ -85,7 +84,7 @@ class _BaseGuideBuilder(_GuideMayaBuilder):
         return cast(Tuple[float, float, float], split_position)
 
     def _get_split_position(
-            self, i, splits_amount: int,
+            self, i: int, splits_amount: int,
             guide_memory: Union[Transform, Joint]=None) \
             -> Tuple[float, float, float]:
         """
@@ -101,9 +100,15 @@ class _BaseGuideBuilder(_GuideMayaBuilder):
             3d vector
         """
         if guide_memory:
-            return pm.xform(guide_memory, q=True, ws=True, t=True)
+            # return pm.xform(guide_memory, q=True, ws=True, t=True)
+            return get_world_position(f'{guide_memory}')
         else:
-            return self._get_default_split_position(i, splits_amount)
+            return get_default_split_position(self.base_position,
+                                              self.length,
+                                              self.direction,
+                                              self.up_direction,
+                                              i,
+                                              splits_amount)
 
     def _get_parent_limb_guide_joint(
             self) -> Optional[Union[Transform, Joint]]:
@@ -159,7 +164,7 @@ class _BaseGuideBuilder(_GuideMayaBuilder):
                 if self.shape_preset == ShapePreset.CIRCLE:
                     LOGGER.info(f'self.core_name: {self.naming.core_name}')
                     make_circle_node = self._create_node(
-                        MayaNodeType.MAKE_NURB_CIRCLE,
+                        MayaDgType.MAKE_NURB_CIRCLE,
                         extra_part=f'{i + 1}_jntSha{j}',
                         pymonk_type=LimbAttribute.GUIDE_SYSTEM_NODES)
                     LOGGER.info(f'make_circle_node: {make_circle_node}')
@@ -199,51 +204,6 @@ class _BaseGuideBuilder(_GuideMayaBuilder):
         self._check_mirror_limb_model(mirror_limb)
         return mirror_limb.auto_mirror
 
-    @staticmethod
-    def _check_guides_amount(source_guides: List[Transform],
-                             destination_guides: List[Transform]):
-        """
-
-        Args:
-            source_guides:
-            destination_guides:
-
-        Raises:
-            GuidesMismatchError: if the amount of source and destination
-            guides are different.
-        """
-        source_guides_amount = len(source_guides)
-        destination_guides_amount = len(destination_guides)
-        if source_guides_amount != destination_guides_amount:
-            raise GuidesMismatchError(
-                    f'source {source_guides_amount} and destination '
-                    f'{destination_guides_amount} guides do not have the same '
-                    f'amount.')
-
-    def _mirror_guides(self,
-                       guides: List[Transform],
-                       mirror_guides: List[Transform],
-                       mirror_vector: Tuple[int, int, int]=MIRROR_VECTOR):
-        LOGGER.info(f'guides: {guides}')
-        LOGGER.info(f'mirror_guides: {mirror_guides}')
-
-        LOGGER.info(f'mirror_vector: {mirror_vector}')
-
-        for guide, mirror_guide in zip(guides, mirror_guides):
-            self._mirror_guide(guide, mirror_guide, mirror_vector=mirror_vector)
-
-    @staticmethod
-    def _get_limb_guides(limb: MayaLimb) -> Optional[List[Transform]]:
-        try:
-            source_guides = limb.get_guides_for_placement()
-            if source_guides:
-                return source_guides
-            LOGGER.warning(f'Limb {limb} has no guides.')
-            return None
-        except NoGuidesError as e:
-            LOGGER.warning(str(e))
-            return None
-
     def _get_three_sided_limb_mirror_guides(self, from_side):
         guides_to_mirror = self._get_guides_to_mirror(from_side)
         return get_three_sided_limb_mirror_guides(guides_to_mirror, from_side,
@@ -271,7 +231,7 @@ class _BaseGuideBuilder(_GuideMayaBuilder):
         if not self._mirror_limb_is_valid(mirror_limb):
             raise NoMirrorLimbError(f'mirror_limb: {mirror_limb} is not valid '
                                     f'for mirror and will be skipped.')
-        mirror_guides = self._get_limb_guides(mirror_limb)
+        mirror_guides = get_limb_guides(mirror_limb)
         _mirror_guide_joints = mirror_limb.guide_joints
         return mirror_guides, _mirror_guide_joints
 
@@ -313,7 +273,7 @@ class _BaseGuideBuilder(_GuideMayaBuilder):
         if not self.limb.is_valid_for_mirror(from_side):
             return
 
-        guides = self._get_limb_guides(limb)
+        guides = get_limb_guides(limb)
         if not guides:
             return
 
@@ -325,9 +285,9 @@ class _BaseGuideBuilder(_GuideMayaBuilder):
         guides_to_mirror = self._get_guides_to_mirror(from_side)
         LOGGER.info(f'guides_to_mirror: {guides_to_mirror}')
         LOGGER.info(f'mirror_guides: {mirror_guides}')
-        self._check_guides_amount(guides_to_mirror, mirror_guides)
-        self._mirror_guides(guides_to_mirror, mirror_guides,
-                            mirror_vector=mirror_vector)
+        check_guides_amount(guides_to_mirror, mirror_guides)
+        get_mirror_guides(guides_to_mirror, mirror_guides,
+                          mirror_vector=mirror_vector)
 
         guide_joints_to_mirror = self._get_guide_joins_to_mirror(from_side)
         mirror_guide_joints(guide_joints_to_mirror, _mirror_guide_joints)
@@ -387,7 +347,7 @@ class _BaseGuideBuilder(_GuideMayaBuilder):
                                                                split_joints)):
                 split_guide.radius.set(0.75)
 
-                guide_memory = self._get_guide_memory(guides_memory, i)
+                guide_memory = get_guide_memory(guides_memory, i)
                 split_position = self._get_split_position(i, splits_amount,
                                                           guide_memory)
 

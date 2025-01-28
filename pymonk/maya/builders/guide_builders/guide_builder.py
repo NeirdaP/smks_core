@@ -1,5 +1,6 @@
 import pymel.core as pm
 
+from smks_core.pymonk.maya.builders.builder_tools import get_guide_memory
 from smks_core.pymonk.maya.builders.guide_builders._base_guide_builder import (
     _BaseGuideBuilder)
 
@@ -35,7 +36,7 @@ class GuideBuilder(_BaseGuideBuilder):
                                                            split_joints)):
             split_guide.radius.set(0.75)
 
-            guide_memory = self._get_guide_memory(guides_memory, i)
+            guide_memory = get_guide_memory(guides_memory, i)
             split_position = self._get_split_position(i, splits_amount,
                                                       guide_memory)
             pm.xform(split_guide, ws=True, t=split_position)

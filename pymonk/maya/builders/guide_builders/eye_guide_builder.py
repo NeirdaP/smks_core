@@ -10,7 +10,7 @@ from smks_core.pymonk.maya.builders.guide_builders._base_guide_builder import (
 
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.types.enums import MayaDgType
 
 
 class EyeGuideBuilder(_BaseGuideBuilder):
@@ -44,7 +44,7 @@ class EyeGuideBuilder(_BaseGuideBuilder):
         """
         LOGGER.info(f'Guiding {self.limb.model} radius...')
         dist_between_node = self._create_node(
-                MayaNodeType.DISTANCE_BETWEEN, extra_part='',
+                MayaDgType.DISTANCE_BETWEEN, extra_part='',
                 pymonk_type=LimbAttribute.GUIDE_SYSTEM_NODES)
         for i, guide in enumerate([self.limb.base_guide, self.limb.tip_guide]):
             pm.connectAttr(guide.getShape(type='locator').worldPosition,

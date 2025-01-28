@@ -1,6 +1,6 @@
 from abc import abstractmethod
 from collections import OrderedDict
-from typing import Any, List, Dict, Optional
+from typing import Any, List, Dict, Optional, Union
 
 from smks_core.maya.naming_conventions.enums import CoreElement
 from smks_core.maya.naming_conventions.naming_exceptions import (
@@ -8,6 +8,10 @@ from smks_core.maya.naming_conventions.naming_exceptions import (
     EmptyNameError, MultipleSidesError)
 from smks_core.maya.naming_conventions.sides import (get_mirror_side_name,
                                                      SideName, MIRROR_SIDES)
+from smks_core.maya.nodes.shapes.enums import MayaShape
+from smks_core.maya.nodes.types.enums import (MayaDgType, RigDagType,
+                                              RigDgType)
+from smks_core.maya.nodes.xforms.enums import MayaXform
 from smks_core.python.object_types import check_type
 
 
@@ -180,22 +184,26 @@ class NamingConvention(object):
         core_name = self.special_core_names.get(CoreElement.THIRD_CTRL)
         return core_name
 
-    def get_core_controllers(self):
+    def get_core_controllers(self) -> OrderedDict:
         """
-        :return: dict of main controllers, use CoreElement enum as keys
-        :rtype: dict
+        Returns:
+            OrderedDict of main controllers, use CoreElement enum as keys
         """
         controllers = OrderedDict()
         for key, value in list(self.special_core_names.items()):
             controllers[key] = self.get_name(core_name=value,
-                                             item_type='controller',
+                                             item_type=RigDagType.CONTROLLER,
                                              side='center', extra_part='')
         return controllers
 
-    def get_side_particle(self, side):
+    def get_side_particle(self, side: Optional[SideName]) -> str:
         """
-        :return: side text particle
-        :rtype: str
+
+        Args:
+            side:
+
+        Returns:
+            side text particle
         """
         if side == 'None':
             side = None
@@ -206,7 +214,7 @@ class NamingConvention(object):
         return self.get_dict_value('side', side, self.sides,
                                    self.get_printable_valid_sides())
 
-    def get_special_core_name(self, core_name) -> str:
+    def get_special_core_name(self, core_name: Union[str, CoreElement]) -> str:
         """
 
         Args:
@@ -221,7 +229,10 @@ class NamingConvention(object):
             raise SpecialCoreNameError(f'Special core name: {core_name} is '
                                        f'not valid.')
 
-    def get_item_type_particle(self, item_type):
+    def get_item_type_particle(
+            self, item_type: Union[MayaXform, MayaShape, MayaDgType,
+            RigDagType, RigDgType]) \
+            -> str:
         try:
             return self.get_dict_value('item_type', item_type, self.types,
                                        self.get_printable_valid_types())
@@ -245,10 +256,10 @@ class NamingConvention(object):
             raise SetTypeError(f'Set Type: {set_type} is not valid.')
 
     @abstractmethod
-    def get_name(self, core_name: str, item_type: str, side: str=None,
-                 extra_part: str=None) -> str:
+    def get_name(self, core_name: str,
+                 item_type: Union[MayaDgType, RigDagType, MayaShape],
+                 side: SideName=None, extra_part: str=None) -> str:
         """
-
         Args:
             core_name:
             item_type:
@@ -258,7 +269,7 @@ class NamingConvention(object):
         Returns:
             result name
         """
-        core_name = self.get_special_core_name(str(core_name))
+        core_name = self.get_special_core_name(core_name)
         side_particle = self.get_side_particle(side)
         type_particle = self.get_item_type_particle(item_type)
         try:
@@ -268,12 +279,10 @@ class NamingConvention(object):
         side_prefix = f'{side}_'
         if core_name.startswith(side_prefix):
             core_name = core_name.replace(side_prefix, '')
-
-        name_parts = [
-            _f for _f in (side_particle, core_name, extra_part, type_particle)
-            if _f]
-        result_name = '_'.join(name_parts)
-        return result_name
+        name_parts = [_f for _f
+                      in (side_particle, core_name, extra_part, type_particle)
+                      if _f]
+        return '_'.join(name_parts)
 
     def get_attr_name(self, att_type: str) -> str:
         """
@@ -288,8 +297,11 @@ class NamingConvention(object):
     def get_set_name(self, set_type) -> str:
         """
         Return set name from given set type
-        :return: set name
-        :rtype: string
+        Args:
+            set_type:
+
+        Returns:
+            set name
         """
         return self.get_set_type_particle(set_type)
 

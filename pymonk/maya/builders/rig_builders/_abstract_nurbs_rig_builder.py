@@ -13,12 +13,13 @@ from smks_core.maya.nodes.dag.nurbs import create_width_curves
 from smks_core.maya.nodes.deformers.skin_clusters.get.pymel import (
     get_skin_cluster)
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY, DEFAULT_SCALE
+from smks_core.maya.nodes.xforms.enums import MayaXform
 from smks_core.maya.rigging.constants import DEFAULT_TRANSFORM_TYPE
 from smks_core.maya.rigging.display import AnimTypes, MAYA_RGB_COLORS
 
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.types.enums import MayaDgType
 from smks_core.maya.nodes.attributes.add import add_attr
-from smks_core.maya.nodes.tools import add_model_attribute
+from smks_core.maya.nodes.attributes.tools import add_model_attribute
 from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 from smks_core.python.maths_constants import AXES
 
@@ -410,7 +411,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                           parent: Transform = None,
                           parent_controller: Transform = None,
                           matrix: List[float] = MAYA_IDENTITY,
-                          transform_type: str = DEFAULT_TRANSFORM_TYPE,
+                          transform_type: MayaXform = DEFAULT_TRANSFORM_TYPE,
                           shape_direction: Tuple[int, int, int] = None,
                           pymonk_type=LimbAttribute.BEND_EXTREME_ANIMS,
                           **kwargs):
@@ -451,7 +452,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         aim_sign = self.limb.aim_vector[aim_axis_index]
         final_sign = sign * aim_sign
         label = self.segment_labels[end]
-        mdl = self._create_node(MayaNodeType.MULT_DOUBLE_LINEAR,
+        mdl = self._create_node(MayaDgType.MULT_DOUBLE_LINEAR,
                                 extra_part=f'{label}_tangent')
         if isinstance(length, Attribute):
             pm.connectAttr(length, mdl.input1)
@@ -537,7 +538,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                                          f'{length_curve} of type: ' \
                                          f'{type(length_curve)}'
 
-        curve_info_node = self._create_node(MayaNodeType.CURVE_INFO)
+        curve_info_node = self._create_node(MayaDgType.CURVE_INFO)
 
         pm.connectAttr(length_curve, curve_info_node.inputCurve)
 
@@ -588,7 +589,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         if connections:
             for i, connection in enumerate(connections):
                 name = f'{joint}{i + 1}_scale{axis}_mass_comp'
-                mult = self._create_node(MayaNodeType.MULT_DOUBLE_LINEAR,
+                mult = self._create_node(MayaDgType.MULT_DOUBLE_LINEAR,
                                          extra_part=name)
                 pm.connectAttr(connection, mult.input1)
                 pm.connectAttr(mult.output, destination, force=True)

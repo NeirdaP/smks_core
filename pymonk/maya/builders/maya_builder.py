@@ -7,10 +7,14 @@ from pymel.core.nodetypes import (Transform, Joint, Shape, MakeNurbCircle,
                                   ObjectSet)
 
 from smks_core.logging import LOGGER
-from smks_core.maya.naming_conventions.enums import RiggingNodeType
 from smks_core.maya.naming_conventions.sides import SideName
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.set.pymel import hide_item
+from smks_core.maya.nodes.create.dg import dg_node
+from smks_core.maya.nodes.tools import check_maya_node_name_is_available
+from smks_core.maya.nodes.xforms.enums import MayaXform
+from smks_core.pymonk.maya.builders.builder_tools import \
+    get_node_type_from_operation
 from smks_core.pymonk.maya.builders.maya_limb_cached_properties import (
     MayaLimbCachedProperties)
 
@@ -20,10 +24,12 @@ from smks_core.pymonk.maya.maya_limbs.maya_limb_hierarchy_tools import (
 
 from smks_core.maya.constraints.tools.pymel import matrix_constraint
 from smks_core.maya.display import set_color, set_anim_color
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.types.enums import (MayaDgType, RigDagType,
+                                              RigDgType)
 from smks_core.maya.nodes.create.dag import (create_controller,
                                              create_sys_controller,
-                                             create_preset_curve, create_shape)
+                                             create_preset_curve, create_shape,
+                                             dag_node)
 from smks_core.maya.create.pole_vector import create_pole_vector
 from smks_core.maya.create.locator import create_locator
 from smks_core.maya.nodes.xforms.pymel import create_joint
@@ -33,7 +39,6 @@ from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
 from smks_core.maya.rigging.constants import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
                                               DEFAULT_TRANSFORM_TYPE,
                                               DEFAULT_FK_CONTROLLER)
-from smks_core.maya.nodes.create.elements import RigElement
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.pymonk.maya.root_limb_attributes import RootLimbAttribute
 from smks_core.python.math_enums import Operation
@@ -133,7 +138,7 @@ class MayaBuilder(MayaLimbCachedProperties):
     def left_handed(self):
         return self.limb.left_handed
 
-    def get_name(self, item_type: Union[MayaNodeType, str],
+    def get_name(self, item_type: Union[MayaDgType, RigDagType],
                  core_name: str=None, side: str=None,
                  extra_part: str=None) -> str:
         """
@@ -173,8 +178,17 @@ class MayaBuilder(MayaLimbCachedProperties):
         return self.limb.elements.connect.single(element, attribute_model,
                                                  plug_name)
 
+    def _get_node_name(self, item_type: MayaDgType,
+                       extra_part: str=None) -> str:
+        node_name = self.get_name(item_type, extra_part=extra_part)
+        if item_type in MayaShape and not node_name.endswith('Shape'):
+            node_name = f'{node_name}Shape'
+        return node_name
+
     def _create_node(
-            self, item_type: str, extra_part: str=None, parent: Transform=None,
+            self, item_type: Union[MayaDgType, RigDagType, RigDgType],
+            extra_part: str=None,
+            parent: Transform=None,
             name_override: str=None,
             pymonk_type: CustomAttribute=LimbAttribute.SYSTEM_NODES) \
             -> pm.PyNode:
@@ -191,27 +205,26 @@ class MayaBuilder(MayaLimbCachedProperties):
             Newly created node.
         """
         if name_override:
-            assert isinstance(name_override, str), (f'Expected a name '
-                                                    f'override '
-                                                   f'of type str, got: '
-                                                   f'{type(name_override)}.')
+            check_type(name_override, str, 'name_override')
             node_name = name_override
         else:
-            node_name = self.get_name(item_type, extra_part=extra_part)
+            node_name = self._get_node_name(item_type, extra_part=extra_part)
 
-        if item_type in MayaShape.get_all_types() and not node_name.endswith(
-                'Shape'):
-            node_name = f'{node_name}Shape'
+        check_maya_node_name_is_available(node_name)
 
-        if pm.objExists(node_name):
-            raise NameError(f'A node named {node_name} already exists.')
-        transform_type = RigElement.transform_type(item_type)
-        if transform_type:
-            node = pm.createNode(transform_type, n=node_name, parent=parent)
+        if isinstance(item_type, RigDagType):
+            transform_type = item_type.value.xform_type
+            if not transform_type:
+                raise RuntimeError(f'Expected a transform_type, got: '
+                                   f'{transform_type}.')
+            node = pm.createNode(transform_type, n=node_name,
+                                 parent=parent)
         else:
-            if item_type not in ('arcLengthDimension', 'follicle'):
+            if item_type not in (MayaDgType.ARC_LENGTH_DIMENSION,
+                                 MayaDgType.FOLLICLE):
                 parent = None
             node = pm.createNode(item_type, n=node_name, parent=parent)
+            node = dg_node(node_name, item_type, parent=parent)
         self.connect_multi(node, pymonk_type)
         return node
 
@@ -276,7 +289,7 @@ class MayaBuilder(MayaLimbCachedProperties):
 
         size = joint.radius.get() * PymonkEnum.CONTROLLER_SCALE_RATIO
         shapes = create_shape(
-                shape_type=RigElement.shape_type(RigElement.CONTROLLER),
+                shape_type=RigDagType.CONTROLLER.value.shape_type,
                 transform=joint,
                 shape_preset=shape_preset,
                 shape_direction=self.shape_direction, scale=(size,) * 3,
@@ -302,12 +315,12 @@ class MayaBuilder(MayaLimbCachedProperties):
             shape_preset = PymonkEnum.DEFAULT_FK_CONTROLLER
 
         shapes = create_shape(
-                shape_type=RigElement.shape_type(RigElement.CONTROLLER),
+                shape_type=RigDagType.shape_type(RigDagType.CONTROLLER),
                 transform=transform, shape_preset=shape_preset,
                 shape_direction=self.limb.aim_vector, name=transform,
                 line_width=PymonkEnum.CONTROLLER_WIDTH)
         for shape in shapes:
-            set_color(shape, color if color else self.limb.color)
+            set_color(f'{shape}', color if color else self.limb.color)
         return shapes
 
     def _create_circle_anim(
@@ -319,7 +332,7 @@ class MayaBuilder(MayaLimbCachedProperties):
             parent: Transform=None,
             parent_controller: Transform=None,
             matrix: List[float]=None,
-            transform_type: str=DEFAULT_TRANSFORM_TYPE,
+            transform_type: MayaXform=DEFAULT_TRANSFORM_TYPE,
             shape_direction: Tuple[int, int, int]=None,
             pymonk_type: CustomAttribute=LimbAttribute.FK_ANIMS) \
             -> Tuple[Transform, MakeNurbCircle]:
@@ -332,7 +345,7 @@ class MayaBuilder(MayaLimbCachedProperties):
                                  transform_type=transform_type,
                                  shape_direction=shape_direction,
                                  pymonk_type=pymonk_type)
-        circle_node = self._create_node(MayaNodeType.MAKE_NURB_CIRCLE,
+        circle_node = self._create_node(MayaDgType.MAKE_NURB_CIRCLE,
                                         extra_part=f'{extra_part}_anim')
         pm.connectAttr(circle_node.outputCurve, anim.getShape().create)
         pm.setAttr(circle_node.normal, shape_direction)
@@ -400,7 +413,7 @@ class MayaBuilder(MayaLimbCachedProperties):
             Newly created curve transform.
         """
         curve_name = self.limb.naming_convention.get_name(
-                self.naming.core_name, RigElement.NURBS_CURVE,
+                self.naming.core_name, RigDagType.NURBS_CURVE,
                 side=self.naming.side, extra_part=name)
         nurbs_curve = pm.curve(n=curve_name, d=degree, periodic=periodic,
                                **curve_kwargs)
@@ -450,7 +463,7 @@ class MayaBuilder(MayaLimbCachedProperties):
                      parent: Transform=None,
                      parent_anim: Transform=None,
                      matrix: List[float]=MAYA_IDENTITY,
-                     transform_type: str=DEFAULT_TRANSFORM_TYPE,
+                     transform_type: MayaXform=DEFAULT_TRANSFORM_TYPE,
                      shape_direction: Tuple[int, int, int]=None,
                      pymonk_type: CustomAttribute=LimbAttribute.FK_ANIMS,
                      **kwargs) -> Transform:
@@ -604,7 +617,8 @@ class MayaBuilder(MayaLimbCachedProperties):
             Newly created group transform.
         """
         LOGGER.info(f'pymonk_type: {pymonk_type}')
-        new_group = self._create_node(item_type='group', extra_part=extra_part,
+        new_group = self._create_node(item_type=RigDagType.GROUP,
+                                      extra_part=extra_part,
                                       parent=parent,
                                       name_override=name_override,
                                       pymonk_type=pymonk_type)
@@ -641,7 +655,8 @@ class MayaBuilder(MayaLimbCachedProperties):
         Returns:
             Newly created null transform.
         """
-        new_null = self._create_node(item_type='null', extra_part=extra_part,
+        new_null = self._create_node(item_type=RigDagType.NULL,
+                                     extra_part=extra_part,
                                      parent=parent, pymonk_type=pymonk_type)
         pm.xform(new_null, ws=True, matrix=matrix)
         return new_null
@@ -662,7 +677,7 @@ class MayaBuilder(MayaLimbCachedProperties):
 
         core_name = self.unique_label
         side = self.naming.side
-        name = self.get_name(MayaNodeType.SET, core_name=core_name, side=side,
+        name = self.get_name(MayaDgType.SET, core_name=core_name, side=side,
                              extra_part=attr_name)
         anims = self.limb.elements.get_multi(attr_name)
         anim_set = pm.sets(anims, n=name)
@@ -670,9 +685,14 @@ class MayaBuilder(MayaLimbCachedProperties):
         return anim_set
 
     def _create_protected_group(self, core_name, parent=None, lock=False):
-        group_name = self.get_name(RiggingNodeType.GROUP, core_name=core_name)
-        protected_grp = pm.createNode(MayaNodeType.TRANSFORM,
-                                      n=group_name, parent=parent)
+        group_name = self.get_name(RigDagType.GROUP, core_name=core_name)
+        protected_grp = dag_node(group_name,
+                                 transform_type=MayaXform.TRANSFORM,
+                                 parent=parent)
+        LOGGER.info(f'protected_grp: {protected_grp}')
+        LOGGER.info(f'pm.objectType(protected_grp): '
+                    f'{pm.objectType(protected_grp)}')
+        assert pm.objectType(protected_grp) == MayaXform.value
         self.connect_multi(protected_grp, LimbAttribute.PROTECTED_ELEMENTS)
         if lock:
             pm.lockNode(protected_grp, lock=lock)
@@ -684,7 +704,7 @@ class MayaBuilder(MayaLimbCachedProperties):
             self.connect_single(rig_root_grp, RootLimbAttribute.RIG_ROOT_GRP)
         rig_root_grp = self.rig_root_grp
 
-        rig_root_grp_name = self.get_name(RiggingNodeType.GROUP,
+        rig_root_grp_name = self.get_name(RigDagType.GROUP,
                                           core_name=core_name, extra_part=None)
         if not pm.objExists(rig_root_grp_name):
             raise PymonkException(f'Expected a rig_root_grp, name: '
@@ -712,8 +732,9 @@ class MayaBuilder(MayaLimbCachedProperties):
             pm.parent(msh_grp, rig_root_grp)
 
     def _init_limbs_grp(self, core_name='limbs'):
-        limbs_grp_name = self.limb.naming_convention.get_name(
-                core_name=core_name, item_type='group', extra_part=None)
+        limbs_grp_name = self.get_name(core_name=core_name,
+                                       item_type=RigDagType.GROUP,
+                                       extra_part=None)
         if not pm.objExists(limbs_grp_name):
             limbs_grp = self._create_protected_group(
                     core_name, parent=self.root.rig_root_grp)
@@ -810,7 +831,7 @@ class MayaBuilder(MayaLimbCachedProperties):
             self._update_all_skin_set(geometries)
         except (MissingLimbModelAttributeError, NoAllSkinSetError) as e:
             LOGGER.debug(str(e))
-            all_skin_set_name = self.get_name(MayaNodeType.OBJECT_SET,
+            all_skin_set_name = self.get_name(MayaDgType.OBJECT_SET,
                                               core_name='all_skin',
                                               side=SideName.CENTER)
             self.all_skin_set = pm.sets(geometries, n=all_skin_set_name)
@@ -834,16 +855,15 @@ class MayaBuilder(MayaLimbCachedProperties):
         Returns:
             addDoubleLinear output attribute
         """
-        add = self._create_node(MayaNodeType.ADD_DOUBLE_LINEAR, extra_part)
+        add = self._create_node(MayaDgType.ADD_DOUBLE_LINEAR, extra_part)
         pm.connectAttr(attribute1, add.input1)
         pm.connectAttr(attribute2, add.input2)
         return add.output
 
-    def _operate_two_attributes(
-            self, attribute1: Attribute, attribute2: Attribute,
-            extra_part: str,
-            operation: Operation=Operation.ADD,
-            operation_value=None) -> Attribute:
+    def _operate_two_attributes(self, attribute1: Attribute,
+                                attribute2: Attribute, extra_part: str,
+                                operation: Operation=Operation.ADD,
+                                operation_value=None) -> Attribute:
         """
         Create a multDoubleLinear node and connects the two given attributes as
         inputs, then returns the output result attribute.
@@ -857,8 +877,8 @@ class MayaBuilder(MayaLimbCachedProperties):
             Result attribute.
         """
         # operation_value = get_operation_value(operation)
+        node_type = get_node_type_from_operation(operation)
 
-        node_type = f'{operation.value}DoubleLinear'
         operator_node = self._create_node(node_type, extra_part)
         pm.connectAttr(attribute1, operator_node.input1)
         if operation_value:
@@ -901,7 +921,7 @@ class MayaBuilder(MayaLimbCachedProperties):
             attr_to_negate
         """
         # attr_name = attr_to_negate.attrName()
-        negate_mdl = self._create_node(MayaNodeType.MULT_DOUBLE_LINEAR,
+        negate_mdl = self._create_node(MayaDgType.MULT_DOUBLE_LINEAR,
                                        extra_part=f'negated_{attr_to_negate}')
         negate_mdl.input1.set(-1)
         pm.connectAttr(attr_to_negate, negate_mdl.input2)
@@ -942,7 +962,7 @@ class MayaBuilder(MayaLimbCachedProperties):
         offset = [a * offset_value for a in local_axis]
         pm.move(*offset, item, objectSpace=True, relative=True)
         if offset_blend_attr:
-            blend_md = self._create_node(MayaNodeType.MULTIPLY_DIVIDE,
+            blend_md = self._create_node(MayaDgType.MULTIPLY_DIVIDE,
                                          extra_part=f'{item}_offset_blend')
             blend_md.input1.set(offset)
             pm.connectAttr(offset_blend_attr, blend_md.input2X)
@@ -954,7 +974,7 @@ class MayaBuilder(MayaLimbCachedProperties):
                     extra_part=None) -> Attribute:
         if extra_part is None:
             extra_part = ''
-        rv = self._create_node(MayaNodeType.REMAP_VALUE, extra_part=extra_part)
+        rv = self._create_node(MayaDgType.REMAP_VALUE, extra_part=extra_part)
         input_attr.connect(rv.inputValue)
         rv.inputMin.set(in_min)
         rv.inputMax.set(in_max)
@@ -979,7 +999,8 @@ class MayaBuilder(MayaLimbCachedProperties):
             Newly created group transform.
 
         """
-        group_name = self.get_name(core_name=core_name, item_type='group',
+        group_name = self.get_name(core_name=core_name,
+                                   item_type=RigDagType.GROUP,
                                    extra_part=extra_part)
         global_group = None
         try:
@@ -989,8 +1010,11 @@ class MayaBuilder(MayaLimbCachedProperties):
                 f'exists: {global_group} '
                 f'({type(global_group)}).')
         except pm.MayaNodeError:
-            global_group = pm.createNode('transform', n=group_name,
-                                         parent=parent)
+            # global_group = pm.createNode('transform', n=group_name,
+            #                              parent=parent)
+            global_group = dag_node(group_name,
+                                    transform_type=MayaXform.TRANSFORM,
+                                    parent=parent)
         except ExistingGlobalGroupError as e:
             LOGGER.warning(str(e))
         except Exception:

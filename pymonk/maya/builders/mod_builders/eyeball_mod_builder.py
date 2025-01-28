@@ -4,7 +4,7 @@ from smks_core.exceptions import AttributeNameError
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.types.enums import MayaDgType
 from smks_core.maya.nodes.shapes.enums import MayaShape
 from smks_core.pymonk.maya.builders.eye.eye_part_mixin import EyeballMixin
 from smks_core.pymonk.maya.builders.mod_builders._eye_part_mod_builder\
@@ -101,7 +101,7 @@ class EyeballModBuilder(EyeballMixin, _EyePartModBuilder):
 
         # Eyeball Radius Attribute
         real_eyeball_radius_mdl = self._create_node(
-                MayaNodeType.MULT_DOUBLE_LINEAR,
+                MayaDgType.MULT_DOUBLE_LINEAR,
                 extra_part='real_eyeball_radius')
 
         self.limb_system_grp.eye_radius.connect(real_eyeball_radius_mdl.input1)
@@ -115,7 +115,7 @@ class EyeballModBuilder(EyeballMixin, _EyePartModBuilder):
                 self.eyeball_revolve_crv_node.radius)
 
         self.eyeball_revolve_crv_info = self._create_node(
-                MayaNodeType.CURVE_INFO, 'eyeball_revolve_crv')
+                MayaDgType.CURVE_INFO, 'eyeball_revolve_crv')
         self.eyeball_revolve_crv.getShape().worldSpace[0].connect(
                 self.eyeball_revolve_crv_info.inputCurve)
         LOGGER.debug(f'self.aim_vector_name: {self.aim_vector_name}')

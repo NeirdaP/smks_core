@@ -12,7 +12,7 @@ from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.exceptions.builders import NoLimbAnimSetError
 from smks_core.pymonk.exceptions.limb_models import (
     MissingLimbModelAttributeError)
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.types.enums import MayaDgType
 from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 
 
@@ -142,7 +142,7 @@ class _MayaRigBuilder(MayaBuilder):
             if not isinstance(anim_type_set, pm.nt.ObjectSet):
                 raise TypeError(f'Expected an ObjectSet, got: '
                                 f'{type(anim_type_set)}')
-        name = self.get_name(MayaNodeType.SET, extra_part='anim')
+        name = self.get_name(MayaDgType.SET, extra_part='anim')
         anim_set = pm.sets(anim_type_sets, n=name)
         self.connect_single(anim_set, LimbAttribute.LIMB_ANIM_SET)
         return anim_set

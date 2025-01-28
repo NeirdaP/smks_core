@@ -1,7 +1,7 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
-from smks_core.maya.nodes.tools import is_null
+from smks_core.maya.nodes.types.checks import is_null
 from smks_core.pymonk.maya.builders.builder_tools import (
     get_auto_orient_weight_attr)
 
@@ -118,7 +118,7 @@ class AutoAimIkChainPostRigBuilder(IkRigBuilder):
         ancestor_parent_joint = ancestor_ik_joint.getParent()
         ancestor_ik_base_anim = ancestor.ik_base_anim
         ancestor_ik_base_anim_null = ancestor_ik_base_anim.getParent()
-        is_null(ancestor_ik_base_anim_null)
+        is_null(f'{ancestor_ik_base_anim_null}')
         name = ancestor.unique_label
 
         matrix = pm.xform(ancestor_ik_joint, q=True, ws=True, matrix=True)

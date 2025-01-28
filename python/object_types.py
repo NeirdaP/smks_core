@@ -28,6 +28,26 @@ def check_type(item: Any, object_type: Union[Type, Tuple[Type, ...]],
     return True
 
 
+def check_types(iterable, object_type, label):
+    """
+    Check if an item is an instance of a specified type or tuple of types.
+
+    Args:
+        iterable: Any Python object to check.
+        object_type: The type or tuple of types to check against.
+        label: Optional label to include in the error message.
+
+    Returns:
+        True if the item is of the correct type.
+
+    Raises:
+        TypeError: If any item in iterable is not an instance of the specified
+        type or types.
+    """
+    for item in iterable:
+        check_type(item, object_type, label=label)
+
+
 def force_type(item: object, object_type):
     if isinstance(item, object_type):
         return item

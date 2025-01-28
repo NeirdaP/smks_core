@@ -1,9 +1,8 @@
 import pymel.core as pm
-from pymel.core.nodetypes import Transform
 
 from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.types.enums import MayaDgType
 from smks_core.maya.nodes.shapes.enums import MayaShape
 from smks_core.pymonk.maya.builders.eye.eye_part_mixin import IrisMixin
 from smks_core.pymonk.maya.builders.mod_builders._eye_part_mod_builder\
@@ -49,10 +48,10 @@ class IrisModBuilder(IrisMixin, _EyePartModBuilder):
 
     def _connect_system_attributes(self):
         # Min
-        iris_depth_min_add = self._create_node(MayaNodeType.ADD_DOUBLE_LINEAR,
+        iris_depth_min_add = self._create_node(MayaDgType.ADD_DOUBLE_LINEAR,
                                                'iris_depth_min')
         iris_depth_min_mult = self._create_node(
-                MayaNodeType.MULT_DOUBLE_LINEAR,'iris_depth_min')
+                MayaDgType.MULT_DOUBLE_LINEAR, 'iris_depth_min')
 
         pm.connectAttr(self.limb_system_grp.eyeball_tip,
                        iris_depth_min_add.input1)
@@ -64,10 +63,10 @@ class IrisModBuilder(IrisMixin, _EyePartModBuilder):
                        self.limb_system_grp.iris_depth_min)
 
         # Max
-        iris_depth_max_add = self._create_node(MayaNodeType.ADD_DOUBLE_LINEAR,
+        iris_depth_max_add = self._create_node(MayaDgType.ADD_DOUBLE_LINEAR,
                                                'iris_depth_max')
         iris_depth_max_mult = self._create_node(
-                MayaNodeType.MULT_DOUBLE_LINEAR,'iris_depth_max')
+                MayaDgType.MULT_DOUBLE_LINEAR, 'iris_depth_max')
         self.limb_system_grp.eyeball_tip.connect(iris_depth_max_add.input1)
 
         iris_depth_max_mult.input1.set(.5)

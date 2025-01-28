@@ -2,13 +2,13 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.deformers.add import add_non_linear
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.types.enums import MayaDgType
 
 from smks_core.maya.nodes.xforms.joints.joints import disconnect_inverse_scales
 from smks_core.pymonk.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.maya.naming_conventions.enums import RiggingNodeType
+from smks_core.maya.nodes.types.enums import RigDagType
 from smks_core.maya.bounding_boxes import (get_dimensions_from_transforms,
                                            get_dimensions)
 
@@ -53,7 +53,7 @@ class TeethRigBuilder(FkRigBuilder):
             dimensions = get_dimensions(tuple(limb_geometries))
         else:
             dimensions = get_dimensions_from_transforms(self.guides)
-        name = self.get_name(RiggingNodeType.SYSTEM_MSH, extra_part='')
+        name = self.get_name(RigDagType.SYSTEM_MSH, extra_part='')
         transform, node = pm.polyCube(width=dimensions[0],
                                       height=dimensions[1],
                                       depth=dimensions[2],
@@ -75,7 +75,7 @@ class TeethRigBuilder(FkRigBuilder):
         geometries = list(self.limb_geometries)
         geometries.append(proxy)
         for direction in 'vh':
-            bend_name = self.get_name(MayaNodeType.BEND, extra_part=direction)
+            bend_name = self.get_name(MayaDgType.BEND, extra_part=direction)
             self.bend_handle = add_non_linear(geometries,
                                               deformer_type='bend',
                                               name=bend_name,

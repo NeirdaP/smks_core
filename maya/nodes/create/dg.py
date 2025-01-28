@@ -1,20 +1,22 @@
 from maya.api import OpenMaya as om
 from pymel import core as pm
+from pymel.core import PyNode
 
+from smks_core.maya.nodes.types.enums import MayaDgType
 from smks_core.maya.plugins import load_plugin
 
 
-def dg_node(node_type, name):
+def dg_node(node_type: MayaDgType, name: str) -> PyNode:
     """
-    Create and return a new Dependency Graph node
-    :param node_type:
-    :type node_type: str
-    :param name:
-    :type name: str
-    :return: new dg node
-    :rtype:
+    Create and
+    Args:
+        node_type:
+        name:
+
+    Returns:
+        return a new Dependency Graph node
     """
-    new_node = pm.createNode(node_type, name=name)
+    new_node = pm.createNode(node_type.value, name=name)
     return new_node
 
 
@@ -25,9 +27,9 @@ def create_matrix_nodes(leader, follower, mo=True, suffix='mx_const'):
     load_plugin('matrixNodes')
 
     if type(leader) is not pm.nodetypes.Transform:
-        leader = pm.PyNode(leader)
+        leader = PyNode(leader)
     if type(follower) is not pm.nodetypes.Transform:
-        follower = pm.PyNode(follower)
+        follower = PyNode(follower)
     # master_wim = mc.getAttr(leader + '.wim')
 
     basename = '_'.join([_f for _f in [follower.name(), leader.name(),

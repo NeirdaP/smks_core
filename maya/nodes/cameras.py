@@ -1,39 +1,39 @@
-import maya.cmds as mc
 import maya.OpenMaya as om
+from maya import cmds
 
 
 def get_scene_image_planes(shape_only=False):
-    image_plane_shapes = mc.ls(type='imagePlane')
+    image_plane_shapes = cmds.ls(type='imagePlane')
     if shape_only:
         return image_plane_shapes
     else:
         image_plane_transforms = []
         for shape in image_plane_shapes:
-            transform = mc.listRelatives(shape, parent=True)[0]
+            transform = cmds.listRelatives(shape, parent=True)[0]
             image_plane_transforms.append(transform)
         return image_plane_transforms
 
 
 def get_scene_cameras(shape_only=False):
-    camera_shapes = mc.ls(type='camera')
+    camera_shapes = cmds.ls(type='camera')
     if shape_only:
         return camera_shapes
     else:
         camera_transforms = []
         for shape in camera_shapes:
-            transform = mc.listRelatives(shape, parent=True)[0]
+            transform = cmds.listRelatives(shape, parent=True)[0]
             camera_transforms.append(transform)
         return camera_transforms
 
 
-def create_camera_rig():
+def create_camera_rig() -> str:
     """
     Creates a simple camera rig to allow curve wise animation methods
-    as well as optionnal aim targetting
-    :return: maya camera transform
-    :rtype: str
+    as well as optional aim targeting
+    Returns:
+
     """
-    root = mc.createNode('transform', name='cam_root_grp')
+    root = cmds.createNode('transform', name='cam_root_grp')
 
     # Create position controller
     position_anim = ''
@@ -54,11 +54,13 @@ def create_camera_rig():
 def create_default_camera(name):
     """
     Make a camera which look at the targets
-    :param name: name of the camera to create
-    :return: camera_transform, camera_shape
-    """
-    import maya.cmds as cmds
+    Args:
+        name: name of the camera to create
 
+    Returns:
+        camera_transform, camera_shape
+    """
+    from maya import cmds
     ratio = cmds.getAttr("defaultResolution.deviceAspectRatio")
 
     cameras = cmds.camera(
@@ -73,8 +75,8 @@ def create_default_camera(name):
 
 def worldSpaceToScreenSpace(camera, worldPoint):
     # get current resolution
-    resWidth = mc.getAttr('defaultResolution.width')
-    resHeight = mc.getAttr('defaultResolution.height')
+    resWidth = cmds.getAttr('defaultResolution.width')
+    resHeight = cmds.getAttr('defaultResolution.height')
 
     # get the dagPath to the camera shape node to get the world inverse matrix
     selList = om.MSelectionList()

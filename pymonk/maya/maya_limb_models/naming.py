@@ -3,7 +3,7 @@ from typing import Optional, Tuple
 from maya import cmds
 
 from smks_core.logging import LOGGER
-from smks_core.maya.naming_conventions.enums import RiggingNodeType
+from smks_core.maya.nodes.types.enums import RigDagType
 from smks_core.maya.naming_conventions.tools import get_convention
 
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
@@ -38,7 +38,7 @@ def update_limb_model_name(
     naming_convention = get_convention(naming_convention_name)
 
     new_name = naming_convention.get_name(core_name=unique_label,
-            item_type=RiggingNodeType.LIMB, side=side, extra_part='')
+            item_type=RigDagType.LIMB, side=side, extra_part='')
     LOGGER.info(f'new_name: {new_name}')
     old_name = limb_model
     if old_name != new_name:

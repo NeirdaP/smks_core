@@ -7,9 +7,9 @@ from pymel.core.nodetypes import (Transform, Joint, ArcLengthDimension,
 
 from smks_core.logging import LOGGER
 
-from smks_core.maya.naming_conventions.enums import RiggingNodeType
+from smks_core.maya.nodes.types.enums import RigDagType
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.types.enums import MayaDgType
 from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.create.guide import create_guide
 from smks_core.maya.create.locator import create_locator
@@ -40,7 +40,7 @@ from smks_core.pymonk.maya.root_limb_attributes import RootLimbAttribute
 from smks_core.python.math_tools import is_close, get_end_position
 
 
-class _GuideMayaBuilder(MayaBuilder):
+class _MayaGuideBuilder(MayaBuilder):
 
     def __init__(self, limb):
         super().__init__(limb)
@@ -364,7 +364,7 @@ class _GuideMayaBuilder(MayaBuilder):
             Arc length dimension node
         """
         arc_length = self._create_node(
-            MayaNodeType.ARC_LENGTH_DIMENSION, extra_part=f'{i}',
+            MayaDgType.ARC_LENGTH_DIMENSION, extra_part=f'{i}',
             parent=curve_transform,
             pymonk_type=LimbAttribute.GUIDE_SYSTEM_NODES)
         arc_length.uParamValue.set(i)
@@ -403,14 +403,14 @@ class _GuideMayaBuilder(MayaBuilder):
             for i, arc_length_node in enumerate(arc_length_nodes[:-1]):
                 extra_part = f'length{i}'
                 md = self._create_node(
-                    MayaNodeType.MULTIPLY_DIVIDE, extra_part=extra_part,
+                    MayaDgType.MULTIPLY_DIVIDE, extra_part=extra_part,
                     pymonk_type=LimbAttribute.GUIDE_SYSTEM_NODES)
                 md.operation.set(2)
                 guide = guides[i + 1]
                 length_ratio_attr = add_attr(guide, MayaAttributeType.DOUBLE,
                                              ln='length_ratio')
                 mdl = self._create_node(
-                        MayaNodeType.MULT_DOUBLE_LINEAR,
+                        MayaDgType.MULT_DOUBLE_LINEAR,
                         extra_part=extra_part,
                         pymonk_type=LimbAttribute.GUIDE_SYSTEM_NODES)
                 pm.connectAttr(arc_length_node.arcLength, md.input1X)
@@ -462,7 +462,7 @@ class _GuideMayaBuilder(MayaBuilder):
         # list afterward
 
         plane_points = [(0, 0, 0), ] * vertices
-        plane_name = self.get_name(RiggingNodeType.SYSTEM_MSH,
+        plane_name = self.get_name(RigDagType.SYSTEM_MSH,
                                    core_name=self.unique_label,
                                    side=side,
                                    extra_part=extra_part)
@@ -470,12 +470,12 @@ class _GuideMayaBuilder(MayaBuilder):
         poly_plane, poly_create_node = pm.polyCreateFacet(n=plane_name,
                                                           p=plane_points)
         poly_plane = pm.PyNode(poly_plane)
-        poly_shape = poly_plane.getShape(type=MayaNodeType.MESH)
+        poly_shape = poly_plane.getShape(type=MayaDgType.MESH)
         if vertices == 3:
             for i, guide in enumerate([self.limb.base_guide,
                                        self.limb.tip_guide,
                                        self.limb.up_guide]):
-                locator_shape = guide.getShape(type=MayaNodeType.LOCATOR)
+                locator_shape = guide.getShape(type=MayaDgType.LOCATOR)
                 pm.connectAttr(locator_shape.worldPosition[0],
                                poly_shape.pnts[i])
         elif vertices == 4:
@@ -486,7 +486,7 @@ class _GuideMayaBuilder(MayaBuilder):
             for i, factors in enumerate(settings):
                 if i == 0:
                     locator_shape = self.limb.up_guide.getShape(
-                        type=MayaNodeType.LOCATOR)
+                        type=MayaDgType.LOCATOR)
                     pm.connectAttr(locator_shape.worldPosition[0],
                                    poly_shape.pnts[i])
                 else:
@@ -500,7 +500,7 @@ class _GuideMayaBuilder(MayaBuilder):
                     square_locator_shape = square_locator.getShape()
                     pm.connectAttr(square_locator_shape.worldPosition[0],
                                    poly_shape.pnts[i])
-                    md_type = MayaNodeType.MULTIPLY_DIVIDE
+                    md_type = MayaDgType.MULTIPLY_DIVIDE
                     name = self.limb.naming_convention.get_name(
                                     self.limb.unique_label, md_type,
                                     side=self.limb.side, extra_part=extra_part)

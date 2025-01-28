@@ -9,7 +9,7 @@ import pymel.core as pm
 from smks_core.exceptions import ReferencedShadingError, SupaException
 from smks_core.logging import LOGGER, SPACE, get_
 from smks_core.maya.nodes.attributes.connections import get_connections
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.types.enums import MayaDgType
 from smks_core.maya.ui.messgae import mPrint
 from smks_core.maya.pymel.virtual_instances.get import get_pm_types
 from smks_core.python.lists import extract_digits
@@ -262,7 +262,7 @@ def connect_file_to_shader(asset_name: str, shader: str,
                 f"{texture_file_path}'. Aborting file connection.")
 
     file = cmds.shadingNode('file', asTexture=True, name=f"{asset_name}_file")
-    place_2d_texture = cmds.shadingNode(MayaNodeType.PLACED_2D_TEXTURE,
+    place_2d_texture = cmds.shadingNode(MayaDgType.PLACED_2D_TEXTURE,
                                         asUtility=True,
                                         name=f"{asset_name}_place2dTexture")
     attributes = ['coverage', 'translateFrame', 'rotateFrame', 'mirrorU',
@@ -333,7 +333,7 @@ def get_shader_connections(shape):
     check_type(shape, pm.nt.Shape, 'shape')
 
     connections = pm.listConnections(shape,
-                                     type=MayaNodeType.SHADING_ENGINE, p=True,
+                                     type=MayaDgType.SHADING_ENGINE, p=True,
                                      c=True)
     src_attrs = []
     dest_attrs = []

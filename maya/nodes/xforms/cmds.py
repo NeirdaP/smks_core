@@ -1,11 +1,13 @@
-from typing import List
+from typing import List, Tuple
 
 from maya import cmds, cmds as mc
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.xforms.enums import MayaXform
+from smks_core.pymonk.maya.constants import MIRROR_VECTOR
+from smks_core.python.math_tools import get_symmetric_value
 
-TRANSFORM_TYPES = (MayaXform.TRANSFORM, MayaXform.JOINT)
+TRANSFORM_TYPES = [MayaXform.TRANSFORM, MayaXform.JOINT]
 
 
 def get_item_position(item):
@@ -50,9 +52,32 @@ def get_all_transforms():
     return mc.ls(type='transform')
 
 
-def get_world_position(transform: str):
+def get_world_position(transform: str) -> Tuple[float, float, float]:
     return cmds.xform(transform, q=True, ws=True, t=True)
 
 
 def get_world_matrix(transform: str) -> List[float]:
     return cmds.xform(transform, q=True, ws=True, matrix=True)
+
+
+def get_mirror_position(
+        item: str, parent: str,
+        mirror_vector: Tuple[int, int, int]=MIRROR_VECTOR) \
+        -> Tuple[float, float, float]:
+    """
+    Return a mirror position based on item's world position minus
+    mirror_parent's world position, multiplied by mirror_direction
+    Args:
+        item:
+        parent:
+        mirror_vector: to be multiplied with x, y, z positions.
+
+    Returns:
+    """
+    check_maya()
+
+    get_symmetric_value(get_world_position(item), mirror_vector)
+    return [iwp * mir - pwp
+            for iwp, pwp, mir in zip(get_world_position(item),
+                                     get_world_position(parent),
+                                     mirror_vector)]

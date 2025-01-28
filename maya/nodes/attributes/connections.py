@@ -7,7 +7,7 @@ from smks_core.logging import LOGGER
 from smks_core.maya.decorators import undoable
 
 from smks_core.maya.nodes.attributes.tools import check_attribute
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.types.enums import MayaDgType
 from smks_core.pymonk.exceptions.limb_models import (
     LimbModelMultiAttributeError)
 from smks_core.python.lists import list_to_tuples
@@ -259,9 +259,9 @@ def get_output_connections_from_attribute(attribute: str) -> List[str]:
     return list_to_tuples(raw_connections)
 
 
-def get_connected_nodes_of_type(node, node_type: MayaNodeType):
+def get_connected_nodes_of_type(node, node_type: MayaDgType):
     return list(set(node.listConnections(node, type=node_type)))
 
 
 def get_connected_make_nurb_sphere_nodes(node):
-    return get_connected_nodes_of_type(node, MayaNodeType.MAKE_NURB_SPHERE)
+    return get_connected_nodes_of_type(node, MayaDgType.MAKE_NURB_SPHERE)

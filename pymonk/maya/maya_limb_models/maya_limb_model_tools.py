@@ -3,7 +3,7 @@ from typing import List, Any, Optional
 from maya import cmds
 
 from smks_core.logging import LOGGER
-from smks_core.maya.naming_conventions.enums import RiggingNodeType
+from smks_core.maya.nodes.types.enums import RigDagType
 from smks_core.maya.naming_conventions.sides import (get_ordered_sides,
                                                      get_mirror_side_name)
 from smks_core.maya.naming_conventions.tools import get_convention
@@ -284,18 +284,18 @@ def get_limb_model(limb_settings: LimbSettings=None,
 
     is_root = limb_label == PymonkEnum.ROOT
     if get_limb_models(ignore_referenced=ignore_referenced):
-        _make_sure_root_is_unique(is_root,
-                                  ignore_referenced=ignore_referenced)
+        _make_sure_root_is_unique(is_root, ignore_referenced=ignore_referenced)
     if force_create:
         limb_model = None
     else:
         # Build limb_models name
         naming_convention = get_convention(
                 limb_settings.naming_convention_name)
-        limb_model_name = naming_convention.get_name(
-                core_name=limb_label, item_type=RiggingNodeType.LIMB,
-                side=side, extra_part='')
-
+        LOGGER.info(f'RigDagType.LIMB: {RigDagType.LIMB}')
+        limb_model_name = naming_convention.get_name(core_name=limb_label,
+                                                     item_type=RigDagType.LIMB,
+                                                     side=side, extra_part='')
+        LOGGER.info(f'limb_model_name: {limb_model_name}')
         limb_model = get_new_or_existing_limb_model(limb_model_name)
         # parent_limb_model = get_parent_limb_model(limb_model)  # Remove?
 
@@ -318,7 +318,7 @@ def create_limb_model(limb_settings: LimbSettings,
         TypeError: if limb_settings argument is not of type LimbSetting
         GlobalIndexError: if limb_settings.global_index is None
     """
-    check_type(limb_settings, LimbSettings, 'ls')
+    check_type(limb_settings, LimbSettings, 'limb_settings')
 
     global_index = limb_settings.global_index
     if global_index is None:
