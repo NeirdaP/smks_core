@@ -115,6 +115,10 @@ class MayaSceneController(_HandlerController):
         return selected_transforms
 
     @property
+    def selected_deformables(self) -> List[Transform]:
+        return get_selected_deformables(ordered_selection=self.ordered)
+
+    @property
     def selected_controllers(self):
         """
         Return every transform from the selected_transforms that has:
@@ -160,9 +164,7 @@ class MayaSceneController(_HandlerController):
         else:
             raise RuntimeError('Please select a ffd first.')
 
-    @property
-    def selected_deformables(self) -> List[Transform]:
-        return get_selected_deformables(ordered_selection=self.ordered)
+
 
     @property
     def selected_deformable(self) -> Transform:

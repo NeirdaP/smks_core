@@ -20,10 +20,9 @@ from smks_core.maya.deformers.skin_clusters.config import (MirrorTuple)
 from smks_core.maya.deformers.skin_clusters.enums import (SurfaceAssociation,
                                                           InfluenceAssociation,
                                                           CopySkinWeightsArg)
-from smks_core.maya.deformers.skin_clusters.create import (create_skin_cluster,
-                                                           create_extra_skin_cluster,
-                                                           check_skin_cluster_influences,
-                                                           _get_skin_cluster_name)
+from smks_core.maya.deformers.skin_clusters.create import (
+    create_skin_cluster, create_extra_skin_cluster,
+    check_skin_cluster_influences, _get_skin_cluster_name)
 
 from smks_core.maya.deformers.skin_clusters.get.pymel import (
     get_skin_clusters)
