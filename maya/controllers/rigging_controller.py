@@ -1,3 +1,5 @@
+from typing import List
+
 import pymel.core as pm
 from pymel.core.nodetypes import Transform, SkinCluster
 
@@ -363,9 +365,26 @@ class MayaRiggingController(MayaSceneController):
 
     @undoable
     def _skin_action(
-            self, source_skin_cluster: SkinCluster,
-            dest_skin_cluster: SkinCluster, source_geo: Transform,
-            destination_geo: Transform, mirror: MirrorTuple = None):
+            self,
+            source_skin_cluster: SkinCluster,
+            dest_skin_cluster: SkinCluster,
+            source_geo: Transform,
+            destination_geo: Transform,
+            components: List=None,
+            mirror: MirrorTuple = None):
+        """
+        Prepare given geometries before performing copy skin
+        Args:
+            source_skin_cluster:
+            dest_skin_cluster:
+            source_geo:
+            destination_geo:
+            components:
+            mirror:
+
+        Returns:
+
+        """
         config_dict = get_skin_cluster_config_dict(source_skin_cluster, mirror)
         if not dest_skin_cluster:
             joints = config_dict.pop(SkinClusterArg.INFLUENCE)
@@ -386,7 +405,8 @@ class MayaRiggingController(MayaSceneController):
                         f' {self.surface_association}')
             LOGGER.info(f'self.influence_association: '
                         f'{self.influence_association}')
-            copy_skin(source_geo, destination_geo, component_selection=None,
+            copy_skin(source_geo, destination_geo,
+                      component_selection=components,
                       mirror=mirror,
                       surface_association=self.surface_association,
                       influence_association=self.influence_association)
@@ -402,11 +422,18 @@ class MayaRiggingController(MayaSceneController):
         selected_deformables = self.selected_deformables
         source_item = selected_deformables.pop(-1)
         LOGGER.info(f'source_item: {source_item}')
+
+        source_skin_cluster = get_skin_cluster(source_item)
+        LOGGER.info(f'source_skin_cluster: {source_skin_cluster}')
+        if not source_skin_cluster:
+            raise NoSkinClusterError('Expected a skinned source geometry, '
+                                     f'got: {source_item}, deformed by: '
+                                     f'{source_skin_cluster}.')
+
         destination_geos = selected_deformables
         LOGGER.info(f'destination_geos: {destination_geos}')
         for destination_geo in destination_geos:
-            source_skin_cluster = get_skin_cluster(source_item)
-            LOGGER.info(f'source_skin_cluster: {source_skin_cluster}')
+
             dest_skin_cluster = get_skin_cluster(destination_geo)
             LOGGER.info(f'dest_skin_cluster: {dest_skin_cluster}')
             self._skin_action(source_skin_cluster=source_skin_cluster,

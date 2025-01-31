@@ -217,6 +217,7 @@ def copy_skin(
     LOGGER.info('Copying skin weights')
     LOGGER.info(f'{get_(1)}From: {source_geo}')
     LOGGER.info(f'{get_(1)}To: {destination_geo}')
+    LOGGER.info(f'{get_(1)}component_selection: {component_selection}')
 
     destination_items, stored_selection = _get_destination_items(
             destination_geo, component_selection)
@@ -226,7 +227,10 @@ def copy_skin(
     LOGGER.info(f'Selecting source_geo: {source_geo}')
     LOGGER.info(f'destination_items: {destination_items}')
     pm.select(source_geo, destination_items, replace=True)
-    pm.copySkinWeights(**kwargs)
+    LOGGER.info(f'kwargs: {kwargs}')
+    selection = cmds.ls(sl=True)
+    LOGGER.info(f'cmds.copySkinWeights(\'{selection}\', **{kwargs})')
+    cmds.copySkinWeights(selection, **kwargs)
 
     if stored_selection:
         LOGGER.info(f'{get_(2)}Re-selecting stored selection...')
