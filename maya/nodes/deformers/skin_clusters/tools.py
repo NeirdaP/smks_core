@@ -16,14 +16,13 @@ from smks_core.logging import LOGGER, SPACE, get_
 from smks_core.maya.decorators import undoable
 from smks_core.maya.nodes.deformers.get import get_deformers_weights
 
-from smks_core.maya.nodes.deformers.skin_clusters.config import (MirrorTuple)
-from smks_core.maya.nodes.deformers.skin_clusters.enums import (SurfaceAssociation,
-                                                                InfluenceAssociation,
-                                                                CopySkinWeightsArg)
-from smks_core.maya.nodes.deformers.skin_clusters.create import (create_skin_cluster,
-                                                                 create_extra_skin_cluster,
-                                                                 check_skin_cluster_influences,
-                                                                 _get_skin_cluster_name)
+from smks_core.maya.deformers.skin_clusters.config import (MirrorTuple)
+from smks_core.maya.deformers.skin_clusters.enums import (SurfaceAssociation,
+                                                          InfluenceAssociation,
+                                                          CopySkinWeightsArg)
+from smks_core.maya.deformers.skin_clusters.create import (
+    create_skin_cluster, create_extra_skin_cluster,
+    check_skin_cluster_influences, _get_skin_cluster_name)
 
 from smks_core.maya.nodes.deformers.skin_clusters.get.pymel import (
     get_skin_clusters)
@@ -218,6 +217,7 @@ def copy_skin(
     LOGGER.info('Copying skin weights')
     LOGGER.info(f'{get_(1)}From: {source_geo}')
     LOGGER.info(f'{get_(1)}To: {destination_geo}')
+    LOGGER.info(f'{get_(1)}component_selection: {component_selection}')
 
     destination_items, stored_selection = _get_destination_items(
             destination_geo, component_selection)
@@ -227,7 +227,10 @@ def copy_skin(
     LOGGER.info(f'Selecting source_geo: {source_geo}')
     LOGGER.info(f'destination_items: {destination_items}')
     pm.select(source_geo, destination_items, replace=True)
-    pm.copySkinWeights(**kwargs)
+    LOGGER.info(f'kwargs: {kwargs}')
+    selection = cmds.ls(sl=True)
+    LOGGER.info(f'cmds.copySkinWeights(\'{selection}\', **{kwargs})')
+    cmds.copySkinWeights(selection, **kwargs)
 
     if stored_selection:
         LOGGER.info(f'{get_(2)}Re-selecting stored selection...')

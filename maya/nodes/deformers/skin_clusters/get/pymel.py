@@ -11,6 +11,7 @@ from smks_core.maya.nodes.deformers.skin_clusters.enums import (SkinClusterArg)
 from smks_core.maya.nodes.shapes.constants import PM_DEFORMABLE_TYPES
 from smks_core.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.python.lists import print_list
+from smks_core.python.object_types import check_type
 
 from smks_core.python.time import measure_elapsed_time
 
@@ -169,6 +170,9 @@ def is_skin_cluster(deformer):
 
 def get_skin_cluster_config_dict(source_skin_cluster: SkinCluster,
                                  mirror: MirrorTuple=None) -> dict:
+    check_type(source_skin_cluster, SkinCluster, 'source_skin_cluster')
+    if mirror:
+        check_type(mirror, MirrorTuple, 'MirrorTuple')
     config_dict = {}
     parameters = (SkinClusterArg.INFLUENCE,
                   SkinClusterArg.OBEY_MAX_INFLUENCES,
