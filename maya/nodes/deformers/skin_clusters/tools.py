@@ -15,14 +15,12 @@ from smks_core.logging import LOGGER, SPACE, get_
 
 from smks_core.maya.decorators import undoable
 from smks_core.maya.nodes.deformers.get import get_deformers_weights
-
-from smks_core.maya.deformers.skin_clusters.config import (MirrorTuple)
-from smks_core.maya.deformers.skin_clusters.enums import (SurfaceAssociation,
-                                                          InfluenceAssociation,
-                                                          CopySkinWeightsArg)
-from smks_core.maya.deformers.skin_clusters.create import (
-    create_skin_cluster, create_extra_skin_cluster,
-    check_skin_cluster_influences, _get_skin_cluster_name)
+from smks_core.maya.nodes.deformers.skin_clusters.config import MirrorTuple
+from smks_core.maya.nodes.deformers.skin_clusters.create import (
+    create_skin_cluster, check_skin_cluster_influences,
+    create_extra_skin_cluster, _get_skin_cluster_name)
+from smks_core.maya.nodes.deformers.skin_clusters.enums import (
+    CopySkinWeightsArg, SurfaceAssociation, InfluenceAssociation)
 
 from smks_core.maya.nodes.deformers.skin_clusters.get.pymel import (
     get_skin_clusters)

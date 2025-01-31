@@ -692,7 +692,7 @@ class MayaBuilder(MayaLimbCachedProperties):
         LOGGER.info(f'protected_grp: {protected_grp}')
         LOGGER.info(f'pm.objectType(protected_grp): '
                     f'{pm.objectType(protected_grp)}')
-        assert pm.objectType(protected_grp) == MayaXform.value
+        assert pm.objectType(protected_grp) == MayaXform.TRANSFORM.value
         self.connect_multi(protected_grp, LimbAttribute.PROTECTED_ELEMENTS)
         if lock:
             pm.lockNode(protected_grp, lock=lock)
