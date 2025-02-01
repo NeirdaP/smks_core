@@ -2,6 +2,20 @@ import os
 from smks_core.logging import LOGGER
 
 
+"""
+from pathlib import Path
+
+path_str = "C:/Work/scripts/install_script_packages.py"
+path = Path(path_str)
+print(f"\tscript_path: {path}")
+print(f'path.parts: {path.parts}')
+print(f'path.parent: {path.parent}')
+print(f'path.name: {path.name}')
+print(f'path.stem: {path.stem}')
+print(f'path.suffix: {path.suffix}')
+"""
+
+
 def get_project_from_scene():
     """Return project example: P:/KABARET_PROJECTS."""
     project = get_scene_info('project')
