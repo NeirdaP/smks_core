@@ -18,6 +18,7 @@ class Ear(SideLimbSettings):
         self._conditional_rig_builders = [
             (True, 'PreRigBuilder'),
             (Ae.ADD_FK, 'EarFkRigBuilder'),
+            (Ae.IS_FK_CHAIN, 'FkChainRigBuilder'),
             (Ae.ADD_IK, 'IkRigBuilder'),
             (True, 'SkinRigBuilder'),
             (Ae.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
