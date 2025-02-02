@@ -4,7 +4,7 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 
-from smks_core.maya.ui.messgae import mPrint
+from smks_core.maya.ui.messages import mPrint
 
 
 def get_base_name(item):

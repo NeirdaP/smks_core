@@ -7,7 +7,7 @@ from smks_core.maya.naming import (get_replaced_items,
                                    get_namespaces_from_items,
                                    get_pattern_from_name_parts)
 from smks_core.maya.nodes.types.enums import MayaDgType
-from smks_core.maya.ui.messgae import mPrint
+from smks_core.maya.ui.messages import mPrint
 from smks_core.maya.selection.pymel import get_selected_items
 from smks_core.python.object_types import check_types
 

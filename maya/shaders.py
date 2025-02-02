@@ -10,7 +10,7 @@ from smks_core.exceptions import ReferencedShadingError, SupaException
 from smks_core.logging import LOGGER, SPACE, get_
 from smks_core.maya.nodes.attributes.connections import get_connections
 from smks_core.maya.nodes.types.enums import MayaDgType
-from smks_core.maya.ui.messgae import mPrint
+from smks_core.maya.ui.messages import mPrint
 from smks_core.maya.pymel.virtual_instances.get import get_pm_types
 from smks_core.python.lists import extract_digits
 from smks_core.python.object_types import check_type
