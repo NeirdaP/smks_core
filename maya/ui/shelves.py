@@ -14,11 +14,11 @@ class MayaShelf:
     elements.
     By default, it creates an empty shelf called `CustomShelf`.
     """
+    _name = 'CustomShelf'
+    _icon_path = ('C:\\Work\\scripts\\maya_tools\\supa\\resources\\icons\\'
+                  'generic\\')
 
-    def __init__(self, name="CustomShelf", icon_path: str=''):
-        self.name = name
-
-        self.icon_path = icon_path
+    def __init__(self):
 
         self.label_background = (0, 0, 0, 0)
         self.label_colour = (.9, .9, .9)
@@ -26,6 +26,14 @@ class MayaShelf:
         self._clean_old_shelf()
         cmds.setParent(self.name)
         self.build()
+
+    @property
+    def name(self):
+        return self._name
+
+    @property
+    def icon_path(self):
+        return self._icon_path
 
     @abstractmethod
     def build(self):

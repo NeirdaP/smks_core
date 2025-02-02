@@ -1,4 +1,8 @@
 import os
+import sys
+from pathlib import Path
+from typing import List, Tuple, Union
+
 from smks_core.logging import LOGGER
 
 
@@ -56,3 +60,31 @@ def get_asset_file_path(asset_name, drive='P:', project='current',
                         asset_name,
                         'shad_anim',
                         f'{version}={asset_name}_for_anim.ma')
+
+
+def check_paths(check_tuples: List[Tuple[Path, str]]):
+    """
+    Args:
+        check_tuples: List of tuples with (Path, last_directory_name)
+
+    Raises:
+        AssertError: if given Paths do not have the corresponding dir name.
+
+    """
+    for path, expected in check_tuples:
+        assert path.name == expected, (f'Expected a directory named '
+                                       f'{expected}, got: {path}.')
+
+
+def get_path_from_file() -> Path:
+    path = Path(__file__)
+    return path
+
+
+def add_paths_to_sys_path(paths: Union[List[Path], Tuple[Path, ...]]):
+    for path_to_add in paths:
+        if not path_to_add.exists():
+            raise RuntimeError(f'Expected an existing path, got: {path_to_add}')
+        path_str = os.path.normpath(str(path_to_add))
+        if not path_str in sys.path:
+            sys.path.append(path_str)

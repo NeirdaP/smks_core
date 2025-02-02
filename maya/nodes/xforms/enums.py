@@ -5,6 +5,12 @@ class MayaXform(Enum):
     TRANSFORM = 'transform'
     JOINT = 'joint'
     IK_HANDLE = 'ikHandle'
+    POINT_CONSTRAINT = 'pointConstraint'
+    PARENT_CONSTRAINT = 'parentConstraint'
+    ORIENT_CONSTRAINT = 'orientConstraint'
+    SCALE_CONSTRAINT = 'scaleConstraint'
+    aim_CONSTRAINT = 'aimConstraint'
+    POLE_VECTOR_CONSTRAINT = 'poleVectorConstraint'
 
 
 class MirrorMethod(Enum):
