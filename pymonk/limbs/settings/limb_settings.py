@@ -17,6 +17,7 @@ class LimbSettings(_AbstractLimbSettings):
         self.offset = (0, 0, 0)
 
         self._conditional_guide_builders = [(True, 'GuideBuilder'), ]
+        self._conditional_post_guide_builders = [(True, 'PostGuideBuilder'), ]
         self._conditional_mod_builders = []
         self._conditional_rig_builders = [
             (True, 'PreRigBuilder'),
@@ -52,6 +53,8 @@ class LimbSettings(_AbstractLimbSettings):
         Tuple[Union[CustomAttribute, bool],str]]:
         if category is Category.GUIDE:
             return self._conditional_guide_builders
+        elif category is Category.POST_GUIDE:
+            return self._conditional_post_guide_builders
         elif category is Category.MOD:
             return self._conditional_mod_builders
         elif category is Category.RIG:

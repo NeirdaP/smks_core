@@ -237,9 +237,10 @@ def _get_guide_color_from_type(guide_type: str) -> str:
     Returns:
         Color name.
     """
-    guide_colors = {
-        GuideType.BASE: GuideColorName.BASE, GuideType.TIP: GuideColorName.TIP,
-        GuideType.UP  : GuideColorName.UP, GuideType.SPLIT: GuideColorName.SPLIT}
+    guide_colors = {GuideType.BASE: GuideColorName.BASE,
+                    GuideType.TIP: GuideColorName.TIP,
+                    GuideType.UP  : GuideColorName.UP,
+                    GuideType.SPLIT: GuideColorName.SPLIT}
     return guide_colors.get(guide_type)
 
 
