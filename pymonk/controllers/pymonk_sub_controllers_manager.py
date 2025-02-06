@@ -20,10 +20,9 @@ from smks_core.pymonk.controllers.pymonk_maya_controller import (
     PymonkMayaController)
 from smks_core.pymonk.exceptions import (MultipleRootsError,
                                          UndeclaredPipeControllerError)
-from smks_core.python.lists import print_list
 
 
-class _PymonkSubControllersManager(object):
+class PymonkSubControllersManager(object):
     """
     Class that regroups several controllers and uses them to organize the
     appropriate data flow between controllers.
