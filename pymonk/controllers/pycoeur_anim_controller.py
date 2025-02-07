@@ -1,11 +1,11 @@
 from smks_core.maya.rigging.constraint_switches import (
     get_control_attrs, parent_switch_anim_controller,
     orient_switch_anim_controller)
-from smks_core.pymonk.controllers._pymonk_sub_controllers_manager import (
-    _PymonkSubControllersManager)
+from smks_core.pymonk.controllers.pymonk_sub_controllers_manager import (
+    PymonkSubControllersManager)
 
 
-class PycoeurAnimController(_PymonkSubControllersManager):
+class PycoeurAnimController(PymonkSubControllersManager):
     """
     Anim actions
     """

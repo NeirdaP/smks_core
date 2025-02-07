@@ -1,16 +1,15 @@
 
 from smks_core.logging import LOGGER
 from smks_core.maya.animation.pymel import reset_items_attrs
-from smks_core.maya.selection.pymel import select_items
-from smks_core.pymonk.controllers._pymonk_sub_controllers_manager import (
-    _PymonkSubControllersManager)
+from smks_core.pymonk.controllers.pymonk_sub_controllers_manager import (
+    PymonkSubControllersManager)
 from smks_core.pymonk.controllers.pymonk_switch_kinematics import (
     SwitchKinematics)
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.python.object_types import check_type
 
 
-class PycoeurLimbController(_PymonkSubControllersManager):
+class PycoeurLimbController(PymonkSubControllersManager):
     """
     Limb actions
     """

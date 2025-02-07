@@ -23,7 +23,7 @@ from smks_core.pymonk.exceptions.builders import UndeclaredPipeControllerError
 from smks_core.pymonk.exceptions.limbs.root import MultipleRootsError
 
 
-class _PymonkSubControllersManager(object):
+class PymonkSubControllersManager(object):
     """
     Class that regroups several controllers and uses them to organize the
     appropriate data flow between controllers.
