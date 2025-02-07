@@ -21,9 +21,16 @@ def ctrl_property(name, val=None):
     return pro
 
 
+def init_model_property(model, name, value=None):
+    if not model:
+        raise RuntimeError(f'No model: {model}')
+    if not hasattr(model, name):
+        model.__dict__[name] = value
+
+
 def model_property(name, val=None):
     """
-    Add a settable property on model object.
+    Add a settable property on models object.
     Args:
         name: name of the property
         val: value
@@ -34,10 +41,7 @@ def model_property(name, val=None):
     """
     @property
     def pro(self):
-        if not self.model:
-            raise RuntimeError(f'No self.model: {self.model}')
-        if not hasattr(self.model, name):
-            self.model.__dict__[name] = val
+        init_model_property(self.model, name, value=val)
         return getattr(self.model, name)
 
     if val is None:
@@ -45,13 +49,13 @@ def model_property(name, val=None):
         def pro(self, val):
             LOGGER.warning(f'Setting {name} ({type(name)}) to None.')
             if not self.model:
-                raise RuntimeError(f'No self.model: {self.model}')
+                raise RuntimeError(f'No self.models: {self.model}')
             setattr(self.model, name, val)
     else:
         @pro.setter
         def pro(self, val):
             if not self.model:
-                raise RuntimeError(f'No self.model: {self.model}')
+                raise RuntimeError(f'No self.models: {self.model}')
             setattr(self.model, name, val)
     return pro
 

@@ -1,7 +1,9 @@
 """Module regrouping tools to create constraint_switches."""
-from typing import List
+from typing import List, Union, Tuple
 
 import pymel.core as pm
+from maya import cmds
+from pymel.core import PyNode
 from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER, Indent
@@ -428,35 +430,23 @@ def _constraint_switch(
 
 @undoable
 def add_constraint_switch(
-        constraint_types,
-        leader_items,
-        constrained_items,
-        control_object,
-        default_leader_index=0,
-        maintain_offset=True,
-        ignore_namespaces=True,
-        indent=0):
+        constraint_types: Union[List, Tuple],
+        leader_items: Union[List, Tuple],
+        constrained_items: Union[List, Tuple],
+        control_object: PyNode,
+        default_leader_index: int=0,
+        maintain_offset: bool=True,
+        ignore_namespaces: bool=True):
     """
-    Create a constraint switch system.
-    :param constraint_types: list of item among ('point', 'parent', 'orient',
-    'scale')
-    :type constraint_types: list, tuple
-    :param leader_items: list of potential leader items
-    :type leader_items: list, tuple
-    :param constrained_items: list of elements to constrain
-    :type constrained_items: list, tuple
-    :param control_object: item that will hold the switch attribute
-    :type control_object: Maya item
-    :param default_leader_index:
-    :type default_leader_index: int
-    :param maintain_offset:
-    :type maintain_offset: bool
-    :param ignore_namespaces:
-    :type ignore_namespaces: bool
-    :param indent:
-    :type indent: int
-    :return:
-    :rtype:
+    Args:
+        constraint_types: list of item among ('point', 'parent', 'orient',
+        'scale')
+        leader_items: list of potential leader items
+        constrained_items: list of elements to constrain
+        control_object: item that will hold the switch attribute
+        default_leader_index:
+        maintain_offset:
+        ignore_namespaces:
     """
     check_constraint_types(constraint_types)
     _check_constrained_items(constrained_items)
@@ -471,3 +461,16 @@ def add_constraint_switch(
                                default_leader_index=default_leader_index,
                                maintain_offset=maintain_offset,
                                ignore_namespaces=ignore_namespaces)
+
+@undoable
+def orient_switch_anim_controller(anim_controller: str, index: int):
+    matrix = cmds.xform(anim_controller, q=True, ws=True, matrix=True)
+    anim_controller.orient_leader.set(index)
+    pm.xform(anim_controller, ws=True, matrix=matrix)
+
+@undoable
+def parent_switch_anim_controller(anim_controller: str, index: int):
+    matrix = cmds.xform(anim_controller, q=True, ws=True, matrix=True)
+    anim_controller.parent_leader.set(index)
+    pm.xform(anim_controller, ws=True, matrix=matrix)
+    # pm.setKeyframe()

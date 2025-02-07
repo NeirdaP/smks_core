@@ -1,3 +1,5 @@
+from typing import List
+
 from pymel import core as pm
 from pymel.core.nodetypes import Transform, SkinCluster
 
@@ -9,6 +11,7 @@ from smks_core.maya.deformers.skin_clusters.enums import (SkinClusterArg)
 from smks_core.maya.nodes.shapes.constants import PM_DEFORMABLE_TYPES
 from smks_core.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.python.lists import print_list
+from smks_core.python.object_types import check_type
 
 from smks_core.python.time import measure_elapsed_time
 
@@ -40,7 +43,7 @@ def get_skin_cluster_weights_pymel(geo_transform, skin_cluster):
     return skin_cluster_weights
 
 
-def get_skin_clusters(item: Transform) -> list:
+def get_skin_clusters(item: Transform) -> List[SkinCluster]:
     """
     Return the skinCluster deforming given item's shape in build order:
     - item at index 0 in the list is the first skinCluster in the
@@ -167,6 +170,9 @@ def is_skin_cluster(deformer):
 
 def get_skin_cluster_config_dict(source_skin_cluster: SkinCluster,
                                  mirror: MirrorTuple=None) -> dict:
+    check_type(source_skin_cluster, SkinCluster, 'source_skin_cluster')
+    if mirror:
+        check_type(mirror, MirrorTuple, 'MirrorTuple')
     config_dict = {}
     parameters = (SkinClusterArg.INFLUENCE,
                   SkinClusterArg.OBEY_MAX_INFLUENCES,
@@ -228,6 +234,5 @@ def get_mirror_influences(source_influences: list,
     return [_get_mirror_influence(_, mirror) for _ in source_influences]
 
 
-def _get_max_influences(skin_cluster: SkinCluster) -> int:
-    return pm.skinCluster(skin_cluster, query=True,
-                                    maximumInfluences=True)
+def get_max_influences(skin_cluster: SkinCluster) -> int:
+    return pm.skinCluster(skin_cluster, query=True, maximumInfluences=True)

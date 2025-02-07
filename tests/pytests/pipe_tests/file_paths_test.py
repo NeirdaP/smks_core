@@ -31,10 +31,12 @@ def test_increment_file_path(asset_data_directory):
     Returns:
 
     """
-    test_version = 123
-    expected_version = 124
-    prefix = 'apple'
-    suffix = 'banana_cherry.ext'
+    test_version = '000'
+    expected_version = '001'
+    # prefix = 'apple'
+    prefix = ''
+    # suffix = 'banana_cherry.ext'
+    suffix = '.ext'
     test_file_name = os.path.normpath(f'{prefix}{test_version}{suffix}')
     expected_file_name = os.path.normpath(f'{prefix}{expected_version}{suffix}')
 

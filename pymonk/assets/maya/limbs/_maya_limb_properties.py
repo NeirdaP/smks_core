@@ -1,9 +1,10 @@
 from collections import OrderedDict
-from typing import Tuple, Type, TypeVar, Optional
+from typing import Type, TypeVar, Optional, List, Any
 
 import pymel.core as pm
+from maya import cmds
 
-from smks_core.logging import LOGGER, get_
+from smks_core.logging import LOGGER
 
 from smks_core.maya.naming_conventions.tools import get_convention
 
@@ -13,16 +14,21 @@ from smks_core.maya.naming_conventions.enums import SupaSides
 
 from smks_core.pymonk.assets.maya.limbs._maya_limb_connection_manager import (
     _MayaLimbConnectionManager)
-from smks_core.pymonk.assets.maya.limbs.model.maya_limb_model import (
+from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
+from smks_core.maya.attributes.custom_attribute import \
+    CustomAttribute
+from smks_core.pymonk.assets.maya.limbs.settings.limb_settings import (
+    LimbSettings)
+from smks_core.pymonk.assets.maya.limbs.settings.tools import get_limb_settings
 from smks_core.pymonk.exceptions import (
     LimbModelMultiAttributeError, MissingLimbModelAttributeError,
     BaseGuideError)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.pymonk.assets.maya.limbs.settings import LimbSettings
-
+from smks_core.python.math_tools import get_axis_from_vector
+from smks_core.python.object_types import check_type
 
 # Define a type variable that is bound to MayaLimbProperties or any subclass
 MAYA_LIMB = TypeVar('MAYA_LIMB', bound='_MayaLimbProperties')
@@ -30,11 +36,31 @@ MAYA_LIMB = TypeVar('MAYA_LIMB', bound='_MayaLimbProperties')
 
 class _MayaLimbProperties(_MayaLimbConnectionManager):
     """
-    Class that controls a Maya PymelLimb (considered a model)
+    Class that controls a Maya PymelLimb (considered a models)
     """
+
+    def _init_limb_settings(self):
+        """
+        Returns: LimbSettings instance
+        """
+        return get_limb_settings(self.build_type, self.type)
+
     def __init__(self):
         super().__init__()
         self._LIMB_TYPE: Type[MAYA_LIMB] = self.__class__
+
+    @property
+    def build_type(self):
+        return self.get_attribute_value(Ae.BUILD_TYPE)
+
+    @build_type.setter
+    def build_type(self, new_build_type: str):
+        LOGGER.info(f'Setting {self}\'s new_build_type: {new_build_type} ...')
+        if not isinstance(new_build_type, str):
+            raise ValueError('Expected a new_build_type of type str, got: '
+                             f'{new_build_type} of type: '
+                             f'{type(new_build_type)}.')
+        self.set_attribute(Ae.BUILD_TYPE, new_build_type)
 
     @property
     def is_foot(self):
@@ -104,21 +130,24 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
         self.set_attribute(Ae.INCREMENT, value)
 
     @property
-    def label(self) -> str:
+    def unique_label(self) -> Optional[str]:
         """
-        Returns: <core_name><increment>
+        Returns: <limb_label><increment>
         """
-        core_name = self.type
+        if self.model is None:
+            return None
+        core_name = self.limb_label
+        check_type(core_name, str, 'core_name')
         increment = self.increment
         increment = str(increment) if increment else ''
         return f'{core_name}{increment}'
 
     @property
-    def nice_name(self) -> str:
+    def sided_unique_label(self) -> str:
         """
-        Returns: <side>_<label>
+        Returns: <side>_<unique_label>
         """
-        return f'{self.side}_{self.label}'
+        return f'{self.side}_{self.unique_label}'
 
     @property
     def radius_attr(self) -> pm.Attribute:
@@ -236,6 +265,13 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
     @property
     def followers(self) -> list:
         return list(map(self._LIMB_TYPE, self.follower_models))
+
+    @property
+    def follower_names(self) -> List[str]:
+        attr_name = f'{self.model}.{Ae.FOLLOWERS}'
+        if not cmds.objExists(attr_name):
+            return []
+        return cmds.listConnections(attr_name, d=True, s=False) or []
 
     @property
     def leader_model(self) -> MayaLimbModel:
@@ -432,6 +468,118 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
     def graph_direction_y(self) -> int:
         return self.graph_direction[1]
 
+    @property
+    def aim_vector(self) -> List[int]:
+        """
+        Returns:
+            [1, 0, 0], [0, 1, 0], [0, 0, 1], [-1, 0, 0], [0, -1, 0], [0, 0, -1]
+        """
+        return self.get_attribute_value(Ae.AIM_VECTOR)
+
+    @property
+    def aim_vector_name(self) -> str:
+        """
+        Returns: 'x', 'y', 'z', '-x', '-y', '-z'
+        """
+        return get_axis_from_vector(self.aim_vector)
+
+    @property
+    def abs_aim_vector(self) -> List[int]:
+        """
+        Returns:
+            [1, 0, 0], [0, 1, 0] or [0, 0, 1]
+        """
+        return [abs(_) for _ in self.aim_vector]
+
+    @property
+    def abs_aim_vector_name(self) -> str:
+        """
+        Returns:
+            'x', 'y', 'z'
+        """
+        return get_axis_from_vector(self.abs_aim_vector)
+
+    @property
+    def up_vector(self) -> List[int]:
+        """
+        Returns:
+            [1, 0, 0], [0, 1, 0], [0, 0, 1], [-1, 0, 0], [0, -1, 0], [0, 0, -1]
+        """
+        return self.get_attribute_value(Ae.UP_VECTOR)
+
+    @property
+    def abs_up_vector(self) -> List[int]:
+        """
+        Returns:
+            [1, 0, 0], [0, 1, 0] or [0, 0, 1]
+        """
+        return [abs(_) for _ in self.up_vector]
+
+    @property
+    def fk(self):
+        return self.fk_attr.get()
+
+    @fk.setter
+    def fk(self, state):
+        self.ik_attr.set(1 - state)
+
+    @property
+    def ik(self):
+        return self.ik_attr.get()
+
+    @ik.setter
+    def ik(self, state):
+        try:
+            self.ik_attr.set(state)
+        except RuntimeError as e:
+
+            input_connections = pm.listConnections(self.ik_attr, p=True,
+                                                   s=True, d=False)
+            assert len(input_connections) == 1, ('Expected only one '
+                                                 f'connection, got '
+                                                 f'{input_connections}.')
+            leader_attr = pm.PyNode(input_connections[0])
+            LOGGER.warning(f'{e}. Setting leader_attr: {leader_attr} instead.')
+            leader_attr.set(state)
+
+    @property
+    def ik_joints(self):
+        return self.get_elements(Ae.IK_JOINTS)
+
+    @property
+    def ik_base_anim(self):
+        return self.get_element(Ae.IK_BASE_ANIM)
+
+    @property
+    def ik_base_snap(self):
+        return self.get_element(Ae.IK_BASE_SNAP)
+
+    @property
+    def fk_pv(self):
+        return self.get_element(Ae.FK_PV)
+
+    @property
+    def ik_pv(self):
+        return self.get_element(Ae.IK_PV_ANIM)
+
+    @property
+    def auto_mirror(self):
+        return self.get_attribute_value(Ae.AUTO_MIRROR)
+
+    @property
+    def limb_settings(self):
+        if not self._limb_settings:
+            self._limb_settings = self._init_limb_settings()
+            self.update_from_current_settings(self._limb_settings)
+        return self._limb_settings
+
+    @limb_settings.setter
+    def limb_settings(self, limb_settings):
+        if not isinstance(limb_settings, LimbSettings):
+            raise TypeError(f'Expected settings of type LimbSettings, got: '
+                            f'{limb_settings} of type {type(limb_settings)}.')
+        self._limb_settings = limb_settings
+
     def get_children(self, recursive=False) -> tuple:
         children = self.children
         if not recursive:
@@ -510,91 +658,15 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
     #  /\  |\ | |  |\/|
     # /~~\ | \| |  |  |
     #
-    @property
-    def fk(self):
-        return self.fk_attr.get()
-
-    @fk.setter
-    def fk(self, state):
-        self.ik_attr.set(1 - state)
-
-    @property
-    def ik(self):
-        return self.ik_attr.get()
-
-    @ik.setter
-    def ik(self, state):
-        try:
-            self.ik_attr.set(state)
-        except RuntimeError as e:
-
-            input_connections = pm.listConnections(self.ik_attr, p=True,
-                                                   s=True, d=False)
-            assert len(input_connections) == 1, ('Expected only one '
-                                                 f'connection, got '
-                                                 f'{input_connections}.')
-            leader_attr = pm.PyNode(input_connections[0])
-            LOGGER.warning(f'{e}. Setting leader_attr: {leader_attr} instead.')
-            leader_attr.set(state)
-
-    @property
-    def ik_joints(self):
-        return self.get_elements(Ae.IK_JOINTS)
-
-    @property
-    def ik_base_anim(self):
-        return self.get_element(Ae.IK_BASE_ANIM)
-
-    @property
-    def ik_base_snap(self):
-        return self.get_element(Ae.IK_BASE_SNAP)
-
-    @property
-    def fk_pv(self):
-        return self.get_element(Ae.FK_PV)
-
-    @property
-    def ik_pv(self):
-        return self.get_element(Ae.IK_PV_ANIM)
-
-    @property
-    def auto_mirror(self):
-        return self.get_attribute_value(Ae.AUTO_MIRROR)
-
-    @property
-    def limb_settings(self):
-        if not self._limb_settings:
-            self._limb_settings = self._init_limb_settings(self.type)
-            self.update_from_current_settings(self._limb_settings)
-        return self._limb_settings
-
-    @limb_settings.setter
-    def limb_settings(self, limb_settings):
-        assert isinstance(limb_settings, LimbSettings), (
-            f'Expected settings of type LimbSettings, got: {limb_settings} of '
-            f'type {type(limb_settings)}.')
-        self._limb_settings = limb_settings
-
     def update_from_current_settings(self, limb_settings: LimbSettings):
         """
         Update given limb_settings from self's settings.
         Args:
             limb_settings:
         """
-        LOGGER.info('Updating limb_settings from current settings...')
-        LOGGER.info(f'limb_settings: {limb_settings}')
         for attr in Ae.USER_SETTINGS:
-            LOGGER.info(f'{get_(1)}- {attr}')
-            old_value = getattr(limb_settings, attr)
-            LOGGER.info(f'old_value: {old_value}')
             value = self.get_attribute_value(attr)
-            LOGGER.info(f'{get_(2)}value: {value}')
             setattr(limb_settings, attr, value)
-
-            # TODO - Remove check
-            new_value = getattr(limb_settings, attr)
-            assert new_value == value, (f'Expected value {value}, '
-                                        f'got: {new_value}.')
 
     def apply_settings_dict(self, settings_dict: dict):
         for attribute_name, value in settings_dict.items():
@@ -609,46 +681,31 @@ class _MayaLimbProperties(_MayaLimbConnectionManager):
             color = PymonkEnum.SIDE_TO_COLOR.get(side)
             self.set_attribute('color', color)
 
-        # self.set_name()
-
-
-    @staticmethod
-    def _init_limb_settings(limb_type: str):
+    def get_attribute_or_default_value(
+            self, attribute_model: CustomAttribute) -> Any:
         """
+        Get the attribute's value from the MayaLimbModel, unless the attribute
+        is missing, in which case the default value from LimbSettings will
+        be returned.
         Args:
-            limb_type: name of the limb type.
+            attribute_model: attribute models instance.
 
-        Returns: LimbSettings instance
-        """
-        from smks_core.pymonk.assets.maya.limbs.settings import (
-            LimbSettingsManager)
-        limb_settings_manager = LimbSettingsManager()
-        return limb_settings_manager.get_from_name(limb_type)
+        Returns:
 
-    def get_attribute_or_default_value(self, attribute_model):
-        """
-        Get the attribute's value from the PymelLimb, unless the attribute is
-        missing, in which case the default value from LimbSettings will be
-        returned.
-        :param attribute_model: attribute model instance.
-        :type attribute_model: ModelAttribute
-        :return: value
-        :rtype: Any
         """
         try:
-            return self.get_attribute_value(attribute_model)
+            value = self.get_attribute_value(attribute_model)
         except MissingLimbModelAttributeError:
             self.add_limb_attribute(attribute_model)
-            return self.get_attribute_value(attribute_model)
+            value = self.get_attribute_value(attribute_model)
+        return value
 
     def get_guides_for_placement(self) -> list:
         """
-        Return guides in a specific order for placement accuracy (base needs
-        to be placed first, then tip, then up, so that split guide can
-        finally be placed on the proper plane).
-        :return: list containing base_guide, tip_guide, up_guide and
-        split_guides if any.
-        :rtype: list
+        Returns:
+            Guides in a specific order for placement accuracy (base needs to
+            be placed first, then tip, then up, so that split guide can
+            finally be placed on the proper plane).
         """
         return [self.base_guide, self.tip_guide,
                 self.up_guide] + self.split_guides

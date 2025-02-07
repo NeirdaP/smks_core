@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, Union, List
 
 from pymel import core as pm
 from pymel.core.nodetypes import Transform, NonLinear
@@ -16,6 +16,9 @@ def get_related_transform(item: Any) -> Transform:
     """
     Args:
         item:
+    Returns:
+        item if it is a transform node, or the transform related to
+        item (assuming it is a component).
     """
     if isinstance(item, Transform):
         return item
@@ -23,7 +26,7 @@ def get_related_transform(item: Any) -> Transform:
         return item.node().getTransform()
 
 
-def get_related_transforms(items: list) -> list:
+def get_related_transforms(items: List[Any]) -> List[Transform]:
     return list({get_related_transform(_) for _ in items})
 
 
@@ -211,7 +214,7 @@ def get_selected_items_of_shape_type(typ, ordered_selection=False):
     return list(transforms)
 
 
-def get_selected_transforms(ordered_selection: bool=False) -> list:
+def get_selected_transforms(ordered_selection: bool=False) -> List[Transform]:
     """
     Get Selected Transforms.
 
@@ -250,14 +253,13 @@ def get_selected_items(os: bool=False, fl: bool=False,
     return selected_items
 
 
-def select_items(items, replace=True):
+def select_items(items: Union[list, tuple], replace: bool=True):
     """
     Select Specified items in a replacement fashion (by default).
-    :param items: list of Maya nodes to select.
-    :type items: list, tuple
-    :param replace: optional argument to replace the current selection default
-    is True.
-    :type replace: bool
+    Args:
+        items: list of Maya nodes to select.
+        replace: optional argument to replace the current selection default is
+        True.
     """
     valid_items_types = list, tuple
     if not isinstance(items, valid_items_types):

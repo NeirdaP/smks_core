@@ -6,11 +6,11 @@ from smks_core.logging import LOGGER, Indent
 
 from smks_core.pymonk.assets.maya.builders.abstract_builder import AbstractBuilder
 from smks_core.pymonk.assets.maya.builders.tools import hide_items, show_items
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
                                          NoLimbAnimSetError)
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_properties import item_root_limb_property, item_limb_property
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_properties import item_root_limb_property, item_limb_property
 from smks_core.maya.nodes.enums import MayaNodeType
 
 
@@ -238,7 +238,7 @@ class _AbstractRigBuilder(AbstractBuilder):
         - If a `MissingPymelLimbAttributeError` is caught, a warning is logged,
           and a new system group is created without specifying a parent.
         """
-        limb_system_grp_name = f'{self.label}_system_grp'
+        limb_system_grp_name = f'{self.unique_label}_system_grp'
         try:
             LOGGER.info(f'self.system_grp: {self.system_grp}')
             if not self.system_grp:
@@ -262,6 +262,9 @@ class _AbstractRigBuilder(AbstractBuilder):
         return self.fk_anims[-1]
 
     def set_animation_mode(self):
+        """
+        Show Animation Controllers and Hide limbs, system and guides.
+        """
         hide_items(self.global_limbs_grp, self.guides_grp,
                          self.system_grp)
         show_items(self.global_anim_grp)

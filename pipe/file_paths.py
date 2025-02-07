@@ -7,7 +7,7 @@ from typing import List, Union
 from smks_core.logging import LOGGER
 
 from smks_core.maya.naming_conventions.constants import LENGTH_PUPPET_NAMESPACE
-from smks_core.maya.paths import get_normalized_maya_path, MAYA_PATH_SEPARATOR
+from smks_core.maya.files.file_paths import get_normalized_maya_path, MAYA_PATH_SEPARATOR
 
 
 from smks_core.pipe.config import (DataType, FilExtension, DataTypesExtension)
@@ -379,7 +379,6 @@ def get_version_from_file_name(file_name: str) -> int:
     if len(digit_sequences) > 2:
         raise ValueError(f'Expected only one digit sequence in file name, '
                          f'got: {digit_sequences}')
-    LOGGER.info(f'digit_sequences: {digit_sequences}')
     if not digit_sequences:
         LOGGER.warning(f'No digit sequence could be identified from: '
                        f'{file_name}, returning version 0.')
@@ -392,7 +391,6 @@ def get_sorted_digit_versions(sorted_file_names: list) -> list:
     sorted_versions = []
     for file_name in sorted_file_names:
         version = get_version_from_file_name(file_name)
-        LOGGER.info(f'version: {version}')
         sorted_versions.append(version)
     return sorted_versions
 
@@ -407,32 +405,23 @@ def get_incremented_file_path(directory_path: str, ext: str,
 
     Returns: <directory>/<file_name><file_suffix>.<ext>
     """
-    LOGGER.info(f'directory_path: {directory_path}')
     file_paths = get_files_from_directory(directory_path, ext)
-    LOGGER.info(f'file_paths: {file_paths}')
 
     file_names = get_file_names_from_file_paths(file_paths)
-    LOGGER.info(f'file_names: {file_names}')
     sorted_file_names = get_sorted_file_names(file_names)
-    LOGGER.info(f'sorted_file_names: {sorted_file_names}')
     sorted_digit_versions = get_sorted_digit_versions(sorted_file_names)
-    LOGGER.info(f'sorted_digit_versions: {sorted_digit_versions}')
-    # new_version = get_three_digits_number(sorted_digit_versions[-1] + 1)
 
-    # increment_file_name()
     if not sorted_digit_versions:
         last_version = 0
     else:
         last_version = sorted_digit_versions[-1]
 
     incremented_version = get_incremented_version(last_version)
-    LOGGER.info(f'incremented_version: {incremented_version}')
     if file_suffix:
         # add optional file suffix between digit and extension
         incremented_version = f'{incremented_version}_{file_suffix}'
     incremented_file_path = os.path.join(directory_path,
                                          f'{incremented_version}.{ext}')
-    LOGGER.info(f'incremented_file_path: {incremented_file_path}')
 
     return Path(incremented_file_path)
 

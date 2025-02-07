@@ -1,10 +1,10 @@
 from smks_core.pymonk.assets.maya.builders.rig_builders.\
     _base_ribbon_rig_builder import _BaseRibbonRigBuilder
 
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry)
 
-SYSTEM_NODES = AttributesEnum.SYSTEM_NODES
+SYSTEM_NODES = AttributeRegistry.SYSTEM_NODES
 
 
 class RibbonRigBuilder(_BaseRibbonRigBuilder):

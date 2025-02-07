@@ -1,3 +1,5 @@
+from typing import List
+
 from maya import cmds as mc
 from pymel import core as pm
 
@@ -104,7 +106,9 @@ def get_serialized_skin_influences(skin_cluster):
     Returns (list): list of influences names.
 
     """
-    return [_.name() for _ in get_skin_influences(skin_cluster)]
+    influence_names = [_.name() for _ in get_skin_influences(skin_cluster)]
+    # influence_names.sort()  # messing around with weights order
+    return influence_names
 
 
 def get_deformers_weights(item):
@@ -133,12 +137,15 @@ def get_deformers_weights(item):
     return deformers_weights
 
 
-def get_single_influenced_items(items):
+def get_single_influenced_items(items) -> List:
     """
-    :param items: List of maya items
-    :return: items that have only one active influence Useful to switch for a
+    List of maya items
+    Args:
+        items: items that have only one active influence Useful to switch for a
     constraint to reduce evaluation time.
-    :rtype: list
+
+    Returns:
+        List of items with one single active influence.
     """
     if not items:
         raise RuntimeError('No items given.')

@@ -28,7 +28,7 @@ def create_placed_clones(suffix='_old_loc', constraint=False):
     :type constraint: bool
     """
 
-    selected_items = pm.ls(sl=True, int=True)
+    selected_items = pm.ls(sl=True, long=True)
     for item in selected_items:
         short_name = item.split('|')[-1]
         new_locator = pm.spaceLocator(name=short_name + suffix)[0]
@@ -87,7 +87,7 @@ def create_item_at_center(center=(0, 0, 0), aim_target_position=(), up_target_po
         jo_attr = f'{transform}.jo'
         if pm.objExists(jo_attr):
             for axis in 'xYz':
-                jo_axis_attr = pm.PyNode(f'{jo_attr}.{axis.lower()}')
+                jo_axis_attr = pm.PyNode(f'{jo_attr}{axis.lower()}')
                 jo_axis_attr.set(k=True)
     item = pm.rename(transform, name)
     pm.xform(item, ws=True, translation=center)
@@ -101,7 +101,7 @@ def create_placed_item(items, transform_type=DEFAULT_TRANSFORM_TYPE,
                        shape_type='locator',
                        shape_preset=DEFAULT_TRANSFORM_TYPE,
                        aim_target_position=(),
-                       up_target_position=(), local_axis=True,
+                       up_target_position=(), local_axis:bool=True,
                        name='placed_item#',
                        naming_convention=DEFAULT_NAMING_CONVENTION,
                        item_type=DEFAULT_TRANSFORM_TYPE,
@@ -180,7 +180,7 @@ def create_placed_items(items,
                         aim_axis=(1, 0, 0),
                         up_axis=(0, 1, 0),
                         mirror_plane=(0, 0, 0),
-                        min_size=0.1,
+                        min_size=0.001,
                         naming_convention=DEFAULT_NAMING_CONVENTION,
                         item_type=DEFAULT_TRANSFORM_TYPE):
     """
@@ -236,9 +236,8 @@ def create_placed_items(items,
 
         size = get_pivots_size(center_components)
         if size <= min_size and len(center_components) > 1:
-            raise ValueError(
-                'Expected a size > {}, got {} (from {} components)'.format(
-                    min_size, size, len(center_components)))
+            raise ValueError(f'Expected a size > {min_size}, got: {size} ('
+                             f'from {len(center_components)} components).')
 
         up_objects = []
         up_target_position = ''

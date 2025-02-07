@@ -6,11 +6,11 @@ from smks_core.logging import LOGGER
 
 from smks_core.pymonk.assets.maya.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_properties import \
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_properties import \
     item_limb_property
 
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 
 
 class _BaseEyePartRigBuilder(_BaseRigBuilder):
@@ -58,7 +58,7 @@ class _BaseEyePartRigBuilder(_BaseRigBuilder):
         self.ffd_system_grp = self._create_group('ffd_system')
         self.ffd_null = self._create_null('ffd')
         pm.select(clear=True)
-        name = self.naming_convention.get_name(self.label, 'lattice',
+        name = self.naming_convention.get_name(self.unique_label, 'lattice',
                                                side=self.side)
         lattice_nodes = pm.lattice(divisions=(3, ) * 3, ldivisions=(3, ) * 3,
                                    name=name)

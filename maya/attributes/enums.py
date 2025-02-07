@@ -19,3 +19,5 @@ class MayaAttributeType:
     ENUM = 'enum'
 
 
+class ExtendedAttributeType(MayaAttributeType):
+    SEPARATOR = 'separator'

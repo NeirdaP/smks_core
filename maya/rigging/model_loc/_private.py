@@ -13,17 +13,17 @@ class Private(object):
     @classmethod
     def _check_model_attr_name(cls, model_attr_name):
         """
-        Raise an error if given model attribute name is not part of the
-        registered model names
+        Raise an error if given models attribute name is not part of the
+        registered models names
         """
         if model_attr_name not in cls._registered_models:
             raise NameError(
-                'Given model_attr_name \'{}\' is not a valid sub model name '
+                'Given model_attr_name \'{}\' is not a valid sub models name '
                 '({})'.format(model_attr_name, cls._registered_models))
 
     def _get_model_attr(self, model_attr_name, indent=0):
         """
-        :return: model pymel attribute
+        :return: models pymel attribute
         :rtype: pm.nt.Attribute
         """
         ind = Indent(indent)
@@ -40,7 +40,7 @@ class Private(object):
         """
         ind = Indent(indent)
         LOGGER.debug(BALISE)
-        LOGGER.debug('Getting model attr dict...')
+        LOGGER.debug('Getting models attr dict...')
         LOGGER.debug('{}key: {}'.format(ind.nt(), key))
         if key not in list(self.safe_model.keys()):
             LOGGER.debug('self.safe_model:')
@@ -58,7 +58,7 @@ class Private(object):
         """
         ind = Indent(indent)
         LOGGER.debug(BALISE)
-        LOGGER.debug('Getting model attr dict...')
+        LOGGER.debug('Getting models attr dict...')
         LOGGER.debug('{}key: {}'.format(ind.nt(), key))
         return self.type_model.get(key)
 
@@ -75,7 +75,7 @@ class Private(object):
         ind = Indent(indent)
         self._check_model_attr_name(model_attr_name)
 
-        LOGGER.debug('Getting model attr dict...')
+        LOGGER.debug('Getting models attr dict...')
         LOGGER.debug('{}model_attr_name: {}'.format(ind.nt(), model_attr_name))
 
         model_attr = self._get_model_attr(model_attr_name)
@@ -160,8 +160,8 @@ class Private(object):
         """
         param model_attr_name: One of this three string values:
         _raw_model, _safe_model, _type_model
-        :param key: dict key to be stored in sub model dict
-        :param value: value to be stored for given key in sub model dict
+        :param key: dict key to be stored in sub models dict
+        :param value: value to be stored for given key in sub models dict
         """
         ind = Indent(indent)
 

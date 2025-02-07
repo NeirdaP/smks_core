@@ -1,5 +1,6 @@
 """Joints Module."""
 import pymel.core as pm
+from pymel.core.nodetypes import Joint
 
 from smks_core.logging import LOGGER
 
@@ -93,7 +94,7 @@ def get_main_axis(item, child):
     if relatives:
         child_parent = relatives[0]
 
-    listed_homonyms = pm.ls(item, int=True)
+    listed_homonyms = pm.ls(item, long=True)
 
     chain_main_axis = [0, 0, 0]
     if listed_homonyms:
@@ -221,14 +222,15 @@ def set_joints_orient(root_joint, skel_dict):
             pm.setAttr('.'.join([jnt, channel]), value)
 
 
-def get_joint_type_index(type_name):
+def get_joint_type_index(type_name: str) -> int:
     """
     Return the most appropriate index for given type_name based on maya
     joint type label built in enum attribute
-    :param type_name: Pymonk limbs type (in lower snake case)
-    :type type_name: str
-    :return: index within the range(0:29)
-    :rtype: int
+    Args:
+        type_name: Pymonk limbs type (in lower snake case)
+
+    Returns:
+        index within range(30)
     """
     return LIMB_TYPE_LABELS.index('Other')
 
@@ -274,6 +276,23 @@ def add_circle_shape_to_joint(joint):
     circle_node.outputCurve.connect(shape.create)
     joint.radius.connect(circle_node.radius)
     shape.lineWidth.set(8)
+
+
+def disconnect_inverse_scale(joint: Joint):
+    """
+    Disconnecting whatever is connected to
+    Args:
+        joint (pm.nt.Joint): joint node
+
+    Returns:
+        None
+    """
+    joint.inverseScale.disconnect()
+
+
+def disconnect_inverse_scales(joints):
+    for joint in joints:
+        disconnect_inverse_scale(joint)
 
 
 def add_circle_shape_to_joints(joints):

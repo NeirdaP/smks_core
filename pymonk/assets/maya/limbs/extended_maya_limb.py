@@ -4,14 +4,14 @@ from smks_core.logging import LOGGER
 
 from smks_core.pymonk.assets.maya.limbs._maya_limb_rig_builder_manager import (
     _MayaLimbRigBuilderManager)
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ar)
+from smks_core.pymonk.assets.maya.limbs.settings.limb_exceptions import (
+    LimbModelError)
+from smks_core.pymonk.assets.maya.limbs.settings.tools import get_limb_settings
 
-from smks_core.pymonk.exceptions import (LimbModelMultiAttributeError,
-                                         MissingLimbModelAttributeError)
-
-from smks_core.pymonk.assets.maya.limbs.settings import LimbSettingsManager
-
+from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
+                                         MissingBuildTypeAttributeError)
 
 # Define a type variable that is bound to MayaLimbProperties or any subclass
 MAYA_LIMB = TypeVar('MAYA_LIMB', bound='ExtendedMayaLimb')
@@ -19,7 +19,7 @@ MAYA_LIMB = TypeVar('MAYA_LIMB', bound='ExtendedMayaLimb')
 
 class ExtendedMayaLimb(_MayaLimbRigBuilderManager):
     """
-    Class that controls a Maya PymelLimb (considered a model)
+    Class that controls a Maya PymelLimb (considered a models)
     """
 
     @classmethod
@@ -49,40 +49,33 @@ class ExtendedMayaLimb(_MayaLimbRigBuilderManager):
         return f'{self.__class__.__name__}({self.model})'
 
     def _init_from_model(self):
-        assert self.model, f'Expected model got: {self.model}.'
-        self.limb_settings = LimbSettingsManager.get_from_pymel_limb(
-                self.model)
+        model = self.model
+        if not model:
+            raise LimbModelError(f'Expected a MayaLimbModel, got: {model}.')
 
-    # @property
-    # def parent_limb(self):
-    #     if self.model is None:
-    #         return None
-    #     parent_node = self.model.getParent()
-    #     try:
-    #         return MayaLimb(model=parent_node)
-    #     except MayaLimbModelTypeError as e:
-    #         LOGGER.warning(str(e))
-    #         return None
+        try:
+            build_type = self.type
+            limb_label = self.limb_label
+            # build_type = cmds.getAttr(f'{model}.{Ar.BUILD_TYPE}')
+            # limb_label = cmds.getAttr(f'{model}.otherType')
+            self.limb_settings = get_limb_settings(build_type=build_type,
+                                                   limb_label=limb_label)
+        except ValueError as e:
+            LOGGER.error(f'{e}')
 
-    def is_followed_by(self, potential_follower) -> bool:
+            raise MissingBuildTypeAttributeError(f'{e}')
+
+    def is_followed_by(self, limb: 'ExtendedMayaLimb') -> bool:
         """
-        Return True if self is a follower of given potential_follower, or
-        False.
         Args:
-            potential_follower:
+            limb: Limb instance
 
         Returns:
-            True if self is a follower of given potential_follower or False.
+            True if limb follows self, or False.
         """
-        try:
-            if potential_follower in self.followers:
-                LOGGER.debug(f'Limb {potential_follower} is a follower of '
-                             f'limb {self}.')
-                return True
-            return False
-        except LimbModelMultiAttributeError as e:
-            LOGGER.debug(str(e))
-            return False
+        result = f'{limb.model}' in self.follower_names
+        return result
+
 
     @property
     def recursive_child_anims(self):
@@ -91,7 +84,6 @@ class ExtendedMayaLimb(_MayaLimbRigBuilderManager):
         if not children:
             return recursive_anims
         else:
-            LOGGER.info(f'{self} has {len(children)} children.')
             for child in children:
                 LOGGER.info(f'    - {child}')
                 recursive_anims += child.recursive_child_anims
@@ -99,13 +91,15 @@ class ExtendedMayaLimb(_MayaLimbRigBuilderManager):
 
     @property
     def is_followed(self):
+        if not self.parent:
+            return False
         return self.is_followed_by(self.parent)
 
     @property
     def ik_leader(self):
         return self._get_ik_leader_recursive(self)
 
-    def get_user_settings_attributes_dict(self, attributes=Ae.USER_SETTINGS):
+    def get_user_settings_attributes_dict(self, attributes=Ar.USER_SETTINGS):
         """
         Get a dict with the names of every settable attribute of a
         PymelLimb as keys, and either their current corresponding value if not
@@ -135,9 +129,9 @@ class ExtendedMayaLimb(_MayaLimbRigBuilderManager):
         """
         assert -1 < level < 3, f'Expected a level of 0, 1 or 2, got: {level}.'
         level_0_attributes = (None, )
-        level_1_attributes = (Ae.BEND_ANIMS_DISPLAY,)
-        level_2_attributes = (Ae.BEND_ANIMS_DISPLAY,
-                              Ae.MICRO_ANIMS_DISPLAY)
+        level_1_attributes = (Ar.BEND_ANIMS_DISPLAY,)
+        level_2_attributes = (Ar.BEND_ANIMS_DISPLAY,
+                              Ar.MICRO_ANIMS_DISPLAY)
         visible_attributes = (level_0_attributes, level_1_attributes,
                               level_2_attributes)[level]
         for attribute_name in level_2_attributes:

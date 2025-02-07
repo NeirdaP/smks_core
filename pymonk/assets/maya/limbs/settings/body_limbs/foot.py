@@ -1,7 +1,7 @@
 from smks_core.pymonk.assets.maya.limbs.settings.side_limb_settings import (
     SideLimbSettings)
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry)
 
 
 class Foot(SideLimbSettings):
@@ -19,11 +19,11 @@ class Foot(SideLimbSettings):
 
         self._conditional_rig_builders = [
             (True, 'PreRigBuilder'),
-            (AttributesEnum.ADD_FK, 'FkRigBuilder'),
-            (AttributesEnum.ADD_IK, 'FootIkRigBuilder'),
+            (AttributeRegistry.ADD_FK, 'FkRigBuilder'),
+            (AttributeRegistry.ADD_IK, 'FootIkRigBuilder'),
             (True, 'SkinRigBuilder'),
-            (AttributesEnum.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
-            (AttributesEnum.IK_PARENT_SWITCH,
+            (AttributeRegistry.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
+            (AttributeRegistry.IK_PARENT_SWITCH,
              'FootIkParentSpaceSwitchRigBuilder'),
             # (AttributesEnum.RIBBON, 'RibbonRigBuilder')
             (True, 'PostRigBuilder'),

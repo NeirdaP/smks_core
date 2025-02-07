@@ -1,5 +1,5 @@
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 from smks_core.pymonk.assets.maya.limbs.settings.side_limb_settings import (
     SideLimbSettings)
 
@@ -14,7 +14,7 @@ class Hip(SideLimbSettings):
         self.direction = (1, 0, 0)
         self.up_direction = (0, 1, 0)
         self.length = 2
-        self.add_ik = False
+        self.add_ik = True
         self.fk_orient_switch = False
         self.add_ribbon = False
         self.sections = 5

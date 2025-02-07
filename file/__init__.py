@@ -1,6 +1,7 @@
 import fnmatch
 import os
 
+
 IMG_EXTS = ['.tiff', '.tif', '.exr', '.jpeg', '.jpg', '.png', '.tx']
 VID_EXTS = ['.mp4', '.avi', '.mov', '.mkv', '.webm']
 AUD_EXTS = ['.mp3', '.wav', '.flac', '.aac']

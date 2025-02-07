@@ -3,7 +3,7 @@ from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.logging import LOGGER
 
-from smks_core.maya.axes import AXES
+from smks_core.python.maths_constants import AXES
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.maya.nodes.xforms.cmds import update_matrix_position
@@ -15,11 +15,11 @@ from smks_core.pymonk.assets.maya.builders.rig_builders.\
     _abstract_nurbs_rig_builder import _AbstractNurbsRigBuilder
 from smks_core.pymonk.assets.maya.builders.rig_builders.skin_proxy_builder\
     import SkinProxyBuilder
-from smks_core.pymonk.assets.maya.limbs.model.attribute_types import (
+from smks_core.maya.attributes.attribute_types import (
     DoubleAttr)
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_properties import (
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_properties import (
     item_limb_property)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
@@ -65,7 +65,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         self._DELETE_ATTRIBUTES.update({Ae.IK_SPLINE_JOINTS, Ae.BEND_ANIMS,
                                         Ae.STRETCH_AMOUNT, Ae.MASS_COMP_AMOUNT})
 
-        self.base_name = self.label
+        self.base_name = self.unique_label
         self._controls = None
         self.blend_attrs = dict()
 
@@ -85,7 +85,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         self.degree = 3
 
         # self.use_history = True
-        self.name_args['core_name'] = f'{self.label}_ik_spline'
+        self.name_args['core_name'] = f'{self.unique_label}_ik_spline'
 
         self._skin_proxy_builder = SkinProxyBuilder(*args, **kwargs)
 
@@ -376,8 +376,9 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         return half_roundness_rv.outValue
 
     def _constraint_first_leader_anim_null(self, first_leader_anim_null):
-        pm.parentConstraint(self.parent.skin_joints[-1],
-                            first_leader_anim_null, mo=True)
+        leader = self.parent.skin_joints[-1]
+        follower = first_leader_anim_null
+        pm.parentConstraint(leader, follower, mo=True)
 
     def _create_bend_anims_system_from_bend_joints(self, leader_skin_joints,
                                                    start_couple, end_couple,
@@ -719,14 +720,14 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         joints_list.append(self.leader_skin_joints[-1])
 
         self.skin_proxy_builder.items = joints_list
-        self.skin_proxy_builder.name = self.label
+        self.skin_proxy_builder.name = self.unique_label
         self.skin_proxy_builder.name_args = self.name_args
         self.skin_proxy_builder.build()
 
     def _build_segment_bend_systems(self, settings, blend_anim=None):
         for i, ((start_couple), (end_couple)) in enumerate(settings):
             increment = i + 1 if len(settings) > 1 else ''
-            self.name_args['core_name'] = f'{self.label}_bend{increment}'
+            self.name_args['core_name'] = f'{self.unique_label}_bend{increment}'
             self.segment_labels = self.limb_labels[i], self.limb_labels[i+1]
             self._build_segment_bend_system(start_couple, end_couple,
                                             blend_anim=blend_anim)

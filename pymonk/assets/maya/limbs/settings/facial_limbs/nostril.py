@@ -1,4 +1,5 @@
-from smks_core.pymonk.assets.maya.limbs.settings import SideLimbSettings
+from smks_core.pymonk.assets.maya.limbs.settings.side_limb_settings import (
+    SideLimbSettings)
 
 
 class Nostril(SideLimbSettings):

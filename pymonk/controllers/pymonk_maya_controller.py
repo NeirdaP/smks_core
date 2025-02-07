@@ -8,11 +8,11 @@ from smks_core.maya.display import get_rgb_code_from_index
 from smks_core.maya.controllers.rigging_controller import MayaRiggingController
 from smks_core.maya.nodes.shapes.enums import MayaShape
 
-from smks_core.pymonk.assets.maya.limbs.settings import LimbSettingsManager
-from smks_core.pymonk.assets.maya.limbs.model.maya_limb_model import (
+from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ar)
+from smks_core.pymonk.assets.maya.limbs.settings.tools import get_limb_settings
 
 
 class PymonkMayaController(MayaRiggingController):
@@ -54,16 +54,18 @@ class PymonkMayaController(MayaRiggingController):
     def is_guide(item):
         LOGGER.info(f'Checking if item {item} is a guide...')
         try:
-            attribute = f'{item}.{Ae.LIMB_PART_TYPE}'
+            attribute = f'{item}.{Ar.LIMB_PART_TYPE}'
             connections = pm.listConnections(attribute, p=True)
-            return any([Ae.GUIDES in connection.attrName() for connection in
+            return any([Ar.GUIDES in connection.attrName() for connection in
                         connections])
         except pm.MayaAttributeError:
             return False
 
     @staticmethod
-    def get_limb_settings_from_pymel_limb(pymel_limb):
-        limb_settings = LimbSettingsManager.get_from_pymel_limb(pymel_limb)
+    def get_limb_settings_from_pymel_limb(limb_model):
+        limb_settings = get_limb_settings(
+                build_type=cmds.getAttr(f'{limb_model}.{Ar.BUILD_TYPE}'),
+                limb_label=cmds.getAttr(f'{limb_model}.otherType'),)
         LOGGER.info(f'limb_settings: {limb_settings}')
         return limb_settings
 

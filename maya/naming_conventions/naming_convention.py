@@ -267,9 +267,11 @@ class NamingConvention(object):
 
     def get_attr_name(self, att_type: str) -> str:
         """
-        Return attribute name from given attribute type
-        :return: attribute name
-        :rtype: string
+        Args:
+            att_type: type of the attribute to get.
+
+        Returns:
+            Attribute name from given attribute type
         """
         return self.get_attr_type_particle(att_type)
 

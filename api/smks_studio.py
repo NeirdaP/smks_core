@@ -36,7 +36,7 @@ from smks_core.maya.bounding_boxes import get_node_dimensions
 from smks_core.maya.attributes.connections import (
     get_available_attr_from_multi, dependencies_of)
 
-from smks_core.maya.axes import ALL_AXES
+from smks_core.python.maths_constants import ALL_AXES
 
 from smks_core.maya.nodes.shapes.get.pymel import get_children_shapes
 

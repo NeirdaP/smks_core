@@ -13,11 +13,11 @@ from smks_core.pymonk.exceptions import (SolePlacementError,
                                          LimbTypeError,
                                          NoFootError,
                                          BuilderError, )
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_properties import item_limb_property
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_properties import item_limb_property
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.maya.attributes.add import add_attr, add_separator
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.pymonk.assets.maya.builders.rig_builders.ik_rig_builder import (
@@ -777,11 +777,11 @@ class SoleRigBuilder(IkRigBuilder):
     @staticmethod
     def _get_foot_parent_limb(pymel_limb):
         parent_pymel_limb = pymel_limb.getParent()
-        parent_limb_type = parent_pymel_limb.otherType.get()
-        if parent_limb_type != PymonkEnum.FOOT:
+        parent_build_type = parent_pymel_limb.build_type.get()
+        if parent_build_type != PymonkEnum.FOOT:
             raise LimbTypeError(f'expected a {PymonkEnum.FOOT} parent limbs, '
                                 f'got {parent_pymel_limb} of type '
-                                f'{parent_limb_type}.')
+                                f'{parent_build_type}.')
         return parent_pymel_limb
 
     def get_first_parent_limb_of_type(self, sought_type: str,

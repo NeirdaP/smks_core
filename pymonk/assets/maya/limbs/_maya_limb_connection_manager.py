@@ -9,13 +9,13 @@ from smks_core.pymonk.assets.maya.builders.tools import (
     get_output_connections_from_attribute)
 from smks_core.pymonk.assets.maya.limbs._maya_limb_attribute_manager import (
     _MayaLimbAttributeManager)
-from smks_core.pymonk.assets.maya.limbs.model.model_attribute import (
-    ModelAttribute)
-from smks_core.pymonk.assets.maya.limbs.model.maya_limb_model import (
+from smks_core.maya.attributes.custom_attribute import (
+    CustomAttribute)
+from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_decorators import (
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_decorators import (
     unlock_model)
 from smks_core.pymonk.exceptions import (MissingLimbModelAttributeError,
                                          LimbModelMultiAttributeError)
@@ -26,12 +26,12 @@ MAYA_LIMB = TypeVar('MAYA_LIMB', bound='_MayaLimbConnectionManager')
 
 class _MayaLimbConnectionManager(_MayaLimbAttributeManager):
     """
-    Class that controls a Maya PymelLimb (considered a model)
+    Class that controls a Maya PymelLimb (considered a models)
     """
 
     def __init__(self):
         super().__init__()
-        self._DELETE_ATTRIBUTES = set()
+        self._DELETE_ATTRIBUTES = {Ae.FOLLOWERS, }
         self._SETTING_ATTRIBUTES = {Ae.LIMB_GEOMETRIES, Ae.FK_ANIMS,
                                     Ae.IK_ANIMS, Ae.MICRO_ANIMS,
                                     Ae.LEADER_ANIMS}
@@ -120,7 +120,7 @@ class _MayaLimbConnectionManager(_MayaLimbAttributeManager):
 
     def _get_element_plug_attribute(
             self, element: PyNode,
-            element_plug_attribute_name: ModelAttribute) -> Attribute:
+            element_plug_attribute_name: CustomAttribute) -> Attribute:
         """
         Args:
             element:
@@ -129,7 +129,7 @@ class _MayaLimbConnectionManager(_MayaLimbAttributeManager):
         Returns:
 
         """
-        assert isinstance(element_plug_attribute_name, ModelAttribute), (
+        assert isinstance(element_plug_attribute_name, CustomAttribute), (
             f'Expected an AttributeModel, got: {element_plug_attribute_name} '
             f'of type: {type(element_plug_attribute_name)}.')
         if isinstance(element, MayaLimbModel):
@@ -206,8 +206,8 @@ class _MayaLimbConnectionManager(_MayaLimbAttributeManager):
     def _connect_element(
             self,
             element: PyNode,
-            attribute_name: ModelAttribute,
-            element_plug_attribute_name: ModelAttribute=Ae.LIMB_PART_TYPE,
+            attribute_name: CustomAttribute,
+            element_plug_attribute_name: CustomAttribute=Ae.LIMB_PART_TYPE,
             multi: bool=False):
         """
         Connect:
@@ -229,7 +229,7 @@ class _MayaLimbConnectionManager(_MayaLimbAttributeManager):
         if not attribute_name:
             raise ValueError(f'Expected an attribute_name, got '
                              f'{attribute_name}')
-        if not isinstance(attribute_name, ModelAttribute):
+        if not isinstance(attribute_name, CustomAttribute):
             raise ValueError(f'Expected an attribute_name of type '
                              f'ModelAttribute, got {attribute_name} of type:'
                              f'{type(attribute_name)}.')
@@ -267,8 +267,9 @@ class _MayaLimbConnectionManager(_MayaLimbAttributeManager):
         self._connect_element(element, attribute_model,
                               element_plug_attribute_name, multi=False)
 
-    def connect_multi_element(self, element, attribute_model,
-                              element_plug_attribute_name=Ae.LIMB_PART_TYPE):
+    def connect_multi_element(
+            self, element: PyNode, attribute_model: CustomAttribute,
+            element_plug_attribute_name: CustomAttribute=Ae.LIMB_PART_TYPE):
         assert attribute_model in self._valid_attributes, (
             f'{attribute_model} is not in _valid_attributes'
             f': {self._valid_attributes}.')

@@ -13,9 +13,12 @@ from smks_core.exceptions import (MissingInfluencesError,
 
 from smks_core.logging import LOGGER
 from smks_core.maya.decorators import undoable
+from smks_core.maya.maya_exceptions import InfluenceOrderError
 
 from smks_core.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.maya.nodes.shapes.get.pymel import get_pymel_deformable
+from smks_core.python.lists import (print_list, check_list_items_order,
+                                    get_list_as_string, get_index_dict)
 
 
 def _can_be_deformed(item) -> bool:
@@ -42,6 +45,12 @@ def _can_be_deformed(item) -> bool:
         raise NoIntermediateShapeError(f'Expected no intermediate shapes for '
                                        f'{item}, got: '
                                        f'{no_intermediate_shapes}.')
+
+    amount = len(no_intermediate_shapes)
+    if amount > 1:
+        raise NoIntermediateShapeError(f'Expected exactly 1 intermediate '
+                                       f'shapes for {item}, got: {amount} '
+                                       f'({no_intermediate_shapes}).')
     return True
 
 
@@ -64,17 +73,30 @@ def _get_valid_influences(influences,
     ignored = []
     missing = []
     for influence in influences:
-        try:
-            valid.append(get_pymel_item(influence))
-        except pm.MayaNodeError as e:
+        influence_candidates = pm.ls(influence, recursive=True)
+        if len(influence_candidates) == 1:
+            valid_influence = influence_candidates[0]
+            valid.append(valid_influence)
+        elif influence in influence_candidates:
+            for candidate in influence_candidates:
+                if candidate.name() == str(influence):
+                    valid.append(candidate)
+        else:
+            message = (f'Expected a valid influence from: {influence}, '
+                       f'got: {influence_candidates}.')
             if ignore_missing:
-                LOGGER.warning(str(e))
+                LOGGER.warning(message)
                 ignored.append(influence)
             else:
-                LOGGER.error(str(e))
+                LOGGER.error(message)
                 missing.append(influence)
     if missing:
         raise MissingInfluencesError(missing)
+
+    errors, report = check_list_items_order(valid, influences)
+    if errors:
+        reorder_dict = get_index_dict(valid, influences)
+        raise InfluenceOrderError(get_list_as_string(errors))
 
     return Influences(valid, missing, ignored)
 
@@ -95,6 +117,13 @@ def _get_skin_cluster_name(item: Any, extra_part: str = '') -> str:
     if cmds.objExists(skin_cluster_name):
         raise NameError(f'A node named {skin_cluster_name} already exists.')
     return skin_cluster_name
+
+
+def check_influences_order(skin_cluster, influences):
+    sc_influences = pm.skinCluster(skin_cluster, q=True, influence=True)
+    sc_influences_str = [f'_' for _ in sc_influences]
+    influences_str = [f'_' for _ in influences]
+    return check_list_items_order(sc_influences_str, influences_str)
 
 
 @undoable
@@ -138,8 +167,18 @@ def create_skin_cluster(item: Transform,
     if not influences.valid:
         raise MissingInfluencesError(influences.missing)
 
-    skin_cluster = pm.skinCluster(influences.valid, item, tsb=True, name=name,
+    valid_influences = influences.valid
+    LOGGER.info(f'valid_influences: {valid_influences}')
+    LOGGER.info(f'item: {item}')
+    LOGGER.info(f'kwargs: {kwargs}')
+    inf_names = [f'{_}' for _ in valid_influences]
+    LOGGER.info(f'cmds.skinCluster({inf_names}, {item}, tsb=True, '
+                f'name=\'{name}\', removeUnusedInfluence=False, **{kwargs}')
+    skin_cluster = pm.skinCluster(valid_influences, item, tsb=True, name=name,
                                   removeUnusedInfluence=False, **kwargs)
+
+    check_influences_order(skin_cluster, joints)
+    check_influences_order(skin_cluster, valid_influences)
 
     # TODO - Remove later
     check_skin_cluster_influences(skin_cluster, influences.valid)

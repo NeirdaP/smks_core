@@ -19,7 +19,8 @@ class IkParentSwitchRigBuilder(SpaceSwitchRigBuilder):
         first ik anim controller.
         :return:
         """
-        filtered_limbs = self.filter_limbs(limb_type=limb_type,
+        filtered_limbs = self.filter_limbs(limb_label=limb_type,
+                                           build_type=limb_type,
                                            side=self.side,
                                            increment=self.increment)
         assert len(filtered_limbs) == 1, (f'Expected only 1 {limb_type} limb, '

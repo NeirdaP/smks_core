@@ -1,8 +1,8 @@
 from smks_core.logging import LOGGER
 from smks_core.pymonk.assets.maya.builders.rig_builders.ik_rig_builder import (
     IkRigBuilder)
-from smks_core.pymonk.assets.maya.limbs.model.attributes import \
-    AttributesEnum
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import \
+    AttributeRegistry
 from smks_core.pymonk.exceptions import \
     JointChainTooShortError
 
@@ -45,5 +45,5 @@ class FingerIkRigBuilder(IkRigBuilder):
         # self._add_stretch_and_squash()
 
         self._create_or_update_limb_anim_set(
-            anim_type_attributes=(AttributesEnum.IK_ANIMS,))
+            anim_type_attributes=(AttributeRegistry.IK_ANIMS,))
         self._post_build()

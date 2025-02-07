@@ -1,5 +1,5 @@
 """List Tools Module."""
-from typing import List
+from typing import List, Tuple, Union, Any, Dict
 
 from smks_core.logging import LOGGER, get_
 
@@ -59,10 +59,10 @@ def get_matching_items(list1, list2):
     lists in the same order as list1
     """
     if not list1:
-        raise NameError("list1 is empty")
+        raise ValueError("list1 is empty")
 
     if not list2:
-        raise NameError("list2 is empty")
+        raise ValueError("list2 is empty")
 
     similar_list = []
     if list1 and list2:
@@ -88,20 +88,64 @@ def get_mismatching_items(list1, list2):
     if not list2:
         raise NameError("list2 is empty")
 
-    if list1 and list2:
-        mismatching_list1 = []
-        for item in list1:
-            if item not in list2:
-                mismatching_list1.append(item)
-        LOGGER.debug('mismatching_list1', mismatching_list1)
+    mismatching_list1 = []
+    for item in list1:
+        if item not in list2:
+            mismatching_list1.append(item)
+    LOGGER.debug('mismatching_list1', mismatching_list1)
 
-        mismatching_list2 = []
-        for item in list2:
-            if item not in list1:
-                mismatching_list2.append(item)
-        LOGGER.debug('mismatching_list2', mismatching_list2)
+    mismatching_list2 = []
+    for item in list2:
+        if item not in list1:
+            mismatching_list2.append(item)
+    LOGGER.debug('mismatching_list2', mismatching_list2)
 
-        return mismatching_list1, mismatching_list2
+    return mismatching_list1, mismatching_list2
+
+
+def get_index_dict(list1: List, list2: List) -> Dict[int, int]:
+    """
+    Return a remapping dict with corresponding indices between lists.
+    Args:
+        list1: e.g. ['0', '1', '2', '3', '4']
+        list2: e.g. ['2', '0', '4', '3', '1']
+
+    Returns:
+        e.g. {0: 1, 1: 4, 2: 0, 3: 3, 4: 2}
+
+    """
+    assert len(list1) == len(list2)
+    mismatches = [_ for _ in list1 if _ not in list2]
+    if mismatches:
+        raise ValueError(f'Expected same items, got {len(mismatches)} '
+                         f'mismatches: {mismatches}.')
+    reorder_dict = {}
+    for index1, item1 in enumerate(list1):
+        index2 = list2.index(item1)
+        reorder_dict[index1] = index2
+    return reorder_dict
+
+
+def check_list_items_order(list1: List[Any],
+                           list2: List[Any]) -> Tuple[List, List]:
+    amount1 = len(list1)
+    amount2 = len(list2)
+    if amount1 != amount2:
+        raise ValueError(f'Expected amount1: {amount1}, got amount2: '
+                         f'{amount2}.')
+    report = []
+    errors = []
+    for i, (item1, item2) in enumerate(zip(list1, list2)):
+        if item1 == item2:
+            report.append(f'{i} {item1} matches {item2}')
+        else:
+            message = f'{i} {item1} does not match {item2}'
+            report.append(message)
+            errors.append(message)
+
+    if errors:
+        print_list(report, 'report')
+    return errors, report
 
 
 def get_alt_items(mismatching_list1, mismatching_list2, search, replace):
@@ -219,7 +263,7 @@ def is_empty_list_of_lists(lst: list) -> bool:
     return all(not sub_lst for sub_lst in lst)
 
 
-def get_list_as_string(items: List[str]):
+def get_list_as_string(items: Union[List[str], Tuple[str]]):
     """
     Args:
         items: list of items

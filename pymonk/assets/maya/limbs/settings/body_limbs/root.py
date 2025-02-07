@@ -3,6 +3,7 @@ from smks_core.logging import LOGGER
 from smks_core.pymonk.assets.maya.limbs.settings.center_limb_settings import \
     CenterLimbSettings
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
+from smks_core.python.object_types import check_type
 
 
 class Root(CenterLimbSettings):
@@ -29,10 +30,8 @@ class Root(CenterLimbSettings):
         return self._asset_name
 
     @asset_name.setter
-    def asset_name(self, asset_name):
-        assert isinstance(asset_name, str), ('Expected an asset_name of type '
-                                             f'str, got: {asset_name} of '
-                                             f'type: {type(asset_name)}.')
+    def asset_name(self, asset_name: str):
+        check_type(asset_name, str, 'asset_name')
         self._asset_name = asset_name
 
     @property

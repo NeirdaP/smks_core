@@ -1,5 +1,5 @@
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 from smks_core.pymonk.assets.maya.limbs.settings.side_limb_settings import (
     SideLimbSettings)
 
@@ -11,6 +11,7 @@ class Clavicle(SideLimbSettings):
         self.offset = (1, 4, 0)
         self.segments = 1
         self.length = 10
+        self.add_ik = True
 
         self._conditional_rig_builders = [
             (True, 'PreRigBuilder'),

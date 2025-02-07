@@ -7,6 +7,9 @@ class PymonkException(SupaException): pass
 class ExistingRootError(PymonkException): pass
 
 
+class GlobalIndexError(PymonkException): pass
+
+
 class MissingRootError(PymonkException): pass
 
 
@@ -151,9 +154,6 @@ class EditUvInactiveError(PymonkException): pass
 class EditUvAlreadyActiveError(PymonkException): pass
 
 
-class MayaNodeTypeError(PymonkException): pass
-
-
 class ReferencedGeometryError(PymonkException): pass
 
 
@@ -176,3 +176,6 @@ class UndeclaredPipeControllerError(PymonkException): pass
 
 
 class ExistingAssetStructureError(PymonkException): pass
+
+
+class MissingBuildTypeAttributeError(PymonkException): pass

@@ -4,10 +4,10 @@ from smks_core.logging import LOGGER
 
 from smks_core.pymonk.assets.maya.builders.guide_builders.guide_builder import (
     GuideBuilder)
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_properties import \
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_properties import \
     item_limb_property
 
 from smks_core.maya.display import set_color
@@ -138,7 +138,7 @@ class RootGuideBuilder(GuideBuilder):
 
         self._init_global_rig_root_grp()
         self._init_limbs_grp()
-        # pm.parent(self.model, self.limbs_grp)
+        # pm.parent(self.models, self.limbs_grp)
         self.parent_model_to_limbs_grp()
         self._check_root_model_parent('a')
 

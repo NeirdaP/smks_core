@@ -1,8 +1,14 @@
+from typing import List
+
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.pymonk.assets.maya.builders.rig_builders.post_rig_builder\
+    import PostRigBuilder
+from smks_core.pymonk.assets.maya.builders.rig_builders.rig_builder import (
+    RigBuilder)
 
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_decorators import(
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_decorators import (
     unlock_model)
 
 from smks_core.pymonk.exceptions import NotDeletedError
@@ -10,8 +16,8 @@ from smks_core.pymonk.exceptions import NotDeletedError
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.assets.maya.limbs._maya_limb_mod_builder_manager import (
     _MayaLimbModBuilderManager)
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 
 
 class _MayaLimbRigBuilderManager(_MayaLimbModBuilderManager):
@@ -20,21 +26,25 @@ class _MayaLimbRigBuilderManager(_MayaLimbModBuilderManager):
 
     @property
     def rig_builder_names(self):
-        self.set_rig_builder_names(self.limb_settings.conditional_rig_builders)
-        return self._get_conditional_builders(Ae.RIG_BUILDER_NAMES)
+        # settings = self.build_settings
+        settings = self.limb_settings
+        LOGGER.info(f'settings: {settings}')
+        return self._get_active_builders(settings.conditional_rig_builders)
 
     @property
     def post_rig_builder_names(self):
-        self.set_post_rig_builder_names(
-            self.limb_settings.conditional_post_rig_builders)
-        return self._get_conditional_builders(Ae.POST_RIG_BUILDER_NAMES)
+        # settings = self.build_settings
+        settings = self.limb_settings
+        LOGGER.info(f'settings: {settings}')
+        return self._get_active_builders(
+                settings.conditional_post_rig_builders)
 
     @property
-    def rig_builders(self):
+    def rig_builders(self) -> List[RigBuilder]:
         return self._get_builder_instances(self.rig_builder_names)
 
     @property
-    def post_rig_builders(self):
+    def post_rig_builders(self) -> List[PostRigBuilder]:
         return self._get_builder_instances(self.post_rig_builder_names)
 
     def build_rig(self, recursive=False):
@@ -48,15 +58,18 @@ class _MayaLimbRigBuilderManager(_MayaLimbModBuilderManager):
                 child.add_handlers(self.handlers)
                 child.build_rig(recursive=recursive)
 
-    def build_post_rig(self, recursive=False):
+    def build_post_rig(self, recursive: bool=False):
         """
         Run any post rig builders found from the limbs. Post rig builders are
         optional builder that should be run after the build rig method.
         For instance, the Ik Hand Space Switch builder requires the head
         controller to be generated properly.
-        :param recursive: Set to True if all children limb should run their
-        own post_rig builders (bool).
-        :return:
+        Args:
+            recursive: Set to True if all children limb should run their own
+            post_rig builders (bool).
+
+        Returns:
+            None
         """
         LOGGER.info(f'Building {self} post rig...')
         for post_rig_builder in self.post_rig_builders:
@@ -68,11 +81,14 @@ class _MayaLimbRigBuilderManager(_MayaLimbModBuilderManager):
                 child.add_handlers(self.handlers)
                 child.build_post_rig(recursive=recursive)
 
-    def delete_rig(self, recursive=False):
+    def delete_rig(self, recursive: bool=False):
         """
         Delete the rig nodes of the limb.
-        :param recursive: Applies to all the limb's children if True.
-        :return: None
+        Args:
+            recursive: Applies to all the limb's children if True.
+
+        Returns:
+            None
         """
         if recursive:
             for child in self.children:
@@ -99,8 +115,16 @@ class _MayaLimbRigBuilderManager(_MayaLimbModBuilderManager):
                 raise NotDeletedError(f' Cannot delete \'{group}\' as it has '
                                       'locked or read-only children.')
             
-    def delete(self, protected_groups=False, recursive=False):
+    def delete(self, protected_groups: bool=False, recursive: bool=False):
+        """
+        Delete current limb.
+        Args:
+            protected_groups: Set to True to delete protected groups.
+            recursive: Set to True to recursively delete children limbs first.
 
+        Returns:
+            None
+        """
         if recursive:
             for child in self.children:
                 child.delete(recursive=recursive)

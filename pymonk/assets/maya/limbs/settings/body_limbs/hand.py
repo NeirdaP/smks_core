@@ -1,7 +1,7 @@
 from smks_core.pymonk.assets.maya.limbs.settings.side_limb_settings import \
     SideLimbSettings
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry)
 
 
 class Hand(SideLimbSettings):
@@ -15,14 +15,14 @@ class Hand(SideLimbSettings):
         self.ik_parent_switch = True
         self._conditional_rig_builders = [
             (True, 'PreRigBuilder'),
-            (AttributesEnum.ADD_FK, 'FkRigBuilder'),
-            (AttributesEnum.ADD_IK, 'HandIkRigBuilder'),
+            (AttributeRegistry.ADD_FK, 'FkRigBuilder'),
+            (AttributeRegistry.ADD_IK, 'HandIkRigBuilder'),
             (True, 'SkinRigBuilder'),
-            (AttributesEnum.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
+            (AttributeRegistry.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
             (True, 'HandFingersRigBuilder'),
             (True, 'PostRigBuilder'),
         ]
         self._conditional_post_rig_builders = [
-            (AttributesEnum.IK_PARENT_SWITCH, 'HandIkParentSwitchRigBuilder'),
+            (AttributeRegistry.IK_PARENT_SWITCH, 'HandIkParentSwitchRigBuilder'),
             (True, 'HandClavicleAimIkPostRigBuilder'),
         ]

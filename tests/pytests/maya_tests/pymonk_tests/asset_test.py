@@ -1,4 +1,5 @@
 # Import necessary modules
+from smks_core.pymonk.assets.maya.limbs.settings.tools import get_limb_settings
 from .._maya_fixtures import maya_scene
 from ._fixtures import asset, root_limb_model, root_limb
 
@@ -12,7 +13,7 @@ def test_asset(maya_scene, asset):
 
 
 def test_asset_model(maya_scene, asset):
-    from smks_core.pymonk.assets.maya.limbs.model.maya_limb_model import MayaLimbModel
+    from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import MayaLimbModel
     # asset = _get_test_asset()
     model = asset.model
     assert isinstance(model, MayaLimbModel), (
@@ -27,7 +28,7 @@ def test_root_limb_model_name(maya_scene, root_limb_model):
 
 
 def test_root_limb_model_type(maya_scene, root_limb):
-    from smks_core.pymonk.assets.maya.limbs.model.maya_limb_model import MayaLimbModel
+    from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import MayaLimbModel
     model = root_limb.model
     assert isinstance(model, MayaLimbModel), f'Expected a root_limb with a ' \
                                              f'model of type MayaLimbModel, ' \
@@ -56,7 +57,9 @@ def test_naming_convention_property(maya_scene, asset):
 
 def test_build_guides(maya_scene, asset):
     from maya import cmds
-    cog = asset.add_child_limb(asset, limb_type='cog')
+    cog_limb_settings = get_limb_settings('cog')
+    cog = asset.structure.add_child_limb(asset,
+                                         limb_settings=cog_limb_settings)
     asset.build_all_guides()
     guides = cmds.ls('*guide')
     assert guides, f'Expected guides, got {len(guides)}: {guides}.'
@@ -64,7 +67,9 @@ def test_build_guides(maya_scene, asset):
 
 def test_build_rig(maya_scene, asset):
     from maya import cmds
-    cog = asset.add_child_limb(asset, limb_type='cog')
+    cog_limb_settings = get_limb_settings('cog')
+    cog = asset.structure.add_child_limb(asset,
+                                         limb_settings=cog_limb_settings)
     asset.build_all_guides()
     asset.build_all_mod()
     asset.build_all_rig()
@@ -78,7 +83,9 @@ def test_delete_guides(maya_scene, asset):
 
 def test_delete_limbs_removes_guides(maya_scene, asset):
     from maya import cmds
-    cog = asset.add_child_limb(asset, limb_type='cog')
+    cog_limb_settings = get_limb_settings('cog')
+    cog = asset.structure.add_child_limb(asset,
+                                         limb_settings=cog_limb_settings)
     asset.build_all_guides()
     asset.delete_all_limbs()
     guides = cmds.ls('*guide')
@@ -87,7 +94,9 @@ def test_delete_limbs_removes_guides(maya_scene, asset):
 
 def test_delete_limbs_removes_rig(maya_scene, asset):
     from maya import cmds
-    cog = asset.add_child_limb(asset, limb_type='cog')
+    cog_limb_settings = get_limb_settings('cog')
+    cog = asset.structure.add_child_limb(asset,
+                                         limb_settings=cog_limb_settings)
     asset.build_all_guides()
     asset.build_all_mod()
     asset.build_all_rig()
@@ -98,7 +107,9 @@ def test_delete_limbs_removes_rig(maya_scene, asset):
 
 def test_delete_limbs(maya_scene, asset):
     from maya import cmds
-    cog = asset.add_child_limb(asset, limb_type='cog')
+    cog_limb_settings = get_limb_settings('cog')
+    cog = asset.structure.add_child_limb(asset,
+                                         limb_settings=cog_limb_settings)
     asset.delete_all_limbs()
     joints = cmds.ls(type='joint')
     assert not joints, f'Expected no joints, got: {joints}'

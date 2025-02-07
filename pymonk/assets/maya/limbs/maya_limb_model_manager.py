@@ -1,50 +1,51 @@
 from collections import OrderedDict
-from typing import List
+from typing import List, Optional
 
 import pymel.core as pm
+from maya import cmds
 
 from smks_core.logging import LOGGER
 
 from smks_core.maya.naming_conventions.tools import get_convention
 from smks_core.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION_NAME)
+from smks_core.maya.nodes.xforms.change_shape import (set_items_shape_data)
 from smks_core.maya.nodes.xforms.joints.joints import get_joint_radius
-from smks_core.maya.rigging.curve_tools import build_curve
 from smks_core.maya.rigging.script_curve import get_curve_scripts
-from smks_core.maya.rigging.update_item_shape import add_nurbs_shape_to_item
 
 from smks_core.maya.naming_conventions.sides import (get_mirror_side_name,
                                                      get_ordered_sides)
 from smks_core.maya.pymel.virtual_instances.get import (
     get_virtual_instance_from_name)
 
-from smks_core.maya.naming_conventions.enums import (
-    RiggingNodeType)
+from smks_core.maya.naming_conventions.enums import RiggingNodeType
 
-from smks_core.maya.nodes.xforms.pymel import get_world_matrix, set_world_matrix
-from smks_core.pymonk.assets.maya.limbs.model.maya_limb_model import (
+from smks_core.maya.nodes.xforms.pymel import (get_world_matrix,
+                                               set_world_matrix)
+
+from smks_core.pymonk.assets.maya.limbs.models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.pymonk.assets.maya.limbs.model.tools import list_limb_models
+from smks_core.pymonk.assets.maya.limbs.models.tools import (
+    get_limb_models, update_all_limb_models_with_build_type_attribute)
+from smks_core.pymonk.assets.maya.limbs.settings.tools import get_limb_settings
+from smks_core.python.dicts import print_dict
+from smks_core.python.object_types import check_type
 
 from smks_core.python.time import measure_elapsed_time
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
-from smks_core.pymonk.exceptions import (NotDeletedError,
-                                         NoMirrorLimbError,
-                                         ExistingRootError,
-                                         FollowerError,
-                                         FollowerCycleError,
-                                         NoGuidesError,
-                                         BaseGuideError)
+from smks_core.pymonk.exceptions import (NotDeletedError, NoMirrorLimbError,
+                                         ExistingRootError, FollowerError,
+                                         FollowerCycleError, NoGuidesError,
+                                         BaseGuideError, GlobalIndexError)
 
 from smks_core.pymonk.assets.maya.limbs._maya_limb_progress_manager import (
     _MayaLimbProgressManager)
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_decorators import (
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_decorators import (
     unlock_model)
-from smks_core.pymonk.assets.maya.limbs.settings import LimbSettingsManager
 from smks_core.pymonk.assets.maya.limbs.settings.limb_settings import (
     LimbSettings)
 
@@ -56,50 +57,54 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
     _CHILDREN_KEY = PymonkEnum.CHILDREN_KEY
 
     @staticmethod
-    def is_referenced_old(maya_node):
-        try:
-            pm.referenceQuery(maya_node, referenceNode=True)
-            return True
-        except RuntimeError as e:
-            return False
-
-    @staticmethod
-    def is_referenced(maya_node):
-        try:
-            pm.referenceQuery(maya_node, referenceNode=True)
-            return True
-        except RuntimeError as e:
-            return False
-
-    @staticmethod
-    def sort_limbs(limbs: list) -> list:
+    def get_hierarchy_depth(transform: str) -> int:
         """
+        Get the depth of a transform in the hierarchy by counting how many
+        ancestors it has.
+        The root node will have a depth of 0.
+        """
+        depth = 0
+        while cmds.listRelatives(transform, fullPath=True, parent=True):
+
+            transform = cmds.listRelatives(transform, fullPath=True,
+                                           parent=True)[0]
+            depth += 1
+        return depth
+
+    @classmethod
+    def sort_limbs(cls, limbs: List) -> list:
+        """
+        Sorts a list of Maya transforms by their hierarchy depth.
+        Transforms with fewer ancestors (higher up in the hierarchy) appear
+        first.
         Args:
             limbs: list of MayaLimbs
 
         Returns: sorted list of MayaLimbs based on their ascending global index
         """
-        return sorted(limbs, key=lambda x: x.global_index)
+        # Create a list of tuples (transform, depth)
+        transform_depth_pairs = []
+        for limb in limbs:
+            depth = cls.get_hierarchy_depth(limb.model.longName())
+            global_index = limb.global_index
+            transform_depth_pairs.append((limb, depth, global_index))
 
-    @classmethod
-    def get_limb_models(cls, ignore_referenced: bool=False) -> list:
-        """
+        # Sort based on the depth (the second element of the tuple)
+        sorted_transforms = sorted(transform_depth_pairs,
+                                   key=lambda pair: (pair[1], pair[2]))
 
-        Args:
-            ignore_referenced: Set to True to ignore referenced limb models.
+        # Return only the transforms (first element of each tuple) in sorted
+        # order
+        return [transform for transform, depth, index in sorted_transforms]
 
-        Returns:
-            List of limb models
-        """
-        limb_models = list_limb_models()
-        if ignore_referenced:
-            return [_ for _ in limb_models if not cls.is_referenced(_)]
-        return limb_models
-
-    def __init__(self, model=None, limb_settings=None, limb_type=None,
-                 parent=None, position=None,
-                 naming_convention_name=DEFAULT_NAMING_CONVENTION_NAME):
+    def __init__(self, model: MayaLimbModel=None,
+                 limb_type: str=None,
+                 limb_settings: LimbSettings=None,
+                 parent=None,
+                 position=None,
+                 naming_convention_name: str=DEFAULT_NAMING_CONVENTION_NAME):
         super().__init__()
+
         self._limb_settings = None
         if model:
             if isinstance(model, str):
@@ -108,27 +113,30 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
             self.model = model
         else:
             if not limb_settings:
-                report = f'got: {limb_type} (type: {type(limb_type)}).'
-                assert isinstance(limb_type, str), (f'Expected a limb_type,'
-                                                    f' {report}')
-                assert isinstance(limb_type, str), (f'Expected a limb_Type of '
-                                                    f'type str, {report}')
+                check_type(limb_type, str, 'limb_type')
                 self.limb_settings = self.get_limb_settings(limb_type)
             else:
+                check_type(limb_settings, LimbSettings, 'limb_settings')
                 self.limb_settings = limb_settings
             self.limb_settings.naming_convention_name = naming_convention_name
             self.model = self.create_limb_model(self.limb_settings)
 
-        if not isinstance(self.model, self._LIMB_MODEL_TYPE):
-            raise TypeError(f'Expected model of type '
-                            f'{self._LIMB_MODEL_TYPE}, got: {self.model} of '
-                            f'type: {type(self.model)}')
+        check_type(self.model, self._LIMB_MODEL_TYPE, 'self.model')
         if parent:
             self.set_parent(parent)
             self.set_model_position(position=position)
 
     def __repr__(self):
         return f'{self.__class__.__name__}({self.model})'
+
+    @property
+    def model(self):
+        return self._model
+
+    @model.setter
+    def model(self, model: MayaLimbModel):
+        self._model = model
+        self._init_from_model()
 
     @property
     def namespace(self):
@@ -143,9 +151,13 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         return self.get_attribute(Ae.EYE_RADIUS)
 
     @classmethod
-    def get_limb_models_of_type(
-            cls, limb_type, side=None, increment=None, cached_limb_models=(),
-            ignore_referenced=False) -> List[MayaLimbModel]:
+    def get_limb_models_of_build_type(
+            cls,
+            limb_type: str,
+            side: str=None,
+            increment: int=None,
+            cached_limb_models: list=None,
+            ignore_referenced: bool=False) -> List[MayaLimbModel]:
         """
         Return a list of PymelLimb instances with the given limb_type
         Args:
@@ -160,14 +172,23 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         Returns (list): PymelLimb instances
         """
         if not cached_limb_models:
-            limb_models = cls.get_limb_models(ignore_referenced)
+            limb_models = get_limb_models(ignore_referenced)
+
+            auto_update = not cmds.ls('*.build_type')
+            if auto_update:
+                LOGGER.warning('auto_update is ACTIVE (may slow '
+                               'significantly the display.)')
+                # TODO - Remove Later (fix build_type)
+                update_all_limb_models_with_build_type_attribute()
+
         else:
             limb_models = cached_limb_models
 
         limb_models_of_type = set()
         for limb_model in limb_models:
-            limb_model_type = limb_model.otherType.get()
-            if limb_model_type == limb_type:
+            # limb_label = cmds.getAttr(f'{limb_model}.otherType')
+            build_type = cmds.getAttr(f'{limb_model}.build_type')
+            if build_type == limb_type:
                 if side is None and increment is None:
                     # pymel limbs matches specified type
                     limb_models_of_type.add(limb_model)
@@ -189,23 +210,24 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
                               pymel_increment == increment]):
                         # pymel limbs matches specified type and increment
                         limb_models_of_type.add(limb_model)
-
         return list(limb_models_of_type)
 
     @classmethod
-    def _get_limb_type_next_increment(cls, limb_type, side=None):
+    def _get_limb_type_next_increment(cls, limb_label: str,
+                                      side: str=None) -> int:
         """
         Return the increment to create a new LimbModel of given limb_type to
         avoid name clashes.
-        :param limb_type: Pymonk limbs type
-        :type limb_type: str
-        :param side: Pymonk side name
-        :type side: str
-        :return: increment value
-        :rtype: int
+        Args:
+            limb_label: Pymonk limbs type
+            side: Pymonk side name
+
+        Returns:
+            increment value
         """
-        limb_models_of_type = cls.get_limb_models_of_type(limb_type, side=side,
-                                                          increment=None)
+        limb_models_of_type = cls.get_limb_models_of_build_type(limb_label,
+                                                                side=side,
+                                                                increment=None)
         if limb_models_of_type:
             return len(limb_models_of_type) + 1
         return 0
@@ -217,53 +239,59 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         return get_virtual_instance_from_name(limb_model_name,
                                               cls._LIMB_MODEL_TYPE)
 
-    def _make_sure_root_is_unique(self, is_root, ignore_referenced=False):
+    def _make_sure_root_is_unique(self, is_root: bool,
+                                  ignore_referenced: bool=False):
         """
         Check of required limb_models is of type root and if no other root
         exists.
-        :param is_root: True if trying to create a new root, or False otherwise
-        :type is_root: bool
-        :raises:
+        Args:
+            is_root: True if trying to create a new root, or False otherwise
+            ignore_referenced:
+
+        Raises:
             ExistingRootError: if a root PymelLimb already exist in the scene.
         """
-        existing_root_models = self.get_limb_models_of_type(
+        existing_root_models = self.get_limb_models_of_build_type(
             PymonkEnum.ROOT, ignore_referenced=ignore_referenced)
         if is_root and existing_root_models:
             raise ExistingRootError('Only one single Asset Root can exist '
                                     'in a scene.')
 
-    def _get_limb_model(self, core_name, limb_settings=None,
-                        force_create=False, ignore_referenced=False):
+    def _get_limb_model(self,
+                        core_name: str,
+                        limb_settings: LimbSettings=None,
+                        force_create: bool=False,
+                        ignore_referenced: bool=False) -> MayaLimbModel:
         """
-        Return a PymelLimb from a given name, whether it exists or not. If it
-        exists, return an instance of the LimbLoc PymelNode, and if not, create
-        one and return it.
-        :param core_name: Core Name of the desired LimbLoc
-        :type core_name: str
-        :param limb_settings: Limb settings instance
-        :type limb_settings: AbstractLimb
-        :param force_create: Set to True if you want to force the creation of a
+        Return a MayaLimbModel from a given name, whether it exists or not.
+        If it exists, return an instance of the LimbLoc PymelNode, and if
+        not, create one and return it.
+        Args:
+            core_name: Core Name of the desired LimbLoc
+            limb_settings: Limb settings instance
+            force_create: Set to True if you want to force the creation of a
         new PymelLimb
-        :type force_create: bool
-        :return: new or already existing LimbLoc Pymel instance
-        :rtype: PymelLimb
+            ignore_referenced:
+
+        Returns:
+            New or already existing LimbLoc Pymel instance.
         """
         ls = limb_settings
         if not isinstance(ls, LimbSettings):
             raise TypeError(f'Expected settings inheriting from {LimbSettings}'
                             f', got: {type(ls)} inheriting from {super(ls)}.')
         naming_convention = get_convention(ls.naming_convention_name)
-        limb_type = core_name
+        limb_label = core_name
         side = ls.side
-        self.rename_existing_limb_models_of_same_type(limb_type, side,
+        self.rename_existing_limb_models_of_same_type(limb_label, side,
                                                       adding=True)
         # override settings increment with next available increment for
         # this limb_type and side
         ls.increment = self._get_limb_type_next_increment(
-            limb_type=limb_type, side=side)
+                limb_label=limb_label, side=side)
 
-        is_root = limb_type == PymonkEnum.ROOT
-        if self.get_limb_models(ignore_referenced=ignore_referenced):
+        is_root = limb_label == PymonkEnum.ROOT
+        if get_limb_models(ignore_referenced=ignore_referenced):
             self._make_sure_root_is_unique(is_root,
                                            ignore_referenced=ignore_referenced)
 
@@ -275,9 +303,12 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
                 core_name, RiggingNodeType.LIMB, side=side, extra_part='')
             limb_model = self.get_new_or_existing_limb_model(limb_model_name)
             # limb_settings.initialize(limb_model)
+            LOGGER.info(f'ls.get_limb_label(): {ls.get_limb_label()}')
+            LOGGER.info(f'ls.get_build_type(): {ls.get_build_type()}')
+
             initializer = ls.get_initializer()
             initializer(limb_model, ls)
-            self.rename_existing_limb_models_of_same_type(limb_type, side)
+            self.rename_existing_limb_models_of_same_type(limb_label, side)
         return limb_model
 
     def rename_existing_limb_models_of_same_type(self, limb_type, side,
@@ -302,7 +333,9 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         """
         renamed_limb_models = []
         for ordered_side in get_ordered_sides(side):
-            limbs_of_type = self.filter_limbs(limb_type, side=ordered_side)
+            limbs_of_type = self.filter_limbs(limb_label=limb_type,
+                                              build_type=limb_type,
+                                              side=ordered_side)
             if limbs_of_type:
                 sorted_limbs_of_type = self.sort_limbs(limbs_of_type)
                 for i, limb in enumerate(sorted_limbs_of_type):
@@ -317,8 +350,8 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
 
     def get_default_local_position(self):
         """
-        Get default model local position calculated from limb settings offset +
-        parent_length * parent_direction
+        Get default models local position calculated from
+        limb settings offset + parent_length * parent_direction
         :return: 3D vector for default limbs position
         :rtype: list
         """
@@ -329,24 +362,33 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         # get new child_pymel_limb position
         return [o + parent_len * pd for o, pd in zip(offset, parent_direction)]
 
-    def create_limb_model(self, limb_settings):
+    def create_limb_model(self, limb_settings: LimbSettings) -> MayaLimbModel:
         """
-        Get a limbs instance of the required limb_type
-        :param limb_settings: required limbs settings
-        :type limb_settings: LimbSettings
-        :raise TypeError: if limb_type argument is not a string
-        :return: Limb instance
-        :rtype: Limb
+        Args:
+            limb_settings: required limbs settings
+
+        Returns:
+            a limbs instance of the required limb_type
+
+        Raises:
+            TypeError: if limb_settings argument is not of type LimbSetting
+            GlobalIndexError: if limb_settings.global_index is None
         """
         ls = limb_settings
-        assert isinstance(ls, LimbSettings), (f'Expected limb_settings of '
-                                              f'type LimbSettings, got: {ls}'
-                                              f' of type {type(ls)}.')
-        assert ls.global_index is not None, (
-            'Expected limb_settings with a specified global_index. Please set '
-            'the limb_settings.global_index property first.')
+        check_type(ls, LimbSettings, 'ls')
+        global_index = ls.global_index
+        limb_label = ls.get_limb_label()
+        LOGGER.info(f'global_index: {global_index}')
+        LOGGER.info(f'limb_label: {limb_label}')
+
+        if global_index is None:
+            raise GlobalIndexError(
+                    'Expected limb_settings with a specified global_index. '
+                    'Please set the limb_settings.global_index property first.'
+            )
+
         # Get a new limb_models
-        return self._get_limb_model(core_name=ls.limb_type, limb_settings=ls)
+        return self._get_limb_model(core_name=limb_label, limb_settings=ls)
 
     def set_model_position(self, position=None):
         default_position = self.get_default_local_position()
@@ -362,7 +404,7 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         :rtype: str, None
         """
         new_name = self.naming_convention.get_name(
-            core_name=self.label, item_type=self._RIG_NODE_TYPE,
+            core_name=self.unique_label, item_type=self._RIG_NODE_TYPE,
             side=self.side, extra_part='')
         old_name = self.model.nodeName()
         if old_name != new_name:
@@ -372,26 +414,24 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
 
     @unlock_model
     def set_parent(self, parent):
-        assert self.model, (f'Expected a model, got: {self.model}. '
-                            f'Cannot set a parent without a model. Please set '
-                            'the model property before using this the '
-                            'set_parent method.')
+        check_type(self.model, MayaLimbModel, 'self.model')
         return self.model.setParent(parent.model)
 
     @staticmethod
-    def get_limb_settings(limb_type, global_index=None) -> LimbSettings:
+    def get_limb_settings(build_type: str,
+                          global_index: Optional[int]=None) -> LimbSettings:
         """
-        :param limb_type: limb_type name string
-        :type limb_type: str
-        :param global_index: optional global index integer
-        (for creation mostly)
-        :type global_index: None, int
-        :return: BaseLimb instance, based on given limb_type name
-        :rtype: AbstractLimb
+        Args:
+            build_type: limb build_type name string
+            global_index: optional global index integer (for creation mostly)
+
+        Returns:
+            BaseLimb instance, based on given limb_type name.
         """
-        limb_settings = LimbSettingsManager.get_from_name(limb_type)
+        limb_settings = get_limb_settings(build_type)
         if global_index is not None:
             limb_settings.global_index = global_index
+        LOGGER.info(f'limb_settings: {limb_settings}')
         return limb_settings
 
     def delete_model(self):
@@ -399,7 +439,7 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         Unlock, then delete given pymel limbs.
         """
         model = self.model
-        LOGGER.info(f'Deleting limb model: {model}')
+        LOGGER.info(f'Deleting limb models: {model}')
         pm.select(clear=True)
         pm.lockNode(model, lock=False)
         pm.delete(model)
@@ -426,112 +466,92 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
                     config_dict[attr_name] = value
             except pm.MayaAttributeError:
                 continue
-        # override side index (int) by side_name (str)
-        # config_dict['side'] = self.side
         config_dict[Ae.RADIUS] = self.radius
         return config_dict
 
-    # def get_limbs_of_type(self, limb_type, side=None, increment=None):
-    #     """
-    #     Return a list of MayaLimb instances with the given limb_type
-    #     :param limb_type: limb_type
-    #     :type limb_type: str, unicode
-    #     :param side: limbs side name
-    #     :type side: str, unicode
-    #     :param increment: limbs increment (when more than one of the same
-    #     type)
-    #     :type increment: int, None
-    #     :return: list of PymelLimb instances
-    #     :rtype: list
-    #     """
-    #     limbs_of_type = set()
-    #     all_limbs = map(self.__class__, self.limb_models)
-    #     for limb in all_limbs:
-    #         if limb.type == limb_type:
-    #             if all([not side, not increment]):
-    #                 # limb matches specified type
-    #                 limbs_of_type.add(limb)
-    #             else:
-    #                 _side = limb.side
-    #                 _increment = limb.increment
-    #                 if all([side, increment, _side == side,
-    #                         _increment == increment]):
-    #                     limbs_of_type.add(limb)
-    #                 elif all([side, not increment, _side == side]):
-    #                     # limb matches specified type and side
-    #                     limbs_of_type.add(limb)
-    #                 elif all([not side, increment, _increment == increment]):
-    #                     # limb matches specified type and increment
-    #                     limbs_of_type.add(limb)
-    #
-    #     return list(limbs_of_type)
+    def matches_type(self, limb_type) -> bool:
+        return self.type == limb_type.lower()
 
-    def matches_type(self, limb_type):
-        result = self.type == limb_type.lower()
-        return result
 
-    def matches_side(self, side):
-        result = side is None or self.side == side
-        return result
+    def matches_label(self, label) -> bool:
+        return self.limb_label == label.lower()
 
-    def matches_increment(self, increment):
-        result = increment is None or self.increment == increment
-        return result
+    def matches_side(self, side) -> bool:
+        return side is None or self.side == side
 
-    def matches_namespace(self, namespace):
+    def matches_increment(self, increment) -> bool:
+        return increment is None or self.increment == increment
+
+    def matches_namespace(self, namespace) -> bool:
         result = namespace is None or self.namespace == namespace
         return result
 
     @measure_elapsed_time
-    def filter_limbs(self, limb_type, side=None, increment=None,
-                     namespace=None):
+    def filter_limbs(self,
+                     limb_label: str,
+                     build_type: str,  # TODO - ADD build_type recognition
+                     side: str=None,
+                     increment: int=None,
+                     namespace: str=None) -> List:
         """
-        Return a list of MayaLimb instances with the given limb_type
-        :param limb_type: limb_type
-        :type limb_type: str, unicode
-        :param side: limbs side name
-        :type side: str, unicode
-        :param increment: limbs increment (when more than one of the same type)
-        :type increment: int, None
-        :param namespace: limbs namespace
-        :type namespace: str, None
-        :return: list of PymelLimb instances
-        :rtype: list
+
+        Args:
+            limb_label: limb label
+            build_type: build type
+            side: limbs side name
+            increment: limbs increment (when more than one of the same type)
+            namespace: limbs namespace
+
+        Returns:
+            A list of MayaLimb instances with the given limb_type
         """
+        LOGGER.info('Filtering limbs...')
+        LOGGER.info(f'limb_label: {limb_label}')
+        LOGGER.info(f'build_type: {build_type}')
+        LOGGER.info(f'side: {side}')
+        LOGGER.info(f'increment: {increment}')
+        LOGGER.info(f'namespace: {namespace}')
         limbs_of_type = []
-        all_limbs = map(self._LIMB_TYPE, self.get_limb_models())
+        all_limbs = map(self._LIMB_TYPE, get_limb_models())
         for limb in all_limbs:
-            if all([limb.matches_type(limb_type),
+            if all([limb.matches_label(limb_label),
                     limb.matches_side(side),
                     limb.matches_increment(increment),
                     limb.matches_namespace(namespace)]):
                 limbs_of_type.append(limb)
         return limbs_of_type
 
-    def get_mirror_limb(self, ignore_increment=False):
+    def get_mirror_limb(self, ignore_increment: bool=False):
         """
         Return a limb with the same type and increment as self, but the
         opposite side. If given pymel limbs is center sided, returns None.
-        :param ignore_increment: True if increment should match of False.
-        :type ignore_increment: bool
-        :return: mirror pymel limbs
-        :rtype: PymelLimb
-        :raises
+        Args:
+            ignore_increment: True if increment should match of False.
+
+        Returns:
+            mirror pymel limb instance.
+        Raises:
             NoMirrorLimbError: if no mirror LimbModel could be found.
             IndexError: if more than 1 mirror LimbModel has been found.
         """
-        kwargs = {'limb_type': self.type,
+        LOGGER.info(f'Getting mirror_limb from: {self}...')
+        kwargs = {'limb_label': self.limb_label,
+                  'build_type': self.build_type,
                   'side': get_mirror_side_name(self.side),
                   'increment': None if ignore_increment else self.increment,
                   'namespace': self.namespace}
+        print_dict(kwargs, 'kwargs')
         mirror_limbs = self.filter_limbs(**kwargs)
+        LOGGER.info(f'mirror_limbs: {mirror_limbs}')
         if not mirror_limbs:
             raise NoMirrorLimbError(f'Could not find any mirror limb from '
                                     f'{self}.')
         if len(mirror_limbs) > 1:
             raise IndexError(f'Expected only 1 mirror limb, got '
                              f'{len(mirror_limbs)}')
-        return mirror_limbs[0]
+        mirror_child = mirror_limbs[0]
+        LOGGER.info(f'mirror_child: {mirror_child}...')
+        return mirror_child
 
 
     def get_mirror_parent(self):
@@ -593,37 +613,15 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
                 except RuntimeError as e:
                     LOGGER.warning(str(e))
 
-    def get_structure_dict(self, config=True):
-        """
-        This method generates a hierarchical structure dictionary that
-        represents the limb and its children. The structure includes a
-        dictionary for the limb and its child limbs, forming a tree-like
-        representation.
-
-        Args:
-            config (bool, optional): Indicates whether to include limb
-            configuration data in the structure dictionary (default is True).
-
-        Returns:
-            dict: A hierarchical structure dictionary with limb and its
-            children.
-        """
-        limb_dict = {
-            self._CHILDREN_KEY:[child.get_structure_dict(config=config)
-                                for child in self.children]}
-        if config:
-            limb_dict.update(self.config)
-        return {self.type: limb_dict}
-
     @unlock_model
     def add_follower(self, follower):
         """
+        Args:
+            follower:
 
-        :param follower:
-        :type follower:
-        :return:
-        :rtype:
-        :raises
+        Returns:
+
+        Raises:
             TypeError: if given follower is not a PymelLimb.
             FollowerError: if self is already a follower or follower, or if
             follower is already a follower of self
@@ -686,9 +684,7 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
         return matrices_dict
 
     def get_guide_joints_shape_data(self, recursive=False):
-
         shapes_dict = get_curve_scripts(self.guide_joints)
-
         if recursive:
             for child in self.children:
                 shapes_dict.update(child.get_guide_joints_shape_data(
@@ -696,39 +692,28 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
 
         return shapes_dict
 
-    def set_guide_joints_shape_data(self, shape_data_dict, recursive=False):
-        found_shape_data = 0
-        guide_joints = self.guide_joints
-        for guide_joint in guide_joints:
-            name = guide_joint.nodeName()
-            if name in shape_data_dict:
-                shape_dicts = shape_data_dict.pop(name)
-                if shape_dicts:
-                    found_shape_data += 1
-                    ref_shape_item = build_curve(
-                        curve_script={name: shape_dicts}, direction=(0, 0, 0),
-                        name=name, suffix='import#')
-                    for shape in ref_shape_item.getShapes():
-                        LOGGER.info(f'- shape (before add_shape_to_item): '
-                                    f'{shape}')
-                        LOGGER.info(f'shape.lineWidth.get(): '
-                                    f'{shape.lineWidth.get()}')
-                    add_nurbs_shape_to_item(guide_joint, ref_shape_item,
-                                            replace_shape=True,
-                                            scale=(1, 1, 1),
-                                            smart_resize=False)
+    def get_anims_shape_data(self, recursive=False):
+        shapes_dict = get_curve_scripts(self.anims)
+        if recursive:
+            for child in self.children:
+                shapes_dict.update(child.get_anims_shape_data(
+                    recursive=recursive))
 
-                    LOGGER.debug(f"Deleting ref_shape_item '{ref_shape_item}'"
-                                 f"...")
-                    pm.delete(ref_shape_item)
-            else:
-                LOGGER.debug(f'Unable to find item: {guide_joint}')
-        LOGGER.debug(f'Found {found_shape_data}/{len(guide_joints)} shape '
-                     f'data.')
+        return shapes_dict
+
+    def set_guide_joints_shape_data(self, shape_data_dict, recursive=False):
+        set_items_shape_data(self.guide_joints, shape_data_dict)
         if recursive:
             for child in self.children:
                 child.set_guide_joints_shape_data(shape_data_dict,
                                                   recursive=recursive)
+
+    def set_anims_shape_data(self, shape_data_dict, recursive=False):
+        set_items_shape_data(self.anims, shape_data_dict)
+        if recursive:
+            for child in self.children:
+                child.set_anims_shape_data(shape_data_dict,
+                                           recursive=recursive)
 
     def _restore_guides_placement(self, matrix_dict):
         for guide in self.get_guides_for_placement():
@@ -778,17 +763,11 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
             for child in self.children:
                 child.set_guides_matrix(matrix_dict, recursive=recursive)
 
-    def _get_builder_instances(self,  builder_names: (tuple, list)) -> list:
-        from smks_core.pymonk.assets.maya.builders.config import (
-            BUILDERS_MANAGER)
-        builder_types = BUILDERS_MANAGER.get_builders(builder_names)
-        return [builder(self.model, self.limb_settings)
-                for builder in builder_types]
 
     def add_limb_geometries(self, geometries):
         """
         Connect the given transform nodes to the LIMB_GEOMETRIES
-        multi attribute of the model.
+        multi attribute of the models.
         """
         for geo in geometries:
             assert isinstance(geo, pm.nt.Transform), ('Expected transform node'
@@ -801,3 +780,25 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
     def remove_limb_geometries(self):
         geometries = self.get_elements(Ae.LIMB_GEOMETRIES)
         self.delete_attr(Ae.LIMB_GEOMETRIES)
+
+    def get_dict(self, config: bool=True) -> dict:
+        """
+        This method generates a hierarchical structure dictionary that
+        represents the limb and its children. The structure includes a
+        dictionary for the limb and its child limbs, forming a tree-like
+        representation.
+
+        Args:
+            config (optional): Indicates whether to include limb
+            configuration data in the structure dictionary (default is True).
+
+        Returns:
+            dict: A hierarchical structure dictionary with limb and its
+            children.
+        """
+        limb_dict = {
+            self._CHILDREN_KEY:[child.get_dict(config=config)
+                                for child in self.children]}
+        if config:
+            limb_dict.update(self.config)
+        return {self.type: limb_dict}

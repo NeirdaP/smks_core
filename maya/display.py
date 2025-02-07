@@ -136,7 +136,7 @@ def get_viewport_visiblity(items, mode=0):
     invisible_ancestors = []
 
     for item in items:
-        long_name = cmds.ls(item, int=True)[0]
+        long_name = cmds.ls(item, long=True)[0]
         visible = cmds.getAttr(f'{long_name}.v')
         if cmds.objectType(item) == 'joint':
             if cmds.getAttr(f"{item}.drawStyle"):

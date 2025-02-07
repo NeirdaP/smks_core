@@ -3,7 +3,7 @@ from smks_core.maya.pymel.virtual_instances.custom import CustomPymelTransform
 
 class AbstractModelLoc(CustomPymelTransform):
     """
-    Class that holds model specific attributes defined through Pymel specific
+    Class that holds models specific attributes defined through Pymel specific
     _postCreateVirtual method.
     """
     _transformClassID = 'model_loc'

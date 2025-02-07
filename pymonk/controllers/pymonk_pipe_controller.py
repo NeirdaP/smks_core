@@ -6,8 +6,10 @@ from smks_core.pipe.directories import (get_typed_data_directory,
 from smks_core.pipe.file_paths import get_latest_file_path_from_directory
 from smks_core.pipe.tools import get_project_name, get_task_name
 from smks_core.pymonk.config import (PymonkDataType, SKIN_DATA_TYPE,
-                                     SHAPES_DATA_TYPE, GUIDES_DATA_TYPE,
-                                     ASSET_STRUCTURE_DATA_TYPE)
+                                     GUIDES_DATA_TYPE,
+                                     ASSET_STRUCTURE_DATA_TYPE,
+                                     GUIDE_JOINTS_SHAPE_DATA_TYPE,
+                                     ANIMS_SHAPE_DATA_TYPE)
 
 
 class PymonkPipeController(object):
@@ -72,8 +74,11 @@ class PymonkPipeController(object):
     def get_guides_matrix_data_directory(self):
         return self._get_directory(GUIDES_DATA_TYPE.name)
 
-    def get_anim_shapes_data_directory(self):
-        return self._get_directory(SHAPES_DATA_TYPE.name)
+    def get_guide_joints_shape_data_directory(self):
+        return self._get_directory(GUIDE_JOINTS_SHAPE_DATA_TYPE.name)
+
+    def get_anims_shape_data_directory(self):
+        return self._get_directory(ANIMS_SHAPE_DATA_TYPE.name)
 
     def get_skin_data_file_directory(self) -> str:
         return self._get_directory(SKIN_DATA_TYPE.name)
@@ -94,8 +99,11 @@ class PymonkPipeController(object):
     def get_guides_matrix_data_file_path(self):
         return self.get_data_file_path(GUIDES_DATA_TYPE)
 
-    def get_anim_shapes_data_file_path(self):
-        return self.get_data_file_path(SHAPES_DATA_TYPE)
+    def get_guide_joints_shape_data_file_path(self):
+        return self.get_data_file_path(GUIDE_JOINTS_SHAPE_DATA_TYPE)
+
+    def get_anims_shape_data_file_path(self):
+        return self.get_data_file_path(ANIMS_SHAPE_DATA_TYPE)
 
     def get_skin_data_file_path(self) -> str:
         return self.get_data_file_path(SKIN_DATA_TYPE)

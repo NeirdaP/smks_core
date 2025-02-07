@@ -1,24 +1,34 @@
+from typing import List
+
 import pymel.core as pm
-from pymel.core.nodetypes import Transform
+from pymel.core.nodetypes import Transform, SkinCluster
 
 from smks_core.exceptions import (NoSkinClusterError, NoAllSkinSetMembersError,
                                   DeprecatedDeformerDataError)
 from smks_core.file.exceptions import FileExtensionError
 
-from smks_core.logging import LOGGER
+from smks_core.logging import LOGGER, get_
 from smks_core.logging.mass_skin_action_report import MassSkinActionReport
 
 from smks_core.maya.animation.helpers import mirror_items_attrs
 from smks_core.maya.decorators import undoable
-from smks_core.maya.deformers.skin_clusters.get.pymel import get_skin_clusters
+from smks_core.maya.deformers.skin_clusters.config import MirrorTuple
+from smks_core.maya.deformers.skin_clusters.create import create_skin_cluster
+from smks_core.maya.deformers.skin_clusters.enums import (SkinClusterArg,
+                                                          SurfaceAssociation,
+                                                          InfluenceAssociation)
+from smks_core.maya.deformers.skin_clusters.get.pymel import (
+    get_skin_clusters, get_skin_cluster_config_dict, get_skin_cluster)
+from smks_core.maya.deformers.skin_clusters.set.pymel import (
+    update_dest_skin_cluster)
 from smks_core.maya.deformers.skin_clusters.tools import (
-    export_skin_weights_to_file, import_skin_weights_from_file)
-from smks_core.maya.naming_conventions.constants import \
-    DEFAULT_SKIN_PROXY_SUFFIX
+    export_skin_weights_to_file, import_skin_weights_from_file, copy_skin)
+from smks_core.maya.naming_conventions.constants import (
+    DEFAULT_SKIN_PROXY_SUFFIX)
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.rigging.connections import (select_in_msh, select_out_msh,
                                                 connect_meshes, )
-from smks_core.maya.animation.pymel import reset_item_attrs, reset_items_attrs
+from smks_core.maya.animation.pymel import reset_item_attrs
 from smks_core.maya.rigging.rig_tools import add_nulls, add_cancel_nulls
 from smks_core.maya.rigging.squash import create_squash
 
@@ -30,6 +40,8 @@ from smks_core.pipe.directories import get_skin_data_directory
 from smks_core.pipe.skinning import _get_best_item_file_path
 
 from smks_core.python.lists import plural
+from supa.lib.py_tools.qt.decorators import show_error_dialog
+from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
 
 
 class MayaRiggingController(MayaSceneController):
@@ -40,6 +52,40 @@ class MayaRiggingController(MayaSceneController):
     #  __  ___      ___    __            ___ ___       __   __   __
     # /__`  |   /\   |  | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # .__/  |  /~~\  |  | \__,     |  | |___  |  |  | \__/ |__/ .__/
+    def __init__(self):
+        super().__init__()
+        self._influence_association1 = InfluenceAssociation.LABEL
+        self._influence_association2 = InfluenceAssociation.NAME
+        self._influence_association3 = InfluenceAssociation.ONE_TO_ONE
+        self._surface_association = SurfaceAssociation.CLOSEST_COMPONENT
+        self._yes_for_all = True
+
+    @property
+    def yes_for_all(self):
+        return self._yes_for_all
+
+    @property
+    def influence_association1(self):
+        return self._influence_association1
+
+    @property
+    def influence_association2(self):
+        return self._influence_association2
+
+    @property
+    def influence_association3(self):
+        return self._influence_association3
+
+    @property
+    def influence_association(self):
+        return tuple([_ for _ in (
+        self.influence_association1, self.influence_association2,
+        self.influence_association3) if _])
+
+    @property
+    def surface_association(self):
+        return self._surface_association
+
     @staticmethod
     def is_skinned(item):
         if get_skin_clusters(item) is None:
@@ -171,9 +217,6 @@ class MayaRiggingController(MayaSceneController):
         # LOGGER.info(f'non_skinned: {non_skinned}')
         return skinned
 
-    def __init__(self):
-        super().__init__()
-
     @property
     def skin_proxy_suffix(self):
         return DEFAULT_SKIN_PROXY_SUFFIX
@@ -228,11 +271,6 @@ class MayaRiggingController(MayaSceneController):
 
     @staticmethod
     @undoable
-    def reset_anim_controllers(anim_controllers):
-        reset_items_attrs(anim_controllers)
-
-    @staticmethod
-    @undoable
     def mirror_anim_controllers(anim_controllers):
         mirror_items_attrs(anim_controllers)
 
@@ -242,21 +280,6 @@ class MayaRiggingController(MayaSceneController):
         matrix = pm.xform(anim_controller, q=True, ws=True, matrix=True)
         anim_controller.point_leader.set(index)
         pm.xform(anim_controller, ws=True, matrix=matrix)
-
-    @staticmethod
-    @undoable
-    def orient_switch_anim_controller(anim_controller, index):
-        matrix = pm.xform(anim_controller, q=True, ws=True, matrix=True)
-        anim_controller.orient_leader.set(index)
-        pm.xform(anim_controller, ws=True, matrix=matrix)
-
-    @staticmethod
-    @undoable
-    def parent_switch_anim_controller(anim_controller, index):
-        matrix = pm.xform(anim_controller, q=True, ws=True, matrix=True)
-        anim_controller.parent_leader.set(index)
-        pm.xform(anim_controller, ws=True, matrix=matrix)
-        # pm.setKeyframe()
 
     @property
     def all_skin_set(self):
@@ -327,3 +350,109 @@ class MayaRiggingController(MayaSceneController):
         self.import_skin_weight_on_items(items)
         # self.add_geometries_to_all_skin_set(self.selected_skinned_items)
         self.select_items(items)
+
+    def _confirm_skin_cluster_weights_copy(self, source_skin_cluster,
+                                           dest_skin_cluster):
+        if self.yes_for_all:
+            return True
+        self.confirm_dialog = ConfirmDialog('You are about to copy skin '
+                                            'weights from source '
+                                            f'skinCluster:\n'
+                                            f'{source_skin_cluster}\nto '
+                                            f'destination skinCluster:\n'
+                                            f'{dest_skin_cluster}.')
+        return self.confirm_dialog.exec_()
+
+    @undoable
+    def _skin_action(
+            self,
+            source_skin_cluster: SkinCluster,
+            dest_skin_cluster: SkinCluster,
+            source_geo: Transform,
+            destination_geo: Transform,
+            components: List=None,
+            mirror: MirrorTuple = None):
+        """
+        Prepare given geometries before performing copy skin
+        Args:
+            source_skin_cluster:
+            dest_skin_cluster:
+            source_geo:
+            destination_geo:
+            components:
+            mirror:
+
+        Returns:
+
+        """
+        config_dict = get_skin_cluster_config_dict(source_skin_cluster, mirror)
+        if not dest_skin_cluster:
+            joints = config_dict.pop(SkinClusterArg.INFLUENCE)
+            dest_skin_cluster = create_skin_cluster(destination_geo, joints,
+                                                    **config_dict)
+            config_dict[SkinClusterArg.INFLUENCE] = joints
+        LOGGER.info(f'{get_(1)}dest_skin_cluster: {dest_skin_cluster}')
+
+        if self._confirm_skin_cluster_weights_copy(source_skin_cluster,
+                                                   dest_skin_cluster):
+            update_dest_skin_cluster(dest_skin_cluster, config_dict)
+
+            LOGGER.info(f'source_geo: {source_geo}')
+            LOGGER.info(f'destination_geo: {destination_geo}')
+            LOGGER.info(f'source_skin_cluster: {source_skin_cluster}')
+            LOGGER.info(f'dest_skin_cluster: {dest_skin_cluster}')
+            LOGGER.info(f'self.surface_association:'
+                        f' {self.surface_association}')
+            LOGGER.info(f'self.influence_association: '
+                        f'{self.influence_association}')
+            copy_skin(source_geo, destination_geo,
+                      component_selection=components,
+                      mirror=mirror,
+                      surface_association=self.surface_association,
+                      influence_association=self.influence_association)
+
+    @show_error_dialog
+    def copy_skin(self):
+        """
+        Copy Skin.
+
+        Select destination items and a source item last.
+        """
+        LOGGER.info('running copy_skin...')
+        selected_deformables = self.selected_deformables
+        source_item = selected_deformables.pop(-1)
+        LOGGER.info(f'source_item: {source_item}')
+
+        source_skin_cluster = get_skin_cluster(source_item)
+        LOGGER.info(f'source_skin_cluster: {source_skin_cluster}')
+        if not source_skin_cluster:
+            raise NoSkinClusterError('Expected a skinned source geometry, '
+                                     f'got: {source_item}, deformed by: '
+                                     f'{source_skin_cluster}.')
+
+        destination_geos = selected_deformables
+        LOGGER.info(f'destination_geos: {destination_geos}')
+        for destination_geo in destination_geos:
+
+            dest_skin_cluster = get_skin_cluster(destination_geo)
+            LOGGER.info(f'dest_skin_cluster: {dest_skin_cluster}')
+            self._skin_action(source_skin_cluster=source_skin_cluster,
+                              dest_skin_cluster=dest_skin_cluster,
+                              source_geo=source_item,
+                              destination_geo=destination_geo,
+                              mirror=None)
+
+    def copy_skin_from_proxy(self, source_skin_proxy,
+                             mirror: MirrorTuple=None):
+        assert isinstance(source_skin_proxy, pm.nt.Transform), (
+            f'Expected a transform node, got: {source_skin_proxy}')
+        selected_deformables = self.selected_deformables
+
+        for destination_geo in selected_deformables:
+            LOGGER.info(f'Copying skin weights from {source_skin_proxy} to '
+                        f'{destination_geo}...')
+            copy_skin(source_geo=source_skin_proxy,
+                      destination_geo=destination_geo,
+                      mirror=mirror,
+                      surface_association=self.surface_association,
+                      influence_association=self.influence_association)

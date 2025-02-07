@@ -1,6 +1,6 @@
 from smks_core.pymonk.assets.maya.builders.limb_initializers._abstract_limb_initializer import \
     _AbstractLimbInitializer
-from smks_core.pymonk.assets.maya.limbs.model.attribute_types import (
+from smks_core.maya.attributes.attribute_types import (
     SeparatorAttr, DoubleAttr, )
 
 

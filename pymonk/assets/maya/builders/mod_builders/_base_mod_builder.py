@@ -1,7 +1,7 @@
 from smks_core.pymonk.assets.maya.builders.mod_builders._abstract_mod_builder import \
     _AbstractModBuilder
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 
 
 class _BaseModBuilder(_AbstractModBuilder):

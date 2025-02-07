@@ -17,10 +17,10 @@ from smks_core.maya.rigging.xforms import position_to_matrix
 
 from smks_core.pymonk.exceptions import (ExistingTipJointError,
                                          MissingLimbModelAttributeError)
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_properties import (
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_properties import (
     item_limb_property)
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 from smks_core.pymonk.assets.maya.builders.rig_builders.skin_proxy_builder\
     import SkinProxyBuilder
 
@@ -32,7 +32,7 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.base_name = self.label
+        self.base_name = self.unique_label
         self._controls = None
 
         # should the stretch ratio be active (1.0) or not (0.0) by default
@@ -49,7 +49,7 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         self.v_joints = int(self.sections)
 
         self.use_history = True
-        self.name_args['core_name'] = f'{self.label}_ribbon'
+        self.name_args['core_name'] = f'{self.unique_label}_ribbon'
 
         self._skin_proxy_builder = SkinProxyBuilder(*args, **kwargs)
 

@@ -13,8 +13,8 @@ from smks_core.pymonk.assets.maya.builders.limb_initializers._eye_pupil_limb_ini
 from smks_core.pymonk.assets.maya.builders.limb_initializers._eye_specular_limb_init import(
     EyeSpecularLimbInit)
 
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry)
 from smks_core.pymonk.assets.maya.builders.limb_initializers._abstract_limb_initializer import _AbstractLimbInitializer
 
 
@@ -24,11 +24,11 @@ class EyeLimbInitializer(_AbstractLimbInitializer):
         create_axes_locator_shape(self.model)
 
     def _set_definition(self, definition):
-        definition_attribute_model = AttributesEnum.DEFINITION
+        definition_attribute_model = AttributeRegistry.DEFINITION
         definition_attribute_model.dv = definition
         new_attr = self.add_attribute(definition_attribute_model)
         assert new_attr, f'Expected a new_attr, got: {new_attr}.'
-        value = self.get_attribute_value(AttributesEnum.DEFINITION)
+        value = self.get_attribute_value(AttributeRegistry.DEFINITION)
         assert value == definition, (f'Expected that the new_attr\'s'
                                      f'value be: {definition}, 'f'got: '
                                      f'{value}.')
@@ -63,12 +63,12 @@ class EyeLimbInitializer(_AbstractLimbInitializer):
             part = part_class(model, limb_settings)
             part.create_control_attributes()
 
-        # self.core = CoreEyeBuilder(self, model, limb_settings)
-        # self.cornea = CorneaBuilder(self, model, limb_settings)
-        # self.eyeball = EyeballBuilder(self, model, limb_settings)
-        # self.iris = IrisBuilder(self, model, limb_settings)
-        # self.pupil = PupilBuilder(self, model, limb_settings)
-        # self.specular = SpecularBuilder(self, model, limb_settings)
+        # self.core = CoreEyeBuilder(self, models, limb_settings)
+        # self.cornea = CorneaBuilder(self, models, limb_settings)
+        # self.eyeball = EyeballBuilder(self, models, limb_settings)
+        # self.iris = IrisBuilder(self, models, limb_settings)
+        # self.pupil = PupilBuilder(self, models, limb_settings)
+        # self.specular = SpecularBuilder(self, models, limb_settings)
         #
         # self.parts = (self.core,
         #               self.cornea,

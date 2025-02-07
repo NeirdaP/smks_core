@@ -1,11 +1,12 @@
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
+from smks_core.maya.nodes.tools import is_null
 
 from smks_core.pymonk.assets.maya.builders.rig_builders.ik_rig_builder import (
     IkRigBuilder)
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 from smks_core.maya.constraints.get.pymel import get_weight_alias_list
 
 
@@ -48,7 +49,9 @@ class AutoAimIkChainPostRigBuilder(IkRigBuilder):
         first ik anim controller.
         :return:
         """
-        filtered_limbs = self.filter_limbs(limb_type=self.aim_ancestor_type,
+        limb_type = self.aim_ancestor_type
+        filtered_limbs = self.filter_limbs(limb_label=limb_type,
+                                           build_type=limb_type,
                                            side=self.side,
                                            increment=self.increment)
         assert len(filtered_limbs) == 1, ('Expected only 1 head limb, '
@@ -112,8 +115,8 @@ class AutoAimIkChainPostRigBuilder(IkRigBuilder):
         ancestor_parent_joint = ancestor_ik_joint.getParent()
         ancestor_ik_base_anim = ancestor.ik_base_anim
         ancestor_ik_base_anim_null = ancestor_ik_base_anim.getParent()
-        self._is_null(ancestor_ik_base_anim_null)
-        name = ancestor.label
+        is_null(ancestor_ik_base_anim_null)
+        name = ancestor.unique_label
 
         matrix = pm.xform(ancestor_ik_joint, q=True, ws=True, matrix=True)
         connected_null = self._create_null(f'{name}_ik_connected',

@@ -2,7 +2,7 @@ import pymel.core as pm
 
 from smks_core.logging import LOGGER
 
-from smks_core.maya.axes import show_local_axes
+from smks_core.maya.nodes.xforms.local_rotation_axes import show_local_axes
 from smks_core.maya.display import set_color
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.create.guide_lock import create_guide_lock
@@ -18,8 +18,8 @@ from smks_core.pymonk.assets.maya.builders.guide_builders._abstract_guide_builde
     _AbstractGuideBuilder)
 from smks_core.pymonk.assets.maya.builders.tools import (lock_item_xforms,
                                                          unlock_item_xforms)
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 from smks_core.pymonk.exceptions import (MirrorLimbModelError, NoGuidesError,
                                          GuidesMismatchError, TipGuideError,
                                          UpGuideError)
@@ -249,14 +249,14 @@ class _BaseGuideBuilder(_AbstractGuideBuilder):
         """
         mirror_limb_model = mirror_limb.model
         if mirror_limb_model == self.model:
-            raise MirrorLimbModelError('Expected a mirror_limb.model different'
-                                       f'from self.model ({self.model}), '
+            raise MirrorLimbModelError('Expected a mirror_limb.models different'
+                                       f'from self.models ({self.model}), '
                                        f'got {mirror_limb.model}.')
         auto_mirror = mirror_limb.auto_mirror
         LOGGER.info(f'mirror_limb: {mirror_limb}.auto_mirror:'
                     f' {mirror_limb.auto_mirror}')
         if not auto_mirror:
-            LOGGER.info(f'mirror_limb.model {mirror_limb.model} has '
+            LOGGER.info(f'mirror_limb.models {mirror_limb.model} has '
                         f'auto_mirror {auto_mirror} and will be ignored.')
             return
         try:

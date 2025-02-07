@@ -1,14 +1,14 @@
 import pymel.core as pm
 
-from smks_core.maya.axes import AXES
+from smks_core.python.maths_constants import AXES
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.xforms.pymel import set_limits
 
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 from smks_core.pymonk.assets.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
-from smks_core.pymonk.assets.maya.limbs.model.attribute_types import (
+from smks_core.maya.attributes.attribute_types import (
     DoubleAttr)
 
 

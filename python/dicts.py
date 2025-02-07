@@ -1,3 +1,5 @@
+from typing import Dict, Any
+
 from smks_core.logging import LOGGER, SPACE
 
 
@@ -11,6 +13,10 @@ def print_dict(input_dict: dict, label: str, separator: str=':'):
         separator: default is ':'
 
     """
+    if input_dict is None:
+        LOGGER.info(f'{label}: {None}')
+        return
+
     LOGGER.info(f'{label}:')
     _ = ' ' * 4
     for key, value in input_dict.items():
@@ -149,7 +155,7 @@ def print_differences(differences, indent=0):
             LOGGER.info('{}- {}'.format(SPACE * (indent + 1), difference))
 
 
-def get_dict_key_from_value(input_dict, value):
+def get_dict_key_from_value(input_dict: dict, value: Any) -> Any:
     """
     Get the key from a dictionary given the value.
     Args:
@@ -168,7 +174,4 @@ def get_dict_key_from_value(input_dict, value):
         get_dict_key_from_value(input_dict, value)
         "key2"
     """
-    # # not optimized
-    # return list(input_dict.keys())[list(input_dict.values()).index(value)]
-    # optimized
     return next(key for key, val in input_dict.items() if val == value)

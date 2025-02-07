@@ -9,8 +9,8 @@ from smks_core.maya.attributes.duplicate import duplicate_attribute
 
 from smks_core.pymonk.assets.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 from smks_core.pymonk.exceptions import (
     MissingLimbModelAttributeError)
 
@@ -63,7 +63,8 @@ class ChestRigBuilder(FkRigBuilder):
         self._create_skin_joints()
         LOGGER.info(f'Creating {self} anims...')
         self._create_anims()
-        if self.followers:
+
+        if self.followers:   # TODO replace followers with spine parent
             self._connect_followers_stretch_attributes()
             self._constrain_parent_last_bend_extreme_anim_null()
         self._create_or_update_limb_anim_set()

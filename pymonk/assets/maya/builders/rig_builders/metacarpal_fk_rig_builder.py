@@ -3,12 +3,13 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 
 from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.xforms.joints.joints import disconnect_inverse_scales
 
 from smks_core.pymonk.assets.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
-from smks_core.pymonk.assets.maya.limbs.model.attribute_types import DoubleAttr
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
+from smks_core.maya.attributes.attribute_types import DoubleAttr
 
 
 class MetacarpalFkRigBuilder(FkRigBuilder):
@@ -250,7 +251,7 @@ class MetacarpalFkRigBuilder(FkRigBuilder):
         :param curl_attr (pm.nt.Attribute):
         :return: None
         """
-        model_attribute = DoubleAttr(f'{self.label}_{Ae.CURL}',
+        model_attribute = DoubleAttr(f'{self.unique_label}_{Ae.CURL}',
                                      min_value=Ae.CURL.min_value,
                                      max_value=Ae.CURL.max_value,
                                      keyable=True)
@@ -278,7 +279,7 @@ class MetacarpalFkRigBuilder(FkRigBuilder):
         :return:
         """
         super().build()
-        self._disconnect_inverse_scales(self.skin_joints)
+        disconnect_inverse_scales(self.skin_joints)
         if self.ik_joints:
             raise NotImplementedError('Please disconnect inverse scales on '
                                       'both fk and ik scales.')

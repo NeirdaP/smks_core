@@ -6,8 +6,8 @@ from smks_core.pymonk.assets.maya.builders.eye.abstract_eye_builder import (
 
 from smks_core.maya.nodes.shapes.uvs import layout_uvs
 
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 
 
 class EyeModBuilder(AbstractEyeBuilder):

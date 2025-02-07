@@ -2,10 +2,10 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, Indent
 from smks_core.maya.decorators import undoable
 from smks_core.maya.nodes.enums import MayaNodeType
-from smks_core.pymonk.assets.maya.builders.rig_builders._abstract_rig_builder import (
-    _AbstractRigBuilder)
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.builders.rig_builders._abstract_rig_builder\
+    import _AbstractRigBuilder
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 from smks_core.pymonk.exceptions import (ShapePresetError, ShapeTypeError)
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.maya.nodes.shapes.enums import MayaShape
@@ -69,7 +69,8 @@ class SkinProxyBuilder(_AbstractRigBuilder):
         self._initialize_limb_system_grp()
         self.skin_proxy_system_grp = self._create_group('skin_proxy_system',
                                                         self.system_grp)
-        self.build_grp = self._create_group('build', self.skin_proxy_system_grp)
+        self.build_grp = self._create_group('build',
+                                            self.skin_proxy_system_grp)
 
     def _create_proxy_curve_item(self, joint, i):
         LOGGER.debug(f'Creating proxy_curve_item from {joint}...')
@@ -160,7 +161,7 @@ class SkinProxyBuilder(_AbstractRigBuilder):
         """
         Apply skinCluster deformation to self.skin_proxy.
         """
-        name = self.naming_convention.get_name(self.label, 'skinCluster',
+        name = self.naming_convention.get_name(self.unique_label, 'skinCluster',
                                                side=self.side)
         return pm.skinCluster(self.items, self.skin_proxy, tsb=True,
                               maximumInfluences=1, n=name)
@@ -171,7 +172,6 @@ class SkinProxyBuilder(_AbstractRigBuilder):
         :param skin_cluster: skin proxy skinCluster node.
         :type skin_cluster: pm.nt.SkinCluster
         """
-        ind = Indent(0)
         vertices = pm.ls(f'{self.skin_proxy}.vtx[*]', flatten=True)
         start = 0
         end = 0
@@ -205,7 +205,7 @@ class SkinProxyBuilder(_AbstractRigBuilder):
         LOGGER.debug(f'Creating loft from {len(curve_items)} curve_items: '
                     f'{curve_items}')
         self.check_curve_items(curve_items)
-        name = self.naming_convention.get_name(self.label, 'loft',
+        name = self.naming_convention.get_name(self.unique_label, 'loft',
                                                extra_part='skin_proxy',
                                                side=self.side)
         nodes = pm.loft(curve_items, degree=1, sectionSpans=1, polygon=1,

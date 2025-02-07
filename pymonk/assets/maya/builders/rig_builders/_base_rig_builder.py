@@ -1,14 +1,16 @@
 from abc import abstractmethod
+from typing import List
 
 import pymel.core as pm
 from maya import cmds
 from pymel.core import Attribute
-from pymel.core.nodetypes import Transform
+from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.logging import LOGGER
-from smks_core.maya.axes import AXES, AXES_VEC
-from smks_core.maya.rigging.enums import RigModes
-from smks_core.maya.rigging.reset_attributes import store_reset_attr_data
+from smks_core.maya.attributes.custom_attribute import CustomAttribute
+from smks_core.python.maths_constants import AXES_VEC
+from smks_core.maya.rigging.enums import RigMode
+from smks_core.maya.rigging.reset_attributes import store_reset_data_for_all_attributes
 from smks_core.maya.nodes.enums import MayaNodeType
 
 from smks_core.python.math_tools import (compare_list_values,
@@ -26,13 +28,14 @@ from smks_core.maya.rigging.curve_tools import copy_curve_shape
 from smks_core.maya.rigging.display import (set_auto_color, MAYA_RGB_COLORS,
                                             AnimTypes)
 
-from smks_core.pymonk.assets.maya.builders.rig_builders._abstract_rig_builder import (
-    _AbstractRigBuilder)
+from smks_core.pymonk.assets.maya.builders.rig_builders._abstract_rig_builder\
+    import _AbstractRigBuilder
 from smks_core.pymonk.exceptions import (ExistingTipJointError,
                                          MissingLimbModelAttributeError)
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_properties import item_root_limb_property, item_limb_property
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_properties import (
+    item_root_limb_property, item_limb_property)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ar)
 
 
 class _BaseRigBuilder(_AbstractRigBuilder):
@@ -58,44 +61,6 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         return next_idx
 
     @staticmethod
-    def _disconnect_inverse_scale(joint):
-        """
-        Disconnecting whatever is connected to
-        Args:
-            joint (pm.nt.Joint): joint node
-
-        Returns:
-            None
-        """
-        joint.inverseScale.disconnect()
-        # inv_s_attr = joint.inverseScale
-        # LOGGER.info(f'disconnecting whatever is connected to: {inv_s_attr}')
-        # inc_connections = pm.listConnections(inv_s_attr, p=True, s=True,
-        #                                      d=False)
-        # if inc_connections:
-        #     assert len(inc_connections) == 1, ('Expected a single input '
-        #                                        f'connection from {inv_s_attr} '
-        #                                        f'got: {inc_connections}.')
-        #     LOGGER.info(f'    disconnecting {inc_connections[0]} from'
-        #                 f' {inv_s_attr}...')
-        #     pm.disconnectAttr(inc_connections[0], inv_s_attr)
-
-    @staticmethod
-    def _is_null(item):
-        """
-
-        Args:
-            item:
-
-        Returns:
-
-        """
-        assert isinstance(item, pm.nt.Transform)
-        item_shapes = item.getShapes()
-        assert not item_shapes, (f'Expected a shapeless null, got: {item}, '
-                                 f'with shapes: {item_shapes}.')
-
-    @staticmethod
     def _get_extra_part(name_suffix, i):
         """
 
@@ -111,23 +76,18 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         else:
             return f'{name_suffix}{i}'
 
-    @classmethod
-    def _disconnect_inverse_scales(cls, joints):
-        for joint in joints:
-            cls._disconnect_inverse_scale(joint)
-
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self._DELETE_ATTRIBUTES.update({Ae.BLEND_SKIN_JOINTS, Ae.IK_JOINTS,
-                                        Ae.IK_ANIMS})
+        self._DELETE_ATTRIBUTES.update({Ar.BLEND_SKIN_JOINTS, Ar.IK_JOINTS,
+                                        Ar.IK_ANIMS})
         self._fk_attr = None
         self._switch_anim = None
 
-    global_scale_null = item_root_limb_property(Ae.GLOBAL_SCALE_NULL, None)
-    skin_global_scale_null = item_limb_property(Ae.SKIN_GLOBAL_SCALE_NULL, None)
-    tip_joint = item_limb_property(Ae.TIP_JOINT, None)
-    fk_anim_grp = item_limb_property(Ae.FK_ANIM_GRP, None)
-    children_anims_anchor = item_limb_property(Ae.CHILDREN_ANIMS_ANCHOR, None)
+    global_scale_null = item_root_limb_property(Ar.GLOBAL_SCALE_NULL, None)
+    skin_global_scale_null = item_limb_property(Ar.SKIN_GLOBAL_SCALE_NULL, None)
+    tip_joint = item_limb_property(Ar.TIP_JOINT, None)
+    fk_anim_grp = item_limb_property(Ar.FK_ANIM_GRP, None)
+    children_anims_anchor = item_limb_property(Ar.CHILDREN_ANIMS_ANCHOR, None)
 
     @property
     def switch_anim(self):
@@ -136,19 +96,19 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         _switch_anim = self._switch_anim
         if _switch_anim:
             return _switch_anim
-        return self.get_element(Ae.SWITCH_ANIM)
+        return self.get_element(Ar.SWITCH_ANIM)
 
     @property
     def limb_geometries(self):
-        return self.get_elements(Ae.LIMB_GEOMETRIES)
+        return self.get_elements(Ar.LIMB_GEOMETRIES)
 
     @property
     def bend_anim_nulls(self):
-        return self.get_elements(Ae.BEND_ANIM_NULLS)
+        return self.get_elements(Ar.BEND_ANIM_NULLS)
 
     @property
     def bend_extreme_anim_nulls(self):
-        return self.get_elements(Ae.BEND_EXTREME_ANIM_NULLS)
+        return self.get_elements(Ar.BEND_EXTREME_ANIM_NULLS)
 
     @property
     def leader_anim_nulls(self):
@@ -179,11 +139,11 @@ class _BaseRigBuilder(_AbstractRigBuilder):
 
     @property
     def fk_joints(self):
-        return self.get_elements(Ae.FK_JOINTS)
+        return self.get_elements(Ar.FK_JOINTS)
 
     @property
     def fk_anim_nulls(self):
-        return self.get_elements(Ae.FK_ANIM_NULLS)
+        return self.get_elements(Ar.FK_ANIM_NULLS)
 
     @property
     def display_anim(self):
@@ -195,20 +155,20 @@ class _BaseRigBuilder(_AbstractRigBuilder):
 
     @property
     def blend_skin_joints(self):
-        return self.get_elements(Ae.BLEND_SKIN_JOINTS)
+        return self.get_elements(Ar.BLEND_SKIN_JOINTS)
 
     @property
     def blend_skin_joint_attrs(self):
-        return [pm.PyNode(f'{_}.{Ae.ORIENT_BLEND}')
+        return [pm.PyNode(f'{_}.{Ar.ORIENT_BLEND}')
                 for _ in self.blend_skin_joints]
 
     @property
     def mass_comp_amount_attr(self):
-        return self.get_attribute(Ae.MASS_COMP_AMOUNT)
+        return self.get_attribute(Ar.MASS_COMP_AMOUNT)
 
     @property
     def stretch_amount_attr(self):
-        return self.get_attribute(Ae.STRETCH_AMOUNT)
+        return self.get_attribute(Ar.STRETCH_AMOUNT)
 
     @property
     def guide_joint(self):
@@ -217,9 +177,9 @@ class _BaseRigBuilder(_AbstractRigBuilder):
     @property
     def rig_mode(self):
         try:
-            return self.get_attribute_value(Ae.RIG_MODE)
+            return self.get_attribute_value(Ar.RIG_MODE)
         except MissingLimbModelAttributeError as e:
-            return RigModes.DEFAULT
+            return RigMode.DEFAULT
 
     @property
     def is_attached_to_skeleton(self):
@@ -228,19 +188,19 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             True if parent limb's rig mode is set to Parent Constraint,
             False otherwise.
         """
-        return self.parent.rig_mode == RigModes.PARENT_CONSTRAINT
+        return self.parent.rig_mode == RigMode.PARENT_CONSTRAINT
 
     @property
     def rig_mode_is_connection(self):
-        return self.rig_mode == RigModes.CONNECTION
+        return self.rig_mode == RigMode.CONNECTION
 
     @property
     def rig_mode_is_constraint(self):
-        return self.rig_mode == RigModes.PARENT_CONSTRAINT
+        return self.rig_mode == RigMode.PARENT_CONSTRAINT
 
     @property
     def fk_chain_connected_anim_nulls(self):
-        return self.get_elements(Ae.FK_CHAIN_CONNECTED_ANIM_NULLS)
+        return self.get_elements(Ar.FK_CHAIN_CONNECTED_ANIM_NULLS)
 
     def get_switch_anim_recursive(self, return_limb=False):
         """
@@ -253,7 +213,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         :return: switch anim controller
         :rtype: pm.nt.Transform
         """
-        switch_anim = self.get_element(Ae.SWITCH_ANIM)
+        switch_anim = self.get_element(Ar.SWITCH_ANIM)
         if self.is_root:
             assert not switch_anim
             return None
@@ -273,24 +233,25 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         """
         LOGGER.info(f'Running {self}...')
 
-    def _create_fk_joint(self, name, parent=None, matrix=MAYA_IDENTITY, radius=1.0,
-                         pymonk_type=Ae.FK_JOINTS):
+    def _create_fk_joint(self,
+                         name: str,
+                         parent: Transform=None,
+                         matrix: List[float]=MAYA_IDENTITY,
+                         radius: float=1.0,
+                         pymonk_type: CustomAttribute=Ar.FK_JOINTS) -> Joint:
         """
         Create a joint named after label and side
-        :param name: extra string to be added to the name after side and
-        limb_name
-        :type name: str
-        :param parent: optional transform parent (optional)
-        :type parent: pm.Transform
-        :param matrix: optional matrix so the item is created with a
-        specific
-        transformation
-        :type matrix: list, tuple
-        :param pymonk_type: type of PymelLimb element to be connected
-        to. Default is Ae.SKIN_JOINTS (optional)
-        :type pymonk_type: str
-        :return: joint node
-        :rtype: pm.nt.Joint
+        Args:
+            name: extra string to be added to the name after side and limb_name
+            parent: transform parent (optional)
+            matrix: transformation matrix to apply to item after creation (
+            optional)
+            radius:
+            pymonk_type: type of PymelLimb element to be connected to.
+            Default is Ae.SKIN_JOINTS (optional)
+
+        Returns:
+
         """
         joint = create_fk_joint(matrix=matrix, extra_part=name, parent=parent,
                                 radius=radius, **self.naming_args)
@@ -357,56 +318,58 @@ class _BaseRigBuilder(_AbstractRigBuilder):
 
 
 
-    def _create_ik_joint(self, name, parent=None, matrix=MAYA_IDENTITY, radius=1.0,
-                         pymonk_type=Ae.IK_JOINTS):
+    def _create_ik_joint(self,
+                         name: str,
+                         parent: Transform=None,
+                         matrix: List[float]=MAYA_IDENTITY,
+                         radius: float=1.0,
+                         pymonk_type: CustomAttribute=Ar.IK_JOINTS) -> Joint:
         """
         Create a joint named after label and side
-        :param name: extra string to be added to the name after side and
-        limb_name
-        :type name: str
-        :param parent: optional transform parent (optional)
-        :type parent: pm.Transform
-        :param matrix: optional matrix so the item is created with a
-        specific
-        transformation
-        :type matrix: list, tuple
-        :param pymonk_type: type of PymelLimb element to be connected
-        to. Default is Ae.SKIN_JOINTS (optional)
-        :type pymonk_type: str
-        :return: joint node
-        :rtype: pm.nt.Joint
+        Args:
+            name: extra string to be added to the name after side and
+            limb_name.
+            parent: transform parent (optional).
+            matrix: transformation matrix to apply to item after creation (
+            optional).
+            radius:
+            pymonk_type: type of PymelLimb element to be connected to.
+            Default is Ae.IK_JOINTS (optional).
+
+        Returns:
+            Newly created joint
         """
-        LOGGER.debug('Creating ik joint...')
-        LOGGER.debug(f'radius: {radius}')
         joint = create_ik_joint(matrix=matrix, extra_part=name, parent=parent,
                                 radius=radius, **self.naming_args)
-
         self._initialize_joint_from_maya_limb_model(joint)
-
         self.connect_multi_element(joint, pymonk_type)
         return joint
 
-    def _create_base_joint(self, name, parent=None, matrix=MAYA_IDENTITY, radius=1.0,
-                           pymonk_type=Ae.SYSTEM_NODES):
+    def _create_base_joint(
+            self,
+            name: str,
+            parent: Transform=None,
+            matrix: List[float]=MAYA_IDENTITY,
+            radius: float=1.0,
+            pymonk_type: CustomAttribute=Ar.SYSTEM_NODES) -> Joint:
         """
         Create a joint named after label and side
-        :param name: extra string to be added to the name after side and
-        limb_name
-        :type name: str
-        :param parent: optional transform parent (optional)
-        :type parent: pm.Transform
-        :param matrix: optional matrix so the item is created with a
-        specific
-        transformation
-        :type matrix: list, tuple
-        :param pymonk_type: type of PymelLimb element to be connected
-        to. Default is Ae.SKIN_JOINTS (optional)
-        :type pymonk_type: str
-        :return: joint node
-        :rtype: pm.nt.Joint
+        Args:
+            name: extra string to be added to the name after side and
+            limb_name.
+            parent: transform parent (optional).
+            matrix: transformation matrix to apply to item after creation (
+            optional).
+            radius:
+            pymonk_type: type of PymelLimb element to be connected to.
+            Default is Ae.SYSTEM_NODES (optional).
+
+        Returns:
+            Newly created joint
         """
-        joint = create_base_joint(matrix=matrix, extra_part=name, parent=parent,
-                                  radius=radius, **self.naming_args)
+        joint = create_base_joint(matrix=matrix, extra_part=name,
+                                  parent=parent, radius=radius,
+                                  **self.naming_args)
         self._initialize_joint_from_maya_limb_model(joint)
         self.connect_multi_element(joint, pymonk_type)
         return joint
@@ -416,8 +379,8 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         Create a base tip joint based on tip_guide's position.
         """
         if self.tip_joint:
-            raise ExistingTipJointError(f'A Tip joint already exists for {self}'
-                                        f'.')
+            raise ExistingTipJointError(f'A Tip joint already exists for '
+                                        f'{self}.')
 
         LOGGER.debug(f'Creating tip_joint for limb {self}...')
         source_joints = self.skin_joints
@@ -434,7 +397,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         LOGGER.debug(f'{self} tip_joint: {self.tip_joint}')
 
     def _create_ik_anim(self, *args, **kwargs):
-        kwargs['pymonk_type'] = Ae.IK_ANIMS
+        kwargs['pymonk_type'] = Ar.IK_ANIMS
         ik_anim = self._create_anim(*args, **kwargs)
         # set_color(ik_anim, self.ik_color)
         self._set_anim_color(ik_anim, self.ik_color)
@@ -469,7 +432,8 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             radius = guide_jnt.radius.get()
             kwargs['parent'] = self._get_skin_joint_parent(name, parent,
                                                            **kwargs)
-            parent = self._create_skin_joint(name=name, radius=radius, **kwargs)
+            parent = self._create_skin_joint(name=name, radius=radius,
+                                             **kwargs)
 
     def _blend_orients(self, item_a, item_b, item_c, i):
         """
@@ -506,7 +470,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
 
         pm.connectAttr(bm.outputMatrix, item_c.offsetParentMatrix)
 
-        blend_leader_attr = self._add_model_attribute(item_c, Ae.ORIENT_BLEND)
+        blend_leader_attr = self._add_model_attribute(item_c, Ar.ORIENT_BLEND)
         pm.connectAttr(blend_leader_attr, bm.envelope)
         return blend_leader_attr
 
@@ -524,7 +488,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             blend_joint = self._create_joint(f'{str(i + 1)}_blend',
                                              parent=self.global_skin_grp,
                                              radius=blend_radius,
-                                             pymonk_type=Ae.BLEND_SKIN_JOINTS)
+                                             pymonk_type=Ar.BLEND_SKIN_JOINTS)
             blend_attr = self._blend_orients(parent, joint, blend_joint, i)
             parent = joint
 
@@ -533,7 +497,8 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         destination_shapes = controller.getShapes(type=MayaShape.NURBS_CURVE)
         for i, source_shape in enumerate(source_shapes):
             if i >= len(destination_shapes):
-                destination_shape = self._create_controller_shape(controller)[0]
+                destination_shape = self._create_controller_shape(
+                        controller)[0]
             else:
                 destination_shape = destination_shapes[i]
             copy_curve_shape(source_shape, destination_shape)
@@ -556,8 +521,8 @@ class _BaseRigBuilder(_AbstractRigBuilder):
                                          matrix=True)}
             null = self._create_null(name, parent=parent, **kwargs)
             self.connect_multi_element(
-                null, Ae.FK_ANIM_NULLS,
-                element_plug_attribute_name=Ae.LIMB_PART_LABEL)
+                null, Ar.FK_ANIM_NULLS,
+                element_plug_attribute_name=Ar.LIMB_PART_LABEL)
             parent_controller = anims[-1] if i else \
                 first_controller_parent
             anim = self._create_anim(name, parent=null,
@@ -598,7 +563,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         """
         kwargs = {'naming_convention': self.naming_convention}
         for anim in self.anims:
-            store_reset_attr_data(anim, **kwargs)
+            store_reset_data_for_all_attributes(anim, **kwargs)
 
     def _parent_children_elements(self):
         self._parent_children_skin_joints()
@@ -696,7 +661,8 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         pm.connectAttr(dm_a.outputScale, cm.inputScale)
         return cm.outputMatrix
 
-    def _connect_matrix_to_xforms(self, input_matrix, transform, extra_part=''):
+    def _connect_matrix_to_xforms(self, input_matrix, transform,
+                                  extra_part=''):
         """
 
         Args:
@@ -846,11 +812,13 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         transform_b_dm = self._get_decompose_matrix_node(input_xform2)
         ws_pos_b_attr = transform_b_dm.outputTranslate
 
-        delta_vector_attr = self._get_delta_vector(ws_pos_a_attr, ws_pos_b_attr)
+        delta_vector_attr = self._get_delta_vector(ws_pos_a_attr,
+                                                   ws_pos_b_attr)
         lerp_attr = self._scale_vector(
             delta_vector_attr, core_name=f'{input1_name}_{input2_name}_lerp',
             scalar_factor=lerp_value, scale_attr=lerp_attr)
-        output_position_attr = self._get_offset_vector(ws_pos_a_attr, lerp_attr,
+        output_position_attr = self._get_offset_vector(ws_pos_a_attr,
+                                                       lerp_attr,
                                                        core_name=input1_name)
         pm.connectAttr(output_position_attr, output_xform.t)
         return lerp_attr
@@ -859,7 +827,8 @@ class _BaseRigBuilder(_AbstractRigBuilder):
     def _check_color_format(cls, color):
         color_type = type(color)
         assert type(color) in (tuple, list), (f'Expected a color of type '
-                                              f'tuple, list, got: {color_type}')
+                                              f'tuple, list, got: '
+                                              f'{color_type}')
         assert len(color) == 3, ('Expected an rgb color with 3 components, '
                                  f'got: {color}.')
 
@@ -906,7 +875,8 @@ class _BaseRigBuilder(_AbstractRigBuilder):
                 mdl_input.set(input_obj)
         return mdl.output
 
-    def _get_mult_double3_attr(self, attr_1, attr_2, extra_part='', node=False):
+    def _get_mult_double3_attr(self, attr_1, attr_2, extra_part='',
+                               node=False):
         """
         Create a multiplyDivide node to get the result of a multiplication
         between given attributes attr_1 and attr_2 and return the output attr.
@@ -918,7 +888,8 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         Returns:
             (pm.nt.Attribute): multiplication result attribute
         """
-        md = self._create_node(MayaNodeType.MULTIPLY_DIVIDE, extra_part=extra_part)
+        md = self._create_node(MayaNodeType.MULTIPLY_DIVIDE,
+                               extra_part=extra_part)
         for input_obj, md_input in ((attr_1, md.input1),
                                      (attr_2, md.input2)):
             if isinstance(input_obj, pm.Attribute):
@@ -968,7 +939,8 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         Returns (pm.Attribute): blended value double3 attributes
 
         """
-        blend = self._create_node(MayaNodeType.BLEND_COLORS, extra_part=extra_part)
+        blend = self._create_node(MayaNodeType.BLEND_COLORS,
+                                  extra_part=extra_part)
         pm.connectAttr(f'{item_a}.{attr}', blend.color1)
         pm.connectAttr(f'{item_b}.{attr}', blend.color2)
         if isinstance(blender, pm.Attribute):
@@ -1021,7 +993,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
             LOGGER.warn(str(e))
         matrix = pm.xform(tip_joint, q=True, ws=True, matrix=True)
         self.children_anims_anchor = self._create_null(
-            Ae.CHILDREN_ANIMS_ANCHOR,
+            Ar.CHILDREN_ANIMS_ANCHOR,
             parent=self.last_root_controller,
             matrix=matrix)
         pm.parentConstraint(tip_joint, self.children_anims_anchor)
@@ -1146,7 +1118,7 @@ class _BaseRigBuilder(_AbstractRigBuilder):
         blend_colors.color2R.set(default_value)
         pm.connectAttr(self.mass_comp_amount_attr, blend_colors.blender)
         self.optional_mass_comp_node = blend_colors
-        element = self.get_element(Ae.OPTIONAL_MASS_COMP_NODE)
+        element = self.get_element(Ar.OPTIONAL_MASS_COMP_NODE)
         return blend_colors.outputR
 
     def _get_optional_stretch_ratio_attr(self, stretch_ratio_system_attr,

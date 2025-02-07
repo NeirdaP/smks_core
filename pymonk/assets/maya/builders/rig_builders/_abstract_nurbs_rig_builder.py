@@ -7,17 +7,17 @@ from smks_core.maya.rigging.display import AnimTypes, MAYA_RGB_COLORS
 
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.attributes.add import add_attr
-from smks_core.maya.axes import AXES
+from smks_core.python.maths_constants import AXES
 
 from smks_core.maya.rigging.blendshape_tools import add_input_blendshape
-from smks_core.maya.rigging.mass_conservation import add_mass_conservation
+from smks_core.maya.rigging.volume_preservation import add_volume_preservation
 from smks_core.maya.rigging.script_curve import get_curve_dict_from_transforms
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_properties import item_limb_property
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_properties import item_limb_property
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 from smks_core.pymonk.assets.maya.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
 from smks_core.pymonk.assets.maya.builders.rig_builders.skin_proxy_builder import (
@@ -83,7 +83,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                                         Ae.BEND_ANIMS_DISPLAY,
                                         Ae.MICRO_ANIMS_DISPLAY})
 
-        self.base_name = self.label
+        self.base_name = self.unique_label
         self._controls = None
 
         self.line_width = PymonkEnum.FOLLOWER_CONTROLLER_WIDTH
@@ -103,7 +103,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         # self.v_joints = int(self.sections)
 
         # self.use_history = True
-        self.name_args['core_name'] = f'{self.label}_nurbs'
+        self.name_args['core_name'] = f'{self.unique_label}_nurbs'
         self.limb_labels = ('start', 'mid', 'end')
         self.segment_labels = self.limb_labels
 
@@ -583,9 +583,9 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
             self.current_length_attr, global_scaled_length_attr)
         pm.connectAttr(stretch_ratio_attr, system_stretch_ratio_attr)
 
-        mass_comp_output = add_mass_conservation(system_stretch_ratio_attr,
-                                                 core_name=self.base_name,
-                                                 side=self.side)
+        mass_comp_output = add_volume_preservation(system_stretch_ratio_attr,
+                                                   core_name=self.base_name,
+                                                   side=self.side)
         pm.connectAttr(mass_comp_output, system_mass_comp_attr)
 
         optional_stretch_ratio_attr = self._get_optional_stretch_ratio_attr(
@@ -606,7 +606,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
     def _add_skin_proxy_on_joints(self, joints_list):
         """Add Skin Proxy on given joints."""
         self.skin_proxy_builder.items = joints_list
-        self.skin_proxy_builder.name = self.label
+        self.skin_proxy_builder.name = self.unique_label
         self.skin_proxy_builder.build()
         # if self.system_grp:
         #     pm.parent(self.skin_proxy_builder.system_grp, self.system_grp)

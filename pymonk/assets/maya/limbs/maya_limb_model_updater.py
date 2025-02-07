@@ -1,22 +1,29 @@
 from smks_core.logging import LOGGER
-from smks_core.pymonk.assets.maya.limbs.extended_maya_limb import (
-    ExtendedMayaLimb)
-from smks_core.pymonk.assets.maya.limbs.model.model_attribute import (
-    ModelAttribute)
+from smks_core.maya.attributes.custom_attribute import (
+    CustomAttribute)
+from smks_core.pymonk.assets.maya.limbs._maya_limb_properties import (
+    _MayaLimbProperties)
 
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry)
+from smks_core.pymonk.assets.maya.limbs.tools import (
+    get_build_type_from_limb_label)
 from smks_core.python.lists import print_list
 
 
-class MayaLimbModelUpdater(ExtendedMayaLimb):
+class MayaLimbModelUpdater(_MayaLimbProperties):
     """
     Class that make sure that scene MayaLimbModels hold every attribute
     necessary to stay compatible with the latest state of development.
     """
     def __init__(self, model):
-        super().__init__(model)
+        super().__init__()
+        self._model = model
         self._missing_attrs = []
+
+    @property
+    def model(self):
+        return self._model
 
     @property
     def missing_attrs(self):
@@ -24,7 +31,7 @@ class MayaLimbModelUpdater(ExtendedMayaLimb):
 
     def check_missing_attributes(self):
         self._missing_attrs = []
-        for attr in AttributesEnum.CREATION_ATTRIBUTES:
+        for attr in AttributeRegistry.CREATION_ATTRIBUTES:
             try:
                 self.get_attribute(attr)
             except Exception as e:
@@ -54,10 +61,16 @@ class MayaLimbModelUpdater(ExtendedMayaLimb):
         assert up_guide, f'Expected a tip_guide, got: {up_guide}.'
         return up_guide
 
+    def _guess_build_type(self):
+        limb_label = self.model.otherType.get()
+        return get_build_type_from_limb_label(limb_label)
+
     def add_missing_guide_attributes(self):
-        settings = ((AttributesEnum.BASE_GUIDE, self._guess_base_guide),
-                    (AttributesEnum.TIP_GUIDE, self._guess_tip_guide),
-                    (AttributesEnum.UP_GUIDE, self._guess_up_guide))
+        settings = ((AttributeRegistry.BASE_GUIDE, self._guess_base_guide),
+                    (AttributeRegistry.TIP_GUIDE, self._guess_tip_guide),
+                    (AttributeRegistry.UP_GUIDE, self._guess_up_guide),
+                    # (AttributeRegistry.BUILD_TYPE, self._guess_build_type),
+                    )
         assert self.guides, f'Expected guides, got: {self.guides}'
         for attribute_model, find_method in settings:
             try:
@@ -75,5 +88,5 @@ class MayaLimbModelUpdater(ExtendedMayaLimb):
         print_list(self.missing_attrs, 'missing_attr')
         for attribute_model in self.missing_attrs:
             LOGGER.info(f'Converting attr {attribute_model}...')
-            assert isinstance(attribute_model, ModelAttribute)
+            assert isinstance(attribute_model, CustomAttribute)
             self.add_limb_attribute(attribute_model)

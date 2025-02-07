@@ -6,8 +6,8 @@ from smks_core.maya.constraints.tools.pymel import matrix_constraint
 from smks_core.pymonk.assets.maya.builders.mod_builders._abstract_eye_mod_builder import (
     _AbstractEyeModBuilder)
 from smks_core.pymonk.exceptions import ExistingModError
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
 
 
 class EyeCoreModBuilder(_AbstractEyeModBuilder):
@@ -44,7 +44,7 @@ class EyeCoreModBuilder(_AbstractEyeModBuilder):
         except NameError as e:
             LOGGER.warning(str(e))
             raise ExistingModError(f'A msh_grp already exists for Limb '
-                                   f'{self.label}')
+                                   f'{self.unique_label}')
 
         self.system_grp = self._create_group('system',
                                              parent=self.global_system_grp)

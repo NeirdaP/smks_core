@@ -377,7 +377,7 @@ def transferUV(
 
     sampleSpace: Selects which space the attribute transfer is performed in.
         0 is world space,
-        1 is model space,
+        1 is models space,
         4 is component-based,
         5 is topology-based.
 

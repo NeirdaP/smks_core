@@ -5,12 +5,12 @@ import pymel.core as pm
 from smks_core.pymonk.exceptions import (MirrorLimbModelError,
                                          NoGuidesError,
                                          GuidesMismatchError)
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_properties import item_limb_property
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_properties import item_limb_property
 
-from smks_core.maya.axes import show_local_axes
+from smks_core.maya.nodes.xforms.local_rotation_axes import show_local_axes
 
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry)
 from smks_core.pymonk.assets.maya.builders.guide_builders._base_guide_builder import _BaseGuideBuilder
 
 
@@ -18,37 +18,37 @@ class MouthGuideBuilder(_BaseGuideBuilder):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.name_args = {'core_name': self.label, 'side': self.side_name}
+        self.name_args = {'core_name': self.unique_label, 'side': self.side_name}
         self._guides = []
 
         # if True, the created curve will be periodic (closed curve).periodic
         # mode may raise an error if all the given guides have the same
         # coordinates.
 
-    base_guide = item_limb_property(AttributesEnum.BASE_GUIDE, None)
+    base_guide = item_limb_property(AttributeRegistry.BASE_GUIDE, None)
 
     @property
     def root_guides(self):
         return self.root.get_guides()
 
-    def mirror_limb_guides(self, mirror_pymel_limb, mirror_vector=(-1, 1, 1),
+    def mirror_limb_guides(self, mirror_limb, mirror_vector=(-1, 1, 1),
                            custom_shapes=False):
-        pymel_limb = self.pymel_limb
-        if mirror_pymel_limb == pymel_limb:
+        limb = self.pymel_limb
+        if mirror_limb == limb:
             raise MirrorLimbModelError(f'Expected a mirror_pymel_limb different'
-                                       f' from pymel_limbs ({pymel_limb}), got '
-                                       f'{mirror_pymel_limb}.')
-        auto_mirror = mirror_pymel_limb.auto_mirror.get()
+                                       f' from limb ({limb}), got '
+                                       f'{mirror_limb}.')
+        auto_mirror = mirror_limb.auto_mirror.get()
         if not auto_mirror:
-            LOGGER.info(f'mirror_pymel_limb {mirror_pymel_limb} has '
+            LOGGER.info(f'mirror_pymel_limb {mirror_limb} has '
                         f'auto_mirror {auto_mirror} and will be ignored.')
             return
         try:
-            source_guides = pymel_limb.get_guides_for_placement()
+            source_guides = limb.get_guides_for_placement()
         except NoGuidesError as e:
             LOGGER.warning(str(e))
             source_guides = []
-        destination_guides = mirror_pymel_limb.get_guides_for_placement()
+        destination_guides = mirror_limb.get_guides_for_placement()
         source_guides_amount = len(source_guides)
         destination_guides_amount = len(destination_guides)
         if source_guides_amount != destination_guides_amount:
@@ -66,8 +66,8 @@ class MouthGuideBuilder(_BaseGuideBuilder):
                 source_position, mirror_vector)])
             destination_guide.radius.set(source_guide.radius.get())
 
-        source_guide_joints = pymel_limb.get_guide_joints()
-        destination_guide_joints = mirror_pymel_limb.get_guide_joints()
+        source_guide_joints = limb.guide_joints
+        destination_guide_joints = mirror_limb.guide_joints
         for source_guide_joint, destination_guide_joint in zip(
                 source_guide_joints, destination_guide_joints):
             destination_guide_joint.radius.set(source_guide_joint.radius.get())

@@ -16,7 +16,9 @@ class HandIkParentSwitchRigBuilder(IkParentSwitchRigBuilder):
         first fk anim controller.
         :return:
         """
-        filtered_limbs = self.filter_limbs(limb_type=PymonkEnum.HEAD)
+        limb_type = PymonkEnum.HEAD
+        filtered_limbs = self.filter_limbs(limb_label=limb_type,
+                                           build_type=limb_type)
         assert len(filtered_limbs) == 1, ('Expected only 1 head limb, '
                                           f'got: {filtered_limbs}.')
         head_limb = filtered_limbs[0]

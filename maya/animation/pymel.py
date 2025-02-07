@@ -1,5 +1,8 @@
+from typing import Dict, Any, List
+
 from maya import cmds as mc
 from pymel import core as pm
+from pymel.core import Attribute
 
 from smks_core.exceptions import MissingResetAttributeError
 
@@ -8,43 +11,55 @@ from smks_core.logging import LOGGER, get_
 from smks_core.maya.animation import ANIM_CURVE_TYPES
 from smks_core.maya.attributes.constants import XFORM_ATTRIBUTES
 from smks_core.maya.attributes.get import get_item_attrs
+from smks_core.maya.attributes.tools import validate_attribute
 from smks_core.maya.decorators import undoable
 from smks_core.maya.rigging.connections import get_incoming_connections
 from smks_core.maya.rigging.reset_attributes import (
     get_stored_reset_attr_data)
-from smks_core.maya.attributes.reset import get_xform_default_value
+from smks_core.maya.attributes.reset import get_xform_reset_value
+from smks_core.python.object_types import check_type
 from smks_core.python.time import measure_elapsed_time
 
 
-def get_reset_value(full_attr, reset_attr_data, is_user_defined: bool,
-                    type_exceptions=('string',)):
+def get_reset_value(full_attr: Attribute,
+                    reset_attr_data: Dict[str, Any],
+                    is_user_defined: bool,
+                    type_exceptions: List[str]=None):
     """
     Get reset value either from reset_attr_data, or from attribute type default
      values.
+    Args:
+        full_attr:
+        reset_attr_data:
+        is_user_defined:
+        type_exceptions:
+
+    Returns:
+
     """
+    check_type(is_user_defined, bool, 'is_user_defined')
 
-    if not isinstance(is_user_defined, bool):
-        raise ValueError(
-            'Expected an is_user_defined argument of type bool, got: {}'
-            .format(type(is_user_defined)))
+    if type_exceptions is None:
+        type_exceptions = ['string', ]
 
-    if full_attr.type() in type_exceptions:
-        raise TypeError('Attribute {} is of exception type: {}.'.format(
-            full_attr, full_attr.type()))
+    node = full_attr.node()
+    attr_type = full_attr.type()
+    attr_name = full_attr.attrName()
+
+    if attr_type in type_exceptions:
+        raise TypeError(f'Attribute {full_attr} is of exception type: '
+                        f'{attr_type}.')
     else:
-        attr_name = full_attr.attrName()
-
         if is_user_defined:
             reset_value = pm.addAttr(full_attr, q=True, dv=True)
         else:
-            reset_value = reset_attr_data.get(attr_name, None)
-            if reset_value is None:
-                if attr_name in XFORM_ATTRIBUTES:
-                    reset_value = get_xform_default_value(attr_name)
-                else:
-                    raise RuntimeError(
-                        'Unable to define reset_value for attribute \'{}\' '
-                        'type ({}).'.format(attr_name, full_attr.type()))
+            if attr_name in XFORM_ATTRIBUTES:
+                reset_value = get_xform_reset_value(node, attr_name)
+            else:
+                raise RuntimeError(f'Unable to define reset_value for '
+                                   f'attribute \'{attr_name}\' type '
+                                   f'({full_attr.type()}).')
+    LOGGER.info(f'Got reset_value: {reset_value} for attribute: {full_attr}')
     return reset_value
 
 
@@ -62,11 +77,9 @@ def reset_item_attrs(item, attr_exceptions=(), type_exceptions=('string',)):
     kwargs['user_defined'] = True
     user_attrs = get_item_attrs(item, **kwargs)
 
-    try:
-        reset_attr_data = get_stored_reset_attr_data(item)
-    except MissingResetAttributeError as e:
+    reset_attr_data = get_stored_reset_attr_data(item)
+    if reset_attr_data is None:
         reset_attr_data = {}
-        LOGGER.warning(e)
 
     # Adding exceptions for visibility
     for _ in ('v', 'visibility'):
@@ -80,7 +93,8 @@ def reset_item_attrs(item, attr_exceptions=(), type_exceptions=('string',)):
     skipped = []
     for i, attr in enumerate(all_attrs):
         try:
-            full_attr = pm.PyNode(f'{item}.{attr}')
+            full_attr_name = f'{item}.{attr}'
+            full_attr = pm.PyNode(full_attr_name)
             # Check if type is in type exceptions
             if full_attr.type() in type_exceptions:
                 raise TypeError(f'{attr} is of a type_exception '
@@ -97,10 +111,7 @@ def reset_item_attrs(item, attr_exceptions=(), type_exceptions=('string',)):
                     is_user_defined=attr in user_attributes,
                     type_exceptions=type_exceptions)
 
-                for flag in ('lock',):
-                    info = pm.getAttr(full_attr, **{flag: True})
-                    if pm.getAttr(full_attr, **{flag: True}):
-                        raise RuntimeError(f'{attr} is locked.')
+                validate_attribute(full_attr_name)
 
                 # connections = pm.listConnections(full_attr)
                 connections = get_incoming_connections(full_attr)

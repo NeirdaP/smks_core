@@ -6,9 +6,9 @@ from smks_core.maya.rigging.safe_duplicate import safe_duplicate
 from smks_core.maya.nodes.shapes.uvs import transferUV
 
 from smks_core.pymonk.assets.maya.builders.eye._deprecated_builders.deprecated_core_eye_builder import DeprecatedCoreEyeBuilder
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_properties import item_limb_property
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_properties import item_limb_property
 
 
 class _EyePartsBuilder(DeprecatedCoreEyeBuilder):

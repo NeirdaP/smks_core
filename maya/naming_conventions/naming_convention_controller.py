@@ -13,11 +13,11 @@ class NamingConventionController(object):
     and a side (e.g., left or right).
 
     Attributes:
-    - model: The model associated with this controller, provided at
+    - models: The models associated with this controller, provided at
     initialization.
 
     Properties:
-    - model: Returns the model associated with the controller.
+    - models: Returns the models associated with the controller.
     - ui_naming_convention_name: Property to get or set the current naming
     convention's name.
     - ui_side: Property to get or set the selected side

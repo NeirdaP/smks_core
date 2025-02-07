@@ -1,9 +1,10 @@
 import os
 from pathlib import Path
+from typing import List
 
 from maya import cmds
 from pymel import core as pm
-from pymel.core.nodetypes import Transform, SkinCluster, Mesh, Shape
+from pymel.core.nodetypes import Transform, SkinCluster, Mesh, Shape, Joint
 
 from smks_core.exceptions import (HistoryError, MissingInfluencesError,
                                   DeprecatedDeformerDataError,
@@ -19,10 +20,9 @@ from smks_core.maya.deformers.skin_clusters.config import (MirrorTuple)
 from smks_core.maya.deformers.skin_clusters.enums import (SurfaceAssociation,
                                                           InfluenceAssociation,
                                                           CopySkinWeightsArg)
-from smks_core.maya.deformers.skin_clusters.create import (create_skin_cluster,
-                                                           create_extra_skin_cluster,
-                                                           check_skin_cluster_influences,
-                                                           _get_skin_cluster_name)
+from smks_core.maya.deformers.skin_clusters.create import (
+    create_skin_cluster, create_extra_skin_cluster,
+    check_skin_cluster_influences, _get_skin_cluster_name)
 
 from smks_core.maya.deformers.skin_clusters.get.pymel import (
     get_skin_clusters)
@@ -44,7 +44,7 @@ from smks_core.maya.deformers.weights_data import (
     get_deformers_weights_data_from_json_file, DeformerData,
     DeformerWeightsData)
 
-from smks_core.maya.files import get_maya_path
+from smks_core.maya.files.file_paths import get_maya_path
 from smks_core.maya.selection.pymel import get_related_transform
 
 from smks_core.maya.nodes.shapes.get.pymel import get_atomic_components
@@ -52,6 +52,7 @@ from smks_core.maya.nodes.shapes.get.pymel import get_atomic_components
 from smks_core.pipe.directories import get_asset_data_directory
 from smks_core.pipe.file_paths import get_task_skin_file_path, SKIN_DATA_EXT
 from smks_core.pipe.tools import get_task_name
+from smks_core.python.dicts import print_dict
 from smks_core.python.file_paths import prepare_directory
 
 from smks_core.python.json_tools import write_json_file
@@ -216,6 +217,7 @@ def copy_skin(
     LOGGER.info('Copying skin weights')
     LOGGER.info(f'{get_(1)}From: {source_geo}')
     LOGGER.info(f'{get_(1)}To: {destination_geo}')
+    LOGGER.info(f'{get_(1)}component_selection: {component_selection}')
 
     destination_items, stored_selection = _get_destination_items(
             destination_geo, component_selection)
@@ -225,7 +227,10 @@ def copy_skin(
     LOGGER.info(f'Selecting source_geo: {source_geo}')
     LOGGER.info(f'destination_items: {destination_items}')
     pm.select(source_geo, destination_items, replace=True)
-    pm.copySkinWeights(**kwargs)
+    LOGGER.info(f'kwargs: {kwargs}')
+    selection = cmds.ls(sl=True)
+    LOGGER.info(f'cmds.copySkinWeights(\'{selection}\', **{kwargs})')
+    cmds.copySkinWeights(selection, **kwargs)
 
     if stored_selection:
         LOGGER.info(f'{get_(2)}Re-selecting stored selection...')
@@ -448,27 +453,75 @@ def import_skin(item: object, file_path: str, ext: str=SKIN_DATA_EXT,
     return result
 
 
+def check_if_all_influences_exist(influences: List[str]) -> List[Joint]:
+    """
+
+    Args:
+        influences:
+
+    Returns:
+
+    Raises:
+        MissingInfluencesError: if some influences do not exist in the scene
+
+    """
+    valid_influences = []
+    missing_influences = []
+    for influence in influences:
+        LOGGER.info(f'influence: {influence}')
+        influence_candidates = pm.ls(influence, recursive=True)
+        LOGGER.info(f'influence_candidates: {influence_candidates}')
+        if len(influence_candidates) == 1:
+            valid_influence = influence_candidates[0]
+            valid_influences.append(valid_influence)
+        else:
+            LOGGER.info(f'more than one candidate has been found for '
+                        f'influence: {influence}: '
+                        f'({len(influence_candidates)})'
+                        f' {influence_candidates}')
+            missing_influences.append(influence)
+    if len(valid_influences) != len(influences):
+        LOGGER.error('Some influences are missing:')
+        print(missing_influences)
+        raise MissingInfluencesError(missing_influences)
+    return valid_influences
+
+
 def get_initialized_skin_cluster(skin_cluster_data: DeformerData, item, i):
+    """
+
+    Args:
+        skin_cluster_data:
+        item:
+        i: if not 0, skinCluster will be an extra skinCluster (multiple
+        nodes on a single shape)
+
+    Returns:
+
+    """
     skin_cluster_name = skin_cluster_data.name
     influences = skin_cluster_data.influences
     LOGGER.info(f'skin_cluster_name: {skin_cluster_name}')
     LOGGER.info(f'influences: {influences}')
 
+    valid_influences = check_if_all_influences_exist(influences)
+    LOGGER.info(f'valid_influences: {valid_influences}')
+
     skin_cluster = get_existing_skin_cluster(skin_cluster_name, item, i)
     if skin_cluster:
         try:
-            check_skin_cluster_influences(skin_cluster, influences)
+            check_skin_cluster_influences(skin_cluster, valid_influences)
         except MissingInfluencesError as e:
             LOGGER.error(str(e))
             add_influences_to_skin_cluster(skin_cluster, e.missing_influences)
     else:
-        args = (item, influences)
+        args = (item, valid_influences)
         kwargs = {'name': skin_cluster_name}
         if i == 0:
             skin_cluster = create_skin_cluster(*args, **kwargs)
         else:
             skin_cluster = create_extra_skin_cluster(*args, **kwargs)
-    check_skin_cluster_influences(skin_cluster, influences)
+    check_skin_cluster_influences(skin_cluster, valid_influences)
 
     if not skin_cluster:
         raise RuntimeError(f'Unable to initialize any skin cluster from '
@@ -478,6 +531,7 @@ def get_initialized_skin_cluster(skin_cluster_data: DeformerData, item, i):
     return skin_cluster
 
 def add_skin_cluster_to_geometry(geometry, joints):
+    LOGGER.info(f'Adding skin cluster to geometry: {geometry}')
     try:
         create_skin_cluster(geometry, joints)
     except RuntimeError as e:
@@ -488,9 +542,9 @@ def add_skin_cluster_to_geometry(geometry, joints):
 def create_destination_skin_cluster_from_source(source: SkinCluster,
                                                 destination: Transform):
     """
-    Create a skinCluster on destination geometry, based on given source
-    skinCluster's parameters. A name is automatically defined with the new
-    skinCluster, based on destination geometry's shortName.
+    Create a new skinCluster on destination geometry, based on given source
+    skinCluster's parameters. A name, based on destination geometry's
+    shortName, is automatically defined for the new skinCluster.
     Args:
         source: source skinCluster node.
         destination: destination geometry transform.
@@ -515,6 +569,7 @@ def _import_skin_weights_from_json_file(item, file_path: Path,
     deformers_data_list = get_deformers_weights_data_from_json_file(file_path)
     if not deformers_data_list:
         return False
+    print_dict(remap_dict, 'remap_dict')
     for i, raw_skin_cluster_data_dict in enumerate(deformers_data_list):
         try:
             skin_cluster_data = DeformerData(raw_skin_cluster_data_dict)
@@ -527,6 +582,7 @@ def _import_skin_weights_from_json_file(item, file_path: Path,
             influences = skin_cluster_data.influences
             weights_dict = skin_cluster_data.weights
             pm.refresh()
+
             set_skin_cluster_weights(item.name(), skin_cluster.name(),
                                      influences, weights_dict)
         except DeprecatedDeformerDataError as e:

@@ -1,16 +1,17 @@
 import pymel.core as pm
+from maya import cmds
 from pymel.core.nodetypes import Transform
 
 from smks_core.logging import LOGGER
 
-from smks_core.maya.rigging.switch_kinematics import snap_item
+from smks_core.maya.rigging.switch_kinematics import snap_item, snap_ik_tip
 from smks_core.pymonk.assets.maya.limbs.extended_maya_limb import (
     ExtendedMayaLimb)
 
 
 class NoSwitchError(Exception):
     def __init__(self, message):
-        super(NoSwitchError, self).__init__(message)
+        super().__init__(message)
 
 
 class SwitchKinematics(object):
@@ -26,7 +27,7 @@ class SwitchKinematics(object):
     def set_limb_fk_mode(cls, limb, recursive=False):
         fk = limb.fk
         if fk:
-            return f'{limb.label} is already in fk mode.'
+            return f'{limb.unique_label} is already in fk mode.'
         ik_joints = limb.ik_joints
         fk_anims = limb.fk_anims
         for fk_anim, ik_joint in zip(fk_anims, ik_joints):
@@ -44,14 +45,47 @@ class SwitchKinematics(object):
             LOGGER.warning(str(e))
 
     @classmethod
+    def snap_ik_tip(cls, limb):
+        """
+        Get a hand of foot limb among given limb's children, and update its
+        length1 and length2 attribute values.
+        Args:
+            limb:
+
+        Returns:
+
+        """
+        LOGGER.info(f'limb.type is: {limb.type}')
+        child = limb.get_child_of_types(['hand', 'foot'])
+        LOGGER.info(f'Found child of type: {child}')
+
+        for i, fk_anim in enumerate(limb.fk_anims):
+            value = cmds.getAttr(f'{fk_anim}.s{child.abs_aim_vector_name}') - 1
+            attr = f'{child.ik_base_anim}.length{i + 1}_offset'
+            LOGGER.info(f'Setting attr: {attr} to value: {value}')
+            cmds.setAttr(attr, value)
+
+        item_to_snap = child.ik_base_anim
+        snap_target = child.ik_base_snap
+        if not snap_target:
+            snap_target = child.fk_anims[0]
+        snap_ik_tip(item_to_snap, snap_target)
+
+
+    @classmethod
     def set_limb_ik_mode(cls, limb: ExtendedMayaLimb, recursive: bool=False):
 
         item_to_snap = limb.ik_base_anim
         snap_target = limb.ik_base_snap
         if not snap_target:
             snap_target = limb.fk_anims[0]
-        cls.snap_if_exist(item_to_snap, snap_target)
-        cls.snap_if_exist(limb.ik_pv, limb.fk_pv)
+
+        if limb.type in ('arm', 'leg'):
+            cls.snap_ik_tip(limb)
+
+        if limb.type not in ('hand', 'foot'):
+            cls.snap_if_exist(item_to_snap, snap_target)
+            cls.snap_if_exist(limb.ik_pv, limb.fk_pv)
 
         if recursive:
             for child in limb.children:
@@ -89,7 +123,7 @@ class SwitchKinematics(object):
         LOGGER.info(f'ik_leader: {ik_leader}')
         fk = ik_leader.fk
         if fk:
-            return f'{ik_leader.label} is already in fk mode.'
+            return f'{ik_leader.unique_label} is already in fk mode.'
 
         self.set_limb_fk_mode(ik_leader, recursive=True)
         ik_leader.ik = False
@@ -97,13 +131,13 @@ class SwitchKinematics(object):
         ik_anim_attr = ik_leader.ik_anim_attr
         current_time = pm.currentTime()
         pm.setKeyframe(ik_anim_attr, t=(current_time, current_time), value=0)
-        return f'{ik_leader.label} is now in fk mode.'
+        return f'{ik_leader.unique_label} is now in fk mode.'
 
     def set_ik_mode(self):
         ik_leader = self.ik_leader
         ik = ik_leader.ik
         if ik:
-            return f'{ik_leader.label} is already in ik mode.'
+            return f'{ik_leader.unique_label} is already in ik mode.'
         LOGGER.info(f'self.ik_leader: {self.ik_leader}')
 
         self.disable_auto_orient(ik_leader, recursive=True)
@@ -113,4 +147,4 @@ class SwitchKinematics(object):
         ik_anim_attr = ik_leader.ik_anim_attr
         current_time = pm.currentTime()
         pm.setKeyframe(ik_anim_attr,t=(current_time, current_time), value=1)
-        return f'{ik_leader.label} is now in ik mode.'
+        return f'{ik_leader.unique_label} is now in ik mode.'

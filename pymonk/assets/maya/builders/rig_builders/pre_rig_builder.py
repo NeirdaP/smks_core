@@ -31,18 +31,18 @@ class PreRigBuilder(_BaseRigBuilder):
         """
         if self.skin_joints:
             raise ExistingRigError(f'Some joints already exist for Limb '
-                                   f'{self.label}')
+                                   f'{self.unique_label}')
 
     def _check_anims(self):
         """
-            Check if model (LimbModel) has anim controllers and raise an
+            Check if models (LimbModel) has anim controllers and raise an
             error to avoid the creation of a new rig on top of a previous one.
             :raises:
                 ExistingRigError: if self.pymel_limbs has skin_joints.
             """
         if self.anims:
             raise ExistingRigError(f'Some animation controllers already exist '
-                                   f'for Limb {self.label}')
+                                   f'for Limb {self.unique_label}')
 
     def build(self):
         self._pre_build()

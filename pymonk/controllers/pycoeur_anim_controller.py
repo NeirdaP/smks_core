@@ -1,9 +1,11 @@
-from smks_core.maya.rigging.constraint_switches import get_control_attrs
-from smks_core.pymonk.controllers._pymonk_sub_controllers_manager import (
-    _PymonkSubControllersManager)
+from smks_core.maya.rigging.constraint_switches import (
+    get_control_attrs, parent_switch_anim_controller,
+    orient_switch_anim_controller)
+from smks_core.pymonk.controllers.pymonk_sub_controllers_manager import (
+    PymonkSubControllersManager)
 
 
-class PycoeurAnimController(_PymonkSubControllersManager):
+class PycoeurAnimController(PymonkSubControllersManager):
     """
     Anim actions
     """
@@ -49,8 +51,6 @@ class PycoeurAnimController(_PymonkSubControllersManager):
         """
         self.maya_controller.point_switch_anim_controller(self.anim, index)
         self.message(f'{self.anim} is now placed like {label}')
-        # self.message_widget = MessageWidget(f'{self.anim} is now placed like '
-        #                                     f'{label}')
         self.message_widget.show()
         self.message_widget.center_message()
 
@@ -58,10 +58,9 @@ class PycoeurAnimController(_PymonkSubControllersManager):
         """
         Reset the limb's controllers
         """
-        self.maya_controller.orient_switch_anim_controller(self.anim, index)
-        self.message(f'{self.anim} is now oriented like {label}')
-        # self.message_widget = MessageWidget(f'{self.anim} is now oriented '
-        #                                     f'like {label}')
+        anim = self.anim
+        orient_switch_anim_controller(str(anim), index)
+        self.message(f'{anim} is now oriented like {label}')
         self.message_widget.show()
         self.message_widget.center_message()
 
@@ -69,10 +68,8 @@ class PycoeurAnimController(_PymonkSubControllersManager):
         """
         Reset the limb's controllers
         """
-        self.maya_controller.parent_switch_anim_controller(self.anim, index)
-        # self.message(f'{self.anim} is now parented to {label}')
-        self.message(f'{self.anim} is now parented to {label}')
-        # self.message_widget = MessageWidget(f'{self.anim} is now parented to '
-        #                                     f'{label}')
+        anim = self.anim
+        parent_switch_anim_controller(str(anim), index)
+        self.message(f'{anim} is now parented to {label}')
         self.message_widget.show()
         self.message_widget.center_message()

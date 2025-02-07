@@ -9,7 +9,8 @@ from smks_core.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.maya.rigging.automonk.tools import (check_snap_targets,
                                                    get_snap_target)
 
-from smks_core.python.math_tools import is_close
+from smks_core.python.math_tools import (is_close, compare_list_values,
+                                         compare_values)
 
 
 def get_switch_attr(switch_anim, naming_convention=DEFAULT_NAMING_CONVENTION,
@@ -117,8 +118,58 @@ def snap_item(item_to_snap, snap_target):
     LOGGER.info(f'Snapping {item_to_snap} > {snap_target}...')
     assert item_to_snap, f'Expected an item_to_snap, got: {item_to_snap}.'
     assert snap_target, f'Expected a snap_target, got: {snap_target}.'
-    pm.xform(item_to_snap, ws=True, matrix=pm.xform(
-        snap_target, q=True, ws=True, matrix=True))
+    # target_matrix = pm.xform(snap_target, q=True, ws=True, matrix=True)
+
+    target_pos = pm.xform(snap_target, q=True, ws=True, t=True)
+    target_rot = pm.xform(snap_target, q=True, ws=True, ro=True)
+    target_scale = pm.xform(snap_target, q=True, os=True, s=True)
+
+    # pm.xform(item_to_snap, ws=True, matrix=target_matrix)
+
+    pm.xform(item_to_snap, ws=True, t=target_pos)
+    pm.xform(item_to_snap, ws=True, ro=target_rot)
+    pm.xform(item_to_snap, os=True, s=target_scale)
+
+    item_matrix = pm.xform(item_to_snap, q=True, ws=True, matrix=True)
+    print('matrices (target, item):')
+    # print(target_matrix)
+    print(item_matrix)
+
+    # tmp checks
+    # print(compare_list_values(target_matrix, item_matrix))
+
+    current_time = pm.currentTime()
+    for attr in XFORM_ATTRIBUTES:
+        full_attr = pm.PyNode(f'{item_to_snap}.{attr}')
+        value = full_attr.get()
+        pm.setKeyframe(full_attr, time=(current_time, current_time), v=value)
+
+def snap_ik_tip(item_to_snap, snap_target):
+    LOGGER.info(f'Snapping {item_to_snap} > {snap_target}...')
+    assert item_to_snap, f'Expected an item_to_snap, got: {item_to_snap}.'
+    assert snap_target, f'Expected a snap_target, got: {snap_target}.'
+    target_matrix = pm.xform(snap_target, q=True, ws=True, matrix=True)
+
+    target_pos = pm.xform(snap_target, q=True, ws=True, t=True)
+    target_rot = pm.xform(snap_target, q=True, ws=True, ro=True)
+    target_scale = pm.xform(snap_target, q=True, os=True, s=True)
+
+    pm.xform(item_to_snap, ws=True, t=target_pos)
+    pm.xform(item_to_snap, ws=True, ro=target_rot)
+    pm.xform(item_to_snap, os=True, s=target_scale)
+
+    # tmp check
+    item_pos = pm.xform(item_to_snap, q=True, ws=True, t=True)
+    item_rot = pm.xform(item_to_snap, q=True, ws=True, ro=True)
+    item_scale = pm.xform(item_to_snap, q=True, os=True, s=True)
+
+    LOGGER.info(f'target_pos == item_pos: '
+                f'{compare_list_values(target_pos, item_pos)}')
+    LOGGER.info(f'target_rot == item_rot: '
+                f'{compare_list_values(target_rot, item_rot)}')
+    LOGGER.info(f'target_scale == item_scale: '
+                f'{compare_list_values(target_scale, item_scale)}')
+
     current_time = pm.currentTime()
     for attr in XFORM_ATTRIBUTES:
         full_attr = pm.PyNode(f'{item_to_snap}.{attr}')

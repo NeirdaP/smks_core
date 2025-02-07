@@ -9,28 +9,30 @@ from smks_core.maya.bounding_boxes import get_items_bounding_box
 from smks_core.maya.rigging.constants import DEFAULT_WORLD_UP_AXIS
 from smks_core.pymonk.assets.maya.builders.tools import connect_attr
 
-from smks_core.pymonk.assets.maya.limbs.model.attribute_types import \
+from smks_core.maya.attributes.attribute_types import \
     DoubleAttr
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.maya.attributes.add import add_separator, add_attr
 from smks_core.maya.attributes.duplicate import duplicate_attribute
-from smks_core.maya.axes import get_axis_from_vector
-from smks_core.maya.axes import AXES
+from smks_core.python.math_tools import get_axis_from_vector
+from smks_core.python.maths_constants import AXES
 from smks_core.maya.nodes.enums import MayaNodeType
 from smks_core.maya.nodes.xforms.pymel import get_distance_between_items
 
 from smks_core.maya.rigging.smart_create import get_matrix_from_position
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_decorators import unlock_model
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_decorators import (
+    unlock_model)
 from smks_core.pymonk.exceptions import (
     JointChainTooShortError, MissingLimbModelAttributeError)
-from smks_core.pymonk.assets.maya.limbs.model.pymel_limb_properties import item_limb_property
-from smks_core.pymonk.assets.maya.limbs.model.attributes import (
-    AttributesEnum as Ae)
-from smks_core.pymonk.assets.maya.builders.rig_builders._base_rig_builder import (
-    _BaseRigBuilder)
+from smks_core.pymonk.assets.maya.limbs.models.limb_model_properties import (
+    item_limb_property)
+from smks_core.pymonk.assets.maya.limbs.models.attribute_registry import (
+    AttributeRegistry as Ae)
+from smks_core.pymonk.assets.maya.builders.rig_builders._base_rig_builder\
+    import _BaseRigBuilder
 
 
 IK = Ae.IK
@@ -326,7 +328,7 @@ class IkRigBuilder(_BaseRigBuilder):
         connect it into the self.switch_anim.ik attribute
         """
         # add_attr(self.display_anim, 'separator', ln=f'{self.label}_ik_ctrl')
-        add_separator(self.display_anim, f'{self.label}_ik_ctrl')
+        add_separator(self.display_anim, f'{self.unique_label}_ik_ctrl')
         # remote_ik_attr = add_attr(self.display_anim, 'double', ln=IK,
         #                           min_value=0, max_value=1)
         remote_ik_attr = self._add_model_attribute(self.display_anim, IK)
@@ -920,7 +922,7 @@ class IkRigBuilder(_BaseRigBuilder):
     def _lock_attribute(self, destination_attr):
         """
         Lock either a given full attribute (node name . attribute name) or an
-        attribute from the limb model (by default if only an attribute name
+        attribute from the limb models (by default if only an attribute name
         is provided)
         :param destination_attr: full attribute or only attribute name (str)
         :return: None
@@ -940,7 +942,7 @@ class IkRigBuilder(_BaseRigBuilder):
         leader_ik_limb = self.get_leader_ik_attr_recursive(return_limb=True)
         if leader_ik_limb == model:
             raise RuntimeError('ik_leader_limb should always be different from '
-                               f'model: {model}.')
+                               f'models: {model}.')
         try:
             self.connect_attr(leader_ik_limb.ik_attr, Ae.IK,
                               lock_destination=lock_destination)
