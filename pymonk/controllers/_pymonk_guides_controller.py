@@ -20,6 +20,8 @@ from smks_core.pymonk.maya.limb_guide_tools import (get_guides_matrices,
                                                     get_guides_from_locks)
 from smks_core.python.json_tools import (get_ordered_dict_from_file,
                                          write_json_file, )
+from supa.lib.py_tools.features.pymonk.controller.decorators import \
+    log_time_and_status
 
 
 class _PymonkGuidesController(_PymonkAssetController):
@@ -60,9 +62,7 @@ class _PymonkGuidesController(_PymonkAssetController):
         Import guides placement from the latest file
         """
         LOGGER.info('Importing latest guides placement...')
-        file_path = self.pipe_controller.get_guides_matrix_data_file_path(
-                self.asset.data_directory, self.asset.task_name)
-        LOGGER.info(f'file_path: {file_path}')
+        file_path = self.get_guides_matrix_data_file_path()
         self._import_guides_placement_from_file(file_path)
 
     @undoable

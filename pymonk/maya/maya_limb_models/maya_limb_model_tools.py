@@ -435,7 +435,7 @@ def get_mirror_limb_model(limb_label: str,
                           build_type: str,
                           side: str,
                           ignore_increment: bool,
-                           increment: int,
+                          increment: int,
                           namespace: str) -> MayaLimbModel:
     if not increment is None:
         check_valid_increment(increment)
@@ -452,7 +452,8 @@ def get_mirror_limb_model(limb_label: str,
                                 f'{args}.')
     if len(mirror_limb_models) > 1:
         raise MirrorLimbModelAmountError(f'Expected only 1 mirror limb, got '
-                         f'{len(mirror_limb_models)}: {mirror_limb_models}.')
+                                         f'{len(mirror_limb_models)}: '
+                                         f'{mirror_limb_models}.')
     return mirror_limb_models[0]
 
 

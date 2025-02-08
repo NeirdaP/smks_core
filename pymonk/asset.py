@@ -10,8 +10,6 @@ from smks_core.pymonk.decorators import add_progress_handlers
 
 from smks_core.pymonk.limbs.limb import Limb
 
-from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-
 from smks_core.pymonk.exceptions.limbs.limb import LimbTypeError
 from smks_core.pymonk.maya.builders.enums import Category
 from smks_core.pymonk.maya.constants import MIRROR_VECTOR
@@ -22,7 +20,7 @@ from smks_core.pymonk.maya.maya_limb_managers.maya_limb_progress_tools import (
     add_limb_handler)
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_model)
-from smks_core.pymonk.maya.limb_tools import (get_mirror_limb,
+from smks_core.pymonk.maya.limb_tools import (get_or_create_mirror_limb,
                                               add_recursive_children_limbs)
 from smks_core.pymonk.maya.limb_hierarchy_tools import (get_children_limbs,
                                                         get_hierarchy_sum)
@@ -94,12 +92,12 @@ class Asset(AssetManagers):
         """
         LOGGER.info('')
         LOGGER.info(f'Mirroring: {limb}...')
-        mirror_limb = get_mirror_limb(self.root, limb, mirror_vector)
+        mirror_limb = get_or_create_mirror_limb(self.root, limb, mirror_vector)
         LOGGER.info(f'{get_(1)}mirror_limb: {mirror_limb}')
 
         for child in get_children_limbs(limb):
-            mirror_child = get_mirror_limb(self.root, child,
-                                           mirror_vector=mirror_vector)
+            mirror_child = get_or_create_mirror_limb(self.root, child,
+                                                     mirror_vector=mirror_vector)
             LOGGER.info(f'{get_(2)}mirror_child: {mirror_child}')
 
             limb.progress.run_progress_handlers()

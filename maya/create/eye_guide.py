@@ -51,7 +51,7 @@ def create_eye_guide(
         extra_part = ''
 
     name = naming_convention.get_name(core_name=core_name,
-                                      item_type=rig_dag_type, side=side,
+                                      item_type=RigDagType.GUIDE, side=side,
                                       extra_part=extra_part)
     new_guide = dag_node(name=name,
                          rig_dag_type=rig_dag_type,

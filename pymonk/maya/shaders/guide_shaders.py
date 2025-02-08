@@ -38,19 +38,20 @@ def _init_guide_shader(core_name, color) -> str:
     return _create_guide_shader(shader_name, color)
 
 
-BASE_GUIDE_SHADER = _init_guide_shader('base', GuideColorName.BASE)
-TIP_GUIDE_SHADER = _init_guide_shader('tip', GuideColorName.TIP)
-UP_GUIDE_SHADER = _init_guide_shader('up', GuideColorName.UP)
-SPLIT_GUIDE_SHADER = _init_guide_shader('split', GuideColorName.SPLIT)
+def _get_base_guide_shader():
+    return _init_guide_shader('base', GuideColorName.BASE)
 
 
-_TYPE_TO_SHADER = {GuideType.BASE   : BASE_GUIDE_SHADER,
-                   GuideType.TIP    : TIP_GUIDE_SHADER,
-                   GuideType.UP     : UP_GUIDE_SHADER,
-                   GuideType.SPLIT  : SPLIT_GUIDE_SHADER}
-_SIDE_TO_SHADER = {SideName.CENTER: BASE_GUIDE_SHADER,
-                   SideName.RIGHT : UP_GUIDE_SHADER,
-                   SideName.LEFT  : SPLIT_GUIDE_SHADER}
+def _get_tip_guide_shader():
+    return _init_guide_shader('tip', GuideColorName.TIP)
+
+
+def _get_up_guide_shader():
+    return _init_guide_shader('up', GuideColorName.UP)
+
+
+def _get_split_guide_shader():
+    return _init_guide_shader('split', GuideColorName.SPLIT)
 
 
 def get_guide_shader_from_type(guide_type: str) -> str:
@@ -62,7 +63,12 @@ def get_guide_shader_from_type(guide_type: str) -> str:
     Returns:
         Guide shader.
     """
+    _TYPE_TO_SHADER = {GuideType.BASE: _get_base_guide_shader(),
+                       GuideType.TIP: _get_tip_guide_shader(),
+                       GuideType.UP  : _get_up_guide_shader(),
+                       GuideType.SPLIT: _get_split_guide_shader()}
     return _TYPE_TO_SHADER[guide_type]
+
 
 def get_guide_shader_from_side(guide_side: SideName) -> str:
     """
@@ -73,4 +79,8 @@ def get_guide_shader_from_side(guide_side: SideName) -> str:
     Returns:
         Guide shader.
     """
-    return _SIDE_TO_SHADER.get(guide_side)
+    _SIDE_TO_SHADER = {SideName.CENTER: _get_base_guide_shader(),
+                       SideName.EXPLICIT_CENTER: _get_base_guide_shader(),
+                       SideName.RIGHT: _get_up_guide_shader(),
+                       SideName.LEFT  : _get_split_guide_shader()}
+    return _SIDE_TO_SHADER[guide_side]

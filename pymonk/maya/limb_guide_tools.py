@@ -36,7 +36,7 @@ from smks_core.pymonk.maya.builders.enums import GuideColorName
 from smks_core.pymonk.maya.guide_tools import (restore_guides_placement,
                                                restore_guide_joints_radius)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.pymonk.maya.limb_guide_shaders import (
+from smks_core.pymonk.maya.shaders.guide_shaders import (
     get_guide_shader_from_side, get_guide_shader_from_type)
 
 from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
@@ -127,7 +127,7 @@ def _get_guide_lock_transform(guide: str) -> Optional[str]:
     return list(transform)[0]
 
 
-def _get_guide_color_from_side(guide_side: str) -> str:
+def _get_guide_color_from_side(guide_side: SideName) -> GuideColorName:
     """
     Get a guide color based on guide's function in the guide hierarchy
     (base, tip, up or split)

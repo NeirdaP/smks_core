@@ -178,10 +178,10 @@ def get_mirror_parent(limb: MayaLimb):
         return parent
 
     try:
-        return _get_mirror_limb(parent)
+        return get_mirror_limb(parent)
     except NoMirrorLimbError as e:
         LOGGER.warning(str(e))
-        return _get_mirror_limb(parent, ignore_increment=True)
+        return get_mirror_limb_with_any_increment(parent)
 
 
 
@@ -609,14 +609,12 @@ def delete_limbs(limbs):
     LOGGER.info(f'Deleted {len(deleted_limbs)} limbs.')
 
 
-def _get_mirror_limb(limb: MayaLimb, ignore_increment: bool=None):
+def get_mirror_limb(limb: MayaLimb):
     """
     Return a limb with the same type and increment as self, but the
     opposite side. If given MayaLimb is center sided, returns None.
     Args:
         limb:
-        ignore_increment: True if increment should be ignored or False.
-        Defaults to True.
 
     Returns:
         mirror pymel limb instance.
@@ -625,18 +623,23 @@ def _get_mirror_limb(limb: MayaLimb, ignore_increment: bool=None):
         NoMirrorLimbError: if no mirror LimbModel could be found.
         IndexError: if more than 1 mirror LimbModel has been found.
     """
-    if ignore_increment is None:
-        ignore_increment = True
-        increment = None
-    else:
-        increment = limb.increment
-
     LOGGER.info(f'Getting mirror_limb from: {limb}...')
-    mirror_limb_model = get_mirror_limb_model(
-            limb_label=limb.limb_label, build_type=limb.build_type,
-            side=limb.side, ignore_increment=ignore_increment,
-            increment=increment, namespace=limb.namespace)
+    mirror_limb_model = get_mirror_limb_model(limb_label=limb.limb_label,
+                                              build_type=limb.build_type,
+                                              side=limb.side,
+                                              ignore_increment=False,
+                                              increment=limb.increment,
+                                              namespace=limb.namespace)
+    return get_maya_limb_from_model(mirror_limb_model)
 
+
+def get_mirror_limb_with_any_increment(limb: MayaLimb):
+    mirror_limb_model = get_mirror_limb_model(limb_label=limb.limb_label,
+                                              build_type=limb.build_type,
+                                              side=limb.side,
+                                              ignore_increment=True,
+                                              increment=None,
+                                              namespace=limb.namespace)
     return get_maya_limb_from_model(mirror_limb_model)
 
 
@@ -647,7 +650,7 @@ def check_mirror_limb(original_limb, new_mirror_limb):
     LOGGER.info(f'original_limb: {original_limb}')
     LOGGER.info(f'new_mirror_limb: {new_mirror_limb}')
 
-    mirror_limb = _get_mirror_limb(original_limb, ignore_increment=True)
+    mirror_limb = get_mirror_limb_with_any_increment(original_limb)
     mirror_limb_model = f'{mirror_limb.model}'
     new_mirror_limb_model = f'{new_mirror_limb.model}'
 
@@ -762,8 +765,8 @@ def add_mirror_limb(root: MayaRootLimb, original_limb: MayaLimb,
     return new_mirror_child
 
 
-def get_mirror_limb(root: MayaRootLimb, limb: MayaLimb,
-                    mirror_vector: Tuple[int, int, int]=None):
+def get_or_create_mirror_limb(root: MayaRootLimb, limb: MayaLimb,
+                              mirror_vector: Tuple[int, int, int]=None):
     """
     Get mirror side from limb and then get mirror_limb.
     Args:
@@ -794,7 +797,7 @@ def get_mirror_limb(root: MayaRootLimb, limb: MayaLimb,
         if mirror_side:
             try:
                 # try to get an already existing mirror limb
-                mirror_limb = _get_mirror_limb(limb)
+                mirror_limb = get_mirror_limb(limb)
                 LOGGER.info('Found an already existing mirror_limb: '
                             f'{mirror_limb}.')
             except NoMirrorLimbModelError:

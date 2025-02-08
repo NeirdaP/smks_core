@@ -179,6 +179,10 @@ class PymonkSubControllersManager(object):
         """
         return self.maya_controller.get_item_color(item)
 
+    def get_guides_matrix_data_file_path(self):
+        return self.pipe_controller.get_guides_matrix_data_file_path(
+                self.asset.data_directory, self.asset.task_name)
+
     def _remove_ghost_root_limb_models(self):
         """
         Check if each root_limb_model in the self._root_limb_model property

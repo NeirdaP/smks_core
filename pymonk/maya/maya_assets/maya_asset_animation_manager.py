@@ -12,7 +12,7 @@ from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.pymonk.maya.limb_tools import get_mirror_limb
+from smks_core.pymonk.maya.limb_tools import get_or_create_mirror_limb
 from smks_core.python.object_types import check_type
 from smks_core.python.time import measure_elapsed_time
 
@@ -121,7 +121,7 @@ class MayaAssetAnimationManager(AssetExtension):
             check_type(limb, MayaLimb)
             if limb.is_sided:
                 if limb.side == from_side:
-                    mirror_limb = get_mirror_limb(limb)
+                    mirror_limb = get_or_create_mirror_limb(limb)
                     if mirror_limb:
                         mirror_anim = mirror_limb.fk_anims[index]
                         mirror_table[anim] = mirror_anim

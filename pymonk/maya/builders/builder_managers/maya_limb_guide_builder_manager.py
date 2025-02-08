@@ -26,7 +26,7 @@ from smks_core.pymonk.exceptions.limbs.guides import (NoGuidesError,
                                                       UpGuideError)
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_limb_model)
-from smks_core.pymonk.maya.limb_tools import get_mirror_limb
+from smks_core.pymonk.maya.limb_tools import get_or_create_mirror_limb
 from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 
 
@@ -164,7 +164,7 @@ class MayaLimbGuideBuilderManager(LimbBuilderManager):
         LOGGER.info(f'mirror_vector: {mirror_vector}')
         LOGGER.info(f'custom_shapes: {custom_shapes}')
         if limb.is_sided and limb.attribute.side == from_side:
-            mirror_limb = get_mirror_limb(limb.root, limb)
+            mirror_limb = get_or_create_mirror_limb(limb.root, limb)
             LOGGER.info(f'    mirror_limb: {mirror_limb}')
             if mirror_limb:
                 LOGGER.info(f'custom_shapes: {custom_shapes}')
