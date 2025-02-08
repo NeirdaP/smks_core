@@ -1,5 +1,7 @@
+from typing import Union, Tuple
+
 import pymel.core as pm
-from pymel.core.nodetypes import NurbsCurve
+from pymel.core.nodetypes import NurbsCurve, Transform, Joint
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
@@ -204,6 +206,24 @@ class RootGuideBuilder(GuideBuilder):
         self._init_guide_helpers_grp()
         self._init_guide_locks_grp()
         self._init_global_msh_grp()
+
+    def _get_split_position(
+            self, i: int, splits_amount: int,
+            guide_memory: Union[Transform, Joint]=None) \
+            -> Tuple[float, float, float]:
+        """
+        Get split guide position either from optional guide_memory's world
+        position, or based on the split guide index and the amount of splits in
+        the limbs.
+        Args:
+            i: split index
+            splits_amount: amount of splits in the limbs
+            guide_memory: optional maya transform node
+
+        Returns:
+            3d vector
+        """
+        return self.base_position
 
     def build(self):
         """

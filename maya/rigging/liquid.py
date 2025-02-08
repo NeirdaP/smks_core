@@ -4,7 +4,7 @@ import pymel.core as pm
 from pymel.core.nodetypes import Joint, Transform, Mesh
 
 from smks_core.maya.create.locator import create_locator
-from smks_core.maya.nodes.enums import MayaNodeType
+from smks_core.maya.nodes.types.enums import MayaDgType
 
 
 def rig_liquid_surface(anim: Transform, joints: List[Joint], mesh: Mesh):
@@ -19,7 +19,7 @@ def rig_liquid_surface(anim: Transform, joints: List[Joint], mesh: Mesh):
                                  parent=anim)
         src_shape = src_loc.getShape()
         dest_loc = create_locator(f'{jnt}_dest_loc', matrix=jnt_mtx)
-        cpom = pm.createNode(MayaNodeType.CLOSEST_POINT_ON_MESH)
+        cpom = pm.createNode(MayaDgType.CLOSEST_POINT_ON_MESH)
         mesh.worldMesh[0].connect(cpom.inMesh)
         src_shape.worldPosition[0].connect(cpom.inPosition)
 
