@@ -1,10 +1,12 @@
 import pymel.core as pm
+from pymel.core import Attribute
 
 from smks_core.logging import LOGGER, SPACE, slog
 from smks_core.maya.decorators import undoable
-from smks_core.maya.nodes.attributes.old_get import (split_attr, get_outMesh_attr,
-                                                     get_inMesh_attr,
-                                                     get_alias_attr)
+from smks_core.maya.nodes.attributes.get.pymel import (split_attr,
+                                                       get_alias_attr,
+                                                       get_in_mesh_attr,
+                                                       get_out_mesh_attr)
 from smks_core.maya.nodes.shapes.tools import is_mesh
 
 from smks_core.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES
@@ -12,27 +14,28 @@ from smks_core.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES
 
 def connect_attribute(source_attr, dest_attr, force=False):
     """Connect Attribute."""
-    LOGGER.debug("Connecting '{}' -> '{}'".format(source_attr, dest_attr))
+    LOGGER.debug(f"Connecting '{source_attr}' -> '{dest_attr}'")
     source_split_attr = split_attr(source_attr)
     dest_split_attr = split_attr(dest_attr)
     if len(source_split_attr) != len(dest_split_attr):
-        raise IndexError(
-            'Different amounts of elementary attrs have been found'
-            ' for source ({}) and destination ({}) attrs!'
-            .format(source_attr, dest_attr))
+        raise IndexError('Different amounts of elementary attrs have been '
+                         f'found for source ({source_attr}) and destination '
+                         f'({dest_attr}) attrs!')
     for src_at, dest_at in zip(source_split_attr, dest_split_attr):
         pm.connectAttr(src_at, dest_at, force=force)
 
 
-def unlocked_connect_attr(source_attr, destination_attr):
+def unlocked_connect_attr(source_attr: Attribute, destination_attr: Attribute):
     """
     Unlock given source and destination attributes, if locked, connect them,
     and then lock them again (if locked in the first place).
-    :param source_attr: attribute that should be the source of the new
-    connection.
-    :type source_attr: pm.Attribute
-    :param destination_attr: attribute that should receive the new connection
-    :type destination_attr: pm.Attribute
+    Args:
+        source_attr: attribute that should be the source of the new
+        connection.
+        destination_attr: attribute that should receive the new connection
+
+    Returns:
+
     """
     attrs = []
     for attr in (source_attr, destination_attr):
@@ -54,8 +57,8 @@ def unlocked_connect_attr(source_attr, destination_attr):
 
 @undoable
 def connect_meshes(source_msh, dest_msh):
-    source_attr = get_outMesh_attr(source_msh)
-    dest_attr = get_inMesh_attr(dest_msh)
+    source_attr = get_out_mesh_attr(source_msh)
+    dest_attr = get_in_mesh_attr(dest_msh)
     LOGGER.debug(f'Connecting {source_attr} -> {dest_attr}')
     pm.connectAttr(source_attr, dest_attr)
 
@@ -72,7 +75,7 @@ def get_connected_mshs(item, valid_types=(pm.nt.Mesh, )):
 
 
 def get_in_msh(item, i=0):
-    in_msh_attr = get_inMesh_attr(item)
+    in_msh_attr = get_in_mesh_attr(item)
     slog(f'Listing {in_msh_attr} connections...')
     connections = pm.listConnections(
         in_msh_attr, p=False, s=True, d=False, skipConversionNodes=True)
@@ -96,7 +99,7 @@ def get_out_mshs(item, i=0):
     slog(f'item: {item}', o=0, i=i)
     out_mshs = []
 
-    out_msh_attr = get_outMesh_attr(item)
+    out_msh_attr = get_out_mesh_attr(item)
     slog(f'out_msh_attr: {out_msh_attr}', o=1, i=i)
     slog('Listing attribute {}\'s connections...'.format(out_msh_attr), o=2,
          i=i)
@@ -195,7 +198,8 @@ def transfer_node_in_connections(old_node, new_node, suffix='_bs'):
         node = end.node()
         LOGGER.info('node: {} (type: {})'.format(node, type(node)))
         if node.name() != old_node.name():
-            raise NameError(f'node.name() {node} != old_node.name() {old_node}')
+            raise NameError(f'node.name() {node} != old_node.name() '
+                            f'{old_node}')
 
         attr_name = end.attrName()
         new_end = pm.PyNode(f'{new_node}.{attr_name}{suffix}')

@@ -1,7 +1,9 @@
 """List Tools Module."""
 from typing import List, Tuple, Union, Any, Dict
 
+from smks_core.exceptions import ListSizeError
 from smks_core.logging import LOGGER, get_
+from smks_core.python.object_types import check_type, check_types
 
 
 def compare_attribute_lists(attr_list1, attr_list2):
@@ -18,40 +20,29 @@ def compare_attribute_lists(attr_list1, attr_list2):
         message += '\n\nlist length...'
         if length1 != length2:
             message += (
-                "\n- The Amount of entries in attr_list1 ({})"
-                " doesn't match the aount of attr_list2 ({})."
-                .format(length1, length2)
-            )
+                f"\n- The Amount of entries in attr_list1 ({length1}) does "
+                f"not match the amount of attr_list2 ({length2}).")
 
         # Check name correspondence
         message += '\n\nname and order correspondence...'
         i = 0
         for attr1, attr2 in zip(attr_list1, attr_list2):
             if attr1 != attr2:
-                message += (
-                    "\n- attr number {} from list 1 ({}) "
-                    "doesn't match the same from list 2 ({})"
-                    .format(i, attr1, attr2)
-                )
+                message += (f"\n- attr number {i} from list 1 ({attr1}) does"
+                            f"not match the same from list 2 ({attr2})")
             i += 1
 
         message += '\n\nname correspondence...'
         for attr1 in attr_list1:
             if attr1 not in attr_list2:
-                message += (
-                    "\n- attr {} has no equal among attr_list2 "
-                    .format(attr1)
-                )
+                message += f"\n- attr {attr1} has no equal among attr_list2"
         for attr2 in attr_list2:
             if attr2 not in attr_list1:
-                message += (
-                    "\n- attr {} has no equal among attr_list1 "
-                    .format(attr2)
-                )
+                message += f"\n- attr {attr2} has no equal among attr_list1."
     print(message)
 
 
-def get_matching_items(list1, list2):
+def get_matching_items(list1: List[str], list2: List[str]) -> List[str]:
     """
     Get Matching items.
 
@@ -67,26 +58,27 @@ def get_matching_items(list1, list2):
     similar_list = []
     if list1 and list2:
         for item in list1:
-            LOGGER.debug('{}item: {}'.format('   ' * 3, item))
+            LOGGER.debug(f'{get_(3)}item: {item}')
             if item in list2:
-                LOGGER.debug('{}is in both lists!'.format('   ' * 4))
+                LOGGER.debug(f'{get_(4)}is in both lists!')
                 similar_list.append(item)
-        LOGGER.debug('similar_list: {}'.format(similar_list))
+        LOGGER.debug(f'similar_list: {similar_list}')
 
     return similar_list
 
 
-def get_mismatching_items(list1, list2):
+def get_mismatching_items(list1: List[str],
+                          list2: List[str]) -> Tuple[List[str], List[str]]:
     """
     Return mismatching items.
 
     Return two lists containing only mismatching items from the two input lists
     """
     if not list1:
-        raise NameError("list1 is empty")
+        raise ValueError("list1 is empty")
 
     if not list2:
-        raise NameError("list2 is empty")
+        raise ValueError("list2 is empty")
 
     mismatching_list1 = []
     for item in list1:
@@ -155,10 +147,15 @@ def get_alt_items(mismatching_list1, mismatching_list2, search, replace):
     to mismatching_list1 from mismatching_list2 after search and replace
     """
     if not mismatching_list1:
-        raise NameError("mismatching_list1 is empty")
+        raise ValueError("mismatching_list1 is empty")
 
     if not mismatching_list2:
-        raise NameError("mismatching_list2 is empty")
+        raise ValueError("mismatching_list2 is empty")
+
+    check_type(search, (list, tuple), search)
+    check_type(replace, (list, tuple), replace)
+    check_types(search, str, search)
+    check_types(replace, str, replace)
 
     if mismatching_list1 and mismatching_list2:
         alt_items1 = []
@@ -181,7 +178,7 @@ def get_alt_items(mismatching_list1, mismatching_list2, search, replace):
         return alt_items1, alt_items2
 
 
-def extract_digits(input_str):
+def extract_digits(input_str) -> List[str]:
     """Return a list containing every positive digit from the given string."""
     return [_ for _ in input_str if _.isdigit()]
 
@@ -219,7 +216,16 @@ def get_length(input_value) -> int:
                         f'{list, tuple, set, int}, got: {type(input_value)}.')
 
 
-def plural(input_value, plural_suffix='s', singular_suffix='') -> str:
+def check_lists_are_the_same_length(list1: List, list2: List):
+    length1 = len(list1)
+    length2 = len(list2)
+    if not length1 == length2:
+        raise ListSizeError(f"list1 ({length1}) and list2 ({length2}) have "
+                            f"different lengths.")
+
+
+def plural(input_value, plural_suffix: str=None,
+           singular_suffix: str=None) -> str:
     """
     Args:
         input_value: input value that could either be an iterable or an int.
@@ -230,6 +236,15 @@ def plural(input_value, plural_suffix='s', singular_suffix='') -> str:
     Returns:
         's' only if the input_value has a two or more length
     """
+    if plural_suffix is None:
+        plural_suffix = 's'
+
+    if singular_suffix is None:
+        singular_suffix = ''
+
+    check_type(plural_suffix, str, 'plural_suffix')
+    check_type(singular_suffix, str, 'singular_suffix')
+
     return plural_suffix if get_length(input_value) > 1 else singular_suffix
 
 

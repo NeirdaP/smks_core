@@ -1,16 +1,22 @@
-from typing import List, Any, Optional
+from typing import List, Any, Optional, Union
 
 from maya import cmds
 import pymel.core as pm
+from pymel.core import Attribute
 
 from smks_core.logging import LOGGER
 from smks_core.maya.decorators import undoable
+from smks_core.maya.nodes.attributes.checks import (check_input_attrs,
+                                                    check_attribute)
+from smks_core.maya.nodes.attributes.get.pymel import split_attr
+from smks_core.maya.nodes.attributes.lock import (ensure_attribute_is_unlocked,
+                                                  restore_attribute_lock_state)
 
-from smks_core.maya.nodes.attributes.tools import check_attribute
 from smks_core.maya.nodes.types.enums import MayaDgType
 from smks_core.pymonk.exceptions.limb_models import (
     LimbModelMultiAttributeError)
-from smks_core.python.lists import list_to_tuples
+from smks_core.python.lists import (list_to_tuples,
+                                    check_lists_are_the_same_length)
 
 
 def disconnect_attr(source_attr, dest_attr):
@@ -20,25 +26,15 @@ def disconnect_attr(source_attr, dest_attr):
     pm.disconnectAttr(source_attr, dest_attr)
 
 
-def is_connectable_attribute(attribute: pm.Attribute) -> bool:
-    """
-    Return True if given attribute has no incoming_connection and False
-    otherwise.
-
-    """
-    incoming_connections = pm.listConnections(attribute, p=True, s=True,
-                                              d=False)
-    if incoming_connections:
-        return False
-    return True
-
-
 def get_available_attr_from_multi(attr: str) -> str:
     """
     return the next available attribute in an attribute list
     (attr[0], attr[1])
-    :param attr: full path of the list attribute to get available attribute
-    :return: full path of the next available attribute
+    Args:
+        attr: full path of the list attribute to get available attribute
+
+    Returns:
+        Full path of the next available attribute
     """
     attr_list = cmds.listAttr(attr, multi=True)
     node = attr.split('.')[0]
@@ -60,24 +56,24 @@ def get_connections(attribute: str) -> List[str]:
     return cmds.listConnections(attribute) or []
 
 
-def get_input_connections(attribute):
+def get_input_connections(attribute: Union[str, Attribute]):
     """
-    Return a list of input_connections
-    :param attribute: attribute to get inputs from
-    :type attribute: Maya Attribute
-    :return: list of input connections
-    :rtype: list
+    Args:
+        attribute: attribute to get inputs from
+
+    Returns:
+         List of input connections
     """
     return pm.listConnections(attribute, p=True, s=True, d=False)
 
 
-def get_output_connections(attribute):
+def get_output_connections(attribute: Union[str, Attribute]):
     """
-    Return a list of output_connections
-    :param attribute: attribute to get outputs from
-    :type attribute: Maya Attribute
-    :return: list of output connections
-    :rtype: list
+    Args:
+        attribute: attribute to get outputs from
+
+    Returns:
+        List of output connections
     """
     return pm.listConnections(attribute, p=True, s=False, d=True)
 
@@ -253,7 +249,7 @@ def get_output_connections_from_attribute(attribute: str) -> List[str]:
     except AttributeError as e:
         return []
 
-    # get connections from limb models's attribute to connected nodes.
+    # get connections from limb model's attribute to connected nodes.
     raw_connections = cmds.listConnections(attribute, s=False, d=True, p=True,
                                            connections=True) or []
     return list_to_tuples(raw_connections)
@@ -265,3 +261,58 @@ def get_connected_nodes_of_type(node, node_type: MayaDgType):
 
 def get_connected_make_nurb_sphere_nodes(node):
     return get_connected_nodes_of_type(node, MayaDgType.MAKE_NURB_SPHERE)
+
+
+def connect_attribute_lists(source_attrs: List[Attribute],
+                            dest_attrs: List[Attribute], force=False):
+    """Connect attributes."""
+    check_input_attrs(source_attrs, dest_attrs)
+    check_lists_are_the_same_length(source_attrs, dest_attrs)
+    [connect_attributes(s, d, force=force) for s, d in zip(source_attrs,
+                                                          dest_attrs)]
+
+
+def disconnect_attribute_lists(source_attrs: List[Attribute],
+                               dest_attrs: List[Attribute]):
+    """Connect attributes."""
+    check_input_attrs(source_attrs, dest_attrs)
+    [disconnect_attr(s, d) for s, d in zip(source_attrs, dest_attrs)]
+
+
+def connect_attributes(source_attribute: Attribute,
+                       destination_attribute: Attribute,
+                       force: bool=True, lock: bool=False):
+    """
+    Connect source_attribute to destination_attribute
+    Args:
+        source_attribute:
+        destination_attribute:
+        force: Forces the connection. If the destination is already connected,
+        the old connection is broken and the new one made.
+        lock: If the argument is true, the destination attribute is locked
+        after making the connection. If the argument is false, the connection
+        is unlocked before making the connection.
+
+    Returns:
+
+    """
+    dest_attr_str = str(destination_attribute)
+    dest_lock_state = ensure_attribute_is_unlocked(dest_attr_str)
+    if dest_lock_state:
+        LOGGER.info(f'Unlocking destination_attribute: {dest_attr_str} for '
+                    'connection...')
+        destination_attribute.set(lock=False)
+
+    # source_attribute.set(lock=False)  # TODO - is it necessary?
+
+    LOGGER.info(f'Connecting {source_attribute} -> {destination_attribute} ('
+                f'force={force}, lock={lock})')
+    source_split_attr = split_attr(source_attribute)
+    dest_split_attr = split_attr(destination_attribute)
+    if len(source_split_attr) != len(dest_split_attr):
+        raise IndexError('Different amounts of elementary attrs have been '
+                         f'found for source ({source_attribute}) and '
+                         f'destination ({destination_attribute}) attrs!')
+    for src_at, dest_at in zip(source_split_attr, dest_split_attr):
+        pm.connectAttr(src_at, dest_at, force=force)
+    restore_attribute_lock_state(dest_attr_str, dest_lock_state)

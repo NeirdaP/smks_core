@@ -11,6 +11,7 @@ from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.tools import add_model_attribute
 from smks_core.maya.nodes.dg.matrix_nodes import (
     add_target_to_blend_matrix_node)
+from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.maya.nodes.xforms.enums import MayaXform
 from smks_core.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE,
@@ -292,7 +293,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
         LOGGER.debug(f'tip_joint: {tip_joint}')
 
     def _create_ik_anim(self, extra_part: str,
-                     shape_preset: str=DEFAULT_FK_CONTROLLER,
+                     shape_preset: ShapePreset=DEFAULT_FK_CONTROLLER,
                      scale: Union[List, Tuple]=DEFAULT_SCALE,
                      color: str=None,
                      line_width: float=PymonkEnum.CONTROLLER_WIDTH,

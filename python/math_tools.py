@@ -2,8 +2,9 @@ import math
 from typing import Iterable, Tuple, List, cast
 
 from smks_core.logging import LOGGER, SPACE
-from smks_core.exceptions import ListSizeError, NodeOperationError
+from smks_core.exceptions import NodeOperationError
 from smks_core.maya.maths.constants import MIRROR_VECTOR
+from smks_core.python.lists import check_lists_are_the_same_length
 from smks_core.python.math_enums import Operation
 from smks_core.python.maths_constants import (ALL_AXES_2D, ALL_AXES_VEC_2D,
                                               ALL_AXES, ALL_AXES_VEC)
@@ -94,12 +95,6 @@ def is_close(a, b, rel_tol=1e-09, abs_tol=0.0):
     return abs(a - b) <= max(rel_tol * max(abs(a), abs(b)), abs_tol)
 
 
-def check_lists(list_a, list_b):
-    if len(list_a) != len(list_b):
-        raise ListSizeError(f'Expected lists of same size, got {len(list_a)} '
-                            f'and {len(list_b)}')
-
-
 def compare_values(value_a, value_b, tolerance=0.0001):
     """
     return True if both values are the same according to tolerance
@@ -111,7 +106,7 @@ def compare_values(value_a, value_b, tolerance=0.0001):
 
 def compare_list_values(list_a, list_b, tolerance=0.0001):
     LOGGER.debug('Comparing 2 lists...')
-    check_lists(list_a, list_b)
+    check_lists_are_the_same_length(list_a, list_b)
     values_are_close = []
     for a, b in zip(list_a, list_b):
         LOGGER.debug(f'{a}, {b}')
@@ -120,7 +115,7 @@ def compare_list_values(list_a, list_b, tolerance=0.0001):
 
 
 def compare_list_signs(list_a, list_b, tolerance=0.0001):
-    check_lists(list_a, list_b)
+    check_lists_are_the_same_length(list_a, list_b)
     signs_are_identical = []
     sign_list_a = [math.copysign(1, a) for a in list_a]
     sign_list_b = [math.copysign(1, b) for b in list_b]

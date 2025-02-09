@@ -10,12 +10,11 @@ from smks_core.logging import LOGGER
 from smks_core.maya.naming_conventions.sides import SideName
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.set.pymel import hide_item
-from smks_core.maya.nodes.create.dg import dg_node
 from smks_core.maya.nodes.tools import check_maya_node_name_is_available
 from smks_core.maya.nodes.types.tools import get_shape_type, get_transform_type
 from smks_core.maya.nodes.xforms.enums import MayaXform
-from smks_core.maya.nodes.dg.operation_nodes import \
-    get_node_type_from_operation
+from smks_core.maya.nodes.dg.operation_nodes import (
+    get_node_type_from_operation)
 from smks_core.pymonk.maya.builders.maya_limb_cached_properties import (
     MayaLimbCachedProperties)
 
@@ -315,7 +314,7 @@ class MayaBuilder(MayaLimbCachedProperties):
             shape_preset = PymonkEnum.DEFAULT_FK_CONTROLLER
 
         shapes = create_shape(
-                shape_type=RigDagType.shape_type(RigDagType.CONTROLLER),
+                shape_type=get_shape_type(RigDagType.CONTROLLER),
                 transform=transform, shape_preset=shape_preset,
                 shape_direction=self.limb.aim_vector, name=transform,
                 line_width=PymonkEnum.CONTROLLER_WIDTH)
@@ -456,7 +455,7 @@ class MayaBuilder(MayaLimbCachedProperties):
                 self.connect_multi(controller_tag, LimbAttribute.SYSTEM_NODES)
 
     def _create_anim(self, extra_part: str,
-                     shape_preset: str=DEFAULT_FK_CONTROLLER,
+                     shape_preset: ShapePreset=DEFAULT_FK_CONTROLLER,
                      scale: tuple=DEFAULT_SCALE,
                      color: Tuple[float, float, float]=None,
                      line_width: float=PymonkEnum.CONTROLLER_WIDTH,

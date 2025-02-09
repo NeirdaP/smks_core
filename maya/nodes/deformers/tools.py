@@ -173,8 +173,8 @@ def report_deformer_attributes(deformer, leader_transform: pm.nt.Transform,
     add_attr(leader_transform, ExtendedAttributeType.SEPARATOR,
              deformer.upper())
 
-    reported_attributes = report_attributes(source_item=leader_transform,
-                                            destination_item=deformer,
+    reported_attributes = report_attributes(source_node=leader_transform,
+                                            destination_node=deformer,
                                             attrs=deformer_attributes,
                                             prefix=custom_name)
     return reported_attributes

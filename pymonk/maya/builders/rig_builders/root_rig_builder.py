@@ -3,7 +3,7 @@ import pymel.core as pm
 from smks_core.logging import LOGGER, Indent
 from smks_core.maya.rigging.actor_config import ActorizeModes
 
-from smks_core.maya.rigging.attributes import add_scale_attributes
+from smks_core.maya.rigging.attributes.add import add_scale_attributes
 from smks_core.maya.rigging.connections import (
     get_xform_incoming_connection_nodes)
 from smks_core.pymonk.maya.builders.decorators import log_build

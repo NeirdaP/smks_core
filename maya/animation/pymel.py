@@ -9,9 +9,9 @@ from smks_core.logging import LOGGER, get_
 from smks_core.maya.animation import ANIM_CURVE_TYPES
 from smks_core.maya.decorators import undoable
 from smks_core.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
-from smks_core.maya.nodes.attributes.old_get import get_item_attrs
+from smks_core.maya.nodes.attributes.get.pymel import get_node_attrs
 from smks_core.maya.nodes.attributes.reset import get_xform_reset_value
-from smks_core.maya.nodes.attributes.tools import validate_attribute
+from smks_core.maya.nodes.attributes.checks import validate_attribute
 from smks_core.maya.rigging.connections import get_incoming_connections
 from smks_core.maya.rigging.reset_attributes import (
     get_stored_reset_attr_data)
@@ -69,11 +69,11 @@ def reset_item_attrs(item, attr_exceptions=(), type_exceptions=('string',)):
     attr_exceptions = list(attr_exceptions)
     kwargs = {'short_names': True, 'unlocked': True}
 
-    all_attrs = get_item_attrs(item, **kwargs)
+    all_attrs = get_node_attrs(item, **kwargs)
     amount = len(all_attrs)
 
     kwargs['user_defined'] = True
-    user_attrs = get_item_attrs(item, **kwargs)
+    user_attrs = get_node_attrs(item, **kwargs)
 
     reset_attr_data = get_stored_reset_attr_data(item)
     if reset_attr_data is None:
@@ -168,3 +168,54 @@ def reset_items_attrs(items, attr_exceptions=()):
     LOGGER.info(message)
     mc.headsUpMessage(message, time=3)
     return amount
+
+
+def get_attr_variations(item=None, attr=None, time_range=None, time_step=1):
+    """
+    Get Att Variations.
+
+    function that returns the variation on an attribute's value over time_range
+    by time_step (which is set to 1 by default).
+    """
+    if not time_range:
+        LOGGER.warning('Need to specify a time_range.')
+        return None
+
+    if not time_step:
+        LOGGER.warning('Need to specify a time_step.')
+        return None
+
+    if not item:
+        LOGGER.warning('Need to specify an item.')
+        return None
+
+    if not attr:
+        LOGGER.warning('Need to specify an attr.')
+        return None
+
+    attribute = '.'.join([item, attr])
+    if not pm.objExists(attribute):
+        LOGGER.warning(f'attribute {attribute} does not exist')
+        return None
+
+    min_time = time_range[0]
+    max_time = time_range[1]
+
+    scaled_min_time = int(min_time * 100)
+    scaled_max_time = int(max_time * 100)
+
+    attr_values = []
+    for scaled_time in range(scaled_min_time, scaled_max_time):
+        LOGGER.debug(f'scaled_time: {scaled_time}')
+        time = float(scaled_time) / 100
+        LOGGER.debug(f'time: {time}')
+        attr_values.append(pm.getAttr(attribute, time=time))
+
+    max_value = max(attr_values)
+    min_value = min(attr_values)
+    variation_delta = max_value - min_value
+
+    print(f"within the time range {min_time} - {max_time}, attribute "
+          f"{attribute} hax a max variation of {variation_delta}.")
+
+    return variation_delta

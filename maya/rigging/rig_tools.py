@@ -29,7 +29,7 @@ from smks_core.maya.naming import resolve_name
 from smks_core.maya.rigging.constants import (RIG_MODES, DEFAULT_AIM_AXIS,
                                               DEFAULT_TRANSFORM_TYPE,
                                               DEFAULT_CONTROLLER)
-from smks_core.maya.rigging.attributes import connect_attributes
+from smks_core.maya.nodes.attributes.connections import connect_attribute_lists
 from smks_core.maya.nodes.create.dag import  (create_controller as
                                               _create_controller)
 from smks_core.maya.rigging.curve_tools import build_curve
@@ -175,8 +175,8 @@ def add_cancel_null(item, cancel_attrs=('t',),
 
         md.input2.set([-1, -1, -1])
 
-        connect_attributes([item_attr], [md.input1])
-        connect_attributes([md.output], [cancel_attr])
+        connect_attribute_lists([item_attr], [md.input1])
+        connect_attribute_lists([md.output], [cancel_attr])
     return root_null, item
 
 

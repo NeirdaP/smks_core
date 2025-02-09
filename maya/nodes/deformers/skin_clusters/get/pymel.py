@@ -3,7 +3,8 @@ from typing import List
 from pymel import core as pm
 from pymel.core.nodetypes import Transform, SkinCluster
 
-from smks_core.exceptions import MultipleSkinClustersError
+from smks_core.maya.nodes.deformers.skin_clusters.exceptions import \
+    MultipleSkinClustersError
 from smks_core.logging import LOGGER
 from smks_core.maya.enums import MayaArgs
 from smks_core.maya.nodes.deformers.skin_clusters.config import (MirrorTuple)

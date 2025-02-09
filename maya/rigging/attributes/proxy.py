@@ -3,9 +3,9 @@ from typing import List, Union
 import pymel.core as pm
 
 from smks_core.logging import LOGGER, get_
-from smks_core.maya.nodes.attributes.connect import connect_attributes
-from smks_core.maya.nodes.attributes.connections import (
-    get_input_connections, get_output_connections)
+from smks_core.maya.nodes.attributes.connections import (get_input_connections,
+                                                         get_output_connections,
+                                                         connect_attributes)
 from smks_core.maya.nodes.attributes.duplicate import duplicate_attribute
 from smks_core.maya.nodes.attributes.get.pymel import (
     get_pymel_attribute_instance)

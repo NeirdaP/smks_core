@@ -4,8 +4,8 @@ import pymel.core as pm
 from smks_core.maya.decorators import undoable
 from smks_core.maya.display import set_color
 from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
-from smks_core.maya.nodes.attributes.connect import connect_attributes
-from smks_core.maya.nodes.attributes.connections import break_connections
+from smks_core.maya.nodes.attributes.connections import (break_connections,
+                                                         connect_attributes)
 from smks_core.maya.rigging.rig_tools import create_controller
 
 

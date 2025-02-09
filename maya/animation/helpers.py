@@ -12,7 +12,7 @@ from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.bounding_boxes import get_dimensions
 
 from smks_core.maya.decorators import undoable
-from smks_core.maya.nodes.attributes.old_get import get_item_attrs
+from smks_core.maya.nodes.attributes.get.pymel import get_node_attrs
 
 from smks_core.maya.rigging.connections import get_incoming_connections
 
@@ -145,7 +145,7 @@ def mirror_item_attrs(item: Transform,
     """
     kwargs = {'short_names': True, 'unlocked': True}
 
-    all_attrs = get_item_attrs(item, **kwargs)
+    all_attrs = get_node_attrs(item, **kwargs)
 
     # List user attributes
     user_attributes = pm.listAttr(item, k=True, ud=True)

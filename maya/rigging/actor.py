@@ -14,7 +14,7 @@ from smks_core.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.maya.rigging.constants import ACTOR_DIRECTION, DEFAULT_SIZE
 from smks_core.maya.rigging.actor_config import (DEFAULT_SHAPE, DEFAULT_COLOR,
                                                  CONTROLLERS_DICT)
-from smks_core.maya.rigging.attributes import add_scale_attributes
+from smks_core.maya.rigging.attributes.add import add_scale_attributes
 from smks_core.maya.nodes.create.dag import create_controller
 from smks_core.maya.nodes.xforms.pymel import create_group
 from smks_core.maya.rigging.rig_tools import add_null

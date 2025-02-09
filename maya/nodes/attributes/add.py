@@ -1,12 +1,14 @@
 from maya import cmds as mc
+
 from pymel import core as pm
-from pymel.core import Attribute
+from pymel.core import Attribute, PyNode
 from pymel.core.nodetypes import Transform
 
 from smks_core.maya.nodes.attributes.constants import (MULTI_ATTRIBUTE_TYPES,
                                                        MULTI_TO_SIMPLE_TYPES)
 from smks_core.maya.nodes.attributes.enums import (MayaAttributeType,
-                                                   ExtendedAttributeType)
+                                                   ExtendedAttributeType,
+                                                   MayaAttrArg)
 from smks_core.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.python.maths_constants import AXES
 from smks_core.logging import Indent, LOGGER, SPACE
@@ -104,6 +106,7 @@ def add_attr(item: [str, Transform],
     # Multi Attributes --------------------------------------------------------
     attr_length = 1
     if attr_type in MULTI_ATTRIBUTE_TYPES:
+        assert isinstance(attr_type, str)
         # attr_type needs to change for children
         # simple_type = 'double'
         simple_type = MULTI_TO_SIMPLE_TYPES.get(attr_type)
@@ -317,3 +320,23 @@ def _get_multi_smart_dv(dv) -> list:
     elif isinstance(dv, (float, int)):
         smart_dvs = [dv] * 3
     return smart_dvs
+
+
+def add_kwarg_attribute(dest_item, **kwargs) -> Attribute:
+    """
+    Function that allows creating a new dynamic attribute with same keyword
+    arguments as usually maya uses but returns the newly created attribute.
+    Args:
+        dest_item:
+        **kwargs:
+
+    Returns:
+        new pymel attribute instance.
+    """
+    long_name = kwargs.get(MayaAttrArg.LN.value)
+    new_full_attr_name = f'{dest_item}.{long_name}'
+    if pm.objExists(new_full_attr_name):
+        raise AttributeNameError(f'An attribute named: '
+                                 f'\'{new_full_attr_name}\' already exists.')
+    pm.addAttr(dest_item, **kwargs)
+    return PyNode(new_full_attr_name)

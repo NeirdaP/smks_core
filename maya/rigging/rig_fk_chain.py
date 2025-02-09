@@ -8,7 +8,7 @@ from smks_core.maya.naming import get_item_short_name
 
 from smks_core.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
 from smks_core.maya.nodes.attributes.connections import break_connections
-from smks_core.maya.nodes.attributes.old_get import split_attr
+from smks_core.maya.nodes.attributes.get.pymel import split_attr
 from smks_core.maya.rigging.constants import DEFAULT_AIM_AXIS
 from smks_core.maya.rigging.display import set_auto_color
 from smks_core.maya.rigging.maya_abstract import MayaAbstract

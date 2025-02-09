@@ -6,8 +6,8 @@ from pymel.core import PyNode
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
-from smks_core.maya.nodes.attributes.tools import (is_multi_attribute,
-                                                   delete_attr)
+from smks_core.maya.nodes.attributes.tools import (delete_attr)
+from smks_core.maya.nodes.attributes.checks import is_multi_attribute
 from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension
 from smks_core.pymonk.limbs.limb import Limb
 

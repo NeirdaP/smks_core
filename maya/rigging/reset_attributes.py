@@ -17,7 +17,7 @@ from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.maya.nodes.attributes.lock import (ensure_attribute_is_unlocked,
                                                   restore_attribute_lock_state)
-from smks_core.maya.nodes.attributes.old_get import get_item_attrs
+from smks_core.maya.nodes.attributes.get.pymel import get_node_attrs
 
 from smks_core.maya.rigging.constants import PM_NON_RESETABLE_ATTRIBUTE_TYPES
 from smks_core.maya.rigging.naming import get_reset_attr_name
@@ -217,7 +217,7 @@ def get_reset_data_dict(item, type_exceptions=('string',),
     reset_attr_data = {}
 
     # get keyable attrs
-    attrs = get_item_attrs(item, short_names=True)
+    attrs = get_node_attrs(item, short_names=True)
     if not attrs:
         return reset_attr_data
 

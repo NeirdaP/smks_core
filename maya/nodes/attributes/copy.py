@@ -2,7 +2,7 @@ from pymel import core as pm
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.constants import MULTI_ATTRIBUTE_TYPES
-from smks_core.maya.nodes.attributes.old_get import get_item_attrs
+from smks_core.maya.nodes.attributes.get.pymel import get_node_attrs
 from smks_core.python.lists import compare_attribute_lists
 
 
@@ -21,7 +21,7 @@ def copy_attributes(source_item, destination_item, copy_value=False):
         raise NameError(f"destination_item '{destination_item}' doesn't exist.")
 
     # source_attrs = pm.listAttr(source_item, ud=True, m=False)
-    source_attrs = get_item_attrs(source_item)
+    source_attrs = get_node_attrs(source_item)
     if not source_attrs:
         msg = f'No source_attrs found from source_item {source_item}.'
         LOGGER.error(msg)
@@ -88,5 +88,5 @@ def copy_attributes(source_item, destination_item, copy_value=False):
                 else:
                     new_attr.set(value)
 
-    destination_attrs = get_item_attrs(destination_item)
+    destination_attrs = get_node_attrs(destination_item)
     compare_attribute_lists(source_attrs, destination_attrs)

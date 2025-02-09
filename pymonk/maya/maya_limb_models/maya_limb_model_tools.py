@@ -11,8 +11,8 @@ from smks_core.maya.nodes.attributes.connections import (
     get_output_connections_from_attribute)
 
 from smks_core.maya.nodes.attributes.tools import (
-    set_potentially_locked_attribute, check_attribute,
-    disconnect_potentially_locked_attrs)
+    set_potentially_locked_attribute, disconnect_potentially_locked_attrs)
+from smks_core.maya.nodes.attributes.checks import check_attribute
 from smks_core.maya.nodes.dag.hierarchy import get_hierarchy_depth
 from smks_core.maya.references.api import (is_referenced,
                                            unparent_referenced_relatives)

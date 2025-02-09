@@ -10,7 +10,7 @@ from smks_core.logging import LOGGER
 from smks_core.exceptions import AttributeNameError
 from smks_core.maya.bounding_boxes import get_items_bounding_box
 from smks_core.maya.nodes.attributes.add import add_attr, add_separator
-from smks_core.maya.nodes.attributes.connect import connect_attr
+from smks_core.maya.nodes.attributes.connections import connect_attributes
 from smks_core.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
 from smks_core.maya.nodes.attributes.duplicate import duplicate_attribute
 from smks_core.maya.nodes.attributes.enums import (ExtendedAttributeType,
@@ -21,8 +21,8 @@ from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.maya.nodes.attributes.tools import add_model_attribute
 from smks_core.pymonk.maya.builders.decorators import log_build
 from smks_core.pymonk.maya.builders.rig_builders.rig_builder import RigBuilder
-from smks_core.pymonk.maya.limb_part_tools.anims.get import \
-    get_switch_anim_recursive
+from smks_core.pymonk.maya.limb_part_tools.anims.get import (
+    get_switch_anim_recursive)
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_limb_model)
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
@@ -1069,6 +1069,6 @@ class IkRigBuilder(RigBuilder):
         offset_visibility_attr = add_attr(ik_base_anim, MayaAttributeType.BOOL,
                                           ln=LimbAttribute.OFFSET_VISIBILITY,
                                           dv=False)
-        connect_attr(offset_visibility_attr, ik_offset_anim.v)
+        connect_attributes(offset_visibility_attr, ik_offset_anim.v)
         return ik_offset_anim
     # endregion

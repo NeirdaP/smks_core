@@ -9,7 +9,7 @@ from smks_core.maya.nodes.attributes.get.pymel import (
     get_pymel_attribute_instance)
 from smks_core.maya.nodes.attributes.lock import (ensure_attrs_are_unlocked,
                                                   restore_attrs_lock_state)
-from smks_core.maya.nodes.attributes.tools import is_multi_attribute
+from smks_core.maya.nodes.attributes.checks import is_multi_attribute
 from smks_core.maya.nodes.tools import (ensure_nodes_are_unlocked,
                                         restore_node_lock_states)
 from smks_core.pymonk.limbs.base_limb_extension import BaseLimbExtension

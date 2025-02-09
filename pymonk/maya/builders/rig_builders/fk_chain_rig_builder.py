@@ -1,6 +1,6 @@
 import pymel.core as pm
 
-from smks_core.maya.nodes.attributes.connect import connect_attr
+from smks_core.maya.nodes.attributes.connections import connect_attributes
 from smks_core.pymonk.maya.builders.decorators import log_build
 from smks_core.pymonk.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
@@ -82,7 +82,7 @@ class FkChainRigBuilder(FkRigBuilder):
 f'{self.fk_chain_anim}', LimbAttribute.OFFSET_VISIBILITY)
         for fk_anim in fk_anims:
             for fk_anim_shape in fk_anim.getShapes():
-                connect_attr(offset_visibility_attr, fk_anim_shape.v)
+                connect_attributes(offset_visibility_attr, fk_anim_shape.v)
 
     def _connect_fk_anim_nulls(self):
         for null in self.limb.fk_chain_connected_anim_nulls:

@@ -1,12 +1,15 @@
 import random
+from typing import List
 
 from pymel import core as pm
+from pymel.core import Attribute
 from pymel.core.nodetypes import Transform
 from six import string_types
 
 from smks_core.logging import LOGGER, SPACE
 from smks_core.maya.decorators import undoable
 from smks_core.maya.nodes.attributes.add import add_attr
+from smks_core.maya.nodes.attributes.checks import check_input_attrs
 from smks_core.maya.pymel.virtual_instances.get import get_pymel_item
 
 
@@ -158,3 +161,27 @@ def show_item(item: Transform):
 def show_items(*items):
     for item in items:
         show_item(item)
+
+
+def set_dest_attr_from_source(source_attr, dest_attr, force=False):
+    """
+    Set dest_attr's value with source_attr's value without connecting them.
+    """
+    value = pm.getAttr(source_attr)
+    locked = pm.getAttr(dest_attr, lock=True)
+    if locked and force:
+        if force:
+            pm.setAttr(dest_attr, lock=False)
+            pm.setAttr(dest_attr, value)
+            pm.setAttr(dest_attr, lock=True)
+    if not locked:
+        pm.setAttr(dest_attr, value)
+
+
+def set_dest_attrs_from_source_attrs(source_attrs: List[Attribute],
+                                     dest_attrs: List[Attribute],
+                                     force: bool=False):
+    """Update attributes."""
+    check_input_attrs(source_attrs, dest_attrs)
+    [set_dest_attr_from_source(s, d, force=force) for s, d in zip(source_attrs,
+                                                                  dest_attrs)]

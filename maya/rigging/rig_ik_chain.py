@@ -10,7 +10,7 @@ from smks_core.maya.decorators import undoable
 
 from smks_core.maya.naming import get_base_name
 
-from smks_core.maya.rigging.attributes import reverse_attributes
+from smks_core.maya.rigging.attributes.reverse import reverse_attributes
 from smks_core.maya.rigging.create_placed_item import create_placed_item
 
 

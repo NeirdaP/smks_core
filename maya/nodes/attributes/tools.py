@@ -5,37 +5,13 @@ from pymel import core as pm
 from pymel.core import Attribute
 
 from smks_core.logging import LOGGER
-from smks_core.maya.maya_exceptions import LockedMayaAttributeError
 from smks_core.maya.nodes.attributes.add import add_attr
+from smks_core.maya.nodes.attributes.checks import (check_attribute)
 from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.attributes.lock import unlock_attr, lock_attr
 from smks_core.maya.nodes.tools import (ensure_node_is_unlocked,
                                         restore_node_lock_state)
 from smks_core.python.object_types import check_type
-
-
-def validate_attribute(attribute: str):
-    """
-    Make sure that given attribute can be reset.
-    Args:
-        attribute: Full attribute name.
-
-    Raises:
-        LockedMayaAttributeError: if attribute is locked.
-    """
-    for flag in ('lock',):
-        info = cmds.getAttr(attribute, **{flag: True})
-        if cmds.getAttr(attribute, **{flag: True}):
-            raise LockedMayaAttributeError(f'{attribute} is locked.')
-
-
-def is_attribute(attribute: str) -> bool:
-    return '.' in attribute
-
-
-def is_multi_attribute(attribute: str):
-    check_attribute(attribute)
-    return cmds.addAttr(attribute, q=True, multi=True)
 
 
 def delete_attr(attribute: str) -> bool:
@@ -97,14 +73,6 @@ def set_potentially_locked_attribute(attribute: str, value: Any):
     lock = unlock_attr(attribute)
     cmds.setAttr(attribute, value)
     lock_attr(attribute, lock)
-
-
-def check_attribute(attribute: str):
-    if not is_attribute(attribute):
-        raise AttributeError(f'Expected an attribute containing a ".", got: '
-                             f'"{attribute}".')
-    if not cmds.objExists(attribute):
-        raise AttributeError(f'Attribute: "{attribute}" does not exist.')
 
 
 def validate_model_attribute(model_attribute: CustomAttribute):

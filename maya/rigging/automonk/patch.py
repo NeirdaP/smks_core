@@ -7,8 +7,8 @@ from smks_core.logging import LOGGER
 from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.constraints.tools.pymel import create_constraint
 from smks_core.maya.decorators import undoable
-from smks_core.maya.nodes.attributes.connect import connect_attributes
-from smks_core.maya.nodes.attributes.connections import get_output_connections
+from smks_core.maya.nodes.attributes.connections import (
+    get_output_connections, connect_attributes)
 from smks_core.maya.pymel.virtual_instances.get import get_pymel_item
 
 from smks_core.maya.rigging.automonk.lib import PROP_OFFSET_ANIM
