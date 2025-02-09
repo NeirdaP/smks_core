@@ -4,7 +4,6 @@ from smks_core.logging import LOGGER
 
 from smks_core.pymonk.maya.builders.mod_builders.mod_builder import (
     ModMayaBuilder)
-from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.exceptions.limb_models import (
     MissingLimbModelAttributeError, LimbModelMultiAttributeError)
 from smks_core.pymonk.maya.root_limb_attributes import RootLimbAttribute

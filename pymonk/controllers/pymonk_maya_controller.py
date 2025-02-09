@@ -3,13 +3,13 @@ from typing import List
 import pymel.core as pm
 
 from smks_core.logging import LOGGER
-from smks_core.maya.nodes.types.enums import MayaDgType
 
 from smks_core.maya.display import get_rgb_code_from_index
 from smks_core.maya.controllers.rigging_controller import MayaRiggingController
 from smks_core.maya.nodes.shapes.get.cmds import has_nurbs_shape
 from smks_core.maya.nodes.xforms.enums import MayaXform
-from smks_core.pymonk.maya.limb_guide_tools import is_guide, is_guide_lock
+from smks_core.pymonk.maya.limb_part_tools.guides.guide_checks import is_guide
+from smks_core.pymonk.maya.limb_part_tools.guides.guide_locks import is_guide_lock
 
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
@@ -17,7 +17,7 @@ from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
 
 class PymonkMayaController(MayaRiggingController):
 
-
+    # region Properties
     @property
     def selected_limb_models(self):
         selected_limb_models = pm.ls(self.selected_joints,
@@ -45,7 +45,9 @@ class PymonkMayaController(MayaRiggingController):
         anim_controllers = [_ for _ in xforms if has_nurbs_shape(f'{_}')]
         LOGGER.info(f'Found {len(anim_controllers)} anim_controllers.')
         return anim_controllers
+    # endregion
 
+    # region Static Methods
     @staticmethod
     def set_maya_to_limbs_mode():
         """
@@ -99,3 +101,4 @@ class PymonkMayaController(MayaRiggingController):
         """
         color_index = item.getShape().overrideColor.get()
         return get_rgb_code_from_index(color_index)
+    # endregion

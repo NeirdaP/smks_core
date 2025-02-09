@@ -1,6 +1,6 @@
 from smks_core.pymonk.limbs.settings.tools import (
     get_default_limb_settings, get_limb_settings_names, is_custom_build_type)
-from smks_core.pymonk.maya.limb_tools import add_child_limb
+from smks_core.pymonk.maya.limb_part_tools import add_child_limb
 from .._maya_fixtures import maya_scene
 from ._fixtures import asset
 

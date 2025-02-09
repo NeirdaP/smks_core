@@ -7,8 +7,9 @@ from smks_core.pymonk.builder import Builder
 from smks_core.pymonk.exceptions import PymonkException
 from smks_core.pymonk.maya.limb_hierarchy_tools import (get_children_limbs,
                                                         get_parent_limb)
-from smks_core.pymonk.maya.limb_tools import (get_limb_followers,
-                                              get_limb_leader, get_or_create_mirror_limb)
+from smks_core.pymonk.maya.limb_tools import (get_limb_leader,
+                                              get_limb_followers,
+                                              get_or_create_mirror_limb)
 from smks_core.pymonk.maya.maya_limb_managers.maya_limb_naming_manager import (
     MayaLimbNamingManager)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (

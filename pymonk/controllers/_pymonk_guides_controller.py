@@ -10,18 +10,15 @@ from smks_core.pymonk.controllers._pymonk_asset_controller import (
     _PymonkAssetController)
 from smks_core.pymonk.exceptions.shapes import NoShapeDataError
 from smks_core.pymonk.exceptions.limbs.guides import NoGuidesError
-from smks_core.pymonk.maya.limb_build_tools import (
-    set_guide_joints_shape_data_recursively)
-from smks_core.pymonk.maya.limb_guide_joint_tools import (
-    get_guide_joints_shape_data)
-from smks_core.pymonk.maya.limb_guide_tools import (get_guides_matrices,
-                                                    set_guides_matrices,
-                                                    lock_guides, unlock_guides,
-                                                    get_guides_from_locks)
+from smks_core.pymonk.maya.limb_part_tools.guide_joints.guide_joint_shapes import (
+    get_guide_joints_shape_data, set_guide_joints_shape_data_recursively)
+from smks_core.pymonk.maya.limb_part_tools.guides.guide_xforms import (
+    get_guides_matrices, set_guides_matrices)
+from smks_core.pymonk.maya.limb_part_tools.guides.guide_locks import (lock_guides,
+                                                                      unlock_guides,
+                                                                      get_guides_from_locks)
 from smks_core.python.json_tools import (get_ordered_dict_from_file,
                                          write_json_file, )
-from supa.lib.py_tools.features.pymonk.controller.decorators import \
-    log_time_and_status
 
 
 class _PymonkGuidesController(_PymonkAssetController):
@@ -49,8 +46,7 @@ class _PymonkGuidesController(_PymonkAssetController):
         """
         Import guides placement
         """
-        directory = self.pipe_controller.get_guides_matrix_data_file_path(
-                self.asset.data_directory, self.asset.task_name)
+        directory = self.get_guides_matrix_data_file_path()
         user_file_path = self.maya_controller.get_user_file_path(
                 FileMode.SINGLE_EXISTING_FILE, directory)
         LOGGER.info(f'user_file_path: {user_file_path}')
@@ -118,7 +114,8 @@ class _PymonkGuidesController(_PymonkAssetController):
         directory = pipe.get_guide_joints_shape_data_directory(
                 self.asset.data_directory, self.asset.task_name)
         if auto:
-            file_path = get_incremented_file_path(directory, ext)
+            file_path = get_incremented_file_path(
+                    self.guide_joints_shape_data_directory, ext)
         else:
             file_path = self.maya_controller.get_user_file_path(
                     FileMode.ANY_FILE, directory)
@@ -151,7 +148,7 @@ class _PymonkGuidesController(_PymonkAssetController):
             file_path = self.maya_controller.get_user_file_path(
                     FileMode.ANY_FILE, directory)
         LOGGER.info(f'file_path: {file_path}')
-        shape_data = self.asset.get_anims_shape_data(recursive=True)  # TODO - FIX
+        shape_data = self.get_anims_shape_data(recursive=True)  # TODO - FIX
         if not shape_data:
             raise NoShapeDataError(f'No shape_data to write for {self.asset}. '
                                    'File writing aborted.')
@@ -165,8 +162,7 @@ class _PymonkGuidesController(_PymonkAssetController):
         """
         dir_ = self.pipe_controller.get_guide_joints_shape_data_file_path(
                 self.asset.data_directory, self.asset.task_name)
-        user_file_path = self.maya_controller.get_user_file_path(
-                FileMode.SINGLE_EXISTING_FILE, dir_)
+        user_file_path = self.get_user_file_path(self.guide_joints_shape_data_directory)
         LOGGER.info(f'user_file_path: {user_file_path}')
         _dict = get_ordered_dict_from_file(user_file_path)
 
@@ -182,12 +178,9 @@ class _PymonkGuidesController(_PymonkAssetController):
         """
         Import shape data from a json file.
         """
-        directory = self.pipe_controller.get_anims_shape_data_file_path(
-                self.asset.data_directory, self.asset.task_name)
-        user_file_path = self.maya_controller.get_user_file_path(
-                FileMode.SINGLE_EXISTING_FILE, directory)
-        LOGGER.info(f'user_file_path: {user_file_path}')
-        shape_data_dict = get_ordered_dict_from_file(user_file_path)
+        path = self.get_user_file_path(self.anim_shape_data_directory)
+        LOGGER.info(f'path: {path}')
+        shape_data_dict = get_ordered_dict_from_file(path)
 
         try:
             self.asset.set_anims_shape_data(shape_data_dict, recursive=True)  # TODO - FIX

@@ -9,7 +9,7 @@ from smks_core.maya.rigging.constraint_switches import add_constraint_switch
 
 from smks_core.pymonk.maya.builders.rig_builders.ik_rig_builder import (
     IkRigBuilder)
-from smks_core.pymonk.maya.limb_tools import (
+from smks_core.pymonk.maya.limb_part_tools.anims.get import (
     recursive_get_space_switch_leaders)
 
 

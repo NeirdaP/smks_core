@@ -28,6 +28,7 @@ class PymonkPipeController(object):
         self._project_name = None
         self._task_name = None
 
+    # region Properties
     @property
     def asset_data_directory(self):
         if not self._asset_data_directory:
@@ -56,20 +57,9 @@ class PymonkPipeController(object):
         else:
             LOGGER.info(f'Returning stored task_name: {self._task_name}')
         return self._task_name
+    # endregion
 
-    #  __     __   ___  __  ___  __   __     ___  __
-    # |  \ | |__) |__  /  `  |  /  \ |__) | |__  /__`
-    # |__/ | |  \ |___ \__,  |  \__/ |  \ | |___ .__/
-    def _get_directory(self, data_type_name: str, asset_data_directory=None,
-                       task_name=None):
-        check_type(data_type_name, str, 'data_type_name')
-        if task_name is None:
-            task_name = self.task_name if self.task_name else TaskType.RIG
-        typed_data_directory = get_typed_data_directory(asset_data_directory,
-                                                        task_name,
-                                                        data_type_name)
-        return init_directory(typed_data_directory)
-
+    # region Public Methods
     def get_asset_structure_data_directory(self, asset_data_directory,
                                            task_name):
         return self._get_directory(ASSET_STRUCTURE_DATA_TYPE.name,
@@ -102,37 +92,48 @@ class PymonkPipeController(object):
     # |__  | |    |__     |__)  /\   |  |__| /__`
     # |    | |___ |___    |    /~~\  |  |  | .__/
     #
-    def get_data_file_path(self, data_type: PymonkDataType,
-                           asset_data_directory: Path, task_name: str):
+    def get_latest_data_file_path(self, data_type: PymonkDataType,
+                                  asset_data_directory: Path, task_name: str):
         directory = self._get_directory(
                 data_type.name, asset_data_directory=asset_data_directory,
                 task_name=task_name)
-        file_path = get_latest_file_path_from_directory(directory,
-                                                        data_type.ext)
-        return file_path
+        return get_latest_file_path_from_directory(directory, data_type.ext)
 
     def get_asset_structure_data_file_path(self, asset_data_directory: Path,
                                            task_name: str):
-        return self.get_data_file_path(ASSET_STRUCTURE_DATA_TYPE,
-                                       asset_data_directory, task_name)
+        return self.get_latest_data_file_path(ASSET_STRUCTURE_DATA_TYPE,
+                                              asset_data_directory, task_name)
 
     def get_guides_matrix_data_file_path(self, asset_data_directory: Path,
                                          task_name: str):
-        return self.get_data_file_path(GUIDES_DATA_TYPE,
-                                       asset_data_directory, task_name)
+        return self.get_latest_data_file_path(GUIDES_DATA_TYPE,
+                                              asset_data_directory, task_name)
 
     def get_guide_joints_shape_data_file_path(self,
                                               asset_data_directory: Path,
                                               task_name: str):
-        return self.get_data_file_path(GUIDE_JOINTS_SHAPE_DATA_TYPE,
-                                       asset_data_directory, task_name)
+        return self.get_latest_data_file_path(GUIDE_JOINTS_SHAPE_DATA_TYPE,
+                                              asset_data_directory, task_name)
 
     def get_anims_shape_data_file_path(self, asset_data_directory: Path,
                                        task_name: str):
-        return self.get_data_file_path(ANIMS_SHAPE_DATA_TYPE,
-                                       asset_data_directory, task_name)
+        return self.get_latest_data_file_path(ANIMS_SHAPE_DATA_TYPE,
+                                              asset_data_directory, task_name)
 
     def get_skin_data_file_path(self, asset_data_directory: Path,
                                 task_name: str):
-        return self.get_data_file_path(SKIN_DATA_TYPE, asset_data_directory,
-                                       task_name)
+        return self.get_latest_data_file_path(SKIN_DATA_TYPE,
+                                              asset_data_directory, task_name)
+    # endregion
+
+    # region Private Methods
+    def _get_directory(self, data_type_name: str, asset_data_directory=None,
+                       task_name=None):
+        check_type(data_type_name, str, 'data_type_name')
+        if task_name is None:
+            task_name = self.task_name if self.task_name else TaskType.RIG
+        typed_data_directory = get_typed_data_directory(asset_data_directory,
+                                                        task_name,
+                                                        data_type_name)
+        return init_directory(typed_data_directory)
+    # endregion

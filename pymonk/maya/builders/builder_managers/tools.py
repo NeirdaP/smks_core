@@ -13,7 +13,7 @@ from smks_core.pymonk.maya.builders.builder_managers.\
 from smks_core.pymonk.maya.builders.builder_managers.\
     maya_limb_rig_builder_manager import MayaLimbRigBuilderManager
 from smks_core.pymonk.maya.builders.enums import Category
-from smks_core.pymonk.maya.constants import MIRROR_VECTOR
+from smks_core.maya.maths.constants import MIRROR_VECTOR
 from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 

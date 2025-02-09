@@ -1,4 +1,4 @@
-from typing import List, Any, Optional
+from typing import List, Any
 
 from maya import cmds
 
@@ -19,13 +19,14 @@ from smks_core.maya.references.api import (is_referenced,
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.pymonk.exceptions import PymonkException
+from smks_core.pymonk.exceptions.builders import NotDeletedError
 from smks_core.pymonk.exceptions.limbs.limb import LimbTypeError
 from smks_core.pymonk.exceptions.limb_models import (GlobalIndexError,
                                                      NoMirrorLimbModelError,
                                                      MirrorLimbModelAmountError,
                                                      TooManyLimbModelsError)
 from smks_core.pymonk.exceptions.limbs.root import ExistingRootError
-from smks_core.pymonk.maya.constants import ID_TYPE
+from smks_core.pymonk.maya.maya_limb_models.constants import ID_TYPE
 from smks_core.pymonk.maya.maya_limb_models.naming import (
     update_limb_model_name)
 from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
@@ -475,6 +476,19 @@ def delete_root_limb_models() -> int:
         raise RuntimeError(f'Could not delete {post_amount} limb_models:'
                            f' {remains}.')
     return amount
+
+
+def delete_limb_model(model: str):
+    LOGGER.info(f'Deleting model: {model}...')
+    cmds.select(clear=True)
+    cmds.lockNode(model, lock=False)
+    cmds.delete(model)
+    if cmds.objExists(model):
+        cmds.lockNode(model, lock=True)
+        for relative in cmds.listRelatives(model, c=True) or []:
+            LOGGER.warning(f'{relative}')
+        raise NotDeletedError(f'Cannot delete \'{model}\' as it has locked or '
+                              f'read-only children.')
 
 
 def get_value_from_limb_models_amount(items: List, adding: bool,

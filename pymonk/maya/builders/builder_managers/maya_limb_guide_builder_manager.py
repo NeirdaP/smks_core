@@ -16,6 +16,7 @@ from smks_core.pymonk.maya.builders.builders_registry_setup import (
 from smks_core.pymonk.maya.builders.enums import Category
 from smks_core.pymonk.maya.builders.guide_builders.guide_builder import (
     GuideBuilder)
+from smks_core.pymonk.maya.limb_tools import get_or_create_mirror_limb
 
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
@@ -26,7 +27,6 @@ from smks_core.pymonk.exceptions.limbs.guides import (NoGuidesError,
                                                       UpGuideError)
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_limb_model)
-from smks_core.pymonk.maya.limb_tools import get_or_create_mirror_limb
 from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 
 

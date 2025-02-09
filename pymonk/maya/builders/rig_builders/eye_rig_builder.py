@@ -4,8 +4,8 @@ from pymel.core.nodetypes import Joint
 from smks_core.logging import LOGGER
 from smks_core.maya.display import set_color
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
-from smks_core.maya.nodes.xforms.api.vectors import \
-    get_lines_intersection_point
+from smks_core.maya.nodes.xforms.api.vectors import (
+    get_lines_intersection_point)
 from smks_core.maya.rigging.axes import get_closest_axis
 from smks_core.pymonk.maya.builders.decorators import log_build
 from smks_core.pymonk.maya.builders.rig_builders.rig_builder import RigBuilder

@@ -1,0 +1,1 @@
+MIRROR_VECTOR = (-1, 1, 1)

@@ -1,16 +1,12 @@
 from typing import Tuple
 
 from smks_core.maya.naming_conventions.sides import SideName
-from smks_core.maya.nodes.xforms.change_shape import set_items_shape_data
-from smks_core.pymonk.exceptions.limb_models import (
-    MissingLimbModelAttributeError)
 from smks_core.pymonk.limbs.limb_builder_manager import LimbBuilderManager
 from smks_core.pymonk.maya.builders.builder_managers.tools import (
     get_builder_manager)
 from smks_core.pymonk.maya.builders.enums import Category
-from smks_core.pymonk.maya.constants import MIRROR_VECTOR
-from smks_core.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.pymonk.maya.limb_recursive_decorators import (
+from smks_core.maya.maths.constants import MIRROR_VECTOR
+from smks_core.pymonk.maya.limb_part_tools.limb_recursive_decorators import (
     from_parent_to_children)
 from smks_core.pymonk.maya.limb_tools import delete_limb
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
@@ -42,41 +38,6 @@ def mirror_limb(limb: MayaLimb, category: Category,
                            custom_shapes=custom_shapes)
 
 
-def set_level_of_detail(limb: MayaLimb, level):
-    """
-    Set the level of detail for the display attributes of the current limb.
-
-    Args:
-        limb:
-        level: The level of detail.
-
-    Returns:
-        None.
-
-    Raises:
-        ValueError: If the level is not between 1 and 3.
-    """
-    assert -1 < level < 3, f'Expected a level of 0, 1 or 2, got: {level}.'
-    level_0_attributes = (None,)
-    level_1_attributes = (LimbAttribute.BEND_ANIMS_DISPLAY,)
-    level_2_attributes = (LimbAttribute.BEND_ANIMS_DISPLAY,
-                          LimbAttribute.MICRO_ANIMS_DISPLAY)
-    visible_attributes = (level_0_attributes, level_1_attributes,
-                          level_2_attributes)[level]
-    for attribute_name in level_2_attributes:
-        try:
-            attribute = limb.attribute.get(attribute_name)
-            state = attribute_name in visible_attributes
-            attribute.set(state)
-        except MissingLimbModelAttributeError as e:
-            pass
-
-
-@from_parent_to_children
-def set_guide_joints_shape_data_recursively(limb, shape_data_dict):
-    set_items_shape_data(limb.guide_joints, shape_data_dict)
-
-
 @from_parent_to_children
 def build_limb_recursively(limb: MayaLimb, category: Category):
     build_limb(limb, category)
@@ -104,8 +65,3 @@ def mirror_limb_recursively(
                 from_side=from_side,
                 mirror_vector=mirror_vector,
                 custom_shapes=custom_shapes)
-
-
-@from_parent_to_children
-def set_level_of_detail_recursively(limb: MayaLimb, level):
-    set_level_of_detail(limb, level)

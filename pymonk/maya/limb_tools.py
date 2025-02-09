@@ -1,9 +1,9 @@
+"""Collection of function that return MayaLimbs"""
 from collections import OrderedDict
-from typing import List, Union, Tuple, Optional, Dict
+from typing import List, Tuple, Optional, Dict
 
 # pymel ------------------
 import pymel.core as pm
-from pymel.core.nodetypes import Transform
 
 # smks_core ------------------
 from smks_core.logging import LOGGER, get_
@@ -11,13 +11,12 @@ from smks_core.maya.naming_conventions.sides import (get_mirror_side_name,
                                                      SideName, MIRROR_SIDES)
 from smks_core.maya.nodes.dag.hierarchy import get_hierarchy_depth
 from smks_core.maya.nodes.xforms.cmds import get_mirror_position
-from smks_core.maya.rigging.constraint_switches import WORLD_PARENT
 
 # Pymonk ------------------
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.pymonk.exceptions.assets import ExistingAssetStructureError
-from smks_core.pymonk.exceptions.builders import NotDeletedError, BuilderError
+from smks_core.pymonk.exceptions.builders import NotDeletedError
 from smks_core.pymonk.exceptions.limb_models import NoMirrorLimbModelError
 from smks_core.pymonk.exceptions.limbs.limb import (LimbCreationError,
                                                     NoMirrorLimbError,
@@ -38,7 +37,7 @@ from smks_core.pymonk.maya.limb_type_tools import get_maya_limb_from_model
 
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
     get_limb_model_from_limb_settings, filter_limb_models,
-    get_mirror_limb_model, get_related_limb_model)
+    get_mirror_limb_model, delete_limb_model)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_hierarchy import (
     get_children_limb_models, get_next_global_index)
 from smks_core.pymonk.maya.maya_limb_models.get import get_limb_models
@@ -47,7 +46,7 @@ from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.pymonk.maya.maya_limbs.maya_limb_hierarchy_tools import (
     parent_limb)
 from smks_core.pymonk.maya.maya_limbs.maya_limb_type_registry import (
-    get_limb_type_from_build_type, get_limb_type_from_limb_model)
+    get_limb_type_from_build_type)
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 from smks_core.python.object_types import check_type
 
@@ -184,7 +183,6 @@ def get_mirror_parent(limb: MayaLimb):
         return get_mirror_limb_with_any_increment(parent)
 
 
-
 def get_first_parent_limb_of_type(limb: MayaLimb, sought_type: str,
                                   recursive: bool=True) -> MayaLimb:
     """
@@ -243,46 +241,6 @@ def get_foot_parent_limb(limb: MayaLimb, recursive=True) -> MayaLimb:
         return get_foot_parent_limb(parent, recursive)
 
 
-def get_parent_ik_handle_nulls(limb: MayaLimb,
-                               recursive: bool=None) -> List[Transform]:
-    """
-    Recursively return a list of ik_handle_nulls from given pymel_limbs,
-    up to every parent that has at least one. Recursion stops at the
-    first limbs that has none.
-    Args:
-        limb:
-        recursive: Defaults to True.
-
-    Returns:
-        list of ik_handles for given PymelLimb of its parents, if any
-    """
-    if recursive is None:
-        recursive = True
-
-    ik_handle_nulls = []
-    ik_handle_null = limb.ik_handle_null
-    if not ik_handle_null:
-        return ik_handle_nulls
-    ik_handle_nulls.append(ik_handle_null)
-
-    parent = get_parent_limb(limb)
-    if parent and recursive:
-        parent_ik_handle_nulls = get_parent_ik_handle_nulls(parent, recursive)
-        ik_handle_nulls.extend(parent_ik_handle_nulls)
-    return ik_handle_nulls
-
-
-def get_fingers_anim(limb: MayaLimb, recursive=True):
-    fingers_anim = limb.fingers_anim
-    if fingers_anim:
-        return fingers_anim
-
-    parent = get_parent_limb(limb)
-    if parent:
-        return get_fingers_anim(parent, recursive=recursive)
-    return None
-
-
 def get_ancestor_of_type(limb, limb_type, recursive=False):
     """
     Retrieve the first parent of the current limb with a specific type.
@@ -318,175 +276,6 @@ def get_ancestor_of_type(limb, limb_type, recursive=False):
     if recursive:
         return get_ancestor_of_type(parent, limb_type, recursive)
     return None
-
-
-def get_parent_last_ik_anims(limb: MayaLimb, recursive=None) -> list:
-    """
-    Recursively return a list of ik controllers, starting from given
-    pymel_limbs, all the way up to the root of the hierarchy. Recursion
-    stops at the first limbs that has none.
-    Args:
-        limb
-        recursive: defaults to True
-
-    Returns:
-        list of last ik controllers
-    """
-    if recursive is None:
-        recursive = True
-
-    ik_anims = limb.ik_anims
-    if not ik_anims:
-        return ik_anims
-    recursive_ik_anims = [limb.ik_anims[-1], ]
-
-    parent = get_parent_limb(limb)
-    if parent and recursive:
-        parent_ik_anims = get_parent_last_ik_anims(parent, recursive)
-        if parent_ik_anims:
-            recursive_ik_anims.extend(parent_ik_anims)
-    return recursive_ik_anims
-
-
-def get_parent_last_ik_root_null(limb: MayaLimb,
-                                 recursive: bool=None) -> List[Transform]:
-    """
-    Recursively return a list of ik root nulls, starting from given
-    limb, all the way up to the root of the hierarchy. Recursion
-    stops at the first limbs that has none.
-    Args:
-        limb
-        recursive: defaults to True.
-
-    Returns:
-        list of last ik root nulls
-    """
-    if recursive is None:
-        recursive = True
-    ik_root_null = limb.ik_root_null
-    if not ik_root_null:
-        return []
-
-    parent = get_parent_limb(limb)
-    ik_root_nulls = [ik_root_null, ]
-    if parent:
-        parent_ik_root_nulls = get_parent_last_ik_root_null(parent, recursive)
-        if parent_ik_root_nulls:
-            ik_root_nulls.extend(parent_ik_root_nulls)
-    return ik_root_nulls
-
-
-def get_ik_offset_null(limb: MayaLimb, recursive: bool=None) -> Transform:
-    """
-    Recursively return the first ik_offset null found from given
-    pymel_limbs, up to every parent.
-    Args:
-        limb:
-        recursive: defaults to True.
-
-    Returns:
-        List of ik_handles for given PymelLimb of its parents, if any.
-    """
-    if recursive is None:
-        recursive = True
-    ik_offset_null = limb.ik_offset_null
-    if limb.is_root and not ik_offset_null:
-        raise BuilderError('Reached the root without finding any '
-                           'ik_offset_null.')
-    if ik_offset_null:
-        return ik_offset_null
-    if recursive:
-        parent = get_parent_limb(limb)
-        return get_ik_offset_null(parent, recursive)
-
-
-def get_parent_last_ik_offset_null(limb: MayaLimb,
-                                   recursive=None) -> Transform:
-    """
-    Recursively return a list of ik controllers, starting from given
-    pymel_limbs, all the way up to the root of the hierarchy. Recursion
-    stops at the first limbs that has none.
-    Args:
-        limb:
-        recursive: defaults to True.
-
-    Returns:
-        List of last ik root nulls.
-
-    """
-    if recursive is None:
-        recursive = True
-
-    ik_offset_null = limb.ik_offset_null
-    if not ik_offset_null:
-        return ik_offset_null
-    ik_offset_nulls = [ik_offset_null, ]
-
-    parent = get_parent_limb(limb)
-    if parent and recursive:
-        parent_ik_offset_nulls = get_parent_last_ik_offset_null(parent,
-                                                                recursive)
-        if parent_ik_offset_nulls:
-            ik_offset_nulls.extend(parent_ik_offset_nulls)
-    return ik_offset_nulls
-
-
-def get_label_connected_item(limb: MayaLimb, label_attribute: str,
-                             recursive: bool=None) -> Transform:
-    """
-    Recursively return the first element that is connected to given
-    pymel_limbs label attribute, starting from given pymel_limbs,
-    up to every parent limbs.
-    Args:
-        limb:
-        label_attribute: label attribute name
-        recursive: defaults to True.
-
-    Returns:
-        Node connected to given label attribute if any.
-
-    """
-    if recursive is None:
-        recursive = True
-
-    # element = self.get_element(label_attribute)
-    element = limb.elements.get_single(label_attribute)
-    if element:
-        return element
-    if recursive:
-        parent = get_parent_limb(limb)
-        return get_label_connected_item(parent, label_attribute, recursive)
-
-
-def recursive_get_space_switch_leaders(limb: MayaLimb,
-                                       exceptions=None) -> Union[list, tuple]:
-    """
-    Returns all the elements we need for a constraint switch (parent
-    controllers + World) through a recursive method.
-    Args:
-        limb:
-        exceptions:
-
-    Returns:
-        List of leaders
-    """
-    if exceptions is None:
-        exceptions = (PymonkEnum.HIP, PymonkEnum.LEG,
-                      PymonkEnum.CLAVICLE, PymonkEnum.ARM)
-
-    if limb.is_root:
-        leaders_list = limb.fk_anims
-        leaders_list.reverse()
-        leaders_list.append(WORLD_PARENT)
-        return leaders_list
-    else:
-        leaders_list = list()
-        if limb.type not in exceptions:
-            leaders_list.append(limb.fk_anims[-1])
-        parent = get_parent_limb(limb)
-        leaders_list.extend(recursive_get_space_switch_leaders(
-                parent, exceptions=exceptions))
-    return leaders_list
 
 
 def get_pelvis_limb() -> MayaLimb:
@@ -554,21 +343,12 @@ def _delete_limb_children(limb, recursive: bool=None):
         delete_children(limb, recursive)  # delete children first
 
 
-def _delete_model(limb):
+def _delete_model(limb: MayaLimb):
     """
     Unlock, then delete given pymel limbs.
     """
-    model = limb.model
-    LOGGER.info(f'Deleting {limb} model: {model}...')
-    pm.select(clear=True)
-    pm.lockNode(model, lock=False)
-    pm.delete(model)
-    if pm.objExists(model):
-        pm.lockNode(model, lock=True)
-        for relative in pm.listRelatives(model, c=True):
-            LOGGER.warning(f'{relative}')
-        raise NotDeletedError(f'Cannot delete \'{model}\' as it has locked or '
-                              f'read-only children.')
+    LOGGER.info(f'Deleting {limb} model...')
+    delete_limb_model(str(limb.model))
 
 
 def delete_limb(limb, recursive: bool=None):
@@ -878,47 +658,3 @@ def add_recursive_children_limbs(root_model_name: str, limb: MayaLimb,
             # method recursively runs itself
             add_recursive_children_limbs(root_model_name, child,
                                          child_limb_dict)
-
-
-def get_switch_anim_recursive(limb: MayaLimb,
-                              return_limb: bool=False) -> Optional[Transform]:
-    """
-
-    Args:
-        limb:
-        return_limb: set to True if you want to return the first
-        pymel_limbs with a switch_anim instead of the switch_anim itself.
-
-    Returns:
-        item connected into given pymel_limbs's switch_anim,
-        or recursively returns parent limbs' switch_anim.
-    """
-    switch_anim = limb.get_single(LimbAttribute.SWITCH_ANIM)
-    # switch_anim = self.switch_anim  # TODO - change inheritance order?
-
-    if limb.is_root:
-        assert not switch_anim
-        return None
-    if switch_anim:
-        return limb if return_limb else switch_anim
-    parent = get_parent_limb(limb)
-    return get_switch_anim_recursive(parent, return_limb=return_limb)
-
-
-def get_related_limb(limb_part_node: str) -> Optional[MayaLimb]:
-    """
-
-    Args:
-        limb_part_node: node supposedly connected to a limb.
-
-    Returns:
-        Related limb name
-
-    Raises:
-        TooManyLimbsError: if more than one related limb is identified
-
-    """
-
-    related_limb_model = get_related_limb_model(limb_part_node)
-    limb_type = get_limb_type_from_limb_model(related_limb_model)
-    return limb_type(related_limb_model)

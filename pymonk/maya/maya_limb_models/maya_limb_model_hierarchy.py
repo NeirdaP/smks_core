@@ -6,7 +6,7 @@ from smks_core.logging import LOGGER
 from smks_core.maya.nodes.dag.hierarchy import parent_locked_transforms
 from smks_core.pymonk.exceptions.limb_models import MayaLimbModelParentError
 from smks_core.pymonk.exceptions.limbs.hierarchy import ParentingError
-from smks_core.pymonk.maya.constants import ID_TYPE
+from smks_core.pymonk.maya.maya_limb_models.constants import ID_TYPE
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limb_models.get import (is_limb_model,
                                                         get_maya_limb_model)

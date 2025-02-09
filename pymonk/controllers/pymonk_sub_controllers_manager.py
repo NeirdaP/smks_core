@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Union, List, Optional
 
 import pymel.core as pm
@@ -5,6 +6,7 @@ from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.logging import LOGGER
 from smks_core.logging.report import Report
+from smks_core.maya.ui.dialogs import FileMode
 from smks_core.pymonk.api.limb_models import get_root_limb_models
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_updater import (
     MayaLimbModelUpdater)
@@ -40,11 +42,20 @@ class PymonkSubControllersManager(object):
         self._assets = []
         self._maya_controller = PymonkMayaController()
         self._pipe_controller = PymonkPipeController()
-        self._report = Report('Auto-rig', item_type='limb')
 
-    # @property
-    # def asset_properties(self):
-    #     return self._asset_properties
+        self._asset_structure_data_directory: Path = (
+            self.pipe_controller.get_asset_structure_data_directory(
+                    self.data_directory, self.task_name))
+
+        self._anim_shape_data_directory: Path = (
+            self.pipe_controller.get_anims_shape_data_file_path(
+                self.data_directory, self.task_name))
+
+        self._guide_joints_shape_data_directory: Path = (
+            self.pipe_controller.get_guide_joints_shape_data_directory(
+                self.asset.data_directory, self.asset.task_name))
+
+        self._report = Report('Auto-rig', item_type='limb')
 
     @property
     def asset_controller(self):
@@ -168,6 +179,30 @@ class PymonkSubControllersManager(object):
     def report(self):
         return self._report
 
+    @property
+    def data_directory(self):
+        return self.asset.data_directory
+
+    @property
+    def task_name(self):
+        return self.asset.task_name
+
+    @property
+    def asset_structure_data_directory(self):
+        return self._asset_structure_data_directory
+
+    @property
+    def guide_joints_shape_data_directory(self):
+        return self._guide_joints_shape_data_directory
+
+    @property
+    def anim_shape_data_directory(self):
+        return self._anim_shape_data_directory
+
+    def get_user_file_path(self, starting_directory):
+        return self.maya_controller.get_user_file_path(
+                FileMode.SINGLE_EXISTING_FILE, starting_directory)
+
     def get_item_color(self, item: Union[Transform, Joint]) -> str:
         """
         Get the color name based on the shape's overrideColor of given item.
@@ -181,6 +216,10 @@ class PymonkSubControllersManager(object):
 
     def get_guides_matrix_data_file_path(self):
         return self.pipe_controller.get_guides_matrix_data_file_path(
+                self.asset.data_directory, self.asset.task_name)
+
+    def get_anims_shape_data_file_path(self):
+        return self.pipe_controller.get_anims_shape_data_file_path(
                 self.asset.data_directory, self.asset.task_name)
 
     def _remove_ghost_root_limb_models(self):

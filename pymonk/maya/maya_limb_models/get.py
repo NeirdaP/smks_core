@@ -6,7 +6,8 @@ from smks_core.maya.pymel.virtual_instances.get import (
     get_virtual_instance, get_virtual_instance_from_name,
     list_virtual_instances)
 from smks_core.maya.references.api import is_referenced
-from smks_core.pymonk.maya.constants import ID_ATTR, ID_ATTR_TYPE
+from smks_core.pymonk.maya.maya_limb_models.constants import (ID_ATTR,
+                                                              ID_ATTR_TYPE)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.python.object_types import check_type

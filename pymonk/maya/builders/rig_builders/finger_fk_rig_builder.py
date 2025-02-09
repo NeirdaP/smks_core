@@ -2,7 +2,7 @@ from smks_core.maya.nodes.xforms.joints.joints import disconnect_inverse_scales
 from smks_core.pymonk.maya.builders.decorators import log_build
 from smks_core.pymonk.maya.builders.rig_builders.metacarpal_fk_rig_builder\
     import MetacarpalFkRigBuilder
-from smks_core.pymonk.maya.limb_tools import get_fingers_anim
+from smks_core.pymonk.maya.limb_part_tools.anims.get import get_fingers_anim
 
 
 class FingerFkRigBuilder(MetacarpalFkRigBuilder):

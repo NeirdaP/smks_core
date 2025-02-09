@@ -13,7 +13,7 @@ from smks_core.pymonk.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.maya.nodes.attributes.tools import add_model_attribute
-from smks_core.pymonk.maya.limb_tools import get_fingers_anim
+from smks_core.pymonk.maya.limb_part_tools.anims.get import get_fingers_anim
 
 
 class MetacarpalFkRigBuilder(FkRigBuilder):

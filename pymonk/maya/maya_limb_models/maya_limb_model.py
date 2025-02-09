@@ -12,7 +12,8 @@ from smks_core.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.maya.nodes.xforms.joints.joints import get_joint_type_index
 from smks_core.maya.pymel.virtual_instances.custom import CustomPymelJoint
 
-from smks_core.pymonk.maya.constants import ID_ATTR, ID_ATTR_TYPE
+from smks_core.pymonk.maya.maya_limb_models.constants import (ID_ATTR,
+                                                              ID_ATTR_TYPE)
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import unlock
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 

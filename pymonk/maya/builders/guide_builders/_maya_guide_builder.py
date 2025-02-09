@@ -31,10 +31,12 @@ from smks_core.pymonk.exceptions.limbs.guides import (ExistingGuidesError,
 from smks_core.pymonk.exceptions.limb_models import (
     MissingLimbModelAttributeError, LimbModelMultiAttributeError)
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.pymonk.maya.limb_guide_tools import (set_guide_color,
-                                                    set_follower_display)
-from smks_core.pymonk.maya.limb_tools import get_limb_followers
+from smks_core.pymonk.maya.limb_part_tools.guides.guide_display import (
+    set_follower_display)
+from smks_core.pymonk.maya.limb_part_tools.guides.guide_colors import (
+    set_guide_color)
 from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
+from smks_core.pymonk.maya.limb_tools import get_limb_followers
 from smks_core.pymonk.maya.root_limb_attributes import RootLimbAttribute
 
 from smks_core.python.math_tools import is_close, get_end_position

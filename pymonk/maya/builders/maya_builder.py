@@ -14,7 +14,7 @@ from smks_core.maya.nodes.create.dg import dg_node
 from smks_core.maya.nodes.tools import check_maya_node_name_is_available
 from smks_core.maya.nodes.types.tools import get_shape_type, get_transform_type
 from smks_core.maya.nodes.xforms.enums import MayaXform
-from smks_core.pymonk.maya.builders.builder_tools import \
+from smks_core.maya.nodes.dg.operation_nodes import \
     get_node_type_from_operation
 from smks_core.pymonk.maya.builders.maya_limb_cached_properties import (
     MayaLimbCachedProperties)

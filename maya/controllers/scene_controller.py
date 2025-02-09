@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import List
+from typing import List, Union
 
 from maya import cmds
 import pymel.core as pm
@@ -32,54 +32,21 @@ from smks_core.maya.selection.pymel import (get_selected_attributes,
                                             select_items)
 from smks_core.maya.selection.pymel import get_selected_items
 from smks_core.maya.selection.cmds import track_select_order
-from smks_core.python.lists import print_list
+
+from smks_core.python.controllers import ProgressNotifier
 
 
-class _HandlerController(object):
-    def __init__(self):
-        super().__init__()
-        self.handlers = set()
-
-    def add_handler(self, handler):
-        """
-        Add a handler to the list of handlers associated with this asset.
-
-        Args:
-            handler: The handler to be added to the list.
-        """
-        self.handlers.add(handler)
-        # for child in self.children:
-        #     child.add_handler(handler)
-
-    def remove_handler(self, handler):
-        self.handlers.remove(handler)
-
-    def add_handlers(self, handlers):
-        self.handlers.update(handlers)
-
-    def run_progress_handlers(self):
-        """
-        Run every declared handler method (without any argument passed.)
-        This is used to notify progress of a given task.
-        """
-        for handler in self.handlers:
-            handler()
-
-
-class MayaSceneController(_HandlerController):
+class MayaSceneController(ProgressNotifier):
     """
     Generic controller with:
      - basic maya, selection functionalities (by object type, etc...)
      - naming convention selection
     """
-    @staticmethod
-    def view_fit(items):
-        focus(items)
-
     def __init__(self):
         super().__init__()
         self.ordered = False
 
+    # region Properties
     @property
     def scene_joints(self):
         return pm.ls(type='joint')
@@ -164,8 +131,6 @@ class MayaSceneController(_HandlerController):
         else:
             raise RuntimeError('Please select a ffd first.')
 
-
-
     @property
     def selected_deformable(self) -> Transform:
         try:
@@ -179,6 +144,12 @@ class MayaSceneController(_HandlerController):
         vertices = selection_to_vertex_names()
         # print_list(vertices, 'vertices')
         return pm.ls(vertices)
+    # endregion
+
+    # region Static Methods
+    @staticmethod
+    def view_fit(items):
+        focus(items)
 
     @staticmethod
     def select_items(items):
@@ -190,7 +161,7 @@ class MayaSceneController(_HandlerController):
 
     @staticmethod
     def get_user_file_path(file_mode: FileMode=FileMode.ANY_FILE,
-                           starting_directory: str=None) -> Path:
+                           starting_directory: Union[str, Path]=None) -> Path:
         """
         Open a maya file dialog to get a file path from user.
         Args:
@@ -201,12 +172,8 @@ class MayaSceneController(_HandlerController):
             Single file path
         """
         file_path = file_dialog(file_mode=file_mode,
-                                starting_directory=starting_directory)[0]
+                                starting_directory=str(starting_directory))[0]
         return Path(file_path)
-
-    def track_select_order(self):
-        track_select_order()
-        self.ordered = True
 
     @staticmethod
     def display_hud_message(message):
@@ -248,3 +215,10 @@ class MayaSceneController(_HandlerController):
     def file_dialog(starting_directory, file_filter, file_mode):
         return cmds.fileDialog2(startingDirectory=starting_directory,
                                 fileFilter=file_filter, fileMode=file_mode)
+    # endregion
+
+    # region Public Methods
+    def track_select_order(self):
+        track_select_order()
+        self.ordered = True
+    # endregion

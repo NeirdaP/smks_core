@@ -6,12 +6,14 @@ from smks_core.maya.nodes.shapes.tools import mirror_nurbs_curve
 from smks_core.pymonk.exceptions.limb_models import MirrorLimbModelError
 from smks_core.pymonk.exceptions.limbs.guides import (NoGuidesError,
                                                       GuidesMismatchError)
-from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import item_limb_property
+from smks_core.pymonk.maya.maya_limb_models.limb_model_properties import (
+    item_limb_property)
 
 from smks_core.maya.nodes.xforms.local_rotation_axes import show_local_axes
 
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.pymonk.maya.builders.guide_builders._base_guide_builder import _BaseGuideBuilder
+from smks_core.pymonk.maya.builders.guide_builders._base_guide_builder import (
+    _BaseGuideBuilder)
 
 
 class MouthGuideBuilder(_BaseGuideBuilder):

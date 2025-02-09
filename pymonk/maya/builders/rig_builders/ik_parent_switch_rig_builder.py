@@ -2,7 +2,8 @@ from smks_core.pymonk.exceptions.limbs.limb import TooManyLimbsError
 from smks_core.pymonk.maya.builders.decorators import log_build
 from smks_core.pymonk.maya.builders.rig_builders.space_switch_rig_builder\
     import SpaceSwitchRigBuilder
-from smks_core.pymonk.maya.limb_tools import recursive_get_space_switch_leaders
+from smks_core.pymonk.maya.limb_part_tools.anims.get import (
+    recursive_get_space_switch_leaders)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
     filter_limb_models)
 from smks_core.pymonk.maya.limb_type_tools import get_maya_limb_from_model

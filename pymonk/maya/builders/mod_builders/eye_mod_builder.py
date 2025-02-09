@@ -6,7 +6,8 @@ from smks_core.logging import LOGGER, get_
 from smks_core.maya.nodes.types.enums import MayaDgType
 
 from smks_core.pymonk.exceptions.builders import ExistingModError
-from smks_core.pymonk.maya.builders.mod_builders.mod_builder import ModMayaBuilder
+from smks_core.pymonk.maya.builders.mod_builders.mod_builder import (
+    ModMayaBuilder)
 from smks_core.pymonk.maya.eye_limb_attributes import EyeLimbAttribute
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.maya.maya_limbs.maya_eye_limb import MayaEyeLimb

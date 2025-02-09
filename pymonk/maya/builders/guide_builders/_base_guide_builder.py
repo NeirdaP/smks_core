@@ -16,25 +16,28 @@ from smks_core.maya.nodes.xforms.pymel import (check_item_matrix,
                                                get_local_normalized_vector,
                                                get_distance_between_items)
 from smks_core.pymonk.exceptions.limbs.limb import NoMirrorLimbError
-from smks_core.pymonk.maya.builders.builder_tools import (get_guide_memory,
-                                                          get_mirror_guides,
-                                                          get_limb_guides,
-                                                          get_default_split_position,
-                                                          check_guides_amount)
+from smks_core.pymonk.maya.builders.builder_tools import (get_limb_guides)
+from smks_core.pymonk.maya.limb_part_tools.guides.guide_checks import \
+    check_guides_amount
+from smks_core.pymonk.maya.limb_part_tools.guides.guide_xforms import (
+    get_mirror_guides_xforms, get_default_split_position)
+from smks_core.pymonk.maya.limb_part_tools.guides.guide_memories import \
+    get_guide_memory
 
 from smks_core.pymonk.maya.builders.guide_builders._maya_guide_builder\
     import _MayaGuideBuilder
-from smks_core.pymonk.maya.constants import MIRROR_VECTOR
+from smks_core.maya.maths.constants import MIRROR_VECTOR
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.pymonk.exceptions.limb_models import MirrorLimbModelError
 from smks_core.pymonk.exceptions.limbs.guides import (TipGuideError,
                                                       UpGuideError)
 
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.pymonk.maya.limb_guide_tools import (
+from smks_core.pymonk.maya.limb_part_tools.guide_joints.guide_joint_shapes\
+    import mirror_custom_shapes, mirror_guide_joints
+from smks_core.pymonk.maya.limb_part_tools.guides.three_sided_guides import (
     get_three_sided_limb_mirror_guides,
-    get_three_sided_limb_mirror_guide_joints, mirror_guide_joints,
-    mirror_custom_shapes)
+    get_three_sided_limb_mirror_guide_joints)
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 
 
@@ -286,8 +289,8 @@ class _BaseGuideBuilder(_MayaGuideBuilder):
         LOGGER.info(f'guides_to_mirror: {guides_to_mirror}')
         LOGGER.info(f'mirror_guides: {mirror_guides}')
         check_guides_amount(guides_to_mirror, mirror_guides)
-        get_mirror_guides(guides_to_mirror, mirror_guides,
-                          mirror_vector=mirror_vector)
+        get_mirror_guides_xforms(guides_to_mirror, mirror_guides,
+                                 mirror_vector=mirror_vector)
 
         guide_joints_to_mirror = self._get_guide_joins_to_mirror(from_side)
         mirror_guide_joints(guide_joints_to_mirror, _mirror_guide_joints)

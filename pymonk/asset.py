@@ -3,6 +3,7 @@ from typing import Tuple
 from smks_core.logging import LOGGER, get_
 from smks_core.maya.decorators import undoable
 from smks_core.maya.naming_conventions.sides import SideName
+from smks_core.pipe.directories import get_asset_data_directory
 
 from smks_core.pymonk.asset_managers import AssetManagers
 from smks_core.pymonk.asset_structures.asset_structure import AssetStructure
@@ -12,16 +13,18 @@ from smks_core.pymonk.limbs.limb import Limb
 
 from smks_core.pymonk.exceptions.limbs.limb import LimbTypeError
 from smks_core.pymonk.maya.builders.enums import Category
-from smks_core.pymonk.maya.constants import MIRROR_VECTOR
-from smks_core.pymonk.maya.limb_build_tools import (
+from smks_core.maya.maths.constants import MIRROR_VECTOR
+from smks_core.pymonk.maya.limb_part_tools.limb_build_tools import (
     build_limb_recursively, unbuild_limb_recursively, mirror_limb_recursively,
-    set_level_of_detail_recursively, delete_limb_and_children)
+    delete_limb_and_children)
+from smks_core.pymonk.maya.limb_part_tools.anims.display import (
+    set_level_of_detail_recursively)
+from smks_core.pymonk.maya.limb_tools import (get_or_create_mirror_limb,
+                                              add_recursive_children_limbs)
 from smks_core.pymonk.maya.maya_limb_managers.maya_limb_progress_tools import (
     add_limb_handler)
 from smks_core.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_model)
-from smks_core.pymonk.maya.limb_tools import (get_or_create_mirror_limb,
-                                              add_recursive_children_limbs)
 from smks_core.pymonk.maya.limb_hierarchy_tools import (get_children_limbs,
                                                         get_hierarchy_sum)
 from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
@@ -53,6 +56,8 @@ class Asset(AssetManagers):
 
     @property
     def data_directory(self):
+        if self.root.data_directory is None:
+            self.root.data_directory = get_asset_data_directory()
         return self.root.data_directory
 
     @data_directory.setter

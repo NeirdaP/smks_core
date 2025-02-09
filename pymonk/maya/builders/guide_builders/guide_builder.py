@@ -1,6 +1,7 @@
 import pymel.core as pm
 
-from smks_core.pymonk.maya.builders.builder_tools import get_guide_memory
+from smks_core.pymonk.maya.limb_part_tools.guides.guide_memories import (
+    get_guide_memory)
 from smks_core.pymonk.maya.builders.guide_builders._base_guide_builder import (
     _BaseGuideBuilder)
 

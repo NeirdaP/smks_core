@@ -9,10 +9,10 @@ from smks_core.maya.nodes.xforms.tools import flip_anim
 from smks_core.pymonk.asset_extension import AssetExtension
 
 from smks_core.pymonk.maya.limb_attributes import LimbAttribute
+from smks_core.pymonk.maya.limb_tools import get_or_create_mirror_limb
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.pymonk.maya.limb_tools import get_or_create_mirror_limb
 from smks_core.python.object_types import check_type
 from smks_core.python.time import measure_elapsed_time
 
