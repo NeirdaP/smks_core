@@ -48,17 +48,6 @@ def dag_node(name: str='new_item#',
              shape_direction: Tuple[float, float, float]=DEFAULT_AIM_AXIS,
              line_width: float=-1) -> DagNode:
     # Check inputs ############################################################
-
-    LOGGER.info(f'name: {name}')
-    LOGGER.info(f'parent: {parent}')
-    LOGGER.info(f'shape_type: {shape_type}')
-    LOGGER.info(f'matrix: {matrix}')
-    LOGGER.info(f'scale: {scale}')
-    LOGGER.info(f'shape_direction: {shape_direction}')
-    LOGGER.info(f'shape_preset: {shape_preset}')
-    LOGGER.info(f'transform_type: {transform_type}')
-    LOGGER.info(f'line_width: {line_width}')
-
     if not rig_dag_type and not transform_type and not parent:
         raise TransformError(f'Expected either a rig_dag_type, a '
                              f'transform_type or a parent, got: '
@@ -80,8 +69,6 @@ def dag_node(name: str='new_item#',
     # Create transform ####################################################
     if transform_type:
         transform = _create_transform(transform_type, name=name, parent=parent)
-        LOGGER.info(f'transform: {transform}')
-        LOGGER.info(f'pm.objectType(transform): {pm.objectType(transform)}')
         assert pm.objectType(transform) in (MayaXform.TRANSFORM.value,
                                             MayaXform.JOINT.value)
         if matrix:

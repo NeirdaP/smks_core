@@ -716,7 +716,6 @@ class MayaBuilder(MayaLimbCachedProperties):
         assert pm.objExists(rig_root_grp), (f'Expected an existing '
                                             f'global_rig_root_grp, got: '
                                             f'{rig_root_grp}.')
-        LOGGER.info(f'rig_root_grp: {rig_root_grp}')
 
     def _init_global_msh_grp(self):
         rig_root_grp = self.root.rig_root_grp

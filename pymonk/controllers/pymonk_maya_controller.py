@@ -9,7 +9,8 @@ from smks_core.maya.controllers.rigging_controller import MayaRiggingController
 from smks_core.maya.nodes.shapes.get.cmds import has_nurbs_shape
 from smks_core.maya.nodes.xforms.enums import MayaXform
 from smks_core.pymonk.maya.limb_part_tools.guides.guide_checks import is_guide
-from smks_core.pymonk.maya.limb_part_tools.guides.guide_locks import is_guide_lock
+from smks_core.pymonk.maya.limb_part_tools.guides.guide_locks import (
+    is_guide_lock)
 
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)

@@ -275,7 +275,6 @@ def get_atomic_components(items: List) -> List:
             if object_type(item) in MayaXform:
                 shapes = pm.listRelatives(
                     item, shapes=True, fullPath=True, noIntermediate=True)
-                LOGGER.info(f'shapes: {shapes}')
                 for shape in shapes:
                     shape_type = pm.objectType(shape)
                     if not shape_type in SHAPE_TYPES:

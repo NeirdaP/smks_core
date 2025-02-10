@@ -159,8 +159,6 @@ def get_color_targets(item: str) -> List[str]:
     Returns:
         List of shape names
     """
-    LOGGER.info(f'Getting color targets from item: {item} (type: {type(item)})'
-                f'...')
     check_type(item, str, 'item')
     if not cmds.objExists(item):
         raise ValueError(f'Expected an existing item, got: {item}')
@@ -172,7 +170,6 @@ def get_color_targets(item: str) -> List[str]:
 
 def set_anim_color(item: str, rgb_color: Union[Tuple, List]):
     check_color_format(rgb_color)
-    LOGGER.info(f'Setting color: {rgb_color} on item: {item}')
     for shape in get_color_targets(item):
         cmds.setAttr(f'{shape}.overrideEnabled', 1)
         cmds.setAttr(f'{shape}.overrideRGBColors', True)

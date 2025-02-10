@@ -58,8 +58,6 @@ class EyeGuideBuilder(_BaseGuideBuilder):
                     f'{scale_factor_attribute.node()}.{axis}')
 
     def build(self):
-        LOGGER.info(f'self.naming.core_name: {self.naming.core_name}')
-        LOGGER.info(f'self.naming.side: {self.naming.side}')
         super().build()
         self._place_tip_and_up_guides()
 

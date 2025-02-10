@@ -207,9 +207,6 @@ class _MayaGuideBuilder(MayaBuilder):
         if side_override:
             self.naming.side = side_override
 
-        LOGGER.info('Creating guide')
-        LOGGER.info(f'self.naming.core_name: {self.naming.core_name}')
-        LOGGER.info(f'self.naming.side: {self.naming.side}')
         guide = self._create_guide_function(core_name=self.naming.core_name,
                              side=self.naming.side,
                              extra_part=self.naming.extra_part,
@@ -250,8 +247,6 @@ class _MayaGuideBuilder(MayaBuilder):
             return str(i + 1)
 
     def _create_guides(self):
-        LOGGER.info(f'self.naming.core_name: {self.naming.core_name}')
-        LOGGER.info(f'self.naming.side: {self.naming.side}')
         tip = self.tip
         up = self.up
         limb_segments = self.limb.segments
@@ -303,11 +298,6 @@ class _MayaGuideBuilder(MayaBuilder):
         return guide_joint
 
     def _constrain_limb_model(self):
-        base_guide = self.limb.base_guide
-        model = self.limb.model
-        LOGGER.info(f'Constraining model {model} with base_guide {base_guide} '
-                    f'using parentConstraint...')
-        # matrix_constraint(self.base_guide, self.pymel_limbs)
         pm.parentConstraint(self.limb.base_guide, self.limb.model)
 
     @abstractmethod

@@ -2,7 +2,6 @@ from typing import List, Tuple
 
 from maya import cmds, cmds as mc
 
-from smks_core.logging import LOGGER
 from smks_core.maya.nodes.xforms.enums import MayaXform
 from smks_core.maya.maths.constants import MIRROR_VECTOR
 from smks_core.python.math_tools import get_symmetric_value
@@ -23,7 +22,6 @@ def set_world_matrix(transform_name: str, matrix: List[float]):
         transform_name: name of the transform node to apply the matrix to.
         matrix: list of 16 floats that represents a matrix.
     """
-    LOGGER.info(f'Setting {transform_name} matrix {matrix} ...')
     cmds.xform(transform_name, ws=True, matrix=matrix)
     # pm.refresh()
 

@@ -60,5 +60,4 @@ class LimbProgressManager(BaseLimbExtension):
         This is used to notify progress of a given task.
         """
         for handler in self.handlers:
-            LOGGER.info(f'Running hanlder: {handler}')
             handler()
