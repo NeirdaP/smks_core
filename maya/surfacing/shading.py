@@ -160,7 +160,7 @@ def get_shaders_from_shading_node(shading_node):
 
 
 def get_shading_group_from_shader(shader):
-    shading_groups = cmds.listConnections(shader, type='shadingEngine')
+    shading_groups = cmds.listConnections(shader, type="shadingEngine", source=False, destination=True)
     if not shading_groups:
         return None
     return shading_groups[0]
