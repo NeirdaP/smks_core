@@ -2,7 +2,7 @@ from abc import abstractmethod
 
 import pymel.core as pm
 
-from smks_core.maya.constraints.enums import ConstraintType
+from smks_core.maya.nodes.constraints import ConstraintType
 from smks_core.maya.nodes.attributes.set.pymel import set_default_value
 
 from smks_core.maya.rigging.constraint_switches import add_constraint_switch

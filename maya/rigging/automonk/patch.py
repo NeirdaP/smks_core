@@ -5,7 +5,7 @@ import pymel.core as pm
 from smks_core.logging import LOGGER
 
 from smks_core.maya.nodes.attributes.add import add_attr
-from smks_core.maya.constraints.tools.pymel import create_constraint
+from smks_core.maya.nodes.constraints.tools.pymel import create_constraint
 from smks_core.maya.decorators import undoable
 from smks_core.maya.nodes.attributes.connections import (
     get_output_connections, connect_attributes)

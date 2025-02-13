@@ -1,6 +1,6 @@
 import pymel.core as pm
 
-from smks_core.maya.constraints.tools.pymel import matrix_constraint
+from smks_core.maya.nodes.constraints.tools.pymel import matrix_constraint
 
 from smks_core.logging import LOGGER, get_
 from smks_core.maya.nodes.types.enums import MayaDgType

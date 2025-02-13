@@ -8,7 +8,7 @@ from smks_core.maya.nodes.xforms.pymel import get_chain_length
 from smks_core.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 from smks_core.maya.shaders import assign_lambert
 from smks_core.maya.decorators import undoable
-from ..constraints.tools.cmds import remove_constraints
+from smks_core.maya.nodes.constraints.tools.cmds import remove_constraints
 from ..display import set_color
 from ..nodes.create.dag import create_shape
 from ..nodes.shapes.enums import MayaShapeType

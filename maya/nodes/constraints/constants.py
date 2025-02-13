@@ -1,4 +1,4 @@
-from smks_core.maya.constraints.enums import ConstraintType
+from smks_core.maya.nodes.constraints.enums import ConstraintType
 
 CONSTRAINT_TYPES = (ConstraintType.PARENT,
                     ConstraintType.ORIENT,

@@ -7,7 +7,7 @@ from smks_core.pymonk.maya.builders.builder_tools import (
 
 from smks_core.pymonk.maya.builders.rig_builders.ik_rig_builder import (
     IkRigBuilder)
-from smks_core.maya.constraints.get.pymel import get_weight_alias_list
+from smks_core.maya.nodes.constraints.get.pymel import get_weight_alias_list
 from smks_core.pymonk.maya.limb_tools import get_ancestor_of_type
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
     filter_limb_models)
