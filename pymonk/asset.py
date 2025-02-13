@@ -53,7 +53,6 @@ class Asset(AssetManagers):
         self.root.asset_name.set(lock=False)
         self.root.asset_name.set(new_name, lock=True)
 
-
     @property
     def data_directory(self):
         if self.root.data_directory is None:

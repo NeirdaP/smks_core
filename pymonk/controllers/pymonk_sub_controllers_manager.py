@@ -43,17 +43,10 @@ class PymonkSubControllersManager(object):
         self._maya_controller = PymonkMayaController()
         self._pipe_controller = PymonkPipeController()
 
-        self._asset_structure_data_directory: Path = (
-            self.pipe_controller.get_asset_structure_data_directory(
-                    self.data_directory, self.task_name))
-
-        self._anim_shape_data_directory: Path = (
-            self.pipe_controller.get_anims_shape_data_file_path(
-                self.data_directory, self.task_name))
-
-        self._guide_joints_shape_data_directory: Path = (
-            self.pipe_controller.get_guide_joints_shape_data_directory(
-                self.asset.data_directory, self.asset.task_name))
+        # pipe related private attributes
+        self._asset_structure_data_directory = None
+        self._anim_shape_data_directory = None
+        self._guide_joints_shape_data_directory = None
 
         self._report = Report('Auto-rig', item_type='limb')
 
@@ -164,7 +157,7 @@ class PymonkSubControllersManager(object):
         """
         assets = self.assets
         if not assets:
-            return
+            return None
         amount = len(assets)
         if amount > 1:
             raise MultipleRootsError(f'Expected only one root, got: {amount}.')
@@ -181,22 +174,38 @@ class PymonkSubControllersManager(object):
 
     @property
     def data_directory(self):
+        if self.asset is None:
+            return None
         return self.asset.data_directory
 
     @property
     def task_name(self):
+        if self.asset is None:
+            return None
         return self.asset.task_name
 
     @property
-    def asset_structure_data_directory(self):
+    def asset_structure_data_directory(self) -> Optional[Path]:
+        if self._asset_structure_data_directory is None:
+            path = self.pipe_controller.get_asset_structure_data_directory(
+                    self.data_directory, self.task_name)
+            self._asset_structure_data_directory = path
         return self._asset_structure_data_directory
 
     @property
-    def guide_joints_shape_data_directory(self):
+    def guide_joints_shape_data_directory(self) -> Optional[Path]:
+        if self._guide_joints_shape_data_directory is None:
+            path = self.pipe_controller.get_guide_joints_shape_data_directory(
+                    self.data_directory, self.task_name)
+            self._guide_joints_shape_data_directory = path
         return self._guide_joints_shape_data_directory
 
     @property
-    def anim_shape_data_directory(self):
+    def anim_shape_data_directory(self) -> Optional[Path]:
+        if self._anim_shape_data_directory is None:
+            path = self.pipe_controller.get_anims_shape_data_directory(
+                    self.data_directory, self.task_name)
+            self._anim_shape_data_directory = path
         return self._anim_shape_data_directory
 
     def get_user_file_path(self, starting_directory):
