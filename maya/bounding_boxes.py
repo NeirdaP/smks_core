@@ -1,5 +1,5 @@
 import sys
-from typing import Tuple
+from typing import Tuple, List, Union, NamedTuple
 
 import pymel.core as pm
 
@@ -7,8 +7,15 @@ from smks_core.python import math_tools
 
 from smks_core.maya.nodes.shapes.get.pymel import get_shapes
 
-BoundingBox = Tuple[float, float, float, float, float, float]
 Dimensions = Tuple[float, float, float]
+
+class BoundingBox(NamedTuple):
+    min_x: float  # Minimum x-coordinate (left)
+    min_y: float  # Minimum y-coordinate (bottom)
+    min_z: float
+    max_x: float  # Maximum x-coordinate (right)
+    max_y: float  # Maximum y-coordinate (top)
+    max_z: float
 
 
 def get_b_box(item):
@@ -38,13 +45,24 @@ def get_shape_world_bounding_box(shape, world_mtx):
     return box_min, box_max
 
 
-def get_items_bounding_box(items, include_shapes=True) -> tuple:
+def check_bbox(bbox: BoundingBox, max_float: float=10000,
+               min_float: float=0.01):
+    for coordinate in bbox:
+        if not min_float < abs(coordinate) < max_float:
+            raise ValueError(f'Expected a value between {min_float} and '
+                             f'{max_float}, got: {coordinate}.')
+
+
+def get_items_bounding_box(items, include_shapes=True, max_float=10000,
+                           min_float=0.01) -> Tuple:
     """
     Get a bounding bow based on given item's transform coordinates.
     Args:
         items:
         include_shapes: Set to True to include shapes bounding boxes to the
         overall bounding box calculation. defaults to True
+        max_float:
+        min_float:
 
     Returns:
 
@@ -68,7 +86,9 @@ def get_items_bounding_box(items, include_shapes=True) -> tuple:
                 box_min[i] = min(box_min[i], world_pos[i])
                 box_max[i] = max(box_max[i], world_pos[i])
 
-    return tuple(box_min + box_max)
+    bbox = BoundingBox(*tuple(box_min + box_max))
+    check_bbox(bbox)
+    return bbox
 
 
 def get_dimensions_from_b_box(b_box: BoundingBox) -> Dimensions:
