@@ -1,10 +1,10 @@
 from pathlib import Path
 
+from smks_core.exceptions import SelectionError
 from smks_core.logging import LOGGER
 from smks_core.maya.decorators import undoable
-from smks_core.pipe.config import DataTypesExtension, FilExtension
-from smks_core.pipe.file_paths import (get_incremented_file_path,
-                                       get_latest_file_path_from_directory)
+from smks_core.pipe.config import DataTypesExtension
+from smks_core.pipe.file_paths import get_incremented_file_path
 from smks_core.pymonk.controllers._pymonk_asset_controller import (
     _PymonkAssetController)
 from smks_core.pymonk.exceptions import NoGuidesError, NoShapeDataError
@@ -13,14 +13,11 @@ from smks_core.python.json_tools import (get_ordered_dict_from_file,
 
 
 class _PymonkGuidesController(_PymonkAssetController):
-    def __init__(self):
-        super().__init__()
-
     @property
     def constraint_msh_grp(self):
         return False
 
-    def _import_guides_placement_from_file(self, file_path):
+    def _import_guides_placement_from_file(self, file_path, selection=None):
         """
         Import guides placement from file
         """
@@ -28,7 +25,8 @@ class _PymonkGuidesController(_PymonkAssetController):
         guides_matrix_dict = get_ordered_dict_from_file(file_path)
 
         try:
-            self.asset.set_guides_matrix(guides_matrix_dict, recursive=True)
+            self.asset.set_guides_matrix(guides_matrix_dict, recursive=True,
+                                         selection=selection)
         except NoGuidesError as e:
             raise NoGuidesError(f'{str(e)}.\nPlease build all guides before '
                                 f'importing guides placement data.')
@@ -43,7 +41,12 @@ class _PymonkGuidesController(_PymonkAssetController):
         user_file_path = self.maya_controller.get_user_file_path(True,
                                                                  directory)
         LOGGER.info(f'user_file_path: {user_file_path}')
-        self._import_guides_placement_from_file(user_file_path)
+        try:
+            selection = self.maya_controller.selected_transforms
+        except SelectionError as e:
+            selection = None
+        self._import_guides_placement_from_file(user_file_path,
+                                                selection=selection)
 
     @undoable
     def import_latest_guides_placement(self):
@@ -158,8 +161,15 @@ class _PymonkGuidesController(_PymonkAssetController):
         shape_data_dict = get_ordered_dict_from_file(user_file_path)
 
         try:
+            selection = self.maya_controller.selected_joints
+        except SelectionError as e:
+            LOGGER.info(f'Nothing selected. selection: {None}')
+            selection = None
+
+        try:
             self.asset.set_guide_joints_shape_data(shape_data_dict,
-                                                   recursive=True)
+                                                   recursive=True,
+                                                   selection=selection)
         except NoGuidesError as e:
             raise NoGuidesError(f'{str(e)}.\nPlease build all guides before '
                                 f'importing guide joints shape data.')

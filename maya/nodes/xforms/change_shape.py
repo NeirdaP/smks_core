@@ -1,8 +1,11 @@
+from typing import List
+
 from smks_core.logging import LOGGER
 import pymel.core as pm
 
 from smks_core.maya.rigging.curve_tools import build_curve
 from smks_core.maya.rigging.update_item_shape import add_nurbs_shape_to_item
+from smks_core.python.object_types import check_type
 
 
 def set_transform_shape_data(transform, name, shape_dicts):
@@ -22,16 +25,26 @@ def set_transform_shape_data(transform, name, shape_dicts):
     pm.delete(ref_shape_item)
 
 
-def set_items_shape_data(items, shape_data_dict):
+def set_items_shape_data(items, shape_data_dict, selection: List):
     found_shape_data = 0
+    selection_str = None
+    if selection:
+        check_type(selection, list, 'selection')
+        selection_str = [f'{_}' for _ in selection]
+        # check_types(selection_str, str, 'selection_str')
+    LOGGER.info(f'selection_str: {selection_str}')
     for item in items:
         name = item.nodeName()
-        if name in shape_data_dict:
-            shape_dicts = shape_data_dict.pop(name)
-            if shape_dicts:
-                found_shape_data += 1
-                set_transform_shape_data(item, name, shape_dicts)
+        LOGGER.info(f'Looking for name: {name} in selection_str...')
+        if selection_str is None or name in selection_str:
+            if name in shape_data_dict:
+                shape_dicts = shape_data_dict.pop(name)
+                if shape_dicts:
+                    LOGGER.info(f'Found shape_dicts {shape_dicts} for name: '
+                                f'{name}')
+
+                    found_shape_data += 1
+                    set_transform_shape_data(item, name, shape_dicts)
         else:
             LOGGER.debug(f'Unable to find item: {item}')
-    LOGGER.debug(f'Found {found_shape_data}/{len(items)} shape '
-                 f'data.')
+    LOGGER.debug(f'Found {found_shape_data}/{len(items)} shape data.')

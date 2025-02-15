@@ -1,7 +1,7 @@
 from typing import Any, Union, List
 
 from pymel import core as pm
-from pymel.core.nodetypes import Transform, NonLinear
+from pymel.core.nodetypes import Transform, NonLinear, Joint
 from pymel.core.general import MeshVertex, MeshEdge, MeshFace
 
 from smks_core.logging import LOGGER
@@ -80,7 +80,7 @@ def get_selected_items_of_type(item_type, ordered_selection=False) -> list:
         return pm.ls(type=item_type, selection=True)
 
 
-def get_selected_joints() -> list:
+def get_selected_joints() -> List[Joint]:
     """Return selected items of type joint."""
     return pm.ls(sl=True, type='joint')
 

@@ -701,12 +701,15 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
 
         return shapes_dict
 
-    def set_guide_joints_shape_data(self, shape_data_dict, recursive=False):
-        set_items_shape_data(self.guide_joints, shape_data_dict)
+    def set_guide_joints_shape_data(self, shape_data_dict, recursive=False,
+                                    selection=None):
+        set_items_shape_data(self.guide_joints, shape_data_dict,
+                             selection=selection)
         if recursive:
             for child in self.children:
                 child.set_guide_joints_shape_data(shape_data_dict,
-                                                  recursive=recursive)
+                                                  recursive=recursive,
+                                                  selection=selection)
 
     def set_anims_shape_data(self, shape_data_dict, recursive=False):
         set_items_shape_data(self.anims, shape_data_dict)
@@ -715,20 +718,32 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
                 child.set_anims_shape_data(shape_data_dict,
                                            recursive=recursive)
 
-    def _restore_guides_placement(self, matrix_dict):
+    def _restore_guides_placement(self, matrix_dict, selection=None):
+        selection_str = None
+        if selection:
+            selection_str = [f'{_}' for _ in selection]
+
         for guide in self.get_guides_for_placement():
             if guide:
-                matrix = matrix_dict.get(guide.name())
-                if matrix:
-                    set_world_matrix(guide, matrix)
+                guide_str = f'{guide}'
+                if selection_str is None or guide_str in selection_str:
+                    matrix = matrix_dict.get(guide.name())
+                    if matrix:
+                        set_world_matrix(guide, matrix)
 
-    def _restore_guide_joints_radius(self, matrix_dict):
+    def _restore_guide_joints_radius(self, matrix_dict, selection=None):
+        selection_str = None
+        if selection:
+            selection_str = [f'{_}' for _ in selection]
+
         for jnt in self.guide_joints:
-            radius = matrix_dict.get(jnt.name())
-            if radius:
-                jnt.radius.set(radius)
+            jnt_str = f'{jnt}'
+            if selection_str is None or jnt_str in selection_str:
+                radius = matrix_dict.get(jnt.name())
+                if radius:
+                    jnt.radius.set(radius)
 
-    def set_guides_matrix(self, matrix_dict, recursive=False):
+    def set_guides_matrix(self, matrix_dict, recursive=False, selection=None):
         """
         Set the placement matrices and joint radii for guides and guide joints
         based on the provided dictionary.
@@ -741,6 +756,7 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
             recursive (bool, optional): If True, apply matrices to child
             elements recursively.
                                          Defaults to False.
+            selection: optional Maya nodes selection
 
         Raises:
             TypeError: If matrix_dict is not a dictionary or an ordered
@@ -752,16 +768,16 @@ class MayaLimbModelManager(_MayaLimbProgressManager):
             'joint1': radius1, 'joint2': radius2}
             instance_of_class.set_guides_matrix(matrix_data, recursive=True)
         """
-        if not isinstance(matrix_dict, (dict, OrderedDict)):
-            raise TypeError(f'Expected a matrix_dict of type'
-                            f' {(dict, OrderedDict)}, got {type(matrix_dict)}')
+        check_type(matrix_dict, (dict, OrderedDict), 'matrix_dict')
         if not self.guides:
             raise NoGuidesError(f'{self} has no guides.')
-        self._restore_guides_placement(matrix_dict)
-        self._restore_guide_joints_radius(matrix_dict)
+
+        self._restore_guides_placement(matrix_dict, selection=selection)
+        self._restore_guide_joints_radius(matrix_dict, selection=selection)
         if recursive:
             for child in self.children:
-                child.set_guides_matrix(matrix_dict, recursive=recursive)
+                child.set_guides_matrix(matrix_dict, recursive=recursive,
+                                        selection=selection)
 
 
     def add_limb_geometries(self, geometries):
