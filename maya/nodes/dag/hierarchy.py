@@ -6,6 +6,7 @@ from pymel import core as pm
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.tools import (restore_node_lock_states,
                                         ensure_nodes_are_unlocked)
+from smks_core.python.object_types import check_type
 
 
 def parent_transforms(child, parent, unlock=False):
@@ -28,7 +29,14 @@ def parent_transforms(child, parent, unlock=False):
 
 
 def parent_locked_transforms(transforms: List[str]):
+    print(f'transforms: {transforms}')
+    check_type(transforms, list, 'transforms')
+    amount = len(transforms)
+    if not amount > 1:
+        raise ValueError('Expected at least two transform nodes to parent, '
+                         f'got {amount}: {transforms}')
     node_lock_states = ensure_nodes_are_unlocked(transforms)
+    print(transforms)
     cmds.parent(transforms)
     restore_node_lock_states(node_lock_states)
 

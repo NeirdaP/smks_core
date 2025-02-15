@@ -1,5 +1,5 @@
 from collections import OrderedDict
-from typing import List, OrderedDict, Tuple, cast
+from typing import List, Tuple, cast
 
 from pymel import core as pm
 from pymel.core.nodetypes import Transform
@@ -9,22 +9,28 @@ from smks_core.maya.maths.constants import MIRROR_VECTOR
 
 from smks_core.maya.nodes.xforms.cmds import get_world_matrix, set_world_matrix
 from smks_core.maya.nodes.xforms.joints.joints import get_joint_radius
-from smks_core.pymonk.exceptions.limbs.guides import NoGuidesError
 from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
-from smks_core.pymonk.maya.limb_part_tools.guide_joints.guide_joint_attributes import \
-    restore_guide_joints_radius
+
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.python.object_types import check_type
 
 
-def get_guides_matrices(limb: MayaLimb, recursive: bool=None):
+def get_limb_guide_settings(limb: MayaLimb):
+    settings_dict = OrderedDict()
+    for guide in limb.guide_names_for_placement:
+        settings_dict[guide] = get_world_matrix(guide)
+    for guide_joint in limb.guide_joint_names:
+        settings_dict[guide_joint] = get_joint_radius(guide_joint)
+    # TODO - Add followers connections ? (lost when rebuilding guides)
+    return settings_dict
+
+
+def get_guides_matrices_recursive(limb: MayaLimb):
     """
     Retrieve a dictionary containing world matrices or joint radii for
     guides and guide joints.
 
     Args:
         limb:
-        recursive: Set to True to get elements recursively. Default: None.
 
     Returns:
         OrderedDict: A dictionary where keys are guide or guide_joint names
@@ -38,56 +44,43 @@ def get_guides_matrices(limb: MayaLimb, recursive: bool=None):
         {'guide1': matrix1, 'guide2': matrix2, 'joint1': radius1, 'joint2':
         radius2}
     """
-    matrices_dict = OrderedDict()
-    if limb.guides:
-        for guide in limb.guide_names_for_placement:
-            matrices_dict[guide] = get_world_matrix(guide)
-        for guide_joint in limb.guide_joint_names:
-            matrices_dict[guide_joint] = get_joint_radius(guide_joint)
-        # TODO - Add followers connections ? (generally lost when
-        #  rebuilding guides)
-
-    if recursive:
-        children = get_children_limbs(limb)
-        for child in children:
-            matrices_dict.update(get_guides_matrices(child, recursive))
-    return matrices_dict
+    settings_dict = get_limb_guide_settings(limb)
+    for child in get_children_limbs(limb):
+        settings_dict.update(get_guides_matrices_recursive(child))
+    return settings_dict
 
 
-def set_guides_matrices(limb: MayaLimb, matrix_dict: OrderedDict,
-                        recursive: bool=None):
+def get_guide_names_for_placement_recursive(limb: MayaLimb) -> List[str]:
     """
-    Set the placement matrices and joint radii for guides and guide joints
-    based on the provided dictionary.
-
     Args:
-        limb:
-        matrix_dict (dict or OrderedDict): A dictionary where keys are
-        guide or guide_joint names, and values are corresponding world matrices
-        or joint radii.
-        recursive (bool, optional): If True, apply matrices to child elements
-        recursively. Defaults to False.
+        limb: MayaLimb instance
 
-    Raises:
-        TypeError: If matrix_dict is not a dictionary or an ordered
-        dictionary.
-        NoGuidesError:
-
-    Example:
-        The method can be called like this:
-        matrix_data = {'guide1': matrix1, 'guide2': matrix2,
-        'joint1': radius1, 'joint2': radius2}
-        instance_of_class.set_guides_matrix(matrix_data, recursive=True)
+    Returns:
+        List of guides for placement (base, tip, up, splits) from given limb
+        extended to all children.
     """
-    check_type(matrix_dict, (dict, OrderedDict))
-    if not limb.guides:
-        raise NoGuidesError(f'{limb} has no guides.')
-    restore_guides_placement(limb.guide_names_for_placement, matrix_dict)
-    restore_guide_joints_radius(limb.guide_joint_names, matrix_dict)
-    if recursive:
-        children = get_children_limbs(limb)
-        for child in children:
-            set_guides_matrices(child, matrix_dict, recursive=recursive)
+    guide_names_for_placement = limb.guide_names_for_placement
+    LOGGER.info(f'guide_names_for_placement: {guide_names_for_placement}')
+    for child in get_children_limbs(limb):
+        guide_names_for_placement.extend(child.guide_names_for_placement)
+        LOGGER.info(f'guide_names_for_placement: {guide_names_for_placement}')
+    LOGGER.info(f'guide_names_for_placement: {guide_names_for_placement}')
+    return guide_names_for_placement
+
+
+def get_guide_joints_recursive(limb: MayaLimb) -> List[str]:
+    """
+    Args:
+        limb: MayaLimb instance
+
+    Returns:
+        List of guide_joints from given limb extended to all children.
+    """
+    guide_joint_names = limb.guide_joint_names
+    for child in get_children_limbs(limb):
+        guide_joint_names.extend(child.guide_joint_names)
+    LOGGER.info(f'guide_joint_names: {guide_joint_names}')
+    return guide_joint_names
 
 
 def restore_guides_placement(guide_names: List[str], matrix_dict: OrderedDict):
@@ -107,8 +100,9 @@ def mirror_guide_xforms(guide: Transform, mirror_guide: Transform,
     mirror_guide.radius.set(guide.radius.get())
 
 
-def get_mirror_guides_xforms(guides: List[Transform], mirror_guides: List[Transform],
-                             mirror_vector: Tuple[int, int, int]=MIRROR_VECTOR):
+def get_mirror_guides_xforms(
+        guides: List[Transform], mirror_guides: List[Transform],
+        mirror_vector: Tuple[int, int, int]=MIRROR_VECTOR):
     LOGGER.info(f'guides: {guides}')
     LOGGER.info(f'mirror_guides: {mirror_guides}')
     LOGGER.info(f'mirror_vector: {mirror_vector}')

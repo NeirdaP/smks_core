@@ -2,8 +2,7 @@
 from collections import OrderedDict
 from typing import List, Tuple, Optional, Dict
 
-# pymel ------------------
-import pymel.core as pm
+from maya import cmds
 
 # smks_core ------------------
 from smks_core.logging import LOGGER, get_
@@ -527,8 +526,10 @@ def add_mirror_limb(root: MayaRootLimb, original_limb: MayaLimb,
     mirror_settings.global_index = get_next_global_index()
 
     # mirror position
-    mirror_position = get_mirror_position(item=original_limb.model,
-                                          parent=mirror_parent.model,
+    original_model_str = str(original_limb.model)
+    mirror_parent_str = str(mirror_parent.model)
+    mirror_position = get_mirror_position(original_model_str,
+                                          mirror_parent_str,
                                           mirror_vector=mirror_vector)
     # mirror child
     # new_mirror_child = self.structure.add_child_limb(mirror_parent,

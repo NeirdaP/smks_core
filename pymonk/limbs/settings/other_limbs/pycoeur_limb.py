@@ -5,6 +5,7 @@ class Pycoeur(Custom):
     """
     Limb that is defined to be a holder for additional animation controllers in
     the Pycoeur.
+    Deprecated
     """
     def __init__(self, custom_limb_type):
         super().__init__(custom_limb_type)

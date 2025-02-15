@@ -1,3 +1,4 @@
+from collections import OrderedDict
 from pathlib import Path
 from typing import Optional
 
@@ -11,15 +12,18 @@ from smks_core.pymonk.controllers._pymonk_asset_controller import (
     _PymonkAssetController)
 from smks_core.pymonk.exceptions.shapes import NoShapeDataError
 from smks_core.pymonk.exceptions.limbs.guides import NoGuidesError
-from smks_core.pymonk.maya.limb_part_tools.guide_joints.guide_joint_shapes import (
-    get_guide_joints_shape_data, set_guide_joints_shape_data_recursively)
+from smks_core.pymonk.maya.limb_part_tools.guide_joints.guide_joint_attributes\
+    import restore_guide_joints_radius
+from smks_core.pymonk.maya.limb_part_tools.guide_joints.guide_joint_shapes\
+    import get_guide_joints_shape_data
 from smks_core.pymonk.maya.limb_part_tools.guides.guide_xforms import (
-    get_guides_matrices, set_guides_matrices)
-from smks_core.pymonk.maya.limb_part_tools.guides.guide_locks import (lock_guides,
-                                                                      unlock_guides,
-                                                                      get_guides_from_locks)
+    get_guides_matrices_recursive, restore_guides_placement)
+from smks_core.pymonk.maya.limb_part_tools.guides.guide_locks import (
+    lock_guides, unlock_guides, get_guides_from_locks)
+from smks_core.python.dicts import get_filtered_dict
 from smks_core.python.json_tools import (get_ordered_dict_from_file,
-                                         write_json_file, )
+                                         write_json_file)
+from smks_core.python.object_types import check_type
 
 
 class _PymonkGuidesController(_PymonkAssetController):
@@ -33,14 +37,24 @@ class _PymonkGuidesController(_PymonkAssetController):
         Import guides placement from file
         """
         LOGGER.info(f'file_path: {file_path}')
-        guides_matrix_dict = get_ordered_dict_from_file(file_path)
-        root = self.asset.root
+        matrix_dict = get_ordered_dict_from_file(file_path)
+        check_type(matrix_dict, (dict, OrderedDict))
+
         try:
-            self.asset.set_guides_matrix(guides_matrix_dict, recursive=True,
-                                         selection=selection)
+            guides = self.asset.get_guides()
+            guide_joints = self.asset.get_guide_joints()
         except NoGuidesError as e:
             raise NoGuidesError(f'{str(e)}.\nPlease build all guides before '
                                 f'importing guides placement data.')
+        if selection:
+            guides = [_ for _ in guides if _ in selection]
+            guide_joints = [_ for _ in guide_joints if _ in selection]
+            # reduce dict size for performances optimisation
+            matrix_dict = get_filtered_dict(matrix_dict, guides + guide_joints)
+
+        restore_guides_placement(guides, matrix_dict)
+        restore_guide_joints_radius(guide_joints, matrix_dict)
+
         self.message('Guides placements have been successfully imported.')
 
     @undoable
@@ -100,7 +114,7 @@ class _PymonkGuidesController(_PymonkAssetController):
                     FileMode.ANY_FILE, directory)
         LOGGER.info(f'file_path: {file_path}')
         # data = self.asset.get_guides_matrix(recursive=True)
-        data = get_guides_matrices(self.asset.root, recursive=True)
+        data = get_guides_matrices_recursive(self.asset.root)
         if not data:
             return None
         if write_json_file(data, file_path):
@@ -167,9 +181,8 @@ class _PymonkGuidesController(_PymonkAssetController):
         """
         Import shape data from a json file.
         """
-        dir_ = self.pipe_controller.get_guide_joints_shape_data_file_path(
-                self.asset.data_directory, self.asset.task_name)
-        user_file_path = self.get_user_file_path(self.guide_joints_shape_data_directory)
+        user_file_path = self.get_user_file_path(
+                self.guide_joints_shape_data_directory)
         LOGGER.info(f'user_file_path: {user_file_path}')
         _dict = get_ordered_dict_from_file(user_file_path)
 

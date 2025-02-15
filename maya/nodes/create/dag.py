@@ -249,6 +249,7 @@ def create_shape(shape_type: MayaShapeType,
                  shape_direction=DEFAULT_AIM_AXIS,
                  scale=DEFAULT_SCALE,
                  name='new_shape#',
+                 always_on_top: bool=True,
                  line_width: float=DEFAULT_LINE_WIDTH) -> List[Shape]:
     check_type(transform, Transform, 'transform')
     check_type(shape_type, MayaShapeType, 'shape_type')
@@ -271,6 +272,7 @@ def create_shape(shape_type: MayaShapeType,
                                         transform=f'{transform}',
                                         shape_direction=shape_direction,
                                         scale=scale,
+                                        always_on_top=always_on_top,
                                         line_width=line_width,
                                         name=f'{name}_{i + 1}')
             pymel_shapes = map(pm.PyNode, shapes)
@@ -305,6 +307,7 @@ def create_curve_shape(shape_dict: dict, transform: str,
                        shape_direction=DEFAULT_AIM_AXIS,
                        scale=DEFAULT_SCALE,
                        name='new_curve_shape#',
+                       always_on_top: bool=True,
                        line_width: float=DEFAULT_LINE_WIDTH):
     """
     Create a curve shape
@@ -314,6 +317,7 @@ def create_curve_shape(shape_dict: dict, transform: str,
         shape_direction:
         scale:
         name:
+        always_on_top:
         line_width:
 
     Returns:
@@ -336,11 +340,11 @@ def create_curve_shape(shape_dict: dict, transform: str,
     shapes = _get_shapes_from_transform(transform)
 
     shape_name = f'{name}Shape'
-
     for s, shape in enumerate(shapes):
         if override_color:
             set_color(shape, override_color)
-
+        if always_on_top:
+            cmds.setAttr(f'{shape}.alwaysDrawOnTop', always_on_top)
         if line_width is not None:
             cmds.setAttr(f'{shape}.lineWidth', line_width)
         cmds.rename(shape, shape_name)

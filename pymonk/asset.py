@@ -14,6 +14,8 @@ from smks_core.pymonk.limbs.limb import Limb
 from smks_core.pymonk.exceptions.limbs.limb import LimbTypeError
 from smks_core.pymonk.maya.builders.enums import Category
 from smks_core.maya.maths.constants import MIRROR_VECTOR
+from smks_core.pymonk.maya.limb_part_tools.guides.guide_xforms import (
+    get_guide_names_for_placement_recursive, get_guide_joints_recursive)
 from smks_core.pymonk.maya.limb_part_tools.limb_build_tools import (
     build_limb_recursively, unbuild_limb_recursively, mirror_limb_recursively,
     delete_limb_and_children)
@@ -213,3 +215,9 @@ class Asset(AssetManagers):
     def add_handler(self, handler: object):
         # self.root.progress.add_handler(handler)
         add_limb_handler(self.root, handler, recursive=True)
+
+    def get_guides(self):
+        return get_guide_names_for_placement_recursive(self.root)
+
+    def get_guide_joints(self):
+        return get_guide_joints_recursive(self.root)

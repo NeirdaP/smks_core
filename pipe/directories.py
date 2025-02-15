@@ -21,8 +21,12 @@ def get_obj_export_temp_directory():
 
 
 def get_custom_asset_data_directory():
-    return file_dialog(file_mode=FileMode.DIR_NAME,
+    directory_path = file_dialog(file_mode=FileMode.DIR_NAME,
                        starting_directory=get_scene_full_path())
+    check_type(directory_path, str, 'directory_path')
+    if not os.path.isdir(directory_path):
+        raise ValueError(f'Expected an existing directory path, got: '
+                         f'{directory_path}')
 
 
 def get_asset_data_directory() -> str:
@@ -85,12 +89,10 @@ def get_typed_data_directory(asset_data_directory: str, task_name: str,
                                   f'got: {asset_data_directory}')
     assert task_name, f'Expected a task_name, got: {task_name}.'
     assert data_type, f'Expected a data_type, got: {data_type}.'
-    # assert isinstance(data_type, str), f'Expected str, got: {type(data_type)}.'
     check_type(data_type, str)
     task_data_directory = get_task_data_directory(asset_data_directory,
                                                   task_name)
     typed_data_directory = os.path.join(task_data_directory, data_type)
-    # LOGGER.info(f'typed_data_directory: {typed_data_directory}')
     return typed_data_directory
 
 

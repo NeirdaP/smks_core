@@ -1,4 +1,5 @@
 from enum import Enum
+from typing import Union, List
 
 from maya import cmds
 
@@ -21,7 +22,7 @@ class FileMode(Enum):
 
 
 def file_dialog(file_mode: FileMode=FileMode.ANY_FILE,
-                starting_directory: str=None) -> str:
+                starting_directory: str=None) -> Union[str, List[str]]:
     """
     Open a Maya fileDialog2 to get a file path from user.
     Args:
@@ -33,9 +34,13 @@ def file_dialog(file_mode: FileMode=FileMode.ANY_FILE,
     """
     if starting_directory is None:
         starting_directory = ''
-    return cmds.fileDialog2(fileFilter='Json Files (*.json);;All Files (*.*)',
-                            dialogStyle=2, fileMode=file_mode.value,
-                            startingDirectory=starting_directory)
+    paths = cmds.fileDialog2(fileFilter='Json Files (*.json);;All Files (*.*)',
+                             dialogStyle=2, fileMode=file_mode.value,
+                             startingDirectory=starting_directory)
+    if file_mode in (FileMode.ANY_FILE, FileMode.SINGLE_EXISTING_FILE,
+                     FileMode.DIR_NAME, FileMode.DIR_NAME_FILES_VISIBLE):
+        return paths[0]
+    return paths
 
 
 def get_user_text_input(label: str='text'):

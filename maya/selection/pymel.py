@@ -1,8 +1,8 @@
 from typing import Any, Union, List
 
 from pymel import core as pm
-from pymel.core.nodetypes import Transform, NonLinear, Joint
-from pymel.core.general import MeshVertex, MeshEdge, MeshFace
+from pymel.core.nodetypes import Transform, Joint
+from pymel.core.general import MeshVertex, MeshEdge, MeshFace, PyNode
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.types.enums import MayaDgType

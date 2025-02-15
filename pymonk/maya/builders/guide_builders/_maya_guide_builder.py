@@ -504,7 +504,7 @@ class _MayaGuideBuilder(MayaBuilder):
                     name = self.limb.naming_convention.get_name(
                                     self.limb.unique_label, md_type,
                                     side=self.limb.side, extra_part=extra_part)
-                    square_md = pm.createNode(md_type, n=name)
+                    square_md = pm.createNode(md_type.value, n=name)
                     pm.connectAttr(self.limb.up_guide.tx, square_md.input1X)
                     pm.connectAttr(self.limb.up_guide.ty, square_md.input1Y)
                     if factors[2] is None:

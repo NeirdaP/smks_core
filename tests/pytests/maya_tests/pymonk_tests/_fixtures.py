@@ -21,7 +21,7 @@ def asset() -> Asset:
 
 @pytest.fixture(scope='function')
 def root_limb_model(asset):
-    return asset.model
+    return asset.root.model
 
 
 @pytest.fixture(scope='function')

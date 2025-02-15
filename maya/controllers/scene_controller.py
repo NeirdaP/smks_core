@@ -34,6 +34,7 @@ from smks_core.maya.selection.pymel import get_selected_items
 from smks_core.maya.selection.cmds import track_select_order
 
 from smks_core.python.controllers import ProgressNotifier
+from smks_core.python.object_types import check_type
 
 
 class MayaSceneController(ProgressNotifier):
@@ -178,7 +179,8 @@ class MayaSceneController(ProgressNotifier):
             Single file path
         """
         file_path = file_dialog(file_mode=file_mode,
-                                starting_directory=str(starting_directory))[0]
+                                starting_directory=str(starting_directory))
+        check_type(file_path, str, 'file_path')
         return Path(file_path)
 
     @staticmethod

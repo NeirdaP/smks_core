@@ -1,6 +1,6 @@
 from smks_core.pymonk.limbs.settings.tools import (
     get_default_limb_settings, get_limb_settings_names, is_custom_build_type)
-from smks_core.pymonk.maya.limb_part_tools import add_child_limb
+from smks_core.pymonk.maya.limb_tools import add_child_limb
 from .._maya_fixtures import maya_scene
 from ._fixtures import asset
 
@@ -44,13 +44,13 @@ def test_custom_limb_model_type(maya_scene, asset):
 
 
 def test_limb_types_are_identical(maya_scene, asset):
-    limbs = [asset, ]
+    limbs = [asset.root, ]
     for build_type in get_limb_settings_names():
         if build_type != 'root':
             print(f'build_type: {build_type}')
             if is_custom_build_type(build_type):
-                limb_settings = get_default_limb_settings(build_type,
-                                                          limb_label='test')
+                limb_settings = get_default_limb_settings(
+                        build_type, limb_label=f'test_{build_type}')
             else:
                 limb_settings = get_default_limb_settings(build_type)
 

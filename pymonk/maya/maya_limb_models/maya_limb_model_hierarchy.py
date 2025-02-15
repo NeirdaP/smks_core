@@ -12,7 +12,7 @@ from smks_core.pymonk.maya.maya_limb_models.get import (is_limb_model,
                                                         get_maya_limb_model)
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.python.object_types import check_type
+from smks_core.python.object_types import check_type, check_types
 
 
 def get_limb_model_children(limb_model_name: str, ad: bool=None) -> List[str]:
@@ -32,6 +32,7 @@ def get_limb_model_children(limb_model_name: str, ad: bool=None) -> List[str]:
 
 
 def parent_limb_models(limb_models: List[str]):
+    check_types(limb_models, str, 'limb_models')
     amount = len(limb_models)
     if amount < 2:
         raise ParentingError(f'Expected at least two limbs selected to '

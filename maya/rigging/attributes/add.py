@@ -1,8 +1,8 @@
 from pymel import core as pm
 
 from smks_core.exceptions import AttributeNameError
-from smks_core.maya.naming_conventions.constants import \
-    DEFAULT_NAMING_CONVENTION
+from smks_core.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION)
 from smks_core.maya.nodes.attributes.add import add_attr
 from smks_core.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.maya.nodes.types.enums import MayaDgType
@@ -42,7 +42,8 @@ def add_scale_attributes(item, use_existing_attributes=False,
     name = naming_convention.get_name(core_name='global_lineup',
                                       item_type=MayaDgType.MULT_DOUBLE_LINEAR,
                                       side=None)
-    global_lineup_mdl = pm.createNode(MayaDgType.MULT_DOUBLE_LINEAR, n=name)
+    global_lineup_mdl = pm.createNode(MayaDgType.MULT_DOUBLE_LINEAR.value,
+                                      n=name)
 
     pm.connectAttr(global_scale_attr, global_lineup_mdl.input1)
     pm.connectAttr(lineup_size_attr, global_lineup_mdl.input2)

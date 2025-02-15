@@ -1,23 +1,16 @@
 from typing import Tuple, List
 
-from pymel import core as pm
 
+from smks_core.maya.create.guide import _create_guide_transform
 from smks_core.maya.naming_conventions.naming_convention import (
     NamingConvention)
-from smks_core.maya.nodes.attributes.add import add_attr
-from smks_core.maya.nodes.attributes.connections import (
-    get_connected_make_nurb_sphere_nodes)
-from smks_core.maya.nodes.attributes.enums import MayaAttributeType
+
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
-from smks_core.python.maths_constants import AXES
 from smks_core.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
-from smks_core.maya.nodes.create.dag import dag_node, create_axes_locator_shape
 from smks_core.maya.nodes.types.enums import RigDagType
 from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
-from smks_core.maya.rigging.constants import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
-                                              DEFAULT_GUIDE_RADIUS)
-from smks_core.maya.rigging.create.config import MIN_RADIUS
+from smks_core.maya.rigging.constants import DEFAULT_SCALE, DEFAULT_AIM_AXIS
 
 
 def create_eye_guide(
@@ -29,8 +22,7 @@ def create_eye_guide(
         side=None,
         extra_part: str=None,
         scale: Tuple[float, float, float]=DEFAULT_SCALE,
-        shape_direction=DEFAULT_AIM_AXIS,
-        transform_type=None):
+        shape_direction=DEFAULT_AIM_AXIS):
     """
     Args:
         core_name:
@@ -42,48 +34,16 @@ def create_eye_guide(
         extra_part: Defaults to ''.
         scale: Defaults to DEFAULT_SCALE.
         shape_direction: Defaults to DEFAULT_AIM_AXIS.
-        transform_type: Defaults to DEFAULT_TRANSFORM_TYPE.
 
     Returns:
-
+        New guide transform
     """
-    if extra_part is None:
-        extra_part = ''
-
-    name = naming_convention.get_name(core_name=core_name,
-                                      item_type=RigDagType.GUIDE, side=side,
-                                      extra_part=extra_part)
-    new_guide = dag_node(name=name,
-                         rig_dag_type=rig_dag_type,
-                         transform_type=transform_type,
-                         parent=parent,
-                         matrix=matrix,
-                         scale=scale, shape_preset=ShapePreset.CUBE,
-                         shape_direction=shape_direction)
-    create_axes_locator_shape(new_guide)
-
-    # Create leader radius attribute
-    radius_attr = add_attr(new_guide, MayaAttributeType.DOUBLE, 'radius',
-                           min_value=MIN_RADIUS, dv=DEFAULT_GUIDE_RADIUS)
-    # Connect new leader radius attribute in the shapes size attributes
-    shapes = new_guide.getShapes()
-    for _shape in shapes:
-        make_nurbs_sphere_nodes = get_connected_make_nurb_sphere_nodes(_shape)
-        if make_nurbs_sphere_nodes:
-            # shape is a nurbs sphere
-            for make_nurbs_sphere_node in make_nurbs_sphere_nodes:
-                pm.connectAttr(radius_attr, make_nurbs_sphere_node.radius)
-        else:
-            # shape is a locator
-            for axis in [_.upper() for _ in AXES]:
-                attribute_name = f'localScale{axis}'
-                # check if shape has required attribute
-                attr_full_name = f'{_shape}.{attribute_name}'
-                attr_exists = pm.objExists(attr_full_name)
-                if attr_exists:
-                    shape_attr = pm.PyNode(attr_full_name)
-                    # check if the attribute hase a non-negative value
-                    if shape_attr.get() > 0:
-                        # if so, connect it
-                        pm.connectAttr(radius_attr, shape_attr)
-    return new_guide
+    return _create_guide_transform(core_name=core_name,
+                                   rig_dag_type=rig_dag_type,
+                                   matrix=matrix,
+                                   naming_convention=naming_convention,
+                                   parent=parent, side=side,
+                                   extra_part=extra_part,
+                                   scale=scale,
+                                   shape_preset=ShapePreset.CUBE,
+                                   shape_direction=shape_direction)

@@ -48,7 +48,7 @@ class RootRigBuilder(RigBuilder):
         # self._create_skin_joints()
         self._create_anims()
         self._connect_global_msh_grp_visibility()
-        add_scale_attributes(self.limb.anims[0])
+        add_scale_attributes(self.position_anim)
         self._create_global_scale_null()
 
         self.root.set_animation_mode()

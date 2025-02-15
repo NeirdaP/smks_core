@@ -1,13 +1,10 @@
-from typing import Optional
-
 from smks_core.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.pymonk.maya.limb_type_tools import get_maya_limb_from_model
 from smks_core.pymonk.maya.maya_limb_models.maya_limb_model_hierarchy import (
     get_parent_limb_model, get_limb_model_children)
 from smks_core.pymonk.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.pymonk.maya.maya_limbs.maya_limb_type_registry import (
-    get_limb_type_from_limb_model)
+
 from smks_core.python.object_types import check_type
 
 

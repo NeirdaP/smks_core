@@ -30,20 +30,4 @@ class _MayaLimbModelManager(object):
                 child.set_anims_shape_data(shape_data_dict,
                                            recursive=recursive)
 
-    def add_limb_geometries(self, geometries):
-        """
-        Connect the given transform nodes to the LIMB_GEOMETRIES
-        multi attribute of the models.
-        """
-        for geo in geometries:
-            assert isinstance(geo, pm.nt.Transform), ('Expected transform node'
-                                                      f', got: {geo} of type: '
-                                                      f'{type(geo)}.')
 
-        for geo in geometries:
-            self.connect_multi_element(geo, LimbAttribute.LIMB_GEOMETRIES)
-
-    def remove_limb_geometries(self):
-        geometries = self.limb.element.get_multi(
-                LimbAttribute.LIMB_GEOMETRIES)
-        self.delete_attr(LimbAttribute.LIMB_GEOMETRIES)

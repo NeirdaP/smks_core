@@ -1,6 +1,8 @@
-from typing import Dict, Any
+from collections import OrderedDict
+from typing import Any, Union
 
 from smks_core.logging import LOGGER, SPACE
+from smks_core.python.object_types import check_type
 
 
 def print_dict(input_dict: dict, label: str, separator: str=':'):
@@ -175,3 +177,16 @@ def get_dict_key_from_value(input_dict: dict, value: Any) -> Any:
         "key2"
     """
     return next(key for key, val in input_dict.items() if val == value)
+
+
+def get_filtered_dict(input_dict, keys_to_keep=None):
+    """Return a smaller dict including exclusively given list_of_keys"""
+    check_type(input_dict, (dict, OrderedDict), 'input_dict')
+    if isinstance(input_dict, OrderedDict):
+        return OrderedDict((k, input_dict[k]) for k in keys_to_keep
+                           if k in input_dict)
+    elif isinstance(input_dict, dict):
+        return {k: input_dict[k] for k in keys_to_keep if k in input_dict}
+    else:
+        raise TypeError(f'Expected an input dict of type dict or '
+                        f'OrderedDict, got: {type(input_dict)}')
