@@ -76,6 +76,12 @@ class MayaSceneController(ProgressNotifier):
 
     @property
     def selected_transforms(self):
+        """
+        Returns:
+
+        Raises:
+            SelectionError: if
+        """
         selected_transforms = get_selected_transforms()
         if not selected_transforms:
             raise SelectionError('Please select at least one transform node.')
