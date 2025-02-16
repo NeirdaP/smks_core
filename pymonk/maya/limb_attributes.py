@@ -139,12 +139,14 @@ class LimbAttribute:
 
     # Guides Attributes
     GUIDES_GRP = BoolAttr('guides_grp')
+    LEFT_HANDED_GUIDES_GRP = BoolAttr('left_handed_guides_grp')
     BASE_GUIDE = BoolAttr('base_guide')
     TIP_GUIDE = BoolAttr('tip_guide')
     UP_GUIDE = BoolAttr('up_guide')
     BASE_GUIDE_JOINT = BoolAttr('base_guide_joint')
     GUIDE_HELPERS_GRP = BoolAttr('guide_helpers_grp')
     GUIDE_JOINTS_GRP = BoolAttr('guide_joints_grp')
+    LEFT_HANDED_GUIDE_JOINTS_GRP = BoolAttr('left_handed_guide_joints_grp')
     GUIDE_LOCKS_GRP = BoolAttr('guide_locks_grp')
 
     SPLIT_GUIDES = MultiAttr('split_guides')

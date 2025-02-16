@@ -110,31 +110,18 @@ class _MayaGuideBuilder(MayaBuilder):
         Returns:
             Best parent's guide tip_guide if exists, else, last_guide
         """
-        limb = self.limb
         parent = self.parent
-        if not parent:
-            return self.root.guides_grp
+        if parent:
+            return parent.base_guide
 
-        parent_guide = parent.base_guide
-        if parent_guide:
-            # if parent has only one child, then set it to follow mode
-            children = get_children_limbs(parent)
-            if (len(children) == 1 and
-                    parent.auto_follow):
-                parent_tip_guide = parent.tip_guide
-                followers = get_limb_followers(limb)
-                LOGGER.info(f'Checking if parent: {parent} is already in '
-                            f'{limb}\'s followers: {followers}')
-                if not parent in followers:
-                    LOGGER.info(f'Adding parent: {parent} as a follower of '
-                                f'{limb}.')
-                    limb.add_follower(parent)
-                set_follower_display(parent_tip_guide)
-        return parent_guide
+        if self.left_handed:  # no parent but left-handed
+            return self.root.left_handed_guides_grp
+        else:  # no parent right-handed
+            return self.root.guides_grp
 
     def _get_side_override(self, i: int) -> Optional[str]:
         """
-        Get side override base on guide index i
+        Get side override based on guide index i
         Args:
             i: guide index (position of the guide in the creation)
 

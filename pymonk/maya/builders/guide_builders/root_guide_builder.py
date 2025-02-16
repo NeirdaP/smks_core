@@ -5,6 +5,7 @@ from pymel.core.nodetypes import NurbsCurve, Transform, Joint
 
 from smks_core.logging import LOGGER
 from smks_core.maya.nodes.shapes.presets.enums import ShapePreset
+from smks_core.maya.nodes.xforms.constants import IDENTITY
 
 from smks_core.pymonk.maya.builders.guide_builders.guide_builder import (
     GuideBuilder)
@@ -161,7 +162,6 @@ class RootGuideBuilder(GuideBuilder):
 
 
     def _init_guides_grp(self):
-
         if not self.root.guides_grp:
             rig_root_grp = self.root.rig_root_grp
             guides_grp = self._create_global_group(
@@ -169,6 +169,16 @@ class RootGuideBuilder(GuideBuilder):
                     pymonk_type=RootLimbAttribute.GLOBAL_GUIDE_GRPS)
             self.root.elements.connect.single(guides_grp,
                                               LimbAttribute.GUIDES_GRP)
+
+    def _init_left_handed_guides_grp(self):
+        if not self.root.left_handed_guides_grp:
+            guides_grp = self.root.guides_grp
+            lh_guides_grp = self._create_global_group(
+                    'left_handed_guides', parent=guides_grp,
+                    pymonk_type=RootLimbAttribute.GLOBAL_GUIDE_GRPS)
+            self.root.elements.connect.single(
+                    lh_guides_grp, LimbAttribute.LEFT_HANDED_GUIDES_GRP)
+            lh_guides_grp.sx.set(-1)
 
     def _init_guide_joints_grp(self):
         if not self.root.guide_joints_grp:
@@ -178,6 +188,19 @@ class RootGuideBuilder(GuideBuilder):
                 pymonk_type=RootLimbAttribute.GLOBAL_GUIDE_GRPS)
             self.root.elements.connect.single(guide_joints_grp,
                                               LimbAttribute.GUIDE_JOINTS_GRP)
+
+    def _init_left_handed_guide_joints_grp(self):
+        if not self.root.left_handed_guide_joints_grp:
+            left_handed_guides_grp = self.root.left_handed_guides_grp
+            lh_guide_joints_grp = self._create_global_group(
+                'left_handed_guide_joints',
+                    parent=left_handed_guides_grp,
+                pymonk_type=RootLimbAttribute.GLOBAL_GUIDE_GRPS)
+            self.root.elements.connect.single(
+                    lh_guide_joints_grp,
+                    LimbAttribute.LEFT_HANDED_GUIDE_JOINTS_GRP)
+            pm.xform(lh_guide_joints_grp, ws=False, m=IDENTITY)
+
 
     def _init_guide_helpers_grp(self):
         if not self.root.guide_helpers_grp:
@@ -202,7 +225,9 @@ class RootGuideBuilder(GuideBuilder):
 
     def _init_global_guide_groups(self):
         self._init_guides_grp()
+        self._init_left_handed_guides_grp()
         self._init_guide_joints_grp()
+        self._init_left_handed_guide_joints_grp()
         self._init_guide_helpers_grp()
         self._init_guide_locks_grp()
         self._init_global_msh_grp()

@@ -1,6 +1,9 @@
+from typing import Union
+
 import pymel.core as pm
 from maya import cmds
 from pymel.core import PyNode, Attribute
+from pymel.core.nodetypes import Transform
 
 from smks_core.maya.nodes.attributes.connections import (
     get_output_connections_from_attribute)
@@ -169,7 +172,7 @@ class  MayaLimbConnectionManager(BaseLimbExtension):
             self.connect_attr(pymel_attr, element_plug_attribute)
 
     def single(self,
-               element: PyNode,
+               element: Union[PyNode, Transform],
                attribute_name: CustomAttribute,
                plug_name: CustomAttribute=LimbAttribute.LIMB_PART_LABEL):
         self._connect_element(element, attribute_name=attribute_name,

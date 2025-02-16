@@ -17,12 +17,12 @@ from smks_core.maya.nodes.xforms.pymel import (check_item_matrix,
                                                get_distance_between_items)
 from smks_core.pymonk.exceptions.limbs.limb import NoMirrorLimbError
 from smks_core.pymonk.maya.builders.builder_tools import (get_limb_guides)
-from smks_core.pymonk.maya.limb_part_tools.guides.guide_checks import \
-    check_guides_amount
+from smks_core.pymonk.maya.limb_part_tools.guides.guide_checks import (
+    check_guides_amount)
 from smks_core.pymonk.maya.limb_part_tools.guides.guide_xforms import (
     get_mirror_guides_xforms, get_default_split_position)
-from smks_core.pymonk.maya.limb_part_tools.guides.guide_memories import \
-    get_guide_memory
+from smks_core.pymonk.maya.limb_part_tools.guides.guide_memories import (
+    get_guide_memory)
 
 from smks_core.pymonk.maya.builders.guide_builders._maya_guide_builder\
     import _MayaGuideBuilder
@@ -122,7 +122,10 @@ class _BaseGuideBuilder(_MayaGuideBuilder):
         if not self.parent:
             return None
         if self.parent.is_root:
-            return self.root.guide_joints_grp
+            if self.left_handed:
+                return self.root.left_handed_guide_joints_grp
+            else:
+                return self.root.guide_joints_grp
         else:
             return self.parent.last_guide_joint
 
@@ -145,12 +148,11 @@ class _BaseGuideBuilder(_MayaGuideBuilder):
 
             # orient guide_joint
             sign = -1 if guide == self.limb.tip_guide else 1
-            pm.aimConstraint(self.limb.guides[i + sign], joint,
-                             aimVector=[sign * _ for _ in
-                                        self.limb.aim_vector],
-                             upVector=self.limb.up_vector,
-                             worldUpType='object',
-                             worldUpObject=self.limb.up_guide)
+            pm.aimConstraint(
+                    self.limb.guides[i + sign], joint,
+                    aimVector=[sign * _ for _ in self.limb.aim_vector],
+                    upVector=self.limb.up_vector, worldUpType='object',
+                    worldUpObject=self.limb.up_guide)
             joint.t.set(lock=True)
             joint.r.set(lock=True)
             joint.s.set(lock=True)

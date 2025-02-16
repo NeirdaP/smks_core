@@ -1,10 +1,34 @@
+from smks_core.logging import LOGGER
 from smks_core.pymonk.exceptions import PymonkException
 from smks_core.pymonk.maya.builders.guide_builders._base_guide_builder import (
     _BaseGuideBuilder)
-from smks_core.pymonk.maya.limb_tools import get_mirror_limb
+from smks_core.pymonk.maya.limb_hierarchy_tools import get_children_limbs
+from smks_core.pymonk.maya.limb_part_tools.guides.guide_display import \
+    set_follower_display
+from smks_core.pymonk.maya.limb_tools import (get_mirror_limb,
+                                              get_limb_followers)
 
 
 class PostGuideBuilder(_BaseGuideBuilder):
+
+    def set_follower(self):
+        limb = self.limb
+        parent = self.parent
+        parent_guide = parent.base_guide
+        if parent_guide:
+            # if parent has only one child, then set it to follow mode
+            children = get_children_limbs(parent)
+            if len(children) == 1 and parent.auto_follow:
+                parent_tip_guide = parent.tip_guide
+                followers = get_limb_followers(limb)
+                LOGGER.info(f'Checking if parent: {parent} is already in '
+                            f'{limb}\'s followers: {followers}')
+                if not parent in followers:
+                    LOGGER.info(f'Adding parent: {parent} as a follower of '
+                                f'{limb}.')
+                    limb.add_follower(parent)
+                set_follower_display(parent_tip_guide)
+
 
     def build(self):
         limb = self.limb
