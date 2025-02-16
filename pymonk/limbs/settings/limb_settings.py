@@ -38,6 +38,10 @@ class LimbSettings(_AbstractLimbSettings):
         return self._conditional_guide_builders
 
     @property
+    def conditional_post_guide_builders(self) -> list:
+        return self._conditional_post_guide_builders
+
+    @property
     def conditional_mod_builders(self) -> list:
         return self._conditional_mod_builders
 

@@ -191,10 +191,9 @@ class RootGuideBuilder(GuideBuilder):
 
     def _init_left_handed_guide_joints_grp(self):
         if not self.root.left_handed_guide_joints_grp:
-            left_handed_guides_grp = self.root.left_handed_guides_grp
+            parent = self.root.guide_joints_grp
             lh_guide_joints_grp = self._create_global_group(
-                'left_handed_guide_joints',
-                    parent=left_handed_guides_grp,
+                'left_handed_guide_joints', parent=parent,
                 pymonk_type=RootLimbAttribute.GLOBAL_GUIDE_GRPS)
             self.root.elements.connect.single(
                     lh_guide_joints_grp,
