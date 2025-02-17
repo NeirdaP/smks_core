@@ -62,7 +62,8 @@ def get_guide_names_for_placement_recursive(limb: MayaLimb) -> List[str]:
     guide_names_for_placement = limb.guide_names_for_placement
     LOGGER.info(f'guide_names_for_placement: {guide_names_for_placement}')
     for child in get_children_limbs(limb):
-        guide_names_for_placement.extend(child.guide_names_for_placement)
+        guide_names_for_placement.extend(
+                get_guide_names_for_placement_recursive(child))
         LOGGER.info(f'guide_names_for_placement: {guide_names_for_placement}')
     LOGGER.info(f'guide_names_for_placement: {guide_names_for_placement}')
     return guide_names_for_placement
@@ -78,7 +79,7 @@ def get_guide_joints_recursive(limb: MayaLimb) -> List[str]:
     """
     guide_joint_names = limb.guide_joint_names
     for child in get_children_limbs(limb):
-        guide_joint_names.extend(child.guide_joint_names)
+        guide_joint_names.extend(get_guide_joints_recursive(child))
     LOGGER.info(f'guide_joint_names: {guide_joint_names}')
     return guide_joint_names
 

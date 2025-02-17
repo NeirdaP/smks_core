@@ -23,6 +23,7 @@ from smks_core.pymonk.maya.limb_part_tools.guides.guide_locks import (
 from smks_core.python.dicts import get_filtered_dict
 from smks_core.python.json_tools import (get_ordered_dict_from_file,
                                          write_json_file)
+from smks_core.python.lists import print_list
 from smks_core.python.object_types import check_type
 
 
@@ -52,6 +53,8 @@ class _PymonkGuidesController(_PymonkAssetController):
             # reduce dict size for performances optimisation
             matrix_dict = get_filtered_dict(matrix_dict, guides + guide_joints)
 
+        print_list(guides, 'guides')
+        print_list(guide_joints, 'guide_joints')
         restore_guides_placement(guides, matrix_dict)
         restore_guide_joints_radius(guide_joints, matrix_dict)
 
