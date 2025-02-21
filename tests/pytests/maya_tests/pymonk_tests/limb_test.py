@@ -1,12 +1,12 @@
-from smks_core.pymonk.limbs.settings.tools import (
+from smks_core.src.pymonk.limbs.settings.tools import (
     get_default_limb_settings, get_limb_settings_names, is_custom_build_type)
-from smks_core.pymonk.maya.limb_tools import add_child_limb
+from smks_core.src.pymonk.maya.limb_tools import add_child_limb
 from .._maya_fixtures import maya_scene
 from ._fixtures import asset
 
 
 def test_limb_model_type(maya_scene, asset):
-    from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
+    from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model import (
         MayaLimbModel)
     cog_limb_settings = get_default_limb_settings('cog')
     # cog_limb = asset.structure.add_child_limb(asset,
@@ -22,7 +22,7 @@ def test_limb_model_type(maya_scene, asset):
 
 
 def test_custom_limb_model_type(maya_scene, asset):
-    from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
+    from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model import (
         MayaLimbModel)
     test_limb_settings = get_default_limb_settings(
             build_type='custom', limb_label='test')

@@ -1,0 +1,49 @@
+from typing import Tuple, List
+
+
+from smks_core.src.maya.create.guide import _create_guide_transform
+from smks_core.src.maya.naming_conventions.naming_convention import (
+    NamingConvention)
+
+from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION)
+from smks_core.src.maya.nodes.types.enums import RigDagType
+from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
+from smks_core.src.maya.rigging.constants import DEFAULT_SCALE, DEFAULT_AIM_AXIS
+
+
+def create_eye_guide(
+        core_name='new_guide_node#',
+        rig_dag_type: RigDagType=RigDagType.EYE_GUIDE,
+        matrix: List[float]=MAYA_IDENTITY,
+        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION,
+        parent=None,
+        side=None,
+        extra_part: str=None,
+        scale: Tuple[float, float, float]=DEFAULT_SCALE,
+        shape_direction=DEFAULT_AIM_AXIS):
+    """
+    Args:
+        core_name:
+        rig_dag_type:
+        matrix: Defaults to MAYA_IDENTITY.
+        naming_convention:  Defaults to DEFAULT_NAMING_CONVENTION.
+        parent:
+        side:
+        extra_part: Defaults to ''.
+        scale: Defaults to DEFAULT_SCALE.
+        shape_direction: Defaults to DEFAULT_AIM_AXIS.
+
+    Returns:
+        New guide transform
+    """
+    return _create_guide_transform(core_name=core_name,
+                                   rig_dag_type=rig_dag_type,
+                                   matrix=matrix,
+                                   naming_convention=naming_convention,
+                                   parent=parent, side=side,
+                                   extra_part=extra_part,
+                                   scale=scale,
+                                   shape_preset=ShapePreset.CUBE,
+                                   shape_direction=shape_direction)

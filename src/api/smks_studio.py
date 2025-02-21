@@ -1,0 +1,60 @@
+"""
+Module: api.smks_studio
+
+This module provides a collection of utility functions and tools for working
+with Autodesk Maya.
+It includes operations for shading, animation, cameras, bounding boxes,
+attributes, and rigging.
+
+Features:
+- Shading management: Functions for assigning, retrieving, and managing shaders
+and shading groups.
+- Animation: Utilities for managing animation curves and removing them from
+objects.
+- Cameras: Tools for creating and rigging cameras in a Maya scene.
+- Bounding Boxes: Functions for retrieving node dimensions.
+- Attributes: Operations to manage and retrieve attribute connections.
+- Rigging: Functions for rigging cameras, actors, and creating preset curves.
+"""
+from smks_core.src.maya.animation import remove_all_anim_curves
+from smks_core.src.maya.bounding_boxes import get_node_dimensions
+from smks_core.src.maya.nodes.attributes.connections import (
+    get_available_attr_from_multi, dependencies_of)
+from smks_core.src.maya.nodes.cameras import create_default_camera
+from smks_core.src.maya.nodes.create.dag import create_preset_curve
+from smks_core.src.maya.nodes.shapes.get.pymel import get_children_shapes
+from smks_core.src.maya.rigging.actor import actorize
+from smks_core.src.maya.rigging.cam import rig_cams
+from smks_core.src.maya.shaders import get_assigned_shaders
+from smks_core.src.maya.surfacing.shading import (
+    get_shaders_from_objects,
+    get_shaders_assignations,
+    get_shading_engines_assignations,
+    assign_from_baked_assignations,
+    get_shaders_from_shading_node,
+    get_shading_group_from_shader,
+    assign_shader)
+from smks_core.src.python.maths.constants import ALL_AXES
+
+
+
+REQUIRED_OBJECTS = (
+    remove_all_anim_curves,
+    get_node_dimensions,
+    get_available_attr_from_multi,
+    dependencies_of,
+    create_default_camera,
+    create_preset_curve,
+    get_children_shapes,
+    assign_shader,
+    actorize,
+    rig_cams,
+    get_assigned_shaders,
+    get_shaders_from_objects,
+    get_shaders_assignations,
+    get_shading_engines_assignations,
+    assign_from_baked_assignations,
+    get_shaders_from_shading_node,
+    get_shading_group_from_shader,
+    ALL_AXES,
+)

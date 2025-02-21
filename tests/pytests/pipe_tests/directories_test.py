@@ -1,14 +1,16 @@
 import os
 from pathlib import Path
 
-from smks_core.pipe.directories import get_asset_structure_directory
-from smks_core.pipe.config import DataType
+from smks_core.src.pipe.config import DataType
+from smks_core.src.pipe.directories import (get_task_data_directory,
+                                            get_typed_data_directory,
+                                            get_asset_structure_directory)
+from smks_core.src.pipe.file_paths import get_item_skin_file_path_from_root
 from smks_core.tests.pytests.pipe_tests.config import TASK_NAME, DATA_TYPE, ITEM, EXT
 from ._fixtures import asset_data_directory
 
 
 def test_get_task_data_directory(asset_data_directory):
-    from smks_core.pipe.directories import get_task_data_directory
     task_name = 'Rig'
     task_data_directory = get_task_data_directory(asset_data_directory,
                                                   task_name)
@@ -18,7 +20,6 @@ def test_get_task_data_directory(asset_data_directory):
 
 
 def test_get_typed_data_directory(asset_data_directory):
-    from smks_core.pipe.directories import get_typed_data_directory
     typed_data_directory = get_typed_data_directory(asset_data_directory,
                                                     TASK_NAME, DATA_TYPE)
     expected = os.path.join(asset_data_directory, TASK_NAME, DATA_TYPE)
@@ -27,8 +28,6 @@ def test_get_typed_data_directory(asset_data_directory):
 
 
 def test_get_item_skin_file_path_from_root(asset_data_directory):
-    from smks_core.pipe.directories import (get_typed_data_directory)
-    from smks_core.pipe.file_paths import get_item_skin_file_path_from_root
 
     file_name = f'001.{EXT}'
     typed_data_directory = get_typed_data_directory(asset_data_directory,

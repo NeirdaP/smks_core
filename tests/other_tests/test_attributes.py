@@ -1,6 +1,8 @@
-from smks_core.logging import LOGGER, SPACE
+from smks_core.src.logging import LOGGER, SPACE
 import pymel.core as pm
 from maya import cmds
+
+from smks_core.src.maya.nodes.attributes.constants import ATTR_TYPES
 
 
 def run():
@@ -34,7 +36,7 @@ def add_test_attr(test_item, attr_type, attr_name):
     :return:
     :rtype:
     """
-    from smks_core.maya.nodes.attributes.add import add_attr
+    from smks_core.src.maya.nodes.attributes.add import add_attr
 
     new_attr_name = '{}.{}'.format(test_item, attr_type)
     if cmds.objExists(new_attr_name):
@@ -61,7 +63,6 @@ def test_default_value(attribute, expected_default_value):
 
 
 def test_add_attr_default_value():
-    from smks_core.maya.nodes.attributes.constants import ATTR_TYPES
     LOGGER.info('attr_types: ')
     for _ in ATTR_TYPES:
         LOGGER.info('{}- {}'.format(SPACE, _))
@@ -108,9 +109,8 @@ def create_connection_test_node(
 
 
 def test_proxy_attribute():
-    from smks_core.maya.rigging.attributes.proxy import add_proxy_attribute
-    from smks_core.maya.nodes.attributes.constants import ATTR_TYPES
-    from smks_core.maya.nodes.attributes.connections import (
+    from smks_core.src.maya.rigging.attributes.proxy import add_proxy_attribute
+    from smks_core.src.maya.nodes.attributes.connections import (
         get_input_connections, get_output_connections)
 
     LOGGER.info('attr_types: ')

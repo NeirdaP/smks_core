@@ -1,6 +1,6 @@
-from smks_core.logging import LOGGER, Indent
-from smks_core.maya.naming_conventions import (DEFAULT_NAMING_CONVENTION,
-                                               SUPAMONKS_NAMING_CONVENTION)
+from smks_core.src.logging import LOGGER, Indent
+from smks_core.src.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION, SUPAMONKS_NAMING_CONVENTION)
 
 
 def test_default_naming_convention(naming_convention=DEFAULT_NAMING_CONVENTION,

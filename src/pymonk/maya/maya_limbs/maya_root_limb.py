@@ -1,0 +1,247 @@
+from pathlib import Path
+from typing import List, Tuple, Optional, Union
+
+from pymel.core import Attribute
+from pymel.core.nodetypes import Transform, ObjectSet
+
+from smks_core.src.logging import LOGGER
+from smks_core.src.maya.nodes.attributes.set.pymel import hide_items, show_items
+from smks_core.src.pymonk.exceptions.limbs.limb import LimbTypeError
+from smks_core.src.pymonk.exceptions.limb_models import (
+    MissingLimbModelAttributeError)
+from smks_core.src.pymonk.maya.builders.limb_initializers.root_limb_initializer\
+    import RootLimbInitializer
+from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
+from smks_core.src.pymonk.maya.root_limb_attributes import RootLimbAttribute
+
+
+class MayaRootLimb(MayaLimb):
+    def __init__(self, maya_limb_model):
+        super().__init__(maya_limb_model)
+        if not f'{maya_limb_model}' == 'root_limb':
+            raise LimbTypeError(f'Expected root, got: {maya_limb_model}')
+
+    # region Properties
+    @property
+    def asset_name(self) -> str:
+        return self.attribute.get_value(RootLimbAttribute.ASSET_NAME)
+
+    @asset_name.setter
+    def asset_name(self, new_name):
+        self.attribute.set(RootLimbAttribute.ASSET_NAME, new_name)
+
+    @property
+    def data_directory(self) -> Optional[Path]:
+        try:
+            path = self.attribute.get_value(RootLimbAttribute.DATA_DIRECTORY)
+            return Path(path) if path else None
+
+        except MissingLimbModelAttributeError:
+            return None
+
+    @data_directory.setter
+    def data_directory(self, data_directory):
+        data_dir_attr = RootLimbAttribute.DATA_DIRECTORY
+        try:
+            self.attribute.set(data_dir_attr, data_directory)
+        except MissingLimbModelAttributeError as e:
+            LOGGER.info(f'{e}. Adding it...')
+            attr = self.attribute.add(data_dir_attr)
+            self.attribute.set(data_dir_attr, data_directory)
+
+    @property
+    def task_name(self) -> Optional[str]:
+        try:
+            return self.attribute.get_value(RootLimbAttribute.TASK_NAME)
+        except MissingLimbModelAttributeError:
+            return None
+
+    @task_name.setter
+    def task_name(self, task_name):
+        data_dir_attr = RootLimbAttribute.TASK_NAME
+        try:
+            self.attribute.set(data_dir_attr, task_name)
+        except MissingLimbModelAttributeError as e:
+            LOGGER.info(f'{e}. Adding it...')
+            attr = self.attribute.add(data_dir_attr)
+            self.attribute.set(data_dir_attr, task_name)
+
+    @property
+    def background_path(self):
+        try:
+            return self.attribute.get_value(RootLimbAttribute.BACKGROUND_PATH)
+        except MissingLimbModelAttributeError:
+            return None
+
+    @background_path.setter
+    def background_path(self, path: Path):
+        bg_path_attr = RootLimbAttribute.BACKGROUND_PATH
+        try:
+            self.attribute.set(bg_path_attr, path)
+        except MissingLimbModelAttributeError as e:
+            LOGGER.info(f'{e}. Adding it...')
+            attr = self.attribute.add(bg_path_attr)
+            self.attribute.set(bg_path_attr, path)
+
+    @property
+    def background_pos(self) -> Optional[Tuple[int, int]]:
+        try:
+            return self.attribute.get_value(RootLimbAttribute.BACKGROUND_POS)
+        except MissingLimbModelAttributeError:
+            return None
+
+    @background_pos.setter
+    def background_pos(self, coordinates: Union[list, tuple]):
+        bg_pos_attr = RootLimbAttribute.BACKGROUND_POS
+        try:
+            attr = self.attribute.get(bg_pos_attr)
+            LOGGER.info(f'attr1: {attr}')
+        except MissingLimbModelAttributeError as e:
+            LOGGER.warning(f'{e}')
+            LOGGER.info(f'Adding attribute: {bg_pos_attr} ...')
+            attr = self.attribute.add(bg_pos_attr)
+            LOGGER.info(f'bg_pos_attr: {attr}')
+        attr.set(coordinates)
+
+    @property
+    def background_scale(self) -> Optional[float]:
+        try:
+            return self.attribute.get_value(RootLimbAttribute.BACKGROUND_SCALE)
+        except MissingLimbModelAttributeError:
+            return None
+
+    @background_scale.setter
+    def background_scale(self, scale: float):
+        bg_scale_attr = RootLimbAttribute.BACKGROUND_SCALE
+        try:
+            attr = self.attribute.get(bg_scale_attr)
+            LOGGER.info(f'attr1: {attr}')
+        except MissingLimbModelAttributeError as e:
+            LOGGER.warning(f'{e}')
+            LOGGER.info(f'Adding attribute: {bg_scale_attr} ...')
+            attr = self.attribute.add(bg_scale_attr)
+            LOGGER.info(f'bg_scale_attr: {attr}')
+        attr.set(scale)
+
+    # Elements
+    @property
+    def rig_root_grp(self) -> Transform:
+        return self.get_single(RootLimbAttribute.RIG_ROOT_GRP)
+
+    @property
+    def limbs_grp(self) -> Transform:
+        return self.get_single(RootLimbAttribute.LIMBS_GRP)
+    @property
+    def msh_grp(self) -> Transform:
+        return self.get_single(LimbAttribute.MSH_GRP)
+
+    @property
+    def global_mod_grps(self) -> List[Transform]:
+        return self.elements.get_multi(RootLimbAttribute.GLOBAL_MOD_GRPS)
+
+    @property
+    def protected_groups(self) -> List[Transform]:
+        return self.elements.get_multi(LimbAttribute.PROTECTED_ELEMENTS)
+
+    @property
+    def guides_grp(self) -> Transform:
+        return self.get_single(LimbAttribute.GUIDES_GRP)
+
+    @property
+    def left_handed_guides_grp(self) -> Transform:
+        return self.get_single(LimbAttribute.LEFT_HANDED_GUIDES_GRP)
+
+    @property
+    def guide_joints_grp(self) -> Transform:
+        return self.get_single(LimbAttribute.GUIDE_JOINTS_GRP)
+
+    @property
+    def left_handed_guide_joints_grp(self) -> Transform:
+        return self.get_single(LimbAttribute.LEFT_HANDED_GUIDE_JOINTS_GRP)
+
+    @property
+    def guide_locks_grp(self) -> Transform:
+        return self.get_single(LimbAttribute.GUIDE_LOCKS_GRP)
+
+    @property
+    def guide_helpers_grp(self) -> Transform:
+        return self.get_single(LimbAttribute.GUIDE_HELPERS_GRP)
+
+    @property
+    def skin_grp(self) -> Transform:
+        return self.get_single(LimbAttribute.SKIN_GRP)
+
+    @property
+    def anim_grp(self) -> Transform:
+        return self.get_single(LimbAttribute.ANIM_GRP)
+
+    @property
+    def fly_controller(self) -> Transform:
+        fk_anims = self.fk_anims
+        if fk_anims and len(fk_anims) > 2:
+            return fk_anims[2]
+
+    @property
+    def last_root_controller(self) -> Transform:
+        fk_anims = self.fk_anims
+        if fk_anims:
+            return fk_anims[-1]
+
+    @property
+    def global_scale_null(self) -> Transform:
+        return self.get_single(RootLimbAttribute.GLOBAL_SCALE_NULL)
+
+    @property
+    def all_anim_set(self) -> ObjectSet:
+        return self.get_single(RootLimbAttribute.ALL_ANIM_SET)
+
+    @all_anim_set.setter
+    def all_anim_set(self, all_anim_set: ObjectSet):
+        self.connect_single(all_anim_set, RootLimbAttribute.ALL_ANIM_SET)
+
+    @property
+    def global_scale_attr(self) -> Attribute:
+        return self.global_scale_null.sy
+
+    @property
+    def left_handed_scale_grp(self) -> Transform:
+        return self.get_single(RootLimbAttribute.LEFT_HANDED_SCALE_GRP)
+    # end region
+
+    # region Public Method
+    def initialize(self, limb_settings):
+        """Initialize limb from limb settings."""
+        LOGGER.info(f'initializing: {self}')
+        return RootLimbInitializer(self, limb_settings)
+
+    def set_limbs_mode(self):
+        hide_items(self.guides_grp, self.system_grp, self.anim_grp)
+        show_items(self.limbs_grp, self.model)
+
+    def set_guides_mode(self):
+        """Show Guides and Hide limbs, system and anim groups."""
+        hide_items(self.limbs_grp, self.system_grp, self.anim_grp)
+        show_items(self.guides_grp, self.base_guide)
+
+    def set_animation_mode(self):
+        """
+        Show Animation Controllers and Hide limbs, system and guides.
+        """
+        hide_items(self.limbs_grp, self.guides_grp, self.system_grp)
+        show_items(self.anim_grp)
+
+    def delete(self, recursive: bool=None, protected_groups: bool=None):
+        """
+        Delete current limb.
+        Args:
+            protected_groups: Set to True to delete protected groups.
+            recursive: Set to True to recursively delete children limbs first.
+
+        Returns:
+            None
+        """
+        self._shared_delete(recursive)
+
+        self.progress.run_progress_handlers()
+    # end region

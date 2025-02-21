@@ -1,15 +1,15 @@
 import pymel.core as pm
 import traceback
 
-from smks_core.logging import LOGGER, SPACE
-from smks_core.maya.nodes.create.dag import dag_node
-from smks_core.maya.nodes.shapes.constants import SHAPE_TYPES
-from smks_core.maya.nodes.xforms.cmds import TRANSFORM_TYPES
-from smks_core.maya.nodes.xforms.constants import MAYA_IDENTITY
+from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.maya.nodes.create.dag import dag_node
+from smks_core.src.maya.nodes.shapes.constants import SHAPE_TYPES
+from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
+from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
 from smks_core.tests.other_tests.abstract_test import AbstractTest
-from smks_core.maya.rigging.constants import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
-                                              DEFAULT_CONTROLLER)
-from smks_core.exceptions import HierarchyError
+from smks_core.src.maya.rigging.constants import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
+                                                  DEFAULT_CONTROLLER)
+from smks_core.src.exceptions import HierarchyError
 
 
 class RiggingCreateTest(AbstractTest):

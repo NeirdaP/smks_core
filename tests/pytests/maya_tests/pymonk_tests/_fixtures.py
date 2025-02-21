@@ -1,18 +1,18 @@
 import pytest
 
-from smks_core.pymonk.limbs.settings.limb_settings import LimbSettings
-from smks_core.pymonk.maya.maya_assets.maya_asset_tools import (
+from smks_core.src.pymonk.limbs.settings.limb_settings import LimbSettings
+from smks_core.src.pymonk.maya.maya_assets.maya_asset_tools import (
     create_maya_asset)
-from smks_core.pymonk.maya.maya_limb_models.maya_limb_model import (
+from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.pymonk.asset import Asset
-from smks_core.pymonk.maya.limb_type_tools import get_maya_limb_from_model
-from smks_core.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
+from smks_core.src.pymonk.asset import Asset
+from smks_core.src.pymonk.maya.limb_type_tools import get_maya_limb_from_model
+from smks_core.src.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 
 
 @pytest.fixture(scope='function')
 def asset() -> Asset:
-    from smks_core.maya.naming_conventions.constants import (
+    from smks_core.src.maya.naming_conventions.constants import (
         DEFAULT_NAMING_CONVENTION_NAME)
     return create_maya_asset(
             name='TestAsset',
@@ -50,5 +50,5 @@ def spine_limb_settings(root_limb_model) -> LimbSettings:
     Returns:
         limb instance.
     """
-    from smks_core.pymonk.limbs.settings.body_limbs import Spine
+    from smks_core.src.pymonk.limbs.settings import Spine
     return Spine()
