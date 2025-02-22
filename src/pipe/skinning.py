@@ -17,10 +17,10 @@ def should_increment(action, incremental_export):
     return action is SkinAction.EXPORT and incremental_export
 
 
-def _get_best_item_file_path(skin_data_directory, item,
-                             ext: str,
-                             increment_state: bool=False,
-                             file_suffix=None) -> Path:
+def get_best_item_file_path(skin_data_directory, item,
+                            ext: str,
+                            increment_state: bool=False,
+                            file_suffix=None) -> Path:
     item_data_dir = get_item_data_directory(skin_data_directory, item)
     LOGGER.info(f'item_data_dir: {item_data_dir}')
     if increment_state:
@@ -34,8 +34,8 @@ def save_remap_dict_to_json_file(item, remap_dict, increment_state=True,
     skin_data_directory = get_skin_data_directory(TaskType.RIG, DataType.SKIN)
     LOGGER.info(f'skin_data_directory: {skin_data_directory}')
 
-    file_path =  _get_best_item_file_path(skin_data_directory, item, ext,
-                                          increment_state)
+    file_path =  get_best_item_file_path(skin_data_directory, item, ext,
+                                         increment_state)
 
     head, tail = os.path.split(file_path)
     prepare_directory(head)

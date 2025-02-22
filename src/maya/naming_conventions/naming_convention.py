@@ -260,9 +260,10 @@ class NamingConvention(object):
         return self.sets[set_type]
 
     @abstractmethod
-    def get_name(self, core_name: str,
-                 item_type: Union[MayaDgType, RigDagType, MayaShapeType],
-                 side: SideName=None, extra_part: str=None) -> str:
+    def get_name(
+            self, core_name: str,
+            item_type: Union[MayaDgType, RigDagType, MayaShapeType, MayaXform],
+            side: SideName=None, extra_part: str=None) -> str:
         """
         Args:
             core_name:

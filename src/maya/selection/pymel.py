@@ -2,7 +2,8 @@ from typing import Any, Union, List
 
 from pymel import core as pm
 from pymel.core.nodetypes import Transform, Joint
-from pymel.core.general import MeshVertex, MeshEdge, MeshFace, PyNode
+from pymel.core.general import (MeshVertex, MeshEdge, MeshFace, PyNode,
+                                NurbsCurveCV)
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.types.enums import MayaDgType
@@ -83,25 +84,25 @@ def get_selected_items_of_type(item_type, ordered_selection=False) -> list:
 
 def get_selected_joints() -> List[Joint]:
     """Return selected items of type joint."""
-    return pm.ls(sl=True, type='joint')
+    return pm.ls(sl=True, type=MayaXform.JOINT.value)
 
 
-def get_selected_vertices(ex=True) -> list:
+def get_selected_vertices(ex=True) -> List[MeshVertex]:
     """Return selected Vertices."""
     return pm.filterExpand(ex=ex, sm=31)
 
 
-def get_selected_edges(ex=True) -> list:
+def get_selected_edges(ex=True) -> List[MeshEdge]:
     """Return selected Edges."""
     return pm.filterExpand(ex=ex, sm=32)
 
 
-def get_selected_faces(ex=True) -> list:
+def get_selected_faces(ex=True) -> List[MeshFace]:
     """Return selected Faces."""
     return pm.filterExpand(ex=ex, sm=34)
 
 
-def get_selected_cvs(ex=True) -> list:
+def get_selected_cvs(ex=True) -> List[NurbsCurveCV]:
     """Return selected Control Vertices."""
     return pm.filterExpand(ex=ex, sm=28)
 
@@ -225,8 +226,8 @@ def get_maya_nodes(node_type: MayaDgType=None) -> List[PyNode]:
                         f'tuple), got: {node_type} of type: {type(node_type)}')
     return pm.ls(type=node_types, sl=True)
 
-def get_selected_transforms(ordered_selection: bool=False) \
-        -> List[Transform]:
+
+def get_selected_transforms(ordered_selection: bool=False) -> List[Transform]:
     """
     Get Selected Transforms.
 
@@ -251,7 +252,7 @@ def get_selected_items(os: bool=False, fl: bool=False,
     Returns:
 
     """
-    ls_arguments = {'fl': fl, 'sl': True, 'long': True, }
+    ls_arguments = {'fl': fl, 'sl': True, 'long': True}
     if os or ordered_selection:
         ls_arguments['sl'] = False
         ls_arguments['os'] = True
@@ -275,6 +276,6 @@ def select_items(items: Union[list, tuple], replace: bool=True):
     """
     valid_items_types = list, tuple
     if not isinstance(items, valid_items_types):
-        raise TypeError(f'Expected items argument of type {valid_items_types}, '
-                        f'got {type(items)}')
+        raise TypeError(f'Expected items argument of type {valid_items_types}'
+                        f', got {type(items)}')
     return pm.select(items, replace=replace)

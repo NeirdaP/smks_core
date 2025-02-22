@@ -3,7 +3,8 @@ from typing import List
 import pymel.core as pm
 from pymel.core.nodetypes import Transform, SkinCluster
 
-from smks_core.src.exceptions import (NoSkinClusterError, NoAllSkinSetMembersError,
+from smks_core.src.exceptions import (NoSkinClusterError,
+                                      NoAllSkinSetMembersError,
                                       DeprecatedDeformerDataError)
 from smks_core.src.file.exceptions import FileExtensionError
 
@@ -17,19 +18,20 @@ from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_SKIN_PROXY_SUFFIX)
 from smks_core.src.maya.nodes.create.dg import dg_node
 from smks_core.src.maya.nodes.deformers.skin_clusters.config import MirrorTuple
-from smks_core.src.maya.nodes.deformers.skin_clusters.create import \
-    create_skin_cluster
+from smks_core.src.maya.nodes.deformers.skin_clusters.create import (
+    create_skin_cluster)
 from smks_core.src.maya.nodes.deformers.skin_clusters.enums import (
     InfluenceAssociation, SurfaceAssociation, SkinClusterArg)
 from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
     get_skin_clusters, get_skin_cluster_config_dict, get_skin_cluster)
-from smks_core.src.maya.nodes.deformers.skin_clusters.set.pymel import \
-    update_dest_skin_cluster
+from smks_core.src.maya.nodes.deformers.skin_clusters.set.pymel import (
+    update_dest_skin_cluster)
 from smks_core.src.maya.nodes.deformers.skin_clusters.tools import (
     export_skin_weights_to_file, import_skin_weights_from_file, copy_skin)
 from smks_core.src.maya.nodes.types.enums import MayaDgType
-from smks_core.src.maya.rigging.connections import (select_in_msh, select_out_msh,
-                                                    connect_meshes, )
+from smks_core.src.maya.rigging.connections import (select_in_msh,
+                                                    select_out_msh,
+                                                    connect_meshes)
 from smks_core.src.maya.animation.pymel import reset_item_attrs
 from smks_core.src.maya.rigging.rig_tools import add_nulls, add_cancel_nulls
 from smks_core.src.maya.rigging.squash import create_squash
@@ -41,7 +43,7 @@ from smks_core.src.linguistics.english.morphology.plural import plural
 from smks_core.src.pipe.config import (TaskType, DataType, SkinAction,
                                        DataTypesExtension)
 from smks_core.src.pipe.directories import get_skin_data_directory
-from smks_core.src.pipe.skinning import _get_best_item_file_path
+from smks_core.src.pipe.skinning import get_best_item_file_path
 from supa.lib.py_tools.qt.decorators import show_error_dialog
 from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
 
@@ -118,7 +120,7 @@ class MayaRiggingController(MayaSceneController):
         max_value = len(items)
         for i, item in enumerate(items):
             LOGGER.info(f'incremental_export: {incremental_export}...')
-            file_path = _get_best_item_file_path(
+            file_path = get_best_item_file_path(
                     skin_data_directory, item, ext,
                     increment_state=incremental_export,
                     file_suffix=file_suffix)
@@ -138,8 +140,8 @@ class MayaRiggingController(MayaSceneController):
     @staticmethod
     def _import_skin_weights_on_item(skin_data_directory: str, item: Transform,
                                      ext: str, remap_dict=None):
-        file_path = _get_best_item_file_path(skin_data_directory, item, ext,
-                                             increment_state=False)
+        file_path = get_best_item_file_path(skin_data_directory, item, ext,
+                                            increment_state=False)
         import_skin_weights_from_file(item, file_path, remap_dict=remap_dict)
 
     def import_skin_weight_on_items(self, items: list):

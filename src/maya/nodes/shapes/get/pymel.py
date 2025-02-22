@@ -193,17 +193,17 @@ def get_geometry_nearest_uv(input_geometry, item_ref_position):
         'loft': ('closestPointOnSurface', 'outputSurface', 'inputSurface'),
         'mesh': ('closestPointOnMesh', 'worldMesh[0]', 'inMesh')}
     node_type, output_attr_name, input_attr_name = node_name.get(shape_type)
-    closest_point_node = pm.createNode(
-        node_type, name='_'.join([input_shape, node_type]))
-    shape_output_attr = '.'.join([input_shape, output_attr_name])
-    input_geo_attr = '.'.join([closest_point_node, input_attr_name])
+    closest_point_node = pm.createNode(node_type,
+                                       name=f'{input_shape}_{node_type}')
 
     # Connect input_position into closestPointOnSurface node inPosition attr
-    input_world_position = pm.xform(
-        item_ref_position, query=True, ws=True, t=True)
+    input_world_position = pm.xform(item_ref_position, query=True, ws=True,
+                                    t=True)
     closest_point_node.inPosition.set(*input_world_position)
 
     # Connect input_surface into closestPointOnSurface node inputSurface attr
+    shape_output_attr = f'{input_shape}.{output_attr_name}'
+    input_geo_attr = f'{closest_point_node}.{input_attr_name}'
     pm.connectAttr(shape_output_attr, input_geo_attr, force=True)
 
     # Get The UV Values

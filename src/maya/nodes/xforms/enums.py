@@ -8,6 +8,7 @@ class MayaXform(Enum):
     POINT_CONSTRAINT = 'pointConstraint'
     PARENT_CONSTRAINT = 'parentConstraint'
     ORIENT_CONSTRAINT = 'orientConstraint'
+    AIM_CONSTRAINT = 'aimConstraint'
     SCALE_CONSTRAINT = 'scaleConstraint'
     aim_CONSTRAINT = 'aimConstraint'
     POLE_VECTOR_CONSTRAINT = 'poleVectorConstraint'

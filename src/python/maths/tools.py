@@ -9,6 +9,7 @@ from smks_core.src.python.maths.data_formats import Vector2D, Vector3D
 from smks_core.src.python.maths.enums import Operation
 from smks_core.src.python.maths.constants import (ALL_AXES_2D, ALL_AXES_VEC_2D,
                                                   ALL_AXES, ALL_AXES_VEC)
+from smks_core.src.python.object_types import check_type
 
 
 def get_scaled_position(
@@ -204,13 +205,12 @@ def normalize(value, old_range=(0, 10), new_range=(0, 1)):
     return (float(value - old_min) / old_range_width) * new_range_width
 
 
-def get_normalized_vector(
-        vector_3d: Tuple[float, float, float]) -> Tuple[float, float, float]:
+def get_normalized_vector(vector: Vector3D) -> Vector3D:
     """
     Return a normalized version of vector_3d in which the highest possible
     value is 1.
     Args:
-        vector_3d: 3D vector
+        vector: 3D vector
 
     Returns:
         normalized 3d vector
@@ -218,51 +218,48 @@ def get_normalized_vector(
     Raises:
         ValueError: if vector_3d does not have a length of 3.
     """
-    if not vector_3d or not len(vector_3d) == 3:
-        raise ValueError(f'Expected a 3d vector, got: {vector_3d} of type: '
-                         f'{type(vector_3d)}')
-    x, y, z = vector_3d
-    magnitude = math.sqrt(x ** 2 + y ** 2 + z ** 2)
+    check_type(vector, Vector3D, 'vector_3d')
+    if not vector or not len(vector) == 3:
+        raise ValueError(f'Expected a 3d vector, got: {vector} of type: '
+                         f'{type(vector)}')
+    magnitude = math.sqrt(vector.x ** 2 + vector.y ** 2 + vector.z ** 2)
     if magnitude == 0:
         raise ValueError("Cannot normalize a zero vector")
+    return Vector3D(*[_/magnitude for _ in vector])
 
-    return x / magnitude, y / magnitude, z / magnitude
 
-
-def perpendicular_vector(v1, v2):
+def perpendicular_vector(v1: Vector3D, v2: Vector3D) -> Vector3D:
     """
-    Get a perpendicular 3D vector from 2 non parallel given 3D vectors.
-    :param v1: first 3D vector
-    :type v1: (int, int, int), [int, int, int]
-    :param v2: second 3D vector
-    :type v2: (int, int, int), [int, int, int]
-    :return: perpendicular 3D vector
-    :rtype: [int, int, int]
+    Get a perpendicular 3D vector from 2 non-parallel given 3D vectors.
+    Args:
+        v1: first 3D vector
+        v2: second 3D vector
+
+    Returns:
+        perpendicular 3D vector
     """
     # Find the cross product of the two vectors
-    perpendicular_vec = [v1[1] * v2[2] - v1[2] * v2[1],
-                         v1[2] * v2[0] - v1[0] * v2[2],
-                         v1[0] * v2[1] - v1[1] * v2[0]]
-
-    # Normalize the resulting vector
-    # perpendicular_mag = (perpendicular_vec[0]**2 +
-    #                      perpendicular_vec[1]**2 +
-    #                      perpendicular_vec[2]**2)**0.5
-    # perpendicular_vec = [perpendicular_vec[0]/perpendicular_mag,
-    #                      perpendicular_vec[1]/perpendicular_mag,
-    #                      perpendicular_vec[2]/perpendicular_mag]
+    perpendicular_vec = Vector3D(v1[1] * v2[2] - v1[2] * v2[1],
+                                 v1[2] * v2[0] - v1[0] * v2[2],
+                                 v1[0] * v2[1] - v1[1] * v2[0])
     return get_normalized_vector(perpendicular_vec)  # Output: [1.0, 0.0, 0.0]
 
 
 def get_dot_product(coord1: Iterable, coord2: Iterable) -> float:
     """
+    Computes the dot product of two 3D vectors.
 
     Args:
-        coord1: Normalized 3D vector
-        coord2: 3D Vector
+        coord1 (Iterable): A normalized 3D vector (i.e., a vector with unit
+        length).
+        coord2 (Iterable): A 3D vector.
 
     Returns:
+        float: The dot product of the two vectors.
 
+    Example:
+        >>> get_dot_product([1, 0, 0], [3, 4, 0])
+        3
     """
     dot_product = 0
     for val1, val2 in zip(coord1, coord2):
