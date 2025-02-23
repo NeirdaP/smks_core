@@ -279,8 +279,8 @@ def disconnect_attribute_lists(source_attrs: List[Attribute],
     [disconnect_attr(s, d) for s, d in zip(source_attrs, dest_attrs)]
 
 
-def connect_attributes(source_attribute: Attribute,
-                       destination_attribute: Attribute,
+def connect_attributes(source_attribute: Union[str, Attribute],
+                       destination_attribute: Union[str, Attribute],
                        force: bool=True, lock: bool=False):
     """
     Connect source_attribute to destination_attribute
@@ -296,6 +296,18 @@ def connect_attributes(source_attribute: Attribute,
     Returns:
 
     """
+    if not isinstance(source_attribute, Attribute):
+        source_attribute = pm.PyNode(source_attribute)
+        if not isinstance(source_attribute, Attribute):
+            raise TypeError(f'Expected a Maya attribute, got: '
+                            f'{source_attribute}')
+
+    if not isinstance(destination_attribute, Attribute):
+        destination_attribute = pm.PyNode(destination_attribute)
+        if not isinstance(destination_attribute, Attribute):
+            raise TypeError(f'Expected a Maya attribute, got: '
+                            f'{destination_attribute}')
+
     dest_attr_str = str(destination_attribute)
     dest_lock_state = ensure_attribute_is_unlocked(dest_attr_str)
     if dest_lock_state:

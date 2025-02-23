@@ -7,6 +7,7 @@ from smks_core.src.maya.naming_conventions.naming_exceptions import (
     SpecialCoreNameError, EmptyNameError, MultipleSidesError)
 from smks_core.src.maya.naming_conventions.sides import (get_mirror_side_name,
                                                          SideName, MIRROR_SIDES)
+from smks_core.src.maya.nodes.enums import MayaNode
 from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.types.enums import (MayaDgType, RigDagType,
                                                   RigDgType)
@@ -229,16 +230,14 @@ class NamingConvention(object):
             raise SpecialCoreNameError(f'Special core name: {core_name} is '
                                        f'not valid.')
 
-    def get_item_type_particle(
-            self, item_type: Union[MayaXform, MayaShapeType, MayaDgType,
-            RigDagType, RigDgType]) -> str:
+    def get_item_type_particle(self,
+            item_type: Union[MayaNode, RigDagType, RigDgType]) -> str:
         # try:
         #     return self.get_dict_value('item_type', item_type, self.types,
         #                                self.get_printable_valid_types())
         # except KeyError:
         #     raise ItemTypeError(f'Item type: {item_type} is not valid.')
-        check_type(item_type, (MayaXform, MayaShapeType, MayaDgType,
-                               RigDagType, RigDgType))
+        check_type(item_type, (MayaNode, RigDagType, RigDgType))
         return self.types[item_type.value]
 
     def get_attr_type_particle(self, attr_type: str) -> str:
@@ -260,10 +259,9 @@ class NamingConvention(object):
         return self.sets[set_type]
 
     @abstractmethod
-    def get_name(
-            self, core_name: str,
-            item_type: Union[MayaDgType, RigDagType, MayaShapeType, MayaXform],
-            side: SideName=None, extra_part: str=None) -> str:
+    def get_name(self, core_name: str,
+                 item_type: Union[MayaNode, RigDagType, RigDgType],
+                 side: SideName=None, extra_part: str=None) -> str:
         """
         Args:
             core_name:

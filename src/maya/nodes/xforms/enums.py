@@ -1,7 +1,9 @@
 from enum import Enum
 
+from smks_core.src.maya.nodes.enums import MayaNode
 
-class MayaXform(Enum):
+
+class MayaXform(MayaNode):
     TRANSFORM = 'transform'
     JOINT = 'joint'
     IK_HANDLE = 'ikHandle'

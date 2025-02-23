@@ -1,5 +1,5 @@
 from collections import OrderedDict
-from typing import List, Dict
+from typing import List, Dict, Union
 
 import maya.mel
 from maya import cmds
@@ -7,6 +7,9 @@ from maya import cmds
 import pymel.core as pm
 
 from smks_core.src.logging import LOGGER
+from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.python.object_types import check_type
 
 
@@ -115,3 +118,14 @@ def get_multiple_shaped_items(items=None):
     for item in multiple_shaped_items:
         LOGGER.info(str(item))
     return multiple_shaped_items
+
+
+def get_maya_type(
+        maya_node: str) -> Union[MayaXform, MayaShapeType, MayaDgType]:
+    node_type = cmds.objectType(maya_node)
+    for enum_type in (MayaXform, MayaShapeType, MayaDgType):
+        try:
+            return enum_type(node_type)
+        except ValueError:
+            pass
+    raise TypeError(f'Unable to identify type from node: {maya_node}.')

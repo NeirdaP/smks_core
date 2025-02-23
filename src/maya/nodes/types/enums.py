@@ -1,10 +1,11 @@
 from enum import Enum
 
+from smks_core.src.maya.nodes.enums import MayaNode
 from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 
 
-class MayaDgType(Enum):
+class MayaDgType(MayaNode):
     """
     Enum for all Maya Dependency Graph Node Types available
     """

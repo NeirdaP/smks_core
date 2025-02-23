@@ -1,5 +1,5 @@
 """Rivet Module."""
-from typing import List, Tuple
+from typing import List, Tuple, Dict
 
 from maya import cmds
 
@@ -11,9 +11,11 @@ from smks_core.src.maya.naming_conventions.naming_convention import \
 
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.nodes.attributes.connections import connect_attributes
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.nodes.attributes.get.cmds import filter_fake_list_value
 from smks_core.src.maya.nodes.create.dag import dag_node
+from smks_core.src.maya.nodes.create.utils import create_node
 from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.types.enums import MayaDgType
@@ -22,7 +24,7 @@ from smks_core.src.maya.nodes.xforms.enums import MayaXform
 
 from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
                                                   DEFAULT_TRANSFORM_TYPE)
-from smks_core.src.maya.nodes.shapes.get.pymel import get_geometry_nearest_uv
+from smks_core.src.maya.nodes.shapes.get.cmds import get_geometry_nearest_uv
 from smks_core.src.maya.nodes.xforms.pymel import get_distance_between_items
 from smks_core.src.python.maths.constants import AXES
 from smks_core.src.python.maths.data_formats import Vector3D
@@ -58,13 +60,8 @@ def create_rivet(
         LOGGER.warning(f'No shape type has been provided, hence default shape '
                        f'type ({shape_type}) will be used.')
 
-    loft = create_node(base_name, MayaDgType.LOFT, naming_convention)
-    set_loft_attributes(loft)
-    LOGGER.info(f'loft: {loft} (type: {type(loft)})')
+    loft = create_loft(base_name, naming_convention=naming_convention)
 
-    point_on_surface_info = create_node(base_name,
-                                        MayaDgType.POINT_ON_SURFACE_INFO,
-                                        naming_convention)
     l_cvs = []
     tmp_curves = []
     for i, edge in enumerate(edges):
@@ -77,7 +74,7 @@ def create_rivet(
             cvs = get_cvs_from_curve_from_mesh_edge_node(curve_from_mesh_edge,
                                                          tmp_curve)
             if l_cvs:
-                if is_twisted(cvs, l_cvs):
+                if _is_twisted(cvs, l_cvs):
                     output_node = reverse_curve(base_name,
                                                 curve_from_mesh_edge)
             else:
@@ -86,11 +83,8 @@ def create_rivet(
 
         if not output_node:
             raise RuntimeError(f'Expected output_node, got: {output_node}')
-        LOGGER.info(f'cmds.connectAttr(\'{output_node}.oc\', '
-                    f'\'{loft}.ic[{i}]\')')
-        cmds.connectAttr(f'{output_node}.oc', f'{loft}.ic[{i}]')
-    value = cmds.getAttr(f'{loft}.os')
-    LOGGER.info(f'loft.os: {value}')
+
+        connect_attributes(f'{output_node}.oc', f'{loft}.ic[{i}]')
 
     if tmp_curves and delete_tmp_curves:
         cmds.select(clear=True)
@@ -113,18 +107,20 @@ def create_rivet(
     LOGGER.debug(f'rivet_xform: {rivet_xform}')
 
     # get settings
+    point_on_surface_info = create_node(MayaDgType.POINT_ON_SURFACE_INFO,
+                                        core_name=base_name,
+                                        naming_convention=naming_convention)
     if item_ref_position:
-        settings_dict = get_position_settings(loft, item_ref_position)
-        tan_attr, up_vector = get_orient_settings(point_on_surface_info,
-                                               item_ref_position)
+        settings_dict = _get_position_settings(loft, item_ref_position)
+        tan_attr, up_vector = _get_orient_settings(point_on_surface_info,
+                                                   item_ref_position)
     else:
         default_value = .5
         settings_dict = {'parameterU': default_value,
                          'parameterV': default_value,
                          'turnOnPercentage': 1}
-        tan_attr = 'tangentV'
-        up_vector = (0, 0, 1)
-    LOGGER.debug(f'{SPACE}settings_dict: {settings_dict}')
+        tan_attr = f'{point_on_surface_info}.tangentV'  # default tangent
+        up_vector = (0, 0, 1)  # default up_vector
 
     aim_constraint = create_aim_constraint(rivet_xform, base_name, up_vector)
 
@@ -144,21 +140,13 @@ def create_rivet(
         LOGGER.info(f'cmds.connectAttr(\'{new_attr}\', \'{dest_attr}\')')
         cmds.connectAttr(str(new_attr), dest_attr)
         # cmds.setAttr('{}.{}'.format(pointOnSurfaceInfo, key), value)
-    for source, destination in (('n', 'tg[0].tt'), (tan_attr, 'wu')):
-        cmds.connectAttr(f'{point_on_surface_info}.{source}',
-                       f'{aim_constraint}.{destination}')
+    cmds.connectAttr(f'{point_on_surface_info}.n',
+                     f'{aim_constraint}.tg[0].tt')
+    cmds.connectAttr(tan_attr, f'{aim_constraint}.wu')
 
     cmds.select(rivet_xform, replace=True)
 
     return rivet_xform
-
-
-def create_node(
-        base_name, node_type,
-        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION):
-    node_name = naming_convention.get_name(core_name=base_name,
-                                           item_type=node_type)
-    return cmds.createNode(node_type.value, name=node_name)
 
 
 def create_aim_constraint(
@@ -178,11 +166,16 @@ def create_aim_constraint(
     return aim_constraint
 
 
-def set_loft_attributes(loft):
-    # set loft attributes
+def create_loft(
+        base_name,
+        naming_convention:NamingConvention=DEFAULT_NAMING_CONVENTION) -> str:
+    loft = create_node(MayaDgType.LOFT, core_name=base_name,
+                       naming_convention=naming_convention)
     cmds.setAttr(f'{loft}.ic', s=2)
-    for attr in ('u', 'rsn'):
-        cmds.setAttr(f'{loft}.{attr}', True)
+    cmds.setAttr(f'{loft}.degree', 1)
+    cmds.setAttr(f'{loft}.u', True)
+    cmds.setAttr(f'{loft}.rsn', True)
+    return loft
 
 
 def get_curve_from_mesh_edge(
@@ -253,7 +246,7 @@ def reverse_curve(base_name: str, curve: str) -> str:
     return reversed_curve
 
 
-def is_twisted(cvs, l_cvs) -> bool:
+def _is_twisted(cvs, l_cvs) -> bool:
     """
     Returns:
         True if any side length appears longer than diagonals length.
@@ -283,21 +276,21 @@ def is_twisted(cvs, l_cvs) -> bool:
     return twist
 
 
-def get_position_settings(loft, item_ref_position):
+def _get_position_settings(loft: str, item_ref_position) -> Dict[str, float]:
     u_value, v_value = get_geometry_nearest_uv(input_geometry=loft,
             item_ref_position=item_ref_position)
 
     LOGGER.debug(f'nearest uv position: {u_value}, {v_value}')
     return {'parameterU': u_value, 'parameterV': v_value,
-            'turnOnPercentage': 0}
+            'turnOnPercentage': 1}
 
 
-def get_orient_settings(point_on_surface_node: str,
-                        item_ref_position: str) -> Tuple[str, Vector3D]:
+def _get_orient_settings(point_on_surface_node: str,
+                         item_ref_position: str) -> Tuple[str, Vector3D]:
     """
     Adjust the rivet orient so that it fits the item_ref_position's orient.
     Returns:
-
+        Tuple(attribute(str), Vector3D)
     """
     matrix = get_world_matrix(item_ref_position)
     x_vector = matrix[0:3]

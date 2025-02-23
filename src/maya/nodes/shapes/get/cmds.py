@@ -3,7 +3,17 @@ from typing import List
 from maya import cmds
 
 from smks_core.src.linguistics.english.tools import print_list
+from smks_core.src.logging import LOGGER
+from smks_core.src.maya.naming_conventions.constants import \
+    DEFAULT_NAMING_CONVENTION
+from smks_core.src.maya.naming_conventions.naming_convention import \
+    NamingConvention
+from smks_core.src.maya.nodes.attributes.get.cmds import filter_fake_list_value
+from smks_core.src.maya.nodes.create.utils import create_node
 from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.tools import get_maya_type
+from smks_core.src.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.xforms.enums import MayaXform
 
 
 def get_shape_color(shape) -> int:
@@ -61,3 +71,92 @@ def get_shape_from_transform(node: str, no_intermediate: bool=True) -> str:
         return shapes[0]
     else:
         return node
+
+
+def get_geometry_nearest_uv(
+        input_geometry: str, item_ref_position: str,
+        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION):
+    """Get geometry nearest UV."""
+    input_type = get_maya_type(input_geometry)
+    LOGGER.info(f'input_type: {input_type}')
+    if input_type in MayaXform:
+        shapes = cmds.listRelatives(input_geometry, shapes=True)
+        amount = len(shapes)
+        if amount > 1:
+            raise ValueError(f'Expected a single shape, got {amount}: '
+                             f'{shapes}.')
+        input_geometry = shapes[0]
+        input_type = get_maya_type(input_geometry)
+
+    if input_type is MayaDgType.LOFT:
+        node_type = MayaDgType.CLOSEST_POINT_ON_SURFACE
+        output_attr_name = f'{input_geometry}.outputSurface'
+        input_attr_name = 'inputSurface'
+    elif input_type is MayaShapeType.MESH:
+        node_type = MayaDgType.CLOSEST_POINT_ON_MESH
+        output_attr_name = f'{input_geometry}.worldMesh[0]'
+        input_attr_name = 'inMesh'
+    elif input_type is MayaShapeType.NURBS_SURFACE:
+        node_type = MayaDgType.CLOSEST_POINT_ON_SURFACE
+        output_attr_name = f'{input_geometry}.worldSpace[0]'
+        input_attr_name = 'inputSurface'
+    else:
+        raise TypeError(f'Unrecognized input_type: {input_type}')
+
+    closest_point_node = create_node(node_type, core_name=input_geometry,
+                                     naming_convention=naming_convention)
+
+    # Connect input_position into closestPointOnSurface node inPosition attr
+    input_world_position = cmds.xform(item_ref_position, query=True, ws=True,
+                                      t=True)
+    cmds.setAttr(f'{closest_point_node}.inPosition', *input_world_position)
+
+    # Connect input_surface into closestPointOnSurface node inputSurface attr
+    input_geo_attr = f'{closest_point_node}.{input_attr_name}'
+    cmds.connectAttr(output_attr_name, input_geo_attr, force=True)
+
+    # Get The UV Values
+    u_value = cmds.getAttr(f'{closest_point_node}.parameterU')
+    v_value = cmds.getAttr(f'{closest_point_node}.parameterV')
+
+    if input_type is MayaDgType.LOFT:
+        # normalize UVs because loft tends to output (1, 2) UVs range instead
+        # of (0, 1).
+        u_value, v_value = _normalize_uvs(input_geometry, output_attr_name,
+                                          u_value, v_value,
+                                          naming_convention=naming_convention)
+
+    # Delete the closestPointOnSurface node
+    cmds.select(clear=True)
+    assert cmds.objExists(input_geometry), (f'Expected input_geometry, got: '
+                                          f'{input_geometry}')
+
+    # disconnect first, to avoid the loft node being deleted through connexion.
+    cmds.disconnectAttr(output_attr_name, input_geo_attr)
+    cmds.delete(closest_point_node)
+    assert cmds.objExists(input_geometry), (f'Expected input_geometry, got: '
+                                          f'{input_geometry}')
+    return u_value, v_value
+
+
+def _normalize_uvs(
+        input_geometry: str, output_attr_name: str,
+        u_value: float, v_value: float,
+        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION):
+    """generate a nurbs_surface to query the min max U V values."""
+    nurbs_geometry = create_node(MayaShapeType.NURBS_SURFACE,
+                                 core_name=input_geometry,
+                                 naming_convention=naming_convention)
+    nurbs_xform = cmds.listRelatives(nurbs_geometry, p=True)
+    nurbs_create_attr = f'{nurbs_geometry}.create'
+    cmds.connectAttr(output_attr_name, nurbs_create_attr)
+
+    min_u, max_u = filter_fake_list_value(
+            cmds.getAttr(f'{nurbs_geometry}.minMaxRangeU'))
+    min_v, max_v = filter_fake_list_value(
+            cmds.getAttr(f'{nurbs_geometry}.minMaxRangeV'))
+
+    cmds.disconnectAttr(output_attr_name, nurbs_create_attr)
+    cmds.delete(nurbs_geometry, nurbs_xform)
+
+    return u_value - min_u, v_value - min_v

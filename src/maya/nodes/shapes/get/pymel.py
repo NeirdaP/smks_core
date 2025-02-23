@@ -176,50 +176,6 @@ def get_ring_centers(c=True, j=True):
     return points
 
 
-def get_geometry_nearest_uv(input_geometry, item_ref_position):
-    """Get geometry nearest UV."""
-    # Get input_surface's shape (taking only shape 0, ignoring every other
-    # potential shape)
-    if pm.objectType(input_geometry) == 'transform':
-        input_shape = pm.listRelatives(input_geometry, shapes=True)[0]
-    else:
-        input_shape = input_geometry
-    shape_type = pm.objectType(input_shape)
-
-    # Create a closestPointOn'Geometry' node
-    node_name = {
-        'nurbsSurface': (
-            'closestPointOnSurface', 'worldSpace[0]', 'inputSurface'),
-        'loft': ('closestPointOnSurface', 'outputSurface', 'inputSurface'),
-        'mesh': ('closestPointOnMesh', 'worldMesh[0]', 'inMesh')}
-    node_type, output_attr_name, input_attr_name = node_name.get(shape_type)
-    closest_point_node = pm.createNode(node_type,
-                                       name=f'{input_shape}_{node_type}')
-
-    # Connect input_position into closestPointOnSurface node inPosition attr
-    input_world_position = pm.xform(item_ref_position, query=True, ws=True,
-                                    t=True)
-    closest_point_node.inPosition.set(*input_world_position)
-
-    # Connect input_surface into closestPointOnSurface node inputSurface attr
-    shape_output_attr = f'{input_shape}.{output_attr_name}'
-    input_geo_attr = f'{closest_point_node}.{input_attr_name}'
-    pm.connectAttr(shape_output_attr, input_geo_attr, force=True)
-
-    # Get The UV Values
-    # output_u = mc.getAttr('{}.parameterU'.format(closest_point_node))
-    # output_v = mc.getAttr('{}.parameterV'.format(closest_point_node))
-    output = (
-        closest_point_node.parameterU.get(),
-        closest_point_node.parameterV.get())
-
-    # Delete the closestPointOnSurface node
-    pm.select(clear=True)
-    pm.delete(closest_point_node)
-
-    return output
-
-
 def get_shape_atomic_components(shape: Shape):
     """Get Shape Atomic Component."""
 

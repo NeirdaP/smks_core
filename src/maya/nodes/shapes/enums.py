@@ -1,7 +1,7 @@
-from enum import Enum
+from smks_core.src.maya.nodes.enums import MayaNode
 
 
-class MayaShapeType(Enum):
+class MayaShapeType(MayaNode):
     NURBS_CURVE = 'nurbsCurve'
     NURBS_SURFACE = 'nurbsSurface'
     MESH = 'mesh'
