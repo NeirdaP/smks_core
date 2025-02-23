@@ -22,5 +22,5 @@ def parent_to_rivet_on_plane(aim_axis: Vector3D, xforms: List[str]):
         cmds.xform(plane_xform, ws=True, m=matrix)
         edges = cmds.ls(f'{plane_xform}.e[0]', f'{plane_xform}.e[3]')
         rivet = create_rivet(edges, shape_direction=aim_axis,
-                             item_ref_position=xform)
+                             item_ref_position=xform, name=plane_xform)
         cmds.parent(xform, rivet)
