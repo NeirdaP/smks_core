@@ -12,7 +12,7 @@ from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.exceptions.builders import NoLimbAnimSetError
 from smks_core.src.pymonk.exceptions.limb_models import (
     MissingLimbModelAttributeError)
-from smks_core.src.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 
 
@@ -115,7 +115,7 @@ class _MayaRigBuilder(MayaBuilder):
             anim_type_attributes:
 
         Returns:
-            list of sets, created from a list of given anim_controller types
+            list of sets, created from a list of given anim_controller rigging
             such as fk_anim, ik_anim, etc... (one for each anim_type_attribute)
         """
         anim_type_sets = []

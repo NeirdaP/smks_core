@@ -8,7 +8,7 @@ from smks_core.src.maya.nodes.attributes.attribute_types import MultiAttr
 from smks_core.src.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.src.maya.nodes.attributes.get.pymel import (
     get_pymel_attribute_instance)
-from smks_core.src.maya.nodes.attributes.tools import (delete_attr,
+from smks_core.src.maya.nodes.attributes.utils import (delete_attr,
                                                        add_model_attribute)
 from smks_core.src.pymonk.exceptions.limb_models import (
     MissingLimbModelAttributeError)

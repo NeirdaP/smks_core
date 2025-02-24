@@ -34,7 +34,7 @@ class MayaLimbSubParts(MayaLimbMultiElements):
             OrderedDict for actual sub parts that emanates from the
             true_options.
             For instance when Ribbon is True, then both leader and follower
-            controllers are to be created which represents two separated types
+            controllers are to be created which represents two separated rigging
             of sub parts.
         """
         sub_parts = OrderedDict()
@@ -59,7 +59,7 @@ class MayaLimbSubParts(MayaLimbMultiElements):
         Returns:
             actual sub parts that emanates from the true_options. For instance
             when Ribbon is True, then both leader and follower
-        controllers are to be created which represents two separated types of
+        controllers are to be created which represents two separated rigging of
         sub parts.
         """
         return 'guides', 'guide_jnts'

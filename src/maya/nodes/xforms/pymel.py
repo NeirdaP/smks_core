@@ -14,7 +14,7 @@ from smks_core.src.maya.naming_conventions.constants import (
 from smks_core.src.maya.naming_conventions.naming_convention import (
     NamingConvention)
 from smks_core.src.maya.nodes.attributes.set.cmds import set_joint_radius
-from smks_core.src.maya.nodes.create.dag import dag_node
+from smks_core.src.maya.nodes.dag.create import dag_node
 from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.xforms.cmds import (update_matrix_position,
                                                   get_world_position,
@@ -24,8 +24,8 @@ from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
 
 from smks_core.src.maya.maths.pymel import get_end_position
 from smks_core.src.maya.rigging.constants import DEFAULT_SCALE
-from smks_core.src.maya.rigging.create.config import DefaultNames
-from smks_core.src.maya.nodes.types.enums import RigDagType
+from smks_core.src.maya.nodes.naming.enums import DefaultNames
+from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.rigging.joints import set_joint_side
 from smks_core.src.python.lists import is_empty_list_of_lists
 
@@ -574,3 +574,32 @@ def mirror_transform(transforms=None, across=MirrorPlane.X, behaviour=True):
 
         # Finally set matrix for transform,
         pm.xform(transform, ws=True, m=mtx)
+
+
+def get_closest_axis(item, ignore_axis=(0, 0, 0), target_world_axis=(0, 0, 1)):
+    """
+    return the axis that is:
+    - the most aligned with given world_up_axis
+    - AND different from ignore_axis.
+    """
+
+    facing_ratios = get_facing_ratios(item, target_world_axis)
+
+    up_axis_ratios = []
+    for axis, ratio in zip(ignore_axis, facing_ratios):
+        if axis:
+            up_axis_ratios.append(0)
+        else:
+            up_axis_ratios.append(ratio)
+
+    abs_ratios = [abs(_) for _ in up_axis_ratios]
+
+    most_facing_value = max(abs_ratios)
+
+    up_axis = []
+    for ratio in up_axis_ratios:
+        if abs(ratio) == most_facing_value:
+            up_axis.append(ratio / abs(ratio))
+        else:
+            up_axis.append(0)
+    return up_axis

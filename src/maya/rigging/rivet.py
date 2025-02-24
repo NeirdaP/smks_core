@@ -3,7 +3,7 @@ from typing import List, Tuple, Dict
 
 from maya import cmds
 
-from smks_core.src.logging import LOGGER, SPACE, get_
+from smks_core.src.logging import LOGGER, get_
 from smks_core.src.maya.naming_conventions.constants import \
     DEFAULT_NAMING_CONVENTION
 from smks_core.src.maya.naming_conventions.naming_convention import \
@@ -14,11 +14,11 @@ from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.attributes.connections import connect_attributes
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.nodes.attributes.get.cmds import filter_fake_list_value
-from smks_core.src.maya.nodes.create.dag import dag_node
-from smks_core.src.maya.nodes.create.utils import create_node
+from smks_core.src.maya.nodes.dag.create import dag_node
+from smks_core.src.maya.nodes.builder import create_node
 from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
-from smks_core.src.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 
@@ -50,7 +50,7 @@ def create_rivet(
 
     base_name = f'{name}_{rivet_suffix}'
 
-    # Override transform and shape types if none is specified
+    # Override transform and shape rigging if none is specified
     if not transform_type:
         transform_type = DEFAULT_TRANSFORM_TYPE
         LOGGER.warning('No transform type has been provided, hence default '

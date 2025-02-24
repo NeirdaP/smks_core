@@ -15,9 +15,9 @@ from smks_core.src.maya.rigging.constants import ACTOR_DIRECTION, DEFAULT_SIZE
 from smks_core.src.maya.rigging.actor_config import (DEFAULT_SHAPE, DEFAULT_COLOR,
                                                      CONTROLLERS_DICT)
 from smks_core.src.maya.rigging.attributes.add import add_scale_attributes
-from smks_core.src.maya.nodes.create.dag import create_controller
+from smks_core.src.maya.nodes.dag.create import create_controller
 from smks_core.src.maya.nodes.xforms.pymel import create_group
-from smks_core.src.maya.rigging.rig_tools import add_null
+from smks_core.src.maya.nodes.dag.hierarchy import add_null
 
 
 def get_size_from_items(items):

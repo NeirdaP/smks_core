@@ -3,7 +3,7 @@ from pymel import core as pm
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.deformers.tools import report_deformer_attributes
-from smks_core.src.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 
 
 def add_wrap(deformed_geo, name='new_wrap#'):

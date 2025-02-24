@@ -4,7 +4,7 @@ from pymel.core.nodetypes import Transform
 
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
-from smks_core.src.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.pymonk.maya.builders.decorators import log_build
 from smks_core.src.pymonk.maya.builders.eye.eye_part_mixin import SpecularMixin
 from smks_core.src.pymonk.maya.builders.rig_builders._eye_part_rig_builder\

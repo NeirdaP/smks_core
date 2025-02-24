@@ -10,6 +10,7 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.animation import get_selected_time_range
 
 from smks_core.src.maya.display import display_hud_message, focus
+from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
 from smks_core.src.maya.selection.api import selection_to_vertex_names
 from smks_core.src.maya.ui.dialogs import file_dialog, FileMode
 
@@ -130,7 +131,7 @@ class MayaSceneController(ProgressNotifier):
     @property
     def selected_ffd(self):
         # selected_ffd = selection.get_selected_items_of_type('lattice')
-        selected_ffd = get_selected_items_of_shape_type('lattice')
+        selected_ffd = get_selected_items_of_shape_type(MayaShapeType.LATTICE)
         if selected_ffd:
             if len(selected_ffd) > 1:
                 self.display_hud_message('Using only the last selected ffd')

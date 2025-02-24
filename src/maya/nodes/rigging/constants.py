@@ -1,7 +1,7 @@
 from collections import namedtuple
 
 from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.types.enums import RigDagType
+from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 
 

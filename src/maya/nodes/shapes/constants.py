@@ -5,15 +5,19 @@ from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
 
 
 DEFAULT_MAYA_SHAPE_SUFFIX = 'Shape'
-COMPONENT_NAMES = {'mesh': 'vtx[*]', 'lattice': 'pt[*][*][*]',
-                   'nurbsCurve': 'cv[*]', 'nurbsSurface': 'cv[*][*]',
+
+COMPONENT_NAMES = {MayaShapeType.MESH.value: 'vtx[*]',
+                   MayaShapeType.LATTICE.value: 'pt[*][*][*]',
+                   MayaShapeType.NURBS_CURVE.value: 'cv[*]',
+                   MayaShapeType.NURBS_SURFACE.value: 'cv[*][*]',
                    'bezierCurve': 'cv[*]'}
 
 DEFAULT_LINE_WIDTH = -1
 
 DEFORMABLE_TYPES = (MayaShapeType.NURBS_CURVE.value,
                     MayaShapeType.NURBS_SURFACE.value,
-                    MayaShapeType.MESH.value, MayaShapeType.LATTICE.value)
+                    MayaShapeType.MESH.value,
+                    MayaShapeType.LATTICE.value)
 
 
 PM_COMPONENT_TYPES = tuple([pm.MeshFace, pm.MeshVertex, pm.MeshEdge,
@@ -21,7 +25,6 @@ PM_COMPONENT_TYPES = tuple([pm.MeshFace, pm.MeshVertex, pm.MeshEdge,
                             pm.LatticePoint])
 PM_DEFORMABLE_TYPES = get_pm_types(DEFORMABLE_TYPES)
 
-SHAPE_TYPES = list(DEFORMABLE_TYPES)
-SHAPE_TYPES.extend([MayaShapeType.LOCATOR, MayaShapeType.CAMERA])
+SHAPE_TYPES = [_.value for _ in MayaShapeType]
 
 PM_SHAPE_TYPES = get_pm_types(SHAPE_TYPES)

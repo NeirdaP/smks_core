@@ -6,7 +6,7 @@ from smks_core.src.maya.decorators import undoable
 
 from smks_core.src.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
 
-from smks_core.src.maya.rigging.create.rig_elements import create_rig_node
+from smks_core.src.maya.rigging.utils import create_rig_node
 from smks_core.src.maya.rigging.model_loc.create import create_new_model_loc
 
 # from smks_core.rigging.facial.parts import HeadRoot

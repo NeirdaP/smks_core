@@ -7,7 +7,8 @@ from smks_core.src.maya.nodes.xforms.local_rotation_axes import show_local_axes
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.rigging.create_placed_item import create_placed_item
 from smks_core.src.maya.rigging.display import set_auto_color
-from smks_core.src.maya.rigging.rig_tools import add_null, rig_items
+from smks_core.src.maya.rigging.utils import rig_items
+from smks_core.src.maya.nodes.dag.hierarchy import add_null
 from smks_core.src.maya.rigging.constants import (DEFAULT_FFD_RIG_MODE,
                                                   DEFAULT_AIM_AXIS,
                                                   DEFAULT_FFD_CONTROLLER)

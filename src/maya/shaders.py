@@ -9,7 +9,7 @@ import pymel.core as pm
 from smks_core.src.exceptions import ReferencedShadingError, SupaException
 from smks_core.src.logging import LOGGER, SPACE, get_
 from smks_core.src.maya.nodes.attributes.connections import get_connections
-from smks_core.src.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.ui.messages import mPrint
 from smks_core.src.maya.pymel.virtual_instances.get import get_pm_types
 from smks_core.src.python.lists import extract_digits

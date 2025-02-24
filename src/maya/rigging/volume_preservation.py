@@ -5,8 +5,8 @@ from smks_core.src.maya.naming_conventions.constants import (
 
 from smks_core.src.maya.naming_conventions.naming_convention import (
     NamingConvention)
-from smks_core.src.maya.nodes.create.dg import dg_node
-from smks_core.src.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.dg.dg_create import dg_node
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 
 
 def get_stretch_ratio_attr(

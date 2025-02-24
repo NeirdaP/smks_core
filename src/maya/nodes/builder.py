@@ -2,8 +2,8 @@ from maya import cmds
 
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
-from smks_core.src.maya.naming_conventions.naming_convention import (
-    NamingConvention)
+from smks_core.src.maya.naming_conventions.naming_convention import \
+    NamingConvention
 from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.maya.nodes.enums import MayaNode
 

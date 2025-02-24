@@ -5,7 +5,7 @@ import pymel.core as pm
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.maya.nodes.attributes.connections import filter_connection
-from smks_core.src.maya.nodes.xforms.tools import flip_anim
+from smks_core.src.maya.nodes.xforms.utils import flip_anim
 from smks_core.src.pymonk.asset_extension import AssetExtension
 
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute

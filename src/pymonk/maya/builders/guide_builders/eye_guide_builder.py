@@ -11,7 +11,7 @@ from smks_core.src.pymonk.maya.builders.guide_builders._base_guide_builder impor
 
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
 
-from smks_core.src.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.python.object_types import check_type
 
 

@@ -6,7 +6,7 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.bounding_boxes import (get_items_bounding_box,
                                                get_dimensions_from_b_box,
                                                get_max_bounding_size)
-from smks_core.src.maya.hierarchy import get_transforms_recursive
+from smks_core.src.maya.nodes.dag.hierarchy import get_transforms_recursive
 from smks_core.src.python.maths.tools import (compare_list_values,
                                               similar_float_lists)
 from smks_core.src.python.object_types import check_type

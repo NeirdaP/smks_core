@@ -1,7 +1,7 @@
 from typing import List, Any, Optional, Union
 
 from maya import cmds
-import pymel.core as pm
+from pymel import core as pm
 from pymel.core import Attribute
 
 from smks_core.src.logging import LOGGER
@@ -12,11 +12,13 @@ from smks_core.src.maya.nodes.attributes.get.pymel import split_attr
 from smks_core.src.maya.nodes.attributes.lock import (ensure_attribute_is_unlocked,
                                                       restore_attribute_lock_state)
 
-from smks_core.src.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
+from smks_core.src.maya.nodes.dag.hierarchy import add_null
 from smks_core.src.pymonk.exceptions.limb_models import (
     LimbModelMultiAttributeError)
 from smks_core.src.python.lists import (list_to_tuples,
                                         check_lists_are_the_same_length)
+from smks_core.src.python.maths.constants import AXES
 
 
 def disconnect_attr(source_attr, dest_attr):
@@ -328,3 +330,26 @@ def connect_attributes(source_attribute: Union[str, Attribute],
     for src_at, dest_at in zip(source_split_attr, dest_split_attr):
         pm.connectAttr(src_at, dest_at, force=force)
     restore_attribute_lock_state(dest_attr_str, dest_lock_state)
+
+
+def connect_items(item, controller, tolerance=0.0001):
+    # Check if resetting item with a null is necessary-------------
+    if not isinstance(tolerance, float):
+        raise TypeError('Expected a tolerance of type float, got: {}'.format(
+            type(tolerance)))
+    reset_item = False
+    for channel in 'trs':
+        for axis in AXES:
+            attr = pm.PyNode(f'{item}.{channel}{axis}')
+            value = attr.get()
+            if not -tolerance <= value <= tolerance:
+                reset_item = True
+    if reset_item:
+        add_null(item)
+
+    for attr in 'trs':
+        for axis in AXES:
+            source = f'{controller.nodeName()}.{attr}{axis}'
+            destination = f'{item.nodeName()}.{attr}{axis}'
+            LOGGER.info(f'Connecting {source} -> {destination}')
+            pm.connectAttr(source, destination)

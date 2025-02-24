@@ -3,8 +3,8 @@ from typing import Optional, Tuple
 from maya import cmds
 
 from smks_core.src.logging import LOGGER
-from smks_core.src.maya.nodes.types.enums import RigDagType
-from smks_core.src.maya.naming_conventions.tools import get_convention
+from smks_core.src.maya.nodes.rigging.enums import RigDagType
+from smks_core.src.maya.naming_conventions.utils import get_convention
 
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model import (

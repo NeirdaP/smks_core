@@ -10,8 +10,8 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.src.maya.nodes.attributes.set.pymel import hide_item
-from smks_core.src.maya.nodes.tools import check_maya_node_name_is_available
-from smks_core.src.maya.nodes.types.tools import get_shape_type, get_transform_type
+from smks_core.src.maya.nodes.utils import check_maya_node_name_is_available
+from smks_core.src.maya.nodes.rigging.tools import get_shape_type, get_transform_type
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.nodes.dg.operation_nodes import (
     get_node_type_from_operation)
@@ -24,9 +24,10 @@ from smks_core.src.pymonk.maya.maya_limbs.maya_limb_hierarchy_tools import (
 
 from smks_core.src.maya.nodes.constraints.tools.pymel import matrix_constraint
 from smks_core.src.maya.display import set_color, set_anim_color
-from smks_core.src.maya.nodes.types.enums import (MayaDgType, RigDagType,
-                                                  RigDgType)
-from smks_core.src.maya.nodes.create.dag import (create_controller,
+from smks_core.src.maya.nodes.rigging.enums import (RigDagType,
+                                                    RigDgType)
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
+from smks_core.src.maya.nodes.dag.create import (create_controller,
                                                  create_sys_controller,
                                                  create_preset_curve, create_shape,
                                                  dag_node)

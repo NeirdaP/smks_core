@@ -15,7 +15,7 @@ from smks_core.src.python.object_types import check_type
 
 class LimbSettingsRegistry:
     """
-    Centralized Registry class for different types of limb settings.
+    Centralized Registry class for different rigging of limb settings.
     Provides methods for retrieving, categorizing, and validating limb settings
     by name, type, or index.
     """
@@ -62,7 +62,7 @@ class LimbSettingsRegistry:
     def non_custom_type_names(cls) -> List[str]:
         """
         Returns:
-            String representation of all non-custom limb types
+            String representation of all non-custom limb rigging
         """
         return cls.body_limb_type_names() + cls.facial_limb_type_names()
 
@@ -70,7 +70,7 @@ class LimbSettingsRegistry:
     def limb_type_names(cls) -> List[str]:
         """
         Returns:
-            String representation of all limb types
+            String representation of all limb rigging
         """
         return cls.non_custom_type_names() + cls.other_limb_type_names()
 
@@ -140,7 +140,7 @@ class LimbSettingsRegistry:
             return cls.limb_types()[index]()
         except IndexError:
             raise IndexError(f"Index {index} is out of range for available "
-                             f"limb types.")
+                             f"limb rigging.")
 
     @classmethod
     def is_centered(cls, build_type: str) -> bool:

@@ -8,7 +8,7 @@ from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.maya.nodes.xforms.cmds import get_world_position
 
 from smks_core.src.maya.nodes.xforms.local_rotation_axes import show_local_axes
-from smks_core.src.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.rigging.curve_tools import add_shape_scale_factor_attribute
 
 from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset

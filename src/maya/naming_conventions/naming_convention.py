@@ -2,33 +2,34 @@ from abc import abstractmethod
 from collections import OrderedDict
 from typing import Any, List, Dict, Optional, Union
 
-from smks_core.src.maya.naming_conventions.enums import CoreElement
 from smks_core.src.maya.naming_conventions.naming_exceptions import (
     SpecialCoreNameError, EmptyNameError, MultipleSidesError)
 from smks_core.src.maya.naming_conventions.sides import (get_mirror_side_name,
-                                                         SideName, MIRROR_SIDES)
+                                                         SideName,
+                                                         MIRROR_SIDES)
 from smks_core.src.maya.nodes.enums import MayaNode
-from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.types.enums import (MayaDgType, RigDagType,
-                                                  RigDgType)
-from smks_core.src.maya.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.nodes.rigging.enums import RigDagType, RigDgType
 from smks_core.src.python.object_types import check_type
 
 
-class NamingConvention(object):
+class CoreElement:
+    """
+    Enum listing core elements (especially for special_core_names property)
+    """
+    RIG_ROOT = 'rig_root'
+    ASSET = 'asset'
+    FIRST_CTRL = 'first_controller'
+    SECOND_CTRL = 'second_controller'
+    THIRD_CTRL = 'third_controller'
 
-    class CoreElement:
-        """
-        Enum listing core elements (especially for special_core_names property)
-        """
-        RIG_ROOT = 'rig_root'
-        ASSET = 'asset'
-        FIRST_CTRL = 'first_controller'
-        SECOND_CTRL = 'second_controller'
-        THIRD_CTRL = 'third_controller'
+
+class NamingConvention(object):
+    @classmethod
+    def class_name(cls):
+        return cls.__name__
 
     def __repr__(self):
-        return repr(self.__class__.__name__)
+        return repr(self.class_name())
 
     def __init__(self):
         super().__init__()
@@ -37,15 +38,15 @@ class NamingConvention(object):
         self.type = 'naming_convention'
 
     @property
-    def name(self) -> str:
-        return self.__class__.__name__
+    def name(self):
+        return self.class_name()
 
     @property
     def valid_sides(self) -> List:
         """
         Property that holds an ordered list of valid sides
-        :return: ordered list of valid sides
-        :rtype: list
+        Returns:
+            ordered list of valid sides
         """
         return list(self.sides.keys())
 
@@ -168,7 +169,8 @@ class NamingConvention(object):
 
     def get_root_name(self):
         core_name = self.special_core_names.get(CoreElement.RIG_ROOT)
-        return self.get_name(core_name=core_name, item_type='controller',
+        return self.get_name(core_name=core_name,
+                             item_type=RigDagType.CONTROLLER,
                              side=None, extra_part='')
 
     def get_first_controller_name(self):
@@ -193,7 +195,8 @@ class NamingConvention(object):
         for key, value in list(self.special_core_names.items()):
             controllers[key] = self.get_name(core_name=value,
                                              item_type=RigDagType.CONTROLLER,
-                                             side='center', extra_part='')
+                                             side=SideName.CENTER,
+                                             extra_part=None)
         return controllers
 
     def get_side_particle(self, side: Optional[SideName]) -> str:
@@ -233,7 +236,7 @@ class NamingConvention(object):
     def get_item_type_particle(self,
             item_type: Union[MayaNode, RigDagType, RigDgType]) -> str:
         # try:
-        #     return self.get_dict_value('item_type', item_type, self.types,
+        #     return self.get_dict_value('item_type', item_type, self.rigging,
         #                                self.get_printable_valid_types())
         # except KeyError:
         #     raise ItemTypeError(f'Item type: {item_type} is not valid.')

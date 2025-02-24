@@ -10,7 +10,7 @@ from smks_core.src.maya.shaders import assign_lambert
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.constraints.tools.cmds import remove_constraints
 from ..display import set_color
-from ..nodes.create.dag import create_shape
+from smks_core.src.maya.nodes.dag.create import create_shape
 from ..nodes.shapes.enums import MayaShapeType
 
 

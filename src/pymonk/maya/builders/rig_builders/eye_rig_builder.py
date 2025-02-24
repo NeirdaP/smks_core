@@ -6,7 +6,7 @@ from smks_core.src.maya.display import set_color
 from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.api.vectors import (
     get_lines_intersection_point)
-from smks_core.src.maya.rigging.axes import get_closest_axis
+from smks_core.src.maya.nodes.xforms.pymel import get_closest_axis
 from smks_core.src.pymonk.maya.builders.decorators import log_build
 from smks_core.src.pymonk.maya.builders.rig_builders.rig_builder import RigBuilder
 from smks_core.src.pymonk.maya.eye_limb_attributes import EyeLimbAttribute

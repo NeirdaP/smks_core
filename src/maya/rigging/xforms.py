@@ -14,7 +14,7 @@ from smks_core.src.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
 
-from smks_core.src.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 
 from smks_core.src.maya.rigging.constants import DEFAULT_AIM_AXIS, DEFAULT_UP_AXIS

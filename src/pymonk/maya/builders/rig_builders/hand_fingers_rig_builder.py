@@ -3,7 +3,7 @@ import pymel.core as pm
 from smks_core.src.logging import LOGGER
 
 from smks_core.src.maya.bounding_boxes import get_dimensions_from_transforms
-from smks_core.src.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 
 from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.src.pymonk.maya.builders.decorators import log_build
@@ -13,7 +13,7 @@ from smks_core.src.pymonk.maya.builders.rig_builders.fk_rig_builder import (
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.maya.maya_limb_models.limb_model_properties import (
     item_limb_property)
-from smks_core.src.maya.nodes.attributes.tools import add_model_attribute
+from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
 from smks_core.src.pymonk.maya.limb_hierarchy_tools import (
     get_children_limbs, get_children_limbs_recursive)
 
@@ -42,7 +42,7 @@ class HandFingersRigBuilder(FkRigBuilder):
         metacarpals.
 
         This property iterates through the children of the object and examines
-        their types.
+        their rigging.
         If any child has a type containing 'finger' or 'metacarpal', the
         property returns True.
         Otherwise, it returns False.

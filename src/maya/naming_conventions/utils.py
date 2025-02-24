@@ -3,6 +3,8 @@ from typing import Tuple, Dict, List, Type
 from smks_core.src.maya.naming_conventions.constants import (
     SUPAMONKS_NAMING_CONVENTION, RABBIDS_NAMING_CONVENTION,
     KARLAB_NAMING_CONVENTION)
+from smks_core.src.maya.naming_conventions.enums import (
+    NamingConventionInstance, NamingConventionName)
 from smks_core.src.maya.naming_conventions.naming_convention import (
     NamingConvention)
 from smks_core.src.python.object_types import check_type
@@ -34,8 +36,7 @@ def get_conventions() -> List[NamingConvention]:
         Tuple of naming convention singletons.
 
     """
-    return [SUPAMONKS_NAMING_CONVENTION, RABBIDS_NAMING_CONVENTION,
-            KARLAB_NAMING_CONVENTION]
+    return [_.value for _ in NamingConventionInstance]
 
 
 def get_convention(convention_name: str) -> NamingConvention:
@@ -63,13 +64,13 @@ def get_convention_names() -> List[str]:
     Returns:
         List of NamingConvention names.
     """
-    return [_.name for _ in get_conventions()]
+    return [_.value for _ in NamingConventionName]
 
 
 def get_convention_types() -> List[Type[NamingConvention]]:
     """
     Returns:
-        Tuple of naming convention types
+        Tuple of naming convention rigging
     """
     return [type(_) for _ in get_conventions()]
 

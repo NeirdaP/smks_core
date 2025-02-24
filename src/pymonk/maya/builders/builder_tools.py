@@ -4,7 +4,7 @@ from pymel.core.nodetypes import Transform
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.attribute_types import DoubleAttr
-from smks_core.src.maya.nodes.attributes.tools import add_model_attribute
+from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
 from smks_core.src.maya.nodes.xforms.api.matrices import get_left_handed_matrix
 from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.src.pymonk.exceptions.limbs.guides import NoGuidesError

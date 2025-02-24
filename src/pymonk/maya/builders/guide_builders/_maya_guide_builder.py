@@ -7,9 +7,9 @@ from pymel.core.nodetypes import (Transform, Joint, ArcLengthDimension,
 
 from smks_core.src.logging import LOGGER
 
-from smks_core.src.maya.nodes.types.enums import RigDagType
+from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
-from smks_core.src.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.create.guide import create_guide
 from smks_core.src.maya.create.locator import create_locator

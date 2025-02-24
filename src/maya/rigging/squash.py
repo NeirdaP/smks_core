@@ -6,7 +6,7 @@ from smks_core.src.maya.display import set_color
 from smks_core.src.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
 from smks_core.src.maya.nodes.attributes.connections import (break_connections,
                                                              connect_attributes)
-from smks_core.src.maya.rigging.rig_tools import create_controller
+from smks_core.src.maya.rigging.utils import create_controller
 
 
 @undoable

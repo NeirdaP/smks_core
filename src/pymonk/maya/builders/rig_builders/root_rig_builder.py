@@ -12,7 +12,7 @@ from smks_core.src.pymonk.maya.builders.rig_builders.rig_builder import RigBuild
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.exceptions.limb_models import (
     MissingLimbModelAttributeError)
-from smks_core.src.maya.nodes.attributes.tools import add_model_attribute
+from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
 from smks_core.src.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 from smks_core.src.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 from smks_core.src.pymonk.maya.root_limb_attributes import RootLimbAttribute

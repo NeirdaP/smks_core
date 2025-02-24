@@ -1,4 +1,4 @@
-from smks_core.src.maya.nodes.types.enums import RigDagType
+from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.nodes.xforms import set_items_shape_data
 
 from smks_core.src.pymonk.enums.pymonk_enum import PymonkEnum

@@ -6,7 +6,7 @@ import pymel.core as pm
 
 from smks_core.src.logging import LOGGER, Indent
 from smks_core.src.maya.naming_conventions.supamonks import Supamonks
-from smks_core.src.maya.naming_conventions.tools import get_convention_name_dict
+from smks_core.src.maya.naming_conventions.utils import get_convention_name_dict
 from smks_core.src.python.serialization import deserialize_dict, serialize_dict
 
 BALISE = '=' * 80

@@ -3,7 +3,7 @@ import json
 import pymel.core as pm
 
 from smks_core.src.maya.nodes.attributes.custom_attribute import CustomAttribute
-from smks_core.src.maya.nodes.attributes.tools import delete_attr
+from smks_core.src.maya.nodes.attributes.utils import delete_attr
 
 from smks_core.src.pymonk.limbs.base_limb_extension import BaseLimbExtension
 

@@ -9,10 +9,10 @@ from smks_core.src.maya.naming_conventions.constants import \
 from smks_core.src.maya.naming_conventions.naming_convention import \
     NamingConvention
 from smks_core.src.maya.nodes.attributes.get.cmds import filter_fake_list_value
-from smks_core.src.maya.nodes.create.utils import create_node
+from smks_core.src.maya.nodes.builder import create_node
 from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.tools import get_maya_type
-from smks_core.src.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.utils import get_maya_type
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 
 

@@ -5,7 +5,7 @@ import maya.cmds as mc
 import maya.mel as mel
 
 from smks_core.src.logging import LOGGER, SPACE, get_
-from smks_core.src.maya.nodes.naming.tools import split_name_to_digits
+from smks_core.src.maya.nodes.naming.utils import split_name_to_digits
 from smks_core.src.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
 

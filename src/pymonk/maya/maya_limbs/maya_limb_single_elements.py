@@ -3,10 +3,10 @@ from typing import Optional, Tuple
 from pymel.core.nodetypes import Transform, Joint, ObjectSet
 
 from smks_core.src.logging import LOGGER
-from smks_core.src.maya.nodes.types.enums import RigDagType
+from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.naming_conventions.naming_convention import (
     NamingConvention)
-from smks_core.src.maya.naming_conventions.tools import get_convention
+from smks_core.src.maya.naming_conventions.utils import get_convention
 from smks_core.src.pymonk.exceptions.limb_models import (
     MissingLimbModelAttributeError)
 from smks_core.src.pymonk.exceptions.limbs.guides import BaseGuideError

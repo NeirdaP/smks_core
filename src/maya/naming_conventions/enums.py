@@ -1,9 +1,18 @@
-class CoreElement:
-    """
-    Enum listing core elements (especially for special_core_names property)
-    """
-    RIG_ROOT = 'rig_root'
-    ASSET = 'asset'
-    FIRST_CTRL = 'first_controller'
-    SECOND_CTRL = 'second_controller'
-    THIRD_CTRL = 'third_controller'
+from enum import Enum
+
+from smks_core.src.maya.naming_conventions.karlab import Karlab
+from smks_core.src.maya.naming_conventions.rabbids import Rabbids
+from smks_core.src.maya.naming_conventions.supamonks import Supamonks
+
+
+
+class NamingConventionName(Enum):
+    SUPAMONKS = Supamonks.class_name()
+    RABBIDS = Rabbids.class_name()
+    KARLAB = Karlab.class_name()
+
+
+class NamingConventionInstance(Enum):
+    SUPAMONKS = Supamonks()
+    RABBIDS = Rabbids()
+    KARLAB = Karlab()

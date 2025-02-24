@@ -18,7 +18,7 @@ from smks_core.src.maya.nodes.attributes.enums import (ExtendedAttributeType,
 from smks_core.src.maya.rigging.constants import DEFAULT_WORLD_UP_AXIS
 
 from smks_core.src.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.src.maya.nodes.attributes.tools import add_model_attribute
+from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
 from smks_core.src.pymonk.maya.builders.decorators import log_build
 from smks_core.src.pymonk.maya.builders.rig_builders.rig_builder import RigBuilder
 from smks_core.src.pymonk.maya.limb_part_tools.anims.get import \
@@ -31,7 +31,7 @@ from smks_core.src.pymonk.maya.limb_hierarchy_tools import get_parent_limb
 
 from smks_core.src.python.maths.tools import get_axis_from_vector
 from smks_core.src.python.maths.constants import AXES
-from smks_core.src.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.pymel import (get_distance_between_items)
 from smks_core.src.maya.nodes.xforms.cmds import (get_world_position,
                                                   get_world_matrix)

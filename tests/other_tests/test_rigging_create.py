@@ -2,7 +2,7 @@ import pymel.core as pm
 import traceback
 
 from smks_core.src.logging import LOGGER, SPACE
-from smks_core.src.maya.nodes.create.dag import dag_node
+from smks_core.src.maya.nodes.dag.create import dag_node
 from smks_core.src.maya.nodes.shapes.constants import SHAPE_TYPES
 from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY

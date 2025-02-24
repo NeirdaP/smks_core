@@ -10,7 +10,7 @@ from smks_core.src.maya.bounding_boxes import (
 from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.maya.nodes.attributes.add import add_separator, add_attr
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
-from smks_core.src.maya.nodes.xforms.tools import compare_matrices
+from smks_core.src.maya.nodes.xforms.utils import compare_matrices
 from smks_core.src.maya.rigging.smart_create import get_matrix_from_position
 from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
 
@@ -24,7 +24,7 @@ from smks_core.src.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.src.pymonk.maya.builders.rig_builders.ik_rig_builder import (
     IkRigBuilder)
-from smks_core.src.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.pymonk.maya.limb_part_tools.anims.get import (
     get_parent_last_ik_anims)
 from smks_core.src.pymonk.maya.limb_part_tools.label_connected_elements import (

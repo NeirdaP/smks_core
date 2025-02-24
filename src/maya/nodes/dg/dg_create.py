@@ -2,7 +2,7 @@ from maya.api import OpenMaya as om
 from pymel import core as pm
 from pymel.core import PyNode
 
-from smks_core.src.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.plugins import load_plugin
 
 

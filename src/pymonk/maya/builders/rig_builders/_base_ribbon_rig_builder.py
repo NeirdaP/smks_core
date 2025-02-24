@@ -5,7 +5,7 @@ from smks_core.src.pymonk.maya.builders.decorators import log_build
 from smks_core.src.pymonk.maya.builders.rig_builders._abstract_nurbs_rig_builder\
     import _AbstractNurbsRigBuilder
 from smks_core.src.maya.rigging.ribbon_tools import attach_ribbon
-from smks_core.src.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 
 from smks_core.src.maya.nodes.deformers.skin_clusters.tools import (
     copy_skin, prune_skin_weights)

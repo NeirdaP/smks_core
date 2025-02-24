@@ -8,7 +8,7 @@ from smks_core.src.maya.naming_conventions.naming_convention import (
 from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
-from smks_core.src.maya.nodes.types.enums import RigDagType
+from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
 from smks_core.src.maya.rigging.constants import DEFAULT_SCALE, DEFAULT_AIM_AXIS
 

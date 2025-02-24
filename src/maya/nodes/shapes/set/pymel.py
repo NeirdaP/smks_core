@@ -4,7 +4,7 @@ from pymel import core as pm
 from pymel.core.nodetypes import Shape
 
 from smks_core.src.maya.display import set_color_index
-from smks_core.src.maya.nodes.create.dag import scale_shapes
+from smks_core.src.maya.nodes.dag.create import scale_shapes
 
 
 def _set_shape_color(ref_shape: Shape, i: int, color_indexes: List[int]):

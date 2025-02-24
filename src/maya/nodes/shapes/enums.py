@@ -9,3 +9,5 @@ class MayaShapeType(MayaNode):
     LOCATOR = 'locator'
     CAMERA = 'camera'
     FOLLICLE = 'follicle'
+    DEFORM_SQUASH = 'deformSquash'
+    DEFORM_BEND = 'deformBend'

@@ -143,7 +143,7 @@ def add_attr(item: [str, Transform],
             for smart_type in smart_types:
                 LOGGER.warning(f'{ind.nt(1)}- {smart_type}')
             raise RuntimeError(f'Amounts of longs names ({len(smart_lns)}) and '
-                               f'types ({len(smart_types)}) do not match!')
+                               f'rigging ({len(smart_types)}) do not match!')
         smart_dvs = _get_multi_smart_dv(dv) if dv else []
     else:
         # string attributes
@@ -255,7 +255,7 @@ def add_separator(item, name) -> Attribute:
 def _format_dv(attr_type, dv):
     """
     Return given dv value of the appropriate python type based on given maya
-    attr_type and pymel mapped types.
+    attr_type and pymel mapped rigging.
     """
     LOGGER.debug(f'Formatting dv "{dv}" of type "{type(dv)}"...')
     mapped_types = {

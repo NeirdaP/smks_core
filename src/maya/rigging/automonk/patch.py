@@ -15,8 +15,8 @@ from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.src.maya.rigging.automonk.lib import PROP_OFFSET_ANIM
 from smks_core.src.maya.rigging.attributes.proxy import add_proxy_attributes
 from smks_core.src.maya.rigging.automonk.tools import set_limits, set_snap_target
-from smks_core.src.maya.rigging.create.rig_elements import create_add_double_linear
-
+from smks_core.src.maya.nodes.dg.operation_nodes import \
+    create_add_double_linear
 
 
 def shoulder(side):

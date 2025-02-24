@@ -7,7 +7,7 @@ from pymel.core.nodetypes import Transform, Loft
 from smks_core.src.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.src.maya.nodes.attributes.get.pymel import (
     get_pymel_attribute_instance)
-from smks_core.src.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
 from smks_core.src.pymonk.maya.builders.mod_builders.iris_mod_builder import (
     IrisModBuilder)

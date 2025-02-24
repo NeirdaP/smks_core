@@ -10,8 +10,8 @@ from smks_core.src.maya.nodes.attributes.duplicate import duplicate_attribute
 from smks_core.src.maya.nodes.attributes.get.pymel import (
     get_pymel_attribute_instance)
 
-
-from smks_core.src.maya.rigging.create.rig_elements import create_add_double_linear
+from smks_core.src.maya.nodes.dg.operation_nodes import \
+    create_add_double_linear
 from smks_core.src.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES
 from smks_core.src.python.object_types import check_type
 

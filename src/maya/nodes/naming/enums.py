@@ -4,6 +4,3 @@ class DefaultNames:
     JOINT = 'new_joint#'
     BASE_JOINT = 'new_joint#'
     CONTROLLER = 'new_controller#'
-
-
-MIN_RADIUS = 0.001

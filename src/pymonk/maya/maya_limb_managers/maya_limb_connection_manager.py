@@ -13,7 +13,7 @@ from smks_core.src.maya.nodes.attributes.get.pymel import (
 from smks_core.src.maya.nodes.attributes.lock import (ensure_attrs_are_unlocked,
                                                       restore_attrs_lock_state)
 from smks_core.src.maya.nodes.attributes.checks import is_multi_attribute
-from smks_core.src.maya.nodes.tools import (ensure_nodes_are_unlocked,
+from smks_core.src.maya.nodes.utils import (ensure_nodes_are_unlocked,
                                             restore_node_lock_states)
 from smks_core.src.pymonk.limbs.base_limb_extension import BaseLimbExtension
 from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model_tools import (

@@ -21,7 +21,7 @@ from smks_core.src.maya.bounding_boxes import get_node_dimensions
 from smks_core.src.maya.nodes.attributes.connections import (
     get_available_attr_from_multi, dependencies_of)
 from smks_core.src.maya.nodes.cameras import create_default_camera
-from smks_core.src.maya.nodes.create.dag import create_preset_curve
+from smks_core.src.maya.nodes.dag.create import create_preset_curve
 from smks_core.src.maya.nodes.shapes.get.pymel import get_children_shapes
 from smks_core.src.maya.rigging.actor import actorize
 from smks_core.src.maya.rigging.cam import rig_cams

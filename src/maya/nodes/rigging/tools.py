@@ -4,8 +4,9 @@ from maya import cmds
 
 from smks_core.src.maya.exceptions import MayaNodeTypeError
 from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.types.constants import RIG_DAG_TYPE_TO_STRUCTURE
-from smks_core.src.maya.nodes.types.enums import RigDagType, MayaDgType
+from smks_core.src.maya.nodes.rigging.constants import RIG_DAG_TYPE_TO_STRUCTURE
+from smks_core.src.maya.nodes.rigging.enums import RigDagType
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 
 

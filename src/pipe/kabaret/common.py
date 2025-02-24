@@ -4,7 +4,7 @@ def find_closest_parent_of_type(child, object_types):
     hierarchy. Useful to reuse components in different depth so that you can
     still get the same parent.
 
-    object_types can be a single type or a tuple of types
+    object_types can be a single type or a tuple of rigging
 
     :param flow.Object child:
     :param Iterable[T]|type[T] object_types:

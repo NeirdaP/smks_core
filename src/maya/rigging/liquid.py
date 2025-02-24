@@ -4,7 +4,7 @@ import pymel.core as pm
 from pymel.core.nodetypes import Joint, Transform, Mesh
 
 from smks_core.src.maya.create.locator import create_locator
-from smks_core.src.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 
 
 def rig_liquid_surface(anim: Transform, joints: List[Joint], mesh: Mesh):

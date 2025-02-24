@@ -4,18 +4,18 @@ from typing import Any, Optional, Union, Tuple, Type
 def check_type(item: Any, object_type: Union[Type, Tuple[Type, ...]],
                label: Optional[str] = None) -> bool:
     """
-    Check if an item is an instance of a specified type or tuple of types.
+    Check if an item is an instance of a specified type or tuple of rigging.
 
     Args:
         item: Any Python object to check.
-        object_type: The type or tuple of types to check against.
+        object_type: The type or tuple of rigging to check against.
         label: Optional label to include in the error message.
 
     Returns:
         True if the item is of the correct type.
 
     Raises:
-        TypeError: If the item is not an instance of the specified type or types.
+        TypeError: If the item is not an instance of the specified type or rigging.
     """
     if not isinstance(item, object_type):
         label_message = f'{label} of type ' if label else ''
@@ -30,11 +30,11 @@ def check_type(item: Any, object_type: Union[Type, Tuple[Type, ...]],
 
 def check_types(iterable, object_type, label):
     """
-    Check if an item is an instance of a specified type or tuple of types.
+    Check if an item is an instance of a specified type or tuple of rigging.
 
     Args:
         iterable: Any Python object to check.
-        object_type: The type or tuple of types to check against.
+        object_type: The type or tuple of rigging to check against.
         label: Optional label to include in the error message.
 
     Returns:
@@ -42,7 +42,7 @@ def check_types(iterable, object_type, label):
 
     Raises:
         TypeError: If any item in iterable is not an instance of the specified
-        type or types.
+        type or rigging.
     """
     for item in iterable:
         check_type(item, object_type, label=label)

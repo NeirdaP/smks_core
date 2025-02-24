@@ -4,7 +4,7 @@ from pymel.core.nodetypes import Transform
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.attribute_types import DoubleAttr
 
-from smks_core.src.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.src.maya.nodes.xforms.joints.joints import disconnect_inverse_scales
 from smks_core.src.pymonk.maya.builders.decorators import log_build
@@ -12,7 +12,7 @@ from smks_core.src.pymonk.maya.builders.decorators import log_build
 from smks_core.src.pymonk.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.src.maya.nodes.attributes.tools import add_model_attribute
+from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
 from smks_core.src.pymonk.maya.limb_part_tools.anims.get import \
     get_fingers_anim
 

@@ -4,14 +4,14 @@ import pymel.core as pm
 
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.naming.homonyms import check_homonyms
-from smks_core.src.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.shapes.set.pymel import (_set_shape_color,
                                                        _parent_shape,
                                                        _set_shape_scale,
                                                        _set_shape_nice_name)
 from smks_core.src.maya.selection.pymel import get_selected_items
 from smks_core.src.maya.selection.pymel import select_items
-from smks_core.src.maya.nodes.create.dag import scale_shapes
+from smks_core.src.maya.nodes.dag.create import scale_shapes
 from smks_core.src.maya.nodes.shapes.get.pymel import (get_shapes,
                                                        get_shape_atomic_components)
 from smks_core.src.maya.nodes.shapes.get.cmds import get_shape_color

@@ -1,6 +1,7 @@
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION_NAME)
-from smks_core.src.maya.naming_conventions.tools import (get_convention,
+from smks_core.src.maya.naming_conventions.enums import NamingConventionName
+from smks_core.src.maya.naming_conventions.utils import (get_convention,
                                                          get_convention_index)
 from smks_core.src.python.object_types import check_type
 
@@ -76,7 +77,10 @@ class NamingConventionController(object):
             Naming convention instance based on the current value set in
             self.naming_convention_name.
         """
-        return get_convention(self.ui_naming_convention_name)
+        name = self.ui_naming_convention_name
+        if isinstance(name, NamingConventionName):
+            name = name.value
+        return get_convention(name)
 
     @property
     def naming_convention_index(self):

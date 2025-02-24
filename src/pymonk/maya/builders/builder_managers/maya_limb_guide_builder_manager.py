@@ -4,7 +4,7 @@ import pymel.core as pm
 
 from smks_core.src.logging import LOGGER
 
-from smks_core.src.maya.nodes.types.enums import RigDagType
+from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.naming_conventions.sides import SideName
 
 from smks_core.src.maya.nodes.xforms.pymel import (get_local_normalized_vector,

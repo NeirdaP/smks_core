@@ -6,7 +6,8 @@ from pymel.core.general import (MeshVertex, MeshEdge, MeshFace, PyNode,
                                 NurbsCurveCV)
 
 from smks_core.src.logging import LOGGER
-from smks_core.src.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.shapes.constants import (PM_COMPONENT_TYPES,
                                                        PM_DEFORMABLE_TYPES)
 
@@ -122,7 +123,7 @@ def get_selected_deformables(ordered_selection=False) -> list:
     deformables = []
     for typ in PM_DEFORMABLE_TYPES:
         items = get_selected_items_of_shape_type(
-            typ=typ, ordered_selection=ordered_selection)
+                typ, ordered_selection=ordered_selection)
         deformables.extend(items)
     return deformables
 
@@ -139,7 +140,7 @@ def get_selected_components(ordered_selection=False, indent=0) -> list:
 
 def get_selected_locators(ordered_selection=False) -> list:
     """Return Selected Locators."""
-    return get_selected_items_of_shape_type(typ=MayaDgType.LOCATOR,
+    return get_selected_items_of_shape_type(MayaShapeType.LOCATOR,
                                             ordered_selection=ordered_selection)
 
 
@@ -156,29 +157,29 @@ def get_selected_reference():
 def get_selected_meshes(ordered_selection=False):
     """Return every selected item that is or has a mesh shape."""
     return get_selected_items_of_shape_type(
-        typ=MayaDgType.MESH, ordered_selection=ordered_selection)
+        MayaShapeType.MESH, ordered_selection=ordered_selection)
 
 
 def get_selected_curves(ordered_selection=False):
     """Return every selected item that is or has a nurbsCurve shape."""
     return get_selected_items_of_shape_type(
-            typ=MayaDgType.NURBS_CURVE, ordered_selection=ordered_selection)
+            MayaShapeType.NURBS_CURVE, ordered_selection=ordered_selection)
 
 
 def get_selected_non_linears(ordered_selection=False):
     """Return Selected NonLinear deformers."""
     return get_selected_items(ordered_selection=ordered_selection,
-                              typ=MayaDgType.NON_LINEAR)
+                              typ=MayaDgType.NON_LINEAR.value)
 
 
 def get_selected_squash_handle(ordered_selection=False):
     return get_selected_items_of_shape_type(
-        ordered_selection=ordered_selection, typ='deformSquash')
+            MayaShapeType.DEFORM_SQUASH, ordered_selection=ordered_selection)
 
 
 def get_selected_bend_handle(ordered_selection=False):
     return get_selected_items_of_shape_type(
-        ordered_selection=ordered_selection, typ='deformBend')
+            MayaShapeType.DEFORM_BEND, ordered_selection=ordered_selection)
 
 
 def get_selected_non_linear_handles(ordered_selection=False):
@@ -204,13 +205,35 @@ def get_selected_deformers() -> list:
     amount = len(selected_deformers)
     return selected_deformers
 
+def validate_single_shape_type(
+        single_element: Union[str, MayaShapeType]) -> str:
+    if isinstance(single_element, str):
+        return single_element
+    elif isinstance(single_element, MayaShapeType):
+        return single_element.value
 
-def get_selected_items_of_shape_type(typ, ordered_selection=False):
+def validate_shape_type(
+        input_value: Union[MayaShapeType, List[MayaShapeType]]) -> List[str]:
+    valid_shape_type = []
+    if isinstance(input_value, (list, tuple)):
+        for sub_element in input_value:
+            valid_shape_type.append(validate_single_shape_type(sub_element))
+    elif isinstance(input_value, (str, MayaShapeType)):
+        valid_shape_type.append(validate_single_shape_type(input_value))
+    else:
+        raise ValueError('')
+
+    return valid_shape_type
+
+def get_selected_items_of_shape_type(shape_type: MayaShapeType,
+                                     ordered_selection: bool=False):
     """Return Selected Items of Shape Type."""
+
+    shape_type = validate_shape_type(shape_type)
     selected_items = get_selected_items(ordered_selection=ordered_selection)
     transforms = []
     for item in selected_items:
-        shapes = pm.listRelatives(item, shapes=True, typ=typ)
+        shapes = pm.listRelatives(item, shapes=True, typ=shape_type)
         if shapes and item not in transforms:
             transforms.append(item)
     return list(transforms)

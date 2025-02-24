@@ -4,7 +4,7 @@ import maya.cmds as mc
 
 from smks_core.src.logging import LOGGER, SPACE
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.naming.tools import get_item_short_name
+from smks_core.src.maya.nodes.naming.utils import get_item_short_name
 
 from smks_core.src.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
 from smks_core.src.maya.nodes.attributes.connections import break_connections
@@ -18,8 +18,9 @@ from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.src.python.maths.constants import AXES
 from smks_core.src.maya.nodes.attributes.add import add_attr, add_separator
 
-from smks_core.src.maya.rigging.rig_tools import add_nulls, add_null, rig_items
-from smks_core.src.maya.nodes.create.dag import update_with_nurbs
+from smks_core.src.maya.rigging.utils import rig_items
+from smks_core.src.maya.nodes.dag.hierarchy import add_null, add_nulls
+from smks_core.src.maya.nodes.dag.create import update_with_nurbs
 
 
 def rig_fk_chain(leader=None, anims=tuple(), shape_direction=DEFAULT_AIM_AXIS,

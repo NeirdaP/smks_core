@@ -7,7 +7,6 @@ import pymel.core as pm
 
 from smks_core.src.logging import SPACE
 
-from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.src.python.environments import get_current_user
 
 
@@ -27,7 +26,7 @@ class MayaItem(object):
     gets his children hierarchy recursively.
     """
     def __init__(self, short_name, parent=None):
-        super(MayaItem, self).__init__()
+        super().__init__()
 
         self.short_name = short_name
 
@@ -172,55 +171,3 @@ def check_root_joint(joint):
             "Givent joint has a joint parent ('{}') and is probably not a root"
             ".".format(parents[0]))
     return message
-
-
-def get_full_hierarchy(root_joint):
-    """Return full hierarchy."""
-    reversed_relatives = mc.listRelatives(root_joint, ad=True)
-    relatives = list(reversed(reversed_relatives))
-    relatives.insert(0, root_joint)
-    return relatives
-
-
-def get_parent(item):
-    """Return given item's parent in maya hierarchy."""
-    relatives = mc.listRelatives(item, parent=True)
-    if relatives:
-        return relatives[0]
-    else:
-        return None
-
-
-def get_root(items):
-    """Find the closer from root items in given list."""
-    for item in items:
-        pass
-
-
-def get_all_parents(item, all_parents=[]):
-    """
-    :param item:
-    :return: a list of all parents
-    :rtype' list
-    """
-    item = get_pymel_item(item)
-    indent = len(all_parents)
-
-    parent = item.getParent()
-    if parent is not None:
-        all_parents.append(parent)
-        get_all_parents(parent, all_parents=all_parents)
-
-    return all_parents
-
-
-def get_transforms_recursive(items, maya_type='transform'):
-    assert isinstance(items, tuple), ('Expected an iterable of type tuple, '
-                                      f'got: {items} of type {type(items)}.')
-    for item in items:
-        if pm.objExists(item) == 0:
-            raise NameError(f"Item '{item}' doesn't exist.")
-    items_recursive = list(items)
-    items_recursive += pm.listRelatives(items_recursive, ad=True,
-                                        type=maya_type)
-    return items_recursive

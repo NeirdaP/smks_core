@@ -3,7 +3,7 @@ from smks_core.src.logging import LOGGER, SPACE
 import maya.cmds as mc
 import pymel.core as pm
 
-from smks_core.src.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 
 
 def get_shape_dict_from_items(

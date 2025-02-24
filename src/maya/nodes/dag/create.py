@@ -12,7 +12,7 @@ from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.naming_conventions.naming_convention import (
     NamingConvention)
-from smks_core.src.maya.nodes.types.enums import RigDagType
+from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.nodes.shapes.constants import DEFAULT_LINE_WIDTH
 from smks_core.src.maya.nodes.shapes.create.pymel import create_surface_shape
 from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
@@ -23,7 +23,7 @@ from smks_core.src.maya.nodes.shapes.presets.constants import (
 from smks_core.src.maya.nodes.shapes.presets.controller import (
     ShapePresetController)
 from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
-from smks_core.src.maya.nodes.types.tools import get_transform_type, get_shape_type
+from smks_core.src.maya.nodes.rigging.tools import get_transform_type, get_shape_type
 from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 from smks_core.src.maya.nodes.xforms.constants import (MAYA_IDENTITY,
                                                        DEFAULT_SCALE,
@@ -33,7 +33,7 @@ from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
                                                   DEFAULT_CONTROLLER,
                                                   DEFAULT_TRANSFORM_TYPE)
-from smks_core.src.maya.rigging.create.config import DefaultNames
+from smks_core.src.maya.nodes.naming.enums import DefaultNames
 from smks_core.src.python.object_types import check_type
 
 

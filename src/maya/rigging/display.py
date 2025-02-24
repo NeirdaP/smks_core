@@ -125,7 +125,7 @@ def set_auto_color(items):
         LOGGER.debug(f"{SPACE * 2}Getting corresponding color...")
         color = COLORS.get(side, DEFAULT_COLOR)
         LOGGER.debug(f"{SPACE * 3}Setting color: '{color}'")
-        set_color(item, color)
+        set_color(str(item), color)
 
 
 DEFAULT_COLOR = MayaColorNames.YELLOW

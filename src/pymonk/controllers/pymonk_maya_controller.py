@@ -52,7 +52,7 @@ class PymonkMayaController(MayaRiggingController):
     @staticmethod
     def set_maya_to_limbs_mode():
         """
-        Disable Maya selection of all types except for nurbsSurface
+        Disable Maya selection of all rigging except for nurbsSurface
         :return:
         :rtype:
         """
@@ -62,7 +62,7 @@ class PymonkMayaController(MayaRiggingController):
     @staticmethod
     def set_maya_to_guides_mode():
         """
-        Disable Maya selection of all types except for nurbsSurface
+        Disable Maya selection of all rigging except for nurbsSurface
         :return:
         :rtype:
         """
@@ -72,7 +72,7 @@ class PymonkMayaController(MayaRiggingController):
     @staticmethod
     def set_maya_to_animation_mode():
         """
-        Disable Maya selection of all types except for nurbsCurves
+        Disable Maya selection of all rigging except for nurbsCurves
         """
         pm.selectType(allObjects=False)
         pm.selectType(nurbsCurve=True)

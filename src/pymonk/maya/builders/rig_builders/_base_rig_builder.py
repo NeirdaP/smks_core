@@ -8,7 +8,7 @@ from pymel.core.nodetypes import Joint, Transform
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.custom_attribute import CustomAttribute
-from smks_core.src.maya.nodes.attributes.tools import add_model_attribute
+from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
 from smks_core.src.maya.nodes.dg.matrix_nodes import (
     add_target_to_blend_matrix_node)
 from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
@@ -22,7 +22,7 @@ from smks_core.src.python.maths.constants import AXES_VEC
 from smks_core.src.maya.rigging.enums import RigMode
 from smks_core.src.maya.rigging.reset_attributes import (
     store_reset_data_for_all_attributes)
-from smks_core.src.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 
 from smks_core.src.maya.display import copy_color_settings
 from smks_core.src.maya.nodes.shapes.enums import MayaShapeType

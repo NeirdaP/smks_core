@@ -8,7 +8,7 @@ from smks_core.src.maya.nodes.attributes.add import add_attr
 
 from smks_core.src.maya.decorators import undoable
 
-from smks_core.src.maya.nodes.naming.tools import get_base_name
+from smks_core.src.maya.nodes.naming.utils import get_base_name
 
 from smks_core.src.maya.rigging.attributes.reverse import reverse_attributes
 from smks_core.src.maya.rigging.create_placed_item import create_placed_item

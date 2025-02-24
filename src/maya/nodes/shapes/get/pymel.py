@@ -10,7 +10,7 @@ from smks_core.src.exceptions import NoShapeError
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.exceptions import MayaNodeTypeError
 from smks_core.src.maya.nodes.naming.homonyms import check_homonyms
-from smks_core.src.maya.nodes.types.tools import object_type
+from smks_core.src.maya.nodes.rigging.tools import object_type
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
@@ -179,7 +179,7 @@ def get_ring_centers(c=True, j=True):
 def get_shape_atomic_components(shape: Shape):
     """Get Shape Atomic Component."""
 
-    if not check_homonyms(shape):
+    if not check_homonyms(f'{shape}'):
         return []
 
     object_type = pm.objectType(shape)

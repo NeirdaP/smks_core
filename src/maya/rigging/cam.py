@@ -14,15 +14,15 @@ from smks_core.src.maya.nodes.attributes.lock import lock_attributes
 from smks_core.src.maya.rigging.constraint_switches import add_constraint_switch
 
 from smks_core.src.maya.rigging.actor import add_to_bake_output_set
-from smks_core.src.maya.nodes.create.dag import dag_node, create_controller
+from smks_core.src.maya.nodes.dag.create import dag_node, create_controller
 
 from smks_core.src.maya.create.locator import create_locator
 
 from smks_core.src.maya.rigging.constants import DEFAULT_TRANSFORM_TYPE
 
-from smks_core.src.maya.rigging.rig_tools import add_null
+from smks_core.src.maya.nodes.dag.hierarchy import add_null
 
-from smks_core.src.maya.naming_conventions.tools import check_convention
+from smks_core.src.maya.naming_conventions.utils import check_convention
 from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 
 

@@ -3,9 +3,9 @@ from pymel.core import Attribute
 
 from smks_core.src.exceptions import AttributeNameError
 from smks_core.src.logging import LOGGER
-from smks_core.src.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.attributes.tools import add_model_attribute
+from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
 from smks_core.src.pymonk.maya.builders.eye.eye_part_mixin import SpecularMixin
 
 from smks_core.src.pymonk.maya.builders.mod_builders._eye_part_mod_builder\

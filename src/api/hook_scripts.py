@@ -4,7 +4,7 @@ Module: api.hook_scripts
 This module focuses on interacting with asset data in a pipeline or asset
 management system.
 It includes functions to retrieve information about assets, such as their names,
-types, and associated tags.
+rigging, and associated tags.
 
 Features:
 - Asset retrieval: Functions to get specific kabaret asset instances.

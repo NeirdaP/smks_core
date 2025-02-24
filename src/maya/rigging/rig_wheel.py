@@ -8,8 +8,8 @@ from smks_core.src.maya.naming_conventions.constants import \
     DEFAULT_WHEEL_BLEND_ATTR_NAME
 
 from smks_core.src.maya.nodes.attributes.add import add_attr
-from smks_core.src.maya.nodes.create.dg import dg_node
-from smks_core.src.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.dg.dg_create import dg_node
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 
 
 def _rig_wheel(radius_value, translate_input, rotation_attr, blend_controller,

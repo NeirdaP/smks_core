@@ -5,7 +5,7 @@ from smks_core.src.maya.nodes.deformers.add import add_non_linear
 from smks_core.src.maya.nodes.deformers.non_linears.get import \
     get_deformer_from_handle
 
-from smks_core.src.maya.rigging.rig_tools import add_null
+from smks_core.src.maya.nodes.dag.hierarchy import add_null
 from smks_core.src.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES
 
 

@@ -206,7 +206,7 @@ def get_reset_data_dict(item, type_exceptions=('string',),
     Get Reset Attribute Data.
     Args:
         item: item to get reset_attr_data from
-        type_exceptions: item types to ignore
+        type_exceptions: item rigging to ignore
         naming_convention: naming convention (default Supamonks)
 
     Returns:

@@ -115,7 +115,7 @@ class ModelLoc(AbstractModelLoc, Static, Private):
         :type key: str
         :return: typed value, similar to the value that has been stored into
         models loc through set_value() method
-        :rtype: various types depending on stored value and type
+        :rtype: various rigging depending on stored value and type
         """
         ind = Indent(indent)
         LOGGER.debug('{}Getting unserialized value from key...'.format(

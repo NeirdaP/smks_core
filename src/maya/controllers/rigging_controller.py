@@ -16,7 +16,7 @@ from smks_core.src.maya.decorators import undoable
 
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_SKIN_PROXY_SUFFIX)
-from smks_core.src.maya.nodes.create.dg import dg_node
+from smks_core.src.maya.nodes.dg.dg_create import dg_node
 from smks_core.src.maya.nodes.deformers.skin_clusters.config import MirrorTuple
 from smks_core.src.maya.nodes.deformers.skin_clusters.create import (
     create_skin_cluster)
@@ -28,12 +28,13 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.set.pymel import (
     update_dest_skin_cluster)
 from smks_core.src.maya.nodes.deformers.skin_clusters.tools import (
     export_skin_weights_to_file, import_skin_weights_from_file, copy_skin)
-from smks_core.src.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.rigging.connections import (select_in_msh,
                                                     select_out_msh,
                                                     connect_meshes)
 from smks_core.src.maya.animation.pymel import reset_item_attrs
-from smks_core.src.maya.rigging.rig_tools import add_nulls, add_cancel_nulls
+from smks_core.src.maya.rigging.utils import add_cancel_nulls
+from smks_core.src.maya.nodes.dag.hierarchy import add_nulls
 from smks_core.src.maya.rigging.squash import create_squash
 
 from smks_core.src.maya.controllers.scene_controller import MayaSceneController

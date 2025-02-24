@@ -3,14 +3,14 @@ from typing import List, Any
 from maya import cmds
 
 from smks_core.src.logging import LOGGER
-from smks_core.src.maya.nodes.types.enums import RigDagType
+from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.naming_conventions.sides import (get_ordered_sides,
                                                          get_mirror_side_name)
-from smks_core.src.maya.naming_conventions.tools import get_convention
+from smks_core.src.maya.naming_conventions.utils import get_convention
 from smks_core.src.maya.nodes.attributes.connections import (
     get_output_connections_from_attribute)
 
-from smks_core.src.maya.nodes.attributes.tools import (
+from smks_core.src.maya.nodes.attributes.utils import (
     set_potentially_locked_attribute, disconnect_potentially_locked_attrs)
 from smks_core.src.maya.nodes.attributes.checks import check_attribute
 from smks_core.src.maya.nodes.dag.hierarchy import get_hierarchy_depth

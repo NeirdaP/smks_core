@@ -1,7 +1,7 @@
 import pymel.core as pm
 from smks_core.src.logging import LOGGER, Indent
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.pymonk.maya.builders.decorators import log_build
 from smks_core.src.pymonk.maya.builders.rig_builders._maya_rig_builder import (
     _MayaRigBuilder)

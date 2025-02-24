@@ -2,7 +2,7 @@ import pymel.core as pm
 
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
-from smks_core.src.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
 from smks_core.src.pymonk.maya.builders.eye.eye_part_mixin import PupilMixin
 from smks_core.src.pymonk.maya.builders.mod_builders._eye_part_mod_builder\

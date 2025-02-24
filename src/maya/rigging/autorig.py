@@ -11,8 +11,8 @@ from smks_core.src.maya.nodes.xforms.local_rotation_axes import hide_items_local
 from smks_core.src.maya.nodes.constraints.tools.pymel import matrix_constraint
 from smks_core.src.maya.nodes.xforms.joints.joints import set_draw_style
 from smks_core.src.maya.rigging.constraint_switches import add_constraint_switch
-from smks_core.src.maya.rigging.rig_tools import (create_controller,
-                                                  get_suffix_items, lock_items)
+from smks_core.src.maya.rigging.utils import (create_controller,
+                                              get_suffix_items, lock_items)
 
 from supa.lib.py_tools.projects.HPS import hps_tools, hps_rigging
 from supa.lib.py_tools.projects.HPS import hps_display, hps_lib

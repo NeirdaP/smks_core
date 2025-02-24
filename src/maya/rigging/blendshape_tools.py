@@ -9,10 +9,10 @@ from smks_core.src.maya.blendshapes import (get_input_blendshapes_from_node,
                                             get_blendshapes_name_from_node, )
 from smks_core.src.maya.decorators import undoable
 
-from smks_core.src.maya.nodes.naming.tools import get_base_name
+from smks_core.src.maya.nodes.naming.utils import get_base_name
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
-from smks_core.src.maya.naming_conventions.tools import check_convention
+from smks_core.src.maya.naming_conventions.utils import check_convention
 from smks_core.src.maya.nodes.deformers.get import get_connected_deformers
 from smks_core.src.maya.nodes.deformers.tools import disable_deformers
 

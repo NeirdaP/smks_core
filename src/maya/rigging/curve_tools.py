@@ -11,8 +11,8 @@ from pymel.core.nodetypes import Transform, NurbsCurve
 from smks_core.src.logging import LOGGER, SPACE
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
-from smks_core.src.maya.nodes.create.dg import dg_node
-from smks_core.src.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.dg.dg_create import dg_node
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 
 from smks_core.src.maya.rigging.script_curve import (get_curve_scripts,
@@ -22,7 +22,7 @@ from smks_core.src.python.maths.tools import get_scaled_positions
 from smks_core.src.python.maths.constants import AXES
 
 from smks_core.src.maya.rigging.update_item_shape import add_nurbs_shape_to_item
-from smks_core.src.maya.nodes.create.dag import set_lib_curve_direction, dag_node
+from smks_core.src.maya.nodes.dag.create import set_lib_curve_direction, dag_node
 from smks_core.src.python import json_tools
 
 

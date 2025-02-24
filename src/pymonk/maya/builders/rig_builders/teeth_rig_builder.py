@@ -2,13 +2,13 @@ import pymel.core as pm
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.deformers.add import add_non_linear
-from smks_core.src.maya.nodes.types.enums import MayaDgType
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 
 from smks_core.src.maya.nodes.xforms.joints.joints import disconnect_inverse_scales
 from smks_core.src.pymonk.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.src.maya.nodes.types.enums import RigDagType
+from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.bounding_boxes import (get_dimensions_from_transforms,
                                                get_dimensions)
 

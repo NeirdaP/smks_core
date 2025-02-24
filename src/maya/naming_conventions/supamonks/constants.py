@@ -1,10 +1,11 @@
 from collections import OrderedDict
 
-from smks_core.src.maya.naming_conventions.enums import CoreElement
+from smks_core.src.maya.naming_conventions.naming_convention import CoreElement
 from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.types.enums import (MayaDgType, RigDagType,
-                                                  RigDgType)
+from smks_core.src.maya.nodes.rigging.enums import (RigDagType,
+                                                    RigDgType)
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 
 
