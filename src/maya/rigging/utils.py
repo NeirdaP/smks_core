@@ -233,6 +233,7 @@ def rig_items(items: List,
             raise NameError(f"More than one item has short name: "
                             f"'{item.shortName()}'")
         controller = controllers[i]
+
         if rig_mode is RigModeName.HIERARCHY:
             parent_items(item, controller)
         elif rig_mode is RigModeName.CONNECTION:
@@ -325,6 +326,7 @@ def rig_curve(
     if not joints:
         raise RuntimeError(f'No joints could be created from long_name_curve '
                            f'{long_name_curve}.')
+    LOGGER.info(f'rig_mode: {rig_mode}')
     rig_items(joints,
               shape_preset=shape_preset,
               add_nulls=add_nulls,

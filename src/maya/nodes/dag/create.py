@@ -457,8 +457,6 @@ def add_nurbs_curve_shape_to_item(
     _check_transform_has_no_shape(new_curve_transform_name)
     _delete_tmp_transform(new_curve_transform_name)
 
-    pm.delete(new_curve_transform)
-
 
 @undoable
 def update_with_nurbs(items, replace=False,

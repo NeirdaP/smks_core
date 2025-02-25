@@ -5,9 +5,15 @@ from typing import Union, Tuple, List
 from maya import cmds
 import pymel.core as pm
 
+from smks_core.src.exceptions import NoShapeError
 from smks_core.src.logging import LOGGER, SPACE
 from smks_core.src.maya.constants import MAYA_COLORS, MAYA_COLOR_INDICES
 from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.exceptions import MayaNodeTypeError
+from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.shapes.get.cmds import get_shapes
+from smks_core.src.maya.nodes.utils import get_maya_type
+from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.python.object_types import check_type
 
 
@@ -151,26 +157,42 @@ def check_color_format(color: Union[Tuple, List]):
                          f'got: {color}.')
 
 
-def get_color_targets(item: str) -> List[str]:
+def get_shapes_from_node_type(node: str) -> List[str]:
     """
     Args:
-        item: item to get shapes from.
+        node: maya node to get shapes from.
 
     Returns:
         List of shape names
+
+    Raises:
+        MayaNodeTypeError: if node is neither a transform nor a shape.
+        NoShapeError: if not shape target could be identified from node.
     """
-    check_type(item, str, 'item')
-    if not cmds.objExists(item):
-        raise ValueError(f'Expected an existing item, got: {item}')
-    if isinstance(item, (pm.nt.Transform, pm.nt.Joint)):
-        return cmds.listRelatives(item, shapes=True) or []
+    check_type(node, str, 'item')
+
+    if not cmds.objExists(node):
+        raise ValueError(f'Expected an existing item, got: {node}')
+
+    node_type = get_maya_type(node)
+
+    if node_type in (MayaXform.TRANSFORM, MayaXform.JOINT):
+        targets = get_shapes(node)
+    elif node_type in MayaShapeType:
+        targets = [node]
     else:
-        return [item]
+        raise MayaNodeTypeError('Expected either a geometry transform or a '
+                                f'shape, got: {node_type}.')
+
+    if not targets:
+        raise NoShapeError(f'Expected targets, got: {targets}')
+    return targets
+
 
 
 def set_anim_color(item: str, rgb_color: Union[Tuple, List]):
     check_color_format(rgb_color)
-    for shape in get_color_targets(item):
+    for shape in get_shapes_from_node_type(item):
         cmds.setAttr(f'{shape}.overrideEnabled', 1)
         cmds.setAttr(f'{shape}.overrideRGBColors', True)
         cmds.setAttr(f'{shape}.overrideColorRGB', *rgb_color)
@@ -184,7 +206,9 @@ def set_color_index(item: str, color_index: int):
 
 def set_color(item: str, color_name: str):
     color_index = get_color_index(color_name)
-    color_targets = get_color_targets(item)
+    LOGGER.info(f'color_index: {color_index}')
+    color_targets = get_shapes_from_node_type(item)
+    LOGGER.info(f'color_targets: {color_targets}')
     for target in color_targets:
         set_color_index(f'{target}', color_index)
 

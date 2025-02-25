@@ -4,6 +4,7 @@ from smks_core.src.linguistics.english.morphology.plural import plural
 from smks_core.src.maya.exceptions import MayaNodeTypeError
 from smks_core.src.maya.nodes.checks import check_maya_type
 from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
+from smks_core.src.maya.nodes.xforms.enums import MayaXform
 
 
 def check_maya_transform(node: str):
@@ -15,7 +16,7 @@ def check_maya_transform(node: str):
     Raises:
         MayaNodeTypeError: if node is not a transform
     """
-    check_maya_type(node, TRANSFORM_TYPES)
+    check_maya_type(node, [MayaXform.TRANSFORM, MayaXform.JOINT])
 
 
 def check_maya_geometry_transform(node: str):
