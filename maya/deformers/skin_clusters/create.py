@@ -4,12 +4,12 @@ from typing import Any
 from maya import cmds
 from pymel import core as pm
 from pymel.core import Attribute
-from pymel.core.nodetypes import SkinCluster, Shape, Transform
+from pymel.core.nodetypes import SkinCluster, Shape, Transform, Mesh
 
 from smks_core.exceptions import (MissingInfluencesError,
                                   NoInMeshConnectionError,
                                   TooManyInMeshConnectionsError, NoShapeError,
-                                  NoIntermediateShapeError)
+                                  NoIntermediateShapeError, TooManyShapesError)
 
 from smks_core.logging import LOGGER
 from smks_core.maya.decorators import undoable
@@ -17,8 +17,8 @@ from smks_core.maya.maya_exceptions import InfluenceOrderError
 
 from smks_core.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.maya.nodes.shapes.get.pymel import get_pymel_deformable
-from smks_core.python.lists import (print_list, check_list_items_order,
-                                    get_list_as_string, get_index_dict)
+from smks_core.python.lists import (check_list_items_order, get_list_as_string,
+                                    get_index_dict)
 
 
 def _can_be_deformed(item) -> bool:
@@ -48,9 +48,12 @@ def _can_be_deformed(item) -> bool:
 
     amount = len(no_intermediate_shapes)
     if amount > 1:
-        raise NoIntermediateShapeError(f'Expected exactly 1 intermediate '
-                                       f'shapes for {item}, got: {amount} '
-                                       f'({no_intermediate_shapes}).')
+        for shape in no_intermediate_shapes:
+            # prevent copy skin from running on multiple Mesh shapes
+            if isinstance(shape, Mesh):
+                raise TooManyShapesError(f'Expected exactly 1 intermediate '
+                                         f'shape for {item}, got: {amount} '
+                                         f'({no_intermediate_shapes}).')
     return True
 
 
