@@ -9,7 +9,8 @@ from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.src.maya.rigging.automonk.tools import (check_snap_targets,
                                                        get_snap_target)
 
-from smks_core.src.python.maths.tools import (is_close, compare_list_values)
+from smks_core.src.python.maths.tools import (compare_list_values)
+from smks_core.src.python.maths.scalars.utils import is_close
 
 
 def get_switch_attr(switch_anim, naming_convention=DEFAULT_NAMING_CONVENTION,

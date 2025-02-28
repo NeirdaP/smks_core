@@ -59,3 +59,18 @@ def get_camel_from_lower_snake(lower_snake_case_text: str):
     camel_case_text = ''.join(capitalized_parts)
     LOGGER.info(f'camel_case_text: {camel_case_text}')
     return camel_case_text
+
+
+def remove_leading_underscore(text: str):
+    """
+    Returns given text without the first character, if it is an underscore '_'
+    """
+    if text[0] == '_':
+        return text[1:]
+    else:
+        return text
+
+
+def get_nice_name_from_lower_snake_case(input_str: str):
+    """Split given string on underscores and return a nice name using spaces"""
+    return ' '.join([n.capitalize() for n in input_str.split('_')])

@@ -4,7 +4,7 @@ import pymel.core as pm
 from smks_core.src.logging import LOGGER, SPACE
 
 from smks_core.src.maya.nodes.attributes.add import add_attr
-from smks_core.src.python.maths.tools import get_axis_from_vector
+from smks_core.src.python.maths.vectors.utils import get_axis_from_vector
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 

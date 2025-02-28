@@ -7,7 +7,7 @@ from smks_core.src.logging import LOGGER, SPACE, get_
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.python.maths.constants import AXES
-from smks_core.src.python.maths.tools import get_axis_from_vector
+from smks_core.src.python.maths.vectors.utils import get_axis_from_vector
 
 from smks_core.src.maya.decorators import undoable
 

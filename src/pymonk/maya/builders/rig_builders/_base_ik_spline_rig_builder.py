@@ -27,7 +27,7 @@ from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.src.pymonk.exceptions.builders import ExistingTipJointError
-from smks_core.src.python.maths.tools import float_range
+from smks_core.src.python.maths.scalars.utils import float_range
 from smks_core.src.python.object_types import check_type
 
 SYSTEM_NODES = LimbAttribute.SYSTEM_NODES

@@ -1,7 +1,10 @@
 from collections import namedtuple
 from typing import Callable
 
-from smks_core.src.linguistics.english.morphology.conjugate import get_verb_past_tense
+from smks_core.src.linguistics.english.morphology.conjugate import (
+    get_verb_past_tense)
+from smks_core.src.python.strings import (get_nice_name_from_lower_snake_case,
+                                          remove_leading_underscore)
 
 # Define the Message namedtuple
 Message = namedtuple('Message', ['start', 'success', 'fail'])
@@ -47,3 +50,15 @@ def get_message_from_function(func: Callable) -> Message:
     fail = f'{start} failed'
 
     return Message(start=start, success=success, fail=fail)
+
+
+def get_nice_name_from_function(func: Callable):
+    """
+    Split given function name at underscores and return a nice name using
+    spaces
+    """
+    return get_nice_name_from_lower_snake_case(func.__name__)
+
+
+def get_icon_name_from_function(func: Callable):
+    return remove_leading_underscore(func.__name__)

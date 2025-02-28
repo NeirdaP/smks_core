@@ -29,8 +29,9 @@ from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.rigging.joints import set_joint_side
 from smks_core.src.python.lists import is_empty_list_of_lists
 
-from smks_core.src.python.maths.tools import (get_coordinates_average,
-                                              get_max_distance, similar_float_lists)
+from smks_core.src.python.maths.tools import (similar_float_lists)
+from smks_core.src.python.maths.vectors.utils import (get_max_distance,
+                                                      get_coordinates_average)
 from smks_core.src.python.object_types import check_type
 
 

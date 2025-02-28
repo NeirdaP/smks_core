@@ -1,7 +1,7 @@
 
 
 def test_reduce_key_index():
-    from smks_core.src.python.maths.tools import get_dot_product
+    from smks_core.src.python.maths.vectors.utils import get_dot_product
     x_vector = (1, 0, 0)
     y_vector = (0, 1, 0)
     z_vector = (0, 0, 1)

@@ -1,12 +1,15 @@
 import maya.api.OpenMaya as om
 
+import smks_core.src.python.maths.scalars.utils
+
+
 def get_end_position(start_pos, direction, length):
     # Step 1: Create MVector objects for start position and direction
     start_vector = om.MVector(start_pos.x, start_pos.y, start_pos.z)
     direction_vector = om.MVector(direction.x, direction.y, direction.z)
 
     # Step 2: Normalize the direction vector
-    direction_vector.normalize()
+    smks_core.src.python.maths.scalars.utils.normalize()
 
     # Step 3: Scale the normalized direction vector by the length scalar value
     scaled_direction_vector = direction_vector * length

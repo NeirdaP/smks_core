@@ -12,7 +12,8 @@ from smks_core.src.pymonk.maya.builders.rig_builders.rig_builder import RigBuild
 from smks_core.src.pymonk.maya.eye_limb_attributes import EyeLimbAttribute
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
-from smks_core.src.python.maths.tools import get_distance_between_positions
+from smks_core.src.python.maths.vectors.utils import \
+    get_distance_between_positions
 
 
 class EyeRigBuilder(RigBuilder):

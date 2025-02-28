@@ -2,7 +2,7 @@ from typing import Optional, List
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.enums import MayaSide
-from smks_core.src.python.maths.data_formats import Vector3D
+from smks_core.src.python.maths.vectors.data_formats import Vector3D
 from smks_core.src.python.object_types import check_type
 
 

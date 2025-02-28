@@ -15,7 +15,7 @@ from smks_core.src.maya.rigging.average_lib import (_create_item_from_ref_item,
                                                     _duplicate_am_attrs)
 from smks_core.src.maya.rigging.display import COLORS
 from smks_core.src.maya.nodes.xforms.pymel import get_distance_between_items
-from smks_core.src.python.maths.tools import get_sign
+from smks_core.src.python.maths.vectors.utils import get_sign
 
 
 class AverageSystem(object):

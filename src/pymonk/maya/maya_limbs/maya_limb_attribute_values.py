@@ -1,4 +1,4 @@
-from typing import Optional, List, Tuple, cast, Dict, Any
+from typing import Optional, List, Tuple, Dict, Any
 
 import pymel.core as pm
 from maya import cmds
@@ -17,8 +17,8 @@ from smks_core.src.pymonk.maya.maya_limbs.maya_limb_attributes import \
     MayaLimbAttributes
 
 from smks_core.src.pymonk.settings.graph_settings import get_units_from_pixels
-from smks_core.src.python.maths.data_formats import Vector2D
-from smks_core.src.python.maths.tools import get_axis_from_vector
+from smks_core.src.python.maths.vectors.data_formats import Vector2D, Vector3D
+from smks_core.src.python.maths.vectors.utils import get_axis_from_vector
 from smks_core.src.python.object_types import check_type
 
 
@@ -140,12 +140,12 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
         return self.graph_direction[1]
 
     @property
-    def aim_vector(self) -> Tuple[int, int, int]:
+    def aim_vector(self) -> Vector3D:
         """
         Returns:
             [1, 0, 0], [0, 1, 0], [0, 0, 1], [-1, 0, 0], [0, -1, 0], [0, 0, -1]
         """
-        return self.attribute.get_value(LimbAttribute.AIM_VECTOR)
+        return Vector3D(*self.attribute.get_value(LimbAttribute.AIM_VECTOR))
 
     @property
     def aim_vector_name(self) -> str:
@@ -155,12 +155,12 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
         return get_axis_from_vector(self.aim_vector)
 
     @property
-    def abs_aim_vector(self) -> Tuple[int, int, int]:
+    def abs_aim_vector(self) -> Vector3D:
         """
         Returns:
             [1, 0, 0], [0, 1, 0] or [0, 0, 1]
         """
-        return cast(Tuple[int, int, int], [abs(_) for _ in self.aim_vector])
+        return Vector3D(*self.aim_vector)
 
     @property
     def abs_aim_vector_name(self) -> str:
@@ -245,20 +245,21 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
         return False
 
     @property
-    def direction(self) -> Tuple[float, float, float]:
+    def direction(self) -> Vector3D:
         value = self.attribute.get_value_or_default(LimbAttribute.DIRECTION)
-        return cast(Tuple[float, float, float], value)
+        return Vector3D(*value)
 
     @direction.setter
-    def direction(self, value):
+    def direction(self, value: Vector3D):
         self.attribute.set(LimbAttribute.DIRECTION, value)
 
     @property
-    def up_direction(self) -> Tuple[int, int, int]:
-        return self.attribute.get_value_or_default(LimbAttribute.UP_DIRECTION)
+    def up_direction(self) -> Vector3D:
+        return Vector3D(*self.attribute.get_value_or_default(
+                LimbAttribute.UP_DIRECTION))
 
     @up_direction.setter
-    def up_direction(self, value):
+    def up_direction(self, value: Vector3D):
         self.attribute.set(LimbAttribute.UP_DIRECTION, value)
 
     @property
@@ -266,7 +267,7 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
         return self.attribute.get_value_or_default(LimbAttribute.LENGTH)
 
     @length.setter
-    def length(self, value):
+    def length(self, value: float):
         self.attribute.set(LimbAttribute.LENGTH, value)
 
     @property

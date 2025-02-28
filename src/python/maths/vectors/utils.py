@@ -1,0 +1,298 @@
+import math
+from typing import List, Iterable, Union
+
+from smks_core.src.logging import LOGGER
+from smks_core.src.maya.maths.constants import MIRROR_VECTOR
+from smks_core.src.python.maths.constants import (ALL_AXES_VEC, ALL_AXES,
+                                                  ALL_AXES_VEC_2D, ALL_AXES_2D)
+from smks_core.src.python.maths.vectors.data_formats import Vector3D, Vector2D
+from smks_core.src.python.object_types import check_type
+
+
+def get_scaled_position(position: Vector3D,
+                        scale: Vector3D) -> Vector3D:
+    """For 3d position and scale."""
+    return  Vector3D(*[p * s for p, s in zip(position, scale)])
+
+
+def get_scaled_positions(positions: Vector3D, scale: Vector3D) -> Vector3D:
+    """For 3d position and scale."""
+    return Vector3D(*[get_scaled_position(_, scale) for _ in positions])
+
+
+def get_distance_between_positions(position_a, position_b):
+    if not position_a or not position_b:
+        raise RuntimeError('please provide at least 2 positions')
+    if len(position_a) != 3 or len(position_b) != 3:
+        raise RuntimeError(
+            'positions must be 3 floats lists [float, float, float].')
+    # result = 0
+    # for a, b in zip(position_a, position_b):
+    #     result += math.pow(a - b, 2)
+    # return math.sqrt(result)
+    distance = math.sqrt((position_b[0] - position_a[0]) ** 2
+                         + (position_b[1] - position_a[1]) ** 2
+                         + (position_b[2] - position_a[2]) ** 2)
+    return distance
+
+
+def get_max_distance(points_list: List[Vector3D]) -> float:
+    """
+
+    Args:
+        points_list: list of 3-dimensional point coordinates
+
+    Returns:
+        The max distance found between two points in the given points_list
+        using brute force O(n^2)
+    """
+    LOGGER.info(f'Getting max distance from {len(points_list)} points_list')
+    max_val = float(0)
+    max_range = len(points_list)
+    for i in range(max_range):
+        for j in range(i + 1, max_range):
+            distance = get_distance_between_positions(points_list[i],
+                                                      points_list[j])
+            max_val = distance if distance > max_val else max_val
+            LOGGER.debug(f'max_val is now {max_val}')
+
+    LOGGER.info(f'Final max_val: {max_val}')
+    return max_val
+
+
+def get_normalized_vector(vector: Vector3D) -> Vector3D:
+    """
+    Return a normalized version of vector_3d in which the highest possible
+    value is 1.
+    Args:
+        vector: 3D vector
+
+    Returns:
+        normalized 3d vector
+
+    Raises:
+        ValueError: if vector_3d does not have a length of 3.
+    """
+    check_type(vector, Vector3D, 'vector_3d')
+    if not vector or not len(vector) == 3:
+        raise ValueError(f'Expected a 3d vector, got: {vector} of type: '
+                         f'{type(vector)}')
+    magnitude = math.sqrt(vector.x ** 2 + vector.y ** 2 + vector.z ** 2)
+    if magnitude == 0:
+        raise ValueError("Cannot normalize a zero vector")
+    return Vector3D(*[_/magnitude for _ in vector])
+
+
+def perpendicular_vector(v1: Vector3D, v2: Vector3D) -> Vector3D:
+    """
+    Get a perpendicular 3D vector from 2 non-parallel given 3D vectors.
+    Args:
+        v1: first 3D vector
+        v2: second 3D vector
+
+    Returns:
+        perpendicular 3D vector
+    """
+    # Find the cross product of the two vectors
+    perpendicular_vec = Vector3D(v1[1] * v2[2] - v1[2] * v2[1],
+                                 v1[2] * v2[0] - v1[0] * v2[2],
+                                 v1[0] * v2[1] - v1[1] * v2[0])
+    return get_normalized_vector(perpendicular_vec)  # Output: [1.0, 0.0, 0.0]
+
+
+def get_dot_product(coord1: Iterable, coord2: Iterable) -> float:
+    """
+    Computes the dot product of two 3D vectors.
+
+    Args:
+        coord1 (Iterable): A normalized 3D vector (i.e., a vector with unit
+        length).
+        coord2 (Iterable): A 3D vector.
+
+    Returns:
+        float: The dot product of the two vectors.
+
+    Example:
+        >>> get_dot_product([1, 0, 0], [3, 4, 0])
+        3
+    """
+    dot_product = 0
+    for val1, val2 in zip(coord1, coord2):
+        dot_product += val1 * val2
+    return dot_product
+
+
+def get_difference_vector(initial_point: Iterable,
+                          terminal_point: Iterable) -> list:
+    """
+    Calculate the 3D vector originating from initial_point and terminating at
+    terminal_point.
+    Args:
+        initial_point: location in space from which the vector originates.
+        terminal_point: location in space where the vector terminates.
+
+    Returns:
+        Difference 3D vector.
+    """
+    return [end - start for end, start in zip(terminal_point, initial_point)]
+
+
+def get_end_position(start: Vector3D,
+                     direction: Vector3D,
+                     length: float) -> Vector3D:
+    """
+    Calculate the end position of a 3D line segment given a start position,
+    direction vector, and length value.
+    """
+    norm_direction = get_normalized_vector(direction)
+    return Vector3D(*[a + b * length for a, b in zip(start, norm_direction)])
+
+
+def get_axis_from_vector(vector_axis: Vector3D) -> str:
+    """
+    Args:
+        vector_axis: 3d vector
+
+    Returns:
+        Axis name from 3D axis vector
+    """
+    # try:
+    #     return lib.ALL_AXES[lib.ALL_AXES_VEC.index(vector_axis)]
+    # except Exception:
+    #     raise ValueError(
+    #         '{} is not a valid vector axis value'.format(vector_axis))
+    if len(vector_axis) != 3:
+        raise ValueError(f'Expected 3D vector, got: {vector_axis}')
+    matching_indexes = []
+    for i, ref_axis in enumerate(ALL_AXES_VEC):
+        matching = True
+        for test_value, ref_value in zip(vector_axis, ref_axis):
+            if not test_value == ref_value:
+                matching = False
+        if matching:
+            LOGGER.debug('Found matching axis: {}'.format(ref_axis))
+            matching_indexes.append(i)
+
+    if len(matching_indexes) > 1:
+        raise ValueError(
+            'More than one ({}) reference axis matches input axis {}'.format(
+                len(matching_indexes), vector_axis))
+    return ALL_AXES[matching_indexes[0]]
+
+
+def get_axis_from_vector_2d(vector_axis: Vector2D) -> str:
+    """
+    Args:
+        vector_axis: 2D vector
+
+    Returns:
+        An axis name from 2D axis vector
+    """
+    # try:
+    #     return lib.ALL_AXES[lib.ALL_AXES_VEC.index(vector_axis)]
+    # except Exception:
+    #     raise ValueError(
+    #         '{} is not a valid vector axis value'.format(vector_axis))
+    if len(vector_axis) != 2:
+        raise ValueError(f'Expected 2D vector, got: {vector_axis}')
+    matching_indexes = []
+    for i, ref_axis in enumerate(ALL_AXES_VEC_2D):
+        matching = True
+        for test_value, ref_value in zip(vector_axis, ref_axis):
+            if not test_value == ref_value:
+                matching = False
+        if matching:
+            LOGGER.debug('Found matching axis: {}'.format(ref_axis))
+            matching_indexes.append(i)
+        else:
+            LOGGER.info(f'ref_axis: {ref_axis} does not match vector_axis: '
+                        f'{vector_axis}')
+    if not matching_indexes:
+        return None
+    if len(matching_indexes) > 1:
+        raise ValueError(f'More than one ({len(matching_indexes)}) reference '
+                         f'axis matches input axis {vector_axis}')
+    matching_index = matching_indexes[0]
+    LOGGER.info(f'matching_index: {matching_index}')
+    return ALL_AXES_2D[matching_index]
+
+
+def get_axis_from_name(axis_name: str) -> Vector3D:
+    try:
+        return ALL_AXES_VEC[ALL_AXES.index(axis_name)]
+    except Exception:
+        raise ValueError(f'{axis_name} is not a valid axis name')
+
+
+def get_symmetric_value(source_value: Vector3D,
+                        mirror_vector: Vector3D=MIRROR_VECTOR) -> Vector3D:
+    """
+    Args:
+        source_value:
+        mirror_vector:
+
+    Returns:
+        given source value multiplied by mirror vector
+    """
+    return Vector3D(*[sv * mv for sv, mv in zip(source_value, mirror_vector)])
+
+
+def get_center_from_dimensions(
+        bbox: Union[Vector2D, Vector3D],
+        dimensions: Union[Vector2D, Vector3D]) -> Union[Vector2D, Vector3D]:
+    """
+    Args:
+        bbox: (x_min, y_min) or (x_min, y_min, z_min)
+        dimensions: (width, height) or (width, height, depth)
+
+    Returns:
+
+    """
+    data_type = None
+    for test_type in (Vector2D, Vector3D):
+        if all(isinstance(_, Vector2D) for _ in (bbox, dimensions)):
+            data_type = test_type
+    if data_type is None:
+        raise ValueError(f'Expected 2 Vector2D, or Vector3D, got: '
+                         f'{bbox, dimensions}.')
+    return data_type(*[b + d * .5 for b, d in zip(bbox, dimensions)])
+
+
+def get_coordinates_average(coordinates3d_list) -> Vector3D:
+    """Return an average 3-dimensional position from all given coordinates."""
+    LOGGER.debug(f'coordinates3d_list: {coordinates3d_list}')
+    if not coordinates3d_list:
+        LOGGER.error('Please provide a list of 3D coordinates (x, y, z).')
+        return []
+
+    x_positions = []
+    y_positions = []
+    z_positions = []
+    for x, y, z in coordinates3d_list:
+        x_positions.append(x)
+        y_positions.append(y)
+        z_positions.append(z)
+    LOGGER.debug(f'x_positions: {x_positions}')
+    LOGGER.debug(f'y_positions: {y_positions}')
+    LOGGER.debug(f'z_positions: {z_positions}')
+
+    average_position = (
+        sum(x_positions) / len(x_positions),
+        sum(y_positions) / len(y_positions),
+        sum(z_positions) / len(z_positions)
+    )
+    return Vector3D(*average_position)
+
+
+def get_sign(axis: Union[Vector2D, Vector3D]) -> float:
+    """Get sign."""
+    sign = None
+    tol = 0.0001
+    for value in axis:
+        if value:
+            new_value = value / abs(value)
+            if new_value < -tol or new_value > tol:
+                if sign:
+                    RuntimeError('sign already has a value')
+                sign = new_value
+    return sign

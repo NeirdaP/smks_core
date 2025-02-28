@@ -53,7 +53,7 @@ from smks_core.src.maya.nodes.xforms.cmds import (TRANSFORM_TYPES,
 from smks_core.src.maya.nodes.xforms.constants import (DEFAULT_SCALE,
                                                        MAYA_IDENTITY)
 from smks_core.src.maya.rigging.enums import RigModeName
-from smks_core.src.python.maths.data_formats import Vector3D
+from smks_core.src.python.maths.vectors.data_formats import Vector3D
 from smks_core.src.python.object_types import check_type
 
 

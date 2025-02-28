@@ -29,7 +29,7 @@ from smks_core.src.pymonk.maya.maya_limb_models.limb_model_decorators import (
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.pymonk.maya.limb_hierarchy_tools import get_parent_limb
 
-from smks_core.src.python.maths.tools import get_axis_from_vector
+from smks_core.src.python.maths.vectors.utils import get_axis_from_vector
 from smks_core.src.python.maths.constants import AXES
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.pymel import (get_distance_between_items)

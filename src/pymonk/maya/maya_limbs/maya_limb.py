@@ -20,8 +20,8 @@ from smks_core.src.pymonk.maya.maya_limb_models.get import get_maya_limb_model
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb_sub_parts import \
     MayaLimbSubParts
 
-from smks_core.src.python.maths.tools import (get_symmetric_value,
-                                              get_signed_value)
+from smks_core.src.python.maths.tools import (get_signed_value)
+from smks_core.src.python.maths.vectors.utils import get_symmetric_value
 
 
 class MayaLimb(MayaLimbSubParts):

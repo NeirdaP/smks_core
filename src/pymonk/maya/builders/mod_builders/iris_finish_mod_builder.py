@@ -12,7 +12,7 @@ from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
 from smks_core.src.pymonk.maya.builders.mod_builders.iris_mod_builder import (
     IrisModBuilder)
 from smks_core.src.pymonk.maya.eye_limb_attributes import EyeLimbAttribute
-from smks_core.src.python.maths.enums import Operation
+from smks_core.src.python.maths.scalars.operations.enums import Operation
 
 
 class IrisFinishModBuilder(IrisModBuilder):

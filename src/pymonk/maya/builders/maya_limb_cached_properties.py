@@ -22,7 +22,7 @@ from smks_core.src.pymonk.maya.maya_limbs.maya_limb_hierarchy_tools import (
     recursively_get_root_limb)
 from smks_core.src.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 
-from smks_core.src.python.maths.tools import get_axis_from_vector
+from smks_core.src.python.maths.vectors.utils import get_axis_from_vector
 
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
 

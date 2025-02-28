@@ -12,6 +12,7 @@ from smks_core.src.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.src.maya.nodes.attributes.set.pymel import hide_item
 from smks_core.src.maya.nodes.utils import check_maya_node_name_is_available
 from smks_core.src.maya.nodes.rigging.tools import get_shape_type, get_transform_type
+from smks_core.src.maya.nodes.xforms.cmds import get_world_position
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.nodes.dg.operation_nodes import (
     get_node_type_from_operation)
@@ -42,7 +43,7 @@ from smks_core.src.maya.rigging.constants import (DEFAULT_SCALE, DEFAULT_AIM_AXI
                                                   DEFAULT_FK_CONTROLLER)
 from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.src.pymonk.maya.root_limb_attributes import RootLimbAttribute
-from smks_core.src.python.maths.enums import Operation
+from smks_core.src.python.maths.scalars.operations.enums import Operation
 
 from smks_core.src.pymonk.enums.pymonk_enum import PymonkEnum
 
@@ -115,7 +116,7 @@ class MayaBuilder(MayaLimbCachedProperties):
                                  self.second_controller_name,
                                  self.third_controller_name, 'tip', 'up']
 
-        self.base_position = pm.xform(self.limb.model, q=True, ws=True, t=True)
+        self.base_position = get_world_position(str(self.limb.model))
 
         # from settings
         limb_settings = limb.settings

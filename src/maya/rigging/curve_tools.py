@@ -18,7 +18,7 @@ from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.script_curve import (get_curve_scripts,
                                                      get_curve_script_from_items)
 from smks_core.src.maya.nodes.attributes.add import add_attr
-from smks_core.src.python.maths.tools import get_scaled_positions
+from smks_core.src.python.maths.vectors.utils import get_scaled_positions
 from smks_core.src.python.maths.constants import AXES
 
 from smks_core.src.maya.rigging.update_item_shape import add_nurbs_shape_to_item

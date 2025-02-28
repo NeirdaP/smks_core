@@ -8,8 +8,8 @@ from smks_core.src.pymonk.exceptions.limb_models import (
     MissingLimbModelAttributeError)
 from smks_core.src.pymonk.limbs.settings.limb_settings import LimbSettings
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.src.pymonk.maya.builders.limb_initializers.limb_initializer import (
-    LimbInitializer)
+from smks_core.src.pymonk.maya.builders.limb_initializers.limb_initializer\
+    import LimbInitializer
 from smks_core.src.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_model)
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb_managers import \

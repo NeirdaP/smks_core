@@ -12,8 +12,9 @@ from smks_core.src.pymonk.exceptions import PymonkException
 from smks_core.src.pymonk.maya.builders.mod_builders.eye_mod_builder import (
     EyeModBuilder)
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.src.python.maths.enums import Operation
-from smks_core.src.python.maths.tools import get_dv, get_has_min_value
+from smks_core.src.python.maths.scalars.operations.enums import Operation
+from smks_core.src.python.maths.scalars.operations.utils import (
+    get_has_min_value, get_dv)
 from smks_core.src.python.maths.constants import AXES
 from smks_core.src.maya.rigging.blendshape_tools import add_output_blendshape
 from smks_core.src.maya.nodes.shapes.enums import MayaShapeType

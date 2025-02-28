@@ -27,8 +27,8 @@ from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
 from smks_core.src.maya.nodes.shapes.get.cmds import get_geometry_nearest_uv
 from smks_core.src.maya.nodes.xforms.pymel import get_distance_between_items
 from smks_core.src.python.maths.constants import AXES
-from smks_core.src.python.maths.data_formats import Vector3D
-from smks_core.src.python.maths.tools import get_dot_product
+from smks_core.src.python.maths.vectors.data_formats import Vector3D
+from smks_core.src.python.maths.vectors.utils import get_dot_product
 
 
 @undoable
