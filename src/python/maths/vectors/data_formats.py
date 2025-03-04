@@ -1,29 +1,52 @@
+from dataclasses import dataclass
 from math import sqrt
-from typing import NamedTuple, Union
+from typing import NamedTuple, Union, Iterator
 
 
-class Vector2D(NamedTuple):
-    x: float  # x-coordinate
-    y: float  # y-coordinate
-
-
-class Vector3D(NamedTuple):
-    x: float  # x-coordinate
-    y: float  # y-coordinate
-    z: float  # z-coordinate
+@dataclass(frozen=True)
+class Vector2D:
+    x: float
+    y: float
 
     def magnitude(self) -> float:
-        """Returns the Euclidean norm (magnitude) of the dimension vector."""
+        """Returns the Euclidean norm (magnitude) of the vector."""
+        return sqrt(self.x ** 2 + self.y ** 2)
+
+    def scale(self, factor: Union[int, float]) -> "Vector2D":
+        """Scales the vector by a given factor."""
+        return Vector2D(self.x * factor, self.y * factor)
+
+    def __iter__(self) -> Iterator[float]:
+        yield self.x
+        yield self.y
+
+
+@dataclass(frozen=True)
+class Vector3D(Vector2D):
+    z: float
+
+    def magnitude(self) -> float:
+        """Returns the Euclidean norm (magnitude) of the vector."""
         return sqrt(self.x ** 2 + self.y ** 2 + self.z ** 2)
 
     def scale(self, factor: Union[int, float]) -> "Vector3D":
-        """Scales the dimensions by a given factor."""
+        """Scales the vector by a given factor."""
         return Vector3D(self.x * factor, self.y * factor, self.z * factor)
 
+    def __iter__(self) -> Iterator[float]:
+        yield self.x
+        yield self.y
+        yield self.z
 
-class Dimensions(NamedTuple):
+
+@dataclass(frozen=True)
+class Dimensions2D:
     width: float  # x-coordinate
     height: float  # y-coordinate
+
+
+@dataclass(frozen=True)
+class Dimensions3D(Dimensions2D):
     depth: float  # z-coordinate
 
 

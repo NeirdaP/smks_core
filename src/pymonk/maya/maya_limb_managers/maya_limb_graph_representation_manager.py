@@ -31,16 +31,16 @@ class MayaLimbGraphRepresentationManager(BaseLimbExtension):
             return options_sum
 
     def get_x_units(self):
-        return self.get_axis_units(abs(self.limb.graph_direction_x))
+        return self.get_axis_units(abs(self.limb.graph_direction.x))
 
     def get_y_units(self):
-        return self.get_axis_units(abs(self.limb.graph_direction_y))
+        return self.get_axis_units(abs(self.limb.graph_direction.y))
 
     def get_x_guide_units(self):
-        return self.get_guide_axis_units(abs(self.limb.graph_direction_x))
+        return self.get_guide_axis_units(abs(self.limb.graph_direction.x))
 
     def get_y_guide_units(self):
-        return self.get_guide_axis_units(abs(self.limb.graph_direction_y))
+        return self.get_guide_axis_units(abs(self.limb.graph_direction.y))
 
     def get_axis_units(self, absolute_graph_direction: int) -> int:
         """

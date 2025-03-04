@@ -132,12 +132,40 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
         self.attribute.set(LimbAttribute.COLOR, color)
 
     @property
-    def graph_direction_x(self) -> int:
-        return self.graph_direction[0]
+    def graph_position(self) -> Vector2D:
+        return Vector2D(*self.attribute.get_value_or_default(
+                LimbAttribute.GRAPH_POSITION))
+
+    @graph_position.setter
+    def graph_position(self, value: Vector2D):
+        self.attribute.set(LimbAttribute.GRAPH_POSITION, value)
 
     @property
-    def graph_direction_y(self) -> int:
-        return self.graph_direction[1]
+    def graph_offset(self) -> Vector2D:
+        return Vector2D(*self.attribute.get_value_or_default(
+                LimbAttribute.GRAPH_OFFSET))
+
+    @graph_offset.setter
+    def graph_offset(self, value: Vector2D):
+        self.attribute.set(LimbAttribute.GRAPH_OFFSET, value)
+
+    @property
+    def graph_direction(self) -> Vector2D:
+        return Vector2D(*self.attribute.get_value_or_default(
+                LimbAttribute.GRAPH_DIRECTION))
+
+    @graph_direction.setter
+    def graph_direction(self, value: Vector2D):
+        self.attribute.set(LimbAttribute.GRAPH_DIRECTION, value)
+
+    @property
+    def secondary_graph_direction(self) -> Vector2D:
+        return Vector2D(*self.attribute.get_value_or_default(
+                LimbAttribute.SECONDARY_GRAPH_DIRECTION))
+
+    @secondary_graph_direction.setter
+    def secondary_graph_direction(self, value: Vector2D):
+        self.attribute.set(LimbAttribute.SECONDARY_GRAPH_DIRECTION, value)
 
     @property
     def aim_vector(self) -> Vector3D:
@@ -269,42 +297,6 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
     @length.setter
     def length(self, value: float):
         self.attribute.set(LimbAttribute.LENGTH, value)
-
-    @property
-    def graph_position(self) -> Vector2D:
-        return Vector2D(*self.attribute.get_value_or_default(
-                LimbAttribute.GRAPH_POSITION))
-
-    @graph_position.setter
-    def graph_position(self, value: Vector2D):
-        self.attribute.set(LimbAttribute.GRAPH_POSITION, value)
-
-    @property
-    def graph_offset(self) -> Vector2D:
-        return Vector2D(*self.attribute.get_value_or_default(
-                LimbAttribute.GRAPH_OFFSET))
-
-    @graph_offset.setter
-    def graph_offset(self, value: Vector2D):
-        self.attribute.set(LimbAttribute.GRAPH_OFFSET, value)
-
-    @property
-    def graph_direction(self) -> Vector2D:
-        return Vector2D(*self.attribute.get_value_or_default(
-                LimbAttribute.GRAPH_DIRECTION))
-
-    @graph_direction.setter
-    def graph_direction(self, value: Vector2D):
-        self.attribute.set(LimbAttribute.GRAPH_DIRECTION, value)
-
-    @property
-    def secondary_graph_direction(self) -> Vector2D:
-        return self.attribute.get_value_or_default(
-                LimbAttribute.SECONDARY_GRAPH_DIRECTION)
-
-    @secondary_graph_direction.setter
-    def secondary_graph_direction(self, value: Vector2D):
-        self.attribute.set(LimbAttribute.SECONDARY_GRAPH_DIRECTION, value)
 
     @property
     def naming_convention_name(self) -> str:

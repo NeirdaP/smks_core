@@ -4,7 +4,7 @@ import pymel.core as pm
 
 from smks_core.src.maya.nodes.shapes.get.pymel import get_shapes
 from smks_core.src.python.maths.vectors.data_formats import (Vector3D,
-                                                             Dimensions,
+                                                             Dimensions3D,
                                                              BoundingBox)
 from smks_core.src.python.maths.matrices.utils import mult_mtx_pos
 from smks_core.src.python.maths.vectors.utils import get_center_from_dimensions
@@ -39,7 +39,8 @@ def get_shape_world_bounding_box(shape, world_mtx):
 
 def check_bbox(bbox: BoundingBox, max_float: float=10000,
                min_float: float=0.01):
-    for coordinate in bbox:
+    dimensions = get_dimensions_from_b_box(bbox)
+    for coordinate in dimensions:
         if not min_float < abs(coordinate) < max_float:
             raise ValueError(f'Expected a value between {min_float} and '
                              f'{max_float}, got: {coordinate}.')
@@ -79,11 +80,11 @@ def get_items_bounding_box(items, include_shapes=True, max_float=10000,
                 box_max[i] = max(box_max[i], world_pos[i])
 
     bbox = BoundingBox(*tuple(box_min + box_max))
-    check_bbox(bbox)
+    check_bbox(bbox, max_float=max_float, min_float=min_float)
     return bbox
 
 
-def get_dimensions_from_b_box(b_box: BoundingBox) -> Dimensions:
+def get_dimensions_from_b_box(b_box: BoundingBox) -> Dimensions3D:
     """
     Calculate the dimensions of a bounding box.
 
@@ -97,7 +98,7 @@ def get_dimensions_from_b_box(b_box: BoundingBox) -> Dimensions:
     """
     box_min = b_box[:3]
     box_max = b_box[3:]
-    return Dimensions(*[abs(box_max[i] - box_min[i]) for i in range(3)])
+    return Dimensions3D(*[abs(box_max[i] - box_min[i]) for i in range(3)])
 
 
 def get_node_dimensions(node):

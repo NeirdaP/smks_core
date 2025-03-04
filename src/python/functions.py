@@ -62,3 +62,10 @@ def get_nice_name_from_function(func: Callable):
 
 def get_icon_name_from_function(func: Callable):
     return remove_leading_underscore(func.__name__)
+
+
+def get_tool_tip_from_function(func: Callable):
+    tool_tip = func.__doc__
+    if tool_tip:
+        tool_tip = tool_tip.strip()
+    return str(tool_tip)
