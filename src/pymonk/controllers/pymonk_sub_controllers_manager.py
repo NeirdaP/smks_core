@@ -249,7 +249,7 @@ class PymonkSubControllersManager(object):
         """
         self.maya_controller.display_hud_message(message)
 
-    def update_pymel_limbs(self):
+    def update_limb_models(self):
         """
         Run a check and a convert action on every pymel limbs in the scene
         """
