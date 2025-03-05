@@ -206,9 +206,7 @@ def set_color_index(item: str, color_index: int):
 
 def set_color(item: str, color_name: str):
     color_index = get_color_index(color_name)
-    LOGGER.info(f'color_index: {color_index}')
     color_targets = get_shapes_from_node_type(item)
-    LOGGER.info(f'color_targets: {color_targets}')
     for target in color_targets:
         set_color_index(f'{target}', color_index)
 
