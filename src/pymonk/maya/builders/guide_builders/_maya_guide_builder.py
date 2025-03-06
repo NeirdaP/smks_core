@@ -37,7 +37,7 @@ from smks_core.src.pymonk.maya.limb_part_tools.guides.guide_display import (
 from smks_core.src.pymonk.maya.limb_part_tools.guides.guide_colors import (
     set_guide_color)
 from smks_core.src.pymonk.maya.root_limb_attributes import RootLimbAttribute
-from smks_core.src.python.maths.vectors.data_formats import Vector3D
+from smks_core.src.python.maths.vectors.data_formats import Vector3
 
 from smks_core.src.python.maths.vectors.utils import get_end_position
 from smks_core.src.python.maths.scalars.utils import is_close
@@ -299,8 +299,8 @@ class _MayaGuideBuilder(MayaBuilder):
         pm.xform(self.limb.base_guide, ws=True, t=self.base_position)
 
     def _get_node_position(self,
-                           start_position: Vector3D,
-                           direction_vector: Vector3D):
+                           start_position: Vector3,
+                           direction_vector: Vector3):
         length = self.limb.length
         end_position = get_end_position(start_position, direction_vector,
                                         length)

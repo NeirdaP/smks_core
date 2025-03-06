@@ -3,9 +3,9 @@ import sys
 import pymel.core as pm
 
 from smks_core.src.maya.nodes.shapes.get.pymel import get_shapes
-from smks_core.src.python.maths.vectors.data_formats import (Vector3D,
-                                                             Dimensions3D,
-                                                             BoundingBox)
+from smks_core.src.python.maths.vectors.data_formats import (Vector3,
+                                                             Dimensions3,
+                                                             BoundingBox3)
 from smks_core.src.python.maths.matrices.utils import mult_mtx_pos
 from smks_core.src.python.maths.vectors.utils import get_center_from_dimensions
 
@@ -37,7 +37,7 @@ def get_shape_world_bounding_box(shape, world_mtx):
     return box_min, box_max
 
 
-def check_bbox(bbox: BoundingBox, max_float: float=10000,
+def check_bbox(bbox: BoundingBox3, max_float: float=10000,
                min_float: float=0.01):
     dimensions = get_dimensions_from_b_box(bbox)
     for coordinate in dimensions:
@@ -79,12 +79,12 @@ def get_items_bounding_box(items, include_shapes=True, max_float=10000,
                 box_min[i] = min(box_min[i], world_pos[i])
                 box_max[i] = max(box_max[i], world_pos[i])
 
-    bbox = BoundingBox(*tuple(box_min + box_max))
+    bbox = BoundingBox3(*tuple(box_min + box_max))
     check_bbox(bbox, max_float=max_float, min_float=min_float)
     return bbox
 
 
-def get_dimensions_from_b_box(b_box: BoundingBox) -> Dimensions3D:
+def get_dimensions_from_b_box(b_box: BoundingBox3) -> Dimensions3:
     """
     Calculate the dimensions of a bounding box.
 
@@ -98,7 +98,7 @@ def get_dimensions_from_b_box(b_box: BoundingBox) -> Dimensions3D:
     """
     box_min = b_box[:3]
     box_max = b_box[3:]
-    return Dimensions3D(*[abs(box_max[i] - box_min[i]) for i in range(3)])
+    return Dimensions3(*[abs(box_max[i] - box_min[i]) for i in range(3)])
 
 
 def get_node_dimensions(node):
@@ -127,19 +127,19 @@ def get_item_bounding_box(item):
     return bbox
 
 
-def get_bounding_box_center(bbox) -> Vector3D:
+def get_bounding_box_center(bbox) -> Vector3:
     dimensions = get_dimensions_from_b_box(bbox)
     return get_center_from_dimensions(bbox, dimensions)
 
 
-def get_items_bounding_box_center(items) -> Vector3D:
+def get_items_bounding_box_center(items) -> Vector3:
     # bbox = get_item_bounding_box(item)
     bbox = get_items_bounding_box(items)
     dimensions = get_dimensions(items)
     center = []
     for i in range(3):
         center.append(bbox[i] + dimensions[i] * .5)
-    return Vector3D(center)
+    return Vector3(center)
 
 def get_transforms_bounding_box(transforms):
     """

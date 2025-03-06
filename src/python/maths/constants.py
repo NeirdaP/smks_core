@@ -1,7 +1,7 @@
 # 2D -------------------------------------------------------------------------
 import math
 
-from smks_core.src.python.maths.vectors.data_formats import Vector3D, Vector2D
+from smks_core.src.python.maths.vectors.data_formats import Vector3, Vector2
 
 PI = math.pi
 
@@ -16,8 +16,8 @@ AXES_VEC_2D = []
 NEG_AXES_VEC_2D = []
 for i, a in enumerate(AXES_2D):
     str_repr = '{0:02b}'.format(2 >> i)
-    axis = Vector2D(*[int(x) for x in list(str_repr)])
-    neg_axis = Vector2D(*[x * -1 for x in axis])
+    axis = Vector2(*[int(x) for x in list(str_repr)])
+    neg_axis = Vector2(*[x * -1 for x in axis])
     AXES_VEC_2D.append(axis)
     NEG_AXES_VEC_2D.append(neg_axis)
 ALL_AXES_VEC_2D = AXES_VEC_2D + NEG_AXES_VEC_2D
@@ -36,8 +36,8 @@ AXES_VEC = []
 NEG_AXES_VEC = []
 for i, a in enumerate(AXES):
     str_repr = '{0:03b}'.format(4 >> i)
-    axis = Vector3D(*[int(x) for x in list(str_repr)])
-    neg_axis = Vector3D(*[x * -1 for x in axis])
+    axis = Vector3(*[int(x) for x in list(str_repr)])
+    neg_axis = Vector3(*[x * -1 for x in axis])
     AXES_VEC.append(axis)
     NEG_AXES_VEC.append(neg_axis)
 ALL_AXES_VEC = AXES_VEC + NEG_AXES_VEC

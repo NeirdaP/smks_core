@@ -5,19 +5,19 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
 from smks_core.src.python.maths.constants import (ALL_AXES_VEC, ALL_AXES,
                                                   ALL_AXES_VEC_2D, ALL_AXES_2D)
-from smks_core.src.python.maths.vectors.data_formats import Vector3D, Vector2D
+from smks_core.src.python.maths.vectors.data_formats import Vector3, Vector2
 from smks_core.src.python.object_types import check_type
 
 
-def get_scaled_position(position: Vector3D,
-                        scale: Vector3D) -> Vector3D:
+def get_scaled_position(position: Vector3,
+                        scale: Vector3) -> Vector3:
     """For 3d position and scale."""
-    return  Vector3D(*[p * s for p, s in zip(position, scale)])
+    return  Vector3(*[p * s for p, s in zip(position, scale)])
 
 
-def get_scaled_positions(positions: Vector3D, scale: Vector3D) -> Vector3D:
+def get_scaled_positions(positions: Vector3, scale: Vector3) -> Vector3:
     """For 3d position and scale."""
-    return Vector3D(*[get_scaled_position(_, scale) for _ in positions])
+    return Vector3(*[get_scaled_position(_, scale) for _ in positions])
 
 
 def get_distance_between_positions(position_a, position_b):
@@ -36,7 +36,7 @@ def get_distance_between_positions(position_a, position_b):
     return distance
 
 
-def get_max_distance(points_list: List[Vector3D]) -> float:
+def get_max_distance(points_list: List[Vector3]) -> float:
     """
 
     Args:
@@ -60,7 +60,7 @@ def get_max_distance(points_list: List[Vector3D]) -> float:
     return max_val
 
 
-def get_normalized_vector(vector: Vector3D) -> Vector3D:
+def get_normalized_vector(vector: Vector3) -> Vector3:
     """
     Return a normalized version of vector_3d in which the highest possible
     value is 1.
@@ -73,17 +73,17 @@ def get_normalized_vector(vector: Vector3D) -> Vector3D:
     Raises:
         ValueError: if vector_3d does not have a length of 3.
     """
-    check_type(vector, Vector3D, 'vector_3d')
+    check_type(vector, Vector3, 'vector_3d')
     if not vector or not len(vector) == 3:
         raise ValueError(f'Expected a 3d vector, got: {vector} of type: '
                          f'{type(vector)}')
     magnitude = math.sqrt(vector.x ** 2 + vector.y ** 2 + vector.z ** 2)
     if magnitude == 0:
         raise ValueError("Cannot normalize a zero vector")
-    return Vector3D(*[_/magnitude for _ in vector])
+    return Vector3(*[_ / magnitude for _ in vector])
 
 
-def perpendicular_vector(v1: Vector3D, v2: Vector3D) -> Vector3D:
+def perpendicular_vector(v1: Vector3, v2: Vector3) -> Vector3:
     """
     Get a perpendicular 3D vector from 2 non-parallel given 3D vectors.
     Args:
@@ -94,9 +94,9 @@ def perpendicular_vector(v1: Vector3D, v2: Vector3D) -> Vector3D:
         perpendicular 3D vector
     """
     # Find the cross product of the two vectors
-    perpendicular_vec = Vector3D(v1[1] * v2[2] - v1[2] * v2[1],
-                                 v1[2] * v2[0] - v1[0] * v2[2],
-                                 v1[0] * v2[1] - v1[1] * v2[0])
+    perpendicular_vec = Vector3(v1[1] * v2[2] - v1[2] * v2[1],
+                                v1[2] * v2[0] - v1[0] * v2[2],
+                                v1[0] * v2[1] - v1[1] * v2[0])
     return get_normalized_vector(perpendicular_vec)  # Output: [1.0, 0.0, 0.0]
 
 
@@ -137,18 +137,18 @@ def get_difference_vector(initial_point: Iterable,
     return [end - start for end, start in zip(terminal_point, initial_point)]
 
 
-def get_end_position(start: Vector3D,
-                     direction: Vector3D,
-                     length: float) -> Vector3D:
+def get_end_position(start: Vector3,
+                     direction: Vector3,
+                     length: float) -> Vector3:
     """
     Calculate the end position of a 3D line segment given a start position,
     direction vector, and length value.
     """
     norm_direction = get_normalized_vector(direction)
-    return Vector3D(*[a + b * length for a, b in zip(start, norm_direction)])
+    return Vector3(*[a + b * length for a, b in zip(start, norm_direction)])
 
 
-def get_axis_from_vector(vector_axis: Vector3D) -> str:
+def get_axis_from_vector(vector_axis: Vector3) -> str:
     """
     Args:
         vector_axis: 3d vector
@@ -180,7 +180,7 @@ def get_axis_from_vector(vector_axis: Vector3D) -> str:
     return ALL_AXES[matching_indexes[0]]
 
 
-def get_axis_from_vector_2d(vector_axis: Vector2D) -> str:
+def get_axis_from_vector_2d(vector_axis: Vector2) -> str:
     """
     Args:
         vector_axis: 2D vector
@@ -217,15 +217,15 @@ def get_axis_from_vector_2d(vector_axis: Vector2D) -> str:
     return ALL_AXES_2D[matching_index]
 
 
-def get_axis_from_name(axis_name: str) -> Vector3D:
+def get_axis_from_name(axis_name: str) -> Vector3:
     try:
         return ALL_AXES_VEC[ALL_AXES.index(axis_name)]
     except Exception:
         raise ValueError(f'{axis_name} is not a valid axis name')
 
 
-def get_symmetric_value(source_value: Vector3D,
-                        mirror_vector: Vector3D=MIRROR_VECTOR) -> Vector3D:
+def get_symmetric_value(source_value: Vector3,
+                        mirror_vector: Vector3=MIRROR_VECTOR) -> Vector3:
     """
     Args:
         source_value:
@@ -234,12 +234,12 @@ def get_symmetric_value(source_value: Vector3D,
     Returns:
         given source value multiplied by mirror vector
     """
-    return Vector3D(*[sv * mv for sv, mv in zip(source_value, mirror_vector)])
+    return Vector3(*[sv * mv for sv, mv in zip(source_value, mirror_vector)])
 
 
 def get_center_from_dimensions(
-        bbox: Union[Vector2D, Vector3D],
-        dimensions: Union[Vector2D, Vector3D]) -> Union[Vector2D, Vector3D]:
+        bbox: Union[Vector2, Vector3],
+        dimensions: Union[Vector2, Vector3]) -> Union[Vector2, Vector3]:
     """
     Args:
         bbox: (x_min, y_min) or (x_min, y_min, z_min)
@@ -249,8 +249,8 @@ def get_center_from_dimensions(
 
     """
     data_type = None
-    for test_type in (Vector2D, Vector3D):
-        if all(isinstance(_, Vector2D) for _ in (bbox, dimensions)):
+    for test_type in (Vector2, Vector3):
+        if all(isinstance(_, Vector2) for _ in (bbox, dimensions)):
             data_type = test_type
     if data_type is None:
         raise ValueError(f'Expected 2 Vector2D, or Vector3D, got: '
@@ -258,7 +258,7 @@ def get_center_from_dimensions(
     return data_type(*[b + d * .5 for b, d in zip(bbox, dimensions)])
 
 
-def get_coordinates_average(coordinates3d_list) -> Vector3D:
+def get_coordinates_average(coordinates3d_list) -> Vector3:
     """Return an average 3-dimensional position from all given coordinates."""
     LOGGER.debug(f'coordinates3d_list: {coordinates3d_list}')
     if not coordinates3d_list:
@@ -281,10 +281,10 @@ def get_coordinates_average(coordinates3d_list) -> Vector3D:
         sum(y_positions) / len(y_positions),
         sum(z_positions) / len(z_positions)
     )
-    return Vector3D(*average_position)
+    return Vector3(*average_position)
 
 
-def get_sign(axis: Union[Vector2D, Vector3D]) -> float:
+def get_sign(axis: Union[Vector2, Vector3]) -> float:
     """Get sign."""
     sign = None
     tol = 0.0001

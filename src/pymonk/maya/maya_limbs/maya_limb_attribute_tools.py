@@ -1,3 +1,5 @@
+from typing import Dict, Any
+
 from smks_core.src.maya.enums import MayaColorNames
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.pymonk.maya.limb_hierarchy_tools import get_parent_limb
@@ -26,3 +28,19 @@ def is_followed_by(limb: MayaLimb, parent: MayaLimb) -> bool:
         True if limb follows self, or False.
     """
     return f'{limb.model}' in parent.follower_names
+
+
+def get_limb_node_settings(limb: MayaLimb) -> Dict[str, Any]:
+    """Return a dict to be passed to GraphNode creation"""
+    return {'label': limb.unique_label.capitalize(),
+            'color': limb.color,
+            'edge_color': get_edge_color(limb),
+            'direction': limb.graph_direction,
+            'secondary_direction': limb.secondary_graph_direction,
+            'graph_offset': limb.graph_offset,
+            'segments': limb.segments,
+            'sub_parts': limb.sub_parts,
+            'guide_sub_parts': limb.guide_sub_parts,
+            'units': limb.graph_representation.get_units(),
+            'guide_units': limb.graph_representation.get_guide_units(),
+    }

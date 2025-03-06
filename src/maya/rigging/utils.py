@@ -53,7 +53,7 @@ from smks_core.src.maya.nodes.xforms.cmds import (TRANSFORM_TYPES,
 from smks_core.src.maya.nodes.xforms.constants import (DEFAULT_SCALE,
                                                        MAYA_IDENTITY)
 from smks_core.src.maya.rigging.enums import RigModeName
-from smks_core.src.python.maths.vectors.data_formats import Vector3D
+from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.object_types import check_type
 
 
@@ -136,7 +136,7 @@ def add_cancel_nulls(items, cancel_attrs=('t',)):
 
 
 def get_item_scale(item: Union[Transform, Joint], scale: float=None,
-                   min_scale_value: float=0.1) -> Vector3D:
+                   min_scale_value: float=0.1) -> Vector3:
     """
 
     Args:
@@ -164,14 +164,14 @@ def get_item_scale(item: Union[Transform, Joint], scale: float=None,
         LOGGER.warning(f'Expected a scale value superior to {min_scale_value}'
                        f', got {scale}.')
         scale = min_scale_value
-    return Vector3D(*(scale, ) * 3)
+    return Vector3(*(scale,) * 3)
 
 
 @undoable
 def rig_items(items: List,
               shape_preset: ShapePreset=DEFAULT_CONTROLLER,
               add_nulls: bool=True,
-              direction: Vector3D=DEFAULT_AIM_AXIS,
+              direction: Vector3=DEFAULT_AIM_AXIS,
               scale: float=None,
               rig_mode: RigModeName=RigModeName.HIERARCHY,
               auto_color: bool=True,
@@ -295,7 +295,7 @@ def joints_from_cvs(
             pm.select(clear=True)
 
         if auto_side:
-            side = get_side_from_position(Vector3D(*position))
+            side = get_side_from_position(Vector3(*position))
         else:
             side = None
 
@@ -310,7 +310,7 @@ def rig_curve(
         shape_preset: ShapePreset=DEFAULT_CONTROLLER,
         add_nulls: bool=True,
         base_name: str=None,
-        direction: Vector3D=DEFAULT_AIM_AXIS,
+        direction: Vector3=DEFAULT_AIM_AXIS,
         scale=None,
         rig_mode: RigModeName=RigModeName.HIERARCHY,
         auto_color: bool=True,

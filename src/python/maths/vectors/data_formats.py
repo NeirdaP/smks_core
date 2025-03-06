@@ -2,7 +2,7 @@ from math import sqrt
 from typing import Union, NamedTuple
 
 
-class Vector2D(NamedTuple):
+class Vector2(NamedTuple):
     x: float
     y: float
 
@@ -10,12 +10,12 @@ class Vector2D(NamedTuple):
         """Returns the Euclidean norm (magnitude) of the vector."""
         return sqrt(self.x ** 2 + self.y ** 2)
 
-    def scale(self, factor: Union[int, float]) -> "Vector2D":
+    def scale(self, factor: Union[int, float]) -> "Vector2":
         """Scales the vector by a given factor."""
-        return Vector2D(self.x * factor, self.y * factor)
+        return Vector2(self.x * factor, self.y * factor)
 
 
-class Vector3D(NamedTuple):
+class Vector3(NamedTuple):
     x: float
     y: float
     z: float
@@ -24,23 +24,43 @@ class Vector3D(NamedTuple):
         """Returns the Euclidean norm (magnitude) of the vector."""
         return sqrt(self.x ** 2 + self.y ** 2 + self.z ** 2)
 
-    def scale(self, factor: Union[int, float]) -> "Vector3D":
+    def scale(self, factor: Union[int, float]) -> "Vector3":
         """Scales the vector by a given factor."""
-        return Vector3D(self.x * factor, self.y * factor, self.z * factor)
+        return Vector3(self.x * factor, self.y * factor, self.z * factor)
 
 
-class Dimensions2D(NamedTuple):
+class Dimensions2(NamedTuple):
     width: float  # x-coordinate
     height: float  # y-coordinate
 
+    def subtract(self, value):
+        return Dimensions2(self.width - value, self.height - value)
 
-class Dimensions3D(NamedTuple):
+    def add(self, value):
+        return Dimensions2(self.width + value, self.height + value)
+
+    def scale(self, factor: Union[int, float]) -> "Dimensions2":
+        """Scales the vector by a given factor."""
+        return Dimensions2(self.width * factor, self.height * factor)
+
+    def center(self):
+        return Dimensions2(self.width * 0.5, self.height * 0.5)
+
+
+class Dimensions3(NamedTuple):
     width: float  # x-coordinate
     height: float  # y-coordinate
     depth: float  # z-coordinate
 
 
-class BoundingBox(NamedTuple):
+class BoundingBox2(NamedTuple):
+    min_x: float  # Minimum x-coordinate (left)
+    min_y: float  # Minimum y-coordinate (bottom)
+    max_x: float  # Maximum x-coordinate (right)
+    max_y: float  # Maximum y-coordinate (top)
+
+
+class BoundingBox3(NamedTuple):
     min_x: float  # Minimum x-coordinate (left)
     min_y: float  # Minimum y-coordinate (bottom)
     min_z: float

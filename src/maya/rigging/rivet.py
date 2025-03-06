@@ -27,7 +27,7 @@ from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
 from smks_core.src.maya.nodes.shapes.get.cmds import get_geometry_nearest_uv
 from smks_core.src.maya.nodes.xforms.pymel import get_distance_between_items
 from smks_core.src.python.maths.constants import AXES
-from smks_core.src.python.maths.vectors.data_formats import Vector3D
+from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.maths.vectors.utils import get_dot_product
 
 
@@ -37,7 +37,7 @@ def create_rivet(
         transform_type: MayaXform=DEFAULT_TRANSFORM_TYPE,
         shape_type: MayaShapeType=MayaShapeType.LOCATOR,
         shape_preset: ShapePreset=ShapePreset.LOCATORTHICK,
-        shape_direction: Vector3D=DEFAULT_AIM_AXIS,
+        shape_direction: Vector3=DEFAULT_AIM_AXIS,
         item_ref_position: str=None,
         check_twist: bool=True,
         name: str='new',
@@ -150,7 +150,7 @@ def create_rivet(
 
 
 def create_aim_constraint(
-        rivet_item: str, base_name: str, up_vector: Vector3D,
+        rivet_item: str, base_name: str, up_vector: Vector3,
         naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION):
     node_type = MayaXform.AIM_CONSTRAINT
     name = naming_convention.get_name(base_name, item_type=node_type)
@@ -286,7 +286,7 @@ def _get_position_settings(loft: str, item_ref_position) -> Dict[str, float]:
 
 
 def _get_orient_settings(point_on_surface_node: str,
-                         item_ref_position: str) -> Tuple[str, Vector3D]:
+                         item_ref_position: str) -> Tuple[str, Vector3]:
     """
     Adjust the rivet orient so that it fits the item_ref_position's orient.
     Returns:

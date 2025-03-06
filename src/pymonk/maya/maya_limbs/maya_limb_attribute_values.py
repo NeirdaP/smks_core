@@ -17,7 +17,7 @@ from smks_core.src.pymonk.maya.maya_limbs.maya_limb_attributes import \
     MayaLimbAttributes
 
 from smks_core.src.pymonk.settings.graph_settings import get_units_from_pixels
-from smks_core.src.python.maths.vectors.data_formats import Vector2D, Vector3D
+from smks_core.src.python.maths.vectors.data_formats import Vector2, Vector3
 from smks_core.src.python.maths.vectors.utils import get_axis_from_vector
 from smks_core.src.python.object_types import check_type
 
@@ -132,48 +132,48 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
         self.attribute.set(LimbAttribute.COLOR, color)
 
     @property
-    def graph_position(self) -> Vector2D:
-        return Vector2D(*self.attribute.get_value_or_default(
+    def graph_position(self) -> Vector2:
+        return Vector2(*self.attribute.get_value_or_default(
                 LimbAttribute.GRAPH_POSITION))
 
     @graph_position.setter
-    def graph_position(self, value: Vector2D):
+    def graph_position(self, value: Vector2):
         self.attribute.set(LimbAttribute.GRAPH_POSITION, value)
 
     @property
-    def graph_offset(self) -> Vector2D:
-        return Vector2D(*self.attribute.get_value_or_default(
+    def graph_offset(self) -> Vector2:
+        return Vector2(*self.attribute.get_value_or_default(
                 LimbAttribute.GRAPH_OFFSET))
 
     @graph_offset.setter
-    def graph_offset(self, value: Vector2D):
+    def graph_offset(self, value: Vector2):
         self.attribute.set(LimbAttribute.GRAPH_OFFSET, value)
 
     @property
-    def graph_direction(self) -> Vector2D:
-        return Vector2D(*self.attribute.get_value_or_default(
+    def graph_direction(self) -> Vector2:
+        return Vector2(*self.attribute.get_value_or_default(
                 LimbAttribute.GRAPH_DIRECTION))
 
     @graph_direction.setter
-    def graph_direction(self, value: Vector2D):
+    def graph_direction(self, value: Vector2):
         self.attribute.set(LimbAttribute.GRAPH_DIRECTION, value)
 
     @property
-    def secondary_graph_direction(self) -> Vector2D:
-        return Vector2D(*self.attribute.get_value_or_default(
+    def secondary_graph_direction(self) -> Vector2:
+        return Vector2(*self.attribute.get_value_or_default(
                 LimbAttribute.SECONDARY_GRAPH_DIRECTION))
 
     @secondary_graph_direction.setter
-    def secondary_graph_direction(self, value: Vector2D):
+    def secondary_graph_direction(self, value: Vector2):
         self.attribute.set(LimbAttribute.SECONDARY_GRAPH_DIRECTION, value)
 
     @property
-    def aim_vector(self) -> Vector3D:
+    def aim_vector(self) -> Vector3:
         """
         Returns:
             [1, 0, 0], [0, 1, 0], [0, 0, 1], [-1, 0, 0], [0, -1, 0], [0, 0, -1]
         """
-        return Vector3D(*self.attribute.get_value(LimbAttribute.AIM_VECTOR))
+        return Vector3(*self.attribute.get_value(LimbAttribute.AIM_VECTOR))
 
     @property
     def aim_vector_name(self) -> str:
@@ -183,12 +183,12 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
         return get_axis_from_vector(self.aim_vector)
 
     @property
-    def abs_aim_vector(self) -> Vector3D:
+    def abs_aim_vector(self) -> Vector3:
         """
         Returns:
             [1, 0, 0], [0, 1, 0] or [0, 0, 1]
         """
-        return Vector3D(*self.aim_vector)
+        return Vector3(*self.aim_vector)
 
     @property
     def abs_aim_vector_name(self) -> str:
@@ -273,21 +273,21 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
         return False
 
     @property
-    def direction(self) -> Vector3D:
+    def direction(self) -> Vector3:
         value = self.attribute.get_value_or_default(LimbAttribute.DIRECTION)
-        return Vector3D(*value)
+        return Vector3(*value)
 
     @direction.setter
-    def direction(self, value: Vector3D):
+    def direction(self, value: Vector3):
         self.attribute.set(LimbAttribute.DIRECTION, value)
 
     @property
-    def up_direction(self) -> Vector3D:
-        return Vector3D(*self.attribute.get_value_or_default(
+    def up_direction(self) -> Vector3:
+        return Vector3(*self.attribute.get_value_or_default(
                 LimbAttribute.UP_DIRECTION))
 
     @up_direction.setter
-    def up_direction(self, value: Vector3D):
+    def up_direction(self, value: Vector3):
         self.attribute.set(LimbAttribute.UP_DIRECTION, value)
 
     @property

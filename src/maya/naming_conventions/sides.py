@@ -2,7 +2,7 @@ from typing import Optional, List
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.enums import MayaSide
-from smks_core.src.python.maths.vectors.data_formats import Vector3D
+from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.object_types import check_type
 
 
@@ -55,7 +55,7 @@ def get_ordered_sides(side) -> List[SideName]:
     return ordered_sides
 
 
-def get_side_from_position(position: Vector3D) -> SideName:
+def get_side_from_position(position: Vector3) -> SideName:
     if position.x > 0:
         return SideName.LEFT
     elif position.x < 0:

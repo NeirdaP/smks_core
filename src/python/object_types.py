@@ -53,3 +53,7 @@ def force_type(item: object, object_type):
         return item
     else:
         return object_type(item)
+
+def validate_typed_value(value, object_type, label='value'):
+    check_type(value, object_type, label=label)
+    return value

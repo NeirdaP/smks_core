@@ -1,4 +1,5 @@
 from smks_core.src.pymonk.limbs.base_limb_extension import BaseLimbExtension
+from smks_core.src.python.maths.vectors.data_formats import Vector2
 
 
 class MayaLimbGraphRepresentationManager(BaseLimbExtension):
@@ -30,17 +31,23 @@ class MayaLimbGraphRepresentationManager(BaseLimbExtension):
             options_sum = max(len(self.limb.guide_sub_parts), 1)
             return options_sum
 
-    def get_x_units(self):
+    def get_x_units(self) -> int:
         return self.get_axis_units(abs(self.limb.graph_direction.x))
 
-    def get_y_units(self):
+    def get_y_units(self) -> int:
         return self.get_axis_units(abs(self.limb.graph_direction.y))
+
+    def get_units(self) -> Vector2:
+        return Vector2(self.get_x_units(), self.get_y_units())
 
     def get_x_guide_units(self):
         return self.get_guide_axis_units(abs(self.limb.graph_direction.x))
 
     def get_y_guide_units(self):
         return self.get_guide_axis_units(abs(self.limb.graph_direction.y))
+
+    def get_guide_units(self):
+        return Vector2(self.get_x_guide_units(), self.get_y_guide_units())
 
     def get_axis_units(self, absolute_graph_direction: int) -> int:
         """

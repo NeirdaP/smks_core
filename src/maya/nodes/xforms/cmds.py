@@ -4,7 +4,7 @@ from maya import cmds, cmds as mc
 
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
-from smks_core.src.python.maths.vectors.data_formats import Vector3D
+from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.maths.vectors.utils import get_symmetric_value
 from smks_core.src.python.object_types import check_type
 
@@ -52,12 +52,12 @@ def get_all_transforms():
     return mc.ls(type='transform')
 
 
-def get_world_position(transform: str) -> Vector3D:
-    return Vector3D(*cmds.xform(transform, q=True, ws=True, t=True))
+def get_world_position(transform: str) -> Vector3:
+    return Vector3(*cmds.xform(transform, q=True, ws=True, t=True))
 
 
-def get_local_orientation(transform: str) -> Vector3D:
-    return Vector3D(*cmds.xform(transform, q=True, ws=False, ro=True))
+def get_local_orientation(transform: str) -> Vector3:
+    return Vector3(*cmds.xform(transform, q=True, ws=False, ro=True))
 
 
 def get_world_matrix(transform: str) -> List[float]:
