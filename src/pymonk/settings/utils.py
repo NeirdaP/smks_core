@@ -1,7 +1,7 @@
 from collections import OrderedDict
 from typing import Tuple, List
 
-from smks_core.src.pymonk.settings.enums import GraphSettings
+from smks_core.src.pymonk.settings.enums import LimbNodeSetting
 from smks_core.src.python.maths.vectors.data_formats import (Vector2,
                                                              Dimensions2,
                                                              BoundingBox2)
@@ -10,13 +10,13 @@ from supa.lib.py_tools.features.pymonk.view.body.tabs.graph_views.graph_items.ex
     NodeDirectionError
 
 
-def get_units_from_pixels(value, factor=GraphSettings.GRID_UNIT):
+def get_units_from_pixels(value, factor):
     """Convert pixels into units."""
     vector2 = Vector2(*value)
     return vector2.divide(factor)
 
 
-def get_pixels_from_units(value, factor=GraphSettings.GRID_UNIT):
+def get_pixels_from_units(value, factor):
     """Convert units into pixels."""
     vector2 = Vector2(*value)
     return vector2.scale(factor)

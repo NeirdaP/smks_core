@@ -15,7 +15,8 @@ from smks_core.src.pymonk.exceptions.limbs.limb import ColorError
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb_attributes import \
     MayaLimbAttributes
-from smks_core.src.pymonk.settings.enums import GraphSettings
+from smks_core.src.pymonk.settings.enums import (LimbNodeSetting,
+                                                 GraphicsSceneSetting)
 from smks_core.src.pymonk.settings.utils import get_units_from_pixels
 
 from smks_core.src.python.maths.vectors.data_formats import Vector2, Vector3
@@ -265,7 +266,8 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
                 value = self.attribute.get_value(attr_name)
                 if attr_name in (LimbAttribute.GRAPH_POSITION,
                                  LimbAttribute.GRAPH_OFFSET):
-                    config_dict[attr_name] = get_units_from_pixels(value)
+                    config_dict[attr_name] = get_units_from_pixels(
+                            value, factor=GraphicsSceneSetting.GRID_UNIT)
                 elif attr_name == LimbAttribute.SIDE:
                     config_dict[attr_name] = self.side
                 else:

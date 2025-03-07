@@ -3,7 +3,8 @@ from smks_core.src.pymonk.limbs.base_limb_extension import BaseLimbExtension
 from smks_core.src.pymonk.limbs.settings.limb_settings import LimbSettings
 from smks_core.src.pymonk.exceptions.limb_models import (
     MissingLimbModelAttributeError)
-from smks_core.src.pymonk.settings.enums import GraphSettings
+from smks_core.src.pymonk.settings.enums import (LimbNodeSetting,
+                                                 GraphicsSceneSetting)
 
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.settings.utils import get_pixels_from_units
@@ -31,7 +32,8 @@ class LimbInitializer(BaseLimbExtension):
                                  f'limb_settings.__dict__.get({attr_name}), '
                                  f'got: {value}.')
             if attr_name == LimbAttribute.GRAPH_OFFSET:
-                value = get_pixels_from_units(value)
+                value = get_pixels_from_units(
+                        value, factor=GraphicsSceneSetting.GRID_UNIT)
             try:
                 limb.attribute.set(attr_name, value)
             except MissingLimbModelAttributeError as e:
