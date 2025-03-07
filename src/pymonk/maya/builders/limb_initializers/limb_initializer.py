@@ -3,10 +3,11 @@ from smks_core.src.pymonk.limbs.base_limb_extension import BaseLimbExtension
 from smks_core.src.pymonk.limbs.settings.limb_settings import LimbSettings
 from smks_core.src.pymonk.exceptions.limb_models import (
     MissingLimbModelAttributeError)
-
-from smks_core.src.pymonk.settings.graph_settings import get_pixels_from_units
+from smks_core.src.pymonk.settings.enums import GraphSettings
 
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.settings.utils import get_pixels_from_units
+from smks_core.src.python.maths.vectors.data_formats import Vector2
 
 
 class LimbInitializer(BaseLimbExtension):

@@ -14,6 +14,12 @@ class Vector2(NamedTuple):
         """Scales the vector by a given factor."""
         return Vector2(self.x * factor, self.y * factor)
 
+    def divide(self, divisor: Union[int, float]) -> "Vector2":
+        """Returns a new vector with its components divided by the given divisor."""
+        if divisor == 0:
+            raise ValueError("Cannot divide by zero.")
+        return Vector2(self.x / divisor, self.y / divisor)
+
 
 class Vector3(NamedTuple):
     x: float

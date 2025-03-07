@@ -7,7 +7,7 @@ from smks_core.src.logging import LOGGER, SPACE
 from smks_core.src.maya.decorators import undoable
 
 from smks_core.src.maya.display import set_color
-from smks_core.src.maya.enums import MayaColorNames
+from smks_core.src.maya.enums import MayaColorName
 
 from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.maya.rigging.naming import get_item_side
@@ -128,15 +128,15 @@ def set_auto_color(items):
         set_color(str(item), color)
 
 
-DEFAULT_COLOR = MayaColorNames.YELLOW
-COLORS = {'l'                     : MayaColorNames.BLUE,
-          'r'                     : MayaColorNames.RED,
+DEFAULT_COLOR = MayaColorName.YELLOW
+COLORS = {'l'                     : MayaColorName.BLUE,
+          'r'                     : MayaColorName.RED,
           'c'                     : DEFAULT_COLOR,
           'f'                     : DEFAULT_COLOR,
           'b'                     : DEFAULT_COLOR,
-          SideName.LEFT           : MayaColorNames.BLUE,
-          SideName.RIGHT          : MayaColorNames.RED,
+          SideName.LEFT           : MayaColorName.BLUE,
+          SideName.RIGHT          : MayaColorName.RED,
           SideName.CENTER         : DEFAULT_COLOR,
           SideName.EXPLICIT_CENTER: DEFAULT_COLOR,
-          SideName.SPECIAL_CENTER : MayaColorNames.GREEN}
+          SideName.SPECIAL_CENTER : MayaColorName.GREEN}
 COLOR_SPECIALS = ('_root_', '_head_', '_prop_')

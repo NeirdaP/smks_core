@@ -15,8 +15,9 @@ from smks_core.src.pymonk.exceptions.limbs.limb import ColorError
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb_attributes import \
     MayaLimbAttributes
+from smks_core.src.pymonk.settings.enums import GraphSettings
+from smks_core.src.pymonk.settings.utils import get_units_from_pixels
 
-from smks_core.src.pymonk.settings.graph_settings import get_units_from_pixels
 from smks_core.src.python.maths.vectors.data_formats import Vector2, Vector3
 from smks_core.src.python.maths.vectors.utils import get_axis_from_vector
 from smks_core.src.python.object_types import check_type
@@ -166,6 +167,14 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
     @secondary_graph_direction.setter
     def secondary_graph_direction(self, value: Vector2):
         self.attribute.set(LimbAttribute.SECONDARY_GRAPH_DIRECTION, value)
+
+    @property
+    def units(self):
+        return self.graph_representation.get_units()
+
+    @property
+    def guide_units(self):
+        return self.graph_representation.get_guide_units()
 
     @property
     def aim_vector(self) -> Vector3:

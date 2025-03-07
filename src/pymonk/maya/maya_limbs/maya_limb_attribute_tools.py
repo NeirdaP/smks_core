@@ -1,6 +1,6 @@
 from typing import Dict, Any
 
-from smks_core.src.maya.enums import MayaColorNames
+from smks_core.src.colors.enums import RGBColor
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.pymonk.maya.limb_hierarchy_tools import get_parent_limb
 
@@ -12,10 +12,10 @@ def limb_is_followed(limb) -> bool:
     return False
 
 
-def get_edge_color(limb: MayaLimb) -> str:
+def get_edge_color(limb: MayaLimb) -> RGBColor:
     if limb_is_followed(limb):
-        return MayaColorNames.YELLOW
-    return MayaColorNames.GREY
+        return RGBColor.SOFT_YELLOW
+    return RGBColor.MAYA_BASE
 
 
 def is_followed_by(limb: MayaLimb, parent: MayaLimb) -> bool:
@@ -41,6 +41,6 @@ def get_limb_node_settings(limb: MayaLimb) -> Dict[str, Any]:
             'segments': limb.segments,
             'sub_parts': limb.sub_parts,
             'guide_sub_parts': limb.guide_sub_parts,
-            'units': limb.graph_representation.get_units(),
-            'guide_units': limb.graph_representation.get_guide_units(),
+            'units': limb.units,
+            'guide_units': limb.guide_units,
     }

@@ -31,3 +31,4 @@ class RGBColor(Enum):
     WARM_RED = (243, 11, 85)  #D35454
     ORANGE = (255, 100, 0)
     REDDISH_ORANGE = (230, 126, 34)  #E67E22
+    BLACK = (0, 0, 0)

@@ -10,7 +10,7 @@ class MayaSide:
     NONE = 'None'
 
 
-class MayaColorNames:
+class MayaColorName:
     GREY = "grey"
     BLACK = "black"
     DARK_GREY = "dark grey"

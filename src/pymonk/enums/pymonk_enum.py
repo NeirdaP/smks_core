@@ -1,4 +1,4 @@
-from smks_core.src.maya.enums import MayaColorNames
+from smks_core.src.maya.enums import MayaColorName
 from smks_core.src.maya.naming_conventions.sides import SideName, MIRROR_SIDES
 
 from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
@@ -34,11 +34,11 @@ class PymonkEnum:
 
     LIMB_SIDES_ENUM_LIST = (SideName.LEFT, SideName.CENTER, SideName.RIGHT)
 
-    GREY = MayaColorNames.GREY
-    LIGHT_YELLOW = MayaColorNames.LIGHT_YELLOW
-    LIGHT_BLUE = MayaColorNames.LIGHT_BLUE
-    LIGHT_GREEN = MayaColorNames.LIGHT_GREEN
-    PINK = MayaColorNames.PINK
+    GREY = MayaColorName.GREY
+    LIGHT_YELLOW = MayaColorName.LIGHT_YELLOW
+    LIGHT_BLUE = MayaColorName.LIGHT_BLUE
+    LIGHT_GREEN = MayaColorName.LIGHT_GREEN
+    PINK = MayaColorName.PINK
     # PymelLimb relative
     MEMBERS_ATTRIBUTE = 'pymonk_component'
     DEFAULT_FK_CONTROLLER = ShapePreset.CIRCLE
@@ -53,12 +53,12 @@ class PymonkEnum:
 
     EXTENDED_SIDES = list(MIRROR_SIDES) + [SideName.CENTER, ]
 
-    COLORS = (MayaColorNames.BLUE, MayaColorNames.RED, MayaColorNames.YELLOW,
-              MayaColorNames.GREEN)
+    COLORS = (MayaColorName.BLUE, MayaColorName.RED, MayaColorName.YELLOW,
+              MayaColorName.GREEN)
 
-    SIDE_TO_COLOR = {SideName.CENTER: MayaColorNames.YELLOW,
-                     SideName.LEFT  : MayaColorNames.BLUE,
-                     SideName.RIGHT : MayaColorNames.RED}
+    SIDE_TO_COLOR = {SideName.CENTER: MayaColorName.YELLOW,
+                     SideName.LEFT  : MayaColorName.BLUE,
+                     SideName.RIGHT : MayaColorName.RED}
 
     SIDE_TO_COLOR_IK = {SideName.CENTER: LIGHT_YELLOW,
                         SideName.LEFT  : LIGHT_BLUE,

@@ -58,9 +58,9 @@ class MayaLimbGraphRepresentationManager(BaseLimbExtension):
             amount of units based on limb settings such as amount of anim
             controllers, guides, or segments.
         """
-        assert absolute_graph_direction in (0, 1), (
-            f'Expected either 0 or 1 as graph_direction, got: '
-            f'{absolute_graph_direction}.')
+        if not absolute_graph_direction in (0, 1):
+            raise ValueError(f'Expected either 0 or 1 as graph_direction, '
+                             f'got: {absolute_graph_direction}.')
         if absolute_graph_direction:
             if self.limb.anims:
                 anims_amount = max(len(self.limb.fk_anims),

@@ -1,4 +1,4 @@
-from smks_core.src.maya.enums import MayaColorNames
+from smks_core.src.maya.enums import MayaColorName
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.limbs.settings.center_limb_settings import (
     CenterLimbSettings)
@@ -29,4 +29,4 @@ class Head(CenterLimbSettings):
 
     @property
     def color(self):
-        return MayaColorNames.GREEN
+        return MayaColorName.GREEN
