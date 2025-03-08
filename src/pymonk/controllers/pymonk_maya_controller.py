@@ -14,6 +14,7 @@ from smks_core.src.pymonk.maya.limb_part_tools.guides.guide_locks import (
 
 from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
+from smks_core.src.python.maths.vectors.data_formats import Vector3
 
 
 class PymonkMayaController(MayaRiggingController):
@@ -95,11 +96,13 @@ class PymonkMayaController(MayaRiggingController):
     def get_item_color(item):
         """
         Get the color name based on the shape's overrideColor of given item.
-        :param item: Maya transform
-        :type item: pm.nt.Transform, pm.nt.Joint
-        :return: color name
-        :rtype: str
+        Args:
+            item: Maya transform
+
+        Returns:
+             color rgb code
         """
         color_index = item.getShape().overrideColor.get()
-        return get_rgb_code_from_index(color_index)
+        color_base_1 = Vector3(*get_rgb_code_from_index(color_index))
+        return color_base_1.scale(255)  # get rgb code base 255
     # endregion

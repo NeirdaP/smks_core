@@ -212,7 +212,7 @@ class PymonkSubControllersManager(object):
         return self.maya_controller.get_user_file_path(
                 FileMode.SINGLE_EXISTING_FILE, starting_directory)
 
-    def get_item_color(self, item: Union[Transform, Joint]) -> str:
+    def get_item_color(self, item: Union[Transform, Joint]):
         """
         Get the color name based on the shape's overrideColor of given item.
         Args:
@@ -221,6 +221,7 @@ class PymonkSubControllersManager(object):
         Returns:
             Color name
         """
+
         return self.maya_controller.get_item_color(item)
 
     def get_guides_matrix_data_file_path(self):
