@@ -15,20 +15,32 @@ class LimbAttribute:
     # |__) /  \ /  \ |        /\   |   |  |__)
     # |__) \__/ \__/ |___    /~~\  |   |  |  \
     #
-    AUTO_FOLLOW = BoolAttr('auto_follow')
-    AUTO_MIRROR = BoolAttr('auto_mirror')
-    LEFT_HANDED = BoolAttr('left_handed')
-    FK_ORIENT_SWITCH = BoolAttr('fk_orient_switch')
-    FK_PARENT_SWITCH = BoolAttr('fk_parent_switch')
-    IK_PARENT_SWITCH = BoolAttr('ik_parent_switch')
+    AUTO_FOLLOW = BoolAttr('auto_follow', tooltip='Automatically connect '
+                                                  'children guides as '
+                                                  'followers of their parent'
+                                                  '\'s tip guide if single '
+                                                  'child.')
+    AUTO_MIRROR = BoolAttr('auto_mirror', tooltip='Automatically create '
+                                                  'mirror lib when\' mirror '
+                                                  'asset limbs\' is executed.')
+    LEFT_HANDED = BoolAttr('left_handed', tooltip='Revert coordinate system '
+                                                  'to left handed (scale -1)')
+    FK_ORIENT_SWITCH = BoolAttr('fk_orient_switch', tooltip='Add an FK '
+                                                            'Orient Switch '
+                                                            'attribute')
+    FK_PARENT_SWITCH = BoolAttr('fk_parent_switch', tooltip='Add an FK '
+                                                            'Parent Switch '
+                                                            'attribute')
+    IK_PARENT_SWITCH = BoolAttr('ik_parent_switch', tooltip='Add an IK '
+                                                            'Parent Switch '
+                                                            'attribute')
     OFFSET_VISIBILITY = BoolAttr('offset_visibility', keyable=True)
     GEOMETRY_VISIBILITY = BoolAttr('geometry_visibility', dv=True,
                                    keyable=True)
     GEOMETRY_VISIBILITY_ENUM = EnumAttr('geometry_visibility',
                                         keyable=True)
     ADD_RIBBON = BoolAttr('add_ribbon',
-                          tooltip='Add Forward Kinematics to the Limb during '
-                                  'build.')
+                          tooltip='Add a Ribbon system to the Limb.')
 
     ADD_IK_SPLINE = BoolAttr('add_ik_spline',
                              tooltip='Add an IkSpline Bend System to the Limb '
@@ -50,16 +62,22 @@ class LimbAttribute:
     LIMB_SIDES = ShortAttr('limb_sides')
     SECTIONS = ShortAttr('sections', tooltip='Amount of follower joints the '
                                              'limbs Ribbon should have.')
-    RIG_MODE = ShortAttr('rig_mode', min_value=0, max_value=1, keyable=True)
+    RIG_MODE = ShortAttr('rig_mode', min_value=0, max_value=1,
+                         keyable=True, tooltip='0 for constraints, 1 for local'
+                                               ' space connections on skin '
+                                               'joints')
 
     #  __        __   __  ___    ___       __          ___ ___  __
     # /__` |__| /  \ |__)  |      |  |  | /  \     /\   |   |  |__)
     # .__/ |  | \__/ |  \  |      |  |/\| \__/    /~~\  |   |  |  \
-    GRAPH_POSITION = Short2Attr('graph_position')
-    GRAPH_OFFSET = Short2Attr('graph_offset')
-    GRAPH_SIZE = Short2Attr('graph_size')
-    GRAPH_DIRECTION = Short2Attr('graph_direction')
-    SECONDARY_GRAPH_DIRECTION = Short2Attr('secondary_graph_direction')
+    GRAPH_POSITION = Short2Attr('graph_position', tooltip='Deprecated?')
+    GRAPH_OFFSET = Short2Attr('graph_offset',
+                              tooltip='Graph Node offset (parent space)')
+    GRAPH_SIZE = Short2Attr('graph_size', tooltip='')
+    GRAPH_DIRECTION = Short2Attr('graph_direction',
+                                 tooltip='Primary Graph Direction')
+    SECONDARY_GRAPH_DIRECTION = Short2Attr('secondary_graph_direction',
+                                           tooltip='Secondary Graph Direction')
 
     #  __   __        __        ___         ___ ___  __
     # |  \ /  \ |  | |__) |    |__      /\   |   |  |__)
@@ -93,15 +111,15 @@ class LimbAttribute:
     #  __        __   __  ___    ___       __   ___  ___         ___ ___  __
     # /__` |__| /  \ |__)  |      |  |__| |__) |__  |__      /\   |   |  |__)
     # .__/ |  | \__/ |  \  |      |  |  | |  \ |___ |___    /~~\  |   |  |  \
-    AIM_VECTOR = Short3Attr('aim_vector')
-    UP_VECTOR = Short3Attr('up_vector')
+    AIM_VECTOR = Short3Attr('aim_vector', tooltip='Limb Aim Vector')
+    UP_VECTOR = Short3Attr('up_vector', tooltip='Limb Up Vector')
 
     #  __  ___  __          __          ___ ___  __
     # /__`  |  |__) | |\ | / _`     /\   |   |  |__)
     # .__/  |  |  \ | | \| \__>    /~~\  |   |  |  \
     OTHER_TYPE = StringAttr('otherType')  # Maya defined
     BUILD_TYPE = StringAttr('build_type')
-    SIDE = StringAttr('side')
+    SIDE = StringAttr('side', tooltip='Limb Side')
     COLOR = StringAttr('color')
 
     NAMING_CONVENTION_NAME = StringAttr('naming_convention_name')
@@ -250,7 +268,10 @@ class LimbAttribute:
     HEEL_SWING = DoubleAttr('heel_swing')
     BANK = DoubleAttr('bank')
 
-    GEOMETRIES_VISIBILITY_SWITCH = BoolAttr('geometries_visibility_switch')
+    GEOMETRIES_VISIBILITY_SWITCH = BoolAttr('geometries_visibility_switch',
+                                            tooltip='Add a visibility switch '
+                                                    'for connected geometries.'
+                                            )
 
     # Ik-Fk Switch Attributes
     CHILDREN_ANIMS_ANCHOR = BoolAttr('children_anims_anchor')
@@ -375,17 +396,29 @@ class LimbAttribute:
     # order to set the asset structure limbs parameters properly.
     # Note: TYPE has been disabled, so it does not appear in the
     # set_parameters_dialog
-    USER_SETTINGS = (
-        # TYPE,
-        SIDE,
-        # BUILD_TYPE,
-        # OTHER_TYPE,
-        SEGMENTS, AUTO_FOLLOW, AUTO_MIRROR, LEFT_HANDED, ADD_FK,
-        IS_FK_CHAIN,
-        ADD_IK,
-        FK_ORIENT_SWITCH, FK_PARENT_SWITCH, IK_PARENT_SWITCH, ADD_RIBBON,
-        SECTIONS, ADD_MID_ANIMS, AIM_VECTOR, UP_VECTOR, GRAPH_DIRECTION,
-        SECONDARY_GRAPH_DIRECTION, GEOMETRIES_VISIBILITY_SWITCH, RIG_MODE)
+    USER_SETTINGS = (GRAPH_DIRECTION,
+                     SECONDARY_GRAPH_DIRECTION,
+                     SIDE,
+                     AIM_VECTOR,
+                     UP_VECTOR,
+                     SEGMENTS,
+                     # Limbs
+                     AUTO_MIRROR,
+                     # Guides
+                     AUTO_FOLLOW,
+                     LEFT_HANDED,
+                     # Build
+                     ADD_FK,
+                     FK_ORIENT_SWITCH,
+                     FK_PARENT_SWITCH,
+                     IS_FK_CHAIN,
+                     ADD_IK,
+                     IK_PARENT_SWITCH,
+                     ADD_RIBBON,
+                     SECTIONS,
+                     ADD_MID_ANIMS,
+                     GEOMETRIES_VISIBILITY_SWITCH,
+                     RIG_MODE)
 
 
     # List of all attributes that are connected to any type of

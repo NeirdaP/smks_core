@@ -145,8 +145,12 @@ class EyeLimbAttribute:
     EYE_SKIN = BoolAttr('eye_skin')
 
 
-    CARTOON_STYLE = BoolAttr('cartoon_style')
-    HERGE_STYLE = BoolAttr('herge_style')
+    CARTOON_STYLE = BoolAttr('cartoon_style',
+                             tooltip='Create complexe sphere eyes including '
+                                     'pupil, iris, eyeball, cornea and '
+                                     'specular')
+    HERGE_STYLE = BoolAttr('herge_style', tooltip='Create simple ellipse '
+                                                  'shape eyes')
 
     REVOLVE_BUILD_CRV_GRP = BoolAttr('revolve_build_crv_grp')
     REVOLVE_SURF_GRP = BoolAttr('revolved_surf_grp')

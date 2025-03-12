@@ -5,3 +5,6 @@ class ExistingAssetStructureError(PymonkException): pass
 
 
 class AssetNameError(PymonkException): pass
+
+
+class NoBackgroundPathError(PymonkException): pass

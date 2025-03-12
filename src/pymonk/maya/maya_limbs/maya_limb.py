@@ -41,6 +41,10 @@ class MayaLimb(MayaLimbSubParts):
                                   f'got: {len(children_maya_limb_models)}.')
         return children_maya_limb_models
 
+    @property
+    def user_settings_attributes(self):
+        return LimbAttribute.USER_SETTINGS
+
     # @property
     # def children(self):
     #     return [get_maya_limb_from_model(_)
@@ -177,11 +181,14 @@ class MayaLimb(MayaLimbSubParts):
         Get a dict with the names of every settable attribute of a
         PymelLimb as keys, and either their current corresponding value if not
         None, or their default value from self.settings.
-        :return: dict of every settable attribute of self.pymel_limb
-        :rtype: dict
+        Args:
+            attributes:
+
+        Returns:
+            dict of every settable attribute of self.pymel_limb
         """
         if attributes is None:
-            attributes = LimbAttribute.USER_SETTINGS
+            attributes = self.user_settings_attributes
 
         user_setting_dict = {}
         for attribute_model in attributes:

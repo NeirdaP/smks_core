@@ -1,5 +1,8 @@
+from dataclasses import dataclass
 from math import sqrt
-from typing import Union, NamedTuple
+from typing import Union, NamedTuple, Iterator
+
+from smks_core.src.python.object_types import check_type
 
 
 class Vector2(NamedTuple):
@@ -20,6 +23,38 @@ class Vector2(NamedTuple):
             raise ValueError("Cannot divide by zero.")
         return Vector2(self.x / divisor, self.y / divisor)
 
+    def subtract_scalar(self, scalar: Union[float, int]) -> 'Vector2':
+        check_type(scalar, (int, float), 'scalar')
+        return Vector2(self.x - scalar, self.y - scalar)
+
+    def subtract_vector(self, vector_2: 'Vector2') -> 'Vector2':
+        check_type(vector_2, Vector2, 'vector_2')
+        return Vector2(self.x - vector_2.x, self.y - vector_2.y)
+
+    def subtract(self, value: Union[float, 'Vector2']):
+        if isinstance(value, (float, int)):
+            return self.subtract_scalar(value)
+        elif isinstance(value, Vector2):
+            return self.subtract_vector(value)
+        else:
+            raise TypeError(f'Unsupported type {type(value)} for subtraction')
+
+    def add_scalar(self, scalar: Union[float, int]) -> 'Vector2':
+        check_type(scalar, (int, float), 'scalar')
+        return Vector2(self.x + scalar, self.y + scalar)
+
+    def add_vector(self, vector_2: 'Vector2') -> 'Vector2':
+        check_type(vector_2, Vector2, 'vector_2')
+        return Vector2(self.x + vector_2.x, self.y + vector_2.y)
+
+    def add(self, value: Union[float, int, 'Vector2']):
+        if isinstance(value, (float, int)):
+            return self.add_scalar(value)
+        elif isinstance(value, Vector2):
+            return self.add_vector(value)
+        else:
+            raise TypeError(f'Unsupported type {type(value)} for subtraction')
+
 
 class Vector3(NamedTuple):
     x: float
@@ -33,6 +68,39 @@ class Vector3(NamedTuple):
     def scale(self, factor: Union[int, float]) -> "Vector3":
         """Scales the vector by a given factor."""
         return Vector3(self.x * factor, self.y * factor, self.z * factor)
+
+
+@dataclass
+class IntegerColor:
+    r: int
+    g: int
+    b: int
+
+    def __init__(self, r: float, g: float, b: float):
+
+        # Normalize inputs to 0-255 range and convert to integers
+        self.r = self._float_to_int(r)
+        self.g = self._float_to_int(g)
+        self.b = self._float_to_int(b)
+
+    def __iter__(self) -> Iterator[int]:
+        """Allows unpacking of IntegerColor like a NamedTuple."""
+        yield self.r
+        yield self.g
+        yield self.b
+
+    @staticmethod
+    def _float_to_int(value: Union[int, float]) -> int:
+        if isinstance(value, float):
+            if not 0 <= value <= 1:
+                raise ValueError('Expected rgb float values in range [0:1], '
+                                 f'got: {value}')
+            return round(value * 255)
+        elif isinstance(value, int):
+            if not 0 <= value <= 255:
+                raise ValueError('Expected rgb int values in range [0:255], '
+                                 f'got: {value}')
+            return value
 
 
 class Dimensions2(NamedTuple):

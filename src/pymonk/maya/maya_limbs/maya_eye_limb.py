@@ -1,10 +1,11 @@
-from typing import List
+from typing import List, Dict
 
 import pymel.core as pm
 
 from smks_core.src.pymonk.limbs.settings.body_limbs import Eye
 from smks_core.src.pymonk.maya.builders.limb_initializers.eye_limb_initializer import EyeLimbInitializer
 from smks_core.src.pymonk.maya.eye_limb_attributes import EyeLimbAttribute
+from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 
 
@@ -123,6 +124,11 @@ class MayaEyeLimb(MayaLimb):
     @property
     def specular_msh(self) -> pm.PyNode:
         return self.get_single(EyeLimbAttribute.SPECULAR_MSH)
+
+    @property
+    def user_settings_attributes(self):
+        return (LimbAttribute.USER_SETTINGS +
+                EyeLimbAttribute.EYE_USER_SETTINGS)
 
     def initialize(self, limb_settings: Eye):
         return EyeLimbInitializer(self, limb_settings)

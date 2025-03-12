@@ -11,6 +11,10 @@ class OutlineStyle(Enum):
 class GraphicsSceneSetting:
     GRID_UNIT = 50
 
+class GridSettings:
+    GRID_SIZE = 10
+    GRID_STEP = 10
+
 
 class LimbNodeSetting:
     UNIT = 50
