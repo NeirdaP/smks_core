@@ -192,8 +192,6 @@ class MayaLimb(MayaLimbSubParts):
 
         user_setting_dict = {}
         for attribute_model in attributes:
-            LOGGER.info(f'getting value from attribute: {attribute_model}')
             value = self.attribute.get_value_or_default(attribute_model)
-            LOGGER.info(f'value: {value}')
             user_setting_dict[attribute_model] = value
         return user_setting_dict

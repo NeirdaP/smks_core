@@ -551,7 +551,7 @@ def mirror_transform(transforms=None, across=MirrorPlane.X, behaviour=True):
 
         # Set matrix based on given plane, and whether to include behaviour or
         # not.
-        if across is 'XY':
+        if across is MirrorPlane.Z:
             mtx[14] = t[2]  # set inverse of the Z translation
 
             # Set inverse of all rotation columns but for the one we've set
@@ -560,7 +560,7 @@ def mirror_transform(transforms=None, across=MirrorPlane.X, behaviour=True):
                 mtx[0:9:4] = rx
                 mtx[1:10:4] = ry
 
-        elif across is 'YZ':
+        elif across is MirrorPlane.X:
             mtx[12] = t[0]  # set inverse of the X translation
 
             if behaviour:
