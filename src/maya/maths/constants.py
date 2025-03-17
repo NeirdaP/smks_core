@@ -1,1 +1,3 @@
-MIRROR_VECTOR = (-1, 1, 1)
+from smks_core.src.python.maths.vectors.data_formats import Vector3
+
+MIRROR_VECTOR = Vector3(-1, 1, 1)

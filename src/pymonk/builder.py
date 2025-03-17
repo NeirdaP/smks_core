@@ -1,9 +1,11 @@
 from typing import Tuple
 
+from smks_core.src.maya.maths.constants import MIRROR_VECTOR
 from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.pymonk.limb_model import LimbModel
 from smks_core.src.pymonk.limbs.base_limb_extension import BaseLimbExtension
 from smks_core.src.pymonk.limbs.limb import Limb
+from smks_core.src.python.maths.vectors.data_formats import Vector3
 
 
 class Builder(BaseLimbExtension):
@@ -56,6 +58,6 @@ class Builder(BaseLimbExtension):
 
     def mirror(self,
                from_side: SideName.LEFT,
-               mirror_vector: Tuple[int, int, int]=(-1, 1, 1),
+               mirror_vector: Vector3=MIRROR_VECTOR,
                custom_shapes: bool=False):
         raise NotImplementedError(f'Please implement mirror method for {self}')

@@ -6,9 +6,11 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.bounding_boxes import (get_items_bounding_box,
                                                get_dimensions_from_b_box,
                                                get_max_bounding_size)
+from smks_core.src.maya.maths.constants import MIRROR_VECTOR
 from smks_core.src.maya.nodes.dag.hierarchy import get_transforms_recursive
 from smks_core.src.python.maths.tools import (compare_list_values,
                                               similar_float_lists)
+from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.object_types import check_type
 
 
@@ -58,7 +60,7 @@ def switch_anims_xforms(original_anims: List[str], mirror_anims: List[str]):
 
 
 def flip_anim(
-        anim, mirror_anim, mirror_t_vector=(-1, 1, 1),
+        anim, mirror_anim, mirror_t_vector: Vector3=MIRROR_VECTOR,
         mirror_r_vector=(1, -1, -1)):
     if not mirror_anim:
         LOGGER.warning(f'{anim} has no mirror_anim and will be ignored.')
@@ -73,7 +75,7 @@ def flip_anim(
         return 1
 
 
-def mirror_anim(anim, mirror_anim, mirror_t_vector=(-1, 1, 1),
+def mirror_anim(anim, mirror_anim, mirror_t_vector: Vector3=MIRROR_VECTOR,
                 mirror_r_vector=(1, -1, -1)):
     if not mirror_anim:
         LOGGER.warning(f'{anim} has no mirror_anim and will be ignored.')

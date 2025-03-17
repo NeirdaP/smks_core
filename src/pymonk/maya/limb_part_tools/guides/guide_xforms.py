@@ -12,6 +12,7 @@ from smks_core.src.maya.nodes.xforms.joints.joints import get_joint_radius
 from smks_core.src.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
+from smks_core.src.python.maths.vectors.data_formats import Vector3
 
 
 def get_limb_guide_settings(limb: MayaLimb):
@@ -92,7 +93,7 @@ def restore_guides_placement(guide_names: List[str], matrix_dict: OrderedDict):
 
 
 def mirror_guide_xforms(guide: Transform, mirror_guide: Transform,
-                        mirror_vector: Tuple[int, int , int]=MIRROR_VECTOR):
+                        mirror_vector: Vector3=MIRROR_VECTOR):
     LOGGER.debug(f'Mirroring guide: {guide} -> mirror_guide: {mirror_guide}')
 
     source_position = pm.xform(guide, q=True, ws=True, t=True)
@@ -103,7 +104,7 @@ def mirror_guide_xforms(guide: Transform, mirror_guide: Transform,
 
 def get_mirror_guides_xforms(
         guides: List[Transform], mirror_guides: List[Transform],
-        mirror_vector: Tuple[int, int, int]=MIRROR_VECTOR):
+        mirror_vector: Vector3=MIRROR_VECTOR):
     LOGGER.info(f'guides: {guides}')
     LOGGER.info(f'mirror_guides: {mirror_guides}')
     LOGGER.info(f'mirror_vector: {mirror_vector}')

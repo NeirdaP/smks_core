@@ -3,6 +3,7 @@ from typing import Union, Tuple, List
 import pymel.core as pm
 
 from smks_core.src.logging import LOGGER
+from smks_core.src.maya.maths.constants import MIRROR_VECTOR
 from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.maya.nodes.attributes.connections import filter_connection
 from smks_core.src.maya.nodes.xforms.utils import flip_anim
@@ -13,6 +14,7 @@ from smks_core.src.pymonk.maya.limb_tools import get_or_create_mirror_limb
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
+from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.object_types import check_type
 from smks_core.src.python.time import measure_elapsed_time
 
@@ -133,7 +135,8 @@ class MayaAssetAnimationManager(AssetExtension):
         return mirror_table
 
     @measure_elapsed_time
-    def flip_anims_from_table(self, mirror_table, mirror_t_vector=(-1, 1, 1),
+    def flip_anims_from_table(self, mirror_table,
+                              mirror_t_vector: Vector3=MIRROR_VECTOR,
                               mirror_r_vector=(1, -1, -1)):
         """
 
@@ -163,7 +166,7 @@ class MayaAssetAnimationManager(AssetExtension):
     def mirror_anims_from_table(
             self,
             mirror_table: dict,
-            mirror_t_vector: Union[Tuple[int], List[int]]=(-1, 1, 1),
+            mirror_t_vector: Vector3=MIRROR_VECTOR,
             mirror_r_vector: Union[Tuple[int], List[int]]=(1, -1, -1)) -> int:
         """
         Args:

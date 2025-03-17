@@ -3,6 +3,8 @@ from typing import Tuple, Union, Any
 from maya import cmds
 
 from smks_core.src.maya.nodes.attributes.custom_attribute import CustomAttribute
+from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
+from smks_core.src.python.maths.vectors.data_formats import Vector2, Vector3
 
 
 def filter_fake_list_value(value) -> Tuple:
@@ -22,6 +24,18 @@ def filter_fake_list_value(value) -> Tuple:
     return value
 
 
+def get_attribute_value(attribute: str):
+    """
+    Args:
+        attribute:
+
+    Returns:
+        Filtered value
+    """
+    value = cmds.getAttr(attribute)
+    return filter_fake_list_value(value)
+
+
 def get_node_attribute_value(
         node, attribute_name: Union[str, CustomAttribute]) -> Any:
     """
@@ -35,5 +49,30 @@ def get_node_attribute_value(
         double3 attributes) will return a filtered version containing only one
         tuple.
     """
-    value = cmds.getAttr(f'{node}.{attribute_name}')
-    return filter_fake_list_value(value)
+    return get_attribute_value(f'{node}.{attribute_name}')
+
+
+def get_typed_value(attribute: str):
+    """
+
+    Args:
+        attribute:
+
+    Returns:
+        A Value wrapped in the appropriate NamedTuple of dataclass format
+        from a Maya node attribute
+        (e.g. Vector2(float, float) data instead of raw tuple(float, float)).
+    """
+    attribute_type = cmds.getAttr(attribute, typ=True)
+    value = get_attribute_value(attribute)
+    if attribute_type in (MayaAttributeType.SHORT2,
+                          MayaAttributeType.LONG2,
+                          MayaAttributeType.FLOAT2,
+                          MayaAttributeType.DOUBLE2):
+        return Vector2(*value)
+    elif attribute_type in (MayaAttributeType.SHORT3,
+                            MayaAttributeType.LONG3,
+                            MayaAttributeType.FLOAT3,
+                            MayaAttributeType.DOUBLE3):
+        return Vector3(*value)
+    return value

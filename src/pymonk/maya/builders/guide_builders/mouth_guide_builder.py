@@ -2,6 +2,7 @@ from smks_core.src.logging import LOGGER
 
 import pymel.core as pm
 
+from smks_core.src.maya.maths.constants import MIRROR_VECTOR
 from smks_core.src.maya.nodes.shapes.tools import mirror_nurbs_curve
 from smks_core.src.pymonk.exceptions.limb_models import MirrorLimbModelError
 from smks_core.src.pymonk.exceptions.limbs.guides import (NoGuidesError,
@@ -15,7 +16,7 @@ from smks_core.src.pymonk.maya.maya_limb_models.limb_model_properties import (
 from smks_core.src.maya.nodes.xforms.local_rotation_axes import show_local_axes
 
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
-
+from smks_core.src.python.maths.vectors.data_formats import Vector3
 
 
 class MouthGuideBuilder(_BaseGuideBuilder):
@@ -34,7 +35,8 @@ class MouthGuideBuilder(_BaseGuideBuilder):
     def root_guides(self):
         return self.root.get_guides()
 
-    def mirror_limb_guides(self, mirror_limb, mirror_vector=(-1, 1, 1),
+    def mirror_limb_guides(self, mirror_limb,
+                           mirror_vector: Vector3=MIRROR_VECTOR,
                            custom_shapes=False):
         limb = self.pymel_limb
         if mirror_limb == limb:

@@ -410,7 +410,7 @@ def get_mirror_limb_models(limb_label, build_type, side,
         namespace:
 
     Returns:
-
+        Existing limb model
     """
 
     mirror_side_name = get_mirror_side_name(side)
@@ -438,6 +438,19 @@ def get_mirror_limb_model(limb_label: str,
                           ignore_increment: bool,
                           increment: int,
                           namespace: str) -> MayaLimbModel:
+    """
+
+    Args:
+        limb_label:
+        build_type:
+        side:
+        ignore_increment:
+        increment:
+        namespace:
+
+    Returns:
+        Existing mirror limb model
+    """
     if not increment is None:
         check_valid_increment(increment)
 

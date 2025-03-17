@@ -5,7 +5,8 @@ from maya import cmds, cmds as mc
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
 from smks_core.src.python.maths.vectors.data_formats import Vector3
-from smks_core.src.python.maths.vectors.utils import get_symmetric_value
+from smks_core.src.python.maths.vectors.utils import (get_symmetric_value,
+                                                      get_mirror_local_position)
 from smks_core.src.python.object_types import check_type
 
 TRANSFORM_TYPES = [MayaXform.TRANSFORM.value, MayaXform.JOINT.value]
@@ -64,10 +65,8 @@ def get_world_matrix(transform: str) -> List[float]:
     return cmds.xform(transform, q=True, ws=True, matrix=True)
 
 
-def get_mirror_position(
-        item: str, parent: str,
-        mirror_vector: Tuple[int, int, int]=MIRROR_VECTOR) \
-        -> Tuple[float, float, float]:
+def get_mirror_position(item: str, parent: str,
+                        mirror_vector: Vector3=MIRROR_VECTOR) -> Vector3:
     """
     Return a mirror position based on item's world position minus
     mirror_parent's world position, multiplied by mirror_direction
@@ -80,17 +79,10 @@ def get_mirror_position(
     """
     check_type(item, str, 'item')
     check_type(parent, str, 'parent')
-    check_type(mirror_vector, tuple, 'mirror_vector')
-
+    check_type(mirror_vector, Vector3, 'mirror_vector')
     # check_maya_()  # TODO - check maya node type
-
-    get_symmetric_value(get_world_position(item), mirror_vector)
-    position = [iwp * mir - pwp for iwp, pwp, mir
-                in zip(get_world_position(item), get_world_position(parent),
-                       mirror_vector)]
-    if len(position) != 3:
-        raise ValueError(f'Expected a 3 floats vector, got: {position}.')
-    return position[0], position[1], position[2]
+    return get_mirror_local_position(get_world_position(item), mirror_vector,
+                                     get_world_position(parent))
 
 
 def check_joint_rotations_are_null(maya_transform: str):

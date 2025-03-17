@@ -39,6 +39,7 @@ from smks_core.src.pymonk.maya.limb_part_tools.guides.three_sided_guides import 
     get_three_sided_limb_mirror_guides,
     get_three_sided_limb_mirror_guide_joints)
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
+from smks_core.src.python.maths.vectors.data_formats import Vector3
 
 
 class _BaseGuideBuilder(_MayaGuideBuilder):
@@ -261,7 +262,7 @@ class _BaseGuideBuilder(_MayaGuideBuilder):
 
     def mirror(self,
                from_side: SideName.LEFT,
-               mirror_vector: Tuple[int, int, int]=MIRROR_VECTOR,
+               mirror_vector: Vector3=MIRROR_VECTOR,
                custom_shapes: bool=False):
         """
         Mirror guides based on given mirror_limb

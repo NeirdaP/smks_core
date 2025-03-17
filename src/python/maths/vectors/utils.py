@@ -227,14 +227,35 @@ def get_axis_from_name(axis_name: str) -> Vector3:
 def get_symmetric_value(source_value: Vector3,
                         mirror_vector: Vector3=MIRROR_VECTOR) -> Vector3:
     """
+    Multiply source_value by mirror vector, using hadamard_product to get
+    mirror value.
     Args:
         source_value:
         mirror_vector:
 
     Returns:
-        given source value multiplied by mirror vector
+        Mirror position Vector3
     """
-    return Vector3(*[sv * mv for sv, mv in zip(source_value, mirror_vector)])
+    return source_value.hadamard_product(mirror_vector)
+    # return Vector3(*[sv * mv for sv, mv in zip(source_value, mirror_vector)])
+
+
+def get_mirror_local_position(source_world_position: Vector3,
+                              mirror_vector: Vector3,
+                              parent_world_position: Vector3) -> Vector3:
+    """
+    Subtracts parent_position from world mirror position to get a local mirror
+    position Vector3.
+    Args:
+        source_world_position:
+        mirror_vector:
+        parent_world_position:
+
+    Returns:
+        local mirror position Vector3
+    """
+    world_mir_pos = get_symmetric_value(source_world_position, mirror_vector)
+    return world_mir_pos.subtract_vector(parent_world_position)
 
 
 def get_center_from_dimensions(

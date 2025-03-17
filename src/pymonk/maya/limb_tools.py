@@ -4,6 +4,7 @@ from typing import List, Tuple, Optional, Dict
 
 # smks_core ------------------
 from smks_core.src.logging import LOGGER, get_
+from smks_core.src.maya.maths.constants import MIRROR_VECTOR
 from smks_core.src.maya.naming_conventions.sides import (get_mirror_side_name,
                                                          SideName,
                                                          MIRROR_SIDES)
@@ -45,6 +46,7 @@ from smks_core.src.pymonk.maya.maya_limbs.maya_limb_hierarchy_tools import (
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb_type_registry import \
     get_limb_type_from_build_type
 from smks_core.src.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
+from smks_core.src.python.maths.vectors.data_formats import Vector3
 
 from smks_core.src.python.object_types import check_type
 
@@ -492,7 +494,7 @@ def check_mirrored_up_vector(child_limb, mirror_child_limb):
 
 def add_mirror_limb(root: MayaRootLimb, original_limb: MayaLimb,
                     mirror_side: SideName, mirror_parent: MayaLimb=None,
-                    mirror_vector: Tuple[int, int, int]=None):
+                    mirror_vector: Vector3=MIRROR_VECTOR):
     """
     Identify a mirror parent from given original_limb and add a new mirror
     child to it with same settings as original_limb, but a mirrored side
@@ -506,10 +508,7 @@ def add_mirror_limb(root: MayaRootLimb, original_limb: MayaLimb,
         list)
 
     Returns:
-
     """
-    if mirror_vector is None:
-        mirror_vector = -1, 1, 1
 
     LOGGER.info('Adding mirror limb...')
     LOGGER.info(f'root: {root}')
@@ -546,7 +545,7 @@ def add_mirror_limb(root: MayaRootLimb, original_limb: MayaLimb,
 
 
 def get_or_create_mirror_limb(root: MayaRootLimb, limb: MayaLimb,
-                              mirror_vector: Tuple[int, int, int]=None):
+                              mirror_vector: Vector3=MIRROR_VECTOR):
     """
     Get mirror side from limb and then get mirror_limb.
     Args:
@@ -559,8 +558,6 @@ def get_or_create_mirror_limb(root: MayaRootLimb, limb: MayaLimb,
     """
     check_type(limb, MayaLimb)
 
-    if mirror_vector is None:
-        mirror_vector = (-1, 1, 1)
     LOGGER.info(f'mirror_vector: {mirror_vector}')
 
     parent = get_mirror_parent(limb)

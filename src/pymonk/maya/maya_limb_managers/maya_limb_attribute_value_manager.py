@@ -15,7 +15,8 @@ from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
     get_default_local_position)
-from smks_core.src.maya.nodes.attributes.get.cmds import get_node_attribute_value
+from smks_core.src.maya.nodes.attributes.get.cmds import (
+    get_node_attribute_value, get_typed_value)
 from smks_core.src.python.object_types import check_type
 from smks_core.src.pymonk.maya.maya_limb_managers.maya_limb_attribute_manager\
     import MayaLimbAttributeManager
@@ -44,10 +45,8 @@ class MayaLimbAttributeValueManager(MayaLimbAttributeManager):
         """
         check_type(self.limb.model, MayaLimbModel)
         try:
-            # node_attribute_name = f'{self.limb.model}.{attribute_model}'
-            # value = cmds.getAttr(node_attribute_name)
-            # return filter_fake_list_value(value)
-            return get_node_attribute_value(self.limb.model, attribute_model)
+            # return get_node_attribute_value(self.limb.model, attribute_model)
+            return get_typed_value(f'{self.limb.model}.{attribute_model}')
         except ValueError as e:
             raise MissingLimbModelAttributeError(str(e))
 

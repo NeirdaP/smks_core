@@ -13,11 +13,14 @@ class Vector2(NamedTuple):
         """Returns the Euclidean norm (magnitude) of the vector."""
         return sqrt(self.x ** 2 + self.y ** 2)
 
-    def scale(self, factor: Union[int, float]) -> "Vector2":
+    def scale(self, factor: Union[int, float]) -> 'Vector2':
         """Scales the vector by a given factor."""
         return Vector2(self.x * factor, self.y * factor)
 
-    def divide(self, divisor: Union[int, float]) -> "Vector2":
+    def hadamard_product(self, vector: 'Vector2') -> 'Vector2':
+        return Vector2(self.x * vector.x, self.y * vector.y)
+
+    def divide(self, divisor: Union[int, float]) -> 'Vector2':
         """Returns a new vector with its components divided by the given divisor."""
         if divisor == 0:
             raise ValueError("Cannot divide by zero.")
@@ -65,9 +68,16 @@ class Vector3(NamedTuple):
         """Returns the Euclidean norm (magnitude) of the vector."""
         return sqrt(self.x ** 2 + self.y ** 2 + self.z ** 2)
 
-    def scale(self, factor: Union[int, float]) -> "Vector3":
+    def scale(self, factor: Union[int, float]) -> 'Vector3':
         """Scales the vector by a given factor."""
         return Vector3(self.x * factor, self.y * factor, self.z * factor)
+
+    def hadamard_product(self, vector: 'Vector3') -> 'Vector3':
+        return Vector3(self.x * vector.x, self.y * vector.y, self.z * vector.z)
+
+    def subtract_vector(self, vector: 'Vector3') -> 'Vector3':
+        check_type(vector, Vector3, 'vector')
+        return Vector3(self.x - vector.x, self.y - vector.y, self.z - vector.z)
 
 
 @dataclass

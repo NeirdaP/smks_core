@@ -3,6 +3,7 @@ from typing import Optional, List
 import pymel.core as pm
 
 from smks_core.src.logging import LOGGER
+from smks_core.src.maya.maths.constants import MIRROR_VECTOR
 
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.naming_conventions.sides import SideName
@@ -29,6 +30,7 @@ from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model import (
 from smks_core.src.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_limb_model)
 from smks_core.src.pymonk.maya.limb_hierarchy_tools import get_children_limbs
+from smks_core.src.python.maths.vectors.data_formats import Vector3
 
 
 class MayaLimbGuideBuilderManager(LimbBuilderManager):
@@ -149,12 +151,14 @@ class MayaLimbGuideBuilderManager(LimbBuilderManager):
             builder.post_create()
 
     def mirror_guides(self, limb, from_side=SideName.LEFT,
-                      mirror_vector=(-1, 1, 1), custom_shapes=False):
+                      mirror_vector: Vector3=MIRROR_VECTOR,
+                      custom_shapes=False):
         """
         Get mirror limb, if any, and runs its guide_builder.mirror method.
         If recursive argument is set to True, also runs on every child limb
         with the same side as from_side
         Args:
+            limb:
             from_side: Side name from which operate the mirror (example: from
             Left to Right). (str)
             mirror_vector: (tuple)

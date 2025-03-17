@@ -6,6 +6,7 @@ from smks_core.src.pymonk.builder import Builder
 from smks_core.src.pymonk.exceptions.limb_models import (
     MissingLimbModelAttributeError)
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
+from smks_core.src.python.maths.vectors.data_formats import Vector3
 
 
 class LimbBuilderManager(object):
@@ -90,7 +91,7 @@ class LimbBuilderManager(object):
     @classmethod
     def mirror(cls, limb,
                from_side: SideName.LEFT,
-               mirror_vector: Tuple[int, int, int]=MIRROR_VECTOR,
+               mirror_vector: Vector3=MIRROR_VECTOR,
                custom_shapes: bool=False):
         for builder in cls.get_builders(limb):
             builder.mirror(from_side=from_side, mirror_vector=mirror_vector,

@@ -31,6 +31,7 @@ from smks_core.src.pymonk.maya.maya_limb_models.limb_model_decorators import (
 from smks_core.src.pymonk.maya.limb_hierarchy_tools import (get_children_limbs,
                                                         get_hierarchy_sum)
 from smks_core.src.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
+from smks_core.src.python.maths.vectors.data_formats import Vector3
 
 from smks_core.src.python.time import measure_elapsed_time
 
@@ -83,7 +84,8 @@ class Asset(AssetManagers):
         return get_hierarchy_sum(self.root)
 
 
-    def mirror_children_limb(self, limb: Limb, mirror_vector: tuple=None,
+    def mirror_children_limb(self, limb: Limb,
+                             mirror_vector: Vector3=MIRROR_VECTOR,
                              recursive: bool=None) -> Limb:
         """
         Mirror the children of the given limb along the specified
@@ -113,7 +115,7 @@ class Asset(AssetManagers):
                                           recursive=recursive)
 
     @measure_elapsed_time
-    def mirror_all_limbs(self, mirror_vector: Tuple[int, int, int]=(-1, 1, 1)):
+    def mirror_all_limbs(self, mirror_vector: Vector3=MIRROR_VECTOR):
         """
         Mirror all asset limbs (except those with auto_mirror turned off).
         Args:
@@ -130,7 +132,7 @@ class Asset(AssetManagers):
     @add_progress_handlers
     def mirror_all_guides(self,
                           from_side=SideName.LEFT,
-                          mirror_vector: Tuple[int, int, int]=MIRROR_VECTOR,
+                          mirror_vector: Vector3=MIRROR_VECTOR,
                           custom_shapes: bool=False):
         """Mirror all asset guides."""
         mirror_limb_recursively(self.root, Category.GUIDE,

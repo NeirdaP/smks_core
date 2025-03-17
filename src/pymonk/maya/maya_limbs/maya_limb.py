@@ -3,7 +3,12 @@ from typing import List, Optional, Tuple, Dict
 from pymel.core.nodetypes import Joint, Transform
 
 from smks_core.src.logging import LOGGER
+from smks_core.src.maya.maths.constants import MIRROR_VECTOR
 from smks_core.src.maya.naming_conventions.sides import SideName
+from smks_core.src.maya.nodes.attributes.attribute_types import (Short2Attr,
+                                                                 DoubleAttr,
+                                                                 Double3Attr,
+                                                                 Short3Attr)
 
 from smks_core.src.pymonk.exceptions import PymonkException
 from smks_core.src.pymonk.exceptions.limbs.limb import (
@@ -21,6 +26,7 @@ from smks_core.src.pymonk.maya.maya_limbs.maya_limb_sub_parts import \
     MayaLimbSubParts
 
 from smks_core.src.python.maths.tools import (get_signed_value)
+from smks_core.src.python.maths.vectors.data_formats import Vector3, Vector2
 from smks_core.src.python.maths.vectors.utils import get_symmetric_value
 
 
@@ -146,7 +152,7 @@ class MayaLimb(MayaLimbSubParts):
                 if self.naming_convention.name_is_of_side(f'{_}', side)]
 
     def symmetries(self, mirror_limb: 'MayaLimb',
-                   mirror_vector: Tuple[int, int, int] = None):
+                   mirror_vector: Vector3 = MIRROR_VECTOR):
         """
         Set self SYMMETRIC_ATTRIBUTES values the same as given pymel_limbs, but
         negated through the mirror_vector.
@@ -158,15 +164,17 @@ class MayaLimb(MayaLimbSubParts):
         Returns:
 
         """
-        if mirror_vector is None:
-            mirror_vector = (-1, 1, 1)
-
         for attr_list, method, kwargs in [
             (LimbAttribute.SYMMETRIC_ATTRIBUTES, get_symmetric_value,
              {'mirror_vector': mirror_vector}),
             (LimbAttribute.SIGNED_ATTRIBUTES, get_signed_value, {})]:
             for attr in attr_list:
                 source_value = mirror_limb.attribute.get_value(attr)
+                if isinstance(attr, Short2Attr):
+                    source_value = Vector2(*source_value)
+                elif isinstance(attr, (Short3Attr, Double3Attr)):
+                    source_value = Vector3(*source_value)
+
                 kwargs['source_value'] = source_value
                 destination_value = method(**kwargs)
                 try:

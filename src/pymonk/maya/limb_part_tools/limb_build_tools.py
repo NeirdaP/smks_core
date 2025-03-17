@@ -10,6 +10,7 @@ from smks_core.src.pymonk.maya.limb_part_tools.limb_recursive_decorators import 
     from_parent_to_children)
 from smks_core.src.pymonk.maya.limb_tools import delete_limb
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
+from smks_core.src.python.maths.vectors.data_formats import Vector3
 
 
 def build_limb(limb: MayaLimb, category: Category):
@@ -29,7 +30,7 @@ def unbuild_limb(limb: MayaLimb, category: Category):
 
 def mirror_limb(limb: MayaLimb, category: Category,
                 from_side: SideName.LEFT,
-                mirror_vector: Tuple[int, int, int] = MIRROR_VECTOR,
+                mirror_vector: Vector3 = MIRROR_VECTOR,
                 custom_shapes: bool = False):
     builder_manager_type = get_builder_manager(category)
     builder_manager = builder_manager_type()
@@ -59,7 +60,7 @@ def delete_limb_and_children(limb: MayaLimb):
 @from_parent_to_children
 def mirror_limb_recursively(
         limb: MayaLimb, category: Category, from_side=SideName.LEFT,
-        mirror_vector: Tuple[int, int, int] = MIRROR_VECTOR,
+        mirror_vector: Vector3 = MIRROR_VECTOR,
         custom_shapes: bool = False):
     mirror_limb(limb, category,
                 from_side=from_side,

@@ -1,6 +1,7 @@
 from typing import Tuple
 
 from smks_core.src.logging import LOGGER
+from smks_core.src.maya.maths.constants import MIRROR_VECTOR
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION_NAME)
 from smks_core.src.maya.naming_conventions.sides import SideName, MIRROR_SIDES
@@ -9,6 +10,7 @@ from smks_core.src.maya.naming_conventions.sides import SideName, MIRROR_SIDES
 from smks_core.src.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.src.pymonk.exceptions.limbs.limb import (LimbTypeError,
                                                         ColorError)
+from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.object_types import check_type
 
 
@@ -149,7 +151,7 @@ class _AbstractLimbSettings(object):
     def apply_mirror_vector(self, input_vector):
         return [a * b for a, b in zip(input_vector, self.mirror_vector)]
 
-    def mirror_side(self, mirror_vector: Tuple[int]=(-1, 1, 1)):
+    def mirror_side(self, mirror_vector: Vector3=MIRROR_VECTOR):
         """
         Mirror both direction and up direction of the LimbSettings, according
         to the given mirror_vector.
