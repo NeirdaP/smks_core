@@ -7,7 +7,9 @@ from pymel.core.nodetypes import Transform, DagNode, Locator, Shape
 from smks_core.src.exceptions import TransformError
 from smks_core.src.logging import LOGGER, SPACE, get_
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.display import set_color, get_color, set_color_index
+from smks_core.src.maya.nodes.shapes.colors.utils import (get_color,
+                                                          set_color_index,
+                                                          set_color)
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.naming_conventions.naming_convention import (

@@ -1,6 +1,5 @@
-from dataclasses import dataclass
 from math import sqrt
-from typing import Union, NamedTuple, Iterator
+from typing import Union, NamedTuple
 
 from smks_core.src.python.object_types import check_type
 
@@ -78,39 +77,6 @@ class Vector3(NamedTuple):
     def subtract_vector(self, vector: 'Vector3') -> 'Vector3':
         check_type(vector, Vector3, 'vector')
         return Vector3(self.x - vector.x, self.y - vector.y, self.z - vector.z)
-
-
-@dataclass
-class IntegerColor:
-    r: int
-    g: int
-    b: int
-
-    def __init__(self, r: float, g: float, b: float):
-
-        # Normalize inputs to 0-255 range and convert to integers
-        self.r = self._float_to_int(r)
-        self.g = self._float_to_int(g)
-        self.b = self._float_to_int(b)
-
-    def __iter__(self) -> Iterator[int]:
-        """Allows unpacking of IntegerColor like a NamedTuple."""
-        yield self.r
-        yield self.g
-        yield self.b
-
-    @staticmethod
-    def _float_to_int(value: Union[int, float]) -> int:
-        if isinstance(value, float):
-            if not 0 <= value <= 1:
-                raise ValueError('Expected rgb float values in range [0:1], '
-                                 f'got: {value}')
-            return round(value * 255)
-        elif isinstance(value, int):
-            if not 0 <= value <= 255:
-                raise ValueError('Expected rgb int values in range [0:255], '
-                                 f'got: {value}')
-            return value
 
 
 class Dimensions2(NamedTuple):

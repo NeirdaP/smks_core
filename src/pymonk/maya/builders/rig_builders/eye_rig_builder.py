@@ -2,7 +2,7 @@ import pymel.core as pm
 from pymel.core.nodetypes import Joint
 
 from smks_core.src.logging import LOGGER
-from smks_core.src.maya.display import set_color
+from smks_core.src.maya.nodes.shapes.colors.utils import set_color
 from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.api.vectors import (
     get_lines_intersection_point)

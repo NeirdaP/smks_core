@@ -1,6 +1,6 @@
 from enum import Enum
 
-from smks_core.src.python.maths.vectors.data_formats import IntegerColor
+from smks_core.src.colors.data_formats import IntegerColor
 
 
 class CssColor(Enum):

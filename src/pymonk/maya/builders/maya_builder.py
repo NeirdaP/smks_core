@@ -24,7 +24,8 @@ from smks_core.src.pymonk.maya.maya_limbs.maya_limb_hierarchy_tools import (
     recursively_get_root_limb)
 
 from smks_core.src.maya.nodes.constraints.tools.pymel import matrix_constraint
-from smks_core.src.maya.display import set_color, set_anim_color
+from smks_core.src.maya.nodes.shapes.colors.utils import (set_color,
+                                                          set_anim_color)
 from smks_core.src.maya.nodes.rigging.enums import (RigDagType,
                                                     RigDgType)
 from smks_core.src.maya.nodes.dg.enums import MayaDgType

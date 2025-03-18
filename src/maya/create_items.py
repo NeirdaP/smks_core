@@ -1,7 +1,7 @@
 import maya.cmds as mc
 import pymel.core as pm
 from smks_core.src.logging import LOGGER
-from smks_core.src.maya.display import set_color
+from smks_core.src.maya.nodes.shapes.colors.utils import set_color
 
 
 def create_item(item_type=None, name='', transform_reference=None,

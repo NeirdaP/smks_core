@@ -37,7 +37,7 @@ from smks_core.src.maya.rigging.utils import add_cancel_nulls
 from smks_core.src.maya.nodes.dag.hierarchy import add_nulls
 from smks_core.src.maya.rigging.squash import create_squash
 
-from smks_core.src.maya.controllers.scene_controller import MayaSceneController
+from smks_core.src.maya.models.scene_model import MayaSceneModel
 
 
 from smks_core.src.linguistics.english.morphology.plural import plural
@@ -49,7 +49,7 @@ from supa.lib.py_tools.qt.decorators import show_error_dialog
 from supa.lib.py_tools.qt.dialogs.confirm_dialog import ConfirmDialog
 
 
-class MayaRiggingController(MayaSceneController):
+class MayaRiggingModel(MayaSceneModel):
     """
     Maya Scene Controller that adds rigging functions such as null creation
     methods.

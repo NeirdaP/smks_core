@@ -2,8 +2,10 @@ from typing import List
 
 from maya import cmds
 
+from smks_core.src.exceptions import NoShapeError
 from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.logging import LOGGER
+from smks_core.src.maya.exceptions import MayaNodeTypeError
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.naming_conventions.naming_convention import (
@@ -15,6 +17,7 @@ from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.utils import get_maya_type
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
+from smks_core.src.python.object_types import check_type
 
 
 def get_shape_color(shape) -> int:
@@ -165,3 +168,35 @@ def _normalize_uvs(
     cmds.delete(nurbs_geometry, nurbs_xform)
 
     return u_value - min_u, v_value - min_v
+
+
+def get_shapes_from_node_type(node: str) -> List[str]:
+    """
+    Args:
+        node: maya node to get shapes from.
+
+    Returns:
+        List of shape names
+
+    Raises:
+        MayaNodeTypeError: if node is neither a transform nor a shape.
+        NoShapeError: if not shape target could be identified from node.
+    """
+    check_type(node, str, 'item')
+
+    if not cmds.objExists(node):
+        raise ValueError(f'Expected an existing item, got: {node}')
+
+    node_type = get_maya_type(node)
+
+    if node_type in (MayaXform.TRANSFORM, MayaXform.JOINT):
+        targets = get_shapes(node)
+    elif node_type in MayaShapeType:
+        targets = [node]
+    else:
+        raise MayaNodeTypeError('Expected either a geometry transform or a '
+                                f'shape, got: {node_type}.')
+
+    if not targets:
+        raise NoShapeError(f'Expected targets, got: {targets}')
+    return targets

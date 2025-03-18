@@ -6,7 +6,7 @@ from collections import OrderedDict
 from smks_core.src.logging import LOGGER, SPACE
 from smks_core.src.maya.decorators import undoable
 
-from smks_core.src.maya.display import set_color
+from smks_core.src.maya.nodes.shapes.colors.utils import set_color
 from smks_core.src.maya.enums import MayaColorName
 
 from smks_core.src.maya.naming_conventions.sides import SideName

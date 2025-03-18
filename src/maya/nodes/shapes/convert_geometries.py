@@ -1,5 +1,4 @@
 from smks_core.src.logging import LOGGER
-# import maya.cmds as mc
 import pymel.core as pm
 
 
@@ -45,34 +44,6 @@ def convert_poly_to_nurbs(poly_transform):
 
     print("nurbs_surfaces: {}".format(nurbs_surfaces))
     return nurbs_surfaces
-
-
-def get_poly_intersect_curve(poly1, poly2):
-    if pm.objExists(poly1) == 0:
-        raise NameError("Given poly1 '{}' doesn't exist.".format(poly1))
-    if pm.objExists(poly2) == 0:
-        raise NameError("Given poly1 '{}' doesn't exist.".format(poly2))
-
-    nurbs_surfaces1 = convert_poly_to_nurbs(poly1)
-    nurbs_surfaces2 = convert_poly_to_nurbs(poly2)
-
-    print("nurbs_surfaces1: {}".format(nurbs_surfaces1))
-    print("nurbs_surfaces2: {}".format(nurbs_surfaces2))
-
-    for nurbs_surf1, nurbs_surf2 in zip(nurbs_surfaces1, nurbs_surfaces2):
-        print("nurbs_surf1: {}".format(nurbs_surf1))
-        print("nurbs_surf2: {}".format(nurbs_surf2))
-        intersect_surface_node = pm.createNode('intersectSurface')
-
-        # subdToNurbsShape1_Shape10.worldSpace[0] intersectSurface1.inputSurface1
-        for couple in [(nurbs_surf1, nurbs_surf2)]:
-            pass
-        attr1 = '{}.worldSpace[0]'.format(nurbs_surf1)
-        attr2 = '{}.inputSurface1'.format(intersect_surface_node)
-        pm.connectAttr(intersect_surface_node.input_surface1)
-
-    intersect_curve = ''
-    print("intersect_curve: {}".format(intersect_curve))
 
 
 def convert_nurbs_to_poly(nurbs, name=None):

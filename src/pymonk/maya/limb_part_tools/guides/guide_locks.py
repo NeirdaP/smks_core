@@ -6,7 +6,7 @@ from pymel import core as pm
 from smks_core.src.logging import LOGGER, get_
 from smks_core.src.maya.create.guide_lock import create_guide_lock
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.display import set_color
+from smks_core.src.maya.nodes.shapes.colors.utils import set_color
 from smks_core.src.maya.nodes.attributes.lock import (unlock_item_xforms,
                                                       lock_item_xforms)
 from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset

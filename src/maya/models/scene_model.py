@@ -38,7 +38,7 @@ from smks_core.src.python.controllers import ProgressNotifier
 from smks_core.src.python.object_types import check_type
 
 
-class MayaSceneController(ProgressNotifier):
+class MayaSceneModel(ProgressNotifier):
     """
     Generic controller with:
      - basic maya, selection functionalities (by object type, etc...)

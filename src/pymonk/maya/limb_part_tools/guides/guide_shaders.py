@@ -1,6 +1,6 @@
 from maya import cmds
 
-from smks_core.src.maya.display import get_rgb_code_from_name
+from smks_core.src.maya.colors.utils import get_rgb_code_from_name
 from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.maya.shaders import create_shader, ShaderType
 

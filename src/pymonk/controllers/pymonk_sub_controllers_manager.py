@@ -6,10 +6,11 @@ from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.logging.report import Report
+from smks_core.src.maya.nodes.dag.colors.utils import extract_item_color
 from smks_core.src.maya.ui.dialogs import FileMode
 from smks_core.src.pymonk.api.limb_models import get_root_limb_models
-from smks_core.src.pymonk.controllers.pymonk_maya_controller import (
-    PymonkMayaController)
+from smks_core.src.pymonk.maya.pymonk_maya_model import (
+    PymonkMayaModel)
 from smks_core.src.pymonk.controllers.pymonk_pipe_controller import (
     PymonkPipeController)
 from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model_updater import (
@@ -40,7 +41,7 @@ class PymonkSubControllersManager(object):
         super().__init__()
         self._root_limb_models = []
         self._assets = []
-        self._maya_controller = PymonkMayaController()
+        self._maya_controller = PymonkMayaModel()
         self._pipe_controller = PymonkPipeController()
 
         # pipe related private attributes
@@ -69,7 +70,7 @@ class PymonkSubControllersManager(object):
         return self._pipe_controller
 
     @property
-    def maya_controller(self) -> PymonkMayaController:
+    def maya_controller(self) -> PymonkMayaModel:
         return self._maya_controller
 
     @property
@@ -211,18 +212,6 @@ class PymonkSubControllersManager(object):
     def get_user_file_path(self, starting_directory):
         return self.maya_controller.get_user_file_path(
                 FileMode.SINGLE_EXISTING_FILE, starting_directory)
-
-    def get_item_color(self, item: Union[Transform, Joint]):
-        """
-        Get the color name based on the shape's overrideColor of given item.
-        Args:
-            item: transform node.
-
-        Returns:
-            Color name
-        """
-
-        return self.maya_controller.get_item_color(item)
 
     def get_guides_matrix_data_file_path(self):
         return self.pipe_controller.get_guides_matrix_data_file_path(

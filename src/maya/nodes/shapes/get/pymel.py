@@ -8,6 +8,7 @@ from pymel.core.nodetypes import Shape, Transform
 
 from smks_core.src.exceptions import NoShapeError
 from smks_core.src.logging import LOGGER
+from smks_core.src.maya.nodes.shapes.convert_geometries import convert_poly_to_nurbs
 from smks_core.src.maya.exceptions import MayaNodeTypeError
 from smks_core.src.maya.nodes.naming.homonyms import check_homonyms
 from smks_core.src.maya.nodes.rigging.tools import object_type
@@ -307,3 +308,31 @@ def get_children_shapes(items=None) -> List[Shape]:
                               fullPath=True)
     items = pm.ls(items, shapes=True, transforms=True)
     return items
+
+
+def get_poly_intersect_curve(poly1, poly2):
+    if pm.objExists(poly1) == 0:
+        raise NameError("Given poly1 '{}' doesn't exist.".format(poly1))
+    if pm.objExists(poly2) == 0:
+        raise NameError("Given poly1 '{}' doesn't exist.".format(poly2))
+
+    nurbs_surfaces1 = convert_poly_to_nurbs(poly1)
+    nurbs_surfaces2 = convert_poly_to_nurbs(poly2)
+
+    print("nurbs_surfaces1: {}".format(nurbs_surfaces1))
+    print("nurbs_surfaces2: {}".format(nurbs_surfaces2))
+
+    for nurbs_surf1, nurbs_surf2 in zip(nurbs_surfaces1, nurbs_surfaces2):
+        print("nurbs_surf1: {}".format(nurbs_surf1))
+        print("nurbs_surf2: {}".format(nurbs_surf2))
+        intersect_surface_node = pm.createNode('intersectSurface')
+
+        # subdToNurbsShape1_Shape10.worldSpace[0] intersectSurface1.inputSurface1
+        for couple in [(nurbs_surf1, nurbs_surf2)]:
+            pass
+        attr1 = '{}.worldSpace[0]'.format(nurbs_surf1)
+        attr2 = '{}.inputSurface1'.format(intersect_surface_node)
+        pm.connectAttr(intersect_surface_node.input_surface1)
+
+    intersect_curve = ''
+    print("intersect_curve: {}".format(intersect_curve))

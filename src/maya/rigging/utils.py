@@ -24,7 +24,7 @@ from smks_core.src.maya.create_items import create_snapped_locators
 
 from smks_core.src.maya.decorators import undoable
 
-from smks_core.src.maya.display import set_color
+from smks_core.src.maya.nodes.shapes.colors.utils import set_color
 from smks_core.src.maya.naming_conventions.sides import (
     SideName, get_side_from_position)
 from smks_core.src.maya.nodes.rigging.enums import RigDagType

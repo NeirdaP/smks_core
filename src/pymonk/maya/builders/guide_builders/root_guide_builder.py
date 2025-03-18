@@ -13,7 +13,7 @@ from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.maya.maya_limb_models.limb_model_decorators import (
     unlock_limb_model)
 
-from smks_core.src.maya.display import set_color
+from smks_core.src.maya.nodes.shapes.colors.utils import set_color
 
 from smks_core.src.maya.rigging.curve_tools import add_shape_scale_factor_attribute
 from smks_core.src.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb

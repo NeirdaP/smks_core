@@ -7,7 +7,7 @@ from smks_core.src.exceptions import InputError
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.display import set_color
+from smks_core.src.maya.nodes.shapes.colors.utils import set_color
 from smks_core.src.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
 

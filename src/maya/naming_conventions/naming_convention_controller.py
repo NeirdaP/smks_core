@@ -42,9 +42,9 @@ class NamingConventionController(object):
     and includes utility methods for updating the naming convention name
     and retrieving the corresponding instance and index.
     """
-    def __init__(self, model):
+    def __init__(self):
         super().__init__()
-        self._model = model
+        self._model = None
 
     # Properties
     @property

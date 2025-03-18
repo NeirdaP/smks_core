@@ -1,7 +1,7 @@
 from pymel.core.nodetypes import Transform
 
 from smks_core.src.logging import LOGGER
-from smks_core.src.maya.display import set_color
+from smks_core.src.maya.nodes.shapes.colors.utils import set_color
 from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.maya.shaders import assign_lambert
 from smks_core.src.pymonk.enums.guides_enum import GuideType
