@@ -15,11 +15,11 @@ from smks_core.src.pymonk.exceptions.limbs.limb import (
     MultipleChildrenLimbsError, FollowerError, FollowerCycleError)
 
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.src.pymonk.maya.maya_limb_models.limb_model_decorators import (
+from smks_core.src.pymonk.maya.maya_limb_models.decorators import (
     unlock_model)
 from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model_hierarchy import (
+from smks_core.src.pymonk.maya.maya_limb_models.hierarchy import (
     get_limb_model_children)
 from smks_core.src.pymonk.maya.maya_limb_models.get import get_maya_limb_model
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb_sub_parts import \

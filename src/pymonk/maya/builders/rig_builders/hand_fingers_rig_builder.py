@@ -11,7 +11,7 @@ from smks_core.src.pymonk.maya.builders.decorators import log_build
 from smks_core.src.pymonk.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.src.pymonk.maya.maya_limb_models.limb_model_properties import (
+from smks_core.src.pymonk.maya.maya_limb_models.properties import (
     item_limb_property)
 from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
 from smks_core.src.pymonk.maya.limb_hierarchy_tools import (

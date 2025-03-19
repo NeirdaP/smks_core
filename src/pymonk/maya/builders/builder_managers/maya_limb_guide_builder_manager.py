@@ -27,7 +27,7 @@ from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 
 
-from smks_core.src.pymonk.maya.maya_limb_models.limb_model_decorators import (
+from smks_core.src.pymonk.maya.maya_limb_models.decorators import (
     unlock_limb_model)
 from smks_core.src.pymonk.maya.limb_hierarchy_tools import get_children_limbs
 from smks_core.src.python.maths.vectors.data_formats import Vector3

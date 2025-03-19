@@ -7,6 +7,7 @@ from smks_core.src.maya.nodes.naming.utils import (get_replaced_items,
                                                    get_namespaces_from_items,
                                                    get_pattern_from_name_parts)
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
+from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.ui.messages import mPrint
 from smks_core.src.maya.selection.pymel import get_selected_items
 from smks_core.src.python.object_types import check_types
@@ -59,6 +60,12 @@ def get_related_transforms(items: list) -> list:
 #     if not transforms:
 #         raise RuntimeError('No transform selected')
 #     return transforms
+
+
+def get_selected_joints() -> List[str]:
+    """Return selected items of type joint."""
+    return cmds.ls(sl=True, type=MayaXform.JOINT.value)
+
 
 def select_replaced_items(items, search: str, replace: str):
     """Select Replaced Items."""

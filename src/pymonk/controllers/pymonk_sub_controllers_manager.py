@@ -13,7 +13,7 @@ from smks_core.src.pymonk.maya.pymonk_maya_model import (
     PymonkMayaModel)
 from smks_core.src.pymonk.controllers.pymonk_pipe_controller import (
     PymonkPipeController)
-from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model_updater import (
+from smks_core.src.pymonk.maya.maya_limb_models.updater import (
     MayaLimbModelUpdater)
 from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)

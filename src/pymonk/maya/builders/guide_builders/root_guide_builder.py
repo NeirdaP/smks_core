@@ -10,7 +10,7 @@ from smks_core.src.maya.nodes.xforms.constants import IDENTITY
 from smks_core.src.pymonk.maya.builders.guide_builders.guide_builder import (
     GuideBuilder)
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.src.pymonk.maya.maya_limb_models.limb_model_decorators import (
+from smks_core.src.pymonk.maya.maya_limb_models.decorators import (
     unlock_limb_model)
 
 from smks_core.src.maya.nodes.shapes.colors.utils import set_color

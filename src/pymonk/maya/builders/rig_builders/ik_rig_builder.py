@@ -24,7 +24,7 @@ from smks_core.src.pymonk.maya.builders.rig_builders.rig_builder import RigBuild
 from smks_core.src.pymonk.maya.limb_part_tools.anims.get import \
     get_switch_anim_recursive
 
-from smks_core.src.pymonk.maya.maya_limb_models.limb_model_decorators import (
+from smks_core.src.pymonk.maya.maya_limb_models.decorators import (
     unlock_limb_model)
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.pymonk.maya.limb_hierarchy_tools import get_parent_limb

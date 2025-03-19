@@ -26,7 +26,7 @@ from smks_core.src.pymonk.maya.limb_tools import (get_or_create_mirror_limb,
                                               add_recursive_children_limbs)
 from smks_core.src.pymonk.maya.maya_limb_managers.maya_limb_progress_tools import (
     add_limb_handler)
-from smks_core.src.pymonk.maya.maya_limb_models.limb_model_decorators import (
+from smks_core.src.pymonk.maya.maya_limb_models.decorators import (
     unlock_model)
 from smks_core.src.pymonk.maya.limb_hierarchy_tools import (get_children_limbs,
                                                         get_hierarchy_sum)

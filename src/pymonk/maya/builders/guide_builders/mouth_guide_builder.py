@@ -10,7 +10,7 @@ from smks_core.src.pymonk.exceptions.limbs.guides import (NoGuidesError,
 
 from smks_core.src.pymonk.maya.builders.guide_builders._base_guide_builder import \
     _BaseGuideBuilder
-from smks_core.src.pymonk.maya.maya_limb_models.limb_model_properties import (
+from smks_core.src.pymonk.maya.maya_limb_models.properties import (
     item_limb_property)
 
 from smks_core.src.maya.nodes.xforms.local_rotation_axes import show_local_axes

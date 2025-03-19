@@ -16,15 +16,15 @@ from smks_core.src.maya.nodes.attributes.checks import is_multi_attribute
 from smks_core.src.maya.nodes.utils import (ensure_nodes_are_unlocked,
                                             restore_node_lock_states)
 from smks_core.src.pymonk.limbs.base_limb_extension import BaseLimbExtension
-from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
+from smks_core.src.pymonk.maya.maya_limb_models.utils import (
     disconnect_connected_elements)
 
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.src.pymonk.maya.maya_limb_models.limb_model_decorators import (
+from smks_core.src.pymonk.maya.maya_limb_models.decorators import (
     unlock_limb_model)
 from smks_core.src.pymonk.exceptions.limb_models import (
     MissingLimbModelAttributeError, LimbModelMultiAttributeError)
-from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model_attributes import (
+from smks_core.src.pymonk.maya.maya_limb_models.attributes import (
     get_element_plug_attribute, check_attribute_name)
 
 

@@ -14,6 +14,7 @@ from smks_core.src.pymonk.maya.builders.limb_initializers.root_limb_initializer\
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.pymonk.maya.root_limb_attributes import RootLimbAttribute
+from smks_core.src.python.maths.vectors.data_formats import Vector2
 
 
 class MayaRootLimb(MayaLimb):
@@ -123,6 +124,28 @@ class MayaRootLimb(MayaLimb):
             attr = self.attribute.add(bg_scale_attr)
             LOGGER.info(f'bg_scale_attr: {attr}')
         attr.set(scale)
+
+    @property
+    def background_data(self):
+        """
+        Returns:
+            path, position and scale of the background image in the graph view.
+        """
+        return self.background_path, self.background_pos, self.background_scale
+        # path = self.background_path
+        # if not path:
+        #     LOGGER.info(f'Unable to get any background_path from: {self}')
+        #     return
+        #
+        # pos = self.background_pos
+        # if pos is None:
+        #     pos = Vector2(0, 0)  # set pos to default
+        #
+        # scale = self.background_scale
+        # if scale is None:
+        #     scale = 1.0  # set scale to default
+        #
+        # return path, pos, scale
 
     # Elements
     @property

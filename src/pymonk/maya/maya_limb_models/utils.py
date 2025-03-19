@@ -16,6 +16,7 @@ from smks_core.src.maya.nodes.attributes.checks import check_attribute
 from smks_core.src.maya.nodes.dag.hierarchy import get_hierarchy_depth
 from smks_core.src.maya.references.api import (is_referenced,
                                                unparent_referenced_relatives)
+from smks_core.src.maya.selection.cmds import get_selected_joints
 
 from smks_core.src.pymonk.enums.pymonk_enum import PymonkEnum
 from smks_core.src.pymonk.exceptions import PymonkException
@@ -37,11 +38,11 @@ from smks_core.src.pymonk.maya.maya_limb_models.get import (
     get_maya_limb_model)
 from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model_attributes import (
+from smks_core.src.pymonk.maya.maya_limb_models.attributes import (
     _add_build_type_attribute_from_other_type, matches_namespace,
     matches_label, matches_build_type, matches_side, matches_increment,
     get_limb_model_length, get_limb_model_direction, check_valid_increment)
-from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model_hierarchy import (
+from smks_core.src.pymonk.maya.maya_limb_models.hierarchy import (
     get_parent_limb_model)
 from smks_core.src.python.dicts import print_dict
 from smks_core.src.python.object_types import check_type
@@ -58,6 +59,10 @@ def check_limb_models(limb_models: List[str]):
     for item in limb_models:
         if not is_limb_model(item):
             raise PymonkException(f'Expected a MayaLimbModel, got: {item}')
+
+
+def get_selected_limb_models():
+    return [_ for _ in get_selected_joints() if is_limb_model(_)]
 
 
 def _update_all_limb_models_with_build_type_attribute() -> int:

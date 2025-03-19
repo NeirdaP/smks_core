@@ -1,6 +1,6 @@
 from typing import Optional
 
-from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model_tools import \
+from smks_core.src.pymonk.maya.maya_limb_models.utils import \
     get_related_limb_model
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb_type_registry import \

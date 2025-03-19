@@ -1,5 +1,5 @@
 from smks_core.src.pymonk.enums.pymonk_enum import PymonkEnum
-from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
+from smks_core.src.pymonk.maya.maya_limb_models.utils import (
     get_limb_models_of_build_type)
 
 

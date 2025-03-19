@@ -1,7 +1,7 @@
 from typing import Any, Union, List
 
 from pymel import core as pm
-from pymel.core.nodetypes import Transform, Joint
+from pymel.core.nodetypes import Transform, Joint, Lattice
 from pymel.core.general import (MeshVertex, MeshEdge, MeshFace, PyNode,
                                 NurbsCurveCV)
 
@@ -83,6 +83,10 @@ def get_selected_items_of_type(item_type, ordered_selection=False) -> list:
         return pm.ls(type=item_type, selection=True)
 
 
+def get_selected_cameras():
+    return get_selected_items_of_type('camera')
+
+
 def get_selected_joints() -> List[Joint]:
     """Return selected items of type joint."""
     return pm.ls(sl=True, type=MayaXform.JOINT.value)
@@ -136,6 +140,18 @@ def get_selected_components(ordered_selection=False, indent=0) -> list:
             typ=typ, ordered_selection=ordered_selection)
         components.extend(items)
     return components
+
+
+
+def get_selected_ffds() -> List[Lattice]:
+    return get_selected_items_of_shape_type(MayaShapeType.LATTICE)
+
+
+def get_last_selected_ffd() -> Lattice:
+    selected_ffds = get_selected_ffds()
+    if not get_selected_ffds:
+        return None
+    return selected_ffds[-1]
 
 
 def get_selected_locators(ordered_selection=False) -> list:
@@ -287,6 +303,9 @@ def get_selected_items(os: bool=False, fl: bool=False,
     if not selected_items:
         LOGGER.warning('No item selected')
     return selected_items
+
+def get_ordered_selected_items():
+    return get_selected_items(os=True, fl=True)
 
 
 def select_items(items: Union[list, tuple], replace: bool=True):

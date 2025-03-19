@@ -8,7 +8,7 @@ from smks_core.src.maya.nodes.attributes.utils import delete_attr
 from smks_core.src.pymonk.limbs.base_limb_extension import BaseLimbExtension
 
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.src.pymonk.maya.maya_limb_models.limb_model_decorators import (
+from smks_core.src.pymonk.maya.maya_limb_models.decorators import (
     unlock_model)
 
 

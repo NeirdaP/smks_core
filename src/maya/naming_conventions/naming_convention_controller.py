@@ -1,11 +1,7 @@
-from smks_core.src.maya.naming_conventions.constants import (
-    DEFAULT_NAMING_CONVENTION_NAME)
 from smks_core.src.maya.naming_conventions.enums import NamingConventionName
 from smks_core.src.maya.naming_conventions.utils import (get_convention,
                                                          get_convention_index)
 from smks_core.src.python.object_types import check_type
-
-from smks_core.src.python.properties import model_property
 
 
 class NamingConventionController(object):
@@ -42,18 +38,29 @@ class NamingConventionController(object):
     and includes utility methods for updating the naming convention name
     and retrieving the corresponding instance and index.
     """
-    def __init__(self):
+    def __init__(self, model):
         super().__init__()
-        self._model = None
+        self._model = model
 
     # Properties
     @property
     def model(self):
         return self._model
 
-    ui_naming_convention_name = model_property('ui_naming_convention_name',
-                                               DEFAULT_NAMING_CONVENTION_NAME)
-    ui_side = model_property('ui_side', None)
+    @property
+    def ui_naming_convention_name(self) -> str:
+        return self.model.ui_naming_convention_name
+
+    @property
+    def ui_side(self):
+        return self.model.ui_side
+
+    def set_ui_naming_convention_name(self, naming_convention_name):
+        self.model.ui_naming_convention_name = naming_convention_name
+
+    def set_ui_side(self, ui_side):
+        self.model.ui_side = ui_side
+
 
     def set_naming_convention_name(self, naming_convention_name: str):
         """
@@ -68,7 +75,7 @@ class NamingConventionController(object):
 
         """
         check_type(naming_convention_name, str)
-        self.ui_naming_convention_name = naming_convention_name
+
 
     @property
     def ui_naming_convention(self):

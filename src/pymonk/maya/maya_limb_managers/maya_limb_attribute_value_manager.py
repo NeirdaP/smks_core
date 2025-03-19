@@ -9,11 +9,11 @@ from smks_core.src.maya.nodes.attributes.set.cmds import (
 from smks_core.src.pymonk.exceptions.limb_models import (
     MissingLimbModelAttributeError)
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.src.pymonk.maya.maya_limb_models.limb_model_decorators import (
+from smks_core.src.pymonk.maya.maya_limb_models.decorators import (
     unlock_limb_model)
 from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
+from smks_core.src.pymonk.maya.maya_limb_models.utils import (
     get_default_local_position)
 from smks_core.src.maya.nodes.attributes.get.cmds import (
     get_node_attribute_value, get_typed_value)

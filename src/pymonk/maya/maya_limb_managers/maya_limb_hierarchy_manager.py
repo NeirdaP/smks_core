@@ -3,7 +3,7 @@ from typing import List, Optional
 from smks_core.src.pymonk.limbs.base_limb_extension import BaseLimbExtension
 from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model_hierarchy import (
+from smks_core.src.pymonk.maya.maya_limb_models.hierarchy import (
     get_limb_model_children, get_parent_limb_model)
 
 

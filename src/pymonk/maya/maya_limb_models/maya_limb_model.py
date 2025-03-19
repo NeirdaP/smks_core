@@ -14,7 +14,7 @@ from smks_core.src.maya.pymel.virtual_instances.custom import CustomPymelJoint
 
 from smks_core.src.pymonk.maya.maya_limb_models.constants import (ID_ATTR,
                                                               ID_ATTR_TYPE)
-from smks_core.src.pymonk.maya.maya_limb_models.limb_model_decorators import unlock
+from smks_core.src.pymonk.maya.maya_limb_models.decorators import unlock
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
 
 

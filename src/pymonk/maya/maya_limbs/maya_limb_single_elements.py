@@ -11,7 +11,7 @@ from smks_core.src.pymonk.exceptions.limb_models import (
     MissingLimbModelAttributeError)
 from smks_core.src.pymonk.exceptions.limbs.guides import BaseGuideError
 from smks_core.src.pymonk.maya.limb_attributes import LimbAttribute
-from smks_core.src.pymonk.maya.maya_limb_models.limb_model_decorators import (
+from smks_core.src.pymonk.maya.maya_limb_models.decorators import (
     unlock_model)
 from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)

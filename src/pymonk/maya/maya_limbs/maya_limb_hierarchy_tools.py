@@ -1,5 +1,5 @@
 from smks_core.src.pymonk.maya.limb_hierarchy_tools import get_parent_limb
-from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model_hierarchy import (
+from smks_core.src.pymonk.maya.maya_limb_models.hierarchy import (
     parent_limb_models)
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb

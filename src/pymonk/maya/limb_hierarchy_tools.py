@@ -1,7 +1,7 @@
 from smks_core.src.pymonk.enums.pymonk_enum import PymonkEnum
 
 from smks_core.src.pymonk.maya.limb_type_tools import get_maya_limb_from_model
-from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model_hierarchy import (
+from smks_core.src.pymonk.maya.maya_limb_models.hierarchy import (
     get_parent_limb_model, get_limb_model_children)
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
 

@@ -33,10 +33,10 @@ from smks_core.src.pymonk.maya.limb_hierarchy_tools import (get_children_limbs,
 from smks_core.src.pymonk.maya.limb_mirror_tools import check_mirror_parent
 from smks_core.src.pymonk.maya.limb_type_tools import get_maya_limb_from_model
 
-from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model_tools import (
+from smks_core.src.pymonk.maya.maya_limb_models.utils import (
     get_limb_model_from_limb_settings, filter_limb_models,
     get_mirror_limb_model, delete_limb_model)
-from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model_hierarchy import (
+from smks_core.src.pymonk.maya.maya_limb_models.hierarchy import (
     get_children_limb_models, get_next_global_index)
 from smks_core.src.pymonk.maya.maya_limb_models.get import get_limb_models
 
