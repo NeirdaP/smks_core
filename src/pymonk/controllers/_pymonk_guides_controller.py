@@ -1,3 +1,4 @@
+import pprint
 from collections import OrderedDict
 from pathlib import Path
 from typing import Optional
@@ -8,8 +9,6 @@ from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.ui.dialogs import FileMode
 from smks_core.src.pipe.config import DataTypesExtension
 from smks_core.src.pipe.file_paths import get_incremented_file_path
-from smks_core.src.pymonk.controllers._pymonk_asset_controller import (
-    _PymonkAssetController)
 from smks_core.src.pymonk.exceptions.limbs.guides import NoGuidesError
 from smks_core.src.pymonk.exceptions.shapes import NoShapeDataError
 from smks_core.src.pymonk.maya.limb_part_tools.guide_joints.guide_joint_attributes import restore_guide_joints_radius
@@ -26,11 +25,18 @@ from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.python.object_types import check_type
 
 
-class _PymonkGuidesController(_PymonkAssetController):
+class _PymonkGuidesController(object):
 
     @property
     def constraint_msh_grp(self):
         return False
+
+    def print_guides_matrix_dict(self):
+        """
+        Print guides matrix dict
+        """
+        # pprint.pprint(self.asset.get_guides_matrix())
+        pprint.pprint(self.asset.root.get_guides_matrices(recursive=True))
 
     def _import_guides_placement_from_file(self, file_path, selection=None):
         """

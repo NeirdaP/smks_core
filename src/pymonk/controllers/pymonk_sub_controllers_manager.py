@@ -1,12 +1,10 @@
 from pathlib import Path
-from typing import Union, List, Optional
+from typing import List, Optional
 
 import pymel.core as pm
-from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.logging.report import Report
-from smks_core.src.maya.nodes.dag.colors.utils import extract_item_color
 from smks_core.src.maya.ui.dialogs import FileMode
 from smks_core.src.pymonk.api.limb_models import get_root_limb_models
 from smks_core.src.pymonk.maya.pymonk_maya_model import (
@@ -72,10 +70,6 @@ class PymonkSubControllersManager(object):
     @property
     def maya_controller(self) -> PymonkMayaModel:
         return self._maya_controller
-
-    @property
-    def selected_fk_anims(self):
-        return self.maya_controller.selected_controllers
 
     @property
     def ignore_referenced_roots(self):

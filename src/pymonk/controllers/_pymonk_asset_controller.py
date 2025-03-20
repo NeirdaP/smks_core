@@ -8,8 +8,6 @@ from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.ui.dialogs import FileMode
 from smks_core.src.pipe.config import DataTypesExtension
 from smks_core.src.pipe.file_paths import get_incremented_file_path
-from smks_core.src.pymonk.controllers.pymonk_sub_controllers_manager import \
-    PymonkSubControllersManager
 from smks_core.src.pymonk.exceptions.limbs.hierarchy import ParentingError
 
 from smks_core.src.pymonk.maya.maya_limbs.maya_limb import MayaLimb
@@ -17,7 +15,7 @@ from smks_core.src.pymonk.maya.limb_hierarchy_tools import get_dict
 from smks_core.src.python.json_tools import write_json_file
 
 
-class _PymonkAssetController(PymonkSubControllersManager):
+class _PymonkAssetController(object):
     # region Static Methods
     @staticmethod
     def _set_follower_limbs(selected_limbs: List[MayaLimb]):
