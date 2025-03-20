@@ -3,7 +3,7 @@ from functools import wraps
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.python.functions import get_message_from_function
-from supa.lib.py_tools.features.pymonk.controller.decorators import \
+from supa.lib.py_tools.features.pymonk.controllers._decorators import \
     get_time_suffix
 
 
