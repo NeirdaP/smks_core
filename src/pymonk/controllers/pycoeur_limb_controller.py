@@ -24,6 +24,7 @@ class PycoeurLimbController(PymonkSubControllersManager):
     @property
     def limb(self):
         return self._limb
+    
     @property
     def switcher(self):
         return self._switcher

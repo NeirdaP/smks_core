@@ -8,6 +8,9 @@ from smks_core.src.pymonk.maya.maya_limbs.maya_root_limb import MayaRootLimb
 
 
 class AssetManagers(object):
+    """
+    Manager for Maya Asset sub Controller instances
+    """
     def __init__(self, root: MayaRootLimb):
         self._root = root
 

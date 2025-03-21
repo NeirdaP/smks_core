@@ -8,7 +8,7 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
 from smks_core.src.maya.nodes.deformers.skin_clusters.set.pymel import \
     update_dest_skin_cluster
 
-from smks_core.tests.pytests.maya_tests._maya_fixtures import maya_scene
+from smks_core.tests._maya_fixtures import maya_scene
 
 from smks_core.src.maya.nodes.deformers.skin_clusters.tools import (
     import_skin_weights_from_file, copy_skin)

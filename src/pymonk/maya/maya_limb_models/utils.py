@@ -3,6 +3,7 @@ from typing import List, Any
 from maya import cmds
 
 from smks_core.src.logging import LOGGER
+from smks_core.src.logging.report import Report
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.naming_conventions.sides import (get_ordered_sides,
                                                          get_mirror_side_name)
@@ -44,6 +45,8 @@ from smks_core.src.pymonk.maya.maya_limb_models.attributes import (
     get_limb_model_length, get_limb_model_direction, check_valid_increment)
 from smks_core.src.pymonk.maya.maya_limb_models.hierarchy import (
     get_parent_limb_model)
+from smks_core.src.pymonk.maya.maya_limb_models.updater import \
+    MayaLimbModelUpdater
 from smks_core.src.python.dicts import print_dict
 from smks_core.src.python.object_types import check_type
 
@@ -59,6 +62,20 @@ def check_limb_models(limb_models: List[str]):
     for item in limb_models:
         if not is_limb_model(item):
             raise PymonkException(f'Expected a MayaLimbModel, got: {item}')
+
+
+def update_limb_models():
+    """
+    Run a check and a convert action on every pymel limbs in the scene
+    """
+    limb_models = get_limb_models(ignore_referenced=True)
+    LOGGER.info(f'Updating {len(limb_models)} limb models...')
+    report = Report('update', item_type='limb models',
+                          max_count=len(limb_models))
+    for limb_model in limb_models:
+        updater = MayaLimbModelUpdater(limb_model)
+        updater.run()
+    report.print_final_report()
 
 
 def get_selected_limb_models():

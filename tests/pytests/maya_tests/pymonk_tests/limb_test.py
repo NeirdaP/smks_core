@@ -1,8 +1,8 @@
 from smks_core.src.pymonk.limbs.settings.tools import (
     get_default_limb_settings, get_limb_settings_names, is_custom_build_type)
 from smks_core.src.pymonk.maya.limb_tools import add_child_limb
-from .._maya_fixtures import maya_scene
-from ._fixtures import asset
+from smks_core.tests._maya_fixtures import maya_scene
+from smks_core.tests._fixtures import asset
 
 
 def test_limb_model_type(maya_scene, asset):

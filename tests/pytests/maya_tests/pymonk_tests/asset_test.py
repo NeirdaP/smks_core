@@ -1,8 +1,8 @@
 # Import necessary modules
 from smks_core.src.maya.naming_conventions.naming_convention import \
     NamingConvention
-from .._maya_fixtures import maya_scene
-from ._fixtures import asset, root_limb_model, root_limb
+from smks_core.tests._maya_fixtures import maya_scene
+from smks_core.tests._fixtures import asset, root_limb_model, root_limb
 
 
 def test_asset(maya_scene, asset):
