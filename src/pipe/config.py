@@ -11,6 +11,7 @@ ASSET_TYPES = ('CHARS', 'PROPS', 'CAMS', 'SETS')
 FACIAL_NS = 'facial'
 MINUS_NS = project_settings.get('minus').get('NS')
 
+ALL_SKIN_SET = 'all_skin_set'
 
 class TaskType:
     MOD = 'Mod'

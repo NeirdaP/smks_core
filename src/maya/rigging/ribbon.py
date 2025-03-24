@@ -11,7 +11,7 @@ from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.dag.create import create_controller
 from smks_core.src.maya.nodes.xforms.pymel import create_group
 from smks_core.src.maya.rigging.volume_preservation import add_volume_preservation
-from smks_core.src.pymonk.assets.maya.builders.rig_builders import (
+from smks_core.src.pymonk.core.assets import (
     skin_proxy_builder as skin_proxy_tools)
 
 

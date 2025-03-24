@@ -14,7 +14,7 @@ from smks_core.src.maya.nodes.attributes.lock import (ensure_attribute_is_unlock
 
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.dag.hierarchy import add_null
-from smks_core.src.pymonk.exceptions.limb_models import (
+from smks_core.src.pymonk.core.exceptions.limb_models import (
     LimbModelMultiAttributeError)
 from smks_core.src.python.lists import (list_to_tuples,
                                         check_lists_are_the_same_length)

@@ -3,11 +3,11 @@ from smks_core.src.pymonk.api._private import (_switch_limb_to_fk,
                                            _get_selected_controller,
                                            _get_asset_from_namespace,
                                            _switch_limb_to_ik)
-from smks_core.src.pymonk.controllers.pymonk_controller import PymonkBaseController
-from smks_core.src.pymonk.controllers import \
-    PycoeurAnimController
+from smks_core.src.pymonk.api.controllers.pycoeur_anim_controller import (
+    PycoeurAnimController)
+from smks_core.src.pymonk.api.facades.assets_facade import AssetsFacade
 
-PYMONK_CONTROLLER = PymonkBaseController()
+PYMONK_CONTROLLER = AssetsFacade()
 
 
 def set_asset_lod_from_namespace(ns: str, level: int):

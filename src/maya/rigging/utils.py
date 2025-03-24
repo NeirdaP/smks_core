@@ -6,13 +6,15 @@ from pymel.core.nodetypes import Transform, Joint
 
 import pymel.core as pm
 
+from smks_core.src.linguistics.english.morphology.plural import plural
 from smks_core.src.logging import LOGGER, SPACE
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.naming_conventions.naming_convention import (
     NamingConvention)
 from smks_core.src.maya.nodes.dag.hierarchy import (get_controller_parent,
-                                                    parent_items, add_null)
+                                                    parent_items, add_null,
+                                                    add_nulls)
 from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 
@@ -53,6 +55,8 @@ from smks_core.src.maya.nodes.xforms.cmds import (TRANSFORM_TYPES,
 from smks_core.src.maya.nodes.xforms.constants import (DEFAULT_SCALE,
                                                        MAYA_IDENTITY)
 from smks_core.src.maya.rigging.enums import RigModeName
+from smks_core.src.maya.selection.pymel import (get_selected_transforms,
+                                                select_items)
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.object_types import check_type
 
@@ -75,6 +79,15 @@ def create_controller(shape_preset: ShapePreset,
                              name=name,
                              suffix=suffix)
     return curve_item
+
+
+def add_null_parents_to_selected_transforms():
+    """Create nulls above selected transforms."""
+    selected_transforms = get_selected_transforms()
+    nulls = add_nulls(selected_transforms)
+    LOGGER.info(f"Created {len(nulls)} null{plural(nulls)} from"
+                f" {len(selected_transforms)} selected transforms.")
+    select_items(selected_transforms)
 
 
 @undoable
@@ -122,6 +135,19 @@ def add_cancel_nulls(items, cancel_attrs=('t',)):
         root_nulls.append(root_null)
         renamed_items.append(item)
     return root_nulls, renamed_items
+
+
+def add_cancel_null_parents_to_selected_transforms(self):
+    """
+    Create cancel nulls, that nullifies the item's transformation above
+    selected transforms.
+    """
+    selected_transforms = get_selected_transforms()
+    nulls = add_cancel_nulls(selected_transforms)
+    LOGGER.info(f"Created {len(nulls)} cancel_null"
+                f"{plural(nulls)} from "
+                f"{len(selected_transforms)} selected_transforms")
+    select_items(selected_transforms)
 
 
 # def get_parent(item, force_parent=None):

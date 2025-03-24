@@ -2,11 +2,12 @@ from pymel import core as pm
 from pymel.core.nodetypes import Transform
 
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
-from smks_core.src.pymonk.api.limb_models import get_root_limb_models
-from smks_core.src.pymonk.asset import Asset
-from smks_core.src.linguistics.english.morphology.plural import plural
-from smks_core.src.pymonk.controllers.pycoeur_limb_controller import \
+from smks_core.src.pymonk.api.controllers.pycoeur_limb_controller import \
     PycoeurLimbController
+from smks_core.src.pymonk.api.limb_models import get_root_limb_models
+from smks_core.src.pymonk.core.assets.asset import Asset
+from smks_core.src.linguistics.english.morphology.plural import plural
+
 
 
 def _get_clean_namespace(ns):

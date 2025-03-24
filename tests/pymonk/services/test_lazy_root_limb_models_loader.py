@@ -1,9 +1,9 @@
 from unittest.mock import patch
 
-from smks_core.src.pymonk.maya.maya_limb_models.maya_limb_model import \
-    MayaLimbModel
-from smks_core.src.pymonk.services.lazy_root_limb_models_loader import \
-    LazyRootLimbModelsLoader
+from smks_core.src.pymonk.api.services.lazy_root_limb_models_loader import (
+    LazyRootLimbModelsLoader)
+from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
+    MayaLimbModel)
 
 
 def test_singleton_instance():

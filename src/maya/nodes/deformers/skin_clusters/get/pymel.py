@@ -1,8 +1,9 @@
-from typing import List
+from typing import List, Tuple
 
 from pymel import core as pm
 from pymel.core.nodetypes import Transform, SkinCluster
 
+from smks_core.src.exceptions import NoSkinClusterError
 from smks_core.src.maya.nodes.deformers.skin_clusters.exceptions import \
     MultipleSkinClustersError
 from smks_core.src.logging import LOGGER
@@ -42,6 +43,66 @@ def get_skin_cluster_weights_pymel(geo_transform, skin_cluster):
         skin_cluster_weights.append(weights)
 
     return skin_cluster_weights
+
+
+def is_skinned(item: Transform) -> bool:
+    if get_skin_clusters(item) is None:
+        return False
+    else:
+        return True
+
+
+def check_skinned(item: Transform):
+    """
+    Args:
+        item:
+
+    Raises:
+        NoSkinClusterError: if given item is not deformed by any skinCluster
+        node.
+
+    """
+    if not is_skinned(item):
+        raise NoSkinClusterError(f'Item \'{item}\' is not deformed by any '
+                                 f'skinCluster.')
+
+
+def sort_skinned_and_non_skinned_items(items: list) -> Tuple[List, List]:
+    """
+    Filter given items list to return only those whose shapes are directly
+    deformed by a skinCluster node.
+    Args:
+        items: input items list.
+
+    Returns:
+        list of items deformed by a skinCluster.
+    """
+    skinned_items = []
+    non_skinned_items = []
+    LOGGER.info(f'items: {items}')
+    for item in items:
+        if is_skinned(item):
+            skinned_items.append(item)
+        else:
+            non_skinned_items.append(item)
+
+    LOGGER.info(f'skinned_items: {skinned_items}')
+    LOGGER.info(f'non_skinned_items: {non_skinned_items}')
+    return skinned_items, non_skinned_items
+
+
+def get_only_skinned_items(items) -> list:
+    """
+    Filter given items list to return only those who's shapes are directly
+    deformed by a skinCluster node.
+    Args:
+        items: input items list.
+
+    Returns:
+        list of items deformed by a skinCluster.
+    """
+    skinned, non_skinned = sort_skinned_and_non_skinned_items(items)
+    return skinned
 
 
 def get_skin_clusters(item: Transform) -> List[SkinCluster]:

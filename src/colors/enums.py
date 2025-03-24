@@ -30,8 +30,10 @@ class PrefColor(Enum):
     BLUE = IntegerColor(50, 200, 255)
     LIGHT_BLUE = IntegerColor(90, 200, 200)
     RED = IntegerColor(255, 140, 90)
+    ORANGE_RED = IntegerColor(255, 69, 0)
     WARM_RED = IntegerColor(243, 11, 85)  #D35454
-    ORANGE = IntegerColor(255, 100, 0)
+    ORANGE = IntegerColor(255, 150, 50)  #ff9632
+    LIGHT_ORANGE = IntegerColor(255, 100, 0)
     REDDISH_ORANGE = IntegerColor(230, 126, 34)  #E67E22
     BLACK = IntegerColor(0, 0, 0)
     WHITE = IntegerColor(255, 255, 255)

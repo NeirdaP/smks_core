@@ -4,7 +4,7 @@ from smks_core.src.maya.animation.pymel import (reset_items_attrs as
                                             reset_items_attrs_pymel)
 from smks_core.src.maya.nodes.attributes.reset import reset_items_attrs
 from smks_core.src.pymonk.api.limb_models import get_root_limb_models
-from smks_core.src.pymonk.asset import Asset
+from smks_core.src.pymonk.core.assets.asset import Asset
 
 
 def get_assets() -> List[Asset]:

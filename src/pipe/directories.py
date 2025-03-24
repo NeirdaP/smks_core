@@ -7,8 +7,9 @@ from smks_core.src.maya.files.file_paths import get_scene_full_path
 
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.src.maya.ui.dialogs import file_dialog, FileMode
+from smks_core.src.pipe.config import TaskType
 
-from smks_core.src.pymonk.data_types import ASSET_STRUCTURE_DATA_TYPE
+from smks_core.src.pymonk.core.data_types import ASSET_STRUCTURE_DATA_TYPE
 from smks_core.src.python.file_paths import (get_user_directory,
                                              get_user_temp_directory,
                                              prepare_directory)
@@ -54,7 +55,7 @@ def get_asset_data_directory() -> str:
     return get_user_directory()
 
 
-def get_task_data_directory(asset_data_directory: str, task_name: str):
+def get_task_data_directory(asset_data_directory: str, task_name: TaskType):
     """
     <asset_data_directory>/Rig
     Args:
@@ -67,12 +68,13 @@ def get_task_data_directory(asset_data_directory: str, task_name: str):
     assert asset_data_directory, (f'Expected an asset_data_directory, '
                                   f'got: {asset_data_directory}')
     assert task_name, f'Expected a task_name, got: {task_name}.'
-    asset_skin_export_directory = os.path.join(asset_data_directory, task_name)
+    asset_skin_export_directory = os.path.join(asset_data_directory,
+                                               str(task_name))
     # LOGGER.info(f'asset_skin_export_directory: {asset_skin_export_directory}')
     return asset_skin_export_directory
 
 
-def get_typed_data_directory(asset_data_directory: str, task_name: str,
+def get_typed_data_directory(asset_data_directory: str, task_name: TaskType,
                              data_type: str):
     """
     <asset_data_directory>/Rig/skin
