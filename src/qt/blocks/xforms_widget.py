@@ -32,15 +32,15 @@ class XformsWidget(QWidget):
         LOGGER.debug('self.default_ref_frame: {}'.format(
             self.default_ref_frame))
         self.ref_frame_holder = ItemInputWidget(label='Ref Frame',
-                                                item_type='frame')
+                                                 item_type='frame')
 
         LOGGER.debug('Creating scaled_frame_holder')
         self.scaled_frame_holder = ItemInputWidget(label='Scaled Frame',
-                                                   item_type='frame')
+                                                    item_type='frame')
 
         LOGGER.debug('Creating center_item_holder')
         self.center_item_holder = ItemInputWidget(label='Center item',
-                                                  item_type='transform')
+                                                   item_type='transform')
 
         v_layout.addWidget(self.ref_frame_holder)
         v_layout.addWidget(self.scaled_frame_holder)

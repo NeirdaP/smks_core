@@ -1,15 +1,19 @@
 """Rig Wheel Module."""
 import pymel.core as pm
+from pymel.core import Attribute
+from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
 
-from smks_core.src.maya.naming_conventions.constants import \
-    DEFAULT_WHEEL_BLEND_ATTR_NAME
+from smks_core.src.maya.naming_conventions.constants import (
+    DEFAULT_WHEEL_BLEND_ATTR_NAME)
 
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.nodes.dg.dg_create import dg_node
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
+from smks_core.src.python.maths.constants import SIGNS
+from smks_core.src.python.object_types import check_type
 
 
 def _rig_wheel(radius_value, translate_input, rotation_attr, blend_controller,
@@ -32,15 +36,12 @@ def _rig_wheel(radius_value, translate_input, rotation_attr, blend_controller,
     # Calculate the wheel Perimeter with a multDoubleLinear
     assert radius_value > 0, (f"Expected a positive radius_value, got: "
                               f"{radius_value}.")
-    assert isinstance(translate_input, pm.Attribute), (
-        f'Expected attribute, got: {translate_input}')
-    assert isinstance(rotation_attr, pm.Attribute), (
-        f'Expected attribute, got: {rotation_attr}')
-    assert isinstance(blend_controller, (pm.nt.Transform, pm.nt.Joint)), (
-        f'Expected attribute, got: {blend_controller}')
-    assert rotation_sign in (-1, 1), f'Expected attribute, got: {rotation_sign}'
-    assert isinstance(blend_attr_name, str), (f'Expected a str blend_attr_name,'
-                                              f' got: {blend_attr_name}.')
+    check_type(translate_input, Attribute, 'translate_input')
+    check_type(rotation_attr, Attribute, 'rotation_attr')
+    check_type(blend_controller, (Transform, Joint), 'blend_controller')
+    check_type(blend_attr_name, str, 'blend_attr_name')
+    if not rotation_sign in SIGNS:
+        raise ValueError(f'Expected sign -1 or 1, got: {rotation_sign}.')
 
     nice_name = str(rotation_attr).replace('.', '_')
     perimeter_mult = dg_node(MayaDgType.MULT_DOUBLE_LINEAR,

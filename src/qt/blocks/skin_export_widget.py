@@ -34,8 +34,8 @@ class SkinExportWidget(QWidget):
         ie_group_box.setLayout(import_export_layout)
 
         self.deformable_item_holder = ItemInputWidget(icon='select',
-                                                      item_type='deformable',
-                                                      multi=False)
+                                                       item_type='deformable',
+                                                       multi=False)
 
         # File path
         self.file_path_widget = FilePathWidget()

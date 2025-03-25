@@ -2,7 +2,8 @@ from qtpy.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout
 from qtpy.QtGui import QPainter, QPen, QBrush, QColor
 from qtpy.QtCore import Qt, QPoint
 
-from smks_core.src.qt.widgets.buttons.default_buttons import OkButton, CancelButton
+from smks_core.src.qt.widgets.buttons.default_buttons import (OkButton,
+                                                              CancelButton)
 from smks_core.src.qt.colors.enums import StyleColor
 
 

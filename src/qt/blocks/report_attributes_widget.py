@@ -28,10 +28,10 @@ class ReportAttributesWidget(QWidget):
 
         sub_layout = QHBoxLayout()
         self.deformer_holder = ItemInputWidget(icon='export',
-                                               item_type='non_linear_handles',
-                                               multi=False)
+                                                item_type='non_linear_handles',
+                                                multi=False)
         self.dest_item_holder = ItemInputWidget(label=' -> ', icon='import',
-                                                item_type='transforms')
+                                                 item_type='transforms')
         sub_layout.addWidget(self.deformer_holder)
         sub_layout.addWidget(self.dest_item_holder)
 

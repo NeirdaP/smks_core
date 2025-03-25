@@ -28,11 +28,11 @@ class AttributesVariationsWidget(QWidget):
         sub_layout = QGridLayout()
 
         self.source_attr_holder = ItemInputWidget(icon='export',
-                                                  item_type='attribute',
-                                                  callback=self.update_source_attr)
+                                                   item_type='attribute',
+                                                   callback=self.update_source_attr)
         self.dest_attr_holder = ItemInputWidget(label=' -> ', icon='import',
-                                                item_type='attribute',
-                                                callback=self.update_dest_attr)
+                                                 item_type='attribute',
+                                                 callback=self.update_dest_attr)
 
         self.get_attribute_variations_btn = SmartButton(icon=SmartIcon(
             'variation'))
