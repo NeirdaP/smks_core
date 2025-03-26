@@ -37,7 +37,6 @@ from smks_core.src.maya.surfacing.shading import (
 from smks_core.src.python.maths.constants import ALL_AXES
 
 
-
 REQUIRED_OBJECTS = (
     remove_all_anim_curves,
     get_node_dimensions,
