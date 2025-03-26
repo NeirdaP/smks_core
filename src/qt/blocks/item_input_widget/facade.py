@@ -1,7 +1,7 @@
 from qtpy.QtWidgets import QWidget, QVBoxLayout
 from qtpy.QtCore import Signal
 
-from smks_core.src.qt.blocks.item_input_widget._signals import ItemChange
+from smks_core.src.qt.signals import ItemChange
 from smks_core.src.qt.blocks.item_input_widget._widget import _ItemInputWidget
 from smks_core.src.qt.blocks.item_input_widget._controller import (
     _ItemInputWidgetController)

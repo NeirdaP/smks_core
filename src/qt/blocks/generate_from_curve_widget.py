@@ -17,9 +17,11 @@ class GenerateFromCurveWidget(QWidget):
 
     create_chain_from_curve_clicked = Signal()
     create_curve_from_chain_clicked = Signal()
+    joints_amount_changed = Signal(int)
 
     def __init__(self, parent=None):
         """Constructor."""
+
 
         super().__init__(parent=parent)
 
@@ -37,14 +39,16 @@ class GenerateFromCurveWidget(QWidget):
         grid_layout = QGridLayout()
 
         joints_amount_label = QLabel('Joints Amount')
-        self.joints_amount_line = QLineEdit('', parent=self)
-        self.joints_amount_line.setValidator(QIntValidator(parent=self))
+        self._joints_amount_line = QLineEdit('', parent=self)
+        self._joints_amount_line.setValidator(QIntValidator(parent=self))
+        self._joints_amount_line.textChanged.connect(
+                self._handle_joints_amount_changed)
 
         joints_radius_label = QLabel('Joints Radius')
-        self.joints_radius_line = QLineEdit('', parent=self)
-        self.joints_radius_line.setValidator(QDoubleValidator(parent=self))
+        self._joints_radius_line = QLineEdit('', parent=self)
+        self._joints_radius_line.setValidator(QDoubleValidator(parent=self))
 
-        self.up_object_holder = ItemInputWidget(label='(Optional)',
+        self._up_object_holder = ItemInputWidget(label='(Optional)',
                                                  item_type='Up Object')
 
         # Button
@@ -58,24 +62,29 @@ class GenerateFromCurveWidget(QWidget):
                 self.create_curve_from_chain_clicked.emit)
 
         grid_layout.addWidget(joints_amount_label, 0, 0)
-        grid_layout.addWidget(self.joints_amount_line, 1, 0)
+        grid_layout.addWidget(self._joints_amount_line, 1, 0)
 
         grid_layout.addWidget(joints_radius_label, 0, 1)
-        grid_layout.addWidget(self.joints_radius_line, 1, 1)
+        grid_layout.addWidget(self._joints_radius_line, 1, 1)
 
         layout.addLayout(grid_layout)
-        layout.addWidget(self.up_object_holder)
+        layout.addWidget(self._up_object_holder)
         layout.addWidget(create_chain_button)
         layout.addWidget(create_curve_from_chain_button)
 
         self.setLayout(layout)
 
-    def set_controller(self, ctrl):
-        self._controller = ctrl
+    def set_joints_amount(self, joints_amount: int):
+        self._joints_amount_line.setText(str(joints_amount))
 
-        self.joints_amount_line.textChanged.connect(ctrl.set_joints_amount)
+    def set_joints_radius(self, joints_radius: int):
+        self._joints_radius_line.setText(str(joints_radius))
 
-        self.joints_amount_line.setText(str(self.joints_amount))
-        self.joints_radius_line.setText(str(self.joints_radius))
+    def set_up_object(self, up_object):
+        self._up_object_holder.set(up_object)
 
-        self.up_object_holder.set(self.up_object)
+    def _handle_joints_amount_changed(self, text: str):
+        int_value = int(text)
+        LOGGER.info(f'Emitting joints amount changed: {int_value} from text: '
+                    f'{text}')
+        self.joints_amount_changed.emit(int(text))

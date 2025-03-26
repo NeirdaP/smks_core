@@ -15,6 +15,9 @@ class CurveToolsWidget(QWidget):
     create_curve_and_joints_from_rings_clicked = Signal()
     rig_curve_clicked = Signal()
 
+    create_chain_from_curve_clicked = Signal()
+    create_curve_from_chain_clicked = Signal()
+
     def __init__(self, parent=None):
         """Constructor."""
         super().__init__(parent=parent)

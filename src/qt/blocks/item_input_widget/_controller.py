@@ -9,7 +9,7 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.python.object_types import check_type
 from smks_core.src.qt.blocks.item_input_widget._model import (
     _ItemInputWidgetModel)
-from smks_core.src.qt.blocks.item_input_widget._signals import ItemChange
+from smks_core.src.qt.signals import ItemChange
 from smks_core.src.qt.blocks.item_input_widget._widget import _ItemInputWidget
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
