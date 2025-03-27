@@ -1,10 +1,15 @@
 """Skin Tools Module."""
+from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QGroupBox, QTabWidget
 
-from smks_core.src.qt.blocks.copy_skin_weights_buttons_old_widget import \
-    MassCopySkinWeightsButtonsWidget
-from smks_core.src.qt.blocks.copy_skin_weights_buttons_widget import CopySkinWeightsButtonsWidget
-from smks_core.src.qt.blocks.copy_skin_weights_options_widget import CopySkinWeightsOptionsWidget
+from smks_core.src.python.observer_pattern import (
+    connect_children_signals_to_parent)
+from smks_core.src.qt.blocks.copy_skin_weights_buttons_old_widget import (
+    MassCopySkinWeightsButtonsWidget)
+from smks_core.src.qt.blocks.copy_skin_weights_buttons_widget import (
+    CopySkinWeightsButtonsWidget)
+from smks_core.src.qt.blocks.copy_skin_weights_options_widget.main_widget\
+    import CopySkinWeightsOptionsWidget
 from smks_core.src.qt.blocks.skin_proxy_copy_widget import SkinProxyCopyWidget
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 from smks_core.src.python.functions import get_tool_tip_from_function
@@ -16,16 +21,33 @@ class CopySkinWeightsWidget(QWidget):
     ui_name = 'CopySkinWeightsWidget'
     icon_name = 'copy'
 
+    # CopySkinWeightsOptionsWidget
+    surface_association_changed = Signal()
+    influence_association1_changed = Signal(str)
+    influence_association2_changed = Signal(str)
+    influence_association3_changed = Signal(str)
+
+    # MassCopySkinWeightsButtonsWidget
+    copy_skin_clicked = Signal()
+    mirror_skin_clicked = Signal()
+
+    # SkinProxyCopyWidget
+    skin_proxy_suffix_changed = Signal(str)
 
     def __init__(self, parent=None):
         """Constructor."""
         super().__init__(parent=parent)
-        self._controller = None
+        self._options_widget = CopySkinWeightsOptionsWidget()
 
-        self.options_widget = CopySkinWeightsOptionsWidget()
-        self.buttons_widget = CopySkinWeightsButtonsWidget()
-        self.mass_buttons_widget = MassCopySkinWeightsButtonsWidget()
-        self.skin_proxy_widget = SkinProxyCopyWidget()
+        self._buttons_widget = CopySkinWeightsButtonsWidget()
+
+        self._mass_buttons_widget = MassCopySkinWeightsButtonsWidget()
+
+        self._skin_proxy_widget = SkinProxyCopyWidget()
+
+        connect_children_signals_to_parent([
+            self._options_widget, self._buttons_widget,
+            self._mass_buttons_widget, self._skin_proxy_widget], self)
 
         self.setLayout(QVBoxLayout())
 
@@ -33,23 +55,18 @@ class CopySkinWeightsWidget(QWidget):
         options_group_box = QGroupBox('Copy Skin Weights Options')
         options_layout = QVBoxLayout()
         options_group_box.setLayout(options_layout)
-        options_layout.addWidget(self.options_widget)
-
+        options_layout.addWidget(self._options_widget)
 
         # Tabs ###############################################################
-        tab_widget = QTabWidget()
-        for i, widget in enumerate((self.buttons_widget,
-                                    self.mass_buttons_widget,
-                                    self.skin_proxy_widget)):
+        tab_widget = QTabWidget(parent=self)
+        for i, widget in enumerate((self._buttons_widget,
+                                    self._mass_buttons_widget,
+                                    self._skin_proxy_widget)):
             tab_widget.addTab(widget, SmartIcon(widget.icon_name), '')
             tab_widget.setTabToolTip(i, get_tool_tip_from_function(widget))
 
         self.layout().addWidget(options_group_box, stretch=0)
         self.layout().addWidget(tab_widget, stretch=1)
-
-    @property
-    def controller(self):
-        return self._controller
 
     def set_controller(self, controller):
         """
@@ -58,16 +75,27 @@ class CopySkinWeightsWidget(QWidget):
         Args:
             controller MayaRiggingController: controller instance
         """
-        self._controller = controller
-
+        raise DeprecationWarning('Please use signals instead')
         # sub widgets
-        self.options_widget.set_controller(controller)
-        self.buttons_widget.set_controller(controller)
-        self.mass_buttons_widget.set_controller(controller)
-        self.skin_proxy_widget.set_controller(controller)
+        self._options_widget.set_controller(controller)
+        self._buttons_widget.set_controller(controller)
+        self._mass_buttons_widget.set_controller(controller)
+        self._skin_proxy_widget.set_controller(controller)
 
     def update_source_geometry(self, *args, **kwargs):
-        self.buttons_widget.update_source_geometry(*args, **kwargs)
+        self._buttons_widget.update_source_geometry(*args, **kwargs)
 
     def update_destination_geometry(self, *args, **kwargs):
-        self.buttons_widget.update_destination_geometry(*args, **kwargs)
+        self._buttons_widget.update_destination_geometry(*args, **kwargs)
+
+    def set_surface_association(self, value):
+        self._options_widget.set_surface_association(value)
+
+    def set_influence_association1(self, value):
+        self._options_widget.set_influence_association1(value)
+
+    def set_influence_association2(self, value):
+        self._options_widget.set_influence_association2(value)
+
+    def set_influence_association3(self, value):
+        self._options_widget.set_influence_association3(value)

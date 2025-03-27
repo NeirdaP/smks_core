@@ -16,9 +16,6 @@ class CopySkinWeightsButtonsWidget(QWidget):
     def __init__(self, parent=None):
         """Constructor."""
         super().__init__(parent=parent)
-        self._controller = None
-
-        copy_vertices = SmartIcon('copy_vertices')
 
         layout = QVBoxLayout()
         layout.setContentsMargins(0, 0, 0, 0)
@@ -26,8 +23,7 @@ class CopySkinWeightsButtonsWidget(QWidget):
 
         source_dest_layout = QGridLayout()
 
-        self.copy_skin_vertices_btn = SmartButton(icon=copy_vertices)
-        self.copy_skin_vertices_btn.enable_icon()
+        self.copy_skin_vertices_btn = SmartButton(icon='copy_vertices')
 
         # Source Item layout --------------------------------------------------
         self._source_skin_cluster_widget = SkinClusterInputWidget()
@@ -39,8 +35,7 @@ class CopySkinWeightsButtonsWidget(QWidget):
                 'dest_skin_cluster_widget')
 
         self.generate_unique_skin_cluster_btn = SmartButton()
-        self.create_new_skin_cluster_btn = SmartButton(icon=SmartIcon(
-                'create'))
+        self.create_new_skin_cluster_btn = SmartButton(icon='create')
 
         source_label = QLabel('Source')
         source_label.setAlignment(Qt.AlignCenter)
@@ -73,8 +68,6 @@ class CopySkinWeightsButtonsWidget(QWidget):
         Args:
             controller MayaRiggingController: controller instance
         """
-        self._controller = controller
-
         self._source_skin_cluster_widget.subscribe(
                 controller.set_source_geometry_from_selection)
         self._dest_skin_cluster_widget.subscribe(

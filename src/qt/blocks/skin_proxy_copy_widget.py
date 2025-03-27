@@ -1,6 +1,7 @@
 """Skin Tools Module."""
 from functools import partial
 
+from qtpy.QtCore import Signal
 from qtpy.QtWidgets import (QWidget, QLabel, QVBoxLayout, QGridLayout,
                             QPushButton, QScrollArea, QLineEdit)
 
@@ -16,18 +17,20 @@ class SkinProxyCopyWidget(QWidget):
     ui_name = 'SkinTools'
     icon_name = 'skin_proxy'
 
+    skin_proxy_suffix_changed = Signal(str)
+
     def __init__(self, parent=None):
         """Constructor."""
         super().__init__(parent=parent)
-        self._controller = None
         self.select_icon = SmartIcon('select', color='yellow')
         self.proxy_buttons = set()
 
         self.setLayout(QVBoxLayout())
 
         header_layout = QGridLayout()
-        refresh_button = SmartButton(self._refresh_proxy_buttons, label=0,
-                                     icon=SmartIcon('refresh'))
+        refresh_button = SmartButton(icon='refresh')
+        refresh_button.clicked.connect(self._refresh_proxy_buttons)
+
         header_layout.addWidget(QLabel('Geometries with suffix: '),
                                 0, 0)
         self.suffix_line_edit = QLineEdit('suffix')
@@ -55,11 +58,6 @@ class SkinProxyCopyWidget(QWidget):
         self.layout().addLayout(header_layout)
         self.layout().addWidget(scroll_area)
 
-
-    @property
-    def controller(self):
-        return self._controller
-
     @staticmethod
     def _get_skin_as_button(controller, proxy):
         proxy_name = proxy.shortName()
@@ -76,7 +74,7 @@ class SkinProxyCopyWidget(QWidget):
 
         return button
 
-    def _get_select_button(self, controller, proxy):
+    def _get_select_button(self, proxy):
         button = SmartButton()
         button.setToolTip(f'Select {proxy}.')
 
@@ -97,7 +95,7 @@ class SkinProxyCopyWidget(QWidget):
         """
         layout = QGridLayout()
         skin_as_button = self._get_skin_as_button(controller, proxy)
-        select_button = self._get_select_button(controller, proxy)
+        select_button = self._get_select_button(proxy)
         layout.setColumnStretch(0, 1)
         layout.setColumnStretch(1, 0)
         layout.addWidget(skin_as_button, 0, 0)
@@ -145,7 +143,5 @@ class SkinProxyCopyWidget(QWidget):
         Returns:
 
         """
-        self._controller = controller
         self.suffix_line_edit.setText(controller.skin_proxy_suffix)
         self._refresh_proxy_buttons()
-

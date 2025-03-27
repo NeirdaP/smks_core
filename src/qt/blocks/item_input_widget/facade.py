@@ -21,6 +21,7 @@ class _ItemInputFacade(QWidget):
         main_layout = QVBoxLayout()
         main_layout.setContentsMargins(0, 0, 0, 0)
         widget = _ItemInputWidget(label, button_left, parent=self)
+
         main_layout.addWidget(widget)
 
         self._controller = _ItemInputWidgetController(self._model, widget)

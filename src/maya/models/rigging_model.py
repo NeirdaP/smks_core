@@ -39,8 +39,6 @@ class MayaRiggingModel(MayaSceneModel):
     def selected_transforms(self):
         return self._maya_scene.selected_transforms
 
-
-
     def add_squash(self):
         """Add Squash controller above selected item."""
         for transform in self.selected_transforms:
@@ -84,9 +82,9 @@ class MayaRiggingModel(MayaSceneModel):
         corresponding Json file.
         Note: Shapeless transforms such as groups will be Automatically ignored.
         """
-        items = self.selected_skinned_items
-        self.export_skin_weights_from_items(items)
-        self.add_geometries_to_all_skin_set(items)
+        items = self._skinning_facade.selected_skinned_items
+        self._skinning_facade.export_skin_weights_from_items(items)
+        self._skinning_facade.add_geometries_to_all_skin_set(items)
         select_items(items)
 
     def import_skin_weight_on_selected(self):
@@ -95,7 +93,7 @@ class MayaRiggingModel(MayaSceneModel):
         corresponding Json file.
         Note: Shapeless transforms such as groups will be Automatically ignored.
         """
-        items = self.selected_skinned_items
+        items = self._skinning_facade.selected_skinned_items
         self._skinning_facade.import_skin_weight_on_items(items)
         # self.add_geometries_to_all_skin_set(self.selected_skinned_items)
         select_items(items)

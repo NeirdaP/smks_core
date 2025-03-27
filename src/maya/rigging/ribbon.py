@@ -10,9 +10,9 @@ from smks_core.src.maya.nodes.dg.enums import MayaDgType
 
 from smks_core.src.maya.nodes.dag.create import create_controller
 from smks_core.src.maya.nodes.xforms.pymel import create_group
-from smks_core.src.maya.rigging.volume_preservation import add_volume_preservation
-from smks_core.src.pymonk.core.assets import (
-    skin_proxy_builder as skin_proxy_tools)
+from smks_core.src.maya.rigging.volume_preservation import (
+    add_volume_preservation)
+
 
 
 class Ribbon(object):
@@ -332,7 +332,8 @@ class Ribbon(object):
         joints_list = list(self.follower_joints)
         joints_list.insert(0, self.leader_skin_joints[0])
         joints_list.append(self.leader_skin_joints[-1])
-        skin_proxy, build_grp = skin_proxy_tools.create_skin_proxy(joints_list, main_axis=self.aim_vector)
+        skin_proxy, build_grp = create_skin_proxy(joints_list,
+                                                  main_axis=self.aim_vector)
         pm.parent([skin_proxy, build_grp], self.system_grp)
 
     def skin_width_build_curves(self):

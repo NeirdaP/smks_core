@@ -9,7 +9,7 @@ from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.src.maya.ui.dialogs import file_dialog, FileMode
 from smks_core.src.pipe.config import TaskType
 
-from smks_core.src.pymonk.core.data_types import ASSET_STRUCTURE_DATA_TYPE
+from smks_core.src.pymonk.core.data_types import (ASSET_STRUCTURE_DATA_TYPE)
 from smks_core.src.python.file_paths import (get_user_directory,
                                              get_user_temp_directory,
                                              prepare_directory)
@@ -154,3 +154,23 @@ def init_directory(directory_path) -> Path:
         raise RuntimeError('No path selected.')
     prepare_directory(directory_path)
     return Path(directory_path)
+
+
+def get_initialized_directory(data_type_name: str, task_name: TaskType,
+                              asset_data_directory=None):
+    """
+    Args:
+        data_type_name:
+        task_name:
+        asset_data_directory:
+
+    Returns:
+        A directory, based on given data_type_name, task_name and
+        asset_data_directory. Initialized the directory if it does not already
+        exist.
+    """
+    check_type(data_type_name, str, 'data_type_name')
+    typed_data_directory = get_typed_data_directory(asset_data_directory,
+                                                    task_name,
+                                                    data_type_name)
+    return init_directory(typed_data_directory)

@@ -22,7 +22,6 @@ class SkinExportWidget(QWidget):
             parent:
         """
         super().__init__(parent=parent)
-        self._controller = None
 
         self.setLayout(QVBoxLayout())
         self.layout().setContentsMargins(0, 0, 0, 0)
@@ -66,13 +65,6 @@ class SkinExportWidget(QWidget):
         #       __   __
         # |    /  \ /  `  /\  |
         # |___ \__/ \__, /~~\ |___
-    @property
-    def controller(self):
-        return self._controller
-
-    @property
-    def model(self):
-        return self.controller.model
 
     @property
     def file_path(self):
@@ -89,9 +81,12 @@ class SkinExportWidget(QWidget):
     def get_deformable_item(self):
         return self.deformable_item_holder.get()
 
-    def set_controller(self, controller):
-        self._controller = controller
+    # Deprecated
+    def get_file_path_widget(self):
+        return self.file_path_widget
 
+    def set_controller(self, controller):
+        raise DeprecationWarning('Please use signals instead')
         # propagate controller setting to children widgets
         self.deformable_item_holder.set_controller(controller)
         self.file_path_widget.set_controller(controller)
@@ -104,6 +99,3 @@ class SkinExportWidget(QWidget):
         self.export_skin_button.subscribe(controller.export_skin)
         self.deformable_item_holder.subscribe(
                 controller.set_skin_cluster_geometry)
-
-    def get_file_path_widget(self):
-        return self.file_path_widget

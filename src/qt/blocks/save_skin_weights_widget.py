@@ -12,10 +12,9 @@ class SaveSkinWeightsWidget(QWidget):
 
     icon_name = 'save_yellow'
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, parent=None):
         """Constructor."""
-        super().__init__(*args, **kwargs)
-        self._controller = None
+        super().__init__(parent=parent)
 
         self.skin_export_widget = SkinExportWidget()
         self.mass_skin_export_widget = MassSkinExportWidget()
@@ -26,10 +25,6 @@ class SaveSkinWeightsWidget(QWidget):
         self.layout().addStretch()
 
     @property
-    def controller(self):
-        return self._controller
-
-    @property
     def increment(self):
         return self.mass_skin_export_widget.increment
 
@@ -37,7 +32,11 @@ class SaveSkinWeightsWidget(QWidget):
     def file_path(self):
         return self.skin_export_widget.file_path
 
+    def get_file_path_widget(self):
+        return self.skin_export_widget.get_file_path_widget()
+
     def set_controller(self, controller):
+        raise DeprecationWarning('Please use isgnals instead')
         if self.controller:
             raise RuntimeError(f'A controller has already been set: '
                                f'{self.controller}')
@@ -46,5 +45,4 @@ class SaveSkinWeightsWidget(QWidget):
         self.skin_export_widget.set_controller(controller)
         self.mass_skin_export_widget.set_controller(controller)
 
-    def get_file_path_widget(self):
-        return self.skin_export_widget.get_file_path_widget()
+

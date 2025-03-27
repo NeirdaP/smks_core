@@ -3,6 +3,7 @@ from collections import OrderedDict
 from pathlib import Path
 from typing import Optional
 
+import smks_core.src.pymonk.core.directories
 from smks_core.src.exceptions import SelectionError
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
@@ -115,7 +116,7 @@ class PymonkGuidesFacade:
             self, auto: bool=False,
             ext: str=DataTypesExtension.GUIDES) -> Optional[Path]:
         """Export guides position"""
-        directory = self.pipe_controller.get_guides_matrix_data_directory(
+        directory = smks_core.src.pymonk.core.directories.get_guides_matrix_data_directory(
                 self.asset.data_directory, self.asset.task_name)
         if auto:
             file_path = get_incremented_file_path(directory, ext)
@@ -142,7 +143,7 @@ class PymonkGuidesFacade:
         Returns: None
         """
         pipe = self.pipe_controller
-        directory = pipe.get_guide_joints_shape_data_directory(
+        directory = smks_core.src.pymonk.core.directories.get_guide_joints_shape_data_directory(
                 self.asset.data_directory, self.asset.task_name)
         if auto:
             file_path = get_incremented_file_path(
@@ -171,7 +172,7 @@ class PymonkGuidesFacade:
         Returns: None
         """
         pipe = self.pipe_controller
-        directory = pipe.get_anims_shape_data_directory(
+        directory = smks_core.src.pymonk.core.directories.get_anims_shape_data_directory(
                 self.asset.data_directory, self.asset.task_name)
         if auto:
             file_path = get_incremented_file_path(directory, ext)

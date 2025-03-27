@@ -1,9 +1,10 @@
-from typing import OrderedDict, Dict, Union, Callable, TypeVar
+from typing import OrderedDict, Dict, Union, Callable, TypeVar, List
 
 from PySide2.QtCore import Signal
 from qtpy.QtWidgets import QWidget
 
 from smks_core.src.logging import LOGGER
+
 
 TSignal = TypeVar("TSignal")  # Placeholder for Signal type
 
@@ -17,30 +18,32 @@ def connect_signals_to_slots(
 def is_custom_attr(attr: str):
     return attr.endswith('_changed') or attr.endswith('_clicked')
 
-def connect_signals_to_signals(source_widget: QWidget,
-                               destination_widget: QWidget):
+
+def connect_child_signals_to_parent_signals(child_widget: QWidget,
+                                            parent_widget: QWidget):
     """
-    Connect every signal found from source_widget so that identically named
-    signal on destination widget is emitted.
+    Propagate signal from child to parent such as:
+    child_signal.connect(parent_signal.emit)
+
     Args:
-        source_widget:
-        destination_widget:
-
-    Returns:
-
+        child_widget: QWidget instance that holds a signal
+        parent_widget: QWidget instance that holds an identical signal
     """
-    for attr in dir(source_widget):
+    count = 0
+    for attr in dir(child_widget):
         if not is_custom_attr(attr):
             continue
-        source_attr = getattr(source_widget, attr)
+        source_attr = getattr(child_widget, attr)
         if isinstance(source_attr, Signal):
-            source_signal = source_attr
-            destination_signal = getattr(destination_widget, attr)
-            source_signal.connect(destination_signal.emit)
+            child_signal = source_attr
+            parent_signal = getattr(parent_widget, attr)
+            child_signal.connect(parent_signal.emit)
+            count += 1
+    LOGGER.info(f'Connected {count} signals from child: {child_widget} to '
+                f'parent: {parent_widget}')
 
-        # if attr.endswith("_changed") or attr.endswith(
-        #         "_clicked"):  # Adjust as needed
-        #     child_signal = getattr(source_widget, attr)
-        #     if callable(child_signal):  # Ensures it's a signal
-        #         parent_signal = getattr(destination_widget, attr, None)
-        #         if parent_signal:
+
+def connect_children_signals_to_parent(children_widgets: List[QWidget],
+                                       parent_widget: QWidget):
+    for child_widget in children_widgets:
+        connect_child_signals_to_parent_signals(child_widget, parent_widget)
