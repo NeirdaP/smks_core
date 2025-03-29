@@ -14,6 +14,7 @@ from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.naming_conventions.naming_convention import (
     NamingConvention)
+from smks_core.src.maya.nodes.dag.shapes.get.cmds import get_line_width
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.nodes.dag.shapes.constants import DEFAULT_LINE_WIDTH
 from smks_core.src.maya.nodes.dag.shapes.create.pymel import create_surface_shape
@@ -447,7 +448,7 @@ def add_nurbs_curve_shape_to_item(
     if isinstance(color, (list, tuple)):  # assume item has one color.
         raise NotImplementedError('Please implement multi shapes feature.')
 
-    line_width = cmds.getAttr(f'{item}.lineWidth')
+    line_width = get_line_width(item)
 
     if replace:
         delete_item_shapes(item)

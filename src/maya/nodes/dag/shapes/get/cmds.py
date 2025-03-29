@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Union
 
 from maya import cmds
 
@@ -201,3 +201,14 @@ def get_shapes_from_node_type(node: str) -> List[str]:
     if not targets:
         raise NoShapeError(f'Expected targets, got: {targets}')
     return targets
+
+
+def get_line_width(item):
+    output_value: Union[float, List[float]] = cmds.getAttr(f'{item}.lineWidth')
+    if isinstance(output_value, (tuple, list)):
+        if len(set(output_value)) > 1:
+            raise ValueError('Different line_width values have been found from: '
+                             f'{item}')
+        return output_value[0]
+    else:
+        return output_value
