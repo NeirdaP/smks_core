@@ -2,7 +2,7 @@ from pymel import core as pm
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.shapes.get.pymel import (get_items_ghost_shapes)
+from smks_core.src.maya.nodes.dag.shapes.get.pymel import (get_items_ghost_shapes)
 from smks_core.src.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES
 
 

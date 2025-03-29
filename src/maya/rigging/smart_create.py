@@ -3,13 +3,17 @@ from enum import Enum
 from maya import cmds
 
 from smks_core.src.logging import LOGGER
-from smks_core.src.maya.nodes.dag.create import dag_node
+from smks_core.src.maya.nodes.create import dag_node
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.cmds import get_item_position
 from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
+from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.nodes.xforms.pymel import get_pivots_center
 from smks_core.src.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE,
                                                   DEFAULT_CONTROLLER,
                                                   DEFAULT_AIM_AXIS)
+from smks_core.src.python.maths.vectors.data_formats import Vector3
 
 DEFAULT_MATRICES = [list(MAYA_IDENTITY), ]
 
@@ -108,10 +112,10 @@ def get_matrices_and_ref_transforms(transform_type=DEFAULT_TRANSFORM_TYPE,
     return {'matrices': matrices, 'ref_transforms': ref_transforms}
 
 
-def smart_create_items(transform_type=DEFAULT_TRANSFORM_TYPE,
-                       shape_type: str=DEFAULT_CONTROLLER,
-                       shape_preset: str=DEFAULT_CONTROLLER,
-                       shape_direction: tuple=DEFAULT_AIM_AXIS,
+def smart_create_items(transform_type: MayaXform=DEFAULT_TRANSFORM_TYPE,
+                       shape_type: MayaShapeType=DEFAULT_CONTROLLER,
+                       shape_preset: ShapePreset=DEFAULT_CONTROLLER,
+                       shape_direction: Vector3=DEFAULT_AIM_AXIS,
                        ref_transforms: list = None,
                        selected_items: list = None,
                        mode=Mode.IGNORE_SELECTION_MATRICES):

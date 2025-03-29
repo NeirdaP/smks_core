@@ -5,7 +5,7 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.bounding_boxes import get_dimensions_from_transforms
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 
-from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
 
 from smks_core.src.pymonk.core.maya.builders.rig_builders.fk_rig_builder import (

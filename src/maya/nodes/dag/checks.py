@@ -3,7 +3,6 @@ from maya import cmds
 from smks_core.src.linguistics.english.morphology.plural import plural
 from smks_core.src.maya.exceptions import MayaNodeTypeError
 from smks_core.src.maya.nodes.checks import check_maya_type
-from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 
 

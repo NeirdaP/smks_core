@@ -13,7 +13,7 @@ from smks_core.src.maya.rigging.constants import (DEFAULT_FFD_RIG_MODE,
                                                   DEFAULT_AIM_AXIS,
                                                   DEFAULT_FFD_CONTROLLER)
 from smks_core.src.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
-from smks_core.src.maya.nodes.shapes.get.pymel import get_atomic_components
+from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_atomic_components
 
 
 @undoable

@@ -5,7 +5,7 @@ from smks_core.src.maya.nodes.attributes.report import report_attributes
 
 from smks_core.src.maya.rigging.blendshape_tools import add_output_blendshape
 
-from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 
 from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
 

@@ -1,29 +1,21 @@
 """Curve Tools."""
-import os
-import copy
-from typing import List, Dict, Any
+from typing import List
 
 from maya import cmds
 import pymel.core as pm
 from pymel.core import Attribute
 from pymel.core.nodetypes import Transform, NurbsCurve
 
-from smks_core.src.logging import LOGGER, SPACE
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.nodes.dg.dg_create import dg_node
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
-from smks_core.src.maya.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.nodes.utils import build_curve
 
-from smks_core.src.maya.rigging.script_curve import (get_curve_scripts,
-                                                     get_curve_script_from_items)
+from smks_core.src.maya.rigging.script_curve import (
+    get_curve_script_from_items)
 from smks_core.src.maya.nodes.attributes.add import add_attr
-from smks_core.src.python.maths.vectors.utils import get_scaled_positions
 from smks_core.src.python.maths.constants import AXES
-
-from smks_core.src.maya.rigging.update_item_shape import add_nurbs_shape_to_item
-from smks_core.src.maya.nodes.dag.create import set_lib_curve_direction, dag_node
-from smks_core.src.python import json_tools
 
 
 @undoable
@@ -93,173 +85,6 @@ def create_curve_from_transforms(
     """Create and return a curve generated from given transforms."""
     curve_script = get_curve_script_from_items(transforms)
     return build_curve(curve_script, name=name)
-
-
-@undoable
-def build_curve(curve_script: Dict[str, List[Dict[str, Any]]],
-                direction=(0, 1, 0), scale=(1, 1, 1), name=None, suffix=None):
-    """Build curve."""
-    assert curve_script, f"Expected a curve_script, got: {curve_script}."
-
-    if name is None:
-        name = ''
-
-    if suffix is None:
-        suffix = 'scripted#'
-
-    root_transform = None
-
-    for item_name, shape_dicts in curve_script.items():
-        if not shape_dicts:
-            continue
-
-        # Create Root Transform
-        root_name = str(item_name)
-        if name:
-            root_name = str(name)
-
-        if suffix:
-            root_name = f'{root_name}_{suffix}'
-        root_transform = dag_node(root_name,
-                                  transform_type=MayaXform.TRANSFORM)
-        for _shape_dict in shape_dicts:
-
-            fresh_dict = copy.deepcopy(_shape_dict)
-            removed_index = fresh_dict.pop('overrideColor', None)
-            removed_line_width = fresh_dict.pop('lineWidth', 'bob')
-            assert removed_line_width != 'bob', (f'Expected a lineWidth from '
-                                                 f'fresh_dict, got: '
-                                                 f'{removed_line_width}.')
-
-            # Mirror --------------------------------------------------
-            if scale != (1, 1, 1):
-                positions =  fresh_dict['point']
-                fresh_dict['point'] = get_scaled_positions(positions, scale)
-            # -------------------------------------------------------------
-            transform = pm.curve(**fresh_dict)
-            if name:
-                transform = pm.rename(transform, name)
-
-            if direction != (0, 0, 0):
-                set_lib_curve_direction(transform, direction)
-
-            # Parent transform's shape(s) to root_transform
-            shapes = transform.getShapes()
-            if shapes:
-                if removed_index is not None:
-                    for shape in shapes:
-                        LOGGER.info(f'- shape: {shape}')
-                        shape.overrideEnabled.set(1)
-                        shape.overrideColor.set(removed_index)
-                        shape.lineWidth.set(removed_line_width)
-                        LOGGER.info(f'shape.lineWidth.get(): '
-                                    f'{shape.lineWidth.get()}')
-                pm.parent(shapes, root_transform, s=True, r=True)
-                for shape in root_transform.getShapes():
-                    LOGGER.info(f'- shape (after parent): {shape}')
-                    LOGGER.info(f'shape.lineWidth.get(): '
-                                f'{shape.lineWidth.get()}')
-                pm.delete(transform)
-
-    return root_transform
-
-
-@undoable
-def export_curve_scripts(items, destination_file_path=None,
-                         progress_callback=None):
-    """Export Curve Scripts."""
-    curve_scripts_dict = get_curve_scripts(items)
-
-    # Verify that destination_file_path is not empty
-    if not destination_file_path:
-        raise RuntimeError(
-            "Can't export animation to an empty location.")
-
-    # Check if destination_file_path already exists
-    override = 1
-    if os.path.isfile(destination_file_path):
-        message = "destination_file_path '{}' already exists.".format(
-            destination_file_path)
-        if override:
-            cmds.warning(message + "\nOverriding it...")
-        else:
-            raise RuntimeError(message + "\nSaving aborted.".format(
-                destination_file_path))
-
-    # Get items to save
-    if not items:
-        raise RuntimeError(
-            "No item given to export curve scripts from.")
-
-    # get_items_anim_data #################################################
-    if progress_callback:
-        # 1: get_items_anim_data
-        LOGGER.debug(
-            'progress_callback: {}'.format(progress_callback))
-        progress_callback(
-            maximum=10000,
-            progress=0,
-            label_text='Getting items animation data...')
-
-    LOGGER.debug('curve_scripts_dict: {}'.format(curve_scripts_dict))
-
-    # Write file ##########################################################
-    if progress_callback:
-        # 2: file
-        progress_callback(
-            maximum=10000,
-            progress=9000,
-            label_text='Writing file...')
-    if json_tools.write_json_file(
-            curve_scripts_dict,
-            destination_file_path,
-            progress_callback=progress_callback):
-        LOGGER.debug('Succesfully Exported Animation Data.')
-        LOGGER.debug(destination_file_path)
-        return True
-    else:
-        return False
-
-
-@undoable
-def import_curve_scripts(items, source_file_path=None, progress_callback=None):
-    """Import curve scripts."""
-    # Verify that source_file_path is not empty
-    if not source_file_path:
-        raise RuntimeError("Given path is empty.")
-
-    # Check if source_file_path exists
-    if not os.path.isfile(source_file_path):
-        raise RuntimeError("source_file_path '{}' doesn't exist.".format(
-            source_file_path))
-
-    shape_data = json_tools.get_json_content(source_file_path)
-    # pprint.pprint(shape_data)
-    found_shape_data = 0
-    for item in items:
-        # item_short_name = item.split('|')[-1]
-        shape_dicts = shape_data.get(item.nodeName(), None)
-        LOGGER.info('shape_dicts: {}'.format(shape_dicts))
-        if shape_dicts:
-            found_shape_data += 1
-            # shape_amount = len(shape_dicts)
-            ref_shape_item = build_curve(
-                curve_script={item: shape_dicts},
-                direction=(0, 0, 0),
-                name=item,
-                suffix='import#')
-
-            LOGGER.debug('ref_shape_item: {}'.format(ref_shape_item))
-            add_nurbs_shape_to_item(item, ref_shape_item, replace_shape=True,
-                                    scale=(1, 1, 1), smart_resize=False)
-
-            LOGGER.debug(f"Deleting ref_shape_item '{ref_shape_item}'...")
-            pm.delete(ref_shape_item)
-        else:
-            LOGGER.debug('{}Unable to find item: {}'.format(SPACE, item))
-
-    LOGGER.debug(
-        'Found {}/{} shape data.'.format(found_shape_data, len(items)))
 
 
 @undoable

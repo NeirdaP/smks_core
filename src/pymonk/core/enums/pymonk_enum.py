@@ -1,7 +1,7 @@
 from smks_core.src.maya.enums import MayaColorName
 from smks_core.src.maya.naming_conventions.sides import SideName, MIRROR_SIDES
 
-from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 
 
 class PymonkEnum:

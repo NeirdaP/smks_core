@@ -5,7 +5,7 @@ from smks_core.src.maya.create.guide import _create_guide_transform
 from smks_core.src.maya.naming_conventions.naming_convention import (
     NamingConvention)
 
-from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.nodes.rigging.enums import RigDagType

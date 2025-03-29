@@ -1,21 +1,16 @@
 import pymel.core as pm
 
-from smks_core.src.linguistics.english.morphology.plural import plural
-from smks_core.src.logging import LOGGER
+
 from smks_core.src.maya.animation.helpers import mirror_items_attrs
 from smks_core.src.maya.animation.pymel import reset_item_attrs
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.facades.maya_scene_facade import MayaSceneFacade
 from smks_core.src.maya.facades.skinning_facade import SkinningFacade
 from smks_core.src.maya.models.scene_model import MayaSceneModel
-from smks_core.src.maya.nodes.dag.hierarchy import add_nulls
 from smks_core.src.maya.rigging.connections import (select_in_msh,
                                                     select_out_msh,
                                                     connect_meshes)
-from smks_core.src.maya.rigging.squash import create_squash
-from smks_core.src.maya.rigging.utils import add_cancel_nulls
-from smks_core.src.maya.selection.pymel import (select_items,
-                                                get_selected_transforms)
+from smks_core.src.maya.selection.pymel import select_items
 
 
 class MayaRiggingModel(MayaSceneModel):
@@ -38,11 +33,6 @@ class MayaRiggingModel(MayaSceneModel):
     @property
     def selected_transforms(self):
         return self._maya_scene.selected_transforms
-
-    def add_squash(self):
-        """Add Squash controller above selected item."""
-        for transform in self.selected_transforms:
-            create_squash(transform)
 
     @staticmethod
     @undoable

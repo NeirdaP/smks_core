@@ -8,7 +8,7 @@ from smks_core.src.python.maths.vectors.utils import get_axis_from_vector
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 
-from smks_core.src.maya.nodes.dag.create import create_controller
+from smks_core.src.maya.nodes.create import create_controller
 from smks_core.src.maya.nodes.xforms.pymel import create_group
 from smks_core.src.maya.rigging.volume_preservation import (
     add_volume_preservation)

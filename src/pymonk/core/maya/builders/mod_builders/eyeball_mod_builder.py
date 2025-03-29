@@ -5,7 +5,7 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
-from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.pymonk.core.maya.builders.eye.eye_part_mixin import EyeballMixin
 from smks_core.src.pymonk.core.maya.builders.mod_builders._eye_part_mod_builder import _EyePartModBuilder
 from smks_core.src.pymonk.core.maya.eye_limb_attributes import EyeLimbAttribute

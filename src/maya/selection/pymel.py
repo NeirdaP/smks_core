@@ -6,10 +6,10 @@ from pymel.core.general import (MeshVertex, MeshEdge, MeshFace, PyNode,
                                 NurbsCurveCV)
 
 from smks_core.src.logging import LOGGER
-from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
-from smks_core.src.maya.nodes.shapes.constants import (PM_COMPONENT_TYPES,
-                                                       PM_DEFORMABLE_TYPES)
+from smks_core.src.maya.nodes.dag.shapes.constants import (PM_COMPONENT_TYPES,
+                                                           PM_DEFORMABLE_TYPES)
 
 from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 from smks_core.src.maya.nodes.xforms.enums import MayaXform

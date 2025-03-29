@@ -6,8 +6,8 @@ from qtpy.QtWidgets import (QDialog, QVBoxLayout, QLabel, QListWidget,
 from smks_core.src.exceptions import ReferencedShadingError
 from smks_core.src.maya.rigging.shaders import remove_reference_shader_edits
 
-from smks_core.src.maya.nodes.shapes.get.pymel import (get_ghost_shapes,
-                                                       get_intermediate_state)
+from smks_core.src.maya.nodes.dag.shapes.get.pymel import (get_ghost_shapes,
+                                                           get_intermediate_state)
 from smks_core.src.maya.shaders import (get_assigned_shaders,
                                         assign_shader_to_items,
                                         unassign_shader)

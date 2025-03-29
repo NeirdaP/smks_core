@@ -4,7 +4,7 @@ from smks_core.src.logging import LOGGER
 
 from smks_core.src.maya.nodes.attributes.add import add_attr, add_separator
 
-from smks_core.src.maya.nodes.shapes.colors.utils import set_color
+from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
 from smks_core.src.maya.nodes.attributes.copy import copy_attributes
 
 from smks_core.src.maya.rigging.attribute_switches import create_switch_attribute

@@ -37,7 +37,7 @@ from smks_core.src.maya.nodes.xforms.cmds import (get_world_position,
                                                   get_world_matrix)
 
 from smks_core.src.maya.rigging.smart_create import get_matrix_from_position
-from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 
 from smks_core.src.pymonk.core.exceptions.builders import (JointChainTooShortError,
                                                            MissingAnimError)

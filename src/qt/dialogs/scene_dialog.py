@@ -5,7 +5,7 @@ from smks_core.src.logging import LOGGER, SPACE
 from smks_core.src.maya.display import display_hud_message
 from smks_core.src.maya.nodes.naming.homonyms import get_scene_homonyms
 
-from smks_core.src.maya.nodes.shapes.tools import delete_items_ghost_shapes
+from smks_core.src.maya.nodes.dag.shapes.tools import delete_items_ghost_shapes
 from smks_core.src.maya.nodes.utils import delete_unused_nodes
 from smks_core.src.maya.plugins import wipe_plugins
 from smks_core.src.maya.references.cmds import delete_ref_nodes

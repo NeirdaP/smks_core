@@ -14,17 +14,17 @@ from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.attributes.connections import connect_attributes
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.nodes.attributes.get.cmds import filter_fake_list_value
-from smks_core.src.maya.nodes.dag.create import dag_node
+from smks_core.src.maya.nodes.create import dag_node
 from smks_core.src.maya.nodes.builder import create_node
-from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 
 from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
                                                   DEFAULT_TRANSFORM_TYPE)
-from smks_core.src.maya.nodes.shapes.get.cmds import get_geometry_nearest_uv
+from smks_core.src.maya.nodes.dag.shapes.get.cmds import get_geometry_nearest_uv
 from smks_core.src.maya.nodes.xforms.pymel import get_distance_between_items
 from smks_core.src.python.maths.constants import AXES
 from smks_core.src.python.maths.vectors.data_formats import Vector3

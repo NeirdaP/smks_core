@@ -5,7 +5,7 @@ from smks_core.src.maya.animation import remove_anim_curves
 from smks_core.src.maya.pattern_actions import (delete_object_from_pattern,
                                                 lock_object_from_pattern)
 from smks_core.src.maya.rigging.reset_attributes import store_default_values
-from smks_core.src.maya.nodes.shapes.tools import optimize_smooth
+from smks_core.src.maya.nodes.dag.shapes.tools import optimize_smooth
 from supa.lib.py_tools._archive.get_set_members import get_set_members
 from supa.lib.py_tools._archive.lock_connected_anim_attr import (
     lock_connected_anim_attr)

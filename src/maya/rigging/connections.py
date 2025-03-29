@@ -7,7 +7,7 @@ from smks_core.src.maya.nodes.attributes.get.pymel import (split_attr,
                                                            get_alias_attr,
                                                            get_in_mesh_attr,
                                                            get_out_mesh_attr)
-from smks_core.src.maya.nodes.shapes.tools import is_mesh
+from smks_core.src.maya.nodes.dag.shapes.tools import is_mesh
 
 from smks_core.src.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES
 

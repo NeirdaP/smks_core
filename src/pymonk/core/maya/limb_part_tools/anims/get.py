@@ -4,7 +4,7 @@ import pymel.core as pm
 from pymel.core.nodetypes import Transform
 
 from smks_core.src.logging import LOGGER
-from smks_core.src.maya.nodes.shapes.get.cmds import has_nurbs_shape
+from smks_core.src.maya.nodes.dag.shapes.get.cmds import has_nurbs_shape
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.constraint_switches import WORLD_PARENT
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum

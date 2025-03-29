@@ -17,7 +17,7 @@ from smks_core.src.python.maths.scalars.operations.utils import (
     get_has_min_value, get_dv)
 from smks_core.src.python.maths.constants import AXES
 from smks_core.src.maya.rigging.blendshape_tools import add_output_blendshape
-from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 
 
 class _EyePartModBuilder(EyeModBuilder):

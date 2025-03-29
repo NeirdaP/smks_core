@@ -3,7 +3,7 @@ from smks_core.src.logging import LOGGER
 import pymel.core as pm
 
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
-from smks_core.src.maya.nodes.shapes.tools import mirror_nurbs_curve
+from smks_core.src.maya.nodes.dag.shapes.tools import mirror_nurbs_curve
 from smks_core.src.pymonk.core.exceptions.limb_models import MirrorLimbModelError
 from smks_core.src.pymonk.core.exceptions.limbs.guides import (NoGuidesError,
                                                                GuidesMismatchError)

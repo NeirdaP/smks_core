@@ -11,7 +11,7 @@ from smks_core.src.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
 from smks_core.src.maya.nodes.dg.matrix_nodes import (
     add_target_to_blend_matrix_node)
-from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE,
@@ -24,8 +24,8 @@ from smks_core.src.maya.rigging.reset_attributes import (
     store_reset_data_for_all_attributes)
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 
-from smks_core.src.maya.nodes.shapes.colors.utils import copy_color_settings
-from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.dag.shapes.colors.utils import copy_color_settings
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY, DEFAULT_SCALE
 
 from smks_core.src.maya.nodes.xforms.pymel import (create_base_joint,

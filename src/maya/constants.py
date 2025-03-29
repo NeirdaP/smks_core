@@ -38,3 +38,4 @@ MAYA_COLORS = [(MayaColorName.GREY, (0.50, 0.50, 0.50)),
                (MayaColorName.PURPLE, (0.43, 0.19, 0.63)),
                (MayaColorName.MAUVE, (0.63, 0.19, 0.42))]
 MAYA_COLOR_INDICES = {color: i for i, (color, rgb) in enumerate(MAYA_COLORS)}
+DEFAULT_SIZE = 1.0

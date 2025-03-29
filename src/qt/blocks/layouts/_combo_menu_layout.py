@@ -91,7 +91,8 @@ class ComboMenuLayout(QVBoxLayout):
         LOGGER.debug(f'{get_(2)}Returning value: {value}')
         return value
 
-    def set_index(self, index):
+    def set_index(self, index: int):
+        check_type(index, int , 'index')
         LOGGER.debug(f'{get_(1)}Setting current index to: {index}')
         self._handle_menu_triggered(self.menu.actions()[index])
 

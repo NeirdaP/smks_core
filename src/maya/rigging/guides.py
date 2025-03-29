@@ -9,9 +9,9 @@ from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 from smks_core.src.maya.shaders import assign_lambert
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.constraints.tools.cmds import remove_constraints
-from ..nodes.shapes.colors.utils import set_color
-from smks_core.src.maya.nodes.dag.create import create_shape
-from ..nodes.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.dag.shapes import set_color
+from smks_core.src.maya.nodes.create import create_shape
+from smks_core.src.maya.nodes.dag.shapes import MayaShapeType
 
 
 def create_guide(name, increment, segments, size=1.0):

@@ -3,7 +3,7 @@ import pymel.core as pm
 from smks_core.src.logging import LOGGER
 
 from smks_core.src.maya.rigging.safe_duplicate import safe_duplicate
-from smks_core.src.maya.nodes.shapes.uvs import transfer_uv
+from smks_core.src.maya.nodes.dag.shapes.uvs import transfer_uv
 
 from smks_core.src.pymonk.core.maya.builders.eye import DeprecatedCoreEyeBuilderDeprecated
 from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute

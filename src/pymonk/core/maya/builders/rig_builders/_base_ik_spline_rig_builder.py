@@ -11,7 +11,7 @@ from smks_core.src.pymonk.core.maya.builders.decorators import log_build
 
 from smks_core.src.python.maths.constants import AXES
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
-from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.cmds import (update_matrix_position,
                                                   get_world_matrix)
 from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY

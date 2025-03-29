@@ -14,8 +14,8 @@ from smks_core.src.maya.naming_conventions.constants import (
 from smks_core.src.maya.naming_conventions.naming_convention import (
     NamingConvention)
 from smks_core.src.maya.nodes.attributes.set.cmds import set_joint_radius
-from smks_core.src.maya.nodes.dag.create import dag_node
-from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.create import dag_node
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.xforms.cmds import (update_matrix_position,
                                                   get_world_position,
                                                   check_joint_rotations_are_null,

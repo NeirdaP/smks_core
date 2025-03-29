@@ -1,8 +1,8 @@
 import pymel.core as pm
 
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.dag.create import dag_node
-from smks_core.src.maya.nodes.shapes.get.pymel import get_atomic_components
+from smks_core.src.maya.nodes.create import dag_node
+from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_atomic_components
 from smks_core.src.maya.nodes.xforms.joints.joints import mirror_joint
 
 from smks_core.src.maya.rigging.xforms import get_lookat_matrix

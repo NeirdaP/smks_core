@@ -7,25 +7,27 @@ from pymel.core.nodetypes import Transform, DagNode, Locator, Shape
 from smks_core.src.exceptions import TransformError
 from smks_core.src.logging import LOGGER, SPACE, get_
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.shapes.colors.utils import (get_color,
-                                                          set_color_index,
-                                                          set_color)
+from smks_core.src.maya.nodes.dag.shapes.colors.utils import (get_color,
+                                                              set_color_index,
+                                                              set_color)
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.naming_conventions.naming_convention import (
     NamingConvention)
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
-from smks_core.src.maya.nodes.shapes.constants import DEFAULT_LINE_WIDTH
-from smks_core.src.maya.nodes.shapes.create.pymel import create_surface_shape
-from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.shapes.get.pymel import get_atomic_components
-from smks_core.src.maya.nodes.shapes.nurbs import set_shape_line_width
-from smks_core.src.maya.nodes.shapes.presets.constants import (
+from smks_core.src.maya.nodes.dag.shapes.constants import DEFAULT_LINE_WIDTH
+from smks_core.src.maya.nodes.dag.shapes.create.pymel import create_surface_shape
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.dag.shapes.nurbs import set_shape_line_width
+from smks_core.src.maya.nodes.dag.shapes.presets.constants import (
     AXIS_TO_ROTATION_DICT, DEFAULT_ORIENTATION)
-from smks_core.src.maya.nodes.shapes.presets.controller import (
-    ShapePresetController)
-from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
-from smks_core.src.maya.nodes.rigging.tools import get_transform_type, get_shape_type
+from smks_core.src.maya.nodes.dag.shapes.presets.facade import (
+    ShapePresetFacade)
+from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.rigging.tools import (get_transform_type,
+                                                    get_shape_type)
+from smks_core.src.maya.nodes.dag.shapes.utils import (rotate_shapes, scale_shapes,
+                                                       delete_item_shapes)
 from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 from smks_core.src.maya.nodes.xforms.constants import (MAYA_IDENTITY,
                                                        DEFAULT_SCALE,
@@ -232,7 +234,8 @@ def preset_curves(core_names: list, matrices: list=None,
                     new_transform = create_preset_curve(
                             core_name=core_name,
                             matrix=MAYA_IDENTITY,
-                            naming_convention=naming_convention, parent=parent,
+                            naming_convention=naming_convention,
+                            parent=parent,
                             side=side, scale=scale,
                             shape_direction=shape_direction,
                             shape_preset=shape_preset,
@@ -264,7 +267,7 @@ def create_shape(shape_type: MayaShapeType,
             raise ValueError(
                 f"A shape preset is mandatory with '{shape_type}' "
                 f"shape type.")
-        shape_preset_controller = ShapePresetController()
+        shape_preset_controller = ShapePresetFacade()
         shape_dicts = shape_preset_controller.get_shape_dicts(shape_preset)
         if not shape_dicts:
             raise NameError(f'No shape_dict were found from shape_preset name:'
@@ -519,35 +522,6 @@ def set_lib_curve_direction(transform: str, direction):
     rotation = AXIS_TO_ROTATION_DICT.get(tuple(direction), DEFAULT_ORIENTATION)
     LOGGER.debug(f'Rotating shapes of rotation value: {rotation} ...')
     rotate_shapes(item=transform, rotation=rotation)
-
-
-def rotate_shapes(item, rotation=(0, 0, 0)):
-    """Rotate Shapes."""
-    components = get_atomic_components([item])
-    pm.xform(components, rotation=rotation)
-
-
-def scale_shapes(item, scale=(1, 1, 1)):
-    """Scale Shapes."""
-    if not pm.objExists(item):
-        raise RuntimeError(f"Given item {item} doesn't exist")
-    components = get_atomic_components([item])
-    pm.select(clear=True)
-    sx, sy, sz = scale
-    pm.scale(components, scale)
-
-
-def delete_items_shapes(items):
-    for item in items:
-        delete_item_shapes(item)
-
-
-def delete_item_shapes(item):
-    if isinstance(item, (list, tuple)):
-        raise TypeError(f'Expected a single item, got {type(item)}')
-    shapes = item.getShapes()
-    LOGGER.info(f'Deleting {len(shapes)} shapes...')
-    pm.delete(shapes)
 
 
 def _create_transform(transform_type: MayaXform,

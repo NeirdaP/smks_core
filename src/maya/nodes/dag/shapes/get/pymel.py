@@ -8,7 +8,7 @@ from pymel.core.nodetypes import Shape, Transform
 
 from smks_core.src.exceptions import NoShapeError
 from smks_core.src.logging import LOGGER
-from smks_core.src.maya.nodes.shapes.convert_geometries import convert_poly_to_nurbs
+from smks_core.src.maya.nodes.dag.shapes.convert_geometries import convert_poly_to_nurbs
 from smks_core.src.maya.exceptions import MayaNodeTypeError
 from smks_core.src.maya.nodes.naming.homonyms import check_homonyms
 from smks_core.src.maya.nodes.rigging.tools import object_type
@@ -16,10 +16,10 @@ from smks_core.src.maya.nodes.xforms.enums import MayaXform
 
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
 
-from smks_core.src.maya.nodes.shapes.constants import (DEFORMABLE_TYPES,
-                                                       COMPONENT_NAMES,
-                                                       PM_DEFORMABLE_TYPES,
-                                                       SHAPE_TYPES)
+from smks_core.src.maya.nodes.dag.shapes.constants import (DEFORMABLE_TYPES,
+                                                           COMPONENT_NAMES,
+                                                           PM_DEFORMABLE_TYPES,
+                                                           SHAPE_TYPES)
 from smks_core.src.python.object_types import check_type
 
 

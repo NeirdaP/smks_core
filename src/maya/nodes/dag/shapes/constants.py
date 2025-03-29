@@ -1,7 +1,7 @@
 from pymel import core as pm
 
 from smks_core.src.maya.pymel.virtual_instances.get import get_pm_types
-from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 
 
 DEFAULT_MAYA_SHAPE_SUFFIX = 'Shape'
@@ -25,6 +25,8 @@ PM_COMPONENT_TYPES = tuple([pm.MeshFace, pm.MeshVertex, pm.MeshEdge,
                             pm.LatticePoint])
 PM_DEFORMABLE_TYPES = get_pm_types(DEFORMABLE_TYPES)
 
-SHAPE_TYPES = [_.value for _ in MayaShapeType]
+TYPED_SHAPE_TYPES = tuple(_ for _ in MayaShapeType)
+TYPED_OPTIONAL_SHAPE_TYPES = (None, ) + TYPED_SHAPE_TYPES
+SHAPE_TYPES = (_.value for _ in MayaShapeType)
 
 PM_SHAPE_TYPES = get_pm_types(SHAPE_TYPES)

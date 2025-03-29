@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Any, Union
 
 from qtpy.QtCore import Signal
@@ -7,7 +8,12 @@ from qtpy.QtGui import QColor, QPalette
 
 from smks_core.src.logging import LOGGER, get_, Indent
 from smks_core.src.python.maths.vectors.data_formats import Vector2
-from supa.lib.py_tools.features.pymonk.views.widgets.limb_type_combo_box import LimbTypeComboBox
+from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
+from smks_core.src.qt.dialogs.input_dialogs.file_path_input_dialog import (
+    FilePathInputDialog)
+from smks_core.src.qt.exceptions import UserCancelledError
+from supa.lib.py_tools.features.pymonk.views.widgets.limb_type_combo_box\
+    import LimbTypeComboBox
 from smks_core.src.qt.widgets.buttons.check_button import CheckButton
 from smks_core.src.qt.widgets.combo_boxes.axis_2d_combo_box import (
     Axis2DComboBox)
@@ -16,6 +22,11 @@ from smks_core.src.qt.widgets.combo_boxes.axis_combo_box import (
 from smks_core.src.qt.widgets.combo_boxes.sides_combo_box import (
     SidesComboBox)
 from smks_core.src.qt.widgets.spin_boxes.smart_spin_box import SmartSpinBox
+
+from smks_core.src.qt.dialogs.input_dialogs.rigging_name_input_dialog import (
+    RiggingNameInputDialog)
+from smks_core.src.qt.dialogs.creation_mode_dialog import(
+    CreationModeDialog)
 
 
 #  __             ___ ___ ___  ___
@@ -228,6 +239,68 @@ def get_relative_position(absolute_position: Vector2,
     return relative_position
 
 
+def get_base_name_from_user(prefilled_name: str=None, parent=None) -> str:
+    """
+    Create a NameInputDialog instance to ask user a name input and
+    returns it.
+    Args:
+        prefilled_name: prefilled name to put in the text line
+        parent: optional parent widget for the Name Input Dialog
+
+    Returns:
+        name str
+
+    Raises:
+        RuntimeError: if user does not validate their input.
+    """
+    name_dialog = RiggingNameInputDialog(prefilled_name, parent=parent)
+    if name_dialog.exec_():
+        return name_dialog.textValue()
+    raise UserCancelledError('Cancelled by user.')
+
+
+def get_creation_mode_from_user(items):
+    new_dialog = CreationModeDialog(len(items))
+    user_choice = new_dialog.exec_()
+    if not user_choice:
+        LOGGER.warning('Aborted by user')
+        return False
+    else:
+        return user_choice
+
+
+def get_file_path_from_user(pre_filled_file_path) -> Path:
+    file_path_dialog = FilePathInputDialog(pre_filled_file_path)
+    if file_path_dialog.exec_():
+        file_path = file_path_dialog.path
+        LOGGER.info(f'file_path: {file_path}')
+        return file_path
+
+
+def get_user_confirm(message: str) -> bool:
+    """
+    Args:
+        message: message string
+
+    Returns:
+        True if user accepts
+
+    Raises:
+        UserCancelledError: if user does not accept
+    """
+    confirm_dialog = ConfirmDialog(message)
+    if not confirm_dialog.exec_():
+        raise UserCancelledError('Export cancelled by user.')
+    return True
+
+
+def get_file_override_user_confirm(destination_file_path):
+    message = (f'destination_file_path already exists:\n'
+               f'{destination_file_path}\n\n'
+               f'Do you want to override it?')
+    get_user_confirm(message)
+
+
 # def find_attribute(widget, attribute, indent=0):
 #     """
 #     Recursively searches for a specific attribute in a widget hierarchy.
@@ -270,4 +343,3 @@ def get_relative_position(absolute_position: Vector2,
 #             if result:
 #                 return result
 #     else:
-

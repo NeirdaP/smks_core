@@ -7,7 +7,7 @@ from pymel.core.nodetypes import Transform, NurbsCurve
 from smks_core.src.exceptions import SelectionError, NoSelectedDeformableError
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.animation import get_selected_time_range
-from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.selection.api import selection_to_vertex_names
 from smks_core.src.maya.selection.pymel import (get_selected_items,
                                                 get_selected_attributes,

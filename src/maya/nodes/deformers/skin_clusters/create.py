@@ -17,7 +17,7 @@ from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.maya_exceptions import InfluenceOrderError
 
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
-from smks_core.src.maya.nodes.shapes.get.pymel import get_pymel_deformable
+from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_pymel_deformable
 from smks_core.src.python.lists import (check_list_items_order, get_index_dict,
                                         get_list_as_string)
 

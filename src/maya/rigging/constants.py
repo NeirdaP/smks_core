@@ -1,16 +1,20 @@
 from smks_core.src.maya.nodes.attributes.constants import MULTI_ATTRIBUTE_TYPES
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.rigging.enums import RigMode, RigModeName
 from smks_core.src.python.maths.constants import ALL_AXES_VEC
 from smks_core.src.maya.pymel.constants import STR_TO_PYMEL_TYPE_DICT
-from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 
 
-RIG_MODES = ['hierarchy',
-             'connection',
-             'parentConstraint',
-             'pointConstraint',
-             'orientConstraint',
-             'point and orient']
+# RIG_MODES = ['hierarchy',
+#              'connection',
+#              'parentConstraint',
+#              'pointConstraint',
+#              'orientConstraint',
+#              'point and orient']
+RIG_MODES = [RigMode.DEFAULT, RigMode.PARENT_CONSTRAINT, RigMode.CONNECTION,
+             RigMode.HIERARCHY]
+RIG_MODE_NAMES = [_ for _ in RigModeName]
 
 
 #  __   ___  ___                ___                         ___  __
@@ -61,5 +65,6 @@ DEFAULT_FK_CONTROLLER = ShapePreset.CIRCLE
 DEFAULT_IK_CONTROLLER = ShapePreset.SQUARE
 DEFAULT_FRAME = ShapePreset.SHIFTEDSQUARE
 DEFAULT_FFD_CONTROLLER = ShapePreset.SPHERE
-DEFAULT_SIZE = 1.0
 DEFAULT_AUTO_COLOR_STATE = True
+
+

@@ -3,7 +3,7 @@ from pymel.core.nodetypes import NurbsCurve
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.create.eye_guide import create_eye_guide
-from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 
 from smks_core.src.maya.rigging.curve_tools import add_shape_scale_factor_attribute
 from smks_core.src.pymonk.core.maya.builders.guide_builders._base_guide_builder import \

@@ -1,5 +1,5 @@
 from smks_core.src.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
-from smks_core.src.maya.nodes.dag.create import dag_node, create_axes_locator_shape
+from smks_core.src.maya.nodes.create import dag_node, create_axes_locator_shape
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
 from smks_core.src.maya.nodes.xforms.enums import MayaXform

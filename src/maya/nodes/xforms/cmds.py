@@ -1,15 +1,17 @@
-from typing import List, Tuple
+from typing import List
 
 from maya import cmds, cmds as mc
 
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
 from smks_core.src.python.maths.vectors.data_formats import Vector3
-from smks_core.src.python.maths.vectors.utils import (get_symmetric_value,
-                                                      get_mirror_local_position)
+from smks_core.src.python.maths.vectors.utils import get_mirror_local_position
 from smks_core.src.python.object_types import check_type
 
-TRANSFORM_TYPES = [MayaXform.TRANSFORM.value, MayaXform.JOINT.value]
+
+TYPED_TRANSFORMS_TYPES = (MayaXform.TRANSFORM, MayaXform.JOINT)
+TYPED_OPTIONAL_TRANSFORMS_TYPES = (None, ) + TYPED_TRANSFORMS_TYPES
+TRANSFORM_TYPES = (MayaXform.TRANSFORM.value, MayaXform.JOINT.value)
 
 
 def get_item_position(item):

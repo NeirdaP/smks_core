@@ -4,8 +4,8 @@ import pymel.core as pm
 from pymel.core import Attribute
 
 from smks_core.src.logging import LOGGER
-from smks_core.src.maya.nodes.shapes.convert_geometries import convert_nurbs_to_poly
-from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.dag.shapes.convert_geometries import convert_nurbs_to_poly
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.shaders import assign_lambert
 from smks_core.src.pymonk.core.maya.builders.eye.enums import EyePart
 from smks_core.src.pymonk.core.maya.builders.maya_builder import MayaBuilder

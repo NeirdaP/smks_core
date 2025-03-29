@@ -13,6 +13,18 @@ from smks_core.src.maya.selection.pymel import get_selected_items
 from smks_core.src.python.object_types import check_types
 
 
+def get_selected_transforms(ordered_selection: bool=False) -> List[str]:
+    """
+    Get Selected Transforms.
+
+    Return every transform that is selected or associated with selected
+    items such as components
+    Return strictly selected transforms if from_components is set to False.
+    """
+    selected_transforms = cmds.ls(type=MayaXform.TRANSFORM.value, sl=True)
+    return selected_transforms
+
+
 def get_node_types_list(
         node_type_input: Union[MayaDgType,
         List[MayaDgType], Tuple[MayaDgType]]) -> List[str]:

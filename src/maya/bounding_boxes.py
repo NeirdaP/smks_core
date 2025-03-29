@@ -2,7 +2,7 @@ import sys
 
 import pymel.core as pm
 
-from smks_core.src.maya.nodes.shapes.get.pymel import get_shapes
+from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_shapes
 from smks_core.src.python.maths.vectors.data_formats import (Vector3,
                                                              Dimensions3,
                                                              BoundingBox3)

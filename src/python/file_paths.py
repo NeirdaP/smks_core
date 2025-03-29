@@ -1,6 +1,8 @@
 import os
 import tempfile
 
+from smks_core.src.logging import LOGGER
+
 
 def get_user_directory():
     """C:\\Users\\simon.reynaud\\Documents"""
@@ -34,6 +36,7 @@ def prepare_directory(dirname):
     does not already exist
     """
     if not os.path.isdir(dirname):
+        LOGGER.info(f'Creating all missing directories to path: {dirname}')
         os.makedirs(dirname)
 
 

@@ -1,5 +1,5 @@
 from smks_core.src.maya.nodes.attributes.attribute_types import SeparatorAttr
-from smks_core.src.maya.nodes.dag.create import create_axes_locator_shape
+from smks_core.src.maya.nodes.create import create_axes_locator_shape
 from smks_core.src.pymonk.core.limbs.settings.body_limbs import Eye
 from smks_core.src.pymonk.core.maya.eye_limb_attributes import EyeLimbAttribute
 

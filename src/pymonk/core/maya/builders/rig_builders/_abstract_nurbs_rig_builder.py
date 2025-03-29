@@ -26,7 +26,7 @@ from smks_core.src.python.maths.constants import AXES, SIGNS
 from smks_core.src.maya.rigging.blendshape_tools import add_input_blendshape
 from smks_core.src.maya.rigging.volume_preservation import add_volume_preservation
 from smks_core.src.maya.rigging.script_curve import get_curve_dict_from_transforms
-from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 

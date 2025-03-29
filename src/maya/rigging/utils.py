@@ -15,7 +15,7 @@ from smks_core.src.maya.naming_conventions.naming_convention import (
 from smks_core.src.maya.nodes.dag.hierarchy import (get_controller_parent,
                                                     parent_items, add_null,
                                                     add_nulls)
-from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 
 from smks_core.src.maya.nodes.xforms.joints.constants import JointDisplayModes
@@ -26,13 +26,13 @@ from smks_core.src.maya.create_items import create_snapped_locators
 
 from smks_core.src.maya.decorators import undoable
 
-from smks_core.src.maya.nodes.shapes.colors.utils import set_color
+from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
 from smks_core.src.maya.naming_conventions.sides import (
     SideName, get_side_from_position)
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
-from smks_core.src.maya.nodes.shapes.presets.controller import (
-    ShapePresetController)
+from smks_core.src.maya.nodes.dag.shapes.presets.facade import (
+    ShapePresetFacade)
 
 from smks_core.src.maya.nodes.xforms.joints.joints import set_draw_style
 
@@ -42,10 +42,9 @@ from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
                                                   DEFAULT_SCALE)
 from smks_core.src.maya.nodes.attributes.connections import (
     connect_attribute_lists, connect_items)
-from smks_core.src.maya.nodes.dag.create import (
+from smks_core.src.maya.nodes.create import (
     create_controller as _create_controller, dag_node)
-from smks_core.src.maya.rigging.curve_tools import build_curve
-from smks_core.src.maya.rigging.display import set_auto_color
+
 
 from smks_core.src.maya.nodes.xforms.rotate_orders import (set_rotate_orders as
                                           _set_rotate_orders)
@@ -54,7 +53,11 @@ from smks_core.src.maya.nodes.xforms.cmds import (TRANSFORM_TYPES,
                                                   get_world_position)
 from smks_core.src.maya.nodes.xforms.constants import (DEFAULT_SCALE,
                                                        MAYA_IDENTITY)
+
+from smks_core.src.maya.nodes.utils import build_curve
+from smks_core.src.maya.rigging.display import set_auto_color
 from smks_core.src.maya.rigging.enums import RigModeName
+
 from smks_core.src.maya.selection.pymel import (get_selected_transforms,
                                                 select_items)
 from smks_core.src.python.maths.vectors.data_formats import Vector3
@@ -68,7 +71,7 @@ def create_controller(shape_preset: ShapePreset,
                       scale=(1, 1, 1),
                       naming_convention=DEFAULT_NAMING_CONVENTION):
     """Create Controller."""
-    shape_preset_controller = ShapePresetController()
+    shape_preset_controller = ShapePresetFacade()
     shapes_dicts = shape_preset_controller.get_shape_dicts(shape_preset)
 
     side = naming_convention.get_side_from_name(name)

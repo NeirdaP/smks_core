@@ -1,8 +1,8 @@
 import pymel.core as pm
 from pymel.core.nodetypes import Transform
 
-from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.shapes.uvs import layout_uvs
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.dag.shapes.uvs import layout_uvs
 from smks_core.src.pymonk.core.maya.builders.eye.eye_part_mixin import CorneaMixin
 from smks_core.src.pymonk.core.maya.builders.mod_builders._eye_part_mod_builder import (
     _EyePartModBuilder)

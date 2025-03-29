@@ -2,10 +2,12 @@ from typing import Union, Tuple, List
 
 from maya import cmds
 from pymel import core as pm
+from pymel.core.nodetypes import Transform
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.colors.utils import get_color_index, check_color_format
-from smks_core.src.maya.nodes.shapes.get.cmds import get_shapes_from_node_type
+from smks_core.src.maya.nodes.dag.shapes.get.cmds import get_shapes_from_node_type
+from smks_core.src.maya.selection.cmds import get_selected_transforms
 
 
 def get_index_color(item: str):
@@ -20,7 +22,7 @@ def get_index_color(item: str):
     return color_index
 
 
-def get_color(item: pm.nt.Transform):
+def get_color(item: Transform):
     """
     Return item's overrideColor.
 
@@ -43,13 +45,6 @@ def set_color_index(item: str, color_index: int):
         cmds.setAttr(f'{item}.overrideColor', color_index)
 
 
-def set_color(item: str, color_name: str):
-    color_index = get_color_index(color_name)
-    color_targets = get_shapes_from_node_type(item)
-    for target in color_targets:
-        set_color_index(f'{target}', color_index)
-
-
 def copy_color_settings(source_item, destination_item):
     for attr in ('Enabled', 'Color', 'RGBColors', 'ColorRGB'):
         source_attr = pm.PyNode(f'{source_item}.override{attr}')
@@ -60,9 +55,22 @@ def copy_color_settings(source_item, destination_item):
         # cmds.setAttr(f'{destination_item}.override{attr}', value)
 
 
+def set_color(item: str, color_name: str):
+    color_index = get_color_index(color_name)
+    color_targets = get_shapes_from_node_type(item)
+    for target in color_targets:
+        set_color_index(f'{target}', color_index)
+
+
 def set_anim_color(item: str, rgb_color: Union[Tuple, List]):
     check_color_format(rgb_color)
     for shape in get_shapes_from_node_type(item):
         cmds.setAttr(f'{shape}.overrideEnabled', 1)
         cmds.setAttr(f'{shape}.overrideRGBColors', True)
         cmds.setAttr(f'{shape}.overrideColorRGB', *rgb_color)
+
+
+def set_shapes_color_on_selected_transforms(color):
+    transforms = get_selected_transforms()
+    for transform in transforms:
+        set_color(transform, color)

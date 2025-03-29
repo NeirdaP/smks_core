@@ -7,15 +7,16 @@ from smks_core.src.exceptions import InputError
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.shapes.colors.utils import set_color
+from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
 from smks_core.src.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
 
-from smks_core.src.maya.rigging.constants import ACTOR_DIRECTION, DEFAULT_SIZE
+from smks_core.src.maya.rigging.constants import ACTOR_DIRECTION
+from smks_core.src.maya.constants import DEFAULT_SIZE
 from smks_core.src.maya.rigging.actor_config import (DEFAULT_SHAPE, DEFAULT_COLOR,
                                                      CONTROLLERS_DICT)
 from smks_core.src.maya.rigging.attributes.add import add_scale_attributes
-from smks_core.src.maya.nodes.dag.create import create_controller
+from smks_core.src.maya.nodes.create import create_controller
 from smks_core.src.maya.nodes.xforms.pymel import create_group
 from smks_core.src.maya.nodes.dag.hierarchy import add_null
 

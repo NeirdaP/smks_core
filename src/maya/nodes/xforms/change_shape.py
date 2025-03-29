@@ -3,8 +3,7 @@ from typing import List
 from smks_core.src.logging import LOGGER
 import pymel.core as pm
 
-from smks_core.src.maya.rigging.curve_tools import build_curve
-from smks_core.src.maya.rigging.update_item_shape import add_nurbs_shape_to_item
+from smks_core.src.maya.nodes.utils import build_curve, add_nurbs_shape_to_item
 from smks_core.src.python.object_types import check_type
 
 

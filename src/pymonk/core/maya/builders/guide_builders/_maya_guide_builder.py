@@ -14,7 +14,7 @@ from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.create.guide import create_guide
 from smks_core.src.maya.create.locator import create_locator
 from smks_core.src.maya.shaders import assign_lambert
-from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
 from smks_core.src.maya.nodes.xforms.pymel import (get_distance_between_items,
                                                    create_base_joint)

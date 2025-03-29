@@ -2,7 +2,7 @@ from smks_core.src.logging import LOGGER
 import maya.cmds
 
 from smks_core.src.python.maths.constants import AXES
-from smks_core.src.maya.nodes.shapes.colors.utils import set_color
+from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
 from smks_core.src.maya.nodes.xforms.joints import get_radius, get_smart_main_axis
 from smks_core.src.maya.nodes.naming.utils import get_base_name
 from smks_core.src.maya.rigging.attribute_switches import (create_switch_attribute,

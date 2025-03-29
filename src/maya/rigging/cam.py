@@ -5,7 +5,7 @@ from smks_core.src.logging import LOGGER, SPACE
 from smks_core.src.maya.nodes.attributes.add import add_attr
 
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.shapes.colors.utils import set_color
+from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.nodes.attributes.connections import break_connections
@@ -14,7 +14,7 @@ from smks_core.src.maya.nodes.attributes.lock import lock_attributes
 from smks_core.src.maya.rigging.constraint_switches import add_constraint_switch
 
 from smks_core.src.maya.rigging.actor import add_to_bake_output_set
-from smks_core.src.maya.nodes.dag.create import dag_node, create_controller
+from smks_core.src.maya.nodes.create import dag_node, create_controller
 
 from smks_core.src.maya.create.locator import create_locator
 

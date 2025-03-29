@@ -4,7 +4,7 @@ import pymel.core as pm
 from pymel.core.nodetypes import NurbsCurve, Transform, Joint
 
 from smks_core.src.logging import LOGGER
-from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.constants import IDENTITY
 
 from smks_core.src.pymonk.core.maya.builders.guide_builders.guide_builder import (
@@ -13,7 +13,7 @@ from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.maya.maya_limb_models.decorators import (
     unlock_limb_model)
 
-from smks_core.src.maya.nodes.shapes.colors.utils import set_color
+from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
 
 from smks_core.src.maya.rigging.curve_tools import add_shape_scale_factor_attribute
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_root_limb import MayaRootLimb

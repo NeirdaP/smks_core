@@ -4,7 +4,7 @@ from qtpy.QtWidgets import (QVBoxLayout, QPushButton, QSlider, QHBoxLayout,
                             QLabel)
 
 from smks_core.src.logging import LOGGER
-from smks_core.src.maya.nodes.dag.create import scale_shapes
+from smks_core.src.maya.nodes.dag.shapes.utils import scale_shapes
 
 from smks_core.src.maya.selection.pymel import get_selected_items
 from smks_core.src.maya.selection.pymel import select_items
@@ -109,7 +109,7 @@ class ResizeControllerLayout(QVBoxLayout):
         else:
             color = self.yellow_color
             color.setAlpha((1 - value) * 255)
-        palette = QPalette(color, QtCore.Qt.darkGray)
+        palette = QPalette(color, Qt.darkGray)
         LOGGER.debug('color: {}'.format(color.toRgb()))
 
         self.size_slider.setPalette(palette)

@@ -10,7 +10,7 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.enums import MayaArgs
 from smks_core.src.maya.nodes.deformers.skin_clusters.config import (MirrorTuple)
 from smks_core.src.maya.nodes.deformers.skin_clusters.enums import (SkinClusterArg)
-from smks_core.src.maya.nodes.shapes.constants import PM_DEFORMABLE_TYPES
+from smks_core.src.maya.nodes.dag.shapes.constants import PM_DEFORMABLE_TYPES
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.python.object_types import check_type

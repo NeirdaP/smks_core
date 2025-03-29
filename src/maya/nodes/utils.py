@@ -1,15 +1,47 @@
+import copy
+import os
 from collections import OrderedDict
-from typing import List, Dict, Union
+from typing import List, Dict, Any
 
 import maya.mel
 from maya import cmds
 
 import pymel.core as pm
 
-from smks_core.src.logging import LOGGER
-from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
+from smks_core.src.logging import LOGGER, SPACE, get_
+from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.display import set_items_display_type
+from smks_core.src.maya.nodes.attributes.set.pymel import (
+    show_items_joint_orient, set_items_rotate_order_for_anim)
+from smks_core.src.maya.nodes.create import dag_node, set_lib_curve_direction
+from smks_core.src.maya.nodes.dag.shapes.nurbs import get_curve_scripts
+from smks_core.src.maya.nodes.naming.homonyms import check_homonyms
+from smks_core.src.maya.nodes.dag.shapes.get.cmds import get_shape_color
+from smks_core.src.maya.nodes.dag.shapes.set.pymel import (set_shape_scale,
+                                                           parent_shape,
+                                                           set_shape_nice_name,
+                                                           set_shape_color)
+from smks_core.src.maya.nodes.dag.shapes.utils import (scale_shapes,
+                                                       get_shape_scale)
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
+from smks_core.src.maya.nodes.dag.shapes.get.pymel import (
+    get_atomic_components, get_ring_centers, get_shapes,
+    get_shape_atomic_components)
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.nodes.xforms.local_rotation_axes import (
+    show_items_local_axes, hide_items_local_axes)
+
+from smks_core.src.maya.nodes.xforms.pymel import get_pivots_size
+from smks_core.src.maya.constants import DEFAULT_SIZE
+
+from smks_core.src.maya.selection.pymel import (get_selected_items,
+                                                select_items,
+                                                get_selected_curves,
+                                                get_selected_joints,
+                                                get_selected_transforms)
+from smks_core.src.python import json_tools
+from smks_core.src.python.maths.vectors.data_formats import Vector3
+from smks_core.src.python.maths.vectors.utils import get_scaled_positions
 from smks_core.src.python.object_types import check_type
 
 
@@ -120,12 +152,338 @@ def get_multiple_shaped_items(items=None):
     return multiple_shaped_items
 
 
-def get_maya_type(
-        maya_node: str) -> Union[MayaXform, MayaShapeType, MayaDgType]:
-    node_type = cmds.objectType(maya_node)
-    for enum_type in (MayaXform, MayaShapeType, MayaDgType):
-        try:
-            return enum_type(node_type)
-        except ValueError:
-            pass
-    raise TypeError(f'Unable to identify type from node: {maya_node}.')
+def set_shapes_scale_on_selected_items(scale: Vector3):
+    selected_items = get_selected_items()
+    for item in selected_items:
+        scale_shapes(item, scale=scale)
+    select_items(selected_items)
+
+
+def select_cvs():
+    """Select CVs."""
+    selected_items = get_selected_items()
+    atomic_components = get_atomic_components(selected_items)
+    select_items(atomic_components)
+
+
+def export_shape_data_from_selection(destination_file_path,
+                                     progress_callback) -> bool:
+    """Export Shape data from selected items."""
+    result = export_curve_scripts(
+            items=get_selected_curves(),
+            destination_file_path=destination_file_path,
+            progress_callback=progress_callback)
+    if result:
+        return True
+
+
+def import_shape_data_from_selection(source_file_path,
+                                     progress_callback) -> bool:
+    """Export Shape data from selected items."""
+    result = import_curve_scripts(items=get_selected_curves(),
+                                  source_file_path=source_file_path,
+                                  progress_callback=progress_callback)
+    if result:
+        return True
+
+
+def show_jo_on_selected_joints():
+    """Display Joint Orient Attributes."""
+    show_items_joint_orient(get_selected_joints(), True)
+
+
+def hide_jo_on_selected_joints():
+    """Hide Joint Orient Attributes."""
+    show_items_joint_orient(get_selected_joints(), False)
+
+
+def show_laxis_on_selected_transform():
+    """Display Selected Items' Local Rotation Axes."""
+    show_items_local_axes(get_selected_transforms())
+
+
+def hide_laxis_on_selected_transforms():
+    """Hide Selected Items' Local Rotation Axes."""
+    hide_items_local_axes(get_selected_transforms())
+
+
+def show_ro_on_selected_transforms():
+    """
+    Set Selected Items' Rotation Order attribute to Visible in the
+    ChannelBox and Non-Keyable.
+    """
+    set_items_rotate_order_for_anim(get_selected_transforms())
+
+
+def set_normal_display_on_selected_transform():
+    """Set normal display."""
+    set_items_display_type(get_selected_transforms(), force=True,
+                           ignore_disabled=False, value=0)
+
+
+def set_template_display_on_selected_transform():
+    """Set template display."""
+    set_items_display_type(get_selected_transforms(), force=True,
+                           ignore_disabled=False, value=1)
+
+
+def set_reference_display_on_selected_transform():
+    """Set reference display."""
+    set_items_display_type(get_selected_transforms(), force=True,
+                           ignore_disabled=False, value=2)
+
+
+def create_curve():
+    """Create Curve."""
+    get_ring_centers(c=1, j=0)
+
+
+def create_joints():
+    """Create Joints."""
+    get_ring_centers(c=0, j=1)
+
+
+def create_both():
+    """Create Both."""
+    get_ring_centers(c=1, j=1)
+
+
+@undoable
+def export_curve_scripts(items, destination_file_path=None,
+                         progress_callback=None):
+    """Export Curve Scripts."""
+    curve_scripts_dict = get_curve_scripts(items)
+
+    # Verify that destination_file_path is not empty
+    if not destination_file_path:
+        raise RuntimeError(
+            "Can't export animation to an empty location.")
+
+    # Check if destination_file_path already exists
+    override = 1
+    if os.path.isfile(destination_file_path):
+        message = "destination_file_path '{}' already exists.".format(
+            destination_file_path)
+        if override:
+            cmds.warning(message + "\nOverriding it...")
+        else:
+            raise RuntimeError(message + "\nSaving aborted.".format(
+                destination_file_path))
+
+    # Get items to save
+    if not items:
+        raise RuntimeError(
+            "No item given to export curve scripts from.")
+
+    # get_items_anim_data #################################################
+    if progress_callback:
+        # 1: get_items_anim_data
+        LOGGER.debug(
+            'progress_callback: {}'.format(progress_callback))
+        progress_callback(
+            maximum=10000,
+            progress=0,
+            label_text='Getting items animation data...')
+
+    LOGGER.debug('curve_scripts_dict: {}'.format(curve_scripts_dict))
+
+    # Write file ##########################################################
+    if progress_callback:
+        # 2: file
+        progress_callback(
+            maximum=10000,
+            progress=9000,
+            label_text='Writing file...')
+    if json_tools.write_json_file(
+            curve_scripts_dict,
+            destination_file_path,
+            progress_callback=progress_callback):
+        LOGGER.debug('Succesfully Exported Animation Data.')
+        LOGGER.debug(destination_file_path)
+        return True
+    else:
+        return False
+
+
+@undoable
+def import_curve_scripts(items, source_file_path=None, progress_callback=None):
+    """Import curve scripts."""
+    # Verify that source_file_path is not empty
+    if not source_file_path:
+        raise RuntimeError("Given path is empty.")
+
+    # Check if source_file_path exists
+    if not os.path.isfile(source_file_path):
+        raise RuntimeError("source_file_path '{}' doesn't exist.".format(
+            source_file_path))
+
+    shape_data = json_tools.get_json_content(source_file_path)
+    # pprint.pprint(shape_data)
+    found_shape_data = 0
+    for item in items:
+        # item_short_name = item.split('|')[-1]
+        shape_dicts = shape_data.get(item.nodeName(), None)
+        LOGGER.info('shape_dicts: {}'.format(shape_dicts))
+        if shape_dicts:
+            found_shape_data += 1
+            # shape_amount = len(shape_dicts)
+            ref_shape_item = build_curve(
+                curve_script={item: shape_dicts},
+                direction=(0, 0, 0),
+                name=item,
+                suffix='import#')
+
+            LOGGER.debug('ref_shape_item: {}'.format(ref_shape_item))
+            add_nurbs_shape_to_item(item, ref_shape_item, replace_shape=True,
+                                    scale=(1, 1, 1), smart_resize=False)
+
+            LOGGER.debug(f"Deleting ref_shape_item '{ref_shape_item}'...")
+            pm.delete(ref_shape_item)
+        else:
+            LOGGER.debug('{}Unable to find item: {}'.format(SPACE, item))
+
+    LOGGER.debug(
+        'Found {}/{} shape data.'.format(found_shape_data, len(items)))
+
+
+@undoable
+def build_curve(curve_script: Dict[str, List[Dict[str, Any]]],
+                direction=(0, 1, 0), scale=(1, 1, 1), name=None, suffix=None):
+    """Build curve."""
+    assert curve_script, f"Expected a curve_script, got: {curve_script}."
+
+    if name is None:
+        name = ''
+
+    if suffix is None:
+        suffix = 'scripted#'
+
+    root_transform = None
+
+    for item_name, shape_dicts in curve_script.items():
+        if not shape_dicts:
+            continue
+
+        # Create Root Transform
+        root_name = str(item_name)
+        if name:
+            root_name = str(name)
+
+        if suffix:
+            root_name = f'{root_name}_{suffix}'
+        root_transform = dag_node(root_name,
+                                  transform_type=MayaXform.TRANSFORM)
+        for _shape_dict in shape_dicts:
+
+            fresh_dict = copy.deepcopy(_shape_dict)
+            removed_index = fresh_dict.pop('overrideColor', None)
+            removed_line_width = fresh_dict.pop('lineWidth', 'bob')
+            assert removed_line_width != 'bob', (f'Expected a lineWidth from '
+                                                 f'fresh_dict, got: '
+                                                 f'{removed_line_width}.')
+
+            # Mirror --------------------------------------------------
+            if scale != (1, 1, 1):
+                positions =  fresh_dict['point']
+                fresh_dict['point'] = get_scaled_positions(positions, scale)
+            # -------------------------------------------------------------
+            transform = pm.curve(**fresh_dict)
+            if name:
+                transform = pm.rename(transform, name)
+
+            if direction != (0, 0, 0):
+                set_lib_curve_direction(transform, direction)
+
+            # Parent transform's shape(s) to root_transform
+            shapes = transform.getShapes()
+            if shapes:
+                if removed_index is not None:
+                    for shape in shapes:
+                        LOGGER.info(f'- shape: {shape}')
+                        shape.overrideEnabled.set(1)
+                        shape.overrideColor.set(removed_index)
+                        shape.lineWidth.set(removed_line_width)
+                        LOGGER.info(f'shape.lineWidth.get(): '
+                                    f'{shape.lineWidth.get()}')
+                pm.parent(shapes, root_transform, s=True, r=True)
+                for shape in root_transform.getShapes():
+                    LOGGER.info(f'- shape (after parent): {shape}')
+                    LOGGER.info(f'shape.lineWidth.get(): '
+                                f'{shape.lineWidth.get()}')
+                pm.delete(transform)
+
+    return root_transform
+
+
+@undoable
+def add_nurbs_shape_to_item(item, ref_shape_item, replace_shape=False,
+                            scale=(1, 1, 1), smart_resize=True, line_width=None):
+    """Add Shape To Item."""
+    shapes = get_shapes(item)
+
+    # Get previous color indexes and sizes --------------------------------
+    color_indexes = []
+    sizes = []
+    if shapes:
+        for shape in shapes:
+            if not check_homonyms(shape):
+                raise RuntimeError('shape is not valid. Please check script '
+                                   'editor.')
+
+            color_index = get_shape_color(str(shape))
+            if color_index not in color_indexes:
+                color_indexes.append(color_index)
+
+            if smart_resize:
+                # Get shape size
+                shape_components = get_shape_atomic_components(shape)
+                sizes.append(get_pivots_size(shape_components))
+        if replace_shape:
+            pm.delete(shapes)
+
+    if color_indexes:
+        for _ in color_indexes:
+            LOGGER.info(f'{get_(2)}- {_}')
+    else:
+        LOGGER.info('No color_indexes could be found from shapes.')
+
+    size = DEFAULT_SIZE
+    if sizes:
+        size = max(sizes)
+    else:
+        LOGGER.debug('No sizes could be found from shapes.')
+    # ---------------------------------------------------------------------
+
+    # store line width ---------------------------------------------------
+    line_widths = [shape.lineWidth.get() for shape in
+                   ref_shape_item.getShapes(type=MayaDgType.NURBS_CURVE)]
+
+    # Create ref_shapes ---------------------------------------------------
+
+    ref_duplicate = pm.duplicate(ref_shape_item, rr=True, rc=True)[0]
+    ref_shapes = get_shapes(ref_duplicate)
+    ref_sizes = []
+    for shape in ref_shapes:
+        shape_components = get_shape_atomic_components(shape)
+        ref_sizes.append(get_pivots_size(shape_components))
+
+    ref_size = max(ref_sizes)
+
+    if ref_size and size > ref_size:
+        scale = get_shape_scale(size, ref_size, scale)
+
+    # Parent ref_shapes ---------------------------------------------------
+    for i, ref_shape in enumerate(ref_shapes):
+        if scale != (1, 1, 1):
+            set_shape_scale(ref_shape, scale)
+
+        line_width = line_widths[i]
+        ref_shape = parent_shape(ref_shape, item)
+        ref_shape = set_shape_nice_name(ref_shape, item)
+        if line_width is not None:
+            ref_shape.lineWidth.set(line_width)
+
+        if color_indexes:
+            set_shape_color(ref_shape, i, color_indexes)
+
+    pm.delete(ref_duplicate)

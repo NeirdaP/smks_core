@@ -1,4 +1,5 @@
-from smks_core.src.maya.naming_conventions.enums import NamingConventionInstance
+from smks_core.src.maya.naming_conventions.enums import (
+    NamingConventionInstance, NamingConventionName)
 from smks_core.src.maya.naming_conventions.karlab import Karlab
 from smks_core.src.maya.naming_conventions.rabbids import Rabbids
 from smks_core.src.maya.naming_conventions.supamonks import Supamonks
@@ -18,3 +19,6 @@ DEFAULT_WHEEL_BLEND_ATTR_NAME = DEFAULT_NAMING_CONVENTION.get_attr_name('roll')
 DEFAULT_NAMING_CONVENTION_NAME = DEFAULT_NAMING_CONVENTION.name
 DEFAULT_SKIN_PROXY_SUFFIX = DEFAULT_NAMING_CONVENTION.types.get(
     RigDagType.SKIN_PROXY)
+
+
+NAMING_CONVENTION_NAMES = [_ for _ in NamingConventionName]

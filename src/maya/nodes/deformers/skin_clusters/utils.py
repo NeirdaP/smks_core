@@ -46,7 +46,7 @@ from smks_core.src.maya.nodes.deformers.weights_data import (
 from smks_core.src.maya.files.file_paths import get_maya_path
 from smks_core.src.maya.selection.pymel import get_related_transform
 
-from smks_core.src.maya.nodes.shapes.get.pymel import get_atomic_components
+from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_atomic_components
 
 from smks_core.src.pipe.directories import get_asset_data_directory
 from smks_core.src.pipe.file_paths import (get_task_skin_file_path,

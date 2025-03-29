@@ -24,25 +24,25 @@ from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_hierarchy_tools import 
     recursively_get_root_limb)
 
 from smks_core.src.maya.nodes.constraints.tools.pymel import matrix_constraint
-from smks_core.src.maya.nodes.shapes.colors.utils import (set_color,
-                                                          set_anim_color)
+from smks_core.src.maya.nodes.dag.shapes.colors.utils import (set_color,
+                                                              set_anim_color)
 from smks_core.src.maya.nodes.rigging.enums import (RigDagType,
                                                     RigDgType)
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
-from smks_core.src.maya.nodes.dag.create import (create_controller,
-                                                 create_sys_controller,
-                                                 create_preset_curve, create_shape,
-                                                 dag_node)
+from smks_core.src.maya.nodes.create import (create_controller,
+                                             create_sys_controller,
+                                             create_preset_curve, create_shape,
+                                             dag_node)
 from smks_core.src.maya.create.pole_vector import create_pole_vector
 from smks_core.src.maya.create.locator import create_locator
 from smks_core.src.maya.nodes.xforms.pymel import create_joint
-from smks_core.src.maya.nodes.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
 
 from smks_core.src.maya.rigging.constants import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
                                                   DEFAULT_TRANSFORM_TYPE,
                                                   DEFAULT_FK_CONTROLLER)
-from smks_core.src.maya.nodes.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.pymonk.core.maya.root_limb_attributes import RootLimbAttribute
 from smks_core.src.python.maths.scalars.operations.enums import Operation
 

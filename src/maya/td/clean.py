@@ -3,7 +3,7 @@ import os
 import pymel.core as pm
 
 from smks_core.src.logging import LOGGER
-from smks_core.src.maya.nodes.shapes.constants import DEFAULT_MAYA_SHAPE_SUFFIX
+from smks_core.src.maya.nodes.dag.shapes.constants import DEFAULT_MAYA_SHAPE_SUFFIX
 
 from smks_core.src.maya.create_items import create_system_grp
 from smks_core.src.maya.decorators import undoable

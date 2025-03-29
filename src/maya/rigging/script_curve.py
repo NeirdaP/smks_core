@@ -230,15 +230,6 @@ def get_curve_dict_from_transforms(transforms, periodic=False):
     return curve_dict
 
 
-def get_curve_scripts(items):
-    """Get Curve Scripts from Items."""
-    curve_scripts = {}
-    for item in items:
-        curve_script = get_curve_script(item, return_transform_name=True)
-        curve_scripts.update(curve_script)
-    return curve_scripts
-
-
 def generate_test_curves():
     """Create test curves."""
     # This command creates a curve with five control vertices,
