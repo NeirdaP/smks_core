@@ -1,7 +1,7 @@
 from smks_core.src.maya.selection.cmds import track_select_order
 
 
-class MayaSceneModel:
+class MayaSelectionOrderFacade:
     """
     Generic controller with:
      - basic maya, selection functionalities (by object type, etc...)

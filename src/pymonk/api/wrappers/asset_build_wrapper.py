@@ -1,5 +1,5 @@
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.models.rigging_model import MayaRiggingModel
+from smks_core.src.maya.facades.rigging_facade import MayaRiggingFacade
 from smks_core.src.pymonk.core.assets.asset import Asset
 from smks_core.src.pymonk.core.maya.builders.enums import Category
 from smks_core.src.pymonk.core.maya.limb_part_tools.limb_build_tools import \
@@ -19,7 +19,7 @@ class AssetBuildWrapper:
     def __init__(self, asset: Asset):
         check_type(asset, Asset, 'asset')
         self._asset = asset
-        self._maya = MayaRiggingModel()
+        self._maya = MayaRiggingFacade()
 
     # region Public Methods
     @undoable

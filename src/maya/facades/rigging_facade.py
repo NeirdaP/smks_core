@@ -6,14 +6,14 @@ from smks_core.src.maya.animation.pymel import reset_item_attrs
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.facades.maya_scene_facade import MayaSceneFacade
 from smks_core.src.maya.facades.skinning_facade import SkinningFacade
-from smks_core.src.maya.models.scene_model import MayaSceneModel
+from smks_core.src.maya.facades.maya_selection_order_facade import MayaSelectionOrderFacade
 from smks_core.src.maya.rigging.connections import (select_in_msh,
                                                     select_out_msh,
                                                     connect_meshes)
 from smks_core.src.maya.selection.pymel import select_items
 
 
-class MayaRiggingModel(MayaSceneModel):
+class MayaRiggingFacade(MayaSelectionOrderFacade):
     """
     Maya Scene Controller that adds rigging functions such as null creation
     methods.

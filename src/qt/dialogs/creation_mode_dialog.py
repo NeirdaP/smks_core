@@ -4,6 +4,7 @@ from qtpy.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel,
 from smks_core.src.maya.rigging.smart_create import Mode
 from smks_core.src.python.functions import (get_nice_name_from_function,
                                             get_tool_tip_from_function)
+from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 
 
 class CreationModeDialog(QDialog):
@@ -46,7 +47,7 @@ class CreationModeDialog(QDialog):
         h_layout = QHBoxLayout()
         for callback, color in callbacks:
             label = get_nice_name_from_function(callback)
-            button = QPushButton(icon=None, text=label, parent=self)
+            button = SmartButton(text=label, parent=self)
             button.clicked.connect(callback)
             button.setToolTip(get_tool_tip_from_function(callback))
             button.setStyleSheet('QPushButton {color: %s}' % color)
