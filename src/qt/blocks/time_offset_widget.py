@@ -3,12 +3,11 @@ from qtpy.QtGui import QDoubleValidator, QIntValidator
 from qtpy.QtWidgets import (QWidget, QVBoxLayout, QGridLayout, QLabel,
                             QLineEdit, QHBoxLayout, QCheckBox)
 
-import smks_core.src.maya.animation.cmds
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.animation import get_anim_curves, offset_anim_curves
+from smks_core.src.maya.animation.cmds import offset_time_range
 
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
-from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
 class TimeOffsetUiModel(object):
@@ -68,8 +67,7 @@ class TimeOffsetWidget(QWidget):
         nice_name = ' '.join([n.capitalize() for n in name_parts])
         update_scene_range_label = QLabel(nice_name)
         update_scene_range_check_box = QCheckBox()
-        update_scene_range_check_box.setChecked(
-            smks_core.maya.animation.cmds.offset_time_range)
+        update_scene_range_check_box.setChecked(offset_time_range)
         update_scene_range_check_box.stateChanged.connect(callback)
 
         update_scene_range_layout.addWidget(update_scene_range_check_box)
@@ -80,8 +78,8 @@ class TimeOffsetWidget(QWidget):
         # button.clicked.connect(self._apply_time_offset)
         # button.setToolTip(self._apply_time_offset.__doc__)
 
-        button = SmartButton(self._apply_time_offset,
-                             icon=SmartIcon('time', color='yellow'))
+        button = SmartButton(icon='time', icon_color='yellow')
+        button.clicked.connect(self._apply_time_offset)
 
         self.offset_line = QLineEdit()
         self.offset_line.setToolTip(offset_tooltip)
@@ -134,10 +132,9 @@ class TimeOffsetWidget(QWidget):
 
     def offset_time_range(self, state):
         logger = LOGGER.getLogger('maya_tools.py_tools')
-        smks_core.maya.animation.cmds.offset_time_range = state
+        offset_time_range = state
         logger.debug(
-            'self.controller.offset_time_range: {}'.format(
-                    smks_core.maya.animation.cmds.offset_time_range))
+            'self.controller.offset_time_range: {}'.format(offset_time_range))
 
     def _apply_time_offset(self):
         """Apply a time offset to every animation curve in the scene."""
@@ -162,5 +159,5 @@ class TimeOffsetWidget(QWidget):
                 len(animation_curves),
                 's' * curves_plural))
         offset_anim_curves(animation_curves, offset_value)
-        if smks_core.maya.animation.cmds.offset_time_range:
-            smks_core.offset_time_range(offset_value)
+        if offset_time_range:
+            self.offset_time_range(offset_value)

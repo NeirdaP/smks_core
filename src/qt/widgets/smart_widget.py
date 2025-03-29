@@ -10,8 +10,7 @@ class SmartWidget(QWidget):
     def get_button(self, icon_name: str, signal: Signal):
         """Return a SmartButton with connected signal"""
         icon = SmartIcon(icon_name)
-        button = SmartButton(icon=icon, parent=self)
-        button.clicked.connect(signal.emit)
+        button = SmartButton(icon=icon, signal=signal, parent=self)
         return button
 
     def __repr__(self):

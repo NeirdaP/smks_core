@@ -3,13 +3,15 @@ from collections import OrderedDict
 from pathlib import Path
 from typing import Optional
 
-import smks_core.src.pymonk.core.directories
 from smks_core.src.exceptions import SelectionError
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.ui.dialogs import FileMode
 from smks_core.src.pipe.config import DataTypesExtension
 from smks_core.src.pipe.file_paths import get_incremented_file_path
+from smks_core.src.pymonk.core.directories import (
+    get_guides_matrix_data_directory, get_guide_joints_shape_data_directory,
+    get_anims_shape_data_directory)
 from smks_core.src.pymonk.core.exceptions.limbs.guides import NoGuidesError
 from smks_core.src.pymonk.core.exceptions.shapes import NoShapeDataError
 from smks_core.src.pymonk.core.maya.limb_part_tools.guide_joints.\
@@ -116,8 +118,8 @@ class PymonkGuidesFacade:
             self, auto: bool=False,
             ext: str=DataTypesExtension.GUIDES) -> Optional[Path]:
         """Export guides position"""
-        directory = smks_core.src.pymonk.core.directories.get_guides_matrix_data_directory(
-                self.asset.data_directory, self.asset.task_name)
+        directory = get_guides_matrix_data_directory(self.asset.data_directory,
+                                                     self.asset.task_name)
         if auto:
             file_path = get_incremented_file_path(directory, ext)
         else:
@@ -143,7 +145,7 @@ class PymonkGuidesFacade:
         Returns: None
         """
         pipe = self.pipe_controller
-        directory = smks_core.src.pymonk.core.directories.get_guide_joints_shape_data_directory(
+        directory = get_guide_joints_shape_data_directory(
                 self.asset.data_directory, self.asset.task_name)
         if auto:
             file_path = get_incremented_file_path(
@@ -172,8 +174,8 @@ class PymonkGuidesFacade:
         Returns: None
         """
         pipe = self.pipe_controller
-        directory = smks_core.src.pymonk.core.directories.get_anims_shape_data_directory(
-                self.asset.data_directory, self.asset.task_name)
+        directory = get_anims_shape_data_directory(self.asset.data_directory,
+                                                   self.asset.task_name)
         if auto:
             file_path = get_incremented_file_path(directory, ext)
         else:

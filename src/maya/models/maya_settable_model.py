@@ -129,3 +129,21 @@ class MayaSettableModel(MayaReadOnlyModel):
 
     def set_ffd_right_to_left_axis(self, value):
         self._ffd_right_to_left_axis = value
+
+    def add_loop(self):
+        self._loops
+
+    def remove_loop(self):
+        self._loops
+
+    def reset_loops(self):
+        self._loops.clear()
+
+    def add_up(self):
+        self._add_up
+
+    def remove_up(self):
+        self._remove_up
+
+    def reset_ups(self):
+        self._reset_ups

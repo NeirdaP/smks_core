@@ -1,10 +1,11 @@
 """Create From Loops Ui Module."""
-import smks_core.src.maya.nodes.dag.hierarchy
-import smks_core.src.qt.widgets.combo_boxes.mirror_plane_combo_box
-from smks_core.src.logging import LOGGER, SPACE
 from qtpy import QtWidgets
+
+from smks_core.src.logging import LOGGER, SPACE
 from smks_core.src.python.properties import ctrl_property
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
+from smks_core.src.qt.widgets.combo_boxes.mirror_plane_combo_box import \
+    MirrorPlaneComboBox
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
@@ -29,7 +30,7 @@ class CreateFromLoopsWidget(QtWidgets.QWidget):
 
     def __init__(self, controller, *args, **kwargs):
         """Initialize Constructor."""
-        super(CreateFromLoopsWidget, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self._controller = controller
 
         self.setLayout(QtWidgets.QVBoxLayout())
@@ -120,14 +121,14 @@ class CreateFromLoopsWidget(QtWidgets.QWidget):
         self.show_local_axis_cb = check_boxes[2]
 
         # label = QtWidgets.QLabel('Mirror Plane')
-        self.mirror_plane_combo_box = smks_core.src.qt.widgets.combo_boxes.mirror_plane_combo_box.MirrorPlaneComboBox()
+        self.mirror_plane_combo_box = MirrorPlaneComboBox()
         self.mirror_plane_combo_box.currentIndexChanged.connect(
             self._set_mirror_plane)
         options_layout.addWidget(self.mirror_plane_combo_box)
 
         # Create Placed Items button ------------------------------------------
-        self.generate_items_from_loops_button = SmartButton(
-            self._create_from_loops, icon=SmartIcon('loops'))
+        self.generate_items_from_loops_button = SmartButton(icon='loops')
+        self.generate_items_from_loops_button.clicked.connect(self._create_from_loops)
         # ---------------------------------------------------------------------
 
         self.layout().addLayout(grid_layout)
@@ -173,9 +174,8 @@ class CreateFromLoopsWidget(QtWidgets.QWidget):
 
     def _parent_items(self, state):
         LOGGER.debug('State changed: {}'.format(state))
-        smks_core.src.maya.nodes.dag.hierarchy.parent_items = state
-        LOGGER.info('self.controller.parent_items: {}'.format(
-                smks_core.src.maya.nodes.dag.hierarchy.parent_items))
+        parent_items = state
+        LOGGER.info(f'self.controller.parent_items: {parent_items}')
 
     def _show_local_axis(self, state):
         LOGGER.debug('State changed: {}'.format(state))
