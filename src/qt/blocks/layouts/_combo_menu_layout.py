@@ -106,11 +106,6 @@ class ComboMenuLayout(QVBoxLayout):
     # endregion
 
     # region Private Methods
-    def _add_none_choice(self):
-        """Insert a None option in the menu actions."""
-        self._typed_items.insert(0, None)  # add None type first
-        self._items.insert(0, 'none')  # add none label first
-
     def _handle_menu_triggered(self, q_action: QAction):
         """
         Sets all at once the index, label and label icon based on

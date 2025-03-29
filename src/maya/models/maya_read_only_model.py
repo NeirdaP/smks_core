@@ -140,3 +140,15 @@ class MayaReadOnlyModel(MayaPrivateAttributesModel):
     @property
     def auto_rig(self):
         return self._auto_rig
+
+    @property
+    def item_ref_position(self):
+        return self._item_ref_position
+
+    @property
+    def edges(self):
+        return self._edges
+
+    @property
+    def auto_scale(self):
+        return self._auto_scale

@@ -11,7 +11,9 @@ from smks_core.src.python.object_types import check_type
 
 TYPED_TRANSFORMS_TYPES = (MayaXform.TRANSFORM, MayaXform.JOINT)
 TYPED_OPTIONAL_TRANSFORMS_TYPES = (None, ) + TYPED_TRANSFORMS_TYPES
-TRANSFORM_TYPES = (MayaXform.TRANSFORM.value, MayaXform.JOINT.value)
+
+TRANSFORM_TYPES = tuple(_.value for _ in TYPED_TRANSFORMS_TYPES)
+OPTIONAL_TRANSFORM_TYPES = ('none', ) + TRANSFORM_TYPES
 
 
 def get_item_position(item):

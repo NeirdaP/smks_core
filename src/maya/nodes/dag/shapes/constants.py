@@ -27,6 +27,8 @@ PM_DEFORMABLE_TYPES = get_pm_types(DEFORMABLE_TYPES)
 
 TYPED_SHAPE_TYPES = tuple(_ for _ in MayaShapeType)
 TYPED_OPTIONAL_SHAPE_TYPES = (None, ) + TYPED_SHAPE_TYPES
-SHAPE_TYPES = (_.value for _ in MayaShapeType)
+
+SHAPE_TYPES = tuple(_.value for _ in TYPED_SHAPE_TYPES)
+OPTIONAL_SHAPE_TYPES = ('none', ) + SHAPE_TYPES
 
 PM_SHAPE_TYPES = get_pm_types(SHAPE_TYPES)

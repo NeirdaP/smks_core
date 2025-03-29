@@ -1,7 +1,7 @@
 from qtpy.QtCore import Signal
 
 from smks_core.src.maya.nodes.xforms.cmds import (
-    TYPED_OPTIONAL_TRANSFORMS_TYPES)
+    TYPED_OPTIONAL_TRANSFORMS_TYPES, OPTIONAL_TRANSFORM_TYPES)
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.qt.blocks.layouts._combo_menu_layout import ComboMenuLayout
 
@@ -15,9 +15,7 @@ class TransformTypeComboMenuLayout(ComboMenuLayout):
 
     def __init__(self):
         super().__init__()
-        self._typed_items = list(TYPED_OPTIONAL_TRANSFORMS_TYPES)
-        self._items = [_.value for _ in self._typed_items
-                       if _]
-        self._add_none_choice()
+        self._typed_items = TYPED_OPTIONAL_TRANSFORMS_TYPES
+        self._items = OPTIONAL_TRANSFORM_TYPES
         self.set_items()
         # self.initialize(0)  # not supported anymore?
