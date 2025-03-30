@@ -13,7 +13,7 @@ def get_default_limb_settings(
     return LimbSettingsRegistry.get_limb_settings(build_type, limb_label)
 
 
-def get_limb_settings(build_type: str,
+def get_limb_settings(build_type: str, limb_label=None,
                       global_index: Optional[int]=None) -> LimbSettings:
     """
     Args:
@@ -23,7 +23,12 @@ def get_limb_settings(build_type: str,
     Returns:
         BaseLimb instance, based on given limb_type name.
     """
-    limb_settings = get_default_limb_settings(build_type)
+    if limb_label:
+        limb_settings = get_default_limb_settings(build_type,
+                                                  limb_label=limb_label)
+    else:
+        limb_settings = get_default_limb_settings(build_type)
+
     if global_index is not None:
         limb_settings.global_index = global_index
     return limb_settings

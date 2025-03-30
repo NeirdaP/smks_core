@@ -8,20 +8,22 @@ from pymel.core.nodetypes import (Transform, Joint, Shape, MakeNurbCircle,
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.naming_conventions.sides import SideName
-from smks_core.src.maya.nodes.attributes.custom_attribute import CustomAttribute
+from smks_core.src.maya.nodes.attributes.custom_attribute import (
+    CustomAttribute)
 from smks_core.src.maya.nodes.attributes.set.pymel import hide_item
 from smks_core.src.maya.nodes.utils import check_maya_node_name_is_available
-from smks_core.src.maya.nodes.rigging.tools import get_shape_type, get_transform_type
+from smks_core.src.maya.nodes.rigging.tools import (get_shape_type,
+                                                    get_transform_type)
 from smks_core.src.maya.nodes.xforms.cmds import get_world_position
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.nodes.dg.operation_nodes import (
     get_node_type_from_operation)
-from smks_core.src.pymonk.core.maya.builders.maya_limb_cached_properties import (
-    MayaLimbCachedProperties)
+from smks_core.src.pymonk.core.maya.builders.maya_limb_cached_properties\
+    import MayaLimbCachedProperties
 
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_hierarchy_tools import (
-    recursively_get_root_limb)
+from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_hierarchy_tools\
+    import recursively_get_root_limb
 
 from smks_core.src.maya.nodes.constraints.tools.pymel import matrix_constraint
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import (set_color,
@@ -39,19 +41,21 @@ from smks_core.src.maya.nodes.xforms.pymel import create_joint
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
 
-from smks_core.src.maya.rigging.constants import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
+from smks_core.src.maya.rigging.constants import (DEFAULT_SCALE,
+                                                  DEFAULT_AIM_AXIS,
                                                   DEFAULT_TRANSFORM_TYPE,
                                                   DEFAULT_FK_CONTROLLER)
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
-from smks_core.src.pymonk.core.maya.root_limb_attributes import RootLimbAttribute
+from smks_core.src.pymonk.core.maya.root_limb_attributes import (
+    RootLimbAttribute)
 from smks_core.src.python.maths.scalars.operations.enums import Operation
 
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 
 from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
 
-from smks_core.src.pymonk.core.exceptions.builders import (NoAllSkinSetError,
-                                                           ExistingGlobalGroupError)
+from smks_core.src.pymonk.core.exceptions.builders import (
+    NoAllSkinSetError, ExistingGlobalGroupError)
 from smks_core.src.pymonk.core.exceptions import PymonkException
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MissingLimbModelAttributeError)

@@ -6,7 +6,6 @@ from smks_core.src.logging import LOGGER, SPACE
 from smks_core.src.maya.decorators import undoable
 
 from smks_core.src.maya.nodes.create import update_with_nurbs
-from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
 from smks_core.src.maya.nodes.deformers.tools import MirrorFfd
 from smks_core.src.maya.rigging.create_placed_item import create_placed_items
 from smks_core.src.maya.rigging.display import set_auto_color
@@ -25,6 +24,9 @@ from supa.lib.py_tools.features.rigging_dialog.model.rigging_dialog_model\
 
 
 class MayaBuildFacade:
+    """
+    Concern: Provide methods to create rig nodes based on the model settings
+    """
     def __init__(self, model: RiggingDialogModel):
         self._model = model
 
