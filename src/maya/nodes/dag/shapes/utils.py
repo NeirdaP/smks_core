@@ -3,6 +3,7 @@ from pymel import core as pm
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_atomic_components
+from smks_core.src.python.maths.vectors.data_formats import Vector3
 
 
 def display_shape(item: str, state=False) -> bool:
@@ -35,13 +36,13 @@ def display_shapes(items, state=False):
     return True
 
 
-def rotate_shapes(item, rotation=(0, 0, 0)):
+def rotate_shapes(item, rotation: Vector3=(0, 0, 0)):
     """Rotate Shapes."""
     components = get_atomic_components([item])
     pm.xform(components, rotation=rotation)
 
 
-def scale_shapes(item, scale=(1, 1, 1)):
+def scale_shapes(item, scale: Vector3=(1, 1, 1)):
     """Scale Shapes."""
     if not pm.objExists(item):
         raise RuntimeError(f"Given item {item} doesn't exist")
@@ -49,6 +50,11 @@ def scale_shapes(item, scale=(1, 1, 1)):
     pm.select(clear=True)
     sx, sy, sz = scale
     pm.scale(components, scale)
+
+
+def scale_items_shapes(items, scale: Vector3):
+    for item in items:
+        scale_shapes(item, scale=scale)
 
 
 def delete_items_shapes(items):

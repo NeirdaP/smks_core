@@ -1,6 +1,6 @@
 from typing import List, Optional
 
-
+from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.logging import LOGGER
 
 from smks_core.src.maya.naming_conventions.enums import NamingConventionName
@@ -9,6 +9,7 @@ from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.enums import RigModeName
+from smks_core.src.python.maths.constants import OPTIONAL_AXES_VEC
 
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.object_types import check_type
@@ -81,6 +82,12 @@ class MayaSettableModel(MayaReadOnlyModel):
         self._auto_scale = state
         LOGGER.info(f'self.auto_scale: {self.auto_scale}')
 
+    def set_mirror_plane_index(self, index: int):
+        self._mirror_plane_index = index
+        self._mirror_plane = OPTIONAL_AXES_VEC[index]
+        LOGGER.info(f'self._mirror_plane_index: {self._mirror_plane_index}')
+        LOGGER.info(f'self._mirror_plane: {self._mirror_plane}')
+
     def set_right_to_left_axis(self, right_to_left_axis: Vector3):
         self._right_to_left_axis = right_to_left_axis
         LOGGER.info(f'self.right_to_left_axis: {self.right_to_left_axis}')
@@ -109,8 +116,8 @@ class MayaSettableModel(MayaReadOnlyModel):
     def set_snap_targets(self, snap_targets: List):
         self._snap_targets = snap_targets
 
-    def set_show_local_axes(self, state):
-        self._show_local_axes = state
+    def set_auto_show_local_axes(self, state):
+        self._auto_show_local_axes = state
 
     def set_auto_parent(self, state):
         self._auto_parent = state
@@ -130,20 +137,61 @@ class MayaSettableModel(MayaReadOnlyModel):
     def set_ffd_right_to_left_axis(self, value):
         self._ffd_right_to_left_axis = value
 
-    def add_loop(self):
-        self._loops
+    def add_loop(self, components_list: List[str]):
+        """Add a new loop (list of maya components such as vertices)"""
+        self._loops.append(components_list)
+        print_list(self._loops, 'loops')
+        return len(self._loops)
 
-    def remove_loop(self):
-        self._loops
+    def remove_last_loop(self):
+        """Delete last appended loop"""
+        del(self._loops[-1])
+        print_list(self._loops, 'loops')
+        return len(self._loops)
 
     def reset_loops(self):
         self._loops.clear()
+        print_list(self._loops, 'loops')
+        return len(self._loops)
 
-    def add_up(self):
-        self._add_up
+    def add_up(self, components_list: List[str]):
+        """Add a new up (list of maya components such as vertices)"""
+        self._ups.append(components_list)
+        print_list(self._ups, 'ups')
+        return len(self._ups)
 
-    def remove_up(self):
-        self._remove_up
+    def remove_last_up(self):
+        del(self._ups[-1])
+        print_list(self._ups, 'ups')
+        return len(self._ups)
 
     def reset_ups(self):
-        self._reset_ups
+        self._ups.clear()
+        print_list(self._ups, 'ups')
+        return len(self._ups)
+
+    def reset_loop_select_index(self):
+        self._loops_select_index = 0
+        return self._loops_select_index
+
+    def reset_up_select_index(self):
+        self._ups_select_index = 0
+        return self._ups_select_index
+
+    def increment_loops_select_index(self):
+        index = int(self._loops_select_index)
+        index += 1
+        if index in range(len(self.loops)):
+            self._loops_select_index = index
+        else:
+            self._loops_select_index = 0
+        return self._loops_select_index
+
+    def increment_ups_select_index(self):
+        index = int(self._ups_select_index)
+        index += 1
+        if index in range(len(self._ups)):
+            self._ups_select_index = index
+        else:
+            self._ups_select_index = 0
+        return self._ups_select_index

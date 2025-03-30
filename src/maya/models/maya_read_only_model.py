@@ -98,6 +98,10 @@ class MayaReadOnlyModel(MayaPrivateAttributesModel):
         return NAMING_CONVENTION_NAMES.index(self._ui_naming_convention_name)
 
     @property
+    def mirror_plane_index(self):
+        return self._mirror_plane_index
+
+    @property
     def replace_shape(self):
         return self._replace_shape
 
@@ -152,3 +156,35 @@ class MayaReadOnlyModel(MayaPrivateAttributesModel):
     @property
     def auto_scale(self):
         return self._auto_scale
+
+    @property
+    def loops(self):
+        return self._loops
+
+    @property
+    def ups(self):
+        return self._ups
+
+    @property
+    def loops_select_index(self):
+        return self._loops_select_index
+
+    @property
+    def ups_select_index(self):
+        return self._ups_select_index
+
+    @property
+    def auto_show_local_axes(self):
+        return self._auto_show_local_axes
+
+    @property
+    def auto_orient(self):
+        return self._auto_orient
+
+    @property
+    def auto_parent(self):
+        return self._auto_parent
+
+    @property
+    def mirror_plane(self):
+        return self._mirror_plane

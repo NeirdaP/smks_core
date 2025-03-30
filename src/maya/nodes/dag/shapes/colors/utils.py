@@ -62,6 +62,12 @@ def set_color(item: str, color_name: str):
         set_color_index(f'{target}', color_index)
 
 
+def set_color_on_transforms(transforms: List[Transform], color_name: str):
+    LOGGER.info(f'color_name: {color_name}')
+    for item in transforms:
+        set_color(str(item), color_name)
+
+
 def set_anim_color(item: str, rgb_color: Union[Tuple, List]):
     check_color_format(rgb_color)
     for shape in get_shapes_from_node_type(item):

@@ -1,4 +1,5 @@
 from smks_core.src.maya.nodes.attributes.constants import MULTI_ATTRIBUTE_TYPES
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.enums import RigMode, RigModeName
 from smks_core.src.python.maths.constants import ALL_AXES_VEC
@@ -59,6 +60,7 @@ PM_NON_RESETABLE_ATTRIBUTE_TYPES = [STR_TO_PYMEL_TYPE_DICT.get(_)
 #  __     __   __
 # |  \ | /__` |__) |     /\  \ /
 # |__/ | .__/ |    |___ /~~\  |
+DEFAULT_SHAPE_TYPE = MayaShapeType.LOCATOR
 DEFAULT_SHAPE_PRESET = 'Circle'
 DEFAULT_CONTROLLER = ShapePreset.CIRCLE
 DEFAULT_FK_CONTROLLER = ShapePreset.CIRCLE

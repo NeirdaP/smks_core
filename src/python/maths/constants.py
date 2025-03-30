@@ -41,5 +41,9 @@ for i, a in enumerate(AXES):
     AXES_VEC.append(axis)
     NEG_AXES_VEC.append(neg_axis)
 ALL_AXES_VEC = AXES_VEC + NEG_AXES_VEC
-MIRROR_PLANES = tuple(['xy', 'xz', 'yz'])
+MIRROR_PLANES = ('yz', 'xz', 'xy')
 
+DEFAULT_MIRROR_PLANE = Vector3(1, 0, 0)
+
+OPTIONAL_AXES_VEC = (None, ) + tuple(AXES_VEC)
+OPTIONAL_MIRROR_PLANES = ('none', ) + MIRROR_PLANES

@@ -164,8 +164,9 @@ def add_cancel_null_parents_to_selected_transforms(self):
 #     return item.getParent()
 
 
-def get_item_scale(item: Union[Transform, Joint], scale: float=None,
-                   min_scale_value: float=0.1) -> Vector3:
+def get_item_scale_vector_from_scalar(item: Union[Transform, Joint],
+                                      scale: float=None,
+                                      min_scale_value: float=0.1) -> Vector3:
     """
 
     Args:
@@ -185,7 +186,7 @@ def get_item_scale(item: Union[Transform, Joint], scale: float=None,
     except AttributeError as e:
         LOGGER.warning(str(e))
         if scale is None:
-            scale = DEFAULT_SCALE
+            scale = 1.0
         else:
             LOGGER.warning(f'Using given optional scale value: {scale}')
 
@@ -207,9 +208,14 @@ def rig_items(items: List,
               naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION,
               reparent: bool=True):
     """Add a controller on given item."""
-    check_type(rig_mode, RigModeName, 'rig_mode')
     if not items:
         raise ValueError(f'Expected a list of items to rig, got {items}')
+
+    check_type(items, list, 'items')
+    check_type(shape_preset, ShapePreset, 'shape_preset')
+    check_type(add_nulls, bool, 'add_nulls')
+    check_type(scale, (int, float), 'scale')
+    check_type(rig_mode, RigModeName, 'rig_mode')
 
     controllers = []
     followers = []
@@ -219,7 +225,7 @@ def rig_items(items: List,
     # return controllers
     for i, item in enumerate(items):
         matrix = pm.xform(item, query=True, ws=True, matrix=True)
-        scale = get_item_scale(item, scale=scale)
+        scale_vector = get_item_scale_vector_from_scalar(item, scale=scale)
 
         # Define core_name
         item_name = item.nodeName()
@@ -237,7 +243,7 @@ def rig_items(items: List,
                                         matrix=matrix,
                                         naming_convention=naming_convention,
                                         parent=parent,
-                                        side=side, scale=scale,
+                                        side=side, scale=scale_vector,
                                         shape_direction=direction,
                                         shape_preset=shape_preset,
                                         transform_type=DEFAULT_TRANSFORM_TYPE)

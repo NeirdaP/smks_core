@@ -1,33 +1,46 @@
-import pymel.core as pm
+from typing import List
 
+import pymel.core as pm
+from pymel.core.nodetypes import Transform
+
+from smks_core.src.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.create import dag_node
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_atomic_components
+from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.nodes.xforms.joints.joints import mirror_joint
 
 from smks_core.src.maya.rigging.xforms import get_lookat_matrix
 from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
                                                   DEFAULT_UP_AXIS,
                                                   DEFAULT_TRANSFORM_TYPE,
-                                                  DEFAULT_CONTROLLER)
+                                                  DEFAULT_CONTROLLER,
+                                                  DEFAULT_SHAPE_PRESET,
+                                                  DEFAULT_SHAPE_TYPE)
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
-from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
+from smks_core.src.maya.nodes.xforms.cmds import TYPED_TRANSFORMS_TYPES
 from smks_core.src.maya.nodes.xforms.pymel import (get_pivots_size,
                                                    get_pivots_center)
+from smks_core.src.python.maths.constants import DEFAULT_MIRROR_PLANE
+from smks_core.src.python.maths.vectors.data_formats import Vector3
+from smks_core.src.python.object_types import check_type
 
 
 @undoable
-def create_placed_clones(suffix='_old_loc', constraint=False):
+def create_placed_clones(suffix: str='_old_loc', constraint: bool=False):
     """
     Create a placed locator on each item from the selection
         Inspired from cometScripts
-    :param suffix:
-    :type suffix: str
-    :param constraint:
-    :type constraint: bool
-    """
+    Args:
+        suffix:
+        constraint:
 
+    Returns:
+
+    """
     selected_items = pm.ls(sl=True, long=True)
     for item in selected_items:
         short_name = item.split('|')[-1]
@@ -42,45 +55,41 @@ def create_placed_clones(suffix='_old_loc', constraint=False):
     pm.select(selected_items, replace=True)
 
 
-def create_item_at_center(center=(0, 0, 0), aim_target_position=(), up_target_position=(),
-                          aim_axis=DEFAULT_AIM_AXIS, up_axis=DEFAULT_UP_AXIS,
-                          transform_type=DEFAULT_TRANSFORM_TYPE, shape_type='locator',
-                          shape_preset=DEFAULT_CONTROLLER, name='centered_item#'):
+def create_item_at_center(center=(0, 0, 0),
+                          aim_target_position=(),
+                          up_target_position=(),
+                          aim_axis=DEFAULT_AIM_AXIS,
+                          up_axis=DEFAULT_UP_AXIS,
+                          transform_type=DEFAULT_TRANSFORM_TYPE,
+                          shape_type='locator',
+                          shape_preset=DEFAULT_CONTROLLER,
+                          name='centered_item#'):
     """
+    Args:
+        center:
+        aim_target_position:
+        up_target_position:
+        aim_axis:
+        up_axis:
+        transform_type:
+        shape_type:
+        shape_preset:
+        name:
 
-    :param center:
-    :type center:
-    :param aim_target_position:
-    :type aim_target_position:
-    :param up_target_position:
-    :type up_target_position:
-    :param aim_axis:
-    :type aim_axis:
-    :param up_axis:
-    :type up_axis:
-    :param transform_type:
-    :type transform_type:
-    :param shape_type:
-    :type shape_type:
-    :param shape_preset:
-    :type shape_preset:
-    :param name:
-    :type name:
-    :return:
-    :rtype:
+    Returns:
+
     """
-
+    check_type(transform_type, MayaXform, 'transform_type')
     matrix = get_lookat_matrix(center,
                                aim_target_position,
                                up_target_position,
                                aim_axis=aim_axis,
                                up_axis=up_axis)
     new_node = dag_node(transform_type=transform_type,
-                                                        shape_type=shape_type,
-                                                        shape_preset=shape_preset,
-                                                        matrix=matrix,
-                                                        name=name)
-    if transform_type not in TRANSFORM_TYPES:
+                        shape_type=shape_type, shape_preset=shape_preset,
+                        matrix=matrix, name=name)
+    LOGGER.info(f'transform_type: {transform_type}')
+    if transform_type not in TYPED_TRANSFORMS_TYPES:
         transform = new_node.getParent()
     else:
         transform = new_node
@@ -89,6 +98,7 @@ def create_item_at_center(center=(0, 0, 0), aim_target_position=(), up_target_po
             for axis in 'xYz':
                 jo_axis_attr = pm.PyNode(f'{jo_attr}{axis.lower()}')
                 jo_axis_attr.set(k=True)
+    check_type(transform, Transform, 'transform')
     item = pm.rename(transform, name)
     pm.xform(item, ws=True, translation=center)
     # if aim and up:
@@ -168,67 +178,60 @@ def create_placed_item(items, transform_type=DEFAULT_TRANSFORM_TYPE,
 
 
 @undoable
-def create_placed_items(items,
-                        transform_type=DEFAULT_TRANSFORM_TYPE,
-                        shape_type='locator',
-                        shape_preset=DEFAULT_TRANSFORM_TYPE,
-                        ups=[],
-                        orient=2,
-                        auto_parent=2,
+def create_placed_items(items: List,
+                        transform_type: MayaXform=DEFAULT_TRANSFORM_TYPE,
+                        shape_type: MayaShapeType=DEFAULT_SHAPE_TYPE,
+                        shape_preset: ShapePreset=DEFAULT_SHAPE_PRESET,
+                        ups: List=None,
+                        orient: bool=True,
+                        auto_parent: bool=True,
                         local_axis=True,
-                        name='',
-                        aim_axis=(1, 0, 0),
-                        up_axis=(0, 1, 0),
-                        mirror_plane=(0, 0, 0),
-                        min_size=0.001,
+                        name: str=None,
+                        aim_axis: Vector3=DEFAULT_AIM_AXIS,
+                        up_axis: Vector3=DEFAULT_UP_AXIS,
+                        mirror_plane: Vector3=DEFAULT_MIRROR_PLANE,
+                        min_size: float=0.001,
                         naming_convention=DEFAULT_NAMING_CONVENTION,
                         item_type=DEFAULT_TRANSFORM_TYPE):
     """
-    :param items:
-    :type items:
-    :param transform_type:
-    :type transform_type:
-    :param shape_type:
-    :type shape_type:
-    :param shape_preset:
-    :type shape_preset:
-    :param ups:
-    :type ups:
-    :param orient:
-    :type orient:
-    :param auto_parent:
-    :type auto_parent:
-    :param local_axis:
-    :type local_axis:
-    :param name:
-    :type name:
-    :param aim_axis:
-    :type aim_axis:
-    :param up_axis:
-    :type up_axis:
-    :param mirror_plane:
-    :type mirror_plane:
-    :param min_size:
-    :type min_size:
-    :param naming_convention:
-    :type naming_convention:
-    :param item_type:
-    :type item_type:
-    :return:
-    :rtype:
+    Args:
+        items:
+        transform_type:
+        shape_type:
+        shape_preset:
+        ups:
+        orient:
+        auto_parent:
+        local_axis:
+        name:
+        aim_axis:
+        up_axis:
+        mirror_plane:
+        min_size:
+        naming_convention:
+        item_type:
+
+    Returns:
+
+    Raises:
+        ValueError: If items is empty
     """
+    check_type(items, (list, tuple), 'items')
+    if not items:
+        raise ValueError(f'Expected items, got: {items}')
+    check_type(transform_type, MayaXform, 'transform_type')
+    check_type(shape_preset, ShapePreset, 'shape_preset')
+    if mirror_plane is not None:
+        check_type(mirror_plane, Vector3, 'mirror_plane')
+
+
     placed_items = []
     center_positions = []
     up_positions = []
     radii = []
     default_base_name = 'placed_item#'
     renamed_placed_items = []
-    assert items, f'Expected items, got: {items}'
 
-    valid_items_types = (list, tuple)
-    if not isinstance(items, valid_items_types):
-        raise TypeError('Expected items argument of type {}, '
-                        'got {}'.format(valid_items_types, type(items)))
     for i, item in enumerate(items):
         constraint_config = {'aimVector': aim_axis, 'upVector': up_axis}
         center_components = get_atomic_components(item)
@@ -260,6 +263,8 @@ def create_placed_items(items,
                         naming_convention=naming_convention,
                         item_type=item_type,
                     )
+                    LOGGER.info(f'Orienting up_object: {up_object}')
+
                     constraint_config['worldUpType'] = "object"
                     constraint_config['worldUpObject'] = up_object
                     up_objects.append(up_object)
@@ -278,7 +283,7 @@ def create_placed_items(items,
                                          aim_target_position=(),
                                          up_target_position=up_target_position,
                                          local_axis=local_axis,
-                                         name='{}_{}'.format(name, i + 1),
+                                         name=f'{name}_{i + 1}',
                                          naming_convention=naming_convention,
                                          item_type=item_type)
         radius = size if size else min_size
@@ -297,7 +302,8 @@ def create_placed_items(items,
         up_positions.append(up_target_position)
         placed_items.append(placed_item)
 
-    if transform_type == 'joint':
+    LOGGER.info(f'transform_type: {transform_type}')
+    if transform_type is MayaXform.JOINT:
         pm.makeIdentity(placed_items[0], apply=True)
         placed_items[-1].jo.set(0, 0, 0)
 
@@ -312,6 +318,7 @@ def create_placed_items(items,
     else:
         placed_items[-1].r.set(0, 0, 0)
 
+    LOGGER.info(f'mirror_plane: {mirror_plane}')
     if mirror_plane:
         # Get items_to_mirror list
         items_to_mirror = []

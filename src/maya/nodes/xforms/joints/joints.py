@@ -3,7 +3,8 @@ import pymel.core as pm
 from maya import cmds
 
 from smks_core.src.logging import LOGGER
-
+from smks_core.src.python.maths.constants import DEFAULT_MIRROR_PLANE
+from smks_core.src.python.maths.vectors.data_formats import Vector3
 
 LIMB_TYPE_LABELS = (None,
                     'Root',
@@ -140,16 +141,17 @@ def get_smart_main_axis(main_item, ref_item):
         raise RuntimeError(msg)
 
 
-def mirror_joint(joint, mirror_plane=(0, 0, 0)):
+def mirror_joint(joint, mirror_plane: Vector3=DEFAULT_MIRROR_PLANE):
     """Mirror given joints and rename them appropriately."""
     joints_to_mirror = [joint]
     relatives = pm.listRelatives(joint, ad=True)
     joints_to_mirror.extend(list(reversed(relatives)))
 
-    mirrorXY, mirrorXZ, mirrorYZ = mirror_plane
-    mirrored_joints = pm.mirrorJoint(
-        joint, mirrorXY=mirrorXY, mirrorXZ=mirrorXZ, mirrorYZ=mirrorYZ,
-        mirrorBehavior=True)
+    mirrored_joints = pm.mirrorJoint(joint,
+                                     mirrorYZ=mirror_plane.x,
+                                     mirrorXZ=mirror_plane.y,
+                                     mirrorXY=mirror_plane.z,
+                                     mirrorBehavior=True)
 
     joints_to_mirror_length = len(joints_to_mirror)
     mirrored_joints_length = len(mirrored_joints)

@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Optional
 
 from smks_core.src.maya.naming_conventions.enums import NamingConventionName
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
@@ -22,7 +22,7 @@ class MayaPrivateAttributesModel:
         self._auto_skin: bool = True
         self._add_nulls: bool = True
         self._cancel_null: bool = False
-        self._show_local_axes: bool = True
+        self._auto_show_local_axes: bool = True
         self._replace_shape: bool = True
         self._check_export_items: bool = True
         self._auto_skin_ffd: bool = False
@@ -34,6 +34,8 @@ class MayaPrivateAttributesModel:
         # int
         self._mirror_plane_index: int = 0
         self._joints_amount: int = 0
+        self._loops_select_index = 0  # used with _loops for check by selection
+        self._ups_select_index = 0  # used with _ups for check by selection
 
         # float
         self._scale: float = 1.0
@@ -42,20 +44,22 @@ class MayaPrivateAttributesModel:
         # str
         self._rivet_suffix: str = 'rivet'
         self._base_name: str = ''
-        self._item_ref_position: str = None
-        self._ref_item: str = None
-        self._up_object: str = None
+        self._item_ref_position: Optional[str] = None
+        self._ref_item: Optional[str] = None
+        self._up_object: Optional[str] = None
 
         # list
         self._center_selection_seq: List = []
         self._ups_selection_seq: List = []
         self._snap_targets: List = []
         self._edges: List = []
+        self._loops: List = []
+        self._ups: List = []
 
         # Vector3
         self._aim_axis: Vector3 = Vector3(0, 1, 0)  # Y
         self._up_axis: Vector3 = Vector3(0, 0, 1)  # Z
-        self._mirror_plane: Vector3 = Vector3(0, 0, 0)  # None
+        self._mirror_plane: Optional[Vector3] = None  # None
         self._auto_up_axis: Vector3 = Vector3(0, 0, 1)  # Z
         self._right_to_left_axis: Vector3 = Vector3(1, 0, 0)  # X
         self._shape_scale: Vector3 = Vector3(1, 1, 1)  # None
@@ -63,7 +67,7 @@ class MayaPrivateAttributesModel:
 
         # Custom Data types
         self._transform_type: MayaXform = MayaXform.TRANSFORM
-        self._shape_type: MayaShapeType = None
+        self._shape_type: Optional[MayaShapeType] = None
         self._shape_preset: ShapePreset = ShapePreset.CIRCLE
         self._rig_mode: RigModeName = RigModeName.HIERARCHY
         self._ui_naming_convention_name: NamingConventionName = (

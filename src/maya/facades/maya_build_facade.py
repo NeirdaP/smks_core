@@ -6,6 +6,7 @@ from smks_core.src.logging import LOGGER, SPACE
 from smks_core.src.maya.decorators import undoable
 
 from smks_core.src.maya.nodes.create import update_with_nurbs
+from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
 from smks_core.src.maya.nodes.deformers.tools import MirrorFfd
 from smks_core.src.maya.rigging.create_placed_item import create_placed_items
 from smks_core.src.maya.rigging.display import set_auto_color
@@ -17,6 +18,7 @@ from smks_core.src.maya.rigging.rig_ik_chain import create_ik_chain_from_curve
 from smks_core.src.maya.rigging.smart_create import smart_create_items, Mode
 from smks_core.src.maya.rigging.update_item_shape import update_items_shape
 from smks_core.src.maya.rigging.utils import rig_items, rig_curve
+from smks_core.src.python.object_types import check_type
 
 from supa.lib.py_tools.features.rigging_dialog.model.rigging_dialog_model\
     import RiggingDialogModel
@@ -108,16 +110,16 @@ class MayaBuildFacade:
         return self.model.auto_rig
 
     @property
-    def center_selection_seq(self):
-        return self.model.center_selection_seq
+    def loops(self):
+        return self.model.loops
 
     @property
-    def ups_selection_seq(self):
-        return self.model.ups_selection_seq
+    def ups(self):
+        return self.model.ups
 
     @property
-    def show_local_axes(self):
-        return self.model.show_local_axes
+    def auto_show_local_axes(self):
+        return self.model.auto_show_local_axes
 
     @property
     def auto_orient(self):
@@ -219,7 +221,7 @@ class MayaBuildFacade:
     def update_shape_from_selected_vertices(self):
         """
         Update shape from selected vertices (Selection Order Sensitive).
-        TODO - Debug statiblity Issue.
+        TODO - Debug stability Issue.
         """
         raise RuntimeError('Temporarily disabled for stability issue.')
         # curve_from_vertices(transform_ref=self.controller_holder.get(),
@@ -310,74 +312,76 @@ class MayaBuildFacade:
             raise RuntimeError('No items created during rig_ffd!')
 
     @undoable
-    def create_from_components(self, base_name):
+    def create_from_components(self, base_name: str):
+        check_type(base_name, str, 'base_name')
+
         if not self.transform_type:
             raise ValueError(f'Expected a transform_type got: '
                              f'{self.transform_type}')
 
         LOGGER.info(f'base_name: {base_name}')
-        if base_name:
-            loops = self.center_selection_seq
-            ups = self.ups_selection_seq
-            if len(loops) != len(ups):
-                LOGGER.warning('More Centers than Ups provided.')
-            max_amount = len(loops)
-            if len(ups) > len(loops):
-                max_amount = len(ups)
+        loops = self.loops
+        ups = self.ups
+        if len(loops) != len(ups):
+            LOGGER.warning('More Centers than Ups provided.')
+        max_amount = len(loops)
+        if len(ups) > len(loops):
+            max_amount = len(ups)
 
-            for i in range(max_amount):
-                loop = '?'
-                if i in range(len(loops)):
-                    loop = loops[i]
-                up = ''
-                if ups:
-                    if i in range(len(ups)):
-                        up = ups[i]
-                LOGGER.debug(f'Center: {loop} || Up: {up}')
+        for i in range(max_amount):
+            loop = '?'
+            if i in range(len(loops)):
+                loop = loops[i]
+            up = ''
+            if ups:
+                if i in range(len(ups)):
+                    up = ups[i]
+            LOGGER.debug(f'Center: {loop} || Up: {up}')
 
-            LOGGER.info(f'self.show_local_axes: {self.show_local_axes}')
-            placed_items = create_placed_items(
-                    items=self.center_selection_seq,
-                    transform_type=self.transform_type,
-                    shape_type=self.shape_type,
+        LOGGER.info(f'self.auto_show_local_axes: {self.auto_show_local_axes}')
+        LOGGER.info(f'self.auto_orient: {self.auto_orient}')
+        placed_items = create_placed_items(
+                items=self.loops,
+                transform_type=self.transform_type,
+                shape_type=self.shape_type,
+                shape_preset=self.shape_preset,
+                ups=self.ups,
+                orient=self.auto_orient,
+                aim_axis=self.aim_axis,
+                up_axis=self.up_axis,
+                auto_parent=self.auto_parent,
+                local_axis=self.auto_show_local_axes,
+                name=base_name,
+                item_type=self._get_item_type(),
+                # suffix=self.suffix,
+                mirror_plane=self.mirror_plane,
+                naming_convention=self.ui_naming_convention, )
+
+        LOGGER.info(f'self.auto_rig: {self.auto_rig}')
+        if self.auto_rig:
+            LOGGER.debug(f"{SPACE}Auto_rigging {len(placed_items)} "
+                         f"placed_items...")
+            controllers = rig_items(
+                    placed_items,
                     shape_preset=self.shape_preset,
-                    ups=self.ups_selection_seq,
-                    orient=self.auto_orient,
-                    aim_axis=self.aim_axis,
-                    up_axis=self.up_axis,
-                    auto_parent=self.auto_parent,
-                    local_axis=self.show_local_axes,
-                    name=base_name,
-                    item_type=self._get_item_type(),
-                    # suffix=self.suffix,
-                    mirror_plane=self.mirror_plane,
-                    naming_convention=self.ui_naming_convention, )
+                    add_nulls=self.add_nulls,
+                    # base_name=base_name,
+                    direction=self.aim_axis,
+                    scale=1,
+                    rig_mode=self.rig_mode,
+                    auto_color=self.auto_color,
+                    naming_convention=self.ui_naming_convention,
+                    reparent=True)
 
-            LOGGER.debug(f'self.controller.auto_rig: {self.auto_rig}')
-            if self.auto_rig:
-                LOGGER.debug(f"{SPACE}Auto_rigging {len(placed_items)} "
-                             f"placed_items...")
-                controllers = rig_items(
-                        placed_items,
-                        shape_preset=self.shape_preset,
-                        add_nulls=self.add_nulls,
-                        # base_name=base_name,
-                        direction=self.aim_axis,
-                        scale=1,
-                        rig_mode=self.rig_mode,
-                        auto_color=self.auto_color,
-                        naming_convention=self.ui_naming_convention,
-                        reparent=True)
+            LOGGER.debug('controllers:')
+            for controller in controllers:
+                LOGGER.debug(f'{SPACE}- {controller}')
 
-                LOGGER.debug('controllers:')
-                for controller in controllers:
-                    LOGGER.debug(f'{SPACE}- {controller}')
-
-                if controllers:
-                    if self.auto_color:
-                        LOGGER.debug('Applying auto_color ...')
-                        set_auto_color(controllers)
-                    return True
+            if controllers:
+                if self.auto_color:
+                    LOGGER.debug('Applying auto_color ...')
+                    set_auto_color(controllers)
+                return True
     # endregion
 
     # region Private Methods
