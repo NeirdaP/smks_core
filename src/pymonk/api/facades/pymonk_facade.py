@@ -18,7 +18,7 @@ from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
 
 from smks_core.src.pymonk.core.exceptions.builders import (
     UndeclaredPipeControllerError)
-from supa.lib.py_tools.features.pymonk.models.pymonk_pipe_model import (
+from supa.lib.py_tools.features.pymonk.models._pipe import (
     PymonkPipeModel)
 
 

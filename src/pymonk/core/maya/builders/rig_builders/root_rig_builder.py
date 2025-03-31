@@ -8,14 +8,18 @@ from smks_core.src.maya.rigging.connections import (
     get_xform_incoming_connection_nodes)
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
 
-from smks_core.src.pymonk.core.maya.builders.rig_builders.rig_builder import RigBuilder
+from smks_core.src.pymonk.core.maya.builders.rig_builders.rig_builder import (
+    RigBuilder)
 from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MissingLimbModelAttributeError)
 from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
-from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import get_children_limbs
-from smks_core.src.pymonk.core.maya.maya_limbs.maya_root_limb import MayaRootLimb
-from smks_core.src.pymonk.core.maya.root_limb_attributes import RootLimbAttribute
+from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
+    get_children_limbs)
+from smks_core.src.pymonk.core.maya.maya_limbs.maya_root_limb import (
+    MayaRootLimb)
+from smks_core.src.pymonk.core.maya.root_limb_attributes import (
+    RootLimbAttribute)
 
 
 class RootRigBuilder(RigBuilder):

@@ -232,10 +232,7 @@ class PymonkGuidesFacade:
         self.message(
             'Guides joints shapes have been successfully updated.')
 
-    @staticmethod
-    @undoable
-    def delete_limb_guides(limb):
-        limb.guides.delete()
+
 
     @undoable
     def delete_asset_guides(self):

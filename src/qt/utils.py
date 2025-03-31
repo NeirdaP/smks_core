@@ -1,10 +1,10 @@
 from pathlib import Path
-from typing import Any, Union
+from typing import Any, Union, Optional
 
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import (QFrame, QWidget, QLayout, QCheckBox, QSpinBox,
                             QGraphicsItem)
-from qtpy.QtGui import QColor, QPalette
+from qtpy.QtGui import QColor, QPalette, QCursor
 
 from smks_core.src.logging import LOGGER, get_, Indent
 from smks_core.src.python.maths.vectors.data_formats import Vector2
@@ -12,6 +12,8 @@ from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
 from smks_core.src.qt.dialogs.input_dialogs.file_path_input_dialog import (
     FilePathInputDialog)
 from smks_core.src.qt.exceptions import UserCancelledError
+from smks_core.src.qt.widgets.context_menu import \
+    ContextMenu
 from supa.lib.py_tools.features.pymonk.views.widgets.limb_type_combo_box\
     import LimbTypeComboBox
 from smks_core.src.qt.widgets.buttons.check_button import CheckButton
@@ -299,6 +301,28 @@ def get_file_override_user_confirm(destination_file_path):
                f'{destination_file_path}\n\n'
                f'Do you want to override it?')
     get_user_confirm(message)
+
+
+def place_and_open_context_menu(menu: ContextMenu) -> Optional[str]:
+    """
+    Places and opens the context menu.
+
+    Args:
+        menu ([`BaseContextMenu`]): The context menu.
+
+    Returns:
+        [str]: The text of the selected action.
+
+    Raises:
+        `UserCancelledWarning` if the user cancels the context menu.
+    """
+    position = menu.pos()
+    menu.move(position.x() + 1, position.y() + 1)
+    selected_q_action = menu.exec_(QCursor.pos())
+    if selected_q_action:
+        return selected_q_action.text()
+    else:
+        return None
 
 
 # def find_attribute(widget, attribute, indent=0):
