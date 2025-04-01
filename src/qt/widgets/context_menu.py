@@ -17,6 +17,7 @@ class ContextMenu(QMenu):
         return self._controller
 
     def set_controller(self, controller):
+        raise DeprecationWarning('Please stop using')
         self._controller = controller
 
     def _add_actions(self, action_settings):
