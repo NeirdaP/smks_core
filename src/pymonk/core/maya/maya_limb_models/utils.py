@@ -23,16 +23,16 @@ from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 from smks_core.src.pymonk.core.exceptions import PymonkException
 from smks_core.src.pymonk.core.exceptions.builders import NotDeletedError
 from smks_core.src.pymonk.core.exceptions.limbs.limb import LimbTypeError
-from smks_core.src.pymonk.core.exceptions.limb_models import (GlobalIndexError,
-                                                              NoMirrorLimbModelError,
-                                                              MirrorLimbModelAmountError,
-                                                              TooManyLimbModelsError)
+from smks_core.src.pymonk.core.exceptions.limb_models import (
+    GlobalIndexError, NoMirrorLimbModelError, MirrorLimbModelAmountError,
+    TooManyLimbModelsError)
 from smks_core.src.pymonk.core.exceptions.limbs.root import ExistingRootError
 from smks_core.src.pymonk.core.maya.maya_limb_models.constants import ID_TYPE
 from smks_core.src.pymonk.core.maya.maya_limb_models.naming import (
     update_limb_model_name)
 from smks_core.src.pymonk.core.limbs.settings.limb_settings import LimbSettings
-from smks_core.src.pymonk.core.limbs.settings.tools import get_default_limb_settings
+from smks_core.src.pymonk.core.limbs.settings.tools import (
+    get_default_limb_settings)
 from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.maya.maya_limb_models.get import (
     get_new_or_existing_limb_model, get_limb_models, is_limb_model,
@@ -45,8 +45,8 @@ from smks_core.src.pymonk.core.maya.maya_limb_models.attributes import (
     get_limb_model_length, get_limb_model_direction, check_valid_increment)
 from smks_core.src.pymonk.core.maya.maya_limb_models.hierarchy import (
     get_parent_limb_model)
-from smks_core.src.pymonk.core.maya.maya_limb_models.updater import \
-    MayaLimbModelUpdater
+from smks_core.src.pymonk.core.maya.maya_limb_models.updater import (
+    MayaLimbModelUpdater)
 from smks_core.src.python.dicts import print_dict
 from smks_core.src.python.object_types import check_type
 
