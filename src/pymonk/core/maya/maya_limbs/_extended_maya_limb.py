@@ -96,10 +96,7 @@ class ExtendedMayaLimb(BaseLimbExtension):
             if hasattr(builder, 'actorize_msh_grp'):
                 builder.actorize_msh_grp(mode=mode)
 
-    def unactorize_msh_grp(self):
-        for builder in self.rig_builders:
-            if hasattr(builder, 'actorize_msh_grp'):
-                builder.unactorize_msh_grp()
+
 
     def _connect_anims(self, anims, pymonk_type):
         for anim in anims:

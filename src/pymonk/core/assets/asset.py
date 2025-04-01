@@ -173,6 +173,11 @@ class Asset(AssetManagers):
         build_limb_recursively(self.root, Category.POST_RIG)
 
     @add_progress_handlers
+    def unactorize_msh_grp(self):
+        LOGGER.info(f'build_all_rig...')
+        self._unactorize_msh_grp()
+
+    @add_progress_handlers
     @measure_elapsed_time
     def delete_all_rig(self):
         unbuild_limb_recursively(self.root, Category.RIG)

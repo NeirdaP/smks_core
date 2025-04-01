@@ -46,6 +46,11 @@ class AssetManagers(object):
         builder_manager = builder_manager_type()
         builder_manager.actorize_msh_grp(self.root, mode=None)
 
+    def _unactorize_msh_grp(self):
+        builder_manager_type = get_rig_builder_manager()
+        builder_manager = builder_manager_type()
+        builder_manager.unactorize_msh_grp(self.root, mode=None)
+
     def _delete_protected_groups(self):
         builder_manager_type = get_rig_builder_manager()
         builder_manager = builder_manager_type()
