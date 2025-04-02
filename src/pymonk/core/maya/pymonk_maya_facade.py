@@ -33,17 +33,8 @@ class PymonkMayaFacade:
     def selected_limb_models(self):
         return get_selected_limb_models()
 
-    @property
-    def selected_guides(self):
-        return get_selected_guides()
 
-    @property
-    def selected_guide_names(self) -> List[str]:
-        return [str(_) for _ in self.selected_guides]
 
-    @property
-    def selected_guide_locks(self):
-        return get_selected_guide_locks()
 
     @property
     def anim_controllers(self, recursive=True):

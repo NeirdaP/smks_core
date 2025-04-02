@@ -27,22 +27,9 @@ class _PymonkAssetController:
         """
         limb.set_parent(parent_limb)
 
-    def get_asset_structure_file_path(self, auto: bool=False,
-                                      ext=DataTypesExtension.ASSET_STRUCTURE):
-        directory = self.asset_structure_data_directory
-        if auto:
-            return get_incremented_file_path(directory, ext)
-        else:
-            return self.maya_controller.get_user_file_path(FileMode.ANY_FILE,
-                                                           directory)
 
-    def export_asset_structure(self, auto=False,
-                               ext=DataTypesExtension.ASSET_STRUCTURE) -> Path:
-        """Export asset structure"""
-        file_path = self.get_asset_structure_file_path(auto=auto)
-        data = get_dict(self.asset.root, config=True)
-        if write_json_file(data, file_path):
-            return file_path
+
+
 
     def export_preset_from_asset_structure(self):
         """Export a new preset from current asset structure."""

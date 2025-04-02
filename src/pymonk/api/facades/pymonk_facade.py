@@ -7,7 +7,7 @@ from smks_core.src.maya.ui.dialogs import FileMode
 from smks_core.src.pymonk.api.facades.assets_facade import AssetsFacade
 from smks_core.src.pymonk.core.directories import (
     get_asset_structure_data_directory, get_guide_joints_shape_data_directory,
-    get_anims_shape_data_directory, get_guides_matrix_data_file_path,
+    get_guides_matrix_data_file_path,
     get_anims_shape_data_file_path)
 from smks_core.src.pymonk.core.maya.pymonk_maya_facade import PymonkMayaFacade
 from smks_core.src.pymonk.api.facades.pymonk_pipe_facade import (
@@ -18,8 +18,7 @@ from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
 
 from smks_core.src.pymonk.core.exceptions.builders import (
     UndeclaredPipeControllerError)
-from supa.lib.py_tools.features.pymonk.models._pipe import (
-    PymonkPipeModel)
+from supa.lib.py_tools.features.pymonk.models._pipe import PymonkPipeModel
 
 
 class PymonkFacade:
@@ -106,18 +105,6 @@ class PymonkFacade:
         return self._report
 
     @property
-    def data_directory(self):
-        if self.asset is None:
-            return None
-        return self.asset.data_directory
-
-    @property
-    def task_name(self):
-        if self.asset is None:
-            return None
-        return self.asset.task_name
-
-    @property
     def asset_structure_data_directory(self) -> Optional[Path]:
         if self.model.asset_structure_data_directory is None:
             path = get_asset_structure_data_directory(self.data_directory,
@@ -132,14 +119,6 @@ class PymonkFacade:
                                                          self.task_name)
             self.model.guide_joints_shape_data_directory = path
         return self.model.guide_joints_shape_data_directory
-
-    @property
-    def anim_shape_data_directory(self) -> Optional[Path]:
-        if self.model.anim_shape_data_directory is None:
-            path = get_anims_shape_data_directory(self.data_directory,
-                                                  self.task_name)
-            self.model.anim_shape_data_directory = path
-        return self.model.anim_shape_data_directory
 
     def get_user_file_path(self, starting_directory):
         return self._maya_view.get_user_file_path(

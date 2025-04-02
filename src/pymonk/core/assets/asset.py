@@ -147,6 +147,7 @@ class Asset(AssetManagers):
     def build_all_mod(self):
         build_limb_recursively(self.root, Category.MOD)
 
+    @undoable
     @add_progress_handlers
     def delete_all_mod(self):
         unbuild_limb_recursively(self.root, Category.MOD)
@@ -157,10 +158,12 @@ class Asset(AssetManagers):
         self.root.set_limbs_mode()
 
     def set_guides_mode(self):
+        """Show Guides and Hide limbs, system and anim groups."""
         LOGGER.info(f'Setting guides mode for {self}')
         self.root.set_guides_mode()
 
     def set_animation_mode(self):
+        """Show Animation Controllers and Hide limbs, system and guides."""
         LOGGER.info(f'Setting animation mode for {self}')
         self.root.set_animation_mode()
 
