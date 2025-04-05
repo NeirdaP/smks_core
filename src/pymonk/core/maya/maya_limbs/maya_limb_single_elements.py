@@ -124,12 +124,13 @@ class MayaLimbSingleElements(MayaLimbBooleanStates):
             raise BaseGuideError(str(e))
 
     @property
-    def base_guide_name(self) -> str:
+    def base_guide_name(self) -> Optional[str]:
         try:
             base_guide = self.get_single_name(LimbAttribute.BASE_GUIDE)
             if not base_guide:
-                raise BaseGuideError(f'Limb {self} does not have any base '
-                                     f'guide.')
+                LOGGER.warning(f'Limb {self} does not have any base guide.')
+                return None
+
             return base_guide
         except MissingLimbModelAttributeError as e:
             LOGGER.warning(str(e))

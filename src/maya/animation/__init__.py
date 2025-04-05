@@ -4,8 +4,7 @@ from maya import mel
 
 from smks_core.src.logging import LOGGER, SPACE
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.display import display_hud_message
-
+from smks_core.src.maya.ui.messages import display_hud_message
 
 ANIM_CURVE_TYPES = tuple([f'animCurve{_}' for _ in ('TL', 'TU', 'TA', 'TT')])
 

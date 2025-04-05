@@ -5,7 +5,7 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.rigging.optimize import (get_single_influence_items,
                                                  skin_to_constraint)
 
-from smks_core.src.maya.selection.pymel import get_selected_items
+from smks_core.src.maya.pymel_scene._selection import get_selected_items
 from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
 from smks_core.src.qt.utils import CustomPalette
 from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog

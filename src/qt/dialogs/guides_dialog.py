@@ -6,7 +6,7 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.rigging.guides import (guide_item, unguide_items,
                                                guide_items)
 from smks_core.src.maya.rigging.orient import reorient_items
-from smks_core.src.maya.selection.pymel import get_selected_transforms
+from smks_core.src.maya.pymel_scene import get_selected_transforms
 from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
 from smks_core.src.qt import decorators
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton

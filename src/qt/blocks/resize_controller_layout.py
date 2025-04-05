@@ -6,8 +6,8 @@ from qtpy.QtWidgets import (QVBoxLayout, QPushButton, QSlider, QHBoxLayout,
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.dag.shapes.utils import scale_shapes
 
-from smks_core.src.maya.selection.pymel import get_selected_items
-from smks_core.src.maya.selection.pymel import select_items
+from smks_core.src.maya.pymel_scene._selection import get_selected_items
+from smks_core.src.maya.pymel_scene import select_items
 
 
 class ResizeControllerLayout(QVBoxLayout):

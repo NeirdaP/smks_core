@@ -5,7 +5,7 @@ from qtpy.QtWidgets import (QGroupBox, QVBoxLayout, QHBoxLayout, QLabel,
 from smks_core.src.logging import LOGGER, SPACE
 
 from smks_core.src.maya.rigging.constraint_switches import add_constraint_switch
-from smks_core.src.maya.selection.pymel import get_selected_transforms
+from smks_core.src.maya.pymel_scene import get_selected_transforms
 from smks_core.src.python.properties import ctrl_property
 from smks_core.src.qt.widgets.buttons.expanding_button import (
     ExpandingButton)

@@ -1,6 +1,6 @@
 from qtpy.QtWidgets import QVBoxLayout
 
-from smks_core.src.maya.selection.pymel import get_selected_transforms
+from smks_core.src.maya.pymel_scene import get_selected_transforms
 from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 

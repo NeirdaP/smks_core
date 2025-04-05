@@ -1,46 +1,10 @@
-from enum import Enum
+from pathlib import Path
 from typing import Union, List
 
 from maya import cmds
 
-
-class FileMode(Enum):
-    """
-    Indicate what the dialog is to return.
-    0 Any file, whether it exists or not.
-    1 A single existing file.
-    2 The name of a directory. Both directories and files are displayed in the
-    dialog.
-    3 The name of a directory. Only directories are displayed in the dialog.
-    4 Then names of one or more existing files.
-    """
-    ANY_FILE = 0
-    SINGLE_EXISTING_FILE = 1
-    DIR_NAME_FILES_VISIBLE = 2
-    DIR_NAME = 3
-    MULTIPLE_EXISTING_FILES = 4
-
-
-def file_dialog(file_mode: FileMode=FileMode.ANY_FILE,
-                starting_directory: str=None) -> Union[str, List[str]]:
-    """
-    Open a Maya fileDialog2 to get a file path from user.
-    Args:
-        file_mode: int value.
-        starting_directory: optional starting directory when opening dialog.
-
-    Returns:
-        file path
-    """
-    if starting_directory is None:
-        starting_directory = ''
-    paths = cmds.fileDialog2(fileFilter='Json Files (*.json);;All Files (*.*)',
-                             dialogStyle=2, fileMode=file_mode.value,
-                             startingDirectory=starting_directory)
-    if file_mode in (FileMode.ANY_FILE, FileMode.SINGLE_EXISTING_FILE,
-                     FileMode.DIR_NAME, FileMode.DIR_NAME_FILES_VISIBLE):
-        return paths[0]
-    return paths
+from smks_core.src.maya.ui.enums import FileMode
+from smks_core.src.python.object_types import check_type
 
 
 def get_user_text_input(label: str='text'):
@@ -70,3 +34,50 @@ def get_user_text_input(label: str='text'):
         return user_input
     else:
         return None
+
+
+def file_dialog(file_mode: FileMode = FileMode.ANY_FILE,
+                file_filter='Json Files (*.json);;All Files (*.*)',
+                starting_directory: str=None) -> Union[str, List[str]]:
+    """
+    Open a Maya fileDialog2 to get a file path from user.
+    Args:
+        file_mode: int value.
+        file_filter:
+        starting_directory: optional starting directory when opening dialog.
+
+    Returns:
+        file path
+    """
+    if starting_directory is None:
+        starting_directory = ''
+    paths = cmds.fileDialog2(fileFilter=file_filter,
+                             dialogStyle=2,
+                             fileMode=file_mode.value,
+                             startingDirectory=starting_directory)
+    if file_mode in (FileMode.ANY_FILE, FileMode.SINGLE_EXISTING_FILE,
+                     FileMode.DIR_NAME, FileMode.DIR_NAME_FILES_VISIBLE):
+        return paths[0]
+    return paths
+
+
+def get_file_path_from_user(file_mode: FileMode=FileMode.ANY_FILE,
+                            starting_directory: Union[str, Path]=None) -> Path:
+    """
+    Open a maya file dialog to get a file path from user.
+    Args:
+        file_mode: True for load/open mode, False for write/save mode.
+        starting_directory: starting directory when opening dialog.
+
+    Returns:
+        Single file path
+    """
+    file_path = file_dialog(file_mode=file_mode,
+                            starting_directory=str(starting_directory))
+    check_type(file_path, str, 'file_path')
+    return Path(file_path)
+
+
+def get_existing_file_path_from_user(starting_directory) -> Path:
+    return get_file_path_from_user(FileMode.SINGLE_EXISTING_FILE,
+                                       starting_directory)

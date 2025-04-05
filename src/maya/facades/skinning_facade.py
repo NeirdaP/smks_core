@@ -13,7 +13,7 @@ from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_SKIN_PROXY_SUFFIX)
 from smks_core.src.maya.nodes.dg.dg_create import dg_node
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
-from smks_core.src.maya.selection.pymel import get_selected_deformables
+from smks_core.src.maya.pymel_scene import get_selected_deformables
 from smks_core.src.maya.skinning_utils import (import_skin_weights_on_item,
                                                export_skin_weights_from_item,
                                                get_only_skinned_items_and_warn_if_not_all)

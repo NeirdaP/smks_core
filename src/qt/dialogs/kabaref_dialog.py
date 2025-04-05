@@ -13,9 +13,9 @@ from smks_core.src.maya.references.cmds import (get_ref_root_nodes,
                                                 get_ref_file_path,
                                                 get_ref_namespace, edit_ref)
 
-from smks_core.src.maya.selection.pymel import (get_selected_reference,
-                                                get_selected_transforms,
-                                                select_items)
+from smks_core.src.maya.selection.pymel import (get_selected_transforms)
+from smks_core.src.maya.pymel_scene import get_selected_reference
+from smks_core.src.maya.pymel_scene import select_items
 from smks_core.src.maya.tidy_items import tidy_asset
 from smks_core.src.pipe.config import ASSET_TYPES
 from smks_core.src.pipe.path_tools import get_asset_file_path

@@ -2,7 +2,7 @@
 from qtpy.QtWidgets import QVBoxLayout, QHBoxLayout, QSizePolicy
 
 from smks_core.src.logging import LOGGER, SPACE
-from smks_core.src.maya.display import display_hud_message
+from smks_core.src.maya.ui.messages import display_hud_message
 from smks_core.src.maya.nodes.naming.homonyms import get_scene_homonyms
 
 from smks_core.src.maya.nodes.dag.shapes.tools import delete_items_ghost_shapes

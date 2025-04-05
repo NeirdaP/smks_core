@@ -2,17 +2,9 @@
 from typing import List
 
 from maya import cmds
-import pymel.core as pm
 
 from smks_core.src.logging import LOGGER, SPACE
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.python.object_types import check_type
-
-
-def display_hud_message(message_text: str, time: float=3.0):
-    """Display given message as a HeadsUp Message."""
-    check_type(message_text, str, 'message_text')
-    cmds.headsUpMessage(message_text, time=time)
 
 
 def get_viewport_visiblity(items: List[str], mode=0):
@@ -139,11 +131,3 @@ def reset_items_display_type(search=2, replace=0, ignore_disabled=True):
                                   ignore_disabled=ignore_disabled)
             reset_items.append(item)
     return reset_items
-
-
-def focus(items):
-    pm.select(items, replace=True)
-    pm.viewFit()
-    pm.select(clear=True)
-
-

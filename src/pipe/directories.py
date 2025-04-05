@@ -6,8 +6,10 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.files.file_paths import get_scene_full_path
 
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
-from smks_core.src.maya.ui.dialogs import file_dialog, FileMode
+from smks_core.src.maya.ui.dialogs import file_dialog
+from smks_core.src.maya.ui.enums import FileMode
 from smks_core.src.pipe.config import TaskType
+from smks_core.src.pipe.exceptions import DirectoryError
 
 from smks_core.src.pymonk.core.data_types import (ASSET_STRUCTURE_DATA_TYPE)
 from smks_core.src.python.file_paths import (get_user_directory,
@@ -28,6 +30,7 @@ def get_custom_asset_data_directory():
     if not os.path.isdir(directory_path):
         raise ValueError(f'Expected an existing directory path, got: '
                          f'{directory_path}')
+    return directory_path
 
 
 def get_asset_data_directory() -> str:
@@ -42,17 +45,21 @@ def get_asset_data_directory() -> str:
             get_best_burrow_asset_data_directory)
         LOGGER.info(f'Trying to get best asset data directory from burrow...')
         burrow_task = get_current_burrow_task()
-        return get_best_burrow_asset_data_directory(burrow_task)
+        asset_data_directory = get_best_burrow_asset_data_directory(
+                burrow_task)
     except Exception as e:
         LOGGER.error(f'{e}')
+        try:
+            LOGGER.info(f'Returning custom asset data directory...')
+            asset_data_directory = get_custom_asset_data_directory()
+        except Exception as e:
+            LOGGER.error(f'{e}')
+            LOGGER.info(f'Returning default user_path...')
+            asset_data_directory = get_user_directory()
 
-    try:
-        return get_custom_asset_data_directory()
-    except Exception as e:
-        LOGGER.error(f'{e}')
-
-    LOGGER.info(f'Returning default user_path...')
-    return get_user_directory()
+    if not asset_data_directory:
+        raise DirectoryError('Unable to define any asset data directory.')
+    return asset_data_directory
 
 
 def get_task_data_directory(asset_data_directory: str, task_name: TaskType):
@@ -87,11 +94,18 @@ def get_typed_data_directory(asset_data_directory: str, task_name: TaskType,
     Returns: example: <asset_data_directory>/Rig/skin.
 
     """
-    assert asset_data_directory, (f'Expected an asset_data_directory, '
-                                  f'got: {asset_data_directory}')
-    assert task_name, f'Expected a task_name, got: {task_name}.'
-    assert data_type, f'Expected a data_type, got: {data_type}.'
+    if not asset_data_directory:
+        raise ValueError(f'Expected an asset_data_directory, got: '
+                         f'{asset_data_directory}')
+    if not task_name:
+        raise ValueError(f'Expected a task_name, got: {task_name}')
+    if not data_type:
+        raise ValueError(f'Expected a data_type, got: {data_type}')
+
+    check_type(asset_data_directory, str)
+    check_type(task_name, TaskType)
     check_type(data_type, str)
+
     task_data_directory = get_task_data_directory(asset_data_directory,
                                                   task_name)
     typed_data_directory = os.path.join(task_data_directory, data_type)
@@ -156,8 +170,9 @@ def init_directory(directory_path) -> Path:
     return Path(directory_path)
 
 
-def get_initialized_directory(data_type_name: str, task_name: TaskType,
-                              asset_data_directory=None):
+def get_initialized_directory(asset_data_directory,
+                              task_name: TaskType,
+                              data_type_name: str):
     """
     Args:
         data_type_name:

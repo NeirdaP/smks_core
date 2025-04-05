@@ -7,7 +7,7 @@ from pymel.core.nodetypes import Transform
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.colors.utils import get_color_index, check_color_format
 from smks_core.src.maya.nodes.dag.shapes.get.cmds import get_shapes_from_node_type
-from smks_core.src.maya.selection.cmds import get_selected_transforms
+from smks_core.src.maya.scene._selection import get_selected_transforms
 
 
 def get_index_color(item: str):

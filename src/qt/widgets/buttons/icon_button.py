@@ -1,7 +1,7 @@
 from qtpy.QtCore import Qt
 from qtpy.QtWidgets import QPushButton
 
-from smks_core.src.maya.display import display_hud_message
+from smks_core.src.maya.ui.messages import display_hud_message
 
 
 class IconWidget(QPushButton):

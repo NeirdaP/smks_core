@@ -1,14 +1,10 @@
-from pathlib import Path
-from typing import List, Optional
+from typing import List
 
 from smks_core.src.logging.report import Report
 from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
-from smks_core.src.maya.ui.dialogs import FileMode
 from smks_core.src.pymonk.api.facades.assets_facade import AssetsFacade
 from smks_core.src.pymonk.core.directories import (
-    get_asset_structure_data_directory, get_guide_joints_shape_data_directory,
-    get_guides_matrix_data_file_path,
-    get_anims_shape_data_file_path)
+    get_guides_matrix_data_file_path, get_anims_shape_data_file_path)
 from smks_core.src.pymonk.core.maya.pymonk_maya_facade import PymonkMayaFacade
 from smks_core.src.pymonk.api.facades.pymonk_pipe_facade import (
     PymonkPipeFacade)
@@ -103,30 +99,6 @@ class PymonkFacade:
     @property
     def report(self):
         return self._report
-
-    @property
-    def asset_structure_data_directory(self) -> Optional[Path]:
-        if self.model.asset_structure_data_directory is None:
-            path = get_asset_structure_data_directory(self.data_directory,
-                                                      self.task_name)
-            self.model.asset_structure_data_directory = path
-        return self.model.asset_structure_data_directory
-
-    @property
-    def guide_joints_shape_data_directory(self) -> Optional[Path]:
-        if self.model.guide_joints_shape_data_directory is None:
-            path = get_guide_joints_shape_data_directory(self.data_directory,
-                                                         self.task_name)
-            self.model.guide_joints_shape_data_directory = path
-        return self.model.guide_joints_shape_data_directory
-
-    def get_user_file_path(self, starting_directory):
-        return self._maya_view.get_user_file_path(
-                FileMode.SINGLE_EXISTING_FILE, starting_directory)
-
-    def get_guides_matrix_data_file_path(self):
-        return get_guides_matrix_data_file_path(self.asset.data_directory,
-                                                self.asset.task_name)
 
     def get_anims_shape_data_file_path(self):
         return get_anims_shape_data_file_path(self.asset.data_directory,

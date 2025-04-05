@@ -1,7 +1,7 @@
 from qtpy.QtWidgets import QCheckBox, QVBoxLayout
 
 from smks_core.src.maya.nodes.constraints.tools.pymel import matrix_constraint
-from smks_core.src.maya.selection.pymel import get_selected_transforms
+from smks_core.src.maya.pymel_scene import get_selected_transforms
 from smks_core.src.qt import decorators
 from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
 

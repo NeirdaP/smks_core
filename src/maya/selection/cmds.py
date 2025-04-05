@@ -7,22 +7,9 @@ from smks_core.src.maya.nodes.naming.utils import (get_replaced_items,
                                                    get_namespaces_from_items,
                                                    get_pattern_from_name_parts)
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
-from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.ui.messages import mPrint
-from smks_core.src.maya.selection.pymel import get_selected_items
+from smks_core.src.maya.pymel_scene._selection import get_selected_items
 from smks_core.src.python.object_types import check_types
-
-
-def get_selected_transforms(ordered_selection: bool=False) -> List[str]:
-    """
-    Get Selected Transforms.
-
-    Return every transform that is selected or associated with selected
-    items such as components
-    Return strictly selected transforms if from_components is set to False.
-    """
-    selected_transforms = cmds.ls(type=MayaXform.TRANSFORM.value, sl=True)
-    return selected_transforms
 
 
 def get_node_types_list(
@@ -72,11 +59,6 @@ def get_related_transforms(items: list) -> list:
 #     if not transforms:
 #         raise RuntimeError('No transform selected')
 #     return transforms
-
-
-def get_selected_joints() -> List[str]:
-    """Return selected items of type joint."""
-    return cmds.ls(sl=True, type=MayaXform.JOINT.value)
 
 
 def select_replaced_items(items, search: str, replace: str):
@@ -188,9 +170,9 @@ def select_controllers(
         assets_plural = True
 
     if sel_amount != ctrl_amount:
-        LOGGER.warning(
-            "Selected only {}/{} found controller{} '{}'."
-            .format(sel_amount, ctrl_amount, 's' * plural, assets))
+        _plural = 's' * plural
+        LOGGER.warning(f"Selected only {sel_amount}/{ctrl_amount} found "
+                       f"controller{_plural} '{assets}'.")
     else:
         LOGGER.debug(
             "Selected {} controller{} from {} asset{}: {}.".format(
@@ -199,17 +181,6 @@ def select_controllers(
                 assets_amount,
                 's' * assets_plural,
                 assets))
-
-
-def clear_selection():
-    """Clear current Maya Selection."""
-    cmds.select(clear=True)
-
-
-def track_select_order():
-    """Activate Selection Order Tracking."""
-    cmds.headsUpMessage('Now Tracking The Selection Order...')
-    cmds.selectPref(trackSelectionOrder=True)
 
 
 def get_controllers_from_namespaces_seq(ns_seq, anim_suffix='*_anim'):

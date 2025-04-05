@@ -13,8 +13,9 @@ from smks_core.src.maya.rigging.blendshape_tools import (remote_blendshapes,
 from smks_core.src.maya.rigging.extract_blendshapes import (
     extract_blendshapes_from_item)
 
-from smks_core.src.maya.selection.pymel import get_selected_items
-from smks_core.src.maya.selection.pymel import get_selected_meshes, select_items
+from smks_core.src.maya.pymel_scene._selection import get_selected_items
+from smks_core.src.maya.pymel_scene import get_selected_meshes
+from smks_core.src.maya.pymel_scene import select_items
 from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
 
 from smks_core.src.qt.dialogs.maya_dialog import MayaDialog

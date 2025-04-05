@@ -17,7 +17,7 @@ from smks_core.src.maya.nodes.attributes.checks import check_attribute
 from smks_core.src.maya.nodes.dag.hierarchy import get_hierarchy_depth
 from smks_core.src.maya.references.api import (is_referenced,
                                                unparent_referenced_relatives)
-from smks_core.src.maya.selection.pymel import get_selected_joints
+from smks_core.src.maya.pymel_scene import get_selected_joints
 
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 from smks_core.src.pymonk.core.exceptions import PymonkException

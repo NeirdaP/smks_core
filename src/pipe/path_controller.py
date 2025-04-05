@@ -2,6 +2,8 @@ import os
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
+from smks_core.src.maya.ui.dialogs import file_dialog
+from smks_core.src.maya.ui.enums import FileMode
 
 
 class PathController:
@@ -36,9 +38,9 @@ class PathController:
         """
         Browse directory
         """
-        user_choice = self._maya_view.file_dialog(
-                starting_directory=self.default_dirname,
-                file_filter=file_filter, file_mode=1)
+        user_choice = file_dialog(starting_directory=self.default_dirname,
+                                  file_filter=file_filter,
+                                  file_mode=FileMode.SINGLE_EXISTING_FILE)
         LOGGER.info(f'user_choice: {user_choice}')
         if not user_choice:
             return

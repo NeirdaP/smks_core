@@ -271,7 +271,7 @@ def get_creation_mode_from_user(items):
         return user_choice
 
 
-def get_file_path_from_user(pre_filled_file_path) -> Path:
+def get_file_path_from_user(pre_filled_file_path=None) -> Path:
     file_path_dialog = FilePathInputDialog(pre_filled_file_path)
     if file_path_dialog.exec_():
         file_path = file_path_dialog.path

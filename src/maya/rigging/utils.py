@@ -58,8 +58,8 @@ from smks_core.src.maya.nodes.utils import build_curve
 from smks_core.src.maya.rigging.display import set_auto_color
 from smks_core.src.maya.rigging.enums import RigModeName
 
-from smks_core.src.maya.selection.pymel import (get_selected_transforms,
-                                                select_items)
+from smks_core.src.maya.selection.pymel import (get_selected_transforms)
+from smks_core.src.maya.pymel_scene import select_items
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.object_types import check_type
 

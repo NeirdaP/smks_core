@@ -17,7 +17,8 @@ from smks_core.src.maya.naming_conventions.naming_convention import (
 from smks_core.src.maya.nodes.dag.shapes.get.cmds import get_line_width
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.nodes.dag.shapes.constants import DEFAULT_LINE_WIDTH
-from smks_core.src.maya.nodes.dag.shapes.create.pymel import create_surface_shape
+from smks_core.src.maya.nodes.dag.shapes.create.pymel import (
+    create_surface_shape)
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.dag.shapes.nurbs import set_shape_line_width
 from smks_core.src.maya.nodes.dag.shapes.presets.constants import (
@@ -27,8 +28,8 @@ from smks_core.src.maya.nodes.dag.shapes.presets.facade import (
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.rigging.tools import (get_transform_type,
                                                     get_shape_type)
-from smks_core.src.maya.nodes.dag.shapes.utils import (rotate_shapes, scale_shapes,
-                                                       delete_item_shapes)
+from smks_core.src.maya.nodes.dag.shapes.utils import (
+    rotate_shapes, scale_shapes, delete_item_shapes)
 from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 from smks_core.src.maya.nodes.xforms.constants import (MAYA_IDENTITY,
                                                        DEFAULT_SCALE,

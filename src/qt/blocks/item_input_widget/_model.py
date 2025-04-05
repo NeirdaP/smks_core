@@ -6,8 +6,8 @@ from smks_core.src.exceptions import SelectionError
 from smks_core.src.linguistics.english.morphology.plural import plural
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES
-from smks_core.src.maya.selection.pymel import (get_selected_items_of_type,
-                                                get_selected_attributes)
+from smks_core.src.maya.pymel_scene import (get_selected_attributes,
+                                            get_selected_items_of_type)
 from smks_core.src.python.lists import get_list_as_string
 
 

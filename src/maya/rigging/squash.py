@@ -7,7 +7,7 @@ from smks_core.src.maya.naming_conventions.constants import DEFAULT_NAMING_CONVE
 from smks_core.src.maya.nodes.attributes.connections import (break_connections,
                                                              connect_attributes)
 from smks_core.src.maya.rigging.utils import create_controller
-from smks_core.src.maya.selection.pymel import get_selected_transforms
+from smks_core.src.maya.pymel_scene import get_selected_transforms
 
 
 @undoable

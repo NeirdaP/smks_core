@@ -1,3 +1,5 @@
+from enum import Enum
+
 CLEAN_SUFFIX = 'clean_backup'
 CLEAN_BACKUP_GRP = '_'.join([CLEAN_SUFFIX, 'grp'])
 MSH_GRP = 'msh_grp'
@@ -13,7 +15,7 @@ MINUS_NS = project_settings.get('minus').get('NS')
 
 ALL_SKIN_SET = 'all_skin_set'
 
-class TaskType:
+class TaskType(Enum):
     MOD = 'Mod'
     RIG = 'Rig'
     FACIAL = 'Facial'

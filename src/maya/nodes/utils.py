@@ -34,11 +34,11 @@ from smks_core.src.maya.nodes.xforms.local_rotation_axes import (
 from smks_core.src.maya.nodes.xforms.pymel import get_pivots_size
 from smks_core.src.maya.constants import DEFAULT_SIZE
 
-from smks_core.src.maya.selection.pymel import (get_selected_items,
-                                                select_items,
-                                                get_selected_curves,
-                                                get_selected_joints,
-                                                get_selected_transforms)
+from smks_core.src.maya.pymel_scene._selection import get_selected_items
+from smks_core.src.maya.pymel_scene import get_selected_curves
+from smks_core.src.maya.pymel_scene import (get_selected_transforms,
+                                            get_selected_joints,
+                                            select_items)
 from smks_core.src.python import json_tools
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.maths.vectors.utils import get_scaled_positions

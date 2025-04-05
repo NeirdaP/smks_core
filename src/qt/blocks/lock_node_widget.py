@@ -1,7 +1,7 @@
 from PySide2.QtWidgets import QWidget, QHBoxLayout
 
 from smks_core.src.maya.nodes.utils import lock_nodes
-from smks_core.src.maya.selection.pymel import get_selected_items
+from smks_core.src.maya.pymel_scene._selection import get_selected_items
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon

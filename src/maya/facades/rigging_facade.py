@@ -10,7 +10,7 @@ from smks_core.src.maya.facades.maya_selection_order_facade import MayaSelection
 from smks_core.src.maya.rigging.connections import (select_in_msh,
                                                     select_out_msh,
                                                     connect_meshes)
-from smks_core.src.maya.selection.pymel import select_items
+from smks_core.src.maya.pymel_scene import select_items
 
 
 class MayaRiggingFacade(MayaSelectionOrderFacade):

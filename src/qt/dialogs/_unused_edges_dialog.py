@@ -2,7 +2,7 @@ from qtpy import QtWidgets
 
 from smks_core.src.maya.get_closest_edges import (create_closest_rivet,
                                                   get_closest_edges)
-from smks_core.src.maya.selection.pymel import get_selected_items
+from smks_core.src.maya.pymel_scene._selection import get_selected_items
 
 from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
 

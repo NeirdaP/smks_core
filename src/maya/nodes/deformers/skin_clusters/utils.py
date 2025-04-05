@@ -51,7 +51,7 @@ from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_atomic_components
 from smks_core.src.pipe.directories import get_asset_data_directory
 from smks_core.src.pipe.file_paths import (get_task_skin_file_path,
                                            SKIN_DATA_EXT)
-from smks_core.src.pipe.tools import get_task_name
+from smks_core.src.pipe.utils import get_task_type
 from smks_core.src.python.dicts import print_dict
 from smks_core.src.python.file_paths import prepare_directory
 from smks_core.src.python.json_tools import write_json_file
@@ -400,7 +400,7 @@ def transfer_skin(source_geometry, dest_geometry, remap='.*;$1_glm'):
     :return:
     :rtype:
     """
-    task_name = get_task_name()
+    task_name = get_task_type()
     asset_data_directory = get_asset_data_directory()
     skin_export_path = get_task_skin_file_path(asset_data_directory, task_name,
                                                source_geometry)

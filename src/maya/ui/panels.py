@@ -2,7 +2,7 @@ from typing import Optional, List
 
 import shiboken2
 from qtpy.QtWidgets import QMainWindow, QWidget
-from maya import OpenMayaUI
+from maya import OpenMayaUI, cmds
 
 from smks_core.src.logging import LOGGER
 
@@ -28,7 +28,7 @@ def get_node_editor_widgets() -> List:
     return node_editor_widgets
 
 
-def close_node_editors_windows() -> Optional[int]:
+def close_node_editor_windows() -> Optional[int]:
     """
     List MainWindow's children NodeEditor widget and close them.
     Does not close docked NodeEditor Tabs.
@@ -46,3 +46,7 @@ def close_node_editors_windows() -> Optional[int]:
         LOGGER.info(f'Closing: {widget.objectName()}...')
         widget.close()
     return amount
+
+
+def uv_editor():
+    cmds.TextureViewWindow()

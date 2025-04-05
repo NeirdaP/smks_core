@@ -4,7 +4,7 @@ from qtpy.QtGui import QColor, QPalette
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.get_type_objects import get_items_of_type
-from smks_core.src.maya.selection.pymel import select_items
+from smks_core.src.maya.pymel_scene import select_items
 from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
@@ -39,7 +39,7 @@ class SelectionDialog(MayaDialog):
         filtering_group_box = QGroupBox('Filter by type')
         filtering_group_box_layout = QVBoxLayout()
         filtering_group_box.setLayout(filtering_group_box_layout)
-        # ----------------------------------------------------------------------
+        # ---------------------------------------------------------------------
 
         # CheckBox ------------------------------------------------------------
         check_box_layout = QHBoxLayout()
@@ -52,24 +52,23 @@ class SelectionDialog(MayaDialog):
 
         check_box_layout.addWidget(scene_filtering_check_box)
         check_box_layout.addWidget(check_box_label)
-        # ----------------------------------------------------------------------
+        # ---------------------------------------------------------------------
 
         # Combo Box -----------------------------------------------------------
         type_combo_box = QComboBox()
         for item_type, icon_name in ITEM_TYPES:
             type_combo_box.addItem(SmartIcon(icon_name), item_type)
 
-        type_combo_box.activated[str].connect(
-            self._type_combo_box_activated)
+        type_combo_box.activated[str].connect(self._type_combo_box_activated)
         # type_combo_box.activated.connect(self._combo_box_highlighted)
-        # ----------------------------------------------------------------------
+        # ---------------------------------------------------------------------
 
         # Button --------------------------------------------------------------
         self.select_found_items_button = QPushButton('Select Found Items')
         self.select_found_items_button.clicked.connect(
             self._select_found_items_button_clicked)
         self.select_found_items_button.setDisabled(True)
-        # ----------------------------------------------------------------------
+        # ---------------------------------------------------------------------
 
         filtering_group_box_layout.addLayout(check_box_layout)
         filtering_group_box_layout.addWidget(type_combo_box)

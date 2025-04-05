@@ -5,6 +5,7 @@ from qtpy.QtGui import QIcon
 from qtpy.QtWidgets import QPushButton, QWidget
 
 from smks_core.src.colors.enums import PrefColor
+from smks_core.src.logging import LOGGER
 from smks_core.src.python.object_types import check_type
 from smks_core.src.qt.styles.enums import CssColor
 from smks_core.src.qt.styles.style_mixin import StyleMixin
@@ -66,6 +67,8 @@ class SmartButton(StyleMixin, QPushButton):
             self.setIcon(icon)
 
         if signal:
+            LOGGER.info(f'Connecting {self.clicked} with signal.emit: '
+                        f'{signal}')
             self.clicked.connect(signal.emit)
 
         if callback:

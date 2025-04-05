@@ -1,5 +1,5 @@
 from smks_core.src.maya.animation.pymel import reset_items_attrs
-from smks_core.src.maya.selection.pymel import select_items
+from smks_core.src.maya.pymel_scene import select_items
 from smks_core.src.pymonk.core.assets.asset import Asset
 from smks_core.src.python.object_types import check_type
 

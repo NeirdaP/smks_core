@@ -11,7 +11,7 @@ from smks_core.src.maya.files.file_paths import get_normalized_maya_path, MAYA_P
 from smks_core.src.pipe.config import (DataTypesExtension, FilExtension,
                                        DataType)
 from smks_core.src.pipe.directories import get_typed_data_directory
-from smks_core.src.pipe.tools import get_task_name
+from smks_core.src.pipe.utils import get_task_type
 from smks_core.src.pipe.versioning import (get_incremented_version,
                                            get_sorted_file_names,
                                            get_latest_version,
@@ -66,7 +66,7 @@ def get_item_task_file_path(asset_data_directory, scene_type, item):
     except AttributeError:
         node_name = item.split(':')[-1].split('.')[0]
 
-    task_name = get_task_name()
+    task_name = get_task_type()
 
     if scene_type == DataType.SKIN:
         return get_task_skin_file_path(asset_data_directory, task_name,
@@ -79,7 +79,7 @@ def get_item_task_file_path(asset_data_directory, scene_type, item):
 def get_default_file_path(asset_data_directory, scene_type: DataType,
                           version='VALID', item=None, versioned=False):
     """Get Default File Path."""
-    current_task_name = get_task_name()
+    current_task_name = get_task_type()
 
     facial_directory_path = None
     if scene_type == DataType.FACIAL:

@@ -3,7 +3,7 @@ from PySide2.QtWidgets import QGroupBox, QVBoxLayout, QHBoxLayout, QCheckBox
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.display import set_items_display_type
 from smks_core.src.maya.nodes.xforms.cmds import get_all_transforms
-from smks_core.src.maya.selection.pymel import get_selected_transforms
+from smks_core.src.maya.pymel_scene import get_selected_transforms
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.combo_boxes.display_type_combo_box import \

@@ -14,7 +14,7 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
     get_skin_cluster, sort_skinned_and_non_skinned_items)
 from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (
     import_skin_weights_from_file, copy_skin, export_skin_weights_to_file)
-from smks_core.src.maya.selection.pymel import get_selected_deformables
+from smks_core.src.maya.pymel_scene import get_selected_deformables
 from smks_core.src.pipe.skinning import get_best_item_file_path
 from smks_core.src.python.object_types import check_type
 
