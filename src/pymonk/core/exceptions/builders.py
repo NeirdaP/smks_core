@@ -68,3 +68,12 @@ class UndeclaredPipeControllerError(PymonkException): pass
 
 
 class MissingSystemMshError(PymonkException): pass
+
+
+class MissingBendExtremeAnimNullError(PymonkException): pass
+
+
+class MultipleConnectionsError(PymonkException): pass
+
+
+class NoFollowerError(PymonkException): pass

@@ -68,3 +68,11 @@ def matrix_constraint(leader, followers, chn=(1, 1, 1, 1), mo=True,
         rv.append([mm, dm])
 
     return rv
+
+
+def mass_constrain_items(leader_nulls, leader_items_dict, follower_items):
+    for null, follower_item in zip(leader_nulls, follower_items):
+        anim = leader_items_dict.get(null)
+        leader_item = anim if anim else null
+        pm.parentConstraint(leader_item, follower_item)
+        pm.scaleConstraint(leader_item, follower_item)

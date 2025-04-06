@@ -7,29 +7,34 @@ from pymel.core.nodetypes import Transform, Joint
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.attribute_types import DoubleAttr
 from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.xforms.enums import MayaXform
+from smks_core.src.pymonk.core.maya.builders.builder_tools import (
+    add_roundness_attr, get_controls_from_degree)
+from smks_core.src.maya.nodes.dag.nurbs import get_cv_matrices_from_curve_cvs
+from smks_core.src.maya.nodes.constraints.tools.pymel import \
+    mass_constrain_items
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
 
 from smks_core.src.python.maths.constants import AXES
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
-from smks_core.src.maya.nodes.xforms.cmds import (update_matrix_position,
-                                                  get_world_matrix)
-from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
+from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.src.maya.nodes.xforms.pymel import (
     get_distance_between_items, get_evenly_spaced_matrices_along_curve)
-from smks_core.src.maya.rigging.script_curve import get_curve_dict_from_transforms
+from smks_core.src.maya.rigging.script_curve import (
+    get_curve_dict_from_transforms)
 
-from smks_core.src.pymonk.core.maya.builders.rig_builders._abstract_nurbs_rig_builder import _AbstractNurbsRigBuilder
-from smks_core.src.pymonk.core.maya.builders.rig_builders.skin_proxy_builder import (
-    SkinProxyRigBuilder)
+from smks_core.src.pymonk.core.maya.builders.rig_builders.\
+    _abstract_nurbs_rig_builder import _AbstractNurbsRigBuilder
+from smks_core.src.pymonk.core.maya.builders.rig_builders.skin_proxy_builder\
+    import SkinProxyRigBuilder
 from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 
 from smks_core.src.pymonk.core.exceptions.builders import ExistingTipJointError
 from smks_core.src.python.maths.scalars.utils import float_range
 from smks_core.src.python.object_types import check_type
-
-SYSTEM_NODES = LimbAttribute.SYSTEM_NODES
 
 
 class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
@@ -130,69 +135,6 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                              f'({extended_skin_joints})')
 
     @staticmethod
-    def _get_controls_from_degree(degree) -> int:
-        """
-        Return the amount of Control Vertices for each segment of the limb
-        a segment if for instance: shoulder to elbow, elbow to wrist, hip to
-        knee, knee to ankle.
-        Args:
-            degree (int): curve's degree (either 1, 2 or 3)
-
-        Returns (int):
-            amount of Control Vertices for each segment of the limb
-        """
-        if degree == 2:
-            return 3
-        elif degree == 3:
-            return 4
-        else:
-            raise RuntimeError(f'Expected degree in (2, 3), got: {degree}')
-
-    @staticmethod
-    def _get_cv_matrices_from_curve_cvs(curve, ref_joint=None):
-        """
-        Get the position of every control vertex
-        Args:
-            curve (pm.nt.Transform, pm.nt.NurbsCurve):
-            ref_joint (pm.nt.Joint):
-
-        Returns (list): list of matrices
-        """
-        cvs_positions = curve.getCVs(space='world')
-
-        if ref_joint:
-            assert isinstance(ref_joint, pm.nt.Joint), (
-                f'Expected a joint of type pm.nt.Joint, got: {ref_joint} of '
-                f'type {type(ref_joint)}')
-            origin_matrix = pm.xform(ref_joint, q=True, ws=True, matrix=True)
-        else:
-            origin_matrix = MAYA_IDENTITY
-
-        matrices = []
-        for cv_position in cvs_positions:
-            matrix = update_matrix_position(origin_matrix, cv_position)
-            matrices.append(matrix)
-
-        return matrices
-
-    @staticmethod
-    def _mass_constrain_items(leader_nulls, leader_items_dict, follower_items):
-        for null, follower_item in zip(leader_nulls, follower_items):
-            anim = leader_items_dict.get(null)
-            leader_item = anim if anim else null
-            pm.parentConstraint(leader_item, follower_item)
-            pm.scaleConstraint(leader_item, follower_item)
-
-    @staticmethod
-    def _add_roundness_attr(blend_anim):
-        """
-        Add roundness attribute on switch_anim to activate the roundness
-        feature on the elbow or knee.
-        :return: self.switch_anim.roundness attribute (pm.nt.Attribute)
-        """
-        return add_model_attribute(f'{blend_anim}', LimbAttribute.ROUNDNESS)
-
-    @staticmethod
     def _get_settings_from_joints(extended_skin_joints, blend_skin_joints):
         last_joint = None
         last_blend_joint = None
@@ -232,11 +174,11 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         self._check_joints_amount(extended_skin_joints)
 
         self.radii = self._get_radii_from_joints(extended_skin_joints)
-        self.controls = self._get_controls_from_degree(self.degree)
+        self.controls = get_controls_from_degree(self.degree)
         self.create_anim_grp()
 
-        for attribute_name in (
-        LimbAttribute.BEND_ANIMS_DISPLAY, LimbAttribute.MICRO_ANIMS_DISPLAY):
+        for attribute_name in (LimbAttribute.BEND_ANIMS_DISPLAY,
+                               LimbAttribute.MICRO_ANIMS_DISPLAY):
             self.limb.attribute.add(attribute_name)
 
         self._initialize_attribute(LimbAttribute.STRETCH_AMOUNT)
@@ -257,7 +199,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
             self.blend_anim = self._create_blend_anim(mid_blend_joint)
             self.blend_skin = self._create_blend_skin(mid_blend_joint)
-            self._add_roundness_attr(self.blend_anim)
+            add_roundness_attr(self.blend_anim)
 
         self._build_segment_bend_systems(settings, blend_anim=self.blend_anim)
 
@@ -410,10 +352,11 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             self, anims: List[Transform]) -> List[Joint]:
         """
         Create anim controllers from given nulls
-        :param anims: list of anim controllers
-        :type anims: tuple, list
-        :return: list of created controllers
-        :rtype: list
+        Args:
+            anims: list of anim controllers
+
+        Returns:
+            list of created controllers
         """
         follower_skin_joints = []
         for i, anim in enumerate(anims):
@@ -553,8 +496,8 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         leader_anims = self._create_bend_anims_from_nulls(leader_anim_nulls,
                                                           radii=radii)
 
-        self._mass_constrain_items(leader_anim_nulls, leader_anims,
-                                   leader_skin_joints)
+        mass_constrain_items(leader_anim_nulls, leader_anims,
+                             leader_skin_joints)
 
         # self.constraint_mid_leader_anim_null(start_joint, end_joint,
         #                                      leader_anim_nulls, leader_anims,
@@ -619,8 +562,8 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             parent = self.bend_system_grp
         curve_kwargs = get_curve_dict_from_transforms([start_joint, end_joint])
         linear_build_curve = self._create_curve(name=f'build', **curve_kwargs)
-        shape = self._create_node('nurbsCurve', parent=parent)
-        rebuild_node = self._create_node('rebuildCurve')
+        shape = self._create_node(MayaShapeType.NURBS_CURVE, parent=parent)
+        rebuild_node = self._create_node(MayaDgType.REBUILD_CURVE)
         pm.connectAttr(linear_build_curve.getShape().worldSpace[0],
                        rebuild_node.inputCurve)
         # spans = self._get_degree_to_cvs_amount(3) - 1
@@ -713,7 +656,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         Returns:
 
         """
-        name = self.get_name(item_type=MayaDgType.IK_HANDLE, extra_part='')
+        name = self.get_name(item_type=MayaXform.IK_HANDLE, extra_part='')
         ik_handle, effector = pm.ikHandle(sj=ik_joints[0], ee=ik_joints[-1],
                                           sol='ikSplineSolver', curve=curve,
                                           createCurve=False, parentCurve=False,
@@ -826,8 +769,8 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                                                          micro_radius,
                                                          parent=start_joint)
         # bend
-        leader_matrices = self._get_cv_matrices_from_curve_cvs(
-            leader_curve, ref_joint=start_joint)
+        leader_matrices = get_cv_matrices_from_curve_cvs(leader_curve,
+                                                         ref_joint=start_joint)
 
         radii = float_range(start=start_joint.radius.get(),
                             end=end_joint.radius.get(),

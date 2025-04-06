@@ -6,6 +6,7 @@ import pymel.core as pm
 from pymel.core import Attribute
 from pymel.core.nodetypes import Joint, Transform
 
+from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
@@ -36,7 +37,9 @@ from smks_core.src.maya.rigging.display import set_auto_color
 
 from smks_core.src.pymonk.core.maya.builders.rig_builders._maya_rig_builder import (
     _MayaRigBuilder)
-from smks_core.src.pymonk.core.exceptions.builders import ExistingTipJointError
+from smks_core.src.pymonk.core.exceptions.builders import (
+    ExistingTipJointError, MultipleConnectionsError,
+    MissingBendExtremeAnimNullError)
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MissingLimbModelAttributeError)
 
@@ -203,7 +206,8 @@ class _BaseRigBuilder(_MayaRigBuilder):
             pymonk_type = LimbAttribute.FK_JOINTS
 
         joint = create_fk_joint(matrix=matrix, extra_part=name, parent=parent,
-                                radius=radius)
+                                radius=radius,
+                                naming_convention=self.naming_convention)
         self.connect_multi(joint, pymonk_type)
         return joint
 
@@ -232,13 +236,14 @@ class _BaseRigBuilder(_MayaRigBuilder):
                                 matrix=matrix,
                                 extra_part=name,
                                 parent=parent,
-                                radius=radius)
+                                radius=radius,
+                                naming_convention=self.naming_convention)
         self._initialize_joint_from_maya_limb_model(joint)
         self.connect_multi(joint, pymonk_type)
         return joint
 
     def _create_base_joint(self, name: str, parent: Transform=None,
-                           matrix: List[float]=None, radius: float=None,
+                           matrix: List[float]=None, radius: float=1.0,
                            pymonk_type: CustomAttribute=None) -> Joint:
         """
         Create a joint named after label and side
@@ -535,16 +540,19 @@ class _BaseRigBuilder(_MayaRigBuilder):
                                 and returned.
 
         Raises:
-            AssertionError: If multiple DecomposeMatrix nodes are found for the
-                            given transform.
+            MultipleConnectionsError: If multiple DecomposeMatrix nodes are
+            found for the given transform.
         """
         node_type = MayaDgType.DECOMPOSE_MATRIX
-        connections = pm.listConnections(transform.worldMatrix, type=node_type,
+        connections = pm.listConnections(transform.worldMatrix,
+                                         type=node_type.value,
                                          d=True, s=False)
+        print_list(connections, 'connections')
         if connections:
-            assert len(connections) == 1, (f'Expected only one {node_type} '
-                                           f'node, got {len(connections)}: '
-                                           f'{connections}')
+            if len(connections) > 1:
+                raise MultipleConnectionsError(
+                        f'Expected only one {node_type} node, got '
+                        f'{len(connections)}: {connections}')
             return connections[0]
         else:
             world_position_dm = self._create_node(
@@ -864,10 +872,16 @@ class _BaseRigBuilder(_MayaRigBuilder):
         Constrain last bend extreme anim null with first hand skin joint.
         Mostly to perform twist rotation.
         """
+        bend_extreme_anim_nulls = self.parent.bend_extreme_anim_nulls
+        if not bend_extreme_anim_nulls:
+            raise MissingBendExtremeAnimNullError(
+                    f'Expected parent bend extreme anim nulls, got: '
+                    f'{bend_extreme_anim_nulls}')
+        last_parent_bend_extreme_anim_null = bend_extreme_anim_nulls[-1]
         # pm.connectAttr(self.skin_joints[0].ry,
         #                self.parent.bend_extreme_anim_nulls[-1].ry)
         pm.parentConstraint(self.limb.skin_joints[0],
-                            self.parent.bend_extreme_anim_nulls[-1], mo=True)
+                            last_parent_bend_extreme_anim_null, mo=True)
 
     def _create_children_anims_anchor(self):
         """

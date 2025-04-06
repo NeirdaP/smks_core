@@ -1,6 +1,7 @@
 from typing import Optional, Union
 
 import pymel.core as pm
+from pymel.core import Attribute
 from pymel.core.nodetypes import Transform
 
 from smks_core.src.logging import LOGGER
@@ -116,3 +117,26 @@ def recursive_get_space_switch_leaders(limb: MayaLimb,
         leaders_list.extend(recursive_get_space_switch_leaders(
                 parent, exceptions=exceptions))
     return leaders_list
+
+
+def get_leader_ik_attr_recursive(
+        limb: MayaLimb, return_limb: bool = None) \
+        -> Union[Attribute, MayaLimb]:
+    """
+    Recursively seek, bottom up, and return the top ik chain leader limbs
+    or ik attribute which is identified as the first PymelLimb with a True,
+    add_ik attribute value, and a parent with a False add_ik attribute
+    value.
+    Args:
+        limb: limb to look from.
+        return_limb: set to True if you want to return the MayaLimb itself.
+
+    Returns:
+        leader ik attribute, or MayaLimb holding the leader ik attribute.
+    """
+    parent = get_parent_limb(limb)
+    if not parent.add_ik and limb.add_ik:
+        return limb if return_limb else limb.add_ik_attr
+    else:
+        return get_leader_ik_attr_recursive(parent,
+                                                return_limb=return_limb)

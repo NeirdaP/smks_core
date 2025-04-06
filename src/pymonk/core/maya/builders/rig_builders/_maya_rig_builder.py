@@ -6,6 +6,7 @@ from pymel.core.nodetypes import ObjectSet
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.custom_attribute import CustomAttribute
+from smks_core.src.maya.nodes.rigging.enums import RigDgType
 
 from smks_core.src.pymonk.core.maya.builders.maya_builder import MayaBuilder
 from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
@@ -204,7 +205,7 @@ class _MayaRigBuilder(MayaBuilder):
             new node output attribute which value is equal to:
             1 - attr_to_reverse
         """
-        reverse = self._create_node('reverse',
+        reverse = self._create_node(MayaDgType.REVERSE,
                                     extra_part=f'{attr_to_reverse}_negate')
         pm.connectAttr(attr_to_reverse, reverse.inputX)
         return reverse.outputX

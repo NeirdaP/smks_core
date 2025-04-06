@@ -38,6 +38,7 @@ class SkinningFacade:
             if cls._instance is None:
                 cls._instance = super().__new__(cls)
                 cls._progress = GlobalProgressNotifier()
+                cls._handlers = set()
         return cls._instance
 
     def __init__(self):
@@ -172,6 +173,25 @@ class SkinningFacade:
                                            'weights export canceled.')
         self.export_skin_weights_from_items(self.all_skin_set_members,
                                             file_suffix='rebuild_backup')
+
+    def add_handler(self, handler) -> None:
+        """
+        Add a handler to the list of handlers associated with this asset.
+
+        Args:
+            handler (callable): The handler to be added.
+
+        Raises:
+            TypeError: If `handler` is not callable.
+        """
+        if not callable(handler):
+            raise TypeError(
+                f"Handler must be callable, got {type(handler).__name__}")
+        self._handlers.add(handler)
+
+    def run_progress_handlers(self) -> None:
+        """Execute all registered handlers."""
+        list(map(lambda handler: handler(), self._handlers))
     # endregion
 
     # region Private Methods

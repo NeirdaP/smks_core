@@ -2,7 +2,8 @@ import pymel.core as pm
 
 from smks_core.src.logging import LOGGER
 
-from smks_core.src.pymonk.core.maya.builders.rig_builders._base_ik_spline_rig_builder import _BaseIkSplineRigBuilder
+from smks_core.src.pymonk.core.maya.builders.rig_builders.\
+    _base_ik_spline_rig_builder import _BaseIkSplineRigBuilder
 
 
 class SpineIkSplineRigBuilder(_BaseIkSplineRigBuilder):

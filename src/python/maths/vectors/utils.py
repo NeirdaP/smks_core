@@ -1,11 +1,15 @@
 import math
-from typing import List, Iterable, Union
+from typing import List, Iterable, Union, Type
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
 from smks_core.src.python.maths.constants import (ALL_AXES_VEC, ALL_AXES,
                                                   ALL_AXES_VEC_2D, ALL_AXES_2D)
-from smks_core.src.python.maths.vectors.data_formats import Vector3, Vector2
+from smks_core.src.python.maths.vectors.data_formats import (Vector3, Vector2,
+                                                             Dimensions3,
+                                                             Dimensions2,
+                                                             BoundingBox2,
+                                                             BoundingBox3)
 from smks_core.src.python.object_types import check_type
 
 
@@ -258,9 +262,35 @@ def get_mirror_local_position(source_world_position: Vector3,
     return world_mir_pos.subtract_vector(parent_world_position)
 
 
+def get_data_type_from_inputs(
+        bbox: Union[BoundingBox2, BoundingBox3],
+        dimensions: Union[Dimensions2, Dimensions3])\
+        -> Union[Type[Vector2], Type[Vector3]]:
+    """
+    Convenient function to get the appropriate 2D or 3D Vector data format
+    from given inputs.
+    Args:
+        bbox: BoundingBox2 or BoundingBox3 instance
+        dimensions: Dimensions2 or Dimensions3 instance
+    Returns:
+        Type Vector2 or Vector3 based on given input arguments
+    Raises:
+        ValueError: If both arguments are not either 2D or 3D.
+    """
+    if isinstance(bbox, BoundingBox2) and isinstance(dimensions, Dimensions2):
+        return Vector2
+    elif isinstance(bbox, BoundingBox3) and isinstance(dimensions,
+                                                       Dimensions3):
+        return Vector3
+    else:
+        raise ValueError(f'Expected 2 Vector2D, or Vector3D, got: {bbox}, '
+                         f'{dimensions}.')
+
+
 def get_center_from_dimensions(
-        bbox: Union[Vector2, Vector3],
-        dimensions: Union[Vector2, Vector3]) -> Union[Vector2, Vector3]:
+        bbox: Union[BoundingBox2, BoundingBox3],
+        dimensions: Union[Dimensions2, Dimensions3]) \
+        -> Union[Vector2, Vector3]:
     """
     Args:
         bbox: (x_min, y_min) or (x_min, y_min, z_min)
@@ -269,13 +299,9 @@ def get_center_from_dimensions(
     Returns:
 
     """
-    data_type = None
-    for test_type in (Vector2, Vector3):
-        if all(isinstance(_, Vector2) for _ in (bbox, dimensions)):
-            data_type = test_type
-    if data_type is None:
-        raise ValueError(f'Expected 2 Vector2D, or Vector3D, got: '
-                         f'{bbox, dimensions}.')
+    check_type(bbox, (BoundingBox2, BoundingBox3), 'bbox')
+    check_type(dimensions, (Dimensions2, Dimensions3), 'dimensions')
+    data_type = get_data_type_from_inputs(bbox, dimensions)
     return data_type(*[b + d * .5 for b, d in zip(bbox, dimensions)])
 
 

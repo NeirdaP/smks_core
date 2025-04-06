@@ -2,8 +2,8 @@ import pymel.core as pm
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.dag.checks import is_null
-from smks_core.src.pymonk.core.maya.builders.builder_tools import (
-    get_auto_orient_weight_attr)
+from smks_core.src.maya.nodes.attributes.utils import \
+    get_auto_orient_weight_attr
 
 from smks_core.src.pymonk.core.maya.builders.rig_builders.ik_rig_builder import (
     IkRigBuilder)
@@ -115,6 +115,8 @@ class AutoAimIkChainPostRigBuilder(IkRigBuilder):
         ancestor_ik_joints = ancestor.ik_joints
         ancestor_ik_joint = ancestor_ik_joints[0]
 
+        radius = ancestor_ik_joint.radius.get()
+
         ancestor_parent_joint = ancestor_ik_joint.getParent()
         ancestor_ik_base_anim = ancestor.ik_base_anim
         ancestor_ik_base_anim_null = ancestor_ik_base_anim.getParent()
@@ -129,10 +131,13 @@ class AutoAimIkChainPostRigBuilder(IkRigBuilder):
 
         kwargs = {'parent': ancestor_parent_joint, 'matrix': matrix}
         _type = ancestor.type
+        up_loc = self._create_locator(f'{_type}_aim_up', **kwargs)
+
+        kwargs['radius'] = radius
         aim_jnt = self._create_base_joint(f'{_type}_aim', **kwargs)
         offset_jnt = self._create_base_joint(f'{_type}_aim_offset', **kwargs)
         zero_jnt = self._create_base_joint(f'{_type}_aim_zero', **kwargs)
-        up_loc = self._create_locator(f'{_type}_aim_up', **kwargs)
+
         self._offset_item_along_axis(up_loc, self.limb.up_vector,
                                      ancestor.length)
 

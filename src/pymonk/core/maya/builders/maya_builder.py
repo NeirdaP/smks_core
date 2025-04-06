@@ -11,6 +11,7 @@ from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
     CustomAttribute)
 from smks_core.src.maya.nodes.attributes.set.pymel import hide_item
+from smks_core.src.maya.nodes.enums import MayaNode
 from smks_core.src.maya.nodes.utils import check_maya_node_name_is_available
 from smks_core.src.maya.nodes.rigging.tools import (get_shape_type,
                                                     get_transform_type)
@@ -145,7 +146,7 @@ class MayaBuilder(MayaLimbCachedProperties):
     def left_handed(self):
         return self.limb.left_handed
 
-    def get_name(self, item_type: Union[MayaDgType, RigDagType],
+    def get_name(self, item_type: Union[MayaNode, MayaDgType, RigDagType],
                  core_name: str=None, side: str=None,
                  extra_part: str=None) -> str:
         """
@@ -193,7 +194,8 @@ class MayaBuilder(MayaLimbCachedProperties):
         return node_name
 
     def _create_node(
-            self, item_type: Union[MayaDgType, RigDagType, RigDgType],
+            self,
+            item_type: Union[MayaDgType, MayaShapeType, RigDagType, RigDgType],
             extra_part: str=None,
             parent: Transform=None,
             name_override: str=None,

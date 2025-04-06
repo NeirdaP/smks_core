@@ -10,7 +10,7 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.xforms.constants import (
     LEFT_HANDED_TRANSFORMATION_MATRIX)
 from smks_core.src.maya.nodes.xforms.enums import MirrorMethod
-from smks_core.src.maya.nodes.xforms.utils import check_matrix_is_valid
+from smks_core.src.maya.maths.data_formats import check_matrix_is_valid
 
 
 def get_oriented_pivot_from_loop() -> MMatrix:

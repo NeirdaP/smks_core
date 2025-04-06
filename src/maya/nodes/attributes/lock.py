@@ -61,6 +61,19 @@ def lock_item_xforms(item):
     lock_attributes([f'{item}.{a}' for a in xform_attrs], lock=True)
 
 
+def lock_xform_attributes(transform):
+    """
+    lock transform attributes
+    Args:
+        transform:
+
+    Returns:
+
+    """
+    for attr in XFORM_ATTRIBUTES:
+        pm.setAttr(f'{transform}.{attr}', cb=True, keyable=False)
+
+
 def unlock_item_xforms(item):
     xform_attrs = list(XFORM_ATTRIBUTES)
     xform_attrs.append('v')

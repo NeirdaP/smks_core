@@ -136,7 +136,7 @@ class SkinProxyRigBuilder(_MayaRigBuilder):
         if not shapes:
             raise RuntimeError(f'curve_item {curve_item} has no shape')
         for shape in shapes:
-            if pm.objectType(shape) != MayaShapeType.NURBS_CURVE:
+            if shape.type() != MayaShapeType.NURBS_CURVE.value:
                 raise ShapeTypeError(f"Expected shapes of type "
                                      f"{MayaShapeType.NURBS_CURVE}, "
                                      f"got '{shape}' of type {type(shape)}")
@@ -178,8 +178,8 @@ class SkinProxyRigBuilder(_MayaRigBuilder):
         Apply skinCluster deformation to self.skin_proxy.
         """
         name = self.limb.naming_convention.get_name(self.limb.unique_label,
-                                               'skinCluster',
-                                               side=self.limb.side)
+                                                    MayaDgType.SKIN_CLUSTER,
+                                                    side=self.limb.side)
         return pm.skinCluster(self.items, self.skin_proxy, tsb=True,
                               maximumInfluences=1, n=name)
 
@@ -226,16 +226,17 @@ class SkinProxyRigBuilder(_MayaRigBuilder):
                     f'{curve_items}')
         self.check_curve_items(curve_items)
         name = self.limb.naming_convention.get_name(
-                self.limb.unique_label, 'loft', extra_part='skin_proxy',
+                self.limb.unique_label,
+                MayaDgType.LOFT,
+                extra_part='skin_proxy',
                 side=self.limb.side)
         nodes = pm.loft(curve_items, degree=1, sectionSpans=1, polygon=1,
                         autoReverse=True, reverseSurfaceNormals=False, n=name)
         self.skin_proxy = nodes[0]
-        self.connect_multi(self.skin_proxy,
-                                         LimbAttribute.SYSTEM_NODES)
+        self.connect_multi(self.skin_proxy, LimbAttribute.SYSTEM_NODES)
         LOGGER.debug(f'{ind.nt(2)}nodes: {nodes}')
         for node in nodes:
-            if pm.objectType(node) == MayaDgType.LOFT:
+            if node.type() == MayaDgType.LOFT.value:
                 connections = pm.listConnections(
                         node.outputSurface, type=MayaDgType.NURBS_TESSELATE)
                 for nurbs_tessellate in connections:

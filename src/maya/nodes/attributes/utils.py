@@ -5,16 +5,18 @@ from pymel import core as pm
 from pymel.core import Attribute
 
 from smks_core.src.logging import LOGGER, SPACE
+
 from smks_core.src.maya.nodes.attributes.add import add_attr
+from smks_core.src.maya.nodes.attributes.attribute_types import DoubleAttr
 from smks_core.src.maya.nodes.attributes.checks import (check_attribute)
 from smks_core.src.maya.nodes.attributes.custom_attribute import CustomAttribute
-from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
-from smks_core.src.maya.nodes.attributes.get.cmds import get_attribute_value
 from smks_core.src.maya.nodes.attributes.lock import unlock_attr, lock_attr
+
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
+
 from smks_core.src.maya.nodes.utils import (ensure_node_is_unlocked,
                                             restore_node_lock_state)
-from smks_core.src.python.maths.vectors.data_formats import Vector2, Vector3
+
 from smks_core.src.python.object_types import check_type
 
 
@@ -240,3 +242,10 @@ def connect_mult(input1, input2, name, operation=1):
     set_attr(attribute=mult.input1, input=input1)
     set_attr(attribute=mult.input2, input=input2)
     return mult.output
+
+
+def get_auto_orient_weight_attr(attr_holder, ln, dv=0.3):
+    attr_model = DoubleAttr(f'{ln}_auto_orient', min_value=0, max_value=1,
+                            dv=dv, keyable=True)
+    blend_attr = add_model_attribute(f'{attr_holder}', attr_model)
+    return blend_attr

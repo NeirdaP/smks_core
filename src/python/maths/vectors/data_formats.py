@@ -1,4 +1,4 @@
-from math import sqrt
+from math import sqrt, hypot
 from typing import Union, NamedTuple
 
 from smks_core.src.python.object_types import check_type
@@ -65,7 +65,10 @@ class Vector3(NamedTuple):
 
     def magnitude(self) -> float:
         """Returns the Euclidean norm (magnitude) of the vector."""
-        return sqrt(self.x ** 2 + self.y ** 2 + self.z ** 2)
+        return hypot(self.x, self.y, self.z)
+
+    def absolute(self) -> 'Vector3':
+        return Vector3(abs(self.x), abs(self.y), abs(self.z))
 
     def scale(self, factor: Union[int, float]) -> 'Vector3':
         """Scales the vector by a given factor."""

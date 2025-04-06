@@ -447,6 +447,8 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         sign = signs[end]
         name = ('start', 'end')[end]
         abs_aim_vector_name = self.limb.abs_aim_vector_name
+        LOGGER.info(f'AXES: {AXES}')
+        LOGGER.info(f'abs_aim_vector_name: {abs_aim_vector_name}')
         aim_axis_index = AXES.index(abs_aim_vector_name)
         aim_sign = self.limb.aim_vector[aim_axis_index]
         final_sign = sign * aim_sign
@@ -481,10 +483,16 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         Returns (list): list of created controllers
 
         """
-        assert isinstance(radii, (tuple, list))
-        assert len(nulls) == len(radii)
-        assert isinstance(scale_factor, (int, float))
-        assert isinstance(shape_preset, str)
+        check_type(radii, (tuple, list), 'radii')
+        check_type(scale_factor, (int, float), 'scale_factor')
+        check_type(shape_preset, ShapePreset, 'shape_preset')
+
+        nulls_amount = len(nulls)
+        radii_amount = len(radii)
+        if not nulls_amount == radii_amount:
+            raise ValueError('Expected as many nulls as radii values, '
+                             f'got: {nulls_amount} {radii_amount}')
+
         labels = self._get_labels_from_cvs_amount(len(nulls))
         leader_anims = {}
         for i, (null, radius) in enumerate(zip(nulls, radii)):

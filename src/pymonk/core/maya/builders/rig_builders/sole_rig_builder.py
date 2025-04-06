@@ -18,6 +18,8 @@ from smks_core.src.pymonk.core.exceptions.builders import SolePlacementError
 
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.pymonk.core.exceptions.limbs.guides import MissingTipGuideError
+from smks_core.src.pymonk.core.maya.builders.builder_tools import \
+    adjust_cube_ik_anim_shape
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
 from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
@@ -207,8 +209,7 @@ class SoleRigBuilder(IkRigBuilder):
         self._create_sole_anims()
         self._parent_followers_ik_handles()
 
-        self._adjust_cube_ik_anim_shape(self.foot_ik_anim,
-                                        self.guide_transforms)
+        adjust_cube_ik_anim_shape(self.foot_ik_anim, self.guide_transforms)
         self._create_sole_attributes()
         self._connect_sole_attributes()
 

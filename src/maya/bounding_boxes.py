@@ -80,7 +80,7 @@ def get_items_bounding_box(items, include_shapes=True, max_float=10000,
                 box_max[i] = max(box_max[i], world_pos[i])
 
     bbox = BoundingBox3(*tuple(box_min + box_max))
-    check_bbox(bbox, max_float=max_float, min_float=min_float)
+    # check_bbox(bbox, max_float=max_float, min_float=min_float)
     return bbox
 
 

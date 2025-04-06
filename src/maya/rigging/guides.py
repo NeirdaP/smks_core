@@ -138,7 +138,8 @@ def _place_and_constrain_split_guides(self):
                                                 extra_part=extra_part)
 
         extra_part = f'{split_number}split_number'
-        slide_reverse = self._create_node('reverse', extra_part=extra_part)
+        slide_reverse = self._create_node(MayaDgType.REVERSE,
+                                          extra_part=extra_part)
 
         constraint_weights = get_weight_alias_list(const)
         weights_amount = len(constraint_weights)

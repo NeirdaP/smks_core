@@ -197,7 +197,7 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
         Returns:
             [1, 0, 0], [0, 1, 0] or [0, 0, 1]
         """
-        return Vector3(*self.aim_vector)
+        return self.aim_vector.absolute()
 
     @property
     def abs_aim_vector_name(self) -> str:

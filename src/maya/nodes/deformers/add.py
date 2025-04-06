@@ -1,3 +1,5 @@
+from typing import List
+
 from maya import cmds as mc
 from pymel import core as pm
 
@@ -24,34 +26,45 @@ def add_wrap(deformed_geo, name='new_wrap#'):
     return wrap
 
 
-def add_non_linear(geometries, deformer_type, name=None, controller=None,
-                   custom_name='', remove_list=tuple(),
+def add_non_linear(geometries: List,
+                   deformer_type: MayaDgType,
+                   name: str=None,
+                   controller=None,
+                   custom_name='',
+                   remove_list: tuple=None,
                    hide=('envelope', 'highBound', 'lowBound')):
     """
     Add Non-Linear deformer.
-    :param geometries:
-    :param deformer_type:
-    :param name:
-    :param controller:
-    :param custom_name:
-    :param remove_list: (tuple)
-    :param hide: list of attribute name suffixes that should be hidden.
-    :return:
+    Args:
+        geometries:
+        deformer_type:
+        name:
+        controller:
+        custom_name:
+        remove_list:
+        hide: list of attribute name suffixes that should be hidden.
+
+    Returns:
+
     """
+
     assert geometries, f'Expected geometries, got: {geometries}'
     valid_deformers = (MayaDgType.WAVE, MayaDgType.BEND, MayaDgType.SQUASH)
     assert deformer_type in valid_deformers, (
         f'Expected a deformer_type of type: {valid_deformers}, '
         f'got: {deformer_type}.')
+    if remove_list is None:
+        remove_list = tuple()
 
     # Create deformer
-    deformer, handle = pm.nonLinear(geometries, type=deformer_type, name=name)
+    deformer, handle = pm.nonLinear(geometries,
+                                    type=deformer_type.value, name=name)
     assert deformer, f'Expected deformer, got: {deformer}'
 
     connections = pm.listConnections(f'{deformer}.message')
     deformer_set = None
     for connected_node in connections:
-        if connected_node.type() == 'objectSet':
+        if connected_node.type() == MayaDgType.OBJECT_SET.value:
             deformer_set = str(connected_node)
 
     if name:

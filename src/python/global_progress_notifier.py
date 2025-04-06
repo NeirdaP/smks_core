@@ -1,6 +1,7 @@
 from typing import Callable, Set, FrozenSet, TypeVar, Generic, Iterator
 
-T = TypeVar("T", bound=Callable[[], None])  # Handlers take no arguments and return nothing
+# Handlers take no arguments and return nothing
+T = TypeVar("T", bound=Callable[[], None])
 
 
 class GlobalProgressNotifier(Generic[T]):

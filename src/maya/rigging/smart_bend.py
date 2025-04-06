@@ -6,6 +6,7 @@ from smks_core.src.maya.nodes.deformers.non_linears.get import \
     get_deformer_from_handle
 
 from smks_core.src.maya.nodes.dag.hierarchy import add_null
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES
 
 
@@ -106,7 +107,7 @@ class RigBend(object):
             short_bend_name = '_'.join([direction, 'bend'])
             bend_name = '_'.join([position_name, short_bend_name])
             self.bend_handle = add_non_linear(geometries,
-                                              deformer_type='bend',
+                                              deformer_type=MayaDgType.BEND,
                                               name=bend_name,
                                               controller=anim,
                                               custom_name=short_bend_name,

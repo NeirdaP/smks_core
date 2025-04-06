@@ -1,6 +1,7 @@
 from typing import Union, Tuple, List
 
 from maya import cmds
+from pymel.core.nodetypes import Transform
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.bounding_boxes import (get_items_bounding_box,
@@ -8,10 +9,11 @@ from smks_core.src.maya.bounding_boxes import (get_items_bounding_box,
                                                get_max_bounding_size)
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
 from smks_core.src.maya.nodes.dag.hierarchy import get_transforms_recursive
+from smks_core.src.maya.nodes.xforms.api.matrices import get_left_handed_matrix
+from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.src.python.maths.tools import (compare_list_values,
                                               similar_float_lists)
 from smks_core.src.python.maths.vectors.data_formats import Vector3
-from smks_core.src.python.object_types import check_type
 
 
 def copy_anim_xforms(original_anim: str, mirror_anim: str = None):
@@ -148,8 +150,6 @@ def check_item_matrix(item: str, ref_matrix: List[float]) -> True:
     return True
 
 
-def check_matrix_is_valid(input_matrix: List[float]):
-    check_type(input_matrix, list, 'input_matrix')
-    if not len(input_matrix) == 16:
-        raise ValueError(f'Expected a 16 floats list matrix, got: '
-                         f'{input_matrix}')
+def get_left_handed_matrix_from_transform(transform: Transform):
+    matrix = get_world_matrix(f'{transform}')
+    return get_left_handed_matrix(matrix)

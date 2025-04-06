@@ -2,6 +2,7 @@ import pymel.core as pm
 
 from smks_core.src.maya.nodes.attributes.attribute_types import DoubleAttr
 from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
+from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.python.maths.constants import AXES
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.pymel import set_limits
@@ -50,7 +51,7 @@ class FkStretchPostRigBuilder(FkRigBuilder):
                                                 parent=stretch_null, **kwargs)
         stretch_anim = self._create_anim('stretch',
                                          shape_direction=self.limb.aim_vector,
-                                         shape_preset='Arrow',
+                                         shape_preset=ShapePreset.ARROW,
                                          scale=(radius, ) * 3,
                                          color=self.limb.switch_color,
                                          parent=stretch_cancel_null, **kwargs)

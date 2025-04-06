@@ -1,4 +1,4 @@
-from typing import List, Tuple, Union
+from typing import List, Tuple
 
 from maya import mel, cmds
 import pymel.core as pm
@@ -8,28 +8,28 @@ from pymel.core.nodetypes import Transform, Joint
 from smks_core.src.logging import LOGGER
 
 from smks_core.src.exceptions import AttributeNameError
-from smks_core.src.maya.bounding_boxes import get_items_bounding_box
 from smks_core.src.maya.nodes.attributes.add import add_attr, add_separator
 from smks_core.src.maya.nodes.attributes.connections import connect_attributes
-from smks_core.src.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
-from smks_core.src.maya.nodes.attributes.duplicate import duplicate_attribute
-from smks_core.src.maya.nodes.attributes.enums import (ExtendedAttributeType,
-                                                       MayaAttributeType)
+from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
+from smks_core.src.maya.nodes.attributes.lock import lock_xform_attributes
+from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.constants import DEFAULT_WORLD_UP_AXIS
 
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
+from smks_core.src.pymonk.core.maya.builders.builder_tools import (
+    connect_follower_stretch_attribute)
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
-from smks_core.src.pymonk.core.maya.builders.rig_builders.rig_builder import RigBuilder
-from smks_core.src.pymonk.core.maya.limb_part_tools.anims.get import \
-    get_switch_anim_recursive
+from smks_core.src.pymonk.core.maya.builders.rig_builders.rig_builder import (
+    RigBuilder)
+from smks_core.src.pymonk.core.maya.limb_part_tools.anims.get import (
+    get_switch_anim_recursive, get_leader_ik_attr_recursive)
+from smks_core.src.pymonk.core.maya.limb_tools import get_ancestor_of_type
 
 from smks_core.src.pymonk.core.maya.maya_limb_models.decorators import (
     unlock_limb_model)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import get_parent_limb
 
-from smks_core.src.python.maths.vectors.utils import get_axis_from_vector
 from smks_core.src.python.maths.constants import AXES
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.pymel import (get_distance_between_items)
@@ -39,8 +39,8 @@ from smks_core.src.maya.nodes.xforms.cmds import (get_world_position,
 from smks_core.src.maya.rigging.smart_create import get_matrix_from_position
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 
-from smks_core.src.pymonk.core.exceptions.builders import (JointChainTooShortError,
-                                                           MissingAnimError)
+from smks_core.src.pymonk.core.exceptions.builders import (
+    JointChainTooShortError, NoFollowerError)
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MissingLimbModelAttributeError)
 from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
@@ -80,87 +80,6 @@ class IkRigBuilder(RigBuilder):
     @property
     def ik_root_null(self):
         return self.limb.ik_root_null
-    # endregion
-
-    # region Static Methods
-    @staticmethod
-    def _connect_follower_stretch_attribute(
-            follower: MayaLimb, ik_anims: List[Transform]):
-        for ik_anim in ik_anims:
-            add_attr(ik_anim, ExtendedAttributeType.SEPARATOR,
-                     follower.build_type)
-        for attr_name in LimbAttribute.STRETCH_ATTRIBUTES:
-            pymel_limb_attr = follower.attribute.get(attr_name)
-
-            ik_base_anim = ik_anims[0]
-            if ik_base_anim is None:
-                raise ValueError('ik_anim cannot be None.')
-            assert pm.objExists(ik_base_anim), (f'Expecting an existing '
-                                                f'ik_anim, got: {ik_base_anim}.')
-            try:
-                LOGGER.info(f'pymel_limb_attr: {pymel_limb_attr}')
-                attr = duplicate_attribute(pymel_limb_attr, ik_base_anim)
-            except AttributeNameError as e:
-                attr = pm.PyNode(f'{ik_base_anim}.{attr_name}')
-            follower.elements.connect.connect_attr(attr, attr_name)
-
-    @staticmethod
-    def _adjust_cube_ik_anim_shape(foot_ik_anim, guide_transforms):
-        if not foot_ik_anim:
-            raise MissingAnimError(f'Expected a foot_ik_anim, got: '
-                                   f'{foot_ik_anim}')
-        guide_transforms.append(foot_ik_anim)
-        bbox = [-1, -1, -1, 1, 1, 1]
-        bbox = get_items_bounding_box(guide_transforms, include_shapes=False)
-        minx, miny, minz, maxx, maxy, maxz = bbox
-        coordinates = (
-        ((5, 9), (minx, miny, maxz)), ((6, 14), (minx, miny, minz)),
-        ((3, 15), (minx, maxy, minz)), ((0, 4), (minx, maxy, maxz)),
-
-        ((8, 10), (maxx, miny, maxz)), ((7, 13), (maxx, miny, minz)),
-        ((2, 12), (maxx, maxy, minz)), ((1, 11), (maxx, maxy, maxz)))
-        for indexes, position in coordinates:
-            vertices = [f'{foot_ik_anim}.cv[{i}]' for i in indexes]
-            pm.xform(vertices, ws=True, t=position)
-
-    @staticmethod
-    def _lock_xform_attributes(transform):
-        """
-        lock transform attributes
-        Args:
-            transform:
-
-        Returns:
-
-        """
-        for attr in XFORM_ATTRIBUTES:
-            pm.setAttr(f'{transform}.{attr}', cb=True, keyable=False)
-
-    # endregion
-
-    # region Class Methods
-    @classmethod
-    def get_leader_ik_attr_recursive(
-            cls, limb: MayaLimb, return_limb: bool = None) -> Union[
-        Attribute, MayaLimb]:
-        """
-        Recursively seek, bottom up, and return the top ik chain leader limbs
-        or ik attribute which is identified as the first PymelLimb with a True,
-        add_ik attribute value, and a parent with a False add_ik attribute
-        value.
-        Args:
-            limb: limb to look from.
-            return_limb: set to True if you want to return the MayaLimb itself.
-
-        Returns:
-            leader ik attribute, or MayaLimb holding the leader ik attribute.
-        """
-        parent = get_parent_limb(limb)
-        if not parent.add_ik and limb.add_ik:
-            return limb if return_limb else limb.add_ik_attr
-        else:
-            return cls.get_leader_ik_attr_recursive(parent,
-                                                    return_limb=return_limb)
     # endregion
 
     # region Public Method
@@ -415,7 +334,7 @@ class IkRigBuilder(RigBuilder):
 
         self._place_switch_anim_null(switch_anim_null, switch_offset_length)
 
-        self._lock_xform_attributes(switch_anim)
+        lock_xform_attributes(switch_anim)
         ik_anim_attr = add_model_attribute(f'{switch_anim}', LimbAttribute.IK)
         self._connect_switch_anim_shapes_visibility(switch_anim, ik_anim_attr)
         self._connect_switch_attributes(ik_anim_attr)
@@ -511,7 +430,7 @@ class IkRigBuilder(RigBuilder):
         matrix = pm.xform(end_joint, q=True, ws=True, matrix=True)
         ik_handle_null = self._create_null('ikHandle', matrix=matrix)
 
-        name = self.get_name(MayaDgType.IK_HANDLE)
+        name = self.get_name(MayaXform.IK_HANDLE)
         solver = self._get_solver_type()
         ik_handle, effector = pm.ikHandle(sj=start_joint, ee=end_joint,
                                           solver=solver, n=name)
@@ -782,8 +701,7 @@ class IkRigBuilder(RigBuilder):
         Returns:
             Appropriate scale axis stretch attribute.
         """
-        axis = get_axis_from_vector([abs(_) for _ in self.limb.aim_vector])
-        return pm.PyNode(f'{joint}.s{axis}')
+        return pm.PyNode(f'{joint}.s{self.limb.abs_aim_vector_name}')
 
     def _connect_ik_joint_scale(self, length_offset_mult_attr, joint):
         joint_stretch_input_attr = self._get_joint_stretch_input_attr(joint)
@@ -1019,8 +937,23 @@ class IkRigBuilder(RigBuilder):
         from self.ik_anim.attr to follower.attr.
         """
         ik_anims = self._get_ik_anims()
-        for follower in self.followers:
-            self._connect_follower_stretch_attribute(follower, ik_anims)
+
+        arm_parent = get_ancestor_of_type(self.limb, PymonkEnum.ARM,
+                                          recursive=False)
+        leg_parent = get_ancestor_of_type(self.limb, PymonkEnum.LEG,
+                                          recursive=False)
+        if arm_parent:
+            stretchy_limbs = (arm_parent, )
+        elif leg_parent:
+            stretchy_limbs = (leg_parent, )
+        else:
+            stretchy_limbs = self.followers
+
+        if not stretchy_limbs:
+            raise NoFollowerError(f'Expected stretchy_limbs, got: {stretchy_limbs}')
+
+        for stretchy_limb in stretchy_limbs:
+            connect_follower_stretch_attribute(stretchy_limb, ik_anims)
 
     def _lock_attribute(self, destination_attr):
         """
@@ -1042,8 +975,8 @@ class IkRigBuilder(RigBuilder):
         and connects ik state from it.
         """
         model = self.limb.model
-        leader_ik_limb = self.get_leader_ik_attr_recursive(self.limb,
-                                                           return_limb=True)
+        leader_ik_limb = get_leader_ik_attr_recursive(self.limb,
+                                                      return_limb=True)
         if leader_ik_limb == model:
             raise RuntimeError('ik_leader_limb should always be different '
                                f'from models: {model}.')

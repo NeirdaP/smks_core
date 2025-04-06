@@ -77,7 +77,7 @@ class TeethRigBuilder(FkRigBuilder):
         for direction in 'vh':
             bend_name = self.get_name(MayaDgType.BEND, extra_part=direction)
             self.bend_handle = add_non_linear(geometries,
-                                              deformer_type='bend',
+                                              deformer_type=MayaDgType.BEND,
                                               name=bend_name,
                                               controller=self.limb.fk_anims[0],
                                               custom_name=direction,
