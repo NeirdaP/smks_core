@@ -39,7 +39,7 @@ class HandIkRigBuilder(IkRigBuilder):
         self._constrain_parent_last_bend_extreme_anim_null()
         self._limit_non_twist_rotations()  # allow twist but no other rotation
 
-        self._parent_followers_ik_handles()
+        self._parent_ik_parent_limb_ik_handles()
         self._create_children_anims_anchor()
 
         self._rig_visibility()

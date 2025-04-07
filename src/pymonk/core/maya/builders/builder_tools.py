@@ -80,13 +80,13 @@ def adjust_cube_ik_anim_shape(foot_ik_anim, guide_transforms):
         pm.xform(vertices, ws=True, t=position)
 
 
-def connect_follower_stretch_attribute(follower: MayaLimb,
-                                       ik_anims: List[Transform]):
+def connect_stretchy_parent_stretch_attribute(stretchy_parent: MayaLimb,
+                                              ik_anims: List[Transform]):
     for ik_anim in ik_anims:
         add_attr(ik_anim, ExtendedAttributeType.SEPARATOR,
-                 follower.build_type)
+                 stretchy_parent.build_type)
     for attr_name in LimbAttribute.STRETCH_ATTRIBUTES:
-        pymel_limb_attr = follower.attribute.get(attr_name)
+        pymel_limb_attr = stretchy_parent.attribute.get(attr_name)
 
         ik_base_anim = ik_anims[0]
         if ik_base_anim is None:
@@ -98,4 +98,4 @@ def connect_follower_stretch_attribute(follower: MayaLimb,
             attr = duplicate_attribute(pymel_limb_attr, ik_base_anim)
         except AttributeNameError as e:
             attr = pm.PyNode(f'{ik_base_anim}.{attr_name}')
-        follower.elements.connect.connect_attr(attr, attr_name)
+        stretchy_parent.elements.connect.connect_attr(attr, attr_name)

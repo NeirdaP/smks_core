@@ -15,6 +15,7 @@ from smks_core.src.maya.nodes.xforms.cmds import get_mirror_position
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 
 from smks_core.src.pymonk.core.exceptions.assets import ExistingAssetStructureError
+from smks_core.src.pymonk.core.exceptions.builders import TooManyIkParentsError
 from smks_core.src.pymonk.core.exceptions.limb_models import NoMirrorLimbModelError
 from smks_core.src.pymonk.core.exceptions.limbs.hierarchy import ParentingError
 from smks_core.src.pymonk.core.exceptions.limbs.limb import (LimbCreationError,
@@ -277,6 +278,59 @@ def get_ancestor_of_type(limb, limb_type, recursive=False):
     if recursive:
         return get_ancestor_of_type(parent, limb_type, recursive)
     return None
+
+
+def get_ik_parent(limb):
+    recursive = False  # check only first parent
+
+    spine_parent = get_ancestor_of_type(limb, PymonkEnum.SPINE,
+                                        recursive=recursive)
+    clavicle_parent = get_ancestor_of_type(limb, PymonkEnum.CLAVICLE,
+                                           recursive=recursive)
+    arm_parent = get_ancestor_of_type(limb, PymonkEnum.ARM,
+                                      recursive=recursive)
+    hip_parent = get_ancestor_of_type(limb, PymonkEnum.HIP,
+                                      recursive=recursive)
+    leg_parent = get_ancestor_of_type(limb, PymonkEnum.LEG,
+                                      recursive=recursive)
+    foot_parent = get_ancestor_of_type(limb, PymonkEnum.FOOT,
+                                       recursive=recursive)
+    toes_parent = get_ancestor_of_type(limb, PymonkEnum.TOES,
+                                       recursive=recursive)
+
+    if spine_parent:
+        ik_parent = spine_parent
+    elif clavicle_parent:
+        ik_parent = clavicle_parent
+    elif arm_parent:
+        ik_parent = arm_parent
+    elif hip_parent:
+        ik_parent = hip_parent
+    elif leg_parent:
+        ik_parent = leg_parent
+    elif foot_parent:
+        ik_parent = foot_parent
+    elif toes_parent:
+        ik_parent = toes_parent
+    else:
+        # if no arm, leg or spine could be found, use the followers
+        followers = get_limb_followers(limb)
+        if not followers:
+            return None
+        if len(followers) > 1:
+            raise TooManyIkParentsError('Expected a single ik parent, '
+                                        f'got: {followers}')
+        ik_parent = followers[0]
+    return ik_parent
+
+
+def get_stretchy_parent(limb):
+    """
+    Returns:
+        Function that returns parent limbs that might be holding a
+        stretchy behavior like an arm, a leg or a spine.
+    """
+    return get_ik_parent(limb)  # TODO Add stretch Attribute based filtering
 
 
 def get_pelvis_limb() -> MayaLimb:

@@ -76,4 +76,10 @@ class MissingBendExtremeAnimNullError(PymonkException): pass
 class MultipleConnectionsError(PymonkException): pass
 
 
-class NoFollowerError(PymonkException): pass
+class NoIkParentError(PymonkException): pass
+
+
+class NoStretchyParentError(PymonkException): pass
+
+
+class TooManyIkParentsError(PymonkException): pass

@@ -18,13 +18,15 @@ from smks_core.src.maya.rigging.constants import DEFAULT_WORLD_UP_AXIS
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
 from smks_core.src.pymonk.core.maya.builders.builder_tools import (
-    connect_follower_stretch_attribute)
+    connect_stretchy_parent_stretch_attribute)
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
 from smks_core.src.pymonk.core.maya.builders.rig_builders.rig_builder import (
     RigBuilder)
 from smks_core.src.pymonk.core.maya.limb_part_tools.anims.get import (
     get_switch_anim_recursive, get_leader_ik_attr_recursive)
-from smks_core.src.pymonk.core.maya.limb_tools import get_ancestor_of_type
+from smks_core.src.pymonk.core.maya.limb_tools import (get_ancestor_of_type,
+                                                       get_ik_parent,
+                                                       get_stretchy_parent)
 
 from smks_core.src.pymonk.core.maya.maya_limb_models.decorators import (
     unlock_limb_model)
@@ -40,7 +42,8 @@ from smks_core.src.maya.rigging.smart_create import get_matrix_from_position
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 
 from smks_core.src.pymonk.core.exceptions.builders import (
-    JointChainTooShortError, NoFollowerError)
+    JointChainTooShortError, NoStretchyParentError, NoIkParentError,
+    TooManyIkParentsError)
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MissingLimbModelAttributeError)
 from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
@@ -54,9 +57,26 @@ class IkRigBuilder(RigBuilder):
         super().__init__(limb)
         self.allowed_elements.update({LimbAttribute.IK_HANDLES,
                                       LimbAttribute.IK_PV_ANIM})
-        self._ik_attr = None
+        self._ik_parent = get_ik_parent(self.limb)
+        self._stretchy_parent = get_stretchy_parent(self.limb)
 
     # region Properties
+    @property
+    def ik_parent(self):
+        if not self._ik_parent:
+            raise NoIkParentError(f'Expected at least one ik_parent, got: '
+                                  f'{self._ik_parent}')
+        return self._ik_parent
+
+    @property
+    def stretchy_parent(self):
+        """Stretchy parent limbs like Arm, Leg or Spine"""
+        if not self._stretchy_parent:
+            raise NoStretchyParentError(f'Expected at least one '
+                                        f'stretchy_parent, got: '
+                                        f'{self._stretchy_parent}')
+        return self._stretchy_parent
+
     @property
     def ik_attr(self):
         return self.limb.ik_attr
@@ -80,6 +100,10 @@ class IkRigBuilder(RigBuilder):
     @property
     def ik_root_null(self):
         return self.limb.ik_root_null
+
+    @property
+    def ik_handles_parent(self):
+        return self.limb.ik_anims[-1]
     # endregion
 
     # region Public Method
@@ -514,18 +538,11 @@ class IkRigBuilder(RigBuilder):
                                   lock_source=True)
 
     @unlock_limb_model
-    def _connect_follower_ik_attr(self, follower: MayaLimb):
-        follower_ik_attribute = follower.ik_attr
-        # ik_attr = self.limb.ik_attr
+    def _connect_stretchy_ik_attr(self, stretchy_parent: MayaLimb):
         try:
-            self.connect_attr(follower_ik_attribute, LimbAttribute.IK)
+            self.connect_attr(stretchy_parent.ik_attr, LimbAttribute.IK)
         except Exception as e:
             LOGGER.info(f'{e}')
-        # if ik_attr not in pm.listConnections(follower_ik_attribute, p=True):
-        #
-        # else:
-        #     LOGGER.info(f'Ik connection of {follower_ik_attribute} -> '
-        #                 f'{ik_attr} has already been made.')
 
     def _create_reverse_ik_tip_anim(self):
         """
@@ -550,21 +567,21 @@ class IkRigBuilder(RigBuilder):
         self.foot_reverse_ik_anim.r.set(lock=True)
         self.foot_reverse_ik_anim.s.set(lock=True)
 
-    def _parent_followers_ik_handles(self):
+    def _parent_ik_parent_limb_ik_handles(self):
         """
-        Look through all follower limbs and parent their ik handle (if they
-        have any) to the first controller.
+        Look through all stretchy parent limbs and parent their ik handle (if
+        they have any) to the first controller.
         """
-        for follower in self.followers:
-            try:
-                ik_handles = follower.ik_handle_null
-            except Exception as e:
-                LOGGER.warning(str(e))
-                ik_handles = follower.ik_handles
-            if ik_handles:
-                pm.select(cl=True)
-                pm.parent(ik_handles, self.limb.ik_anims[-1])
-            self._connect_follower_ik_attr(follower)
+        ik_parent = self.ik_parent
+        try:
+            ik_handles = ik_parent.ik_handle_null
+        except Exception as e:
+            LOGGER.warning(str(e))
+            ik_handles = ik_parent.ik_handles
+        if ik_handles:
+            pm.select(cl=True)
+            pm.parent(ik_handles, self.ik_handles_parent)
+        self._connect_stretchy_ik_attr(ik_parent)
 
     def _get_default_scalable_length_attr(self, start_item: Transform,
                                           end_item: Transform,
@@ -932,28 +949,12 @@ class IkRigBuilder(RigBuilder):
     def _connect_stretch_attributes(self):
         """
         Get the list of stretch control attributes from AttributesEnum,
-        and for each follower of self.pymel_limbs, duplicate those attributes
-        from follower to self.ik_anim and then connects them backward,
-        from self.ik_anim.attr to follower.attr.
+        and for each stretchy parent of self.pymel_limbs, duplicate those
+        attributes from stretchy_parent to self.ik_anim and then connects them
+        backward, from self.ik_anim.attr to stretchy_parent.attr.
         """
-        ik_anims = self._get_ik_anims()
-
-        arm_parent = get_ancestor_of_type(self.limb, PymonkEnum.ARM,
-                                          recursive=False)
-        leg_parent = get_ancestor_of_type(self.limb, PymonkEnum.LEG,
-                                          recursive=False)
-        if arm_parent:
-            stretchy_limbs = (arm_parent, )
-        elif leg_parent:
-            stretchy_limbs = (leg_parent, )
-        else:
-            stretchy_limbs = self.followers
-
-        if not stretchy_limbs:
-            raise NoFollowerError(f'Expected stretchy_limbs, got: {stretchy_limbs}')
-
-        for stretchy_limb in stretchy_limbs:
-            connect_follower_stretch_attribute(stretchy_limb, ik_anims)
+        connect_stretchy_parent_stretch_attribute(self.stretchy_parent,
+                                                  self._get_ik_anims())
 
     def _lock_attribute(self, destination_attr):
         """

@@ -15,6 +15,7 @@ class PymonkEnum:
     CLAVICLE = 'clavicle'
     ARM = 'arm'
     LEG = 'leg'
+    SPINE = 'spine'
     FOOT = 'foot'
     HAND = 'hand'
     TOES = 'toes'

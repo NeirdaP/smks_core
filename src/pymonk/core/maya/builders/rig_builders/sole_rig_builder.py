@@ -139,6 +139,10 @@ class SoleRigBuilder(IkRigBuilder):
     @property
     def foot_ik_anim(self):
         return self.foot.ik_base_anim
+
+    @property
+    def ik_handles_parent(self):
+        return self.offset_locators[-1]
     # endregion
 
     # region Class Methods
@@ -207,7 +211,7 @@ class SoleRigBuilder(IkRigBuilder):
         self._initialize_limb_system_grp()
 
         self._create_sole_anims()
-        self._parent_followers_ik_handles()
+        self._parent_ik_parent_limb_ik_handles()
 
         adjust_cube_ik_anim_shape(self.foot_ik_anim, self.guide_transforms)
         self._create_sole_attributes()
@@ -665,22 +669,6 @@ class SoleRigBuilder(IkRigBuilder):
                                    min_value=dv.MIN_ROT, max_value=dv.MAX_ROT)
         # pm.connectAttr(heel_swing_attr, self.sole_heel_swing_locator.ry)
         pm.connectAttr(heel_swing_attr, self.sole_heel_offset_locator.ry)
-
-    def _parent_followers_ik_handles(self):
-        """
-        Look through all follower limbs and parent their ik handle (if they
-        have any) to the first controller.
-        """
-        for follower in self.followers:
-            try:
-                ik_handles = follower.ik_handle_null
-            except Exception as e:
-                LOGGER.warning(str(e))
-                ik_handles = follower.ik_handles
-            if ik_handles:
-                pm.select(cl=True)
-                pm.parent(ik_handles, self.offset_locators[-1])
-            self._connect_follower_ik_attr(follower)
 
     def _connect_sole_attributes(self):
         self.positive_roll_attr = self._get_sign_condition_attr(self.roll_attr,

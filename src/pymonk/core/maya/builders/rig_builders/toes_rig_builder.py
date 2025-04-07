@@ -55,7 +55,7 @@ class ToesRigBuilder(IkRigBuilder):
         self._create_ik_handle()
         self._create_reverse_ik_tip_anim()
         self._blend_joint_chains()
-        self._parent_followers_ik_handles()
+        self._parent_ik_parent_limb_ik_handles()
         self._rig_visibility()
         self._connect_ik_state()
 
