@@ -461,7 +461,6 @@ def get_mirror_limb_model(limb_label: str,
                           increment: int,
                           namespace: str) -> MayaLimbModel:
     """
-
     Args:
         limb_label:
         build_type:

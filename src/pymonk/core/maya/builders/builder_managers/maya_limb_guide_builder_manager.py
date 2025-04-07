@@ -19,17 +19,19 @@ from smks_core.src.pymonk.core.limbs.limb_builder_manager import (
 from smks_core.src.pymonk.core.maya.builders.builders_registry_setup import (
     get_guide_builders)
 from smks_core.src.pymonk.core.maya.builders.enums import Category
-from smks_core.src.pymonk.core.maya.builders.guide_builders.guide_builder import (
-    GuideBuilder)
+from smks_core.src.pymonk.core.maya.builders.guide_builders.guide_builder\
+    import GuideBuilder
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.utils import (
+    get_selected_guides)
 from smks_core.src.pymonk.core.maya.limb_tools import get_or_create_mirror_limb
 
 from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 
-
 from smks_core.src.pymonk.core.maya.maya_limb_models.decorators import (
     unlock_limb_model)
-from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import get_children_limbs
+from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
+    get_children_limbs)
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 
 
@@ -197,7 +199,7 @@ class MayaLimbGuideBuilderManager(LimbBuilderManager):
         """
         Lock selected guides
         """
-        selected_guides = self.maya_controller.selected_guides
+        selected_guides = get_selected_guides()
         LOGGER.info(f'Locking {len(selected_guides)} selected guides...')
         for guide in selected_guides:
             # self.asset.guide_builder.lock_guide(guide)  # TODO - FIX

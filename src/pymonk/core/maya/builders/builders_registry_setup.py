@@ -2,15 +2,22 @@ import pkgutil
 import importlib
 from typing import List, Type
 
-from smks_core.src.pymonk.core.maya.builders import (post_rig_builders)
-from smks_core.src.pymonk.core.maya.builders import rig_builders, mod_builders
-from smks_core.src.pymonk.core.maya.builders import guide_builders
-from smks_core.src.pymonk.core.maya.builders.builders_registry import BuildersRegistry
+from smks_core.src.pymonk.core.maya.builders import (guide_builders,
+                                                     post_guide_builders,
+                                                     mod_builders,
+                                                     rig_builders,
+                                                     post_rig_builders)
+from smks_core.src.pymonk.core.maya.builders.builders_registry import (
+    BuildersRegistry)
 from smks_core.src.pymonk.core.maya.builders.enums import Category
-from smks_core.src.pymonk.core.maya.builders.guide_builders.guide_builder import (
-    GuideBuilder)
-from smks_core.src.pymonk.core.maya.builders.mod_builders.mod_builder import ModMayaBuilder
-from smks_core.src.pymonk.core.maya.builders.rig_builders.rig_builder import RigBuilder
+from smks_core.src.pymonk.core.maya.builders.guide_builders.guide_builder\
+    import GuideBuilder
+from smks_core.src.pymonk.core.maya.builders.mod_builders.mod_builder import (
+    ModMayaBuilder)
+from smks_core.src.pymonk.core.maya.builders.post_guide_builders.\
+    post_guide_builder import PostGuideBuilder
+from smks_core.src.pymonk.core.maya.builders.rig_builders.rig_builder import (
+    RigBuilder)
 
 
 def get_builders(imported_package: object, suffix: str) -> set:
@@ -46,6 +53,7 @@ def get_builders(imported_package: object, suffix: str) -> set:
 
 
 setup = {Category.GUIDE: guide_builders,
+         Category.POST_GUIDE: post_guide_builders,
          Category.MOD: mod_builders,
          Category.RIG: rig_builders,
          Category.POST_RIG: post_rig_builders}
@@ -57,6 +65,11 @@ for _, _pkg in setup.items():
 
 def get_guide_builders(builder_names: List[str]) -> List[Type[GuideBuilder]]:
     return BUILDERS_REGISTRY.get_category_builders(Category.GUIDE,
+                                                   builder_names)
+
+def get_post_guide_builders(
+        builder_names: List[str]) -> List[Type[PostGuideBuilder]]:
+    return BUILDERS_REGISTRY.get_category_builders(Category.POST_GUIDE,
                                                    builder_names)
 
 def get_rig_builders(builder_names: List[str]) -> List[Type[RigBuilder]]:

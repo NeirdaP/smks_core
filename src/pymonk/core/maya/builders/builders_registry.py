@@ -1,7 +1,8 @@
 from typing import Tuple, Type, Dict, List, Union, Set
 
 from smks_core.src.pymonk.core.builder import Builder
-from smks_core.src.pymonk.core.exceptions.builders import UnregisteredBuilderError
+from smks_core.src.pymonk.core.exceptions.builders import (
+    UnregisteredBuilderError)
 from smks_core.src.pymonk.core.maya.builders.enums import Category
 
 

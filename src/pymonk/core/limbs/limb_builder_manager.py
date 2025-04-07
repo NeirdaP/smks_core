@@ -9,9 +9,9 @@ from smks_core.src.maya.maths.constants import MIRROR_VECTOR
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 
 
-class LimbBuilderManager(object):
-    from smks_core.src.pymonk.core.maya.builders.builders_registry_setup import (
-        BUILDERS_REGISTRY)
+class LimbBuilderManager:
+    from smks_core.src.pymonk.core.maya.builders.builders_registry_setup\
+        import BUILDERS_REGISTRY
     registry = BUILDERS_REGISTRY
     category = None
     function = None

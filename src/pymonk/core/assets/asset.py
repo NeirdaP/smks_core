@@ -125,7 +125,8 @@ class Asset(AssetManagers):
     @add_progress_handlers
     def build_all_guides(self):
         """Build all asset guides."""
-        build_limb_recursively(self.root, Category.GUIDE)
+        for category in (Category.GUIDE, Category.POST_GUIDE):
+            build_limb_recursively(self.root, category)
 
     @add_progress_handlers
     def mirror_all_guides(self,

@@ -27,6 +27,7 @@ def get_maya_limb_from_model(limb_model: MayaLimbModel) \
     limb = limb_type(limb_model)
     if isinstance(limb, (list, tuple)):
         raise ValueError(f'Expected a single Limb, got: {limb}')
+
     return limb
 
 

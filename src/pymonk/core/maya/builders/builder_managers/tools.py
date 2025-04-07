@@ -3,20 +3,30 @@ from typing import Type
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.naming_conventions.sides import SideName
-from smks_core.src.pymonk.core.limbs.limb_builder_manager import LimbBuilderManager
-from smks_core.src.pymonk.core.maya.builders.builder_managers.maya_limb_guide_builder_manager import MayaLimbGuideBuilderManager
-from smks_core.src.pymonk.core.maya.builders.builder_managers.maya_limb_mod_builder_manager import MayaLimbModBuilderManager
-from smks_core.src.pymonk.core.maya.builders.builder_managers.maya_limb_post_rig_builder_manager import MayaLimbPostRigBuilderManager
-from smks_core.src.pymonk.core.maya.builders.builder_managers.maya_limb_rig_builder_manager import MayaLimbRigBuilderManager
+from smks_core.src.pymonk.core.limbs.limb_builder_manager import (
+    LimbBuilderManager)
+from smks_core.src.pymonk.core.maya.builders.builder_managers.\
+    maya_limb_guide_builder_manager import MayaLimbGuideBuilderManager
+from smks_core.src.pymonk.core.maya.builders.builder_managers.\
+    maya_limb_mod_builder_manager import MayaLimbModBuilderManager
+from smks_core.src.pymonk.core.maya.builders.builder_managers.\
+    maya_limb_post_guide_builder_manager import MayaLimbPostGuideBuilderManager
+from smks_core.src.pymonk.core.maya.builders.builder_managers.\
+    maya_limb_post_rig_builder_manager import MayaLimbPostRigBuilderManager
+from smks_core.src.pymonk.core.maya.builders.builder_managers.\
+    maya_limb_rig_builder_manager import MayaLimbRigBuilderManager
 from smks_core.src.pymonk.core.maya.builders.enums import Category
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
-from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import get_children_limbs
+from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
+    get_children_limbs)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
 
 
 def get_builder_manager(category: Category) -> Type[LimbBuilderManager]:
     if category is Category.GUIDE:
         return MayaLimbGuideBuilderManager
+    if category is Category.POST_GUIDE:
+        return MayaLimbPostGuideBuilderManager
     elif category is Category.MOD:
         return MayaLimbModBuilderManager
     elif category is Category.RIG:

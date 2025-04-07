@@ -4,17 +4,18 @@ from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.pymonk.core.exceptions.limbs.guides import NoGuidesError
-from smks_core.src.pymonk.core.limbs.limb_builder_manager import LimbBuilderManager
+from smks_core.src.pymonk.core.limbs.limb_builder_manager import (
+    LimbBuilderManager)
 from smks_core.src.pymonk.core.maya.builders.builder_managers.tools import (
     get_builder_manager)
 from smks_core.src.pymonk.core.maya.builders.enums import Category
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
-from smks_core.src.pymonk.core.maya.limb_part_tools.guide_joints.guide_joint_attributes import \
-    restore_guide_joints_radius
-from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_xforms import \
-    restore_guides_placement
-from smks_core.src.pymonk.core.maya.limb_part_tools.limb_recursive_decorators import (
-    from_parent_to_children)
+from smks_core.src.pymonk.core.maya.limb_part_tools.guide_joints.\
+    guide_joint_attributes import restore_guide_joints_radius
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_xforms import(
+    restore_guides_placement)
+from smks_core.src.pymonk.core.maya.limb_part_tools.limb_recursive_decorators\
+    import from_parent_to_children
 from smks_core.src.pymonk.core.maya.limb_tools import delete_limb
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.python.dicts import get_filtered_dict
@@ -33,7 +34,7 @@ def build_limb(limb: MayaLimb, category: Category):
 def unbuild_limb(limb: MayaLimb, category: Category):
     builder_manager_type = get_builder_manager(category)
     builder_manager = builder_manager_type()
-    assert isinstance(builder_manager, LimbBuilderManager)
+    check_type(builder_manager, LimbBuilderManager, 'builder_manager')
     builder_manager.delete(limb)
     limb.progress.run_progress_handlers()
 
@@ -76,6 +77,7 @@ def mirror_limb_recursively(
                 from_side=from_side,
                 mirror_vector=mirror_vector,
                 custom_shapes=custom_shapes)
+
 
 def set_asset_guides_dimensions(asset, height, size):
     fly_guide = asset.root.guides[2]

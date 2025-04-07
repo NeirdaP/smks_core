@@ -83,3 +83,6 @@ class NoStretchyParentError(PymonkException): pass
 
 
 class TooManyIkParentsError(PymonkException): pass
+
+
+class MirrorLimbError(PymonkException): pass

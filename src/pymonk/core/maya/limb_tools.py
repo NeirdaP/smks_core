@@ -485,6 +485,10 @@ def get_mirror_limb(limb: MayaLimb):
                                               ignore_increment=False,
                                               increment=limb.increment,
                                               namespace=limb.namespace)
+    if str(mirror_limb_model) == str(limb.model):
+        LOGGER.info(f'Expected a mirror_limb_model from {limb.model}, '
+                    f'got: {mirror_limb_model}')
+        return None
     return get_maya_limb_from_model(mirror_limb_model)
 
 
