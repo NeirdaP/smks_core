@@ -1,6 +1,7 @@
 from typing import Dict, Any
 
 from smks_core.src.colors.enums import PrefColor
+from smks_core.src.logging import LOGGER
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import get_parent_limb
 from smks_core.src.python.dicts import print_dict
@@ -13,10 +14,10 @@ def limb_is_followed(limb) -> bool:
     return False
 
 
-def get_edge_color(limb: MayaLimb) -> PrefColor:
+def get_edge_color(limb: MayaLimb):
     if limb_is_followed(limb):
-        return PrefColor.SOFT_YELLOW
-    return PrefColor.MAYA_BASE
+        return PrefColor.SOFT_YELLOW.value
+    return PrefColor.MAYA_BASE.value
 
 
 def is_followed_by(limb: MayaLimb, parent: MayaLimb) -> bool:
@@ -28,11 +29,14 @@ def is_followed_by(limb: MayaLimb, parent: MayaLimb) -> bool:
     Returns:
         True if limb follows self, or False.
     """
-    return f'{limb.model}' in parent.follower_names
+    return f'{parent.model}' in limb.follower_names
 
 
 def get_limb_node_settings(limb: MayaLimb) -> Dict[str, Any]:
-    """Return a dict to be passed to GraphNode creation"""
+    """
+    DEPRECATED? (Unused) TODO - REMOVE
+    Return a dict to be passed to GraphNode creation
+    """
     return {'label': limb.unique_label.capitalize(),
             'color': limb.color,
             'edge_color': get_edge_color(limb),
