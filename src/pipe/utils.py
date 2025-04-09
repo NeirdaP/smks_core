@@ -8,10 +8,10 @@ from smks_core.src.qt.dialogs.task_type_selection_dialog import (
 
 def get_project_name():
     try:
-        from smks_core.src.pipe.kabaret.burrow.tasks import (
+        from smks_core.src.pipe.kabaret.burrow.projects import (
+            get_burrow_project_from_task, get_burrow_project_name)
+        from smks_core.src.pipe.kabaret.burrow.tasks.get import (
             get_current_burrow_task)
-        from smks_core.src.pipe.kabaret import (get_burrow_project_from_task,
-                                                get_burrow_project_name)
         current_task = get_current_burrow_task()
         project = get_burrow_project_from_task(current_task)
         return get_burrow_project_name(project)
@@ -27,8 +27,8 @@ def get_project_name():
 
 def get_task_type() -> TaskType:
     try:
-        from smks_core.src.pipe.kabaret.burrow.tasks import (
-            get_burrow_task_name, get_current_burrow_task)
+        from smks_core.src.pipe.kabaret.burrow.tasks.get import (
+            get_current_burrow_task, get_burrow_task_name)
         current_task = get_current_burrow_task()
         return get_burrow_task_name(current_task)
     except Exception as e:
