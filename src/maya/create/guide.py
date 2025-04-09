@@ -2,6 +2,7 @@ from typing import List
 
 from maya import cmds
 
+from smks_core.src.logging import LOGGER
 from smks_core.src.maya.naming_conventions.naming_convention import (
     NamingConvention)
 from smks_core.src.maya.nodes.attributes.add import add_attr
@@ -50,12 +51,16 @@ def _create_guide_transform(
     radius_attr_str = str(radius_attr)
     # Connect new leader radius attribute in the shapes size attributes
     for _shape in guide.getShapes():
+        LOGGER.info(f'_shape: {_shape}')
         mns = get_connected_make_nurb_sphere_nodes(_shape)
+        LOGGER.info(f'mns: {mns}')
         if mns:
             for make_nurbs_sphere_node in mns:
                 cmds.connectAttr(radius_attr_str,
                                  f'{make_nurbs_sphere_node}.radius')
         else:
+            LOGGER.info(f'_shape: {_shape} is not a NurbsSphere')
+
             for axis in [_.upper() for _ in AXES]:
                 scale_attribute = f'{_shape}.localScale{axis}'
                 if cmds.objExists(scale_attribute):

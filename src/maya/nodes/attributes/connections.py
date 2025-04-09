@@ -2,15 +2,15 @@ from typing import List, Any, Optional, Union
 
 from maya import cmds
 from pymel import core as pm
-from pymel.core import Attribute
+from pymel.core import Attribute, PyNode
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.attributes.checks import (check_input_attrs,
                                                         check_attribute)
 from smks_core.src.maya.nodes.attributes.get.pymel import split_attr
-from smks_core.src.maya.nodes.attributes.lock import (ensure_attribute_is_unlocked,
-                                                      restore_attribute_lock_state)
+from smks_core.src.maya.nodes.attributes.lock import (
+    ensure_attribute_is_unlocked, restore_attribute_lock_state)
 
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.dag.hierarchy import add_null
@@ -19,6 +19,7 @@ from smks_core.src.pymonk.core.exceptions.limb_models import (
 from smks_core.src.python.lists import (list_to_tuples,
                                         check_lists_are_the_same_length)
 from smks_core.src.python.maths.constants import AXES
+from smks_core.src.python.object_types import check_type
 
 
 def disconnect_attr(source_attr, dest_attr):
@@ -257,11 +258,18 @@ def get_output_connections_from_attribute(attribute: str) -> List[str]:
     return list_to_tuples(raw_connections)
 
 
-def get_connected_nodes_of_type(node, node_type: MayaDgType):
-    return list(set(node.listConnections(node, type=node_type)))
+def get_connected_nodes_of_type(node: PyNode, node_type: MayaDgType):
+    check_type(node_type, MayaDgType, 'node_type')
+    str_node_type = node_type.value
+    LOGGER.info(f'Getting connected nodes of type: {str_node_type} from node: '
+                f'{node}...')
+    return list(set(node.listConnections(node, type=str_node_type)))
 
 
 def get_connected_make_nurb_sphere_nodes(node):
+    # LOGGER.info(f'MayaDgType.MAKE_NURB_SPHERE: {MayaDgType.MAKE_NURB_SPHERE}')
+    # LOGGER.info(f'type(MayaDgType.MAKE_NURB_SPHERE):'
+    #             f' {type(MayaDgType.MAKE_NURB_SPHERE)}')
     return get_connected_nodes_of_type(node, MayaDgType.MAKE_NURB_SPHERE)
 
 

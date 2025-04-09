@@ -5,14 +5,17 @@ from pymel.core import Attribute
 from pymel.core.nodetypes import Transform, ObjectSet
 
 from smks_core.src.logging import LOGGER
-from smks_core.src.maya.nodes.attributes.set.pymel import hide_items, show_items
+from smks_core.src.maya.nodes.attributes.set.pymel import (hide_items,
+                                                           show_items)
 from smks_core.src.pymonk.core.exceptions.limbs.limb import LimbTypeError
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MissingLimbModelAttributeError)
-from smks_core.src.pymonk.core.maya.builders.limb_initializers.root_limb_initializer import RootLimbInitializer
+from smks_core.src.pymonk.core.maya.builders.limb_initializers.\
+    root_limb_initializer import RootLimbInitializer
 from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.src.pymonk.core.maya.root_limb_attributes import RootLimbAttribute
+from smks_core.src.pymonk.core.maya.root_limb_attributes import (
+    RootLimbAttribute)
 
 
 class MayaRootLimb(MayaLimb):
@@ -22,6 +25,10 @@ class MayaRootLimb(MayaLimb):
             raise LimbTypeError(f'Expected root, got: {maya_limb_model}')
 
     # region Properties
+    @property
+    def asset_name_attr(self):
+        return self.attribute.get(RootLimbAttribute.ASSET_NAME)
+
     @property
     def asset_name(self) -> str:
         return self.attribute.get_value(RootLimbAttribute.ASSET_NAME)

@@ -4,7 +4,8 @@ from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.pipe.directories import get_asset_data_directory
 
 from smks_core.src.pymonk.core.assets.asset_managers import AssetManagers
-from smks_core.src.pymonk.core.asset_structures.asset_structure import AssetStructure
+from smks_core.src.pymonk.core.asset_structures.asset_structure import (
+    AssetStructure)
 from smks_core.src.pymonk.core.decorators import add_progress_handlers
 
 from smks_core.src.pymonk.core.limbs.limb import Limb
@@ -12,48 +13,37 @@ from smks_core.src.pymonk.core.limbs.limb import Limb
 from smks_core.src.pymonk.core.exceptions.limbs.limb import LimbTypeError
 from smks_core.src.pymonk.core.maya.builders.enums import Category
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
-from smks_core.src.pymonk.core.maya.limb_part_tools.anims.display import \
-    set_level_of_detail_recursively
-from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_xforms import (
+from smks_core.src.pymonk.core.maya.limb_part_tools.anims.display import (
+    set_level_of_detail_recursively)
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_xforms import(
     get_guide_names_for_placement_recursive, get_guide_joints_recursive)
 from smks_core.src.pymonk.core.maya.limb_part_tools.limb_build_tools import (
     build_limb_recursively, unbuild_limb_recursively, mirror_limb_recursively,
     delete_limb_and_children)
 
-from smks_core.src.pymonk.core.maya.limb_tools import (get_or_create_mirror_limb,
-                                                       add_recursive_children_limbs)
-from smks_core.src.pymonk.core.maya.maya_limb_managers.maya_limb_progress_tools import (
-    add_limb_handler)
+from smks_core.src.pymonk.core.maya.limb_tools import (
+    get_or_create_mirror_limb, add_recursive_children_limbs)
+from smks_core.src.pymonk.core.maya.maya_limb_managers.\
+    maya_limb_progress_tools import add_limb_handler
 from smks_core.src.pymonk.core.maya.maya_limb_models.decorators import (
-    unlock_model)
-from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (get_children_limbs,
-                                                                 get_hierarchy_sum)
-from smks_core.src.pymonk.core.maya.maya_limbs.maya_root_limb import MayaRootLimb
+    unlock_root_model)
+from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
+    get_children_limbs, get_hierarchy_sum)
+from smks_core.src.pymonk.core.maya.maya_limbs.maya_root_limb import (
+    MayaRootLimb)
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 
 from smks_core.src.python.time import measure_elapsed_time
 
 
 class Asset(AssetManagers):
-    def __init__(self, root: MayaRootLimb):
-        """
-        """
-        super().__init__(root)
-
-    def _init_from_model(self):
-        super()._init_from_model()
-        if not self.root.is_root:
-            raise LimbTypeError(f'Expected root limb, got: {self.root}')
-
     @property
     def name(self):
         return self.root.asset_name
 
     @name.setter
-    @unlock_model
     def name(self, new_name):
-        self.root.asset_name.set(lock=False)
-        self.root.asset_name.set(new_name, lock=True)
+        self.root.asset_name = new_name
 
     @property
     def data_directory(self):

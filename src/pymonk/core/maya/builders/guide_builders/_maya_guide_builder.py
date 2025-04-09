@@ -523,6 +523,11 @@ class _MayaGuideBuilder(MayaBuilder):
         return poly_plane
 
     def post_create(self):
+        """
+        DEPRECATED - Using PostGuideBuilder now
+        Returns:
+
+        """
         LOGGER.info('post_create...')
         # restore leader connections
         leader = self.leader

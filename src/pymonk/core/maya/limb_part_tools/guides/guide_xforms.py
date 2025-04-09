@@ -102,6 +102,15 @@ def mirror_guide_xforms(guide: Transform, mirror_guide: Transform,
     mirror_guide.radius.set(guide.radius.get())
 
 
+def connect_guides_xforms_to_mirror_guides(guides, mirror_guides):
+    # assume mirror guides are in a -1 scale hierarchy and can have the
+    # same local transforms than source guide.
+    for guide, mirror_guide in zip(guides, mirror_guides):
+        guide.t.connect(mirror_guide.t)
+        guide.r.connect(mirror_guide.r)
+        guide.s.connect(mirror_guide.s)
+
+
 def get_mirror_guides_xforms(
         guides: List[Transform], mirror_guides: List[Transform],
         mirror_vector: Vector3=MIRROR_VECTOR):

@@ -150,7 +150,7 @@ class MayaLimbGuideBuilderManager(LimbBuilderManager):
     def build(cls, limb, recursive=False):
         for builder in cls.get_builders(limb):
             builder.build()
-            builder.post_create()
+            # builder.post_create()
 
     def mirror_guides(self, limb, from_side=SideName.LEFT,
                       mirror_vector: Vector3=MIRROR_VECTOR,

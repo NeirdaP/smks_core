@@ -1,9 +1,10 @@
 from pathlib import Path
-from typing import Union, List
+from typing import Union, List, Optional
 
 from maya import cmds
 
 from smks_core.src.maya.ui.enums import FileMode
+from smks_core.src.maya.ui.exceptions import FileModeError
 from smks_core.src.python.object_types import check_type
 
 
@@ -38,7 +39,8 @@ def get_user_text_input(label: str='text'):
 
 def file_dialog(file_mode: FileMode = FileMode.ANY_FILE,
                 file_filter='Json Files (*.json);;All Files (*.*)',
-                starting_directory: str=None) -> Union[str, List[str]]:
+                starting_directory: str=None) \
+        -> Optional[Union[str, List[str]]]:
     """
     Open a Maya fileDialog2 to get a file path from user.
     Args:
@@ -55,10 +57,13 @@ def file_dialog(file_mode: FileMode = FileMode.ANY_FILE,
                              dialogStyle=2,
                              fileMode=file_mode.value,
                              startingDirectory=starting_directory)
-    if file_mode in (FileMode.ANY_FILE, FileMode.SINGLE_EXISTING_FILE,
+    if paths is None or file_mode is FileMode.MULTIPLE_EXISTING_FILES:
+        return paths
+    elif file_mode in (FileMode.ANY_FILE, FileMode.SINGLE_EXISTING_FILE,
                      FileMode.DIR_NAME, FileMode.DIR_NAME_FILES_VISIBLE):
         return paths[0]
-    return paths
+    else:
+        raise FileModeError(f'Unexpected file mode: {file_mode}')
 
 
 def get_file_path_from_user(file_mode: FileMode=FileMode.ANY_FILE,
