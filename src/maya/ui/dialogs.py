@@ -83,6 +83,11 @@ def get_file_path_from_user(file_mode: FileMode=FileMode.ANY_FILE,
     return Path(file_path)
 
 
-def get_existing_file_path_from_user(starting_directory) -> Path:
+def get_existing_file_path_from_user(
+        starting_directory: Union[str, Path]=None) -> Path:
     return get_file_path_from_user(FileMode.SINGLE_EXISTING_FILE,
                                        starting_directory)
+
+def get_any_file_path_from_user(
+        starting_directory: Union[str, Path]=None) -> Path:
+    return get_file_path_from_user(FileMode.ANY_FILE, str(starting_directory))

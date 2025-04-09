@@ -52,30 +52,30 @@ def get_latest_data_file_path(data_type: PymonkDataType,
     return get_latest_file_path_from_directory(directory, data_type.ext)
 
 
-def get_asset_structure_data_file_path(asset_data_directory: Path,
-                                       task_name: TaskType):
+def get_asset_structure_latest_data_file_path(asset_data_directory: Path,
+                                              task_name: TaskType):
     return get_latest_data_file_path(ASSET_STRUCTURE_DATA_TYPE,
                                      asset_data_directory, task_name)
 
 
-def get_guides_matrix_data_file_path(asset_data_directory: Path,
-                                     task_name: TaskType):
+def get_guides_matrix_latest_data_file_path(asset_data_directory: Path,
+                                            task_name: TaskType):
     return get_latest_data_file_path(GUIDES_DATA_TYPE, asset_data_directory,
                                      task_name)
 
 
-def get_guide_joints_shape_data_file_path(asset_data_directory: Path,
-                                          task_name: TaskType):
+def get_guide_joints_shape_latest_data_file_path(asset_data_directory: Path,
+                                                 task_name: TaskType):
     return get_latest_data_file_path(GUIDE_JOINTS_SHAPE_DATA_TYPE,
                                           asset_data_directory, task_name)
 
 
-def get_anims_shape_data_file_path(asset_data_directory: Path,
-                                   task_name: TaskType):
+def get_anims_shape_latest_data_file_path(asset_data_directory: Path,
+                                          task_name: TaskType):
     return get_latest_data_file_path(ANIMS_SHAPE_DATA_TYPE,
                                      asset_data_directory, task_name)
 
 
-def get_skin_data_file_path(asset_data_directory: Path, task_name: TaskType):
+def get_skin_latest_data_file_path(asset_data_directory: Path, task_name: TaskType):
     return get_latest_data_file_path(SKIN_DATA_TYPE, asset_data_directory,
                                      task_name)

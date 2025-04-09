@@ -11,6 +11,7 @@ from smks_core.src.maya.ui.enums import FileMode
 from smks_core.src.pipe.config import TaskType
 from smks_core.src.pipe.exceptions import DirectoryError
 
+
 from smks_core.src.pymonk.core.data_types import (ASSET_STRUCTURE_DATA_TYPE)
 from smks_core.src.python.file_paths import (get_user_directory,
                                              get_user_temp_directory,
@@ -39,10 +40,10 @@ def get_asset_data_directory() -> str:
     M:/KABARET_PROJECTS/JOBS/ASSETS/CHARS/generic02/sources
     """
     try:
-        from smks_core.src.pipe.kabaret.burrow.tasks import (
-            get_current_burrow_task)
-        from smks_core.src.pipe.kabaret import (
+        from smks_core.src.pipe.kabaret.burrow.directories import (
             get_best_burrow_asset_data_directory)
+        from smks_core.src.pipe.kabaret.burrow.tasks.get import (
+            get_current_burrow_task)
         LOGGER.info(f'Trying to get best asset data directory from burrow...')
         burrow_task = get_current_burrow_task()
         asset_data_directory = get_best_burrow_asset_data_directory(
