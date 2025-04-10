@@ -8,3 +8,6 @@ class AssetNameError(PymonkException): pass
 
 
 class NoBackgroundPathError(PymonkException): pass
+
+
+class NoAssetError(PymonkException): pass

@@ -5,7 +5,7 @@ from smks_core.src.python.maths.vectors.data_formats import (Vector2,
                                                              Dimensions2,
                                                              BoundingBox2)
 from smks_core.src.python.object_types import check_type, check_types
-from supa.lib.py_tools.features.pymonk.views.blocks.body.tabs.graph_views.graph_items.exceptions import \
+from smks_core.src.pymonk.views.blocks.body.tabs.graph_views.graph_items.exceptions import \
     NodeDirectionError
 
 

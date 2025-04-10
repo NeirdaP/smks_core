@@ -24,10 +24,12 @@ def get_burrow_task_name(task: object) -> str:
 def get_maya_task_path(task: object, product=True) -> str:
     """
     Return either the default product path or the work path from given task
-    :param task: Burrow Task
-    :param product: Set to True to return default Product path, Work otherwise
-    :return: file path
-    :rtype: path
+    Args:
+        task: Burrow Task
+        product: Set to True to return default Product path, Work otherwise
+
+    Returns:
+        file path
     """
     if product:
         return task.default_product().file_path()

@@ -4,7 +4,7 @@ from smks_core.src.logging.report import Report
 from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
 from smks_core.src.pymonk.api.facades.assets_facade import AssetsFacade
 from smks_core.src.pymonk.core.directories import (
-    get_guides_matrix_latest_data_file_path, get_anims_shape_latest_data_file_path)
+    get_anims_shape_latest_data_file_path)
 from smks_core.src.pymonk.core.maya.pymonk_maya_facade import PymonkMayaFacade
 from smks_core.src.pymonk.api.facades.pymonk_pipe_facade import (
     PymonkPipeFacade)
@@ -14,7 +14,7 @@ from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
 
 from smks_core.src.pymonk.core.exceptions.builders import (
     UndeclaredPipeControllerError)
-from supa.lib.py_tools.features.pymonk.models._pipe import PymonkPipeModel
+from smks_core.src.pymonk.models._pipe import PymonkPipeModel
 
 
 class PymonkFacade:

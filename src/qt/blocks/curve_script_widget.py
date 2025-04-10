@@ -5,7 +5,7 @@ from qtpy.QtWidgets import (QVBoxLayout, QWidget, QHBoxLayout, QLineEdit,
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.pymel_scene._selection import get_selected_items
 
-from supa.lib.py_tools.exceptions import NoControllerError
+from smks_core.src.pymonk.core.exceptions.views import NoControllerError
 
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon

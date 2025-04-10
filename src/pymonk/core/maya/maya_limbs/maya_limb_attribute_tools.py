@@ -2,8 +2,8 @@ from typing import Dict, Any
 
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import get_parent_limb
+from smks_core.src.pymonk.views.utils import get_edge_color
 from smks_core.src.python.dicts import print_dict
-from supa.lib.py_tools.features.pymonk.views.utils import get_edge_color
 
 
 def limb_is_followed(limb) -> bool:

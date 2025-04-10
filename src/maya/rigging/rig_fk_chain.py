@@ -6,7 +6,8 @@ from smks_core.src.logging import LOGGER, SPACE
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.naming.utils import get_item_short_name
 
-from smks_core.src.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
+from smks_core.src.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.nodes.attributes.connections import break_connections
 from smks_core.src.maya.nodes.attributes.get.pymel import split_attr
 from smks_core.src.maya.rigging.constants import DEFAULT_AIM_AXIS

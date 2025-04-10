@@ -1,10 +1,9 @@
 """Rig Tools Module."""
 from typing import List, Union
 
+import pymel.core as pm
 from pymel.core import PyNode
 from pymel.core.nodetypes import Transform, Joint
-
-import pymel.core as pm
 
 from smks_core.src.linguistics.english.morphology.plural import plural
 from smks_core.src.logging import LOGGER, SPACE
@@ -38,8 +37,7 @@ from smks_core.src.maya.nodes.xforms.joints.joints import set_draw_style
 
 from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
                                                   DEFAULT_TRANSFORM_TYPE,
-                                                  DEFAULT_CONTROLLER,
-                                                  DEFAULT_SCALE)
+                                                  DEFAULT_CONTROLLER)
 from smks_core.src.maya.nodes.attributes.connections import (
     connect_attribute_lists, connect_items)
 from smks_core.src.maya.nodes.create import (
@@ -58,8 +56,8 @@ from smks_core.src.maya.nodes.utils import build_curve
 from smks_core.src.maya.rigging.display import set_auto_color
 from smks_core.src.maya.rigging.enums import RigModeName
 
-from smks_core.src.maya.selection.pymel import (get_selected_transforms)
-from smks_core.src.maya.pymel_scene import select_items
+from smks_core.src.maya.pymel_scene import (select_items,
+                                            get_selected_transforms)
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.object_types import check_type
 
@@ -377,7 +375,7 @@ def create_snapped_controller():
     locators = create_snapped_locators()
     if locators:
         for locator in locators:
-            controller = create_controller('LocatorThick',
+            controller = create_controller(ShapePreset.LOCATORTHICK,
                                             name=locator,
                                             suffix='anim',
                                             direction=(0, 1, 0),

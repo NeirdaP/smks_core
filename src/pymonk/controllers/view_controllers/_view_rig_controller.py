@@ -1,0 +1,232 @@
+from logging import Logger
+from pathlib import Path
+
+from smks_core.src.exceptions import NoAllSkinSetMembersError
+from smks_core.src.logging import LOGGER
+from smks_core.src.logging.report import Report
+from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
+from smks_core.src.maya.facades.skinning_facade import SkinningFacade
+from smks_core.src.maya.ui.dialogs import get_existing_file_path_from_user
+from smks_core.src.maya.ui.panels import close_node_editor_windows
+from smks_core.src.pymonk.core.assets.asset import Asset
+from smks_core.src.pymonk.core.exceptions.builders import ExistingRigError
+from smks_core.src.pymonk.core.exceptions.limbs.guides import NoGuidesError
+from smks_core.src.pymonk.core.utils import export_anims_shape
+from smks_core.src.python.json_tools import get_ordered_dict_from_file
+from smks_core.src.python.time import measure_elapsed_time
+from smks_core.src.qt.decorators import show_error_dialog
+from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
+from smks_core.src.qt.utils import get_user_confirm
+from smks_core.src.pymonk.views.actorize.actorize_dialog import ActorizeDialog
+from smks_core.src.pymonk.controllers._decorators import (
+    log_time_and_status)
+from smks_core.src.pymonk.models.pymonk_editable_model import (
+    PymonkEditableModel)
+from supa.lib.py_tools.projects.config import get_asset_patch_function
+
+
+class _PymonkViewRigController:
+    """
+    Concern: Provide a view related api to handle rig building, based on the
+    model's data, while updating the progress dialog and printing reports
+    """
+
+    def __init__(self,
+                 model: PymonkEditableModel,
+                 view: ActorizeDialog,
+                 report: Report,
+                 logger: Logger):
+        self._model = model
+        self._view = view
+        self._report = report
+        self._logger = logger
+
+        self._maya_view = MayaViewFacade()
+        self._skinning = SkinningFacade()
+
+
+    # region Private Properties
+    @property
+    def _progress_dialog(self):
+        return self._view.progress_dialog
+
+    @property
+    def anim_shape_data_directory(self) -> Path:
+        return self._model.pipe.anim_shape_data_directory
+    # endregion
+
+    # region Public Methods
+    def set_animation_mode(self, asset: Asset):
+        """
+        Set asset's animation mode and display a message in Maya UI.
+        """
+        asset.set_animation_mode()
+        self._maya_view.message('Animation mode')
+        # self.maya_controller.set_maya_to_animation_mode()
+
+    @measure_elapsed_time
+    @log_time_and_status
+    def backup_skin_weights(self):
+        """
+        Save skin weights from every geometry that is a member of the
+        all_skin_set.
+        """
+        amount = len(self._skinning.all_skin_set_members)
+        self._view.progress_dialog.start(self._skinning, amount)
+        self._logger.debug(f'all_skin_set has: {amount} member geometries.')
+        try:
+            self._skinning.export_all_skin_set_members_skin_weights()
+            self._logger.info('Successfully exported skin weights.')
+        except NoAllSkinSetMembersError as e:
+            self._logger.warning(str(e))
+
+    def build_asset_rig(self, asset: Asset):
+        """
+        - Build the rig controllers for every limb of the asset
+        - constrain the msh_grp to the fly anim controller (optional).
+        (you need to create an asset and build its guides first).
+        Args:
+            asset: Pymonk MayaAsset instance.
+        """
+        # particle = 're -' if rebuild else ''
+        close_node_editor_windows()
+        # LOGGER.flush_log_file()
+
+        self._view.progress_dialog.start(asset, asset.size)
+
+        asset.build_all_rig(actorize_msh_grp=self._model.constraint_msh_grp)
+
+        if self._model.auto_skin:
+            self._restore_skin_weights()
+
+        project_name = self._model.pipe.project_name
+        self._run_asset_patch(project_name, asset)
+
+        self.set_animation_mode(asset)
+
+    @measure_elapsed_time
+    @undoable
+    def build_or_rebuild_asset_rig(self, asset):
+        """
+        Create or rebuild asset rig for every limb of the asset.
+        """
+        try:
+            self.build_asset_rig(asset=asset)
+        except ExistingRigError as e:
+            if get_user_confirm(f'{e}\nWould you like to rebuild them?'):
+                self.backup_skin_weights()
+                self._delete_asset_rig(asset)
+                self.build_asset_rig(asset)
+            else:
+                self._report.print_final_report()
+                raise e
+
+    @measure_elapsed_time
+    @show_error_dialog
+    @log_time_and_status
+    def delete_asset_rig(self, asset):
+        """
+        Delete the rig for every limb of the asset
+        """
+        dialog = ConfirmDialog('Do you really want to delete the entire rig?')
+        if dialog.exec_():
+            self._view.show_progress_dialog()
+            self.backup_skin_weights()
+            self._delete_asset_rig(asset)
+
+    @show_error_dialog
+    @log_time_and_status
+    def export_anims_shape(self, asset, auto=False):
+        """
+        Export anim controllers shapes
+        """
+        self._progress_dialog.start(asset, asset.size)
+        try:
+            file_path = export_anims_shape(asset, auto=auto)
+            self._logger.info(f'Anim shapes exported at: {file_path}')
+        except Exception as e:
+            self._logger.warning(str(e))
+
+    @show_error_dialog
+    def import_anims_shape(self, *args, **kwargs):
+        """
+        Import anim controllers shapes
+        """
+        self._import_anims_shape(*args, **kwargs)
+
+    # endregion
+
+    # region Private Methods
+    @undoable
+    def _import_anims_shape(self, asset):
+        """
+        Import shape data from a json file.
+        """
+        path = get_existing_file_path_from_user(self.anim_shape_data_directory)
+        LOGGER.info(f'path: {path}')
+        shape_data_dict = get_ordered_dict_from_file(path)
+
+        try:
+            asset.set_anims_shape_data(shape_data_dict,
+                                       recursive=True)  # TODO - FIX
+        except NoGuidesError as e:
+            raise NoGuidesError(f'{str(e)}.\nPlease build all guides before '
+                                f'importing guide joints shape data.')
+        self._maya_view.message('Guides joints shapes have been successfully '
+                                'updated.')
+
+    def _restore_skin_weights(self):
+        """
+        If a non-empty all_skin_set has geometry members, tries to import
+        saves skin weights on them.
+        """
+        all_skin_set_members = self._skinning.all_skin_set_members
+        if not all_skin_set_members:
+            return
+
+        amount = len(all_skin_set_members)
+        self._view.progress_dialog.start(all_skin_set_members, amount)
+        self._logger.info(f'Restoring skin weights on {amount} geometries.')
+        try:
+            self._skinning.import_skin_weight_on_items(all_skin_set_members)
+        except Exception as e:
+            self._logger.warning(str(e))
+        finally:
+            self._logger.info('Successfully restored skin weights.')
+
+    def _run_asset_patch(self, project_name: str, asset: Asset) -> bool:
+        """
+        Args:
+            project_name: project name str.
+            asset: MayaAsset instance.
+
+        Returns:
+            True if a patch has been run, False otherwise.
+        """
+        self._view.progress_dialog.start(asset, 1)
+        self._logger.info('Running asset patch')
+
+        patch = get_asset_patch_function(project_name, asset.name)
+        if patch:
+            self._logger.info(f'Running asset patch function: {patch}')
+            patch()
+            self._view.progress_dialog.increment_progress()
+            self._logger.info(f'Asset Patch has been successfully ran on '
+                              f'asset: {asset.name}.')
+            return True
+        else:
+            self._logger.warning(f'No Patch could be found from project_name: '
+                             f'{project_name}, asset: {asset.name}.')
+            return False
+
+    @measure_elapsed_time
+    def _delete_asset_rig(self, asset: Asset):
+        """
+        Delete the rig for every limb of the asset
+        """
+        self._view.progress_dialog.start(asset, asset.size)
+        self._logger.info('Deleting asset rig')
+        asset.delete_all_rig()
+        self._logger.info('Asset Rig has been successfully deleted.')
+    # endregion
