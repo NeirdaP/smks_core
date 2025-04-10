@@ -30,7 +30,8 @@ def get_task_type() -> TaskType:
         from smks_core.src.pipe.kabaret.burrow.tasks.get import (
             get_current_burrow_task, get_burrow_task_name)
         current_task = get_current_burrow_task()
-        return get_burrow_task_name(current_task)
+        task_name = get_burrow_task_name(current_task)
+        return TaskType(task_name)
     except Exception as e:
         LOGGER.error(str(e))
         LOGGER.warning('Unable to get task name from '
