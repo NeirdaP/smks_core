@@ -20,7 +20,7 @@ from smks_core.src.pymonk.core.exceptions.limbs.guides import (TipGuideError,
 from smks_core.src.pymonk.core.exceptions.limbs.limb import NoMirrorLimbError
 from smks_core.src.pymonk.core.maya.builders.builder_tools import (get_limb_guides)
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_checks import (
-    check_guides_amount)
+    check_guides_amount, check_guides_order)
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_xforms import (
     get_mirror_guides_xforms, get_default_split_position)
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_memories import (
@@ -251,7 +251,7 @@ class _BaseGuideBuilder(_MayaGuideBuilder):
         if self.limb.is_three_sided:
             return self.limb.get_guides_from_side(from_side)
         else:
-            return self.limb.guides
+            return self.limb.get_guides_for_placement()
 
     def _get_guide_joins_to_mirror(self, from_side):
         if self.limb.is_three_sided:
@@ -291,6 +291,7 @@ class _BaseGuideBuilder(_MayaGuideBuilder):
         LOGGER.info(f'guides_to_mirror: {guides_to_mirror}')
         LOGGER.info(f'mirror_guides: {mirror_guides}')
         check_guides_amount(guides_to_mirror, mirror_guides)
+        check_guides_order(guides_to_mirror, mirror_guides)
         get_mirror_guides_xforms(guides_to_mirror, mirror_guides,
                                  mirror_vector=mirror_vector)
 

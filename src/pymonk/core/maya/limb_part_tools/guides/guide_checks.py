@@ -4,6 +4,7 @@ from pymel import core as pm
 from pymel.core.nodetypes import Transform
 
 from smks_core.src.logging import LOGGER
+from smks_core.src.pymonk.core.exceptions.builders import GuidesOrderError
 from smks_core.src.pymonk.core.exceptions.limbs.guides import GuidesMismatchError
 from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
 
@@ -52,3 +53,22 @@ def check_guides_amount(source_guides: List[Transform],
                 f'source {source_guides_amount} and destination '
                 f'{destination_guides_amount} guides do not have the same '
                 f'amount.')
+
+
+def check_guides_order(source_guides: List[Transform],
+                        destination_guides: List[Transform]):
+    """
+    TODO - Make this more reliable depending on the NamingConvention.
+    Args:
+        source_guides:
+        destination_guides:
+
+    Raises:
+        GuidesOrderError: if source and destination guide names do not
+        match. First character is ignored, assuming it contains the side.
+
+    """
+    for s, d in zip(source_guides, destination_guides):
+        if s[1:] != d[1:]:
+            raise GuidesOrderError(f'Expected matching guide, got source: '
+                                   f'{s} and destination: {d}')

@@ -13,6 +13,9 @@ class ExistingModError(PymonkException): pass
 class SegmentsError(PymonkException): pass
 
 
+class GuidesOrderError(PymonkException): pass
+
+
 class ExistingRigError(PymonkException): pass
 
 
