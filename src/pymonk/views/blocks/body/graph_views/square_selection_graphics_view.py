@@ -1,6 +1,6 @@
 from qtpy.QtWidgets import QGraphicsView, QGraphicsRectItem
 from qtpy.QtGui import QPainter, QColor, QBrush, QPen
-from qtpy.QtCore import QRectF, Qt, QPointF
+from qtpy.QtCore import QRectF, Qt
 
 from smks_core.src.logging import LOGGER
 from .graph_items.anim_graph_nodes import AnimGraphNode

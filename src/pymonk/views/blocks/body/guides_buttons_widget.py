@@ -2,7 +2,8 @@ from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QHBoxLayout
 
 from smks_core.src.qt.blocks.layouts.utils import add_grid_layout
-from smks_core.src.pymonk.views.blocks._abstract_buttons_widget import AbstractButtonsWidget
+from smks_core.src.pymonk.views.blocks._abstract_buttons_widget import (
+    AbstractButtonsWidget)
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
@@ -39,6 +40,7 @@ class GuidesButtonsWidget(AbstractButtonsWidget):
 
     def set_controller(self, ctrl):
         """TODO - Restore properly with Signal"""
+        raise DeprecationWarning('Please use signals instead')
         super().set_controller(ctrl)
 
         settings = {

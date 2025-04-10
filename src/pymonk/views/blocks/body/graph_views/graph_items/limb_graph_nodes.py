@@ -1,5 +1,5 @@
 from smks_core.src.logging import LOGGER
-from smks_core.src.pymonk.views.blocks.body.tabs.graph_views.graph_items.graph_node import \
+from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.graph_node import \
     GraphNode
 
 

@@ -20,11 +20,11 @@ def run_actorize():
         _PymonkLoggingManager
     from smks_core.src.pymonk.models.pymonk_editable_model import \
         PymonkEditableModel
-    from smks_core.src.pymonk.views.actorize.actorize_dialog import (
-        ActorizeDialog)
+    from smks_core.src.pymonk.views.actorize_window import (
+        ActorizeWindow)
     from smks_core.src.pymonk.controllers.view_controllers.pymonk_view_controller import PymonkViewController
     model = PymonkEditableModel()
-    view = ActorizeDialog()
+    view = ActorizeWindow()
     logger = _PymonkLoggingManager().logger
     controller = PymonkViewController(model, view, logger)
     controller.initialize()

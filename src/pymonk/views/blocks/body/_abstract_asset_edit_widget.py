@@ -1,7 +1,7 @@
 from qtpy.QtWidgets import QWidget, QGridLayout
 
-from smks_core.src.pymonk.views.blocks.body.tabs.picker.anim_picker_tab_widget import \
-    AnimPickerTabWidget
+from smks_core.src.pymonk.views.blocks.body.picker.anim_picker_tab_widget\
+    import AnimPickerTabWidget
 
 
 class _AbstractAssetEditWidget(QWidget):

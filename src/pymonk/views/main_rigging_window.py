@@ -12,12 +12,9 @@ from smks_core.src.python.observer_pattern import (
     connect_children_signals_to_parent)
 from smks_core.src.pymonk.views.blocks.body.pymonk_body_widget import (
     PymonkBodyWidget)
-from smks_core.src.pymonk.views.blocks.body.tabs.graph_views.graph_items.\
-    badge_graph_nodes import BadgeGraphNode
-from smks_core.src.pymonk.views.blocks.body.tabs.graph_views.graph_items.\
-    graph_node import GraphNode
-from smks_core.src.pymonk.views.blocks.body.tabs.graph_views.graph_items.\
-    limb_graph_nodes import LimbNode
+from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.badge_graph_nodes import BadgeGraphNode
+from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.graph_node import GraphNode
+from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.limb_graph_nodes import LimbNode
 from smks_core.src.pymonk.views.blocks.headers.pymonk_header import (
     PymonkHeader)
 from smks_core.src.pymonk.views.context_menus.selection_context_menu import (
@@ -69,6 +66,9 @@ class MainRiggingWindow(_AbstractViewDialog):
     delete_asset_mod_clicked = Signal()
     build_or_rebuild_asset_rig_clicked = Signal()
     delete_asset_rig_clicked = Signal()
+    lock_guides_clicked = Signal()
+    unlock_guides_clicked = Signal()
+    print_guides_matrix_clicked = Signal()
     limbs_attribute_changed = Signal(LimbAttributeChange)
     export_preset_clicked = Signal()
     print_asset_structure_clicked = Signal()
@@ -87,8 +87,6 @@ class MainRiggingWindow(_AbstractViewDialog):
     set_background_clicked = Signal()
     select_additional_anims_clicked = Signal()
     show_log_clicked = Signal()
-
-    print_guides_matrix_clicked = Signal()
 
     print_asset_clicked = Signal()
     export_asset_structure_clicked = Signal()
@@ -223,4 +221,13 @@ class MainRiggingWindow(_AbstractViewDialog):
 
     def set_directory_path(self, directory_path: Union[str, Path]):
         self._footer.set_directory_path(directory_path)
+
+    def set_structure_mode(self):
+        self._body.set_structure_mode()
+
+    def set_limbs_mode(self):
+        self._body.set_limbs_mode()
+
+    def set_guides_mode(self):
+        self._body.set_guides_mode()
     # endregion

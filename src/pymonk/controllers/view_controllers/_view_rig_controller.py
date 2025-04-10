@@ -18,7 +18,7 @@ from smks_core.src.python.time import measure_elapsed_time
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
 from smks_core.src.qt.utils import get_user_confirm
-from smks_core.src.pymonk.views.actorize.actorize_dialog import ActorizeDialog
+from smks_core.src.pymonk.views.actorize_window import ActorizeWindow
 from smks_core.src.pymonk.controllers._decorators import (
     log_time_and_status)
 from smks_core.src.pymonk.models.pymonk_editable_model import (
@@ -34,7 +34,7 @@ class _PymonkViewRigController:
 
     def __init__(self,
                  model: PymonkEditableModel,
-                 view: ActorizeDialog,
+                 view: ActorizeWindow,
                  report: Report,
                  logger: Logger):
         self._model = model

@@ -5,20 +5,20 @@ from qtpy.QtCore import Signal, QPoint
 from qtpy.QtWidgets import QGraphicsScene, QGraphicsLineItem
 
 from smks_core.src.logging import LOGGER
-from smks_core.src.pymonk.views.blocks.body.tabs.graph_views.pymonk_icon\
-    import PymonkIcon
+from smks_core.src.pymonk.views.blocks.body.graph_views.pymonk_icon import \
+    PymonkIcon
 from smks_core.src.python.maths.vectors.data_formats import (Vector2)
 from smks_core.src.colors.data_formats import IntegerColor
 from smks_core.src.python.object_types import check_type
-from smks_core.src.pymonk.views.blocks.body.tabs.graph_views.graph_items.\
+from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.\
     background_pixmap import BackgroundGraphicsPixmapItem
-from smks_core.src.pymonk.views.blocks.body.tabs.graph_views.graph_items.\
+from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.\
     badge_graph_nodes import BadgeGraphNode
-from smks_core.src.pymonk.views.blocks.body.tabs.graph_views.graph_items.\
-    graph_edge import Edge
-from smks_core.src.pymonk.views.blocks.body.tabs.graph_views.graph_items.\
-    graph_node import GraphNode
-from smks_core.src.pymonk.views.blocks.body.tabs.graph_views.graph_items.\
+from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.graph_edge\
+    import Edge
+from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.graph_node\
+    import GraphNode
+from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.\
     limb_graph_nodes import LimbNode
 
 

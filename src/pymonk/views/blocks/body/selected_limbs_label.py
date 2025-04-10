@@ -1,25 +1,21 @@
+from qtpy.QtGui import QPalette, QColor
+from qtpy.QtWidgets import QLabel
+
 from smks_core.src.logging import LOGGER, SPACE
-from qtpy import QtWidgets, QtGui
 
 
-class SelectedLimbsLabel(QtWidgets.QLabel):
+class SelectedLimbsLabel(QLabel):
     """SelectedLimbsLabel Class."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        self._controller = None
-
         # self = QtWidgets.QLabel()
-
-    @property
-    def controller(self):
-        return self._controller
 
     # Private -----------------------------------------------------------------
     def _update_selection_text(self, amount, selected_limbs_name):
         """Update text and color of the selection label."""
-        palette = QtGui.QPalette()
+        palette = QPalette()
         selection_text = '{} limb{} selected'.format(
             amount, 's' * (amount > 1))
         self.setText(selection_text)
@@ -27,10 +23,10 @@ class SelectedLimbsLabel(QtWidgets.QLabel):
         if selected_limbs_name:
             tooltip = '\n'.join(selected_limbs_name)
         self.setToolTip(tooltip)
-        color = QtGui.QColor(230, 100, 0)
+        color = QColor(230, 100, 0)
         if amount:
-            color = QtGui.QColor(0, 230, 100)
-        palette.setColor(QtGui.QPalette.WindowText, color)
+            color = QColor(0, 230, 100)
+        palette.setColor(QPalette.WindowText, color)
         self.setPalette(palette)
 
     # Public ------------------------------------------------------------------
@@ -45,6 +41,3 @@ class SelectedLimbsLabel(QtWidgets.QLabel):
             limb_names.append(limb_name)
         LOGGER.debug('limb_names: {}'.format(limb_names))
         self._update_selection_text(len(selected_limbs), limb_names)
-
-    def set_controller(self, controller):
-        self._controller = controller

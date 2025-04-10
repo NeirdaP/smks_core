@@ -33,7 +33,7 @@ from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
 from smks_core.src.qt.exceptions import UserCancelledWarning
 from smks_core.src.qt.utils import get_user_confirm
-from smks_core.src.pymonk.views.actorize.actorize_dialog import ActorizeDialog
+from smks_core.src.pymonk.views.actorize_window import ActorizeWindow
 from smks_core.src.pymonk.controllers._decorators import (
     log_exception, log_time_and_status)
 from smks_core.src.pymonk.controllers.view_controllers._pymonk_view_anim_facade import _PymonkViewAnimFacade
@@ -57,7 +57,7 @@ class PymonkViewController:
         GUIDES = 'Guides'
         ANIMS = 'Anims'
 
-    def __init__(self, model: PymonkEditableModel, view: ActorizeDialog,
+    def __init__(self, model: PymonkEditableModel, view: ActorizeWindow,
                  logger: Logger):
         self._model = model
         self._view = view

@@ -2,7 +2,7 @@ from qtpy.QtWidgets import QGraphicsItem
 from qtpy.QtCore import QPointF, Qt
 from qtpy.QtGui import QPen, QTextOption
 
-from smks_core.src.pymonk.views.blocks.body.tabs.graph_views.graph_items._abstract_graph_node import \
+from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items._abstract_graph_node import \
     SmartGraphicsItem
 
 

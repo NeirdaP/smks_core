@@ -31,7 +31,7 @@ from smks_core.src.pymonk.views.utils import get_asset_name
 from smks_core.src.python.json_tools import (get_ordered_dict_from_file,
                                              write_json_file)
 from smks_core.src.qt.utils import get_user_confirm
-from smks_core.src.pymonk.views.actorize.actorize_dialog import ActorizeDialog
+from smks_core.src.pymonk.views.actorize_window import ActorizeWindow
 
 from smks_core.src.pymonk.controllers._decorators import (
     log_time_and_status)
@@ -47,7 +47,7 @@ class _PymonkViewAssetController:
     """
     def __init__(self,
                  model: PymonkEditableModel,
-                 view: ActorizeDialog,
+                 view: ActorizeWindow,
                  logger: Logger):
         self._model = model
         self._view = view

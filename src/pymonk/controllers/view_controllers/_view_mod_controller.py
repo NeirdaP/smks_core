@@ -8,7 +8,7 @@ from smks_core.src.pymonk.core.assets.asset import Asset
 from smks_core.src.pymonk.core.exceptions.builders import ExistingModError
 from smks_core.src.python.time import measure_elapsed_time
 from smks_core.src.qt.utils import get_user_confirm
-from smks_core.src.pymonk.views.actorize.actorize_dialog import ActorizeDialog
+from smks_core.src.pymonk.views.actorize_window import ActorizeWindow
 
 from smks_core.src.pymonk.controllers._decorators import (
     log_time_and_status)
@@ -22,7 +22,7 @@ class _PymonkViewModController:
     """
 
     def __init__(self,
-                 view: ActorizeDialog,
+                 view: ActorizeWindow,
                  report: Report,
                  logger: Logger):
         self._view = view

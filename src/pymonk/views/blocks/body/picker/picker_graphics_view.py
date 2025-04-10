@@ -1,9 +1,9 @@
 from qtpy.QtWidgets import QGraphicsItem
 
-from smks_core.src.pymonk.views.blocks.body.tabs.graph_views.graph_items.limb_graph_nodes import \
-    PycoeurLimbNode
-from smks_core.src.pymonk.views.blocks.body.tabs.graph_views.square_selection_graphics_view import \
-    SquareSelectionGraphicsView
+from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.\
+    limb_graph_nodes import PycoeurLimbNode
+from smks_core.src.pymonk.views.blocks.body.graph_views.\
+    square_selection_graphics_view import SquareSelectionGraphicsView
 
 
 class PickerGraphicsView(SquareSelectionGraphicsView):

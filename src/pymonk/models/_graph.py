@@ -4,20 +4,14 @@ from pymel.core import PyNode
 
 from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.src.pymonk.views.blocks.body.tabs.graph_views.graph_items.\
-    background_pixmap import BackgroundGraphicsPixmapItem
-from smks_core.src.pymonk.views.blocks.body.tabs.graph_views.graph_items.\
-    graph_node import GraphNode
+from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.background_pixmap import BackgroundGraphicsPixmapItem
+from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.graph_node import GraphNode
 from smks_core.src.python.object_types import check_type
 from supa.lib.py_tools.base_mvc_pattern.model import BaseMVCModel
-from smks_core.src.pymonk.views.blocks.body.tabs.graph_views.graph_items.\
-    exceptions import UnregisteredNodeError
-from smks_core.src.pymonk.views.blocks.body.tabs.graph_views.graph_items.\
-    graph_edge import Edge
-from smks_core.src.pymonk.views.blocks.body.tabs.graph_views.graph_items.\
-    guide_graph_nodes import GuideGraphNode
-from smks_core.src.pymonk.views.blocks.body.tabs.graph_views.graph_items.\
-    limb_graph_nodes import LimbNode
+from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.exceptions import UnregisteredNodeError
+from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.graph_edge import Edge
+from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.guide_graph_nodes import GuideGraphNode
+from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.limb_graph_nodes import LimbNode
 
 
 class PymonkGraphModel(BaseMVCModel):

@@ -3,12 +3,15 @@ from typing import Optional, List, Tuple, Dict, Type
 from pymel.core.nodetypes import Transform
 
 from smks_core.src.colors.enums import PrefColor
+from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.dag.colors.utils import extract_item_color
 from smks_core.src.maya.pymel_scene import select_items
 from smks_core.src.pymonk.core.assets.asset import Asset
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
     get_children_limbs)
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_checks import \
+    is_guide
 from smks_core.src.pymonk.core.maya.limb_type_tools import (
     get_maya_limb_from_model)
 from smks_core.src.pymonk.core.maya.maya_assets.maya_asset_tools import (
@@ -29,10 +32,8 @@ from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_attribute_tools\
     import get_common_limb_settings, limb_is_followed
-from smks_core.src.pymonk.views.blocks.body.tabs.graph_views.graph_items.\
-    background_pixmap import BackgroundGraphicsPixmapItem
-from smks_core.src.pymonk.views.blocks.body.tabs.graph_views.graph_items.\
-    graph_node import GraphNode
+from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.background_pixmap import BackgroundGraphicsPixmapItem
+from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.graph_node import GraphNode
 from smks_core.src.pymonk.views.dialogs.background_scale_dialog import (
     BackgroundScaleDialog)
 from smks_core.src.pymonk.views.main_rigging_window import MainRiggingWindow
@@ -44,19 +45,13 @@ from smks_core.src.python.object_types import check_type
 from smks_core.src.pymonk.core.exceptions.views import (MoreThaOneLimbError,
                                                         MoreThaOneAnimError)
 from smks_core.src.pymonk.models._graph import PymonkGraphModel
-from smks_core.src.pymonk.views.blocks.body.tabs.graph_views.graph_items.\
-    anim_graph_nodes import FkAnim, IkAnim, BendAnim, MicroAnim, AnimGraphNode
-from smks_core.src.pymonk.views.blocks.body.tabs.graph_views.graph_items.\
-    badge_graph_nodes import BadgeGraphNode
-from smks_core.src.pymonk.views.blocks.body.tabs.graph_views.graph_items.\
-    exceptions import UnregisteredNodeError
-from smks_core.src.pymonk.views.blocks.body.tabs.graph_views.graph_items.\
-    guide_graph_nodes import GuideGraphNode
-from smks_core.src.pymonk.views.blocks.body.tabs.graph_views.graph_items.\
-    limb_graph_nodes import LimbNode
-from smks_core.src.pymonk.views.blocks.body.tabs.graph_views.graph_items.\
-    utils import (get_graph_nodes_from_guides, get_pycoeur_badge_from_sub_type,
-                  get_badge_type_from_sub_type)
+from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.anim_graph_nodes import FkAnim, IkAnim, BendAnim, MicroAnim, AnimGraphNode
+from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.badge_graph_nodes import BadgeGraphNode
+from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.exceptions import UnregisteredNodeError
+from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.guide_graph_nodes import GuideGraphNode
+from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.limb_graph_nodes import LimbNode
+from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.utils import (get_graph_nodes_from_guides, get_pycoeur_badge_from_sub_type,
+                                                                                  get_badge_type_from_sub_type)
 
 
 
@@ -207,10 +202,27 @@ class _PymonkGraphViewController:
         self.view.current_graph.set_edges_display(state)
 
     def handle_graph_selection_changed(self, nodes):
-        self._select_maya_nodes_from_graph_nodes(nodes)
-        limb_models = self.get_limb_models_from_nodes(nodes)
-        limbs = [get_maya_limb_from_model(_) for _ in limb_models]
-        self._update_limb_settings(limbs)
+        maya_nodes = self._get_maya_nodes_from_graph_nodes(nodes)
+        print_list(maya_nodes, 'maya_nodes')
+
+        select_items(maya_nodes)
+
+        if maya_nodes:
+            limb_models = self.get_limb_models_from_nodes(nodes)
+            limbs = [get_maya_limb_from_model(_) for _ in limb_models]
+            guides = [_ for _ in maya_nodes if is_guide(_)]
+            print_list(limbs, 'limbs')
+            print_list(guides, 'guides')
+
+            if limbs and not guides:
+                self._update_limb_settings(limbs)
+                self._view.set_limbs_mode()
+            elif guides and not limbs:
+                self._view.set_guides_mode()
+            else:
+                self._view.set_structure_mode()
+        else:
+            self._view.set_structure_mode()
 
     def get_selected_anims(self):
         # selected_graph_nodes = self.current_model.selected_graph_nodes
@@ -741,10 +753,9 @@ class _PymonkGraphViewController:
         common_settings_dict = get_common_limb_settings(limbs)
         self.view.update_limb_settings_widgets(common_settings_dict)
 
-    def _select_maya_nodes_from_graph_nodes(self, nodes: List[GraphNode]):
+    def _get_maya_nodes_from_graph_nodes(self, nodes: List[GraphNode]):
         """
         Select registered maya node based on selected graph_nodes.
         """
-        maya_node = [self.model.get_maya_node(node) for node in nodes]
-        select_items(maya_node)
+        return [self.model.get_maya_node(node) for node in nodes]
     # endregion

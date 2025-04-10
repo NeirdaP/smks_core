@@ -1,7 +1,7 @@
 from qtpy.QtWidgets import QGraphicsItem
 from qtpy.QtCore import Qt
 
-from smks_core.src.pymonk.views.blocks.body.tabs.graph_views.graph_items._abstract_graph_node_sub_part import \
+from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items._abstract_graph_node_sub_part import \
     _AbstractGraphNodeSubPart
 
 
