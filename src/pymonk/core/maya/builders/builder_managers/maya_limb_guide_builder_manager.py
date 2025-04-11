@@ -21,8 +21,6 @@ from smks_core.src.pymonk.core.maya.builders.builders_registry_setup import (
 from smks_core.src.pymonk.core.maya.builders.enums import Category
 from smks_core.src.pymonk.core.maya.builders.guide_builders.guide_builder\
     import GuideBuilder
-from smks_core.src.pymonk.core.maya.limb_part_tools.guides.utils import (
-    get_selected_guides)
 from smks_core.src.pymonk.core.maya.limb_tools import get_or_create_mirror_limb
 
 from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
@@ -194,16 +192,6 @@ class MayaLimbGuideBuilderManager(LimbBuilderManager):
         #                                    mirror_vector=mirror_vector,
         #                                    custom_shapes=custom_shapes,
         #                                    recursive=recursive)
-
-    def _lock_guides(self):
-        """
-        Lock selected guides
-        """
-        selected_guides = get_selected_guides()
-        LOGGER.info(f'Locking {len(selected_guides)} selected guides...')
-        for guide in selected_guides:
-            # self.asset.guide_builder.lock_guide(guide)  # TODO - FIX
-            self.guide_builder.mirror()
 
 
     @classmethod

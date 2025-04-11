@@ -18,7 +18,6 @@ class ChangeLimbTypeDialog(QDialog):
                  limb_label: str, parent=None):
         super().__init__(parent=parent)
 
-        self._controller = None
         self._build_type = None
         self._limb_label = limb_label
 
@@ -81,10 +80,6 @@ class ChangeLimbTypeDialog(QDialog):
         # self.rig_builders_widget.set_builders(rig_builders)
 
     @property
-    def controller(self):
-        return self._controller
-
-    @property
     def model(self):
         return self.controller.model
 
@@ -104,8 +99,8 @@ class ChangeLimbTypeDialog(QDialog):
         LOGGER.info(f'limb_settings: {limb_settings}...')
         self._set_builders_from_limb_settings(limb_settings)
 
-    def set_controller(self, ctrl):
-        self._controller = ctrl
+    def set_controller(self):
+        raise DeprecationWarning('Please use signals instead')
         self.limb_type_combo_box.currentTextChanged.connect(self.set_type)
         self.set_new_type_btn.subscribe(self.accept)
 

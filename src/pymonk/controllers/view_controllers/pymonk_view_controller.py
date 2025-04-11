@@ -1,4 +1,3 @@
-import pprint
 from logging import Logger
 from typing import List
 
@@ -20,11 +19,9 @@ from smks_core.src.pymonk.core.assets.asset import Asset
 from smks_core.src.pymonk.core.exceptions.limbs.guides import (
     ExistingGuidesError)
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
-    get_children_limbs, get_dict)
+    get_children_limbs)
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_locks import (
-    get_guides_from_locks, get_selected_guide_locks)
-from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_xforms import(
-    get_guides_matrices_recursive)
+    get_selected_guide_locks, unlock_selected_guides)
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.utils import (
     get_selected_guides)
 from smks_core.src.pymonk.views.utils import get_asset_structure_from_user
@@ -473,20 +470,7 @@ class PymonkViewController:
 
     @show_error_dialog
     def unlock_selected_guides(self):
-        selected_guides = self.selected_guides
-        selected_guide_locks = self.selected_guide_locks
-        selected_guides.extend(get_guides_from_locks(selected_guide_locks))
-        selected_guides = [f'{_}' for _ in set(selected_guides)]
-        self._guides.unlock_guides(selected_guides)
-
-    @staticmethod
-    def print_guides_matrix_dict(asset: Asset):
-        """
-        Print guides matrix dict
-        """
-        # pprint.pprint(asset.get_guides_matrix())
-        # pprint.pprint(asset.root.get_guides_matrices(recursive=True))
-        pprint.pprint(get_guides_matrices_recursive(asset.root))
+        unlock_selected_guides()
 
     @show_error_dialog
     def select_preset(self) -> AssetStructure:
@@ -632,10 +616,4 @@ class PymonkViewController:
 
     def _set_animation_mode(self):
         self._rig.set_animation_mode(self.asset)
-
-    def print_asset_structure(self):
-        """
-        Print asset structure dict
-        """
-        pprint.pprint(get_dict(self.asset.root, config=True))
     # endregion

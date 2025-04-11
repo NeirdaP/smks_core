@@ -2,10 +2,9 @@
 Convenient module that provides functions to get user inputs through dialogs.
 """
 
-from typing import Optional, Type, Dict, Any
+from typing import Optional, Type, Dict
 
 from qtpy.QtGui import QColor
-from qtpy.QtCore import QObject
 from qtpy.QtWidgets import QWidget
 
 from smks_core.src.colors.enums import PrefColor
@@ -15,6 +14,8 @@ from smks_core.src.maya.nodes.attributes.custom_attribute import (
     CustomAttribute)
 from smks_core.src.maya_qt.constants import MAYA_ATTR_TYPE_TO_WIDGET
 from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.views.dialogs.change_limb_type_dialog import \
+    ChangeLimbTypeDialog
 from smks_core.src.qt.colors.constants import LIGHT_SHIFT
 from smks_core.src.qt.utils import place_and_open_context_menu
 from smks_core.src.pymonk.views.context_menus.selection_context_menu import (
@@ -95,22 +96,15 @@ def get_asset_structure_from_user(items, parent):
     return name
 
 
-class LimbAttributeChange(QObject):
-    """
-    Encapsulation QObject that allows using a single signal for any type of
-    passed value, without breaking QSignal type safe behavior.
-    Emitted by LimbSettingsWidget with its limbs_attribute_changed QSignal
-    for MayaLimb Attribute change event.
-    """
-    def __init__(self, attribute: CustomAttribute, value: Any):
-        super().__init__()
-        self.attribute = attribute
-        self.value = value  # Any type
-
-
 def get_edge_color(state: bool):
     if state:
         color = QColor(*PrefColor.SOFT_YELLOW.value)
         return color, color.darker(LIGHT_SHIFT)
     color = QColor(*PrefColor.MAYA_BUTTON.value)
     return color, color.lighter(LIGHT_SHIFT)
+
+
+def get_new_limb_type_from_user(limb_name, limb_color, build_type, limb_label):
+    dialog = ChangeLimbTypeDialog(limb_name, limb_color, build_type,
+                                  limb_label)
+    return dialog.exec_()

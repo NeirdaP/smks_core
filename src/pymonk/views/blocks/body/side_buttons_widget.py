@@ -38,6 +38,7 @@ class SideButtonsWidget(QWidget):
     update_limb_models_clicked = Signal()
     # select_and_apply_preset_clicked = Signal()  # double
     change_limb_type_clicked = Signal()
+    parent_limbs_clicked = Signal()
 
     # GuidesButtonsWidget
     lock_guides_clicked = Signal()

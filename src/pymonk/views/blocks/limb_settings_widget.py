@@ -13,8 +13,8 @@ from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
 from smks_core.src.qt.blocks.layouts.utils import (set_last_column_stretch,
                                                    no_column_stretch)
 from smks_core.src.pymonk.views.utils import (get_widget_type,
-                                              reset_widgets,
-                                              LimbAttributeChange)
+                                              reset_widgets)
+from smks_core.src.pymonk.views.signals import LimbAttributeChange
 
 from smks_core.src.qt.utils import set_widget_value, mark_widget
 from smks_core.src.qt.widgets.buttons.check_button import CheckButton

@@ -19,6 +19,8 @@ from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_colors import (
     set_guide_color)
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_checks import is_guide
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.utils import \
+    get_selected_guides
 from smks_core.src.pymonk.core.maya.limb_part_tools.related_limb import (
     get_related_limb)
 
@@ -130,3 +132,11 @@ def is_guide_lock(item):
 
 def get_selected_guide_locks():
     return [_ for _ in get_selected_transforms() if is_guide_lock(_)]
+
+
+def unlock_selected_guides():
+    selected_guides = get_selected_guides()
+    selected_guide_locks = get_selected_guide_locks()
+    selected_guides.extend(get_guides_from_locks(selected_guide_locks))
+    selected_guides = [f'{_}' for _ in set(selected_guides)]
+    unlock_guides(selected_guides)

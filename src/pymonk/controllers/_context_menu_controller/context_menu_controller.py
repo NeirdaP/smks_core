@@ -66,7 +66,7 @@ class ContextMenuController:
     def get_limb_edit_action_settings(self) -> List[Tuple[Callable, str]]:
         raise DeprecationWarning('Please stop using')
         return [(self.add_child_limb_on_selected, 'add'),
-                (self.parent_selected_limbs, 'parent'),
+                (self._parent_selected_limbs, 'parent'),
                 (self.set_follower_limbs, 'follower'),
                 (self.add_limb_geometries_on_selected, 'geometries'), (
                 self.remove_limb_geometries_from_selected,

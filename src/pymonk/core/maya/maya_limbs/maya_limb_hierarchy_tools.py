@@ -2,7 +2,8 @@ from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import get_parent_limb
 from smks_core.src.pymonk.core.maya.maya_limb_models.hierarchy import (
     parent_limb_models)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.src.pymonk.core.maya.maya_limbs.maya_root_limb import MayaRootLimb
+from smks_core.src.pymonk.core.maya.maya_limbs.maya_root_limb import (
+    MayaRootLimb)
 from smks_core.src.python.object_types import check_type
 
 

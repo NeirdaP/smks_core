@@ -2,6 +2,7 @@ from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QVBoxLayout
 
 from smks_core.src.qt.widgets.buttons.round_buttons import RoundButton
+from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
 class AssetStructureButtonsWidget(QWidget):
@@ -16,6 +17,10 @@ class AssetStructureButtonsWidget(QWidget):
     delete_asset_mod_clicked = Signal()
     build_or_rebuild_asset_rig_clicked = Signal()
     delete_asset_rig_clicked = Signal()
+    update_limb_models_clicked = Signal()
+    export_preset_clicked = Signal()
+    print_asset_structure_clicked = Signal()
+
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
@@ -58,13 +63,22 @@ class AssetStructureButtonsWidget(QWidget):
 
             ('delete', self.delete_asset_rig_clicked,
              'Delete rig for every limb in the asset'),
+
+            (SmartIcon('update2', color='yellow'),
+             self.update_limb_models_clicked,
+             'Update every outdated limb model'),
+
+            (SmartIcon('save', color='yellow'),
+             self.export_preset_clicked,
+             'Export structure preset from asset'),
+
+            ('print', self.print_asset_structure_clicked,
+             'Print asset structure'),
         ]
-        btns = []
         for icon, signal, tooltip in buttons:
             button = RoundButton(icon=icon, signal=signal)
             button.setToolTip(tooltip)
             main_layout.addWidget(button)
-            btns.append(button)
 
         main_layout.addStretch(1)
 

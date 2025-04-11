@@ -2,25 +2,14 @@ import pprint
 
 from smks_core.src.logging import LOGGER
 
-from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.ui.enums import FileMode
 
-from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import get_dict
 from smks_core.src.python.json_tools import write_json_file
 
 
 class _PymonkAssetController:
     # region Public Methods
-    @undoable
-    def reparent_limb(self, limb: MayaLimb, parent_limb: MayaLimb):
-        """
-        parent given limb to new given parent_limb
-        Args:
-            limb: limb to parent
-            parent_limb: new parent of limb
-        """
-        limb.set_parent(parent_limb)
 
     def export_preset_from_asset_structure(self):
         """Export a new preset from current asset structure."""

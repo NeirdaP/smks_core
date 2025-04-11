@@ -14,7 +14,7 @@ from smks_core.src.python.observer_pattern import (
 
 from smks_core.src.pymonk.views.blocks.limb_settings_widget import (
     LimbSettingsWidget)
-from smks_core.src.pymonk.views.utils import LimbAttributeChange
+from smks_core.src.pymonk.views.signals import LimbAttributeChange
 from smks_core.src.pymonk.views.widgets.asset_graphics_scene import (
     AssetGraphicsScene)
 
@@ -49,6 +49,7 @@ class PymonkBodyWidget(QWidget):
     print_asset_structure_clicked = Signal()
     update_limb_models_clicked = Signal()
     change_limb_type_clicked = Signal()
+    parent_limbs_clicked = Signal()
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)

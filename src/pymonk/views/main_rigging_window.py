@@ -27,8 +27,8 @@ from smks_core.src.pymonk.views.dialogs._abstract_view_dialog import (
 
 from smks_core.src.pymonk.views.dialogs.progress_overview_dialog import (
     ProgressOverviewDialog)
-from smks_core.src.pymonk.views.utils import (LimbAttributeChange,
-                                              get_edge_color)
+from smks_core.src.pymonk.views.utils import (get_edge_color)
+from smks_core.src.pymonk.views.signals import LimbAttributeChange
 
 
 class MainRiggingWindow(_AbstractViewDialog):
@@ -103,6 +103,8 @@ class MainRiggingWindow(_AbstractViewDialog):
 
     mass_export_skin_clicked = Signal()
     mass_import_skin_clicked = Signal()
+    parent_limbs_clicked = Signal()
+
     # endregion
 
     def __init__(self):

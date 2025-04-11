@@ -10,9 +10,12 @@ from smks_core.src.pymonk.api.facades.assets_facade import AssetsFacade
 from smks_core.src.pymonk.core.assets.asset import Asset
 from smks_core.src.pymonk.api.controllers._pymonk_asset_controller import (
     _PymonkAssetController)
+from smks_core.src.pymonk.core.assets.utils import print_asset_structure
 from smks_core.src.pymonk.core.limbs.settings.tools import (
     get_limb_settings_names, is_custom_build_type, get_limb_settings)
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import get_dict
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.utils import \
+    print_guides_matrix_dict
 from smks_core.src.pymonk.core.maya.limb_part_tools.limb_build_tools import (
     delete_limb_and_children)
 from smks_core.src.pymonk.core.maya.limb_part_tools.limb_geometries import (
@@ -31,10 +34,11 @@ from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
 from smks_core.src.pymonk.core.maya.maya_limb_models.utils import (
     update_limb_models, get_selected_limb_models)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.src.pymonk.views.dialogs.change_limb_type_dialog import \
-    ChangeLimbTypeDialog
+from smks_core.src.pymonk.views.dialogs.change_limb_type_dialog import (
+    ChangeLimbTypeDialog)
 from smks_core.src.pymonk.views.main_rigging_window import MainRiggingWindow
-from smks_core.src.pymonk.views.utils import LimbAttributeChange
+from smks_core.src.pymonk.views.signals import LimbAttributeChange
+from smks_core.src.pymonk.views.utils import get_new_limb_type_from_user
 from smks_core.src.python.json_tools import write_json_file
 
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
@@ -104,8 +108,7 @@ class PymonkMainController:
             view.delete_asset_guides_clicked: self._delete_asset_guides,
             view.build_or_rebuild_asset_mod_clicked:
                 self._build_or_rebuild_asset_mod,
-            view.delete_asset_mod_clicked:
-                self._view_controller.delete_asset_mod,
+            view.delete_asset_mod_clicked: self._delete_asset_mod,
             view.build_or_rebuild_asset_rig_clicked:
                 self.build_or_rebuild_asset_rig,
             view.delete_asset_rig_clicked: self.delete_asset_rig,
@@ -116,26 +119,28 @@ class PymonkMainController:
             # LimbsButtonsWidget
             view.export_preset_clicked:
                 self.export_preset_from_asset_structure,
-            view.print_asset_structure_clicked:
-                self._view_controller.print_asset_structure,
+            view.print_asset_structure_clicked: self._print_asset_structure,
             view.update_limb_models_clicked: update_limb_models,
             # view.select_and_apply_preset_clicked: self.change_limb_type,
             view.change_limb_type_clicked: self.change_limb_type,
+            view.parent_limbs_clicked: self._parent_selected_limbs,
+
+            # GuidesButtonsWidget
+            view.lock_guides_clicked: self._lock_selected_guides,
+            view.unlock_guides_clicked: self._unlock_selected_guides,
+            view.print_guides_matrix_clicked: self._print_guides_matrix,
 
             # PymonkFooterWidget
-            view.limbs_mode_clicked: self._view_controller.set_limbs_mode,
-            view.guides_mode_clicked: self._view_controller.set_guides_mode,
-            view.anim_mode_clicked: self._view_controller.set_animation_mode,
+            view.limbs_mode_clicked: self._set_limbs_mode,
+            view.guides_mode_clicked: self._set_guides_mode,
+            view.anim_mode_clicked: self._set_animation_mode,
             view.refresh_clicked: self._update_current_asset_display,
             view.fit_view_clicked: self._graph_controller.fit_view,
             view.set_background_clicked: self._set_background_path,
             view.select_additional_anims_clicked:
                 self._anim_facade.select_additional_anims,
 
-            view.print_guides_matrix_clicked:
-                self._view_controller.print_guides_matrix_dict,
-            view.export_asset_structure_clicked:
-                self._view_controller.export_asset_structure,
+            view.export_asset_structure_clicked: self._export_asset_structure,
             view.import_asset_structure_clicked: self._import_asset_structure,
 
             view.export_guides_matrix_clicked: self._export_guides_matrix,
@@ -311,38 +316,26 @@ class PymonkMainController:
         limbs = self.selected_limbs
         LOGGER.info(f'Changing {len(limbs)} limbs\'s type...')
         for limb in limbs:
-            dialog = ChangeLimbTypeDialog(limb_name=limb.sided_unique_label,
-                                          limb_color=limb.color,
-                                          build_type=limb.build_type,
-                                          limb_label=limb.type)
-            dialog.set_controller(self)
+            new_build_type = get_new_limb_type_from_user(
+                    limb_name=limb.sided_unique_label,
+                    limb_color=limb.color,
+                    build_type=limb.build_type,
+                    limb_label=limb.type)
+            LOGGER.info(f'build_type: {new_build_type}')
 
-            result = dialog.exec_()
-            LOGGER.info(f'result: {result}')
-
-            if result:
-                LOGGER.info('Changing limb_type...')
-                limb.build_type = dialog.build_type.lower()
+            if not new_build_type or new_build_type == limb.build_type:
+                return False
+            LOGGER.info('Changing limb_type...')
+            limb.build_type = new_build_type
 
     @undoable
     @show_error_dialog
     @update_asset_display
-    def parent_selected_limbs(self):
+    def _parent_selected_limbs(self):
         """
         Parent every selected limb to the last limb selected.
         """
         parent_limb_models(get_selected_limb_models())
-
-    @show_error_dialog
-    @update_asset_display
-    def reparent_limb(self, *args, **kwargs):
-        """
-        Run reparent_limb method and then update graph view asset display
-        Args:
-            *args:
-            **kwargs:
-        """
-        self._asset_controller.reparent_limb(*args, **kwargs)
 
     def add_child_limb_on_hovered(self):
         self._add_child_limb_to_limbs(self.asset, self.target_limbs)
@@ -486,6 +479,9 @@ class PymonkMainController:
             limb.attribute.set(attribute_change.attribute,
                                attribute_change.value)
 
+    def _delete_asset_mod(self):
+        self._view_controller.delete_asset_mod(self.asset)
+
     def _mirror_limbs(self, limbs: List[MayaLimb]):
         for limb in limbs:
             # self.asset.mirror(limb, mirror_vector=self.mirror_vector,
@@ -556,6 +552,9 @@ class PymonkMainController:
         """
         self._view_controller.mirror_asset_limbs()
 
+    def _export_asset_structure(self):
+        self._view_controller.export_asset_structure(self.asset)
+
     @update_asset_display
     def _import_asset_structure(self):
         """
@@ -581,4 +580,25 @@ class PymonkMainController:
 
     def _import_anims_shape(self):
         self._view_controller.import_anims_shape(self.asset)
+
+    def _lock_selected_guides(self):
+        self._view_controller.lock_selected_guides()
+
+    def _unlock_selected_guides(self):
+        self._view_controller.unlock_selected_guides()
+
+    def _set_limbs_mode(self):
+        self._view_controller.set_limbs_mode(self.asset)
+
+    def _set_guides_mode(self):
+        self._view_controller.set_guides_mode(self.asset)
+
+    def _set_animation_mode(self):
+        self._view_controller.set_animation_mode(self.asset)
+
+    def _print_guides_matrix(self):
+        print_guides_matrix_dict(self.asset)
+
+    def _print_asset_structure(self):
+        print_asset_structure(self.asset)
     # endregion
