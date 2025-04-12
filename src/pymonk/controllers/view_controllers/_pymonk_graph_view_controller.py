@@ -202,27 +202,26 @@ class _PymonkGraphViewController:
         self.view.current_graph.set_edges_display(state)
 
     def handle_graph_selection_changed(self, nodes):
-        maya_nodes = self._get_maya_nodes_from_graph_nodes(nodes)
-        print_list(maya_nodes, 'maya_nodes')
+        maya_nodes = self._update_maya_selection_from_nodes(nodes)
 
-        select_items(maya_nodes)
+        limb_models = self.get_limb_models_from_nodes(nodes)
+        limbs = [get_maya_limb_from_model(_) for _ in limb_models]
+        self._update_limb_settings(limbs)
 
         if maya_nodes:
-            limb_models = self.get_limb_models_from_nodes(nodes)
-            limbs = [get_maya_limb_from_model(_) for _ in limb_models]
+
             guides = [_ for _ in maya_nodes if is_guide(_)]
             print_list(limbs, 'limbs')
             print_list(guides, 'guides')
 
             if limbs and not guides:
-                self._update_limb_settings(limbs)
-                self._view.set_limbs_mode()
+                self._view.show_limbs_buttons()
             elif guides and not limbs:
-                self._view.set_guides_mode()
+                self._view.show_guides_buttons()
             else:
-                self._view.set_structure_mode()
+                self._view.show_asset_buttons()
         else:
-            self._view.set_structure_mode()
+            self._view.show_asset_buttons()
 
     def get_selected_anims(self):
         # selected_graph_nodes = self.current_model.selected_graph_nodes
@@ -471,6 +470,12 @@ class _PymonkGraphViewController:
     # endregion
 
     # region Private Methods
+    def _update_maya_selection_from_nodes(self, nodes):
+        maya_nodes = self._get_maya_nodes_from_graph_nodes(nodes)
+        print_list(maya_nodes, 'maya_nodes')
+        select_items(maya_nodes)
+        return maya_nodes
+
     @staticmethod
     def _set_node_shape(node: GraphNode, unit, units, margin, corner_radius,
                         outline_style):

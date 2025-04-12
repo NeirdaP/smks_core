@@ -6,7 +6,8 @@ from pymel.core.nodetypes import Transform, Joint, Lattice
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.dag.shapes.constants import (PM_COMPONENT_TYPES,
-                                                           PM_DEFORMABLE_TYPES)
+                                                           PM_DEFORMABLE_TYPES,
+                                                           TYPED_SHAPE_TYPES)
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
@@ -133,9 +134,10 @@ def get_selected_components_of_shape_type(typ,
 def get_selected_deformables(ordered_selection=False) -> list:
     """Return Selected deformables."""
     deformables = []
-    for typ in PM_DEFORMABLE_TYPES:
+    for _ in TYPED_SHAPE_TYPES:
+        LOGGER.info(f'_: {_}')
         items = get_selected_items_of_shape_type(
-                typ, ordered_selection=ordered_selection)
+                _, ordered_selection=ordered_selection)
         deformables.extend(items)
     return deformables
 
@@ -235,10 +237,12 @@ def get_selected_items_of_shape_type(shape_type: MayaShapeType,
     """Return Selected Items of Shape Type."""
 
     shape_type = _validate_shape_type(shape_type)
+    LOGGER.info(f'shape_type: {shape_type}')
     selected_items = get_selected_items(ordered_selection=ordered_selection)
     transforms = []
     for item in selected_items:
-        shapes = pm.listRelatives(item, shapes=True, typ=shape_type)
+        shapes = pm.listRelatives(item, shapes=True,
+                                  typ=shape_type)
         if shapes and item not in transforms:
             transforms.append(item)
     return list(transforms)
@@ -287,6 +291,7 @@ def _validate_single_shape_type(
 
 def _validate_shape_type(
         input_value: Union[MayaShapeType, List[MayaShapeType]]) -> List[str]:
+    LOGGER.info(f'input_value: {input_value}')
     valid_shape_type = []
     if isinstance(input_value, (list, tuple)):
         for sub_element in input_value:
@@ -294,7 +299,7 @@ def _validate_shape_type(
     elif isinstance(input_value, (str, MayaShapeType)):
         valid_shape_type.append(_validate_single_shape_type(input_value))
     else:
-        raise ValueError('')
+        raise ValueError(f'shape type input_value: {input_value}')
 
     return valid_shape_type
 # endregion

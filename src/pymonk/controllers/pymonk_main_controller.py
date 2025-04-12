@@ -14,8 +14,8 @@ from smks_core.src.pymonk.core.assets.utils import print_asset_structure
 from smks_core.src.pymonk.core.limbs.settings.tools import (
     get_limb_settings_names, is_custom_build_type, get_limb_settings)
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import get_dict
-from smks_core.src.pymonk.core.maya.limb_part_tools.guides.utils import \
-    print_guides_matrix_dict
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.utils import (
+    print_guides_matrix_dict)
 from smks_core.src.pymonk.core.maya.limb_part_tools.limb_build_tools import (
     delete_limb_and_children)
 from smks_core.src.pymonk.core.maya.limb_part_tools.limb_geometries import (
@@ -34,8 +34,6 @@ from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
 from smks_core.src.pymonk.core.maya.maya_limb_models.utils import (
     update_limb_models, get_selected_limb_models)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.src.pymonk.views.dialogs.change_limb_type_dialog import (
-    ChangeLimbTypeDialog)
 from smks_core.src.pymonk.views.main_rigging_window import MainRiggingWindow
 from smks_core.src.pymonk.views.signals import LimbAttributeChange
 from smks_core.src.pymonk.views.utils import get_new_limb_type_from_user
@@ -110,8 +108,8 @@ class PymonkMainController:
                 self._build_or_rebuild_asset_mod,
             view.delete_asset_mod_clicked: self._delete_asset_mod,
             view.build_or_rebuild_asset_rig_clicked:
-                self.build_or_rebuild_asset_rig,
-            view.delete_asset_rig_clicked: self.delete_asset_rig,
+                self._build_or_rebuild_asset_rig,
+            view.delete_asset_rig_clicked: self._delete_asset_rig,
 
             # LimbSettingsWidget
             view.limbs_attribute_changed: self._set_limbs_attribute,
@@ -395,10 +393,6 @@ class PymonkMainController:
                 LOGGER.warning(str(e))
                 pass
 
-    @update_asset_display
-    def delete_asset_rig(self):
-        self._view_controller.delete_asset_rig(self.asset)
-
     @undoable
     @show_error_dialog
     @update_asset_display
@@ -415,11 +409,15 @@ class PymonkMainController:
     @undoable
     @show_error_dialog
     @update_asset_display
-    def build_or_rebuild_asset_rig(self):
+    def _build_or_rebuild_asset_rig(self):
         """
         Create or rebuild asset rig for every limb of the asset.
         """
-        self._view_controller.build_or_rebuild_asset_rig()
+        self._view_controller.build_or_rebuild_asset_rig(self.asset)
+
+    @update_asset_display
+    def _delete_asset_rig(self):
+        self._view_controller.delete_asset_rig(self.asset)
 
     @undoable
     @show_error_dialog
@@ -550,7 +548,7 @@ class PymonkMainController:
         """
         Mirror all sided limbs that should be mirrored
         """
-        self._view_controller.mirror_asset_limbs()
+        self._view_controller.mirror_asset_limbs(self.asset)
 
     def _export_asset_structure(self):
         self._view_controller.export_asset_structure(self.asset)
@@ -582,7 +580,7 @@ class PymonkMainController:
         self._view_controller.import_anims_shape(self.asset)
 
     def _lock_selected_guides(self):
-        self._view_controller.lock_selected_guides()
+        self._view_controller.lock_selected_guides(self.asset)
 
     def _unlock_selected_guides(self):
         self._view_controller.unlock_selected_guides()

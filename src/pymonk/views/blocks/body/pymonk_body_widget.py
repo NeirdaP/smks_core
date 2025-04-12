@@ -108,11 +108,11 @@ class PymonkBodyWidget(QWidget):
         self._limb_settings_widget.set_widgets_value_from_dict(
                 common_settings_dict)
 
-    def set_structure_mode(self):
-        self._side_buttons_widget.set_structure_mode()
+    def show_asset_buttons(self):
+        self._side_buttons_widget.show_asset_buttons()
 
-    def set_limbs_mode(self):
-        self._side_buttons_widget.set_limbs_mode()
+    def show_limbs_buttons(self):
+        self._side_buttons_widget.show_limbs_buttons()
 
-    def set_guides_mode(self):
-        self._side_buttons_widget.set_guides_mode()
+    def show_guides_buttons(self):
+        self._side_buttons_widget.show_guides_buttons()

@@ -33,11 +33,16 @@ from smks_core.src.qt.utils import get_user_confirm
 from smks_core.src.pymonk.views.actorize_window import ActorizeWindow
 from smks_core.src.pymonk.controllers._decorators import (
     log_exception, log_time_and_status)
-from smks_core.src.pymonk.controllers.view_controllers._pymonk_view_anim_facade import _PymonkViewAnimFacade
-from smks_core.src.pymonk.controllers.view_controllers._view_asset_controller import _PymonkViewAssetController
-from smks_core.src.pymonk.controllers.view_controllers._view_guides_controller import _PymonkViewGuidesController
-from smks_core.src.pymonk.controllers.view_controllers._view_mod_controller import _PymonkViewModController
-from smks_core.src.pymonk.controllers.view_controllers._view_rig_controller import _PymonkViewRigController
+from smks_core.src.pymonk.controllers.view_controllers.\
+    _pymonk_view_anim_facade import _PymonkViewAnimFacade
+from smks_core.src.pymonk.controllers.view_controllers.\
+    _view_asset_controller import _PymonkViewAssetController
+from smks_core.src.pymonk.controllers.view_controllers.\
+    _view_guides_controller import _PymonkViewGuidesController
+from smks_core.src.pymonk.controllers.view_controllers.\
+    _view_mod_controller import _PymonkViewModController
+from smks_core.src.pymonk.controllers.view_controllers.\
+    _view_rig_controller import _PymonkViewRigController
 from smks_core.src.pymonk.models.pymonk_editable_model import (
     PymonkEditableModel)
 from supa.lib.py_tools.shared_controllers.skin_view_controller import (

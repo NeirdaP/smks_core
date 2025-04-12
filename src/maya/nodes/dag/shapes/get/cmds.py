@@ -191,16 +191,16 @@ def get_shapes_from_node_type(node: str) -> List[str]:
     node_type = get_maya_type(node)
 
     if node_type in (MayaXform.TRANSFORM, MayaXform.JOINT):
-        targets = get_shapes(node)
+        shapes = get_shapes(node)
     elif node_type in MayaShapeType:
-        targets = [node]
+        shapes = [node]
     else:
         raise MayaNodeTypeError('Expected either a geometry transform or a '
                                 f'shape, got: {node_type}.')
 
-    if not targets:
-        raise NoShapeError(f'Expected targets, got: {targets}')
-    return targets
+    if not shapes:
+        raise NoShapeError(f'Expected shapes from node {node}, got: {shapes}')
+    return shapes
 
 
 def get_line_width(item):

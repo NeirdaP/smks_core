@@ -94,17 +94,18 @@ def _lock_guide(guide: str, guide_locks_grp):
     #                            transform_type=DEFAULT_TRANSFORM_TYPE)
     radius = cmds.getAttr(f'{guide}.{LimbAttribute.RADIUS}')
     lock_item = create_guide_lock(guide, matrix=get_world_matrix(guide),
-                                  parent=guide_locks_grp,  # extra_part='lock',
-                                  scale=(radius * .75,) * 3,
+                                  parent=guide_locks_grp,
+                                  # extra_part='lock',
+                                  scale=(radius * 1.4,) * 3,
                                   shape_preset=ShapePreset.AXES,
                                   line_width=PymonkEnum.CONTROLLER_WIDTH,
                                   transform_type=DEFAULT_TRANSFORM_TYPE)
     lock_item_name = f'{lock_item}'
     cmds.parentConstraint(lock_item_name, guide)
 
-    lock_item_xforms(guide)
     set_color(lock_item_name, GuideColorName.LOCK_LOC)
     set_color(guide, GuideColorName.LOCKED)
+    lock_item_xforms(guide)
 
 
 def get_guides_from_locks(guide_locks):

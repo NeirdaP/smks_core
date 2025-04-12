@@ -64,8 +64,11 @@ def dag_node(name: str='new_item#',
         else:
             transform_type = DEFAULT_TRANSFORM_TYPE
 
+    LOGGER.info(f'shape_type (1): {shape_type}')
+    LOGGER.info(f'rig_dag_type: {rig_dag_type}')
     if not shape_type and rig_dag_type:
         shape_type = get_shape_type(rig_dag_type)
+    LOGGER.info(f'shape_type (2): {shape_type}')
 
     check_type(transform_type, MayaXform, 'transform_type')
 
@@ -92,7 +95,11 @@ def dag_node(name: str='new_item#',
 
     # Create Shapes #######################################################
     shapes = []
+    LOGGER.info('Creating shapes...')
+    LOGGER.info(f'shape_type: {shape_type}')
+    LOGGER.info(f'transform: {transform}')
     if shape_type and transform:
+
         shapes.append(create_shape(shape_type,
                                    transform=transform,
                                    shape_preset=shape_preset,
@@ -100,6 +107,7 @@ def dag_node(name: str='new_item#',
                                    scale=scale,
                                    name=transform,
                                    line_width=line_width))
+    LOGGER.info(f'shapes: {shapes}')
     return transform
 
 

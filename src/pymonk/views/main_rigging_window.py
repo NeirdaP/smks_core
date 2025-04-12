@@ -224,12 +224,12 @@ class MainRiggingWindow(_AbstractViewDialog):
     def set_directory_path(self, directory_path: Union[str, Path]):
         self._footer.set_directory_path(directory_path)
 
-    def set_structure_mode(self):
-        self._body.set_structure_mode()
+    def show_asset_buttons(self):
+        self._body.show_asset_buttons()
 
-    def set_limbs_mode(self):
-        self._body.set_limbs_mode()
+    def show_limbs_buttons(self):
+        self._body.show_limbs_buttons()
 
-    def set_guides_mode(self):
-        self._body.set_guides_mode()
+    def show_guides_buttons(self):
+        self._body.show_guides_buttons()
     # endregion

@@ -25,8 +25,8 @@ class ContextMenuController:
                 (self.build_or_rebuild_asset_mod, 'eye'),
                 (self.delete_asset_mod, 'delete'),
                 ('Rig', 'rig'),
-                (self.build_or_rebuild_asset_rig, 'rig'),
-                (self.delete_asset_rig, 'delete'),
+                (self._build_or_rebuild_asset_rig, 'rig'),
+                (self._delete_asset_rig, 'delete'),
                 ]
 
     def get_limb_edit_action_settings(self):
