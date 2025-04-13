@@ -34,15 +34,12 @@ def mirror_guide_joints(guide_joints, _mirror_guide_joints):
         mirror_guide_joint.radius.set(guide_joint.radius.get())
 
 
-def get_guide_joints_shape_data(limb: MayaLimb, recursive: bool=None):
-    if recursive is None:
-        recursive = False
+def get_guide_joints_shape_data(limb: MayaLimb, recursive: bool=False):
     shapes_dict = get_curve_scripts(limb.guide_joints)
     if recursive:
         children = get_children_limbs(limb)
         for child in children:
-            shapes_dict.update(
-                    get_guide_joints_shape_data(child, recursive))
+            shapes_dict.update(get_guide_joints_shape_data(child, recursive))
     return shapes_dict
 
 

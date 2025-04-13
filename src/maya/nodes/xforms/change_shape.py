@@ -24,13 +24,10 @@ def set_transform_shape_data(transform, name, shape_dicts):
     pm.delete(ref_shape_item)
 
 
-def set_items_shape_data(items, shape_data_dict, selection: List):
+def set_items_shape_data(items, shape_data_dict):
     found_shape_data = 0
     selection_str = None
-    if selection:
-        check_type(selection, list, 'selection')
-        selection_str = [f'{_}' for _ in selection]
-        # check_types(selection_str, str, 'selection_str')
+
     LOGGER.info(f'selection_str: {selection_str}')
     for item in items:
         name = item.nodeName()
@@ -45,5 +42,5 @@ def set_items_shape_data(items, shape_data_dict, selection: List):
                     found_shape_data += 1
                     set_transform_shape_data(item, name, shape_dicts)
         else:
-            LOGGER.debug(f'Unable to find item: {item}')
-    LOGGER.debug(f'Found {found_shape_data}/{len(items)} shape data.')
+            LOGGER.info(f'Unable to find item: {item}')
+    LOGGER.info(f'Found {found_shape_data}/{len(items)} shape data.')

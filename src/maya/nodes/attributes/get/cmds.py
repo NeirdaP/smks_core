@@ -76,3 +76,7 @@ def get_typed_value(attribute: str):
                             MayaAttributeType.DOUBLE3):
         return Vector3(*value)
     return value
+
+
+def get_attribute_name(node_attribute):
+    return '.'.join(node_attribute.split('.')[1:])

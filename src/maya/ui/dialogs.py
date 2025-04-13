@@ -66,8 +66,9 @@ def file_dialog(file_mode: FileMode = FileMode.ANY_FILE,
         raise FileModeError(f'Unexpected file mode: {file_mode}')
 
 
-def get_file_path_from_user(file_mode: FileMode=FileMode.ANY_FILE,
-                            starting_directory: Union[str, Path]=None) -> Path:
+def get_file_path_from_user(
+        file_mode: FileMode=FileMode.ANY_FILE,
+        starting_directory: Union[str, Path]=None) -> Optional[Path]:
     """
     Open a maya file dialog to get a file path from user.
     Args:
@@ -79,6 +80,8 @@ def get_file_path_from_user(file_mode: FileMode=FileMode.ANY_FILE,
     """
     file_path = file_dialog(file_mode=file_mode,
                             starting_directory=str(starting_directory))
+    if file_path is None:
+        return None
     check_type(file_path, str, 'file_path')
     return Path(file_path)
 
@@ -90,4 +93,11 @@ def get_existing_file_path_from_user(
 
 def get_any_file_path_from_user(
         starting_directory: Union[str, Path]=None) -> Path:
+    """
+    Args:
+        starting_directory:
+
+    Returns:
+        An already existing or not yet existing user defined file path.
+    """
     return get_file_path_from_user(FileMode.ANY_FILE, str(starting_directory))

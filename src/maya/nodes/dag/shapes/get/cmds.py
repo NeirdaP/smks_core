@@ -52,8 +52,8 @@ def has_nurbs_shape(transform: str) -> bool:
     Returns:
         True if given transform has a NURBs typed shape, False otherwise.
     """
-    shapes = cmds.listRelatives(transform, s=True)
-    return any([cmds.objectType(shape) == MayaShapeType.NURBS_CURVE
+    shapes = cmds.listRelatives(transform, s=True) or []
+    return any([cmds.objectType(shape) == MayaShapeType.NURBS_CURVE.value
                 for shape in shapes])
 
 

@@ -14,6 +14,7 @@ from smks_core.src.maya.display import set_items_display_type
 from smks_core.src.maya.nodes.attributes.set.pymel import (
     show_items_joint_orient, set_items_rotate_order_for_anim)
 from smks_core.src.maya.nodes.create import dag_node, set_lib_curve_direction
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.dag.shapes.nurbs import get_curve_scripts
 from smks_core.src.maya.nodes.naming.homonyms import check_homonyms
 from smks_core.src.maya.nodes.dag.shapes.get.cmds import get_shape_color
@@ -426,7 +427,7 @@ def add_nurbs_shape_to_item(item, ref_shape_item, replace_shape=False,
     sizes = []
     if shapes:
         for shape in shapes:
-            if not check_homonyms(shape):
+            if not check_homonyms(f'{shape}'):
                 raise RuntimeError('shape is not valid. Please check script '
                                    'editor.')
 
@@ -456,7 +457,8 @@ def add_nurbs_shape_to_item(item, ref_shape_item, replace_shape=False,
 
     # store line width ---------------------------------------------------
     line_widths = [shape.lineWidth.get() for shape in
-                   ref_shape_item.getShapes(type=MayaDgType.NURBS_CURVE)]
+                   ref_shape_item.getShapes(
+                           type=MayaShapeType.NURBS_CURVE.value)]
 
     # Create ref_shapes ---------------------------------------------------
 

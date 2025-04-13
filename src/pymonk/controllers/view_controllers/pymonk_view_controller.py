@@ -216,19 +216,15 @@ class PymonkViewController:
     def import_guides_placement(self, asset: Asset):
         self._guides.import_guides_placement(asset)
 
-    @show_error_dialog
     def export_guide_joints_shape(self, asset: Asset):
         self._guides.export_guide_joints_shape(asset)
 
-    @show_error_dialog
     def import_guide_joints_shape(self, asset: Asset):
         self._guides.import_guide_joints_shape(asset)
 
-    @show_error_dialog
     def export_anims_shape(self, asset: Asset):
         self._rig.export_anims_shape(asset)
 
-    @show_error_dialog
     def import_anims_shape(self, asset: Asset):
         self._rig.import_anims_shape(asset)
 
@@ -567,6 +563,7 @@ class PymonkViewController:
         self.apply_asset_structure(asset, asset_structure)
 
     @undoable
+    @show_error_dialog
     @log_time_and_status
     def _delete_asset_guides(self, asset):
         """
@@ -577,7 +574,7 @@ class PymonkViewController:
         if self._model.auto_backup:
             self._asset_controller.export_asset_structure(asset, auto=True)
             self._guides.export_guides_matrix(asset, auto=True)
-            self._rig.export_anims_shape(asset, auto=True)
+            self._rig.export_anims_shape(asset)
         close_node_editor_windows()
         self._view.progress_dialog.start(asset, asset.size)
         asset.delete_all_guides()

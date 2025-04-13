@@ -18,12 +18,3 @@ class _MayaLimbModelManager(object):
             for child in self.children:
                 child.set_guide_joints_shape_data(shape_data_dict,
                                                   recursive=recursive)
-
-    def set_anims_shape_data(self, shape_data_dict, recursive=False):
-        set_items_shape_data(self.anims, shape_data_dict)
-        if recursive:
-            for child in self.children:
-                child.set_anims_shape_data(shape_data_dict,
-                                           recursive=recursive)
-
-

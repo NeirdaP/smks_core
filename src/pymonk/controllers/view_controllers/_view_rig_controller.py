@@ -7,22 +7,26 @@ from smks_core.src.logging.report import Report
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
 from smks_core.src.maya.facades.skinning_facade import SkinningFacade
+from smks_core.src.maya.nodes.xforms.change_shape import set_items_shape_data
 from smks_core.src.maya.ui.dialogs import get_existing_file_path_from_user
 from smks_core.src.maya.ui.panels import close_node_editor_windows
 from smks_core.src.pymonk.core.assets.asset import Asset
 from smks_core.src.pymonk.core.exceptions.builders import ExistingRigError
+from smks_core.src.pymonk.core.exceptions.limbs.anims import NoAnimsError
 from smks_core.src.pymonk.core.exceptions.limbs.guides import NoGuidesError
-from smks_core.src.pymonk.core.maya.limb_part_tools.anims.anim_shape_data\
-    import get_anims_shape_data
-from smks_core.src.pymonk.core.utils import export_anims_shape
-from smks_core.src.python.json_tools import get_ordered_dict_from_file
+from smks_core.src.pymonk.core.maya.limb_part_tools.anims.anim_shape_data import (
+    get_anims_shape_data, set_anims_shape_data)
+from smks_core.src.pymonk.core.maya.limb_part_tools.anims.get import (
+    get_selected_anim_controllers, get_anim_recursive)
+from smks_core.src.pymonk.core.utils import get_shape_data_export_file_path
+from smks_core.src.python.json_tools import (get_ordered_dict_from_file,
+                                             write_json_file)
 from smks_core.src.python.time import measure_elapsed_time
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
 from smks_core.src.qt.utils import get_user_confirm
 from smks_core.src.pymonk.views.actorize_window import ActorizeWindow
-from smks_core.src.pymonk.controllers._decorators import (
-    log_time_and_status)
+from smks_core.src.pymonk.controllers._decorators import log_time_and_status
 from smks_core.src.pymonk.models.pymonk_editable_model import (
     PymonkEditableModel)
 from supa.lib.py_tools.projects.config import get_asset_patch_function
@@ -56,6 +60,10 @@ class _PymonkViewRigController:
     @property
     def anim_shape_data_directory(self) -> Path:
         return self._model.pipe.anim_shape_data_directory
+
+    @property
+    def selected_anims(self):
+        return get_selected_anim_controllers()
     # endregion
 
     # region Public Methods
@@ -139,7 +147,7 @@ class _PymonkViewRigController:
 
     @show_error_dialog
     @log_time_and_status
-    def export_anims_shape(self, asset, auto=False):
+    def export_anims_shape(self, asset):
         """
         Export anim controllers shapes
         """
@@ -147,40 +155,44 @@ class _PymonkViewRigController:
         try:
             # TODO - FIX
             shape_data = get_anims_shape_data(asset.root, recursive=True)
-
-            file_path = export_anims_shape(self.anim_shape_data_directory,
-                                           shape_data, auto=auto)
-            self._logger.info(f'Anim shapes exported at: {file_path}')
+            file_path = get_shape_data_export_file_path(
+                    data_directory=self.anim_shape_data_directory,
+                    auto=self._model.auto_backup)
+            if write_json_file(shape_data, file_path):
+                self._logger.info(f'Anim shapes exported at: {file_path}')
         except Exception as e:
             self._logger.warning(str(e))
 
+    @undoable
     @show_error_dialog
-    def import_anims_shape(self, *args, **kwargs):
+    @log_time_and_status
+    def import_anims_shape(self, asset: Asset):
         """
-        Import anim controllers shapes
+        - Import anim controllers shape data from a json file
+        - modify the matching asset animation controllers' shapes.
+        Note: if any anim controllers is selected, only selected anims may be
+        modified.
         """
-        self._import_anims_shape(*args, **kwargs)
+        path = get_existing_file_path_from_user(self.anim_shape_data_directory)
+        shape_data = get_ordered_dict_from_file(path)
+        try:
+            anims = self._get_filtered_anims(asset)
+            set_items_shape_data(anims, shape_data)
 
+        except NoAnimsError as e:
+            raise NoAnimsError(f'{str(e)}.\nPlease build asset rig before '
+                               f'importing anims shape data.')
+        self._maya_view.message('Guides joints shapes have been successfully '
+                                'updated.')
     # endregion
 
     # region Private Methods
-    @undoable
-    def _import_anims_shape(self, asset):
-        """
-        Import shape data from a json file.
-        """
-        path = get_existing_file_path_from_user(self.anim_shape_data_directory)
-        LOGGER.info(f'path: {path}')
-        shape_data_dict = get_ordered_dict_from_file(path)
-
-        try:
-            asset.set_anims_shape_data(shape_data_dict,
-                                       recursive=True)  # TODO - FIX
-        except NoGuidesError as e:
-            raise NoGuidesError(f'{str(e)}.\nPlease build all guides before '
-                                f'importing guide joints shape data.')
-        self._maya_view.message('Guides joints shapes have been successfully '
-                                'updated.')
+    def _get_filtered_anims(self, asset):
+        asset_anims = get_anim_recursive(asset.root)
+        selected_anims = self.selected_anims
+        if not selected_anims:
+            return asset_anims
+        return [_ for _ in asset_anims if _ in selected_anims]
 
     def _restore_skin_weights(self):
         """
@@ -192,7 +204,7 @@ class _PymonkViewRigController:
             return
 
         amount = len(all_skin_set_members)
-        self._view.progress_dialog.start(all_skin_set_members, amount)
+        self._view.progress_dialog.start(self._skinning, amount)
         self._logger.info(f'Restoring skin weights on {amount} geometries.')
         try:
             self._skinning.import_skin_weight_on_items(all_skin_set_members)
@@ -201,6 +213,7 @@ class _PymonkViewRigController:
         finally:
             self._logger.info('Successfully restored skin weights.')
 
+    @log_time_and_status
     def _run_asset_patch(self, project_name: str, asset: Asset) -> bool:
         """
         Args:
@@ -211,7 +224,6 @@ class _PymonkViewRigController:
             True if a patch has been run, False otherwise.
         """
         self._view.progress_dialog.start(asset, 1)
-        self._logger.info('Running asset patch')
 
         patch = get_asset_patch_function(project_name, asset.name)
         if patch:
@@ -222,7 +234,7 @@ class _PymonkViewRigController:
                               f'asset: {asset.name}.')
             return True
         else:
-            self._logger.warning(f'No Patch could be found from project_name: '
+            self._logger.info(f'No Patch could be found from project_name: '
                              f'{project_name}, asset: {asset.name}.')
             return False
 

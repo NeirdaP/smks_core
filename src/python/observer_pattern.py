@@ -1,6 +1,6 @@
 from typing import OrderedDict, Dict, Union, Callable, TypeVar, List
 
-from PySide2.QtCore import Signal
+from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget
 
 from smks_core.src.logging import LOGGER

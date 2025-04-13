@@ -11,8 +11,18 @@ from smks_core.src.maya.rigging.constraint_switches import WORLD_PARENT
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 
 from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
-from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import get_parent_limb
+from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
+    get_parent_limb, get_children_limbs)
+
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
+
+
+def get_anim_recursive(limb: MayaLimb):
+    anims = limb.anims
+    children = get_children_limbs(limb)
+    for child in children:
+        anims.extend(get_anim_recursive(child))
+    return anims
 
 
 def get_selected_anim_controllers(recursive: bool=True):

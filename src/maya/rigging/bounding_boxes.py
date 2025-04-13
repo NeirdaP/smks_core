@@ -1,6 +1,7 @@
 from smks_core.src.logging import LOGGER, SPACE
 import pymel.core as pm
 from smks_core.src.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 
 
@@ -39,7 +40,7 @@ def draw_bounding_box(bounding_box, name='bounding_box#', degree=1,
     for i in range(6):
         LOGGER.info(f'{SPACE}- {i}')
 
-    full_name = naming_convention.get_name(name, MayaDgType.NURBS_CURVE,
+    full_name = naming_convention.get_name(name, MayaShapeType.NURBS_CURVE,
                                            side=None, extra_part='')
     bbox_crv = pm.curve(d=degree, p=points,
                         k=[i for i in range(len(points) + degree - 1)],

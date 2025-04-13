@@ -1,3 +1,5 @@
+from typing import List
+
 from maya import cmds
 from pymel import core as pm
 
@@ -26,11 +28,11 @@ def get_scene_homonyms(by_type=False):
     return counted_items
 
 
-def get_homonyms(name):
+def get_homonyms(name: str):
     return cmds.ls(name)
 
 
-def check_homonyms(name):
+def check_homonyms(name: str):
     homonyms = get_homonyms(name)
     homonyms_amount = len(homonyms)
     if homonyms_amount != 1:

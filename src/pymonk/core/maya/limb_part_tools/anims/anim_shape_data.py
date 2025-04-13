@@ -1,5 +1,6 @@
 from smks_core.src.logging import LOGGER, get_
 from smks_core.src.maya.nodes.dag.shapes.nurbs import get_curve_scripts
+from smks_core.src.maya.nodes.xforms.change_shape import set_items_shape_data
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
     get_children_limbs)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
@@ -20,3 +21,13 @@ def get_anims_shape_data(limb: MayaLimb, recursive: bool=None):
 
     print_dict(shapes_dict, 'shapes_dict')
     return shapes_dict
+
+
+def set_anims_shape_data(limb: MayaLimb, shape_data_dict, recursive=False,
+                         selection=None):
+    set_items_shape_data(limb.anims, shape_data_dict)
+    if recursive:
+        children = get_children_limbs(limb)
+        for child in children:
+            set_anims_shape_data(child, shape_data_dict,
+                                 recursive=recursive, selection=selection)

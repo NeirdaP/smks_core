@@ -84,6 +84,7 @@ def _check_kwargs(kwargs: Dict[str, Any]):
 def is_attribute(attribute: str) -> bool:
     return '.' in attribute
 
+
 def check_attribute(attribute: str):
     if not is_attribute(attribute):
         raise AttributeError(f'Expected an attribute containing a ".", got: '
