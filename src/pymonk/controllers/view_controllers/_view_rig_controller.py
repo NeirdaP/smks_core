@@ -12,6 +12,8 @@ from smks_core.src.maya.ui.panels import close_node_editor_windows
 from smks_core.src.pymonk.core.assets.asset import Asset
 from smks_core.src.pymonk.core.exceptions.builders import ExistingRigError
 from smks_core.src.pymonk.core.exceptions.limbs.guides import NoGuidesError
+from smks_core.src.pymonk.core.maya.limb_part_tools.anims.anim_shape_data\
+    import get_anims_shape_data
 from smks_core.src.pymonk.core.utils import export_anims_shape
 from smks_core.src.python.json_tools import get_ordered_dict_from_file
 from smks_core.src.python.time import measure_elapsed_time
@@ -143,7 +145,11 @@ class _PymonkViewRigController:
         """
         self._progress_dialog.start(asset, asset.size)
         try:
-            file_path = export_anims_shape(asset, auto=auto)
+            # TODO - FIX
+            shape_data = get_anims_shape_data(asset.root, recursive=True)
+
+            file_path = export_anims_shape(self.anim_shape_data_directory,
+                                           shape_data, auto=auto)
             self._logger.info(f'Anim shapes exported at: {file_path}')
         except Exception as e:
             self._logger.warning(str(e))

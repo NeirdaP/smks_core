@@ -1,8 +1,11 @@
 """Script Curve."""
-from smks_core.src.logging import LOGGER, SPACE
 import maya.cmds as mc
 import pymel.core as pm
+from pymel.core.nodetypes import Transform
 
+from smks_core.src.logging import LOGGER, SPACE
+
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 
 
@@ -98,31 +101,28 @@ def get_shape_dict_from_items(
     return shape_dict
 
 
-def get_curve_script(curve_item, store_shape_name=False, suffix='scripted',
+def get_curve_script(curve_item: Transform, store_shape_name=False,
+                     suffix='scripted',
                      return_transform_name=False):
     """
-    Script Curve.
+    Args:
+        curve_item: nurbsCurve transform node
+        store_shape_name: True for storing the shape name as well
+        suffix: optional curve item suffix
+        return_transform_name: set to True to return a dict with transforms
+        name as the key. Defaults to False.
 
-    Return a list of dictionaries to pass as arguments to recreate the same
+    Returns:
+        list of dictionaries to pass as arguments to recreate the same
     shape(s) as the given curve_item.
-    :param curve_item: nurbsCurve transform node
-    :type curve_item: pm.nt.Transform
-    :param store_shape_name: True for storing the shape name as well
-    :type store_shape_name: bool
-    :param suffix: optional curve item suffix
-    :type suffix: str
-    :param return_transform_name: set to True to return a dict with
-    transforms name as the key. Defaults to False.
-    :type return_transform_name: bool
-    :return:
-    :rtype:
-    :raises:
+
+    Raises:
         ValueError: if given curve_item does not exist.
     """
     if not pm.objExists(curve_item):
         raise ValueError(f"Expected a curve_item, got '{curve_item}'.")
 
-    node_type = MayaDgType.NURBS_CURVE
+    node_type = MayaShapeType.NURBS_CURVE.value
     shapes = curve_item.getShapes(type=node_type)
 
     if not shapes:
@@ -132,7 +132,7 @@ def get_curve_script(curve_item, store_shape_name=False, suffix='scripted',
     shape_dicts = []
     for shape in shapes:
         LOGGER.info(f'shape: {shape}')
-        node_type = MayaDgType.MAKE_NURB_CIRCLE
+        node_type = MayaDgType.MAKE_NURB_CIRCLE.value
         make_circle_nodes = pm.listConnections(shape.create, s=True, d=False,
                                                type=node_type)
         LOGGER.info(f'make_circle_nodes: {make_circle_nodes}')

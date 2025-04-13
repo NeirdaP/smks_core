@@ -1,10 +1,14 @@
+from smks_core.src.logging import LOGGER, get_
 from smks_core.src.maya.nodes.dag.shapes.nurbs import get_curve_scripts
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
     get_children_limbs)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
+from smks_core.src.python.dicts import print_dict
 
 
 def get_anims_shape_data(limb: MayaLimb, recursive: bool=None):
+    LOGGER.info(f'Getting shapes_data from limb: {limb}')
+    LOGGER.info(f'{get_(1)}recursive: {recursive}')
     if recursive is None:
         recursive = False
 
@@ -14,4 +18,5 @@ def get_anims_shape_data(limb: MayaLimb, recursive: bool=None):
         for child in children:
             shapes_dict.update(get_anims_shape_data(child, recursive))
 
+    print_dict(shapes_dict, 'shapes_dict')
     return shapes_dict
