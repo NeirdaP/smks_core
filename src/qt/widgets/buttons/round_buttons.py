@@ -5,7 +5,8 @@ from qtpy.QtCore import Qt, Signal
 from qtpy.QtGui import QIcon
 
 from smks_core.src.qt.colors.enums import NiceQColor
-from smks_core.src.qt.styles.enums import CssCorner
+from smks_core.src.qt.styles.enums import (CssCorner, CssColor, CssWidth,
+                                           CssBorderStyle)
 from smks_core.src.qt.styles.utils import (get_hover_color,
                                            get_disabled_bg_color,
                                            get_disabled_tx_color,
@@ -15,8 +16,32 @@ from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 
 
 class RoundButton(SmartButton):
+    # _PADDING = 5
+    # _RADIUS: int = CssCorner.RADIUS
+
+    # General
     _PADDING = 5
+    _BACKGROUND_COLOR = CssColor.BACKGROUND
+    _OUTLINE_WIDTH = CssWidth.OUTLINE
+    _OUTLINE_STYLE = CssBorderStyle.SOLID
+    _OUTLINE_COLOR = CssColor.OUTLINE
     _RADIUS: int = CssCorner.RADIUS
+
+    # Hover
+    _HOVER_BACKGROUND_COLOR = CssColor.BACKGROUND_HOVERED
+
+    # Checked
+    _CHECKED_BACKGROUND_COLOR = CssColor.BACKGROUND_CHECKED
+    _CHECKED_OUTLINE_WIDTH = CssWidth.OUTLINE_CHECKED
+    _CHECKED_OUTLINE_STYLE = CssBorderStyle.SOLID
+    _CHECKED_OUTLINE_COLOR = CssColor.OUTLINE_CHECKED
+
+    # Marked
+    _MARKED_BACKGROUND_COLOR = CssColor.BACKGROUND_MARKED
+    _MARKED_OUTLINE_WIDTH: int = CssWidth.OUTLINE_MARKED
+    _MARKED_OUTLINE_STYLE: str = CssBorderStyle.SOLID
+    _MARKED_OUTLINE_COLOR = CssColor.OUTLINE_MARKED
+    _MARKED_TEXT_COLOR = CssColor.TEXT_MARKED
 
     def __init__(self,
                  icon: Union[QIcon, str] = None,

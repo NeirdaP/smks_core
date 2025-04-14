@@ -1,9 +1,8 @@
-from typing import Optional, Dict, Any, Callable, List
+from typing import Optional, Dict, Any, Callable
 
-from qtpy.QtCore import Signal, Qt
-from qtpy.QtWidgets import QWidget, QVBoxLayout, QGridLayout
+from qtpy.QtCore import Signal
+from qtpy.QtWidgets import QWidget, QVBoxLayout, QGridLayout, QHBoxLayout, QSizePolicy
 
-from smks_core.src.linguistics.english.morphology.plural import plural
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
     CustomAttribute)
@@ -12,14 +11,12 @@ from smks_core.src.pymonk.core.maya.eye_limb_attributes import EyeLimbAttribute
 from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
 from smks_core.src.qt.blocks.layouts.utils import (set_last_column_stretch,
                                                    no_column_stretch)
-from smks_core.src.pymonk.views.utils import (get_widget_type, reset_widgets,
-                                              get_message_from_limb_models)
+from smks_core.src.pymonk.views.utils import get_widget_type, reset_widgets
 from smks_core.src.pymonk.views.signals import LimbAttributeChange
 
 from smks_core.src.qt.utils import set_widget_value, mark_widget
 from smks_core.src.qt.widgets.buttons.check_button import CheckButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
-from smks_core.src.qt.widgets.labels.smart_label import SmartLabel
 
 
 class LimbSettingsWidget(QWidget):
@@ -38,8 +35,11 @@ class LimbSettingsWidget(QWidget):
 
         self.setWindowTitle('Limb settings dialog')
 
-        main_layout = QVBoxLayout()
+        main_layout = QHBoxLayout()
         main_layout.setContentsMargins(0, 0, 0, 0)
+
+        self._layout = QVBoxLayout()
+        self._layout.setContentsMargins(0, 0, 0, 0)
 
         graph_attributes = (LimbAttribute.GRAPH_DIRECTION,
                             LimbAttribute.SECONDARY_GRAPH_DIRECTION)
@@ -78,15 +78,17 @@ class LimbSettingsWidget(QWidget):
         ribbon_layout = self._get_ribbon_layout(ribbon_attributes)
         eye_attributes = self._get_option_grid_layout(eye_attributes)
 
-        # main_layout.addWidget(self._limb_label)
-        main_layout.addLayout(graph_layout)
-        main_layout.addLayout(limb_layout)
-        main_layout.addLayout(option_layout)
-        main_layout.addLayout(fk_layout)
-        main_layout.addLayout(ik_layout)
-        main_layout.addLayout(ribbon_layout)
-        main_layout.addLayout(eye_attributes)
-        main_layout.addStretch(1)
+
+        self._layout.addLayout(graph_layout)
+        self._layout.addLayout(limb_layout)
+        self._layout.addLayout(option_layout)
+        self._layout.addLayout(fk_layout)
+        self._layout.addLayout(ik_layout)
+        self._layout.addLayout(ribbon_layout)
+        self._layout.addLayout(eye_attributes)
+        self._layout.addStretch(1)
+
+        main_layout.addLayout(self._layout)
 
         self.setLayout(main_layout)
 

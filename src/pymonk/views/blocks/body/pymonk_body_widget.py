@@ -2,18 +2,17 @@ from typing import List, Dict, Any
 
 from qtpy.QtCore import Signal, Qt
 from qtpy.QtWidgets import (QWidget, QVBoxLayout, QGridLayout, QGraphicsView,
-                            QLabel)
+                            QSizePolicy)
 
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
     CustomAttribute)
 from smks_core.src.pymonk.views.blocks.body.graph_views.graphics_view import (
     GraphicsView)
-from smks_core.src.pymonk.views.blocks.body.selection_label import \
-    SelectionLabel
+from smks_core.src.pymonk.views.blocks.body.selection_label import (
+    SelectionLabel)
 from smks_core.src.pymonk.views.blocks.body.side_buttons_widget import (
     SideButtonsWidget)
-from smks_core.src.pymonk.views.utils import (
-    get_message_from_limbs_and_guides, get_message_from_limb_models)
+
 from smks_core.src.python.observer_pattern import (
     connect_child_signals_to_parent_signals)
 
@@ -22,6 +21,7 @@ from smks_core.src.pymonk.views.blocks.limb_settings_widget import (
 from smks_core.src.pymonk.views.signals import LimbAttributeChange
 from smks_core.src.pymonk.views.widgets.asset_graphics_scene import (
     AssetGraphicsScene)
+from smks_core.src.qt.widgets.buttons.round_buttons import RoundButton
 from smks_core.src.qt.widgets.labels.smart_label import SmartLabel
 
 
@@ -70,13 +70,19 @@ class PymonkBodyWidget(QWidget):
         self._graph = GraphicsView(self._scene, parent=self)
         self._graph.setDragMode(QGraphicsView.ScrollHandDrag)
 
+        self._collapse_button = RoundButton(text='>')
+        expand_policy = QSizePolicy.Expanding
+        size_policy = QSizePolicy(expand_policy, expand_policy)
+        self._collapse_button.setSizePolicy(size_policy)
+        self._collapse_button.clicked.connect(
+                self._handle_collapse_button_clicked)
+
         self._limb_settings_widget = LimbSettingsWidget(parent=self)
         self._limb_settings_widget.limbs_attribute_changed.connect(
                 self.limbs_attribute_changed)
 
         main_layout = QVBoxLayout()
         main_layout.setContentsMargins(0, 0, 0, 0)
-
 
         layout = QGridLayout()
 
@@ -88,6 +94,7 @@ class PymonkBodyWidget(QWidget):
         for col, (label, widget, stretch) in enumerate([
             (None, self._side_buttons_widget, False),
             (None, self._graph, True),
+            (None, self._collapse_button, False),
             (None, self._limb_settings_widget, False)]):
 
             if label:
@@ -111,6 +118,7 @@ class PymonkBodyWidget(QWidget):
     def graph(self):
         return self._graph
 
+    # region Public Methods
     def set_enabled(self, state: bool=True):
         self.setEnabled(state)
         self._graph.setEnabled(state)
@@ -144,3 +152,13 @@ class PymonkBodyWidget(QWidget):
 
     def show_guides_buttons(self):
         self._side_buttons_widget.show_guides_buttons()
+    # endregion
+
+    # region Private Methods
+    def _handle_collapse_button_clicked(self):
+        initial_state = self._limb_settings_widget.isVisible()
+        brackets = '<>'
+        state = 1 - initial_state
+        self._collapse_button.setText(brackets[state])
+        self._limb_settings_widget.setVisible(state)
+    # endregion
