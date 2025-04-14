@@ -1,14 +1,19 @@
 from typing import List, Dict, Any
 
-from qtpy.QtCore import Signal
-from qtpy.QtWidgets import QWidget, QVBoxLayout, QGridLayout, QGraphicsView
+from qtpy.QtCore import Signal, Qt
+from qtpy.QtWidgets import (QWidget, QVBoxLayout, QGridLayout, QGraphicsView,
+                            QLabel)
 
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
     CustomAttribute)
 from smks_core.src.pymonk.views.blocks.body.graph_views.graphics_view import (
     GraphicsView)
+from smks_core.src.pymonk.views.blocks.body.selection_label import \
+    SelectionLabel
 from smks_core.src.pymonk.views.blocks.body.side_buttons_widget import (
     SideButtonsWidget)
+from smks_core.src.pymonk.views.utils import (
+    get_message_from_limbs_and_guides, get_message_from_limb_models)
 from smks_core.src.python.observer_pattern import (
     connect_child_signals_to_parent_signals)
 
@@ -17,6 +22,7 @@ from smks_core.src.pymonk.views.blocks.limb_settings_widget import (
 from smks_core.src.pymonk.views.signals import LimbAttributeChange
 from smks_core.src.pymonk.views.widgets.asset_graphics_scene import (
     AssetGraphicsScene)
+from smks_core.src.qt.widgets.labels.smart_label import SmartLabel
 
 
 class PymonkBodyWidget(QWidget):
@@ -70,18 +76,32 @@ class PymonkBodyWidget(QWidget):
 
         main_layout = QVBoxLayout()
         main_layout.setContentsMargins(0, 0, 0, 0)
-        self.setLayout(main_layout)
+
 
         layout = QGridLayout()
-        for col, (widget, stretch) in enumerate(
-                [(self._side_buttons_widget, False),
-                 (self._graph, True),
-                 (self._limb_settings_widget, False)]):
-            layout.addWidget(widget, 0, col)
+
+        self._selection_label = SelectionLabel()
+
+        self._limb_label = SmartLabel(parent=self)
+        self._limb_label.setAlignment(Qt.AlignCenter)
+
+        for col, (label, widget, stretch) in enumerate([
+            (None, self._side_buttons_widget, False),
+            (None, self._graph, True),
+            (None, self._limb_settings_widget, False)]):
+
+            if label:
+                layout.addWidget(label, 0, col)
+            layout.addWidget(widget, 1, col)
             layout.setColumnStretch(col, stretch)
 
-        self.layout().addLayout(layout)
+        main_layout.addWidget(self._selection_label)
+        main_layout.addLayout(layout)
         # self.layout().addWidget(limbs_button_widget)
+
+        self.setLayout(main_layout)
+
+        self.update_selection_label([], [], [])  # init
 
     @property
     def scene(self):
@@ -99,9 +119,17 @@ class PymonkBodyWidget(QWidget):
         """Clear the QGraphicsScene"""
         self._scene.clear()
 
-    def update_limb_label(self, limb_models: List[str]):
-        """proxy method"""
-        self._limb_settings_widget.set_limb_label_from_limb_models(limb_models)
+    def update_selection_label(self, limbs: List[str], guides: List[str],
+                               nodes: List[str]):
+        self._selection_label.set_selection(limbs, guides, nodes)
+
+    # def update_limb_label(self, limb_models):
+    #     amount = len(limb_models)
+    #
+    #     message = get_message_from_limb_models(limb_models)
+    #
+    #     self._limb_label.set_marked(amount > 1)  # mark when superior to 1
+    #     self._limb_label.setText(message)
 
     def update_limb_settings_widgets(
             self, common_settings_dict: Dict[CustomAttribute, Any]):

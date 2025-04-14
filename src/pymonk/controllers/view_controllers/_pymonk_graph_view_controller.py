@@ -204,8 +204,16 @@ class _PymonkGraphViewController:
     def handle_graph_selection_changed(self, nodes):
         maya_nodes = self._update_maya_selection_from_nodes(nodes)
 
-        limb_models = self.get_limb_models_from_nodes(nodes)
+        limb_models = self.get_limb_models_from_nodes(nodes) # TODO script job?
+        guides = self.get_guides_from_nodes(nodes)  # TODO use script job?
+
         limbs = [get_maya_limb_from_model(_) for _ in limb_models]
+
+        LOGGER.info('Updating selection label')
+        LOGGER.info(f'limbs: {limbs}')
+        LOGGER.info(f'guides: {guides}')
+        LOGGER.info(f'nodes: {nodes}')
+        self.view.update_selection_label(limbs, guides, nodes)
         self._update_limb_settings(limbs)
 
         if maya_nodes:
@@ -358,7 +366,8 @@ class _PymonkGraphViewController:
         """
         # return [self.model.get_guide_from_node(node) for node in nodes
         #         if isinstance(node, GuideGraphNode)]
-        return [self.model.get_guide_from_node(node) for node in nodes]
+        return [self.model.get_guide_from_node(node) for node in nodes if
+                isinstance(node, GuideGraphNode)]
 
     def store_graph_position(self):
         """
@@ -754,7 +763,7 @@ class _PymonkGraphViewController:
 
     def _update_limb_settings(self, limbs):
         """Update the view with settings based on target_limb_model"""
-        self.view.update_limb_label([str(_.model) for _ in limbs])
+        # self.view.update_limb_label([str(_.model) for _ in limbs])
         common_settings_dict = get_common_limb_settings(limbs)
         self.view.update_limb_settings_widgets(common_settings_dict)
 

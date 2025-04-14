@@ -12,8 +12,8 @@ from smks_core.src.pymonk.core.maya.eye_limb_attributes import EyeLimbAttribute
 from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
 from smks_core.src.qt.blocks.layouts.utils import (set_last_column_stretch,
                                                    no_column_stretch)
-from smks_core.src.pymonk.views.utils import (get_widget_type,
-                                              reset_widgets)
+from smks_core.src.pymonk.views.utils import (get_widget_type, reset_widgets,
+                                              get_message_from_limb_models)
 from smks_core.src.pymonk.views.signals import LimbAttributeChange
 
 from smks_core.src.qt.utils import set_widget_value, mark_widget
@@ -40,9 +40,6 @@ class LimbSettingsWidget(QWidget):
 
         main_layout = QVBoxLayout()
         main_layout.setContentsMargins(0, 0, 0, 0)
-
-        self._limb_label = SmartLabel(parent=self)
-        self._limb_label.setAlignment(Qt.AlignCenter)
 
         graph_attributes = (LimbAttribute.GRAPH_DIRECTION,
                             LimbAttribute.SECONDARY_GRAPH_DIRECTION)
@@ -81,7 +78,7 @@ class LimbSettingsWidget(QWidget):
         ribbon_layout = self._get_ribbon_layout(ribbon_attributes)
         eye_attributes = self._get_option_grid_layout(eye_attributes)
 
-        main_layout.addWidget(self._limb_label)
+        # main_layout.addWidget(self._limb_label)
         main_layout.addLayout(graph_layout)
         main_layout.addLayout(limb_layout)
         main_layout.addLayout(option_layout)
@@ -94,18 +91,6 @@ class LimbSettingsWidget(QWidget):
         self.setLayout(main_layout)
 
     # region Public Methods
-    def set_limb_label_from_limb_models(self, limb_models: List[str]):
-        amount = len(limb_models)
-
-        message = f'{amount} limb{plural(limb_models)} selected'
-        if amount == 1:
-            message = limb_models[0]  # exactly one limb selected
-        elif amount > 1:
-            message = f'{message}...'  # more than 1 limb selected
-
-        self._limb_label.set_marked(amount > 1)  # mark when superior to 1
-        self._limb_label.setText(message)
-
     def set_widgets_value_from_dict(
             self, common_settings_dict: Dict[CustomAttribute, Any]):
         # print_dict(common_settings_dict, 'common_settings_dict')

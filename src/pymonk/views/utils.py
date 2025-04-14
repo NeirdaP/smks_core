@@ -2,12 +2,13 @@
 Convenient module that provides functions to get user inputs through dialogs.
 """
 
-from typing import Optional, Type, Dict
+from typing import Optional, Type, Dict, List
 
 from qtpy.QtGui import QColor
 from qtpy.QtWidgets import QWidget
 
 from smks_core.src.colors.enums import PrefColor
+from smks_core.src.linguistics.english.morphology.plural import plural
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.enums import MayaColorName
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
@@ -108,3 +109,42 @@ def get_new_limb_type_from_user(limb_name, limb_color, build_type, limb_label):
     dialog = ChangeLimbTypeDialog(limb_name, limb_color, build_type,
                                   limb_label)
     return dialog.exec_()
+
+
+def get_message_from_limbs_and_guides(limbs: List[str], guides: List[str],
+                                      nodes: List[str]):
+    limbs_amount = len(limbs)
+    guides_amount = len(guides)
+    nodes_amount = len(nodes)
+
+    limbs_message = f'{limbs_amount} limb{plural(limbs)}'
+    guides_message = f'{guides_amount} guide{plural(guides)}'
+    nodes_message = f'{nodes_amount} node{plural(nodes)}'
+    multiple_message = f'{nodes_message} ({limbs_message}, {guides_message})'
+
+    if limbs_amount and not guides_amount:
+        message = _get_mode_message('Limbs', limbs_message)
+    elif not limbs_amount and guides_amount:
+        message = _get_mode_message('Guides', guides_message)
+    elif not limbs_amount and not guides_amount and not nodes:
+        message = _get_mode_message('Asset', None)
+    elif not limbs_amount and not guides_amount and not nodes:
+        message = _get_mode_message('Asset', multiple_message)
+    else:
+        message = _get_mode_message('Asset', multiple_message)
+    return message
+
+
+def _get_mode_message(mode: str, base_message: str=None):
+    if base_message is None:
+        base_message = 'Nothing'
+    return f'{mode} Mode | {base_message} selected'
+
+
+def get_message_from_limb_models(limb_models):
+    amount = len(limb_models)
+    message = f'{amount} limb{plural(limb_models)} selected'
+    if amount == 1:
+        return limb_models[0]  # exactly one limb selected
+    elif amount > 1:
+        return f'{message}...'  # more than 1 limb selected

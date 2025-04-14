@@ -27,7 +27,8 @@ from smks_core.src.pymonk.views.dialogs._abstract_view_dialog import (
 
 from smks_core.src.pymonk.views.dialogs.progress_overview_dialog import (
     ProgressOverviewDialog)
-from smks_core.src.pymonk.views.utils import (get_edge_color)
+from smks_core.src.pymonk.views.utils import (get_edge_color,
+                                              get_message_from_limb_models)
 from smks_core.src.pymonk.views.signals import LimbAttributeChange
 
 
@@ -197,9 +198,12 @@ class MainRiggingWindow(_AbstractViewDialog):
         LOGGER.info(f'Setting minimum size: {grid_width}, {grid_height}')
         self._body.graph.setMinimumSize(grid_width, grid_height)
 
-    def update_limb_label(self, limb_models: List[str]):
-        """Proxy method"""
-        self._body.update_limb_label(limb_models)
+    def update_selection_label(self, limbs, guides, nodes):
+        self._body.update_selection_label(limbs, guides, nodes)
+
+    # def update_limb_label(self, limb_models: List[str]):
+    #     """proxy method"""
+    #     self._body.update_limb_label(limb_models)
 
     def update_limb_settings_widgets(
             self, common_settings_dict: Dict[CustomAttribute, Any]):

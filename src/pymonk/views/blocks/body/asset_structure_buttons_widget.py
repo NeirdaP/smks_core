@@ -7,7 +7,7 @@ from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 class AssetStructureButtonsWidget(QWidget):
     select_and_apply_preset_clicked = Signal()
-    add_child_limb_on_selected_clicked = Signal()
+
     mirror_asset_limbs_clicked = Signal()
     delete_asset_limbs_clicked = Signal()
     build_or_rebuild_asset_guides_clicked = Signal()
@@ -31,9 +31,6 @@ class AssetStructureButtonsWidget(QWidget):
         buttons = [
             ('preset', self.select_and_apply_preset_clicked,
              'Select and apply preset to asset'),
-
-            ('add', self.add_child_limb_on_selected_clicked,
-             'Add a child limb to the currently selected limb(s)'),
 
             ('mirror_asset_limbs', self.mirror_asset_limbs_clicked,
              'Mirror every sided limb in the asset that has the "auto_mirror" '
