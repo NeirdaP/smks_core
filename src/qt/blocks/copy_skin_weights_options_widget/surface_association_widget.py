@@ -11,8 +11,8 @@ class SurfaceAssociationWidget(QWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
+        main_layout = QVBoxLayout()
 
-        surface_association_layout = QVBoxLayout()
         self._closest_point_rb = QRadioButton(SurfaceAssociation.CLOSEST_POINT,
                                               parent=self)
         self._closest_point_rb.clicked.connect(
@@ -27,11 +27,15 @@ class SurfaceAssociationWidget(QWidget):
         self._closest_component_rb.clicked.connect(
                 self._handle_closest_component_rb_clicked)
 
-        surface_association_layout.addWidget(QLabel('Surface Association:'))
-        surface_association_layout.addWidget(self._closest_point_rb)
-        surface_association_layout.addWidget(self._ray_cast_rb)
-        surface_association_layout.addWidget(self._closest_component_rb)
-        surface_association_layout.addStretch()
+        main_layout.addWidget(QLabel('Surface Association:'))
+        main_layout.addWidget(self._closest_point_rb)
+        main_layout.addWidget(self._ray_cast_rb)
+        main_layout.addWidget(self._closest_component_rb)
+        main_layout.addStretch()
+
+        self.setLayout(main_layout)
+
+        LOGGER.info(f'self._closest_point_rb: {self._closest_point_rb}')
 
     def _set_surface_association(self):
         # Get the selected radio button's text
