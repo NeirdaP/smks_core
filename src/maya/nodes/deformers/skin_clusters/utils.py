@@ -822,3 +822,36 @@ def create_unique_skin_cluster_duplicate(
 
     LOGGER.info(f'duplicate: {duplicate}')
     return duplicate
+
+
+def add_missing_mirror_influences(skin_cluster) -> List[str]:
+    """
+    Check all influences from given skin_cluster and add any missing
+    influence, based on the influence name.
+    Influences starting with `l_` will look for the corresponding influence
+    starting with `r_` and add it automatically to the skinClusters influences.
+    TODO - Add a from side feature to avoid handling left to right mirror only
+    TODO - Comply with NamingConvention policy
+    Returns:
+        List of added influences
+
+    """
+    influences = cmds.skinCluster(skin_cluster, q=True, inf=True)
+    missing_mirror_influences = []
+    for inf in influences:
+        if inf.startswith('l_'):
+            mirror_name = f'r_{inf[2:]}'
+            if mirror_name not in influences:
+                missing_mirror_influences.append(mirror_name)
+
+    LOGGER.info(f'Found {len(missing_mirror_influences)} missing influences:')
+    print_list(missing_mirror_influences, 'mirror')
+
+    added = []
+    if missing_mirror_influences:
+        for jnt in missing_mirror_influences:
+            LOGGER.info(f'Adding: {jnt} to {skin_cluster}...')
+            cmds.skinCluster(skin_cluster, e=True, addInfluence=jnt,
+                             lockWeights=True, weight=0.0)
+            added.append(jnt)
+    return added

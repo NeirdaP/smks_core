@@ -2,7 +2,7 @@ from typing import List, Dict, Any
 
 from qtpy.QtCore import Signal, Qt
 from qtpy.QtWidgets import (QWidget, QVBoxLayout, QGridLayout, QGraphicsView,
-                            QSizePolicy)
+                            QHBoxLayout)
 
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
     CustomAttribute)
@@ -12,6 +12,7 @@ from smks_core.src.pymonk.views.blocks.body.selection_label import (
     SelectionLabel)
 from smks_core.src.pymonk.views.blocks.body.side_buttons_widget import (
     SideButtonsWidget)
+from smks_core.src.pymonk.views.widgets.collapse_button import CollapseButton
 
 from smks_core.src.python.observer_pattern import (
     connect_child_signals_to_parent_signals)
@@ -21,7 +22,6 @@ from smks_core.src.pymonk.views.blocks.limb_settings_widget import (
 from smks_core.src.pymonk.views.signals import LimbAttributeChange
 from smks_core.src.pymonk.views.widgets.asset_graphics_scene import (
     AssetGraphicsScene)
-from smks_core.src.qt.widgets.buttons.round_buttons import RoundButton
 from smks_core.src.qt.widgets.labels.smart_label import SmartLabel
 
 
@@ -70,12 +70,7 @@ class PymonkBodyWidget(QWidget):
         self._graph = GraphicsView(self._scene, parent=self)
         self._graph.setDragMode(QGraphicsView.ScrollHandDrag)
 
-        self._collapse_button = RoundButton(text='>')
-        expand_policy = QSizePolicy.Expanding
-        size_policy = QSizePolicy(expand_policy, expand_policy)
-        self._collapse_button.setSizePolicy(size_policy)
-        self._collapse_button.clicked.connect(
-                self._handle_collapse_button_clicked)
+
 
         self._limb_settings_widget = LimbSettingsWidget(parent=self)
         self._limb_settings_widget.limbs_attribute_changed.connect(
@@ -84,17 +79,27 @@ class PymonkBodyWidget(QWidget):
         main_layout = QVBoxLayout()
         main_layout.setContentsMargins(0, 0, 0, 0)
 
-        layout = QGridLayout()
-
+        # Selection layout (selection label, collapse button)
+        selection_layout = QHBoxLayout()
         self._selection_label = SelectionLabel()
+        self._collapse_button = CollapseButton()
+        self._collapse_button.setToolTip('Show/Hide the Limb Settings Panel')
+        self._collapse_button.clicked.connect(
+                self._handle_collapse_button_clicked)
+        self._set_limb_settings_state(False)  # collapse the limb settings
+
+        selection_layout.addWidget(self._selection_label)
+        selection_layout.addStretch(1)
+        selection_layout.addWidget(self._collapse_button)
 
         self._limb_label = SmartLabel(parent=self)
         self._limb_label.setAlignment(Qt.AlignCenter)
 
+        # Center Layout (buttons, graph, limb settings)
+        layout = QGridLayout()
         for col, (label, widget, stretch) in enumerate([
             (None, self._side_buttons_widget, False),
             (None, self._graph, True),
-            (None, self._collapse_button, False),
             (None, self._limb_settings_widget, False)]):
 
             if label:
@@ -102,9 +107,8 @@ class PymonkBodyWidget(QWidget):
             layout.addWidget(widget, 1, col)
             layout.setColumnStretch(col, stretch)
 
-        main_layout.addWidget(self._selection_label)
+        main_layout.addLayout(selection_layout)
         main_layout.addLayout(layout)
-        # self.layout().addWidget(limbs_button_widget)
 
         self.setLayout(main_layout)
 
@@ -155,10 +159,14 @@ class PymonkBodyWidget(QWidget):
     # endregion
 
     # region Private Methods
-    def _handle_collapse_button_clicked(self):
-        initial_state = self._limb_settings_widget.isVisible()
-        brackets = '<>'
-        state = 1 - initial_state
-        self._collapse_button.setText(brackets[state])
+    def _set_limb_settings_state(self, state: bool):
+        self._collapse_button.set_state(state)
         self._limb_settings_widget.setVisible(state)
+
+    def _handle_collapse_button_clicked(self):
+        """Toggle logic method that inverts the initial state"""
+        initial_state = self._limb_settings_widget.isVisible()
+        self._set_limb_settings_state(1 - initial_state)
+
     # endregion
+
