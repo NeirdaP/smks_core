@@ -2,7 +2,6 @@ from qtpy.QtCore import Qt
 from qtpy.QtWidgets import QWidget, QLabel, QGridLayout, QVBoxLayout
 
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
-from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 from smks_core.src.qt.blocks.skin_cluster_input_widget import (
     SkinClusterInputWidget)
 
@@ -12,6 +11,8 @@ class CopySkinWeightsButtonsWidget(QWidget):
     Copy skin weights between selected geometries and/or components
     """
     icon_name = 'copy'
+
+
 
     def __init__(self, parent=None):
         """Constructor."""
@@ -68,6 +69,7 @@ class CopySkinWeightsButtonsWidget(QWidget):
         Args:
             controller MayaRiggingController: controller instance
         """
+        raise DeprecationWarning('Please use Signals instead')
         self._source_skin_cluster_widget.subscribe(
                 controller.set_source_geometry_from_selection)
         self._dest_skin_cluster_widget.subscribe(

@@ -1,3 +1,5 @@
+from typing import Union, List, Tuple
+
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import (QWidget, QHBoxLayout, QGridLayout)
 
@@ -12,9 +14,9 @@ from smks_core.src.qt.blocks.copy_skin_weights_options_widget.\
 class CopySkinWeightsOptionsWidget(QWidget):
     surface_association_changed = Signal(str)
 
-    influence_association1_changed = Signal(str)
-    influence_association2_changed = Signal(str)
-    influence_association3_changed = Signal(str)
+    influence_association1_index_changed = Signal(int)
+    influence_association2_index_changed = Signal(int)
+    influence_association3_index_changed = Signal(int)
 
     def __init__(self, parent=None):
         """Constructor."""
@@ -41,14 +43,22 @@ class CopySkinWeightsOptionsWidget(QWidget):
         main_layout.addLayout(main_grid_layout)
         self.setLayout(main_layout)
 
+    def initialize_influence_association_choices(
+            self, influence_associations: Union[List, Tuple]):
+        self._influence_association_widget.initialize_choices(
+                influence_associations)
+
     def set_surface_association(self, value):
         self._surface_association_widget.set_surface_association(value)
 
-    def set_influence_association1(self, value):
-        self._influence_association_widget.set_influence_association1(value)
+    def set_influence_association1_index(self, index: int):
+        self._influence_association_widget.set_influence_association1_index(
+                index)
 
-    def set_influence_association2(self, value):
-        self._influence_association_widget.set_influence_association2(value)
+    def set_influence_association2_index(self, index: int):
+        self._influence_association_widget.set_influence_association2_index(
+                index)
 
-    def set_influence_association3(self, value):
-        self._influence_association_widget.set_influence_association3(value)
+    def set_influence_association3_index(self, index: int):
+        self._influence_association_widget.set_influence_association3_index(
+                index)

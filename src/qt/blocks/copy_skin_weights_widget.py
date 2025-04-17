@@ -22,10 +22,10 @@ class CopySkinWeightsWidget(QWidget):
     icon_name = 'copy'
 
     # CopySkinWeightsOptionsWidget
-    surface_association_changed = Signal()
-    influence_association1_changed = Signal(str)
-    influence_association2_changed = Signal(str)
-    influence_association3_changed = Signal(str)
+    surface_association_changed = Signal(str)
+    influence_association1_index_changed = Signal(int)
+    influence_association2_index_changed = Signal(int)
+    influence_association3_index_changed = Signal(int)
 
     # MassCopySkinWeightsButtonsWidget
     copy_skin_clicked = Signal()
@@ -93,11 +93,15 @@ class CopySkinWeightsWidget(QWidget):
     def set_surface_association(self, value):
         self._options_widget.set_surface_association(value)
 
-    def set_influence_association1(self, value):
-        self._options_widget.set_influence_association1(value)
+    def initialize_influence_association_choices(self, influence_associations):
+        self._options_widget.initialize_influence_association_choices(
+                influence_associations)
 
-    def set_influence_association2(self, value):
-        self._options_widget.set_influence_association2(value)
+    def set_influence_association1_index(self, index: int):
+        self._options_widget.set_influence_association1_index(index)
 
-    def set_influence_association3(self, value):
-        self._options_widget.set_influence_association3(value)
+    def set_influence_association2_index(self, index: int):
+        self._options_widget.set_influence_association2_index(index)
+
+    def set_influence_association3_index(self, index: int):
+        self._options_widget.set_influence_association3_index(index)
