@@ -228,7 +228,15 @@ def copy_skin(
     LOGGER.info(f'kwargs: {kwargs}')
     selection = cmds.ls(sl=True)
     LOGGER.info(f'cmds.copySkinWeights(\'{selection}\', **{kwargs})')
-    cmds.copySkinWeights(selection, **kwargs)
+
+    source_skin_cluster = get_skin_cluster(source_geo)
+    destination_skin_cluster = get_skin_cluster(destination_geo)
+    LOGGER.info(f'source_skin_cluster: {source_skin_cluster}')
+    LOGGER.info(f'destination_skin_cluster: {destination_skin_cluster}')
+
+    cmds.copySkinWeights(ss=f'{source_skin_cluster}',
+                         ds=f'{destination_skin_cluster}',
+                         **kwargs)
 
     if stored_selection:
         LOGGER.info(f'{get_(2)}Re-selecting stored selection...')

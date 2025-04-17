@@ -1,8 +1,7 @@
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QGridLayout, QVBoxLayout
 
-from smks_core.src.qt.widgets.buttons.expanding_button import (
-    ExpandingButton)
+from smks_core.src.qt.widgets.buttons.expanding_button import ExpandingButton
 
 
 class MassCopySkinWeightsButtonsWidget(QWidget):
@@ -30,7 +29,9 @@ class MassCopySkinWeightsButtonsWidget(QWidget):
 
         # Buttons ----------------------------------------------------
         self._copy_skin_btn = ExpandingButton(icon='copy')
+        self._copy_skin_btn.clicked.connect(self.copy_skin_clicked)
         self._mirror_skin_btn = ExpandingButton(icon='mirror')
+        self._mirror_skin_btn.clicked.connect(self.mirror_skin_clicked)
 
         grid_layout.setColumnStretch(0, 1)
         grid_layout.setColumnStretch(1, 1)
@@ -42,13 +43,3 @@ class MassCopySkinWeightsButtonsWidget(QWidget):
         main_layout.addStretch(1)
 
         self.setLayout(main_layout)
-
-    def set_controller(self, controller):
-        """
-        Set self._controller with given controller and transmit it to any
-        attribute that requires it to function.
-        Args:
-            controller MayaRiggingController: controller instance
-        """
-        self._copy_skin_btn.subscribe(controller.copy_skin)
-        self._mirror_skin_btn.subscribe(controller._mirror_skin)
