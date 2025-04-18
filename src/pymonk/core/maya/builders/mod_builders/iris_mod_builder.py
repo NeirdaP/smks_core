@@ -26,7 +26,7 @@ class IrisModBuilder(IrisMixin, _EyePartModBuilder):
             self.iris_radius_pymel_limb_attr)
 
         # connect attributes
-        set_range = self._create_node('setRange', 'iris_revolve')
+        set_range = self._create_node(MayaDgType.SET_RANGE, 'iris_revolve')
 
         # Iris Radius (X channel)
         pm.connectAttr(system_iris_radius_attr, set_range.valueX)

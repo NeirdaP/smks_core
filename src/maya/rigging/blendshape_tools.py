@@ -8,6 +8,7 @@ from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.blendshapes import (get_input_blendshapes_from_node,
                                             get_blendshapes_name_from_node, )
 from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 
 from smks_core.src.maya.nodes.naming.utils import get_base_name
 from smks_core.src.maya.naming_conventions.constants import (
@@ -15,6 +16,7 @@ from smks_core.src.maya.naming_conventions.constants import (
 from smks_core.src.maya.naming_conventions.utils import check_convention
 from smks_core.src.maya.nodes.deformers.get import get_connected_deformers
 from smks_core.src.maya.nodes.deformers.tools import disable_deformers
+from smks_core.src.maya.nodes.rigging.enums import RigDagType
 
 from smks_core.src.maya.rigging.add_grouped_blendshapes import (get_hierarchy_dict,
                                                                 get_shaped_children)
@@ -209,7 +211,8 @@ def add_output_blendshape(item, naming_convention=DEFAULT_NAMING_CONVENTION):
     """
     pm.select(clear=True)
     output_bs = safe_duplicate(item)
-    pm.rename(output_bs, naming_convention.get_name(item, 'output_bs'))
+    new_name = naming_convention.get_name(f'{item}', RigDagType.OUTPUT_BS)
+    pm.rename(output_bs, new_name)
     LOGGER.debug('output_bs: {}'.format(output_bs))
     LOGGER.debug('item: {}'.format(item))
     bs_node = add_input_blendshape(item, output_bs)
@@ -325,7 +328,8 @@ def add_input_blendshape(target_geo, base_geo, front_of_chain=True, prefix='',
     LOGGER.debug(f'base_geo.nodeName: {base_geo.nodeName(stripNamespace=True)}')
 
     bs_node_name = naming_convention.get_name(
-        f'{prefix}{base_geo.nodeName(stripNamespace=True)}', 'blendShape')
+        f'{prefix}{base_geo.nodeName(stripNamespace=True)}',
+            MayaDgType.BLENDSHAPE)
     LOGGER.debug(f'bs_node_name: {bs_node_name}')
     if pm.objExists(bs_node_name):
         LOGGER.warning(f'Name {bs_node_name} already exists')

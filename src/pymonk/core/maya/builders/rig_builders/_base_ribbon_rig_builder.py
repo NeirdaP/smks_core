@@ -1,6 +1,8 @@
 import pymel.core as pm
 
 from smks_core.src.logging import LOGGER, Indent
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
 from smks_core.src.pymonk.core.maya.builders.rig_builders._abstract_nurbs_rig_builder import _AbstractNurbsRigBuilder
 from smks_core.src.maya.rigging.ribbon_tools import attach_ribbon
@@ -217,10 +219,10 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
 
                 # follicle_transform = self._create_transform(
                 #     extra_part=name, parent=follicles_grp)
-                follicle_transform = self._create_node('transform',
+                follicle_transform = self._create_node(MayaXform.TRANSFORM,
                                                        extra_part=f'{name}_fol',
                                                        parent=follicles_grp)
-                follicle_shape = self._create_node('follicle',
+                follicle_shape = self._create_node(MayaShapeType.FOLLICLE,
                                                    extra_part=f'{name}',
                                                    parent=follicle_transform)
 

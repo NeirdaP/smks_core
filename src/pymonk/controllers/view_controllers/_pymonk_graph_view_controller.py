@@ -213,7 +213,7 @@ class _PymonkGraphViewController:
         LOGGER.info(f'limbs: {limbs}')
         LOGGER.info(f'guides: {guides}')
         LOGGER.info(f'nodes: {nodes}')
-        self.view.update_selection_label(limbs, guides, nodes)
+        self.view.update_selection_label(limbs, guides, maya_nodes)
         self._update_limb_settings(limbs)
 
         if maya_nodes:

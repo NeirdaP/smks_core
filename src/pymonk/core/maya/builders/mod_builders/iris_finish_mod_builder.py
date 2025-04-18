@@ -146,7 +146,8 @@ class IrisFinishModBuilder(IrisModBuilder):
         pm.connectAttr(set_range.outValueY,
                        self.iris_outer_loft_build_crv_node.isoparmValue)
 
-        set_range = self._create_node('setRange', 'iris_width_height')
+        set_range = self._create_node(MayaDgType.SET_RANGE,
+                                      'iris_width_height')
 
         # Iris Width (X channel)
         pm.connectAttr(self.limb_system_grp.iris_width, set_range.valueX)

@@ -44,6 +44,6 @@ class SelectionLabel(QLabel):
     def _update_tooltip(self, nodes):
         tooltip = None
         if nodes:
-            tooltip = '\n'.join(nodes)
+            tooltip = '\n'.join([f'{_}' for _ in nodes])
         self.setToolTip(tooltip)
     # endregion

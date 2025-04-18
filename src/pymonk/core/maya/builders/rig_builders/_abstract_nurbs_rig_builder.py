@@ -10,6 +10,7 @@ from smks_core.src.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.src.maya.nodes.attributes.enums import (MayaAttributeType,
                                                        ExtendedAttributeType)
 from smks_core.src.maya.nodes.dag.nurbs import create_width_curves
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
     get_skin_cluster)
 from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY, DEFAULT_SCALE
@@ -357,7 +358,8 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         num_cvs = pm.getAttr(f'{curve_info_node}.controlPoints', size=True)
 
         half_name = ('start', 'end')[half]
-        arclen = self._create_node('arcLengthDimension', extra_part=half_name,
+        arclen = self._create_node(MayaDgType.ARC_LENGTH_DIMENSION,
+                                   extra_part=half_name,
                                    parent=self.bend_system_grp)
         # arclen.uParamValue.set((num_cvs - 1) * .5)
         pm.setAttr(f'{arclen}.uParamValue', (num_cvs - 1) * .5)
@@ -713,9 +715,11 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         for i, curve in enumerate(self.straight_curves):
             particle = 'out' if i else 'in'
             name = f'straight_{particle}'
-            shape = self._create_node('nurbsCurve', extra_part=name,
+            shape = self._create_node(MayaShapeType.NURBS_CURVE,
+                                      extra_part=name,
                                       parent=self.bend_system_grp)
-            rebuild_node = self._create_node('rebuildCurve', extra_part=name)
+            rebuild_node = self._create_node(MayaDgType.REBUILD_CURVE,
+                                             extra_part=name)
             pm.connectAttr(curve.getShape().worldSpace[0],
                            rebuild_node.inputCurve)
             LOGGER.info(f'Getting {shape} spans from degree: {degree}...')

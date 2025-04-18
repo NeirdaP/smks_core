@@ -27,7 +27,7 @@ class PupilRigBuilder(PupilMixin, _EyePartRigBuilder):
         ('width', self.anim.scaleX, self.anim_offset_grp.pupil_width),
         ('height', self.anim.scaleZ, self.anim_offset_grp.pupil_height))
         for label, anim_attr, offset_grp_attr in settings:
-            # ratio_mdl = self._create_node('multDoubleLinear',
+            # ratio_mdl = self._create_node(MayaDgType.MULT_DOUBLE_LINEAR,
             #                               f'pupil_{label}_ratio')
             # pm.connectAttr(anim_attr, ratio_mdl.input1)
             # ratio_mdl.input2.set(10)

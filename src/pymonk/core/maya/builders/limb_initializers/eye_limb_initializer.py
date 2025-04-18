@@ -20,7 +20,9 @@ class EyeLimbInitializer(LimbInitializer):
         eye_radius_model_attribute = EyeLimbAttribute.EYE_RADIUS
         eye_radius_model_attribute.dv = self.limb.radius
 
-        eye_attributes = [SeparatorAttr('eye_controls'),
+        eye_attributes = [EyeLimbAttribute.CARTOON_STYLE,
+                          EyeLimbAttribute.HERGE_STYLE,
+                          SeparatorAttr('eye_controls'),
                            eye_radius_model_attribute,
                            EyeLimbAttribute.LOC_SIZE,
                            SeparatorAttr('eyeball_controls'),

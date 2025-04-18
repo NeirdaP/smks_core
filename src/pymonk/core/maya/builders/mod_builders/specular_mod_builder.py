@@ -71,7 +71,7 @@ class SpecularModBuilder(SpecularMixin, _EyePartModBuilder):
         pm.parent(self.specular_revolve_surf, self.revolved_surf_grp)
 
     def _connect_specular_system_radius_attr(self):
-        crv_from_surf = self._create_node('curveFromSurfaceIso',
+        crv_from_surf = self._create_node(MayaDgType.CURVE_FROM_SURFACE_ISO,
                                           'system_radius')
 
         pm.connectAttr(self.specular_revolve_surf.getShape().worldSpace[0],

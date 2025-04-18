@@ -5,6 +5,7 @@ from maya import cmds
 from pymel.core.nodetypes import Transform
 
 from smks_core.src.logging import LOGGER
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.plugins import load_plugin
 from smks_core.src.pymonk.core.maya.builders.mod_builders.eyeball_mod_builder import EyeballModBuilder
 from smks_core.src.pymonk.core.maya.eye_limb_attributes import EyeLimbAttribute
@@ -61,7 +62,7 @@ class EyeballFinishModBuilder(EyeballModBuilder):
         Create a radial transparency ramp to simulate the eyeball fading over
         the iris.
         """
-        self.eyeball_ramp = self._create_node('ramp', self.name)
+        self.eyeball_ramp = self._create_node(MayaDgType.RAMP, self.name)
         pm.setAttr(f'{self.eyeball_ramp}.type', 4)
         self.eyeball_ramp.interpolation.set(4)
         self.eyeball_ramp.colorEntryList[0].position.set(0.242)
@@ -69,7 +70,7 @@ class EyeballFinishModBuilder(EyeballModBuilder):
         self.eyeball_ramp.colorEntryList[0].color.set([0, 0, 0])
         self.eyeball_ramp.colorEntryList[1].color.set([1, 1, 1])
 
-        self.eyeball_p2t = self._create_node('place2dTexture', self.name)
+        self.eyeball_p2t = self._create_node(MayaDgType.PLACED_2D_TEXTURE, self.name)
         self.eyeball_p2t.coverageU.set(0.5)
         self.eyeball_p2t.coverageV.set(0.5)
         self.eyeball_p2t.translateFrameU.set(0.462)
@@ -88,7 +89,8 @@ class EyeballFinishModBuilder(EyeballModBuilder):
         ramps = []
         for i, (channel, values) in enumerate((('v', [0.445, 0.934]),
                                                ('u', [0.462, 0.967066]))):
-            ramp = self._create_node('ramp', f'{self.name}_{channel}_offset')
+            ramp = self._create_node(MayaDgType.RAMP,
+                                     f'{self.name}_{channel}_offset')
             ramp.interpolation.set(0)
             pm.setAttr(f'{ramp}.type', i)
             values.insert(0, 0.0)
