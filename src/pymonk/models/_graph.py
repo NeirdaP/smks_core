@@ -43,6 +43,9 @@ class PymonkGraphModel(BaseMVCModel):
         # Verify that node has been correctly registered
         self._check_node(node, limb_model)
 
+    def is_node_registered(self, node: GraphNode) -> bool:
+        return node in self._graph_to_maya_node
+
     def get_maya_node(self, graph_node: GraphNode) -> PyNode:
         try:
             return self._graph_to_maya_node[graph_node]

@@ -523,8 +523,8 @@ class PymonkMainController:
         return get_limb_settings(build_type, limb_label=limb_label)
 
     def _set_limb_position(self, graph_node: GraphNode, position: Vector2):
-        self._graph_controller.handle_graph_node_position_changed(
-                graph_node, position)
+        self._graph_controller.handle_graph_node_position_changed(graph_node,
+                                                                  position)
 
     @undoable
     @show_error_dialog

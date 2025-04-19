@@ -12,8 +12,9 @@ from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
     get_children_limbs)
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_checks import \
     is_guide
+from smks_core.src.pymonk.core.maya.limb_tools import set_new_graph_position
 from smks_core.src.pymonk.core.maya.limb_type_tools import (
-    get_maya_limb_from_model)
+    get_maya_limb_from_model, get_parent_position)
 from smks_core.src.pymonk.core.maya.maya_assets.maya_asset_tools import (
     get_maya_asset_from_root_limb_model)
 
@@ -233,9 +234,13 @@ class _PymonkGraphViewController:
 
     def handle_graph_node_position_changed(self, graph_node: GraphNode,
                                            position: Vector2):
+        if not self.model.is_node_registered(graph_node):
+            # Non yet registered graph nodes are ignored to avoid re-assigning
+            # the same position already stored inside the limb's attributes
+            # during the limb_drawing (more cost-efficient).
+            return
         limb_model = self.model.get_limb_model_from_node(graph_node)
-        LOGGER.info(f'limb_model: {limb_model}')
-        LOGGER.info(f'position: {position}')
+        set_new_graph_position(limb_model, position)
 
     def get_selected_anims(self):
         # selected_graph_nodes = self.current_model.selected_graph_nodes
@@ -377,6 +382,7 @@ class _PymonkGraphViewController:
 
     def store_graph_position(self):
         """
+        TODO - SPLIT AND REUSE
         Set the graph_position attribute of any graph_node that is declared
         in the positions_to_update list of the models.
         """
@@ -384,19 +390,9 @@ class _PymonkGraphViewController:
         for node, position in positions_to_update:
             limb_model = self.model.get_limb_model_from_node(node)
             if isinstance(node, GraphNode):
-                # limb = ExtendedMayaLimb(limb_model)
-                parent_limb_model = get_parent_limb_model(limb_model)
-                # limb = get_maya_limb(limb_model)
+                parent_position = get_parent_position(limb_model)
+                offset = position.subtract(parent_position)
                 limb = get_maya_limb_from_model(limb_model)
-
-                # parent_limb = get_maya_limb(parent_limb_model)
-                parent_limb = get_maya_limb_from_model(parent_limb_model)
-                if parent_limb is None:
-                    parent_position = (0, 0)
-                else:
-                    parent_position = parent_limb.graph_position
-                offset = [p - pp for p, pp in zip(position, parent_position)]
-
                 try:
                     limb.graph_position = (0, 0)
                     limb.graph_offset = offset
@@ -516,11 +512,7 @@ class _PymonkGraphViewController:
 
         """
         check_type(limb, MayaLimb, 'limb')
-        node = self.view.draw_limb(parent=parent_node,
-                                   read_only=self.model.read_only)
-        # node.setSelected(True)
-        # LOGGER.info(f'node.isSelected(): {node.isSelected()}')
-        # Should return True
+        node = self.view.draw_limb(parent=parent_node)
 
         # node settings
         node.set_label(limb.unique_label.capitalize())  # Capitalize label

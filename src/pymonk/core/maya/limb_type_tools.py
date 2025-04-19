@@ -1,5 +1,7 @@
 from typing import Union
 
+from smks_core.src.pymonk.core.maya.maya_limb_models.hierarchy import \
+    get_parent_limb_model
 from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.src.pymonk.core.maya.maya_limb_models.attributes import (
@@ -13,6 +15,7 @@ from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_type_registry import (
     get_limb_type_from_build_type)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_root_limb import (
     MayaRootLimb)
+from smks_core.src.python.maths.vectors.data_formats import Vector2
 from smks_core.src.python.object_types import check_type
 
 
@@ -33,3 +36,21 @@ def get_maya_limb_from_model(limb_model: MayaLimbModel) \
 
 def get_selected_limbs():
     return [get_maya_limb_from_model(_) for _ in get_selected_limb_models()]
+
+
+def get_parent_position(limb_model: MayaLimbModel) -> Vector2:
+    """
+    Only local offset should be stored, because of hierarchical coordinate
+    system.
+    Args:
+        limb_model:
+
+    Returns:
+        Relative position (graph offset)
+
+    """
+    parent_limb_model = get_parent_limb_model(limb_model)
+    parent_limb = get_maya_limb_from_model(parent_limb_model)
+    if parent_limb:
+        return parent_limb.graph_position
+    return Vector2(0, 0)

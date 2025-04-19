@@ -1,11 +1,6 @@
-from typing import List
-
 from smks_core.src.pymonk.core.maya.limb_part_tools.anims.get import (
     get_selected_anim_controllers)
-from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_locks import (
-    get_selected_guide_locks)
-from smks_core.src.pymonk.core.maya.limb_part_tools.guides.utils import (
-    get_selected_guides)
+
 from smks_core.src.pymonk.core.maya.maya_limb_models.utils import (
     get_selected_limb_models)
 
@@ -32,9 +27,6 @@ class PymonkMayaFacade:
     @property
     def selected_limb_models(self):
         return get_selected_limb_models()
-
-
-
 
     @property
     def anim_controllers(self, recursive=True):

@@ -4,7 +4,6 @@ from typing import Callable, Union
 from qtpy.QtGui import QIcon
 from qtpy.QtWidgets import QWidget, QSizePolicy
 
-from smks_core.src.logging import LOGGER
 from smks_core.src.pymonk.views.colors import PymonkColors
 from smks_core.src.qt.widgets.buttons.round_buttons import RoundButton
 from supa_tools_install import Signal
@@ -35,5 +34,4 @@ class CollapseButton(RoundButton):
 
     def set_state(self, state: bool):
         glyph = list(self.Glyph)[state].value
-        LOGGER.info(f'glyph: {glyph} (type: {type(glyph)})')
         self.setText(glyph)

@@ -33,7 +33,10 @@ from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (get_children_limbs,
                                                                  get_parent_limb)
 from smks_core.src.pymonk.core.maya.limb_mirror_tools import check_mirror_parent
-from smks_core.src.pymonk.core.maya.limb_type_tools import get_maya_limb_from_model
+from smks_core.src.pymonk.core.maya.limb_type_tools import (
+    get_maya_limb_from_model, get_parent_position)
+from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import \
+    MayaLimbModel
 
 from smks_core.src.pymonk.core.maya.maya_limb_models.utils import (
     get_limb_model_from_limb_settings, filter_limb_models,
@@ -48,7 +51,7 @@ from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_hierarchy_tools import 
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_type_registry import \
     get_limb_type_from_build_type
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_root_limb import MayaRootLimb
-from smks_core.src.python.maths.vectors.data_formats import Vector3
+from smks_core.src.python.maths.vectors.data_formats import Vector3, Vector2
 
 from smks_core.src.python.object_types import check_type
 
@@ -734,3 +737,11 @@ def add_recursive_children_limbs(root_model_name: str, limb: MayaLimb,
             # method recursively runs itself
             add_recursive_children_limbs(root_model_name, child,
                                          child_limb_dict)
+
+
+def set_new_graph_position(limb_model: MayaLimbModel, position: Vector2):
+    limb = get_maya_limb_from_model(limb_model)
+    parent_position = get_parent_position(limb_model)
+    offset = position.subtract(parent_position)
+    limb.graph_position = Vector2(0, 0)
+    limb.graph_offset = offset

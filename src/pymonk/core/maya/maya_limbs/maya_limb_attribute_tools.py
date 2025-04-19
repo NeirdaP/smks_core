@@ -55,6 +55,4 @@ def get_common_limb_settings(limbs):
     for i, limb_dict in enumerate(limbs_dicts):
         for key, value in limb_dict.items():
             common_settings_dict[key].add(value)  # add value
-
-    print_dict(common_settings_dict, 'common_settings_dict')
     return common_settings_dict

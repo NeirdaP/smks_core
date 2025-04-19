@@ -165,8 +165,8 @@ class MainRiggingWindow(_AbstractViewDialog):
     # endregion
 
     # region Public Methods
-    def draw_limb(self, parent: LimbNode, read_only: bool=True):
-        return self._scene.draw_limb(parent, read_only)
+    def draw_limb(self, parent: LimbNode):
+        return self._scene.draw_limb(parent)
 
     def draw_badge(self, badge_type: Type[BadgeGraphNode],
                   parent: GraphNode=None):

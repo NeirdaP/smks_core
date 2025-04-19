@@ -45,23 +45,11 @@ class AssetGraphicsScene(QGraphicsScene):
         self.addItem(line)
         return line
 
-    def draw_limb(self, parent: LimbNode = None,
-                  read_only: bool=True) -> LimbNode:
+    def draw_limb(self, parent: LimbNode = None) -> LimbNode:
         # Create
         node = LimbNode(parent=parent)
         node.position_changed.connect(self.item_position_changed.emit)
-
-        # node = QGraphicsRectItem(parent=parent)
         self.addItem(node)
-
-        if not read_only:
-            LOGGER.warning('To Fix later: node position changed signal')
-            # TODO - FIX  # node.position_changed.connect(
-            #         self.handle_node_position_changed)
-            # node.position_changed.connect(self.node_position_changed.emit)
-            # node.set_position_callback(self.controller.store_graph_position)
-            # self.node_added.emit(node, limb.model)
-            # TODO - FIX
         return node
 
     def draw_badge(self, badge_type: Type[BadgeGraphNode],
