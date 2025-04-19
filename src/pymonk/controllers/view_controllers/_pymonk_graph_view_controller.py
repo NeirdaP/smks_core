@@ -231,6 +231,12 @@ class _PymonkGraphViewController:
         else:
             self._view.show_asset_buttons()
 
+    def handle_graph_node_position_changed(self, graph_node: GraphNode,
+                                           position: Vector2):
+        limb_model = self.model.get_limb_model_from_node(graph_node)
+        LOGGER.info(f'limb_model: {limb_model}')
+        LOGGER.info(f'position: {position}')
+
     def get_selected_anims(self):
         # selected_graph_nodes = self.current_model.selected_graph_nodes
         return self.get_anim_from_nodes(self.selected_graph_nodes)

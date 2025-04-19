@@ -34,10 +34,13 @@ from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
 from smks_core.src.pymonk.core.maya.maya_limb_models.utils import (
     update_limb_models, get_selected_limb_models)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
+from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.graph_node import \
+    GraphNode
 from smks_core.src.pymonk.views.main_rigging_window import MainRiggingWindow
 from smks_core.src.pymonk.views.signals import LimbAttributeChange
 from smks_core.src.pymonk.views.utils import get_new_limb_type_from_user
 from smks_core.src.python.json_tools import write_json_file
+from smks_core.src.python.maths.vectors.data_formats import Vector2
 
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
 from smks_core.src.python.time import measure_elapsed_time
@@ -94,6 +97,7 @@ class PymonkMainController:
                 self._graph_controller.handle_graph_selection_changed,
 
             # Signals
+            view.item_position_changed: self._set_limb_position,
             view.select_and_apply_preset_clicked: self.select_and_apply_preset,
             view.add_child_limb_on_selected_clicked:
                 self.add_child_limb_on_selected,
@@ -517,6 +521,10 @@ class PymonkMainController:
         LOGGER.info(f'limb_label: {limb_label}')
 
         return get_limb_settings(build_type, limb_label=limb_label)
+
+    def _set_limb_position(self, graph_node: GraphNode, position: Vector2):
+        self._graph_controller.handle_graph_node_position_changed(
+                graph_node, position)
 
     @undoable
     @show_error_dialog

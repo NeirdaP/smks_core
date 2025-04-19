@@ -1,6 +1,7 @@
 from pathlib import Path
 from typing import List, Dict, Any, Type, Union
 
+from PySide2.QtCore import QObject
 from qtpy.QtCore import Signal, QPoint
 
 from smks_core.src.colors.data_formats import IntegerColor
@@ -27,9 +28,9 @@ from smks_core.src.pymonk.views.dialogs._abstract_view_dialog import (
 
 from smks_core.src.pymonk.views.dialogs.progress_overview_dialog import (
     ProgressOverviewDialog)
-from smks_core.src.pymonk.views.utils import (get_edge_color,
-                                              get_message_from_limb_models)
+from smks_core.src.pymonk.views.utils import get_edge_color
 from smks_core.src.pymonk.views.signals import LimbAttributeChange
+from smks_core.src.qt.utils import place_and_open_context_menu
 
 
 class MainRiggingWindow(_AbstractViewDialog):
@@ -56,6 +57,7 @@ class MainRiggingWindow(_AbstractViewDialog):
 
     # PymonkBodyWidget
     graph_selection_changed = Signal(list)
+    item_position_changed = Signal(QObject, Vector2)
     select_and_apply_preset_clicked = Signal()
     add_child_limb_on_selected_clicked = Signal()
     mirror_asset_limbs_clicked = Signal()
@@ -216,7 +218,7 @@ class MainRiggingWindow(_AbstractViewDialog):
             User defined limb type name.
         """
         limb_type_menu = SelectContextMenu(limb_names, parent=self)
-        limb_type = self.place_and_open_context_menu(limb_type_menu)
+        limb_type = place_and_open_context_menu(limb_type_menu)
         return limb_type
 
     def show_progress_dialog(self):

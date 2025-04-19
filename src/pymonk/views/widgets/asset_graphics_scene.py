@@ -1,12 +1,12 @@
 from typing import Type
 
 from qtpy.QtGui import QPen, QColor, QPixmap
-from qtpy.QtCore import Signal, QPoint
+from qtpy.QtCore import Signal, QPoint, QObject
 from qtpy.QtWidgets import QGraphicsScene, QGraphicsLineItem
 
 from smks_core.src.logging import LOGGER
-from smks_core.src.pymonk.views.blocks.body.graph_views.pymonk_icon import \
-    PymonkIcon
+from smks_core.src.pymonk.views.blocks.body.graph_views.pymonk_icon import (
+    PymonkIcon)
 from smks_core.src.python.maths.vectors.data_formats import (Vector2)
 from smks_core.src.colors.data_formats import IntegerColor
 from smks_core.src.python.object_types import check_type
@@ -32,6 +32,7 @@ class AssetGraphicsScene(QGraphicsScene):
     - edges (to connect limb nodes together and represent hierarchy)
     """
     selection_changed = Signal(list)
+    item_position_changed = Signal(QObject, Vector2)
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
@@ -48,6 +49,8 @@ class AssetGraphicsScene(QGraphicsScene):
                   read_only: bool=True) -> LimbNode:
         # Create
         node = LimbNode(parent=parent)
+        node.position_changed.connect(self.item_position_changed.emit)
+
         # node = QGraphicsRectItem(parent=parent)
         self.addItem(node)
 

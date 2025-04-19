@@ -1,3 +1,4 @@
+from smks_core.src.logging import LOGGER
 from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.anim_graph_nodes import (FkAnim, IkAnim, BendAnim, MicroAnim,
@@ -48,3 +49,12 @@ def get_graph_nodes_from_guides(limb: MayaLimb):
         graph_nodes.append((up_guide, UpGuideGraphNode))
 
     return graph_nodes
+
+
+def _get_snapped_position(position):
+    grid_size = 20  # Define your grid size here
+    x = round(position.x() / grid_size) * grid_size
+    y = round(position.y() / grid_size) * grid_size
+    snapped_position = position.__class__(x, y)  # Same type as QPointF
+    LOGGER.debug(f'Snapping to grid: {position} -> {snapped_position}')
+    return snapped_position

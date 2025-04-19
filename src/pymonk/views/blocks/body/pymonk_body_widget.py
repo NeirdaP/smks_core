@@ -1,9 +1,10 @@
 from typing import List, Dict, Any
 
-from qtpy.QtCore import Signal, Qt
+from qtpy.QtCore import Signal, Qt, QObject
 from qtpy.QtWidgets import (QWidget, QVBoxLayout, QGridLayout, QGraphicsView,
                             QHBoxLayout)
 
+from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
     CustomAttribute)
 from smks_core.src.pymonk.views.blocks.body.graph_views.graphics_view import (
@@ -13,6 +14,7 @@ from smks_core.src.pymonk.views.blocks.body.selection_label import (
 from smks_core.src.pymonk.views.blocks.body.side_buttons_widget import (
     SideButtonsWidget)
 from smks_core.src.pymonk.views.widgets.collapse_button import CollapseButton
+from smks_core.src.python.maths.vectors.data_formats import Vector2
 
 from smks_core.src.python.observer_pattern import (
     connect_child_signals_to_parent_signals)
@@ -28,6 +30,7 @@ from smks_core.src.qt.widgets.labels.smart_label import SmartLabel
 class PymonkBodyWidget(QWidget):
     # SmartGraphicsScene
     graph_selection_changed = Signal(list)
+    item_position_changed = Signal(QObject, Vector2)
 
     # AssetStructureButtonsWidget
     select_and_apply_preset_clicked = Signal()
@@ -65,12 +68,14 @@ class PymonkBodyWidget(QWidget):
                                                 self)
 
         self._scene = AssetGraphicsScene(parent=self)
-        self._scene.selection_changed.connect(self.graph_selection_changed)
+
+        self._scene.selection_changed.connect(
+                self.graph_selection_changed.emit)
+        self._scene.item_position_changed.connect(
+                self.item_position_changed.emit)
 
         self._graph = GraphicsView(self._scene, parent=self)
         self._graph.setDragMode(QGraphicsView.ScrollHandDrag)
-
-
 
         self._limb_settings_widget = LimbSettingsWidget(parent=self)
         self._limb_settings_widget.limbs_attribute_changed.connect(
@@ -168,5 +173,6 @@ class PymonkBodyWidget(QWidget):
         initial_state = self._limb_settings_widget.isVisible()
         self._set_limb_settings_state(1 - initial_state)
 
+    def _handle_item_position_changed(self, signal):
+        LOGGER.info(f'signal: {signal}')
     # endregion
-
