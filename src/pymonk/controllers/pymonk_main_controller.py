@@ -32,7 +32,7 @@ from smks_core.src.pymonk.core.maya.maya_limb_models.hierarchy import (
 from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.src.pymonk.core.maya.maya_limb_models.utils import (
-    update_limb_models, get_selected_limb_models)
+    update_limb_models, get_selected_limb_model_names)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.graph_node import \
     GraphNode
@@ -337,7 +337,7 @@ class PymonkMainController:
         """
         Parent every selected limb to the last limb selected.
         """
-        parent_limb_models(get_selected_limb_models())
+        parent_limb_models(get_selected_limb_model_names())
 
     def add_child_limb_on_hovered(self):
         self._add_child_limb_to_limbs(self.asset, self.target_limbs)

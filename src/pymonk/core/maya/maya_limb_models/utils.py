@@ -82,6 +82,10 @@ def get_selected_limb_models():
     return [_ for _ in get_selected_joints() if is_limb_model(str(_))]
 
 
+def get_selected_limb_model_names():
+    return [str(_) for _ in get_selected_joints() if is_limb_model(str(_))]
+
+
 def _update_all_limb_models_with_build_type_attribute() -> int:
     """
     Get all non referenced limb_models from the scene and add a build_type
