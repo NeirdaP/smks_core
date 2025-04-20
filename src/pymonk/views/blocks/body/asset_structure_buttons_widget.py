@@ -39,7 +39,7 @@ class AssetStructureButtonsWidget(QWidget):
             ('delete', self.delete_asset_limbs_clicked,
              'Delete all asset limbs except for the root'),
 
-            ('asset_guides', self.build_or_rebuild_asset_guides_clicked,
+            ('build_guide', self.build_or_rebuild_asset_guides_clicked,
              'Build or Rebuild guides for every limb in the asset'),
 
             ('mirror_asset_guides', self.mirror_asset_guides_clicked,
