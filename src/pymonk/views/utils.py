@@ -105,9 +105,10 @@ def get_edge_color(state: bool):
     return color, color.lighter(LIGHT_SHIFT)
 
 
-def get_new_limb_type_from_user(limb_name, limb_color, build_type, limb_label):
+def get_new_limb_type_from_user(limb_name, limb_color, build_type,
+                                limb_label, parent: QWidget=None):
     dialog = ChangeLimbTypeDialog(limb_name, limb_color, build_type,
-                                  limb_label)
+                                  limb_label, parent=parent)
     return dialog.exec_()
 
 
@@ -148,3 +149,24 @@ def get_message_from_limb_models(limb_models):
         return limb_models[0]  # exactly one limb selected
     elif amount > 1:
         return f'{message}...'  # more than 1 limb selected
+
+
+def get_limb_label_from_user(prefilled: str=None,
+                             parent: QWidget=None) -> Optional[str]:
+    """
+    Run an InputDialog to ask the User to type a custom limb label
+    Args:
+        prefilled: optional prefilled type name
+        parent: optional parent widget
+
+    Returns:
+        User defined label str.
+    """
+    if prefilled is None:
+        prefilled = ''
+    name_dialog = NameInputDialog(name=prefilled, parent=parent)
+    if not name_dialog.exec_():
+        return None
+
+    custom_limb_type = name_dialog.textValue()
+    return custom_limb_type

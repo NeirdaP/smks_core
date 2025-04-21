@@ -30,7 +30,7 @@ class RigFkChainWidget(QWidget):
 
         holder_widgets = []
         for icon, multi in settings:
-            holder = ItemInputWidget(icon=icon, item_type='transform', multi=multi)
+            holder = ItemInputWidget(icon=icon, transform_type='transform', multi=multi)
             v_layout.addWidget(holder)
             holder_widgets.append(holder)
 

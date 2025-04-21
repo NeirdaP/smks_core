@@ -6,9 +6,7 @@ from smks_core.src.pymonk.core.exceptions.limbs.limb import (
     MissingBuildTypeAttributeError)
 from smks_core.src.pymonk.core.limbs.base_limb_extension import BaseLimbExtension
 
-
-from smks_core.src.pymonk.core.limbs.settings.tools import get_default_limb_settings
-
+from smks_core.src.pymonk.core.limbs.settings.utils import get_default_limb_settings
 
 
 # Define a type variable that is bound to MayaLimbProperties or any subclass
@@ -39,9 +37,6 @@ class ExtendedMayaLimb(BaseLimbExtension):
             return limb
         else:
             return cls._get_ik_leader_recursive(parent_limb)
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
 
     def __repr__(self):
         return f'{self.__class__.__name__}({self.model})'
@@ -95,8 +90,6 @@ class ExtendedMayaLimb(BaseLimbExtension):
         for builder in self.rig_builders:
             if hasattr(builder, 'actorize_msh_grp'):
                 builder.actorize_msh_grp(mode=mode)
-
-
 
     def _connect_anims(self, anims, pymonk_type):
         for anim in anims:

@@ -44,23 +44,7 @@ class DialogFactory:
         else:
             raise NameError('Unable to get character name.')
 
-    def get_limb_label_from_user(self, prefilled: str=None) -> str:
-        """
-        Run an InputDialog to ask the User to type a custom limb label
-        Args:
-            prefilled: optional prefilled type name
 
-        Returns:
-            User defined label str.
-        """
-        if prefilled is None:
-            prefilled = ''
-        name_dialog = NameInputDialog(name=prefilled, parent=self._view)
-        if name_dialog.exec_():
-            custom_limb_type = name_dialog.textValue()
-            return custom_limb_type
-        else:
-            raise NameError('Unable to get custom limb type.')
 
     def get_limb_loc_from_node(self, node):
         return self._model.graph.get_limb_model_from_node(node)

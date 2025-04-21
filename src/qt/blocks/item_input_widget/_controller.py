@@ -36,10 +36,13 @@ class _ItemInputWidgetController(QObject):
 
     @property
     def item_type(self):
-        return self._model.item_type
+        return self._model.transform_type
 
-    def set_item_type(self, item_type):
-        self._model.set_item_type(item_type)
+    def set_transform_type(self, transform_type):
+        self._model.set_transform_type(transform_type)
+
+    def set_shape_type(self, shape_type):
+        self._model.set_shape_type(shape_type)
 
     def set_icon(self, icon: Union[str, QIcon]):
         if isinstance(icon, str):

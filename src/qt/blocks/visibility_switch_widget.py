@@ -35,13 +35,13 @@ class VisibilitySwitchWidget(QtWidgets.QWidget):
 
         self.input_items_holder = ItemInputWidget(
             label='input_items',
-            item_type='transform',
+            transform_type='transform',
             multi=True,
             callback=self._update_input_items)
 
         self.switch_holder_holder = ItemInputWidget(
             label='switch_holder',
-            item_type='transform',
+            transform_type='transform',
             callback=self._update_switch_holder)
 
         grid_layout = QtWidgets.QGridLayout()

@@ -35,9 +35,13 @@ class _ItemInputWidget(QWidget):
         main_layout.addWidget(self.line, 0, 1)
 
         # Label
-        if label:
-            self._label = QLabel(label, parent=self)
-            main_layout.addWidget(self._label, 0, label_col)
+        if label is None:
+            self._label = 'Item'
+
+        self._label = QLabel(parent=self)
+        self._label.setText(label)
+        main_layout.addWidget(self._label, 0, label_col)
+
         self.setLayout(main_layout)
 
     @property

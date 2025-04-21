@@ -1,4 +1,4 @@
-from smks_core.src.pymonk.core.limbs.settings.tools import (
+from smks_core.src.pymonk.core.limbs.settings.utils import (
     get_default_limb_settings, get_limb_settings_names, is_custom_build_type)
 from smks_core.src.pymonk.core.maya.limb_tools import add_child_limb
 from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import \

@@ -31,7 +31,7 @@ from smks_core.src.pymonk.core.maya.maya_limb_models.constants import ID_TYPE
 from smks_core.src.pymonk.core.maya.maya_limb_models.naming import (
     update_limb_model_name)
 from smks_core.src.pymonk.core.limbs.settings.limb_settings import LimbSettings
-from smks_core.src.pymonk.core.limbs.settings.tools import (
+from smks_core.src.pymonk.core.limbs.settings.utils import (
     get_default_limb_settings)
 from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.maya.maya_limb_models.get import (
@@ -51,6 +51,7 @@ from smks_core.src.python.dicts import print_dict
 from smks_core.src.python.object_types import check_type
 
 
+# region Public Functions
 def check_limb_models(limb_models: List[str]):
     """
     Args:
@@ -84,19 +85,6 @@ def get_selected_limb_models():
 
 def get_selected_limb_model_names():
     return [str(_) for _ in get_selected_joints() if is_limb_model(str(_))]
-
-
-def _update_all_limb_models_with_build_type_attribute() -> int:
-    """
-    Get all non referenced limb_models from the scene and add a build_type
-    attribute to them.
-    Returns:
-        Amount of limb_models updated.
-    """
-    limb_models = get_limb_models(ignore_referenced=True)
-    for limb_model in limb_models:
-        _add_build_type_attribute_from_other_type(limb_model)
-    return len(limb_models)
 
 
 def get_limb_models_of_build_type(
@@ -181,24 +169,6 @@ def get_related_limb_model(limb_part_node: str) -> MayaLimbModel:
                                  f'{amount}: {related_limbs}')
 
 
-def _get_limb_type_next_increment(limb_label: str, side: str=None) -> int:
-    """
-    Return the increment to create a new LimbModel of given limb_type to
-    avoid name clashes.
-    Args:
-        limb_label: Pymonk limbs type
-        side: Pymonk side name
-
-    Returns:
-        increment value
-    """
-    limb_models_of_type = get_limb_models_of_build_type(limb_label, side=side,
-                                                        increment=None)
-    if limb_models_of_type:
-        return len(limb_models_of_type) + 1
-    return 0
-
-
 def sort_limb_models(limb_models: List[MayaLimbModel]) -> List[MayaLimbModel]:
     """
     Sorts a list of Maya transforms by their hierarchy depth.
@@ -228,7 +198,7 @@ def sort_limb_models(limb_models: List[MayaLimbModel]) -> List[MayaLimbModel]:
 
 def rename_existing_limb_models_of_same_label_and_type(
         limb_label: str, build_type: str, side: str,
-        adding: bool=False) -> list:
+        adding: bool = False) -> list:
     """
     Rename previously existing limb_models of the same type and side to
     avoid, based on their global_index to avoid situations like:
@@ -586,24 +556,6 @@ def get_default_local_position(limb_model: MayaLimbModel,
     return [o + parent_len * pd for o, pd in zip(offset, parent_direction)]
 
 
-def _make_sure_root_is_unique(is_root: bool, ignore_referenced: bool=False):
-    """
-    Check of required limb_models is of type root and if no other root
-    exists.
-    Args:
-        is_root: True if trying to create a new root, or False otherwise
-        ignore_referenced:
-
-    Raises:
-        ExistingRootError: if a root PymelLimb already exist in the scene.
-    """
-    existing_root_models = get_limb_models_of_build_type(
-        PymonkEnum.ROOT, ignore_referenced=ignore_referenced)
-    if is_root and existing_root_models:
-        raise ExistingRootError('Only one single Asset Root can exist '
-                                'in a scene.')
-
-
 def disconnect_connected_elements(attribute: str) -> List[str]:
     """
     Disconnect nodes that are connected to a limb_model attribute.
@@ -685,3 +637,55 @@ def delete_elements_by_name(elements_names: List[str]):
 
         # safely delete elements and all of their children.
         cmds.delete(elements_to_delete)
+# endregion
+
+
+# region Private Functions
+def _make_sure_root_is_unique(is_root: bool, ignore_referenced: bool=False):
+    """
+    Check of required limb_models is of type root and if no other root
+    exists.
+    Args:
+        is_root: True if trying to create a new root, or False otherwise
+        ignore_referenced:
+
+    Raises:
+        ExistingRootError: if a root PymelLimb already exist in the scene.
+    """
+    existing_root_models = get_limb_models_of_build_type(
+        PymonkEnum.ROOT, ignore_referenced=ignore_referenced)
+    if is_root and existing_root_models:
+        raise ExistingRootError('Only one single Asset Root can exist '
+                                'in a scene.')
+
+
+def _get_limb_type_next_increment(limb_label: str, side: str=None) -> int:
+    """
+    Return the increment to create a new LimbModel of given limb_type to
+    avoid name clashes.
+    Args:
+        limb_label: Pymonk limbs type
+        side: Pymonk side name
+
+    Returns:
+        increment value
+    """
+    limb_models_of_type = get_limb_models_of_build_type(limb_label, side=side,
+                                                        increment=None)
+    if limb_models_of_type:
+        return len(limb_models_of_type) + 1
+    return 0
+
+
+def _update_all_limb_models_with_build_type_attribute() -> int:
+    """
+    Get all non referenced limb_models from the scene and add a build_type
+    attribute to them.
+    Returns:
+        Amount of limb_models updated.
+    """
+    limb_models = get_limb_models(ignore_referenced=True)
+    for limb_model in limb_models:
+        _add_build_type_attribute_from_other_type(limb_model)
+    return len(limb_models)
+# endregion

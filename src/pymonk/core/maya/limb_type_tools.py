@@ -1,5 +1,6 @@
 from typing import Union
 
+from smks_core.src.logging import LOGGER
 from smks_core.src.pymonk.core.maya.maya_limb_models.hierarchy import \
     get_parent_limb_model
 from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
@@ -35,7 +36,11 @@ def get_maya_limb_from_model(limb_model: MayaLimbModel) \
 
 
 def get_selected_limbs():
-    return [get_maya_limb_from_model(_) for _ in get_selected_limb_models()]
+    LOGGER.info('Getting selected limbs...')
+    selected_limbs = [get_maya_limb_from_model(_) for _ in
+                      get_selected_limb_models()]
+    LOGGER.info(f'selected_limbs: {selected_limbs}')
+    return selected_limbs
 
 
 def get_parent_position(limb_model: MayaLimbModel) -> Vector2:

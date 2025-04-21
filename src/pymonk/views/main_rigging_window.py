@@ -28,7 +28,9 @@ from smks_core.src.pymonk.views.dialogs._abstract_view_dialog import (
 
 from smks_core.src.pymonk.views.dialogs.progress_overview_dialog import (
     ProgressOverviewDialog)
-from smks_core.src.pymonk.views.utils import get_edge_color
+from smks_core.src.pymonk.views.utils import (get_edge_color,
+                                              get_limb_label_from_user,
+                                              get_new_limb_type_from_user)
 from smks_core.src.pymonk.views.signals import LimbAttributeChange
 from smks_core.src.qt.utils import place_and_open_context_menu
 
@@ -77,6 +79,7 @@ class MainRiggingWindow(_AbstractViewDialog):
     print_asset_structure_clicked = Signal()
     update_limb_models_clicked = Signal()
     change_limb_type_clicked = Signal()
+    delete_selected_limbs_clicked = Signal()
 
     # LimbsGraphicsView
     context_menu_requested = Signal(QPoint)
@@ -220,6 +223,17 @@ class MainRiggingWindow(_AbstractViewDialog):
         limb_type_menu = SelectContextMenu(limb_names, parent=self)
         limb_type = place_and_open_context_menu(limb_type_menu)
         return limb_type
+
+    def get_new_limb_type_from_user(self, limb_name, limb_color, build_type,
+                                    limb_label):
+        new_build_type = get_new_limb_type_from_user(limb_name, limb_color,
+                                                     build_type, limb_label,
+                                                     parent=self)
+        LOGGER.info(f'build_type: {new_build_type}')
+
+
+    def get_limb_label_from_user(self, prefilled=None):
+        return get_limb_label_from_user(prefilled=prefilled, parent=self)
 
     def show_progress_dialog(self):
         self._progress_dialog.show()

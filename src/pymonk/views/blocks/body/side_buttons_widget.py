@@ -23,7 +23,6 @@ class SideButtonsWidget(QWidget):
     """
     # AssetStructureButtonsWidget
     select_and_apply_preset_clicked = Signal()
-    add_child_limb_on_selected_clicked = Signal()
     mirror_asset_limbs_clicked = Signal()
     delete_asset_limbs_clicked = Signal()
     build_or_rebuild_asset_guides_clicked = Signal()
@@ -33,11 +32,13 @@ class SideButtonsWidget(QWidget):
     delete_asset_mod_clicked = Signal()
     build_or_rebuild_asset_rig_clicked = Signal()
     delete_asset_rig_clicked = Signal()
-
-    # LimbsButtonsWidget
+    update_limb_models_clicked = Signal()
     export_preset_clicked = Signal()
     print_asset_structure_clicked = Signal()
-    update_limb_models_clicked = Signal()
+
+    # LimbsButtonsWidget
+    add_child_limb_on_selected_clicked = Signal()
+    delete_selected_limbs_clicked = Signal()
     # select_and_apply_preset_clicked = Signal()  # double
     change_limb_type_clicked = Signal()
     parent_limbs_clicked = Signal()

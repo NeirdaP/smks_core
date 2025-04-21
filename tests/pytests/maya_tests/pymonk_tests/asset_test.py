@@ -3,7 +3,7 @@ from maya import cmds
 
 from smks_core.src.maya.naming_conventions.naming_convention import \
     NamingConvention
-from smks_core.src.pymonk.core.limbs.settings.tools import \
+from smks_core.src.pymonk.core.limbs.settings.utils import \
     get_default_limb_settings
 from smks_core.src.pymonk.core.maya.limb_tools import add_child_limb
 from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import \

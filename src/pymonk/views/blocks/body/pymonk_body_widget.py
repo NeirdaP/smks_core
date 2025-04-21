@@ -59,6 +59,7 @@ class PymonkBodyWidget(QWidget):
     update_limb_models_clicked = Signal()
     change_limb_type_clicked = Signal()
     parent_limbs_clicked = Signal()
+    delete_selected_limbs_clicked = Signal()
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)

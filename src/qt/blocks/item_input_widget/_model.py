@@ -7,14 +7,16 @@ from smks_core.src.linguistics.english.morphology.plural import plural
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES
 from smks_core.src.maya.pymel_scene import (get_selected_attributes,
-                                            get_selected_items_of_type)
+                                            get_selected_items_of_type,
+                                            get_selected_items_of_shape_type)
 from smks_core.src.python.lists import get_list_as_string
 
 
 class _ItemInputWidgetModel:
     def __init__(self, multi=False):
         self._instances = None
-        self._item_type = 'item'
+        self._transform_type = 'item'
+        self._shape_type = None
         self._multi = multi
         self._icon_name = 'select'
 
@@ -37,8 +39,12 @@ class _ItemInputWidgetModel:
         return self._icon_name
 
     @property
-    def item_type(self):
-        return self._item_type
+    def transform_type(self):
+        return self._transform_type
+
+    @property
+    def shape_type(self):
+        return self._shape_type
 
     @property
     def multi(self):
@@ -55,7 +61,7 @@ class _ItemInputWidgetModel:
     @property
     def button_tooltip(self) -> str:
         _plural = 's' * (self.multi is True)
-        return f'Get selected item{_plural} of type: {self.item_type}.'
+        return f'Get selected item{_plural} of type: {self.transform_type}.'
     # endregion
 
     # region Static Methods
@@ -65,8 +71,11 @@ class _ItemInputWidgetModel:
     # endregion
 
     # region Public Method
-    def set_item_type(self, item_type: str):
-        self._item_type = item_type
+    def set_transform_type(self, transform_type: str):
+        self._transform_type = transform_type
+
+    def set_shape_type(self, shape_type: str):
+        self._shape_type = shape_type
 
     def set_icon_name(self, name: str):
         self._icon_name = name
@@ -80,10 +89,13 @@ class _ItemInputWidgetModel:
 
     # region Private Methods
     def _get_instances_from_selection(self):
-        item_type = self.item_type
+        item_type = self.transform_type
+        shape_type = self.shape_type
         LOGGER.info(f'Getting selected items of type: {item_type}...')
         if item_type == 'attribute':
             instances = get_selected_attributes()
+        elif shape_type:
+            instances = get_selected_items_of_shape_type(shape_type)
         else:
             instances = get_selected_items_of_type(item_type)
         return instances
@@ -114,7 +126,7 @@ class _ItemInputWidgetModel:
 
     def _get_tooltip_from_instances(self, instances) -> str:
         if not instances:
-            return f'Load selected {self.item_type}'
+            return f'Load selected {self.transform_type}'
         if self.multi:
             instances_names = self._get_instances_names(instances)
             return get_list_as_string(instances_names)
@@ -130,7 +142,7 @@ class _ItemInputWidgetModel:
 
     def _get_text_from_instances(self, instances):
         if self.multi:
-            item_type = self.item_type
+            item_type = self.transform_type
             _plural = plural(instances, singular_noun=item_type)
             return f'{len(instances)} {item_type}{_plural}'
         else:

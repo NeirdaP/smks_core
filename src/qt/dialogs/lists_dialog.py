@@ -19,9 +19,9 @@ class ListsDialog(MayaDialog):
 
         grid_layout = QGridLayout()
         self.list1_holder = ItemInputWidget(
-            label='list1', item_type='item', multi=True)
+            label='list1', transform_type='item', multi=True)
         self.list2_holder = ItemInputWidget(
-            label='list2', item_type='item', multi=True)
+            label='list2', transform_type='item', multi=True)
         self.items1_wid = QListWidget()
         self.items2_wid = QListWidget()
 

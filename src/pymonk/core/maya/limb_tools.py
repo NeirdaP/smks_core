@@ -26,7 +26,7 @@ from smks_core.src.pymonk.core.exceptions.limbs.limb import (LimbCreationError,
 from smks_core.src.pymonk.core.limbs.enums import BuildType
 
 from smks_core.src.pymonk.core.limbs.settings.limb_settings import LimbSettings
-from smks_core.src.pymonk.core.limbs.settings.tools import (
+from smks_core.src.pymonk.core.limbs.settings.utils import (
     get_default_limb_settings, get_mirror_limb_settings, get_limb_settings)
 
 from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute

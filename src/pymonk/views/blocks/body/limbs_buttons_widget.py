@@ -10,6 +10,7 @@ class LimbsButtonsWidget(QWidget):
     change_limb_type_clicked = Signal()
     parent_limbs_clicked = Signal()
     add_child_limb_on_selected_clicked = Signal()
+    delete_selected_limbs_clicked = Signal()
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
@@ -27,6 +28,9 @@ class LimbsButtonsWidget(QWidget):
 
             (SmartIcon('parent', color='yellow'),
              self.parent_limbs_clicked, 'Parent selected limbs'),
+
+            ('delete', self.delete_selected_limbs_clicked,
+             'Delete selected limbs'),
         ]
         for icon, signal, tooltip in buttons:
             button = RoundButton(icon=icon, signal=signal)

@@ -49,7 +49,7 @@ class GenerateFromCurveWidget(QWidget):
         self._joints_radius_line.setValidator(QDoubleValidator(parent=self))
 
         self._up_object_holder = ItemInputWidget(label='(Optional)',
-                                                 item_type='Up Object')
+                                                 transform_type='Up Object')
 
         # Button
         create_chain_button = SmartButton(icon=SmartIcon('chain_from_curve'))

@@ -4,7 +4,7 @@ from qtpy.QtCore import Qt
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.pymonk.core.limbs.settings.limb_settings import LimbSettings
-from smks_core.src.pymonk.core.limbs.settings.tools import (
+from smks_core.src.pymonk.core.limbs.settings.utils import (
     get_default_limb_settings)
 from smks_core.src.pymonk.core.maya.builders.enums import Category
 from smks_core.src.pymonk.views.blocks.limb_builders_widget import LimbBuildersWidget

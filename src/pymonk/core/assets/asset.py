@@ -71,7 +71,6 @@ class Asset(AssetManagers):
         """
         return get_hierarchy_sum(self.root)
 
-
     def mirror_children_limb(self, limb: Limb,
                              mirror_vector: Vector3=MIRROR_VECTOR,
                              recursive: bool=None) -> Limb:
@@ -97,10 +96,10 @@ class Asset(AssetManagers):
                                                      mirror_vector=mirror_vector)
             LOGGER.info(f'{get_(2)}mirror_child: {mirror_child}')
 
-            limb.progress.run_progress_handlers()
             if recursive:
                 self.mirror_children_limb(child, mirror_vector=mirror_vector,
                                           recursive=recursive)
+        limb.progress.run_progress_handlers()
 
     @measure_elapsed_time
     def mirror_all_limbs(self, mirror_vector: Vector3=MIRROR_VECTOR):

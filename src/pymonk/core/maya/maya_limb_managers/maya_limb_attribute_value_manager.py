@@ -3,9 +3,11 @@ from typing import Any, Tuple
 import pymel.core as pm
 
 from smks_core.src.maya.naming_conventions.sides import SideName
-from smks_core.src.maya.nodes.attributes.custom_attribute import CustomAttribute
+from smks_core.src.maya.nodes.attributes.custom_attribute import (
+    CustomAttribute)
 from smks_core.src.maya.nodes.attributes.set.cmds import (
     get_set_attribute_kwargs_from_value_type)
+from smks_core.src.pymonk.core.constants import SIDE_TO_COLOR
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MissingLimbModelAttributeError)
 from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
@@ -14,19 +16,24 @@ from smks_core.src.pymonk.core.maya.maya_limb_models.decorators import (
 from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.src.pymonk.core.maya.maya_limb_models.utils import (
-    get_default_local_position)
+    get_default_local_position,
+    rename_existing_limb_models_of_same_label_and_type)
 from smks_core.src.maya.nodes.attributes.get.cmds import (get_typed_value)
 from smks_core.src.python.object_types import check_type
-from smks_core.src.pymonk.core.maya.maya_limb_managers.maya_limb_attribute_manager import MayaLimbAttributeManager
+from smks_core.src.pymonk.core.maya.maya_limb_managers.\
+    maya_limb_attribute_manager import MayaLimbAttributeManager
 
 
 class MayaLimbAttributeValueManager(MayaLimbAttributeManager):
 
-    def set_side(self, side, lock=False):
+    def set_side(self, side: str, lock=False):
         if side.lower() == 'explicit_center':
             side = SideName.CENTER
         self.limb.model.side.set(lock=False)
         self.limb.model.side.set(str(side).capitalize(), lock=lock)
+        rename_existing_limb_models_of_same_label_and_type(
+                self.limb.limb_label, self.limb.build_type, self.limb.side,
+                adding=False)
 
     def set_type(self, limb_type: str, lock=False):
         self.limb.model.otherType.set(lock=False)
@@ -82,6 +89,7 @@ class MayaLimbAttributeValueManager(MayaLimbAttributeManager):
             check_type(value, str, 'value')
             value = value.capitalize()
             self.set_side(value, lock=True)
+            self.set(LimbAttribute.COLOR, SIDE_TO_COLOR[value])
         else:
             attr = self.get(attr_name)
 

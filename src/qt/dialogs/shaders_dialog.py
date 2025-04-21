@@ -165,11 +165,11 @@ class ShadersDialog(MayaDialog):
         self.setLayout(QVBoxLayout())
 
         self.shaded_geometry_holder = ItemInputWidget(label=None,
-                                                       button_left=False,
-                                                       icon='mesh',
-                                                       item_type='mesh',
-                                                       multi=False,
-                                                       callback=self._updates_lists)
+                                                      button_left=False,
+                                                      icon='mesh',
+                                                      transform_type='mesh',
+                                                      multi=False,
+                                                      callback=self._updates_lists)
 
         list_layout = QGridLayout()
 

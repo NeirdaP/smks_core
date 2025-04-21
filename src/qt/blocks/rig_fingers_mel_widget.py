@@ -38,7 +38,7 @@ class RigFingersMelWidget(QGroupBox):
         new_holders = []
         for joint in ('wrist', 'elbow'):
             item_type = '{} joint'.format(joint)
-            holder = ItemInputWidget(icon=joint, item_type=f'{joint} joint')
+            holder = ItemInputWidget(icon=joint, transform_type=f'{joint} joint')
             holder.item_type = item_type
             new_holders.append(holder)
         self.wrist_joint_holder, self.elbow_joint_holder = new_holders

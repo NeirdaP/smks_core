@@ -1,6 +1,9 @@
+from typing import Union
+
 from qtpy.QtWidgets import QWidget, QVBoxLayout
 from qtpy.QtCore import Signal
 
+from smks_core.src.maya.nodes.enums import MayaNode
 from smks_core.src.qt.signals import ItemChange
 from smks_core.src.qt.blocks.item_input_widget._widget import _ItemInputWidget
 from smks_core.src.qt.blocks.item_input_widget._controller import (
@@ -13,7 +16,8 @@ class _ItemInputFacade(QWidget):
     item_changed = Signal(ItemChange)
     items_changed = Signal(list)
 
-    def __init__(self, icon=None, item_type=None, label=None, multi=False,
+    def __init__(self, icon=None, transform_type=None,
+                 shape_type=None, label=None, multi=False,
                  button_left=False, parent=None):
         super().__init__(parent=parent)
         self._model = _ItemInputWidgetModel(multi=multi)
@@ -34,8 +38,20 @@ class _ItemInputFacade(QWidget):
         else:
             self.set_icon(self._model.icon_name)
 
-        if item_type:
-            self.set_item_type(item_type)
+        if transform_type:
+            if isinstance(transform_type, MayaNode):
+                self._get_str_type(transform_type)
+            elif isinstance(transform_type, (tuple, list)):
+                transform_type = [self._get_str_type(_)
+                                  for _ in transform_type]
+            self.set_transform_type(transform_type)
+
+        if shape_type:
+            if isinstance(shape_type, MayaNode):
+                self._get_str_type(shape_type)
+            elif isinstance(shape_type, (tuple, list)):
+                shape_type = [self._get_str_type(_) for _ in shape_type]
+            self.set_shape_type(shape_type)
 
     @property
     def instances(self):
@@ -52,11 +68,26 @@ class _ItemInputFacade(QWidget):
     def set_icon(self, icon):
         self._controller.set_icon(icon)
 
-    def set_item_type(self, item_type):
-        self._controller.set_item_type(item_type)
+    def set_transform_type(self, transform_type):
+        self._controller.set_transform_type(transform_type)
+
+    def set_shape_type(self, shape_type):
+        self._controller.set_shape_type(shape_type)
+
+    # region Private Methods
+    def _get_str_type(self, item_type: Union[str, MayaNode]):
+        if isinstance(item_type, str):
+            return item_type
+        elif isinstance(item_type, MayaNode):
+            return item_type.value
+        else:
+            raise TypeError(f'Expected str or MayaNode, got: {item_type} of '
+                            f'type: {type(item_type)}')
 
     # def _handle_item_changed(self, value):
     #     print(f'value: {value}')
     #
     # def _handle_items_changed(self, value):
     #     print(f'value: {value}')
+
+    # endregion

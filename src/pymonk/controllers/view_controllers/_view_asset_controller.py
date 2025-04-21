@@ -20,7 +20,7 @@ from smks_core.src.pymonk.core.assets.asset import Asset
 
 from smks_core.src.pymonk.core.exceptions.assets import (
     ExistingAssetStructureError, NoAssetError)
-from smks_core.src.pymonk.core.limbs.settings.tools import get_limb_settings
+from smks_core.src.pymonk.core.limbs.settings.utils import get_limb_settings
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import get_dict
 from smks_core.src.pymonk.core.maya.maya_assets.maya_asset_tools import (
     create_maya_asset)
@@ -169,6 +169,7 @@ class _PymonkViewAssetController:
 
     @undoable
     @show_error_dialog
+    @log_time_and_status
     def import_asset_structure(self, asset):
         """
         Import Asset Structure from a json file that will replace current
@@ -176,13 +177,7 @@ class _PymonkViewAssetController:
         """
         asset_structure_dict = self._get_asset_structure_dict_from_user()
         self._progress_dialog.start(asset, asset.size)
-        self._logger.info('Applying asset structure')
-        try:
-            asset.apply_preset(asset_structure_dict)
-            self._logger.info('Asset Structure has been successfully applied.')
-        except ExistingAssetStructureError as e:
-            self._logger.error(str(e))
-            raise e
+        asset.apply_preset(asset_structure_dict)
 
     def set_limbs_mode(self, asset: Asset):
         """Set limb mode."""

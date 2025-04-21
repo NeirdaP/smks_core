@@ -1,5 +1,6 @@
 from typing import List, Optional
 
+from smks_core.src.exceptions import SelectionError
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
@@ -11,7 +12,7 @@ from smks_core.src.pymonk.core.assets.asset import Asset
 from smks_core.src.pymonk.api.controllers._pymonk_asset_controller import (
     _PymonkAssetController)
 from smks_core.src.pymonk.core.assets.utils import print_asset_structure
-from smks_core.src.pymonk.core.limbs.settings.tools import (
+from smks_core.src.pymonk.core.limbs.settings.utils import (
     get_limb_settings_names, is_custom_build_type, get_limb_settings)
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import get_dict
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.utils import (
@@ -38,7 +39,6 @@ from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.graph_node i
     GraphNode
 from smks_core.src.pymonk.views.main_rigging_window import MainRiggingWindow
 from smks_core.src.pymonk.views.signals import LimbAttributeChange
-from smks_core.src.pymonk.views.utils import get_new_limb_type_from_user
 from smks_core.src.python.json_tools import write_json_file
 from smks_core.src.python.maths.vectors.data_formats import Vector2
 
@@ -101,6 +101,7 @@ class PymonkMainController:
             view.select_and_apply_preset_clicked: self.select_and_apply_preset,
             view.add_child_limb_on_selected_clicked:
                 self.add_child_limb_on_selected,
+            view.delete_selected_limbs_clicked: self._delete_selected_limbs,
             view.mirror_asset_limbs_clicked: self._mirror_asset_limbs,
             view.delete_asset_limbs_clicked: self.delete_asset_limbs,
 
@@ -318,7 +319,7 @@ class PymonkMainController:
         limbs = self.selected_limbs
         LOGGER.info(f'Changing {len(limbs)} limbs\'s type...')
         for limb in limbs:
-            new_build_type = get_new_limb_type_from_user(
+            new_build_type = self._view.get_new_limb_type_from_user(
                     limb_name=limb.sided_unique_label,
                     limb_color=limb.color,
                     build_type=limb.build_type,
@@ -344,6 +345,9 @@ class PymonkMainController:
 
     def add_child_limb_on_selected(self):
         """ """
+        if not self.selected_limbs:
+            raise SelectionError('Expected selected_limbs, got: '
+                                 f'{self.selected_limbs}')
         self._add_child_limb_to_limbs(self.asset, self.selected_limbs)
 
     @undoable
@@ -391,7 +395,24 @@ class PymonkMainController:
         """
         for limb in self.target_limbs:
             try:
-                # limb.delete()  # Deprecated
+                delete_limb_and_children(limb)
+            except Exception as e:
+                LOGGER.warning(str(e))
+                pass
+
+    @undoable
+    @show_error_dialog
+    @update_asset_display
+    def _delete_selected_limbs(self):
+        """
+        Delete all selected limb_models and update graph view display
+        """
+        selected_limbs = self.selected_limbs
+        if not selected_limbs:
+            raise SelectionError(f'Expected selected_limbs, got: '
+                                 f'{selected_limbs}')
+        for limb in selected_limbs:
+            try:
                 delete_limb_and_children(limb)
             except Exception as e:
                 LOGGER.warning(str(e))
@@ -503,8 +524,7 @@ class PymonkMainController:
         """
         if is_custom_build_type(build_type):
             return self._view.get_limb_label_from_user()  # if custom
-        else:
-            return build_type  # default
+        return build_type  # default
 
     def _get_user_limb_settings(self):
         """
@@ -544,7 +564,7 @@ class PymonkMainController:
             #                                           child_limb_settings)
             root = asset.root
             child_limb = add_child_limb(root_model_name=root.model.name(),
-                                        parent=root,
+                                        parent=limb,
                                         limb_settings=child_limb_settings)
             LOGGER.info(f'Added new Child limb {child_limb} to {limb}.')
             LOGGER.info(f'child_limb.build_type: {child_limb.build_type}.')
