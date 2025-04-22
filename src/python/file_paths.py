@@ -1,12 +1,14 @@
 import os
 import tempfile
+from pathlib import Path
 
 from smks_core.src.logging import LOGGER
 
 
 def get_user_directory():
     """C:\\Users\\simon.reynaud\\Documents"""
-    return os.path.normpath(os.path.expanduser("~"))
+    # return os.path.normpath(os.path.expanduser("~"))
+    return Path("~").expanduser().resolve(strict=False)
 
 
 def get_user_temp_directory():
@@ -16,7 +18,7 @@ def get_user_temp_directory():
 
 def normpath(func):
     """
-    Decorator that normalizes paths.
+    Decorator that normalizes str paths.
     Args:
         func:
 

@@ -1,66 +1,53 @@
-from qtpy.QtCore import QEvent
+from qtpy.QtCore import QEvent, Signal
 from qtpy.QtWidgets import QLineEdit
 
 from smks_core.src.logging import LOGGER
+from smks_core.src.python.file_paths import check_file_exists
 from smks_core.src.qt.utils import CustomPalette
-from supa.lib.py_tools.features.path_manager.palette_utils import \
-    get_color_from_path
+from supa.lib.py_tools.features.path_manager.palette_utils import (
+    get_color_from_path)
 
 
 class CustomLineEdit(QLineEdit):
     """
     Custom Line Edit that changes color depending on its text value.
-    Turns Green when text value is ans existing file path and Red otherwise.
+    Turns Green when text value is an existing file path and Red otherwise.
     """
+    path_valid_changed = Signal(bool)
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, text=None, parent=None):
         """Constructor."""
-        super().__init__(*args, **kwargs)
-        self._controller = None
+        super().__init__(text=text, parent=parent)
+        self.textChanged.connect(self._update_palette)
+        self._update_palette()
 
-    @property
-    def controller(self):
-        return self._controller
-
+    # region Public Methods
     def changeEvent(self, event):
         """Set Disabled Override."""
         super().changeEvent(event)
-        if event.type() is QEvent.Type.EnabledChange:
+        if event.type() == QEvent.Type.EnabledChange:
             LOGGER.debug('EnabledChange detected!')
-            if self.isEnabled():
-                self._update_palette()
-                self.setReadOnly(False)
-            else:
-                self._update_palette()
-                self.setReadOnly(True)
+            self._update_palette()
+            self.setReadOnly(not self.isEnabled())
         else:
-            LOGGER.debug('event type: {}'.format(event.type()))
+            LOGGER.debug(f'event type: {event.type()}')
 
-    def _update_text(self, text):
-        LOGGER.debug('text: {}'.format(text))
-        LOGGER.debug('self.text(): {}'.format(self.text()))
+    def setText(self, text):
+        super().setText(text)
         self._update_palette()
 
-    def _get_palette(self):
-        color = get_color_from_path(self.text(), self.isEnabled())
+    def is_path_valid(self):
+        return check_file_exists(self.text())
+    # endregion
+
+    # region Private Methods
+    def _get_palette(self, exists):
+        color = get_color_from_path(exists, self.isEnabled())
         return CustomPalette(color).get()
 
     def _update_palette(self):
         LOGGER.debug('Updating palette...')
-        self.setPalette(self._get_palette())
-
-    def setText(self, text):
-        super().setText(text)
-        self._update_text(text)
-
-    def set_controller(self, controller):
-        """
-        TODO - Use signals instead of set_controller method
-        Args:
-            controller:
-
-        Returns:
-
-        """
-        self._controller = controller
-        self.textChanged.connect(self._update_palette)
+        exists = check_file_exists(self.text())
+        self.path_valid_changed.emit(exists)
+        self.setPalette(self._get_palette(exists))
+    # endregion

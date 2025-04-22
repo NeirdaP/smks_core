@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QVBoxLayout
 
@@ -17,15 +19,23 @@ class _FilePathFacade(QWidget):
 
     def __init__(self, label=None, parent=None):
         super().__init__(parent=parent)
-        model = _FilePathModel()
+        self._model = _FilePathModel()
 
         main_layout = QVBoxLayout()
         main_layout.setContentsMargins(0, 0, 0, 0)
-        widget = _FilePathWidget(label, parent=self)
-        connect_child_signals_to_parent_signals(widget, self)
+        self._view = _FilePathWidget(label, parent=self)
+        connect_child_signals_to_parent_signals(self._view, self)
 
-        main_layout.addWidget(widget)
+        main_layout.addWidget(self._view)
 
-        self._controller = _FilePathController(model, widget)
+        self._controller = _FilePathController(self._model, self._view)
 
         self.setLayout(main_layout)
+
+    def set_path(self, path: Path):
+        self._model.set_default_file_path(path)
+        self._model.set_file_path(path)
+        self._view.set_file_path(str(path))
+
+    def get_path(self) -> Path:
+        return Path(self._view.get_file_path())

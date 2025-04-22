@@ -21,7 +21,7 @@ class TaskType(Enum):
     FACIAL = 'Facial'
 
 
-class DataType:
+class DataType(Enum):
     SKIN = 'skin'
     MODEL = 'models'
     GUIDE_JOINTS_SHAPE = 'guide_joints_shape'

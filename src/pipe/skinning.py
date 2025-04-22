@@ -17,10 +17,23 @@ def should_increment(action, incremental_export):
     return action is SkinAction.EXPORT and incremental_export
 
 
-def get_best_item_file_path(skin_data_directory, item,
+def get_best_item_file_path(skin_data_directory: Path, item,
                             ext: str,
                             increment_state: bool=False,
                             file_suffix=None) -> Path:
+    """
+
+    Args:
+        skin_data_directory:
+        item:
+        ext:
+        increment_state: Set to True to return a non-existing incremented path
+        file_suffix:
+
+    Returns:
+
+    """
+
     item_data_dir = get_item_data_directory(skin_data_directory, item)
     LOGGER.info(f'item_data_dir: {item_data_dir}')
     if increment_state:

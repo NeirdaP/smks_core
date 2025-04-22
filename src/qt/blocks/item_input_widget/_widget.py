@@ -3,6 +3,7 @@ from qtpy.QtGui import QIcon
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QGridLayout, QLineEdit, QLabel
 
+from smks_core.src.logging import LOGGER
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 
 
@@ -53,6 +54,7 @@ class _ItemInputWidget(QWidget):
         self.button.setIcon(icon)
 
     def set_tool_tip(self, tooltip: str):
+        LOGGER.info(f'Setting tooltip: {tooltip}')
         for widget in self._tooltip_widgets:
             widget.setToolTip(tooltip)
 
@@ -60,4 +62,5 @@ class _ItemInputWidget(QWidget):
         self.button.setToolTip(tooltip)
 
     def set_text(self, text: str):
+        LOGGER.info(f'Setting text: {text}')
         self.line.setText(text)

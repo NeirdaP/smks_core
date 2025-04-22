@@ -72,10 +72,8 @@ class MayaRiggingFacade(MayaSelectionOrderFacade):
         corresponding Json file.
         Note: Shapeless transforms such as groups will be Automatically ignored.
         """
-        items = self._skinning_facade.selected_skinned_items
-        self._skinning_facade.export_skin_weights_from_items(items)
-        self._skinning_facade.add_geometries_to_all_skin_set(items)
-        select_items(items)
+        self.export_skin_weights_on_items(
+                self._skinning_facade.selected_skinned_items)
 
     def import_skin_weight_on_selected(self):
         """
@@ -83,7 +81,25 @@ class MayaRiggingFacade(MayaSelectionOrderFacade):
         corresponding Json file.
         Note: Shapeless transforms such as groups will be Automatically ignored.
         """
-        items = self._skinning_facade.selected_skinned_items
+        self.import_skin_weight_on_items(
+                self._skinning_facade.selected_skinned_items)
+
+    def export_skin_weights_on_items(self, items):
+        """
+        Export skin weights from all the selected deformable items to a
+        corresponding Json file.
+        Note: Shapeless transforms such as groups will be Automatically ignored.
+        """
+        self._skinning_facade.export_skin_weights_from_items(items)
+        self._skinning_facade.add_geometries_to_all_skin_set(items)
+        select_items(items)
+
+    def import_skin_weight_on_items(self, items):
+        """
+        Import skin weights from all the selected deformable items into a
+        corresponding Json file.
+        Note: Shapeless transforms such as groups will be Automatically ignored.
+        """
         self._skinning_facade.import_skin_weight_on_items(items)
         # self.add_geometries_to_all_skin_set(self.selected_skinned_items)
         select_items(items)

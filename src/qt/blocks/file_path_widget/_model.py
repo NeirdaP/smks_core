@@ -1,4 +1,4 @@
-import os
+from pathlib import Path
 
 from pymel.core.nodetypes import Transform
 
@@ -31,11 +31,11 @@ class _FilePathModel:
         return get_asset_data_directory()
 
     @property
-    def default_file_path(self):
+    def default_file_path(self) -> Path:
         return self._default_file_path
 
     @property
-    def file_path(self):
+    def file_path(self) -> Path:
         if not self._file_path:
             return self.default_file_path
         return self._file_path
@@ -51,8 +51,8 @@ class _FilePathModel:
         return data_type
 
     @property
-    def default_dirname(self):
-        return os.path.dirname(self.default_file_path)
+    def default_dirname(self) -> Path:
+        return self.default_file_path.parent
 
     def reset_file_path_to_default(self):
         self._file_path = self.default_file_path
@@ -61,7 +61,7 @@ class _FilePathModel:
     def get_default_file_path(self):
         geometry = self._geometry
         if not geometry:
-            return ''
+            return Path()
         # asset_data_directory = get_asset_data_directory()
         # asset_data_directory = self.asset_data_directory
         scene_type = self._scene_type
@@ -107,7 +107,10 @@ class _FilePathModel:
         self._default_file_path = get_latest_data_file_path(self.data_type)
         self._update_file_path_from_default()
 
-    def set_file_path(self, file_path: str):
+    def set_default_file_path(self, file_path: Path):
+        self._default_file_path = file_path
+
+    def set_file_path(self, file_path: Path):
         self._file_path = file_path
 
     def set_skin_cluster_geometry(self, geometry: Transform):

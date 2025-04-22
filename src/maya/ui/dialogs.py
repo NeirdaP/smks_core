@@ -40,7 +40,7 @@ def get_user_text_input(label: str='text'):
 def file_dialog(file_mode: FileMode = FileMode.ANY_FILE,
                 file_filter='Json Files (*.json);;All Files (*.*)',
                 starting_directory: str=None) \
-        -> Optional[Union[str, List[str]]]:
+        -> Optional[Union[Path, List[Path]]]:
     """
     Open a Maya fileDialog2 to get a file path from user.
     Args:
@@ -57,7 +57,11 @@ def file_dialog(file_mode: FileMode = FileMode.ANY_FILE,
                              dialogStyle=2,
                              fileMode=file_mode.value,
                              startingDirectory=starting_directory)
-    if paths is None or file_mode is FileMode.MULTIPLE_EXISTING_FILES:
+    if paths is None:
+        return None
+
+    paths = [Path(_) for _ in paths]
+    if file_mode is FileMode.MULTIPLE_EXISTING_FILES:
         return paths
     elif file_mode in (FileMode.ANY_FILE, FileMode.SINGLE_EXISTING_FILE,
                      FileMode.DIR_NAME, FileMode.DIR_NAME_FILES_VISIBLE):
@@ -82,14 +86,15 @@ def get_file_path_from_user(
                             starting_directory=str(starting_directory))
     if file_path is None:
         return None
-    check_type(file_path, str, 'file_path')
+    check_type(file_path, Path, 'file_path')
     return Path(file_path)
 
 
 def get_existing_file_path_from_user(
         starting_directory: Union[str, Path]=None) -> Path:
     return get_file_path_from_user(FileMode.SINGLE_EXISTING_FILE,
-                                       starting_directory)
+                                   starting_directory)
+
 
 def get_any_file_path_from_user(
         starting_directory: Union[str, Path]=None) -> Path:

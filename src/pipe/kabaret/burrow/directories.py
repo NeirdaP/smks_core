@@ -1,4 +1,4 @@
-import os
+from pathlib import Path
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.pipe.kabaret.burrow.assets import get_facial_path_from_asset
@@ -7,66 +7,71 @@ from smks_core.src.pipe.kabaret.burrow.projects import (
 from smks_core.src.pipe.kabaret.burrow.tasks.get import get_asset_from_task
 from smks_core.src.python.environments import get_current_user
 
-from smks_core.src.python.file_paths import normpath
+from smks_core.src.python.object_types import check_type
 
 
-@normpath
-def get_project_path(project) -> str:
-    return project.path()
+# @normpath
+def get_project_path(project) -> Path:
+    path = Path(project.path())
+    LOGGER.info(f'path: {path} type: {type(path)}')
+    check_type(path, Path, 'path')
+    return path
 
 
-@normpath
-def get_asset_path(asset):
+# @normpath
+def get_asset_path(asset) -> Path:
     """
-    :return: given asset's root file path
-    :rtype: str
-    """
-    return asset.path()
-
-
-@normpath
-def get_mod_path_from_asset(asset):
-    """
-    :return: given asset's mod file path
-    :rtype: str
-    """
-    return asset.mod.path()
-
-
-@normpath
-def get_asset_sources_directory_from_asset(asset):
-    """
-
     Args:
-        asset:
+        asset: Kabaret Asset instance
+
+    Returns:
+        given asset's root file path
+    """
+    return Path(asset.path())
+
+
+# @normpath
+def get_mod_path_from_asset(asset) -> Path:
+    """
+    Args:
+        asset: Kabaret Asset instance
+
+    Returns:
+        given asset's mod file path
+    """
+    return Path(asset.mod.path())
+
+
+# @normpath
+def get_asset_sources_directory_from_asset(asset) -> Path:
+    """
+    Args:
+        asset: Kabaret Asset instance
 
     Returns:
         given asset's sources path
     """
-    return asset.sources.path()
+    return Path(asset.sources.path())
 
 
-def get_users_directory_from_project(project):
+def get_users_directory_from_project(project) -> Path:
     """
-
     Args:
-        project:
+        project: Kabaret Project instance
 
     Returns:
         Kabaret Project Users root directory (example:
         M:/KABARET_PROJECTS/JOBS/USERS)
     """
-
-    users_directory = os.path.join(get_project_path(project), 'USERS')
-    # LOGGER.info(f'users_directory: {users_directory}')
-    return users_directory
+    project_path = get_project_path(project)
+    return project_path.joinpath('USERS')
 
 
-def get_user_directory_from_project(project, user=None):
+def get_user_directory_from_project(project, user=None) -> Path:
     """
 
     Args:
-        project:
+        project: Kabaret Project instance
         user:
 
     Returns:
@@ -76,16 +81,15 @@ def get_user_directory_from_project(project, user=None):
     """
     user = get_current_user() if user is None else user
     users_directory = get_users_directory_from_project(project)
-    user_directory = os.path.join(users_directory, user)
+    user_directory = users_directory.joinpath(user)
     # LOGGER.info(f'user_directory: {user_directory}')
     return user_directory
 
 
-def get_asset_sources_directory_from_task(task):
+def get_asset_sources_directory_from_task(task) -> Path:
     """
-
     Args:
-        task:
+        task: Kabaret Task instance
 
     Returns:
         Example: M:/KABARET_PROJECTS/JOBS/ASSETS/CHARS/generic02/sources
@@ -93,13 +97,15 @@ def get_asset_sources_directory_from_task(task):
     asset = get_asset_from_task(task)
     asset_sources_directory = get_asset_sources_directory_from_asset(asset)
     # LOGGER.info(f'asset_sources_directory: {asset_sources_directory}')
+    LOGGER.info(f'asset_sources_directory: {asset_sources_directory}')
+    check_type(asset_sources_directory, Path)
     return asset_sources_directory
 
 
-def get_best_burrow_asset_data_directory(task: object) -> str:
+def get_best_burrow_asset_data_directory(task: object) -> Path:
     """
     Args:
-        task (burrow.Task):
+        task (burrow.Task): Kabaret Task instance
 
     Returns:
         Kabaret task's directory, user's project directory
@@ -124,11 +130,13 @@ def get_best_burrow_asset_data_directory(task: object) -> str:
     return directory
 
 
-def get_facial_file_path(task):
+def get_facial_file_path(task) -> Path:
     """
-    Return facial file path from given task
-    :return: string of facial file path
-    :rtype: String
+    Args:
+        task:
+
+    Returns:
+        Facial file path from same asset as task
     """
     asset = get_asset_from_task(task)
     return get_facial_path_from_asset(asset)

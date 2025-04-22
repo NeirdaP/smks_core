@@ -1,3 +1,4 @@
+from qtpy.QtCore import Signal
 from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,
                             QCheckBox)
 
@@ -9,9 +10,11 @@ from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 class MassSkinExportWidget(QWidget):
     icon_name = 'export'
 
+    import_skin_weights_on_selected_clicked = Signal()
+    export_skin_weights_from_selected_clicked = Signal()
+
     def __init__(self, parent=None):
         super().__init__(parent=parent)
-        self._controller = None  # TODO - Remove
 
         # widgets
         self.ignore_missing_check_box = QCheckBox('Ignore Missing Influences')
@@ -54,10 +57,6 @@ class MassSkinExportWidget(QWidget):
         self.layout().addStretch()
 
     @property
-    def controller(self):
-        return self._controller
-
-    @property
     def ignore_missing_influences(self):
         return self.ignore_missing_check_box.isChecked()
 
@@ -75,9 +74,8 @@ class MassSkinExportWidget(QWidget):
         else:
             return self.file_path
 
-    def set_controller(self, controller):
+    def set_controller(self):
         """TODO - Implement Properly using signals"""
-        self._controller = controller
         self.mass_import_skin_button.subscribe(
                 controller.import_skin_weight_on_selected)
         self.mass_export_skin_button.subscribe(

@@ -54,5 +54,6 @@ def get_existing_skin_file_path_from_user(starting_directory):
     LOGGER.info(f'user_choice: {user_choice}')
     if not user_choice:
         return
-    user_file_path = user_choice[0]
+    user_file_path = user_choice
     LOGGER.info(f'Returning user_file_path to: {user_file_path}')
+    return user_file_path

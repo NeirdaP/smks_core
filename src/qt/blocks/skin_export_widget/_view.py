@@ -1,19 +1,29 @@
-"""Skin Export Widget."""
+from pathlib import Path
+
+from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QGroupBox, QHBoxLayout
 
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.python.observer_pattern import (
+    connect_child_signals_to_parent_signals)
 from smks_core.src.python.properties import ctrl_property
+from smks_core.src.qt.signals import ItemChange
+from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
-from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
 from smks_core.src.qt.blocks.file_path_widget import FilePathWidget
 
 
-class SkinExportWidget(QWidget):
+class _SkinExportWidget(QWidget):
     """Skin Weights import/export tools."""
 
     ui_name = 'SkinExportWidget'
     icon_name = 'save_weights'
+
+    deformable_item_changed = Signal(ItemChange)
+    reset_clicked = Signal()
+    browse_clicked = Signal()
+    file_path_changed = Signal(str)
 
     def __init__(self, parent=None):
         """
@@ -27,20 +37,23 @@ class SkinExportWidget(QWidget):
         self.setLayout(QVBoxLayout())
         self.layout().setContentsMargins(0, 0, 0, 0)
 
+        # Import / Export -----------------------------------------------------
         ie_group_box = QGroupBox('Single Item')
 
-        # Import / Export -----------------------------------------------------
         import_export_layout = QVBoxLayout()
-        ie_group_box.setLayout(import_export_layout)
 
         self.deformable_item_holder = ItemInputWidget(
                 icon='select',
                 shape_type=(MayaShapeType.MESH, MayaShapeType.NURBS_CURVE,
-                            MayaShapeType.LATTICE, MayaShapeType.NURBS_SURFACE),
+                            MayaShapeType.LATTICE,
+                            MayaShapeType.NURBS_SURFACE),
                 multi=False)
+        self.deformable_item_holder.item_changed.connect(
+                self.deformable_item_changed.emit)
 
         # File path
         self.file_path_widget = FilePathWidget()
+        connect_child_signals_to_parent_signals(self.file_path_widget, self)
 
         self.import_skin_button = SmartButton(icon=SmartIcon('import'))
         self.export_skin_button = SmartButton(icon=SmartIcon('export'))
@@ -53,6 +66,8 @@ class SkinExportWidget(QWidget):
         import_export_layout.addWidget(self.deformable_item_holder)
         import_export_layout.addWidget(self.file_path_widget)
         import_export_layout.addLayout(ie_btns_layout)
+
+        ie_group_box.setLayout(import_export_layout)
         # ---------------------------------------------------------------------
 
         self.layout().addWidget(ie_group_box)
@@ -81,6 +96,11 @@ class SkinExportWidget(QWidget):
     #  __                  __        __        __
     # /  `  /\  |    |    |__)  /\  /  ` |__/ /__`
     # \__, /~~\ |___ |___ |__) /~~\ \__, |  \ .__/
+
+    # region Public Methods
+    def set_item_path(self, path: Path):
+        self.file_path_widget.set_path(path)
+
     def get_deformable_item(self):
         return self.deformable_item_holder.get()
 
@@ -102,3 +122,4 @@ class SkinExportWidget(QWidget):
         self.export_skin_button.subscribe(controller.export_skin)
         self.deformable_item_holder.subscribe(
                 controller.set_skin_cluster_geometry)
+    # endregion

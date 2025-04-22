@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QLabel
 
@@ -53,5 +55,8 @@ class _FilePathWidget(QWidget):
 
         self.setLayout(main_layout)
 
-    def set_file_path(self, text: str):
-        self._file_path_line.setText(text)
+    def set_file_path(self, path: Path):
+        self._file_path_line.setText(str(path))
+
+    def get_file_path(self):
+        return self._view.text()
