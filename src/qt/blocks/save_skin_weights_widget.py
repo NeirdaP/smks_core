@@ -20,6 +20,9 @@ class SaveSkinWeightsWidget(QWidget):
     reset_clicked = Signal()
     browse_clicked = Signal()
     file_path_changed = Signal(str)
+    import_skin_from_path_clicked = Signal()
+    export_skin_to_path_clicked = Signal()
+
     # MassSkinExportWidget
     import_skin_weights_on_selected_clicked = Signal()
     export_skin_weights_from_selected_clicked = Signal()

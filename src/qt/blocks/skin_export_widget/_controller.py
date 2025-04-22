@@ -2,8 +2,12 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.pipe.config import DataTypesExtension, TaskType, DataType
 from smks_core.src.pipe.directories import get_skin_data_directory
 from smks_core.src.pipe.skinning import get_best_item_file_path
+from smks_core.src.python.file_paths import check_file_exists
+from smks_core.src.python.time import measure_elapsed_time
 from smks_core.src.qt.blocks.skin_export_widget._model import _SkinExportModel
 from smks_core.src.qt.blocks.skin_export_widget._view import _SkinExportWidget
+from smks_core.src.qt.decorators import show_error_dialog
+from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
 from smks_core.src.qt.signals import ItemChange
 
 
@@ -14,9 +18,42 @@ class _SkinExportController:
         self._view.deformable_item_changed.connect(
                 self._handle_deformable_item_changed)
 
+        self._signals_to_slot = {
+            view.import_skin_from_path_clicked: self.import_skin,
+
+        }
+
     @property
     def incremental_export(self):
         return self._model.incremental_export
+
+    @show_error_dialog
+    def import_skin(self):
+        """
+        Import skin weights from Json file located at "Import / Export file
+        path" onto selected "Single Item" deformer history. A skinCluster node
+        will be created for it if none deforms it yet.
+        Note: Shapeless transforms such as groups will be Automatically ignored.
+        """
+        self._model.import_skin()
+
+    @show_error_dialog
+    @measure_elapsed_time
+    def export_skin(self):
+        """
+        Export skin Weights into a Json file at given Import / Export file path
+        file path may be incremented if "Incremental Export" is checked.
+        Note: Shapeless transforms such as groups will be Automatically ignored.
+        """
+
+        if check_file_exists(self._model.file_export_path):
+            message = "File Already Exists.\nDo you want to override it?"
+            LOGGER.warning(message)
+            confirm_dialog = ConfirmDialog(message)
+            if not confirm_dialog.exec_():
+                raise RuntimeError('Export aborted by user.')
+
+        self._model.export_skin()
 
     def _handle_deformable_item_changed(self, item_change: ItemChange):
         deformable_item = item_change.value

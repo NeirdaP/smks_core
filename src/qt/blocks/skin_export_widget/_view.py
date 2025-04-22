@@ -21,9 +21,15 @@ class _SkinExportWidget(QWidget):
     icon_name = 'save_weights'
 
     deformable_item_changed = Signal(ItemChange)
+
+    # FilePathWidget
     reset_clicked = Signal()
     browse_clicked = Signal()
     file_path_changed = Signal(str)
+
+    # SmartButtons
+    import_skin_from_path_clicked = Signal()
+    export_skin_to_path_clicked = Signal()
 
     def __init__(self, parent=None):
         """
@@ -55,13 +61,17 @@ class _SkinExportWidget(QWidget):
         self.file_path_widget = FilePathWidget()
         connect_child_signals_to_parent_signals(self.file_path_widget, self)
 
-        self.import_skin_button = SmartButton(icon=SmartIcon('import'))
-        self.export_skin_button = SmartButton(icon=SmartIcon('export'))
+        self._import_skin_button = SmartButton(icon=SmartIcon('import'))
+        self._import_skin_button.clicked.connect(
+                self.import_skin_from_path_clicked)
+        self._export_skin_button = SmartButton(icon=SmartIcon('export'))
+        self._export_skin_button.clicked.connect(
+                self.export_skin_to_path_clicked)
 
         # Add buttons
         ie_btns_layout = QHBoxLayout()
-        ie_btns_layout.addWidget(self.import_skin_button)
-        ie_btns_layout.addWidget(self.export_skin_button)
+        ie_btns_layout.addWidget(self._import_skin_button)
+        ie_btns_layout.addWidget(self._export_skin_button)
 
         import_export_layout.addWidget(self.deformable_item_holder)
         import_export_layout.addWidget(self.file_path_widget)
@@ -73,30 +83,6 @@ class _SkinExportWidget(QWidget):
         self.layout().addWidget(ie_group_box)
         self.layout().addStretch()
 
-    scene_type = ctrl_property('scene_type', None)
-    deformable_item = ctrl_property('deformable_item', None)
-    file_export_path = ctrl_property('file_export_path', None)
-
-    #  __   __   __   __   ___  __  ___    ___  __
-    # |__) |__) /  \ |__) |__  |__)  |  | |__  /__`
-    # |    |  \ \__/ |    |___ |  \  |  | |___ .__/
-        #       __   __
-        # |    /  \ /  `  /\  |
-        # |___ \__/ \__, /~~\ |___
-
-    @property
-    def file_path(self):
-        return self.model.file_path
-
-    @property
-    def increment(self):
-        return True
-        # return self.increment_check_box.isChecked()
-
-    #  __                  __        __        __
-    # /  `  /\  |    |    |__)  /\  /  ` |__/ /__`
-    # \__, /~~\ |___ |___ |__) /~~\ \__, |  \ .__/
-
     # region Public Methods
     def set_item_path(self, path: Path):
         self.file_path_widget.set_path(path)
@@ -104,9 +90,6 @@ class _SkinExportWidget(QWidget):
     def get_deformable_item(self):
         return self.deformable_item_holder.get()
 
-    # Deprecated
-    def get_file_path_widget(self):
-        return self.file_path_widget
 
     def set_controller(self, controller):
         raise DeprecationWarning('Please use signals instead')
@@ -118,7 +101,7 @@ class _SkinExportWidget(QWidget):
         self.deformable_item_holder.set(controller.skin_cluster_geometry)
 
         # connect widgets to controller callbacks
-        self.import_skin_button.subscribe(controller.import_skin)
+        self._import_skin_button.subscribe(controller.import_skin)
         self.export_skin_button.subscribe(controller.export_skin)
         self.deformable_item_holder.subscribe(
                 controller.set_skin_cluster_geometry)

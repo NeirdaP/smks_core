@@ -1,5 +1,3 @@
-
-
 class _SkinExportModel:
     def __init__(self):
         self._incremental_export = True
