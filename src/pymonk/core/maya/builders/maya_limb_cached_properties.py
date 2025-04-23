@@ -1,31 +1,28 @@
 import pymel.core as pm
 from pymel.core.nodetypes import Transform
 
-from smks_core.src.logging import LOGGER
-from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.pymonk.core.builder import Builder
 from smks_core.src.pymonk.core.exceptions import PymonkException
-from smks_core.src.pymonk.core.exceptions.limbs.limb import \
-    MultipleChildrenLimbsError
-from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (get_children_limbs,
-                                                                 get_parent_limb)
-from smks_core.src.pymonk.core.maya.limb_tools import (get_limb_leader,
-                                                       get_limb_followers,
-                                                       get_or_create_mirror_limb)
-from smks_core.src.pymonk.core.maya.maya_limb_managers.maya_limb_naming_manager import (
-    MayaLimbNamingManager)
+from smks_core.src.pymonk.core.exceptions.limbs.limb import (
+    MultipleChildrenLimbsError)
+from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
+    get_children_limbs, get_parent_limb)
+from smks_core.src.pymonk.core.maya.limb_tools import (
+    get_limb_leader, get_limb_followers, get_or_create_mirror_limb)
+from smks_core.src.pymonk.core.maya.maya_limb_managers.\
+    maya_limb_naming_manager import MayaLimbNamingManager
 from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_hierarchy_tools import (
-    recursively_get_root_limb)
-from smks_core.src.pymonk.core.maya.maya_limbs.maya_root_limb import MayaRootLimb
+from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_hierarchy_tools\
+    import recursively_get_root_limb
+from smks_core.src.pymonk.core.maya.maya_limbs.maya_root_limb import (
+    MayaRootLimb)
 
 from smks_core.src.python.maths.vectors.utils import get_axis_from_vector
 
 from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
-
 
 from smks_core.src.python.object_types import check_type
 
@@ -48,15 +45,6 @@ class MayaLimbCachedProperties(Builder):
         if children_anim_anchor:
             return children_anim_anchor
         return limb.fk_anims[-1]
-
-    @staticmethod
-    def _limb_is_valid_for_mirror(limb: MayaLimb,
-                                  from_side: SideName.LEFT) -> bool:
-        LOGGER.info(f'from_side: {from_side}')
-        valid = limb.is_sided and limb.side == from_side
-        if not valid:
-            LOGGER.info(f'Limb {limb} is not valid for mirror.')
-        return valid
 
     def __init__(self, limb: MayaLimb):
         super().__init__(limb)

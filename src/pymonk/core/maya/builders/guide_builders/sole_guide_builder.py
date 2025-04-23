@@ -1,13 +1,13 @@
 import pymel.core as pm
 
-from smks_core.src.pymonk.core.maya.builders.guide_builders.guide_builder import (
-    GuideBuilder)
+from smks_core.src.pymonk.core.maya.builders.guide_builders.guide_builder\
+    import GuideBuilder
 
 
 class SoleGuideBuilder(GuideBuilder):
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, limb):
+        super().__init__(limb)
         self.plane_vertices = 4
 
     def build(self):

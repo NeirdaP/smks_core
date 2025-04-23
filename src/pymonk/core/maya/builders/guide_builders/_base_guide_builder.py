@@ -18,7 +18,10 @@ from smks_core.src.maya.nodes.xforms.pymel import (check_item_matrix,
 from smks_core.src.pymonk.core.exceptions.limbs.guides import (TipGuideError,
                                                                UpGuideError)
 from smks_core.src.pymonk.core.exceptions.limbs.limb import NoMirrorLimbError
-from smks_core.src.pymonk.core.maya.builders.builder_tools import (get_limb_guides)
+from smks_core.src.pymonk.core.maya.builders.builder_tools import (
+    get_limb_guides)
+from smks_core.src.pymonk.core.maya.limb_mirror_tools import (
+    mirror_limb_is_valid)
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_checks import (
     check_guides_amount, check_guides_order)
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_xforms import (
@@ -29,7 +32,6 @@ from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_memories import
 from smks_core.src.pymonk.core.maya.builders.guide_builders._maya_guide_builder import _MayaGuideBuilder
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
 from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
-from smks_core.src.pymonk.core.exceptions.limb_models import MirrorLimbModelError
 
 
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
@@ -37,7 +39,6 @@ from smks_core.src.pymonk.core.maya.limb_part_tools.guide_joints.guide_joint_sha
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.three_sided_guides import (
     get_three_sided_limb_mirror_guides,
     get_three_sided_limb_mirror_guide_joints)
-from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 
 
@@ -189,26 +190,6 @@ class _BaseGuideBuilder(_MayaGuideBuilder):
                                 f'{scale_factor_attribute.node()}.{axis}')
                 # set_color(shape, self.color)
 
-    def _check_mirror_limb_model(self, mirror_limb: MayaLimb):
-        """
-        Args:
-            mirror_limb:
-
-        Raises:
-            MirrorLimbModelError: if mirror_limb and self.Limb have the same
-            MayaLimbModel.
-        """
-        limb_model = self.limb.model
-        mirror_limb_model = mirror_limb.model
-        if mirror_limb_model == limb_model:
-            raise MirrorLimbModelError(
-                    f'Expected a mirror_limb.model different from self.model '
-                    f'({limb_model}), got: {mirror_limb_model}.')
-
-    def _mirror_limb_is_valid(self, mirror_limb: MayaLimb) -> bool:
-        self._check_mirror_limb_model(mirror_limb)
-        return mirror_limb.auto_mirror
-
     def _get_three_sided_limb_mirror_guides(self, from_side):
         guides_to_mirror = self._get_guides_to_mirror(from_side)
         return get_three_sided_limb_mirror_guides(guides_to_mirror, from_side,
@@ -231,9 +212,10 @@ class _BaseGuideBuilder(_MayaGuideBuilder):
 
     def _get_single_sided_limb_mirror_guides_and_joints(
             self) -> Tuple[List[Transform], List[Transform]]:
+        limb = self.limb
         mirror_limb = self.mirror_limb
         LOGGER.info(f'    mirror_limb: {mirror_limb}')
-        if not self._mirror_limb_is_valid(mirror_limb):
+        if not mirror_limb_is_valid(limb, mirror_limb):
             raise NoMirrorLimbError(f'mirror_limb: {mirror_limb} is not valid '
                                     f'for mirror and will be skipped.')
         mirror_guides = get_limb_guides(mirror_limb)

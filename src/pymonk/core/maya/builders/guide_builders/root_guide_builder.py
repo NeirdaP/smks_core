@@ -15,9 +15,12 @@ from smks_core.src.pymonk.core.maya.maya_limb_models.decorators import (
 
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
 
-from smks_core.src.maya.rigging.curve_tools import add_shape_scale_factor_attribute
-from smks_core.src.pymonk.core.maya.maya_limbs.maya_root_limb import MayaRootLimb
-from smks_core.src.pymonk.core.maya.root_limb_attributes import RootLimbAttribute
+from smks_core.src.maya.rigging.curve_tools import (
+    add_shape_scale_factor_attribute)
+from smks_core.src.pymonk.core.maya.maya_limbs.maya_root_limb import (
+    MayaRootLimb)
+from smks_core.src.pymonk.core.maya.root_limb_attributes import (
+    RootLimbAttribute)
 from smks_core.src.python.object_types import check_type
 
 

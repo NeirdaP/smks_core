@@ -4,12 +4,13 @@ import pymel.core as pm
 
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
 from smks_core.src.maya.nodes.dag.shapes.tools import mirror_nurbs_curve
-from smks_core.src.pymonk.core.exceptions.limb_models import MirrorLimbModelError
-from smks_core.src.pymonk.core.exceptions.limbs.guides import (NoGuidesError,
-                                                               GuidesMismatchError)
+from smks_core.src.pymonk.core.exceptions.limb_models import (
+    MirrorLimbModelError)
+from smks_core.src.pymonk.core.exceptions.limbs.guides import (
+    NoGuidesError, GuidesMismatchError)
 
-from smks_core.src.pymonk.core.maya.builders.guide_builders._base_guide_builder import \
-    _BaseGuideBuilder
+from smks_core.src.pymonk.core.maya.builders.guide_builders.\
+    _base_guide_builder import _BaseGuideBuilder
 from smks_core.src.pymonk.core.maya.maya_limb_models.properties import (
     item_limb_property)
 

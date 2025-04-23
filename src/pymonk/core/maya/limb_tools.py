@@ -32,7 +32,8 @@ from smks_core.src.pymonk.core.limbs.settings.utils import (
 from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (get_children_limbs,
                                                                  get_parent_limb)
-from smks_core.src.pymonk.core.maya.limb_mirror_tools import check_mirror_parent
+from smks_core.src.pymonk.core.maya.limb_mirror_tools import (
+    check_mirror_parent, limb_is_valid_for_mirror)
 from smks_core.src.pymonk.core.maya.limb_type_tools import (
     get_maya_limb_from_model, get_parent_position)
 from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import \
@@ -627,13 +628,15 @@ def add_mirror_limb(root: MayaRootLimb, original_limb: MayaLimb,
 
 
 def get_or_create_mirror_limb(root: MayaRootLimb, limb: MayaLimb,
-                              mirror_vector: Vector3=MIRROR_VECTOR):
+                              mirror_vector: Vector3=MIRROR_VECTOR,
+                              from_side: SideName=SideName.LEFT):
     """
     Get mirror side from limb and then get mirror_limb.
     Args:
         root:
         limb: Limb to mirror
         mirror_vector: vector to mirror across. Defaults to -X: (-1, 1, 1).
+        from_side:
 
     Returns:
 
@@ -641,6 +644,11 @@ def get_or_create_mirror_limb(root: MayaRootLimb, limb: MayaLimb,
     check_type(limb, MayaLimb)
 
     LOGGER.info(f'mirror_vector: {mirror_vector}')
+    LOGGER.info(f'from_side: {from_side}')
+
+    if not limb_is_valid_for_mirror(limb, from_side):
+        LOGGER.info(f'Limb: {limb} skipped.')
+        return
 
     parent = get_mirror_parent(limb)
     if parent:

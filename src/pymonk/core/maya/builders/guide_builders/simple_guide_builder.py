@@ -1,8 +1,8 @@
 import pymel.core as pm
 
 from smks_core.src.maya.nodes.xforms.local_rotation_axes import show_local_axes
-from smks_core.src.pymonk.core.maya.builders.guide_builders._base_guide_builder import \
-    _BaseGuideBuilder
+from smks_core.src.pymonk.core.maya.builders.guide_builders.\
+    _base_guide_builder import _BaseGuideBuilder
 
 
 class SimpleGuideBuilder(_BaseGuideBuilder):
