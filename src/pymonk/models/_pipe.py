@@ -3,11 +3,11 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.pipe.directories import get_asset_data_directory
 from smks_core.src.pipe.utils import get_project_name, get_task_type
 
-from smks_core.src.pymonk.core.directories import (
-    get_asset_structure_data_directory, get_anims_shape_data_directory,
-    get_guide_joints_shape_data_directory,
-    get_guides_matrix_latest_data_file_path,
-    get_guides_matrix_data_directory)
+from smks_core.src.pymonk.core.asset_data_paths.files import \
+    get_guides_matrix_latest_data_file_path
+from smks_core.src.pymonk.core.asset_data_paths.directories import (
+    get_asset_structure_data_directory, get_guides_matrix_data_directory,
+    get_guide_joints_shape_data_directory, get_anims_shape_data_directory)
 
 
 class PymonkPipeModel:

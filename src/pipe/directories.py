@@ -173,10 +173,10 @@ def init_directory(directory_path) -> Path:
 
 def get_initialized_directory(asset_data_directory,
                               task_name: TaskType,
-                              data_type_name: str):
+                              data_type: DataType):
     """
     Args:
-        data_type_name:
+        data_type:
         task_name:
         asset_data_directory:
 
@@ -185,8 +185,7 @@ def get_initialized_directory(asset_data_directory,
         asset_data_directory. Initialized the directory if it does not already
         exist.
     """
-    check_type(data_type_name, str, 'data_type_name')
+    check_type(data_type, DataType, 'data_type')
     typed_data_directory = get_typed_data_directory(asset_data_directory,
-                                                    task_name,
-                                                    data_type_name)
+                                                    task_name, data_type)
     return init_directory(typed_data_directory)

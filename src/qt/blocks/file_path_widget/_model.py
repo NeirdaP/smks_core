@@ -12,7 +12,8 @@ from smks_core.src.pipe.file_paths import get_latest_file_path_from_directory
 from smks_core.src.pymonk.api.facades.pymonk_pipe_facade import (
     PymonkPipeFacade)
 from smks_core.src.pymonk.core.data_types import get_data_type_from_name
-from smks_core.src.pymonk.core.directories import get_latest_data_file_path
+from smks_core.src.pymonk.core.asset_data_paths.files import \
+    get_latest_data_file_path
 
 
 class _FilePathModel:
