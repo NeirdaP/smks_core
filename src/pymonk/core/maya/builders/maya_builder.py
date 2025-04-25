@@ -40,7 +40,8 @@ from smks_core.src.maya.create.pole_vector import create_pole_vector
 from smks_core.src.maya.create.locator import create_locator
 from smks_core.src.maya.nodes.xforms.pymel import create_joint
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
+from smks_core.src.maya.nodes.xforms.constants import (MAYA_IDENTITY,
+                                                       DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
 
 from smks_core.src.maya.rigging.constants import (DEFAULT_SCALE,
                                                   DEFAULT_AIM_AXIS,
@@ -306,29 +307,32 @@ class MayaBuilder(MayaLimbCachedProperties):
             set_color(f'{shape}', color if color else self.limb.color)
         return shapes
 
-    def _create_controller_shape(self, transform: Transform,
-                                 shape_preset: ShapePreset=None,
-                                 color=None) -> List[Shape]:
+    def _create_controller_shape(
+            self, transform: Transform,
+            shape_preset: ShapePreset=PymonkEnum.DEFAULT_FK_CONTROLLER,
+            color=None) -> List[Shape]:
         """
         Create a nurbsCurve shape and add it as shape to given transform
         Args:
             transform:
-            shape_preset:
-            color:
+            shape_preset: optional shape preset
+            color: Optional color override
 
         Returns:
             List of shapes.
         """
-        if shape_preset is None:
-            shape_preset = PymonkEnum.DEFAULT_FK_CONTROLLER
+        aim_vector = self.limb.aim_vector
+        limb_color = self.limb.color
 
-        shapes = create_shape(
-                shape_type=get_shape_type(RigDagType.CONTROLLER),
-                transform=transform, shape_preset=shape_preset,
-                shape_direction=self.limb.aim_vector, name=transform,
-                line_width=PymonkEnum.CONTROLLER_WIDTH)
+        shapes = create_shape(shape_type=get_shape_type(RigDagType.CONTROLLER),
+                              transform=transform,
+                              shape_preset=shape_preset,
+                              shape_direction=aim_vector,
+                              name=transform,
+                              always_on_top=PymonkEnum.ALWAYS_DRAW_ON_TOP,
+                              line_width=PymonkEnum.CONTROLLER_WIDTH)
         for shape in shapes:
-            set_color(f'{shape}', color if color else self.limb.color)
+            set_color(f'{shape}', color if color else limb_color)
         return shapes
 
     def _create_circle_anim(

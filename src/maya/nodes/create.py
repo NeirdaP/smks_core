@@ -33,7 +33,8 @@ from smks_core.src.maya.nodes.dag.shapes.utils import (
 from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 from smks_core.src.maya.nodes.xforms.constants import (MAYA_IDENTITY,
                                                        DEFAULT_SCALE,
-                                                       PM_TRANSFORM_TYPES)
+                                                       PM_TRANSFORM_TYPES,
+                                                       DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
@@ -264,7 +265,7 @@ def create_shape(shape_type: MayaShapeType,
                  shape_direction=DEFAULT_AIM_AXIS,
                  scale=DEFAULT_SCALE,
                  name='new_shape#',
-                 always_on_top: bool=True,
+                 always_on_top: bool=DEFAULT_ALWAYS_DRAW_ON_TOP_STATE,
                  line_width: float=DEFAULT_LINE_WIDTH) -> List[Shape]:
     check_type(transform, Transform, 'transform')
     check_type(shape_type, MayaShapeType, 'shape_type')
@@ -322,7 +323,7 @@ def create_curve_shape(shape_dict: dict, transform: str,
                        shape_direction=DEFAULT_AIM_AXIS,
                        scale=DEFAULT_SCALE,
                        name='new_curve_shape#',
-                       always_on_top: bool=True,
+                       always_on_top: bool=DEFAULT_ALWAYS_DRAW_ON_TOP_STATE,
                        line_width: float=DEFAULT_LINE_WIDTH):
     """
     Create a curve shape
