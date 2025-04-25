@@ -34,6 +34,7 @@ class _EyePartRigBuilder(EyeRigBuilder):
             raise MissingSystemMshError('Please build Mod first.')
         self._bind_skin()
         self._create_part_anim()
+        self._create_or_update_limb_anim_set()
     # endregion
 
     # region Private Methods

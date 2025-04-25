@@ -1,7 +1,7 @@
 from typing import Union, List, Optional, Tuple
 
-import pymel.core as pm
 from maya import cmds
+import pymel.core as pm
 from pymel.core import Attribute
 from pymel.core.nodetypes import (Transform, Joint, Shape, MakeNurbCircle,
                                   ObjectSet)
@@ -29,8 +29,7 @@ from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_hierarchy_tools\
 from smks_core.src.maya.nodes.constraints.tools.pymel import matrix_constraint
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import (set_color,
                                                               set_anim_color)
-from smks_core.src.maya.nodes.rigging.enums import (RigDagType,
-                                                    RigDgType)
+from smks_core.src.maya.nodes.rigging.enums import RigDagType, RigDgType
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.create import (create_controller,
                                              create_sys_controller,
@@ -40,8 +39,7 @@ from smks_core.src.maya.create.pole_vector import create_pole_vector
 from smks_core.src.maya.create.locator import create_locator
 from smks_core.src.maya.nodes.xforms.pymel import create_joint
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.xforms.constants import (MAYA_IDENTITY,
-                                                       DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
+from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
 
 from smks_core.src.maya.rigging.constants import (DEFAULT_SCALE,
                                                   DEFAULT_AIM_AXIS,
@@ -137,11 +135,11 @@ class MayaBuilder(MayaLimbCachedProperties):
 
     @property
     def all_skin_set(self):
-        return self.limb.all_skin_set
+        return self.root.all_skin_set
 
     @all_skin_set.setter
     def all_skin_set(self, all_skin_set: ObjectSet):
-        self.connect_single(all_skin_set, LimbAttribute.ALL_SKIN_SET)
+        self.root.connect_single(all_skin_set, LimbAttribute.ALL_SKIN_SET)
 
     @property
     def left_handed(self):
@@ -845,7 +843,13 @@ class MayaBuilder(MayaLimbCachedProperties):
             all_skin_set_name = self.get_name(MayaDgType.OBJECT_SET,
                                               core_name='all_skin',
                                               side=SideName.CENTER)
-            self.all_skin_set = pm.sets(geometries, n=all_skin_set_name)
+            if not pm.objExists(all_skin_set_name):
+                # initialize all_skin_set
+                self.all_skin_set = pm.sets(geometries, n=all_skin_set_name)
+            else:
+                LOGGER.info('all_skin_set was not linked to root. Connecting it.')
+                self.all_skin_set = pm.PyNode(all_skin_set_name)
+                pm.sets(self.all_skin_set, addElement=geometries)
 
     def _matrix_constraint(self, *args, **kwargs):
         node_tuples = matrix_constraint(*args, **kwargs)

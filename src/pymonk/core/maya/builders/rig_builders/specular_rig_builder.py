@@ -119,6 +119,8 @@ class SpecularRigBuilder(SpecularMixin, _EyePartRigBuilder):
                                          'display', dv=True)
         pm.connectAttr(specular_display_attr, self.msh.v)  # endregion
 
+        self._create_or_update_limb_anim_set()
+
     # region Private Methods
     def _connect_specular_offset_null(self):
         """

@@ -44,7 +44,7 @@ class EyePostRigBuilder(EyeRigBuilder):
         pm.xform(ffd_null, matrix=pm.xform(self.guide_joint, q=True, ws=True,
                                            matrix=True))
         ffd_null.s.set((self.limb.radius * 2, ) * 3)
-
+        self._create_or_update_limb_anim_set()
         self._add_geometries_to_skin_set((lattice, ))
 
     def build(self):

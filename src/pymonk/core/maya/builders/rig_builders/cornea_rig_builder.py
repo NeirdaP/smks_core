@@ -1,8 +1,9 @@
 from smks_core.src.logging import LOGGER
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
-from smks_core.src.pymonk.core.maya.builders.eye.eye_part_mixin import CorneaMixin
-from smks_core.src.pymonk.core.maya.builders.rig_builders._eye_part_rig_builder import (
-    _EyePartRigBuilder)
+from smks_core.src.pymonk.core.maya.builders.eye.eye_part_mixin import (
+    CorneaMixin)
+from smks_core.src.pymonk.core.maya.builders.rig_builders.\
+    _eye_part_rig_builder import _EyePartRigBuilder
 
 
 class CorneaRigBuilder(CorneaMixin, _EyePartRigBuilder):
