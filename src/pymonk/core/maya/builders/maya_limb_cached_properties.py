@@ -1,6 +1,7 @@
 import pymel.core as pm
 from pymel.core.nodetypes import Transform
 
+from smks_core.src.logging import LOGGER
 from smks_core.src.pymonk.core.builder import Builder
 from smks_core.src.pymonk.core.exceptions import PymonkException
 from smks_core.src.pymonk.core.exceptions.limbs.limb import (
@@ -218,6 +219,7 @@ class MayaLimbCachedProperties(Builder):
 
     @property
     def limb_msh_grp(self):
+        LOGGER.info(f'Accessing {self.limb}.msh_grp')
         return self.limb.msh_grp
 
     #         ___  __        __   __
