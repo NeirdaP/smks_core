@@ -62,6 +62,7 @@ class MayaLimbCachedProperties(Builder):
         self._model = None
 
         self._parent = None
+        self._grand_parent = None
         self._root = None
 
         self._limbs_grp = None
@@ -231,6 +232,13 @@ class MayaLimbCachedProperties(Builder):
             # self._parent = recursively_get_root_limb(self.limb)
             self._parent = get_parent_limb(self.limb)
         return self._parent
+
+    @property
+    def grand_parent(self) -> MayaLimb:
+        if self._grand_parent is None:
+            # self._parent = recursively_get_root_limb(self.limb)
+            self._grand_parent = get_parent_limb(self.parent)
+        return self._grand_parent
 
     @property
     def root(self) -> MayaRootLimb:

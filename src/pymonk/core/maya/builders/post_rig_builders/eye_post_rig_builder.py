@@ -22,8 +22,21 @@ class EyePostRigBuilder(EyeRigBuilder):
         LOGGER.info(f'self.limb_msh_grp: {self.limb_msh_grp}')
         cmds.deformer(str(ffd), e=True, g=str(self.limb_msh_grp))
 
+    def _skin_lattice(self, lattice):
+        """Skin given lattice with parent's skin joints"""
+        joints = self.grand_parent.skin_joints  # skip eyes, get from squint
+        name = self.get_name(MayaDgType.SKIN_CLUSTER,
+                             core_name=self.limb.build_type,
+                             side=self.side)
+        skin_cluster = pm.skinCluster(lattice, joints,
+                                      tsb=True,
+                                      bindMethod=0,
+                                      maximumInfluences=1,
+                                      obeyMaxInfluences=True,
+                                      n=name)
+
     def _create_ffd_system(self):
-        LOGGER.info(f'Adding ffd on on limb: {self.limb}')
+        LOGGER.info(f'Adding ffd on limb: {self.limb}')
 
         ffd_system_grp = self._create_group('ffd_system',
                                             parent=self.limb_system_grp)
@@ -52,6 +65,7 @@ class EyePostRigBuilder(EyeRigBuilder):
         ffd_null.s.set((self.limb.radius * 2, ) * 3)
         self._create_or_update_limb_anim_set()
         self._add_msh_to_ffd(ffd)
+        self._skin_lattice(lattice)
         self._add_geometries_to_skin_set((lattice, ))
 
     def build(self):
