@@ -10,7 +10,7 @@ from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
 
 from smks_core.src.pymonk.core.maya.builders.rig_builders.fk_rig_builder import (
     FkRigBuilder)
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 
 
 class SpineFkRigBuilder(FkRigBuilder):

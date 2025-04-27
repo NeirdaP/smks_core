@@ -2,7 +2,7 @@ from typing import List
 
 from pymel.api.plugins import Transform
 
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.python.object_types import check_types
 

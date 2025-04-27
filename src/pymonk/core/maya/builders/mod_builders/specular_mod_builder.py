@@ -9,7 +9,7 @@ from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
 from smks_core.src.pymonk.core.maya.builders.eye.eye_part_mixin import SpecularMixin
 
 from smks_core.src.pymonk.core.maya.builders.mod_builders._eye_part_mod_builder import _EyePartModBuilder
-from smks_core.src.pymonk.core.maya.eye_limb_attributes import EyeLimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.eye_limb_attributes import EyeLimbAttribute
 
 
 class SpecularModBuilder(SpecularMixin, _EyePartModBuilder):

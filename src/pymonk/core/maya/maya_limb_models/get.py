@@ -22,7 +22,7 @@ def get_new_or_existing_limb_model(limb_model_name) -> MayaLimbModel:
     return get_virtual_instance_from_name(limb_model_name, MayaLimbModel)
 
 
-def get_limb_models(ignore_referenced: bool=None) -> List[MayaLimbModel]:
+def get_limb_models(ignore_referenced: bool=False) -> List[MayaLimbModel]:
     """
 
     Args:

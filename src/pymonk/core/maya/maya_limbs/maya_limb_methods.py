@@ -7,7 +7,7 @@ from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MissingLimbModelAttributeError)
 from smks_core.src.pymonk.core.limbs.settings.limb_settings import LimbSettings
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.maya.builders.limb_initializers.limb_initializer import LimbInitializer
 from smks_core.src.pymonk.core.maya.maya_limb_models.decorators import (
     unlock_model)

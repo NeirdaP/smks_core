@@ -2,7 +2,8 @@ from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 from smks_core.src.pymonk.core.maya.builders.rig_builders.ik_parent_switch_rig_builder import IkParentSwitchRigBuilder
 from smks_core.src.pymonk.core.maya.limb_part_tools.anims.get import (
     recursive_get_space_switch_leaders)
-from smks_core.src.pymonk.core.maya.limb_tools import get_maya_limb_of_build_type
+from smks_core.src.pymonk.core.maya.limb_type_tools import \
+    get_maya_limb_of_build_type
 
 
 class HandIkParentSwitchPostRigBuilder(IkParentSwitchRigBuilder):

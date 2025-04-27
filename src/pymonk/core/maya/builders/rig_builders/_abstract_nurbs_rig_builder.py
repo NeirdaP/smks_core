@@ -31,7 +31,7 @@ from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.maya.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
 from smks_core.src.pymonk.core.maya.builders.rig_builders.skin_proxy_builder import (

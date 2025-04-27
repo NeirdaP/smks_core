@@ -6,7 +6,7 @@ from smks_core.src.maya.nodes.dag.shapes.uvs import layout_uvs
 from smks_core.src.pymonk.core.maya.builders.eye.eye_part_mixin import CorneaMixin
 from smks_core.src.pymonk.core.maya.builders.mod_builders._eye_part_mod_builder import (
     _EyePartModBuilder)
-from smks_core.src.pymonk.core.maya.eye_limb_attributes import EyeLimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.eye_limb_attributes import EyeLimbAttribute
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
 
 

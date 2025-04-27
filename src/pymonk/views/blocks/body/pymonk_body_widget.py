@@ -69,7 +69,6 @@ class PymonkBodyWidget(QWidget):
                                                 self)
 
         self._scene = AssetGraphicsScene(parent=self)
-
         self._scene.selection_changed.connect(
                 self.graph_selection_changed.emit)
         self._scene.item_position_changed.connect(
@@ -82,17 +81,17 @@ class PymonkBodyWidget(QWidget):
         self._limb_settings_widget.limbs_attribute_changed.connect(
                 self.limbs_attribute_changed)
 
-        main_layout = QVBoxLayout()
+        main_layout = QGridLayout()
         main_layout.setContentsMargins(0, 0, 0, 0)
 
         # Selection layout (selection label, collapse button)
         selection_layout = QHBoxLayout()
         self._selection_label = SelectionLabel()
+
         self._collapse_button = CollapseButton()
         self._collapse_button.setToolTip('Show/Hide the Limb Settings Panel')
         self._collapse_button.clicked.connect(
                 self._handle_collapse_button_clicked)
-        self._set_limb_settings_state(False)  # collapse the limb settings
 
         selection_layout.addWidget(self._selection_label)
         selection_layout.addStretch(1)
@@ -103,21 +102,21 @@ class PymonkBodyWidget(QWidget):
 
         # Center Layout (buttons, graph, limb settings)
         layout = QGridLayout()
-        for col, (label, widget, stretch) in enumerate([
-            (None, self._side_buttons_widget, False),
-            (None, self._graph, True),
-            (None, self._limb_settings_widget, False)]):
-
-            if label:
-                layout.addWidget(label, 0, col)
+        for col, (widget, stretch) in enumerate(
+                [(self._side_buttons_widget, False),
+                 (self._graph, True),
+                 (self._limb_settings_widget, False)]):
             layout.addWidget(widget, 1, col)
             layout.setColumnStretch(col, stretch)
 
-        main_layout.addLayout(selection_layout)
-        main_layout.addLayout(layout)
+        main_layout.addLayout(selection_layout, 0, 0)
+        main_layout.addLayout(layout, 1, 0)
+        main_layout.setRowStretch(0, False)
+        main_layout.setRowStretch(1, True)
 
         self.setLayout(main_layout)
 
+        self._set_limb_settings_state(False)  # collapse the limb settings
         self.update_selection_label([], [], [])  # init
 
     @property

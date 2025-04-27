@@ -202,6 +202,9 @@ class LimbAttribute:
     # Fk Attributes
     ADD_FK = BoolAttr('add_fk',
                       tooltip='Add Forward Kinematics to the Limb during build.')
+    FOLLOW_EYE = BoolAttr('follow_eye',
+                          tooltip='Maye the eyelid automatically follow the '
+                                  'eye')
     IS_FK_CHAIN = BoolAttr('is_fk_chain',
                            tooltip='Declare this limb as an Fk Chain. Allows '
                                    'you to control the entire chain from a '

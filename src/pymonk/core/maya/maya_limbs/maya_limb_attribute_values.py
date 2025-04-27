@@ -12,7 +12,7 @@ from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MissingLimbModelAttributeError)
 from smks_core.src.pymonk.core.exceptions.limbs.limb import ColorError
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_attributes import \
     MayaLimbAttributes
 from smks_core.src.pymonk.core.graph_settings.enums import (GraphicsSceneSetting)

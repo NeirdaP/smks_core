@@ -1,8 +1,8 @@
-from smks_core.src.pymonk.core.limbs.settings.side_limb_settings import (
-    SideLimbSettings)
+from smks_core.src.pymonk.core.limbs.settings.facial_limbs._eyelid import \
+    _Eyelid
 
 
-class LowerEyelid(SideLimbSettings):
+class LowerEyelid(_Eyelid):
     def __init__(self):
         super().__init__()
         self.graph_offset = [4, -12]

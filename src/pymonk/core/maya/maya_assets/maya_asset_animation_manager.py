@@ -9,7 +9,7 @@ from smks_core.src.maya.nodes.attributes.connections import filter_connection
 from smks_core.src.maya.nodes.xforms.utils import flip_anim
 from smks_core.src.pymonk.core.assets.asset_extension import AssetExtension
 
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.maya.limb_tools import get_or_create_mirror_limb
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (

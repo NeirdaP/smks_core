@@ -20,7 +20,7 @@ from smks_core.src.maya.rigging.xforms import position_to_matrix
 from smks_core.src.pymonk.core.exceptions.builders import ExistingTipJointError
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MissingLimbModelAttributeError)
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.maya.builders.rig_builders.skin_proxy_builder import (
     SkinProxyRigBuilder)
 

@@ -5,7 +5,7 @@ from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
 from smks_core.src.pymonk.core.maya.builders.rig_builders._maya_rig_builder import (
     _MayaRigBuilder)
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.exceptions.shapes import ShapePresetError, ShapeTypeError
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType

@@ -5,8 +5,8 @@ import pymel.core as pm
 from smks_core.src.pymonk.core.limbs.settings.body_limbs import Eye
 from smks_core.src.pymonk.core.maya.builders.limb_initializers.\
     eye_limb_initializer import EyeLimbInitializer
-from smks_core.src.pymonk.core.maya.eye_limb_attributes import EyeLimbAttribute
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.eye_limb_attributes import EyeLimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
 
 

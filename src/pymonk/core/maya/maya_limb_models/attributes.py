@@ -13,7 +13,7 @@ from smks_core.src.maya.nodes.attributes.get.cmds import get_node_attribute_valu
 from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
 from smks_core.src.pymonk.core.limbs.utils import \
     get_build_type_from_limb_label
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.src.python.object_types import check_type

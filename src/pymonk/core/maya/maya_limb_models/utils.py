@@ -33,7 +33,7 @@ from smks_core.src.pymonk.core.maya.maya_limb_models.naming import (
 from smks_core.src.pymonk.core.limbs.settings.limb_settings import LimbSettings
 from smks_core.src.pymonk.core.limbs.settings.utils import (
     get_default_limb_settings)
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.maya.maya_limb_models.get import (
     get_new_or_existing_limb_model, get_limb_models, is_limb_model,
     get_maya_limb_model)
@@ -92,7 +92,7 @@ def get_limb_models_of_build_type(
         side: str=None,
         increment: int=None,
         cached_limb_models: list=None,
-        ignore_referenced: bool=None) -> List[MayaLimbModel]:
+        ignore_referenced: bool=False) -> List[MayaLimbModel]:
     """
     Return a list of PymelLimb instances with the given limb_type
     Args:

@@ -4,7 +4,7 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.get.cmds import get_attribute_name
 from smks_core.src.maya.nodes.dag.shapes.get.cmds import has_nurbs_shape
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 from smks_core.src.python.time import measure_elapsed_time
 
 

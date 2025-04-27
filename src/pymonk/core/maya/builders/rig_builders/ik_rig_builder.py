@@ -24,8 +24,7 @@ from smks_core.src.pymonk.core.maya.builders.rig_builders.rig_builder import (
     RigBuilder)
 from smks_core.src.pymonk.core.maya.limb_part_tools.anims.get import (
     get_switch_anim_recursive, get_leader_ik_attr_recursive)
-from smks_core.src.pymonk.core.maya.limb_tools import (get_ancestor_of_type,
-                                                       get_ik_parent,
+from smks_core.src.pymonk.core.maya.limb_tools import (get_ik_parent,
                                                        get_stretchy_parent)
 
 from smks_core.src.pymonk.core.maya.maya_limb_models.decorators import (
@@ -42,11 +41,10 @@ from smks_core.src.maya.rigging.smart_create import get_matrix_from_position
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 
 from smks_core.src.pymonk.core.exceptions.builders import (
-    JointChainTooShortError, NoStretchyParentError, NoIkParentError,
-    TooManyIkParentsError)
+    JointChainTooShortError, NoStretchyParentError, NoIkParentError)
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MissingLimbModelAttributeError)
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 
 
 class IkRigBuilder(RigBuilder):

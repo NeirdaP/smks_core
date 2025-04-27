@@ -1,6 +1,6 @@
 from smks_core.src.maya.rigging.enums import RigMode
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_attribute_values import \
     MayaLimbAttributeValues
 

@@ -6,7 +6,7 @@ from smks_core.src.maya.rigging.safe_duplicate import safe_duplicate
 from smks_core.src.maya.nodes.dag.shapes.uvs import transfer_uv
 
 from smks_core.src.pymonk.core.maya.builders.eye import DeprecatedCoreEyeBuilderDeprecated
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 
 
 class _DeprecatedEyePartsBuilder(DeprecatedCoreEyeBuilderDeprecated):

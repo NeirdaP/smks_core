@@ -2,7 +2,7 @@ from smks_core.src.pymonk.core.exceptions.assets import AssetNameError
 from smks_core.src.pymonk.core.limbs.limb import Limb
 from smks_core.src.pymonk.core.maya.builders.limb_initializers.limb_initializer import (
     LimbInitializer)
-from smks_core.src.pymonk.core.maya.root_limb_attributes import RootLimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.root_limb_attributes import RootLimbAttribute
 
 
 class RootLimbInitializer(LimbInitializer):

@@ -15,7 +15,7 @@ from smks_core.src.maya.rigging.constants import DEFAULT_TRANSFORM_TYPE
 from smks_core.src.maya.pymel_scene import get_selected_transforms
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 from smks_core.src.pymonk.core.maya.builders.enums import GuideColorName
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_colors import (
     set_guide_color)
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_checks import is_guide

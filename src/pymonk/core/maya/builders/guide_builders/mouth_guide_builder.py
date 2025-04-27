@@ -16,7 +16,7 @@ from smks_core.src.pymonk.core.maya.maya_limb_models.properties import (
 
 from smks_core.src.maya.nodes.xforms.local_rotation_axes import show_local_axes
 
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 
 

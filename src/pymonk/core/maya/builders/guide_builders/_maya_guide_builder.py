@@ -31,12 +31,12 @@ from smks_core.src.pymonk.core.exceptions.builders import SegmentsError
 
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MissingLimbModelAttributeError, LimbModelMultiAttributeError)
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_display import (
     set_follower_display)
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_colors import (
     set_guide_color)
-from smks_core.src.pymonk.core.maya.root_limb_attributes import RootLimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.root_limb_attributes import RootLimbAttribute
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 
 from smks_core.src.python.maths.vectors.utils import get_end_position

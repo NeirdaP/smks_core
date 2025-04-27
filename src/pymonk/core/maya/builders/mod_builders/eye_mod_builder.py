@@ -8,8 +8,8 @@ from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.pymonk.core.exceptions.builders import ExistingModError
 from smks_core.src.pymonk.core.maya.builders.mod_builders.mod_builder import (
     ModMayaBuilder)
-from smks_core.src.pymonk.core.maya.eye_limb_attributes import EyeLimbAttribute
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.eye_limb_attributes import EyeLimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
 
 

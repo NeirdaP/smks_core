@@ -6,7 +6,7 @@ from smks_core.src.pymonk.core.maya.builders.mod_builders.mod_builder import (
     ModMayaBuilder)
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MissingLimbModelAttributeError, LimbModelMultiAttributeError)
-from smks_core.src.pymonk.core.maya.root_limb_attributes import RootLimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.root_limb_attributes import RootLimbAttribute
 
 
 class RootModBuilder(ModMayaBuilder):

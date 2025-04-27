@@ -46,13 +46,13 @@ from smks_core.src.maya.rigging.constants import (DEFAULT_SCALE,
                                                   DEFAULT_TRANSFORM_TYPE,
                                                   DEFAULT_FK_CONTROLLER)
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
-from smks_core.src.pymonk.core.maya.root_limb_attributes import (
+from smks_core.src.pymonk.core.maya.limbs.attributes.root_limb_attributes import (
     RootLimbAttribute)
 from smks_core.src.python.maths.scalars.operations.enums import Operation
 
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 
 from smks_core.src.pymonk.core.exceptions.builders import (
     NoAllSkinSetError, ExistingGlobalGroupError)

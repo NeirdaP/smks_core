@@ -31,7 +31,7 @@ from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_memories import
 
 from smks_core.src.pymonk.core.maya.builders.guide_builders._maya_guide_builder import _MayaGuideBuilder
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 
 
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum

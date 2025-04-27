@@ -13,7 +13,7 @@ from smks_core.src.pymonk.core.limbs.limb import Limb
 
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MissingLimbModelAttributeError, LimbModelMultiAttributeError)
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.maya.maya_limb_models.utils import (
     disconnect_connected_elements, delete_elements_by_name)
 from smks_core.src.pymonk.core.maya.maya_limb_managers.maya_limb_connection_manager import MayaLimbConnectionManager

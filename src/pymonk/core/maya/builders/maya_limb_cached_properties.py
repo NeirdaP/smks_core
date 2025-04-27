@@ -23,7 +23,7 @@ from smks_core.src.pymonk.core.maya.maya_limbs.maya_root_limb import (
 
 from smks_core.src.python.maths.vectors.utils import get_axis_from_vector
 
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 
 from smks_core.src.python.object_types import check_type
 

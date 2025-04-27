@@ -6,7 +6,7 @@ from smks_core.src.maya.rigging.attribute_switches import create_switch_attribut
 from smks_core.src.pymonk.core.exceptions import PymonkException
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
 from smks_core.src.pymonk.core.maya.builders.rig_builders.rig_builder import RigBuilder
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 
 
 class GeometriesVisibilitySwitchRigBuilder(RigBuilder):

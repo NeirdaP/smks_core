@@ -1,7 +1,7 @@
 from collections import OrderedDict
 from typing import Tuple
 
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_multi_elements import \
     MayaLimbMultiElements
 

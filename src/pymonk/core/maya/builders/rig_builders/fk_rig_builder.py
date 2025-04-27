@@ -3,8 +3,8 @@ from maya import cmds
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
 from smks_core.src.pymonk.core.maya.builders.rig_builders._base_rig_builder import (
     _BaseRigBuilder)
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
-from smks_core.src.pymonk.core.maya.root_limb_attributes import RootLimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.root_limb_attributes import RootLimbAttribute
 
 
 class FkRigBuilder(_BaseRigBuilder):

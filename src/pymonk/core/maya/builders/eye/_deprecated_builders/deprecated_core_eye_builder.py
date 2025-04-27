@@ -7,7 +7,7 @@ from smks_core.src.maya.rigging.blendshape_tools import add_output_blendshape
 
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 
 from smks_core.src.pymonk.core.maya.builders.eye import (
     DeprecatedEyeMayaBuilder)
@@ -16,7 +16,7 @@ from smks_core.src.pymonk.core.exceptions.builders import EditUvAlreadyActiveErr
 from smks_core.src.pymonk.core.maya.maya_limb_models.decorators import (
     unlock_limb_model)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
-from smks_core.src.pymonk.core.maya.root_limb_attributes import RootLimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.root_limb_attributes import RootLimbAttribute
 
 
 class DeprecatedCoreEyeBuilderDeprecated(DeprecatedEyeMayaBuilder):

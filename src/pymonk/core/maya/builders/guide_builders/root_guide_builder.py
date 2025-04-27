@@ -9,7 +9,7 @@ from smks_core.src.maya.nodes.xforms.constants import IDENTITY
 
 from smks_core.src.pymonk.core.maya.builders.guide_builders.guide_builder import (
     GuideBuilder)
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.maya.maya_limb_models.decorators import (
     unlock_limb_model)
 
@@ -19,7 +19,7 @@ from smks_core.src.maya.rigging.curve_tools import (
     add_shape_scale_factor_attribute)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_root_limb import (
     MayaRootLimb)
-from smks_core.src.pymonk.core.maya.root_limb_attributes import (
+from smks_core.src.pymonk.core.maya.limbs.attributes.root_limb_attributes import (
     RootLimbAttribute)
 from smks_core.src.python.object_types import check_type
 

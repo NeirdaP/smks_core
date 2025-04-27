@@ -14,7 +14,7 @@ from smks_core.src.maya.enums import MayaColorName
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
     CustomAttribute)
 from smks_core.src.maya_qt.constants import MAYA_ATTR_TYPE_TO_WIDGET
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.views.dialogs.change_limb_type_dialog import \
     ChangeLimbTypeDialog
 from smks_core.src.qt.colors.constants import LIGHT_SHIFT

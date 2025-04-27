@@ -9,7 +9,7 @@ from smks_core.src.maya.rigging.curve_tools import add_shape_scale_factor_attrib
 from smks_core.src.pymonk.core.maya.builders.guide_builders._base_guide_builder import \
     _BaseGuideBuilder
 
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.python.object_types import check_type

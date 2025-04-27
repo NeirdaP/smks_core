@@ -1,6 +1,6 @@
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import \
-    get_children_limbs
+from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
+    get_children_limbs)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
 
 

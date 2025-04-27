@@ -11,7 +11,7 @@ from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.pymonk.core.maya.builders.mod_builders.iris_mod_builder import (
     IrisModBuilder)
-from smks_core.src.pymonk.core.maya.eye_limb_attributes import EyeLimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.eye_limb_attributes import EyeLimbAttribute
 from smks_core.src.python.maths.scalars.operations.enums import Operation
 
 

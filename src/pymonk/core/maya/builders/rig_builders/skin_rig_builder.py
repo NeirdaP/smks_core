@@ -12,7 +12,7 @@ from smks_core.src.pymonk.core.maya.builders.rig_builders._base_rig_builder impo
     _BaseRigBuilder)
 from smks_core.src.maya.nodes.deformers.skin_clusters.create import (
     create_skin_cluster)
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 
 
 class SkinRigBuilder(_BaseRigBuilder):

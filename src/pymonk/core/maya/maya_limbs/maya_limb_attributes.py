@@ -1,7 +1,7 @@
 import pymel.core as pm
 
 from smks_core.src.logging import LOGGER
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_methods import \
     MayaLimbMethods
 

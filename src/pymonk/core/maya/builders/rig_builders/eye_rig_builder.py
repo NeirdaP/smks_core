@@ -9,8 +9,8 @@ from smks_core.src.maya.nodes.xforms.api.vectors import (
 from smks_core.src.maya.nodes.xforms.pymel import get_closest_axis
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
 from smks_core.src.pymonk.core.maya.builders.rig_builders.rig_builder import RigBuilder
-from smks_core.src.pymonk.core.maya.eye_limb_attributes import EyeLimbAttribute
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.eye_limb_attributes import EyeLimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
 from smks_core.src.python.maths.vectors.utils import \
     get_distance_between_positions

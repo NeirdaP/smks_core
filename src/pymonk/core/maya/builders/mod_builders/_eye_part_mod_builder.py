@@ -11,7 +11,7 @@ from smks_core.src.maya.nodes.attributes.duplicate import duplicate_attribute
 from smks_core.src.pymonk.core.exceptions import PymonkException
 from smks_core.src.pymonk.core.maya.builders.mod_builders.eye_mod_builder import (
     EyeModBuilder)
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 from smks_core.src.python.maths.scalars.operations.enums import Operation
 from smks_core.src.python.maths.scalars.operations.utils import (
     get_has_min_value, get_dv)

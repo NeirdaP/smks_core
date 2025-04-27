@@ -8,7 +8,7 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.plugins import load_plugin
 from smks_core.src.pymonk.core.maya.builders.mod_builders.eyeball_mod_builder import EyeballModBuilder
-from smks_core.src.pymonk.core.maya.eye_limb_attributes import EyeLimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.eye_limb_attributes import EyeLimbAttribute
 
 
 class EyeballFinishModBuilder(EyeballModBuilder):

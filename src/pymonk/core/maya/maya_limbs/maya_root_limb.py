@@ -12,9 +12,9 @@ from smks_core.src.pymonk.core.exceptions.limb_models import (
     MissingLimbModelAttributeError)
 from smks_core.src.pymonk.core.maya.builders.limb_initializers.\
     root_limb_initializer import RootLimbInitializer
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.src.pymonk.core.maya.root_limb_attributes import (
+from smks_core.src.pymonk.core.maya.limbs.attributes.root_limb_attributes import (
     RootLimbAttribute)
 
 

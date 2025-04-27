@@ -9,7 +9,7 @@ from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.shaders import assign_lambert
 from smks_core.src.pymonk.core.maya.builders.eye.enums import EyePart
 from smks_core.src.pymonk.core.maya.builders.maya_builder import MayaBuilder
-from smks_core.src.pymonk.core.maya.eye_limb_attributes import EyeLimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.eye_limb_attributes import EyeLimbAttribute
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
 
 

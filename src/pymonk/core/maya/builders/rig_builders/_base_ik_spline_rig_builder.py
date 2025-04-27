@@ -29,7 +29,7 @@ from smks_core.src.pymonk.core.maya.builders.rig_builders.\
     _abstract_nurbs_rig_builder import _AbstractNurbsRigBuilder
 from smks_core.src.pymonk.core.maya.builders.rig_builders.skin_proxy_builder\
     import SkinProxyRigBuilder
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 
 from smks_core.src.pymonk.core.exceptions.builders import ExistingTipJointError

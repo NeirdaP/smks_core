@@ -1,4 +1,4 @@
-from smks_core.src.pymonk.core.maya.eye_limb_attributes import EyeLimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.eye_limb_attributes import EyeLimbAttribute
 from smks_core.src.pymonk.core.limbs.settings.side_limb_settings import SideLimbSettings
 
 

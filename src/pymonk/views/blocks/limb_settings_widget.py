@@ -1,14 +1,14 @@
 from typing import Optional, Dict, Any, Callable
 
 from qtpy.QtCore import Signal
-from qtpy.QtWidgets import QWidget, QVBoxLayout, QGridLayout, QHBoxLayout, QSizePolicy
+from qtpy.QtWidgets import QWidget, QVBoxLayout, QGridLayout, QHBoxLayout
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
     CustomAttribute)
 from smks_core.src.pymonk.core.exceptions import PymonkException
-from smks_core.src.pymonk.core.maya.eye_limb_attributes import EyeLimbAttribute
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.eye_limb_attributes import EyeLimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 from smks_core.src.qt.blocks.layouts.utils import (set_last_column_stretch,
                                                    no_column_stretch)
 from smks_core.src.pymonk.views.utils import get_widget_type, reset_widgets

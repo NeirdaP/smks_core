@@ -14,9 +14,11 @@ from smks_core.src.maya.nodes.xforms.cmds import get_mirror_position
 # Pymonk ------------------
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 
-from smks_core.src.pymonk.core.exceptions.assets import ExistingAssetStructureError
+from smks_core.src.pymonk.core.exceptions.assets import (
+    ExistingAssetStructureError)
 from smks_core.src.pymonk.core.exceptions.builders import TooManyIkParentsError
-from smks_core.src.pymonk.core.exceptions.limb_models import NoMirrorLimbModelError
+from smks_core.src.pymonk.core.exceptions.limb_models import (
+    NoMirrorLimbModelError)
 from smks_core.src.pymonk.core.exceptions.limbs.hierarchy import ParentingError
 from smks_core.src.pymonk.core.exceptions.limbs.limb import (LimbCreationError,
                                                              NoMirrorLimbError,
@@ -29,15 +31,16 @@ from smks_core.src.pymonk.core.limbs.settings.limb_settings import LimbSettings
 from smks_core.src.pymonk.core.limbs.settings.utils import (
     get_default_limb_settings, get_mirror_limb_settings, get_limb_settings)
 
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
-from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (get_children_limbs,
-                                                                 get_parent_limb)
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
+from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
+    get_children_limbs, get_parent_limb)
 from smks_core.src.pymonk.core.maya.limb_mirror_tools import (
     check_mirror_parent, limb_is_valid_for_mirror)
 from smks_core.src.pymonk.core.maya.limb_type_tools import (
     get_maya_limb_from_model, get_parent_position)
-from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import \
-    MayaLimbModel
+from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
+    MayaLimbModel)
 
 from smks_core.src.pymonk.core.maya.maya_limb_models.utils import (
     get_limb_model_from_limb_settings, filter_limb_models,
@@ -47,11 +50,12 @@ from smks_core.src.pymonk.core.maya.maya_limb_models.hierarchy import (
 from smks_core.src.pymonk.core.maya.maya_limb_models.get import get_limb_models
 
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_hierarchy_tools import (
-    parent_limb)
-from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_type_registry import \
-    get_limb_type_from_build_type
-from smks_core.src.pymonk.core.maya.maya_limbs.maya_root_limb import MayaRootLimb
+from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_hierarchy_tools\
+    import parent_limb
+from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_type_registry import (
+    get_limb_type_from_build_type)
+from smks_core.src.pymonk.core.maya.maya_limbs.maya_root_limb import (
+    MayaRootLimb)
 from smks_core.src.python.maths.vectors.data_formats import Vector3, Vector2
 
 from smks_core.src.python.object_types import check_type
@@ -207,24 +211,6 @@ def get_first_parent_limb_of_type(limb: MayaLimb, sought_type: str,
     if recursive:
         parent = get_parent_limb(limb)
         return get_first_parent_limb_of_type(parent, sought_type, recursive)
-
-
-def get_maya_limb_of_build_type(build_type: str):
-    """
-    Get the head limb through the filter_limb method, and returns its first
-    fk anim controller.
-    Args:
-        build_type:
-
-    Returns:
-
-    """
-    filtered_limb_models = filter_limb_models(build_type=build_type)
-    amount = len(filtered_limb_models)
-    if not amount == 1:
-        raise TooManyLimbsError(f'Expected exactly 1 head limb, '
-                                f'got {amount}: {filtered_limb_models}.')
-    return get_maya_limb_from_model(filtered_limb_models[0])
 
 
 def get_foot_parent_limb(limb: MayaLimb, recursive=True) -> MayaLimb:

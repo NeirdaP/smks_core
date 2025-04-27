@@ -1,4 +1,4 @@
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.limbs.settings.center_limb_settings import (
     CenterLimbSettings)
 

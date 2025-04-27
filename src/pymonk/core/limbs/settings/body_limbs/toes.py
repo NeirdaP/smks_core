@@ -1,5 +1,5 @@
 from smks_core.src.pymonk.core.limbs.settings.body_limbs.fingers import Fingers
-from smks_core.src.pymonk.core.maya.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 
 
 class Toes(Fingers):

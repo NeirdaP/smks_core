@@ -6,7 +6,7 @@ from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.pymonk.core.maya.builders.eye.eye_part_mixin import IrisMixin
 from smks_core.src.pymonk.core.maya.builders.mod_builders._eye_part_mod_builder import _EyePartModBuilder
-from smks_core.src.pymonk.core.maya.eye_limb_attributes import EyeLimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.eye_limb_attributes import EyeLimbAttribute
 
 
 class IrisModBuilder(IrisMixin, _EyePartModBuilder):
