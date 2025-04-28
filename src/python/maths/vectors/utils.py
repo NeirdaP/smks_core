@@ -206,12 +206,14 @@ def get_axis_from_vector_2d(vector_axis: Vector2) -> str:
             if not test_value == ref_value:
                 matching = False
         if matching:
-            LOGGER.debug('Found matching axis: {}'.format(ref_axis))
+            LOGGER.info(f'Found matching axis: {ref_axis}')
             matching_indexes.append(i)
         else:
-            LOGGER.info(f'ref_axis: {ref_axis} does not match vector_axis: '
+            LOGGER.debug(f'ref_axis: {ref_axis} does not match vector_axis: '
                         f'{vector_axis}')
     if not matching_indexes:
+        LOGGER.error(f'Unable to get axis from vector: {vector_axis}. '
+                     f'Returning None.')
         return None
     if len(matching_indexes) > 1:
         raise ValueError(f'More than one ({len(matching_indexes)}) reference '

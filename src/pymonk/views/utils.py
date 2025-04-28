@@ -61,12 +61,15 @@ def get_widget_type(attribute) -> Optional[Type[QWidget]]:
 
 def reset_widgets(widgets: Dict[CustomAttribute, QWidget]):
     for limb_attribute, widget in widgets.items():
+        widget.blockSignals(True)  # <--- Block all signals
         widget.setEnabled(False)
         widget.set_marked(False)
         try:
             widget.setChecked(False)
         except AttributeError:
             pass
+        finally:
+            widget.blockSignals(False)  # <--- Restore all signals
 
 def get_user_custom_shapes():
     """

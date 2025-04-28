@@ -13,6 +13,7 @@ class PymonkEnum:
     HEAD = 'head'
     PELVIS = 'pelvis'
     EYE = 'eye'
+    EYES ='eyes'
     HIP = 'hip'
     CLAVICLE = 'clavicle'
     ARM = 'arm'

@@ -1,6 +1,7 @@
 from typing import List, Optional
 
 from smks_core.src.exceptions import SelectionError
+from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
@@ -13,6 +14,8 @@ from smks_core.src.pymonk.core.assets.asset import Asset
 from smks_core.src.pymonk.api.controllers._pymonk_asset_controller import (
     _PymonkAssetController)
 from smks_core.src.pymonk.core.assets.utils import print_asset_structure
+from smks_core.src.pymonk.core.exceptions.limb_models import \
+    MissingLimbModelAttributeError
 from smks_core.src.pymonk.core.limbs.settings.utils import (
     get_limb_settings_names, is_custom_build_type, get_limb_settings)
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import get_dict
@@ -40,6 +43,7 @@ from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.graph_node i
     GraphNode
 from smks_core.src.pymonk.views.main_rigging_window import MainRiggingWindow
 from smks_core.src.pymonk.views.signals import LimbAttributeChange
+from smks_core.src.python.dicts import print_dict
 from smks_core.src.python.json_tools import write_json_file
 from smks_core.src.python.maths.vectors.data_formats import Vector2
 
@@ -340,7 +344,38 @@ class PymonkMainController:
         """
         Parent every selected limb to the last limb selected.
         """
+        selected_limbs = self.selected_limbs
+        # cached_settings = []
+        for limb in selected_limbs:
+            LOGGER.info(f'{limb}')
+            LOGGER.info(f'graph_direction: {limb.graph_direction}')
+            # settings = limb.get_user_settings_attributes_dict()
+            # cached_settings.append(settings)
+            # print_dict(settings, limb.limb_label)
+
         parent_limb_models(get_selected_limb_model_names())
+        # print_list(selected_limbs, 'selected_limbs')
+        #
+        # new_selection = self.selected_limbs
+        # print_list(new_selection, 'new_selection')
+        #
+        # new_settings = []
+        # for limb in selected_limbs:
+        #     settings = limb.get_user_settings_attributes_dict()
+        #     new_settings.append(settings)
+        #
+        # print_list(new_settings, 'new_settings')
+        #
+        #
+        # for i, settings_dict in enumerate(cached_settings):
+        #     for key, value in settings_dict.items():
+        #         LOGGER.info('')
+        #         LOGGER.info(f'{i} key: {key}')
+        #         cached_value = cached_settings[i][key]
+        #         new_value = new_settings[i][key]
+        #         LOGGER.info(f'{i} cached value: {value}')
+        #         LOGGER.info(f'{i} new value: {value}')
+        #         assert cached_value == new_value
 
     def add_child_limb_on_hovered(self):
         self._add_child_limb_to_limbs(self.asset, self.target_limbs)
@@ -499,10 +534,14 @@ class PymonkMainController:
     @update_asset_display
     def _build_or_rebuild_asset_mod(self):
         self._view_controller.build_or_rebuild_asset_mod(self.asset)
+
     def _set_limbs_attribute(self, attribute_change: LimbAttributeChange):
         for limb in self.selected_limbs:
-            limb.attribute.set(attribute_change.attribute,
-                               attribute_change.value)
+            try:
+                limb.attribute.set(attribute_change.attribute,
+                                   attribute_change.value)
+            except MissingLimbModelAttributeError as e:
+                LOGGER.warning(f'{e}. Skipping it.')
 
     def _delete_asset_mod(self):
         self._view_controller.delete_asset_mod(self.asset)

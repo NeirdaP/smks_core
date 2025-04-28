@@ -3,7 +3,6 @@ from typing import Dict, Any
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import get_parent_limb
 from smks_core.src.pymonk.views.utils import get_edge_color
-from smks_core.src.python.dicts import print_dict
 
 
 def limb_is_followed(limb) -> bool:
@@ -42,17 +41,3 @@ def get_limb_node_settings(limb: MayaLimb) -> Dict[str, Any]:
             'units': limb.units,
             'guide_units': limb.guide_units,
     }
-
-
-def get_common_limb_settings(limbs):
-    limbs_dicts = [_.get_user_settings_attributes_dict() for _ in limbs]
-
-    common_settings_dict = {}
-    for i, limb_dict in enumerate(limbs_dicts):
-        for key, value in limb_dict.items():
-            common_settings_dict[key] = set()  # add keys to dict
-
-    for i, limb_dict in enumerate(limbs_dicts):
-        for key, value in limb_dict.items():
-            common_settings_dict[key].add(value)  # add value
-    return common_settings_dict

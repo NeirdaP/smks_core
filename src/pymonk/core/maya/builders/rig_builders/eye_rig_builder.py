@@ -2,13 +2,19 @@ import pymel.core as pm
 from pymel.core.nodetypes import Joint
 
 from smks_core.src.logging import LOGGER
+from smks_core.src.maya.nodes.checks import check_maya_type
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.api.vectors import (
     get_lines_intersection_point)
+from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
+from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.nodes.xforms.pymel import get_closest_axis
+from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
 from smks_core.src.pymonk.core.maya.builders.rig_builders.rig_builder import RigBuilder
+from smks_core.src.pymonk.core.maya.limb_type_tools import \
+    get_maya_limb_of_build_type
 from smks_core.src.pymonk.core.maya.limbs.attributes.eye_limb_attributes import EyeLimbAttribute
 from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
@@ -80,9 +86,23 @@ class EyeRigBuilder(RigBuilder):
     # endregion
 
     # region Private Methods
-    def _get_eye_ray_length(self):
-        eyes_anim = self._get_first_anim_parent()
+    def _get_eyes_anim_deprecated(self):
+        """
+        Deprecated - This requires to parent left and right eye under eyes limb
+        """
+        return self._get_first_anim_parent()  # bad design
 
+    @staticmethod
+    def _get_eyes_anim():
+        eyes_limb = get_maya_limb_of_build_type(PymonkEnum.EYES)
+        eyes_anims = eyes_limb.fk_anims
+        assert len(eyes_anims) == 1, (f'Expected exactly 1 eyes_anim, got: '
+                                      f'{eyes_anims}')
+        return eyes_limb.fk_anims[0]
+
+    def _get_eye_ray_length(self):
+
+        eyes_anim = self._get_eyes_anim()
         kwargs = {'q': True, 'ws': True, 't': True}
         eye_center = pm.xform(self.model, **kwargs)
         eyes_center = pm.xform(eyes_anim, **kwargs)
@@ -100,10 +120,16 @@ class EyeRigBuilder(RigBuilder):
         shape_scale = (self.radius,) * 3
         matrix = pm.xform(self.guide_joint, ws=True, m=True, q=True)
 
-        self.anim_null = self._create_null(
-                'anim', parent=self._get_first_anim_parent(), matrix=matrix)
+        anims = self.limb.fk_anims
+        assert len(anims) == 1, f'Expected exactly 1 anim, got: {anims}'
+        anim = anims[-1]
+        null = anim.getParent()
+        check_maya_type(str(null), (MayaXform.TRANSFORM, ))  # check node type
+
+        # self.anim_null = self._create_null(
+        #         'anim', parent=null, matrix=matrix)
         self.aim_anim_null = self._create_null('aim_anim',
-                                               parent=self.anim_null,
+                                               parent=null,
                                                matrix=matrix)
         self.aim_anim = self._create_anim('aim',
                                           parent=self.aim_anim_null,
@@ -168,7 +194,7 @@ class EyeRigBuilder(RigBuilder):
         offset = (0, ) * 3
         up_axis = get_closest_axis(self.limb.model,
                                    ignore_axis=self.aim_vector,
-                                        target_world_axis=self.up_vector)
+                                   target_world_axis=self.up_vector)
 
         offset = [a + b * self.limb.radius for a, b in zip(offset, up_axis)]
         pm.move(*offset, self.up_loc, objectSpace=True, relative=True)
@@ -188,7 +214,8 @@ class EyeRigBuilder(RigBuilder):
 
     def _add_skin_system(self):
         self._create_skin_system_grp()
-        self.eye_skin = self._create_skin_joint('', radius=self.radius,
+        self._create_skin_joints()
+        self.eye_skin = self._create_base_joint('', radius=self.radius,
                                                 parent=self.skin_system_grp)
 
     def _create_skin_system_grp(self):
@@ -196,6 +223,7 @@ class EyeRigBuilder(RigBuilder):
         pm.parent(self.skin_system_grp, self.root_system_grp)
 
     def _add_aim_system(self):
+        self._create_anims()
         self._create_aim_anim()
         self._place_aim_anim_null()
         self._create_aim_anim_loc()

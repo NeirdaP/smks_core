@@ -370,7 +370,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
         """
         parent = None
         for i, guide_jnt in enumerate(self.limb.guide_joints):
-            kwargs = {'matrix': self._get_world_matrix(f'{guide_jnt}')}
+            kwargs = {'matrix': get_world_matrix(f'{guide_jnt}')}
             name = str(i + 1)
             radius = guide_jnt.radius.get()
             kwargs['parent'] = self._get_skin_joint_parent(name, parent,
@@ -463,7 +463,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
         anims = []
         for i, guide_jnt in enumerate(self.limb.guide_joints):
             name = str(i + 1)
-            kwargs = {'matrix': self._get_world_matrix(f'{guide_jnt}')}
+            kwargs = {'matrix': get_world_matrix(f'{guide_jnt}')}
             null = self._create_null(name, parent=parent, **kwargs)
             self.connect_multi(null, LimbAttribute.FK_ANIM_NULLS,
                                plug_name=LimbAttribute.LIMB_PART_LABEL)

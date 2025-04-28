@@ -1,10 +1,13 @@
 from typing import List
 
 from smks_core.src.pymonk.core.limb_model import LimbModel
-from smks_core.src.pymonk.core.limbs.limb_progress_manager import LimbProgressManager
+from smks_core.src.pymonk.core.limbs.limb_progress_manager import (
+    LimbProgressManager)
 from smks_core.src.pymonk.core.limbs.settings.limb_settings import LimbSettings
-from smks_core.src.pymonk.core.limbs.settings.utils import get_default_limb_settings
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.limbs.settings.utils import (
+    get_default_limb_settings)
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 
 
 class Limb(object):

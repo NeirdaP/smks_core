@@ -586,6 +586,9 @@ def get_closest_axis(item, ignore_axis=(0, 0, 0), target_world_axis=(0, 0, 1)):
     - the most aligned with given world_up_axis
     - AND different from ignore_axis.
     """
+    LOGGER.info(f'item: {item}')
+    LOGGER.info(f'ignore_axis: {ignore_axis}')
+    LOGGER.info(f'target_world_axis: {target_world_axis}')
 
     facing_ratios = get_facing_ratios(item, target_world_axis)
 

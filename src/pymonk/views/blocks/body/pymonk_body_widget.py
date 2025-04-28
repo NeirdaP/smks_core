@@ -1,7 +1,7 @@
 from typing import List, Dict, Any
 
 from qtpy.QtCore import Signal, Qt, QObject
-from qtpy.QtWidgets import (QWidget, QVBoxLayout, QGridLayout, QGraphicsView,
+from qtpy.QtWidgets import (QWidget, QGridLayout, QGraphicsView,
                             QHBoxLayout)
 
 from smks_core.src.logging import LOGGER
@@ -19,7 +19,7 @@ from smks_core.src.python.maths.vectors.data_formats import Vector2
 from smks_core.src.python.observer_pattern import (
     connect_child_signals_to_parent_signals)
 
-from smks_core.src.pymonk.views.blocks.limb_settings_widget import (
+from smks_core.src.pymonk.views.blocks.body.limb_settings_widget import (
     LimbSettingsWidget)
 from smks_core.src.pymonk.views.signals import LimbAttributeChange
 from smks_core.src.pymonk.views.widgets.asset_graphics_scene import (

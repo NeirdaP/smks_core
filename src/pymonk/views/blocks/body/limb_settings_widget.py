@@ -7,8 +7,10 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
     CustomAttribute)
 from smks_core.src.pymonk.core.exceptions import PymonkException
-from smks_core.src.pymonk.core.maya.limbs.attributes.eye_limb_attributes import EyeLimbAttribute
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.eye_limb_attributes\
+    import EyeLimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 from smks_core.src.qt.blocks.layouts.utils import (set_last_column_stretch,
                                                    no_column_stretch)
 from smks_core.src.pymonk.views.utils import get_widget_type, reset_widgets
@@ -78,7 +80,6 @@ class LimbSettingsWidget(QWidget):
         ribbon_layout = self._get_ribbon_layout(ribbon_attributes)
         eye_attributes = self._get_option_grid_layout(eye_attributes)
 
-
         self._layout.addLayout(graph_layout)
         self._layout.addLayout(limb_layout)
         self._layout.addLayout(option_layout)
@@ -120,7 +121,13 @@ class LimbSettingsWidget(QWidget):
                 label.setEnabled(True)
 
             if value is None:
+                LOGGER.info(f'common_settings_dict.items(): '
+                            f'{common_settings_dict.items()}')
+                LOGGER.info(f'value: {value} is None')
+
+                widget.blockSignals(True)  # <--- Block all signals
                 mark_widget(widget)
+                widget.blockSignals(False)  # <--- Re-enable signals
             else:
                 set_widget_value(widget, value)
     # endregion
