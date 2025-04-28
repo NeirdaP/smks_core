@@ -14,6 +14,7 @@ class PymonkEnum:
     PELVIS = 'pelvis'
     EYE = 'eye'
     EYES ='eyes'
+    SQUINT = 'squint'
     HIP = 'hip'
     CLAVICLE = 'clavicle'
     ARM = 'arm'

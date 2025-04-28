@@ -267,3 +267,7 @@ class MayaLimbSingleElements(MayaLimbBooleanStates):
     @property
     def anim_null(self) -> Transform:
         return self.get_single(LimbAttribute.ANIM_NULL)
+
+    @property
+    def aim_anim_orig_null(self) -> Transform:
+        return self.get_single(LimbAttribute.AIM_ANIM_ORIG_NULL)

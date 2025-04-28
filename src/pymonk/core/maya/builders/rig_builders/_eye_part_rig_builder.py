@@ -4,6 +4,8 @@ from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.src.pymonk.core.exceptions.builders import MissingSystemMshError
 from smks_core.src.pymonk.core.maya.builders.rig_builders.eye_rig_builder import (
     EyeRigBuilder)
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import \
+    LimbAttribute
 
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
 
@@ -50,7 +52,8 @@ class _EyePartRigBuilder(EyeRigBuilder):
                 parent=self.aim_anim,
                 shape_direction=self.aim_vector,
                 parent_controller=self.aim_anim,
-                matrix=get_world_matrix(f'{self.aim_anim}'))
+                matrix=get_world_matrix(f'{self.aim_anim}'),
+                pymonk_type=LimbAttribute.IK_ANIMS)
 
         pm.connectAttr(self.eyeball_aperture_system_grp_attr,
                        self.anim_node.radius)

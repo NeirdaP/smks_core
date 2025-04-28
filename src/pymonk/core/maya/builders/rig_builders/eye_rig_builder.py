@@ -2,24 +2,24 @@ import pymel.core as pm
 from pymel.core.nodetypes import Joint
 
 from smks_core.src.logging import LOGGER
-from smks_core.src.maya.nodes.checks import check_maya_type
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.api.vectors import (
     get_lines_intersection_point)
-from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
-from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.nodes.xforms.pymel import get_closest_axis
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
-from smks_core.src.pymonk.core.maya.builders.rig_builders.rig_builder import RigBuilder
-from smks_core.src.pymonk.core.maya.limb_type_tools import \
-    get_maya_limb_of_build_type
-from smks_core.src.pymonk.core.maya.limbs.attributes.eye_limb_attributes import EyeLimbAttribute
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.builders.rig_builders.rig_builder import (
+    RigBuilder)
+from smks_core.src.pymonk.core.maya.limb_type_tools import (
+    get_maya_limb_of_build_type)
+from smks_core.src.pymonk.core.maya.limbs.attributes.eye_limb_attributes\
+    import EyeLimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
-from smks_core.src.python.maths.vectors.utils import \
-    get_distance_between_positions
+from smks_core.src.python.maths.vectors.utils import (
+    get_distance_between_positions)
 
 
 class EyeRigBuilder(RigBuilder):
@@ -29,6 +29,8 @@ class EyeRigBuilder(RigBuilder):
         self._anim_null = None
         self._aim_anim = None
         self._aim_anim_null = None
+        self._aim_anim_orig_null = None
+        self._eyes_anim = None
 
     # region Properties
     @property
@@ -58,6 +60,16 @@ class EyeRigBuilder(RigBuilder):
         self.limb.connect_single(anim_null, LimbAttribute.ANIM_NULL)
 
     @property
+    def aim_anim_orig_null(self):
+        if not self._aim_anim_orig_null:
+            self._aim_anim_orig_null = self.limb.aim_anim_orig_null
+        return self._aim_anim_orig_null
+
+    @aim_anim_orig_null.setter
+    def aim_anim_orig_null(self, anim_null):
+        self.limb.connect_single(anim_null, LimbAttribute.AIM_ANIM_ORIG_NULL)
+
+    @property
     def aim_anim(self):
         if not self._aim_anim:
             self._aim_anim =  self.limb.aim_anim
@@ -74,6 +86,12 @@ class EyeRigBuilder(RigBuilder):
     @aim_anim_null.setter
     def aim_anim_null(self, aim_anim_null):
         self._aim_anim_null = aim_anim_null
+
+    @property
+    def eyes_anim(self):
+        if self._eyes_anim is None:
+            self._eyes_anim = self._get_eyes_anim()
+        return self._eyes_anim
     # endregion
 
     # region Public Methods
@@ -102,7 +120,7 @@ class EyeRigBuilder(RigBuilder):
 
     def _get_eye_ray_length(self):
 
-        eyes_anim = self._get_eyes_anim()
+        eyes_anim = self.eyes_anim
         kwargs = {'q': True, 'ws': True, 't': True}
         eye_center = pm.xform(self.model, **kwargs)
         eyes_center = pm.xform(eyes_anim, **kwargs)
@@ -120,22 +138,20 @@ class EyeRigBuilder(RigBuilder):
         shape_scale = (self.radius,) * 3
         matrix = pm.xform(self.guide_joint, ws=True, m=True, q=True)
 
-        anims = self.limb.fk_anims
-        assert len(anims) == 1, f'Expected exactly 1 anim, got: {anims}'
-        anim = anims[-1]
-        null = anim.getParent()
-        check_maya_type(str(null), (MayaXform.TRANSFORM, ))  # check node type
+        eyes_anim = self.eyes_anim
 
-        # self.anim_null = self._create_null(
-        #         'anim', parent=null, matrix=matrix)
+        self.aim_anim_orig_null = self._create_null('aim_anim_orig',
+                                                    parent=eyes_anim,
+                                                    matrix=matrix)
         self.aim_anim_null = self._create_null('aim_anim',
-                                               parent=null,
+                                               parent=self.aim_anim_orig_null,
                                                matrix=matrix)
         self.aim_anim = self._create_anim('aim',
                                           parent=self.aim_anim_null,
                                           shape_preset=ShapePreset.SQUARE,
                                           shape_direction=aim_vector,
-                                          scale=shape_scale, matrix=matrix)
+                                          scale=shape_scale, matrix=matrix,
+                                          pymonk_type=LimbAttribute.IK_ANIMS)
         set_color(f'{self.aim_anim}', color)
 
     def _place_aim_anim_null(self):

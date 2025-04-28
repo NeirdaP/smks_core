@@ -3,12 +3,16 @@ from maya import cmds
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
-from smks_core.src.pymonk.core.maya.builders.rig_builders.eye_rig_builder import (
-    EyeRigBuilder)
+from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
+from smks_core.src.pymonk.core.maya.builders.rig_builders.eye_rig_builder\
+    import EyeRigBuilder
+from smks_core.src.pymonk.core.maya.limb_type_tools import (
+    get_maya_limb_of_build_type)
 
 
 class EyePostRigBuilder(EyeRigBuilder):
 
+    # region Properties
     @property
     def meshes(self):
         return [self.limb.cornea_msh,
@@ -16,15 +20,35 @@ class EyePostRigBuilder(EyeRigBuilder):
                 self.limb.iris_msh,
                 self.limb.pupil_msh,
                 self.limb.specular_msh]
+    # endregion
 
+    # region Public Methods
+    def build(self):
+        self._create_ffd_system()
+    # endregion
+
+    # region Private Methods
     def _add_msh_to_ffd(self, ffd):
         LOGGER.info(f'ffd: {ffd}')
         LOGGER.info(f'self.limb_msh_grp: {self.limb_msh_grp}')
         cmds.deformer(str(ffd), e=True, g=str(self.limb_msh_grp))
 
+    @staticmethod
+    def _get_parent_joints():
+        """
+        Assuming that There is a Squint limb and is a parent of the eye.
+        TODO - Make it bullet proof - Avoid returning eyes limb joints.
+        Returns:
+            List of joints from parent/squint
+        """
+        # Getting squint in case parent is eyes
+        squint = get_maya_limb_of_build_type(PymonkEnum.SQUINT)
+        return squint.skin_joints  # get joints from squint
+
     def _skin_lattice(self, lattice):
         """Skin given lattice with parent's skin joints"""
-        joints = self.grand_parent.skin_joints  # skip eyes, get from squint
+
+        joints = self._get_parent_joints()
         name = self.get_name(MayaDgType.SKIN_CLUSTER,
                              core_name=self.limb.build_type,
                              side=self.side)
@@ -67,6 +91,4 @@ class EyePostRigBuilder(EyeRigBuilder):
         self._add_msh_to_ffd(ffd)
         self._skin_lattice(lattice)
         self._add_geometries_to_skin_set((lattice, ))
-
-    def build(self):
-        self._create_ffd_system()
+    # endregion

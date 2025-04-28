@@ -5,6 +5,8 @@ from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.src.pymonk.core.maya.builders.eye.eye_part_mixin import IrisMixin
 from smks_core.src.pymonk.core.maya.builders.rig_builders._eye_part_rig_builder import _EyePartRigBuilder
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import \
+    LimbAttribute
 
 
 class IrisRigBuilder(IrisMixin, _EyePartRigBuilder):
@@ -14,11 +16,13 @@ class IrisRigBuilder(IrisMixin, _EyePartRigBuilder):
         #                                       n=self.get_name('controller',
         #                                                        self.name))
         # pm.parent(self.anim, self.limb.aim_anim, relative=True)
-        self.anim, self.anim_node = self._create_circle_anim(extra_part='',
+        self.anim, self.anim_node = self._create_circle_anim(
+                extra_part='',
                 color=self.ik_color, parent=self.aim_anim,
                 shape_direction=self.aim_vector,
                 parent_controller=self.aim_anim,
-                matrix=get_world_matrix(f'{self.aim_anim}'))
+                matrix=get_world_matrix(f'{self.aim_anim}'),
+                pymonk_type=LimbAttribute.IK_ANIMS)
         pm.connectAttr(self.limb_system_grp.eyeball_aperture,
                        self.anim_node.radius)
         self.anim.t.set(lock=True)

@@ -216,6 +216,7 @@ class LimbAttribute:
     FK_ANIMS = MultiAttr('fk_anims')
 
     ANIM_NULL = BoolAttr('anim_null')
+    AIM_ANIM_ORIG_NULL = BoolAttr('aim_anim_orig_null')
 
     FK_ANIM_NULLS = MultiAttr('fk_anim_nulls')
     # FK_MIRROR = ModelAttribute('fk_mirror')  # check if still needed

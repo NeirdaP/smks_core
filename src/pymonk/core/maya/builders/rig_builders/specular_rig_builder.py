@@ -8,6 +8,8 @@ from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
 from smks_core.src.pymonk.core.maya.builders.eye.eye_part_mixin import SpecularMixin
 from smks_core.src.pymonk.core.maya.builders.rig_builders._eye_part_rig_builder import _EyePartRigBuilder
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import \
+    LimbAttribute
 
 
 class SpecularRigBuilder(SpecularMixin, _EyePartRigBuilder):
@@ -58,10 +60,13 @@ class SpecularRigBuilder(SpecularMixin, _EyePartRigBuilder):
         self.offset_anim_null = self._create_null(
                 f'{self.eye_part}_offset_anim', parent=aim_anim,
                 matrix=matrix)
-        self.anim, self.anim_node = self._create_circle_anim(extra_part='',
-                color=self.ik_color, parent=self.offset_anim_null,
+        self.anim, self.anim_node = self._create_circle_anim(
+                extra_part='',
+                color=self.ik_color,
+                parent=self.offset_anim_null,
                 shape_direction=self.aim_vector,
-                parent_controller=aim_anim, matrix=matrix)
+                parent_controller=aim_anim, matrix=matrix,
+                pymonk_type=LimbAttribute.IK_ANIMS)
         self.real_specular_radius_attr.connect(self.anim_node.radius)
 
         # raise RuntimeError('TMP')  # Still Ok
