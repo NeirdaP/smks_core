@@ -96,10 +96,10 @@ def get_selected_cameras():
     return get_selected_items_of_type('camera')
 
 
-def get_selected_joints() -> List[Joint]:
+def get_selected_joints(ordered_selection=False) -> List[Joint]:
     """Return selected items of type joint."""
-    return pm.ls(sl=True, type=MayaXform.JOINT.value)
-
+    return get_selected_items_of_type(MayaXform.JOINT.value,
+                                      ordered_selection=ordered_selection)
 
 def get_selected_vertices(ex=True) -> List[MeshVertex]:
     """Return selected Vertices."""

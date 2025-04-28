@@ -7,6 +7,7 @@ from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
 from smks_core.src.maya.pymel_scene import get_selected_deformables
 from smks_core.src.maya.ui.dialogs import (get_existing_file_path_from_user,
                                            get_any_file_path_from_user)
+from smks_core.src.maya.utils import track_select_order
 from smks_core.src.pymonk.api.facades.assets_facade import AssetsFacade
 from smks_core.src.pymonk.core.assets.asset import Asset
 from smks_core.src.pymonk.api.controllers._pymonk_asset_controller import (
@@ -77,6 +78,7 @@ class PymonkMainController:
 
         self._assets_facade = AssetsFacade()
         self._maya_view = MayaViewFacade()
+        track_select_order()
         self._anim_facade = _PymonkViewAnimFacade()
 
         self._asset_controller = _PymonkAssetController()

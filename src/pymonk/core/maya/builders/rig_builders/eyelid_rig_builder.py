@@ -29,43 +29,14 @@ class EyelidRigBuilder(FkRigBuilder):
         eyes = get_limbs_of_build_type(limb_type='eye', side=self.side,
                                        increment=self.increment)
         LOGGER.info(f'eyes: {eyes}')
-        raise RuntimeError('Test')
-        # amount = len(self.limb.fk_anim_nulls)
-        # assert amount > 1, (f'Expected at least two fk_anim_nulls, got: '
-        #                     f'{amount}.')
-        # self._create_fk_anim_connected_nulls()
-        # self._create_fk_chain_anim()
-        # self._connect_fk_anim_nulls()
-        # self._create_or_update_limb_anim_set(
-        #     anim_type_attributes=(LimbAttribute.FK_ANIMS,))
+
+        if len(eyes) != 1:
+            raise RuntimeError(f'Expected exactly 1 eye, got: {eyes}')
+        self._create_fk_anim_connected_nulls()
+
     # endregion
 
     # region Private Methods
-    def _create_fk_anim_connected_nulls(self):
-        fk_anim_nulls = self.limb.fk_anim_nulls
-        fk_anims = self.limb.fk_anims
-
-        fk_anim_nulls_amount = len(fk_anim_nulls)
-        fk_anims_amount = len(fk_anims)
-        assert fk_anim_nulls_amount == fk_anims_amount, (
-            f'Expected as many fk_anim_nulls as fk_anims, got: '
-            f'{fk_anim_nulls_amount}, {fk_anims_amount}.')
-        for i, (fk_anim_null, fk_anim) in enumerate(zip(fk_anim_nulls,
-                                                        fk_anims)):
-            fk_anim_parent = fk_anim.getParent()
-            assert fk_anim_parent == fk_anim_null, (
-                f'Expected that fk_anim {fk_anim}\'s parent be fk_anim null: '
-                f'{fk_anim_null}, got: {fk_anim_parent}.')
-            kwargs = {'matrix': pm.xform(fk_anim, q=True, ws=True, matrix=True),
-                      'parent': fk_anim_null}
-
-            name = f'{i + 1}_fk_chain_connected_anim'
-            fk_chain_connected_anim_null = self._create_null(name, **kwargs)
-            self.connect_multi(fk_chain_connected_anim_null,
-                               LimbAttribute.FK_CHAIN_CONNECTED_ANIM_NULLS,
-                               plug_name=LimbAttribute.LIMB_PART_LABEL)
-            fk_anim.setParent(fk_chain_connected_anim_null)
-
     def _create_fk_chain_anim(self):
         fk_anims = self.limb.fk_anims
         fk_anim_nulls = self.limb.fk_anim_nulls

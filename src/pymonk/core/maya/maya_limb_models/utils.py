@@ -84,7 +84,8 @@ def get_selected_limb_models():
 
 
 def get_selected_limb_model_names():
-    return [str(_) for _ in get_selected_joints() if is_limb_model(str(_))]
+    return [str(_) for _ in get_selected_joints(ordered_selection=True)
+            if is_limb_model(str(_))]
 
 
 def get_limb_models_of_build_type(
