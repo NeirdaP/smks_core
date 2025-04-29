@@ -177,9 +177,9 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         self.controls = get_controls_from_degree(self.degree)
         self.create_anim_grp()
 
-        for attribute_name in (LimbAttribute.BEND_ANIMS_DISPLAY,
-                               LimbAttribute.MICRO_ANIMS_DISPLAY):
-            self.limb.attribute.add(attribute_name)
+        # for attribute_name in (LimbAttribute.BEND_ANIMS_DISPLAY,
+        #                        LimbAttribute.MICRO_ANIMS_DISPLAY):
+        #     self.limb.attribute.add(attribute_name)
 
         self._initialize_attribute(LimbAttribute.STRETCH_AMOUNT)
         self._initialize_attribute(LimbAttribute.MASS_COMP_AMOUNT)

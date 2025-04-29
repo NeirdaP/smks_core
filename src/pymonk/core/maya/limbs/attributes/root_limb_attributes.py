@@ -9,6 +9,7 @@ class RootLimbAttribute:
     RIG_ROOT_GRP = BoolAttr('rig_root_grp')
     LIMBS_GRP = BoolAttr('limbs_grp')
     GLOBAL_SCALE_NULL = BoolAttr('global_scale_null')
+    LEVEL_OF_DETAIL_GRP = BoolAttr('level_of_detail_grp')
     ALL_ANIM_SET = BoolAttr('all_anim_set')
 
     BACKGROUND_POS = Short2Attr('background_pos')

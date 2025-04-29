@@ -58,6 +58,17 @@ class LimbAttribute:
     INCREMENT = ShortAttr('increment')
     SEGMENTS = ShortAttr('segments',
                          tooltip='Amount of sub-parts the limbs should have.')
+    LEVEL_OF_DETAIL = ShortAttr('level_of_detail',
+                                tooltip='Level of detail. A lower value means '
+                                        'less controllers displayed.',
+                                min_value=1, max_value=3, dv=1, keyable=True)
+    LEVEL_OF_DETAIL_1 = BoolAttr('level_of_detail_1', dv=True,
+                                 keyable=True)
+    LEVEL_OF_DETAIL_2 = BoolAttr('level_of_detail_2', dv=False,
+                                 keyable=True)
+    LEVEL_OF_DETAIL_3 = BoolAttr('level_of_detail_3', dv=True,
+                                 keyable=True)
+
     TYPE = ShortAttr('type')
     LIMB_SIDES = ShortAttr('limb_sides')
     SECTIONS = ShortAttr('sections', tooltip='Amount of follower joints the '

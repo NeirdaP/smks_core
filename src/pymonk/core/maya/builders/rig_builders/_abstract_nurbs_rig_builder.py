@@ -108,13 +108,13 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
     def length_curve(self):
         return self._length_curve
 
-    @property
-    def bend_anims_display_attr(self):
-        return self.limb.attribute.get(LimbAttribute.BEND_ANIMS_DISPLAY)
-
-    @property
-    def micro_anims_display_attr(self):
-        return self.limb.attribute.get(LimbAttribute.MICRO_ANIMS_DISPLAY)
+    # @property
+    # def bend_anims_display_attr(self):
+    #     return self.limb.attribute.get(LimbAttribute.BEND_ANIMS_DISPLAY)
+    #
+    # @property
+    # def micro_anims_display_attr(self):
+    #     return self.limb.attribute.get(LimbAttribute.MICRO_ANIMS_DISPLAY)
 
     @property
     def bend_color(self):
@@ -392,6 +392,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                            shape_preset=None,
                            matrix=None,
                            pymonk_type=LimbAttribute.MICRO_ANIMS,
+                           level_of_detail: int=3,
                            **kwargs):
         if shape_preset is None:
             shape_preset = ShapePreset.OCTAGON
@@ -402,8 +403,10 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                                        color=self.micro_color,
                                        line_width=self.line_width,
                                        matrix=matrix,
+                                       level_of_detail=level_of_detail,
                                        pymonk_type=pymonk_type, **kwargs)
-        pm.connectAttr(self.micro_anims_display_attr, micro_anim.lodVisibility)
+        # pm.connectAttr(self.micro_anims_display_attr, micro_anim.lodVisibility)
+
         return micro_anim
 
     def _create_bend_anim(self, extra_part: str,
@@ -415,6 +418,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                           transform_type: MayaXform = DEFAULT_TRANSFORM_TYPE,
                           shape_direction: Tuple[int, int, int] = None,
                           pymonk_type=LimbAttribute.BEND_EXTREME_ANIMS,
+                          level_of_detail: int=3,
                           **kwargs):
         bend_anim = self._create_anim(extra_part=extra_part,
                                       shape_preset=shape_preset,
@@ -426,8 +430,10 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                                       transform_type=transform_type,
                                       shape_direction=shape_direction,
                                       line_width=self.line_width,
-                                      pymonk_type=pymonk_type, **kwargs)
-        pm.connectAttr(self.micro_anims_display_attr, bend_anim.lodVisibility)
+                                      pymonk_type=pymonk_type,
+                                      level_of_detail=level_of_detail,
+                                      **kwargs)
+        # pm.connectAttr(self.micro_anims_display_attr, bend_anim.lodVisibility)
         return bend_anim
 
     def _get_tangent_value_attr(self, length: float, bend_attr: Attribute,

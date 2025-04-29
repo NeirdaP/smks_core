@@ -145,6 +145,18 @@ class MayaBuilder(MayaLimbCachedProperties):
     def left_handed(self):
         return self.limb.left_handed
 
+    @property
+    def lod1_attr(self):
+        return self.root.lod1_attr
+
+    @property
+    def lod2_attr(self):
+        return self.root.lod2_attr
+
+    @property
+    def lod3_attr(self):
+        return self.root.lod3_attr
+
     def get_name(self, item_type: Union[MayaNode, MayaDgType, RigDagType],
                  core_name: str=None, side: str=None,
                  extra_part: str=None) -> str:
@@ -465,6 +477,18 @@ class MayaBuilder(MayaLimbCachedProperties):
             for controller_tag in controller_tags:
                 self.connect_multi(controller_tag, LimbAttribute.SYSTEM_NODES)
 
+    def _connect_level_of_detail(self, anim, level_of_detail: int):
+        if level_of_detail == 1:
+            lod_attr = self.lod1_attr
+        elif level_of_detail == 2:
+            lod_attr = self.lod2_attr
+        elif level_of_detail == 3:
+            lod_attr = self.lod3_attr
+        else:
+            raise ValueError(f'Expected lod value, got: {level_of_detail}')
+        for shape in anim.getShapes():
+            lod_attr.connect(shape.lodVisibility)
+
     def _create_anim(self, extra_part: str,
                      shape_preset: ShapePreset=DEFAULT_FK_CONTROLLER,
                      scale: tuple=DEFAULT_SCALE,
@@ -476,6 +500,7 @@ class MayaBuilder(MayaLimbCachedProperties):
                      transform_type: MayaXform=DEFAULT_TRANSFORM_TYPE,
                      shape_direction: Tuple[int, int, int]=None,
                      pymonk_type: CustomAttribute=LimbAttribute.FK_ANIMS,
+                     level_of_detail: int=1,
                      **kwargs) -> Transform:
         """
         Create a locator named after label and side
@@ -502,15 +527,18 @@ class MayaBuilder(MayaLimbCachedProperties):
         if shape_direction is None:
             shape_direction = self.limb.aim_vector
         anim = create_controller(core_name=core_name,
-                                       side=side,
-                                       extra_part=extra_part,
-                                       shape_direction=shape_direction,
-                                       shape_preset=shape_preset, scale=scale,
-                                       parent=parent, matrix=matrix,
-                                       line_width=line_width,
-                                       transform_type=transform_type,
-                                       naming_convention=self.convention)
+                                 side=side,
+                                 extra_part=extra_part,
+                                 shape_direction=shape_direction,
+                                 shape_preset=shape_preset,
+                                 scale=scale,
+                                 parent=parent,
+                                 matrix=matrix,
+                                 line_width=line_width,
+                                 transform_type=transform_type,
+                                 naming_convention=self.convention)
         self.connect_multi(anim, pymonk_type)
+
         pm.select(clear=True)
 
         # controller tags
@@ -522,6 +550,10 @@ class MayaBuilder(MayaLimbCachedProperties):
         kwargs = {'k': False, 'cb': True, 'lock': False}
         anim.rotateOrder.set(**kwargs)
         anim.visibility.set(**kwargs)
+
+        if level_of_detail:
+            self._connect_level_of_detail(anim, level_of_detail)
+
         return anim
 
     def _create_sys_controller(

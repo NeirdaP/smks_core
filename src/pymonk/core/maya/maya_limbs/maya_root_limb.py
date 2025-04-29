@@ -1,6 +1,7 @@
 from pathlib import Path
 from typing import List, Tuple, Optional, Union
 
+import pymel.core as pm
 from pymel.core import Attribute
 from pymel.core.nodetypes import Transform, ObjectSet
 
@@ -12,10 +13,11 @@ from smks_core.src.pymonk.core.exceptions.limb_models import (
     MissingLimbModelAttributeError)
 from smks_core.src.pymonk.core.maya.builders.limb_initializers.\
     root_limb_initializer import RootLimbInitializer
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.src.pymonk.core.maya.limbs.attributes.root_limb_attributes import (
-    RootLimbAttribute)
+from smks_core.src.pymonk.core.maya.limbs.attributes.root_limb_attributes\
+    import RootLimbAttribute
 
 
 class MayaRootLimb(MayaLimb):
@@ -231,6 +233,29 @@ class MayaRootLimb(MayaLimb):
     @property
     def global_scale_attr(self) -> Attribute:
         return self.global_scale_null.sy
+
+    @property
+    def level_of_detail_attr(self):
+        return pm.PyNode(f'{self.fk_anims[0]}.{LimbAttribute.LEVEL_OF_DETAIL}')
+
+    @property
+    def level_of_detail_grp(self):
+        return self.get_single(RootLimbAttribute.LEVEL_OF_DETAIL_GRP)
+
+    @property
+    def lod1_attr(self):
+        return pm.PyNode(f'{self.level_of_detail_grp}.'
+                         f'{LimbAttribute.LEVEL_OF_DETAIL_1}')
+
+    @property
+    def lod2_attr(self):
+        return pm.PyNode(f'{self.level_of_detail_grp}.'
+                         f'{LimbAttribute.LEVEL_OF_DETAIL_2}')
+
+    @property
+    def lod3_attr(self):
+        return pm.PyNode(f'{self.level_of_detail_grp}.'
+                         f'{LimbAttribute.LEVEL_OF_DETAIL_3}')
 
     @property
     def left_handed_scale_grp(self) -> Transform:

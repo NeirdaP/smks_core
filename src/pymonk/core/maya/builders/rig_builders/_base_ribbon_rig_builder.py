@@ -304,8 +304,9 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         if not self.root.anim_grp:
             raise RuntimeError('No anim_grp could be created')
 
-        for model_attribute in (LimbAttribute.BEND_ANIMS_DISPLAY, LimbAttribute.MICRO_ANIMS_DISPLAY):
-            self.limb.attribute.add(model_attribute)
+        # for model_attribute in (LimbAttribute.BEND_ANIMS_DISPLAY,
+        #                         LimbAttribute.MICRO_ANIMS_DISPLAY):
+        #     self.limb.attribute.add(model_attribute)
 
         follicles = self.follicles
         aim_vector = self.limb.aim_vector

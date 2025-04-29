@@ -1,6 +1,7 @@
 import pymel.core as pm
 
 from smks_core.src.logging import LOGGER, Indent
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.rigging.actor_config import ActorizeModes
 
 from smks_core.src.maya.rigging.attributes.add import add_scale_attributes
@@ -53,6 +54,7 @@ class RootRigBuilder(RigBuilder):
         self._init_global_rig_groups()
         # self._create_skin_joints()
         self._create_anims()
+        self._add_global_level_of_detail()
         self._connect_global_msh_grp_visibility()
         add_scale_attributes(self.position_anim)
         self._create_global_scale_null()
@@ -116,7 +118,8 @@ class RootRigBuilder(RigBuilder):
             null = self._create_null(self.controller_names[i], parent=parent,
                                      matrix=matrix)
             controller = self._create_anim(self.controller_names[i],
-                                           parent=null, matrix=matrix)
+                                           parent=null, matrix=matrix,
+                                           level_of_detail=0)
             self._duplicate_guide_jnt_shape(guide_jnt, controller)
             parent = controller
 
@@ -124,6 +127,27 @@ class RootRigBuilder(RigBuilder):
         geometry_visibility_attr = add_model_attribute(
                 self.position_anim_name, LimbAttribute.GEOMETRY_VISIBILITY)
         geometry_visibility_attr.connect(self.root_msh_grp.v)
+
+    def _add_global_level_of_detail(self):
+        lod_attr = add_model_attribute(self.position_anim_name,
+                                       LimbAttribute.LEVEL_OF_DETAIL)
+        lod_grp = self._create_group(LimbAttribute.LEVEL_OF_DETAIL,
+                                     parent=self.root_system_grp)
+        self.connect_single(lod_grp, RootLimbAttribute.LEVEL_OF_DETAIL_GRP)
+        lod_grp_name = str(lod_grp)
+
+        for i, attr_model in enumerate([LimbAttribute.LEVEL_OF_DETAIL_1,
+                                  LimbAttribute.LEVEL_OF_DETAIL_2,
+                                  LimbAttribute.LEVEL_OF_DETAIL_3]):
+            attr = add_model_attribute(lod_grp_name, attr_model)
+            cnd = self._create_node(MayaDgType.CONDITION, extra_part=f'lod{i}')
+            lod_attr.connect(cnd.firstTerm)  # connect input integer value
+            cnd.operation.set(3)  # Greater or Equal mode
+            cnd.secondTerm.set(i)  # 1, 2 or 3
+            cnd.colorIfTrueR.set(1)  # Output 1 when True
+            cnd.colorIfFalseR.set(0)  # Output 0 when False
+            cnd.outColorR.connect(attr)  # connect the output result into attr
+
 
     def _create_global_scale_null(self):
         global_scale_null = self._create_group('global_scale',
