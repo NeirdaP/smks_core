@@ -48,7 +48,8 @@ class EyePostRigBuilder(EyeRigBuilder):
     def _skin_lattice(self, lattice):
         """Skin given lattice with parent's skin joints"""
 
-        joints = self._get_parent_joints()
+        # joints = self._get_parent_joints()
+        joints = self.limb.skin_joints[:1]
         name = self.get_name(MayaDgType.SKIN_CLUSTER,
                              core_name=self.limb.build_type,
                              side=self.side)

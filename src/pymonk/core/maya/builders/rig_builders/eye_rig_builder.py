@@ -9,6 +9,7 @@ from smks_core.src.maya.nodes.xforms.api.vectors import (
 from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.src.maya.nodes.xforms.pymel import get_closest_axis
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
+from smks_core.src.pymonk.core.exceptions.builders import SegmentsError
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
 from smks_core.src.pymonk.core.maya.builders.rig_builders.rig_builder import (
     RigBuilder)
@@ -32,6 +33,7 @@ class EyeRigBuilder(RigBuilder):
         self._aim_anim_null = None
         self._aim_anim_orig_null = None
         self._eyes_anim = None
+        self._aim_skin_joint = None
 
     # region Properties
     @property
@@ -93,6 +95,10 @@ class EyeRigBuilder(RigBuilder):
         if self._eyes_anim is None:
             self._eyes_anim = self._get_eyes_anim()
         return self._eyes_anim
+
+    @property
+    def aim_skin_joint(self):
+        return self._aim_skin_joint
     # endregion
 
     # region Public Methods
@@ -233,23 +239,46 @@ class EyeRigBuilder(RigBuilder):
     def _connect_aim_system(self):
         aim_vector = self.aim_vector
         up_vector = self.up_vector
-        skin_joint = self.limb.skin_joints[0]
+        base_anim = self.limb.fk_anims[0]
+        base_skin_joint = self.limb.skin_joints[0]
+        aim_skin_joint = self.aim_skin_joint
         eye_system_skin = self.eye_system_skin
         aim_anim = self.aim_anim
         up_loc = self.up_loc
 
         LOGGER.debug(f'aim_anim: {aim_anim}')
         LOGGER.debug(f'eye_skin: {eye_system_skin}')
-        LOGGER.debug(f"pm.aimConstraint('{aim_anim}', '{skin_joint}', "
+        LOGGER.debug(f"pm.aimConstraint('{aim_anim}', '{aim_skin_joint}', "
                      f"aimVector={aim_vector}, upVector={up_vector}, "
                      f"worldUpType='object', worldUpObject='{up_loc}')")
-        pm.aimConstraint(aim_anim, skin_joint,
+        pm.pointConstraint(base_anim, base_skin_joint, mo=False)
+        pm.aimConstraint(aim_anim, aim_skin_joint,
                          aimVector=aim_vector,
                          upVector=up_vector,
                          worldUpType='object',
                          worldUpObject=up_loc)
-        skin_joint.r.connect(eye_system_skin.r)
+        aim_skin_joint.r.connect(eye_system_skin.r)
 
+    def _create_skin_joints(self):
+        """
+        Create skin joints for every guide_joint the limbs has
+        """
+        guide_joints = self.limb.guide_joints
+        amount = len(guide_joints)
+        if not amount == 1:
+            raise SegmentsError(f'Expected exactly one guide_joint, got: '
+                                f'{amount}')
+
+        guide_joint = guide_joints[0]
+        kwargs = {'matrix': get_world_matrix(f'{guide_joint}')}
+        name = '1'
+        radius = guide_joint.radius.get()
+        parent = self._get_skin_joint_parent(name, parent=None, **kwargs)
+        parent = self._create_skin_joint(name, radius=radius, parent=parent,
+                                         **kwargs)
+        self._aim_skin_joint = self._create_skin_joint('aim',
+                                                       radius=radius * .75,
+                                                       parent=parent, **kwargs)
 
     def _add_skin_system(self):
         self._create_skin_system_grp()
