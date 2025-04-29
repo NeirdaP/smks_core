@@ -418,7 +418,8 @@ def build_curve(curve_script: Dict[str, List[Dict[str, Any]]],
 
 @undoable
 def add_nurbs_shape_to_item(item, ref_shape_item, replace_shape=False,
-                            scale=(1, 1, 1), smart_resize=True, line_width=None):
+                            scale=(1, 1, 1), smart_resize=False,
+                            line_width=None):
     """Add Shape To Item."""
     shapes = get_shapes(item)
 
@@ -439,6 +440,7 @@ def add_nurbs_shape_to_item(item, ref_shape_item, replace_shape=False,
                 # Get shape size
                 shape_components = get_shape_atomic_components(shape)
                 sizes.append(get_pivots_size(shape_components))
+
         if replace_shape:
             pm.delete(shapes)
 

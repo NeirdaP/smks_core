@@ -38,7 +38,7 @@ class _ItemInputWidgetController(QObject):
     def item_type(self):
         return self._model.transform_type
 
-    def set_transform_type(self, transform_type):
+    def set_transform_type(self, transform_type: str):
         self._model.set_transform_type(transform_type)
 
     def set_shape_type(self, shape_type):

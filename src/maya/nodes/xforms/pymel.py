@@ -106,20 +106,21 @@ def get_pivots_center(items, create_loc=False):
     return average_position
 
 
-def get_pivots_size(items):
+def get_pivots_size(items: List):
     """
     Get the position of each given item in the items list, and passes it to
     get_max_distance function to return the maximum existing distance between
     any set of two points from the list.
-    :param items: list of maya items
-    :type items: list
-    :return: maximum distance between any set of two items from the list
-    :rtype: float
+    Args:
+        items: list of maya items
+
+    Returns:
+        Maximum distance between any set of two items from the list
     """
     if not items:
-        raise IndexError('Expected a non-empty list, got: {}'.format(items))
+        raise IndexError(f'Expected a non-empty list, got: {items}')
     if not isinstance(items, (list, tuple)):
-        raise TypeError('Expected an items list, got {}'.format(type(items)))
+        raise TypeError(f'Expected an items list, got {type(items)}')
 
     position_kwargs = {'q': True, 't': True, 'ws': True}
     point_coordinates = [pm.xform(item, **position_kwargs) for item in items]

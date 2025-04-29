@@ -1,9 +1,12 @@
 from typing import Union
 
+from qtpy.QtGui import QIcon
 from qtpy.QtWidgets import QWidget, QVBoxLayout
 from qtpy.QtCore import Signal
 
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.enums import MayaNode
+from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.qt.signals import ItemChange
 from smks_core.src.qt.blocks.item_input_widget._widget import _ItemInputWidget
 from smks_core.src.qt.blocks.item_input_widget._controller import (
@@ -16,9 +19,13 @@ class _ItemInputFacade(QWidget):
     item_changed = Signal(ItemChange)
     items_changed = Signal(list)
 
-    def __init__(self, icon=None, transform_type=None,
-                 shape_type=None, label=None, multi=False,
-                 button_left=False, parent=None):
+    def __init__(self, icon: Union[str, QIcon]=None,
+                 transform_type: MayaXform=None,
+                 shape_type: MayaShapeType=None,
+                 label: str=None,
+                 multi: bool=False,
+                 button_left=False,
+                 parent=None):
         super().__init__(parent=parent)
         self._model = _ItemInputWidgetModel(multi=multi)
 
@@ -68,7 +75,7 @@ class _ItemInputFacade(QWidget):
     def set_icon(self, icon):
         self._controller.set_icon(icon)
 
-    def set_transform_type(self, transform_type):
+    def set_transform_type(self, transform_type: str):
         self._controller.set_transform_type(transform_type)
 
     def set_shape_type(self, shape_type):

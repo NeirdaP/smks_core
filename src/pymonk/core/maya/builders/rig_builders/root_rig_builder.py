@@ -6,11 +6,13 @@ from smks_core.src.maya.rigging.actor_config import ActorizeModes
 from smks_core.src.maya.rigging.attributes.add import add_scale_attributes
 from smks_core.src.maya.rigging.connections import (
     get_xform_incoming_connection_nodes)
+
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
 
 from smks_core.src.pymonk.core.maya.builders.rig_builders.rig_builder import (
     RigBuilder)
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MissingLimbModelAttributeError)
 from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
@@ -18,8 +20,8 @@ from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
     get_children_limbs)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_root_limb import (
     MayaRootLimb)
-from smks_core.src.pymonk.core.maya.limbs.attributes.root_limb_attributes import (
-    RootLimbAttribute)
+from smks_core.src.pymonk.core.maya.limbs.attributes.root_limb_attributes\
+    import RootLimbAttribute
 
 
 class RootRigBuilder(RigBuilder):
@@ -158,11 +160,11 @@ class RootRigBuilder(RigBuilder):
         self.limb.all_anim_set = all_anim_set
 
     def _add_last_root_anim_to_gpu_controller_set(self):
+        from smks_core.src.pipe.kabaret.burrow.tasks.rig import (
+            add_selected_to_gpu_controller_set)
         selection = pm.ls(sl=True)
         pm.select(self.root.last_root_controller, r=True)
         try:
-            from smks_core.src.pipe.kabaret.burrow.tasks import (
-                add_selected_to_gpu_controller_set)
             add_selected_to_gpu_controller_set()
         except Exception as e:
             LOGGER.error(f'Unable to add last root anim to gpu controller set '
