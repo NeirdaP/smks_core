@@ -29,8 +29,8 @@ class MayaEyeLimb(MayaLimb):
         return self.attribute.get_value(EyeLimbAttribute.DEFINITION)
 
     @property
-    def eye_skin(self) -> pm.PyNode:
-        return self.elements.get_single(EyeLimbAttribute.EYE_SKIN)
+    def eye_system_skin(self) -> pm.PyNode:
+        return self.elements.get_single(EyeLimbAttribute.EYE_SYSTEM_SKIN)
 
     @property
     def revolved_surf_grp(self) -> pm.PyNode:

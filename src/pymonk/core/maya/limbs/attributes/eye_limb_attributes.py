@@ -142,7 +142,7 @@ class EyeLimbAttribute:
     # Abstract Nurbs Attributes
     EYEBALL_LOFT_BUILD_CRVS = MultiAttr('eyeball_loft_build_crvs')
 
-    EYE_SKIN = BoolAttr('eye_skin')
+    EYE_SYSTEM_SKIN = BoolAttr('eye_system_skin')
 
 
     CARTOON_STYLE = BoolAttr('cartoon_style',

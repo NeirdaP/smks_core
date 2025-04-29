@@ -6,6 +6,7 @@ from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.api.vectors import (
     get_lines_intersection_point)
+from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.src.maya.nodes.xforms.pymel import get_closest_axis
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
@@ -42,12 +43,12 @@ class EyeRigBuilder(RigBuilder):
         return self._eye_ray_length
 
     @property
-    def eye_skin(self) -> Joint:
-        return self.limb.eye_skin
+    def eye_system_skin(self) -> Joint:
+        return self.limb.eye_system_skin
 
-    @eye_skin.setter
-    def eye_skin(self, eye_skin: Joint):
-        self.limb.connect_single(eye_skin, EyeLimbAttribute.EYE_SKIN)
+    @eye_system_skin.setter
+    def eye_system_skin(self, eye_skin: Joint):
+        self.limb.connect_single(eye_skin, EyeLimbAttribute.EYE_SYSTEM_SKIN)
 
     @property
     def anim_null(self):
@@ -184,28 +185,42 @@ class EyeRigBuilder(RigBuilder):
         self.aim_system_grp = self._create_group('aim_system')
         pm.parent(self.aim_system_grp, self.limb_system_grp)
 
-    def _create_aim_loc(self):
-        self.aim_loc = self._create_locator('eye_aim')
+    # def _create_aim_loc_old(self):
+    #     self.aim_loc = self._create_locator('eye_aim')
+    #
+    #     offset = (0, ) * 3
+    #
+    #     self.aim_loc_null = self._create_null('aim_loc')
+    #
+    #     pm.parent(self.aim_loc, self.aim_loc_null)
+    #     pm.parent(self.aim_loc_null, self.aim_system_grp)
+    #
+    #     old_offset = [a + b * self.limb.radius
+    #                   for a, b in zip(offset, self.aim_vector)]
+    #
+    #     offset = [_ * self.eye_ray_length for _ in self.aim_vector]
+    #
+    #     pm.move(*offset, self.aim_loc_null, objectSpace=True, relative=True)
+    #     pm.connectAttr(self.aim_anim_loc.t, self.aim_loc.t)
+    #     pm.connectAttr(self.aim_anim_null.t, self.aim_loc_null.t)
 
-        offset = (0, ) * 3
-
-        self.aim_loc_null = self._create_null('aim_loc')
-
-        pm.parent(self.aim_loc, self.aim_loc_null)
-        pm.parent(self.aim_loc_null, self.aim_system_grp)
-
-        old_offset = [a + b * self.limb.radius
-                      for a, b in zip(offset, self.aim_vector)]
-
-        offset = [_ * self.eye_ray_length for _ in self.aim_vector]
-
-        pm.move(*offset, self.aim_loc_null, objectSpace=True, relative=True)
-        pm.connectAttr(self.aim_anim_loc.t, self.aim_loc.t)
-        pm.connectAttr(self.aim_anim_null.t, self.aim_loc_null.t)
+    # def _create_up_loc_old(self):
+    #     self.up_loc = self._create_locator('eye_up')
+    #     pm.parent(self.up_loc, self.aim_system_grp)
+    #
+    #     offset = (0, ) * 3
+    #     up_axis = get_closest_axis(self.limb.model,
+    #                                ignore_axis=self.aim_vector,
+    #                                target_world_axis=self.up_vector)
+    #
+    #     offset = [a + b * self.limb.radius for a, b in zip(offset, up_axis)]
+    #     pm.move(*offset, self.up_loc, objectSpace=True, relative=True)
 
     def _create_up_loc(self):
-        self.up_loc = self._create_locator('eye_up')
-        pm.parent(self.up_loc, self.aim_system_grp)
+        matrix = get_world_matrix(str(self.limb.guide_joints[0]))
+        self.up_loc = self._create_locator('eye_up', matrix=matrix)
+
+        pm.parent(self.up_loc, self.limb.fk_anims[-1])
 
         offset = (0, ) * 3
         up_axis = get_closest_axis(self.limb.model,
@@ -216,23 +231,31 @@ class EyeRigBuilder(RigBuilder):
         pm.move(*offset, self.up_loc, objectSpace=True, relative=True)
 
     def _connect_aim_system(self):
-        LOGGER.debug(f'self.aim_loc: {self.aim_loc}')
-        LOGGER.debug(f'self.eye_skin: {self.eye_skin}')
-        LOGGER.debug(
-            f"pm.aimConstraint('{self.aim_loc}', '{self.eye_skin}', "
-            f"aimVector={self.aim_vector}, upVector={self.up_vector}, "
-            f"worldUpType='object', worldUpObject='{self.up_loc}')")
-        pm.aimConstraint(self.aim_loc, self.eye_skin,
-                         aimVector=self.aim_vector,
-                         upVector=self.up_vector,
+        aim_vector = self.aim_vector
+        up_vector = self.up_vector
+        skin_joint = self.limb.skin_joints[0]
+        eye_system_skin = self.eye_system_skin
+        aim_anim = self.aim_anim
+        up_loc = self.up_loc
+
+        LOGGER.debug(f'aim_anim: {aim_anim}')
+        LOGGER.debug(f'eye_skin: {eye_system_skin}')
+        LOGGER.debug(f"pm.aimConstraint('{aim_anim}', '{skin_joint}', "
+                     f"aimVector={aim_vector}, upVector={up_vector}, "
+                     f"worldUpType='object', worldUpObject='{up_loc}')")
+        pm.aimConstraint(aim_anim, skin_joint,
+                         aimVector=aim_vector,
+                         upVector=up_vector,
                          worldUpType='object',
-                         worldUpObject=self.up_loc)
+                         worldUpObject=up_loc)
+        skin_joint.r.connect(eye_system_skin.r)
+
 
     def _add_skin_system(self):
         self._create_skin_system_grp()
         self._create_skin_joints()
-        self.eye_skin = self._create_base_joint('', radius=self.radius,
-                                                parent=self.skin_system_grp)
+        self.eye_system_skin = self._create_base_joint(
+                '', radius=self.radius, parent=self.skin_system_grp)
 
     def _create_skin_system_grp(self):
         self.skin_system_grp = self._create_group('skin_system')
@@ -242,9 +265,9 @@ class EyeRigBuilder(RigBuilder):
         self._create_anims()
         self._create_aim_anim()
         self._place_aim_anim_null()
-        self._create_aim_anim_loc()
+        # self._create_aim_anim_loc()
         self._create_aim_system_grp()
-        self._create_aim_loc()
+        # self._create_aim_loc()
         self._create_up_loc()
         self._connect_aim_system()
     # endregion

@@ -19,7 +19,7 @@ class _EyePartRigBuilder(EyeRigBuilder):
 
     @property
     def eye_skin(self):
-        return self.limb.eye_skin
+        return self.limb.eye_system_skin
 
     @property
     def limb(self) -> MayaEyeLimb:
