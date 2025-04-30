@@ -144,6 +144,7 @@ class HandFingersRigBuilder(FkRigBuilder):
                 parent=fingers_null,
                 parent_anim=parent_controller,
                 pymonk_type=LimbAttribute.BEND_ANIMS,
+                level_of_detail=2,
                 **kwargs)
         self._add_spread_attr(fingers_anim, fingers_null)
         self._add_cup_attr(fingers_anim, fingers_null)

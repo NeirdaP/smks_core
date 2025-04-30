@@ -418,7 +418,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                           transform_type: MayaXform = DEFAULT_TRANSFORM_TYPE,
                           shape_direction: Tuple[int, int, int] = None,
                           pymonk_type=LimbAttribute.BEND_EXTREME_ANIMS,
-                          level_of_detail: int=3,
+                          level_of_detail: int=2,
                           **kwargs):
         bend_anim = self._create_anim(extra_part=extra_part,
                                       shape_preset=shape_preset,
@@ -477,8 +477,9 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
             mdl.input1.set(bend_attr * final_sign)
         return mdl.output
 
-    def _create_bend_anims_from_nulls(self, nulls, radii, scale_factor=1,
-                                      shape_preset=ShapePreset.OCTAGON):
+    def _create_bend_anims_from_nulls(
+            self, nulls, radii, scale_factor=1,
+            shape_preset: ShapePreset=ShapePreset.OCTAGON):
         """
         Create anim controllers from given nulls
         Args:
@@ -507,13 +508,15 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
             _scale = (radius * scale_factor,) * 3
             if i and i < len(nulls) - 1:
                 leader_anim = self._create_bend_anim(
-                    extra_part=labels[i],
-                    parent=null,
-                    shape_direction=self.limb.aim_vector,
-                    shape_preset=shape_preset,
-                    scale=_scale,
-                    matrix=pm.xform(null, q=True, ws=True, matrix=True),
-                    pymonk_type=LimbAttribute.BEND_EXTREME_ANIMS)
+                        extra_part=labels[i],
+                        parent=null,
+                        shape_direction=self.limb.aim_vector,
+                        shape_preset=shape_preset,
+                        scale=_scale,
+                        matrix=pm.xform(null, q=True, ws=True, matrix=True),
+                        pymonk_type=LimbAttribute.BEND_EXTREME_ANIMS,
+                        level_of_detail=3
+                )
                 leader_anims[null] = leader_anim
         return leader_anims
 
