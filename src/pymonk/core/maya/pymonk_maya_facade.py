@@ -1,0 +1,34 @@
+from smks_core.src.pymonk.core.maya.limb_part_tools.anims.get import (
+    get_selected_anim_controllers)
+
+from smks_core.src.pymonk.core.maya.maya_limb_models.utils import (
+    get_selected_limb_models)
+
+
+class PymonkMayaFacade:
+    """
+    Concern: Extends MayaSceneFacade to Pymonk Maya Nodes such as:
+    - MayaLimbModels
+    - guide nodes
+    - etc..
+    """
+    _instance = None  # Singleton instance
+
+    def __new__(cls):
+        if cls._instance is None:
+            cls._instance = super().__new__(cls)
+        return cls._instance
+
+    def __init__(self):
+        if not hasattr(self, "_initialized"):  # Prevent re-initialization
+            self._initialized = True  # Flag to prevent re-init
+
+    # region Properties
+    @property
+    def selected_limb_models(self):
+        return get_selected_limb_models()
+
+    @property
+    def anim_controllers(self, recursive=True):
+        return get_selected_anim_controllers(recursive=recursive)
+    # endregion

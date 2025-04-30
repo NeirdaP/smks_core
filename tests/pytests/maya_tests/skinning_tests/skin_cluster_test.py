@@ -1,21 +1,23 @@
 from maya import cmds
 import pymel.core as pm
 
-from smks_core.maya.deformers.skin_clusters.enums import (SurfaceAssociation,
-                                                          InfluenceAssociation)
-from smks_core.maya.deformers.skin_clusters.set.pymel import (
-    update_dest_skin_cluster)
-from smks_core.tests.pytests.maya_tests._maya_fixtures import maya_scene
-from smks_core.maya.deformers.skin_clusters.get.pymel import (
-    get_skin_cluster, get_skin_cluster_config_dict)
-from smks_core.maya.deformers.skin_clusters.tools import (
+from smks_core.src.maya.nodes.deformers.skin_clusters.enums import (
+    SurfaceAssociation, InfluenceAssociation)
+from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
+    get_skin_cluster_config_dict, get_skin_cluster)
+from smks_core.src.maya.nodes.deformers.skin_clusters.set.pymel import \
+    update_dest_skin_cluster
+
+from smks_core.tests._maya_fixtures import maya_scene
+
+from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (
     import_skin_weights_from_file, copy_skin)
 from smks_core.tests.pytests.maya_tests.skinning_tests._fixtures import (
     test_cube, destination_test_cube, test_joints, set_skin_weights)
 
 
 def test_export_import_skin_weights(maya_scene, test_cube, test_joints):
-    from smks_core.maya.deformers.skin_clusters.tools import (
+    from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (
         export_skin_weights_to_file)
 
     center, lower, higher = test_joints

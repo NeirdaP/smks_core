@@ -1,9 +1,9 @@
-from ._maya_fixtures import maya_scene
+from smks_core.tests._maya_fixtures import maya_scene
 
 
 def test_get_local_normalized_vector(maya_scene):
     import pymel.core as pm
-    from smks_core.maya.nodes.xforms.pymel import get_local_normalized_vector
+    from smks_core.src.maya.nodes.xforms.pymel import get_local_normalized_vector
 
     pm.spaceLocator(n='test_locator1')
     pm.spaceLocator(n='test_locator2')

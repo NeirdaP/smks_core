@@ -1,0 +1,1056 @@
+from typing import List, Tuple, Union
+
+from maya import cmds
+
+import pymel.core as pm
+from pymel.core import Attribute
+from pymel.core.nodetypes import Joint, Transform
+
+from smks_core.src.linguistics.english.tools import print_list
+from smks_core.src.logging import LOGGER
+from smks_core.src.maya.nodes.attributes.custom_attribute import CustomAttribute
+from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
+from smks_core.src.maya.nodes.dg.matrix_nodes import (
+    add_target_to_blend_matrix_node)
+from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
+from smks_core.src.maya.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE,
+                                                  DEFAULT_FK_CONTROLLER)
+from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
+from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import get_children_limbs
+from smks_core.src.python.maths.constants import AXES_VEC
+from smks_core.src.maya.rigging.enums import RigMode
+from smks_core.src.maya.rigging.reset_attributes import (
+    store_reset_data_for_all_attributes)
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
+
+from smks_core.src.maya.nodes.dag.shapes.colors.utils import copy_color_settings
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY, DEFAULT_SCALE
+
+from smks_core.src.maya.nodes.xforms.pymel import (create_base_joint,
+                                                   create_fk_joint,
+                                                   create_ik_joint, set_limits)
+from smks_core.src.maya.rigging.curve_tools import copy_curve_shape
+from smks_core.src.maya.rigging.display import set_auto_color
+
+from smks_core.src.pymonk.core.maya.builders.rig_builders._maya_rig_builder import (
+    _MayaRigBuilder)
+from smks_core.src.pymonk.core.exceptions.builders import (
+    ExistingTipJointError, MultipleConnectionsError,
+    MissingBendExtremeAnimNullError)
+from smks_core.src.pymonk.core.exceptions.limb_models import (
+    MissingLimbModelAttributeError)
+
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
+
+
+class _BaseRigBuilder(_MayaRigBuilder):
+
+    @staticmethod
+    def _get_extra_part(name_suffix, i):
+        """
+
+        Args:
+            name_suffix:
+            i (int):
+
+        Returns:
+
+        """
+        if i == -1:
+            return f'total_{name_suffix}'
+        else:
+            return f'{name_suffix}{i}'
+
+    def __init__(self, limb):
+        super().__init__(limb)
+        self.allowed_elements.update({LimbAttribute.BLEND_SKIN_JOINTS,
+                                      LimbAttribute.IK_JOINTS,
+                                      LimbAttribute.FK_ANIM_NULLS,
+                                      LimbAttribute.IK_ANIMS,
+                                      LimbAttribute.TIP_JOINT})
+        self._setting_attributes = {LimbAttribute.IK_ANIMS,
+                                    LimbAttribute.MICRO_ANIMS,
+                                    LimbAttribute.LEADER_ANIMS,
+                                    LimbAttribute.LIMB_GEOMETRIES}
+        self._guides = None
+        self._fk_attr = None
+        self._switch_anim = None
+
+    # region Properties
+    @property
+    def guides(self):
+        if self._guides is None:
+            self._guides = self.limb.guides
+        return self._guides
+
+    @property
+    def tip_joint(self):
+        return self.limb.tip_joint
+
+    @property
+    def limb_geometries(self):
+        return self.limb.elements.get_multi(LimbAttribute.LIMB_GEOMETRIES)
+
+    @property
+    def bend_extreme_anim_nulls(self):
+        return self.limb.bend_extreme_anim_nulls
+
+    @property
+    def leader_anim_nulls(self):
+        bend_anim_nulls = self.limb.bend_anim_nulls
+        leader_anim_nulls = list(bend_anim_nulls)
+        bend_extreme_anim_nulls = self.bend_extreme_anim_nulls
+        extreme_amount = len(bend_extreme_anim_nulls)
+        assert extreme_amount == 2, (f'Expected 2 extreme bend anim nulls, '
+                                     f'got {extreme_amount}: '
+                                     f'{bend_extreme_anim_nulls}.')
+        leader_anim_nulls.insert(0, bend_extreme_anim_nulls[0])
+        leader_anim_nulls.append(bend_extreme_anim_nulls[-1])
+        return leader_anim_nulls
+
+    @property
+    def blend_skin_joint_attrs(self) -> List[pm.Attribute]:
+        return [pm.Attribute(f'{_}.{LimbAttribute.ORIENT_BLEND}')
+                for _ in self.limb.blend_skin_joints]
+
+    @property
+    def guide_joint(self):
+        return self.limb.guide_joints[0]
+
+    @property
+    def is_attached_to_skeleton(self):
+        """
+        Returns (bool):
+            True if parent limb's rig mode is set to Parent Constraint,
+            False otherwise.
+        """
+        return self.parent.rig_mode == RigMode.PARENT_CONSTRAINT
+
+    @property
+    def children_anims_anchor(self):
+        return self.limb.get_single(LimbAttribute.CHILDREN_ANIMS_ANCHOR)
+
+    @property
+    def fk_chain_connected_anim_nulls(self):
+        return self.limb.fk_chain_connected_anim_nulls
+
+    @property
+    def left_handed_scale_grp(self):
+        return self.root.left_handed_scale_grp
+    # endregion
+
+    # region Public Methods
+    def get_child_of_type(self, limb_type):
+        children = get_children_limbs(self.limb)
+        if not children:
+            LOGGER.info('No children, returning None')
+            return None
+        elif len(children) == 1:
+            only_child = children[0]
+            LOGGER.info(f'returning only_child: {only_child}')
+            return only_child
+        else:
+            for child in children:
+                LOGGER.info(f'child: {child}')
+                child_type = child.type
+                LOGGER.info(f'child_type: {child_type}')
+                if child_type == limb_type:
+                    LOGGER.info(f'child_type {child_type} == limb_type '
+                                f'{limb_type}.')
+                    LOGGER.info(f'returning child: {child}')
+                    return child
+            LOGGER.info('No matching child among children, returning None.')
+            return None
+    # endregion
+
+    # region Private Methods
+    def _create_groups(self):
+        """
+        Create self.ik_anim_grp and self.limb_system_grp.
+        """
+        pass
+
+    def _pre_build(self):
+        """
+        Write a message about running current Builder.
+        """
+        LOGGER.info(f'Running {self}...')
+
+    def _create_fk_joint(self, name: str, parent: Transform=None,
+                         matrix: List[float]=None, radius: float=None,
+                         pymonk_type: CustomAttribute=None) -> Joint:
+        """
+        Create a joint named after label and side
+        Args:
+            name: extra string to be added to the name after side and limb_name
+            parent: transform parent (optional)
+            matrix: transformation matrix to apply to item after creation (
+            optional)
+            radius:
+            pymonk_type: type of PymelLimb element to be connected to.
+            Default is Ae.SKIN_JOINTS (optional)
+
+        Returns:
+
+        """
+        if matrix is None:
+            matrix = MAYA_IDENTITY
+
+        if radius is None:
+            radius = 1.0
+
+        if pymonk_type is None:
+            pymonk_type = LimbAttribute.FK_JOINTS
+
+        joint = create_fk_joint(matrix=matrix, extra_part=name, parent=parent,
+                                radius=radius,
+                                naming_convention=self.naming_convention)
+        self.connect_multi(joint, pymonk_type)
+        return joint
+
+    def _create_ik_joint(self, name: str, parent: Transform=None,
+                         matrix: List[float]=None, radius: float=None,
+                         pymonk_type: CustomAttribute=None) -> Joint:
+        """
+        Create a joint named after label and side
+        Args:
+            name: extra string to be added to the name after side and
+            limb_name.
+            parent: transform parent (optional).
+            matrix: transformation matrix to apply to item after creation (
+            optional).
+            radius:
+            pymonk_type: type of PymelLimb element to be connected to.
+            Default is Ae.IK_JOINTS (optional).
+
+        Returns:
+            Newly created joint
+        """
+        if pymonk_type is None:
+            pymonk_type = LimbAttribute.IK_JOINTS
+
+        joint = create_ik_joint(core_name=self.naming.core_name,
+                                matrix=matrix,
+                                extra_part=name,
+                                parent=parent,
+                                radius=radius,
+                                naming_convention=self.naming_convention)
+        self._initialize_joint_from_maya_limb_model(joint)
+        self.connect_multi(joint, pymonk_type)
+        return joint
+
+    def _create_base_joint(self, name: str, parent: Transform=None,
+                           matrix: List[float]=None, radius: float=1.0,
+                           pymonk_type: CustomAttribute=None) -> Joint:
+        """
+        Create a joint named after label and side
+        Args:
+            name: extra string to be added to the name after side and
+            limb_name.
+            parent: transform parent (optional).
+            matrix: transformation matrix to apply to item after creation (
+            optional).
+            radius:
+            pymonk_type: type of PymelLimb element to be connected to.
+            Default is Ae.SYSTEM_NODES (optional).
+
+        Returns:
+            Newly created joint
+        """
+        if pymonk_type is None:
+            pymonk_type = LimbAttribute.SYSTEM_NODES
+
+        joint = create_base_joint(matrix=matrix,
+                                  extra_part=name,
+                                  parent=parent,
+                                  radius=radius,
+                                  core_name=self.naming.core_name,
+                                  naming_convention=self.convention,
+                                  side=self.naming.side)
+        self._initialize_joint_from_maya_limb_model(joint)
+        self.connect_multi(joint, pymonk_type)
+        return joint
+
+    def _create_tip_joint(self):
+        """
+        Create a base tip joint based on tip_guide's position.
+        """
+        if self.limb.tip_joint:
+            raise ExistingTipJointError(f'A Tip joint already exists for '
+                                        f'{self}.')
+
+        LOGGER.debug(f'Creating tip_joint for limb {self}...')
+        source_joints = self.limb.skin_joints
+        parent = source_joints[-1]
+        matrix = pm.xform(self.limb.tip_guide, q=True, ws=True, matrix=True)
+        radius = parent.radius.get()
+        kwargs = {'name': 'tip', 'parent': parent, 'radius': radius, 'matrix':
+                  matrix}
+        self.limb.tip_joint = self._create_base_joint(**kwargs)
+
+        tip_joint = self.tip_joint
+        pm.makeIdentity(tip_joint, t=False, r=True, s=True, apply=True)
+        tip_joint.jo.set(0, 0, 0)
+        tip_joint.r.set(0, 0, 0)
+        LOGGER.debug(f'tip_joint: {tip_joint}')
+
+    def _create_ik_anim(self, extra_part: str,
+                     shape_preset: ShapePreset=DEFAULT_FK_CONTROLLER,
+                     scale: Union[List, Tuple]=DEFAULT_SCALE,
+                     color: str=None,
+                     line_width: float=PymonkEnum.CONTROLLER_WIDTH,
+                     parent: Transform=None,
+                     parent_controller: Transform=None,
+                     matrix: List[float]=MAYA_IDENTITY,
+                     transform_type: MayaXform=DEFAULT_TRANSFORM_TYPE,
+                     shape_direction: Tuple[int, int, int]=None,
+                     # pymonk_type: CustomAttribute=LimbAttribute.IK_ANIMS
+                        ):
+        if color is None:
+            color = self.limb.ik_color
+        return self._create_anim(extra_part=extra_part,
+                                 shape_preset=shape_preset, scale=scale,
+                                 color=color, line_width=line_width,
+                                 parent=parent,
+                                 parent_anim=parent_controller,
+                                 matrix=matrix, transform_type=transform_type,
+                                 shape_direction=shape_direction,
+                                 pymonk_type=LimbAttribute.IK_ANIMS)
+
+    def _get_skin_joint_parent(self, name, parent, matrix=MAYA_IDENTITY):
+        if parent is None:
+            parent = self._get_best_skin_joint_parent()
+
+            if self.left_handed:
+                parent = self._create_left_handed_group('skin', parent=parent)
+
+        if parent == self.root.skin_grp:
+            self.skin_global_scale_null = self._create_null(
+                f'{name}_skin_global_scale', parent=parent,
+                matrix=matrix)
+            parent = self.skin_global_scale_null
+        return parent
+
+    def _create_skin_joint(self, name, radius=1.0, parent=None,
+                           matrix=MAYA_IDENTITY):
+        joint = self._create_joint(name, parent=parent, matrix=matrix)
+        joint.radius.set(radius)
+        pm.makeIdentity(joint, t=False, r=True, s=True, apply=True)
+        return joint
+
+    def _get_world_matrix(self, transform: str):
+        """
+        Return given transform's world matrix, of is left-handed version,
+        is self.left_handed is True.
+        Args:
+            transform:
+
+        Returns:
+            List of 16 floats.
+        """
+        matrix = get_world_matrix(transform)
+        # if self.left_handed:
+        #     LOGGER.info(f'{self.limb} is left handed!')
+        #     lh_matrix = get_left_handed_matrix(matrix)
+        #     LOGGER.info('Changing matrix:')
+        #     LOGGER.info(matrix)
+        #     LOGGER.info('into lh_matrix: ')
+        #     LOGGER.info(lh_matrix)
+        #     return lh_matrix
+
+        return matrix
+
+
+    def _create_skin_joints(self):
+        """
+        Create skin joints for every guide_joint the limbs has
+        """
+        parent = None
+        for i, guide_jnt in enumerate(self.limb.guide_joints):
+            kwargs = {'matrix': get_world_matrix(f'{guide_jnt}')}
+            name = str(i + 1)
+            radius = guide_jnt.radius.get()
+            kwargs['parent'] = self._get_skin_joint_parent(name, parent,
+                                                           **kwargs)
+            parent = self._create_skin_joint(name=name, radius=radius,
+                                             **kwargs)
+
+    def _blend_orients(self, item_a, item_b, item_c, i):
+        """
+        Get a mixed orientation of item_a and item_b, at item_b's position
+        to drive item_c's xform attributes (translations, rotations, scales).
+        Example usage: - use it on arm_2_skin to get a blended orient of
+        arm_2_skin and arm_1_skin's orient. Can be used to blend elbows bend
+        orientation.
+        Args:
+            item_a (pm.nt.Transform):
+            item_b (pm.nt.Transform):
+            item_c (pm.nt.Transform):
+            i (int):
+
+        Returns (pm.Attribute): blend leader attribute
+
+        """
+        dm_a = self._get_decompose_matrix_node(item_a)
+        dm_b = self._get_decompose_matrix_node(item_b)
+
+        name_a = item_a.nodeName()
+        name_b = item_b.nodeName()
+        mixed_name = f'{name_a}_{name_b}'
+
+        mixed_matrix = self._get_mixed_matrix(dm_a, dm_b,
+                                              extra_part=f'{i}_{mixed_name}')
+
+        # blend matrices
+        bm = self._create_node(MayaDgType.BLEND_MATRIX,
+                               extra_part=f'blend_{i}_{mixed_name}_orient')
+        pm.connectAttr(mixed_matrix, bm.inputMatrix)
+        added_index = add_target_to_blend_matrix_node(bm)
+        pm.connectAttr(item_b.worldMatrix, bm.target[added_index].targetMatrix)
+
+        pm.connectAttr(bm.outputMatrix, item_c.offsetParentMatrix)
+
+        blend_leader_attr = add_model_attribute(f'{item_c}',
+                                                LimbAttribute.ORIENT_BLEND)
+        pm.connectAttr(blend_leader_attr, bm.envelope)
+        return blend_leader_attr
+
+    def _create_blend_skin_joints(self):
+        """
+        for each couple of skin_joints and its parent, create a new
+        blend_joint placed like the skin_join that holds an attribute to
+        switch between the skin_joint's and its parent's orientation.
+        """
+        skin_joints = self.limb.skin_joints
+        parent = self._get_best_skin_joint_parent()
+        for i, joint in enumerate(skin_joints):
+            blend_radius = joint.radius.get() * .95
+            blend_joint = self._create_joint(
+                    f'{str(i + 1)}_blend', parent=self.skin_grp,
+                    radius=blend_radius,
+                    pymonk_type=LimbAttribute.BLEND_SKIN_JOINTS)
+            blend_attr = self._blend_orients(parent, joint, blend_joint, i)
+            parent = joint
+
+    def _duplicate_guide_jnt_shape(self, guide_jnt, controller):
+        shape_type = MayaShapeType.NURBS_CURVE.value
+        source_shapes = guide_jnt.getShapes(type=shape_type)
+        destination_shapes = controller.getShapes(type=shape_type)
+        for i, source_shape in enumerate(source_shapes):
+            if i >= len(destination_shapes):
+                destination_shape = self._create_controller_shape(
+                        controller)[0]
+            else:
+                destination_shape = destination_shapes[i]
+            copy_curve_shape(source_shape, destination_shape)
+            copy_color_settings(source_shape, destination_shape)
+            new_index = destination_shape.overrideColor.get()
+
+    def _create_anims(self):
+        """
+        Create anim controllers for every guide_joint the limbs has
+        """
+        first_controller_parent = self._get_first_anim_parent()
+        parent = None
+        if not self.limb.fk_anim_grp:
+            parent = first_controller_parent
+        if self.left_handed:
+            parent = self._create_left_handed_group('anim', parent=parent)
+
+        anims = []
+        for i, guide_jnt in enumerate(self.limb.guide_joints):
+            name = str(i + 1)
+            kwargs = {'matrix': get_world_matrix(f'{guide_jnt}')}
+            null = self._create_null(name, parent=parent, **kwargs)
+            self.connect_multi(null, LimbAttribute.FK_ANIM_NULLS,
+                               plug_name=LimbAttribute.LIMB_PART_LABEL)
+            parent_controller = anims[-1] if i else first_controller_parent
+            anim = self._create_anim(name, parent=null,
+                                     parent_anim=parent_controller,
+                                     **kwargs)
+            anims.append(anim)
+            self._duplicate_guide_jnt_shape(guide_jnt, anim)
+
+            parent = anim
+
+    def _parent_children_skin_joints(self):
+        """
+        Automatically parent skin joints from children PymelLimbs in case of
+        single limbs rebuild.
+        """
+        for child in get_children_limbs(self.limb):
+            child_skin_joints = child.skin_joints
+            if child_skin_joints:
+                pm.parent(child_skin_joints[0], self.limb.skin_joints[-1])
+
+    def _parent_children_controllers(self):
+        """
+        Automatically parent children PymelLimbs fk controllers in.
+        """
+        for child in get_children_limbs(self.limb):
+            try:
+                child_fk_controllers = child.fk_anims
+                if child_fk_controllers:
+                    pm.parent(child_fk_controllers[0],
+                              self.get_best_fk_anim_parent(self.limb))
+            except MissingLimbModelAttributeError:
+                continue
+
+    def _store_reset_attr_data(self):
+        """
+        Store reset attributes data
+        :return:
+        """
+        kwargs = {'naming_convention': self.limb.naming_convention}
+        for anim in self.limb.anims:
+            store_reset_data_for_all_attributes(f'{anim}', **kwargs)
+
+    def _parent_children_elements(self):
+        self._parent_children_skin_joints()
+        self._parent_children_controllers()
+        self._store_reset_attr_data()
+
+    def _auto_color_controllers(self):
+        controllers = self.limb.anims
+        if controllers:
+            set_auto_color(controllers)
+
+    def _post_build(self):
+        """
+        Display a success message.
+        """
+        LOGGER.info(f'Successfully ran {self}.')
+        print('')
+
+    def _get_decompose_matrix_node(self, transform):
+        """
+        Retrieves or creates a DecomposeMatrix node for the given transform.
+
+        Args:
+            transform (PyNode): The transform node for which the
+            DecomposeMatrix node is needed.
+
+        Returns:
+            nt.DecomposeMatrix: If an existing DecomposeMatrix node is found,
+                                it is returned.
+                                If not, a new DecomposeMatrix node is created
+                                and returned.
+
+        Raises:
+            MultipleConnectionsError: If multiple DecomposeMatrix nodes are
+            found for the given transform.
+        """
+        node_type = MayaDgType.DECOMPOSE_MATRIX
+        connections = pm.listConnections(transform.worldMatrix,
+                                         type=node_type.value,
+                                         d=True, s=False)
+        print_list(connections, 'connections')
+        if connections:
+            if len(connections) > 1:
+                raise MultipleConnectionsError(
+                        f'Expected only one {node_type} node, got '
+                        f'{len(connections)}: {connections}')
+            return connections[0]
+        else:
+            world_position_dm = self._create_node(
+                item_type=node_type,
+                extra_part=f'{transform}_ws_pos')
+            pm.connectAttr(transform.worldMatrix[0],
+                           world_position_dm.inputMatrix)
+            return world_position_dm
+
+    def _get_mixed_matrix(self, dm_a, dm_b, extra_part=''):
+        # use translate from item b and rotate scale from item a
+        cm = self._create_node(MayaDgType.COMPOSE_MATRIX,
+                               extra_part=f'mixed_{extra_part}')
+        pm.connectAttr(dm_b.outputTranslate, cm.inputTranslate)
+        pm.connectAttr(dm_a.outputRotate, cm.inputRotate)
+        pm.connectAttr(dm_a.outputScale, cm.inputScale)
+        return cm.outputMatrix
+
+    def _connect_matrix_to_xforms(self,
+                                  input_matrix: Attribute,
+                                  transform: Transform,
+                                  extra_part=None):
+        """
+        Args:
+            input_matrix:
+            transform:
+            extra_part:
+
+        Returns:
+
+        """
+        if extra_part is None:
+            extra_part = ''
+
+        dm_c = self._create_node(MayaDgType.DECOMPOSE_MATRIX,
+                                 extra_part=extra_part)
+        pm.connectAttr(input_matrix, dm_c.inputMatrix)
+        pm.connectAttr(dm_c.outputTranslate, transform.translate)
+        pm.connectAttr(dm_c.outputRotate, transform.rotate)
+        pm.connectAttr(dm_c.outputScale, transform.scale)
+
+    def _get_delta_vector(self, ws_pos_a_attr, ws_pos_b_attr):
+        """
+        Computes the delta vector between two world space positions.
+
+        Args:
+           ws_pos_a_attr (str): Attribute representing the first world space
+                                position.
+           ws_pos_b_attr (str): Attribute representing the second world space
+                                position.
+
+        Returns:
+           pm.Attribute: The output attribute of a PlusMinusAverage node
+                         representing the delta vector between the two world
+                         space positions.
+        """
+        delta_pma = self._create_node(
+            item_type=MayaDgType.PLUS_MINUS_AVERAGE,
+            extra_part=f'{ws_pos_a_attr}_{ws_pos_b_attr}_delta')
+        delta_pma.operation.set(2)
+
+        # subtract world space position a vector, from ws position b
+        pm.connectAttr(ws_pos_b_attr, delta_pma.input3D[0])
+        pm.connectAttr(ws_pos_a_attr, delta_pma.input3D[1])
+        return delta_pma.output3D
+
+    def _scale_vector(self, delta_vector: Attribute, core_name: str,
+                      scalar_factor: float=None, scale_attr=None):
+        """
+        Blend a delta vector with a given core vector using a Multiply/Divide
+        node.
+
+        Args:
+            delta_vector (pm.Attribute): The input vector to be blended.
+            core_name (str): The core vector's name used for naming
+            conventions.
+            scalar_factor (float, optional): The scalar factor for blending.
+                                             Defaults to 0.5.
+            scale_attr (pm.Attribute, optional): The vector attribute
+                                                        for blending.
+                                                        Defaults to None.
+
+        Returns:
+            str: The name of the output vector attribute from the
+            Multiply/Divide  node.
+        """
+        if scalar_factor is None:
+            scalar_factor = 0.5
+
+        blend_md = self._create_node(item_type=MayaDgType.MULTIPLY_DIVIDE,
+                                     extra_part=f'{core_name}_blend_vector')
+        pm.connectAttr(delta_vector, blend_md.input1)
+        if scale_attr:
+            pm.connectAttr(scale_attr, blend_md.input2X)
+            pm.connectAttr(scale_attr, blend_md.input2Y)
+            pm.connectAttr(scale_attr, blend_md.input2Z)
+        else:
+            blend_md.input2.set(*(scalar_factor,) * 3)
+
+        return blend_md.output
+
+    def _get_offset_vector(self, vector_a, vector_b, core_name):
+        """
+        Calculate the offset vector between two input vectors.
+
+        This function creates a PlusMinusAverage (PMA) node to calculate the
+        offset vector between two input vectors (`vector_a` and `vector_b`).
+        The result
+        represents the difference between the world space positions of the
+        vectors.
+
+        Args:
+            vector_a (str): The first input vector attribute.
+            vector_b (str): The second input vector attribute.
+
+        Returns:
+            str: The name of the output 3D vector attribute representing the
+            offset vector.
+
+        Example:
+            get_offset_vector('transformA.worldPosition',
+                              'transformB.worldPosition', 'offsetAB')
+            Returns the name of the output 3D vector attribute representing
+            the offset between the world positions of transformA and
+            transformB.
+        """
+        sum_pma = self._create_node(item_type=MayaDgType.PLUS_MINUS_AVERAGE,
+                                    extra_part=f'{core_name}_origin_offset')
+        sum_pma.operation.set(1)  # set to sum
+
+        # subtract world space position a vector, from ws position b
+        pm.connectAttr(vector_a, sum_pma.input3D[0])
+        pm.connectAttr(vector_b, sum_pma.input3D[1])
+
+        return sum_pma.output3D
+
+    def _blend_positions(self, input_xform1, input_xform2, output_xform,
+                         lerp_attr, lerp_value=0.5):
+        """
+        Perform linear interpolation (lerp) between the positions of two
+        transforms and connects the resulting position into output_xform's
+        position.
+
+        This function allows the interpolation (in the range 0:1) between the
+        world positions of two transforms (`input_xform1` & `input_xform2`)
+        and drives the output_xform's position based on given lerp
+        attr's value.
+
+        Args:
+            input_xform1 (PyNode): The first transform node.
+            input_xform2 (PyNode): The second transform node.
+            output_xform (PyNode): The output transform node.
+            lerp_attr (pm.Attribute): linear interpolation attribute.
+            lerp_value (float, optional): blend_value
+
+        Returns:
+            pm.Attribute: The linear interpolation (lerp) vector.
+
+        Example:
+            blend_positions(transform_a, transform_b, transform_c)
+            # Returns an attribute representing the blended position of
+            transform_a and transform_b.
+        """
+
+        LOGGER.info(f'_blend_positions: {input_xform1}, {input_xform2}, '
+                    f'{output_xform}')
+
+        # get world_pos_a
+        transform_a_dm = self._get_decompose_matrix_node(input_xform1)
+        ws_pos_a_attr = transform_a_dm.outputTranslate
+
+        input1_name = input_xform1.nodeName(stripNamespace=True)
+        input2_name = input_xform2.nodeName(stripNamespace=True)
+
+        # get world pos b
+        transform_b_dm = self._get_decompose_matrix_node(input_xform2)
+        ws_pos_b_attr = transform_b_dm.outputTranslate
+
+        delta_vector_attr = self._get_delta_vector(ws_pos_a_attr,
+                                                   ws_pos_b_attr)
+        lerp_attr = self._scale_vector(
+            delta_vector_attr, core_name=f'{input1_name}_{input2_name}_lerp',
+            scalar_factor=lerp_value, scale_attr=lerp_attr)
+        output_position_attr = self._get_offset_vector(ws_pos_a_attr,
+                                                       lerp_attr,
+                                                       core_name=input1_name)
+        pm.connectAttr(output_position_attr, output_xform.t)
+        return lerp_attr
+
+    def _get_add_double_attr(self, attr_1, attr_2, extra_part=''):
+        add = self._create_node(MayaDgType.ADD_DOUBLE_LINEAR,
+                                extra_part=extra_part)
+        for input_obj, mdl_input in ((attr_1, add.input1),
+                                     (attr_2, add.input2)):
+            if isinstance(input_obj, Attribute):
+                pm.connectAttr(input_obj, mdl_input)
+            else:
+                mdl_input.set(input_obj)
+        return add.output
+
+    def _get_mult_double_attr(self, attr_1: Attribute, attr_2: Attribute,
+                              extra_part=''):
+        """
+        Create a multDoubleLinear node to get the result of a multiplication
+        between given attributes attr_1 and attr_2 and return the output attr.
+        Args:
+            attr_1 (pm.nt.Attribute):
+            attr_2 (pm.nt.Attribute):
+            extra_part (str):
+
+        Returns:
+            (pm.nt.Attribute): multiplication result attribute
+        """
+        mdl = self._create_node(MayaDgType.MULT_DOUBLE_LINEAR,
+                                extra_part=extra_part)
+        for input_obj, mdl_input in ((attr_1, mdl.input1),
+                                     (attr_2, mdl.input2)):
+            if isinstance(input_obj, Attribute):
+                pm.connectAttr(input_obj, mdl_input)
+            else:
+                mdl_input.set(input_obj)
+        return mdl.output
+
+    def _get_mult_double3_attr(self, attr_1, attr_2, extra_part='',
+                               node=False):
+        """
+        Create a multiplyDivide node to get the result of a multiplication
+        between given attributes attr_1 and attr_2 and return the output attr.
+        Args:
+            attr_1 (pm.nt.Attribute):
+            attr_2 (pm.nt.Attribute):
+            extra_part (str):
+
+        Returns:
+            (pm.nt.Attribute): multiplication result attribute
+        """
+        md = self._create_node(MayaDgType.MULTIPLY_DIVIDE,
+                               extra_part=extra_part)
+        for input_obj, md_input in ((attr_1, md.input1),
+                                     (attr_2, md.input2)):
+            if isinstance(input_obj, Attribute):
+                pm.connectAttr(input_obj, md_input)
+            else:
+                md_input.set(input_obj)
+        if node:
+            return md
+        return md.output
+
+    def _get_blended_double_attr(self, attr_1=None, attr_2=None, blender=None,
+                                 extra_part=''):
+        """
+        Create a multDoubleLinear node to get the result of a multiplication
+        between given attributes attr_1 and attr_2 and return the output attr.
+        Args:
+            attr_1 (pm.nt.Attribute):
+            attr_2 (pm.nt.Attribute):
+            extra_part (str):
+
+        Returns:
+            (pm.nt.Attribute): multiplication result attribute
+        """
+        blend_colors = self._create_node(MayaDgType.BLEND_COLORS,
+                                         extra_part=extra_part)
+        for src, dest in ((attr_1, blend_colors.color1R),
+                          (attr_2, blend_colors.color2R),
+                          (blender, blend_colors.blender)):
+            if src:
+                if isinstance(src, Attribute):
+                    pm.connectAttr(src, dest)
+                else:
+                    dest.set(src)
+        return blend_colors.outputR
+
+    def _get_blended_double3_attr(self, item_a, item_b, attr, blender=0,
+                                  extra_part=''):
+        """
+
+        Args:
+            item_a (pm.nt.Transform, pm.nt.Joint):
+            item_b (pm.nt.Transform, pm.nt.Joint):
+            attr (str):
+            blender (float, int, Attribute):
+            extra_part (str):
+
+        Returns (Attribute): blended value double3 attributes
+
+        """
+        blend = self._create_node(MayaDgType.BLEND_COLORS,
+                                  extra_part=extra_part)
+        pm.connectAttr(f'{item_a}.{attr}', blend.color1)
+        pm.connectAttr(f'{item_b}.{attr}', blend.color2)
+        if isinstance(blender, Attribute):
+            pm.connectAttr(blender, blend.blender)
+        else:
+            blend.blender.set(blender)
+        return blend.output
+
+    def _limit_non_twist_rotations(self):
+        """
+        Set given parent's bend_extreme_anim_nulls rotation limits, except for
+        the aim_axis.
+        """
+        settings = []
+        abs_aim_vector = self.limb.abs_aim_vector
+        for axis in AXES_VEC:
+            if tuple(abs_aim_vector) == tuple(axis):
+                # do not limit the aim_axis rotation to allow twist
+                value = ()
+            else:
+                value = (0, 0)
+            settings.append(value)
+
+        set_limits(self.parent.bend_extreme_anim_nulls[-1], 'r', settings)
+
+    def _constrain_parent_last_bend_extreme_anim_null(self):
+        """
+        Constrain last bend extreme anim null with first hand skin joint.
+        Mostly to perform twist rotation.
+        """
+        bend_extreme_anim_nulls = self.parent.bend_extreme_anim_nulls
+        if not bend_extreme_anim_nulls:
+            raise MissingBendExtremeAnimNullError(
+                    f'Expected parent bend extreme anim nulls, got: '
+                    f'{bend_extreme_anim_nulls}')
+        last_parent_bend_extreme_anim_null = bend_extreme_anim_nulls[-1]
+        # pm.connectAttr(self.skin_joints[0].ry,
+        #                self.parent.bend_extreme_anim_nulls[-1].ry)
+        pm.parentConstraint(self.limb.skin_joints[0],
+                            last_parent_bend_extreme_anim_null, mo=True)
+
+    def _create_children_anims_anchor(self):
+        """
+        Create a null that follows the last skin joint, so that controllers
+        can parent to it and follow the limbs, whether it's in Ik or Fk mode.
+        Better to use on limbs without ik-fk switch, but with ik-fk parent.
+        """
+        tip_joint = self.limb.skin_joints[-1]
+        try:
+            if self.tip_joint:
+                tip_joint = self.tip_joint
+        except MissingLimbModelAttributeError as e:
+            LOGGER.warn(str(e))
+        matrix = pm.xform(tip_joint, q=True, ws=True, matrix=True)
+        children_anims_anchor = self._create_null(
+            LimbAttribute.CHILDREN_ANIMS_ANCHOR,
+            parent=self.root.last_root_controller, matrix=matrix)
+        self.connect_single(children_anims_anchor,
+                            LimbAttribute.CHILDREN_ANIMS_ANCHOR)
+        pm.parentConstraint(tip_joint, self.children_anims_anchor)
+        pm.connectAttr(tip_joint.s, self.children_anims_anchor.s)
+
+    def _get_length_attr(self, start_transform, end_transform, extra_part=''):
+        """
+        Create a distance between node from start_transform to end_transform
+        and return the new distance attribute.
+        Args:
+            start_transform (pm.nt.Transform): transform to start getting
+                                               distance from.
+            end_transform (pm.nt.Transform): transform to end getting distance
+                                            from.
+            extra_part (str): increment suffix
+
+        Returns (pm.Attribute): distance attribute that dynamically expresses
+                                the distance between start_transform and
+                                end_transform.
+        """
+        distance_node = self._create_node(MayaDgType.DISTANCE_BETWEEN,
+                                          extra_part=extra_part)
+        pm.connectAttr(start_transform.worldMatrix[0], distance_node.inMatrix1)
+        pm.connectAttr(end_transform.worldMatrix[0], distance_node.inMatrix2)
+        return distance_node.distance
+
+    def _get_quotient_attr(self, dividend: str, divisor: str,
+                           extra_part: str=None) -> str:
+        """
+        Create a multiplyDivide node to divide dividend by divisor and
+        return quotient attribute.
+        Args:
+            dividend: numeric attribute name
+            divisor: numeric attribute name
+            extra_part: optional name part
+
+        Returns:
+            Quotient attribute name
+
+
+        """
+        md = self._create_node(MayaDgType.MULTIPLY_DIVIDE,
+                               extra_part=extra_part)
+        cmds.setAttr(f'{md}.operation', 2)  # set to divide mode
+        cmds.connectAttr(dividend, f'{md}.input1X')
+        cmds.connectAttr(divisor, f'{md}.input2X')
+        return f'{md}.outputX'
+
+    def _get_stretch_ratio_attr(self, length_attr: Attribute,
+                                default_length_attr: Attribute,
+                                extra_part: str=None) -> Attribute:
+        """
+        Creates nodes to divide given length_attr's value, by given
+        total_length value and return the resulting value attribute.
+        Args:
+            length_attr: length attribute (e.g.: shoulder to elbow, elbow to
+            wrist, hip to knee, etc...)
+            default_length_attr: default length when not squashed or stretched.
+            extra_part:
+
+        Returns:
+            new stretch_ratio attribute
+        """
+        if extra_part is None:
+            extra_part = ''
+
+        md = self._create_node(MayaDgType.MULTIPLY_DIVIDE,
+                               extra_part=extra_part)
+        md.operation.set(2)  # set to divide mode
+        pm.connectAttr(length_attr, md.input1X)
+        pm.connectAttr(default_length_attr, md.input2X)
+        return md.outputX
+
+    def _get_mass_conservation_attr(self, stretch_ratio_attr):
+        """
+        Return an attribute that allows mass conservation when used in
+        combination with input stretch_ratio_attr.
+        output = 1/input^0.5
+        Args:
+            stretch_ratio_attr:
+
+        Returns:
+
+        """
+        inv_sqrt_md = self._create_node(MayaDgType.MULTIPLY_DIVIDE,
+                                        extra_part='inv_sqrt')
+        inv_sqrt_md.operation.set(3)
+        inv_sqrt_md.input2X.set(-0.5)
+        pm.connectAttr(stretch_ratio_attr, inv_sqrt_md.input1X)
+        return inv_sqrt_md.outputX
+
+    def _get_global_scaled_length_attr(self, default_length_attr: Attribute,
+                                       global_scale_attr: Attribute):
+        """
+
+        Args:
+            default_length_attr (Attribute):
+            global_scale_attr (Attribute):
+
+        Returns (Attribute): multiplied attribute
+
+        """
+        mdl = self._create_node(MayaDgType.MULT_DOUBLE_LINEAR,
+                                extra_part='global_scaled_length')
+        pm.connectAttr(default_length_attr, mdl.input1)
+        pm.connectAttr(global_scale_attr, mdl.input2)
+        return mdl.output
+
+    def _get_optional_mass_comp_attr(self, mass_comp_system_attr):
+        """
+        Args:
+            mass_comp_system_attr: attribute that always holds the
+            system's mass compensation value.
+
+        Returns:
+            resulting attribute that is equal to:
+                if mass_comp_anim == 0: Default Value (1.0).
+                if mass_comp_anim == 1: mass_comp_system.
+
+        """
+        default_value = 1.0
+        blend_colors = self._create_node(MayaDgType.BLEND_COLORS,
+                                         extra_part='mass_comp')
+        pm.connectAttr(mass_comp_system_attr, blend_colors.color1R)
+        # pm.connectAttr(, bend_colors.color2R)
+        blend_colors.color2R.set(default_value)
+        pm.connectAttr(self.limb.mass_comp_amount_attr, blend_colors.blender)
+        self.connect_single(blend_colors, LimbAttribute.OPTIONAL_MASS_COMP_NODE)
+        return blend_colors.outputR
+
+    def _get_optional_stretch_ratio_attr(self, stretch_ratio_system_attr,
+                                         blender=0.0):
+        """
+        :param stretch_ratio_system_attr: attribute that always holds the value
+        of stretch ratio of the system.
+        :return: resulting attribute that is equal to:
+        - Default Value (1.0) if stretch_ratio_anim == 0.
+        - stretch_ratio_system if stretch_ratio_anim == 1.
+        """
+        default_stretch_value = 1.0
+        blend_colors = self._create_node(MayaDgType.BLEND_COLORS,
+                                         extra_part='stretch_ratio')
+        pm.connectAttr(stretch_ratio_system_attr, blend_colors.color1R)
+        # pm.connectAttr(, bend_colors.color2R)
+        blend_colors.color2R.set(default_stretch_value)
+
+        # pm.connectAttr(self.limb_stretch_amount_attr, blend_colors.blender)
+        # Force stretch to 1 since bend doesn't work that well without it.
+        if type(blender) is Attribute:
+            pm.connectAttr(blender, blend_colors.blender)
+        else:
+            blend_colors.blender.set(blender)
+
+        return blend_colors.outputR
+    # endregion

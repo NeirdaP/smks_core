@@ -1,0 +1,205 @@
+from typing import List, Optional
+
+from maya import cmds
+from pymel import core as pm
+from pymel.core.nodetypes import Transform
+from six import string_types
+
+from smks_core.src.logging import LOGGER
+from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION)
+from smks_core.src.maya.naming_conventions.naming_convention import (
+    NamingConvention)
+from smks_core.src.maya.nodes.naming.utils import resolve_name
+from smks_core.src.maya.nodes.rigging.enums import RigDagType
+from smks_core.src.maya.nodes.utils import (restore_node_lock_states,
+                                            ensure_nodes_are_unlocked)
+from smks_core.src.maya.nodes.xforms.cmds import (set_world_matrix,
+                                                  get_world_matrix)
+from smks_core.src.maya.nodes.xforms.enums import MayaXform
+from smks_core.src.python.maths.constants import AXES
+from smks_core.src.python.object_types import check_type
+
+
+def get_parent(item: str):
+    """Return given item's parent in maya hierarchy."""
+    relatives = cmds.listRelatives(item, parent=True)
+    if relatives:
+        return relatives[0]
+    else:
+        return None
+
+
+def get_all_ancestors(node) -> Optional[List[str]]:
+    """
+    
+    Args:
+        node: 
+
+    Returns:
+        List of ancestors
+    """
+    parent = get_parent(node)
+    if parent is None:
+        return []
+    return [parent].extend(get_all_ancestors(parent))
+
+
+def parent_locked_transforms(transforms: List[str]):
+    print(f'transforms: {transforms}')
+    check_type(transforms, list, 'transforms')
+    amount = len(transforms)
+    if not amount > 1:
+        raise ValueError('Expected at least two transform nodes to parent, '
+                         f'got {amount}: {transforms}')
+    node_lock_states = ensure_nodes_are_unlocked(transforms)
+    print(transforms)
+    cmds.parent(transforms)
+    restore_node_lock_states(node_lock_states)
+
+
+def get_hierarchy_depth(transform: str) -> int:
+    """
+    Get the depth of a transform in the hierarchy by counting how many
+    ancestors it has.
+    The root node will have a depth of 0.
+    """
+    depth = 0
+    while cmds.listRelatives(transform, fullPath=True, parent=True):
+        transform = cmds.listRelatives(transform, fullPath=True,
+                                       parent=True)[0]
+        depth += 1
+    return depth
+
+
+def get_best_parent(item, last_item, items, last_controller):
+    LOGGER.info('Getting best parent for ')
+    item_parent = item.getParent()
+    if last_controller and item_parent == last_item:
+        parent = last_controller
+    elif item_parent not in items:
+        parent = item_parent
+    elif item_parent is None:
+        parent = None
+    else:
+        raise NameError(f'Expected parent, got: {item_parent}.')
+        # raise NameError(f'Unable to define proper parent for {item}')
+    return parent
+
+
+
+
+
+def get_controller_parent(item, controller_parents, parent, reparent):
+    if reparent:
+        item_parent = item.getParent()
+        if item_parent:
+            return controller_parents.get(item_parent.name())
+        if not parent:
+            return item_parent
+    return None
+
+
+def parent_items(item, controller):
+    if type(item) in (tuple, list,):
+        valid_types = string_types.extend([pm.nt.Transform, pm.nt.Joint])
+        raise TypeError(f'Got item of unexpected type {type(item)}. Valid '
+                        f'types are: {valid_types}')
+    pm.parent(item, controller)
+    for attr in ('r', 'jo'):
+        for axis in 'xyz':
+            try:
+                full_attr = pm.PyNode(f'{item}.{attr}{axis}')
+                full_attr.set(0)
+            except pm.MayaAttributeError as e:
+                LOGGER.warning(e)
+
+
+def add_null(
+        item, extra_part: str=None, ignore_connected_attrs: bool=False,
+        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION) \
+        -> Transform:
+    """
+    Add a null as a parent of the given item.
+    Args:
+        item:
+        naming_convention:
+        extra_part:
+        ignore_connected_attrs: set to true if you want to ignore attributes
+        sans cannot be reset (locked or connected attributes) during the
+        function.
+
+    Returns:
+
+    """
+    valid_types = (pm.nt.Transform, pm.nt.Joint)
+    if type(item) not in valid_types:
+        raise TypeError(f"Expected item of type "
+                        f"{[_.__name__ for _ in valid_types]}, "
+                        f"got '{type(item)}'.")
+    valid_types = (pm.nt.Transform, pm.nt.Joint)
+    if type(item) not in valid_types:
+        raise RuntimeError(f'Expected item of type {valid_types}, got '
+                           f'{type(item)}.')
+
+    # Get null_name -----------------------------------------------------------
+    # core_name = naming.resolve_name(item.nodeName())
+    core_name = naming_convention.get_core_name(item.nodeName())
+    type_part = naming_convention.get_type_part(item.nodeName())
+
+    smart_extra_part = '_'.join([_f for _f in [extra_part, type_part] if _f])
+
+    null_name = naming_convention.get_name(
+        core_name, RigDagType.NULL,
+        side=naming_convention.get_side_from_name(item.nodeName()),
+        # side=None,
+        extra_part=smart_extra_part)
+    null_name = resolve_name(null_name)
+    # -------------------------------------------------------------------------
+
+    # Create null -------------------------------------------------------------
+    new_null = pm.createNode(MayaXform.TRANSFORM.value, n=null_name)
+    set_world_matrix(str(new_null), get_world_matrix(str(item)))
+    if item.getParent():
+        pm.parent(new_null, item.getParent(), absolute=True)
+    pm.parent(item, new_null)
+
+    item_type = MayaXform(item.type())
+    if item_type is MayaXform.JOINT:
+        for channel in ('r', 'jo'):
+            for axis in AXES:
+                attr = pm.PyNode(f'{item}.{channel}{axis}')
+                try:
+                    attr.set(0)
+                except RuntimeError as e:
+                    if not ignore_connected_attrs:
+                        raise e
+    return new_null
+
+
+@undoable
+def add_nulls(items, *args, **kwargs):
+    """Add nulls as parent of each given items."""
+    return [add_null(item, *args, **kwargs) for item in items]
+
+
+def get_full_hierarchy(root_joint):
+    """Return full hierarchy."""
+    reversed_relatives = cmds.listRelatives(root_joint, ad=True)
+    relatives = list(reversed(reversed_relatives))
+    relatives.insert(0, root_joint)
+    return relatives
+
+
+
+def get_transforms_recursive(items, maya_type='transform'):
+    assert isinstance(items, tuple), ('Expected an iterable of type tuple, '
+                                      f'got: {items} of type {type(items)}.')
+    for item in items:
+        if pm.objExists(item) == 0:
+            raise NameError(f"Item '{item}' doesn't exist.")
+    items_recursive = list(items)
+    items_recursive += pm.listRelatives(items_recursive, ad=True,
+                                        type=maya_type)
+    return items_recursive

@@ -1,0 +1,64 @@
+from typing import Union
+
+
+def is_close(a: Union[int, float], b: Union[int, float],
+             rel_tol: float = 1e-9, abs_tol: float = 0.0) -> bool:
+    """
+    Determine whether two numbers are close in value based on relative and
+    absolute tolerances.
+
+    Args:
+        a (int | float): The first number to compare.
+        b (int | float): The second number to compare.
+        rel_tol (float, optional): The relative tolerance factor.
+        Defaults to 1e-9.
+        abs_tol (float, optional): The absolute tolerance threshold.
+        Defaults to 0.0.
+
+    Returns:
+        bool: True if `a` and `b` are considered close, False otherwise.
+
+    The comparison follows:
+        abs(a - b) <= max(rel_tol * max(abs(a), abs(b)), abs_tol)
+
+    - `rel_tol` ensures comparison is proportional to the magnitude of `a` and
+    `b`.
+    - `abs_tol` acts as a fallback to handle cases where both numbers are near
+    zero.
+    """
+    return abs(a - b) <= max(rel_tol * max(abs(a), abs(b)), abs_tol)
+
+
+def float_range(start: float, end: float, num_values: int) -> list:
+    """
+
+    Args:
+        start: start float value.
+        end: end float value.
+        num_values: amount of interpolated in-between values
+
+    Returns:
+
+    """
+    # Ensure num_steps is at least 2 to have a start and end value
+    num_values = max(num_values, 2)
+
+    # Calculate the step size for interpolation
+    step_size = (end - start) / (num_values - 1)
+
+    # Generate interpolated floating-point values within the specified range
+    return [start + i * step_size for i in range(num_values)]
+
+
+def normalize(value, old_range=(0, 10), new_range=(0, 1)) -> float:
+    """
+    Return a normalized value from old_range to new_range
+    Default ranges are:
+    Old: [0-10]
+    New: [0-1]
+    """
+    old_min, old_max = old_range
+    new_min, new_max = new_range
+    old_range_width = old_max - old_min
+    new_range_width = new_max - new_min
+    return (float(value - old_min) / old_range_width) * new_range_width

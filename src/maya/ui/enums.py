@@ -1,0 +1,18 @@
+from enum import Enum
+
+
+class FileMode(Enum):
+    """
+    Indicate what the dialog is to return.
+    0 Any file, whether it exists or not.
+    1 A single existing file.
+    2 The name of a directory. Both directories and files are displayed in the
+    dialog.
+    3 The name of a directory. Only directories are displayed in the dialog.
+    4 Then names of one or more existing files.
+    """
+    ANY_FILE = 0
+    SINGLE_EXISTING_FILE = 1
+    DIR_NAME_FILES_VISIBLE = 2
+    DIR_NAME = 3
+    MULTIPLE_EXISTING_FILES = 4
