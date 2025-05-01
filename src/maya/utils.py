@@ -25,3 +25,24 @@ def track_select_order():
     """Activate Selection Order Tracking."""
     display_hud_message('Now Tracking The Selection Order...')
     activate_selection_order_tracking()
+
+
+def lock_rig(self):
+    self.log.info('Locking Rig...')
+    items_to_lock = pm.ls('*_null', '*_grp', '*_msh', r=True,
+                          type='transform')
+    if items_to_lock:
+        self.log.info(f'Locking {len(items_to_lock)} nulls and '
+                      f'{len(items_to_lock)} grps...')
+        for transform in items_to_lock:
+            self.log.info(f'Locking {transform}\'s attrs...')
+            attrs = []
+            for channel in 'trs':
+                for axis in 'xyz':
+                    attrs.append(f'{transform}.{channel}{axis}')
+            for attr in attrs:
+                try:
+                    # print(f'Locking attr: {attr}...')
+                    lock_attributes((attr, ), lock=True)
+                except RuntimeError as e:
+                    self.log.error(f'{e}')

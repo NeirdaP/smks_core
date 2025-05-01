@@ -5,37 +5,26 @@ from maya import cmds
 
 from pymel import core as pm
 from pymel.core import Attribute
-<<<<<<< HEAD:maya/deformers/skin_clusters/create.py
-from pymel.core.nodetypes import SkinCluster, Shape, Transform, Mesh
+from pymel.core.nodetypes import Mesh
 
-from smks_core.exceptions import (MissingInfluencesError,
-                                  NoInMeshConnectionError,
-                                  TooManyInMeshConnectionsError, NoShapeError,
-                                  NoIntermediateShapeError, TooManyShapesError)
-=======
+
 from pymel.core.nodetypes import SkinCluster
 
 from smks_core.src.exceptions import (MissingInfluencesError,
                                       NoInMeshConnectionError,
-                                      TooManyInMeshConnectionsError, NoShapeError,
-                                      NoIntermediateShapeError)
->>>>>>> dev:src/maya/nodes/deformers/skin_clusters/create.py
+                                      TooManyInMeshConnectionsError,
+                                      NoShapeError, NoIntermediateShapeError,
+                                      TooManyShapesError)
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.maya_exceptions import InfluenceOrderError
 
-<<<<<<< HEAD:maya/deformers/skin_clusters/create.py
-from smks_core.maya.pymel.virtual_instances.get import get_pymel_item
-from smks_core.maya.nodes.shapes.get.pymel import get_pymel_deformable
-from smks_core.python.lists import (check_list_items_order, get_list_as_string,
-                                    get_index_dict)
-=======
+
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_pymel_deformable
 from smks_core.src.python.lists import (check_list_items_order, get_index_dict,
                                         get_list_as_string)
->>>>>>> dev:src/maya/nodes/deformers/skin_clusters/create.py
 
 
 def _can_be_deformed(item) -> bool:
@@ -152,7 +141,7 @@ def create_skin_cluster(item: pm.nt.Transform,
                         name: str=None,
                         ignore_missing: bool=False,
                         extra_part: str='',
-                        **kwargs) -> pm.nt.SkinCluster:
+                        **kwargs) -> SkinCluster:
     """
     Create a new skinCluster node with given joints as influences.
     Args:
