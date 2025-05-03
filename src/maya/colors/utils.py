@@ -1,6 +1,6 @@
 from typing import Union, Tuple, List
 
-from smks_core.src.colors.data_formats import IntegerColor
+from smks_core.src.colors.data_formats import IntegerColor, FloatColor
 from smks_core.src.maya.constants import MAYA_COLORS
 from smks_core.src.maya.nodes.dag.colors.utils import get_rgb_code_from_index
 from smks_core.src.python.object_types import check_type
@@ -36,3 +36,11 @@ def check_color_format(color: Union[Tuple, List]):
     if not len(color) == 3:
         raise ValueError(f'Expected an rgb color with 3 components, '
                          f'got: {color}.')
+
+
+def normalize_color(color: Union[IntegerColor, FloatColor]):
+    """Normalize color for Maya (FloatColor)"""
+    if isinstance(color, IntegerColor):
+        color = color.as_float()
+    check_type(color, FloatColor)
+    return color

@@ -22,6 +22,8 @@ class ColorDialog(QDialog):
         picker_widget.color_clicked.connect(self._handle_color_clicked)
 
         self.check_box = QCheckBox('Set Outliner color')
+        self.check_box.stateChanged.connect(
+                self.outliner_color_state_changed.emit)
 
         main_layout.addWidget(picker_widget)
         main_layout.addWidget(self.check_box)
