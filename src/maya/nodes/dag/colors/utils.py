@@ -1,4 +1,4 @@
-from typing import Tuple, Union
+from typing import Union
 
 from pymel.core.nodetypes import Joint, Transform
 
@@ -19,6 +19,7 @@ def extract_item_color(item: Union[Transform, Joint]):
     return IntegerColor(*get_rgb_code_from_index(color_index))
 
 
-def get_rgb_code_from_index(queried_index: int) -> Tuple[float, float, float]:
+def get_rgb_code_from_index(queried_index: int):
     """Return base 1 RGB code. matching with queried maya color index."""
-    return MAYA_COLORS[queried_index].value
+    int_color: IntegerColor = MAYA_COLORS[queried_index].value
+    return int_color.as_float()

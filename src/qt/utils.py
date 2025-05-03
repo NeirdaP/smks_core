@@ -13,7 +13,7 @@ from smks_core.src.python.maths.vectors.data_formats import Vector2
 from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
 from smks_core.src.qt.dialogs.input_dialogs.file_path_input_dialog import (
     FilePathInputDialog)
-from smks_core.src.qt.exceptions import UserCancelledError
+from smks_core.src.exceptions import UserCancelledError
 from smks_core.src.qt.widgets.context_menu import ContextMenu
 from smks_core.src.qt.widgets.buttons.check_button import CheckButton
 from smks_core.src.qt.widgets.combo_boxes.axis_2d_combo_box import (

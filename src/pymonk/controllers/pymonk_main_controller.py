@@ -1,21 +1,18 @@
 from typing import List, Optional
 
 from smks_core.src.exceptions import SelectionError
-from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
 from smks_core.src.maya.pymel_scene import get_selected_deformables
-from smks_core.src.maya.ui.dialogs import (get_existing_file_path_from_user,
-                                           get_any_file_path_from_user)
 from smks_core.src.maya.utils import track_select_order
 from smks_core.src.pymonk.api.facades.assets_facade import AssetsFacade
 from smks_core.src.pymonk.core.assets.asset import Asset
 from smks_core.src.pymonk.api.controllers._pymonk_asset_controller import (
     _PymonkAssetController)
 from smks_core.src.pymonk.core.assets.utils import print_asset_structure
-from smks_core.src.pymonk.core.exceptions.limb_models import \
-    MissingLimbModelAttributeError
+from smks_core.src.pymonk.core.exceptions.limb_models import (
+    MissingLimbModelAttributeError)
 from smks_core.src.pymonk.core.limbs.settings.utils import (
     get_limb_settings_names, is_custom_build_type, get_limb_settings)
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import get_dict
@@ -39,11 +36,10 @@ from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
 from smks_core.src.pymonk.core.maya.maya_limb_models.utils import (
     update_limb_models, get_selected_limb_model_names)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.graph_node import \
-    GraphNode
+from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.graph_node\
+    import GraphNode
 from smks_core.src.pymonk.views.main_rigging_window import MainRiggingWindow
 from smks_core.src.pymonk.views.signals import LimbAttributeChange
-from smks_core.src.python.dicts import print_dict
 from smks_core.src.python.json_tools import write_json_file
 from smks_core.src.python.maths.vectors.data_formats import Vector2
 
@@ -64,7 +60,6 @@ from smks_core.src.pymonk.controllers.view_controllers.pymonk_view_controller\
     import PymonkViewController
 from smks_core.src.pymonk.models.pymonk_editable_model import (
     PymonkEditableModel)
-
 
 from smks_core.src.qt.decorators import show_error_dialog
 
@@ -494,7 +489,7 @@ class PymonkMainController:
 
     def export_preset_from_asset_structure(self):
         """Export a new preset from current asset structure."""
-        user_file_path = get_any_file_path_from_user(
+        user_file_path = self._view_controller.get_any_file_path_from_user(
                 self._asset_structure_data_directory)
         LOGGER.info(f'user_file_path: {user_file_path}')
         write_json_file(get_dict(self.asset.root, config=False),
@@ -512,7 +507,8 @@ class PymonkMainController:
     @update_asset_display
     def _set_background_path(self):
         """Set a background image file path"""
-        self.asset.background_path = get_existing_file_path_from_user()
+        self.asset.background_path = (
+            self._view_controller.get_existing_file_path_from_user())
 
     @update_asset_display
     def _build_or_rebuild_asset_guides(self):

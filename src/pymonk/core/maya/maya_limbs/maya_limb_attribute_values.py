@@ -4,6 +4,7 @@ import pymel.core as pm
 from maya import cmds
 
 from smks_core.src.logging import LOGGER
+from smks_core.src.maya.colors.utils import get_rgb_code_from_name
 from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.src.maya.rigging.display import MAYA_RGB_COLORS, AnimTypes
@@ -123,7 +124,8 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
 
     @property
     def color(self):
-        return self.attribute.get_value(LimbAttribute.COLOR)
+        color_name = self.attribute.get_value(LimbAttribute.COLOR)
+        return get_rgb_code_from_name(color_name)
 
     @color.setter
     def color(self, color: str):

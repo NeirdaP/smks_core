@@ -9,41 +9,43 @@ from smks_core.src.pymonk.core.data_types import (PymonkDataType,
                                                   GUIDE_JOINTS_SHAPE_DATA_TYPE,
                                                   ANIMS_SHAPE_DATA_TYPE,
                                                   SKIN_DATA_TYPE)
+from smks_core.src.python.object_types import check_type
 
 
 def get_latest_data_file_path(data_type: PymonkDataType,
                               asset_data_directory: Path,
-                              task_name: TaskType):
-    directory = get_initialized_directory(asset_data_directory, task_name,
+                              task_type: TaskType):
+    check_type(asset_data_directory, Path, 'asset_data_directory')
+    directory = get_initialized_directory(asset_data_directory, task_type,
                                           data_type.name)
     return get_latest_file_path_from_directory(directory, data_type.ext)
 
 
 def get_asset_structure_latest_data_file_path(asset_data_directory: Path,
-                                              task_name: TaskType):
+                                              task_type: TaskType):
     return get_latest_data_file_path(ASSET_STRUCTURE_DATA_TYPE,
-                                     asset_data_directory, task_name)
+                                     asset_data_directory, task_type)
 
 
 def get_guides_matrix_latest_data_file_path(asset_data_directory: Path,
-                                            task_name: TaskType):
+                                            task_type: TaskType):
     return get_latest_data_file_path(GUIDES_DATA_TYPE, asset_data_directory,
-                                     task_name)
+                                     task_type)
 
 
 def get_guide_joints_shape_latest_data_file_path(asset_data_directory: Path,
-                                                 task_name: TaskType):
+                                                 task_type: TaskType):
     return get_latest_data_file_path(GUIDE_JOINTS_SHAPE_DATA_TYPE,
-                                          asset_data_directory, task_name)
+                                     asset_data_directory, task_type)
 
 
 def get_anims_shape_latest_data_file_path(asset_data_directory: Path,
-                                          task_name: TaskType):
+                                          task_type: TaskType):
     return get_latest_data_file_path(ANIMS_SHAPE_DATA_TYPE,
-                                     asset_data_directory, task_name)
+                                     asset_data_directory, task_type)
 
 
 def get_skin_latest_data_file_path(asset_data_directory: Path,
-                                   task_name: TaskType):
+                                   task_type: TaskType):
     return get_latest_data_file_path(SKIN_DATA_TYPE, asset_data_directory,
-                                     task_name)
+                                     task_type)

@@ -4,13 +4,12 @@ from typing import List
 from smks_core.src.logging import LOGGER
 from smks_core.src.logging.report import Report
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.facades.maya_scene_facade import MayaSceneFacade
-from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
 from smks_core.src.maya.facades.rigging_facade import MayaRiggingFacade
 from smks_core.src.maya.nodes.xforms.utils import (
     get_height_and_size_from_items)
 from smks_core.src.maya.ui.panels import close_node_editor_windows
-from smks_core.src.pymonk.api.facades.assets_facade import AssetsFacade
+from smks_core.src.pymonk.controllers.view_controllers._base_view_controller\
+    import _PymonkBaseViewController
 from smks_core.src.pymonk.core.asset_structures.asset_structure import (
     AssetStructure)
 from smks_core.src.pymonk.core.asset_structures.utils import (
@@ -28,7 +27,7 @@ from smks_core.src.pymonk.views.utils import get_asset_structure_from_user
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
-from smks_core.src.qt.exceptions import UserCancelledWarning
+from smks_core.src.exceptions import UserCancelledWarning
 from smks_core.src.qt.utils import get_user_confirm
 from smks_core.src.pymonk.views.actorize_window import ActorizeWindow
 from smks_core.src.pymonk.controllers._decorators import (
@@ -49,7 +48,7 @@ from supa.lib.py_tools.shared_controllers.skin_view_controller import (
     SkinViewController)
 
 
-class PymonkViewController:
+class PymonkViewController(_PymonkBaseViewController):
     """
     Concern: Handling the glue between a simple view (Anim Tools/Actorize
     Dialog) and the Model
@@ -61,27 +60,23 @@ class PymonkViewController:
 
     def __init__(self, model: PymonkEditableModel, view: ActorizeWindow,
                  logger: Logger):
-        self._model = model
-        self._view = view
-        self._logger = logger
-
         # Services
         self._report = Report('Auto-rig', item_type='limb')
 
+        # Re-usable packed arguments
+        args = (model, view, self._report, logger)
+
+        super().__init__(*args)
+
         # Controllers
-        self._asset_controller = _PymonkViewAssetController(model, view,
-                                                            logger)
-        self._guides = _PymonkViewGuidesController(model, view, self._report,
-                                                   logger)
-        self._mod = _PymonkViewModController(view, self._report, logger)
-        self._rig = _PymonkViewRigController(model, view, self._report, logger)
+        self._asset_controller = _PymonkViewAssetController(*args)
+        self._guides = _PymonkViewGuidesController(*args)
+        self._mod = _PymonkViewModController(*args)
+        self._rig = _PymonkViewRigController(*args)
 
         self._skin_controller = SkinViewController(model.skin, view)
 
         # Facades
-        self._assets_facade = AssetsFacade()
-        self._maya_scene = MayaSceneFacade()
-        self._maya_view = MayaViewFacade()
         self._rigging_facade = MayaRiggingFacade()
 
         # Wrappers
@@ -121,10 +116,6 @@ class PymonkViewController:
     @property
     def skin_controller(self):
         return self._skin_controller
-
-    @property
-    def _progress_dialog(self):
-        return self._view.progress_dialog
 
     @property
     def asset(self):

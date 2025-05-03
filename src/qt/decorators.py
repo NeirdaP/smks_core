@@ -1,7 +1,7 @@
 from functools import wraps
 from typing import Any, Callable
 
-from smks_core.src.qt.exceptions import UserCancelledWarning
+from smks_core.src.exceptions import UserCancelledWarning
 from smks_core.src.qt.dialogs.error_dialog import ErrorDialog
 
 

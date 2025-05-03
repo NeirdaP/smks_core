@@ -1,20 +1,21 @@
 import os
 from pathlib import Path
 
-from smks_core.src.pipe.config import DataType
+from smks_core.src.pipe.config import DataType, TaskType
 from smks_core.src.pipe.directories import (get_task_data_directory,
                                             get_typed_data_directory,
                                             get_asset_structure_directory)
 from smks_core.src.pipe.file_paths import get_item_skin_file_path_from_root
-from smks_core.tests.pytests.pipe_tests.config import TASK_NAME, DATA_TYPE, ITEM, EXT
+from smks_core.tests.pytests.pipe_tests.config import (TASK_NAME, DATA_TYPE,
+                                                       ITEM, EXT)
 from ._fixtures import asset_data_directory
 
 
 def test_get_task_data_directory(asset_data_directory):
-    task_name = 'Rig'
+    task_name = TaskType.RIG
     task_data_directory = get_task_data_directory(asset_data_directory,
                                                   task_name)
-    expected = os.path.join(asset_data_directory, task_name)
+    expected = Path(asset_data_directory, task_name.value)
     assert task_data_directory == expected, (f'Expected {expected}, got: '
                                              f'{task_data_directory}.')
 

@@ -6,6 +6,7 @@ from maya import cmds
 from smks_core.src.maya.ui.enums import FileMode
 from smks_core.src.maya.ui.exceptions import FileModeError
 from smks_core.src.python.object_types import check_type
+from smks_core.src.exceptions import UserPathError, UserCancelledError
 
 
 def get_user_text_input(label: str='text'):
@@ -92,8 +93,11 @@ def get_file_path_from_user(
 
 def get_existing_file_path_from_user(
         starting_directory: Union[str, Path]=None) -> Path:
-    return get_file_path_from_user(FileMode.SINGLE_EXISTING_FILE,
-                                   starting_directory)
+    user_file_path = get_file_path_from_user(FileMode.SINGLE_EXISTING_FILE,
+                                             starting_directory)
+    if user_file_path is None:
+        raise UserPathError('No path selected by user.')
+    return user_file_path
 
 
 def get_any_file_path_from_user(

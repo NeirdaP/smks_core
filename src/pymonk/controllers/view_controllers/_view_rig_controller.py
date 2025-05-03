@@ -1,62 +1,34 @@
-from logging import Logger
 from pathlib import Path
 
 from smks_core.src.exceptions import NoAllSkinSetMembersError
-from smks_core.src.logging import LOGGER
-from smks_core.src.logging.report import Report
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
-from smks_core.src.maya.facades.skinning_facade import SkinningFacade
 from smks_core.src.maya.nodes.xforms.change_shape import set_items_shape_data
-from smks_core.src.maya.ui.dialogs import get_existing_file_path_from_user
 from smks_core.src.maya.ui.panels import close_node_editor_windows
+from smks_core.src.pymonk.controllers.view_controllers._base_view_controller\
+    import _PymonkBaseViewController
 from smks_core.src.pymonk.core.assets.asset import Asset
 from smks_core.src.pymonk.core.exceptions.builders import ExistingRigError
 from smks_core.src.pymonk.core.exceptions.limbs.anims import NoAnimsError
-from smks_core.src.pymonk.core.exceptions.limbs.guides import NoGuidesError
-from smks_core.src.pymonk.core.maya.limb_part_tools.anims.anim_shape_data import (
-    get_anims_shape_data, set_anims_shape_data)
+from smks_core.src.pymonk.core.maya.limb_part_tools.anims.anim_shape_data\
+    import get_anims_shape_data
 from smks_core.src.pymonk.core.maya.limb_part_tools.anims.get import (
     get_selected_anim_controllers, get_anim_recursive)
-from smks_core.src.pymonk.core.utils import get_shape_data_export_file_path
 from smks_core.src.python.json_tools import (get_ordered_dict_from_file,
                                              write_json_file)
 from smks_core.src.python.time import measure_elapsed_time
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
 from smks_core.src.qt.utils import get_user_confirm
-from smks_core.src.pymonk.views.actorize_window import ActorizeWindow
 from smks_core.src.pymonk.controllers._decorators import log_time_and_status
-from smks_core.src.pymonk.models.pymonk_editable_model import (
-    PymonkEditableModel)
 from supa.lib.py_tools.projects.config import get_asset_patch_function
 
 
-class _PymonkViewRigController:
+class _PymonkViewRigController(_PymonkBaseViewController):
     """
     Concern: Provide a view related api to handle rig building, based on the
     model's data, while updating the progress dialog and printing reports
     """
-
-    def __init__(self,
-                 model: PymonkEditableModel,
-                 view: ActorizeWindow,
-                 report: Report,
-                 logger: Logger):
-        self._model = model
-        self._view = view
-        self._report = report
-        self._logger = logger
-
-        self._maya_view = MayaViewFacade()
-        self._skinning = SkinningFacade()
-
-
     # region Private Properties
-    @property
-    def _progress_dialog(self):
-        return self._view.progress_dialog
-
     @property
     def anim_shape_data_directory(self) -> Path:
         return self._model.pipe.anim_shape_data_directory
@@ -155,7 +127,7 @@ class _PymonkViewRigController:
         try:
             # TODO - FIX
             shape_data = get_anims_shape_data(asset.root, recursive=True)
-            file_path = get_shape_data_export_file_path(
+            file_path = self.get_shape_data_export_file_path(
                     data_directory=self.anim_shape_data_directory,
                     auto=self._model.auto_backup)
             if write_json_file(shape_data, file_path):
@@ -173,8 +145,10 @@ class _PymonkViewRigController:
         Note: if any anim controllers is selected, only selected anims may be
         modified.
         """
-        path = get_existing_file_path_from_user(self.anim_shape_data_directory)
-        shape_data = get_ordered_dict_from_file(path)
+        user_file_path = self.get_existing_file_path_from_user(
+                self.anim_shape_data_directory)
+
+        shape_data = get_ordered_dict_from_file(user_file_path)
         try:
             anims = self._get_filtered_anims(asset)
             set_items_shape_data(anims, shape_data)

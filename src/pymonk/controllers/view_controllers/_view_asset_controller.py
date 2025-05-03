@@ -1,25 +1,20 @@
-from logging import Logger
 from typing import Optional
 
 from smks_core.src.linguistics.english.morphology.plural import plural
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.facades.maya_scene_facade import MayaSceneFacade
-from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
 from smks_core.src.maya.scene import clear_selection
-from smks_core.src.maya.ui.dialogs import (get_existing_file_path_from_user,
-                                           get_any_file_path_from_user)
 from smks_core.src.maya.ui.panels import close_node_editor_windows
 from smks_core.src.pipe.config import DataTypesExtension
 from smks_core.src.pipe.file_paths import get_incremented_file_path
-from smks_core.src.pymonk.api.facades.assets_facade import AssetsFacade
 from smks_core.src.pymonk.api.limb_models import get_root_limb_models
+from smks_core.src.pymonk.controllers.view_controllers._base_view_controller\
+    import _PymonkBaseViewController
 from smks_core.src.pymonk.core.asset_structures.asset_structure import (
     AssetStructure)
 from smks_core.src.pymonk.core.assets.asset import Asset
 
-from smks_core.src.pymonk.core.exceptions.assets import (
-    ExistingAssetStructureError, NoAssetError)
+from smks_core.src.pymonk.core.exceptions.assets import NoAssetError
 from smks_core.src.pymonk.core.limbs.settings.utils import get_limb_settings
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import get_dict
 from smks_core.src.pymonk.core.maya.maya_assets.maya_asset_tools import (
@@ -31,42 +26,17 @@ from smks_core.src.pymonk.views.utils import get_asset_name
 from smks_core.src.python.json_tools import (get_ordered_dict_from_file,
                                              write_json_file)
 from smks_core.src.qt.utils import get_user_confirm
-from smks_core.src.pymonk.views.actorize_window import ActorizeWindow
 
-from smks_core.src.pymonk.controllers._decorators import (
-    log_time_and_status)
+from smks_core.src.pymonk.controllers._decorators import log_time_and_status
 
 from smks_core.src.qt.decorators import show_error_dialog
-from smks_core.src.pymonk.models.pymonk_editable_model import (
-    PymonkEditableModel)
 
 
-class _PymonkViewAssetController:
+
+class _PymonkViewAssetController(_PymonkBaseViewController):
     """
     Concern: ?
     """
-    def __init__(self,
-                 model: PymonkEditableModel,
-                 view: ActorizeWindow,
-                 logger: Logger):
-        self._model = model
-        self._view = view
-        self._logger = logger
-
-        self._maya_scene = MayaSceneFacade()
-
-        self._assets_facade = AssetsFacade()
-        self._maya_view = MayaViewFacade()
-
-    # region Properties
-    @property
-    def _progress_dialog(self):
-        return self._view.progress_dialog
-
-    @property
-    def _asset_structure_data_directory(self):
-        return self._model.pipe.asset_structure_data_directory
-    # endregion
 
     # region Public Methods
     @undoable
@@ -142,7 +112,7 @@ class _PymonkViewAssetController:
         if auto:
             return get_incremented_file_path(directory, ext)
         else:
-            return get_any_file_path_from_user(directory)
+            return self.get_any_file_path_from_user(directory)
 
     @show_error_dialog
     @log_time_and_status
@@ -209,15 +179,16 @@ class _PymonkViewAssetController:
         """
         return get_asset_name(pre_filled_name, parent=self._view)
 
-    def _get_asset_structure_dict_from_user(self) -> AssetStructure:
+    def _get_asset_structure_dict_from_user(self) -> Optional[AssetStructure]:
         """
         Get the asset structure data file path from pipe controller.
         Ask user to specify the file path from this location.
         Returns:
             New AssetStructure with the content of a json file as dict.
         """
-        user_file_path = get_existing_file_path_from_user(
+        user_file_path = self.get_existing_file_path_from_user(
                 self._asset_structure_data_directory)
+
         asset_structure = AssetStructure()
         asset_structure.dict = get_ordered_dict_from_file(user_file_path)
         return asset_structure

@@ -6,8 +6,11 @@ from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.attribute_types import DoubleAttr
+from smks_core.src.maya.nodes.attributes.custom_attribute import \
+    CustomAttribute
 from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.pymonk.core.maya.builders.builder_tools import (
     add_roundness_attr, get_controls_from_degree)
@@ -348,23 +351,16 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             micro_anim_nulls.append(null)
         return micro_anim_nulls
 
-    def _create_follower_skin_joints_from_anims(
-            self, anims: List[Transform]) -> List[Joint]:
+    def _create_follower_skin_joints_from_anims(self, anims: List[Transform]):
         """
         Create anim controllers from given nulls
         Args:
             anims: list of anim controllers
-
-        Returns:
-            list of created controllers
         """
-        follower_skin_joints = []
         for i, anim in enumerate(anims):
-            follower_skin_joint = self._create_follower_skin_joint(
-                **{'name': f'follower_{i + 1}', 'parent': anim,
-                   'matrix': pm.xform(anim, q=True, ws=True, matrix=True)})
-            follower_skin_joints.append(follower_skin_joint)
-        return follower_skin_joints
+            self._create_follower_skin_joint(
+                    name=f'follower_{i + 1}', parent=anim,
+                    matrix=get_world_matrix(str(anim)))
 
     def _create_blend_locator(self, item_a, item_b):
         LOGGER.info(f'Creating blend_loc for {self}')
@@ -611,15 +607,27 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         """
         joint.otherType.set(self.naming.core_name)
 
-    def _create_follower_skin_joint(self, *args, **kwargs):
-        kwargs['pymonk_type'] = LimbAttribute.FOLLOWER_SKIN_JOINTS
-        follower_skin_joint = self._create_joint(*args, **kwargs)
+    def _create_follower_skin_joint(
+            self,
+            name: str,
+            parent: pm.nt.Transform=None,
+            radius: float=1.0,
+            matrix: List[float]=MAYA_IDENTITY,
+            pymonk_type: CustomAttribute=LimbAttribute.FOLLOWER_SKIN_JOINTS):
+        follower_skin_joint = self._create_joint(name, parent=parent,
+                                                 radius=radius,
+                                                 matrix=matrix,
+                                                 pymonk_type=pymonk_type)
         self._override_joint_type_with_core_name(follower_skin_joint)
         return follower_skin_joint
 
-    def _create_leader_joint(self, *args, **kwargs):
-        kwargs['pymonk_type'] = LimbAttribute.LEADER_SKIN_JOINTS
-        return self._create_joint(*args, **kwargs)
+    def _create_leader_joint(self, name: str,
+            parent: pm.nt.Transform=None,
+            radius: float=1.0,
+            matrix: List[float]=MAYA_IDENTITY,
+            pymonk_type: CustomAttribute = LimbAttribute.LEADER_SKIN_JOINTS):
+        return self._create_joint(name, parent=parent, radius=radius,
+                                  matrix=matrix, pymonk_type=pymonk_type)
 
     def _get_ik_spline_forward_axis(self):
         forward_axes = ((1, 0, 0),

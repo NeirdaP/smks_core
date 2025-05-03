@@ -4,6 +4,7 @@ from typing import Iterator, Union
 
 @dataclass
 class IntegerColor:
+    """0 to 255 rgb color data class"""
     r: int
     g: int
     b: int
@@ -43,6 +44,7 @@ class IntegerColor:
 
 @dataclass
 class FloatColor:
+    """0.0 to 1.0 rgb color data class"""
     r: float
     g: float
     b: float

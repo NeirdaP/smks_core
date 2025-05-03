@@ -522,7 +522,8 @@ class _PymonkGraphViewController:
 
         # node settings
         node.set_label(limb.unique_label.capitalize())  # Capitalize label
-        node.set_fill_color(PrefColor[limb.color.upper()].value)
+        # node.set_fill_color(PrefColor[limb.color.upper()].value)
+        node.set_fill_color(limb.color)
         node.set_position(limb.graph_offset)
         self._set_node_shape(node, unit=LimbNodeSetting.UNIT, units=limb.units,
                              margin=LimbNodeSetting.MARGIN,
@@ -553,7 +554,8 @@ class _PymonkGraphViewController:
 
         direction = limb.graph_direction
         units = limb.units
-        color = PrefColor[limb.color.upper()].value
+        # color = PrefColor[limb.color.upper()].value
+        color = limb.color
         secondary_direction = limb.secondary_graph_direction
 
         x_centers = get_axis_centers(badge_unit, units, 0)

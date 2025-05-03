@@ -140,3 +140,20 @@ class DeprecatedDeformerDataError(SupaException): pass
 
 
 class NodeOperationError(SupaException): pass
+
+
+class UserPathError(SupaException): pass
+
+
+class UserCancelledWarning(SupaException):
+    message = 'Cancelled by user.'
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(self.message, *args, **kwargs)
+
+
+class UserCancelledError(SupaException):
+    message = 'Cancelled by user.'
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(self.message, *args, **kwargs)

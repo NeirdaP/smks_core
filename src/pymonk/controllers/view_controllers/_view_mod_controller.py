@@ -1,35 +1,22 @@
-from logging import Logger
-
-from smks_core.src.logging.report import Report
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
 from smks_core.src.maya.ui.panels import close_node_editor_windows
+from smks_core.src.pymonk.controllers.view_controllers._base_view_controller\
+    import _PymonkBaseViewController
 from smks_core.src.pymonk.core.assets.asset import Asset
 from smks_core.src.pymonk.core.exceptions.builders import ExistingModError
 from smks_core.src.python.time import measure_elapsed_time
 from smks_core.src.qt.utils import get_user_confirm
-from smks_core.src.pymonk.views.actorize_window import ActorizeWindow
 
 from smks_core.src.pymonk.controllers._decorators import (
     log_time_and_status)
 from smks_core.src.qt.decorators import show_error_dialog
 
 
-class _PymonkViewModController:
+class _PymonkViewModController(_PymonkBaseViewController):
     """
     Concerns:
     - wrap orders sent to the asset to update the progress dialog
     """
-
-    def __init__(self,
-                 view: ActorizeWindow,
-                 report: Report,
-                 logger: Logger):
-        self._view = view
-        self._logger = logger
-        self._report = report
-        self._maya_view = MayaViewFacade()
-
     @property
     def _progress_dialog(self):
         return self._view.progress_dialog

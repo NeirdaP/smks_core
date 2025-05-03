@@ -11,9 +11,10 @@ from smks_core.src.pipe.directories import (get_skin_data_directory,
 from smks_core.src.pipe.file_paths import get_latest_file_path_from_directory
 from smks_core.src.pymonk.api.facades.pymonk_pipe_facade import (
     PymonkPipeFacade)
-from smks_core.src.pymonk.core.data_types import get_data_type_from_name
-from smks_core.src.pymonk.core.asset_data_paths.files import \
-    get_latest_data_file_path
+from smks_core.src.pymonk.core.data_types import (get_data_type_from_name,
+                                                  PymonkDataType)
+from smks_core.src.pymonk.core.asset_data_paths.files import (
+    get_latest_data_file_path)
 
 
 class _FilePathModel:
@@ -99,13 +100,19 @@ class _FilePathModel:
         task_name = None
         directory = get_initialized_directory(
                 data_type.name, asset_data_directory=asset_data_directory,
-                task_name=task_name)
+                task_type=task_name)
         self._default_file_path = get_latest_file_path_from_directory(
                 directory, data_type.ext)
 
     def set_version(self, version_name):
         self._version = version_name
-        self._default_file_path = get_latest_data_file_path(self.data_type)
+        data_type: PymonkDataType = self.data_type
+        asset_data_directory: Path = NotImplementedError('Please implement')
+        task_type: TaskType = NotImplementedError('Please implement')
+        self._default_file_path = get_latest_data_file_path(
+                data_type,
+                asset_data_directory=asset_data_directory,
+                task_type=task_type)
         self._update_file_path_from_default()
 
     def set_default_file_path(self, file_path: Path):

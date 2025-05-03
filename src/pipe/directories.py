@@ -68,29 +68,29 @@ def get_asset_data_directory() -> Path:
     return asset_data_directory
 
 
-def get_task_data_directory(asset_data_directory: Path, task_name: TaskType):
+def get_task_data_directory(asset_data_directory: Path, task_type: TaskType):
     """
     <asset_data_directory>/Rig
     Args:
         asset_data_directory (str): asset data directory path (example:
         'M:/KABARET_PROJECTS/JOBS/ASSETS/CHARS/generic02/sources')
-        task_name (str): task name (examples: 'Rig', 'Facial').
+        task_type (str): task name (examples: 'Rig', 'Facial').
 
     Returns (str): asset skin data directory (<asset_data_directory>/Rig).
     """
     check_type(asset_data_directory, Path, 'asset_data_directory')
-    check_type(task_name, TaskType, 'task_name')
-    return asset_data_directory.joinpath(str(task_name))
+    check_type(task_type, TaskType, 'task_name')
+    return asset_data_directory.joinpath(str(task_type.value))
 
 
-def get_typed_data_directory(asset_data_directory: Path, task_name: TaskType,
+def get_typed_data_directory(asset_data_directory: Path, task_type: TaskType,
                              data_type: DataType):
     """
     <asset_data_directory>/Rig/skin
     Args:
         asset_data_directory: (example:
         'M:/KABARET_PROJECTS/JOBS/ASSETS/CHARS/generic02/sources').
-        task_name: (example: 'Rig')
+        task_type: (example: TaskType.RIG)
         data_type: (example: 'skin', 'asset_structure', 'shapes').
 
     Returns: example: <asset_data_directory>/Rig/skin.
@@ -99,21 +99,19 @@ def get_typed_data_directory(asset_data_directory: Path, task_name: TaskType,
     if not asset_data_directory:
         raise ValueError(f'Expected an asset_data_directory, got: '
                          f'{asset_data_directory}')
-    if not task_name:
-        raise ValueError(f'Expected a task_name, got: {task_name}')
+
     if not data_type:
         raise ValueError(f'Expected a data_type, got: {data_type}')
 
     check_type(asset_data_directory, Path)
-    check_type(task_name, TaskType)
     check_type(data_type, DataType)
 
     task_data_directory = get_task_data_directory(asset_data_directory,
-                                                  task_name)
+                                                  task_type)
     return task_data_directory.joinpath(data_type.value)
 
 
-def get_asset_structure_directory(asset_data_directory, task_name) -> str:
+def get_asset_structure_directory(asset_data_directory, task_name):
     """
 
     Args:
@@ -127,7 +125,6 @@ def get_asset_structure_directory(asset_data_directory, task_name) -> str:
     assert task_name, f'Expected a task_name, got: {task_name}.'
     asset_structure_directory = get_typed_data_directory(
         asset_data_directory, task_name, ASSET_STRUCTURE_DATA_TYPE.name)
-    # LOGGER.info(f'asset_structure_directory: {asset_structure_directory}')
     return asset_structure_directory
 
 
@@ -172,12 +169,12 @@ def init_directory(directory_path) -> Path:
 
 
 def get_initialized_directory(asset_data_directory,
-                              task_name: TaskType,
+                              task_type: TaskType,
                               data_type: DataType):
     """
     Args:
         data_type:
-        task_name:
+        task_type:
         asset_data_directory:
 
     Returns:
@@ -187,5 +184,5 @@ def get_initialized_directory(asset_data_directory,
     """
     check_type(data_type, DataType, 'data_type')
     typed_data_directory = get_typed_data_directory(asset_data_directory,
-                                                    task_name, data_type)
+                                                    task_type, data_type)
     return init_directory(typed_data_directory)
