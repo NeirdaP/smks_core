@@ -26,6 +26,7 @@ class MayaPrivateAttributesModel:
         self._replace_shape: bool = True
         self._check_export_items: bool = True
         self._auto_skin_ffd: bool = False
+        self._outliner_color_state: bool = False
 
         # rivet settings
         self.check_twist: bool = True

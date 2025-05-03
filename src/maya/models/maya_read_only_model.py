@@ -188,3 +188,7 @@ class MayaReadOnlyModel(MayaPrivateAttributesModel):
     @property
     def mirror_plane(self):
         return self._mirror_plane
+
+    @property
+    def outliner_color_state(self):
+        return self._outliner_color_state

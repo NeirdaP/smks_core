@@ -36,16 +36,7 @@ class MayaLimbCachedProperties(Builder):
     Please use with properties that are not meant to be modified during
     builder runtime.
     """
-    @staticmethod
-    def get_best_fk_anim_parent(limb) -> Transform:
-        """
-        Returns:
-            children_anim_anchor null if any, or the last fk controller.
-        """
-        children_anim_anchor = limb.children_anim_anchor
-        if children_anim_anchor:
-            return children_anim_anchor
-        return limb.fk_anims[-1]
+
 
     def __init__(self, limb: MayaLimb):
         super().__init__(limb)

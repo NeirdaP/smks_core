@@ -70,6 +70,17 @@ def get_fingers_anim(limb: MayaLimb, recursive=True):
     return None
 
 
+def get_best_fk_anim_parent(limb) -> Transform:
+    """
+    Returns:
+        children_anim_anchor null if any, or the last fk controller.
+    """
+    children_anim_anchor = limb.children_anim_anchor
+    if children_anim_anchor:
+        return children_anim_anchor
+    return limb.fk_anims[-1]
+
+
 def get_parent_last_ik_anims(limb: MayaLimb, recursive=None) -> list:
     """
     Recursively return a list of ik controllers, starting from given

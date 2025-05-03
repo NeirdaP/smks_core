@@ -60,6 +60,10 @@ class MayaSettableModel(MayaReadOnlyModel):
         self._item_ref_position = ref_item
         LOGGER.info(f'self.item_ref_position: {self.item_ref_position}')
 
+    def set_outliner_color_state(self, state: bool):
+        LOGGER.info(f'Setting outliner_color state: {state}')
+        self._outliner_color_state = state
+
     def set_edges(self, edges):
         if not edges:
             raise ValueError(f'Expected edges, got: {edges}')

@@ -19,6 +19,8 @@ from smks_core.src.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE,
                                                   DEFAULT_FK_CONTROLLER)
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import get_children_limbs
+from smks_core.src.pymonk.core.maya.limb_part_tools.anims.get import \
+    get_best_fk_anim_parent
 from smks_core.src.python.maths.constants import AXES_VEC
 from smks_core.src.maya.rigging.enums import RigMode
 from smks_core.src.maya.rigging.reset_attributes import (
@@ -495,7 +497,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
                 child_fk_controllers = child.fk_anims
                 if child_fk_controllers:
                     pm.parent(child_fk_controllers[0],
-                              self.get_best_fk_anim_parent(self.limb))
+                              get_best_fk_anim_parent(self.limb))
             except MissingLimbModelAttributeError:
                 continue
 

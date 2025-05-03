@@ -62,11 +62,10 @@ def remove_namespaces_from_maya_name(name):
     return '|'.join([part.rsplit(':', 1)[-1] for part in name.split('|')])
 
 
-def get_item_short_name(item=None):
+def get_item_short_name(item: str=None):
     """Return the short name of the object (may contain namespaces though)."""
     if not item:
-        LOGGER.error('No item given to get short name from.')
-        return ''
+        raise ValueError(f'Expected a node name, got: {item}')
 
     name_parts = item.split('|')
     if not name_parts:

@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from typing import Iterator, Union
 
 
+
 @dataclass
 class IntegerColor:
     r: int
@@ -33,3 +34,7 @@ class IntegerColor:
                 raise ValueError('Expected rgb int values in range [0:255], '
                                  f'got: {value}')
             return value
+
+    def as_float(self):
+        """Return a new IntegerColor with float RGB values in range [0, 1]."""
+        return self.r / 255, self.g / 255, self.b / 255

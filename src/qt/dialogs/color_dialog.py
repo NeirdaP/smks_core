@@ -1,79 +1,36 @@
-from qtpy.QtGui import QColor
-from qtpy.QtWidgets import QPushButton, QDialog, QGridLayout
+from qtpy.QtCore import Signal
+from qtpy.QtWidgets import QDialog, QVBoxLayout, QCheckBox
 
-
+from smks_core.src.colors.data_formats import IntegerColor
 from smks_core.src.logging import LOGGER
-from smks_core.src.maya.constants import MAYA_COLORS
-from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
-from smks_core.src.python.properties import ctrl_property
-
-
-class ColorButton(QPushButton):
-    def __init__(self, dialog, color_name, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._controller = None
-        self.color_name = color_name
-        self.dialog = dialog
-        LOGGER.debug('self.parent(): {}'.format(self.parent()))
-        self.clicked.connect(self._set_item_color)
-
-    selected_items = ctrl_property('selected_items')
-
-    @property
-    def controller(self):
-        return self._controller
-
-    def set_controller(self, controller):
-        self._controller = controller
-
-    def _set_item_color(self):
-        """Set Item Color."""
-        set_color(self.color_name)
-        self.dialog.accept()
+from smks_core.src.qt.blocks.color_picker_widget import ColorPickerWidget
 
 
 class ColorDialog(QDialog):
     """Color Picking Dialog."""
+    color_clicked = Signal(IntegerColor)
+    outliner_color_state_changed = Signal(bool)
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, parent=None):
         """."""
-        super().__init__(*args, **kwargs)
-
+        super().__init__(parent=parent)
         self.setWindowTitle('Pick a Color')
+        main_layout = QVBoxLayout()
+        main_layout.setContentsMargins(0, 0, 0, 0)
 
-        max_row = 3
-        colors = list(MAYA_COLORS)
-        max_col = len(colors) / max_row
+        picker_widget = ColorPickerWidget(parent=self)
+        picker_widget.color_clicked.connect(self._handle_color_clicked)
 
-        self.setLayout(QGridLayout())
-        self.layout().setContentsMargins(0, 0, 0, 0)
-        self.layout().setSpacing(0)
-        self.item_dict = {}
-        self.buttons = []
-        for i, (color_name, rgb_code) in enumerate(colors):
+        self.check_box = QCheckBox('Set Outliner color')
 
-            button = ColorButton(self, color_name)
-            self.buttons.append(button)
+        main_layout.addWidget(picker_widget)
+        main_layout.addWidget(self.check_box)
+        self.setLayout(main_layout)
 
-            self.buttons[i].setContentsMargins(0, 0, 0, 0)
-            col = i / 3
-            row = i % 3
-            self.layout().addWidget(self.buttons[i], row, col)
+    def set_outliner_color_state(self, state):
+        self.check_box.setChecked(state)
 
-            # Set Button Color
-            q_color = QColor(rgb_code[0] * 255,
-                             rgb_code[1] * 255,
-                             rgb_code[2] * 255)
-            self.buttons[i].setStyleSheet('QPushButton {background-color: %s;}'
-                                          % (q_color.name()))
-            self.item_dict[color_name] = button
-
-    def set_controller(self, controller):
-        [btn.set_controller(controller) for btn in self.buttons]
-
-
-# class ColorPicker(QtWidgets.QWidget):
-#     def __init__(
-#             self, dialog=None, colors=list(MAYA_COLORS),
-#             max_row=3, parent=None):
-#         super(ColorPicker, self).__init__(parent=parent)
+    def _handle_color_clicked(self, color: IntegerColor):
+        LOGGER.info(f'Handling color clicked: {color}')
+        self.color_clicked.emit(color)
+        self.accept()

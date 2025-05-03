@@ -4,9 +4,11 @@ from maya import cmds
 from pymel import core as pm
 from pymel.core.nodetypes import Transform
 
+from smks_core.src.colors.data_formats import IntegerColor
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.colors.utils import get_color_index, check_color_format
-from smks_core.src.maya.nodes.dag.shapes.get.cmds import get_shapes_from_node_type
+from smks_core.src.maya.nodes.dag.shapes.get.cmds import (
+    get_shapes_from_node_type)
 from smks_core.src.maya.scene._selection import get_selected_transforms
 
 
@@ -55,17 +57,26 @@ def copy_color_settings(source_item, destination_item):
         # cmds.setAttr(f'{destination_item}.override{attr}', value)
 
 
-def set_color(item: str, color_name: str):
-    color_index = get_color_index(color_name)
+def set_color(item: str, color: Union[int, IntegerColor]):
     color_targets = get_shapes_from_node_type(item)
     for target in color_targets:
-        set_color_index(f'{target}', color_index)
+        if isinstance(color, int):
+            # color_index = get_color_index(color)
+            set_color_index(str(target), color)
+        elif isinstance(color, IntegerColor):
+            set_color_rgb(str(target), color)
 
 
-def set_color_on_transforms(transforms: List[Transform], color_name: str):
-    LOGGER.info(f'color_name: {color_name}')
+def set_color_on_transforms(transforms: List[Transform], color: IntegerColor):
+    LOGGER.info(f'color: {color}')
     for item in transforms:
-        set_color(str(item), color_name)
+        set_color(str(item), color)
+
+
+def set_outliner_color(transforms: List[Transform], color: IntegerColor):
+    for transform in transforms:
+        cmds.setAttr(f'{transform}.useOutlinerColor', True)
+        cmds.setAttr(f'{transform}.outlinerColor', color)
 
 
 def set_anim_color(item: str, rgb_color: Union[Tuple, List]):
@@ -74,6 +85,13 @@ def set_anim_color(item: str, rgb_color: Union[Tuple, List]):
         cmds.setAttr(f'{shape}.overrideEnabled', 1)
         cmds.setAttr(f'{shape}.overrideRGBColors', True)
         cmds.setAttr(f'{shape}.overrideColorRGB', *rgb_color)
+
+
+def set_color_rgb(item: str, color: IntegerColor):
+    LOGGER.info(f'Setting color: {color} to item: {item}')
+    cmds.setAttr(f'{item}.overrideEnabled', 1)
+    cmds.setAttr(f'{item}.overrideRGBColors', True)
+    cmds.setAttr(f'{item}.overrideColorRGB', *color.as_float())
 
 
 def set_shapes_color_on_selected_transforms(color):

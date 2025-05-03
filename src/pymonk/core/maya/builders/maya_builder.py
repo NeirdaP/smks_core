@@ -21,6 +21,8 @@ from smks_core.src.maya.nodes.dg.operation_nodes import (
     get_node_type_from_operation)
 from smks_core.src.pymonk.core.maya.builders.maya_limb_cached_properties\
     import MayaLimbCachedProperties
+from smks_core.src.pymonk.core.maya.limb_part_tools.anims.get import (
+    get_best_fk_anim_parent)
 
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_hierarchy_tools\
@@ -55,7 +57,7 @@ from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 
 from smks_core.src.pymonk.core.exceptions.builders import (
-    NoAllSkinSetError, ExistingGlobalGroupError)
+    NoAllSkinSetError, ExistingGlobalGroupError, SegmentsError)
 from smks_core.src.pymonk.core.exceptions import PymonkException
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MissingLimbModelAttributeError)
@@ -72,17 +74,6 @@ class MayaBuilder(MayaLimbCachedProperties):
     related to a
     PymelLimb
     """
-
-    @staticmethod
-    def get_best_fk_anim_parent(limb) -> Transform:
-        """
-        Returns:
-            children_anim_anchor null if any, or the last fk controller.
-        """
-        children_anim_anchor = limb.children_anim_anchor
-        if children_anim_anchor:
-            return children_anim_anchor
-        return limb.fk_anims[-1]
 
     def __init__(self, limb: MayaLimb):
         super().__init__(limb)
@@ -854,6 +845,22 @@ class MayaBuilder(MayaLimbCachedProperties):
                                                  parent=self.root.rig_root_grp)
             self.connect_single(anim_grp, LimbAttribute.ANIM_GRP)
 
+    def _lock_fk_axes(self):
+        """
+        Lock aim and up axes rotations. Mostly used with Ik Limbs.
+        Returns:
+
+        """
+        fk_anims = self.limb.fk_anims
+        amount = len(fk_anims)
+        if not amount == 2:
+            raise SegmentsError(f'Expected 2 fk_anims from limb: {self.limb}, '
+                                f'got: {amount}.')
+        fk_anim = fk_anims[1]  # knee or elbow
+        for axis in (self.limb.abs_aim_vector_name,
+                     self.limb.abs_up_vector_name):
+            cmds.setAttr(f'{fk_anim}.r{axis}')
+
     def _init_attributes(self):
         self.limb.attribute.add(LimbAttribute.IK)
 
@@ -951,7 +958,7 @@ class MayaBuilder(MayaLimbCachedProperties):
         if not parent.anims:
             return self.root.anim_grp
         else:
-            best_fk_parent = self.get_best_fk_anim_parent(parent)
+            best_fk_parent = get_best_fk_anim_parent(parent)
             if best_fk_parent:
                 return best_fk_parent
         return self.root.fly_controller

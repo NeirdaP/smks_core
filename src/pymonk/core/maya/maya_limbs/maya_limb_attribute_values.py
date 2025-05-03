@@ -208,7 +208,7 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
         return get_axis_from_vector(self.abs_aim_vector)
 
     @property
-    def up_vector(self) -> List[int]:
+    def up_vector(self) -> Vector3:
         """
         Returns:
             [1, 0, 0], [0, 1, 0], [0, 0, 1], [-1, 0, 0], [0, -1, 0], [0, 0, -1]
@@ -216,12 +216,21 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
         return self.attribute.get_value(LimbAttribute.UP_VECTOR)
 
     @property
-    def abs_up_vector(self) -> List[int]:
+    def abs_up_vector(self):
         """
         Returns:
             [1, 0, 0], [0, 1, 0] or [0, 0, 1]
         """
-        return [abs(_) for _ in self.up_vector]
+        # return [abs(_) for _ in self.up_vector]
+        return self.up_vector.absolute()
+
+    @property
+    def abs_up_vector_name(self) -> str:
+        """
+        Returns:
+            'x', 'y', 'z'
+        """
+        return get_axis_from_vector(self.abs_up_vector)
 
     @property
     def segments(self) -> int:

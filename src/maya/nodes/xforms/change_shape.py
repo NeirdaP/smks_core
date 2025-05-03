@@ -3,6 +3,7 @@ from typing import List
 from smks_core.src.logging import LOGGER
 import pymel.core as pm
 
+from smks_core.src.maya.nodes.naming.utils import get_item_short_name
 from smks_core.src.maya.nodes.utils import build_curve, add_nurbs_shape_to_item
 from smks_core.src.python.object_types import check_type
 
@@ -30,7 +31,7 @@ def set_items_shape_data(items, shape_data_dict):
 
     LOGGER.info(f'selection_str: {selection_str}')
     for item in items:
-        name = item.nodeName()
+        name = get_item_short_name(item)
         LOGGER.info(f'Looking for name: {name} in selection_str...')
         if selection_str is None or name in selection_str:
             if name in shape_data_dict:
@@ -38,7 +39,6 @@ def set_items_shape_data(items, shape_data_dict):
                 if shape_dicts:
                     LOGGER.info(f'Found shape_dicts {shape_dicts} for name: '
                                 f'{name}')
-
                     found_shape_data += 1
                     set_transform_shape_data(item, name, shape_dicts)
         else:

@@ -23,7 +23,8 @@ from smks_core.src.pymonk.core.maya.builders.decorators import log_build
 from smks_core.src.pymonk.core.maya.builders.rig_builders.rig_builder import (
     RigBuilder)
 from smks_core.src.pymonk.core.maya.limb_part_tools.anims.get import (
-    get_switch_anim_recursive, get_leader_ik_attr_recursive)
+    get_switch_anim_recursive, get_leader_ik_attr_recursive,
+    get_best_fk_anim_parent)
 from smks_core.src.pymonk.core.maya.limb_tools import (get_ik_parent,
                                                        get_stretchy_parent)
 
@@ -111,6 +112,7 @@ class IkRigBuilder(RigBuilder):
         create the whole rig of this limb
         """
         # self._pre_build()
+        self._lock_fk_axes()
         self._init_attributes()
         self._create_groups()
         self._create_tip_joint()
@@ -327,7 +329,7 @@ class IkRigBuilder(RigBuilder):
         # base_skin_joint_radius = base_skin_joint.radius.get()
         # scale = [base_skin_joint_radius, ] * 3
 
-        parent = self.get_best_fk_anim_parent(self.parent)
+        parent = get_best_fk_anim_parent(self.parent)
 
         switch_transform_ref_limb = self._get_switch_transform_ref_limb()
         guide_joints = switch_transform_ref_limb.guide_joints
@@ -387,7 +389,7 @@ class IkRigBuilder(RigBuilder):
         """
         parent_limb = self.parent
         root_ik_jnt = self.limb.ik_joints[0]
-        parent_node = self.get_best_fk_anim_parent(parent_limb)
+        parent_node = get_best_fk_anim_parent(parent_limb)
         matrix = pm.xform(root_ik_jnt, q=True, ws=True, matrix=True)
         null = self._create_null('ik_anim', parent=parent_node, matrix=matrix)
         scale = (root_ik_jnt.radius.get(),) * 3
