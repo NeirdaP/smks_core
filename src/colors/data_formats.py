@@ -1,82 +1,49 @@
 from dataclasses import dataclass
-from typing import Iterator, Union
+from typing import Union, Tuple
 
 
 @dataclass
-class IntegerColor:
+class Color:
     """0 to 255 rgb color data class"""
-    r: int
-    g: int
-    b: int
-
-    def __post_init__(self):
-        """"""
-        self.r = self._float_to_int(self.r)
-        self.g = self._float_to_int(self.g)
-        self.b = self._float_to_int(self.b)
-
-    def as_float(self) -> 'FloatColor':
-        """Return a new IntegerColor with float RGB values in range [0, 1]."""
-        return FloatColor(self.r, self.g, self.b)
-
-    @staticmethod
-    def _float_to_int(value: Union[int, float]) -> int:
-        if isinstance(value, float):
-            if not 0 <= value <= 1:
-                raise ValueError('Expected rgb float values in range [0:1], '
-                                 f'got: {value}')
-            return round(value * 255)
-        elif isinstance(value, int):
-            if not 0 <= value <= 255:
-                raise ValueError('Expected rgb int values in range [0:255], '
-                                 f'got: {value}')
-            return value
-
-    def __iter__(self) -> Iterator[int]:
-        """Allows unpacking of IntegerColor like a NamedTuple."""
-        yield self.r
-        yield self.g
-        yield self.b
-
-    def __repr__(self):
-        return f'IntegerColor(r={self.r}, g={self.g}, b={self.b})'
-
-
-@dataclass
-class FloatColor:
-    """0.0 to 1.0 rgb color data class"""
     r: float
     g: float
     b: float
 
     def __post_init__(self):
-        """Normalize inputs to 0-1 range and convert to floats"""
-        self.r = self._int_to_float(self.r)
-        self.g = self._int_to_float(self.g)
-        self.b = self._int_to_float(self.b)
-
-    def as_int(self) -> 'IntegerColor':
-        """Return a new IntegerColor with int RGB values in range [0, 255]."""
-        return IntegerColor(self.r, self.g, self.b)
+        # Convert from int to float if needed
+        self.r = self._normalize_channel(self.r)
+        self.g = self._normalize_channel(self.g)
+        self.b = self._normalize_channel(self.b)
 
     @staticmethod
-    def _int_to_float(value: Union[int, float]) -> float:
-        if isinstance(value, float):
-            if not 0 <= value <= 1:
-                raise ValueError('Expected rgb float values in range [0:1], '
-                                 f'got: {value}')
-            return value
-        elif isinstance(value, int):
+    def _normalize_channel(value: Union[int, float]) -> float:
+        if isinstance(value, int):
             if not 0 <= value <= 255:
-                raise ValueError('Expected rgb int values in range [0:255], '
-                                 f'got: {value}')
-            return float(value) / 255
+                raise ValueError(
+                    f"Integer color values must be in [0, 255], got {value}")
+            return value / 255
+        elif isinstance(value, float):
+            if not 0.0 <= value <= 1.0:
+                raise ValueError(
+                    f"Float color values must be in [0.0, 1.0], got {value}")
+            return value
+        else:
+            raise TypeError(
+                f"Color channel must be int or float, got {type(value)}")
 
-    def __iter__(self) -> Iterator[float]:
-        """Allows unpacking of FloatColor like a NamedTuple."""
-        yield self.r
-        yield self.g
-        yield self.b
+    def as_int_tuple(self) -> Tuple[int, int, int]:
+        return (
+            round(self.r * 255),
+            round(self.g * 255),
+            round(self.b * 255)
+        )
+
+    def as_float_tuple(self) -> Tuple[float, float, float]:
+        return self.r, self.g, self.b
+
+    def __iter__(self):
+        yield from self.as_float_tuple()
 
     def __repr__(self):
-        return f'FloatColor(r={self.r}, g={self.g}, b={self.b})'
+        int_vals = self.as_int_tuple()
+        return f'Color(r={int_vals[0]}, g={int_vals[1]}, b={int_vals[2]})'

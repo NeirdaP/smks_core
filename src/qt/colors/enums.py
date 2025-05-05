@@ -42,34 +42,36 @@ class LogQColor(Enum):
 
 
 class StyleColor:
-    MAYA_WINDOW = QColor(*PrefColor.MAYA_WINDOW.value)
-    MAYA_WINDOW_TEXT = QColor(*PrefColor.MAYA_WINDOW_TEXT.value)
-    MAYA_BASE = QColor(*PrefColor.MAYA_BASE.value)
-    MAYA_ALTERNATE_BASE = QColor(*PrefColor.MAYA_ALTERNATE_BASE.value)
-    MAYA_TEXT = QColor(*PrefColor.MAYA_TEXT.value)
-    MAYA_BUTTON = QColor(*PrefColor.MAYA_BUTTON.value)
-    MAYA_BUTTON_TEXT = QColor(*PrefColor.MAYA_BUTTON_TEXT.value)
-    MAYA_HIGHLIGHT = QColor(*PrefColor.MAYA_HIGHLIGHT.value)
-    MAYA_HIGHLIGHTED_TEXT = QColor(*PrefColor.MAYA_HIGHLIGHTED_TEXT.value)
+    MAYA_WINDOW = QColor(*PrefColor.MAYA_WINDOW.value.as_int_tuple())
+    MAYA_WINDOW_TEXT = QColor(*PrefColor.MAYA_WINDOW_TEXT.value.as_int_tuple())
+    MAYA_BASE = QColor(*PrefColor.MAYA_BASE.value.as_int_tuple())
+    MAYA_ALTERNATE_BASE = QColor(
+            *PrefColor.MAYA_ALTERNATE_BASE.value.as_int_tuple())
+    MAYA_TEXT = QColor(*PrefColor.MAYA_TEXT.value.as_int_tuple())
+    MAYA_BUTTON = QColor(*PrefColor.MAYA_BUTTON.value.as_int_tuple())
+    MAYA_BUTTON_TEXT = QColor(*PrefColor.MAYA_BUTTON_TEXT.value.as_int_tuple())
+    MAYA_HIGHLIGHT = QColor(*PrefColor.MAYA_HIGHLIGHT.value.as_int_tuple())
+    MAYA_HIGHLIGHTED_TEXT = QColor(
+            *PrefColor.MAYA_HIGHLIGHTED_TEXT.value.as_int_tuple())
 
 
-    DARK_GREY = QColor(*PrefColor.DARK_GREY.value)
-    YELLOW = QColor(*PrefColor.YELLOW.value)
-    LIGHT_YELLOW = QColor(*PrefColor.LIGHT_YELLOW.value)
-    GREEN = QColor(*PrefColor.GREEN.value)
-    BLUE = QColor(*PrefColor.BLUE.value)
-    LIGHT_BLUE = QColor(*PrefColor.LIGHT_BLUE.value)
-    RED = QColor(*PrefColor.RED.value)
-    ORANGE = QColor(*PrefColor.ORANGE.value)
+    DARK_GREY = QColor(*PrefColor.DARK_GREY.value.as_int_tuple())
+    YELLOW = QColor(*PrefColor.YELLOW.value.as_int_tuple())
+    LIGHT_YELLOW = QColor(*PrefColor.LIGHT_YELLOW.value.as_int_tuple())
+    GREEN = QColor(*PrefColor.GREEN.value.as_int_tuple())
+    BLUE = QColor(*PrefColor.BLUE.value.as_int_tuple())
+    LIGHT_BLUE = QColor(*PrefColor.LIGHT_BLUE.value.as_int_tuple())
+    RED = QColor(*PrefColor.RED.value.as_int_tuple())
+    ORANGE = QColor(*PrefColor.ORANGE.value.as_int_tuple())
 
 
 class NiceQColor:
     # Custom UI-friendly color palette
-    YELLOW = QColor(*PrefColor.SOFT_YELLOW.value)
-    BLUE = QColor(*PrefColor.COOL_BLUE.value)
-    GREEN = QColor(*PrefColor.MODERN_GREEN.value)
-    RED = QColor(*PrefColor.WARM_RED.value)
-    ORANGE = QColor(*PrefColor.REDDISH_ORANGE.value)
+    YELLOW = QColor(*PrefColor.SOFT_YELLOW.value.as_int_tuple())
+    BLUE = QColor(*PrefColor.COOL_BLUE.value.as_int_tuple())
+    GREEN = QColor(*PrefColor.MODERN_GREEN.value.as_int_tuple())
+    RED = QColor(*PrefColor.WARM_RED.value.as_int_tuple())
+    ORANGE = QColor(*PrefColor.REDDISH_ORANGE.value.as_int_tuple())
 
 
 class HexaColor:

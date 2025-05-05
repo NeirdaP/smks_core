@@ -4,7 +4,7 @@ from typing import List, Dict, Any, Type, Union
 from PySide2.QtCore import QObject
 from qtpy.QtCore import Signal, QPoint
 
-from smks_core.src.colors.data_formats import IntegerColor
+from smks_core.src.colors.data_formats import Color
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
     CustomAttribute)
@@ -178,7 +178,7 @@ class MainRiggingWindow(_AbstractViewDialog):
     def draw_background(self, path: str, pos: Vector2, scale: float):
         return self._scene.draw_background(path, QPoint(pos), scale)
 
-    def draw_line(self, p1: Vector2, p2: Vector2, color: IntegerColor):
+    def draw_line(self, p1: Vector2, p2: Vector2, color: Color):
         return self._scene.draw_line(p1, p2, color)
 
     def draw_relationship(self, parent: GraphNode, child: GraphNode,

@@ -102,9 +102,9 @@ def get_asset_structure_from_user(items, parent):
 
 def get_edge_color(state: bool):
     if state:
-        color = QColor(*PrefColor.SOFT_YELLOW.value)
+        color = QColor(*PrefColor.SOFT_YELLOW.value.as_int_tuple())
         return color, color.darker(LIGHT_SHIFT)
-    color = QColor(*PrefColor.MAYA_BUTTON.value)
+    color = QColor(*PrefColor.MAYA_BUTTON.value.as_int_tuple())
     return color, color.lighter(LIGHT_SHIFT)
 
 

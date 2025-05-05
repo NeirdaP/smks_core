@@ -2,7 +2,7 @@ from qtpy.QtCore import Signal
 from qtpy.QtGui import QColor
 from qtpy.QtWidgets import QWidget, QGridLayout
 
-from smks_core.src.colors.data_formats import IntegerColor
+from smks_core.src.colors.data_formats import Color
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.enums import MayaColor
 from smks_core.src.qt.blocks.color_picker_widget._color_button import (
@@ -11,7 +11,7 @@ from smks_core.src.qt.blocks.color_picker_widget._color_button import (
 
 class _ColorPickerWidget(QWidget):
     """Color Picking Dialog."""
-    color_clicked = Signal(IntegerColor)
+    color_clicked = Signal(Color)
 
     def __init__(self, parent=None):
         """."""

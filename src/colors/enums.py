@@ -1,6 +1,6 @@
 from enum import Enum
 
-from smks_core.src.colors.data_formats import IntegerColor
+from smks_core.src.colors.data_formats import Color
 
 
 class CssColor(Enum):
@@ -10,30 +10,30 @@ class CssColor(Enum):
 
 
 class PrefColor(Enum):
-    MAYA_WINDOW = IntegerColor(68, 68, 68)  #444444
-    MAYA_WINDOW_TEXT = IntegerColor(187, 187, 187)  #bbbbbb
-    MAYA_BASE = IntegerColor(43, 43, 43)  #2b2b2b
-    MAYA_ALTERNATE_BASE = IntegerColor(46, 46, 46)  #2e2e2e
-    MAYA_TEXT = IntegerColor(200, 200, 200)  #c8c8c8
-    MAYA_BUTTON = IntegerColor(93, 93, 93)  #5d5d5d
-    MAYA_BUTTON_TEXT = IntegerColor(238, 238, 238)  #eeeeee
-    MAYA_HIGHLIGHT = IntegerColor(82, 133, 166)  #5285a6
-    MAYA_HIGHLIGHTED_TEXT = IntegerColor(255, 255, 255)  #ffffff
+    MAYA_WINDOW = Color(68, 68, 68)  #444444
+    MAYA_WINDOW_TEXT = Color(187, 187, 187)  #bbbbbb
+    MAYA_BASE = Color(43, 43, 43)  #2b2b2b
+    MAYA_ALTERNATE_BASE = Color(46, 46, 46)  #2e2e2e
+    MAYA_TEXT = Color(200, 200, 200)  #c8c8c8
+    MAYA_BUTTON = Color(93, 93, 93)  #5d5d5d
+    MAYA_BUTTON_TEXT = Color(238, 238, 238)  #eeeeee
+    MAYA_HIGHLIGHT = Color(82, 133, 166)  #5285a6
+    MAYA_HIGHLIGHTED_TEXT = Color(255, 255, 255)  #ffffff
 
-    DARK_GREY = IntegerColor(30, 30, 30)
-    YELLOW = IntegerColor(255, 255, 10)
-    SOFT_YELLOW = IntegerColor(244, 208, 63)  #F4D03F
-    LIGHT_YELLOW = IntegerColor(255, 255, 120)
-    GREEN = IntegerColor(100, 255, 100)
-    MODERN_GREEN = IntegerColor(46, 204, 113)  #2ECC71
-    COOL_BLUE = IntegerColor(52, 152, 219)  #3498DB
-    BLUE = IntegerColor(50, 200, 255)
-    LIGHT_BLUE = IntegerColor(90, 200, 200)
-    RED = IntegerColor(255, 140, 90)
-    ORANGE_RED = IntegerColor(255, 69, 0)
-    WARM_RED = IntegerColor(240, 71, 71)  #D35454
-    ORANGE = IntegerColor(255, 150, 50)  #ff9632
-    LIGHT_ORANGE = IntegerColor(255, 100, 0)
-    REDDISH_ORANGE = IntegerColor(230, 126, 34)  #E67E22
-    BLACK = IntegerColor(0, 0, 0)
-    WHITE = IntegerColor(255, 255, 255)
+    DARK_GREY = Color(30, 30, 30)
+    YELLOW = Color(255, 255, 10)
+    SOFT_YELLOW = Color(244, 208, 63)  #F4D03F
+    LIGHT_YELLOW = Color(255, 255, 120)
+    GREEN = Color(100, 255, 100)
+    MODERN_GREEN = Color(46, 204, 113)  #2ECC71
+    COOL_BLUE = Color(52, 152, 219)  #3498DB
+    BLUE = Color(50, 200, 255)
+    LIGHT_BLUE = Color(90, 200, 200)
+    RED = Color(255, 140, 90)
+    ORANGE_RED = Color(255, 69, 0)
+    WARM_RED = Color(240, 71, 71)  #D35454
+    ORANGE = Color(255, 150, 50)  #ff9632
+    LIGHT_ORANGE = Color(255, 100, 0)
+    REDDISH_ORANGE = Color(230, 126, 34)  #E67E22
+    BLACK = Color(0, 0, 0)
+    WHITE = Color(255, 255, 255)

@@ -8,7 +8,7 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.pymonk.views.blocks.body.graph_views.pymonk_icon import (
     PymonkIcon)
 from smks_core.src.python.maths.vectors.data_formats import (Vector2)
-from smks_core.src.colors.data_formats import IntegerColor
+from smks_core.src.colors.data_formats import Color
 from smks_core.src.python.object_types import check_type
 from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.\
     background_pixmap import BackgroundGraphicsPixmapItem
@@ -39,9 +39,9 @@ class AssetGraphicsScene(QGraphicsScene):
         self.selectionChanged.connect(self._handle_selection_changed)
 
     # region Public Methods
-    def draw_line(self, p1: Vector2, p2: Vector2, color: IntegerColor):
+    def draw_line(self, p1: Vector2, p2: Vector2, color: Color):
         line = QGraphicsLineItem(p1.x, p1.y, p2.x, p2.y)
-        line.setPen(QPen(QColor(*color)))
+        line.setPen(QPen(QColor(*color.as_int_tuple())))
         self.addItem(line)
         return line
 

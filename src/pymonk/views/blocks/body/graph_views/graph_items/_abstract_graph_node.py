@@ -7,7 +7,7 @@ from qtpy.QtWidgets import QGraphicsRectItem, QStyle
 
 from smks_core.src.pymonk.core.graph_settings.enums import OutlineStyle
 from smks_core.src.python.maths.vectors.data_formats import (Vector2)
-from smks_core.src.colors.data_formats import IntegerColor
+from smks_core.src.colors.data_formats import Color
 from smks_core.src.python.object_types import check_type
 from smks_core.src.qt.widgets.graphics_items.sortable_graphics_item import (
     SortableGraphicsItem)
@@ -48,9 +48,9 @@ class SmartGraphicsItem(SortableGraphicsItem):
     def __init__(self, parent=None):
         super().__init__(parent=parent)
         self._label: str = 'Abstract Node'
-        self._text_color: IntegerColor = None
-        self._fill_color: IntegerColor = None
-        self._outline_color: IntegerColor = None
+        self._text_color: Color = None
+        self._fill_color: Color = None
+        self._outline_color: Color = None
         self._pen_style: OutlineStyle = None
         self._outline_width: int = 1
         self._corner_radius: int = 0
@@ -151,12 +151,13 @@ class SmartGraphicsItem(SortableGraphicsItem):
         self._label = label
         self.setToolTip(label)
 
-    def set_fill_color(self, color: IntegerColor):
-        check_type(color, IntegerColor, 'color')
-        self._fill_color = color
+    def set_fill_color(self, color: Color):
+        check_type(color, Color, 'color')
+        self._fill_color = color.as_int_tuple()
 
-    def set_outline_color(self, outline_color: IntegerColor):
-        check_type(outline_color, IntegerColor, 'outline_color')
+    def set_outline_color(self, outline_color: Color):
+        check_type(outline_color, Color, 'outline_color')
+        outline_color = outline_color.as_int_tuple()
         self._outline_color = outline_color
         self._text_color = outline_color
 

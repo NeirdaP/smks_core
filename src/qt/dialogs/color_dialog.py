@@ -1,14 +1,14 @@
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QDialog, QVBoxLayout, QCheckBox
 
-from smks_core.src.colors.data_formats import IntegerColor
+from smks_core.src.colors.data_formats import Color
 from smks_core.src.logging import LOGGER
 from smks_core.src.qt.blocks.color_picker_widget import ColorPickerWidget
 
 
 class ColorDialog(QDialog):
     """Color Picking Dialog."""
-    color_clicked = Signal(IntegerColor)
+    color_clicked = Signal(Color)
     outliner_color_state_changed = Signal(bool)
 
     def __init__(self, parent=None):
@@ -32,7 +32,7 @@ class ColorDialog(QDialog):
     def set_outliner_color_state(self, state):
         self.check_box.setChecked(state)
 
-    def _handle_color_clicked(self, color: IntegerColor):
+    def _handle_color_clicked(self, color: Color):
         LOGGER.info(f'Handling color clicked: {color}')
         self.color_clicked.emit(color)
         self.accept()

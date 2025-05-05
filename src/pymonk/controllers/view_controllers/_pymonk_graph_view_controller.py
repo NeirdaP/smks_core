@@ -42,7 +42,7 @@ from smks_core.src.pymonk.views.main_rigging_window import MainRiggingWindow
 from smks_core.src.python.dicts import get_dict_key_from_value
 from smks_core.src.python.maths.constants import SIGNS, AXES_VEC_2D
 from smks_core.src.python.maths.vectors.data_formats import (Vector2)
-from smks_core.src.colors.data_formats import IntegerColor
+from smks_core.src.colors.data_formats import Color
 from smks_core.src.python.object_types import check_type
 from smks_core.src.pymonk.core.exceptions.views import (MoreThaOneLimbError,
                                                         MoreThaOneAnimError)
@@ -661,7 +661,7 @@ class _PymonkGraphViewController:
     def _create_badge_node(self,
                            badge_type: Type[BadgeGraphNode],
                            limb_node: LimbNode,
-                           color: IntegerColor,
+                           color: Color,
                            position: Vector2,
                            label: str):
 

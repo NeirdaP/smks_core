@@ -29,14 +29,14 @@ class AssetStructureButtonsWidget(QWidget):
         main_layout.setSpacing(0)
 
         buttons = [
-            ('preset', self.select_and_apply_preset_clicked,
+            ('load_preset', self.select_and_apply_preset_clicked,
              'Select and apply preset to asset'),
 
             ('mirror_asset_limbs', self.mirror_asset_limbs_clicked,
              'Mirror every sided limb in the asset that has the "auto_mirror" '
              'enabled'),
 
-            ('delete', self.delete_asset_limbs_clicked,
+            ('delete_limbs', self.delete_asset_limbs_clicked,
              'Delete all asset limbs except for the root'),
 
             ('build_guide', self.build_or_rebuild_asset_guides_clicked,
@@ -46,7 +46,7 @@ class AssetStructureButtonsWidget(QWidget):
              'Mirror guides settings (placement and shapes) for every limb in '
              'the asset'),
 
-            ('delete', self.delete_asset_guides_clicked,
+            ('delete_guide', self.delete_asset_guides_clicked,
              'Delete guides for every limb in the asset'),
 
             ('eye', self.build_or_rebuild_asset_mod_clicked,
@@ -55,21 +55,20 @@ class AssetStructureButtonsWidget(QWidget):
             ('delete', self.delete_asset_mod_clicked,
              'Delete geometry for every limb in the asset'),
 
-            ('asset_guides', self.build_or_rebuild_asset_rig_clicked,
+            ('build_rig', self.build_or_rebuild_asset_rig_clicked,
              'Build or Rebuild rig for every limb in the asset'),
 
-            ('delete', self.delete_asset_rig_clicked,
+            ('delete_rig', self.delete_asset_rig_clicked,
              'Delete rig for every limb in the asset'),
 
             (SmartIcon('update2', color='yellow'),
              self.update_limb_models_clicked,
              'Update every outdated limb model'),
 
-            (SmartIcon('save', color='yellow'),
-             self.export_preset_clicked,
+            ('save_structure', self.export_preset_clicked,
              'Export structure preset from asset'),
 
-            ('print', self.print_asset_structure_clicked,
+            ('print_structure', self.print_asset_structure_clicked,
              'Print asset structure'),
         ]
         for icon, signal, tooltip in buttons:

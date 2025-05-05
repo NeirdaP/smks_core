@@ -4,10 +4,10 @@ from maya import cmds
 from pymel import core as pm
 from pymel.core.nodetypes import Transform
 
-from smks_core.src.colors.data_formats import IntegerColor, FloatColor
+from smks_core.src.colors.data_formats import Color
 from smks_core.src.exceptions import NoShapeError
 from smks_core.src.logging import LOGGER
-from smks_core.src.maya.colors.utils import get_color_index, check_color_format
+from smks_core.src.maya.colors.utils import check_color_format
 from smks_core.src.maya.nodes.dag.shapes.get.cmds import (
     get_shapes_from_node_type)
 from smks_core.src.maya.scene._selection import get_selected_transforms
@@ -60,7 +60,7 @@ def copy_color_settings(source_item, destination_item):
         # cmds.setAttr(f'{destination_item}.override{attr}', value)
 
 
-def set_color(item: str, color: Union[int, FloatColor]):
+def set_color(item: str, color: Union[int, Color]):
     color_targets = get_shapes_from_node_type(item)
     for target in color_targets:
         target_name = str(target)
@@ -68,11 +68,11 @@ def set_color(item: str, color: Union[int, FloatColor]):
             # color_index = get_color_index(color)
             set_color_index(target_name, color)
         else:
-            check_type(color, FloatColor, 'color')
+            check_type(color, Color, 'color')
             set_color_rgb(target_name, color)
 
 
-def set_color_on_transforms(transforms: List[Transform], color: FloatColor):
+def set_color_on_transforms(transforms: List[Transform], color: Color):
     LOGGER.info(f'color: {color}')
     for item in transforms:
         try:
@@ -81,7 +81,7 @@ def set_color_on_transforms(transforms: List[Transform], color: FloatColor):
             LOGGER.warning(str(e))
 
 
-def set_outliner_color(transforms: List[Transform], color: FloatColor):
+def set_outliner_color(transforms: List[Transform], color: Color):
     for transform in transforms:
         cmds.setAttr(f'{transform}.useOutlinerColor', True)
         LOGGER.info(f'Settings {transform}\'s color to: {color}')
@@ -96,12 +96,12 @@ def set_anim_color(item: str, rgb_color: Union[Tuple, List]):
         cmds.setAttr(f'{shape}.overrideColorRGB', *rgb_color)
 
 
-def set_color_rgb(item: str, color: FloatColor):
-    check_type(color, FloatColor, 'color')
+def set_color_rgb(item: str, color: Color):
+    check_type(color, Color, 'color')
     LOGGER.info(f'Setting color: {color} to item: {item}')
     cmds.setAttr(f'{item}.overrideEnabled', 1)
     cmds.setAttr(f'{item}.overrideRGBColors', True)
-    cmds.setAttr(f'{item}.overrideColorRGB', *color)
+    cmds.setAttr(f'{item}.overrideColorRGB', *color.as_float_tuple())
 
 
 def set_shapes_color_on_selected_transforms(color):

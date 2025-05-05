@@ -6,7 +6,7 @@ from pymel.core import Attribute
 from pymel.core.nodetypes import (Transform, Joint, Shape, MakeNurbCircle,
                                   ObjectSet)
 
-from smks_core.src.colors.data_formats import FloatColor
+from smks_core.src.colors.data_formats import Color
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
@@ -312,7 +312,7 @@ class MayaBuilder(MayaLimbCachedProperties):
     def _create_controller_shape(
             self, transform: Transform,
             shape_preset: ShapePreset=PymonkEnum.DEFAULT_FK_CONTROLLER,
-            color: FloatColor=None) -> List[Shape]:
+            color: Color=None) -> List[Shape]:
         """
         Create a nurbsCurve shape and add it as shape to given transform
         Args:
@@ -324,7 +324,7 @@ class MayaBuilder(MayaLimbCachedProperties):
             List of shapes.
         """
         aim_vector = self.limb.aim_vector
-        limb_color = self.limb.color.as_float()
+        limb_color = self.limb.color
 
         shapes = create_shape(shape_type=get_shape_type(RigDagType.CONTROLLER),
                               transform=transform,
