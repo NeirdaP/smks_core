@@ -858,9 +858,12 @@ class MayaBuilder(MayaLimbCachedProperties):
             raise SegmentsError(f'Expected 2 fk_anims from limb: {self.limb}, '
                                 f'got: {amount}.')
         fk_anim = fk_anims[1]  # knee or elbow
+        LOGGER.info('Locking fk_axes...')
         for axis in (self.limb.abs_aim_vector_name,
                      self.limb.abs_up_vector_name):
-            cmds.setAttr(f'{fk_anim}.r{axis}')
+            attribute = f'{fk_anim}.r{axis}'
+            LOGGER.info(f'attribute: {attribute}')
+            cmds.setAttr(attribute, lock=True)
 
     def _init_attributes(self):
         self.limb.attribute.add(LimbAttribute.IK)

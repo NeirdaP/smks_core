@@ -59,6 +59,7 @@ class _PymonkBaseViewController:
                     starting_directory=starting_directory)
         except UserPathError as e:
             self.logger.error(str(e))
+            raise e
 
     def get_any_file_path_from_user(
             self, starting_directory: Union[str, Path]=None):

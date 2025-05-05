@@ -2,10 +2,10 @@ import pymel.core as pm
 
 from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.src.pymonk.core.exceptions.builders import MissingSystemMshError
-from smks_core.src.pymonk.core.maya.builders.rig_builders.eye_rig_builder import (
-    EyeRigBuilder)
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import \
-    LimbAttribute
+from smks_core.src.pymonk.core.maya.builders.rig_builders.eye_rig_builder\
+    import EyeRigBuilder
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
 
@@ -36,7 +36,7 @@ class _EyePartRigBuilder(EyeRigBuilder):
             raise MissingSystemMshError('Please build Mod first.')
         self._bind_skin()
         self._create_part_anim()
-        self._create_or_update_limb_anim_set()
+        self._create_or_update_limb_anim_set((LimbAttribute.IK_ANIMS, ))
     # endregion
 
     # region Private Methods
