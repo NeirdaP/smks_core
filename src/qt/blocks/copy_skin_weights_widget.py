@@ -1,6 +1,6 @@
 """Skin Tools Module."""
 from qtpy.QtCore import Signal
-from qtpy.QtWidgets import QWidget, QVBoxLayout, QGroupBox, QTabWidget, QPushButton
+from qtpy.QtWidgets import QWidget, QVBoxLayout, QTabWidget
 
 from smks_core.src.python.observer_pattern import (
     connect_children_signals_to_parent)
@@ -51,21 +51,15 @@ class CopySkinWeightsWidget(QWidget):
             self._options_widget, self._buttons_widget,
             self._mass_buttons_widget, self._skin_proxy_widget], self)
 
-        # Options #############################################################
-        options_group_box = QGroupBox('Copy Skin Weights Options')
-        options_layout = QVBoxLayout()
-        options_layout.addWidget(self._options_widget)
-        options_group_box.setLayout(options_layout)
-
         # Tabs ###############################################################
         tab_widget = QTabWidget(parent=self)
-        for i, widget in enumerate((self._buttons_widget,
-                                    self._mass_buttons_widget,
+        for i, widget in enumerate((self._mass_buttons_widget,
+                                    self._buttons_widget,
                                     self._skin_proxy_widget)):
             tab_widget.addTab(widget, SmartIcon(widget.icon_name), '')
             tab_widget.setTabToolTip(i, get_tool_tip_from_function(widget))
 
-        main_layout.addWidget(options_group_box, stretch=0)
+        main_layout.addWidget(self._options_widget, stretch=0)
         main_layout.addWidget(tab_widget, stretch=1)
 
         self.setLayout(main_layout)

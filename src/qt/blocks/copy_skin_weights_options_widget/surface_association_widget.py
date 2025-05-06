@@ -12,6 +12,7 @@ class SurfaceAssociationWidget(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent=parent)
         main_layout = QVBoxLayout()
+        main_layout.setContentsMargins(0, 0, 0, 0)
 
         self._closest_point_rb = QRadioButton(SurfaceAssociation.CLOSEST_POINT,
                                               parent=self)

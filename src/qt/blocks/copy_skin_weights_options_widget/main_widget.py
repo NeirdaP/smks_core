@@ -36,9 +36,11 @@ class CopySkinWeightsOptionsWidget(QWidget):
             self._influence_association_widget], self)
 
         main_grid_layout.setColumnStretch(0, 0)
-        main_grid_layout.setColumnStretch(1, 0)
+        main_grid_layout.setColumnStretch(1, 1)
+        main_grid_layout.setColumnStretch(2, 0)
         main_grid_layout.addWidget(self._surface_association_widget, 0, 0)
-        main_grid_layout.addWidget(self._influence_association_widget, 0, 1)
+        main_grid_layout.addWidget(QWidget(), 0, 1)
+        main_grid_layout.addWidget(self._influence_association_widget, 0, 2)
 
         main_layout.addLayout(main_grid_layout)
         self.setLayout(main_layout)

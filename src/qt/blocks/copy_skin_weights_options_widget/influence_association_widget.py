@@ -13,6 +13,7 @@ class InfluenceAssociationWidget(QWidget):
         super().__init__(parent=parent)
 
         main_layout = QVBoxLayout()
+        main_layout.setContentsMargins(0, 0, 0, 0)
 
         grid_layout = QGridLayout()
         self._inf_ass1_cb_box = QComboBox(parent=self)
