@@ -1,16 +1,17 @@
 from pymel.core.nodetypes import Transform
 
+from smks_core.src.colors.data_formats import Color
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
 from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.maya.shaders import assign_lambert
-from smks_core.src.pymonk.core.enums.guides_enum import GuideType
-from smks_core.src.pymonk.core.exceptions.limb_models import \
-    MissingLimbModelAttributeError
-from smks_core.src.pymonk.core.maya.builders.enums import GuideColorName
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.enums import (
+    GuideType, GuideColor)
+from smks_core.src.pymonk.core.exceptions.limb_models import (
+    MissingLimbModelAttributeError)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_shaders import (
-    get_guide_shader_from_side, get_guide_shader_from_type)
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.shaders\
+    import get_guide_shader_from_side, get_guide_shader_from_type
 
 
 # region Public Functions
@@ -41,7 +42,7 @@ def set_guide_color(limb: MayaLimb, guide: Transform, side=None):
 
 
 # region Private Functions
-def _get_guide_color_from_side(guide_side: SideName) -> GuideColorName:
+def _get_guide_color_from_side(guide_side: SideName) -> Color:
     """
     Get a guide color based on guide's function in the guide hierarchy
     (base, tip, up or split)
@@ -51,29 +52,22 @@ def _get_guide_color_from_side(guide_side: SideName) -> GuideColorName:
     Returns:
         Color name.
     """
-    guide_colors = {SideName.CENTER: GuideColorName.BASE,
-                    SideName.LEFT: GuideColorName.LEFT,
-                    SideName.RIGHT : GuideColorName.RIGHT}
-    return guide_colors.get(guide_side)
+    # guide_colors = {SideName.CENTER: GuideColor.BASE,
+    #                 SideName.LEFT: GuideColor.LEFT,
+    #                 SideName.RIGHT : GuideColor.RIGHT}
+    # return guide_colors.get(guide_side)
+    return GuideColor[guide_side.upper()].value
 
 
 def _set_color_from_side(guide: Transform, side: SideName):
     guide_name = f'{guide}'
-    set_color(guide_name, _get_guide_color_from_side(side))
+    color = _get_guide_color_from_side(side)
+    set_color(guide_name, color)
     shader = get_guide_shader_from_side(side)
     assign_lambert([guide_name, ], shader, use_existing=True)
 
 
-def _set_guide_color_from_type(limb, guide: Transform):
-    guide_type = _get_guide_type(limb, guide)
-    color = _get_guide_color_from_type(guide_type)
-    shader = get_guide_shader_from_type(guide_type)
-    guide_name = f'{guide}'
-    set_color(guide_name, color_name=color)
-    assign_lambert([guide_name, ], shader, use_existing=True)
-
-
-def _get_guide_color_from_type(guide_type: str) -> str:
+def _get_guide_color_from_type(guide_type: GuideType) -> Color:
     """
     Get a guide color based on guide's function in the guide hierarchy
     (base, tip, up or split)
@@ -83,14 +77,19 @@ def _get_guide_color_from_type(guide_type: str) -> str:
     Returns:
         Color name.
     """
-    guide_colors = {GuideType.BASE: GuideColorName.BASE,
-                    GuideType.TIP: GuideColorName.TIP,
-                    GuideType.UP  : GuideColorName.UP,
-                    GuideType.SPLIT: GuideColorName.SPLIT}
-    return guide_colors.get(guide_type)
+    return GuideColor[guide_type.value.upper()].value
 
 
-def _get_guide_type(limb: MayaLimb, guide: Transform) -> str:
+def _set_guide_color_from_type(limb, guide: Transform):
+    guide_type = _get_guide_type(limb, guide)
+    color = _get_guide_color_from_type(guide_type)
+    shader = get_guide_shader_from_type(guide_type)
+    guide_name = f'{guide}'
+    set_color(guide_name, color)
+    assign_lambert([guide_name, ], shader, use_existing=True)
+
+
+def _get_guide_type(limb: MayaLimb, guide: Transform) -> GuideType:
     """
     Get a guide color based on guide's function in the guide hierarchy
     (base, tip, up or split)

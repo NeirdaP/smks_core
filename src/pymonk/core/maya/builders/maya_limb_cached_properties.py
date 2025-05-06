@@ -82,13 +82,13 @@ class MayaLimbCachedProperties(Builder):
         self.second_controller_name = nc.get_second_controller_name()
         self.third_controller_name = nc.get_third_controller_name()
 
-        self.controller_settings = {
-            self.first_controller_name : {'color': 'green'},
-            self.second_controller_name: {'shape': 'Arrow4'},
-            self.third_controller_name : {'shape': 'Fly'}}
-        self.controller_names = [self.first_controller_name,
-                                 self.second_controller_name,
-                                 self.third_controller_name, 'tip', 'up']
+        # self.controller_settings = {
+        #     self.first_controller_name : {'color': 'green'},
+        #     self.second_controller_name: {'shape': 'Arrow4'},
+        #     self.third_controller_name : {'shape': 'Fly'}}
+        # self.controller_names = [self.first_controller_name,
+        #                          self.second_controller_name,
+        #                          self.third_controller_name, 'tip', 'up']
 
         self.base_position = pm.xform(self.limb.model, q=True, ws=True, t=True)
 

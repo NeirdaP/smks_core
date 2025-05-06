@@ -31,10 +31,12 @@ from smks_core.src.pymonk.core.exceptions.builders import SegmentsError
 
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MissingLimbModelAttributeError, LimbModelMultiAttributeError)
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.get import \
+    get_best_parent_limb_guide
 from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
-from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_display import (
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.display import (
     set_follower_display)
-from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_colors import (
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.colors import (
     set_guide_color)
 from smks_core.src.pymonk.core.maya.limbs.attributes.root_limb_attributes import RootLimbAttribute
 from smks_core.src.python.maths.vectors.data_formats import Vector3
@@ -111,14 +113,7 @@ class _MayaGuideBuilder(MayaBuilder):
         Returns:
             Best parent's guide tip_guide if exists, else, last_guide
         """
-        parent = self.parent
-        if parent:
-            return parent.base_guide
-
-        if self.left_handed:  # no parent but left-handed
-            return self.root.left_handed_guides_grp
-        else:  # no parent right-handed
-            return self.root.guides_grp
+        return get_best_parent_limb_guide(self.limb, self.parent, self.root)
 
     def _get_side_override(self, i: int) -> Optional[str]:
         """

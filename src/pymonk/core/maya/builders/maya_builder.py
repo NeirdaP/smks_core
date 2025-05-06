@@ -49,13 +49,14 @@ from smks_core.src.maya.rigging.constants import (DEFAULT_SCALE,
                                                   DEFAULT_TRANSFORM_TYPE,
                                                   DEFAULT_FK_CONTROLLER)
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
-from smks_core.src.pymonk.core.maya.limbs.attributes.root_limb_attributes import (
-    RootLimbAttribute)
+from smks_core.src.pymonk.core.maya.limbs.attributes.root_limb_attributes\
+    import RootLimbAttribute
 from smks_core.src.python.maths.scalars.operations.enums import Operation
 
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 
 from smks_core.src.pymonk.core.exceptions.builders import (
     NoAllSkinSetError, ExistingGlobalGroupError, SegmentsError)
@@ -105,10 +106,6 @@ class MayaBuilder(MayaLimbCachedProperties):
         self.second_controller_name = nc.get_second_controller_name()
         self.third_controller_name = nc.get_third_controller_name()
 
-        self.controller_settings = {
-            self.first_controller_name : {'color': 'green'},
-            self.second_controller_name: {'shape': ShapePreset.ARROW4},
-            self.third_controller_name : {'shape': ShapePreset.FLY}}
         self.controller_names = [self.first_controller_name,
                                  self.second_controller_name,
                                  self.third_controller_name, 'tip', 'up']
@@ -286,7 +283,7 @@ class MayaBuilder(MayaLimbCachedProperties):
     def _create_joint_shape(
             self, joint: Joint,
             shape_preset: ShapePreset=PymonkEnum.DEFAULT_FK_CONTROLLER,
-            color=None) -> List[Shape]:
+            color: Color=None) -> List[Shape]:
         """
         Create a nurbsCurve shape and add it as shape to given joint
         Args:
@@ -665,9 +662,12 @@ class MayaBuilder(MayaLimbCachedProperties):
             -> Transform:
         LOGGER.info(f'pymonk_type: {pymonk_type}')
         new_group = self._create_group(
-                extra_part=f'{extra_part}left_handed_scale', parent=parent,
+                extra_part=f'{extra_part}_left_handed_scale', parent=None,
                 name_override=name_override, pymonk_type=pymonk_type)
+
         cmds.setAttr(f'{new_group}.sx', -1)
+        cmds.parent(str(new_group), str(parent))
+
         return new_group
 
     def _create_null(

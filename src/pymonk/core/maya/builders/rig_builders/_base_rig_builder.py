@@ -476,6 +476,9 @@ class _BaseRigBuilder(_MayaRigBuilder):
             anims.append(anim)
             self._duplicate_guide_jnt_shape(guide_jnt, anim)
 
+            # DIRTY FIX TODO - CLEAN
+            pm.setAttr(null.s, 1, 1, 1)  # Avoid having -1 scales on null
+
             parent = anim
 
     def _parent_children_skin_joints(self):

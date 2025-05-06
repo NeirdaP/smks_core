@@ -3,8 +3,8 @@ from typing import List
 from pymel.core import PyNode
 from pymel.core.nodetypes import Transform
 
-from smks_core.src.maya.naming_conventions.naming_convention import \
-    NamingConvention
+from smks_core.src.maya.naming_conventions.naming_convention import (
+    NamingConvention)
 from smks_core.src.maya.naming_conventions.sides import SideName
 
 

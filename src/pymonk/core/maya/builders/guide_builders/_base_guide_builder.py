@@ -22,11 +22,13 @@ from smks_core.src.pymonk.core.maya.builders.builder_tools import (
     get_limb_guides)
 from smks_core.src.pymonk.core.maya.limb_mirror_tools import (
     mirror_limb_is_valid)
-from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_checks import (
+from smks_core.src.pymonk.core.maya.limb_part_tools.guide_joints.get import \
+    get_best_guide_joints_parent
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.checks import (
     check_guides_amount, check_guides_order)
-from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_xforms import (
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.xforms import (
     get_mirror_guides_xforms, get_default_split_position)
-from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_memories import (
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.memories import (
     get_guide_memory)
 
 from smks_core.src.pymonk.core.maya.builders.guide_builders._maya_guide_builder import _MayaGuideBuilder
@@ -36,7 +38,7 @@ from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import Limb
 
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 from smks_core.src.pymonk.core.maya.limb_part_tools.guide_joints.guide_joint_shapes import mirror_custom_shapes, mirror_guide_joints
-from smks_core.src.pymonk.core.maya.limb_part_tools.guides.three_sided_guides import (
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.three_sided import (
     get_three_sided_limb_mirror_guides,
     get_three_sided_limb_mirror_guide_joints)
 from smks_core.src.python.maths.vectors.data_formats import Vector3
@@ -120,27 +122,19 @@ class _BaseGuideBuilder(_MayaGuideBuilder):
         Returns:
             best parent's guide_joint, usually, last_guide_joint
         """
-        if not self.parent:
-            return None
-        if self.parent.is_root:
-            if self.left_handed:
-                return self.root.left_handed_guide_joints_grp
-            else:
-                return self.root.guide_joints_grp
-        else:
-            return self.parent.last_guide_joint
+        return get_best_guide_joints_parent(self.limb, self.parent, self.root)
 
     def _create_guide_joints(self):
         LOGGER.info('Create guide_joints...')
         guides = self.limb.split_guides
         guides.insert(0, self.limb.base_guide)
         LOGGER.debug(f'Creating joints for guides: {guides}')
+        parent = self._get_parent_limb_guide_joint()
         for i, guide in enumerate(guides):
             LOGGER.debug(f'{guide}')
             if i:
                 parent = self.limb.guide_joints[-1]
-            else:
-                parent = self._get_parent_limb_guide_joint()
+
             pm.select(parent, replace=True)
             joint = self._create_guide_joint(i, parent=parent)
             joint.radius.set(self.limb.radius)

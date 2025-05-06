@@ -50,6 +50,12 @@ class MayaLimb(MayaLimbSubParts):
     def user_settings_attributes(self):
         return LimbAttribute.USER_SETTINGS
 
+    @property
+    def left_handed_guide_joints_parent(self):
+        if not self.left_handed:
+            return None
+        return self.guide_joints[-1]
+
     # @property
     # def children(self):
     #     return [get_maya_limb_from_model(_)

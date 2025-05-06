@@ -12,7 +12,7 @@ from smks_core.src.pymonk.core.maya.builders.enums import Category
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
 from smks_core.src.pymonk.core.maya.limb_part_tools.guide_joints.\
     guide_joint_attributes import restore_guide_joints_radius
-from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_xforms import(
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.xforms import(
     restore_guides_placement)
 from smks_core.src.pymonk.core.maya.limb_part_tools.limb_recursive_decorators\
     import from_parent_to_children

@@ -16,8 +16,8 @@ from smks_core.src.pymonk.core.exceptions.limb_models import (
 from smks_core.src.pymonk.core.limbs.settings.utils import (
     get_limb_settings_names, is_custom_build_type, get_limb_settings)
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import get_dict
-from smks_core.src.pymonk.core.maya.limb_part_tools.guides.utils import (
-    print_guides_matrix_dict)
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.printing import \
+    print_guides_matrix_dict
 from smks_core.src.pymonk.core.maya.limb_part_tools.limb_build_tools import (
     delete_limb_and_children)
 from smks_core.src.pymonk.core.maya.limb_part_tools.limb_geometries import (

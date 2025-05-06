@@ -1,7 +1,7 @@
 from pymel.core.nodetypes import Transform
 
 from smks_core.src.pymonk.core.exceptions.limbs.guides import TipGuideError
-from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_checks import(
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.checks import(
     is_tip_guide)
 
 

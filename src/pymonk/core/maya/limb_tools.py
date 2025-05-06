@@ -662,10 +662,15 @@ def get_or_create_mirror_limb(root: MayaRootLimb, limb: MayaLimb,
                 LOGGER.info('Added a new  mirror_limb: {mirror_limb}.')
             LOGGER.info(f'mirror_limb: {mirror_limb}')
 
-            LOGGER.info(f'symmetrizing mirror_limb...')
-            mirror_limb.symmetries(limb)
-            check_mirrored_aim_vector(limb, mirror_limb)
-            check_mirrored_up_vector(limb, mirror_limb)
+            if mirror_limb.left_handed:
+                LOGGER.warning(f'mirror_limb: {mirror_limb} is left handed '
+                               f'and will not be symmetrized.')
+            else:
+                LOGGER.info(f'symmetrizing mirror_limb...')
+                mirror_limb.symmetries(limb)
+                check_mirrored_aim_vector(limb, mirror_limb)
+                check_mirrored_up_vector(limb, mirror_limb)
+
             return mirror_limb
 
 def add_recursive_children_limbs(root_model_name: str, limb: MayaLimb,

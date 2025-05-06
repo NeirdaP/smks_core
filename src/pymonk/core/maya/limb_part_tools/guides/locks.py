@@ -4,22 +4,31 @@ from maya import cmds
 from pymel import core as pm
 
 from smks_core.src.logging import LOGGER, get_
+
 from smks_core.src.maya.create.guide_lock import create_guide_lock
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
 from smks_core.src.maya.nodes.attributes.lock import (unlock_item_xforms,
                                                       lock_item_xforms)
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
-from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix, set_world_matrix
+from smks_core.src.maya.nodes.xforms.cmds import (get_world_matrix,
+                                                  set_world_matrix)
 from smks_core.src.maya.rigging.constants import DEFAULT_TRANSFORM_TYPE
 from smks_core.src.maya.pymel_scene import get_selected_transforms
+
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
-from smks_core.src.pymonk.core.maya.builders.enums import GuideColorName
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
-from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_colors import (
+
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
+
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.enums import (
+    GuideColor)
+
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.colors import (
     set_guide_color)
-from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_checks import is_guide
-from smks_core.src.pymonk.core.maya.limb_part_tools.guides.utils import \
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.checks import (
+    is_guide)
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.selection import \
     get_selected_guides
 from smks_core.src.pymonk.core.maya.limb_part_tools.related_limb import (
     get_related_limb)
@@ -103,8 +112,8 @@ def _lock_guide(guide: str, guide_locks_grp):
     lock_item_name = f'{lock_item}'
     cmds.parentConstraint(lock_item_name, guide)
 
-    set_color(lock_item_name, GuideColorName.LOCK_LOC)
-    set_color(guide, GuideColorName.LOCKED)
+    set_color(lock_item_name, GuideColor.LOCK_LOC)
+    set_color(guide, GuideColor.LOCKED)
     lock_item_xforms(guide)
 
 

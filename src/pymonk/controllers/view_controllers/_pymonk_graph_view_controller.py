@@ -10,7 +10,7 @@ from smks_core.src.maya.pymel_scene import select_items
 from smks_core.src.pymonk.core.assets.asset import Asset
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
     get_children_limbs)
-from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_checks import(
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.checks import(
     is_guide)
 from smks_core.src.pymonk.core.maya.limb_tools import set_new_graph_position
 from smks_core.src.pymonk.core.maya.limb_type_tools import (

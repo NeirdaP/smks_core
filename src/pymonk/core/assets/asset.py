@@ -15,7 +15,7 @@ from smks_core.src.pymonk.core.maya.builders.enums import Category
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
 from smks_core.src.pymonk.core.maya.limb_part_tools.anims.display import (
     set_level_of_detail_recursively)
-from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_xforms import(
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.xforms import(
     get_guide_names_for_placement_recursive, get_guide_joints_recursive)
 from smks_core.src.pymonk.core.maya.limb_part_tools.limb_build_tools import (
     build_limb_recursively, unbuild_limb_recursively, mirror_limb_recursively,

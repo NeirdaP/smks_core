@@ -19,10 +19,10 @@ from smks_core.src.pymonk.core.exceptions.limbs.guides import (
     ExistingGuidesError)
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
     get_children_limbs)
-from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_locks import (
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.locks import (
     get_selected_guide_locks, unlock_selected_guides)
-from smks_core.src.pymonk.core.maya.limb_part_tools.guides.utils import (
-    get_selected_guides)
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.selection import \
+    get_selected_guides
 from smks_core.src.pymonk.views.utils import get_asset_structure_from_user
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
 from smks_core.src.qt.decorators import show_error_dialog

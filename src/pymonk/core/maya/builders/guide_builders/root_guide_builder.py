@@ -7,9 +7,11 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.constants import IDENTITY
 
-from smks_core.src.pymonk.core.maya.builders.guide_builders.guide_builder import (
-    GuideBuilder)
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.builders.guide_builders.guide_builder\
+    import GuideBuilder
+from smks_core.src.pymonk.core.maya.limb_part_tools.enums import FkAnimColor
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 from smks_core.src.pymonk.core.maya.maya_limb_models.decorators import (
     unlock_limb_model)
 
@@ -19,8 +21,8 @@ from smks_core.src.maya.rigging.curve_tools import (
     add_shape_scale_factor_attribute)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_root_limb import (
     MayaRootLimb)
-from smks_core.src.pymonk.core.maya.limbs.attributes.root_limb_attributes import (
-    RootLimbAttribute)
+from smks_core.src.pymonk.core.maya.limbs.attributes.root_limb_attributes\
+    import RootLimbAttribute
 from smks_core.src.python.object_types import check_type
 
 
@@ -29,6 +31,11 @@ class RootGuideBuilder(GuideBuilder):
     def __init__(self, limb):
         super().__init__(limb)
         self.naming.core_name = ''  # Root specific, remove any core_name
+
+        self.controller_settings = {
+            self.first_controller_name : {'color': FkAnimColor.SPECIAL.value},
+            self.second_controller_name: {'shape': ShapePreset.ARROW4},
+            self.third_controller_name : {'shape': ShapePreset.FLY}}
 
     @property
     def limb(self) -> MayaRootLimb:
@@ -68,7 +75,7 @@ class RootGuideBuilder(GuideBuilder):
             if ctrl_dict is None:
                 raise NameError(f'Expected a valid extra_part_name, got: '
                                 f'{extra_part_name}.')
-            color = ctrl_dict.get('color', 'yellow')
+            color = ctrl_dict.get('color', FkAnimColor.CENTER.value)
             shape_preset = ctrl_dict.get('shape', ShapePreset.SQUARE)
             shapes = self._create_joint_shape(joint=guide_joint,
                                               shape_preset=shape_preset,
@@ -198,11 +205,11 @@ class RootGuideBuilder(GuideBuilder):
             lh_guide_joints_grp = self._create_global_group(
                 'left_handed_guide_joints', parent=parent,
                 pymonk_type=RootLimbAttribute.GLOBAL_GUIDE_GRPS)
-            self.root.elements.connect.single(
-                    lh_guide_joints_grp,
-                    LimbAttribute.LEFT_HANDED_GUIDE_JOINTS_GRP)
-            pm.xform(lh_guide_joints_grp, ws=False, m=IDENTITY)
+            # pm.xform(lh_guide_joints_grp, ws=False, m=IDENTITY)  # useless?
+            lh_guide_joints_grp.sx.set(-1)
 
+            self.root.elements.connect.single(lh_guide_joints_grp,
+                    LimbAttribute.LEFT_HANDED_GUIDE_JOINTS_GRP)
 
     def _init_guide_helpers_grp(self):
         if not self.root.guide_helpers_grp:

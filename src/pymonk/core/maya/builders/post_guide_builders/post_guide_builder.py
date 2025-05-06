@@ -7,7 +7,7 @@ from smks_core.src.pymonk.core.maya.builders.guide_builders.\
 
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
     get_children_limbs)
-from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_display\
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.display\
     import set_follower_display
 from smks_core.src.pymonk.core.maya.limb_tools import (get_mirror_limb,
                                                        get_limb_followers)

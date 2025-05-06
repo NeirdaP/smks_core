@@ -29,6 +29,7 @@ class PrefColor(Enum):
     COOL_BLUE = Color(52, 152, 219)  #3498DB
     BLUE = Color(50, 200, 255)
     LIGHT_BLUE = Color(90, 200, 200)
+    PINK = Color(255, 150, 209)  #ff96d1
     RED = Color(255, 140, 90)
     ORANGE_RED = Color(255, 69, 0)
     WARM_RED = Color(240, 71, 71)  #D35454
@@ -37,3 +38,9 @@ class PrefColor(Enum):
     REDDISH_ORANGE = Color(230, 126, 34)  #E67E22
     BLACK = Color(0, 0, 0)
     WHITE = Color(255, 255, 255)
+
+
+class AxisColor(Enum):
+    X = PrefColor.WARM_RED.value
+    Y = PrefColor.MODERN_GREEN.value
+    Z = PrefColor.COOL_BLUE.value

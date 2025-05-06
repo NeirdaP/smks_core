@@ -7,9 +7,11 @@ from pymel.core.nodetypes import Transform
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
 
-from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix, set_world_matrix
+from smks_core.src.maya.nodes.xforms.cmds import (get_world_matrix,
+                                                  set_world_matrix)
 from smks_core.src.maya.nodes.xforms.joints.joints import get_joint_radius
-from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import get_children_limbs
+from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
+    get_children_limbs)
 
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.python.maths.vectors.data_formats import Vector3

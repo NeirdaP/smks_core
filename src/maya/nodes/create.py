@@ -4,6 +4,7 @@ from maya import cmds
 from pymel import core as pm
 from pymel.core.nodetypes import Transform, DagNode, Locator, Shape
 
+from smks_core.src.colors.enums import PrefColor, AxisColor
 from smks_core.src.exceptions import TransformError
 from smks_core.src.logging import LOGGER, SPACE, get_
 from smks_core.src.maya.decorators import undoable
@@ -380,7 +381,10 @@ def create_axes_locator_shape(
     Returns:
         new shapes
     """
-    color_dict = {'x': 'red', 'y': 'green', 'z': 'blue'}
+    # color_dict = {'x': PrefColor.WARM_RED.value,
+    #               'y': PrefColor.MODERN_GREEN.value,
+    #               'z': PrefColor.COOL_BLUE.value}
+
     new_shapes = []
     for axis in 'xyz':
         new_axis_shapes = create_shape(shape_type=MayaShapeType.LOCATOR,
@@ -393,7 +397,9 @@ def create_axes_locator_shape(
         new_shape.localScale.set(0, 0, 0)
         cmds.setAttr(f'{new_shape}.localScale{axis.upper()}', 1)
         name_shape_name = f'{new_shape}'
-        set_color(name_shape_name, color_dict.get(axis))
+        # color = color_dict.get(axis)
+        color = AxisColor[axis.upper()].value
+        set_color(name_shape_name, color)
         new_shapes.append(new_shape)
     return new_shapes
 

@@ -5,8 +5,10 @@ from pymel.core.nodetypes import Transform
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.pymonk.core.exceptions.builders import GuidesOrderError
-from smks_core.src.pymonk.core.exceptions.limbs.guides import GuidesMismatchError
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.exceptions.limbs.guides import (
+    GuidesMismatchError)
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 
 
 def is_guide(item: Transform):

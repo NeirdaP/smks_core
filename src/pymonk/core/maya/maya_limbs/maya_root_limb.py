@@ -191,6 +191,10 @@ class MayaRootLimb(MayaLimb):
         return self.get_single(LimbAttribute.LEFT_HANDED_GUIDE_JOINTS_GRP)
 
     @property
+    def left_handed_guide_joints_parent(self):
+        return self.left_handed_guide_joints_grp
+
+    @property
     def guide_locks_grp(self) -> Transform:
         return self.get_single(LimbAttribute.GUIDE_LOCKS_GRP)
 

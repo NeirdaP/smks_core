@@ -21,9 +21,9 @@ from smks_core.src.pymonk.core.maya.limb_part_tools.guide_joints.get import (
     get_selected_guide_joints)
 from smks_core.src.pymonk.core.maya.limb_part_tools.guide_joints.\
     guide_joint_shapes import (get_guide_joints_shape_data)
-from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_locks import (
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.locks import (
     lock_guides, unlock_guides)
-from smks_core.src.pymonk.core.maya.limb_part_tools.guides.guide_xforms import(
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.xforms import(
     get_guides_matrices_recursive, get_guide_joints_recursive)
 from smks_core.src.pymonk.core.maya.limb_part_tools.limb_build_tools import (
     build_all_guides_and_set_dimensions, import_guides_placement_from_file)
