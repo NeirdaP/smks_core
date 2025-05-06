@@ -112,8 +112,8 @@ def _lock_guide(guide: str, guide_locks_grp):
     lock_item_name = f'{lock_item}'
     cmds.parentConstraint(lock_item_name, guide)
 
-    set_color(lock_item_name, GuideColor.LOCK_LOC)
-    set_color(guide, GuideColor.LOCKED)
+    set_color(lock_item_name, GuideColor.LOCK_LOC.value)
+    set_color(guide, GuideColor.LOCKED.value)
     lock_item_xforms(guide)
 
 

@@ -47,6 +47,8 @@ class PymonkModel:
 
         self._from_side: SideName = SideName.LEFT  # mirror from this side
 
+        self._selected_build_type: str = None
+
         # self._positions_to_update = []  # Deprecated
         # self._sizes_to_update = []  # Deprecated
 

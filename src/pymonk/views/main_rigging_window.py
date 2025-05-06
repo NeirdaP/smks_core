@@ -8,6 +8,11 @@ from smks_core.src.colors.data_formats import Color
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
     CustomAttribute)
+from smks_core.src.pymonk.core.limbs.settings.limb_settings import LimbSettings
+from smks_core.src.pymonk.core.limbs.settings.utils import (
+    get_default_limb_settings)
+from smks_core.src.pymonk.views.dialogs.change_limb_type_dialog import \
+    ChangeLimbTypeDialog
 from smks_core.src.python.maths.vectors.data_formats import Vector2
 from smks_core.src.python.observer_pattern import (
     connect_children_signals_to_parent)
@@ -29,8 +34,7 @@ from smks_core.src.pymonk.views.dialogs._abstract_view_dialog import (
 from smks_core.src.pymonk.views.dialogs.progress_overview_dialog import (
     ProgressOverviewDialog)
 from smks_core.src.pymonk.views.utils import (get_edge_color,
-                                              get_limb_label_from_user,
-                                              get_new_limb_type_from_user)
+                                              get_limb_label_from_user)
 from smks_core.src.pymonk.views.signals import LimbAttributeChange
 from smks_core.src.qt.utils import place_and_open_context_menu
 
@@ -56,6 +60,10 @@ class MainRiggingWindow(_AbstractViewDialog):
     create_asset_and_guides_clicked = Signal()
     build_rig_clicked = Signal()
     unactorize_clicked = Signal()
+
+    # ChangeLimbTypeDialog
+    selected_build_type_changed = Signal(str)
+    change_build_type_clicked = Signal()
 
     # PymonkBodyWidget
     graph_selection_changed = Signal(list)
@@ -120,6 +128,7 @@ class MainRiggingWindow(_AbstractViewDialog):
         self._footer = PymonkFooterWidget(parent=self)
 
         self._progress_dialog = ProgressOverviewDialog('Pymonk Log', self)
+        self._change_build_type_dialog = None
 
         # Create the custom logging handler
         widget_type_stretch = [(self._header, 0),
@@ -224,13 +233,44 @@ class MainRiggingWindow(_AbstractViewDialog):
         limb_type = place_and_open_context_menu(limb_type_menu)
         return limb_type
 
-    def get_new_limb_type_from_user(self, limb_name, limb_color, build_type,
-                                    limb_label):
-        new_build_type = get_new_limb_type_from_user(limb_name, limb_color,
-                                                     build_type, limb_label,
-                                                     parent=self)
-        LOGGER.info(f'build_type: {new_build_type}')
+    def update_selected_build_type(self,
+                                   conditional_guide_builders,
+                                   conditional_post_guide_builders,
+                                   conditional_mod_builders,
+                                   conditional_rig_builders,
+                                   conditional_post_rig_builders):
+        self._change_build_type_dialog.set_builders(
+                conditional_guide_builders,
+                conditional_post_guide_builders,
+                conditional_mod_builders,
+                conditional_rig_builders,
+                conditional_post_rig_builders)
 
+    def get_new_limb_type_from_user(self,
+                                    limb_name,
+                                    limb_color,
+                                    build_type,
+                                    conditional_guide_builders=None,
+                                    conditional_post_guide_builders=None,
+                                    conditional_mod_builders=None,
+                                    conditional_rig_builders=None,
+                                    conditional_post_rig_builders=None):
+        self._change_build_type_dialog = ChangeLimbTypeDialog(limb_name,
+                                                              limb_color,
+                                                              build_type,
+                                                              parent=self)
+        self._change_build_type_dialog.set_builders(
+                conditional_guide_builders,
+                conditional_post_guide_builders,
+                conditional_mod_builders,
+                conditional_rig_builders,
+                conditional_post_rig_builders)
+
+        self._change_build_type_dialog.build_type_changed.connect(
+                self.selected_build_type_changed.emit)
+
+        if self._change_build_type_dialog.exec_():
+            self.change_build_type_clicked.emit()
 
     def get_limb_label_from_user(self, prefilled=None):
         return get_limb_label_from_user(prefilled=prefilled, parent=self)

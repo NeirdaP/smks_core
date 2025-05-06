@@ -59,4 +59,8 @@ class PymonkEditableModel(PymonkReadOnlyModel):
             geometries members of the all_skin set.
         """
         self._auto_skin = state
+
+    def set_selected_build_type(self, build_type: str):
+        check_type(build_type, str)
+        self._selected_build_type = build_type
     # endregion

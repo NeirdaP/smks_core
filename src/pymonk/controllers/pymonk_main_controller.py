@@ -14,7 +14,8 @@ from smks_core.src.pymonk.core.assets.utils import print_asset_structure
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MissingLimbModelAttributeError)
 from smks_core.src.pymonk.core.limbs.settings.utils import (
-    get_limb_settings_names, is_custom_build_type, get_limb_settings)
+    get_limb_settings_names, is_custom_build_type, get_limb_settings,
+    get_default_limb_settings)
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import get_dict
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.printing import \
     print_guides_matrix_dict
@@ -26,6 +27,8 @@ from smks_core.src.pymonk.core.maya.limb_tools import (
     add_child_limb, set_follower_limbs_from_selection,
     get_or_create_mirror_limb)
 from smks_core.src.pymonk.core.maya.limb_type_tools import get_selected_limbs
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import \
+    LimbAttribute
 from smks_core.src.pymonk.core.maya.maya_assets.maya_asset_tools import (
     get_maya_asset_from_root_limb_model)
 
@@ -127,6 +130,9 @@ class PymonkMainController:
             view.update_limb_models_clicked: update_limb_models,
             # view.select_and_apply_preset_clicked: self.change_limb_type,
             view.change_limb_type_clicked: self.change_limb_type,
+            view.selected_build_type_changed:
+                self._handle_selected_build_type_changed,
+            view.change_build_type_clicked: self._set_new_build_type,
             view.parent_limbs_clicked: self._parent_selected_limbs,
 
             # GuidesButtonsWidget
@@ -320,11 +326,18 @@ class PymonkMainController:
         limbs = self.selected_limbs
         LOGGER.info(f'Changing {len(limbs)} limbs\'s type...')
         for limb in limbs:
+            limb_settings = get_default_limb_settings(limb.build_type,
+                                                      limb.limb_label)
+            LOGGER.info(f'limb_settings: {limb_settings}...')
+
             new_build_type = self._view.get_new_limb_type_from_user(
                     limb_name=limb.sided_unique_label,
                     limb_color=limb.color,
                     build_type=limb.build_type,
-                    limb_label=limb.type)
+                    conditional_post_guide_builders=limb_settings.conditional_post_guide_builders,
+                    conditional_mod_builders=limb_settings.conditional_mod_builders,
+                    conditional_rig_builders=limb_settings.conditional_rig_builders,
+                    conditional_post_rig_builders=limb_settings.conditional_post_rig_builders)
             LOGGER.info(f'build_type: {new_build_type}')
 
             if not new_build_type or new_build_type == limb.build_type:
@@ -664,4 +677,22 @@ class PymonkMainController:
 
     def _print_asset_structure(self):
         print_asset_structure(self.asset)
+
+    def _handle_selected_build_type_changed(self, build_type):
+        self.model.set_selected_build_type(build_type)
+        limb_settings = get_default_limb_settings(build_type)
+        self.view.update_selected_build_type(
+                limb_settings.conditional_guide_builders,
+                limb_settings.conditional_post_guide_builders,
+                limb_settings.conditional_mod_builders,
+                limb_settings.conditional_rig_builders,
+                limb_settings.conditional_post_rig_builders)
+
+    def _set_new_build_type(self):
+        selected_limbs = self.selected_limbs
+        LOGGER.info(f'selected_limbs: {selected_limbs}')
+        selected_build_type = self.model.selected_build_type
+        LOGGER.info(f'selected_build_type: {selected_build_type}')
+        for limb in selected_limbs:
+            limb.attribute.set(LimbAttribute.BUILD_TYPE, selected_build_type)
     # endregion

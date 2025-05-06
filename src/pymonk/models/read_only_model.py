@@ -75,4 +75,8 @@ class PymonkReadOnlyModel(PymonkModel):
     @property
     def mirror_vector(self):
         return self._mirror_vector
+
+    @property
+    def selected_build_type(self):
+        return self._selected_build_type
     # endregion

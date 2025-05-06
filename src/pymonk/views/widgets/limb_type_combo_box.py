@@ -9,7 +9,7 @@ from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
 class LimbTypeComboBox(AbstractComboBox):
-    type_changed = Signal()
+    type_changed = Signal(str)
 
     @staticmethod
     def get_icon(limb):

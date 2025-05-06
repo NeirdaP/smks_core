@@ -13,7 +13,8 @@ from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
 from smks_core.src.pymonk.core.exceptions.builders import MissingAnimError
 
 from smks_core.src.pymonk.core.exceptions.limbs.guides import NoGuidesError
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
 
 
