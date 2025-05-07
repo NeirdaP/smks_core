@@ -18,12 +18,9 @@ class ChangeLimbTypeDialog(QDialog):
                  parent=None):
         super().__init__(parent=parent)
 
-        self._build_type = None
-
         # PySide
-        self.limb_type_combo_box = LimbTypeComboBox()
-        self.limb_type_combo_box.type_changed.connect(
-                self.build_type_changed.emit)
+        limb_type_combo_box = LimbTypeComboBox()
+        limb_type_combo_box.type_changed.connect(self.build_type_changed.emit)
 
         main_layout = QVBoxLayout()
         # main_layout.setSizePolicy(QSizePolicy.Minimum, QSizePolicy.Expanding)
@@ -36,7 +33,7 @@ class ChangeLimbTypeDialog(QDialog):
             limb_color))
 
         type_layout = QHBoxLayout()
-        type_layout.addWidget(self.limb_type_combo_box)
+        type_layout.addWidget(limb_type_combo_box)
 
         sections_layout = QGridLayout()
 
@@ -71,8 +68,8 @@ class ChangeLimbTypeDialog(QDialog):
 
         self.setLayout(main_layout)
 
-        index = self.limb_type_combo_box.items.index(build_type)
-        self.limb_type_combo_box.setCurrentIndex(index)
+        index = limb_type_combo_box.items.index(build_type)
+        limb_type_combo_box.setCurrentIndex(index)
 
         # LOGGER.info(f'guide_builders: {guide_builders}')
         # self.guide_builders_widget.set_builders(guide_builders)

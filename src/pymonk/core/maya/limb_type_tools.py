@@ -88,6 +88,6 @@ def get_maya_limb_of_build_type(build_type: str):
     filtered_limb_models = filter_limb_models(build_type=build_type)
     amount = len(filtered_limb_models)
     if not amount == 1:
-        raise TooManyLimbsError(f'Expected exactly 1 head limb, '
+        raise TooManyLimbsError(f'Expected exactly 1 {build_type} limb, '
                                 f'got {amount}: {filtered_limb_models}.')
     return get_maya_limb_from_model(filtered_limb_models[0])

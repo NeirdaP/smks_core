@@ -129,7 +129,7 @@ class PymonkMainController:
             view.print_asset_structure_clicked: self._print_asset_structure,
             view.update_limb_models_clicked: update_limb_models,
             # view.select_and_apply_preset_clicked: self.change_limb_type,
-            view.change_limb_type_clicked: self.change_limb_type,
+            view.change_limb_type_clicked: self._select_and_set_new_build_type,
             view.selected_build_type_changed:
                 self._handle_selected_build_type_changed,
             view.change_build_type_clicked: self._set_new_build_type,
@@ -319,9 +319,9 @@ class PymonkMainController:
 
     @undoable
     @show_error_dialog
-    def change_limb_type(self):
+    def _select_and_set_new_build_type(self):
         """
-        Change limb type
+        Open the appropriate Dialog to change the selected limbs' build type.
         """
         limbs = self.selected_limbs
         LOGGER.info(f'Changing {len(limbs)} limbs\'s type...')
