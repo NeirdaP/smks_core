@@ -1,4 +1,6 @@
+from smks_core.src.colors.data_formats import Color
 from smks_core.src.logging import LOGGER
+from smks_core.src.maya.enums import MayaColor
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION_NAME)
@@ -131,11 +133,11 @@ class _AbstractLimbSettings(object):
         return side in MIRROR_SIDES and side != self.side
 
     @property
-    def color(self):
-        color = PymonkEnum.SIDE_TO_COLOR.get(self.side)
-        if not color:
+    def color(self) -> str:
+        color_name: str = PymonkEnum.SIDE_TO_COLOR.get(self.side).value
+        if not color_name:
             raise ColorError(f'Unable to get color from side {self.side}.')
-        return color
+        return color_name
 
     @property
     def asset_name(self):

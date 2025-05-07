@@ -1,5 +1,4 @@
 from qtpy.QtCore import Signal
-from qtpy.QtGui import QColor
 from qtpy.QtWidgets import QWidget, QGridLayout
 
 from smks_core.src.colors.data_formats import Color
@@ -22,26 +21,15 @@ class _ColorPickerWidget(QWidget):
         main_layout.setSpacing(0)
 
         max_row = 3
-        enum_colors = list(MayaColor)
-        LOGGER.info(f'enum_colors: {enum_colors}')
-        max_col = len(enum_colors) / max_row
-        colors = [_.value for _ in enum_colors]
-
-        self.buttons = []
-        for i, color in enumerate(colors):
+        for i, color in enumerate([_.value for _ in list(MayaColor)]):
             LOGGER.info(f'color: {color}')
             button = ColorButton(color, parent=self)
             LOGGER.info(f'button: {button}')
 
             button.setContentsMargins(0, 0, 0, 0)
             button.color_clicked.connect(self.color_clicked.emit)
-            col = i / 3
-            row = i % 3
-
-            # Set Button Color
-            q_color = QColor(*color)
-            button.setStyleSheet('QPushButton {background-color: %s;}'
-                                          % (q_color.name()))
+            col = i / max_row
+            row = i % max_row
             main_layout.addWidget(button, row, col)
 
         self.setLayout(main_layout)

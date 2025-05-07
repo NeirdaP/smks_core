@@ -35,7 +35,7 @@ class MayaLimbMethods(MayaLimbManagers):
         side = settings_dict.pop(LimbAttribute.SIDE, None)
         if side:
             color = PymonkEnum.SIDE_TO_COLOR.get(side)
-            self.attribute.set(LimbAttribute.COLOR, color)
+            self.attribute.set(LimbAttribute.COLOR, color.value)
 
     def add_and_set(self, custom_attribute: CustomAttribute):
         """

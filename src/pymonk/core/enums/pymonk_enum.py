@@ -43,7 +43,7 @@ class PymonkEnum:
     LIGHT_YELLOW = MayaColorName.LIGHT_YELLOW
     LIGHT_BLUE = MayaColorName.LIGHT_BLUE
     LIGHT_GREEN = MayaColorName.LIGHT_GREEN
-    PINK = MayaColorName.PINK
+    PINK = MayaColorName.PINK.value
     # PymelLimb relative
     MEMBERS_ATTRIBUTE = 'pymonk_component'
     DEFAULT_FK_CONTROLLER = ShapePreset.CIRCLE
@@ -59,16 +59,9 @@ class PymonkEnum:
 
     EXTENDED_SIDES = list(MIRROR_SIDES) + [SideName.CENTER, ]
 
-    COLORS = (MayaColorName.BLUE, MayaColorName.RED, MayaColorName.YELLOW,
-              MayaColorName.GREEN)
-
     SIDE_TO_COLOR = {SideName.CENTER: MayaColorName.YELLOW,
                      SideName.LEFT  : MayaColorName.BLUE,
                      SideName.RIGHT : MayaColorName.RED}
-
-    SIDE_TO_COLOR_IK = {SideName.CENTER: LIGHT_YELLOW,
-                        SideName.LEFT  : LIGHT_BLUE,
-                        SideName.RIGHT : PINK}
 
     MIRROR_FROM_SIDE = {f'{SideName.RIGHT} <- {SideName.LEFT}': SideName.LEFT,
                         f'{SideName.RIGHT} -> {SideName.LEFT}': SideName.RIGHT}
