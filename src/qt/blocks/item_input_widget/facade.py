@@ -1,4 +1,4 @@
-from typing import Union
+from typing import Union, List, Tuple
 
 from qtpy.QtGui import QIcon
 from qtpy.QtWidgets import QWidget, QVBoxLayout
@@ -19,13 +19,14 @@ class _ItemInputFacade(QWidget):
     item_changed = Signal(ItemChange)
     items_changed = Signal(list)
 
-    def __init__(self, icon: Union[str, QIcon]=None,
-                 transform_type: MayaXform=None,
-                 shape_type: MayaShapeType=None,
-                 label: str=None,
-                 multi: bool=False,
-                 button_left=False,
-                 parent=None):
+    def __init__(
+            self, icon: Union[str, QIcon]=None,
+            transform_type: MayaXform=None,
+            shape_type: Union[MayaNode, Tuple[MayaNode], List[MayaNode]]=None,
+            label: str=None,
+            multi: bool=False,
+            button_left=False,
+            parent=None):
         super().__init__(parent=parent)
         self._model = _ItemInputWidgetModel(multi=multi)
 

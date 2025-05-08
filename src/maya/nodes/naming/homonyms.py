@@ -1,10 +1,9 @@
-from typing import List
-
 from maya import cmds
 from pymel import core as pm
 
 from smks_core.src.linguistics.english.morphology.plural import plural
 from smks_core.src.logging import LOGGER
+from smks_core.src.maya.nodes.naming.exceptions import HomonymsError
 
 
 def get_scene_homonyms(by_type=False):
@@ -38,9 +37,8 @@ def check_homonyms(name: str):
     if homonyms_amount != 1:
         _plural = plural(homonyms)
         _plural2 = plural(homonyms, singular_noun='match')
-        LOGGER.error(f"{len(homonyms)} item{_plural} match{_plural2} name: "
-                     f"'{name}'.")
-        return False
+        raise HomonymsError(f"{len(homonyms)} item{_plural} match{_plural2} "
+                            f"name: '{name}'.")
     return True
 
 

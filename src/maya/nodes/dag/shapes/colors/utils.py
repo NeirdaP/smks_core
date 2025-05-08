@@ -10,6 +10,7 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.colors.utils import check_color_format
 from smks_core.src.maya.nodes.dag.shapes.get.cmds import (
     get_shapes_from_node_type)
+from smks_core.src.maya.nodes.naming.homonyms import check_homonyms
 from smks_core.src.maya.scene._selection import get_selected_transforms
 from smks_core.src.python.object_types import check_type
 
@@ -63,7 +64,8 @@ def copy_color_settings(source_item, destination_item):
 def set_color(item: str, color: Union[int, Color]):
     color_targets = get_shapes_from_node_type(item)
     for target in color_targets:
-        target_name = str(target)
+        target_name = target
+        LOGGER.info(f'target_name: {target_name}')
         if isinstance(color, int):
             # color_index = get_color_index(color)
             set_color_index(target_name, color)
@@ -76,7 +78,7 @@ def set_color_on_transforms(transforms: List[Transform], color: Color):
     LOGGER.info(f'color: {color}')
     for item in transforms:
         try:
-            set_color(str(item), color)
+            set_color(item.name(long=True), color)
         except NoShapeError as e:
             LOGGER.warning(str(e))
 
@@ -97,6 +99,9 @@ def set_anim_color(item: str, rgb_color: Union[Tuple, List]):
 
 
 def set_color_rgb(item: str, color: Color):
+    if not item:
+        raise ValueError(f'Expected item, got: {item}')
+    check_homonyms(item)
     check_type(color, Color, 'color')
     LOGGER.info(f'Setting color: {color} to item: {item}')
     cmds.setAttr(f'{item}.overrideEnabled', 1)

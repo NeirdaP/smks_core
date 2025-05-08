@@ -33,7 +33,11 @@ class MassSkinExportWidget(QWidget):
         self.increment_check_box.setEnabled(False)
 
         self.mass_import_skin_button = SmartButton(icon=SmartIcon('import'))
+        self.mass_import_skin_button.clicked.connect(
+                self.import_skin_weights_on_selected_clicked.emit)
         self.mass_export_skin_button = SmartButton(icon=SmartIcon('export'))
+        self.mass_export_skin_button.clicked.connect(
+                self.export_skin_weights_from_selected_clicked.emit)
 
         # layouts
         self.setLayout(QVBoxLayout())

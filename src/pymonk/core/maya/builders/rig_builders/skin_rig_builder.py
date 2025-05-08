@@ -13,6 +13,8 @@ from smks_core.src.pymonk.core.maya.builders.rig_builders._base_rig_builder impo
 from smks_core.src.maya.nodes.deformers.skin_clusters.create import (
     create_skin_cluster)
 from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.root_limb_attributes import \
+    RootLimbAttribute
 
 
 class SkinRigBuilder(_BaseRigBuilder):
@@ -27,6 +29,13 @@ class SkinRigBuilder(_BaseRigBuilder):
         self.allowed_elements.update({
             LimbAttribute.FK_CHAIN_CONNECTED_SKIN_NULLS,
             LimbAttribute.CONNECTED_NULLS})
+
+    # region Properties
+    @property
+    def fix_skin(self):
+        assert self.root.fix_skin, ('Expected a self.root.fix_skin, '
+                                    f'got: {self.root.fix_skin}')
+        return self.root.fix_skin
 
     # region Public Methods
     def auto_skin(self):
@@ -80,6 +89,7 @@ class SkinRigBuilder(_BaseRigBuilder):
 
         """
         LOGGER.info(f'self: {self} joint: {joint}.')
+
         joint_null = self._create_null(f'{i}_fk_{extra_part}',
                                        matrix=get_world_matrix(f'{joint}'),
                                        parent=joint.getParent())
@@ -131,7 +141,7 @@ class SkinRigBuilder(_BaseRigBuilder):
                 parent_limb_hook = first_joint.getParent()
                 parent_tip_joint = self.parent.tip_joint
                 if orig_null and self.is_attached_to_skeleton:
-                    pm.parent(orig_null, self.root.skin_grp)
+                    pm.parent(orig_null, self.fix_skin)
                 if parent_limb_hook:
                     if parent_limb_hook == parent_tip_joint:
                         assert fk_controller, (f'Expected fk_controller, '

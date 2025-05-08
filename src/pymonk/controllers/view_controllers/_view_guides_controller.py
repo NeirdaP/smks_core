@@ -160,7 +160,7 @@ class _PymonkViewGuidesController(_PymonkBaseViewController):
 
     @show_error_dialog
     @log_time_and_status
-    def export_guide_joints_shape(self, asset: Asset):
+    def export_guide_joints_shape(self, asset: Asset, auto: bool=False):
         """
         Export Guide Joints Shape
         """
@@ -174,7 +174,7 @@ class _PymonkViewGuidesController(_PymonkBaseViewController):
 
             path = self.get_shape_data_export_file_path(
                     data_directory=self.guide_joints_shape_data_directory,
-                    auto=self._model.auto_backup)
+                    auto=auto)
 
             if write_json_file(shape_data, path):
                 self.logger.info(f'Guide joints shape exported at: {path}')
@@ -226,7 +226,11 @@ class _PymonkViewGuidesController(_PymonkBaseViewController):
         close_node_editor_windows()
         self._progress_dialog.start(asset, asset.size)
         asset.build_all_guides()
+
         self.import_latest_guides_placement(asset)
+        # if self._model.auto_backup:  # optional?
+        #     self.import_guide_joints_shape(asset)
+        self.import_guide_joints_shape(asset)
 
     def _export_guides_matrix(
             self, asset: Asset, auto: bool=False,

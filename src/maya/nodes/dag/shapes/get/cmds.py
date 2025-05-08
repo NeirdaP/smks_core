@@ -22,7 +22,7 @@ from smks_core.src.python.object_types import check_type
 
 def get_shapes(transform: str):
     check_maya_transform(transform)
-    return cmds.listRelatives(transform, shapes=True) or []
+    return cmds.listRelatives(transform, shapes=True, fullPath=True) or []
 
 
 def get_shape_color(shape) -> int:

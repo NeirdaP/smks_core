@@ -35,7 +35,7 @@ class _FilePathFacade(QWidget):
     def set_path(self, path: Path):
         self._model.set_default_file_path(path)
         self._model.set_file_path(path)
-        self._view.set_file_path(str(path))
+        self._view.set_file_path(path)
 
     def get_path(self) -> Path:
         return Path(self._view.get_file_path())

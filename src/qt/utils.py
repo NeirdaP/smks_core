@@ -6,6 +6,8 @@ from qtpy.QtWidgets import (QFrame, QWidget, QLayout, QCheckBox, QSpinBox,
                             QGraphicsItem)
 from qtpy.QtGui import QColor, QPalette, QCursor
 
+from smks_core.src.colors.data_formats import Color
+from smks_core.src.colors.enums import PrefColor
 from smks_core.src.logging import LOGGER, get_, Indent
 from smks_core.src.pymonk.views.widgets.limb_type_combo_box import (
     LimbTypeComboBox)
@@ -39,13 +41,12 @@ class CustomPalette(object):
     public method.
     """
 
-    def __init__(self, color):
+    def __init__(self, color: Color):
         """Constructor."""
         super().__init__()
 
-        color_r, color_g, color_b = color
-        qcolor = QColor(color_r, color_g, color_b)
-        black = QColor(0, 0, 0)
+        qcolor = QColor(*color.as_int_tuple())
+        black = QColor(*PrefColor.BLACK.value.as_int_tuple())
 
         self.palette = QPalette(qcolor)
         self.palette.setColor(QPalette.Base, qcolor)

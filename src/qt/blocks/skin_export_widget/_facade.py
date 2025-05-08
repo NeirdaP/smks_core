@@ -1,6 +1,7 @@
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QVBoxLayout
 
+from smks_core.src.logging import LOGGER
 from smks_core.src.python.observer_pattern import (
     connect_child_signals_to_parent_signals)
 from smks_core.src.qt.blocks.skin_export_widget._controller import (
@@ -18,7 +19,6 @@ class SkinExportFacade(QWidget):
     file_path_changed = Signal(str)
     import_skin_from_path_clicked = Signal()
     export_skin_to_path_clicked = Signal()
-
     
     def __init__(self, parent=None):
         super().__init__(parent=parent)
@@ -32,3 +32,9 @@ class SkinExportFacade(QWidget):
         self.setLayout(main_layout)
 
         connect_child_signals_to_parent_signals(self._view, self)
+        self._view.import_skin_from_path_clicked.connect(
+                self._handle_import_skin_from_path)
+
+    @staticmethod
+    def _handle_import_skin_from_path():
+        LOGGER.info('import_skin_from_path clicked')

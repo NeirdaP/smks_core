@@ -264,6 +264,10 @@ class MayaRootLimb(MayaLimb):
     @property
     def left_handed_scale_grp(self) -> Transform:
         return self.get_single(RootLimbAttribute.LEFT_HANDED_SCALE_GRP)
+
+    @property
+    def fix_skin(self) -> Transform:
+        return self.get_single(RootLimbAttribute.FIX_SKIN)
     # end region
 
     # region Public Method

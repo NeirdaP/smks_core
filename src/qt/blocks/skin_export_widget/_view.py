@@ -3,10 +3,10 @@ from pathlib import Path
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QGroupBox, QHBoxLayout
 
+from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.python.observer_pattern import (
     connect_child_signals_to_parent_signals)
-from smks_core.src.python.properties import ctrl_property
 from smks_core.src.qt.signals import ItemChange
 from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
@@ -50,9 +50,10 @@ class _SkinExportWidget(QWidget):
 
         self.deformable_item_holder = ItemInputWidget(
                 icon='select',
-                shape_type=(MayaShapeType.MESH, MayaShapeType.NURBS_CURVE,
+                shape_type=[MayaShapeType.MESH,
+                            MayaShapeType.NURBS_CURVE,
                             MayaShapeType.LATTICE,
-                            MayaShapeType.NURBS_SURFACE),
+                            MayaShapeType.NURBS_SURFACE],
                 multi=False)
         self.deformable_item_holder.item_changed.connect(
                 self.deformable_item_changed.emit)
@@ -64,6 +65,8 @@ class _SkinExportWidget(QWidget):
         self._import_skin_button = SmartButton(icon=SmartIcon('import'))
         self._import_skin_button.clicked.connect(
                 self.import_skin_from_path_clicked)
+        self._import_skin_button.clicked.connect(
+                self._handle_import_skin_from_path)
         self._export_skin_button = SmartButton(icon=SmartIcon('export'))
         self._export_skin_button.clicked.connect(
                 self.export_skin_to_path_clicked)
@@ -89,20 +92,8 @@ class _SkinExportWidget(QWidget):
 
     def get_deformable_item(self):
         return self.deformable_item_holder.get()
-
-
-    def set_controller(self, controller):
-        raise DeprecationWarning('Please use signals instead')
-        # propagate controller setting to children widgets
-        self.deformable_item_holder.set_controller(controller)
-        self.file_path_widget.set_controller(controller)
-
-        # initialize default values
-        self.deformable_item_holder.set(controller.skin_cluster_geometry)
-
-        # connect widgets to controller callbacks
-        self._import_skin_button.subscribe(controller.import_skin)
-        self.export_skin_button.subscribe(controller.export_skin)
-        self.deformable_item_holder.subscribe(
-                controller.set_skin_cluster_geometry)
     # endregion
+
+    @staticmethod
+    def _handle_import_skin_from_path():
+        LOGGER.info('import_skin_from_path clicked')

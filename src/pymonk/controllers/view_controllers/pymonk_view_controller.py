@@ -565,6 +565,7 @@ class PymonkViewController(_PymonkBaseViewController):
         if self._model.auto_backup:
             self._asset_controller.export_asset_structure(asset, auto=True)
             self._guides.export_guides_matrix(asset, auto=True)
+            self._guides.export_guide_joints_shape(asset, auto=True)
             self._rig.export_anims_shape(asset)
         close_node_editor_windows()
         self._view.progress_dialog.start(asset, asset.size)

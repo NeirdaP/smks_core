@@ -112,6 +112,8 @@ class LimbAttribute:
     CUP_MIN = DoubleAttr('cup_min', keyable=True, dv=0)
     CUP_MAX = DoubleAttr('cup_max', keyable=True, dv=15)
 
+    STICKY_LIPS = DoubleAttr('sticky_lips', keyable=True, min_value=0,
+                             max_value=1, dv=0)  # builder attr
 
     #  __   __        __        ___    ___       __   ___  ___         ___ ___  __
     # |  \ /  \ |  | |__) |    |__      |  |__| |__) |__  |__      /\   |   |  |__)

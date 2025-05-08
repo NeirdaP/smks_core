@@ -52,6 +52,7 @@ class RootRigBuilder(RigBuilder):
     def build(self):
         # self._pre_build()
         self._init_global_rig_groups()
+        self._initialize_fix_skin()
         # self._create_skin_joints()
         self._create_anims()
         self._add_global_level_of_detail()
@@ -107,6 +108,12 @@ class RootRigBuilder(RigBuilder):
         self._init_root_system_grp()
         self._init_global_skin_grp()
         self._init_global_anim_grp()
+
+    def _initialize_fix_skin(self):
+        LOGGER.info('Initializing fix_skin...')
+        fix_skin = self._create_skin_joint('fix', parent=self.skin_grp)
+        LOGGER.info(f'fix_skin: {fix_skin}')
+        self.connect_single(fix_skin, RootLimbAttribute.FIX_SKIN)
 
     def _create_anims(self):
         """
