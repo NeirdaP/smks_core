@@ -59,7 +59,7 @@ def get_best_guide_joints_parent(limb, parent, root):
         LOGGER.info(f'No parent, returning None.')
         return None
 
-    if limb.left_handed:
+    if limb.is_valid_left_handed:
         gj_parent = _get_best_left_handed_guide_joints_parent(parent, root)
     else:
         gj_parent = _get_best_right_handed_guide_joints_parent(parent, root)

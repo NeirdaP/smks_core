@@ -135,6 +135,11 @@ class MayaBuilder(MayaLimbCachedProperties):
         return self.limb.left_handed
 
     @property
+    def is_valid_left_handed(self):
+        """Return True is limb is both lef_handed and Right sided."""
+        return self.limb.is_valid_left_handed
+
+    @property
     def lod1_attr(self):
         return self.root.lod1_attr
 

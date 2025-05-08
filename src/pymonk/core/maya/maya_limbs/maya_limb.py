@@ -52,7 +52,7 @@ class MayaLimb(MayaLimbSubParts):
 
     @property
     def left_handed_guide_joints_parent(self):
-        if not self.left_handed:
+        if not self.is_valid_left_handed:
             return None
         return self.guide_joints[-1]
 

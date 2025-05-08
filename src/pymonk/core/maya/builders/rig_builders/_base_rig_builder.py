@@ -326,7 +326,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
         if parent is None:
             parent = self._get_best_skin_joint_parent()
 
-            if self.left_handed:
+            if self.is_valid_left_handed:
                 parent = self._create_left_handed_group('skin', parent=parent)
 
         if parent == self.root.skin_grp:
@@ -459,7 +459,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
         parent = None
         if not self.limb.fk_anim_grp:
             parent = first_controller_parent
-        if self.left_handed:
+        if self.is_valid_left_handed:
             parent = self._create_left_handed_group('anim', parent=parent)
 
         anims = []

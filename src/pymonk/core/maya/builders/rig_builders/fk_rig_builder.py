@@ -34,7 +34,7 @@ class FkRigBuilder(_BaseRigBuilder):
         # self._pre_build()
         self._init_attributes()
         self._create_groups()
-        if self.left_handed:
+        if self.is_valid_left_handed:
             self._init_left_handed_scale_grp()
         self._create_skin_joints()
         self._create_blend_skin_joints()

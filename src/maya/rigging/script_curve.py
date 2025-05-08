@@ -152,7 +152,10 @@ def get_curve_script(curve_item: Transform, store_shape_name=False,
 
         if store_shape_name:
             shape_dict[str('name')] = f'{shape}_{suffix}'
+        shape_dict['overrideEnabled'] = shape.overrideEnabled.get()
         shape_dict['overrideColor'] = shape.overrideColor.get()
+        shape_dict['overrideRGBColors'] = shape.overrideRGBColors.get()
+        shape_dict['overrideColorRGB'] = shape.overrideColorRGB.get()
         shape_dict['lineWidth'] = shape.lineWidth.get()
 
         shape_dicts.append(shape_dict)

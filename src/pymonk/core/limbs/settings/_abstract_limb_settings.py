@@ -161,10 +161,16 @@ class _AbstractLimbSettings(object):
         """
         self.mirror_vector = mirror_vector
 
-        self.direction = self.apply_mirror_vector(self.direction)
-        self.up_direction = self.apply_mirror_vector(self.up_direction)
-        self.aim_vector = [-1 * _ for _ in self.aim_vector]
-        self.up_vector = [-1 * _ for _ in self.up_vector]
+        if self.left_handed:
+            LOGGER.warning(f'self: {self} is left handed '
+                           f'and will not be symmetrized.')
+        else:
+            LOGGER.info(f'symmetrizing self: {self}...')
+            self.direction = self.apply_mirror_vector(self.direction)
+            self.up_direction = self.apply_mirror_vector(self.up_direction)
+            self.aim_vector = [-1 * _ for _ in self.aim_vector]
+            self.up_vector = [-1 * _ for _ in self.up_vector]
+
         self.graph_offset = self.apply_mirror_vector(self.graph_offset)
         self.graph_position = self.apply_mirror_vector(self.graph_position)
 

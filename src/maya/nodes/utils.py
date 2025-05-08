@@ -24,7 +24,6 @@ from smks_core.src.maya.nodes.dag.shapes.set.pymel import (set_shape_scale,
                                                            set_shape_color)
 from smks_core.src.maya.nodes.dag.shapes.utils import (scale_shapes,
                                                        get_shape_scale)
-from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.dag.shapes.get.pymel import (
     get_atomic_components, get_ring_centers, get_shapes,
     get_shape_atomic_components)
@@ -377,11 +376,14 @@ def build_curve(curve_script: Dict[str, List[Dict[str, Any]]],
         for _shape_dict in shape_dicts:
 
             fresh_dict = copy.deepcopy(_shape_dict)
-            removed_index = fresh_dict.pop('overrideColor', None)
-            removed_line_width = fresh_dict.pop('lineWidth', 'bob')
-            assert removed_line_width != 'bob', (f'Expected a lineWidth from '
-                                                 f'fresh_dict, got: '
-                                                 f'{removed_line_width}.')
+
+            override_dict = {}
+            for attr in ('overrideEnabled',
+                         'overrideColor',
+                         'overrideRGBColors',
+                         'overrideColorRGB',
+                         'lineWidth'):
+                override_dict[attr] = fresh_dict.pop(attr, None)
 
             # Mirror --------------------------------------------------
             if scale != (1, 1, 1):
@@ -398,19 +400,11 @@ def build_curve(curve_script: Dict[str, List[Dict[str, Any]]],
             # Parent transform's shape(s) to root_transform
             shapes = transform.getShapes()
             if shapes:
-                if removed_index is not None:
-                    for shape in shapes:
-                        LOGGER.info(f'- shape: {shape}')
-                        shape.overrideEnabled.set(1)
-                        shape.overrideColor.set(removed_index)
-                        shape.lineWidth.set(removed_line_width)
-                        LOGGER.info(f'shape.lineWidth.get(): '
-                                    f'{shape.lineWidth.get()}')
+                for shape in shapes:
+                    LOGGER.info(f'- shape: {shape}')
+                    for attr, value in override_dict.items():
+                        pm.setAttr(f'{shape}.{attr}', value)
                 pm.parent(shapes, root_transform, s=True, r=True)
-                for shape in root_transform.getShapes():
-                    LOGGER.info(f'- shape (after parent): {shape}')
-                    LOGGER.info(f'shape.lineWidth.get(): '
-                                f'{shape.lineWidth.get()}')
                 pm.delete(transform)
 
     return root_transform

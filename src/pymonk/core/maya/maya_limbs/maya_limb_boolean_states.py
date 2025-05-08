@@ -1,3 +1,4 @@
+from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.maya.rigging.enums import RigMode
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
@@ -56,6 +57,11 @@ class  MayaLimbBooleanStates(MayaLimbAttributeValues):
     @property
     def left_handed(self) -> bool:
         return self.attribute.get_value_or_default(LimbAttribute.LEFT_HANDED)
+
+    @property
+    def is_valid_left_handed(self) -> bool:
+        """Return True if self is both left-handed and right sided."""
+        return self.left_handed and self.side == SideName.RIGHT
 
     # def matches_build_type(self, limb_type) -> bool:
     #     return self.type == limb_type.lower()
