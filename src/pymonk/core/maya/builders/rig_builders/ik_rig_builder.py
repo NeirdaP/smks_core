@@ -11,6 +11,8 @@ from smks_core.src.exceptions import AttributeNameError
 from smks_core.src.maya.nodes.attributes.add import add_attr, add_separator
 from smks_core.src.maya.nodes.attributes.connections import connect_attributes
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
+from smks_core.src.maya.nodes.attributes.get.cmds import (
+    get_transform_rotate_order)
 from smks_core.src.maya.nodes.attributes.lock import lock_xform_attributes
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.constants import DEFAULT_WORLD_UP_AXIS
@@ -45,7 +47,8 @@ from smks_core.src.pymonk.core.exceptions.builders import (
     JointChainTooShortError, NoStretchyParentError, NoIkParentError)
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MissingLimbModelAttributeError)
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 
 
 class IkRigBuilder(RigBuilder):
@@ -222,10 +225,11 @@ class IkRigBuilder(RigBuilder):
 
         joints = []
         for i, joint in enumerate(self.limb.extended_skin_joints):
-            matrix = pm.xform(joint, q=True, ws=True, matrix=True)
-            radius = joint.radius.get()
-            kwargs = {'name': str(i + 1), 'parent': parent, 'matrix': matrix,
-                      'radius': radius}
+            kwargs = {'name': str(i + 1),
+                      'parent': parent,
+                      'matrix': pm.xform(joint, q=True, ws=True, matrix=True),
+                      'radius': joint.radius.get(),
+                      'rotate_order': get_transform_rotate_order(joint)}
             if ik:
                 joint = self._create_ik_joint(**kwargs)
             else:

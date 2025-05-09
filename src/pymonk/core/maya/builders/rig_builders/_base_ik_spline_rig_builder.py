@@ -8,10 +8,12 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.attribute_types import DoubleAttr
 from smks_core.src.maya.nodes.attributes.custom_attribute import \
     CustomAttribute
+from smks_core.src.maya.nodes.attributes.get.cmds import \
+    get_transform_rotate_order
 from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
-from smks_core.src.maya.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.nodes.xforms.enums import MayaXform, RotateOrder
 from smks_core.src.pymonk.core.maya.builders.builder_tools import (
     add_roundness_attr, get_controls_from_degree)
 from smks_core.src.maya.nodes.dag.nurbs import get_cv_matrices_from_curve_cvs
@@ -613,10 +615,12 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             parent: pm.nt.Transform=None,
             radius: float=1.0,
             matrix: List[float]=MAYA_IDENTITY,
+            rotate_order: RotateOrder=RotateOrder.XYZ,
             pymonk_type: CustomAttribute=LimbAttribute.FOLLOWER_SKIN_JOINTS):
         follower_skin_joint = self._create_joint(name, parent=parent,
                                                  radius=radius,
                                                  matrix=matrix,
+                                                 rotate_order=rotate_order,
                                                  pymonk_type=pymonk_type)
         self._override_joint_type_with_core_name(follower_skin_joint)
         return follower_skin_joint
@@ -625,9 +629,12 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             parent: pm.nt.Transform=None,
             radius: float=1.0,
             matrix: List[float]=MAYA_IDENTITY,
+            rotate_order: RotateOrder=RotateOrder.XYZ,
             pymonk_type: CustomAttribute = LimbAttribute.LEADER_SKIN_JOINTS):
         return self._create_joint(name, parent=parent, radius=radius,
-                                  matrix=matrix, pymonk_type=pymonk_type)
+                                  matrix=matrix,
+                                  rotate_order=rotate_order,
+                                  pymonk_type=pymonk_type)
 
     def _get_ik_spline_forward_axis(self):
         forward_axes = ((1, 0, 0),
@@ -683,7 +690,8 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             pm.connectAttr(end_twist_item.worldMatrix[0],
                            ik_handle.dWorldUpMatrixEnd)
 
-    def _create_leader_skin_joints(self, leader_matrices, radii, parent=None):
+    def _create_leader_skin_joints(self, leader_matrices, radii,
+                                   rotate_order, parent=None):
         """
 
         Args:
@@ -700,6 +708,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         leader_joints = []
         for i, (matrix, radius) in enumerate(zip(leader_matrices, radii)):
             joint = self._create_leader_joint(f'leader_{i + 1}', parent=parent,
+                                              rotate_order=rotate_order,
                                               radius=radius, matrix=matrix)
             leader_joints.append(joint)
 
@@ -784,8 +793,10 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                             end=end_joint.radius.get(),
                             num_values=len(leader_matrices))
 
+        rotate_order = get_transform_rotate_order(str(start_joint))
         leader_joints = self._create_leader_skin_joints(leader_matrices,
                                                         radii,
+                                                        rotate_order,
                                                         parent=start_joint)
 
         name = self.get_name(MayaDgType.SKIN_CLUSTER, 'bend_crv')
@@ -887,6 +898,8 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         scale = (radius,) * 3
         # mid_blend_loc = self._create_blend_locator(*blend_locs)
 
+        rotate_order = get_transform_rotate_order(str(blend_joint))
+
         kwargs = {'extra_part': self.limb_labels[1],
                   'matrix': get_world_matrix(f'{blend_joint}')}
         null = self._create_null(parent=self.anim_grp, **kwargs)
@@ -897,6 +910,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             color=self.blend_color,
             pymonk_type=LimbAttribute.BEND_ANIMS,
             line_width=PymonkEnum.LEADER_CONTROLLER_WIDTH,
+            rotate_order=rotate_order,
             **kwargs)
         pm.parentConstraint(blend_joint, null)
         return blend_anim
@@ -913,10 +927,14 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         blend_anim = self.blend_anim
         assert blend_anim, (f'Expected a blend_anim controller, '
                             f'got: {blend_anim}.')
+
+        rotate_order = get_transform_rotate_order(blend_joint)
         kwargs = {'radius': blend_joint.radius.get(),
                   'parent': self.limb.skin_joints[0],
                   'matrix': pm.xform(blend_anim, q=True, ws=True, matrix=True)}
-        blend_skin = self._create_skin_joint(self.limb_labels[1], **kwargs)
+        blend_skin = self._create_skin_joint(self.limb_labels[1],
+                                             rotate_order=rotate_order,
+                                             **kwargs)
         pm.parentConstraint(blend_anim, blend_skin)
         return blend_skin
     # endregion

@@ -1,8 +1,15 @@
+from typing import List
+
 import pymel.core as pm
 
 from smks_core.src.logging import LOGGER, Indent
+from smks_core.src.maya.nodes.attributes.custom_attribute import \
+    CustomAttribute
+from smks_core.src.maya.nodes.attributes.get.cmds import \
+    get_transform_rotate_order
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
+from smks_core.src.maya.nodes.xforms.enums import MayaXform, RotateOrder
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
 from smks_core.src.pymonk.core.maya.builders.rig_builders._abstract_nurbs_rig_builder import _AbstractNurbsRigBuilder
 from smks_core.src.maya.rigging.ribbon_tools import attach_ribbon
@@ -371,15 +378,37 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
                     pm.parentConstraint(controller, joint)
                     pm.scaleConstraint(controller, joint)
 
-    def _create_leader_joint(self, *args, **kwargs):
-        kwargs['pymonk_type'] = LimbAttribute.LEADER_SKIN_JOINTS
-        return self._create_joint(*args, **kwargs)
+    def _create_leader_joint(
+            self,
+            name: str,
+            parent: pm.nt.Transform=None,
+            radius: float=1.0,
+            matrix: List[float]=MAYA_IDENTITY,
+            rotate_order: RotateOrder=RotateOrder.XZY,
+            pymonk_type: CustomAttribute=LimbAttribute.LEADER_SKIN_JOINTS):
+        return self._create_joint(name=name,
+                                  parent=parent,
+                                  radius=radius,
+                                  matrix=matrix,
+                                  rotate_order=rotate_order,
+                                  pymonk_type=pymonk_type)
 
-    def _create_follower_joint(self, *args, **kwargs):
-        kwargs['pymonk_type'] = LimbAttribute.FOLLOWER_SKIN_JOINTS
-        return self._create_joint(*args, **kwargs)
+    def _create_follower_joint(
+            self,
+            name: str,
+            parent: pm.nt.Transform=None,
+            radius: float=1.0,
+            matrix: List[float]=MAYA_IDENTITY,
+            rotate_order: RotateOrder=RotateOrder.XZY,
+            pymonk_type: CustomAttribute=LimbAttribute.FOLLOWER_SKIN_JOINTS):
+        return self._create_joint(name=name,
+                                  parent=parent,
+                                  radius=radius,
+                                  matrix=matrix,
+                                  rotate_order=rotate_order,
+                                  pymonk_type=pymonk_type)
 
-    def _create_follower_skin_joints(self, width):
+    def _create_follower_skin_joints(self, width, rotate_order: RotateOrder):
         for i, follicle in enumerate(self.follicles):
             name = f'follower_{str(i + 1)}'
             follicle_position = pm.xform(follicle, q=True, ws=True, t=True)
@@ -387,7 +416,8 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
             matrix = position_to_matrix(follicle_position)
             LOGGER.debug(f'matrix: {matrix}')
             constraint_null = self._create_null(name, parent=follicle,
-                                                matrix=matrix)
+                                                matrix=matrix,
+                                                rotate_order=rotate_order)
             after_matrix = pm.xform(constraint_null, q=True, ws=True,
                                     matrix=True)
             LOGGER.debug(f'after_matrix: {after_matrix}')
@@ -397,11 +427,14 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
                 raise RuntimeError(message)
 
             self.constraint_nulls.append(constraint_null)
-            joint = self._create_follower_joint(name, parent=constraint_null,
-                                                radius=width, matrix=matrix)
+            joint = self._create_follower_joint(name,
+                                                parent=constraint_null,
+                                                radius=width, matrix=matrix,
+                                                rotate_order=rotate_order)
             pm.xform(joint, ws=True, ro=(0, 0, 0))
 
-    def _create_leader_skin_joints(self, width: float):
+    def _create_leader_skin_joints(self, width: float,
+                                   rotate_order: RotateOrder):
         """
         TODO - Use width value?
         Args:
@@ -424,6 +457,7 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
             radius, jnt = self.radii[i]
             joint = self._create_leader_joint(f'leader_{str(i + 1)}',
                                               parent=self._bend_system_grp,
+                                              rotate_order=rotate_order,
                                               radius=radius)
             pm.xform(joint, ws=True, t=pos)
 
@@ -433,8 +467,10 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         skin joints.
         """
         width = self.ribbon_width
-        self._create_follower_skin_joints(width)
-        self._create_leader_skin_joints(width)
+        guide_joint = str(self.limb.guide_joints[0])
+        rotate_order = get_transform_rotate_order(guide_joint)
+        self._create_follower_skin_joints(width, rotate_order)
+        self._create_leader_skin_joints(width, rotate_order)
 
     def _attach_mid_anim(self):
         bend_extreme_anims = self.limb.bend_extreme_anims

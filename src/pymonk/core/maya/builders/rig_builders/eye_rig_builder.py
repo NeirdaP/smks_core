@@ -274,7 +274,9 @@ class EyeRigBuilder(RigBuilder):
         name = '1'
         radius = guide_joint.radius.get()
         parent = self._get_skin_joint_parent(name, parent=None, **kwargs)
+        rotate_order = guide_joint.ro.get()
         parent = self._create_skin_joint(name, radius=radius, parent=parent,
+                                         rotate_order=rotate_order,
                                          **kwargs)
         self._aim_skin_joint = self._create_skin_joint('aim',
                                                        radius=radius * .75,

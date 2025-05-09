@@ -13,32 +13,34 @@ from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.create.guide import create_guide
 from smks_core.src.maya.create.locator import create_locator
+from smks_core.src.maya.nodes.xforms.enums import RotateOrder
 from smks_core.src.maya.shaders import assign_lambert
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
 from smks_core.src.maya.nodes.xforms.pymel import (get_distance_between_items,
                                                    create_base_joint)
 
-from smks_core.src.maya.rigging.script_curve import get_curve_dict_from_transforms
-from smks_core.src.pymonk.core.exceptions.limbs.guides import (ExistingGuidesError,
-                                                               MissingGuideParentError,
-                                                               UpGuideError,
-                                                               TipGuideError,
-                                                               BaseGuideError)
+from smks_core.src.maya.rigging.script_curve import (
+    get_curve_dict_from_transforms)
+from smks_core.src.pymonk.core.exceptions.limbs.guides import (
+    ExistingGuidesError, MissingGuideParentError, UpGuideError, TipGuideError,
+    BaseGuideError)
 
 from smks_core.src.pymonk.core.maya.builders.maya_builder import MayaBuilder
 from smks_core.src.pymonk.core.exceptions.builders import SegmentsError
 
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MissingLimbModelAttributeError, LimbModelMultiAttributeError)
-from smks_core.src.pymonk.core.maya.limb_part_tools.guides.get import \
-    get_best_parent_limb_guide
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.get import (
+    get_best_parent_limb_guide)
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.display import (
     set_follower_display)
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.colors import (
     set_guide_color)
-from smks_core.src.pymonk.core.maya.limbs.attributes.root_limb_attributes import RootLimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.root_limb_attributes\
+    import RootLimbAttribute
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 
 from smks_core.src.python.maths.vectors.utils import get_end_position
@@ -248,6 +250,7 @@ class _MayaGuideBuilder(MayaBuilder):
 
     def _create_guide_joint(self, i: int, parent: Transform=None,
                             matrix: List[float]=MAYA_IDENTITY,
+                            rotate_order: RotateOrder=RotateOrder.XZY,
                             pymonk_type=LimbAttribute.GUIDE_JOINTS) -> Joint:
         """
         Create a joint named after label and side properties.
@@ -275,6 +278,7 @@ class _MayaGuideBuilder(MayaBuilder):
         guide_joint = create_base_joint(
                 core_name=self.naming.core_name, matrix=matrix,
                 extra_part=extra_part, parent=parent, side=self.naming.side,
+                rotate_order=rotate_order,
                 naming_convention=self.naming_convention)
 
         self.connect_multi(guide_joint, pymonk_type)

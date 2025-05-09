@@ -6,10 +6,12 @@ from pymel.core.nodetypes import Transform, Joint
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.maya.nodes.xforms.cmds import get_world_position
+from smks_core.src.maya.nodes.xforms.enums import RotateOrder
 
 from smks_core.src.maya.nodes.xforms.local_rotation_axes import show_local_axes
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
-from smks_core.src.maya.rigging.curve_tools import add_shape_scale_factor_attribute
+from smks_core.src.maya.rigging.curve_tools import (
+    add_shape_scale_factor_attribute)
 
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.pymel import (check_item_matrix,
@@ -31,13 +33,16 @@ from smks_core.src.pymonk.core.maya.limb_part_tools.guides.xforms import (
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.memories import (
     get_guide_memory)
 
-from smks_core.src.pymonk.core.maya.builders.guide_builders._maya_guide_builder import _MayaGuideBuilder
+from smks_core.src.pymonk.core.maya.builders.guide_builders.\
+    _maya_guide_builder import _MayaGuideBuilder
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 
 
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
-from smks_core.src.pymonk.core.maya.limb_part_tools.guide_joints.guide_joint_shapes import mirror_custom_shapes, mirror_guide_joints
+from smks_core.src.pymonk.core.maya.limb_part_tools.guide_joints.\
+    guide_joint_shapes import mirror_custom_shapes, mirror_guide_joints
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.three_sided import (
     get_three_sided_limb_mirror_guides,
     get_three_sided_limb_mirror_guide_joints)
@@ -65,6 +70,10 @@ class _BaseGuideBuilder(_MayaGuideBuilder):
     @property
     def up_direction(self):
         return self.limb.up_direction
+
+    @property
+    def rotate_order(self) -> RotateOrder:
+        return RotateOrder.XZY
 
     def _get_default_split_position(self, i,
                                     splits: int) -> Tuple[float,float, float]:
@@ -136,7 +145,8 @@ class _BaseGuideBuilder(_MayaGuideBuilder):
                 parent = self.limb.guide_joints[-1]
 
             pm.select(parent, replace=True)
-            joint = self._create_guide_joint(i, parent=parent)
+            joint = self._create_guide_joint(i, parent=parent,
+                                             rotate_order=self.rotate_order)
             joint.radius.set(self.limb.radius)
             show_local_axes(joint)
             pm.pointConstraint(guide, joint)

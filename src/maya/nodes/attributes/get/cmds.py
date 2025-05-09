@@ -4,6 +4,7 @@ from maya import cmds
 
 from smks_core.src.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
+from smks_core.src.maya.nodes.xforms.enums import RotateOrder
 from smks_core.src.python.maths.vectors.data_formats import Vector2, Vector3
 
 
@@ -80,3 +81,8 @@ def get_typed_value(attribute: str):
 
 def get_attribute_name(node_attribute):
     return '.'.join(node_attribute.split('.')[1:])
+
+
+def get_transform_rotate_order(transform: str):
+    rotate_order_str = cmds.getAttr(f'{transform}.ro', asString=True)
+    return RotateOrder(rotate_order_str)

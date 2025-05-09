@@ -65,5 +65,5 @@ def get_facing_ratios(matrix: Iterable, ref_axis: Iterable) -> list:
     x_vector = MVector(matrix[0:3])
     y_vector = MVector(matrix[4:7])
     z_vector = MVector(matrix[8:11])
-    world_vector = MVector(*ref_axis)
-    return [a * world_vector for a in (x_vector, y_vector, z_vector)]
+    ref_vector = MVector(*ref_axis)
+    return [_ * ref_vector for _ in (x_vector, y_vector, z_vector)]

@@ -9,12 +9,14 @@ from pymel.core.nodetypes import Joint, Transform
 from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.custom_attribute import CustomAttribute
+from smks_core.src.maya.nodes.attributes.get.cmds import \
+    get_transform_rotate_order
 from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
 from smks_core.src.maya.nodes.dg.matrix_nodes import (
     add_target_to_blend_matrix_node)
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
-from smks_core.src.maya.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.nodes.xforms.enums import MayaXform, RotateOrder
 from smks_core.src.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE,
                                                   DEFAULT_FK_CONTROLLER)
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
@@ -183,6 +185,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
 
     def _create_fk_joint(self, name: str, parent: Transform=None,
                          matrix: List[float]=None, radius: float=None,
+                         rotate_order: RotateOrder=RotateOrder.XYZ,
                          pymonk_type: CustomAttribute=None) -> Joint:
         """
         Create a joint named after label and side
@@ -207,14 +210,18 @@ class _BaseRigBuilder(_MayaRigBuilder):
         if pymonk_type is None:
             pymonk_type = LimbAttribute.FK_JOINTS
 
-        joint = create_fk_joint(matrix=matrix, extra_part=name, parent=parent,
+        joint = create_fk_joint(core_name=self.naming.core_name,
+                                matrix=matrix, extra_part=name,
+                                parent=parent,
                                 radius=radius,
+                                rotate_order=rotate_order,
                                 naming_convention=self.naming_convention)
         self.connect_multi(joint, pymonk_type)
         return joint
 
     def _create_ik_joint(self, name: str, parent: Transform=None,
                          matrix: List[float]=None, radius: float=None,
+                         rotate_order: RotateOrder=RotateOrder.XYZ,
                          pymonk_type: CustomAttribute=None) -> Joint:
         """
         Create a joint named after label and side
@@ -239,6 +246,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
                                 extra_part=name,
                                 parent=parent,
                                 radius=radius,
+                                rotate_order=rotate_order,
                                 naming_convention=self.naming_convention)
         self._initialize_joint_from_maya_limb_model(joint)
         self.connect_multi(joint, pymonk_type)
@@ -246,6 +254,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
 
     def _create_base_joint(self, name: str, parent: Transform=None,
                            matrix: List[float]=None, radius: float=1.0,
+                           rotate_order: RotateOrder=RotateOrder.XYZ,
                            pymonk_type: CustomAttribute=None) -> Joint:
         """
         Create a joint named after label and side
@@ -269,6 +278,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
                                   extra_part=name,
                                   parent=parent,
                                   radius=radius,
+                                  rotate_order=rotate_order,
                                   core_name=self.naming.core_name,
                                   naming_convention=self.convention,
                                   side=self.naming.side)
@@ -289,8 +299,12 @@ class _BaseRigBuilder(_MayaRigBuilder):
         parent = source_joints[-1]
         matrix = pm.xform(self.limb.tip_guide, q=True, ws=True, matrix=True)
         radius = parent.radius.get()
-        kwargs = {'name': 'tip', 'parent': parent, 'radius': radius, 'matrix':
-                  matrix}
+        rotate_order = get_transform_rotate_order(str(parent))
+        kwargs = {'name': 'tip',
+                  'parent': parent,
+                  'radius': radius,
+                  'matrix':matrix,
+                  'rotate_order': rotate_order}
         self.limb.tip_joint = self._create_base_joint(**kwargs)
 
         tip_joint = self.tip_joint
@@ -309,6 +323,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
                      matrix: List[float]=MAYA_IDENTITY,
                      transform_type: MayaXform=DEFAULT_TRANSFORM_TYPE,
                      shape_direction: Tuple[int, int, int]=None,
+                     rotate_order: RotateOrder=RotateOrder.ZXY,
                      # pymonk_type: CustomAttribute=LimbAttribute.IK_ANIMS
                         ):
         if color is None:
@@ -320,6 +335,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
                                  parent_anim=parent_controller,
                                  matrix=matrix, transform_type=transform_type,
                                  shape_direction=shape_direction,
+                                 rotate_order=rotate_order,
                                  pymonk_type=LimbAttribute.IK_ANIMS)
 
     def _get_skin_joint_parent(self, name, parent, matrix=MAYA_IDENTITY):
@@ -337,34 +353,12 @@ class _BaseRigBuilder(_MayaRigBuilder):
         return parent
 
     def _create_skin_joint(self, name, radius=1.0, parent=None,
-                           matrix=MAYA_IDENTITY):
+                           matrix=MAYA_IDENTITY,
+                           rotate_order: RotateOrder=RotateOrder.XYZ):
         joint = self._create_joint(name, parent=parent, matrix=matrix)
         joint.radius.set(radius)
         pm.makeIdentity(joint, t=False, r=True, s=True, apply=True)
         return joint
-
-    def _get_world_matrix(self, transform: str):
-        """
-        Return given transform's world matrix, of is left-handed version,
-        is self.left_handed is True.
-        Args:
-            transform:
-
-        Returns:
-            List of 16 floats.
-        """
-        matrix = get_world_matrix(transform)
-        # if self.left_handed:
-        #     LOGGER.info(f'{self.limb} is left handed!')
-        #     lh_matrix = get_left_handed_matrix(matrix)
-        #     LOGGER.info('Changing matrix:')
-        #     LOGGER.info(matrix)
-        #     LOGGER.info('into lh_matrix: ')
-        #     LOGGER.info(lh_matrix)
-        #     return lh_matrix
-
-        return matrix
-
 
     def _create_skin_joints(self):
         """
@@ -377,7 +371,9 @@ class _BaseRigBuilder(_MayaRigBuilder):
             radius = guide_jnt.radius.get()
             kwargs['parent'] = self._get_skin_joint_parent(name, parent,
                                                            **kwargs)
+            rotate_order = get_transform_rotate_order(str(guide_jnt))
             parent = self._create_skin_joint(name=name, radius=radius,
+                                             rotate_order=rotate_order,
                                              **kwargs)
 
     def _blend_orients(self, item_a, item_b, item_c, i):
@@ -466,12 +462,15 @@ class _BaseRigBuilder(_MayaRigBuilder):
         for i, guide_jnt in enumerate(self.limb.guide_joints):
             name = str(i + 1)
             kwargs = {'matrix': get_world_matrix(f'{guide_jnt}')}
-            null = self._create_null(name, parent=parent, **kwargs)
+            rotate_order = get_transform_rotate_order(str(guide_jnt))
+            null = self._create_null(name, parent=parent,
+                                     rotate_order=rotate_order, **kwargs)
             self.connect_multi(null, LimbAttribute.FK_ANIM_NULLS,
                                plug_name=LimbAttribute.LIMB_PART_LABEL)
             parent_controller = anims[-1] if i else first_controller_parent
             anim = self._create_anim(name, parent=null,
                                      parent_anim=parent_controller,
+                                     rotate_order=rotate_order,
                                      **kwargs)
             anims.append(anim)
             self._duplicate_guide_jnt_shape(guide_jnt, anim)

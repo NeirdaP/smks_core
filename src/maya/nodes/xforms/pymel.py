@@ -1,7 +1,4 @@
-from enum import Enum
 from typing import List
-
-from maya.api import OpenMaya as om
 
 from pymel import core as pm
 from pymel.core.datatypes import Vector
@@ -16,6 +13,7 @@ from smks_core.src.maya.naming_conventions.naming_convention import (
 from smks_core.src.maya.nodes.attributes.set.cmds import set_joint_radius
 from smks_core.src.maya.nodes.create import dag_node
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.xforms.api.vectors import get_facing_ratios
 from smks_core.src.maya.nodes.xforms.cmds import (update_matrix_position,
                                                   get_world_position,
                                                   check_joint_rotations_are_null,
@@ -23,10 +21,11 @@ from smks_core.src.maya.nodes.xforms.cmds import (update_matrix_position,
 from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
 
 from smks_core.src.maya.maths.pymel import get_end_position
+from smks_core.src.maya.nodes.xforms.enums import RotateOrder, MirrorPlane
 from smks_core.src.maya.rigging.constants import DEFAULT_SCALE
 from smks_core.src.maya.nodes.naming.enums import DefaultNames
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
-from smks_core.src.maya.rigging.joints import set_joint_side
+from smks_core.src.maya.rigging.joints import (set_joint_side)
 from smks_core.src.python.lists import is_empty_list_of_lists
 
 from smks_core.src.python.maths.tools import (similar_float_lists)
@@ -65,19 +64,6 @@ def get_projected_position(item_a, item_b, length_factor=1):
     project_position = get_end_position(start_position, direction_vector,
                                         length)
     return project_position
-
-
-def get_facing_ratios(item, world_axis):
-    world_mat = pm.xform(item, q=True, m=True, ws=True)
-    x_axis = om.MVector(world_mat[0:3])
-    y_axis = om.MVector(world_mat[4:7])
-    z_axis = om.MVector(world_mat[8:11])
-
-    # 1 = straight up, 0 = 90 degrees from up, -1 = straight down
-    facing_ratios = []
-    for axis in (x_axis, y_axis, z_axis):
-        facing_ratios.append(axis * om.MVector(*world_axis))
-    return facing_ratios
 
 
 def get_pivots_center(items, create_loc=False):
@@ -333,6 +319,7 @@ def create_joint(core_name: str=DefaultNames.JOINT,
                  shape_type: MayaShapeType=None,
                  side=None,
                  radius: float=1.0,
+                 rotate_order: RotateOrder=RotateOrder.XYZ,
                  extra_part: str=None,
                  scale=None,
                  shape_direction=None,
@@ -348,6 +335,7 @@ def create_joint(core_name: str=DefaultNames.JOINT,
         shape_type:
         side:
         radius:
+        rotate_order: Optional rotate order (defaults to xyz)
         extra_part:
         scale:
         shape_direction:
@@ -375,7 +363,8 @@ def create_joint(core_name: str=DefaultNames.JOINT,
                          matrix=matrix,
                          scale=scale,
                          shape_direction=shape_direction,
-                         shape_preset=shape_preset)
+                         shape_preset=shape_preset,
+                         rotate_order=rotate_order)
 
     joint_name =f'{new_joint}'
     reset_xform(joint_name, t=False, r=True, s=False)
@@ -392,7 +381,9 @@ def create_skin_joint(core_name: str=DefaultNames.JOINT,
                       parent: Transform=None,
                       shape_type: MayaShapeType=None,
                       side=None,
-                      radius: float=None, extra_part: str=None,
+                      radius: float=None,
+                      rotate_order: RotateOrder=RotateOrder.XYZ,
+                      extra_part: str=None,
                       scale=None,
                       shape_direction=None,
                       shape_preset=None):
@@ -400,6 +391,7 @@ def create_skin_joint(core_name: str=DefaultNames.JOINT,
                         naming_convention=naming_convention,
                         rig_dag_type=RigDagType.SKIN_JOINT, parent=parent,
                         shape_type=shape_type, side=side, radius=radius,
+                        rotate_order=rotate_order,
                         extra_part=extra_part, scale=scale,
                         shape_direction=shape_direction,
                         shape_preset=shape_preset)
@@ -412,6 +404,7 @@ def create_base_joint(core_name: str=DefaultNames.JOINT,
                       shape_type: MayaShapeType=None,
                       side=None,
                       radius: float=1.0,
+                      rotate_order: RotateOrder=RotateOrder.XYZ,
                       extra_part: str=None,
                       scale=None,
                       shape_direction=None,
@@ -422,6 +415,7 @@ def create_base_joint(core_name: str=DefaultNames.JOINT,
                         parent=parent,
                         shape_type=shape_type, side=side,
                         radius=radius,
+                        rotate_order=rotate_order,
                         extra_part=extra_part, scale=scale,
                         shape_direction=shape_direction,
                         shape_preset=shape_preset)
@@ -434,6 +428,7 @@ def create_fk_joint(core_name: str=DefaultNames.JOINT,
                     shape_type: MayaShapeType=None,
                     side=None,
                     radius: float=None, extra_part: str=None,
+                    rotate_order: RotateOrder=RotateOrder.XYZ,
                     scale=None,
                     shape_direction=None,
                     shape_preset=None):
@@ -443,6 +438,7 @@ def create_fk_joint(core_name: str=DefaultNames.JOINT,
                         parent=parent,
                         shape_type=shape_type, side=side,
                         radius=radius,
+                        rotate_order=rotate_order,
                         extra_part=extra_part, scale=scale,
                         shape_direction=shape_direction,
                         shape_preset=shape_preset)
@@ -455,6 +451,7 @@ def create_ik_joint(core_name: str=DefaultNames.JOINT,
                     shape_type: MayaShapeType=None,
                     side=None,
                     radius: float=None, extra_part: str=None,
+                    rotate_order: RotateOrder=RotateOrder.XYZ,
                     scale=None,
                     shape_direction=None,
                     shape_preset=None):
@@ -466,6 +463,7 @@ def create_ik_joint(core_name: str=DefaultNames.JOINT,
                         shape_type=shape_type,
                         side=side,
                         radius=radius,
+                        rotate_order=rotate_order,
                         extra_part=extra_part,
                         scale=scale,
                         shape_direction=shape_direction,
@@ -509,12 +507,6 @@ def get_evenly_spaced_matrices_along_curve(
         matrix = update_matrix_position(origin_matrix, point)
         matrices.append(matrix)
     return matrices
-
-
-class MirrorPlane(Enum):
-    X = 'YZ'
-    Y = 'XZ'
-    Z = 'XY'
 
 
 def mirror_transform(transforms=None, across=MirrorPlane.X, behaviour=True):
@@ -591,7 +583,8 @@ def get_closest_axis(item, ignore_axis=(0, 0, 0), target_world_axis=(0, 0, 1)):
     LOGGER.info(f'ignore_axis: {ignore_axis}')
     LOGGER.info(f'target_world_axis: {target_world_axis}')
 
-    facing_ratios = get_facing_ratios(item, target_world_axis)
+    matrix = pm.xform(item, q=True, m=True, ws=True)
+    facing_ratios = get_facing_ratios(matrix, target_world_axis)
 
     up_axis_ratios = []
     for axis, ratio in zip(ignore_axis, facing_ratios):

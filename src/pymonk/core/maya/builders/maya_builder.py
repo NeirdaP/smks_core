@@ -11,13 +11,14 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
     CustomAttribute)
-from smks_core.src.maya.nodes.attributes.set.pymel import hide_item
+from smks_core.src.maya.nodes.attributes.set.pymel import (hide_item,
+                                                           set_transform_rotate_order)
 from smks_core.src.maya.nodes.enums import MayaNode
 from smks_core.src.maya.nodes.utils import check_maya_node_name_is_available
 from smks_core.src.maya.nodes.rigging.tools import (get_shape_type,
                                                     get_transform_type)
 from smks_core.src.maya.nodes.xforms.cmds import get_world_position
-from smks_core.src.maya.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.nodes.xforms.enums import MayaXform, RotateOrder
 from smks_core.src.maya.nodes.dg.operation_nodes import (
     get_node_type_from_operation)
 from smks_core.src.pymonk.core.maya.builders.maya_limb_cached_properties\
@@ -204,6 +205,7 @@ class MayaBuilder(MayaLimbCachedProperties):
             extra_part: str=None,
             parent: Transform=None,
             name_override: str=None,
+            rotate_order: RotateOrder=RotateOrder.XYZ,
             pymonk_type: CustomAttribute=LimbAttribute.SYSTEM_NODES) \
             -> pm.PyNode:
         """
@@ -233,6 +235,8 @@ class MayaBuilder(MayaLimbCachedProperties):
                                    f'{transform_type}.')
             node = pm.createNode(transform_type.value, n=node_name,
                                  parent=parent)
+            set_transform_rotate_order(node, rotate_order)
+
         else:
             if item_type not in (MayaDgType.ARC_LENGTH_DIMENSION,
                                  MayaShapeType.FOLLICLE):
@@ -255,6 +259,7 @@ class MayaBuilder(MayaLimbCachedProperties):
             parent: pm.nt.Transform=None,
             radius: float=1.0,
             matrix: List[float]=MAYA_IDENTITY,
+            rotate_order: RotateOrder=RotateOrder.XZY,
             pymonk_type: CustomAttribute=LimbAttribute.SKIN_JOINTS) -> Joint:
         """
         Create a joint named after label and side.
@@ -275,7 +280,8 @@ class MayaBuilder(MayaLimbCachedProperties):
                              side=self.naming.side,
                              extra_part=name,
                              parent=parent,
-                             radius=radius)
+                             radius=radius,
+                             rotate_order=rotate_order)
         try:
             if isinstance(parent, Joint):
                 pm.connectAttr(parent.scale, joint.inverseScale)
@@ -495,6 +501,7 @@ class MayaBuilder(MayaLimbCachedProperties):
                      shape_direction: Tuple[int, int, int]=None,
                      pymonk_type: CustomAttribute=LimbAttribute.FK_ANIMS,
                      level_of_detail: int=1,
+                     rotate_order: RotateOrder=RotateOrder.XYZ,
                      **kwargs) -> Transform:
         """
         Create a locator named after label and side
@@ -529,6 +536,7 @@ class MayaBuilder(MayaLimbCachedProperties):
                                  parent=parent,
                                  matrix=matrix,
                                  line_width=line_width,
+                                 rotate_order=rotate_order,
                                  transform_type=transform_type,
                                  naming_convention=self.convention)
         self.connect_multi(anim, pymonk_type)
@@ -559,6 +567,7 @@ class MayaBuilder(MayaLimbCachedProperties):
             parent: Optional[Transform]=None,
             matrix: Optional[List[float]]=MAYA_IDENTITY,
             transform_type=DEFAULT_TRANSFORM_TYPE,
+            rotate_order: RotateOrder=RotateOrder.XYZ,
             pymonk_type: CustomAttribute=LimbAttribute.FK_ANIMS) -> Transform:
         """
         Create a locator named after label and side.
@@ -583,6 +592,7 @@ class MayaBuilder(MayaLimbCachedProperties):
                                            scale=scale, parent=parent,
                                            matrix=matrix,
                                            line_width=line_width,
+                                           rotate_order=rotate_order,
                                            transform_type=transform_type)
         assert isinstance(pymonk_type, CustomAttribute), (
             f'Expected a pymonk_type of type ModelAttribute, '
@@ -678,6 +688,7 @@ class MayaBuilder(MayaLimbCachedProperties):
     def _create_null(
             self, extra_part: str, parent: Transform=None,
             matrix: List[float]=MAYA_IDENTITY,
+            rotate_order: RotateOrder=RotateOrder.XYZ,
             pymonk_type: CustomAttribute=LimbAttribute.SYSTEM_NODES) \
             -> Transform:
         """
@@ -696,7 +707,9 @@ class MayaBuilder(MayaLimbCachedProperties):
         """
         new_null = self._create_node(item_type=RigDagType.NULL,
                                      extra_part=extra_part,
-                                     parent=parent, pymonk_type=pymonk_type)
+                                     parent=parent,
+                                     rotate_order=rotate_order,
+                                     pymonk_type=pymonk_type)
         pm.xform(new_null, ws=True, matrix=matrix)
         return new_null
 

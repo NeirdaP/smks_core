@@ -121,7 +121,8 @@ class RootGuideBuilder(GuideBuilder):
             guide = self.limb.guides[i]
             # self._create_base_or_split_node(i)
 
-            guide_joint = self._create_guide_joint(i, parent=parent)
+            guide_joint = self._create_guide_joint(
+                    i, parent=parent, rotate_order=self.rotate_order)
             pm.parentConstraint(guide, guide_joint)
             parent = guide_joint
 

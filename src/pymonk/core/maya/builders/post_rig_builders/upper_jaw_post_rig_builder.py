@@ -50,7 +50,9 @@ class UpperJawPostRigBuilder(FkRigBuilder):
         cnd.secondTerm.set(0)
         cnd.operation.set(4)  # Less Than
         jaw_skin.rx.connect(cnd.colorIfTrueR)  # connect only RotX (open-close)
-        cnd.colorIfFalseR.set(0)
+        cnd.colorIfTrueG.set(0)
+        cnd.colorIfTrueB.set(0)
+        cnd.colorIfFalse.set(0, 0, 0)
         return cnd.outColor
 
     def _get_sticky_lips_blend_attr(self, jaw: MayaLimb) -> Attribute:

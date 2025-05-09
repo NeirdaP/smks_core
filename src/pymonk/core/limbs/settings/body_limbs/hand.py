@@ -12,6 +12,9 @@ class Hand(SideLimbSettings):
         self.length = 1
         self.add_ik = True
         self.ik_parent_switch = True
+
+        self._conditional_guide_builders = [(True, 'HandGuideBuilder'), ]
+
         self._conditional_rig_builders = [
             (True, 'PreRigBuilder'),
             (LimbAttribute.ADD_FK, 'FkRigBuilder'),

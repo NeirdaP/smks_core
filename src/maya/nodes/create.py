@@ -1,13 +1,15 @@
-from typing import List, Tuple, Union
+from typing import List, Tuple, Union, Optional
 
 from maya import cmds
 from pymel import core as pm
 from pymel.core.nodetypes import Transform, DagNode, Locator, Shape
 
-from smks_core.src.colors.enums import PrefColor, AxisColor
+from smks_core.src.colors.enums import AxisColor
 from smks_core.src.exceptions import TransformError
 from smks_core.src.logging import LOGGER, SPACE, get_
 from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.nodes.attributes.set.pymel import (
+    set_transform_rotate_order)
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import (get_color,
                                                               set_color_index,
                                                               set_color)
@@ -32,11 +34,10 @@ from smks_core.src.maya.nodes.rigging.tools import (get_transform_type,
 from smks_core.src.maya.nodes.dag.shapes.utils import (
     rotate_shapes, scale_shapes, delete_item_shapes)
 from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
-from smks_core.src.maya.nodes.xforms.constants import (MAYA_IDENTITY,
-                                                       DEFAULT_SCALE,
-                                                       PM_TRANSFORM_TYPES,
-                                                       DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
-from smks_core.src.maya.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.nodes.xforms.constants import (
+    MAYA_IDENTITY, DEFAULT_SCALE, PM_TRANSFORM_TYPES,
+    DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
+from smks_core.src.maya.nodes.xforms.enums import MayaXform, RotateOrder
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
                                                   DEFAULT_CONTROLLER,
@@ -54,7 +55,8 @@ def dag_node(name: str='new_item#',
              scale=DEFAULT_SCALE,
              shape_preset: ShapePreset=DEFAULT_CONTROLLER,
              shape_direction: Tuple[float, float, float]=DEFAULT_AIM_AXIS,
-             line_width: float=-1) -> DagNode:
+             line_width: float=-1,
+             rotate_order: Optional[RotateOrder]=RotateOrder.XYZ) -> DagNode:
     # Check inputs ############################################################
     if not rig_dag_type and not transform_type and not parent:
         raise TransformError(f'Expected either a rig_dag_type, a '
@@ -79,7 +81,8 @@ def dag_node(name: str='new_item#',
 
     # Create transform ####################################################
     if transform_type:
-        transform = _create_transform(transform_type, name=name, parent=parent)
+        transform = _create_transform(transform_type, name=name,
+                                      parent=parent, rotate_order=rotate_order)
         assert pm.objectType(transform) in (MayaXform.TRANSFORM.value,
                                             MayaXform.JOINT.value)
         if matrix:
@@ -125,6 +128,7 @@ def create_controller(
         shape_direction=DEFAULT_AIM_AXIS,
         shape_preset=DEFAULT_CONTROLLER,
         line_width: float=-1,
+        rotate_order: RotateOrder=RotateOrder.XYZ,
         transform_type: MayaXform=DEFAULT_TRANSFORM_TYPE):
     """
     Return a new controller item
@@ -139,7 +143,8 @@ def create_controller(
                               scale=scale, shape_direction=shape_direction,
                               shape_preset=shape_preset,
                               transform_type=transform_type,
-                              line_width=line_width)
+                              line_width=line_width,
+                              rotate_order=rotate_order)
     return new_controller
 
 
@@ -155,6 +160,7 @@ def create_sys_controller(
         shape_direction=DEFAULT_AIM_AXIS,
         shape_preset: ShapePreset=DEFAULT_CONTROLLER,
         line_width:float=-1,
+        rotate_order: RotateOrder=RotateOrder.XYZ,
         transform_type=DEFAULT_TRANSFORM_TYPE):
     """
     Return a new controller item
@@ -165,7 +171,8 @@ def create_sys_controller(
     return dag_node(name=name,rig_dag_type=rig_dag_type, parent=parent,
                     matrix=matrix, scale=scale,
                     shape_direction=shape_direction, shape_preset=shape_preset,
-                    transform_type=transform_type, line_width=line_width)
+                    transform_type=transform_type, line_width=line_width,
+                    rotate_order=rotate_order)
 
 
 def create_preset_curve(core_name='new_preset_curve#',
@@ -543,7 +550,7 @@ def set_lib_curve_direction(transform: str, direction):
 
 def _create_transform(transform_type: MayaXform,
                       name: str=DefaultNames.TRANSFORM,
-                      parent: Transform=None):
+                      parent: Transform=None, rotate_order=RotateOrder.XYZ):
     """Create a transform node with the given transform type and name. If
     both new_transform and parent are joints, automatically connect parent's
     scale into new_transform's inverseScale attribute."""
@@ -554,4 +561,6 @@ def _create_transform(transform_type: MayaXform,
             pm.connectAttr(parent.scale, new_transform.inverseScale)
         except Exception as e:
             LOGGER.warning(str(e))
+
+    set_transform_rotate_order(new_transform, rotate_order)
     return new_transform

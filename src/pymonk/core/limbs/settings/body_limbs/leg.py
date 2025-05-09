@@ -21,6 +21,9 @@ class Leg(SideLimbSettings):
         self.sections = 5
         # self.add_mid_anims = True
 
+        self._conditional_guide_builders = [(True, 'LegGuideBuilder'), ]
+
+
         self._conditional_rig_builders = [
             (True, 'PreRigBuilder'),
             (LimbAttribute.ADD_FK, 'FkRigBuilder'),

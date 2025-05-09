@@ -20,3 +20,18 @@ class MirrorMethod(Enum):
     MAYA_MIRROR_JOINT_BEHAVIOR = 0
     MAYA_MIRROR_JOINT_ORIENTATION = 1
     LEFT_HANDED_MIRROR = 2
+
+
+class RotateOrder(Enum):
+    XYZ = 'xyz'
+    YZX = 'yzx'
+    ZXY = 'zxy'
+    XZY = 'xzy'
+    YXZ = 'yxz'
+    ZYX = 'zyx'
+
+
+class MirrorPlane(Enum):
+    X = 'YZ'
+    Y = 'XZ'
+    Z = 'XY'

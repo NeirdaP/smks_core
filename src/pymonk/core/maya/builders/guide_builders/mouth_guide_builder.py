@@ -105,7 +105,8 @@ class MouthGuideBuilder(_BaseGuideBuilder):
             else:
                 parent = self._get_parent_limb_guide_joint()
             pm.select(parent, replace=True)
-            joint = self._create_guide_joint(i, parent=parent)
+            joint = self._create_guide_joint(i, parent=parent,
+                                             rotate_order=self.rotate_order)
             joint.radius.set(self.limb.radius)
             show_local_axes(joint)
             pm.pointConstraint(guide, joint)
