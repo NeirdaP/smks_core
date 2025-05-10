@@ -98,7 +98,7 @@ class LimbAttribute:
     RADIUS = DoubleAttr('radius')
     SPREAD = DoubleAttr('spread', keyable=True, min_value=0, max_value=10)
     SPREAD_MIN = DoubleAttr('spread_min', keyable=True, dv=0)
-    SPREAD_MAX = DoubleAttr('spread_max', keyable=True, dv=15)
+    SPREAD_MAX = DoubleAttr('spread_max', keyable=True, dv=40)
     SPREAD_FACTOR = DoubleAttr('spread_factor', keyable=True,
                                min_value=-1, max_value=1, dv=1)
     CUP_FACTOR = DoubleAttr('cup_factor', keyable=True,

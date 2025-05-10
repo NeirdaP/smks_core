@@ -4,6 +4,7 @@ import pymel.core as pm
 from pymel.core import Attribute
 from pymel.core.nodetypes import Transform, Joint
 
+from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.attribute_types import DoubleAttr
 from smks_core.src.maya.nodes.attributes.custom_attribute import \
@@ -189,9 +190,13 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         self._initialize_attribute(LimbAttribute.STRETCH_AMOUNT)
         self._initialize_attribute(LimbAttribute.MASS_COMP_AMOUNT)
 
+        print_list(extended_skin_joints, 'extended_skin_joints')
         blend_skin_joints = self.limb.blend_skin_joints
+        print_list(blend_skin_joints, 'blend_skin_joints')
+
         settings, mid_blend_joint = self._get_settings_from_joints(
                 extended_skin_joints, blend_skin_joints)
+        print_list(settings, 'settings')
 
         if len(settings) > 1:
             # tension attr
@@ -246,11 +251,13 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         labels = self._get_labels_from_cvs_amount(ref_items_length)
         for i, joint in enumerate(leader_skin_joints):
             pymonk_type = self._get_bend_null_pymonk_type(i, ref_items_length)
-            matrix = pm.xform(joint, q=True, ws=True, matrix=True)
-            null = self._create_bend_anim_null(extra_part=labels[i],
-                                               parent=parent,
-                                               pymonk_type=pymonk_type,
-                                               matrix=matrix)
+            joint_str = str(joint)
+            null = self._create_bend_anim_null(
+                    extra_part=labels[i],
+                    parent=parent,
+                    matrix=get_world_matrix(joint_str),
+                    rotate_order=get_transform_rotate_order(joint_str),
+                    pymonk_type=pymonk_type)
             leader_anim_nulls.append(null)
         self.start_null = leader_anim_nulls[0]
         self.start_tangent_null = leader_anim_nulls[1]
@@ -332,12 +339,13 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         """
         micro_anim_nulls = []
         for i, joint in enumerate(ik_spline_joints):
-            matrix = pm.xform(joint, q=True, ws=True, matrix=True)
+            joint_str = str(joint)
             null = self._create_null(
                     extra_part=f'micro_{i + 1}',
-                    pymonk_type=LimbAttribute.MICRO_ANIM_NULLS,
                     parent=parent,
-                    matrix=matrix)
+                    matrix=get_world_matrix(joint_str),
+                    rotate_order=get_transform_rotate_order(joint_str),
+                    pymonk_type=LimbAttribute.MICRO_ANIM_NULLS)
             pm.parentConstraint(joint, null)
             self._connect_mass_comp_to_scale(null)
 
@@ -714,7 +722,11 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
         return leader_joints
 
-    def _create_ik_spline_joints(self, follower_matrices, radius, parent=None):
+    def _create_ik_spline_joints(self,
+                                 follower_matrices,
+                                 radius: float,
+                                 parent=None,
+                                 rotate_order: RotateOrder=RotateOrder.XYZ):
         if not parent:
             parent = self.bend_system_grp
 
@@ -722,7 +734,8 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         for i, matrix in enumerate(follower_matrices):
             joint = self._create_ik_spline_joint(f'ik_spline_{i + 1}',
                                                  parent=parent, radius=radius,
-                                                 matrix=matrix)
+                                                 matrix=matrix,
+                                                 rotate_order=rotate_order)
             parent = joint
             ik_spline_joints.append(joint)
         return ik_spline_joints
@@ -749,14 +762,6 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         # self.skin_proxy_builder.name_args = self.limb.naming.name_args
         self.skin_proxy_builder.build()
 
-    def _build_segment_bend_systems(self, settings, blend_anim=None):
-        for i, ((start_couple), (end_couple)) in enumerate(settings):
-            increment = i + 1 if len(settings) > 1 else ''
-            self.naming.core_name = f'{self.limb.unique_label}_bend{increment}'
-            self.segment_labels = self.limb_labels[i], self.limb_labels[i+1]
-            self._build_segment_bend_system(start_couple, end_couple,
-                                            blend_anim=blend_anim)
-
     def _build_segment_bend_system(self, start_couple, end_couple,
                                    blend_anim=None):
         """
@@ -770,6 +775,10 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
         self.segment_length = get_distance_between_items(start_joint,
                                                          end_joint)
+        LOGGER.info(f'self.segment_length: {self.segment_length}')
+        if not self.segment_length > 0:
+            raise ValueError(f'Expected positive segment length, got: '
+                             f'{self.segment_length}.')
 
         leader_curve = self._create_curve_between_joints(start_joint,
                                                          end_joint,
@@ -779,12 +788,16 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         micro_radius = end_joint.radius.get() * .6
 
         # micro
+        start_joint_str = str(start_joint)
+        ref_orient_matrix = get_world_matrix(start_joint_str)
         micro_matrices = get_evenly_spaced_matrices_along_curve(
-            self.limb.sections, leader_curve, ref_joint=start_joint)
+                self.limb.sections, leader_curve,
+                ref_orient_matrix=ref_orient_matrix)
 
-        ik_spline_joints = self._create_ik_spline_joints(micro_matrices,
-                                                         micro_radius,
-                                                         parent=start_joint)
+        rotate_order = get_transform_rotate_order(start_joint_str)
+        ik_spline_joints = self._create_ik_spline_joints(
+                micro_matrices, micro_radius, parent=start_joint,
+                rotate_order=rotate_order)
         # bend
         leader_matrices = get_cv_matrices_from_curve_cvs(leader_curve,
                                                          ref_joint=start_joint)
@@ -823,6 +836,14 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             self._connect_mass_comp_to_scale(self.blend_skin)
 
         self._add_skin_proxy()
+
+    def _build_segment_bend_systems(self, settings, blend_anim=None):
+        for i, ((start_couple), (end_couple)) in enumerate(settings):
+            increment = i + 1 if len(settings) > 1 else ''
+            self.naming.core_name = f'{self.limb.unique_label}_bend{increment}'
+            self.segment_labels = self.limb_labels[i], self.limb_labels[i+1]
+            self._build_segment_bend_system(start_couple, end_couple,
+                                            blend_anim=blend_anim)
 
     def _add_tension_attr(self):
         return add_model_attribute(f'{self.limb_system_grp}',

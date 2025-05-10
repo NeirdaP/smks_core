@@ -17,7 +17,8 @@ from smks_core.src.maya.nodes.xforms.api.vectors import get_facing_ratios
 from smks_core.src.maya.nodes.xforms.cmds import (update_matrix_position,
                                                   get_world_position,
                                                   check_joint_rotations_are_null,
-                                                  reset_xform)
+                                                  reset_xform,
+                                                  get_world_matrix)
 from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
 
 from smks_core.src.maya.maths.pymel import get_end_position
@@ -470,28 +471,24 @@ def create_ik_joint(core_name: str=DefaultNames.JOINT,
                         shape_preset=shape_preset)
 
 def get_evenly_spaced_matrices_along_curve(
-        amount: int, curve: Transform, ref_joint: Joint = None) -> list:
+        amount: int, curve: Transform,
+        ref_orient_matrix=MAYA_IDENTITY) -> list:
     """
     Create the queried amount of joints, evenly spaced along the given
     curve.
     Args:
         amount: amount of joint
         curve: reference curve
-        ref_joint: joint to use as a reference to match for its
-        orientation matrix and radius attribute.
+        ref_orient_matrix: matrix to use as an orientation reference.
+        (its position coordinate components will be ignored).
 
     Returns:
         List of matrices
     """
     curve_length = pm.arclen(curve)
-
-    if ref_joint:
-        assert isinstance(ref_joint, pm.nt.Joint), (
-            f'Expected a joint of type pm.nt.Joint, got: {ref_joint} of '
-            f'type {type(ref_joint)}')
-        origin_matrix = pm.xform(ref_joint, q=True, ws=True, matrix=True)
-    else:
-        origin_matrix = MAYA_IDENTITY
+    LOGGER.info(f'curve_length: {curve_length}')
+    if curve_length == 0:
+        raise ValueError(f'Expected a curve length, got: {curve_length}')
 
     # Calculate the parameter interval between the points
     param_interval = curve_length / (amount - 1)
@@ -504,7 +501,7 @@ def get_evenly_spaced_matrices_along_curve(
 
         # Get the position of the point on the curve at the given parameter
         point = pm.pointOnCurve(curve, parameter=parameter, position=True)
-        matrix = update_matrix_position(origin_matrix, point)
+        matrix = update_matrix_position(ref_orient_matrix, point)
         matrices.append(matrix)
     return matrices
 

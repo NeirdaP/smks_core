@@ -586,7 +586,8 @@ class MayaBuilder(MayaLimbCachedProperties):
         Returns:
             transform node
         """
-        controller = create_sys_controller(extra_part=extra_part,
+        controller = create_sys_controller(core_name=self.naming.core_name,
+                                           extra_part=extra_part,
                                            shape_direction=shape_direction,
                                            shape_preset=shape_preset,
                                            scale=scale, parent=parent,

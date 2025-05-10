@@ -3,9 +3,12 @@ import pymel.core as pm
 from smks_core.src.logging import LOGGER
 
 from smks_core.src.maya.bounding_boxes import get_dimensions_from_transforms
+from smks_core.src.maya.nodes.attributes.get.cmds import \
+    get_transform_rotate_order
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
 
 from smks_core.src.pymonk.core.maya.builders.rig_builders.fk_rig_builder import (
@@ -130,11 +133,16 @@ class HandFingersRigBuilder(FkRigBuilder):
 
         # TODO - Find a better parent controller (IK/FK, both?)
         parent_controller = self.limb.fk_anims[0]
+        LOGGER.info(f'parent_controller: {parent_controller}')
 
         parent = self.limb.children_anim_anchor
-        kwargs = {'matrix': pm.xform(parent, q=True, ws=True, matrix=True)}
+        parent_str = str(parent)
+        matrix = get_world_matrix(parent_str)
+        rotate_order = get_transform_rotate_order(parent_str)
         fingers_null = self._create_null('fingers',
-                                           parent=parent, **kwargs)
+                                         parent=parent,
+                                         rotate_order=rotate_order,
+                                         matrix=matrix)
         fingers_anim = self._create_anim(
                 extra_part='fingers',
                 shape_direction=self.limb.aim_vector,
@@ -145,7 +153,8 @@ class HandFingersRigBuilder(FkRigBuilder):
                 parent_anim=parent_controller,
                 pymonk_type=LimbAttribute.BEND_ANIMS,
                 level_of_detail=2,
-                **kwargs)
+                rotate_order=rotate_order,
+                matrix=matrix)
         self._add_spread_attr(fingers_anim, fingers_null)
         self._add_cup_attr(fingers_anim, fingers_null)
 

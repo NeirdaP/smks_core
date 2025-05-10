@@ -125,6 +125,10 @@ class _BaseRigBuilder(_MayaRigBuilder):
         return self.limb.guide_joints[0]
 
     @property
+    def guide_joint_name(self):
+        return self.limb.guide_joint_names[0]
+
+    @property
     def is_attached_to_skeleton(self):
         """
         Returns (bool):
@@ -338,7 +342,8 @@ class _BaseRigBuilder(_MayaRigBuilder):
                                  rotate_order=rotate_order,
                                  pymonk_type=LimbAttribute.IK_ANIMS)
 
-    def _get_skin_joint_parent(self, name, parent, matrix=MAYA_IDENTITY):
+    def _get_skin_joint_parent(self, name, parent, matrix=MAYA_IDENTITY,
+                               rotate_order: RotateOrder=RotateOrder.XYZ):
         if parent is None:
             parent = self._get_best_skin_joint_parent()
 
@@ -347,18 +352,18 @@ class _BaseRigBuilder(_MayaRigBuilder):
 
         if parent == self.root.skin_grp:
             self.skin_global_scale_null = self._create_null(
-                f'{name}_skin_global_scale', parent=parent,
-                matrix=matrix)
+                f'{name}_skin_global_scale',
+                    parent=parent,
+                    matrix=matrix,
+                    rotate_order=rotate_order)
             parent = self.skin_global_scale_null
         return parent
 
     def _create_skin_joint(self, name, radius=1.0, parent=None,
                            matrix=MAYA_IDENTITY,
                            rotate_order: RotateOrder=RotateOrder.XYZ):
-        joint = self._create_joint(name, parent=parent, matrix=matrix)
-        joint.radius.set(radius)
-        pm.makeIdentity(joint, t=False, r=True, s=True, apply=True)
-        return joint
+        return self._create_joint(name, parent=parent, radius=radius,
+                                  matrix=matrix, rotate_order=rotate_order)
 
     def _create_skin_joints(self):
         """
@@ -366,15 +371,20 @@ class _BaseRigBuilder(_MayaRigBuilder):
         """
         parent = None
         for i, guide_jnt in enumerate(self.limb.guide_joints):
-            kwargs = {'matrix': get_world_matrix(f'{guide_jnt}')}
             name = str(i + 1)
+            guide_jnt_str = str(guide_jnt)
+            matrix = get_world_matrix(guide_jnt_str)
+            rotate_order = get_transform_rotate_order(guide_jnt_str)
+            parent = self._get_skin_joint_parent(name,
+                                                 parent,
+                                                 matrix=matrix,
+                                                 rotate_order=rotate_order)
             radius = guide_jnt.radius.get()
-            kwargs['parent'] = self._get_skin_joint_parent(name, parent,
-                                                           **kwargs)
-            rotate_order = get_transform_rotate_order(str(guide_jnt))
-            parent = self._create_skin_joint(name=name, radius=radius,
-                                             rotate_order=rotate_order,
-                                             **kwargs)
+            parent = self._create_skin_joint(name=name,
+                                             radius=radius,
+                                             parent=parent,
+                                             matrix=matrix,
+                                             rotate_order=rotate_order)
 
     def _blend_orients(self, item_a, item_b, item_c, i):
         """
@@ -425,10 +435,10 @@ class _BaseRigBuilder(_MayaRigBuilder):
         skin_joints = self.limb.skin_joints
         parent = self._get_best_skin_joint_parent()
         for i, joint in enumerate(skin_joints):
-            blend_radius = joint.radius.get() * .95
             blend_joint = self._create_joint(
                     f'{str(i + 1)}_blend', parent=self.skin_grp,
-                    radius=blend_radius,
+                    radius=joint.radius.get() * .95,
+                    rotate_order=get_transform_rotate_order(str(joint)),
                     pymonk_type=LimbAttribute.BLEND_SKIN_JOINTS)
             blend_attr = self._blend_orients(parent, joint, blend_joint, i)
             parent = joint
@@ -463,8 +473,10 @@ class _BaseRigBuilder(_MayaRigBuilder):
             name = str(i + 1)
             kwargs = {'matrix': get_world_matrix(f'{guide_jnt}')}
             rotate_order = get_transform_rotate_order(str(guide_jnt))
-            null = self._create_null(name, parent=parent,
-                                     rotate_order=rotate_order, **kwargs)
+            null = self._create_null(name,
+                                     parent=parent,
+                                     rotate_order=rotate_order,
+                                     **kwargs)
             self.connect_multi(null, LimbAttribute.FK_ANIM_NULLS,
                                plug_name=LimbAttribute.LIMB_PART_LABEL)
             parent_controller = anims[-1] if i else first_controller_parent
@@ -475,7 +487,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
             anims.append(anim)
             self._duplicate_guide_jnt_shape(guide_jnt, anim)
 
-            # DIRTY FIX TODO - CLEAN
+            # DIRTY FIX - TODO -> CLEAN
             pm.setAttr(null.s, 1, 1, 1)  # Avoid having -1 scales on null
 
             parent = anim
@@ -899,10 +911,12 @@ class _BaseRigBuilder(_MayaRigBuilder):
                 tip_joint = self.tip_joint
         except MissingLimbModelAttributeError as e:
             LOGGER.warn(str(e))
-        matrix = pm.xform(tip_joint, q=True, ws=True, matrix=True)
+        tip_joint_str = str(tip_joint)
         children_anims_anchor = self._create_null(
-            LimbAttribute.CHILDREN_ANIMS_ANCHOR,
-            parent=self.root.last_root_controller, matrix=matrix)
+                LimbAttribute.CHILDREN_ANIMS_ANCHOR,
+                parent=self.root.last_root_controller,
+                matrix=get_world_matrix(tip_joint_str),
+                rotate_order=get_transform_rotate_order(tip_joint_str))
         self.connect_single(children_anims_anchor,
                             LimbAttribute.CHILDREN_ANIMS_ANCHOR)
         pm.parentConstraint(tip_joint, self.children_anims_anchor)

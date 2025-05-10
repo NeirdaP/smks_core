@@ -6,36 +6,45 @@ from pymel.core import Attribute
 from pymel.core.nodetypes import Transform, BlendShape, Joint
 
 from smks_core.src.logging import LOGGER, SPACE
-from smks_core.src.maya.nodes.attributes.custom_attribute import CustomAttribute
+from smks_core.src.maya.nodes.attributes.custom_attribute import (
+    CustomAttribute)
 from smks_core.src.maya.nodes.attributes.enums import (MayaAttributeType,
                                                        ExtendedAttributeType)
+from smks_core.src.maya.nodes.attributes.get.cmds import (
+    get_transform_rotate_order)
 from smks_core.src.maya.nodes.dag.nurbs import create_width_curves
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
     get_skin_cluster)
-from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY, DEFAULT_SCALE
-from smks_core.src.maya.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
+from smks_core.src.maya.nodes.xforms.constants import (MAYA_IDENTITY,
+                                                       DEFAULT_SCALE)
+from smks_core.src.maya.nodes.xforms.enums import MayaXform, RotateOrder
 from smks_core.src.maya.rigging.constants import DEFAULT_TRANSFORM_TYPE
 from smks_core.src.maya.rigging.display import AnimTypes, MAYA_RGB_COLORS
 
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
-from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import get_children_limbs
+from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
+    get_children_limbs)
 from smks_core.src.python.maths.constants import AXES, SIGNS
 
 from smks_core.src.maya.rigging.blendshape_tools import add_input_blendshape
-from smks_core.src.maya.rigging.volume_preservation import add_volume_preservation
-from smks_core.src.maya.rigging.script_curve import get_curve_dict_from_transforms
+from smks_core.src.maya.rigging.volume_preservation import (
+    add_volume_preservation)
+from smks_core.src.maya.rigging.script_curve import (
+    get_curve_dict_from_transforms)
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
-from smks_core.src.pymonk.core.maya.builders.rig_builders._base_rig_builder import (
-    _BaseRigBuilder)
-from smks_core.src.pymonk.core.maya.builders.rig_builders.skin_proxy_builder import (
-    SkinProxyRigBuilder)
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
+from smks_core.src.pymonk.core.maya.builders.rig_builders._base_rig_builder\
+    import _BaseRigBuilder
+from smks_core.src.pymonk.core.maya.builders.rig_builders.skin_proxy_builder\
+    import SkinProxyRigBuilder
 from smks_core.src.python.object_types import check_type
 
 
@@ -367,8 +376,8 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         if half:
             # reverseCurve if in end mode (half = 1)
             reverse_curve = self._create_node(
-                'reverseCurve', extra_part=f'{self.base_name}_'
-                                           f'{half_name[half]}')
+                    MayaDgType.REVERSE_CURVE,
+                    extra_part=f'{self.base_name}_{half_name[half]}')
             pm.connectAttr(length_curve,
                            reverse_curve.inputCurve)
             signed_curve = reverse_curve.outputCurve
@@ -380,7 +389,8 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
         # divide arcLength value to compare them
         stretch_ratio_md = self._create_node(
-            'multiplyDivide', extra_part=f'{half_name}_stretch_ratio')
+                MayaDgType.MULTIPLY_DIVIDE,
+                extra_part=f'{half_name}_stretch_ratio')
         stretch_ratio_md.operation.set(2)
         pm.connectAttr(arclen.arcLength, stretch_ratio_md.input1X)
         stretch_ratio_md.input2X.set(arclen.arcLength.get())
@@ -389,14 +399,12 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
     def _create_micro_anim(self, name: str,
                            side=None,
-                           shape_preset=None,
-                           matrix=None,
+                           shape_preset=ShapePreset.SPHERE,
+                           matrix=MAYA_IDENTITY,
                            pymonk_type=LimbAttribute.MICRO_ANIMS,
                            level_of_detail: int=3,
+                           rotate_order: RotateOrder=RotateOrder.XYZ,
                            **kwargs):
-        if shape_preset is None:
-            shape_preset = ShapePreset.OCTAGON
-
         micro_anim = self._create_anim(extra_part=name,
                                        side=side,
                                        shape_preset=shape_preset,
@@ -404,7 +412,9 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                                        line_width=self.line_width,
                                        matrix=matrix,
                                        level_of_detail=level_of_detail,
-                                       pymonk_type=pymonk_type, **kwargs)
+                                       rotate_order=rotate_order,
+                                       pymonk_type=pymonk_type,
+                                       **kwargs)
         # pm.connectAttr(self.micro_anims_display_attr, micro_anim.lodVisibility)
 
         return micro_anim
@@ -419,6 +429,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                           shape_direction: Tuple[int, int, int] = None,
                           pymonk_type=LimbAttribute.BEND_EXTREME_ANIMS,
                           level_of_detail: int=2,
+                          rotate_order: RotateOrder=RotateOrder.XYZ,
                           **kwargs):
         bend_anim = self._create_anim(extra_part=extra_part,
                                       shape_preset=shape_preset,
@@ -432,6 +443,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                                       line_width=self.line_width,
                                       pymonk_type=pymonk_type,
                                       level_of_detail=level_of_detail,
+                                      rotate_order=rotate_order,
                                       **kwargs)
         # pm.connectAttr(self.micro_anims_display_attr, bend_anim.lodVisibility)
         return bend_anim
@@ -503,26 +515,30 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                              f'got: {nulls_amount} {radii_amount}')
 
         labels = self._get_labels_from_cvs_amount(len(nulls))
+        aim_vector = self.limb.aim_vector
         leader_anims = {}
         for i, (null, radius) in enumerate(zip(nulls, radii)):
             _scale = (radius * scale_factor,) * 3
             if i and i < len(nulls) - 1:
+                null_str = str(null)
                 leader_anim = self._create_bend_anim(
                         extra_part=labels[i],
                         parent=null,
-                        shape_direction=self.limb.aim_vector,
+                        shape_direction=aim_vector,
                         shape_preset=shape_preset,
                         scale=_scale,
-                        matrix=pm.xform(null, q=True, ws=True, matrix=True),
+                        matrix=get_world_matrix(null_str),
                         pymonk_type=LimbAttribute.BEND_EXTREME_ANIMS,
-                        level_of_detail=3
-                )
+                        level_of_detail=3,
+                        rotate_order=get_transform_rotate_order(null_str))
                 leader_anims[null] = leader_anim
         return leader_anims
 
     def _create_micro_anims_from_nulls(
-            self, nulls: List, scale: Tuple[float, float, float],
-            radius: float, shape_preset: ShapePreset=None) -> List[Transform]:
+            self, nulls: List[Transform],
+            scale: Tuple[float, float, float],
+            radius: float,
+            shape_preset: ShapePreset=ShapePreset.SPHERE) -> List[Transform]:
         """
         Create anim controllers from given nulls
         Args:
@@ -535,18 +551,19 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         Returns:
             list of created controllers
         """
-        if shape_preset is None:
-            shape_preset = ShapePreset.OCTAGON
-
+        aim_vector = self.limb.aim_vector
+        scale = [_ * radius for _ in scale]
         anims = []
         for i, null in enumerate(nulls):
+            null_str = str(null)
             leader_anim = self._create_micro_anim(
-                **{'name': f'micro_{i + 1}',
-                   'parent': null,
-                   'shape_direction': self.limb.aim_vector,
-                   'shape_preset': shape_preset,
-                   'scale': [_ * radius for _ in scale],
-                   'matrix': pm.xform(null, q=True, ws=True, matrix=True)})
+                name=f'micro_{i + 1}',
+                parent=null,
+                shape_direction=aim_vector,
+                shape_preset=shape_preset,
+                scale=scale,
+                rotate_order=get_transform_rotate_order(null_str),
+                matrix=get_world_matrix(null_str))
             anims.append(leader_anim)
         return anims
 
@@ -701,6 +718,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
     def _create_bend_anim_null(
             self, extra_part: str, parent: Transform=None,
             matrix: List[float]=MAYA_IDENTITY,
+            rotate_order: RotateOrder=RotateOrder.XYZ,
             pymonk_type: CustomAttribute=LimbAttribute.SYSTEM_NODES) -> Transform:
         """
         Create a null of given pymonk_type
@@ -717,7 +735,9 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                                LimbAttribute.BEND_EXTREME_ANIM_NULLS)
         # null = self._create_null(*args, pymonk_type=pymonk_type, **kwargs)
         null = self._create_null(extra_part=extra_part, parent=parent,
-                                 matrix=matrix, pymonk_type=pymonk_type)
+                                 matrix=matrix,
+                                 rotate_order=rotate_order,
+                                 pymonk_type=pymonk_type)
         return null
 
     def _rebuild_straight_curves(self, degree=3):

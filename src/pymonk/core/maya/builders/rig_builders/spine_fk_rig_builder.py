@@ -1,16 +1,21 @@
 import pymel.core as pm
 from pymel.core.nodetypes import Transform
 
-from smks_core.src.maya.nodes.attributes.custom_attribute import CustomAttribute
+from smks_core.src.maya.nodes.attributes.custom_attribute import (
+    CustomAttribute)
+from smks_core.src.maya.nodes.attributes.get.cmds import (
+    get_transform_rotate_order)
 from smks_core.src.maya.nodes.attributes.lock import lock_item_xforms
 from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
+from smks_core.src.maya.nodes.xforms.enums import RotateOrder
 
 from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
                                                   DEFAULT_FK_CONTROLLER)
 
-from smks_core.src.pymonk.core.maya.builders.rig_builders.fk_rig_builder import (
-    FkRigBuilder)
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.builders.rig_builders.fk_rig_builder\
+    import FkRigBuilder
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 
 
 class SpineFkRigBuilder(FkRigBuilder):
@@ -20,10 +25,14 @@ class SpineFkRigBuilder(FkRigBuilder):
     """
 
     # region Private Methods
-    def _create_spine_0_ctrl(self, name: str, shape_direction=None,
-                             shape_preset=None, parent: Transform=None,
-                             matrix=None,
-                             pymonk_type: CustomAttribute=None) -> Transform:
+    def _create_spine_0_ctrl(
+            self, name: str,
+            shape_direction=DEFAULT_AIM_AXIS,
+            shape_preset=DEFAULT_FK_CONTROLLER,
+            parent: Transform=None,
+            rotate_order: RotateOrder=RotateOrder.XYZ,
+            matrix=MAYA_IDENTITY,
+            pymonk_type: CustomAttribute=LimbAttribute.FK_ANIMS) -> Transform:
         """
         Create a sys controller named after label and side
         Args:
@@ -38,21 +47,12 @@ class SpineFkRigBuilder(FkRigBuilder):
             transform node
 
         """
-        if shape_direction is None:
-            shape_direction = DEFAULT_AIM_AXIS
-
-        if shape_preset is None:
-            shape_preset = DEFAULT_FK_CONTROLLER
-
-        if matrix is None:
-            matrix = MAYA_IDENTITY
-
-        if pymonk_type is None:
-            pymonk_type = LimbAttribute.FK_ANIMS
-
         controller = self._create_sys_controller(
-            name, shape_direction=shape_direction, shape_preset=shape_preset,
-            parent=parent, matrix=matrix, pymonk_type=pymonk_type)
+                name, shape_direction=shape_direction,
+                shape_preset=shape_preset,
+                parent=parent, matrix=matrix,
+                rotate_order=rotate_order,
+                pymonk_type=pymonk_type)
 
         controller.visibility.set(False, lock=True)
         lock_item_xforms(controller)
@@ -73,13 +73,18 @@ class SpineFkRigBuilder(FkRigBuilder):
             # name = str(i + 1)
             name = str(i)
             matrix = pm.xform(guide_jnt, q=True, ws=True, matrix=True)
+            rotate_order = get_transform_rotate_order(str(guide_jnt))
 
-            null = self._create_null(name, parent=parent, matrix=matrix)
+            null = self._create_null(name,
+                                     parent=parent,
+                                     matrix=matrix,
+                                     rotate_order=rotate_order)
             self.connect_multi(null, LimbAttribute.FK_ANIM_NULLS,
                                plug_name=LimbAttribute.LIMB_PART_LABEL)
             if i:
                 anim = self._create_anim(name, parent=null,
                                          parent_anim=parent_controller,
+                                         rotate_order=rotate_order,
                                          matrix=matrix)
                 anims.append(anim)
                 self._duplicate_guide_jnt_shape(guide_jnt, anim)
@@ -88,5 +93,7 @@ class SpineFkRigBuilder(FkRigBuilder):
                 parent = anim
                 parent_controller = anim
             else:
-                self._create_spine_0_ctrl(name, parent=null, matrix=matrix)
+                self._create_spine_0_ctrl(name, parent=null,
+                                          rotate_order=rotate_order,
+                                          matrix=matrix)
     # endregion

@@ -1,5 +1,7 @@
 from pathlib import Path
 
+from maya import cmds
+
 from smks_core.src.exceptions import NoAllSkinSetMembersError
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.xforms.change_shape import set_items_shape_data
@@ -13,6 +15,7 @@ from smks_core.src.pymonk.core.maya.limb_part_tools.anims.anim_shape_data\
     import get_anims_shape_data
 from smks_core.src.pymonk.core.maya.limb_part_tools.anims.get import (
     get_selected_anim_controllers, get_anim_recursive)
+from smks_core.src.python.dicts import print_dict
 from smks_core.src.python.json_tools import (get_ordered_dict_from_file,
                                              write_json_file)
 from smks_core.src.python.time import measure_elapsed_time
@@ -84,6 +87,8 @@ class _PymonkViewRigController(_PymonkBaseViewController):
 
         project_name = self._model.pipe.project_name
         self._run_asset_patch(project_name, asset)
+
+        self._run_quality_checks(asset)
 
         self.set_animation_mode(asset)
 
@@ -211,6 +216,74 @@ class _PymonkViewRigController(_PymonkBaseViewController):
             self._logger.info(f'No Patch could be found from project_name: '
                              f'{project_name}, asset: {asset.name}.')
             return False
+
+    def _check_rotate_orders(self):
+        valid_ro_dict = {
+            'position_anim': 'xzy',
+            'traj_anim': 'xzy',
+            'fly_anim': 'xzy',
+            'cog_1_anim': 'xzy',
+            'spine_1_anim': 'xzy',
+            'spine_2_anim': 'xzy',
+            'spine_3_anim': 'xzy',
+            'chest_anim': 'xzy',
+            'neck_anim': 'xzy',
+            'neck_1_anim': 'xzy',
+            'neck_2_anim': 'xzy',
+            'head_1_anim': 'xzy',
+
+            'l_indexfinger_1_anim': 'xzy',
+            'l_indexfinger_2_anim': 'xzy',
+            'l_indexfinger_3_anim': 'xzy',
+            'r_indexfinger_1_anim': 'xzy',
+            'r_indexfinger_2_anim': 'xzy',
+            'r_indexfinger_3_anim': 'xzy',
+
+            'l_thumbfinger_1_anim': 'xzy',
+            'l_thumbfinger_2_anim': 'xzy',
+            'l_thumbfinger_3_anim': 'xzy',
+            'r_thumbfinger_1_anim': 'xzy',
+            'r_thumbfinger_2_anim': 'xzy',
+            'r_thumbfinger_3_anim': 'xzy',
+
+            'l_arm_1_anim': 'yxz',
+            'l_arm_2_anim': 'yxz',
+            'r_arm_1_anim': 'yxz',
+            'r_arm_2_anim': 'yxz',
+            'l_leg_1_anim': 'yxz',
+            'r_leg_1_anim': 'yxz',
+            'l_leg_2_anim': 'yxz',
+            'r_leg_2_anim': 'yxz',
+
+            'l_hand_1_anim': 'zxy',
+            'r_hand_1_anim': 'zxy',
+            'l_hand_ik_anim': 'zxy',
+            'r_hand_ik_anim': 'zxy',
+        }
+        ro_dict = {}
+        for anim in cmds.ls('*_anim'):
+            rotate_order = cmds.getAttr(f'{anim}.ro', asString=True)
+            if rotate_order not in ro_dict:
+                ro_dict[rotate_order] = []
+            ro_dict[rotate_order].append(anim)
+
+            valid_rotate_order = valid_ro_dict.get(anim)
+            if valid_rotate_order and rotate_order != valid_rotate_order:
+                self.logger.error(f'expected {valid_rotate_order} on {anim}, '
+                                  f'got: {rotate_order}.')
+
+
+        print_dict(ro_dict, 'ro_dict')
+        for key, value in ro_dict.items():
+            print(f'{key} ({len(value)}):')
+            for item in value:
+                print(f'\t{item}')
+
+    @log_time_and_status
+    def _run_quality_checks(self, asset: Asset):
+        self._view.progress_dialog.start(asset, 1)
+        self._check_rotate_orders()
+
 
     @measure_elapsed_time
     def _delete_asset_rig(self, asset: Asset):

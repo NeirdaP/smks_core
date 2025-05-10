@@ -56,7 +56,7 @@ def dag_node(name: str='new_item#',
              shape_preset: ShapePreset=DEFAULT_CONTROLLER,
              shape_direction: Tuple[float, float, float]=DEFAULT_AIM_AXIS,
              line_width: float=-1,
-             rotate_order: Optional[RotateOrder]=RotateOrder.XYZ) -> DagNode:
+             rotate_order: RotateOrder=RotateOrder.XYZ) -> DagNode:
     # Check inputs ############################################################
     if not rig_dag_type and not transform_type and not parent:
         raise TransformError(f'Expected either a rig_dag_type, a '
@@ -68,11 +68,8 @@ def dag_node(name: str='new_item#',
         else:
             transform_type = DEFAULT_TRANSFORM_TYPE
 
-    LOGGER.info(f'shape_type (1): {shape_type}')
-    LOGGER.info(f'rig_dag_type: {rig_dag_type}')
     if not shape_type and rig_dag_type:
         shape_type = get_shape_type(rig_dag_type)
-    LOGGER.info(f'shape_type (2): {shape_type}')
 
     check_type(transform_type, MayaXform, 'transform_type')
 
@@ -100,9 +97,6 @@ def dag_node(name: str='new_item#',
 
     # Create Shapes #######################################################
     shapes = []
-    LOGGER.info('Creating shapes...')
-    LOGGER.info(f'shape_type: {shape_type}')
-    LOGGER.info(f'transform: {transform}')
     if shape_type and transform:
 
         shapes.append(create_shape(shape_type,
@@ -112,7 +106,6 @@ def dag_node(name: str='new_item#',
                                    scale=scale,
                                    name=transform,
                                    line_width=line_width))
-    LOGGER.info(f'shapes: {shapes}')
     return transform
 
 
@@ -550,7 +543,8 @@ def set_lib_curve_direction(transform: str, direction):
 
 def _create_transform(transform_type: MayaXform,
                       name: str=DefaultNames.TRANSFORM,
-                      parent: Transform=None, rotate_order=RotateOrder.XYZ):
+                      parent: Transform=None,
+                      rotate_order: RotateOrder=RotateOrder.XYZ):
     """Create a transform node with the given transform type and name. If
     both new_transform and parent are joints, automatically connect parent's
     scale into new_transform's inverseScale attribute."""

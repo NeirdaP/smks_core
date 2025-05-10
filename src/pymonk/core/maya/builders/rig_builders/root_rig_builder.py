@@ -1,7 +1,11 @@
 import pymel.core as pm
 
 from smks_core.src.logging import LOGGER, Indent
+from smks_core.src.maya.nodes.attributes.get.cmds import \
+    get_transform_rotate_order
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
+from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
+from smks_core.src.maya.nodes.xforms.enums import RotateOrder
 from smks_core.src.maya.rigging.actor_config import ActorizeModes
 
 from smks_core.src.maya.rigging.attributes.add import add_scale_attributes
@@ -111,7 +115,9 @@ class RootRigBuilder(RigBuilder):
 
     def _initialize_fix_skin(self):
         LOGGER.info('Initializing fix_skin...')
-        fix_skin = self._create_skin_joint('fix', parent=self.skin_grp)
+        rotate_order = get_transform_rotate_order(self.guide_joint_name)
+        fix_skin = self._create_skin_joint('fix', parent=self.skin_grp,
+                                           rotate_order=rotate_order)
         LOGGER.info(f'fix_skin: {fix_skin}')
         self.connect_single(fix_skin, RootLimbAttribute.FIX_SKIN)
 
@@ -121,12 +127,18 @@ class RootRigBuilder(RigBuilder):
         """
         parent = self._get_first_anim_parent()
         for i, guide_jnt in enumerate(self.limb.guide_joints):
-            matrix = pm.xform(guide_jnt, q=True, ws=True, matrix=True)
-            null = self._create_null(self.controller_names[i], parent=parent,
-                                     matrix=matrix)
+            guide_jnt_str = str(guide_jnt)
+            matrix = get_world_matrix(guide_jnt_str)
+            rotate_order = get_transform_rotate_order(guide_jnt_str)
+            null = self._create_null(self.controller_names[i],
+                                     parent=parent,
+                                     matrix=matrix,
+                                     rotate_order=rotate_order)
             controller = self._create_anim(self.controller_names[i],
-                                           parent=null, matrix=matrix,
-                                           level_of_detail=0)
+                                           parent=null,
+                                           matrix=matrix,
+                                           level_of_detail=0,
+                                           rotate_order=rotate_order)
             self._duplicate_guide_jnt_shape(guide_jnt, controller)
             parent = controller
 

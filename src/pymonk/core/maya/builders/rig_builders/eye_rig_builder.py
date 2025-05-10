@@ -2,6 +2,8 @@ import pymel.core as pm
 from pymel.core.nodetypes import Joint
 
 from smks_core.src.logging import LOGGER
+from smks_core.src.maya.nodes.attributes.get.cmds import \
+    get_transform_rotate_order
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.api.vectors import (
@@ -143,21 +145,25 @@ class EyeRigBuilder(RigBuilder):
         aim_vector = self.aim_vector
         color = self.color
         shape_scale = (self.radius,) * 3
-        matrix = pm.xform(self.guide_joint, ws=True, m=True, q=True)
-
+        guide_joint_str = str(self.guide_joint)
+        matrix = get_world_matrix(guide_joint_str)
+        rotate_order = get_transform_rotate_order(guide_joint_str)
         eyes_anim = self.eyes_anim
 
         self.aim_anim_orig_null = self._create_null('aim_anim_orig',
                                                     parent=eyes_anim,
-                                                    matrix=matrix)
+                                                    matrix=matrix,
+                                                    rotate_order=rotate_order)
         self.aim_anim_null = self._create_null('aim_anim',
                                                parent=self.aim_anim_orig_null,
-                                               matrix=matrix)
+                                               matrix=matrix,
+                                               rotate_order=rotate_order)
         self.aim_anim = self._create_anim('aim',
                                           parent=self.aim_anim_null,
                                           shape_preset=ShapePreset.SQUARE,
                                           shape_direction=aim_vector,
                                           scale=shape_scale, matrix=matrix,
+                                          rotate_order=rotate_order,
                                           pymonk_type=LimbAttribute.IK_ANIMS)
         set_color(f'{self.aim_anim}', color)
 
@@ -270,17 +276,25 @@ class EyeRigBuilder(RigBuilder):
                                 f'{amount}')
 
         guide_joint = guide_joints[0]
-        kwargs = {'matrix': get_world_matrix(f'{guide_joint}')}
+        guide_joint_str = f'{guide_joint}'
+        matrix = get_world_matrix(guide_joint_str)
+        rotate_order = get_transform_rotate_order(guide_joint_str)
         name = '1'
         radius = guide_joint.radius.get()
-        parent = self._get_skin_joint_parent(name, parent=None, **kwargs)
-        rotate_order = guide_joint.ro.get()
-        parent = self._create_skin_joint(name, radius=radius, parent=parent,
-                                         rotate_order=rotate_order,
-                                         **kwargs)
-        self._aim_skin_joint = self._create_skin_joint('aim',
-                                                       radius=radius * .75,
-                                                       parent=parent, **kwargs)
+        parent = self._get_skin_joint_parent(name,
+                                             parent=None,
+                                             matrix=matrix,
+                                             rotate_order=rotate_order)
+        parent = self._create_skin_joint(name,
+                                         radius=radius,
+                                         parent=parent,
+                                         rotate_order=rotate_order)
+        self._aim_skin_joint = self._create_skin_joint(
+                'aim',
+                radius=radius * .75,
+                parent=parent,
+                matrix=matrix,
+                rotate_order=rotate_order)
 
     def _add_skin_system(self):
         self._create_skin_system_grp()

@@ -2,6 +2,9 @@ import pymel.core as pm
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.connections import connect_attributes
+from smks_core.src.maya.nodes.attributes.get.cmds import (
+    get_transform_rotate_order)
+from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
 from smks_core.src.pymonk.core.maya.builders.rig_builders.fk_rig_builder\
     import FkRigBuilder
@@ -41,21 +44,25 @@ class EyelidRigBuilder(FkRigBuilder):
         fk_anims = self.limb.fk_anims
         fk_anim_nulls = self.limb.fk_anim_nulls
 
-        last_fk_anim_nulls_matrix = pm.xform(fk_anim_nulls[-1], q=True,
-                                             ws=True, matrix=True)
+        last_fk_anim_nulls_str = str(fk_anim_nulls[-1])
+        last_fk_anim_nulls_matrix = get_world_matrix(last_fk_anim_nulls_str)
         chain_anim_position = get_projected_position(*fk_anim_nulls[-2:])
-        chain_anim_matrix = get_matrix_from_position(
-            chain_anim_position, base_matrix=last_fk_anim_nulls_matrix)
-        kwargs = {'matrix': chain_anim_matrix}
+        matrix = get_matrix_from_position(
+                chain_anim_position, base_matrix=last_fk_anim_nulls_matrix)
+        rotate_order = get_transform_rotate_order(last_fk_anim_nulls_str)
+
         null = self._create_null('chain', parent=fk_anim_nulls[0],
-                                 **kwargs)
+                                 rotate_order=rotate_order,
+                                 matrix=matrix)
         parent_controller = pm.controller(self.parent.fk_anims[-1],
                                           q=True, parent=True)
         scale = (self.limb.base_guide_joint.radius.get() * .333, ) * 3
         self.fk_chain_anim = self._create_anim(
             'chain', parent=null, scale=scale, color=self.limb.ik_color,
                 shape_preset=ShapePreset.SPHERE,
-            parent_anim=parent_controller, **kwargs)
+                parent_anim=parent_controller,
+                rotate_order=rotate_order,
+                matrix=matrix)
 
         offset_visibility_attr = add_model_attribute(
 f'{self.fk_chain_anim}', LimbAttribute.OFFSET_VISIBILITY)
