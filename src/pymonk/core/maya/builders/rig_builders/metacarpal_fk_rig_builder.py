@@ -3,6 +3,8 @@ from pymel.core.nodetypes import Transform
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.attribute_types import DoubleAttr
+from smks_core.src.maya.nodes.attributes.get.cmds import \
+    get_transform_rotate_order
 
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
@@ -77,20 +79,29 @@ class MetacarpalFkRigBuilder(FkRigBuilder):
         anims = []
         for i, guide_jnt in enumerate(self.limb.guide_joints):
             name = str(i + 1)
-            kwargs = {'matrix': get_world_matrix(f'{guide_jnt}')}
-            null = self._create_null(name, parent=parent, **kwargs)
+            guide_jnt_str = str(guide_jnt)
+            matrix = get_world_matrix(guide_jnt_str)
+            rotate_order = get_transform_rotate_order(guide_jnt_str)
+            null = self._create_null(name,
+                                     parent=parent,
+                                     matrix=matrix,
+                                     rotate_order=rotate_order)
             self.connect_multi(null, LimbAttribute.FK_ANIM_NULLS,
                                plug_name=LimbAttribute.LIMB_PART_LABEL)
 
             connected_null = self._create_null(f'{name}_connected',
-                                               parent=null, **kwargs)
-            self.connect_multi(
-                    connected_null, LimbAttribute.CONNECTED_NULLS,
-                    plug_name=LimbAttribute.LIMB_PART_LABEL)
+                                               parent=null,
+                                               matrix=matrix,
+                                               rotate_order=rotate_order)
+            self.connect_multi(connected_null, LimbAttribute.CONNECTED_NULLS,
+                               plug_name=LimbAttribute.LIMB_PART_LABEL)
 
             parent_anim = anims[-1] if i else first_controller_parent
-            anim = self._create_anim(name, parent=connected_null,
-                                     parent_anim=parent_anim, **kwargs)
+            anim = self._create_anim(name,
+                                     parent=connected_null,
+                                     parent_anim=parent_anim,
+                                     matrix=matrix,
+                                     rotate_order=rotate_order)
             anims.append(anim)
             self._duplicate_guide_jnt_shape(guide_jnt, anim)
 
