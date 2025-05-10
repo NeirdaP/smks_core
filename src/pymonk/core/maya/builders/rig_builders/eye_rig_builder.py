@@ -101,6 +101,10 @@ class EyeRigBuilder(RigBuilder):
     @property
     def aim_skin_joint(self):
         return self._aim_skin_joint
+
+    @property
+    def aim_anim_name(self) -> str:
+        return str(self.aim_anim)
     # endregion
 
     # region Public Methods

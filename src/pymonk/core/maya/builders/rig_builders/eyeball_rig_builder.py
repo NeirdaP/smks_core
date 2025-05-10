@@ -2,6 +2,8 @@ import pymel.core as pm
 
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
+from smks_core.src.maya.nodes.attributes.get.cmds import \
+    get_transform_rotate_order
 from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.src.pymonk.core.maya.builders.eye.eye_part_mixin import (
     EyeballMixin)
@@ -23,7 +25,8 @@ class EyeballRigBuilder(EyeballMixin, _EyePartRigBuilder):
                 parent=self.aim_anim,
                 shape_direction=self.aim_vector,
                 parent_controller=self.aim_anim,
-                matrix=get_world_matrix(f'{self.aim_anim}'),
+                matrix=get_world_matrix(self.aim_anim_name),
+                rotate_order=get_transform_rotate_order(self.aim_anim_name),
                 pymonk_type=LimbAttribute.IK_ANIMS)
 
         pm.connectAttr(self.limb_system_grp.real_eyeball_radius,

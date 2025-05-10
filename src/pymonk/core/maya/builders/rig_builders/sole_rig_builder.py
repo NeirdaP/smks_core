@@ -10,6 +10,9 @@ from smks_core.src.maya.bounding_boxes import (
 from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.maya.nodes.attributes.add import add_separator, add_attr
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
+from smks_core.src.maya.nodes.attributes.get.cmds import \
+    get_transform_rotate_order
+from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.src.maya.nodes.xforms.utils import compare_matrices
 from smks_core.src.maya.rigging.smart_create import get_matrix_from_position
 from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
@@ -17,25 +20,27 @@ from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
 from smks_core.src.pymonk.core.exceptions.builders import SolePlacementError
 
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
-from smks_core.src.pymonk.core.exceptions.limbs.guides import MissingTipGuideError
-from smks_core.src.pymonk.core.maya.builders.builder_tools import \
-    adjust_cube_ik_anim_shape
+from smks_core.src.pymonk.core.exceptions.limbs.guides import (
+    MissingTipGuideError)
+from smks_core.src.pymonk.core.maya.builders.builder_tools import (
+    adjust_cube_ik_anim_shape)
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 
-from smks_core.src.pymonk.core.maya.builders.rig_builders.ik_rig_builder import (
-    IkRigBuilder)
+from smks_core.src.pymonk.core.maya.builders.rig_builders.ik_rig_builder\
+    import IkRigBuilder
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.pymonk.core.maya.limb_part_tools.anims.get import (
     get_parent_last_ik_anims)
-from smks_core.src.pymonk.core.maya.limb_part_tools.label_connected_elements import (
-    get_label_connected_item)
+from smks_core.src.pymonk.core.maya.limb_part_tools.label_connected_elements\
+    import get_label_connected_item
 from smks_core.src.pymonk.core.maya.limb_part_tools.system_nodes import (
     get_parent_last_ik_root_null, get_parent_last_ik_offset_null,
     get_parent_ik_handle_nulls)
-from smks_core.src.pymonk.core.maya.limb_tools import (get_first_parent_limb_of_type,
-                                                       get_foot_parent_limb)
+from smks_core.src.pymonk.core.maya.limb_tools import (
+    get_first_parent_limb_of_type, get_foot_parent_limb)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import get_parent_limb
 
@@ -280,13 +285,18 @@ class SoleRigBuilder(IkRigBuilder):
 
         toes_ik_anim = toes_parent_limb.ik_anims[0]
         reverse_toes_anim = all_parent_ik_anims[1]
-        matrix = pm.xform(reverse_toes_anim, q=True, ws=True, matrix=True)
+        reverse_toes_anim_name = str(reverse_toes_anim)
+        matrix = get_world_matrix(reverse_toes_anim_name)
+        rotate_order = get_transform_rotate_order(reverse_toes_anim_name)
         ik_toes_anim_null = self._create_null(extra_part='ik_toes',
                                               matrix=matrix,
-                                              parent=toes_ik_anim)
+                                              parent=toes_ik_anim,
+                                              rotate_order=rotate_order)
         ik_toes_connected_anim_null = self._create_null(
-                extra_part='ik_toes_connected', matrix=matrix,
-                parent=ik_toes_anim_null)
+                extra_part='ik_toes_connected',
+                matrix=matrix,
+                parent=ik_toes_anim_null,
+                rotate_order=rotate_order)
         radius = toes_guide_joints[0].radius.get()
         scale = (radius, ) * 3
         ik_toes_anim = self._create_anim(extra_part='ik_toes',
@@ -294,7 +304,8 @@ class SoleRigBuilder(IkRigBuilder):
                                          shape_preset=ShapePreset.SHIFTEDCUBE,
                                          matrix=matrix,
                                          scale=scale,
-                                         parent=ik_toes_connected_anim_null)
+                                         parent=ik_toes_connected_anim_null,
+                                         rotate_order=rotate_order)
 
         negated_toes_height_attr = self._get_negated_attr(self.toes_flex_attr)
 

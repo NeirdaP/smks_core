@@ -1,8 +1,8 @@
 import pymel.core as pm
 
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
-from smks_core.src.pymonk.core.maya.builders.rig_builders.skin_rig_builder import (
-    SkinRigBuilder)
+from smks_core.src.pymonk.core.maya.builders.rig_builders.skin_rig_builder\
+    import SkinRigBuilder
 
 
 class HeadSkinRigBuilder(SkinRigBuilder):

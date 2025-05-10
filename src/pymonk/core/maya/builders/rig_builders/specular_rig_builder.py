@@ -4,7 +4,10 @@ from pymel.core.nodetypes import Transform
 
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
+from smks_core.src.maya.nodes.attributes.get.cmds import \
+    get_transform_rotate_order
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
+from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
 from smks_core.src.pymonk.core.maya.builders.eye.eye_part_mixin import SpecularMixin
 from smks_core.src.pymonk.core.maya.builders.rig_builders._eye_part_rig_builder import _EyePartRigBuilder
@@ -55,17 +58,22 @@ class SpecularRigBuilder(SpecularMixin, _EyePartRigBuilder):
     def build(self):
         aim_anim = self.limb.aim_anim
         anim_offset_grp = self.limb.anim_offset_grp
-
-        matrix = pm.xform(aim_anim, q=True, ws=True, matrix=True)
+        aim_anim_name = self.aim_anim_name
+        matrix = get_world_matrix(aim_anim_name)
+        rotate_order = get_transform_rotate_order(aim_anim_name)
         self.offset_anim_null = self._create_null(
-                f'{self.eye_part}_offset_anim', parent=aim_anim,
-                matrix=matrix)
+                f'{self.eye_part}_offset_anim',
+                parent=aim_anim,
+                matrix=matrix,
+                rotate_order=rotate_order)
         self.anim, self.anim_node = self._create_circle_anim(
                 extra_part='',
                 color=self.ik_color,
                 parent=self.offset_anim_null,
                 shape_direction=self.aim_vector,
-                parent_controller=aim_anim, matrix=matrix,
+                parent_controller=aim_anim,
+                matrix=matrix,
+                rotate_order=rotate_order,
                 pymonk_type=LimbAttribute.IK_ANIMS)
         self.real_specular_radius_attr.connect(self.anim_node.radius)
 

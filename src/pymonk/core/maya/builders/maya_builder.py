@@ -356,6 +356,7 @@ class MayaBuilder(MayaLimbCachedProperties):
             matrix: List[float]=None,
             transform_type: MayaXform=DEFAULT_TRANSFORM_TYPE,
             shape_direction: Tuple[int, int, int]=None,
+            rotate_order: RotateOrder=RotateOrder.XYZ,
             pymonk_type: CustomAttribute=LimbAttribute.FK_ANIMS) \
             -> Tuple[Transform, MakeNurbCircle]:
         anim = self._create_anim(extra_part, shape_preset=ShapePreset.CIRCLE,
@@ -366,6 +367,7 @@ class MayaBuilder(MayaLimbCachedProperties):
                                  matrix=matrix,
                                  transform_type=transform_type,
                                  shape_direction=shape_direction,
+                                 rotate_order=rotate_order,
                                  pymonk_type=pymonk_type)
         circle_node = self._create_node(MayaDgType.MAKE_NURB_CIRCLE,
                                         extra_part=f'{extra_part}_anim')
