@@ -109,7 +109,6 @@ class _PymonkViewRigController(_PymonkBaseViewController):
                 self._report.print_final_report()
                 raise e
 
-    @measure_elapsed_time
     @show_error_dialog
     @log_time_and_status
     def delete_asset_rig(self, asset):

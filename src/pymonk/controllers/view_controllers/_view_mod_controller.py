@@ -30,15 +30,16 @@ class _PymonkViewModController(_PymonkBaseViewController):
         Create or rebuild asset rig for every limb of the asset.
         """
         try:
-            self._build_asset_mod(asset=asset)
+            self._build_asset_mod(asset)
         except ExistingModError as e:
-            rebuild = get_user_confirm(f'{e}\nWould you like to rebuild them?')
-            if rebuild:
-                self.delete_asset_mod(asset)
-                self._build_asset_mod(asset, rebuild=True)
-            else:
-                self._report.print_final_report()
-                raise e
+            raise ExistingModError(f'{e}. Please run Delete Rig first.')
+            # rebuild = get_user_confirm(f'{e}\nWould you like to rebuild them?')
+            # if rebuild:
+            #     self.delete_asset_mod(asset)
+            #     self._build_asset_mod(asset)
+            # else:
+            #     self._report.print_final_report()
+            #     raise e
 
     def build_all_mod(self, asset, selected_transforms):
         self._build_asset_mod(asset)
@@ -53,16 +54,13 @@ class _PymonkViewModController(_PymonkBaseViewController):
 
     # region Private Methods
     @log_time_and_status
-    def _build_asset_mod(self, asset, rebuild=False):
+    def _build_asset_mod(self, asset):
         """
         - Build the mod geometries for every limb of the asset (you need to
         create an asset and build its guides first).
         """
-        # particle = 're -' if rebuild else ''
         close_node_editor_windows()
         # LOGGER.flush_log_file()
         self._view.progress_dialog.start(asset, asset.size)
         asset.build_all_mod()
-
-        # self.log.info(f'Asset Mod has been successfully {particle}built.')
     # endregion

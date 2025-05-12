@@ -553,7 +553,12 @@ class PymonkMainController:
                 LOGGER.warning(f'{e}. Skipping it.')
 
     def _delete_asset_mod(self):
-        self._view_controller.delete_asset_mod(self.asset)
+        """
+        TODO -> Fix msh_grp deletion and lack of skin backup when deleting mod
+        on a skinned Rig.
+        """
+        raise DeprecationWarning('Please use delete asser rig instead.')
+        # self._view_controller.delete_asset_mod(self.asset)
 
     def _mirror_limbs(self, limbs: List[MayaLimb]):
         for limb in limbs:
