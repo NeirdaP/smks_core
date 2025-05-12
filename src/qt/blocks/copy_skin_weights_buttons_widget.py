@@ -1,4 +1,4 @@
-from qtpy.QtCore import Qt
+from qtpy.QtCore import Qt, Signal
 from qtpy.QtWidgets import QWidget, QLabel, QGridLayout, QVBoxLayout
 
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
@@ -12,7 +12,11 @@ class CopySkinWeightsButtonsWidget(QWidget):
     """
     icon_name = 'copy'
 
-
+    copy_skin_vertices_clicked = Signal()
+    set_source_skin_cluster_clicked = Signal()
+    set_dest_skin_cluster_clicked = Signal()
+    generate_unique_skin_cluster_clicked = Signal()
+    create_new_skin_cluster_clicked = Signal()
 
     def __init__(self, parent=None):
         """Constructor."""
@@ -25,18 +29,29 @@ class CopySkinWeightsButtonsWidget(QWidget):
         source_dest_layout = QGridLayout()
 
         self.copy_skin_vertices_btn = SmartButton(icon='copy_vertices')
+        self.copy_skin_vertices_btn.clicked.connect(
+                self.copy_skin_vertices_clicked.emit)
 
         # Source Item layout --------------------------------------------------
         self._source_skin_cluster_widget = SkinClusterInputWidget()
         self._source_skin_cluster_widget.setObjectName(
                 'source_skin_cluster_widget')
+        self._source_skin_cluster_widget.set_skin_cluster_clicked.connect(
+                self.set_source_skin_cluster_clicked.emit)
 
         self._dest_skin_cluster_widget = SkinClusterInputWidget()
         self._dest_skin_cluster_widget.setObjectName(
                 'dest_skin_cluster_widget')
+        self._dest_skin_cluster_widget.set_skin_cluster_clicked.connect(
+                self.set_dest_skin_cluster_clicked.emit)
 
         self.generate_unique_skin_cluster_btn = SmartButton()
+        self.generate_unique_skin_cluster_btn.clicked.connect(
+                self.generate_unique_skin_cluster_clicked.emit)
+
         self.create_new_skin_cluster_btn = SmartButton(icon='create')
+        self.create_new_skin_cluster_btn.clicked.connect(
+                self.create_new_skin_cluster_clicked.emit)
 
         source_label = QLabel('Source')
         source_label.setAlignment(Qt.AlignCenter)
@@ -60,25 +75,3 @@ class CopySkinWeightsButtonsWidget(QWidget):
 
     def update_destination_geometry(self, geometry):
         self._dest_skin_cluster_widget.update_selected_geometry(geometry)
-
-    def set_controller(self, controller):
-        """
-        TODO - Use signals instead of set_controller method
-        Set self._controller with given controller and transmit it to any
-        attribute that requires it to function.
-        Args:
-            controller MayaRiggingController: controller instance
-        """
-        raise DeprecationWarning('Please use Signals instead')
-        self._source_skin_cluster_widget.subscribe(
-                controller.set_source_geometry_from_selection)
-        self._dest_skin_cluster_widget.subscribe(
-                controller.set_destination_geometry_from_selection)
-
-        self.generate_unique_skin_cluster_btn.subscribe(
-                controller.create_unique_skin_cluster_duplicate)
-
-        self.create_new_skin_cluster_btn.subscribe(
-                controller.create_new_dest_skin_cluster)
-
-        self.copy_skin_vertices_btn.subscribe(controller.copy_skin_vertices)

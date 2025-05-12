@@ -27,6 +27,13 @@ class CopySkinWeightsWidget(QWidget):
     influence_association2_index_changed = Signal(int)
     influence_association3_index_changed = Signal(int)
 
+    # CopySkinWeightsButtonsWidget
+    copy_skin_vertices_clicked = Signal()
+    set_source_skin_cluster_clicked = Signal()
+    set_dest_skin_cluster_clicked = Signal()
+    generate_unique_skin_cluster_clicked = Signal()
+    create_new_skin_cluster_clicked = Signal()
+
     # MassCopySkinWeightsButtonsWidget
     copy_skin_clicked = Signal()
     mirror_skin_clicked = Signal()
