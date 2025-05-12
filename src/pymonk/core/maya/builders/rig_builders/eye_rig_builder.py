@@ -292,6 +292,7 @@ class EyeRigBuilder(RigBuilder):
         parent = self._create_skin_joint(name,
                                          radius=radius,
                                          parent=parent,
+                                         matrix=matrix,
                                          rotate_order=rotate_order)
         self._aim_skin_joint = self._create_skin_joint(
                 'aim',
