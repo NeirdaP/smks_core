@@ -11,6 +11,8 @@ from smks_core.src.pymonk.core.exceptions.limbs.guides import (
 
 from smks_core.src.pymonk.core.maya.builders.guide_builders.\
     _base_guide_builder import _BaseGuideBuilder
+from smks_core.src.pymonk.core.maya.limb_part_tools.guide_joints.set import (
+    reset_left_handed_joint, lock_joint_xforms)
 from smks_core.src.pymonk.core.maya.maya_limb_models.properties import (
     item_limb_property)
 
@@ -111,9 +113,12 @@ class MouthGuideBuilder(_BaseGuideBuilder):
             show_local_axes(joint)
             pm.pointConstraint(guide, joint)
 
+            if self.is_valid_left_handed:
+                reset_left_handed_joint(joint)
             joint.t.set(lock=True)
             joint.s.set(lock=True)
             joint.v.set(lock=True)
+            # lock_joint_xforms(joint)  # use this if rotation not needed
 
     def build(self):
         """

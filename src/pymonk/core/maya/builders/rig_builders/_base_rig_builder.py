@@ -348,7 +348,8 @@ class _BaseRigBuilder(_MayaRigBuilder):
             parent = self._get_best_skin_joint_parent()
 
             if self.is_valid_left_handed:
-                parent = self._create_left_handed_group('skin', parent=parent)
+                parent = self._create_left_handed_group('skin',
+                                                          parent=parent)
 
         if parent == self.root.skin_grp:
             self.skin_global_scale_null = self._create_null(
@@ -357,6 +358,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
                     matrix=matrix,
                     rotate_order=rotate_order)
             parent = self.skin_global_scale_null
+
         return parent
 
     def _create_skin_joint(self, name, radius=1.0, parent=None,
@@ -466,7 +468,8 @@ class _BaseRigBuilder(_MayaRigBuilder):
         if not self.limb.fk_anim_grp:
             parent = first_controller_parent
         if self.is_valid_left_handed:
-            parent = self._create_left_handed_group('anim', parent=parent)
+            parent = self._create_left_handed_group('anim',
+                                                               parent=parent)
 
         anims = []
         for i, guide_jnt in enumerate(self.limb.guide_joints):

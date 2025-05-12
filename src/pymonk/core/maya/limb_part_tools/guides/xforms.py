@@ -103,6 +103,25 @@ def mirror_guide_xforms(guide: Transform, mirror_guide: Transform,
              t=[a * b for a, b in zip(source_position, mirror_vector)])
     mirror_guide.radius.set(guide.radius.get())
 
+    # DIRTY FIX - TODO -> Fix
+    try:
+
+        mirror_guide.rotate.set(0, 0, 0)
+    except Exception as e:
+        LOGGER.warning(str(e))
+
+    try:
+        mirror_guide.scale.set(1, 1, 1)
+    except Exception as e:
+        LOGGER.warning(str(e))
+
+
+def copy_guide_xforms(guide: Transform, mirror_guide: Transform):
+    LOGGER.debug(f'Copying guide: {guide} -> mirror_guide: {mirror_guide}')
+    source_matrix = pm.xform(guide, q=True, ws=True, t=True)
+    pm.xform(mirror_guide, ws=True, t=source_matrix)
+    mirror_guide.radius.set(guide.radius.get())
+
 
 def connect_guides_xforms_to_mirror_guides(guides, mirror_guides):
     # assume mirror guides are in a -1 scale hierarchy and can have the
@@ -113,7 +132,7 @@ def connect_guides_xforms_to_mirror_guides(guides, mirror_guides):
         guide.s.connect(mirror_guide.s)
 
 
-def get_mirror_guides_xforms(
+def mirror_guides_xforms(
         guides: List[Transform], mirror_guides: List[Transform],
         mirror_vector: Vector3=MIRROR_VECTOR):
     LOGGER.info(f'guides: {guides}')
@@ -121,6 +140,14 @@ def get_mirror_guides_xforms(
     LOGGER.info(f'mirror_vector: {mirror_vector}')
     for guide, mirror_guide in zip(guides, mirror_guides):
         mirror_guide_xforms(guide, mirror_guide, mirror_vector=mirror_vector)
+
+
+def copy_guides_xforms(guides: List[Transform], mirror_guides: List[Transform]):
+    LOGGER.info(f'guides: {guides}')
+    LOGGER.info(f'mirror_guides: {mirror_guides}')
+    for guide, mirror_guide in zip(guides, mirror_guides):
+        copy_guide_xforms(guide, mirror_guide)
+
 
 
 def get_default_split_position(base_position: Tuple[float, float, float],

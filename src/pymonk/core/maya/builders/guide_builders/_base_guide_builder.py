@@ -26,10 +26,12 @@ from smks_core.src.pymonk.core.maya.limb_mirror_tools import (
     mirror_limb_is_valid)
 from smks_core.src.pymonk.core.maya.limb_part_tools.guide_joints.get import \
     get_best_guide_joints_parent
+from smks_core.src.pymonk.core.maya.limb_part_tools.guide_joints.set import (
+    reset_left_handed_joint, lock_joint_xforms)
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.checks import (
     check_guides_amount, check_guides_order)
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.xforms import (
-    get_mirror_guides_xforms, get_default_split_position)
+    mirror_guides_xforms, get_default_split_position, copy_guides_xforms)
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.memories import (
     get_guide_memory)
 
@@ -158,10 +160,12 @@ class _BaseGuideBuilder(_MayaGuideBuilder):
                     aimVector=[sign * _ for _ in self.limb.aim_vector],
                     upVector=self.limb.up_vector, worldUpType='object',
                     worldUpObject=self.limb.up_guide)
-            joint.t.set(lock=True)
-            joint.r.set(lock=True)
-            joint.s.set(lock=True)
-            joint.v.set(lock=True)
+
+
+            if self.is_valid_left_handed:
+                reset_left_handed_joint(joint)
+            lock_joint_xforms(joint)
+
 
     def _create_guide_controllers(self):
         LOGGER.info('Creating guide_controllers...')
@@ -274,12 +278,19 @@ class _BaseGuideBuilder(_MayaGuideBuilder):
                 from_side)
 
         guides_to_mirror = self._get_guides_to_mirror(from_side)
-        LOGGER.info(f'guides_to_mirror: {guides_to_mirror}')
-        LOGGER.info(f'mirror_guides: {mirror_guides}')
+        # LOGGER.info(f'guides_to_mirror: {guides_to_mirror}')
+        # LOGGER.info(f'mirror_guides: {mirror_guides}')
         check_guides_amount(guides_to_mirror, mirror_guides)
         check_guides_order(guides_to_mirror, mirror_guides)
-        get_mirror_guides_xforms(guides_to_mirror, mirror_guides,
+        if self.limb.left_handed:
+            # copy_guides_xforms(guides_to_mirror, mirror_guides)
+            mirror_guides_xforms(guides_to_mirror, mirror_guides,
                                  mirror_vector=mirror_vector)
+        else:
+            mirror_guides_xforms(guides_to_mirror, mirror_guides,
+                                 mirror_vector=mirror_vector)
+
+
 
         guide_joints_to_mirror = self._get_guide_joins_to_mirror(from_side)
         mirror_guide_joints(guide_joints_to_mirror, _mirror_guide_joints)

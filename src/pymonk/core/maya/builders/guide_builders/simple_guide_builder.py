@@ -3,6 +3,8 @@ import pymel.core as pm
 from smks_core.src.maya.nodes.xforms.local_rotation_axes import show_local_axes
 from smks_core.src.pymonk.core.maya.builders.guide_builders.\
     _base_guide_builder import _BaseGuideBuilder
+from smks_core.src.pymonk.core.maya.limb_part_tools.guide_joints.set import (
+    lock_joint_xforms, reset_left_handed_joint)
 
 
 class SimpleGuideBuilder(_BaseGuideBuilder):
@@ -48,9 +50,12 @@ class SimpleGuideBuilder(_BaseGuideBuilder):
             show_local_axes(joint)
             pm.pointConstraint(guide, joint)
 
+            if self.is_valid_left_handed:
+                reset_left_handed_joint(joint)
             joint.t.set(lock=True)
             joint.s.set(lock=True)
             joint.v.set(lock=True)
+            # lock_joint_xforms(joint)  # use if Rotate is not needed.
 
     def build(self):
         """

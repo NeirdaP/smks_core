@@ -287,10 +287,6 @@ class _MayaGuideBuilder(MayaBuilder):
     def _constrain_limb_model(self):
         pm.parentConstraint(self.limb.base_guide, self.limb.model)
 
-    @abstractmethod
-    def _create_guide_joints(self):
-        pass
-
     def _place_base_guide(self):
         """
         Place base guide.

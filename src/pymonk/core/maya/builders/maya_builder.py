@@ -683,7 +683,7 @@ class MayaBuilder(MayaLimbCachedProperties):
                 extra_part=f'{extra_part}_left_handed_scale', parent=None,
                 name_override=name_override, pymonk_type=pymonk_type)
 
-        cmds.setAttr(f'{new_group}.sx', -1)
+        cmds.setAttr(f'{new_group}.sx', -1)  # to do after parenting children?
         cmds.parent(str(new_group), str(parent))
 
         return new_group

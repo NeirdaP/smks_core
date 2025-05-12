@@ -135,17 +135,12 @@ def matches_side(limb_model: MayaLimbModel, sought_side: str) -> bool:
 
 
 def matches_increment(limb_model: MayaLimbModel, sought_increment: int) -> bool:
-    LOGGER.info(f'sought_increment: {sought_increment}')
     if sought_increment is None:
         result = True
     else:
         check_type(sought_increment, int)
         increment = cmds.getAttr(f'{limb_model}.{LimbAttribute.INCREMENT}')
         result = increment == sought_increment
-
-    if result:
-        LOGGER.info(f'{limb_model} matches sought_increment:'
-                    f' {sought_increment}')
     return result
 
 

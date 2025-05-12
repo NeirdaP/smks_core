@@ -24,14 +24,11 @@ def get_mirror_side_name(side: SideName) -> Optional[SideName]:
     Returns:
         The opposite side name from given side name, if Any.
     """
-    LOGGER.info('Getting mirror_side_name...')
-    LOGGER.info(f'side: {side}')
     try:
         check_type(side, str, 'side')
         index = MIRROR_SIDES.index(side)
         mirror_index = 1 - index
         result = MIRROR_SIDES[mirror_index]
-        LOGGER.info(f'result: {result}')
         return result
     except ValueError as e:
         LOGGER.error(str(e))

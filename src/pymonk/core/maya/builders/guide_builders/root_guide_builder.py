@@ -10,6 +10,8 @@ from smks_core.src.maya.nodes.xforms.constants import IDENTITY
 from smks_core.src.pymonk.core.maya.builders.guide_builders.guide_builder\
     import GuideBuilder
 from smks_core.src.pymonk.core.maya.limb_part_tools.enums import FkAnimColor
+from smks_core.src.pymonk.core.maya.limb_part_tools.guide_joints.set import (
+    reset_left_handed_joint, lock_joint_xforms)
 from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
     LimbAttribute)
 from smks_core.src.pymonk.core.maya.maya_limb_models.decorators import (
@@ -126,10 +128,14 @@ class RootGuideBuilder(GuideBuilder):
             pm.parentConstraint(guide, guide_joint)
             parent = guide_joint
 
-            guide_joint.t.set(lock=True)
-            guide_joint.r.set(lock=True)
-            guide_joint.s.set(lock=True)
-            guide_joint.v.set(lock=True)
+            if self.is_valid_left_handed:
+                reset_left_handed_joint(guide_joint)
+            # guide_joint.t.set(lock=True)
+            # guide_joint.r.set(lock=True)
+            # guide_joint.s.set(lock=True)
+            # guide_joint.v.set(lock=True)
+            lock_joint_xforms(guide_joint)
+
 
     def _get_default_split_position(self, i, splits):
         """
