@@ -119,7 +119,7 @@ class RootRigBuilder(RigBuilder):
         fix_skin = self._create_skin_joint('fix', parent=self.skin_grp,
                                            rotate_order=rotate_order)
         LOGGER.info(f'fix_skin: {fix_skin}')
-        self.connect_single(fix_skin, RootLimbAttribute.FIX_SKIN)
+        self.connect_single(fix_skin, LimbAttribute.FIX_SKIN)
 
     def _create_anims(self):
         """

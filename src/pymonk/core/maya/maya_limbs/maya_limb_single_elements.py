@@ -271,3 +271,7 @@ class MayaLimbSingleElements(MayaLimbBooleanStates):
     @property
     def aim_anim_orig_null(self) -> Transform:
         return self.get_single(LimbAttribute.AIM_ANIM_ORIG_NULL)
+
+    @property
+    def fix_skin(self) -> Transform:
+        return self.get_single(LimbAttribute.FIX_SKIN)

@@ -13,16 +13,18 @@ from smks_core.src.pymonk.core.exceptions import PymonkException
 from smks_core.src.pymonk.core.exceptions.limbs.limb import (
     MultipleChildrenLimbsError, FollowerError, FollowerCycleError)
 
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 from smks_core.src.pymonk.core.maya.maya_limb_models.decorators import (
     unlock_model)
 from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.src.pymonk.core.maya.maya_limb_models.hierarchy import (
     get_limb_model_children)
-from smks_core.src.pymonk.core.maya.maya_limb_models.get import get_maya_limb_model
-from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_sub_parts import \
-    MayaLimbSubParts
+from smks_core.src.pymonk.core.maya.maya_limb_models.get import (
+    get_maya_limb_model)
+from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_sub_parts import (
+    MayaLimbSubParts)
 
 from smks_core.src.python.maths.tools import (get_signed_value)
 from smks_core.src.python.maths.vectors.data_formats import Vector3, Vector2

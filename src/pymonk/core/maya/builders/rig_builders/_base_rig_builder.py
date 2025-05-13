@@ -3,14 +3,15 @@ from typing import List, Tuple, Union
 from maya import cmds
 
 import pymel.core as pm
-from pymel.core import Attribute
+from pymel.core import Attribute, PyNode
 from pymel.core.nodetypes import Joint, Transform
 
 from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.logging import LOGGER
-from smks_core.src.maya.nodes.attributes.custom_attribute import CustomAttribute
-from smks_core.src.maya.nodes.attributes.get.cmds import \
-    get_transform_rotate_order
+from smks_core.src.maya.nodes.attributes.custom_attribute import (
+    CustomAttribute)
+from smks_core.src.maya.nodes.attributes.get.cmds import (
+    get_transform_rotate_order)
 from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
 from smks_core.src.maya.nodes.dg.matrix_nodes import (
     add_target_to_blend_matrix_node)
@@ -20,34 +21,39 @@ from smks_core.src.maya.nodes.xforms.enums import MayaXform, RotateOrder
 from smks_core.src.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE,
                                                   DEFAULT_FK_CONTROLLER)
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
-from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import get_children_limbs
-from smks_core.src.pymonk.core.maya.limb_part_tools.anims.get import \
-    get_best_fk_anim_parent
+from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
+    get_children_limbs)
+from smks_core.src.pymonk.core.maya.limb_part_tools.anims.get import (
+    get_best_fk_anim_parent)
 from smks_core.src.python.maths.constants import AXES_VEC
 from smks_core.src.maya.rigging.enums import RigMode
 from smks_core.src.maya.rigging.reset_attributes import (
     store_reset_data_for_all_attributes)
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 
-from smks_core.src.maya.nodes.dag.shapes.colors.utils import copy_color_settings
+from smks_core.src.maya.nodes.dag.shapes.colors.utils import (
+    copy_color_settings)
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY, DEFAULT_SCALE
+from smks_core.src.maya.nodes.xforms.constants import (MAYA_IDENTITY,
+                                                       DEFAULT_SCALE)
 
 from smks_core.src.maya.nodes.xforms.pymel import (create_base_joint,
                                                    create_fk_joint,
-                                                   create_ik_joint, set_limits)
+                                                   create_ik_joint,
+                                                   set_limits)
 from smks_core.src.maya.rigging.curve_tools import copy_curve_shape
 from smks_core.src.maya.rigging.display import set_auto_color
 
-from smks_core.src.pymonk.core.maya.builders.rig_builders._maya_rig_builder import (
-    _MayaRigBuilder)
+from smks_core.src.pymonk.core.maya.builders.rig_builders._maya_rig_builder\
+    import _MayaRigBuilder
 from smks_core.src.pymonk.core.exceptions.builders import (
     ExistingTipJointError, MultipleConnectionsError,
     MissingBendExtremeAnimNullError)
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MissingLimbModelAttributeError)
 
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 
 
 class _BaseRigBuilder(_MayaRigBuilder):
@@ -116,8 +122,8 @@ class _BaseRigBuilder(_MayaRigBuilder):
         return leader_anim_nulls
 
     @property
-    def blend_skin_joint_attrs(self) -> List[pm.Attribute]:
-        return [pm.Attribute(f'{_}.{LimbAttribute.ORIENT_BLEND}')
+    def blend_skin_joint_attrs(self) -> List[Attribute]:
+        return [PyNode(f'{_}.{LimbAttribute.ORIENT_BLEND}')
                 for _ in self.limb.blend_skin_joints]
 
     @property
@@ -1047,7 +1053,8 @@ class _BaseRigBuilder(_MayaRigBuilder):
         # pm.connectAttr(, bend_colors.color2R)
         blend_colors.color2R.set(default_value)
         pm.connectAttr(self.limb.mass_comp_amount_attr, blend_colors.blender)
-        self.connect_single(blend_colors, LimbAttribute.OPTIONAL_MASS_COMP_NODE)
+        self.connect_single(blend_colors,
+                            LimbAttribute.OPTIONAL_MASS_COMP_NODE)
         return blend_colors.outputR
 
     def _get_optional_stretch_ratio_attr(self, stretch_ratio_system_attr,
@@ -1074,4 +1081,29 @@ class _BaseRigBuilder(_MayaRigBuilder):
             blend_colors.blender.set(blender)
 
         return blend_colors.outputR
+
+    def _create_fk_anim_connected_nulls(self):
+        fk_anim_nulls = self.limb.fk_anim_nulls
+        fk_anims = self.limb.fk_anims
+
+        fk_anim_nulls_amount = len(fk_anim_nulls)
+        fk_anims_amount = len(fk_anims)
+        assert fk_anim_nulls_amount == fk_anims_amount, (
+            f'Expected as many fk_anim_nulls as fk_anims, got: '
+            f'{fk_anim_nulls_amount}, {fk_anims_amount}.')
+        for i, (fk_anim_null, fk_anim) in enumerate(zip(fk_anim_nulls,
+                                                        fk_anims)):
+            fk_anim_parent = fk_anim.getParent()
+            assert fk_anim_parent == fk_anim_null, (
+                f'Expected that fk_anim {fk_anim}\'s parent be fk_anim null: '
+                f'{fk_anim_null}, got: {fk_anim_parent}.')
+            kwargs = {'matrix': get_world_matrix(str(fk_anim)),
+                      'parent': fk_anim_null}
+
+            name = f'{i + 1}_fk_chain_connected_anim'
+            fk_chain_connected_anim_null = self._create_null(name, **kwargs)
+            self.connect_multi(fk_chain_connected_anim_null,
+                               LimbAttribute.FK_CHAIN_CONNECTED_ANIM_NULLS,
+                               plug_name=LimbAttribute.LIMB_PART_LABEL)
+            fk_anim.setParent(fk_chain_connected_anim_null)
     # endregion

@@ -8,13 +8,12 @@ from smks_core.src.maya.rigging.enums import RigMode
 from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
 
-from smks_core.src.pymonk.core.maya.builders.rig_builders._base_rig_builder import (
-    _BaseRigBuilder)
+from smks_core.src.pymonk.core.maya.builders.rig_builders._base_rig_builder\
+import _BaseRigBuilder
 from smks_core.src.maya.nodes.deformers.skin_clusters.create import (
     create_skin_cluster)
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
-from smks_core.src.pymonk.core.maya.limbs.attributes.root_limb_attributes import \
-    RootLimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 
 
 class SkinRigBuilder(_BaseRigBuilder):
@@ -32,10 +31,11 @@ class SkinRigBuilder(_BaseRigBuilder):
 
     # region Properties
     @property
-    def fix_skin(self):
+    def root_fix_skin(self):
         assert self.root.fix_skin, ('Expected a self.root.fix_skin, '
                                     f'got: {self.root.fix_skin}')
         return self.root.fix_skin
+    # endregion
 
     # region Public Methods
     def auto_skin(self):
@@ -115,6 +115,52 @@ class SkinRigBuilder(_BaseRigBuilder):
         leader.sy.connect(follower.sy)
         leader.sz.connect(follower.sz)
 
+    def _get_orig_and_connected_nulls(self, joint, i=0):
+        if self.limb.rig_mode_is_connection:
+            orig_null = self._add_joint_orig_null(joint, i)
+            connected_skin_null = self._add_fk_chain_connected_skin_null(joint,
+                                                                         i)
+        else:
+            orig_null = None
+            connected_skin_null = None
+        return orig_null, connected_skin_null
+
+    def _constraint_parent_tip_joint(self, joint, orig_null, fk_anim):
+        first_joint = joint
+        parent_limb_hook = first_joint.getParent()
+        parent_tip_joint = self.parent.tip_joint
+        if orig_null and self.is_attached_to_skeleton:
+            pm.parent(orig_null, self.root_fix_skin)
+        if parent_limb_hook:
+            if parent_limb_hook == parent_tip_joint:
+                assert fk_anim, f'Expected fk_anim, got: {fk_anim}'
+                assert parent_limb_hook, (f'Expected parent_limb_hook, got: '
+                                          f'{parent_limb_hook}')
+                self._constrain_transforms(fk_anim, parent_limb_hook)
+
+    @staticmethod
+    def _connect_fk_chain_connected_nulls(anim_null, connected_null):
+        LOGGER.info(f'Connecting anim_null: {anim_null} to connected_null: '
+                    f'{connected_null}...')
+        anim_null.t.connect(connected_null.t)
+        anim_null.r.connect(connected_null.r)
+        anim_null.s.connect(connected_null.s)
+
+    def _connect_fk_controller(self, joint, fk_anim, i=0):
+        orig_null, connected_skin_null = self._get_orig_and_connected_nulls(
+                joint, i)
+        if i == 0:
+            self._constraint_parent_tip_joint(joint, orig_null, fk_anim)
+
+        assert fk_anim, f'Expected fk_controller, got: {fk_anim}'
+        assert joint, f'Expected joint, got: {joint}'
+
+        self._constrain_transforms(fk_anim, joint)
+        connected_anim_nulls = self.limb.fk_chain_connected_anim_nulls
+        if self.limb.rig_mode_is_connection and connected_anim_nulls:
+            self._connect_fk_chain_connected_nulls(connected_anim_nulls[i],
+                                                   connected_skin_null)
+
     def _connect_fk_controllers(self):
         """
         Connect each fk controller either to corresponding skin_joint,
@@ -129,41 +175,7 @@ class SkinRigBuilder(_BaseRigBuilder):
         anims = self.limb.fk_anims
 
         for i, (fk_controller, joint) in enumerate(zip(anims, joints)):
-            if self.limb.rig_mode_is_connection:
-                orig_null = self._add_joint_orig_null(joint, i)
-                connected_null = self._add_fk_chain_connected_skin_null(joint,
-                                                                        i)
-            else:
-                orig_null = None
-                connected_null = None
-            if i == 0:
-                first_joint = joint
-                parent_limb_hook = first_joint.getParent()
-                parent_tip_joint = self.parent.tip_joint
-                if orig_null and self.is_attached_to_skeleton:
-                    pm.parent(orig_null, self.fix_skin)
-                if parent_limb_hook:
-                    if parent_limb_hook == parent_tip_joint:
-                        assert fk_controller, (f'Expected fk_controller, '
-                                               f'got: {fk_controller}')
-                        assert parent_limb_hook, (f'Expected parent_limb_hook,'
-                                                  f' got: {parent_limb_hook}')
-
-                        self._constrain_transforms(fk_controller,
-                                                   parent_limb_hook)
-            assert fk_controller, (f'Expected fk_controller, got:'
-                                   f' {fk_controller}')
-            assert joint, f'Expected joint, got: {joint}'
-
-            self._constrain_transforms(fk_controller, joint)
-            if (self.limb.rig_mode_is_connection and
-                    self.limb.fk_chain_connected_anim_nulls):
-                LOGGER.info(f'Trying to connect connected_null '
-                            f'{connected_null}...')
-                anim_null = self.limb.fk_chain_connected_anim_nulls[i]
-                anim_null.t.connect(connected_null.t)
-                anim_null.r.connect(connected_null.r)
-                anim_null.s.connect(connected_null.s)
+            self._connect_fk_controller(joint, fk_controller, i)
 
     def _check_limb_geometries(self):
         check_skinnable_geometries(self.limb_geometries)

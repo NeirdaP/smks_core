@@ -27,6 +27,6 @@ class UpperJaw(CenterLimbSettings):
             (LimbAttribute.ADD_RIBBON, 'RibbonRigBuilder'),
             (True, 'PostRigBuilder'),
         ]
-        self._conditional_post_rig_builders = [
-            (True, 'UpperJawPostRigBuilder'),
-        ]
+        # self._conditional_post_rig_builders = [
+        #     (True, 'UpperJawPostRigBuilder'),
+        # ]

@@ -15,10 +15,13 @@ class Jaw(CenterLimbSettings):
         self._conditional_guide_builders = [(True, 'GuideBuilder'), ]
         self._conditional_post_guide_builders = [(True, 'PostGuideBuilder'), ]
         self._conditional_mod_builders = []
-        self._conditional_rig_builders = [(True, 'PreRigBuilder'),
-            (LimbAttribute.ADD_FK, 'FkRigBuilder'),
+        self._conditional_rig_builders = [
+            (True, 'PreRigBuilder'),
+            # (LimbAttribute.ADD_FK, 'FkRigBuilder'),
+            (LimbAttribute.ADD_FK, 'JawFkRigBuilder'),
             (LimbAttribute.IS_FK_CHAIN, 'FkChainRigBuilder'),
-            (LimbAttribute.ADD_IK, 'IkRigBuilder'), (True, 'SkinRigBuilder'),
+            (LimbAttribute.ADD_IK, 'IkRigBuilder'),
+            (True, 'JawSkinRigBuilder'),
             (LimbAttribute.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
             (LimbAttribute.FK_PARENT_SWITCH, 'FkParentSwitchRigBuilder'),
             (LimbAttribute.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),

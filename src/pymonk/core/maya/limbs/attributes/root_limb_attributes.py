@@ -11,7 +11,6 @@ class RootLimbAttribute:
     GLOBAL_SCALE_NULL = BoolAttr('global_scale_null')
     LEVEL_OF_DETAIL_GRP = BoolAttr('level_of_detail_grp')
     ALL_ANIM_SET = BoolAttr('all_anim_set')
-    FIX_SKIN = BoolAttr('fix_skin')
 
     BACKGROUND_POS = Short2Attr('background_pos')
 
