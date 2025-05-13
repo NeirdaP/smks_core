@@ -66,6 +66,7 @@ class _PymonkViewRigController(_PymonkBaseViewController):
         except NoAllSkinSetMembersError as e:
             self._logger.warning(str(e))
 
+    @log_time_and_status
     def build_asset_rig(self, asset: Asset):
         """
         - Build the rig controllers for every limb of the asset

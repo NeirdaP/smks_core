@@ -3,20 +3,23 @@ from typing import List
 import pymel.core as pm
 
 from smks_core.src.logging import LOGGER, Indent
-from smks_core.src.maya.nodes.attributes.custom_attribute import \
-    CustomAttribute
-from smks_core.src.maya.nodes.attributes.get.cmds import \
-    get_transform_rotate_order
+from smks_core.src.maya.nodes.attributes.custom_attribute import (
+    CustomAttribute)
+from smks_core.src.maya.nodes.attributes.get.cmds import (
+    get_transform_rotate_order)
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
-from smks_core.src.maya.nodes.xforms.enums import MayaXform, RotateOrder
+from smks_core.src.maya.nodes.xforms.enums import RotateOrder
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
-from smks_core.src.pymonk.core.maya.builders.rig_builders._abstract_nurbs_rig_builder import _AbstractNurbsRigBuilder
+from smks_core.src.pymonk.core.maya.builders.rig_builders.\
+    _abstract_nurbs_rig_builder import _AbstractNurbsRigBuilder
 from smks_core.src.maya.rigging.ribbon_tools import attach_ribbon
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 
-from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (
-    copy_skin, prune_skin_weights)
+from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (copy_skin,
+                                                                    prune_skin_weights,
+                                                                    create_destination_skin_cluster_from_source)
 
 from smks_core.src.python.maths.tools import (similar_float_lists,
                                               compare_list_values)
@@ -27,9 +30,10 @@ from smks_core.src.maya.rigging.xforms import position_to_matrix
 from smks_core.src.pymonk.core.exceptions.builders import ExistingTipJointError
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MissingLimbModelAttributeError)
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
-from smks_core.src.pymonk.core.maya.builders.rig_builders.skin_proxy_builder import (
-    SkinProxyRigBuilder)
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
+from smks_core.src.pymonk.core.maya.builders.rig_builders.skin_proxy_builder\
+    import SkinProxyRigBuilder
 
 
 class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
@@ -126,12 +130,12 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         Initializes parameters for the current instance based on the
         configuration.
 
-        This method calculates the ribbon width based on the radius of the mid
-        joint.
+        This method calculates the ribbon width based on the radius of the
+        mid-joint.
         It populates the `radii` list with tuples containing the radius and
         corresponding joint.
-        If `add_mid_anims` is True, additional radii are inserted to accommodate
-        mid animations.
+        If `add_mid_anims` is True, additional radii are inserted to
+        accommodate mid-animations.
 
         Parameters:
         - None
@@ -140,14 +144,14 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         - None
 
         Notes:
-        - The ribbon width is set to half of the radius of the mid joint.
+        - The ribbon width is set to half of the radius of the mid-joint.
         - The `radii` list is populated with tuples of (radius, joint) for each
         joint.
-        - If `add_mid_anims` is True, extra radii are inserted for mid
-        animations.
+        - If `add_mid_anims` is True, extra radii are inserted for
+        mid-animations.
         - The total number of controls calculated based on the number of
         extended skin joints
-          and whether mid animations are added.
+          and whether mid-animations are added.
         """
         mid_joint = self.limb.skin_joints[-1]
         add_mid_anims = self.limb.add_mid_anims
@@ -183,7 +187,7 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         self._create_loft_surface()
 
         system_grp = self.root.system_grp
-        bend_system_grp = self._bend_system_grp
+        bend_system_grp = self.bend_system_grp
         ribbon_geometry = self.limb.ribbon_geometry
 
         assert system_grp, f'Expected a system_grp, got: {system_grp}.'
@@ -217,7 +221,7 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
 
         self.follicles = []
         follicles_grp = self._create_group('follicles',
-                                           parent=self._bend_system_grp)
+                                           parent=self.bend_system_grp)
         for u in range(self.u_joints):
             u_step = 1.0 / self.u_joints
             for v in range(self.v_joints):
@@ -226,9 +230,9 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
 
                 # follicle_transform = self._create_transform(
                 #     extra_part=name, parent=follicles_grp)
-                follicle_transform = self._create_node(MayaXform.TRANSFORM,
-                                                       extra_part=f'{name}_fol',
-                                                       parent=follicles_grp)
+                follicle_transform = self._create_node(
+                        RigDagType.TRANSFORM, extra_part=f'{name}_fol',
+                        parent=follicles_grp)
                 follicle_shape = self._create_node(MayaShapeType.FOLLICLE,
                                                    extra_part=f'{name}',
                                                    parent=follicle_transform)
@@ -254,7 +258,8 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         ind = Indent(0)
         curve_from_surf_node = self._create_node(
             MayaDgType.CURVE_FROM_SURFACE_ISO)
-        LOGGER.debug(f'{ind.nt(1)}curve_from_surf_node: {curve_from_surf_node}')
+        LOGGER.debug(f'{ind.nt(1)}curve_from_surf_node: '
+                     f'{curve_from_surf_node}')
         pm.connectAttr(self.limb.ribbon_geometry.getShape().worldSpace[0],
                        curve_from_surf_node.inputSurface)
         curve_from_surf_node.isoparmDirection.set(1)
@@ -336,9 +341,7 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
                 matrix = pm.xform(joint, q=True, ws=True, matrix=True)
                 name = f'{label}_{increment}'
                 null_name = f'{name}_anim'
-                kwargs = {'name': null_name,
-                          'parent': sub_anim_grp,
-                          'matrix': matrix}
+
                 if label == BEND:
                     if joint in extremes:
                         null_pymonk_type = LimbAttribute.BEND_EXTREME_ANIM_NULLS
@@ -350,15 +353,21 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
                     null_pymonk_type = LimbAttribute.MICRO_ANIM_NULLS
                     anim_pymonk_type = LimbAttribute.MICRO_ANIMS
 
-                null = self._create_null(pymonk_type=null_pymonk_type, **kwargs)
+                null = self._create_null(extra_part=null_name,
+                                         parent=sub_anim_grp,
+                                         matrix=matrix,
+                                         pymonk_type=null_pymonk_type)
 
-                kwargs.update({
-                    'shape_direction': aim_vector, 'extra_part': name,
-                    'shape_preset': shape_type, 'parent': null,
-                    'scale': [_ * joint.radius.get() for _ in scale],
-                    'color':self.limb.ik_color})
                 method = methods.get(label)
-                controller = method(pymonk_type=anim_pymonk_type, **kwargs)
+                _scale = [_ * joint.radius.get() for _ in scale]
+                controller = method(extra_part=name,
+                                    shape_direction=aim_vector,
+                                    shape_preset=shape_type,
+                                    scale=_scale,
+                                    color=self.limb.ik_color,
+                                    parent=null,
+                                    matrix=matrix,
+                                    pymonk_type=anim_pymonk_type)
 
                 # Check controller matrix
                 controller_matrix = pm.xform(controller, q=True, ws=True,
@@ -456,7 +465,7 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
             LOGGER.info(f'Getting index {i} / {controls}...')
             radius, jnt = self.radii[i]
             joint = self._create_leader_joint(f'leader_{str(i + 1)}',
-                                              parent=self._bend_system_grp,
+                                              parent=self.bend_system_grp,
                                               rotate_order=rotate_order,
                                               radius=radius)
             pm.xform(joint, ws=True, t=pos)
@@ -474,12 +483,12 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
 
     def _attach_mid_anim(self):
         bend_extreme_anims = self.limb.bend_extreme_anims
-        bend_anims_nulls = self.bend_anim_nulls
-        assert len(bend_anims_nulls) == 1, (f'Expected only 1 bend_anim_null, '
-                                            f'got: {bend_anims_nulls}')
+        bend_anim_nulls = self.limb.bend_anim_nulls
+        assert len(bend_anim_nulls) == 1, (f'Expected only 1 bend_anim_null, '
+                                           f'got: {bend_anim_nulls}')
         start_anim = bend_extreme_anims[0]
         end_anim = bend_extreme_anims[-1]
-        mid_anim_null = bend_anims_nulls[0]
+        mid_anim_null = bend_anim_nulls[0]
         LOGGER.info(f'Constraining start_anim: {start_anim}, end_anim:'
                     f' {end_anim} > mid_anim_null {mid_anim_null}...')
         pm.parentConstraint(start_anim, end_anim, mid_anim_null, mo=False)

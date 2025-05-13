@@ -234,6 +234,9 @@ def copy_skin(
     LOGGER.info(f'source_skin_cluster: {source_skin_cluster}')
     LOGGER.info(f'destination_skin_cluster: {destination_skin_cluster}')
 
+    if destination_skin_cluster is None:
+        destination_skin_cluster = create_destination_skin_cluster_from_source(
+                source_skin_cluster, destination_geo)
     cmds.copySkinWeights(ss=f'{source_skin_cluster}',
                          ds=f'{destination_skin_cluster}',
                          **kwargs)

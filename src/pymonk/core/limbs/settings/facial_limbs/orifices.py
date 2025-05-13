@@ -1,6 +1,6 @@
 from smks_core.src.pymonk.core.limbs.settings.side_limb_settings import (
     SideLimbSettings)
-from smks_core.src.pymonk.core.limbs.settings.three_sides_limb_settings import (
+from smks_core.src.pymonk.core.limbs.settings.three_sides_limb_settings import(
     ThreeSidesLimbSettings)
 
 

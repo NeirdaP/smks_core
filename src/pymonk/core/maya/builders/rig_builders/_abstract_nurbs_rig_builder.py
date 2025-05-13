@@ -397,24 +397,38 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
         return stretch_ratio_md.outputX
 
-    def _create_micro_anim(self, name: str,
+    def _create_micro_anim(self, extra_part: str,
                            side=None,
                            shape_preset=ShapePreset.SPHERE,
-                           matrix=MAYA_IDENTITY,
-                           pymonk_type=LimbAttribute.MICRO_ANIMS,
+                           scale: Tuple[float, float, float]=DEFAULT_SCALE,
+                           color: Tuple[float, float, float]=None,
+                           line_width: float = PymonkEnum.CONTROLLER_WIDTH,
+                           shape_direction: Tuple[int, int, int]=None,
+                           parent: Transform=None,
+                           parent_anim: Transform=None,
+                           matrix: List[float]=MAYA_IDENTITY,
                            level_of_detail: int=3,
                            rotate_order: RotateOrder=RotateOrder.XYZ,
-                           **kwargs):
-        micro_anim = self._create_anim(extra_part=name,
+                           pymonk_type=LimbAttribute.MICRO_ANIMS):
+        if color:
+            LOGGER.warning('provided color will be ignored and overridden by '
+                           f'self.micro_color: {self.micro_color}')
+        if line_width:
+            LOGGER.warning('provided line_width will be ignored and '
+                           f'overridden by self.line_width: {self.line_width}')
+        micro_anim = self._create_anim(extra_part=extra_part,
                                        side=side,
                                        shape_preset=shape_preset,
+                                       scale=scale,
+                                       shape_direction=shape_direction,
                                        color=self.micro_color,
                                        line_width=self.line_width,
+                                       parent=parent,
+                                       parent_anim=parent_anim,
                                        matrix=matrix,
                                        level_of_detail=level_of_detail,
                                        rotate_order=rotate_order,
-                                       pymonk_type=pymonk_type,
-                                       **kwargs)
+                                       pymonk_type=pymonk_type)
         # pm.connectAttr(self.micro_anims_display_attr, micro_anim.lodVisibility)
 
         return micro_anim
@@ -422,6 +436,8 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
     def _create_bend_anim(self, extra_part: str,
                           shape_preset=ShapePreset.OCTAGON,
                           scale: tuple = DEFAULT_SCALE,
+                          color=None,
+                          line_width: float=PymonkEnum.CONTROLLER_WIDTH,
                           parent: Transform = None,
                           parent_controller: Transform = None,
                           matrix: List[float] = MAYA_IDENTITY,
@@ -429,22 +445,26 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                           shape_direction: Tuple[int, int, int] = None,
                           pymonk_type=LimbAttribute.BEND_EXTREME_ANIMS,
                           level_of_detail: int=2,
-                          rotate_order: RotateOrder=RotateOrder.XYZ,
-                          **kwargs):
+                          rotate_order: RotateOrder=RotateOrder.XYZ):
+        if color:
+            LOGGER.warning('provided color will be ignored and overridden by '
+                           f'self.micro_color: {self.micro_color}')
+        if line_width:
+            LOGGER.warning('provided line_width will be ignored and '
+                           f'overridden by self.line_width: {self.line_width}')
         bend_anim = self._create_anim(extra_part=extra_part,
                                       shape_preset=shape_preset,
                                       scale=scale,
                                       color=self.bend_color,
+                                      line_width=self.line_width,
                                       parent=parent,
                                       parent_anim=parent_controller,
                                       matrix=matrix,
                                       transform_type=transform_type,
                                       shape_direction=shape_direction,
-                                      line_width=self.line_width,
                                       pymonk_type=pymonk_type,
                                       level_of_detail=level_of_detail,
-                                      rotate_order=rotate_order,
-                                      **kwargs)
+                                      rotate_order=rotate_order)
         # pm.connectAttr(self.micro_anims_display_attr, bend_anim.lodVisibility)
         return bend_anim
 
@@ -557,7 +577,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         for i, null in enumerate(nulls):
             null_str = str(null)
             leader_anim = self._create_micro_anim(
-                name=f'micro_{i + 1}',
+                extra_part=f'micro_{i + 1}',
                 parent=null,
                 shape_direction=aim_vector,
                 shape_preset=shape_preset,

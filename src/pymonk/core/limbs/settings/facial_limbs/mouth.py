@@ -1,4 +1,5 @@
-from smks_core.src.pymonk.core.limbs.settings.facial_limbs.orifices import CenteredOrifice
+from smks_core.src.pymonk.core.limbs.settings.facial_limbs.orifices import (
+    CenteredOrifice)
 
 
 class Mouth(CenteredOrifice):
