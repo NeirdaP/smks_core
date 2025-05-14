@@ -373,26 +373,32 @@ class _BaseRigBuilder(_MayaRigBuilder):
         return self._create_joint(name, parent=parent, radius=radius,
                                   matrix=matrix, rotate_order=rotate_order)
 
-    def _create_skin_joints(self):
-        """
-        Create skin joints for every guide_joint the limbs has
-        """
+    def _create_three_sided_skin_joints(self):
+        raise NotImplementedError('Please implement.')
+
+    def _create_single_sided_skin_joints(self):
         parent = None
         for i, guide_jnt in enumerate(self.limb.guide_joints):
             name = str(i + 1)
             guide_jnt_str = str(guide_jnt)
             matrix = get_world_matrix(guide_jnt_str)
             rotate_order = get_transform_rotate_order(guide_jnt_str)
-            parent = self._get_skin_joint_parent(name,
-                                                 parent,
-                                                 matrix=matrix,
+            parent = self._get_skin_joint_parent(name, parent, matrix=matrix,
                                                  rotate_order=rotate_order)
             radius = guide_jnt.radius.get()
-            parent = self._create_skin_joint(name=name,
-                                             radius=radius,
-                                             parent=parent,
-                                             matrix=matrix,
+            parent = self._create_skin_joint(name=name, radius=radius,
+                                             parent=parent, matrix=matrix,
                                              rotate_order=rotate_order)
+
+    def _create_skin_joints(self):
+        """
+        Create skin joints for every guide_joint the limbs has
+        """
+        if self.limb.is_three_sided:
+            self._create_three_sided_skin_joints()
+        else:
+            self._create_single_sided_skin_joints()
+
 
     def _blend_orients(self, item_a, item_b, item_c, i):
         """
