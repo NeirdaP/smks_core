@@ -93,7 +93,7 @@ def add_null_parents_to_selected_transforms():
 
 @undoable
 def add_cancel_null(
-        item, cancel_attrs=('t',),
+        item: Transform, cancel_attrs=('t',),
         naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION):
     """Add a cancel null as parent of the given item."""
     root_null = None
@@ -104,7 +104,7 @@ def add_cancel_null(
     # cancel_null = add_null(item, 'cancel_null')
     cancel_null = add_null(item, extra_part='cancel',
                            naming_convention=naming_convention)
-    LOGGER.debug('cancel_null: {}'.format(cancel_null))
+    LOGGER.debug(f'cancel_null: {cancel_null}')
 
     LOGGER.debug(f'{SPACE}connecting {len(cancel_attrs)} attrs...')
     for attr in cancel_attrs:
@@ -117,13 +117,13 @@ def add_cancel_null(
         # md_input2 = '.'.join((md, 'input2'))
         # md_output = '.'.join((md, 'output'))
 
-        item_attr = f'{item}.{attr}'
-        cancel_attr = f'{cancel_null}.{attr}'
+        item_attr = PyNode(f'{item}.{attr}')
+        cancel_attr = PyNode(f'{cancel_null}.{attr}')
         md.input2.set([-1, -1, -1])
 
         connect_attribute_lists([item_attr], [md.input1])
         connect_attribute_lists([md.output], [cancel_attr])
-    return root_null, item
+    return root_null
 
 
 @undoable
@@ -132,7 +132,7 @@ def add_cancel_nulls(items, cancel_attrs=('t',)):
     root_nulls = []
     renamed_items = []
     for item in items:
-        root_null, item = add_cancel_null(item, cancel_attrs=cancel_attrs)
+        root_null = add_cancel_null(item, cancel_attrs=cancel_attrs)
         root_nulls.append(root_null)
         renamed_items.append(item)
     return root_nulls, renamed_items

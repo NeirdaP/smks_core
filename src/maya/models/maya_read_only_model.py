@@ -118,6 +118,10 @@ class MayaReadOnlyModel(MayaPrivateAttributesModel):
         return self._add_nulls
 
     @property
+    def cancel_null(self):
+        return self._cancel_null
+
+    @property
     def scale(self):
         return self._scale
 
@@ -148,6 +152,10 @@ class MayaReadOnlyModel(MayaPrivateAttributesModel):
     @property
     def item_ref_position(self):
         return self._item_ref_position
+
+    @property
+    def rivet_suffix(self):
+        return self._rivet_suffix
 
     @property
     def edges(self):

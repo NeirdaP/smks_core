@@ -4,10 +4,10 @@ from typing import List, Tuple, Dict
 from maya import cmds
 
 from smks_core.src.logging import LOGGER, get_
-from smks_core.src.maya.naming_conventions.constants import \
-    DEFAULT_NAMING_CONVENTION
-from smks_core.src.maya.naming_conventions.naming_convention import \
-    NamingConvention
+from smks_core.src.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION)
+from smks_core.src.maya.naming_conventions.naming_convention import (
+    NamingConvention)
 
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.decorators import undoable
@@ -24,11 +24,13 @@ from smks_core.src.maya.nodes.xforms.enums import MayaXform
 
 from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
                                                   DEFAULT_TRANSFORM_TYPE)
-from smks_core.src.maya.nodes.dag.shapes.get.cmds import get_geometry_nearest_uv
+from smks_core.src.maya.nodes.dag.shapes.get.cmds import (
+    get_geometry_nearest_uv)
 from smks_core.src.maya.nodes.xforms.pymel import get_distance_between_items
 from smks_core.src.python.maths.constants import AXES
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.maths.vectors.utils import get_dot_product
+from smks_core.src.python.object_types import check_type
 
 
 @undoable
@@ -48,6 +50,9 @@ def create_rivet(
     if len(edges) != 2:
         raise RuntimeError('Please provide 2 edges.')
 
+    if shape_type:
+        check_type(shape_type, MayaShapeType, 'shape_type')
+
     base_name = f'{name}_{rivet_suffix}'
 
     # Override transform and shape rigging if none is specified
@@ -55,10 +60,6 @@ def create_rivet(
         transform_type = DEFAULT_TRANSFORM_TYPE
         LOGGER.warning('No transform type has been provided, hence default '
                        f'transform type  ({transform_type}) will be used.')
-    if not shape_type:
-        shape_type = 'locator'
-        LOGGER.warning(f'No shape type has been provided, hence default shape '
-                       f'type ({shape_type}) will be used.')
 
     loft = create_loft(base_name, naming_convention=naming_convention)
 
@@ -97,14 +98,12 @@ def create_rivet(
     #     shape_direction=shape_direction,
     #     name=base_name)
 
-    LOGGER.debug(f'transform_type: {transform_type}')
     rivet_xform = dag_node(transform_type=transform_type,
-                          shape_type=shape_type,
-                          shape_preset=shape_preset,
-                          shape_direction=shape_direction,
-                          name=base_name)
+                           shape_type=shape_type,
+                           shape_preset=shape_preset,
+                           shape_direction=shape_direction,
+                           name=base_name)
     rivet_xform = str(rivet_xform)
-    LOGGER.debug(f'rivet_xform: {rivet_xform}')
 
     # get settings
     point_on_surface_info = create_node(MayaDgType.POINT_ON_SURFACE_INFO,

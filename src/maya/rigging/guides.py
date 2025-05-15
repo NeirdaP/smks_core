@@ -9,9 +9,10 @@ from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 from smks_core.src.maya.shaders import assign_lambert
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.constraints.tools.cmds import remove_constraints
-from smks_core.src.maya.nodes.dag.shapes import set_color
 from smks_core.src.maya.nodes.create import create_shape
-from smks_core.src.maya.nodes.dag.shapes import MayaShapeType
+from ..nodes.dag.shapes.colors.utils import set_color
+from ..nodes.dag.shapes.enums import MayaShapeType
+from ..nodes.dg.enums import MayaDgType
 
 
 def create_guide(name, increment, segments, size=1.0):
@@ -130,17 +131,16 @@ def _place_and_constrain_split_guides(self):
         pm.parentConstraint(offset_null, split)
 
         extra_part = f'{split_number}_slide_offset'
-        slide_offset_adl = self._create_node(MayaNodeType.ADD_DOUBLE_LINEAR,
+        slide_offset_adl = self._create_node(MayaDgType.ADD_DOUBLE_LINEAR,
                                              extra_part=extra_part)
 
         extra_part = f'{split_number}_slide_normalize'
-        slide_normalize_mdl = self._create_node(MayaNodeType.MULT_DOUBLE_LINEAR,
+        slide_normalize_mdl = self._create_node(MayaDgType.MULT_DOUBLE_LINEAR,
                                                 extra_part=extra_part)
 
         extra_part = f'{split_number}split_number'
         slide_reverse = self._create_node(MayaDgType.REVERSE,
                                           extra_part=extra_part)
-
         constraint_weights = get_weight_alias_list(const)
         weights_amount = len(constraint_weights)
         assert weights_amount == 2, f'Expected a 2 weights constraint, got ' \
