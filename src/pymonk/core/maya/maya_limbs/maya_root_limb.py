@@ -207,6 +207,14 @@ class MayaRootLimb(MayaLimb):
         return self.get_single(LimbAttribute.SKIN_GRP)
 
     @property
+    def remote_skin_grp(self):
+        return self.get_single(LimbAttribute.REMOTE_SKIN_GRP)
+
+    @property
+    def blend_skin_grp(self):
+        return self.get_single(LimbAttribute.BLEND_SKIN_GRP)
+
+    @property
     def anim_grp(self) -> Transform:
         return self.get_single(LimbAttribute.ANIM_GRP)
 
@@ -223,8 +231,8 @@ class MayaRootLimb(MayaLimb):
             return fk_anims[-1]
 
     @property
-    def global_scale_null(self) -> Transform:
-        return self.get_single(RootLimbAttribute.GLOBAL_SCALE_NULL)
+    def global_scale_grp(self) -> Transform:
+        return self.get_single(RootLimbAttribute.GLOBAL_SCALE_GRP)
 
     @property
     def all_anim_set(self) -> ObjectSet:
@@ -236,7 +244,7 @@ class MayaRootLimb(MayaLimb):
 
     @property
     def global_scale_attr(self) -> Attribute:
-        return self.global_scale_null.sy
+        return self.global_scale_grp.sy
 
     @property
     def level_of_detail_attr(self):

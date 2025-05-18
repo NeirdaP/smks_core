@@ -63,11 +63,7 @@ class JawFkRigBuilder(FkRigBuilder):
         matrix = get_world_matrix(guide_jnt_str)
         rotate_order = get_transform_rotate_order(guide_jnt_str)
 
-
-        parent = self._get_skin_joint_parent(name,
-                                             parent,
-                                             matrix=matrix,
-                                             rotate_order=rotate_order)
+        parent = self._get_skin_joint_parent(parent)
         radius = guide_jnt.radius.get()
         fix_skin = self._create_skin_joint(name='fix',
                                            radius=radius,

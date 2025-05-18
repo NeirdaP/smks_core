@@ -41,7 +41,11 @@ class RootRigBuilder(RigBuilder):
     # region Properties
     @property
     def global_scale_null(self):
-        return self.root.global_scale_null
+        return self.root.global_scale_grp
+
+    @property
+    def remote_skin_grp(self):
+        return self.root.remote_skin_grp
 
     @property
     def position_anim(self):
@@ -60,10 +64,11 @@ class RootRigBuilder(RigBuilder):
         self._initialize_fix_skin()
         # self._create_skin_joints()
         self._create_anims()
+        self._connect_global_scale()
+
         self._add_global_level_of_detail()
         self._connect_global_msh_grp_visibility()
         add_scale_attributes(self.position_anim)
-        self._create_global_scale_null()
 
         self.root.set_animation_mode()
 
@@ -112,12 +117,16 @@ class RootRigBuilder(RigBuilder):
     def _init_global_rig_groups(self):
         self._init_root_system_grp()
         self._init_global_skin_grp()
+        self._init_global_scale_grp()
+        self._init_global_remote_skin_grp()
+        self._init_global_blend_skin_grp()
         self._init_global_anim_grp()
 
     def _initialize_fix_skin(self):
         LOGGER.info('Initializing fix_skin...')
         rotate_order = get_transform_rotate_order(self.guide_joint_name)
-        fix_skin = self._create_remote_skin_joint('fix', parent=self.skin_grp,
+        fix_skin = self._create_remote_skin_joint('fix',
+                                                  parent=self.remote_skin_grp,
                                                   rotate_order=rotate_order)
         LOGGER.info(f'fix_skin: {fix_skin}')
         self.connect_single(fix_skin, LimbAttribute.FIX_SKIN)
@@ -142,6 +151,10 @@ class RootRigBuilder(RigBuilder):
                                            rotate_order=rotate_order)
             self._duplicate_guide_jnt_shape(guide_jnt, controller)
             parent = controller
+
+    def _connect_global_scale(self):
+        """Use position_anim to constraint global_scale_null's scale."""
+        pm.scaleConstraint(self.limb.anims[0], self.global_scale_null)
 
     def _connect_global_msh_grp_visibility(self):
         geometry_visibility_attr = add_model_attribute(
@@ -169,12 +182,11 @@ class RootRigBuilder(RigBuilder):
             cnd.outColorR.connect(attr)  # connect the output result into attr
 
 
-    def _create_global_scale_null(self):
+    def _init_global_scale_grp(self):
         global_scale_null = self._create_group('global_scale',
-                                               parent=self.root_system_grp)
+                                               parent=self.skin_grp)
         self.connect_single(global_scale_null,
-                            RootLimbAttribute.GLOBAL_SCALE_NULL)
-        pm.scaleConstraint(self.limb.anims[0], self.global_scale_null)
+                            RootLimbAttribute.GLOBAL_SCALE_GRP)
 
     def _pre_build(self):
         LOGGER.info(f'Rigging {self}...')

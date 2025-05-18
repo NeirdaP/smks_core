@@ -285,10 +285,7 @@ class EyeRigBuilder(RigBuilder):
         rotate_order = get_transform_rotate_order(guide_joint_str)
         name = '1'
         radius = guide_joint.radius.get()
-        parent = self._get_skin_joint_parent(name,
-                                             parent=None,
-                                             matrix=matrix,
-                                             rotate_order=rotate_order)
+        parent = self._get_skin_joint_parent(parent=None)
         parent = self._create_skin_joint(name,
                                          radius=radius,
                                          parent=parent,

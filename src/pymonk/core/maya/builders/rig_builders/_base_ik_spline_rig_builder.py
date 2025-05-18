@@ -631,6 +631,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                                                  rotate_order=rotate_order,
                                                  pymonk_type=pymonk_type)
         self._override_joint_type_with_core_name(follower_skin_joint)
+        follower_skin_joint.v.set(False)
         return follower_skin_joint
 
     def _create_leader_joint(self, name: str,
@@ -949,14 +950,12 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         blend_anim = self.blend_anim
         assert blend_anim, (f'Expected a blend_anim controller, '
                             f'got: {blend_anim}.')
-
-        rotate_order = get_transform_rotate_order(blend_joint)
-        kwargs = {'radius': blend_joint.radius.get(),
-                  'parent': self.limb.skin_joints[0],
-                  'matrix': pm.xform(blend_anim, q=True, ws=True, matrix=True)}
-        blend_skin = self._create_skin_joint(self.limb_labels[1],
-                                             rotate_order=rotate_order,
-                                             **kwargs)
+        blend_skin = self._create_skin_joint(
+                self.limb_labels[1],
+                radius=blend_joint.radius.get(),
+                parent=self.limb.skin_joints[0],
+                matrix=get_world_matrix(str(blend_anim)),
+                rotate_order=get_transform_rotate_order(blend_joint))
         pm.parentConstraint(blend_anim, blend_skin)
         return blend_skin
     # endregion

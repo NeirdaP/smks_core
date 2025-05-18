@@ -866,6 +866,18 @@ class MayaBuilder(MayaLimbCachedProperties):
                                                  parent=self.root.system_grp)
             self.connect_single(skin_grp, LimbAttribute.SKIN_GRP)
 
+    def _init_global_remote_skin_grp(self):
+        if not self.root.remote_skin_grp:
+            remote_skin_grp = self._create_global_group(
+                    'remote_skin', parent=self.root.skin_grp)
+            self.connect_single(remote_skin_grp, LimbAttribute.REMOTE_SKIN_GRP)
+
+    def _init_global_blend_skin_grp(self):
+        if not self.root.blend_skin_grp:
+            blend_skin_grp = self._create_global_group(
+                    'blend_skin', parent=self.root.skin_grp)
+            self.connect_single(blend_skin_grp, LimbAttribute.BLEND_SKIN_GRP)
+
     def _init_global_anim_grp(self):
         if not self.root.anim_grp:
             anim_grp = self._create_global_group('anim',

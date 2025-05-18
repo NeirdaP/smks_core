@@ -6,6 +6,7 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.deformers.get import check_skinnable_geometries
 from smks_core.src.maya.rigging.enums import RigMode
 from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
+from smks_core.src.pymonk.core.exceptions.limbs.anims import NoAnimsError
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
 
 from smks_core.src.pymonk.core.maya.builders.rig_builders._base_rig_builder\
@@ -28,14 +29,6 @@ class SkinRigBuilder(_BaseRigBuilder):
         self.allowed_elements.update({
             LimbAttribute.FK_CHAIN_CONNECTED_SKIN_NULLS,
             LimbAttribute.CONNECTED_NULLS})
-
-    # region Properties
-    @property
-    def root_fix_skin(self):
-        assert self.root.fix_skin, ('Expected a self.root.fix_skin, '
-                                    f'got: {self.root.fix_skin}')
-        return self.root.fix_skin
-    # endregion
 
     # region Public Methods
     def auto_skin(self):
@@ -125,12 +118,30 @@ class SkinRigBuilder(_BaseRigBuilder):
             connected_skin_null = None
         return orig_null, connected_skin_null
 
-    def _constraint_parent_tip_joint(self, joint, orig_null, fk_anim):
-        first_joint = joint
+    def _constraint_parent_tip_joint(self, first_joint, orig_null, fk_anim):
         parent_limb_hook = first_joint.getParent()
         parent_tip_joint = self.parent.tip_joint
-        if orig_null and self.is_attached_to_skeleton:
-            pm.parent(orig_null, self.root_fix_skin)
+        if orig_null:
+            parent_rig_mode = self.parent.rig_mode
+            if parent_rig_mode == RigMode.PARENT_CONSTRAINT:
+                LOGGER.info(f'self.limb: {self.limb}\'s parent ('
+                            f'{self.parent}) is not remote. Parenting '
+                            f'orig_null to: {self.root_fix_skin}.')
+                pm.parent(orig_null, self.root_fix_skin)
+            elif self.parent.rig_mode == RigMode.CONNECTION:
+                parent_remote_skin_joints = self.parent.remote_skin_joints
+                assert parent_remote_skin_joints, (
+                    'Expected parent_remote_skin_joints, got: '
+                    f'{parent_remote_skin_joints}')
+                last_parent_remote_skin_joint = parent_remote_skin_joints[-1]
+                LOGGER.info(f'self.limb: {self.limb}\'s parent ('
+                            f'{self.parent}) is remote. Parenting '
+                            f'orig_null to: {last_parent_remote_skin_joint}.')
+                pm.parent(orig_null, last_parent_remote_skin_joint)
+            else:
+                raise RuntimeError('Unable to identify a proper parent for '
+                                   f'orig_null: {orig_null}.')
+
         if parent_limb_hook:
             if parent_limb_hook == parent_tip_joint:
                 assert fk_anim, f'Expected fk_anim, got: {fk_anim}'
@@ -146,7 +157,7 @@ class SkinRigBuilder(_BaseRigBuilder):
         anim_null.r.connect(connected_null.r)
         anim_null.s.connect(connected_null.s)
 
-    def _connect_fk_controller(self, joint, fk_anim, i=0):
+    def _connect_fk_controller(self, fk_anim, joint, i=0):
         orig_null, connected_skin_null = self._get_orig_and_connected_nulls(
                 joint, i)
         if i == 0:
@@ -166,21 +177,35 @@ class SkinRigBuilder(_BaseRigBuilder):
         Connect each fk controller either to corresponding skin_joint,
         if not already receiving connections, or to corresponding fk_joint (
         may occur if IK Rig has been built).
-        :raises:
+        Raises:
             RuntimeError: if no target can be identified for a particular
             fk_controller.
         """
         fk_joints = self.limb.fk_joints
-        joints = fk_joints if fk_joints else self.limb.skin_joints
-        if not joints:
-            rig_mode = self.limb.rig_mode
-            assert rig_mode == RigMode.CONNECTION, (
-                f'Expected RigMode connection, got: {rig_mode}')
-            joints = self.limb.remote_skin_joints
+        skin_joints = self.limb.skin_joints
+        remote_skin_joints = self.limb.remote_skin_joints
+        rig_mode = self.limb.rig_mode
         anims = self.limb.fk_anims
 
-        for i, (fk_controller, joint) in enumerate(zip(anims, joints)):
-            self._connect_fk_controller(joint, fk_controller, i)
+        # joints
+        if fk_joints:
+            joints = fk_joints
+        elif skin_joints:
+            joints = skin_joints
+        elif remote_skin_joints:
+            assert rig_mode == RigMode.CONNECTION, (
+                f'Expected RigMode connection, got: {rig_mode}')
+            joints = remote_skin_joints
+        else:
+            raise RuntimeError('Expected joints, got None.')
+
+        # anims
+        if not anims:
+            raise NoAnimsError(f'Expected anims, got: {anims}')
+
+        # connect
+        for i, (fk_anim, joint) in enumerate(zip(anims, joints)):
+            self._connect_fk_controller(fk_anim, joint, i)
 
     def _check_limb_geometries(self):
         check_skinnable_geometries(self.limb_geometries)

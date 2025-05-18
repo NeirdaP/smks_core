@@ -93,6 +93,20 @@ class _BaseRigBuilder(_MayaRigBuilder):
 
     # region Properties
     @property
+    def root_fix_skin(self):
+        assert self.root.fix_skin, ('Expected a self.root.fix_skin, '
+                                    f'got: {self.root.fix_skin}')
+        return self.root.fix_skin
+
+    @property
+    def blend_skin_grp(self):
+        return self.root.blend_skin_grp
+
+    @property
+    def left_handed_scale_grp(self):
+        return self.root.left_handed_scale_grp
+
+    @property
     def guides(self):
         if self._guides is None:
             self._guides = self.limb.guides
@@ -152,10 +166,6 @@ class _BaseRigBuilder(_MayaRigBuilder):
     @property
     def fk_chain_connected_anim_nulls(self):
         return self.limb.fk_chain_connected_anim_nulls
-
-    @property
-    def left_handed_scale_grp(self):
-        return self.root.left_handed_scale_grp
     # endregion
 
     # region Public Methods
@@ -350,22 +360,20 @@ class _BaseRigBuilder(_MayaRigBuilder):
                                  rotate_order=rotate_order,
                                  pymonk_type=LimbAttribute.IK_ANIMS)
 
-    def _get_skin_joint_parent(self, name, parent, matrix=MAYA_IDENTITY,
-                               rotate_order: RotateOrder=RotateOrder.XYZ):
+    def _get_skin_joint_parent(self, parent):
         if parent is None:
             parent = self._get_best_skin_joint_parent()
 
+        rig_mode = self.limb.rig_mode
+        if all([parent == self.skin_grp, rig_mode == RigMode.CONNECTION]):
+            parent = self.root_fix_skin
+        elif all([parent == self.skin_grp,
+                  rig_mode == RigMode.PARENT_CONSTRAINT]):
             if self.is_valid_left_handed:
                 parent = self._create_left_handed_group('skin',
-                                                          parent=parent)
-
-        if parent == self.root.skin_grp:
-            self.skin_global_scale_null = self._create_null(
-                f'{name}_skin_global_scale',
-                    parent=parent,
-                    matrix=matrix,
-                    rotate_order=rotate_order)
-            parent = self.skin_global_scale_null
+                                                        parent=parent)
+            else:
+                parent = self.root.global_scale_grp
 
         LOGGER.info(f'parent: {parent}')
         return parent
@@ -408,15 +416,12 @@ class _BaseRigBuilder(_MayaRigBuilder):
             radius = guide_jnt.radius.get()
 
             if self.limb.rig_mode == RigMode.PARENT_CONSTRAINT:
-                parent = self._get_skin_joint_parent(name, parent, matrix=matrix,
-                                                     rotate_order=rotate_order)
+                parent = self._get_skin_joint_parent(parent)
                 parent = self._create_skin_joint(name=name, radius=radius,
                                                  parent=parent, matrix=matrix,
                                                  rotate_order=rotate_order)
             elif self.limb.rig_mode == RigMode.CONNECTION:
-                parent = self._get_skin_joint_parent(name, parent,
-                                                     matrix=matrix,
-                                                     rotate_order=rotate_order)
+                parent = self._get_skin_joint_parent(parent)
                 # parent = self._get_remote_skin_joint_parent(name, parent,
                 #                                      matrix=matrix,
                 #                                      rotate_order=rotate_order)
@@ -486,7 +491,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
         parent = self._get_best_skin_joint_parent()
         for i, joint in enumerate(skin_joints):
             blend_joint = self._create_joint(
-                    f'{str(i + 1)}_blend', parent=self.skin_grp,
+                    f'{str(i + 1)}_blend', parent=self.blend_skin_grp,
                     radius=joint.radius.get() * .95,
                     rotate_order=get_transform_rotate_order(str(joint)),
                     pymonk_type=LimbAttribute.BLEND_SKIN_JOINTS)

@@ -28,6 +28,7 @@ class _MayaRigBuilder(MayaBuilder):
                                  LimbAttribute.FK,
                                  LimbAttribute.IK}
         self._skin_grp = None
+        self._blend_skin_grp = None
         self._global_system_grp = None
         self._anim_grp = None
 
@@ -37,6 +38,11 @@ class _MayaRigBuilder(MayaBuilder):
         if self._skin_grp is None:
             self._skin_grp = self.root.skin_grp
         return self._skin_grp
+
+    def blend_skin_grp(self):
+        if self._blend_skin_grp is None:
+            self._blend_skin_grp = self.root.blend_skin_grp
+        return self._blend_skin_grp
 
     @property
     def global_system_grp(self):

@@ -206,6 +206,8 @@ class LimbAttribute:
 
     # Skin Attributes
     SKIN_GRP = BoolAttr('skin_grp')
+    REMOTE_SKIN_GRP = BoolAttr('remote_skin_grp')
+    BLEND_SKIN_GRP = BoolAttr('blend_skin_grp')
 
     SKIN_JOINTS = MultiAttr('skin_joints')
     REMOTE_SKIN_JOINTS = MultiAttr('remote_skin_joints')
