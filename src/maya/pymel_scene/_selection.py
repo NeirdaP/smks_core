@@ -10,8 +10,10 @@ from smks_core.src.maya.nodes.dag.shapes.constants import (PM_COMPONENT_TYPES,
                                                            TYPED_SHAPE_TYPES)
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
+from smks_core.src.maya.nodes.enums import MayaNode
 from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
+from smks_core.src.python.object_types import check_type, check_types
 
 
 # region Public Functions
@@ -84,21 +86,27 @@ def get_selected_attributes(main=True, shape=True, history=True, output=True):
     return return_list
 
 
-def get_selected_items_of_type(item_type, ordered_selection=False) -> list:
+def get_selected_items_of_type(item_type: MayaNode,
+                               ordered_selection=False) -> List:
     """Return a list."""
-    if ordered_selection:
-        return pm.ls(type=item_type, orderedSelection=ordered_selection)
+    if isinstance(item_type, (list, tuple)):
+        check_types(item_type, MayaNode, 'item_type')
     else:
-        return pm.ls(type=item_type, selection=True)
+        check_type(item_type, MayaNode, 'item_type')
+
+    if ordered_selection:
+        return pm.ls(type=item_type.value, orderedSelection=ordered_selection)
+    else:
+        return pm.ls(type=item_type.value, selection=True)
 
 
 def get_selected_cameras():
-    return get_selected_items_of_type('camera')
+    return get_selected_items_of_shape_type(MayaShapeType.CAMERA)
 
 
 def get_selected_joints(ordered_selection=False) -> List[Joint]:
     """Return selected items of type joint."""
-    return get_selected_items_of_type(MayaXform.JOINT.value,
+    return get_selected_items_of_type(MayaXform.JOINT,
                                       ordered_selection=ordered_selection)
 
 def get_selected_vertices(ex=True) -> List[MeshVertex]:

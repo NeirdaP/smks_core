@@ -43,7 +43,8 @@ from smks_core.src.maya.create.pole_vector import create_pole_vector
 from smks_core.src.maya.create.locator import create_locator
 from smks_core.src.maya.nodes.xforms.pymel import create_joint
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
+from smks_core.src.maya.nodes.xforms.constants import (MAYA_IDENTITY,
+                                                       DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
 
 from smks_core.src.maya.rigging.constants import (DEFAULT_SCALE,
                                                   DEFAULT_AIM_AXIS,
@@ -504,6 +505,7 @@ class MayaBuilder(MayaLimbCachedProperties):
                      pymonk_type: CustomAttribute=LimbAttribute.FK_ANIMS,
                      level_of_detail: int=1,
                      rotate_order: RotateOrder=RotateOrder.XYZ,
+                     always_on_top: bool = DEFAULT_ALWAYS_DRAW_ON_TOP_STATE,
                      **kwargs) -> Transform:
         """
         Create a locator named after label and side
@@ -540,7 +542,8 @@ class MayaBuilder(MayaLimbCachedProperties):
                                  line_width=line_width,
                                  rotate_order=rotate_order,
                                  transform_type=transform_type,
-                                 naming_convention=self.convention)
+                                 naming_convention=self.convention,
+                                 always_on_top=always_on_top)
         self.connect_multi(anim, pymonk_type)
 
         pm.select(clear=True)
@@ -637,7 +640,9 @@ class MayaBuilder(MayaLimbCachedProperties):
         Returns:
             Transform node
         """
-        preset_curve = create_preset_curve(extra_part=extra_part,
+        preset_curve = create_preset_curve(core_name=self.naming.core_name,
+                                           side=self.naming.side,
+                                           extra_part=extra_part,
                                            shape_direction=shape_direction,
                                            shape_preset=shape_preset,
                                            scale=scale,

@@ -329,11 +329,9 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
         methods = {MICRO: self._create_micro_anim,
                    BEND: self._create_bend_anim}
 
-        settings = ((self.limb.follower_skin_joints,
-                     ShapePreset.OCTAGON, (1,) * 3, MICRO),
-                    (self.limb.leader_skin_joints,
-                     ShapePreset.OCTAGON, (1,) * 3, BEND))
-        for joints, shape_type, scale, label in settings:
+        settings = ((self.limb.follower_skin_joints, (.3,) * 3, MICRO),
+                    (self.limb.leader_skin_joints, (.6,) * 3, BEND))
+        for joints, scale, label in settings:
             sub_anim_grp = self._create_group(f'{label}_anim', parent=anim_grp)
             extremes = (joints[0], joints[-1])
             for i, joint in enumerate(joints):
@@ -362,7 +360,6 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
                 _scale = [_ * joint.radius.get() for _ in scale]
                 controller = method(extra_part=name,
                                     shape_direction=aim_vector,
-                                    shape_preset=shape_type,
                                     scale=_scale,
                                     color=self.limb.ik_color,
                                     parent=null,
@@ -441,6 +438,10 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
                                                 radius=width, matrix=matrix,
                                                 rotate_order=rotate_order)
             pm.xform(joint, ws=True, ro=(0, 0, 0))
+            joint.t.set(lock=True)
+            joint.r.set(lock=True)
+            joint.s.set(lock=True)
+            joint.v.set(False)
 
     def _create_leader_skin_joints(self, width: float,
                                    rotate_order: RotateOrder):

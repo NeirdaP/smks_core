@@ -26,7 +26,8 @@ from smks_core.src.pymonk.core.maya.limb_part_tools.guides.locks import (
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.xforms import(
     get_guides_matrices_recursive, get_guide_joints_recursive)
 from smks_core.src.pymonk.core.maya.limb_part_tools.limb_build_tools import (
-    build_all_guides_and_set_dimensions, import_guides_placement_from_file)
+    build_all_guides_and_set_dimensions, import_guides_placement_from_file,
+    import_guide_joints_shape_from_file)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.python.environments import get_current_user
 from smks_core.src.python.json_tools import (get_ordered_dict_from_file,
@@ -62,6 +63,10 @@ class _PymonkViewGuidesController(_PymonkBaseViewController):
         return self._model.pipe.latest_guides_matrix_data_file_path
 
     @property
+    def latest_guide_joints_shape_data_file_path(self):
+        return self._model.pipe.latest_guide_joints_shape_data_file_path
+
+    @property
     def user(self):
         return get_current_user()
 
@@ -76,6 +81,7 @@ class _PymonkViewGuidesController(_PymonkBaseViewController):
         build_all_guides_and_set_dimensions(asset, height, size)
 
     @undoable
+    @show_error_dialog
     @log_time_and_status
     def import_latest_guides_placement(self, asset: Asset, selection=None):
         """
@@ -87,6 +93,16 @@ class _PymonkViewGuidesController(_PymonkBaseViewController):
                                           selection=selection)
         self._maya_view.message('Guides placements have been successfully '
                                 'imported.')
+
+    @undoable
+    @log_time_and_status
+    def import_latest_guide_joints_shape(self, asset: Asset, selection=None):
+        file_path = self.latest_guide_joints_shape_data_file_path
+        self.logger.info(f'file_path: {file_path}')
+        import_guide_joints_shape_from_file(asset, file_path,
+                                            selection=selection)
+        self._maya_view.message('Guides joints shapes have been '
+                                    'successfully imported.')
 
     @undoable
     @show_error_dialog
@@ -187,18 +203,12 @@ class _PymonkViewGuidesController(_PymonkBaseViewController):
         """
         Import Guide Joints Shape
         """
-        path = self.get_existing_file_path_from_user(
+        file_path = self.get_existing_file_path_from_user(
                 self.guide_joints_shape_data_directory)
 
-        shape_data = get_ordered_dict_from_file(path)
-        try:
-            # asset.set_guide_joints_shape_data(shape_data_dict, recursive=True,
-            #                                   selection=selection)
-            guide_joints = self._get_filtered_guide_joints(asset)
-            set_items_shape_data(guide_joints, shape_data)
-        except NoGuidesError as e:
-            raise NoGuidesError(f'{str(e)}.\nPlease build all guides before '
-                                f'importing guide joints shape data.')
+        import_guide_joints_shape_from_file(
+                asset, file_path, selection=self.selected_guide_joints)
+
         self._maya_view.message('Guides joints shapes have been successfully '
                                 'updated.')
 
@@ -230,7 +240,12 @@ class _PymonkViewGuidesController(_PymonkBaseViewController):
         self.import_latest_guides_placement(asset)
         # if self._model.auto_backup:  # optional?
         #     self.import_guide_joints_shape(asset)
-        self.import_guide_joints_shape(asset)
+
+        try:
+            self.import_latest_guide_joints_shape(asset,
+                                                  self.selected_guide_joints)
+        except FileNotFoundError as e:
+            self.logger.warning(str(e))
 
     def _export_guides_matrix(
             self, asset: Asset, auto: bool=False,

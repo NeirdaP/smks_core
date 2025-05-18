@@ -10,14 +10,16 @@ from smks_core.src.maya.naming_conventions.utils import get_convention
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MissingLimbModelAttributeError)
 from smks_core.src.pymonk.core.exceptions.limbs.guides import BaseGuideError
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 from smks_core.src.pymonk.core.maya.maya_limb_models.decorators import (
     unlock_model)
 from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.src.pymonk.core.maya.maya_limb_models.naming import get_unique_label
-from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_boolean_states import \
-    MayaLimbBooleanStates
+from smks_core.src.pymonk.core.maya.maya_limb_models.naming import (
+    get_unique_label)
+from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_boolean_states import(
+    MayaLimbBooleanStates)
 
 from smks_core.src.python.object_types import check_type
 
@@ -275,3 +277,7 @@ class MayaLimbSingleElements(MayaLimbBooleanStates):
     @property
     def fix_skin(self) -> Transform:
         return self.get_single(LimbAttribute.FIX_SKIN)
+
+    @property
+    def left_handed_scale_grp(self) -> Transform:
+        return self.get_single(LimbAttribute.LEFT_HANDED_SCALE_GRP)

@@ -5,7 +5,8 @@ from smks_core.src.maya.nodes.attributes.custom_attribute import (
 from smks_core.src.pymonk.core.limbs.settings._abstract_limb_settings import (
     _AbstractLimbSettings)
 from smks_core.src.pymonk.core.maya.builders.enums import Category
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 
 
 class LimbSettings(_AbstractLimbSettings):

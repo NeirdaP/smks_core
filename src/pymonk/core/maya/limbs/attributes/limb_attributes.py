@@ -53,6 +53,8 @@ class LimbAttribute:
 
     FIX_SKIN = BoolAttr('fix_skin')
 
+    LEFT_HANDED_SCALE_GRP = BoolAttr('left_handed_scale_grp')
+
     #  __        __   __  ___         ___ ___  __
     # /__` |__| /  \ |__)  |      /\   |   |  |__)
     # .__/ |  | \__/ |  \  |     /~~\  |   |  |  \
@@ -206,6 +208,7 @@ class LimbAttribute:
     SKIN_GRP = BoolAttr('skin_grp')
 
     SKIN_JOINTS = MultiAttr('skin_joints')
+    REMOTE_SKIN_JOINTS = MultiAttr('remote_skin_joints')
     BLEND_SKIN_JOINTS = MultiAttr('blend_skin_joints')
     LEADER_SKIN_JOINTS = MultiAttr('leader_skin_joints')
     FOLLOWER_SKIN_JOINTS = MultiAttr('follower_skin_joints')

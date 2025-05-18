@@ -76,6 +76,46 @@ class _MayaRigBuilder(MayaBuilder):
         except MissingLimbModelAttributeError:
             return self.limb.attribute.add(attribute_model)
 
+    # def _get_best_skin_joint_parent(self):
+    #     """
+    #     Returns:
+    #         best suitable joint parent from parent_pymel_limb.
+    #     """
+    #     LOGGER.info('Getting best skin joint parent...')
+    #     LOGGER.info(f'self.limb: {self.limb}')
+    #     parent_limb = self.parent
+    #     if not parent_limb:
+    #         LOGGER.info('No parent, returning skin_grp')
+    #         return self.skin_grp
+    #
+    #     fix_skin = parent_limb.fix_skin
+    #
+    #     parent_extended_skin_joints = parent_limb.extended_skin_joints
+    #     parent_skin_joints = parent_limb.skin_joints
+    #
+    #     parent = None
+    #     if parent_extended_skin_joints:
+    #         last_extended_skin_joint = parent_extended_skin_joints[-1]
+    #         LOGGER.info('Using last extended skin joint (tip joint)')
+    #         parent = last_extended_skin_joint
+    #
+    #     if parent_skin_joints:
+    #         LOGGER.info('Using last parent skin joint')
+    #         parent = parent_skin_joints[-1]
+    #
+    #     if parent and fix_skin and str(parent) == str(fix_skin):
+    #         if self.limb.rig_mode == 1:
+    #             LOGGER.info(f'Returning parent: {parent}')
+    #             return parent
+    #         else:
+    #             LOGGER.info(f'parent is {fix_skin} and will be ignored.')
+    #     else:
+    #         LOGGER.info(f'Returning parent: {parent}')
+    #         return parent
+    #
+    #     LOGGER.info(f'returning skin_grp: {self.skin_grp}')
+    #     return self.skin_grp
+
     def _get_best_skin_joint_parent(self):
         """
         Returns:
@@ -94,6 +134,15 @@ class _MayaRigBuilder(MayaBuilder):
             return parent_skin_joints[-1]
 
         return self.skin_grp
+
+    def _get_best_remote_skin_joint_parent(self):
+        parent = self.parent
+        if not parent:
+            return self.skin_grp
+
+        parent_remote_skin_joints = parent.remote_skin_joints
+        if parent_remote_skin_joints:
+            return parent_remote_skin_joints[-1]
 
     def _get_best_fk_joint_parent(self):
         """

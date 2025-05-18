@@ -81,9 +81,12 @@ class SkinProxyRigBuilder(_MayaRigBuilder):
     @undoable
     @log_build
     def build(self):
+        LOGGER.info(f'self.naming.core_name: {self.naming.core_name}')
+
         self._create_groups()
 
         curve_items = self._get_curve_items()
+        LOGGER.info(f'curve_items: {curve_items}')
         self._create_loft(curve_items)
 
         pm.select(cl=True)
@@ -125,10 +128,14 @@ class SkinProxyRigBuilder(_MayaRigBuilder):
         LOGGER.debug(f'Creating proxy_curve_item from {joint}...')
         matrix = pm.xform(joint, q=True, ws=True, matrix=True)
         scale = [joint.radius.get() * .5] * 3
+        LOGGER.info(f'self.naming: {self.naming}')
         curve_item = self._create_preset_curve(
-            f'skin_proxy_build_{i}', shape_direction=self.limb.aim_vector,
-            shape_preset=self.shape_preset, matrix=matrix, scale=scale,
-            parent=self.build_grp)
+                extra_part=f'skin_proxy_build_{i}',
+                shape_direction=self.limb.aim_vector,
+                shape_preset=self.shape_preset,
+                matrix=matrix,
+                scale=scale,
+                parent=self.build_grp)
         LOGGER.debug(f'curve_item: {curve_item}')
 
         # check shapes
@@ -192,21 +199,52 @@ class SkinProxyRigBuilder(_MayaRigBuilder):
         Returns:
 
         """
-        vertices = pm.ls(f'{self.skin_proxy}.vtx[*]', flatten=True)
+        if not pm.objExists(skin_cluster):
+            raise ValueError(f'Expected skin_cluster, got: {skin_cluster}')
+
+        skin_proxy = self.skin_proxy
+        if not pm.objExists(skin_proxy):
+            raise ValueError(f'Expected skin_proxy, got: {skin_proxy}')
+
+        vertices = pm.ls(f'{skin_proxy}.vtx[*]', flatten=True)
+        if not vertices:
+            raise ValueError(f'Expected vertices, got: {vertices}')
+
+        LOGGER.info(f'vertices: {vertices}')
         start = 0
         end = 0
         for i, joint in enumerate(self.items):
             if end:
                 start = end + 1
             end = start + 4
+
+            if start >= len(vertices):
+                LOGGER.warning('Start index beyond vertex list. Breaking loop.')
+                break
+
+            loop = vertices[start:min(end + 1, len(vertices))]
+            if not loop:
+                LOGGER.warning(f'No vertices found for joint {joint}')
+                continue
+
+            if not pm.objExists(joint):
+                LOGGER.warning(f'Joint does not exist: {joint}')
+                continue
+
+            LOGGER.info(f'start: {start}')
+            LOGGER.info(f'end: {end}')
             loop = vertices[start:end + 1]
-            pm.skinPercent(skin_cluster, loop, transformValue=[(joint, 1), ])
+            LOGGER.info(f'skin_cluster: {skin_cluster}')
+            LOGGER.info(f'loop: {loop}')
+            LOGGER.info(f'joint: {joint}')
+            pm.skinPercent(skin_cluster, loop, transformValue=[(joint, 1)])
 
     def _apply_skin_deformation(self):
         """
         Apply skinCluster deformation and set optimized skinWeights.
         """
         skin_cluster = self._create_skin_cluster()
+        LOGGER.info(f'skin_cluster: {skin_cluster}')
         self._improve_skin_weights(skin_cluster)
 
     def _check_inputs(self):

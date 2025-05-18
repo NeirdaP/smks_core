@@ -1,5 +1,7 @@
 from typing import List, Optional
 
+from pymel.core.nodetypes import Transform
+
 from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.logging import LOGGER
 
@@ -15,6 +17,7 @@ from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.object_types import check_type
 
 from smks_core.src.maya.models.maya_read_only_model import MayaReadOnlyModel
+from smks_core.src.qt.signals import ItemChange
 
 
 class MayaSettableModel(MayaReadOnlyModel):
@@ -55,10 +58,14 @@ class MayaSettableModel(MayaReadOnlyModel):
         self._joints_amount = int(joints_amount)
         LOGGER.info(f'self.joints_amount: {self.joints_amount}')
 
-    def set_ref_item(self, ref_item: str):
+    def set_ref_item(self, ref_item: Transform):
         LOGGER.info(f'Setting ref_item: {ref_item}')
         self._item_ref_position = ref_item
         LOGGER.info(f'self.item_ref_position: {self.item_ref_position}')
+
+    def set_cancel_null(self, state: bool):
+        check_type(state, bool, 'state')
+        self._cancel_null = state
 
     def set_outliner_color_state(self, state: bool):
         LOGGER.info(f'Setting outliner_color state: {state}')

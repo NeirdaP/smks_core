@@ -18,7 +18,7 @@ class PymonkEditableModel(PymonkReadOnlyModel):
     def set_constraint_msh_grp(self, state: bool):
         check_type(state, bool, 'state')
         self._constraint_msh_grp = state
-        LOGGER.info(f'self.constraint_msh_grp: {self.constraint_msh_grp}')
+        LOGGER.info(f'self.constraint_msh_grp: {self.constrain_msh_grp}')
 
     def set_create_fly(self, state: bool):
         check_type(state, bool, 'state')
@@ -58,7 +58,13 @@ class PymonkEditableModel(PymonkReadOnlyModel):
             state: Set to True to automatically re-apply skin weights on
             geometries members of the all_skin set.
         """
+        check_type(state, bool, 'state')
         self._auto_skin = state
+
+    def set_auto_backup_skin_weights(self, state: bool):
+        check_type(state, bool, 'state')
+        self._auto_backup = state
+        LOGGER.info(f'self._auto_backup: {self._auto_backup}')
 
     def set_selected_build_type(self, build_type: str):
         check_type(build_type, str)

@@ -1,6 +1,7 @@
 from smks_core.src.maya.naming_conventions.naming_convention import (
     NamingConvention)
-from smks_core.src.pymonk.core.limbs.base_limb_extension import BaseLimbExtension
+from smks_core.src.pymonk.core.limbs.base_limb_extension import (
+    BaseLimbExtension)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
 
 

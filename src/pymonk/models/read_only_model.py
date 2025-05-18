@@ -45,8 +45,8 @@ class PymonkReadOnlyModel(PymonkModel):
         return self._current_root_limb_model_index
 
     @property
-    def constraint_msh_grp(self):
-        return self._constraint_msh_grp
+    def constrain_msh_grp(self):
+        return self._constrain_msh_grp
 
     @property
     def create_fly(self):

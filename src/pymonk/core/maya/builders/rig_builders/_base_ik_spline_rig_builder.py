@@ -756,6 +756,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
         self.skin_proxy_builder.items = joints_list
         self.skin_proxy_builder.name = self.limb.unique_label
+        LOGGER.info(f'self.naming.core_name: {self.naming.core_name}')
         self.skin_proxy_builder.naming.core_name = self.naming.core_name
         self.skin_proxy_builder.naming.side = self.naming.side
         # self.skin_proxy_builder.convention_name = self.convention_name
@@ -835,7 +836,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         if self.blend_skin and end_blend_joint:
             self._connect_mass_comp_to_scale(self.blend_skin)
 
-        self._add_skin_proxy()
+        # self._add_skin_proxy()
 
     def _build_segment_bend_systems(self, settings, blend_anim=None):
         for i, ((start_couple), (end_couple)) in enumerate(settings):

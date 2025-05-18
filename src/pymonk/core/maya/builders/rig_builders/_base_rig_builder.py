@@ -6,6 +6,7 @@ import pymel.core as pm
 from pymel.core import Attribute, PyNode
 from pymel.core.nodetypes import Joint, Transform
 
+from smks_core.src.exceptions import RigModeError
 from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
@@ -26,7 +27,7 @@ from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
 from smks_core.src.pymonk.core.maya.limb_part_tools.anims.get import (
     get_best_fk_anim_parent)
 from smks_core.src.python.maths.constants import AXES_VEC
-from smks_core.src.maya.rigging.enums import RigMode
+from smks_core.src.maya.rigging.enums import RigMode, RigModeName
 from smks_core.src.maya.rigging.reset_attributes import (
     store_reset_data_for_all_attributes)
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
@@ -80,7 +81,8 @@ class _BaseRigBuilder(_MayaRigBuilder):
                                       LimbAttribute.IK_JOINTS,
                                       LimbAttribute.FK_ANIM_NULLS,
                                       LimbAttribute.IK_ANIMS,
-                                      LimbAttribute.TIP_JOINT})
+                                      LimbAttribute.TIP_JOINT,
+                                      LimbAttribute.REMOTE_SKIN_JOINTS})
         self._setting_attributes = {LimbAttribute.IK_ANIMS,
                                     LimbAttribute.MICRO_ANIMS,
                                     LimbAttribute.LEADER_ANIMS,
@@ -365,30 +367,64 @@ class _BaseRigBuilder(_MayaRigBuilder):
                     rotate_order=rotate_order)
             parent = self.skin_global_scale_null
 
+        LOGGER.info(f'parent: {parent}')
         return parent
+
+    def _get_remote_skin_joint_parent(self):
+        raise NotImplementedError('Please implement')
+
 
     def _create_skin_joint(self, name, radius=1.0, parent=None,
                            matrix=MAYA_IDENTITY,
                            rotate_order: RotateOrder=RotateOrder.XYZ):
+        LOGGER.info(f'Creating skin_joint for: {self.limb}')
+        LOGGER.info(f'name: {name}')
+        LOGGER.info(f'parent: {parent}')
         return self._create_joint(name, parent=parent, radius=radius,
                                   matrix=matrix, rotate_order=rotate_order)
+
+    def _create_remote_skin_joint(self, name, radius=1.0, parent=None,
+                           matrix=MAYA_IDENTITY,
+                           rotate_order: RotateOrder=RotateOrder.XYZ):
+        LOGGER.info(f'Creating remote_skin_joint for: {self.limb}')
+        LOGGER.info(f'name: {name}')
+        LOGGER.info(f'parent: {parent}')
+        return self._create_joint(name, parent=parent, radius=radius,
+                                  matrix=matrix, rotate_order=rotate_order,
+                                  pymonk_type=LimbAttribute.REMOTE_SKIN_JOINTS)
 
     def _create_three_sided_skin_joints(self):
         raise NotImplementedError('Please implement.')
 
     def _create_single_sided_skin_joints(self):
         parent = None
+
+        rig_mode = self.limb.rig_mode
         for i, guide_jnt in enumerate(self.limb.guide_joints):
             name = str(i + 1)
             guide_jnt_str = str(guide_jnt)
             matrix = get_world_matrix(guide_jnt_str)
             rotate_order = get_transform_rotate_order(guide_jnt_str)
-            parent = self._get_skin_joint_parent(name, parent, matrix=matrix,
-                                                 rotate_order=rotate_order)
             radius = guide_jnt.radius.get()
-            parent = self._create_skin_joint(name=name, radius=radius,
-                                             parent=parent, matrix=matrix,
-                                             rotate_order=rotate_order)
+
+            if self.limb.rig_mode == RigMode.PARENT_CONSTRAINT:
+                parent = self._get_skin_joint_parent(name, parent, matrix=matrix,
+                                                     rotate_order=rotate_order)
+                parent = self._create_skin_joint(name=name, radius=radius,
+                                                 parent=parent, matrix=matrix,
+                                                 rotate_order=rotate_order)
+            elif self.limb.rig_mode == RigMode.CONNECTION:
+                parent = self._get_skin_joint_parent(name, parent,
+                                                     matrix=matrix,
+                                                     rotate_order=rotate_order)
+                # parent = self._get_remote_skin_joint_parent(name, parent,
+                #                                      matrix=matrix,
+                #                                      rotate_order=rotate_order)
+                parent = self._create_remote_skin_joint(
+                        name=name, radius=radius, parent=parent,
+                        matrix=matrix, rotate_order=rotate_order)
+            else:
+                raise RigModeError(f'Unsupported RigMode: {rig_mode}')
 
     def _create_skin_joints(self):
         """

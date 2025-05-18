@@ -55,6 +55,7 @@ def dag_node(name: str='new_item#',
              scale=DEFAULT_SCALE,
              shape_preset: ShapePreset=DEFAULT_CONTROLLER,
              shape_direction: Tuple[float, float, float]=DEFAULT_AIM_AXIS,
+             always_on_top: bool=DEFAULT_ALWAYS_DRAW_ON_TOP_STATE,
              line_width: float=-1,
              rotate_order: RotateOrder=RotateOrder.XYZ) -> DagNode:
     # Check inputs ############################################################
@@ -105,6 +106,7 @@ def dag_node(name: str='new_item#',
                                    shape_direction=shape_direction,
                                    scale=scale,
                                    name=transform,
+                                   always_on_top=always_on_top,
                                    line_width=line_width))
     return transform
 
@@ -122,7 +124,8 @@ def create_controller(
         shape_preset=DEFAULT_CONTROLLER,
         line_width: float=-1,
         rotate_order: RotateOrder=RotateOrder.XYZ,
-        transform_type: MayaXform=DEFAULT_TRANSFORM_TYPE):
+        transform_type: MayaXform=DEFAULT_TRANSFORM_TYPE,
+        always_on_top: bool=DEFAULT_ALWAYS_DRAW_ON_TOP_STATE):
     """
     Return a new controller item
     """
@@ -133,11 +136,13 @@ def create_controller(
                               rig_dag_type=rig_dag_type,
                               parent=parent,
                               matrix=matrix,
-                              scale=scale, shape_direction=shape_direction,
+                              scale=scale,
+                              shape_direction=shape_direction,
                               shape_preset=shape_preset,
                               transform_type=transform_type,
                               line_width=line_width,
-                              rotate_order=rotate_order)
+                              rotate_order=rotate_order,
+                              always_on_top=always_on_top)
     return new_controller
 
 

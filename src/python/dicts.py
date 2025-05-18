@@ -25,6 +25,13 @@ def print_dict(input_dict: dict, label: str, separator: str=':'):
         LOGGER.info(f'{_}{key}{_}{separator}{_}{value}')
 
 
+def print_dict_unfold(input_dict: dict):
+    for key, value in input_dict.items():
+        LOGGER.info(f'{key} ({len(value)}):')
+        for item in value:
+            LOGGER.info(f'\t{item}')
+
+
 def get_missing_keys(dict_a, dict_b):
     missing_keys = []
     for key, a_value in dict_a.items():

@@ -22,4 +22,4 @@ class Eyes(CenterLimbSettings):
 
     @property
     def color(self):
-        return MayaColorName.YELLOW
+        return MayaColorName.YELLOW.value

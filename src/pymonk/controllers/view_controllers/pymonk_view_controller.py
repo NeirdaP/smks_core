@@ -108,6 +108,8 @@ class PymonkViewController(_PymonkBaseViewController):
         }
 
         view.set_directory_path(self._model.pipe.asset_data_directory)
+        view.set_constrain_msh_grp_state(self._model.constrain_msh_grp)
+        view.set_auto_backup_skin_weights_state(self._model.auto_backup)
 
     @property
     def signal_to_slot_dict(self):

@@ -260,10 +260,6 @@ class MayaRootLimb(MayaLimb):
     def lod3_attr(self):
         return pm.PyNode(f'{self.level_of_detail_grp}.'
                          f'{LimbAttribute.LEVEL_OF_DETAIL_3}')
-
-    @property
-    def left_handed_scale_grp(self) -> Transform:
-        return self.get_single(RootLimbAttribute.LEFT_HANDED_SCALE_GRP)
     # end region
 
     # region Public Method

@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Union, Tuple
 
 from pymel.core import PyNode
 
@@ -6,16 +6,18 @@ from smks_core.src.exceptions import SelectionError
 from smks_core.src.linguistics.english.morphology.plural import plural
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES
+from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.pymel_scene import (get_selected_attributes,
                                             get_selected_items_of_type,
                                             get_selected_items_of_shape_type)
 from smks_core.src.python.lists import get_list_as_string
+from smks_core.src.python.object_types import check_type
 
 
 class _ItemInputWidgetModel:
     def __init__(self, multi=False):
         self._instances = None
-        self._transform_type = 'item'
+        self._transform_type: MayaXform = MayaXform.TRANSFORM
         self._shape_type = None
         self._multi = multi
         self._icon_name = 'select'
@@ -71,7 +73,11 @@ class _ItemInputWidgetModel:
     # endregion
 
     # region Public Method
-    def set_transform_type(self, transform_type: str):
+    def set_transform_type(
+            self,
+            transform_type: Union[MayaXform, Tuple[MayaXform, ...],
+            List[MayaXform]]):
+        check_type(transform_type, (MayaXform, tuple, list), 'transform_type')
         self._transform_type = transform_type
 
     def set_shape_type(self, shape_type: str):

@@ -55,6 +55,7 @@ from smks_core.src.pipe.utils import get_task_type
 from smks_core.src.python.dicts import print_dict
 from smks_core.src.python.file_paths import prepare_directory
 from smks_core.src.python.json_tools import write_json_file
+from smks_core.src.python.object_types import check_type
 
 
 def _import_skin_weights_from_xml_file(item, file_path, ignore_missing=False):
@@ -477,14 +478,12 @@ def check_if_all_influences_exist(influences: List[str]) -> List[Joint]:
     valid_influences = []
     missing_influences = []
     for influence in influences:
-        LOGGER.info(f'influence: {influence}')
         influence_candidates = pm.ls(influence, recursive=True)
-        LOGGER.info(f'influence_candidates: {influence_candidates}')
         if len(influence_candidates) == 1:
             valid_influence = influence_candidates[0]
             valid_influences.append(valid_influence)
         else:
-            LOGGER.info(f'more than one candidate has been found for '
+            LOGGER.warning(f'more than one candidate has been found for '
                         f'influence: {influence}: '
                         f'({len(influence_candidates)})'
                         f' {influence_candidates}')
@@ -510,11 +509,8 @@ def get_initialized_skin_cluster(skin_cluster_data: DeformerData, item, i):
     """
     skin_cluster_name = skin_cluster_data.name
     influences = skin_cluster_data.influences
-    LOGGER.info(f'skin_cluster_name: {skin_cluster_name}')
-    LOGGER.info(f'influences: {influences}')
 
     valid_influences = check_if_all_influences_exist(influences)
-    LOGGER.info(f'valid_influences: {valid_influences}')
 
     skin_cluster = get_existing_skin_cluster(skin_cluster_name, item, i)
     if skin_cluster:
@@ -536,7 +532,6 @@ def get_initialized_skin_cluster(skin_cluster_data: DeformerData, item, i):
         raise RuntimeError(f'Unable to initialize any skin cluster from '
                            f'skin_cluster_data: {skin_cluster_data}, on item: '
                            f'{item}.')
-
     return skin_cluster
 
 def add_skin_cluster_to_geometry(geometry, joints):
@@ -597,7 +592,11 @@ def _import_skin_weights_from_json_file(item, file_path: Path,
     deformers_data_list = get_deformers_weights_data_from_json_file(file_path)
     if not deformers_data_list:
         return False
-    print_dict(remap_dict, 'remap_dict')
+
+    if remap_dict:
+        print_dict(remap_dict, 'remap_dict')
+        check_type(remap_dict, dict, 'remap_dict')
+
     for i, raw_skin_cluster_data_dict in enumerate(deformers_data_list):
         try:
             skin_cluster_data = DeformerData(raw_skin_cluster_data_dict)

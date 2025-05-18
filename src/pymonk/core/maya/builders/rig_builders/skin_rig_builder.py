@@ -172,6 +172,11 @@ class SkinRigBuilder(_BaseRigBuilder):
         """
         fk_joints = self.limb.fk_joints
         joints = fk_joints if fk_joints else self.limb.skin_joints
+        if not joints:
+            rig_mode = self.limb.rig_mode
+            assert rig_mode == RigMode.CONNECTION, (
+                f'Expected RigMode connection, got: {rig_mode}')
+            joints = self.limb.remote_skin_joints
         anims = self.limb.fk_anims
 
         for i, (fk_controller, joint) in enumerate(zip(anims, joints)):

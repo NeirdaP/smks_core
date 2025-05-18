@@ -1,8 +1,8 @@
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QCheckBox
 
-from smks_core.src.pymonk.views.widgets._mirror_direction_radio_button_layout import (
-    _MirrorDirectionRadioButtonLayout)
+from smks_core.src.pymonk.views.widgets._mirror_direction_radio_button_layout\
+    import _MirrorDirectionRadioButtonLayout
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
@@ -13,6 +13,8 @@ class AbstractFooterWidget(QWidget):
     set_background_clicked = Signal()
     select_additional_anims_clicked = Signal()
     show_log_clicked = Signal()
+    constrain_msh_grp_changed = Signal(bool)
+    auto_backup_skin_weights_changed = Signal(bool)
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
@@ -25,8 +27,19 @@ class AbstractFooterWidget(QWidget):
 
         patch_icon = SmartIcon('patch', color='yellow')
 
-        self._constraint_msh_grp_check_box = QCheckBox(parent=self)
-        self._constraint_msh_grp_check_box.setToolTip('Constrain msh_grp')
+        self._constrain_msh_grp_check_box = QCheckBox('Constrain msh grp',
+                                                      parent=self)
+        self._constrain_msh_grp_check_box.setToolTip('Constrain msh_grp')
+        self._constrain_msh_grp_check_box.stateChanged.connect(
+                self.constrain_msh_grp_changed.emit)
+
+        self._auto_backup_skin_weights_check_box = QCheckBox(
+                'Auto backup skin weights', parent=self)
+        self._auto_backup_skin_weights_check_box.setToolTip('Auto backup skin '
+                                                           'weights before '
+                                                           'deleting rig.')
+        self._auto_backup_skin_weights_check_box.stateChanged.connect(
+                self.auto_backup_skin_weights_changed.emit)
 
         self._refresh_btn = SmartButton(icon=refresh_icon, parent=self,
                                         signal=self.refresh_clicked)

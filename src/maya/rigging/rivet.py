@@ -121,7 +121,8 @@ def create_rivet(
         tan_attr = f'{point_on_surface_info}.tangentV'  # default tangent
         up_vector = (0, 0, 1)  # default up_vector
 
-    aim_constraint = create_aim_constraint(rivet_xform, base_name, up_vector)
+    aim_constraint = create_aim_constraint(rivet_xform, base_name,
+                                           shape_direction, up_vector)
 
     # Set pointOnSurfaceInfo attributes
     cmds.connectAttr(f'{loft}.outputSurface',
@@ -149,13 +150,14 @@ def create_rivet(
 
 
 def create_aim_constraint(
-        rivet_item: str, base_name: str, up_vector: Vector3,
+        rivet_item: str, base_name: str,
+        aim_vector: Vector3, up_vector: Vector3,
         naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION):
     node_type = MayaXform.AIM_CONSTRAINT
     name = naming_convention.get_name(base_name, item_type=node_type)
     aim_constraint = cmds.createNode(node_type.value, p=rivet_item, name=name)
     cmds.setAttr(f'{aim_constraint}.tg[0].tw', 1)
-    for attr, value in (('a', (0, 1, 0)), ('u', up_vector)):
+    for attr, value in (('a', aim_vector), ('u', up_vector)):
         cmds.setAttr(f'{aim_constraint}.{attr}', *value, type='double3')
 
     for axis in AXES:
@@ -275,7 +277,8 @@ def _is_twisted(cvs, l_cvs) -> bool:
     return twist
 
 
-def _get_position_settings(loft: str, item_ref_position) -> Dict[str, float]:
+def _get_position_settings(
+        loft: str, item_ref_position: str) -> Dict[str, float]:
     u_value, v_value = get_geometry_nearest_uv(input_geometry=loft,
             item_ref_position=item_ref_position)
 
@@ -302,10 +305,11 @@ def _get_orient_settings(point_on_surface_node: str,
             LOGGER.info(f'vector: {vector}')
             tan_attr = f'{point_on_surface_node}.{attr}'
             LOGGER.info(f'full_attr: {tan_attr}')
-            tangent_vector = filter_fake_list_value(cmds.getAttr(tan_attr))
+            tangent_value = filter_fake_list_value(cmds.getAttr(tan_attr))
+            tangent_vector = Vector3(*tangent_value)
             LOGGER.info(f'tangent_vector: {tangent_vector}')
             dot_product = get_dot_product(vector, tangent_vector)
             LOGGER.info(f'\tdot product: {dot_product}')
             if dot_product > 0:  # vectors are aligned
                 LOGGER.info(f'perfect match between axis {axis} and {attr}')
-                return tan_attr, vector
+                return tan_attr, tangent_vector

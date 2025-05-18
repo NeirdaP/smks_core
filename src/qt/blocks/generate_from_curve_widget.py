@@ -3,6 +3,7 @@ from qtpy.QtGui import QIntValidator, QDoubleValidator
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QGridLayout, QLabel, QLineEdit
 
 from smks_core.src.logging import LOGGER
+from smks_core.src.maya.nodes.xforms.enums import MayaXform
 
 from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
@@ -48,8 +49,9 @@ class GenerateFromCurveWidget(QWidget):
         self._joints_radius_line = QLineEdit('', parent=self)
         self._joints_radius_line.setValidator(QDoubleValidator(parent=self))
 
-        self._up_object_holder = ItemInputWidget(label='(Optional)',
-                                                 transform_type='Up Object')
+        self._up_object_holder = ItemInputWidget(
+                label='Up Object(Optional)',
+                transform_type=[MayaXform.TRANSFORM, MayaXform.JOINT])
 
         # Button
         create_chain_button = SmartButton(icon=SmartIcon('chain_from_curve'))

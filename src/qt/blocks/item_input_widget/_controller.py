@@ -1,4 +1,4 @@
-from typing import List, Union
+from typing import List, Union, Tuple
 
 from pymel.core import PyNode
 
@@ -6,6 +6,7 @@ from qtpy.QtCore import Signal, QObject
 from qtpy.QtGui import QIcon
 
 from smks_core.src.logging import LOGGER
+from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.python.object_types import check_type
 from smks_core.src.qt.blocks.item_input_widget._model import (
     _ItemInputWidgetModel)
@@ -38,7 +39,10 @@ class _ItemInputWidgetController(QObject):
     def item_type(self):
         return self._model.transform_type
 
-    def set_transform_type(self, transform_type: str):
+    def set_transform_type(
+            self,
+            transform_type: Union[MayaXform, Tuple[MayaXform, ...],
+            List[MayaXform]]):
         self._model.set_transform_type(transform_type)
 
     def set_shape_type(self, shape_type):

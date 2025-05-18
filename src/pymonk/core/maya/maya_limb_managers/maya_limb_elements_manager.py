@@ -5,18 +5,22 @@ from maya import cmds
 from pymel.core import PyNode
 
 from smks_core.src.logging import LOGGER
-from smks_core.src.maya.nodes.attributes.custom_attribute import CustomAttribute
-from smks_core.src.maya.nodes.attributes.utils import (delete_attr)
+from smks_core.src.maya.nodes.attributes.custom_attribute import (
+    CustomAttribute)
+from smks_core.src.maya.nodes.attributes.utils import delete_attr
 from smks_core.src.maya.nodes.attributes.checks import is_multi_attribute
-from smks_core.src.pymonk.core.limbs.base_limb_extension import BaseLimbExtension
+from smks_core.src.pymonk.core.limbs.base_limb_extension import (
+    BaseLimbExtension)
 from smks_core.src.pymonk.core.limbs.limb import Limb
 
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MissingLimbModelAttributeError, LimbModelMultiAttributeError)
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 from smks_core.src.pymonk.core.maya.maya_limb_models.utils import (
     disconnect_connected_elements, delete_elements_by_name)
-from smks_core.src.pymonk.core.maya.maya_limb_managers.maya_limb_connection_manager import MayaLimbConnectionManager
+from smks_core.src.pymonk.core.maya.maya_limb_managers.\
+    maya_limb_connection_manager import MayaLimbConnectionManager
 
 
 class MayaLimbElementsManager(BaseLimbExtension):

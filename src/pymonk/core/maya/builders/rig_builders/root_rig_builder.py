@@ -34,7 +34,8 @@ class RootRigBuilder(RigBuilder):
     def __init__(self, limb: MayaRootLimb):
         super().__init__(limb)
         self.allowed_elements.update({RootLimbAttribute.GLOBAL_GROUPS,
-                                      LimbAttribute.ANIM_SETS})
+                                      LimbAttribute.ANIM_SETS,
+                                      LimbAttribute.REMOTE_SKIN_JOINTS})
         self.naming.core_name = ''
 
     # region Properties
@@ -116,8 +117,8 @@ class RootRigBuilder(RigBuilder):
     def _initialize_fix_skin(self):
         LOGGER.info('Initializing fix_skin...')
         rotate_order = get_transform_rotate_order(self.guide_joint_name)
-        fix_skin = self._create_skin_joint('fix', parent=self.skin_grp,
-                                           rotate_order=rotate_order)
+        fix_skin = self._create_remote_skin_joint('fix', parent=self.skin_grp,
+                                                  rotate_order=rotate_order)
         LOGGER.info(f'fix_skin: {fix_skin}')
         self.connect_single(fix_skin, LimbAttribute.FIX_SKIN)
 

@@ -428,6 +428,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                                        matrix=matrix,
                                        level_of_detail=level_of_detail,
                                        rotate_order=rotate_order,
+                                       always_on_top=True,
                                        pymonk_type=pymonk_type)
         # pm.connectAttr(self.micro_anims_display_attr, micro_anim.lodVisibility)
 
@@ -464,7 +465,8 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                                       shape_direction=shape_direction,
                                       pymonk_type=pymonk_type,
                                       level_of_detail=level_of_detail,
-                                      rotate_order=rotate_order)
+                                      rotate_order=rotate_order,
+                                      always_on_top=True)
         # pm.connectAttr(self.micro_anims_display_attr, bend_anim.lodVisibility)
         return bend_anim
 

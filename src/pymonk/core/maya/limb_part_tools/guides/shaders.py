@@ -1,5 +1,6 @@
 from maya import cmds
 
+from smks_core.src.colors.data_formats import Color
 from smks_core.src.maya.colors.utils import get_rgb_code_from_name
 from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.maya.shaders import create_shader, ShaderType
@@ -20,17 +21,17 @@ def _check_shader_is_unique(shader_name: str):
         raise NameError(f'More than 1 node named {shader_name} exist.')
 
 
-def _create_guide_shader(shader_name: str, color) -> str:
+def _create_guide_shader(shader_name: str, color: Color) -> str:
 
     guide_shader, guide_shading_engine = create_shader(
             shader_type=ShaderType.LAMBERT, shader_name=shader_name,
             use_existing=True)
-    guide_shader.incandescence.set(get_rgb_code_from_name(color))
+    guide_shader.incandescence.set(*color)
     guide_shader.transparency.set([1, 1, 1])
     return f'{guide_shader}'
 
 
-def _init_guide_shader(core_name, color) -> str:
+def _init_guide_shader(core_name, color: Color) -> str:
     shader_name = f'{core_name}_guide_lambert'
     if cmds.objExists(shader_name):
         _check_shader_is_unique(shader_name)
@@ -39,19 +40,19 @@ def _init_guide_shader(core_name, color) -> str:
 
 
 def _get_base_guide_shader():
-    return _init_guide_shader('base', GuideColor.BASE)
+    return _init_guide_shader('base', GuideColor.BASE.value)
 
 
 def _get_tip_guide_shader():
-    return _init_guide_shader('tip', GuideColor.TIP)
+    return _init_guide_shader('tip', GuideColor.TIP.value)
 
 
 def _get_up_guide_shader():
-    return _init_guide_shader('up', GuideColor.UP)
+    return _init_guide_shader('up', GuideColor.UP.value)
 
 
 def _get_split_guide_shader():
-    return _init_guide_shader('split', GuideColor.SPLIT)
+    return _init_guide_shader('split', GuideColor.SPLIT.value)
 
 
 def get_guide_shader_from_type(guide_type: GuideType) -> str:

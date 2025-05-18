@@ -1,5 +1,7 @@
 from typing import List, Optional
 
+from pymel.core.nodetypes import Transform
+
 from smks_core.src.maya.naming_conventions.enums import NamingConventionName
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
@@ -45,7 +47,7 @@ class MayaPrivateAttributesModel:
         # str
         self._rivet_suffix: str = 'rivet'
         self._base_name: str = ''
-        self._item_ref_position: Optional[str] = None
+        self._item_ref_position: Optional[Transform] = None
         self._ref_item: Optional[str] = None
         self._up_object: Optional[str] = None
 

@@ -24,5 +24,3 @@ class RootLimbAttribute:
     GLOBAL_GROUPS = MultiAttr('global_groups')
     GLOBAL_GUIDE_GRPS = MultiAttr('global_guide_grps')
     GLOBAL_MOD_GRPS = MultiAttr('global_mod_grps')
-
-    LEFT_HANDED_SCALE_GRP = BoolAttr('left_handed_scale_grp')

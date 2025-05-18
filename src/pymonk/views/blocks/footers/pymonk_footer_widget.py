@@ -7,9 +7,9 @@ from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QPushButton,
 
 from smks_core.src.python.observer_pattern import (
     connect_child_signals_to_parent_signals)
-from smks_core.src.pymonk.views.blocks.buttons_widget import (
-    ButtonsWidget)
-from smks_core.src.pymonk.views.blocks.footers.abstract_footer_widget import AbstractFooterWidget
+from smks_core.src.pymonk.views.blocks.buttons_widget import ButtonsWidget
+from smks_core.src.pymonk.views.blocks.footers.abstract_footer_widget import (
+    AbstractFooterWidget)
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
@@ -70,9 +70,13 @@ class PymonkFooterWidget(AbstractFooterWidget):
         buttons_sub_layout = QHBoxLayout()
         buttons_sub_layout.setContentsMargins(0, 0, 0, 0)
 
+        cb_layout = QVBoxLayout()
+        cb_layout.addWidget(self._constrain_msh_grp_check_box)
+        cb_layout.addWidget(self._auto_backup_skin_weights_check_box)
+
         widgets = (self._mirror_direction_radio_button_layout,
                    None,
-                   self._constraint_msh_grp_check_box,
+                   cb_layout,
                    self._set_background_btn,
                    self._select_additional_anims_btn,
                    self._fit_view_btn,
@@ -104,3 +108,8 @@ class PymonkFooterWidget(AbstractFooterWidget):
 
     def set_directory_path(self, path: Union[str, Path]):
         self._path_line_edit.setText(str(path))
+
+    def set_constrain_msh_grp_state(self, state: bool):
+        self._constrain_msh_grp_check_box.setChecked(state)
+    def set_auto_backup_skin_weights_state(self, state: bool):
+        self._auto_backup_skin_weights_check_box.setChecked(state)

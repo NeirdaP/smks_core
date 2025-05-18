@@ -24,8 +24,7 @@ class FkRigBuilder(_BaseRigBuilder):
                     'left_handed_scale', parent=self.skin_grp)
             cmds.setAttr(f'{left_handed_scale_grp}.sx', -1)
             self.root.elements.connect.single(
-                    left_handed_scale_grp,
-                    RootLimbAttribute.LEFT_HANDED_SCALE_GRP)
+                    left_handed_scale_grp, LimbAttribute.LEFT_HANDED_SCALE_GRP)
 
     # region Public Methods
     @log_build
@@ -35,6 +34,7 @@ class FkRigBuilder(_BaseRigBuilder):
         self._create_groups()
         if self.is_valid_left_handed:
             self._init_left_handed_scale_grp()
+
         self._create_skin_joints()
         self._create_blend_skin_joints()
         self._create_anims()

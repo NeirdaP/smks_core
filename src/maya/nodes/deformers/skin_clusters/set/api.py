@@ -37,12 +37,9 @@ def _get_weights_m_double_array(comp_ids, inf_count,
     weights_m_double_array = MDoubleArray(len(comp_ids) * inf_count, 0)
     for c, comp_id in enumerate(comp_ids):
         start_id = c * inf_count
-        assert isinstance(start_id, int), (f'Expected start_id of type int, '
-                                           f'got: {start_id} {type(start_id)}')
-
+        check_type(start_id, int, 'inf_id')
         for inf_id, weight in weights_dict[comp_id].items():
-            assert isinstance(inf_id, int), (
-                f'Expected inf_id of type int, got: {inf_id} {type(inf_id)}')
+            check_type(inf_id, int, 'inf_id')
             weights_m_double_array[start_id + inf_id] = weight
     return weights_m_double_array
 
@@ -106,6 +103,7 @@ def _get_weights_m_double_array(comp_ids, inf_count,
 #
 #     comp_ids = [c for c in range(vertices_amount)]
 
+
 def set_skin_cluster_weights(geometry: str, skin_cluster: str,
                              influences: list,
                              weights_dict: Dict[int, Dict[int, float]]):
@@ -113,9 +111,6 @@ def set_skin_cluster_weights(geometry: str, skin_cluster: str,
     check_type(skin_cluster, str, 'skin_cluster')
     check_type(influences, list, 'influences')
     check_type(weights_dict, dict, 'weights_dict')
-
-    LOGGER.info(f'Setting skinCluster: {skin_cluster} weights...')
-    print_list(influences, 'influences')
 
     # Prepare geometry (determine type and component count)
     geometry_m_dag_path, component_type, component_count = (

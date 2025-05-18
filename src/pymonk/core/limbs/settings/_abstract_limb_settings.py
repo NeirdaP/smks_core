@@ -135,6 +135,7 @@ class _AbstractLimbSettings(object):
     @property
     def color(self) -> str:
         color_name: str = PymonkEnum.SIDE_TO_COLOR.get(self.side).value
+        LOGGER.info(f'color_name: {color_name}')
         if not color_name:
             raise ColorError(f'Unable to get color from side {self.side}.')
         return color_name

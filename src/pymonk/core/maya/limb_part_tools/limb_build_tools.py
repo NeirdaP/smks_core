@@ -3,6 +3,7 @@ from collections import OrderedDict
 from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.naming_conventions.sides import SideName
+from smks_core.src.maya.nodes.xforms.change_shape import set_items_shape_data
 from smks_core.src.pymonk.core.exceptions.limbs.guides import NoGuidesError
 from smks_core.src.pymonk.core.limbs.limb_builder_manager import (
     LimbBuilderManager)
@@ -130,3 +131,21 @@ def import_guides_placement_from_file(asset, file_path, selection=None):
     print_list(guide_joints, 'guide_joints')
     restore_guides_placement(guides, matrix_dict)
     restore_guide_joints_radius(guide_joints, matrix_dict)
+
+
+def import_guide_joints_shape_from_file(asset, file_path, selection=None):
+    LOGGER.info(f'file_path: {file_path}')
+    shape_data = get_ordered_dict_from_file(file_path)
+    check_type(shape_data, (dict, OrderedDict))
+
+    try:
+        guide_joints = asset.get_guide_joints()
+    except NoGuidesError as e:
+        raise NoGuidesError(f'{str(e)}.\nPlease build all guides before '
+                            f'importing guides placement data.')
+    if selection:
+        guide_joints = [_ for _ in guide_joints if _ in selection]
+        shape_data = get_filtered_dict(shape_data, guide_joints)
+
+    set_items_shape_data(guide_joints, shape_data)
+

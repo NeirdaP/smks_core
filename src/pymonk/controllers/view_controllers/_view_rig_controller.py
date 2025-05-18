@@ -15,7 +15,7 @@ from smks_core.src.pymonk.core.maya.limb_part_tools.anims.anim_shape_data\
     import get_anims_shape_data
 from smks_core.src.pymonk.core.maya.limb_part_tools.anims.get import (
     get_selected_anim_controllers, get_anim_recursive)
-from smks_core.src.python.dicts import print_dict
+from smks_core.src.python.dicts import print_dict, print_dict_unfold
 from smks_core.src.python.json_tools import (get_ordered_dict_from_file,
                                              write_json_file)
 from smks_core.src.python.time import measure_elapsed_time
@@ -81,7 +81,7 @@ class _PymonkViewRigController(_PymonkBaseViewController):
 
         self._view.progress_dialog.start(asset, asset.size)
 
-        asset.build_all_rig(actorize_msh_grp=self._model.constraint_msh_grp)
+        asset.build_all_rig(actorize_msh_grp=self._model.constrain_msh_grp)
 
         if self._model.auto_skin:
             self._restore_skin_weights()
@@ -119,7 +119,8 @@ class _PymonkViewRigController(_PymonkBaseViewController):
         dialog = ConfirmDialog('Do you really want to delete the entire rig?')
         if dialog.exec_():
             self._view.show_progress_dialog()
-            self.backup_skin_weights()
+            if self._model.auto_backup:
+                self.backup_skin_weights()
             self._delete_asset_rig(asset)
 
     @show_error_dialog
@@ -271,13 +272,8 @@ class _PymonkViewRigController(_PymonkBaseViewController):
             if valid_rotate_order and rotate_order != valid_rotate_order:
                 self.logger.error(f'expected {valid_rotate_order} on {anim}, '
                                   f'got: {rotate_order}.')
-
-
         print_dict(ro_dict, 'ro_dict')
-        for key, value in ro_dict.items():
-            print(f'{key} ({len(value)}):')
-            for item in value:
-                print(f'\t{item}')
+        # print_dict_unfold(ro_dict)  # too verbose
 
     @log_time_and_status
     def _run_quality_checks(self, asset: Asset):

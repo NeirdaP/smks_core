@@ -8,9 +8,7 @@ from smks_core.src.colors.data_formats import Color
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
     CustomAttribute)
-from smks_core.src.pymonk.core.limbs.settings.limb_settings import LimbSettings
-from smks_core.src.pymonk.core.limbs.settings.utils import (
-    get_default_limb_settings)
+
 from smks_core.src.pymonk.views.dialogs.change_limb_type_dialog import \
     ChangeLimbTypeDialog
 from smks_core.src.python.maths.vectors.data_formats import Vector2
@@ -18,9 +16,12 @@ from smks_core.src.python.observer_pattern import (
     connect_children_signals_to_parent)
 from smks_core.src.pymonk.views.blocks.body.pymonk_body_widget import (
     PymonkBodyWidget)
-from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.badge_graph_nodes import BadgeGraphNode
-from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.graph_node import GraphNode
-from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.limb_graph_nodes import LimbNode
+from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.\
+    badge_graph_nodes import BadgeGraphNode
+from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.\
+    graph_node import GraphNode
+from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.\
+    limb_graph_nodes import LimbNode
 from smks_core.src.pymonk.views.blocks.headers.pymonk_header import (
     PymonkHeader)
 from smks_core.src.pymonk.views.context_menus.selection_context_menu import (
@@ -101,6 +102,8 @@ class MainRiggingWindow(_AbstractViewDialog):
     set_background_clicked = Signal()
     select_additional_anims_clicked = Signal()
     show_log_clicked = Signal()
+    constrain_msh_grp_changed = Signal(bool)
+    auto_backup_skin_weights_changed = Signal(bool)
 
     print_asset_clicked = Signal()
     export_asset_structure_clicked = Signal()
@@ -283,6 +286,12 @@ class MainRiggingWindow(_AbstractViewDialog):
 
     def set_directory_path(self, directory_path: Union[str, Path]):
         self._footer.set_directory_path(directory_path)
+
+    def set_constrain_msh_grp_state(self, state: bool):
+        self._footer.set_constrain_msh_grp_state(state)
+
+    def set_auto_backup_skin_weights_state(self, state: bool):
+        self._footer.set_auto_backup_skin_weights_state(state)
 
     def show_asset_buttons(self):
         self._body.show_asset_buttons()

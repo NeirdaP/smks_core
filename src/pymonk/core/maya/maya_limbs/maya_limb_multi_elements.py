@@ -192,6 +192,10 @@ class MayaLimbMultiElements(MayaLimbSingleElements):
         return self.elements.get_multi(LimbAttribute.SKIN_JOINTS)
 
     @property
+    def remote_skin_joints(self) -> List[Joint]:
+        return self.elements.get_multi(LimbAttribute.REMOTE_SKIN_JOINTS)
+
+    @property
     def leader_skin_joints(self) -> List[Joint]:
         return self.elements.get_multi(LimbAttribute.LEADER_SKIN_JOINTS)
 

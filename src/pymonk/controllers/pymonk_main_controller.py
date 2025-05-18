@@ -168,6 +168,10 @@ class PymonkMainController:
                 self._view_controller.import_skin_weight_on_selected,
             view.mass_export_skin_clicked:
                 self._view_controller.export_skin_weights_from_selected,
+
+            view.constrain_msh_grp_changed: model.set_constraint_msh_grp,
+            view.auto_backup_skin_weights_changed:
+                model.set_auto_backup_skin_weights,
         })
 
     # region Properties
@@ -700,4 +704,5 @@ class PymonkMainController:
         LOGGER.info(f'selected_build_type: {selected_build_type}')
         for limb in selected_limbs:
             limb.attribute.set(LimbAttribute.BUILD_TYPE, selected_build_type)
+
     # endregion

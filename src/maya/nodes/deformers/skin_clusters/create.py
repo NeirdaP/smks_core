@@ -177,12 +177,7 @@ def create_skin_cluster(item: pm.nt.Transform,
         raise MissingInfluencesError(influences.missing)
 
     valid_influences = influences.valid
-    LOGGER.info(f'valid_influences: {valid_influences}')
-    LOGGER.info(f'item: {item}')
-    LOGGER.info(f'kwargs: {kwargs}')
     inf_names = [f'{_}' for _ in valid_influences]
-    LOGGER.info(f'cmds.skinCluster({inf_names}, {item}, tsb=True, '
-                f'name=\'{name}\', removeUnusedInfluence=False, **{kwargs}')
     skin_cluster = pm.skinCluster(valid_influences, item, tsb=True, name=name,
                                   removeUnusedInfluence=False, **kwargs)
 
@@ -371,10 +366,6 @@ def check_skin_cluster_influences(skin_cluster: SkinCluster,
 
     pre_influences_set = get_names_set(pre_influences)
     post_influences_set = get_names_set(post_influences)
-    LOGGER.info(f'pre_influences_set: {pre_influences_set}')
-    LOGGER.info(f'post_influences_set: {post_influences_set}')
-
     missing_influences = pre_influences_set - post_influences_set  # difference
-    LOGGER.info(f'missing_influences: {missing_influences}')
     if missing_influences:
         raise MissingInfluencesError(missing_influences)

@@ -16,4 +16,4 @@ class Cog(CenterLimbSettings):
 
     @property
     def color(self):
-        return MayaColorName.GREEN
+        return MayaColorName.GREEN.value

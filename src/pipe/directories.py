@@ -51,7 +51,7 @@ def get_asset_data_directory() -> Path:
         asset_data_directory = get_best_burrow_asset_data_directory(
                 burrow_task)
     except Exception as e:
-        raise e
+        # raise e
         LOGGER.error(f'{e}')
         try:
             LOGGER.info(f'Returning custom asset data directory...')
