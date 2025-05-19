@@ -141,7 +141,8 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                              f'({extended_skin_joints})')
 
     @staticmethod
-    def _get_settings_from_joints(extended_skin_joints, blend_skin_joints):
+    def _get_settings_from_joints(extended_skin_joints: List[Joint],
+                                  blend_skin_joints: List[Joint]):
         last_joint = None
         last_blend_joint = None
         settings = []
@@ -898,12 +899,12 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         pm.connectAttr(total_length_add.output, tension_md.input2X)
         return tension_md.outputX
 
-    def _create_blend_anim(self, blend_joint):
+    def _create_blend_anim(self, blend_joint: Joint):
         """
         Create a blend null and anim controller child that both stands at the
         same world matrix position and orientation as given blend joint.
         Args:
-            blend_joint (pm.nt.Joint): blended joint with the position
+            blend_joint (Joint): blended joint with the position
             of the end and a blended orientation between start and end (e.g.
             start=shoulder and end=elbow).
 
@@ -915,6 +916,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         """
         if not blend_joint:
             raise ValueError(f'Expected a blend_joint, got: {blend_joint}.')
+        check_type(blend_joint, Joint, 'blend_joint')
 
         # radius = self.extended_skin_joints[0].radius.get()
         radius = blend_joint.radius.get()
@@ -923,18 +925,22 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
         rotate_order = get_transform_rotate_order(str(blend_joint))
 
-        kwargs = {'extra_part': self.limb_labels[1],
-                  'matrix': get_world_matrix(f'{blend_joint}')}
-        null = self._create_null(parent=self.anim_grp, **kwargs)
+        extra_part = self.limb_labels[1]
+        matrix = get_world_matrix(f'{blend_joint}')
+        null = self._create_null(extra_part=extra_part,
+                                 parent=self._get_best_anim_parent(),
+                                 matrix=matrix)
         blend_anim = self._create_anim(
-            parent=null, shape_direction=self.limb.aim_vector,
-            shape_preset=ShapePreset.OCTAGON,
-            scale= scale,
-            color=self.blend_color,
-            pymonk_type=LimbAttribute.BEND_ANIMS,
-            line_width=PymonkEnum.LEADER_CONTROLLER_WIDTH,
-            rotate_order=rotate_order,
-            **kwargs)
+                extra_part=extra_part,
+                parent=null,
+                shape_direction=self.limb.aim_vector,
+                shape_preset=ShapePreset.OCTAGON,
+                scale= scale,
+                color=self.blend_color,
+                matrix=matrix,
+                pymonk_type=LimbAttribute.BEND_ANIMS,
+                line_width=PymonkEnum.LEADER_CONTROLLER_WIDTH,
+                rotate_order=rotate_order)
         pm.parentConstraint(blend_joint, null)
         return blend_anim
 

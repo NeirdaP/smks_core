@@ -381,7 +381,6 @@ class _BaseRigBuilder(_MayaRigBuilder):
     def _get_remote_skin_joint_parent(self):
         raise NotImplementedError('Please implement')
 
-
     def _create_skin_joint(self, name, radius=1.0, parent=None,
                            matrix=MAYA_IDENTITY,
                            rotate_order: RotateOrder=RotateOrder.XYZ):
@@ -512,17 +511,21 @@ class _BaseRigBuilder(_MayaRigBuilder):
             copy_color_settings(source_shape, destination_shape)
             new_index = destination_shape.overrideColor.get()
 
-    def _create_anims(self):
-        """
-        Create anim controllers for every guide_joint the limbs has
-        """
+    def _get_best_anim_parent(self):
         first_controller_parent = self._get_first_anim_parent()
         parent = None
         if not self.limb.fk_anim_grp:
             parent = first_controller_parent
         if self.is_valid_left_handed:
-            parent = self._create_left_handed_group('anim',
-                                                               parent=parent)
+            parent = self._create_left_handed_group('anim', parent=parent)
+
+        return parent
+
+    def _create_anims(self):
+        """
+        Create anim controllers for every guide_joint the limbs has
+        """
+        parent = self._get_best_anim_parent()
 
         anims = []
         for i, guide_jnt in enumerate(self.limb.guide_joints):
@@ -535,7 +538,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
                                      **kwargs)
             self.connect_multi(null, LimbAttribute.FK_ANIM_NULLS,
                                plug_name=LimbAttribute.LIMB_PART_LABEL)
-            parent_controller = anims[-1] if i else first_controller_parent
+            parent_controller = anims[-1] if i else parent
             anim = self._create_anim(name, parent=null,
                                      parent_anim=parent_controller,
                                      rotate_order=rotate_order,
