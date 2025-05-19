@@ -28,6 +28,7 @@ class _MayaRigBuilder(MayaBuilder):
                                  LimbAttribute.FK,
                                  LimbAttribute.IK}
         self._skin_grp = None
+        self._remote_skin_grp = None
         self._blend_skin_grp = None
         self._global_system_grp = None
         self._anim_grp = None
@@ -38,6 +39,12 @@ class _MayaRigBuilder(MayaBuilder):
         if self._skin_grp is None:
             self._skin_grp = self.root.skin_grp
         return self._skin_grp
+
+    @property
+    def remote_skin_grp(self):
+        if self._remote_skin_grp is None:
+            self._remote_skin_grp = self.root.remote_skin_grp
+        return self._remote_skin_grp
 
     def blend_skin_grp(self):
         if self._blend_skin_grp is None:
@@ -128,8 +135,9 @@ class _MayaRigBuilder(MayaBuilder):
             best suitable joint parent from parent_pymel_limb.
         """
         parent = self.parent
+        skin_grp = self.skin_grp
         if not parent:
-            return self.skin_grp
+            return skin_grp
 
         parent_extended_skin_joints = parent.extended_skin_joints
         if parent_extended_skin_joints:
@@ -139,16 +147,19 @@ class _MayaRigBuilder(MayaBuilder):
         if parent_skin_joints:
             return parent_skin_joints[-1]
 
-        return self.skin_grp
+        return skin_grp
 
     def _get_best_remote_skin_joint_parent(self):
         parent = self.parent
+        remote_skin_grp = self.remote_skin_grp
         if not parent:
-            return self.skin_grp
+            return remote_skin_grp
 
         parent_remote_skin_joints = parent.remote_skin_joints
         if parent_remote_skin_joints:
             return parent_remote_skin_joints[-1]
+
+        return remote_skin_grp
 
     def _get_best_fk_joint_parent(self):
         """

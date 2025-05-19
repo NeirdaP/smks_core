@@ -360,7 +360,31 @@ class _BaseRigBuilder(_MayaRigBuilder):
                                  rotate_order=rotate_order,
                                  pymonk_type=LimbAttribute.IK_ANIMS)
 
+    def _check_rig_mode_is_parent_constraint(self):
+        """
+        Raises:
+            RigModeError: if self.limb.rig_mode is not
+            RigMode.PARENT_CONSTRAINT
+        """
+        rig_mode = self.limb.rig_mode
+        if not rig_mode == RigMode.PARENT_CONSTRAINT:
+            raise RigModeError(
+                f'Expected RigMode {RigMode.PARENT_CONSTRAINT}, '
+                f'got: {rig_mode}.')
+
+    def _check_rig_mode_is_connection(self):
+        """
+        Raises:
+            RigModeError: if self.limb.rig_mode is not RigMode.CONNECTION
+        """
+        rig_mode = self.limb.rig_mode
+        if not rig_mode == RigMode.CONNECTION:
+            raise RigModeError(f'Expected RigMode {RigMode.CONNECTION}, '
+                               f'got: {rig_mode}.')
+
     def _get_skin_joint_parent(self, parent):
+        self._check_rig_mode_is_parent_constraint()
+
         if parent is None:
             parent = self._get_best_skin_joint_parent()
 
@@ -378,8 +402,18 @@ class _BaseRigBuilder(_MayaRigBuilder):
         LOGGER.info(f'parent: {parent}')
         return parent
 
-    def _get_remote_skin_joint_parent(self):
-        raise NotImplementedError('Please implement')
+    def _get_remote_skin_joint_parent(self, parent, i=None):
+        self._check_rig_mode_is_connection()
+        if parent is None:
+            parent = self._get_best_remote_skin_joint_parent()
+        if self.is_valid_left_handed:
+            extra_part = 'skin'
+            if i is not None:
+                extra_part = f'{i}_skin'
+            parent = self._create_left_handed_group(extra_part, parent=parent)
+
+        LOGGER.info(f'parent: {parent}')
+        return parent
 
     def _create_skin_joint(self, name, radius=1.0, parent=None,
                            matrix=MAYA_IDENTITY,
@@ -420,7 +454,8 @@ class _BaseRigBuilder(_MayaRigBuilder):
                                                  parent=parent, matrix=matrix,
                                                  rotate_order=rotate_order)
             elif self.limb.rig_mode == RigMode.CONNECTION:
-                parent = self._get_skin_joint_parent(parent)
+                # parent = self._get_skin_joint_parent(parent)
+                parent = self._get_remote_skin_joint_parent(parent, i=i)
                 # parent = self._get_remote_skin_joint_parent(name, parent,
                 #                                      matrix=matrix,
                 #                                      rotate_order=rotate_order)
