@@ -17,7 +17,7 @@ from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 
 
-def get_limb_guide_settings(limb: MayaLimb):
+def _get_limb_guide_settings(limb: MayaLimb):
     settings_dict = OrderedDict()
     for guide in limb.guide_names_for_placement:
         settings_dict[guide] = get_world_matrix(guide)
@@ -47,7 +47,7 @@ def get_guides_matrices_recursive(limb: MayaLimb):
         {'guide1': matrix1, 'guide2': matrix2, 'joint1': radius1, 'joint2':
         radius2}
     """
-    settings_dict = get_limb_guide_settings(limb)
+    settings_dict = _get_limb_guide_settings(limb)
     for child in get_children_limbs(limb):
         settings_dict.update(get_guides_matrices_recursive(child))
     return settings_dict
