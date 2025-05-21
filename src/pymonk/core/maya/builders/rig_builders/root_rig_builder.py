@@ -172,11 +172,12 @@ class RootRigBuilder(RigBuilder):
         for i, attr_model in enumerate([LimbAttribute.LEVEL_OF_DETAIL_1,
                                   LimbAttribute.LEVEL_OF_DETAIL_2,
                                   LimbAttribute.LEVEL_OF_DETAIL_3]):
+            n = i + 1
             attr = add_model_attribute(lod_grp_name, attr_model)
-            cnd = self._create_node(MayaDgType.CONDITION, extra_part=f'lod{i}')
+            cnd = self._create_node(MayaDgType.CONDITION, extra_part=f'lod{n}')
             lod_attr.connect(cnd.firstTerm)  # connect input integer value
             cnd.operation.set(3)  # Greater or Equal mode
-            cnd.secondTerm.set(i)  # 1, 2 or 3
+            cnd.secondTerm.set(n)  # 1, 2 or 3
             cnd.colorIfTrueR.set(1)  # Output 1 when True
             cnd.colorIfFalseR.set(0)  # Output 0 when False
             cnd.outColorR.connect(attr)  # connect the output result into attr
