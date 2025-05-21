@@ -1,6 +1,7 @@
 from smks_core.src.pymonk.core.limbs.settings.side_limb_settings import (
     SideLimbSettings)
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 
 
 
@@ -17,10 +18,12 @@ class Metacarpals(SideLimbSettings):
         self.cup_factor = 0
         self.curl_min = 0
         self.curl_max = 0
-        # self.amount = 5
-        self._conditional_rig_builders = [
+
+    @property
+    def conditional_rig_builders(self) -> list:
+        return [
             (True, 'PreRigBuilder'),
-            (LimbAttribute.ADD_FK, 'MetacarpalFkRigBuilder'),
+            (LimbAttribute.ADD_FK, 'MetacarpalFkRigBuilder'),  # Specific
             (LimbAttribute.IS_FK_CHAIN, 'FkChainRigBuilder'),
             (LimbAttribute.ADD_IK, 'IkRigBuilder'),
             (True, 'SkinRigBuilder'),
@@ -30,14 +33,3 @@ class Metacarpals(SideLimbSettings):
             (LimbAttribute.ADD_RIBBON, 'RibbonRigBuilder'),
             (True, 'PostRigBuilder'),
         ]
-        # self._conditional_rig_builders = [
-        #     (True, 'PreRigBuilder'),
-        #     (AttributesEnum.ADD_FK, 'FingerFkRigBuilder'),
-        #     (AttributesEnum.ADD_IK, 'FingerIkRigBuilder'),
-        #     (True, 'SkinRigBuilder'),
-        #     (AttributesEnum.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
-        #     (AttributesEnum.FK_PARENT_SWITCH, 'FkParentSwitchRigBuilder'),
-        #     (AttributesEnum.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),
-        #     (AttributesEnum.ADD_RIBBON, 'RibbonRigBuilder'),
-        #     (True, 'PostRigBuilder'),
-        # ]

@@ -1,13 +1,13 @@
 from .eyebrow import Eyebrow
 from .jaw import Jaw
 from .lower_eyelid import LowerEyelid
-from .lower_lip import LowerLip
+# from .lower_lip import _LowerLip_DEBUG
 from .mouth import Mouth
 from .nose import Nose
 from .nostril import Nostril
 from .upper_eyelid import UpperEyelid
 from .upper_jaw import UpperJaw
-from .upper_lip import UpperLip
+# from .upper_lip import _UpperLip_DEBUG
 
 # Limbs involved in Facial Rigging
 FACIAL_LIMB_TYPES = (
@@ -16,9 +16,9 @@ FACIAL_LIMB_TYPES = (
     LowerEyelid,
     Nose,
     Nostril,
-    UpperLip,
+    # _UpperLip_DEBUG,
     Mouth,
-    LowerLip,
+    # _LowerLip_DEBUG,
     Jaw,
     UpperJaw,
     # MouthCorner,

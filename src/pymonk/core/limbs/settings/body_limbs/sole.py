@@ -1,5 +1,7 @@
-from smks_core.src.pymonk.core.limbs.settings.side_limb_settings import SideLimbSettings
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.limbs.settings.side_limb_settings import (
+    SideLimbSettings)
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 
 
 class Sole(SideLimbSettings):
@@ -15,8 +17,13 @@ class Sole(SideLimbSettings):
         self.width = self.length * .66
         self.add_ik = True
 
-        self._conditional_guide_builders = [(True, 'SoleGuideBuilder'),]
-        self._conditional_rig_builders = [
+    @property
+    def conditional_guide_builders(self) -> list:
+        return [(True, 'SoleGuideBuilder'),]
+
+    @property
+    def conditional_rig_builders(self) -> list:
+        return [
             (True, 'PreRigBuilder'),
             (LimbAttribute.ADD_IK, 'SoleRigBuilder'),
             (LimbAttribute.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),

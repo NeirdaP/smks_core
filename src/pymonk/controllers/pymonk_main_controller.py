@@ -1,6 +1,7 @@
 from typing import List, Optional
 
 from smks_core.src.exceptions import SelectionError
+from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
@@ -338,10 +339,16 @@ class PymonkMainController:
                     limb_name=limb.sided_unique_label,
                     limb_color=limb.color,
                     build_type=limb.build_type,
-                    conditional_post_guide_builders=limb_settings.conditional_post_guide_builders,
-                    conditional_mod_builders=limb_settings.conditional_mod_builders,
-                    conditional_rig_builders=limb_settings.conditional_rig_builders,
-                    conditional_post_rig_builders=limb_settings.conditional_post_rig_builders)
+                    conditional_guide_builders=
+                    limb_settings.conditional_guide_builders,
+                    conditional_post_guide_builders=
+                    limb_settings.conditional_post_guide_builders,
+                    conditional_mod_builders=
+                    limb_settings.conditional_mod_builders,
+                    conditional_rig_builders=
+                    limb_settings.conditional_rig_builders,
+                    conditional_post_rig_builders=
+                    limb_settings.conditional_post_rig_builders)
             LOGGER.info(f'build_type: {new_build_type}')
 
             if not new_build_type or new_build_type == limb.build_type:
@@ -690,6 +697,18 @@ class PymonkMainController:
     def _handle_selected_build_type_changed(self, build_type):
         self.model.set_selected_build_type(build_type)
         limb_settings = get_default_limb_settings(build_type)
+
+        print_list(limb_settings.conditional_guide_builders,
+                   'conditional_guide_builders')
+        print_list(limb_settings.conditional_post_guide_builders,
+                   'conditional_post_guide_builders')
+        print_list(limb_settings.conditional_mod_builders,
+                   'conditional_mod_builders')
+        print_list(limb_settings.conditional_rig_builders,
+                   'conditional_rig_builders')
+        print_list(limb_settings.conditional_post_rig_builders,
+                   'conditional_post_rig_builders')
+
         self.view.update_selected_build_type(
                 limb_settings.conditional_guide_builders,
                 limb_settings.conditional_post_guide_builders,

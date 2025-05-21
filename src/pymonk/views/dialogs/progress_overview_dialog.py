@@ -29,25 +29,25 @@ class ProgressOverviewDialog(QDialog):
 
         self.setWindowTitle(title)
 
-        self.setLayout(QGridLayout())
+        main_layout = QGridLayout()
 
         # Header
         self.header_layout = QVBoxLayout()
 
-        self._clear_button = SmartButton(text='Clear')
+        self._clear_button = SmartButton(text='Clear', parent=self)
         self._clear_button.clicked.connect(self.clear_log)
 
         self.header_layout.addWidget(self._clear_button)
 
         # Body
-        self.text_edit = QTextEdit(self)
+        self.text_edit = QTextEdit(parent=self)
         self.text_edit.setReadOnly(True)
 
         # Footer
         self.footer_layout = QVBoxLayout()
 
-        self._progress_bar = ProgressBar()
-        self._ok_button = GreenButton(text='Ok')
+        self._progress_bar = ProgressBar(parent=self)
+        self._ok_button = GreenButton(text='Ok', parent=self)
         self._ok_button.clicked.connect(self.handle_ok_button_clicked)
         # self._ok_button.setStyleSheet('QPushButton{background-color: lime; '
         #                              'color: black; font: bold}')
@@ -63,10 +63,12 @@ class ProgressOverviewDialog(QDialog):
         for setting in layout_settings:
             q_object = setting.q_object
             if isinstance(q_object, QWidget):
-                self.layout().addWidget(q_object, setting.row, column)
+                main_layout.addWidget(q_object, setting.row, column)
             elif isinstance(q_object, QLayout):
-                self.layout().addLayout(q_object, setting.row, column)
-            self.layout().setRowStretch(setting.row, setting.stretch)
+                main_layout.addLayout(q_object, setting.row, column)
+            main_layout.setRowStretch(setting.row, setting.stretch)
+
+        self.setLayout(main_layout)
 
     # region Properties
     @property
@@ -106,6 +108,8 @@ class ProgressOverviewDialog(QDialog):
             message: message to append
             color: text color
         """
+        if not self.text_edit:
+            return
         cursor = self.text_edit.textCursor()
         cursor.movePosition(QTextCursor.End)
 

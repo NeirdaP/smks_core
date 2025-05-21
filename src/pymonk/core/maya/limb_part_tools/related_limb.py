@@ -1,10 +1,10 @@
 from typing import Optional
 
-from smks_core.src.pymonk.core.maya.maya_limb_models.utils import \
-    get_related_limb_model
+from smks_core.src.pymonk.core.maya.limb_type_tools import (
+    get_maya_limb_from_model)
+from smks_core.src.pymonk.core.maya.maya_limb_models.utils import (
+    get_related_limb_model)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_type_registry import \
-    get_limb_type_from_limb_model
 
 
 def get_related_limb(limb_part_node: str) -> Optional[MayaLimb]:
@@ -22,5 +22,4 @@ def get_related_limb(limb_part_node: str) -> Optional[MayaLimb]:
     """
 
     related_limb_model = get_related_limb_model(limb_part_node)
-    limb_type = get_limb_type_from_limb_model(related_limb_model)
-    return limb_type(related_limb_model)
+    return get_maya_limb_from_model(related_limb_model)

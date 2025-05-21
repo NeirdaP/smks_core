@@ -1,5 +1,5 @@
 from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
-    LimbAttribute as Ae)
+    LimbAttribute)
 from smks_core.src.pymonk.core.limbs.settings.center_limb_settings import (
     CenterLimbSettings)
 
@@ -18,16 +18,18 @@ class Spine(CenterLimbSettings):
 
         self.mass_comp_amount = 1
 
-        self._conditional_rig_builders = [
+    @property
+    def conditional_rig_builders(self) -> list:
+        return [
             (True, 'PreRigBuilder'),
-            (Ae.ADD_FK, 'SpineFkRigBuilder'),
-            (Ae.IS_FK_CHAIN, 'FkChainRigBuilder'),
-            (Ae.ADD_IK, 'IkRigBuilder'),
-            (True, 'SpineSkinRigBuilder'),
-            (Ae.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
-            (Ae.FK_PARENT_SWITCH, 'FkParentSwitchRigBuilder'),
-            (Ae.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),
+            (LimbAttribute.ADD_FK, 'SpineFkRigBuilder'),
+            (LimbAttribute.IS_FK_CHAIN, 'FkChainRigBuilder'),
+            (LimbAttribute.ADD_IK, 'IkRigBuilder'),
+            (True, 'SpineSkinRigBuilder'),  # Spine Specific
+            (LimbAttribute.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
+            (LimbAttribute.FK_PARENT_SWITCH, 'FkParentSwitchRigBuilder'),
+            (LimbAttribute.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),
             # (Ae.ADD_RIBBON, 'RibbonRigBuilder'),
-            (Ae.ADD_RIBBON, 'SpineIkSplineRigBuilder'),
+            (LimbAttribute.ADD_RIBBON, 'SpineIkSplineRigBuilder'),  # Specific
             (True, 'PostRigBuilder'),
         ]

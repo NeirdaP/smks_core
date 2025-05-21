@@ -1,6 +1,7 @@
-from smks_core.src.pymonk.core.limbs.settings.side_limb_settings import \
-    SideLimbSettings
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.limbs.settings.side_limb_settings import (
+    SideLimbSettings)
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 
 
 
@@ -19,11 +20,13 @@ class Hip(SideLimbSettings):
         self.add_ribbon = False
         self.sections = 5
 
-        self._conditional_rig_builders = [
+    @property
+    def conditional_rig_builders(self) -> list:
+        return [
             (True, 'PreRigBuilder'),
             (LimbAttribute.ADD_FK, 'FkRigBuilder'),
             (LimbAttribute.IS_FK_CHAIN, 'FkChainRigBuilder'),
-            (LimbAttribute.ADD_IK, 'SingleIkRigBuilder'),
+            (LimbAttribute.ADD_IK, 'SingleIkRigBuilder'),  # Hip Specific
             (True, 'SkinRigBuilder'),
             (LimbAttribute.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
             (LimbAttribute.FK_PARENT_SWITCH, 'FkParentSwitchRigBuilder'),
@@ -31,4 +34,3 @@ class Hip(SideLimbSettings):
             (LimbAttribute.ADD_RIBBON, 'RibbonRigBuilder'),
             (True, 'PostRigBuilder'),
         ]
-        self._conditional_post_rig_builders = []

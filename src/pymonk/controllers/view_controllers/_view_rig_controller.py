@@ -2,7 +2,8 @@ from pathlib import Path
 
 from maya import cmds
 
-from smks_core.src.exceptions import NoAllSkinSetMembersError
+from smks_core.src.exceptions import (NoAllSkinSetMembersError,
+                                      UserCancelledError)
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.xforms.change_shape import set_items_shape_data
 from smks_core.src.maya.ui.panels import close_node_editor_windows
@@ -103,7 +104,15 @@ class _PymonkViewRigController(_PymonkBaseViewController):
             self.build_asset_rig(asset=asset)
         except ExistingRigError as e:
             if get_user_confirm(f'{e}\nWould you like to rebuild them?'):
-                self.backup_skin_weights()
+
+                try:
+                    backup_skin_weights = get_user_confirm(
+                        f'Would you like to export skin weights?')
+                    if backup_skin_weights:
+                        self.backup_skin_weights()
+                except UserCancelledError as e:
+                    self.logger.info(str(e))
+
                 self._delete_asset_rig(asset)
                 self.build_asset_rig(asset)
             else:

@@ -30,8 +30,8 @@ GRADIENT_STYLE = """
 
 
 class ProgressBar(QProgressBar):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, parent=None):
+        super().__init__(parent=parent)
 
         self.setStyleSheet(YELLOW_STYLE)
 

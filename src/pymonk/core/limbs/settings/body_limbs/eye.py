@@ -1,5 +1,7 @@
-from smks_core.src.pymonk.core.maya.limbs.attributes.eye_limb_attributes import EyeLimbAttribute
-from smks_core.src.pymonk.core.limbs.settings.side_limb_settings import SideLimbSettings
+from smks_core.src.pymonk.core.maya.limbs.attributes.eye_limb_attributes\
+    import EyeLimbAttribute
+from smks_core.src.pymonk.core.limbs.settings.side_limb_settings import (
+    SideLimbSettings)
 
 
 class Eye(SideLimbSettings):
@@ -53,8 +55,17 @@ class Eye(SideLimbSettings):
                        'specular': [1, 1, 1],
                        'cornea': [0, 0, 0]}
 
-        self._conditional_guide_builders = [(True, 'EyeGuideBuilder'), ]
-        self._conditional_mod_builders = [
+    @property
+    def conditional_guide_builders(self) -> list:
+        return [(True, 'EyeGuideBuilder'), ]
+
+    @property
+    def conditional_post_guide_builders(self) -> list:
+        return [(True, 'PostGuideBuilder'), ]
+
+    @property
+    def conditional_mod_builders(self) -> list:
+        return [
             (EyeLimbAttribute.CARTOON_STYLE, 'EyeModBuilder'),
             (EyeLimbAttribute.CARTOON_STYLE, 'CorneaModBuilder'),
             (EyeLimbAttribute.CARTOON_STYLE, 'EyeballModBuilder'),
@@ -65,7 +76,9 @@ class Eye(SideLimbSettings):
             (EyeLimbAttribute.CARTOON_STYLE, 'SpecularModBuilder'),
         ]
 
-        self._conditional_rig_builders = [
+    @property
+    def conditional_rig_builders(self) -> list:
+        return [
             (True, 'PreRigBuilder'),
             (EyeLimbAttribute.CARTOON_STYLE, 'EyeRigBuilder'),
             (EyeLimbAttribute.CARTOON_STYLE, 'CorneaRigBuilder'),
@@ -78,6 +91,8 @@ class Eye(SideLimbSettings):
             (EyeLimbAttribute.HERGE_STYLE, 'SkinRigBuilder'),
             (True, 'PostRigBuilder')]
 
-        self._conditional_post_rig_builders = [
+    @property
+    def conditional_post_rig_builders(self) -> list:
+        return [
             (EyeLimbAttribute.CARTOON_STYLE, 'EyePostRigBuilder'),
         ]

@@ -1,4 +1,5 @@
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 from smks_core.src.pymonk.core.limbs.settings.center_limb_settings import (
     CenterLimbSettings)
 
@@ -15,7 +16,9 @@ class Teeth(CenterLimbSettings):
         self.add_ribbon = False
         self.sections = 5
 
-        self._conditional_rig_builders = [
+    @property
+    def conditional_rig_builders(self) -> list:
+        return [
             (True, 'PreRigBuilder'),
             (True, 'TeethRigBuilder'),
             (True, 'SkinRigBuilder'),

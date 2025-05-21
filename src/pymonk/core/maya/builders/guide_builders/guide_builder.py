@@ -1,5 +1,6 @@
 import pymel.core as pm
 
+from smks_core.src.logging import LOGGER, get_
 from smks_core.src.pymonk.core.maya.builders.guide_builders.\
     _base_guide_builder import _BaseGuideBuilder
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.memories import (
@@ -50,6 +51,9 @@ class GuideBuilder(_BaseGuideBuilder):
         """
         Create one or more guides from limb_loc stored data
         """
+        LOGGER.info(f'Building : {self}')
+        LOGGER.info(f'Building : {self} {self.limb}')
+        LOGGER.info(f'{get_(1)}self.up: {self.up}')
         super().build()
         self._place_tip_and_up_guides()
         poly_plane = self._create_plane()

@@ -9,8 +9,8 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
     CustomAttribute)
 
-from smks_core.src.pymonk.views.dialogs.change_limb_type_dialog import \
-    ChangeLimbTypeDialog
+from smks_core.src.pymonk.views.dialogs.change_limb_type_dialog import (
+    ChangeLimbTypeDialog)
 from smks_core.src.python.maths.vectors.data_formats import Vector2
 from smks_core.src.python.observer_pattern import (
     connect_children_signals_to_parent)

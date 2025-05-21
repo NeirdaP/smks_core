@@ -12,7 +12,10 @@ class Chest(CenterLimbSettings):
         self.segments = 1
         self.length = 5
         self.add_ribbon = False
-        self._conditional_rig_builders = [
+
+    @property
+    def conditional_rig_builders(self) -> list:
+        return [
             (True, 'PreRigBuilder'),
             (Ae.ADD_FK, 'ChestRigBuilder'),
             # (Ae.IS_FK_CHAIN, 'FkChainRigBuilder'),
@@ -24,5 +27,3 @@ class Chest(CenterLimbSettings):
             (Ae.ADD_RIBBON, 'RibbonRigBuilder'),
             (True, 'PostRigBuilder'),
         ]
-
-

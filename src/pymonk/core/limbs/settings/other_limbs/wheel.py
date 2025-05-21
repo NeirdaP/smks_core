@@ -1,6 +1,7 @@
 from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
     LimbAttribute)
-from smks_core.src.pymonk.core.limbs.settings.other_limbs.custom_limb import Custom
+from smks_core.src.pymonk.core.limbs.settings.other_limbs.custom_limb import (
+    Custom)
 
 
 class Wheel(Custom):
@@ -19,7 +20,9 @@ class Wheel(Custom):
         self.sections = 5
         self.add_mid_anims = True
 
-        self._conditional_rig_builders = [
+    @property
+    def conditional_rig_builders(self) -> list:
+        return [
             (True, 'PreRigBuilder'),
             (LimbAttribute.ADD_FK, 'FkRigBuilder'),
             # (AttributesEnum.ADD_IK, 'IkRigBuilder'),
@@ -30,7 +33,4 @@ class Wheel(Custom):
             # (AttributesEnum.ADD_RIBBON, 'ArmIkSplineRigBuilder'),
             (True, 'WheelRigBuilder'),
             (True, 'PostRigBuilder'),
-        ]
-        self._conditional_post_rig_builders = [
-            # (AttributesEnum.IK_PARENT_SWITCH, 'ArmIkParentSwitchPostRigBuilder'),
         ]

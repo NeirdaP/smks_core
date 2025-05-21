@@ -18,10 +18,21 @@ class LimbSettings(_AbstractLimbSettings):
 
         self.offset = (0, 0, 0)
 
-        self._conditional_guide_builders = [(True, 'GuideBuilder'), ]
-        self._conditional_post_guide_builders = [(True, 'PostGuideBuilder'), ]
-        self._conditional_mod_builders = []
-        self._conditional_rig_builders = [
+    @property
+    def conditional_guide_builders(self) -> list:
+        return [(True, 'GuideBuilder'), ]
+
+    @property
+    def conditional_post_guide_builders(self) -> list:
+        return [(True, 'PostGuideBuilder'), ]
+
+    @property
+    def conditional_mod_builders(self) -> list:
+        return []
+
+    @property
+    def conditional_rig_builders(self) -> list:
+        return [
             (True, 'PreRigBuilder'),
             (LimbAttribute.ADD_FK, 'FkRigBuilder'),
             (LimbAttribute.IS_FK_CHAIN, 'FkChainRigBuilder'),
@@ -33,39 +44,22 @@ class LimbSettings(_AbstractLimbSettings):
             (LimbAttribute.ADD_RIBBON, 'RibbonRigBuilder'),
             (True, 'PostRigBuilder'),
         ]
-        self._conditional_post_rig_builders = []
-
-    @property
-    def conditional_guide_builders(self) -> list:
-        return self._conditional_guide_builders
-
-    @property
-    def conditional_post_guide_builders(self) -> list:
-        return self._conditional_post_guide_builders
-
-    @property
-    def conditional_mod_builders(self) -> list:
-        return self._conditional_mod_builders
-
-    @property
-    def conditional_rig_builders(self) -> list:
-        return self._conditional_rig_builders
 
     @property
     def conditional_post_rig_builders(self) -> list:
-        return self._conditional_post_rig_builders
+        return []
 
     def get_conditional_builders(self, category: Category) -> List[
         Tuple[Union[CustomAttribute, bool],str]]:
         if category is Category.GUIDE:
-            return self._conditional_guide_builders
+            return self.conditional_guide_builders
         elif category is Category.POST_GUIDE:
-            return self._conditional_post_guide_builders
+            return self.conditional_post_guide_builders
         elif category is Category.MOD:
-            return self._conditional_mod_builders
+            return self.conditional_mod_builders
         elif category is Category.RIG:
-            return self._conditional_rig_builders
+            return self.conditional_rig_builders
         elif category is Category.POST_RIG:
-            return self._conditional_post_rig_builders
+            return self.conditional_post_rig_builders
         else:
             raise RuntimeError(f'Unrecognized category: {category}')

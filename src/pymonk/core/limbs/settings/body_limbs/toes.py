@@ -1,5 +1,6 @@
 from smks_core.src.pymonk.core.limbs.settings.body_limbs.fingers import Fingers
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 
 
 class Toes(Fingers):
@@ -17,7 +18,9 @@ class Toes(Fingers):
         # amount of toes required
         self.amount = 1
 
-        self._conditional_rig_builders = [
+    @property
+    def conditional_rig_builders(self) -> list:
+        return [
             (True, 'PreRigBuilder'),
             (LimbAttribute.ADD_FK, 'FkRigBuilder'),
             (LimbAttribute.ADD_IK, 'ToesRigBuilder'),

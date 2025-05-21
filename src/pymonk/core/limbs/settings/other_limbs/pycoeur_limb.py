@@ -1,4 +1,5 @@
-from smks_core.src.pymonk.core.limbs.settings.other_limbs.custom_limb import Custom
+from smks_core.src.pymonk.core.limbs.settings.other_limbs.custom_limb import (
+    Custom)
 
 
 class Pycoeur(Custom):
@@ -10,6 +11,22 @@ class Pycoeur(Custom):
     def __init__(self, custom_limb_type):
         super().__init__(custom_limb_type)
 
-        self._conditional_guide_builders = []
-        self._conditional_mod_builders = []
-        self._conditional_rig_builders = []
+    @property
+    def conditional_guide_builders(self) -> list:
+        return []
+
+    @property
+    def conditional_post_guide_builders(self) -> list:
+        return []
+
+    @property
+    def conditional_mod_builders(self) -> list:
+        return []
+
+    @property
+    def conditional_rig_builders(self) -> list:
+        return []
+
+    @property
+    def conditional_post_rig_builders(self) -> list:
+        return []

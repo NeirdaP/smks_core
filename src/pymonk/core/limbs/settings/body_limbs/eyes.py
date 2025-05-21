@@ -17,9 +17,15 @@ class Eyes(CenterLimbSettings):
 
         # QGraphicsScene coordinates
         self.graph_offset = [0, -1.5]
-        self._conditional_guide_builders = [(True, 'EyesGuideBuilder'),]
-        self._conditional_post_rig_builders = [(True, 'EyesPostRigBuilder'),]
 
     @property
     def color(self):
         return MayaColorName.YELLOW.value
+
+    @property
+    def conditional_guide_builders(self) -> list:
+        return [(True, 'EyesGuideBuilder'),]
+
+    @property
+    def conditional_post_rig_builders(self) -> list:
+        return [(True, 'EyesPostRigBuilder'),]

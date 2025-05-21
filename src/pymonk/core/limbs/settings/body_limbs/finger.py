@@ -16,7 +16,10 @@ class Finger(SideLimbSettings):
         self.cup_factor = 0
         self.curl_min = 0
         self.curl_max = 90
-        self._conditional_rig_builders = [
+
+    @property
+    def conditional_rig_builders(self) -> list:
+        return [
             (True, 'PreRigBuilder'),
             (LimbAttribute.ADD_FK, 'FingerFkRigBuilder'),
             (LimbAttribute.ADD_IK, 'FingerIkRigBuilder'),

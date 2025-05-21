@@ -17,12 +17,6 @@ class Root(CenterLimbSettings):
         self.auto_follow = False
         self.global_index = 0
 
-        self._conditional_guide_builders = [(True, 'RootGuideBuilder'), ]
-        self._conditional_mod_builders = [(True, 'RootModBuilder'), ]
-        self._conditional_rig_builders = [(True, 'PreRigBuilder'),
-                                          (True, 'RootRigBuilder'),
-                                          (True, 'PostRigBuilder')]
-
     @property
     def asset_name(self):
         return self._asset_name
@@ -35,3 +29,17 @@ class Root(CenterLimbSettings):
     @property
     def color(self):
         return MayaColorName.GREEN.value
+
+    @property
+    def conditional_guide_builders(self) -> list:
+        return [(True, 'RootGuideBuilder'), ]
+
+    @property
+    def conditional_mod_builders(self) -> list:
+        return [(True, 'RootModBuilder'), ]
+
+    @property
+    def conditional_rig_builders(self) -> list:
+        return [(True, 'PreRigBuilder'),
+                (True, 'RootRigBuilder'),
+                (True, 'PostRigBuilder')]

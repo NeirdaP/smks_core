@@ -11,4 +11,7 @@ class ThreeSidesLimbSettings(CenterLimbSettings):
         self.up_direction = (0, 0, -1)
         self.offset = self.direction
         self.limb_sides = 3
-        self._conditional_guide_builders = [(True, 'SimpleGuideBuilder'),]
+
+    # @property
+    # def conditional_guide_builders(self) -> list:
+    #     return [(True, 'SimpleGuideBuilder'),]

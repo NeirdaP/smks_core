@@ -18,9 +18,13 @@ class Arm(SideLimbSettings):
         self.sections = 5
         self.add_mid_anims = True
 
-        self._conditional_guide_builders = [(True, 'ArmGuideBuilder'), ]
+    @property
+    def conditional_guide_builders(self) -> list:
+        return [(True, 'ArmGuideBuilder'), ]
 
-        self._conditional_rig_builders = [
+    @property
+    def conditional_rig_builders(self) -> list:
+        return [
             (True, 'PreRigBuilder'),
             (LimbAttribute.ADD_FK, 'FkRigBuilder'),
             (LimbAttribute.ADD_IK, 'IkRigBuilder'),
@@ -31,6 +35,10 @@ class Arm(SideLimbSettings):
             (LimbAttribute.ADD_RIBBON, 'ArmIkSplineRigBuilder'),
             (True, 'PostRigBuilder'),
         ]
-        self._conditional_post_rig_builders = [
-            (LimbAttribute.IK_PARENT_SWITCH, 'ArmIkParentSwitchPostRigBuilder'),
+
+    @property
+    def conditional_post_rig_builders(self) -> list:
+        return [
+            (LimbAttribute.IK_PARENT_SWITCH,
+             'ArmIkParentSwitchPostRigBuilder'),
         ]

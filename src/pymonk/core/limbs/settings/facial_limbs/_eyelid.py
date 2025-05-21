@@ -1,6 +1,7 @@
 from smks_core.src.pymonk.core.limbs.settings.side_limb_settings import (
     SideLimbSettings)
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 
 
 class _Eyelid(SideLimbSettings):
@@ -11,10 +12,22 @@ class _Eyelid(SideLimbSettings):
         self.segments = 1
         self.shape_direction = (0, 1, 0)
 
-        self._conditional_guide_builders = [(True, 'GuideBuilder'), ]
-        self._conditional_post_guide_builders = [(True, 'PostGuideBuilder'), ]
-        self._conditional_mod_builders = []
-        self._conditional_rig_builders = [(True, 'PreRigBuilder'),
+    # @property
+    # def conditional_guide_builders(self) -> list:
+    #     return [(True, 'GuideBuilder'), ]
+
+    # @property
+    # def conditional_post_guide_builders(self) -> list:
+    #     return [(True, 'PostGuideBuilder'), ]
+
+    # @property
+    # def conditional_mod_builders(self) -> list:
+    #     return []
+
+    @property
+    def conditional_rig_builders(self) -> list:
+        return [
+            (True, 'PreRigBuilder'),
             (LimbAttribute.ADD_FK, 'FkRigBuilder'),
             # (LimbAttribute.FOLLOW_EYE, 'EyelidRigBuilder'),
             (LimbAttribute.ADD_FK, 'EyelidRigBuilder'),
@@ -24,5 +37,9 @@ class _Eyelid(SideLimbSettings):
             (LimbAttribute.FK_PARENT_SWITCH, 'FkParentSwitchRigBuilder'),
             (LimbAttribute.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),
             (LimbAttribute.ADD_RIBBON, 'RibbonRigBuilder'),
-            (True, 'PostRigBuilder'), ]
-        self._conditional_post_rig_builders = []
+            (True, 'PostRigBuilder'),
+        ]
+
+    # @property
+    # def conditional_post_rig_builders(self) -> list:
+    #     return []

@@ -1,10 +1,10 @@
-from smks_core.src.pymonk.core.limbs.settings.three_sides_limb_settings import (
+from smks_core.src.pymonk.core.limbs.settings.three_sides_limb_settings import(
     ThreeSidesLimbSettings)
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import \
-    LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 
 
-class LowerLip(ThreeSidesLimbSettings):
+class _LowerLip_DEBUG(ThreeSidesLimbSettings):
     def __init__(self):
         super().__init__()
         self.graph_offset = [0, 2]
@@ -13,9 +13,22 @@ class LowerLip(ThreeSidesLimbSettings):
         self.segments = 3
         self.add_ribbon = True
         self.sections = 5
-        self._conditional_guide_builders = [(True, 'SimpleGuideBuilder'),]
 
-        self._conditional_rig_builders = [
+    # @property
+    # def conditional_guide_builders(self) -> list:
+    #     return [(True, 'SimpleGuideBuilder'),]
+
+    # @property
+    # def conditional_post_guide_builders(self) -> list:
+    #     return [(True, 'PostGuideBuilder'), ]
+
+    # @property
+    # def conditional_mod_builders(self) -> list:
+    #     return []
+
+    @property
+    def conditional_rig_builders(self) -> list:
+        return [
             (True, 'PreRigBuilder'),
             (LimbAttribute.ADD_FK, 'FkRigBuilder'),
             (LimbAttribute.IS_FK_CHAIN, 'FkChainRigBuilder'),
@@ -26,3 +39,7 @@ class LowerLip(ThreeSidesLimbSettings):
             (LimbAttribute.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),
             (LimbAttribute.ADD_RIBBON, 'LipRibbonRigBuilder'),
             (True, 'PostRigBuilder'), ]
+
+    # @property
+    # def conditional_post_rig_builders(self) -> list:
+    #     return []

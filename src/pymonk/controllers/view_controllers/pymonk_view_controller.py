@@ -27,7 +27,7 @@ from smks_core.src.pymonk.views.utils import get_asset_structure_from_user
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
-from smks_core.src.exceptions import UserCancelledWarning
+from smks_core.src.exceptions import UserCancelledWarning, UserCancelledError
 from smks_core.src.qt.utils import get_user_confirm
 from smks_core.src.pymonk.views.actorize_window import ActorizeWindow
 from smks_core.src.pymonk.controllers._decorators import (
@@ -566,9 +566,24 @@ class PymonkViewController(_PymonkBaseViewController):
         """
         if self._model.auto_backup:
             self._asset_controller.export_asset_structure(asset, auto=True)
-            self._guides.export_guides_matrix(asset, auto=True)
-            self._guides.export_guide_joints_shape(asset, auto=True)
-            self._rig.export_anims_shape(asset)
+
+            try:
+                export_guides_matrix = get_user_confirm(
+                        f'Would you like to export guides placement?')
+                if export_guides_matrix:
+                    self._guides.export_guides_matrix(asset, auto=True)
+            except UserCancelledError as e:
+                self.logger.info(str(e))
+
+            try:
+                export_guide_joints_shape = get_user_confirm(
+                        f'Would you like to export guide joints controller '
+                        f'shapes?')
+                if export_guide_joints_shape:
+                    self._guides.export_guide_joints_shape(asset, auto=True)
+            except UserCancelledError as e:
+                self.logger.info(str(e))
+
         close_node_editor_windows()
         self._view.progress_dialog.start(asset, asset.size)
         asset.delete_all_guides()

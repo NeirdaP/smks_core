@@ -1,5 +1,6 @@
 from smks_core.src.maya.enums import MayaColorName
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 from smks_core.src.pymonk.core.limbs.settings.center_limb_settings import (
     CenterLimbSettings)
 
@@ -11,8 +12,18 @@ class Head(CenterLimbSettings):
         # self.color = 'green'
         self.fk_orient_switch = True
         self.auto_follow = False
-        self._conditional_guide_builders = [(True, 'HeadGuideBuilder'),]
-        self._conditional_rig_builders = [
+
+    @property
+    def color(self):
+        return MayaColorName.GREEN.value
+
+    @property
+    def conditional_guide_builders(self) -> list:
+        return [(True, 'HeadGuideBuilder'),]
+
+    @property
+    def conditional_rig_builders(self) -> list:
+        return [
             (True, 'PreRigBuilder'),
             (LimbAttribute.ADD_FK, 'FkRigBuilder'),
             (LimbAttribute.IS_FK_CHAIN, 'FkChainRigBuilder'),
@@ -24,9 +35,7 @@ class Head(CenterLimbSettings):
             (LimbAttribute.ADD_RIBBON, 'RibbonRigBuilder'),
             (True, 'PostRigBuilder'),
         ]
-        self._conditional_post_rig_builders = [(True,
-                                                'FkStretchPostRigBuilder'),]
 
     @property
-    def color(self):
-        return MayaColorName.GREEN.value
+    def conditional_post_rig_builders(self) -> list:
+        return [(True, 'FkStretchPostRigBuilder'),]

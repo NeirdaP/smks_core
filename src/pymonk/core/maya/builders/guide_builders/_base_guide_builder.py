@@ -359,11 +359,16 @@ class _BaseGuideBuilder(_MayaGuideBuilder):
                     split_joint.radius.set(scale_x)
 
     def build(self):
-        self._check_existing_guides()
-        self._create_and_constrain_guides_and_guide_joints()
-        if not len(self.limb.guides) > 1:
-            return
-        self._create_guide_curve()
+        LOGGER.info(f'Building : {self} {self.limb}')
+        try:
+            self._check_existing_guides()
+            self._create_and_constrain_guides_and_guide_joints()
+            if not len(self.limb.guides) > 1:
+                return
+            self._create_guide_curve()
+        except Exception as e:
+            LOGGER.error(f'Something went wrong during {self.limb} guide '
+                         f'building: {e}')
 
     def store_limb_directions(self):
         """

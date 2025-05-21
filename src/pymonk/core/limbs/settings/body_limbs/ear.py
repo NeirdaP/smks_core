@@ -1,5 +1,7 @@
-from smks_core.src.pymonk.core.limbs.settings.side_limb_settings import SideLimbSettings
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (LimbAttribute as Ae)
+from smks_core.src.pymonk.core.limbs.settings.side_limb_settings import (
+    SideLimbSettings)
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 
 
 class Ear(SideLimbSettings):
@@ -15,13 +17,16 @@ class Ear(SideLimbSettings):
 
         # QGraphicsScene coordinates
         self.graph_offset = [2, 0]
-        self._conditional_rig_builders = [
+
+    @property
+    def conditional_rig_builders(self) -> list:
+        return [
             (True, 'PreRigBuilder'),
-            (Ae.ADD_FK, 'EarFkRigBuilder'),
-            (Ae.IS_FK_CHAIN, 'FkChainRigBuilder'),
-            (Ae.ADD_IK, 'IkRigBuilder'),
+            (LimbAttribute.ADD_FK, 'EarFkRigBuilder'),
+            (LimbAttribute.IS_FK_CHAIN, 'FkChainRigBuilder'),
+            (LimbAttribute.ADD_IK, 'IkRigBuilder'),
             (True, 'SkinRigBuilder'),
-            (Ae.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
-            (Ae.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),
-            (Ae.ADD_RIBBON, 'RibbonRigBuilder'),
+            (LimbAttribute.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
+            (LimbAttribute.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),
+            (LimbAttribute.ADD_RIBBON, 'RibbonRigBuilder'),
             (True, 'PostRigBuilder')]

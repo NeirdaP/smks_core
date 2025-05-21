@@ -11,6 +11,7 @@ class SimpleGuideBuilder(_BaseGuideBuilder):
 
     def __init__(self, limb):
         super().__init__(limb)
+        raise NotImplementedError('Please do not use this')
 
         self._guides = []
 

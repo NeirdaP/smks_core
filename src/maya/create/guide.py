@@ -10,7 +10,6 @@ from smks_core.src.maya.nodes.attributes.connections import (
     get_connected_make_nurb_sphere_nodes)
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
-from smks_core.src.python.maths.constants import AXES
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.nodes.create import dag_node, create_axes_locator_shape
@@ -61,7 +60,7 @@ def _create_guide_transform(
         else:
             LOGGER.info(f'_shape: {_shape} is not a NurbsSphere')
 
-            for axis in [_.upper() for _ in AXES]:
+            for axis in [_.upper() for _ in 'xyz']:
                 scale_attribute = f'{_shape}.localScale{axis}'
                 if cmds.objExists(scale_attribute):
                     if cmds.getAttr(scale_attribute) > 0:
