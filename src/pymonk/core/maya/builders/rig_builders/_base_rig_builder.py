@@ -475,6 +475,54 @@ class _BaseRigBuilder(_MayaRigBuilder):
             self._create_single_sided_skin_joints()
 
 
+    def _blend_matrices(self,
+                        item_a: Transform,
+                        item_b: Transform,
+                        item_c: Transform,
+                        i: int,
+                        orient_only: bool=False):
+        """
+        Get a mixed orientation of item_a and item_b, at item_b's position
+        to drive item_c's xform attributes (translations, rotations, scales).
+        Example usage: - use it on arm_2_skin to get a blended orient of
+        arm_2_skin and arm_1_skin's orient. Can be used to blend elbows bend
+        orientation.
+        Args:
+            item_a:
+            item_b:
+            item_c:
+            i: item index (for naming only)
+            orient_only: Set to True, to use position from b
+
+        Returns (pm.Attribute): blend leader attribute
+
+        """
+        name_a = item_a.nodeName()
+        name_b = item_b.nodeName()
+        mixed_name = f'{name_a}_{name_b}'
+
+        if orient_only:  # mix pos from 'b' with orient from 'a'
+            dm_a = self._get_decompose_matrix_node(item_a)
+            dm_b = self._get_decompose_matrix_node(item_b)
+            input_matrix = self._get_mixed_matrix(
+                    dm_a, dm_b, extra_part=f'{i}_{mixed_name}')
+        else:
+            input_matrix = item_a.worldMatrix
+
+        # blend matrices
+        bm = self._create_node(MayaDgType.BLEND_MATRIX,
+                               extra_part=f'blend_{i}_{mixed_name}_orient')
+        pm.connectAttr(input_matrix, bm.inputMatrix)
+        added_index = add_target_to_blend_matrix_node(bm)
+        pm.connectAttr(item_b.worldMatrix, bm.target[added_index].targetMatrix)
+
+        pm.connectAttr(bm.outputMatrix, item_c.offsetParentMatrix)
+
+        blend_leader_attr = add_model_attribute(f'{item_c}',
+                                                LimbAttribute.ORIENT_BLEND)
+        pm.connectAttr(blend_leader_attr, bm.envelope)
+        return blend_leader_attr
+
     def _blend_orients(self, item_a, item_b, item_c, i):
         """
         Get a mixed orientation of item_a and item_b, at item_b's position
@@ -491,29 +539,8 @@ class _BaseRigBuilder(_MayaRigBuilder):
         Returns (pm.Attribute): blend leader attribute
 
         """
-        dm_a = self._get_decompose_matrix_node(item_a)
-        dm_b = self._get_decompose_matrix_node(item_b)
-
-        name_a = item_a.nodeName()
-        name_b = item_b.nodeName()
-        mixed_name = f'{name_a}_{name_b}'
-
-        mixed_matrix = self._get_mixed_matrix(dm_a, dm_b,
-                                              extra_part=f'{i}_{mixed_name}')
-
-        # blend matrices
-        bm = self._create_node(MayaDgType.BLEND_MATRIX,
-                               extra_part=f'blend_{i}_{mixed_name}_orient')
-        pm.connectAttr(mixed_matrix, bm.inputMatrix)
-        added_index = add_target_to_blend_matrix_node(bm)
-        pm.connectAttr(item_b.worldMatrix, bm.target[added_index].targetMatrix)
-
-        pm.connectAttr(bm.outputMatrix, item_c.offsetParentMatrix)
-
-        blend_leader_attr = add_model_attribute(f'{item_c}',
-                                                LimbAttribute.ORIENT_BLEND)
-        pm.connectAttr(blend_leader_attr, bm.envelope)
-        return blend_leader_attr
+        return self._blend_matrices(item_a, item_b, item_c, i,
+                                    orient_only=True)
 
     def _create_blend_skin_joints(self):
         """
@@ -672,8 +699,20 @@ class _BaseRigBuilder(_MayaRigBuilder):
                            world_position_dm.inputMatrix)
             return world_position_dm
 
-    def _get_mixed_matrix(self, dm_a, dm_b, extra_part=''):
-        # use translate from item b and rotate scale from item a
+    def _get_mixed_matrix(self, dm_a, dm_b, extra_part: str=None):
+        """
+        use translate from item 'b' and rotate, scale from item 'a'.
+        Args:
+            dm_a:
+            dm_b:
+            extra_part:
+
+        Returns:
+
+        """
+        if extra_part is None:
+            extra_part = ''
+
         cm = self._create_node(MayaDgType.COMPOSE_MATRIX,
                                extra_part=f'mixed_{extra_part}')
         pm.connectAttr(dm_b.outputTranslate, cm.inputTranslate)

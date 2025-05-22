@@ -93,5 +93,6 @@ class JawFkRigBuilder(FkRigBuilder):
                     radius=jaw_skin.radius.get() * .75,
                     rotate_order=get_transform_rotate_order(str(jaw_skin)),
                     pymonk_type=LimbAttribute.BLEND_SKIN_JOINTS)
-            blend_attr = self._blend_orients(self.fix_skin, jaw_skin,
-                                             blend_joint, i)
+            blend_attr = self._blend_matrices(self.fix_skin, jaw_skin,
+                                              blend_joint, i,
+                                              orient_only=False)
