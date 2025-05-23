@@ -6,11 +6,13 @@ from smks_core.src.pymonk.views.blocks.headers.pycoeur_header import (
 
 from smks_core.src.pymonk.views.blocks.footers.pycoeur_footer_widget import (
     PycoeurFooterWidget)
-from smks_core.src.pymonk.views.dialogs._abstract_view_dialog import (
-    _AbstractViewDialog)
+from smks_core.src.pymonk.views.widgets.pymonk_base_main_widget import (
+    PymonkBaseMainWidget)
+from smks_core.src.qt.widgets.graphics_views.smart_graphics_view import (
+    SmartGraphicsView)
 
 
-class MainPycoeurWindow(_AbstractViewDialog):
+class MainPycoeurWidget(PymonkBaseMainWidget):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'pycoeur_view'
     icon_name = 'pycoeur'
@@ -20,7 +22,7 @@ class MainPycoeurWindow(_AbstractViewDialog):
         # self.setWindowIcon(SmartIcon('pycoeur'))
 
         self.header = PycoeurHeader()
-        scene = SmartGrahicsView()
+        scene = SmartGraphicsView()
         self.asset_edit_widget = PycoeurBodyWidget(scene)
 
         self.footer_widget = PycoeurFooterWidget()

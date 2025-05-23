@@ -6,12 +6,12 @@ from smks_core.src.maya.rigging.optimize import (get_single_influence_items,
                                                  skin_to_constraint)
 
 from smks_core.src.maya.pymel_scene._selection import get_selected_items
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from smks_core.src.qt.utils import CustomPalette
 from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
 
 
-class OptimizeDialog(MayaDialog):
+class OptimizeWidget(MayaWidget):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'Optimize_Dialog'
 

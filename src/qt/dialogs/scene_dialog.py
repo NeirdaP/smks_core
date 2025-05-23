@@ -10,14 +10,14 @@ from smks_core.src.maya.nodes.utils import delete_unused_nodes
 from smks_core.src.maya.plugins import wipe_plugins
 from smks_core.src.maya.references.cmds import delete_ref_nodes
 
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
 from smks_core.src.qt.widgets.buttons.expanding_button import \
     ExpandingButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
-class SceneDialog(MayaDialog):
+class SceneWidget(MayaWidget):
     """Scene Ui."""
 
     ui_name = 'scene_dialog'

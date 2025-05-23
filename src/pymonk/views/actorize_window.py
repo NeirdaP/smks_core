@@ -9,14 +9,14 @@ from qtpy.QtWidgets import (QWidget, QLayout, QVBoxLayout, QGridLayout, QLabel,
 from smks_core.src.logging import LOGGER
 from smks_core.src.pymonk.views.dialogs.progress_overview_dialog import (
     ProgressOverviewDialog)
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from smks_core.src.qt.widgets.buttons.expanding_button import (
     ExpandingButton)
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
-class ActorizeWindow(MayaDialog):
+class ActorizeWindow(MayaWidget):
     """Pymonk Actorize Dialog."""
     ui_name = 'Pymonk Actorize'
     icon_name = 'pymonk_yellow'
@@ -98,12 +98,16 @@ class ActorizeWindow(MayaDialog):
     def set_create_fly(self, state: bool):
         self._create_fly_check_box.setChecked(state)
 
-    def set_create_cog(self, state: bool):
+    def set_create_cog_state(self, state: bool):
         self._create_cog_check_box.setChecked(state)
 
-    def set_constraint_msh_grp(self, state: bool):
+    def set_constrain_msh_grp_state(self, state: bool):
         self._constraint_msh_grp_check_box.setChecked(state)
 
     def set_directory_path(self, directory_path: Union[str, Path]):
-        LOGGER.warning(f'{self} has no directory path widget')
-        # self._footer.set_directory_path(directory_path)
+        """Method duplicate because of shared controller initialization."""
+        LOGGER.info(f'Setting directory path: {directory_path}')
+        try:
+            self._footer.set_directory_path(directory_path)
+        except Exception as e:
+            LOGGER.warning(str(e))

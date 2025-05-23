@@ -1,8 +1,8 @@
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QCheckBox
 
-from smks_core.src.pymonk.views.widgets._mirror_direction_radio_button_layout\
-    import _MirrorDirectionRadioButtonLayout
+from smks_core.src.pymonk.views.widgets.mirror_direction_radio_button_layout\
+    import MirrorDirectionRadioButtonLayout
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
@@ -55,7 +55,7 @@ class AbstractFooterWidget(QWidget):
                 icon=show_log_icon, signal=self.show_log_clicked, parent=self)
 
         self._mirror_direction_radio_button_layout = (
-            _MirrorDirectionRadioButtonLayout())
+            MirrorDirectionRadioButtonLayout())
 
     # def set_controller(self, ctrl):
     #     raise DeprecationWarning('Please stop using set_controller method '

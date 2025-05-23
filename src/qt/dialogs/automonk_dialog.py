@@ -6,12 +6,12 @@ from collections import OrderedDict
 from qtpy.QtWidgets import (QComboBox, QVBoxLayout, QTabWidget, QWidget,
                             QGridLayout, QLabel, QSpinBox)
 
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 
 
-class AutomonkDialog(MayaDialog):
+class AutomonkWidget(MayaWidget):
     """Automonk Dialog."""
 
     # Make this unique enough if using it to clear previous instance!

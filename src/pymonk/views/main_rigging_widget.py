@@ -1,8 +1,7 @@
 from pathlib import Path
 from typing import List, Dict, Any, Type, Union
 
-from PySide2.QtCore import QObject
-from qtpy.QtCore import Signal, QPoint
+from qtpy.QtCore import Signal, QPoint, QObject
 
 from smks_core.src.colors.data_formats import Color
 from smks_core.src.logging import LOGGER
@@ -29,8 +28,8 @@ from smks_core.src.pymonk.views.context_menus.selection_context_menu import (
 
 from smks_core.src.pymonk.views.blocks.footers.pymonk_footer_widget import (
     PymonkFooterWidget)
-from smks_core.src.pymonk.views.dialogs._abstract_view_dialog import (
-    _AbstractViewDialog)
+from smks_core.src.pymonk.views.widgets.pymonk_base_main_widget import (
+    PymonkBaseMainWidget)
 
 from smks_core.src.pymonk.views.dialogs.progress_overview_dialog import (
     ProgressOverviewDialog)
@@ -40,7 +39,7 @@ from smks_core.src.pymonk.views.signals import LimbAttributeChange
 from smks_core.src.qt.utils import place_and_open_context_menu
 
 
-class MainRiggingWindow(_AbstractViewDialog):
+class MainRiggingWidget(PymonkBaseMainWidget):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'PyMonk - Supamonks Python Auto rigging System (beta)'
     icon_name = 'pymonk_yellow'
@@ -292,6 +291,14 @@ class MainRiggingWindow(_AbstractViewDialog):
 
     def set_auto_backup_skin_weights_state(self, state: bool):
         self._footer.set_auto_backup_skin_weights_state(state)
+
+    def set_create_cog_state(self, state: bool):
+        """Method duplicate because of shared controller initialization."""
+        LOGGER.info(f'Setting create_cog state: {state}')
+        try:
+            self._create_cog_check_box.setChecked(state)
+        except Exception as e:
+            LOGGER.warning(str(e))
 
     def show_asset_buttons(self):
         self._body.show_asset_buttons()

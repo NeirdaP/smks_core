@@ -1,8 +1,8 @@
 from qtpy.QtWidgets import QVBoxLayout, QTabWidget
 
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from smks_core.src.qt.dialogs.reset_attributes_dialog import (
-    ResetAttributesDialog, ResetAttributesModel, )
+    ResetAttributesWidget, ResetAttributesModel, )
 from smks_core.src.models.extendable_model import ExtendableModel
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
@@ -18,7 +18,7 @@ class AttributesDialogModel(ExtendableModel):
         super().__init__()
 
 
-class AttributesDialog(MayaDialog):
+class AttributesWidget(MayaWidget):
     """Attributes Dialog."""
     ui_name = 'Attributes Dialog'
 
@@ -35,7 +35,7 @@ class AttributesDialog(MayaDialog):
 
         settings = ([ReportAttributesWidget, 'Report Attributes'],
                     [AttributesVariationsWidget, 'Attributes Variations'],
-                    [ResetAttributesDialog, 'Reset Attributes'])
+                    [ResetAttributesWidget, 'Reset Attributes'])
         tab_widget = QTabWidget()
         self.widgets = []
         for widget_class, label in settings:

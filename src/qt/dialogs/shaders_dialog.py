@@ -12,7 +12,7 @@ from smks_core.src.maya.shaders import (get_assigned_shaders,
                                         assign_shader_to_items,
                                         unassign_shader)
 
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
 from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
@@ -148,7 +148,7 @@ class ShaderItem(QListWidgetItem):
         self.setIcon(self.icon)
 
 
-class ShadersDialog(MayaDialog):
+class ShadersWidget(MayaWidget):
     ui_name = 'Shaders_Dialog'
 
     def __init__(self):

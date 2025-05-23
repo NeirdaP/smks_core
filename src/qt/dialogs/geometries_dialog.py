@@ -1,11 +1,11 @@
 from qtpy.QtWidgets import QVBoxLayout
 
 from smks_core.src.maya.pymel_scene import get_selected_transforms
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 
 
-class GeometriesDialog(MayaDialog):
+class GeometriesWidget(MayaWidget):
     """Animation UI."""
 
     # Make this unique enough if using it to clear previous instance!

@@ -107,9 +107,10 @@ class PymonkViewController(_PymonkBaseViewController):
             view.unactorize_clicked: self._unactorize,
         }
 
-        view.set_directory_path(self._model.pipe.asset_data_directory)
-        view.set_constrain_msh_grp_state(self._model.constrain_msh_grp)
-        view.set_auto_backup_skin_weights_state(self._model.auto_backup)
+        view.set_directory_path(model.pipe.asset_data_directory)
+        view.set_create_cog_state(model.create_cog)
+        view.set_constrain_msh_grp_state(model.constrain_msh_grp)
+        view.set_auto_backup_skin_weights_state(model.auto_backup)
 
     @property
     def signal_to_slot_dict(self):

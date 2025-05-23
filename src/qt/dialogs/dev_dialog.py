@@ -1,11 +1,11 @@
 from qtpy.QtWidgets import QVBoxLayout, QLabel
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 import supa
 import smks_core
 from smks_core.src.logging import LOGGER
 
 
-class DevDialog(MayaDialog):
+class DevWidget(MayaWidget):
     """DevDialog"""
     ui_name = 'Dev_Dialog'
 

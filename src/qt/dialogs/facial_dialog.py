@@ -8,10 +8,10 @@ from supa.lib.py_tools.features.facial_panel.facial_panel_widgets.clean_tab\
     import CleanTab
 from supa.lib.py_tools.features.facial_panel.facial_panel_widgets.\
     facial_create_ui import FacialCreateWidget
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 
 
-class FacialDialog(MayaDialog):
+class FacialWidget(MayaWidget):
     """Facial Ui Model."""
 
     # Make this unique enough if using it to clear previous instance!

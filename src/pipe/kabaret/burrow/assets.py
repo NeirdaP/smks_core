@@ -1,6 +1,7 @@
 from smks_core.src.logging import LOGGER
 from smks_core.src.pipe.kabaret.burrow.tasks.get import (
     get_current_burrow_task, get_asset_from_task)
+from smks_core.src.pipe.kabaret.exceptions import NoKabaretAssetError
 from smks_core.src.pipe.kitsu.tools import clear_kitsu_cache
 
 
@@ -44,6 +45,8 @@ def get_asset_name(asset):
     """
     Return a string of the given asset's name
     """
+    if asset is None:
+        raise NoKabaretAssetError('Expected ')
     asset_name = asset.name()
     return asset_name
 

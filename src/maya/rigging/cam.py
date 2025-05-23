@@ -1,6 +1,8 @@
 import pymel.core as pm
 
 from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.maya.colors.utils import get_rgb_code_from_name
+from smks_core.src.maya.enums import MayaColor
 
 from smks_core.src.maya.nodes.attributes.add import add_attr
 
@@ -11,6 +13,8 @@ from smks_core.src.maya.naming_conventions.constants import (
 from smks_core.src.maya.nodes.attributes.connections import break_connections
 from smks_core.src.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
 from smks_core.src.maya.nodes.attributes.lock import lock_attributes
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.rigging.constraint_switches import add_constraint_switch
 
 from smks_core.src.maya.rigging.actor import add_to_bake_output_set
@@ -70,7 +74,7 @@ class CamRigger(object):
 
         self.transform_type = DEFAULT_TRANSFORM_TYPE
         self.default_cam_name = self.naming_convention.get_name(
-            core_name='', item_type='camera', side=None)
+            core_name='', item_type=MayaShapeType.CAMERA, side=None)
         self.scale_ratio = scale
         self.scale = (self.scale_ratio,) * 3
 
@@ -185,17 +189,22 @@ class CamRigger(object):
         pm.setAttr(self.cam_shape.locatorScale, self.scale_ratio)
 
     def add_aim(self):
-        settings = (('aim', 'Circle', 'green', 1), ('up', 'Focus', 'red', .3))
+        settings = (('aim', ShapePreset.CIRCLE, 'green', 1),
+                    ('up', ShapePreset.FOCUS, 'red', .3))
         anims = []
-        for name, preset, color, scale_factor in settings:
+        for name, preset, color_name, scale_factor in settings:
             LOGGER.debug('{}- name'.format(SPACE))
             anim_scale = [_ * scale_factor for _ in self.scale]
             anim = create_controller(
                     core_name=name,
                     naming_convention=DEFAULT_NAMING_CONVENTION,
-                    scale=anim_scale, shape_direction=(0, 0, 1),
-                    shape_preset=preset, transform_type=self.transform_type)
-            set_color(anim, color)
+                    scale=anim_scale,
+                    shape_direction=(0, 0, 1),
+                    shape_preset=preset,
+                    transform_type=self.transform_type)
+            anim_name = str(anim)
+            color = get_rgb_code_from_name(color_name)
+            set_color(anim_name, color)
             anims.append(anim)
         self.aim_anim = anims[0]
         self.up_anim = anims[1]
@@ -343,20 +352,18 @@ class CamRigger(object):
         Lock every transform attr of the specified items, except for specified
         exception attr.
         """
-        LOGGER.debug('self.pan_anim: {}'.format(self.pan_anim))
-        LOGGER.debug('self.tilt_anim: {}'.format(self.tilt_anim))
-        LOGGER.debug('self.cam: {}'.format(self.cam))
-        LOGGER.debug('self.center_loc: {}'.format(self.center_loc))
-        LOGGER.debug('self.focus_loc: {}'.format(self.focus_loc))
-        exceptions = {
-            self.pan_anim: 'ry',
-            self.tilt_anim: 'rx',
-            self.swing_anim: 'rz',
-            self.focus_anim: 'tz',
-            self.cam: '',
-            self.center_loc: '',
-            self.focus_loc: '',
-        }
+        LOGGER.debug(f'self.pan_anim: {self.pan_anim}')
+        LOGGER.debug(f'self.tilt_anim: {self.tilt_anim}')
+        LOGGER.debug(f'self.cam: {self.cam}')
+        LOGGER.debug(f'self.center_loc: {self.center_loc}')
+        LOGGER.debug(f'self.focus_loc: {self.focus_loc}')
+        exceptions = {self.pan_anim: 'ry',
+                      self.tilt_anim: 'rx',
+                      self.swing_anim: 'rz',
+                      self.focus_anim: 'tz',
+                      self.cam: '',
+                      self.center_loc: '',
+                      self.focus_loc: ''}
 
         for item, exception_attr in exceptions.items():
             xform_attrs = list(XFORM_ATTRIBUTES)
@@ -375,18 +382,18 @@ class CamRigger(object):
         LOGGER.debug('{}Creating new controllers...'.format(SPACE))
         anims = []
         settings = (
-            ('position', 'Square', 'green', 1),
-            ('offset', 'Circle', 'yellow', 1),
-            ('pan', 'Pan', 'blue', 1),
-            ('tilt', 'Tilt', 'red', 1),
-            ('swing', 'Circle', 'yellow', .4),
-            ('focus', 'Focus', 'yellow', 1),
+            ('position', ShapePreset.SQUARE, 'green', 1),
+            ('offset', ShapePreset.CIRCLE, 'yellow', 1),
+            ('pan', ShapePreset.PAN, 'blue', 1),
+            ('tilt', ShapePreset.TILT, 'red', 1),
+            ('swing', ShapePreset.CIRCLE, 'yellow', .4),
+            ('focus', ShapePreset.FOCUS, 'yellow', 1),
             # ('aim', 'Circle', 'green', 1),
             # ('up', 'Focus', 'red', .3)
         )
         parent = pm.listRelatives(self.cam, parent=True)
-        for name, preset, color, scale_factor in settings:
-            LOGGER.debug('{}- name'.format(SPACE))
+        for name, preset, color_name, scale_factor in settings:
+            LOGGER.debug(f'{SPACE}- name')
             anim_scale = [_ * scale_factor for _ in self.scale]
             anim = create_controller(
                 core_name=name,
@@ -396,10 +403,11 @@ class CamRigger(object):
                 shape_preset=preset,
                 transform_type=self.transform_type)
 
-            set_color(anim, color)
+            anim_name = str(anim)
+            color = get_rgb_code_from_name(color_name)
+            set_color(anim_name, color)
             if anims:
-                LOGGER.debug('{}Parenting {} to {}...'.format(
-                    SPACE * 2, anim, anims[-1]))
+                LOGGER.debug(f'{SPACE * 2}Parenting {anim} to {anims[-1]}...')
                 anim = pm.parent(anim, anims[-1])[0]
             anims.append(anim)
         self.position_anim = anims[0]

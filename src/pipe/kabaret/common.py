@@ -54,3 +54,7 @@ def find_attr_in_parents(start_object, attribute_name):
         except AttributeError:
             parent = parent._mng.parent
     return None
+
+
+class KabaretAsset:
+    name = 'FakeKabaretAsset'

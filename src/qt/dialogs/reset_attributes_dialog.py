@@ -1,7 +1,7 @@
 """Reset Attributes Ui."""
 from qtpy.QtWidgets import QGridLayout, QVBoxLayout, QCheckBox
 
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
@@ -20,7 +20,7 @@ class ResetAttributesModel(object):
         self.exceptions = []
 
 
-class ResetAttributesDialog(MayaDialog):
+class ResetAttributesWidget(MayaWidget):
     """Reset Attributes UI."""
 
     # Make this unique enough if using it to clear previous instance!
@@ -114,7 +114,7 @@ class ResetAttributesDialog(MayaDialog):
 
 
 
-class ResetAttributesRigDialog(ResetAttributesDialog):
+class ResetAttributesRigDialog(ResetAttributesWidget):
     """Reset Attributes UI."""
 
     # Make this unique enough if using it to clear previous instance!

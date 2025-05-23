@@ -7,11 +7,11 @@ def run_pymonk():
         PymonkMainController)
     from smks_core.src.pymonk.models.pymonk_editable_model import (
         PymonkEditableModel)
-    from smks_core.src.pymonk.views.main_rigging_window import (
-        MainRiggingWindow)
+    from smks_core.src.pymonk.views.main_rigging_widget import (
+        MainRiggingWidget)
 
     controller = PymonkMainController(model=PymonkEditableModel(),
-                                      view=MainRiggingWindow())
+                                      view=MainRiggingWidget())
     controller.initialize()
 
 

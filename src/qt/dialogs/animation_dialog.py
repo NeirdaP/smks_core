@@ -7,7 +7,7 @@ from smks_core.src.maya.create_items import create_snapped_locators
 from smks_core.src.maya.rigging.utils import create_snapped_controller
 from smks_core.src.maya.selection.cmds import select_controllers
 
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from smks_core.src.models.extendable_model import ExtendableModel
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 from smks_core.src.qt.blocks.mass_constrain_widget import MassConstrainUiModel
@@ -27,7 +27,7 @@ class AnimationUiModel(ExtendableModel):
         self.new_frame = 1
 
 
-class AnimationUi(MayaDialog):
+class AnimationUi(MayaWidget):
     """Animation UI."""
 
     # Make this unique enough if using it to clear previous instance!

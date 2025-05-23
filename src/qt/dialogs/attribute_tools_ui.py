@@ -4,11 +4,11 @@ from smks_core.src.logging import LOGGER
 from qtpy import QtWidgets
 
 from smks_core.src.maya.animation.pymel import get_attr_variations
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from smks_core.src.maya.selection.cmds import get_selection
 
 
-class AttributeToolsUi(MayaDialog):
+class AttributeToolsUi(MayaWidget):
     """
     Attributes Ui Class.
     Possibly Deprecated (not used)

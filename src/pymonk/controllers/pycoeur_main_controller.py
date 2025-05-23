@@ -17,8 +17,8 @@ from smks_core.src.pymonk.models.pymonk_editable_model import (
     PymonkEditableModel)
 from smks_core.src.pymonk.views.context_menus.asset_context_menus import (
     AssetAnimateMenu)
-from smks_core.src.pymonk.views.main_pycoeur_window import (
-    MainPycoeurWindow)
+from smks_core.src.pymonk.views.main_pycoeur_widget import (
+    MainPycoeurWidget)
 
 
 class PycoeurMainController:
@@ -27,7 +27,7 @@ class PycoeurMainController:
     This class is a controller for the Pycoeur view. It provides methods for
     handling user input and interacting with the models.
     """
-    def __init__(self, model: PymonkEditableModel, view: MainPycoeurWindow):
+    def __init__(self, model: PymonkEditableModel, view: MainPycoeurWidget):
         """
 
         Args:

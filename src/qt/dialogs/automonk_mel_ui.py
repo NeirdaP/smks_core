@@ -1,6 +1,6 @@
 from qtpy.QtWidgets import QVBoxLayout, QTabWidget
 
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from smks_core.src.models.extendable_model import ExtendableModel
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
@@ -10,7 +10,7 @@ class AutomonkMelUiModel(ExtendableModel):
         super().__init__()
 
 
-class AutomonkMelUi(MayaDialog):
+class AutomonkMelUi(MayaWidget):
     """
     Automonk Mel
     """

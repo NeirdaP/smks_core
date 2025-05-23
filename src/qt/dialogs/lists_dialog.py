@@ -4,12 +4,12 @@ from qtpy.QtWidgets import QVBoxLayout, QGridLayout, QListWidget
 from smks_core.src.maya.pymel_scene import select_items
 from smks_core.src.python.lists import get_mismatching_items
 
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 
 
-class ListsDialog(MayaDialog):
+class ListsWidget(MayaWidget):
     ui_name = 'Shaders_Dialog'
 
     def __init__(self):

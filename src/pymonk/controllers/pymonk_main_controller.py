@@ -28,8 +28,8 @@ from smks_core.src.pymonk.core.maya.limb_tools import (
     add_child_limb, set_follower_limbs_from_selection,
     get_or_create_mirror_limb)
 from smks_core.src.pymonk.core.maya.limb_type_tools import get_selected_limbs
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import \
-    LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 from smks_core.src.pymonk.core.maya.maya_assets.maya_asset_tools import (
     get_maya_asset_from_root_limb_model)
 
@@ -42,7 +42,7 @@ from smks_core.src.pymonk.core.maya.maya_limb_models.utils import (
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.graph_node\
     import GraphNode
-from smks_core.src.pymonk.views.main_rigging_window import MainRiggingWindow
+from smks_core.src.pymonk.views.main_rigging_widget import MainRiggingWidget
 from smks_core.src.pymonk.views.signals import LimbAttributeChange
 from smks_core.src.python.json_tools import write_json_file
 from smks_core.src.python.maths.vectors.data_formats import Vector2
@@ -72,7 +72,7 @@ class PymonkMainController:
     """
     Concern: Handling the glue between the Graph View and the Models
     """
-    def __init__(self, model: PymonkEditableModel, view: MainRiggingWindow):
+    def __init__(self, model: PymonkEditableModel, view: MainRiggingWidget):
         self._model = model
         self._view = view
 

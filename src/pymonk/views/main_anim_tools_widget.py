@@ -4,13 +4,13 @@ from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.pymonk.views.blocks.headers.pycoeur_header import (
     PycoeurHeader)
 
-from smks_core.src.pymonk.views.dialogs._abstract_view_dialog import (
-    _AbstractViewDialog)
+from smks_core.src.pymonk.views.widgets.pymonk_base_main_widget import (
+    PymonkBaseMainWidget)
 from smks_core.src.pymonk.views.blocks.footers.anim_tools_footer_widget import(
     AnimToolsFooterWidget)
 
 
-class MainAnimToolsWindow(_AbstractViewDialog):
+class MainAnimToolsWidget(PymonkBaseMainWidget):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'anim_tools_view'
     icon_name = 'anim'

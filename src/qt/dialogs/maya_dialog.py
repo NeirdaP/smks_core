@@ -10,7 +10,7 @@ from maya.app.general.mayaMixin import MayaQWidgetDockableMixin
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
-class MayaDialog(MayaQWidgetDockableMixin, SmartWidget):
+class MayaWidget(MayaQWidgetDockableMixin, SmartWidget):
     """
     Dockable UI class designed for Autodesk Maya.
 

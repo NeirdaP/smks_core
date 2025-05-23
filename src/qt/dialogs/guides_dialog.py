@@ -7,7 +7,7 @@ from smks_core.src.maya.rigging.guides import (guide_item, unguide_items,
                                                guide_items)
 from smks_core.src.maya.rigging.orient import reorient_items
 from smks_core.src.maya.pymel_scene import get_selected_transforms
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from smks_core.src.qt import decorators
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.combo_boxes.axis_combo_box import \
@@ -15,7 +15,7 @@ from smks_core.src.qt.widgets.combo_boxes.axis_combo_box import \
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
-class GuidesDialog(MayaDialog):
+class GuidesWidget(MayaWidget):
     """Generate From Curve Ui Class."""
 
     # Make this unique enough if using it to clear previous instance!

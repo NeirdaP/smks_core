@@ -3,7 +3,6 @@ from typing import Union, Tuple, List
 from smks_core.src.colors.data_formats import Color
 from smks_core.src.colors.enums import PrefColor
 from smks_core.src.maya.constants import MAYA_COLORS
-from smks_core.src.maya.enums import MayaColor
 from smks_core.src.python.object_types import check_type
 
 

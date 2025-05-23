@@ -18,7 +18,7 @@ from smks_core.src.maya.pymel_scene import get_selected_meshes
 from smks_core.src.maya.pymel_scene import select_items
 from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
 
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from smks_core.src.qt import decorators
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 
@@ -39,7 +39,7 @@ class BlendShapesDialogModel():
         self.keep_current_weights = 0
 
 
-class BlendShapesDialog(MayaDialog):
+class BlendShapesWidget(MayaWidget):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'blendshapes_dialog'
 

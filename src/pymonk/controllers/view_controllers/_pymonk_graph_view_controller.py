@@ -38,7 +38,7 @@ from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.\
     graph_node import GraphNode
 from smks_core.src.pymonk.views.dialogs.background_scale_dialog import (
     BackgroundScaleDialog)
-from smks_core.src.pymonk.views.main_rigging_window import MainRiggingWindow
+from smks_core.src.pymonk.views.main_rigging_widget import MainRiggingWidget
 from smks_core.src.python.dicts import get_dict_key_from_value
 from smks_core.src.python.maths.constants import SIGNS, AXES_VEC_2D
 from smks_core.src.python.maths.vectors.data_formats import (Vector2)
@@ -70,7 +70,7 @@ class _PymonkGraphViewController:
     update_asset_display decorator.
     """
 
-    def __init__(self, model: PymonkGraphModel, view: MainRiggingWindow):
+    def __init__(self, model: PymonkGraphModel, view: MainRiggingWidget):
         self._model = model
         self._view = view
 

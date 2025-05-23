@@ -27,7 +27,7 @@ from smks_core.src.qt.styles.utils import get_style
 
 from supa.resources import get_icon_path, get_icon_path_from_name
 
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
@@ -139,7 +139,7 @@ class EditDialog(QDialog):
         self.setLayout(layout)
 
 
-class KabarefDialog(MayaDialog):
+class KabarefWidget(MayaWidget):
     """References Ui Class."""
 
     ui_name = 'Kabaref Manager'

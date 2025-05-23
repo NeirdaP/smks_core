@@ -4,7 +4,7 @@ from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 
 
-class _MirrorDirectionRadioButtonLayout(QVBoxLayout):
+class MirrorDirectionRadioButtonLayout(QVBoxLayout):
     """TODO - Convert into a Widget"""
     def __init__(self):
         super().__init__()

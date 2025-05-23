@@ -1,9 +1,9 @@
 from smks_core.src.logging import LOGGER
 from qtpy.QtWidgets import QVBoxLayout, QListWidget
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 
 
-class StickerfaceToolsDialog(MayaDialog):
+class StickerfaceToolsWidget(MayaWidget):
     ui_name = 'Squash_Dialog'
 
     def __init__(self, parent=None):

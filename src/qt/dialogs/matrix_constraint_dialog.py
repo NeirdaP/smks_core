@@ -3,14 +3,14 @@ from qtpy.QtWidgets import QCheckBox, QVBoxLayout
 from smks_core.src.maya.nodes.constraints.tools.pymel import matrix_constraint
 from smks_core.src.maya.pymel_scene import get_selected_transforms
 from smks_core.src.qt import decorators
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 
 
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
-class MatrixConstraintDialog(MayaDialog):
+class MatrixConstraintWidget(MayaWidget):
     """
     Perform a MatrixConstraint between selected items. Select leader item
     first and follower items last.

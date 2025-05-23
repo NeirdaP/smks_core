@@ -7,10 +7,10 @@ from maya import cmds
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.naming.homonyms import get_scene_homonyms
 
-from smks_core.src.qt.dialogs.maya_dialog import MayaDialog
+from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 
 
-class NameDialog(MayaDialog):
+class NameWidget(MayaWidget):
     """My NameDialog docstring ^^"""
     ui_name = 'Name_Dialog'
 
