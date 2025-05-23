@@ -48,6 +48,9 @@ class _ItemInputWidgetController(QObject):
     def set_shape_type(self, shape_type):
         self._model.set_shape_type(shape_type)
 
+    def set_attribute_type(self, attribute_type: bool):
+        self._model.set_attribute_type(attribute_type)
+
     def set_icon(self, icon: Union[str, QIcon]):
         if isinstance(icon, str):
             self._model.set_icon_name(icon)

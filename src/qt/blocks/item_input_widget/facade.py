@@ -6,6 +6,7 @@ from qtpy.QtCore import Signal
 
 from smks_core.src.maya.nodes.enums import MayaNode
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
+from smks_core.src.python.object_types import check_type
 from smks_core.src.qt.signals import ItemChange
 from smks_core.src.qt.blocks.item_input_widget._widget import _ItemInputWidget
 from smks_core.src.qt.blocks.item_input_widget._controller import (
@@ -24,6 +25,7 @@ class _ItemInputFacade(QWidget):
             List[MayaXform]]=None,
             shape_type: Union[MayaNode, Tuple[MayaNode, ...],
             List[MayaNode]]=None,
+            attribute_type: bool = False,
             label: str=None,
             multi: bool=False,
             button_left=False,
@@ -62,6 +64,10 @@ class _ItemInputFacade(QWidget):
                 shape_type = [self._get_str_type(_) for _ in shape_type]
             self.set_shape_type(shape_type)
 
+        if attribute_type:
+            check_type(attribute_type, bool, 'attribute_type')
+            self.set_attribute_type(attribute_type)
+
     @property
     def instances(self):
         return self._model.instances
@@ -85,6 +91,9 @@ class _ItemInputFacade(QWidget):
 
     def set_shape_type(self, shape_type):
         self._controller.set_shape_type(shape_type)
+
+    def set_attribute_type(self, attribute_type: bool):
+        self._controller.set_attribute_type(attribute_type)
 
     # region Private Methods
     @staticmethod
