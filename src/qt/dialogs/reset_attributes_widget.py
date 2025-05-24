@@ -1,5 +1,6 @@
 """Reset Attributes Ui."""
-from qtpy.QtWidgets import QGridLayout, QVBoxLayout, QCheckBox
+from qtpy.QtWidgets import QWidget, QGridLayout, QVBoxLayout, QCheckBox
+from qtpy.QtCore import Signal
 
 from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
@@ -20,36 +21,56 @@ class ResetAttributesModel(object):
         self.exceptions = []
 
 
-class ResetAttributesWidget(MayaWidget):
-    """Reset Attributes UI."""
-
+class ResetAttributesMayaWidget(MayaWidget):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'Reset_Attributes_Dialog'
 
-    def __init__(self, model):
-        """Constructor."""
+    def __init__(self):
         super().__init__()
-        self._controller = None
+        main_layout = QVBoxLayout()
+        self._widget = ResetAttributesWidget(parent=self)
+        main_layout.addWidget(self._widget)
+        self.setLayout(main_layout)
 
-        self._model = model
 
-        self.setLayout(QGridLayout())
-        self.layout().setContentsMargins(10, 10, 10, 10)
+class ResetAttributesWidget(QWidget):
+    """Reset Attributes UI."""
+    translate_attributes_changed = Signal(bool)
+    rotate_attributes_changed = Signal(bool)
+    scale_attributes_changed = Signal(bool)
+    user_defined_attributes_changed = Signal(bool)
+    reset_attr_clicked = Signal()
+
+    def __init__(self, parent=None):
+        """Constructor."""
+        super().__init__(parent=parent)
+
+        main_layout = QGridLayout()
+        main_layout.setContentsMargins(10, 10, 10, 10)
 
         # self.check_boxes = []
         check_boxes_layout = QVBoxLayout()
 
-        self.t_checkbox = QCheckBox('Translates')
-        check_boxes_layout.addWidget(self.t_checkbox)
+        self._t_checkbox = QCheckBox('Translates')
+        self._t_checkbox.stateChanged.connect(
+                self.translate_attributes_changed.emit)
 
-        self.r_checkbox = QCheckBox('Rotates')
-        check_boxes_layout.addWidget(self.r_checkbox)
+        self._r_checkbox = QCheckBox('Rotates')
+        self._r_checkbox.stateChanged.connect(
+                self.rotate_attributes_changed.emit)
 
-        self.s_checkbox = QCheckBox('Scales')
-        check_boxes_layout.addWidget(self.s_checkbox)
+        self._s_checkbox = QCheckBox('Scales')
+        self._s_checkbox.stateChanged.connect(
+                self.scale_attributes_changed.emit)
 
-        self.user_defined_checkbox = QCheckBox('User defined')
-        check_boxes_layout.addWidget(self.user_defined_checkbox)
+        self._user_defined_checkbox = QCheckBox('User defined')
+        self._user_defined_checkbox.stateChanged.connect(
+                self.user_defined_attributes_changed.emit)
+
+        check_boxes_layout.addWidget(self._t_checkbox)
+        check_boxes_layout.addWidget(self._r_checkbox)
+        check_boxes_layout.addWidget(self._s_checkbox)
+        check_boxes_layout.addWidget(self._user_defined_checkbox)
 
         # for channel in BASE_XFORMS:
         #     check_box = QtWidgets.QCheckBox(channel)
@@ -58,9 +79,13 @@ class ResetAttributesWidget(MayaWidget):
         # self.t_checkbox, self.r_check_box, self.s_checkbox = self.check_boxes
         # # check_boxes_layout.addStretch(10)
 
-        self.layout().addLayout(check_boxes_layout, 0, 0)
-        self.reset_attr_btn = SmartButton(icon=SmartIcon('reset_attributes'))
-        self.layout().addWidget(self.reset_attr_btn)
+        self.reset_attr_btn = SmartButton(icon='reset_attributes')
+        self.reset_attr_btn.clicked.connect(self.reset_attr_clicked)
+
+        main_layout.addLayout(check_boxes_layout, 0, 0)
+        main_layout.addWidget(self.reset_attr_btn, 0, 1)
+
+        self.setLayout(main_layout)
 
         self._init_ui()
 
@@ -70,7 +95,6 @@ class ResetAttributesWidget(MayaWidget):
 
     def set_controller(self, controller):
         """TODO - Use Signals instead"""
-        self._controller = controller
         self.reset_attr_btn.subscribe(controller.reset_attributes)
 
     def _init_ui(self):
@@ -90,10 +114,10 @@ class ResetAttributesWidget(MayaWidget):
         # LOGGER.debug(
         #     'self._get_ignored_xforms(): {}'.format(
         #         self._get_ignored_xforms()))
-        self.t_checkbox.setChecked(True)
-        self.r_checkbox.setChecked(True)
-        self.s_checkbox.setChecked(True)
-        self.user_defined_checkbox.setChecked(True)
+        self._t_checkbox.setChecked(True)
+        self._r_checkbox.setChecked(True)
+        self._s_checkbox.setChecked(True)
+        self._user_defined_checkbox.setChecked(True)
 
     # QPushButton clicked callbacks
 

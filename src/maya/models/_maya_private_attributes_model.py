@@ -51,6 +51,9 @@ class MayaPrivateAttributesModel:
         self._ref_item: Optional[str] = None
         self._up_object: Optional[str] = None
 
+        self._non_linear_deform_handle: Optional[Transform] = None
+        self._non_linear_attribute_holder_proxy: Optional[Transform] = None
+
         # list
         self._center_selection_seq: List = []
         self._ups_selection_seq: List = []
@@ -75,3 +78,5 @@ class MayaPrivateAttributesModel:
         self._rig_mode: RigModeName = RigModeName.HIERARCHY
         self._ui_naming_convention_name: NamingConventionName = (
             NamingConventionName.SUPAMONKS)
+
+

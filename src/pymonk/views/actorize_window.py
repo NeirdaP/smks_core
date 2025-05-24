@@ -104,6 +104,13 @@ class ActorizeWindow(MayaWidget):
     def set_constrain_msh_grp_state(self, state: bool):
         self._constraint_msh_grp_check_box.setChecked(state)
 
+    def set_auto_backup_skin_weights_state(self, state: bool):
+        LOGGER.info(f'Setting auto_backup_skin_weights_state: {state}')
+        try:
+            self._footer.set_auto_backup_skin_weights_state(state)
+        except Exception as e:
+            LOGGER.warning(str(e))
+
     def set_directory_path(self, directory_path: Union[str, Path]):
         """Method duplicate because of shared controller initialization."""
         LOGGER.info(f'Setting directory path: {directory_path}')

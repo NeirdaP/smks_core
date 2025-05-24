@@ -1,10 +1,12 @@
 import pymel.core as pm
+from maya import cmds
 
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 
 from smks_core.src.maya.naming_conventions.naming_convention import (
     NamingConvention)
+from smks_core.src.maya.nodes.builder import create_node
 from smks_core.src.maya.nodes.dg.dg_create import dg_node
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 
@@ -45,8 +47,7 @@ def get_stretch_ratio_attr(
 
 def add_volume_preservation(
         stretch_ratio_attr, core_name, side,
-        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION) \
-        -> pm.Attribute:
+        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION) -> str:
     """
     Return an attribute that allows mass conservation when used in combination
     with input stretch_ratio_attr
@@ -61,12 +62,13 @@ def add_volume_preservation(
         New attribute
 
     """
-    name = naming_convention.get_name(core_name=core_name, side=side,
-                                      item_type=MayaDgType.MULTIPLY_DIVIDE,
-                                      extra_part='inv_sqrt')
-    inv_sqrt_md = dg_node(MayaDgType.MULTIPLY_DIVIDE, name)
-    inv_sqrt_md.operation.set(3)
-    inv_sqrt_md.input2X.set(-0.5)
-    pm.connectAttr(stretch_ratio_attr, inv_sqrt_md.input1X)
+    inv_sqrt_md = create_node(MayaDgType.MULTIPLY_DIVIDE, core_name=core_name,
+                              side=side, extra_part='inv_sqrt',
+                              naming_convention=naming_convention)
+    # inv_sqrt_md.operation.set(3)
+    # inv_sqrt_md.input2X.set(-0.5)
+    cmds.setAttr(f'{inv_sqrt_md}.operation', 3)
+    cmds.setAttr(f'{inv_sqrt_md}.input2X', -0.5)
+    cmds.connectAttr(stretch_ratio_attr, f'{inv_sqrt_md}.input1X')
 
-    return inv_sqrt_md.outputX
+    return f'{inv_sqrt_md}.outputX'

@@ -17,7 +17,6 @@ from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.object_types import check_type
 
 from smks_core.src.maya.models.maya_read_only_model import MayaReadOnlyModel
-from smks_core.src.qt.signals import ItemChange
 
 
 class MayaSettableModel(MayaReadOnlyModel):
@@ -206,3 +205,11 @@ class MayaSettableModel(MayaReadOnlyModel):
         else:
             self._ups_select_index = 0
         return self._ups_select_index
+
+    def set_non_linear_deform_handle(self, transform: Transform):
+        check_type(transform, Transform, 'transform')
+        self._non_linear_deform_handle = transform
+
+    def set_non_linear_attribute_holder_proxy(self, transform: Transform):
+        check_type(transform, Transform, 'transform')
+        self._non_linear_attribute_holder_proxy = transform

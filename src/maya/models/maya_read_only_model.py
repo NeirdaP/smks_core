@@ -200,3 +200,11 @@ class MayaReadOnlyModel(MayaPrivateAttributesModel):
     @property
     def outliner_color_state(self):
         return self._outliner_color_state
+
+    @property
+    def non_linear_deform_handle(self):
+        return self._non_linear_deform_handle
+
+    @property
+    def non_linear_attribute_holder_proxy(self):
+        return self._non_linear_attribute_holder_proxy

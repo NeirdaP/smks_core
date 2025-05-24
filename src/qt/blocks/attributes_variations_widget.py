@@ -1,8 +1,10 @@
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QGridLayout
+from qtpy.QtCore import Signal
 
 from smks_core.src.maya.nodes.attributes.set.pymel import set_default_value
 from smks_core.src.models.extendable_model import ExtendableModel
 from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
+from smks_core.src.qt.signals import ItemChange
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
@@ -16,23 +18,25 @@ class AttributesVariationsWidgetModel(ExtendableModel):
 
 class AttributesVariationsWidget(QWidget):
     """Report Attributes Widget."""
-    def __init__(self, model, *args, **kwargs):
+
+    source_item_changed = Signal(ItemChange)
+    dest_item_changed = Signal(ItemChange)
+
+    def __init__(self, parent=None):
         """Constructor."""
-        super().__init__(*args, **kwargs)
-        self._controller = None
-        self._model = model
-        self.model.extend_model(AttributesVariationsWidgetModel())
+        super().__init__(parent=parent)
 
         self.setLayout(QVBoxLayout())
 
         sub_layout = QGridLayout()
 
         self.source_attr_holder = ItemInputWidget(icon='export',
-                                                  transform_type='attribute',
-                                                  callback=self.update_source_attr)
+                                                  attribute_type=True)
+        self.source_attr_holder.item_changed.connect(self.source_item_changed)
         self.dest_attr_holder = ItemInputWidget(label=' -> ', icon='import',
-                                                transform_type='attribute',
-                                                callback=self.update_dest_attr)
+                                                attribute_type=True)
+        self.dest_attr_holder.item_changed.connect(self.dest_item_changed)
+
 
         self.get_attribute_variations_btn = SmartButton(icon=SmartIcon(
             'variation'))
@@ -57,14 +61,6 @@ class AttributesVariationsWidget(QWidget):
 # |_|   |_|  \___/| .__/ \___|_|   \__|_|\___||___/
 #                 |_|
     @property
-    def model(self):
-        return self._model
-
-    @property
-    def controller(self):
-        return self._controller
-
-    @property
     def use_explicit_long_names(self):
         return self.explicit_name_box.state()
 
@@ -81,9 +77,8 @@ class AttributesVariationsWidget(QWidget):
 # | |_) | '__| \ \ / / _` | __/ _ \ | |\/| |/ _ \ __| '_ \ / _ \ / _` / __|
 # |  __/| |  | |\ V / (_| | ||  __/ | |  | |  __/ |_| | | | (_) | (_| \__ \
 # |_|   |_|  |_| \_/ \__,_|\__\___| |_|  |_|\___|\__|_| |_|\___/ \__,_|___/
-    def set_controller(self, controller):
-        self._controller = controller
-
+    def set_controller(self):
+        raise DeprecationWarning('Please use signals instead.')
         self.source_attr_holder.set(controller.source_attr)
         self.dest_attr_holder.set(controller.dest_attr)
 
