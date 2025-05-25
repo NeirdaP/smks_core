@@ -14,5 +14,6 @@ class TypeComboBox(AbstractComboBox):
 
     def set_items(self):
         self.items = list(self.types)
+        self.clear()
         for item in self.items:
             self.addItem(self.get_icon(item), item.capitalize())

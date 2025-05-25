@@ -43,3 +43,13 @@ class MayaAttrArg(Enum):
     MAX_VALUE ='maxValue'
     DV = 'dv'
     PARENT = 'parent'
+
+
+class DisplayType(Enum):
+    NORMAL = 0
+    TEMPLATE = 1
+    REFERENCE = 2
+
+    @classmethod
+    def names(cls):
+        return [name.capitalize() for name in cls.__members__]

@@ -15,7 +15,9 @@ def connect_signals_to_slots(
     for signal, slot in signals_to_slots.items():
         signal.connect(slot)  # Assuming the Signal has a connect method
 
+
 def is_custom_attr(attr: str):
+    """Function that identifies am instance as a signal from its suffix"""
     return attr.endswith('_changed') or attr.endswith('_clicked')
 
 

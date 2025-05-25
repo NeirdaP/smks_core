@@ -5,6 +5,9 @@ from maya import cmds
 
 from smks_core.src.logging import LOGGER, SPACE
 from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.nodes.attributes.lock import (
+    ensure_attribute_is_unlocked, ensure_attrs_are_unlocked,
+    restore_attrs_lock_state)
 
 
 def get_viewport_visiblity(items: List[str], mode=0):
@@ -59,17 +62,16 @@ def set_item_display_type(
     display_type_attr = f'{item}.overrideDisplayType'
 
     # Unlock if required
-    locked = []
-    for _ in (enabled_attr, display_type_attr):
-        state = cmds.getAttr(_, lock=True)
-        if state and force:
-            cmds.setAttr(_, lock=False)
-            locked.append(_)
+    attr_lock_states = {}
+    if force:
+        attr_lock_states = ensure_attrs_are_unlocked([enabled_attr,
+                                                      display_type_attr])
 
-    if not cmds.getAttr(enabled_attr) and force:
-        cmds.setAttr(enabled_attr, True)
+    cmds.setAttr(enabled_attr, True)
+    # if not cmds.getAttr(enabled_attr) and force:  # not sure it is relevant
+    #     cmds.setAttr(enabled_attr, True)
 
-    if cmds.getAttr(enabled_attr) and ignore_disabled:
+    if ignore_disabled:
         LOGGER.warning(f'{display_type_attr} has .overrideEnabled attribute '
                        f'off and is ignored. Use ignore_disabled=False to set '
                        f'override display type anyway.')
@@ -84,9 +86,7 @@ def set_item_display_type(
             raise
 
     # Relock if necessary
-    if locked:
-        for _ in locked:
-            cmds.setAttr(_, lock=True)
+    restore_attrs_lock_state(attr_lock_states)
 
 
 @undoable

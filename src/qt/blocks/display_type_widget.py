@@ -1,77 +1,69 @@
-from PySide2.QtWidgets import QGroupBox, QVBoxLayout, QHBoxLayout, QCheckBox
+from typing import List
 
-from smks_core.src.logging import LOGGER
-from smks_core.src.maya.display import set_items_display_type
-from smks_core.src.maya.nodes.xforms.cmds import get_all_transforms
-from smks_core.src.maya.pymel_scene import get_selected_transforms
-from smks_core.src.qt.decorators import show_error_dialog
+from qtpy.QtWidgets import QGroupBox, QVBoxLayout, QHBoxLayout, QCheckBox
+from qtpy.QtCore import Signal
+
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
-from smks_core.src.qt.widgets.combo_boxes.display_type_combo_box import \
-    DisplayTypeComboBox
+from smks_core.src.qt.widgets.combo_boxes.display_type_combo_box import (
+    DisplayTypeComboBox)
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
 class DisplayTypeWidget(QGroupBox):
-    def __init__(self, title='Display Type', *args, **kwargs):
-        """Constructor."""
-        super().__init__(title, *args, **kwargs)
-        self.setLayout(QVBoxLayout())
-        self.layout().setContentsMargins(0, 0, 0, 0)
+    selected_display_type_index_changed = Signal(int)
+    set_display_type_clicked = Signal()
+    ignore_disabled_state_changed = Signal(bool)
+    ignore_connected_state_changed = Signal(bool)
+    force_locked_state_changed = Signal(bool)
 
-        self.display_type_combo_box = DisplayTypeComboBox()
+    def __init__(self, title='Display Type', parent=None):
+        """Constructor."""
+        super().__init__(title, parent=parent)
+        main_layout = QVBoxLayout()
+        main_layout.setContentsMargins(0, 0, 0, 0)
+
+        self._display_type_combo_box = DisplayTypeComboBox()
+        self._display_type_combo_box.currentIndexChanged.connect(
+                self.selected_display_type_index_changed.emit)
 
         options_layout = QHBoxLayout()
-        self.ignore_disabled_check_box = QCheckBox('Ignore Disabled')
-        self.ignore_connected_check_box = QCheckBox('Ignore Connected')
-        self.force_locked_check_box = QCheckBox('Force Locked')
+        self._ignore_disabled_check_box = QCheckBox('Ignore Disabled')
+        self._ignore_disabled_check_box.stateChanged.connect(
+                self.ignore_disabled_state_changed.emit)
+        self._ignore_connected_check_box = QCheckBox('Ignore Connected')
+        self._ignore_connected_check_box.stateChanged.connect(
+                self.ignore_connected_state_changed.emit)
+        self._force_locked_check_box = QCheckBox('Force Locked')
+        self._force_locked_check_box.stateChanged.connect(
+                self.force_locked_state_changed.emit)
 
-        options_layout.addWidget(self.ignore_disabled_check_box)
-        options_layout.addWidget(self.ignore_connected_check_box)
-        options_layout.addWidget(self.force_locked_check_box)
+        options_layout.addWidget(self._ignore_disabled_check_box)
+        options_layout.addWidget(self._ignore_connected_check_box)
+        options_layout.addWidget(self._force_locked_check_box)
 
-        set_display_type_btn = SmartButton(self._set_display_type,
-                                           icon=SmartIcon('display',
+        set_display_type_btn = SmartButton(icon=SmartIcon('display',
                                                           color='yellow'))
+        set_display_type_btn.clicked.connect(
+                self.set_display_type_clicked.emit)
 
-        self.layout().addWidget(self.display_type_combo_box)
-        self.layout().addLayout(options_layout)
-        self.layout().addWidget(set_display_type_btn)
+        main_layout.addWidget(self._display_type_combo_box)
+        main_layout.addLayout(options_layout)
+        main_layout.addWidget(set_display_type_btn)
 
-    @property
-    def selected_transforms(self):
-        return get_selected_transforms()
+        self.setLayout(main_layout)
 
-    @property
-    def display_type(self):
-        return self.display_type_combo_box.get()
+    def set_display_types(self, display_types: List):
+        self._display_type_combo_box.types = display_types
+        self._display_type_combo_box.set_items()
 
-    @property
-    def ignore_disabled(self):
-        return self.ignore_disabled_check_box.isChecked()
+    def set_selected_display_type_index(self, index: int):
+        self._display_type_combo_box.setCurrentIndex(index)
 
-    @property
-    def ignore_connected(self):
-        return self.ignore_connected_check_box.isChecked()
+    def set_ignore_disabled_state(self, state: bool):
+        self._ignore_disabled_check_box.setChecked(state)
 
-    @property
-    def force_locked(self):
-        return self.force_locked_check_box.isChecked()
+    def set_ignore_connected_state(self, state: bool):
+        self._ignore_connected_check_box.setChecked(state)
 
-    @property
-    def all_transforms(self):
-        return get_all_transforms()
-
-    @show_error_dialog
-    def _set_display_type(self):
-        if self.selected_transforms:
-            items = self.selected_transforms
-        else:
-            items = self.all_transforms
-        LOGGER.info('self.display_type: {}'.format(self.display_type))
-        LOGGER.info('self.ignore_disabled: {}'.format(self.ignore_disabled))
-        LOGGER.info('self.force_locked: {}'.format(self.force_locked))
-        LOGGER.info('self.ignore_connected: {}'.format(self.ignore_connected))
-        set_items_display_type(items, value=self.display_type,
-                               ignore_disabled=self.ignore_disabled,
-                               force=self.force_locked,
-                               ignore_connected=self.ignore_connected)
+    def set_force_locked_state(self, state: bool):
+        self._force_locked_check_box.setChecked(state)
