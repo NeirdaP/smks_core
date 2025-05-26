@@ -11,7 +11,7 @@ from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.enums import RigModeName
-from smks_core.src.python.maths.constants import OPTIONAL_AXES_VEC
+from smks_core.src.python.maths.constants import OPTIONAL_AXES_VEC, AXES_VEC
 
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.object_types import check_type
@@ -94,8 +94,13 @@ class MayaSettableModel(MayaReadOnlyModel):
 
     def set_mirror_plane_index(self, index: int):
         self._mirror_plane_index = index
-        self._mirror_plane = OPTIONAL_AXES_VEC[index]
         LOGGER.info(f'self._mirror_plane_index: {self._mirror_plane_index}')
+
+        if index == -1:
+            self._mirror_plane = None
+        else:
+            self._mirror_plane = AXES_VEC[index]
+        # self._mirror_plane = OPTIONAL_AXES_VEC[index]
         LOGGER.info(f'self._mirror_plane: {self._mirror_plane}')
 
     def set_right_to_left_axis(self, right_to_left_axis: Vector3):
