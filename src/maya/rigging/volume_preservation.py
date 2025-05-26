@@ -9,6 +9,7 @@ from smks_core.src.maya.naming_conventions.naming_convention import (
 from smks_core.src.maya.nodes.builder import create_node
 from smks_core.src.maya.nodes.dg.dg_create import dg_node
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
+from smks_core.src.python.object_types import check_type
 
 
 def get_stretch_ratio_attr(
@@ -46,7 +47,7 @@ def get_stretch_ratio_attr(
 
 
 def add_volume_preservation(
-        stretch_ratio_attr, core_name, side,
+        stretch_ratio_attr: str, core_name, side,
         naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION) -> str:
     """
     Return an attribute that allows mass conservation when used in combination
@@ -62,6 +63,7 @@ def add_volume_preservation(
         New attribute
 
     """
+    check_type(stretch_ratio_attr, str, 'stretch_ratio_attr')
     inv_sqrt_md = create_node(MayaDgType.MULTIPLY_DIVIDE, core_name=core_name,
                               side=side, extra_part='inv_sqrt',
                               naming_convention=naming_convention)

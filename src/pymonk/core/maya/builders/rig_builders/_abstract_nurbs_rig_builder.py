@@ -540,7 +540,6 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         aim_vector = self.limb.aim_vector
         leader_anims = {}
         for i, (null, radius) in enumerate(zip(nulls, radii)):
-            _scale = (radius * scale_factor,) * 3
             if i and i < len(nulls) - 1:
                 null_str = str(null)
                 leader_anim = self._create_bend_anim(
@@ -548,7 +547,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                         parent=null,
                         shape_direction=aim_vector,
                         shape_preset=shape_preset,
-                        scale=_scale,
+                        scale=(radius * scale_factor,) * 3,
                         matrix=get_world_matrix(null_str),
                         pymonk_type=LimbAttribute.BEND_EXTREME_ANIMS,
                         level_of_detail=3,
@@ -558,14 +557,14 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
     def _create_micro_anims_from_nulls(
             self, nulls: List[Transform],
-            scale: Tuple[float, float, float],
+            scale_factor: float,
             radius: float,
             shape_preset: ShapePreset=ShapePreset.SPHERE) -> List[Transform]:
         """
         Create anim controllers from given nulls
         Args:
             nulls: list of nulls
-            scale: 3-dimensional scale value for the controller's shape.
+            scale_factor: 3-dimensional scale value for the controller's shape.
             radius:
             shape_preset: shape preset type (default is CIRCLE from
             ShapePresets).
@@ -574,7 +573,6 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
             list of created controllers
         """
         aim_vector = self.limb.aim_vector
-        scale = [_ * radius for _ in scale]
         anims = []
         for i, null in enumerate(nulls):
             null_str = str(null)
@@ -583,7 +581,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                 parent=null,
                 shape_direction=aim_vector,
                 shape_preset=shape_preset,
-                scale=scale,
+                scale=(scale_factor * radius, ) * 3,
                 rotate_order=get_transform_rotate_order(null_str),
                 matrix=get_world_matrix(null_str))
             anims.append(leader_anim)
@@ -699,9 +697,10 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
             self.current_length_attr, global_scaled_length_attr)
         pm.connectAttr(stretch_ratio_attr, system_stretch_ratio_attr)
 
-        mass_comp_output = add_volume_preservation(system_stretch_ratio_attr,
-                                                   core_name=self.base_name,
-                                                   side=self.side)
+        system_stretch_ratio_attr_name = str(system_stretch_ratio_attr)
+        mass_comp_output = add_volume_preservation(
+                system_stretch_ratio_attr_name, core_name=self.base_name,
+                side=self.side)
         pm.connectAttr(mass_comp_output, system_mass_comp_attr)
 
         optional_stretch_ratio_attr = self._get_optional_stretch_ratio_attr(

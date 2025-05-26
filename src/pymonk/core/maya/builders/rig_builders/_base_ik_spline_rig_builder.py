@@ -157,8 +157,8 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                     LOGGER.warning('Unable to find any blend_skin_joint from '
                                    f'index: {i}.')
                     blend_joint = None
-                settings.append(
-                        [(last_joint, last_blend_joint), (joint, blend_joint)])
+                settings.append([(last_joint, last_blend_joint),
+                                 (joint, blend_joint)])
             last_joint = joint
             last_blend_joint = blend_joint
         return settings, mid_blend_joint
@@ -485,10 +485,9 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         parent = self._get_best_bend_anim_grp_parent()
         sub_anim_grp = self._create_group(f'{label}_anim', parent=parent)
 
-        kwargs = {'matrix' :pm.xform(start_joint, q=True, ws=True,
-                                     matrix=True)}
+        matrix = get_world_matrix(str(start_joint))
         anim_null = self._create_null(extra_part=f'{label}_anim',
-                                      parent=sub_anim_grp, **kwargs)
+                                      parent=sub_anim_grp, matrix=matrix)
 
         pm.parentConstraint(start_joint, anim_null)
 
@@ -501,6 +500,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         self._parent_leader_anim_nulls()
 
         leader_anims = self._create_bend_anims_from_nulls(leader_anim_nulls,
+                                                          scale_factor=0.25,
                                                           radii=radii)
 
         mass_constrain_items(leader_anim_nulls, leader_anims,
@@ -550,7 +550,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                                                          parent=sub_anim_grp)
         radius = ik_spline_joints[0].radius.get()
         micro_anims = self._create_micro_anims_from_nulls(micro_anim_nulls,
-                                                          scale=(1,) * 3,
+                                                          scale_factor=0.1,
                                                           radius=radius)
         self._create_follower_skin_joints_from_anims(micro_anims)
 
