@@ -4,12 +4,14 @@ from maya import cmds
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.dag.hierarchy import parent_locked_transforms
-from smks_core.src.pymonk.core.exceptions.limb_models import MayaLimbModelParentError
+from smks_core.src.pymonk.core.exceptions.limb_models import (
+    MayaLimbModelParentError)
 from smks_core.src.pymonk.core.exceptions.limbs.hierarchy import ParentingError
 from smks_core.src.pymonk.core.maya.maya_limb_models.constants import ID_TYPE
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
-from smks_core.src.pymonk.core.maya.maya_limb_models.get import (is_limb_model,
-                                                                 get_maya_limb_model)
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
+from smks_core.src.pymonk.core.maya.maya_limb_models.get import (
+    is_limb_model, get_maya_limb_model)
 from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.src.python.object_types import check_type, check_types

@@ -2,6 +2,7 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.animation.pymel import reset_items_attrs
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.pymel_scene import select_items
+from smks_core.src.pymonk.core.assets.utils import select_all_asset_controllers
 from smks_core.src.pymonk.core.maya.limb_part_tools.anims.display import (
     set_level_of_detail_recursively)
 from smks_core.src.python.time import measure_elapsed_time
@@ -91,7 +92,7 @@ class _PymonkViewAnimFacade:
         """
         Select all asset's controllers
         """
-        self.select_all_asset_controllers(self.selected_asset)
+        select_all_asset_controllers(self.selected_asset)
 
     def select_additional_anims(self):
         """

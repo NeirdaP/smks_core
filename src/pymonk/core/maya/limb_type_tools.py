@@ -1,7 +1,8 @@
 from typing import Union
 
 from smks_core.src.logging import LOGGER
-from smks_core.src.pymonk.core.exceptions.limbs.limb import TooManyLimbsError
+from smks_core.src.pymonk.core.exceptions.limbs.limb import (
+    TooManyLimbsError)
 from smks_core.src.pymonk.core.maya.maya_limb_models.hierarchy import (
     get_parent_limb_model)
 from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (

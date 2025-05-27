@@ -5,26 +5,26 @@ from pymel.core.nodetypes import Transform
 from smks_core.src.logging import LOGGER
 
 from smks_core.src.maya.rigging.switch_kinematics import snap_item, snap_ik_tip
-from smks_core.src.pymonk.core.maya import MayaLimb
-from smks_core.src.pymonk.core.maya import get_children_limbs
+from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
+    get_children_limbs, get_child_of_types)
+from smks_core.src.pymonk.core.maya.limb_part_tools.anims.get import (
+    get_ik_leader_recursive)
+from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
 
 
-class NoSwitchError(Exception):
-    def __init__(self, message):
-        super().__init__(message)
+class NoSwitchError(Exception): pass
 
 
-class SwitchKinematics(object):
-    def __init__(self, limb):
-        super().__init__()
-        self._ik_leader = limb.ik_leader
+class SwitchKinematics:
+    def __init__(self, limb: MayaLimb):
+        self._ik_leader = get_ik_leader_recursive(limb)
 
     @property
     def ik_leader(self):
         return self._ik_leader
 
     @classmethod
-    def set_limb_fk_mode(cls, limb, recursive=False):
+    def set_limb_fk_mode(cls, limb: MayaLimb, recursive=False):
         fk = limb.fk
         if fk:
             return f'{limb.unique_label} is already in fk mode.'
@@ -56,7 +56,7 @@ class SwitchKinematics(object):
 
         """
         LOGGER.info(f'limb.type is: {limb.type}')
-        child = limb.get_child_of_types(['hand', 'foot'])
+        child = get_child_of_types(limb, ['hand', 'foot'])
         LOGGER.info(f'Found child of type: {child}')
 
         for i, fk_anim in enumerate(limb.fk_anims):
@@ -85,7 +85,7 @@ class SwitchKinematics(object):
 
         if limb.type not in ('hand', 'foot'):
             cls.snap_if_exist(item_to_snap, snap_target)
-            cls.snap_if_exist(limb.ik_pv, limb.fk_pv)
+            cls.snap_if_exist(limb.ik_pv_anim, limb.fk_pv)
 
         if recursive:
             for child in get_children_limbs(limb):
@@ -128,9 +128,12 @@ class SwitchKinematics(object):
         self.set_limb_fk_mode(ik_leader, recursive=True)
         ik_leader.ik = False
         # ik_leader.fk = True  # attribute is connected and cannot be set.
-        ik_anim_attr = ik_leader.ik_anim_attr
+        ik_anim_attr = str(ik_leader.ik_anim_attr)
         current_time = pm.currentTime()
-        pm.setKeyframe(ik_anim_attr, t=(current_time, current_time), value=0)
+
+        cmds.setKeyframe(ik_anim_attr, t=(current_time, current_time), value=0)
+        cmds.dgdirty(ik_anim_attr)
+
         return f'{ik_leader.unique_label} is now in fk mode.'
 
     def set_ik_mode(self):
@@ -144,7 +147,8 @@ class SwitchKinematics(object):
 
         self.set_limb_ik_mode(ik_leader, recursive=True)
         ik_leader.ik = True
-        ik_anim_attr = ik_leader.ik_anim_attr
+        ik_anim_attr = str(ik_leader.ik_anim_attr)
         current_time = pm.currentTime()
-        pm.setKeyframe(ik_anim_attr,t=(current_time, current_time), value=1)
+        cmds.setKeyframe(ik_anim_attr, t=(current_time, current_time), value=1)
+        cmds.dgdirty(ik_anim_attr)
         return f'{ik_leader.unique_label} is now in ik mode.'

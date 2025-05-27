@@ -1,13 +1,21 @@
+from typing import List
+
 from pymel import core as pm
 from pymel.core.nodetypes import Transform
 
+from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.pymonk.api.controllers.pycoeur_limb_controller import \
     PycoeurLimbController
 from smks_core.src.pymonk.api.limb_models import get_root_limb_models
 from smks_core.src.pymonk.core.assets.asset import Asset
 from smks_core.src.linguistics.english.morphology.plural import plural
-
+from smks_core.src.pymonk.core.exceptions.limb_models import \
+    TooManyLimbModelsError
+from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
+    MayaLimbModel)
+from smks_core.src.pymonk.core.maya.maya_limbs.maya_root_limb import \
+    MayaRootLimb
 
 
 def _get_clean_namespace(ns):
@@ -18,16 +26,22 @@ def _get_clean_namespace(ns):
     return ns
 
 
-def _get_root_from_namespace(ns):
-    root_limbs = get_root_limb_models(ignore_referenced=False)
-    return [_ for _ in root_limbs if _.namespace() == _get_clean_namespace(ns)]
+def _get_root_from_namespace(ns) -> List[MayaLimbModel]:
+    root_limb_models = get_root_limb_models(ignore_referenced=False)
+    LOGGER.info(f'root_limb_models: {root_limb_models}')
+
+    return [_ for _ in root_limb_models
+            if _.namespace() == _get_clean_namespace(ns)]
 
 
 def _get_asset_from_namespace(ns):
-    root_limbs = _get_root_from_namespace(ns)
-    assert len(root_limbs) == 1, (f'Expected exactly one root_limb from '
-                                  f'namespace: {ns}, got: {root_limbs}')
-    return Asset(model=root_limbs[0])
+    root_limb_models = _get_root_from_namespace(ns)
+    if not len(root_limb_models) == 1:
+        raise TooManyLimbModelsError(f'Expected exactly one root_limb_model '
+                                     f'from namespace: {ns}, got: '
+                                     f'{root_limb_models}')
+    root_limb = MayaRootLimb(root_limb_models[0])
+    return Asset(root_limb)
 
 
 def _get_namespace_from_anim(anim):
@@ -79,5 +93,5 @@ def _get_selected_controller() -> Transform:
 def _get_limb_from_anim(anim):
     ns = _get_namespace_from_anim(anim)
     asset = _get_asset_from_namespace(ns)
-    limb, index = asset.get_limb_from_anim(anim)
+    limb, index = asset.animation.get_limb_from_anim(anim)
     return limb

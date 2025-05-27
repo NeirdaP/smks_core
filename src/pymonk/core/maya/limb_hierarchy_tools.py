@@ -1,4 +1,8 @@
+from typing import Optional, List
+
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
+from smks_core.src.pymonk.core.exceptions.limbs.limb import \
+    MultipleChildrenLimbsError
 
 from smks_core.src.pymonk.core.maya.limb_type_tools import (
     get_maya_limb_from_model)
@@ -64,3 +68,42 @@ def get_dict(limb: MayaLimb, config: bool = True) -> dict:
     if config:
         limb_dict.update(limb.config)
     return {limb.build_type: limb_dict}
+
+
+def get_child_of_type(limb: MayaLimb, limb_type: str) -> Optional[MayaLimb]:
+    children_of_type = get_children_of_type(limb, limb_type, recursive=True)
+    amount = len(children_of_type)
+    if not amount:
+        return None
+    if amount == 1:
+        return children_of_type[0]
+    raise MultipleChildrenLimbsError(f'Expected a single child of type: '
+                                     f'{limb_type}, got: '
+                                     f'{children_of_type}.')
+
+
+def get_child_of_types(limb: MayaLimb, limb_types: List[str]) -> MayaLimb:
+    children_of_type = []
+    for limb_type in limb_types:
+        child_of_type = get_child_of_type(limb, limb_type)
+        if child_of_type:
+            children_of_type.append(child_of_type)
+    amount = len(children_of_type)
+    if amount == 1:
+        return children_of_type[0]
+    raise MultipleChildrenLimbsError(f'Expected a single child of types: '
+                                     f'{limb_types}, got: '
+                                     f'{children_of_type}.')
+
+
+def get_children_of_type(limb: MayaLimb, limb_type,
+                         recursive: bool=False) -> List[MayaLimb]:
+    children = get_children_limbs(limb)
+    children_of_type = [_ for _ in children if _.type == limb_type]
+    if children_of_type:
+        return children_of_type
+    if recursive:
+        for child in children:
+            children_of_type += get_children_of_type(child, limb_type,
+                                                     recursive=recursive)
+        return children_of_type

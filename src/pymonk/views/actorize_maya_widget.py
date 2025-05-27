@@ -16,7 +16,7 @@ from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
-class ActorizeWindow(MayaWidget):
+class ActorizeMayaWidget(MayaWidget):
     """Pymonk Actorize Dialog."""
     ui_name = 'Pymonk Actorize'
     icon_name = 'pymonk_yellow'

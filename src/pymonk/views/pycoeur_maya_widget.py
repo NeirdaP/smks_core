@@ -6,13 +6,13 @@ from smks_core.src.pymonk.views.blocks.headers.pycoeur_header import (
 
 from smks_core.src.pymonk.views.blocks.footers.pycoeur_footer_widget import (
     PycoeurFooterWidget)
-from smks_core.src.pymonk.views.widgets.pymonk_base_main_widget import (
-    PymonkBaseMainWidget)
+from smks_core.src.pymonk.views.widgets.pymonk_base_main_maya_widget import (
+    PymonkBaseMayaWidget)
 from smks_core.src.qt.widgets.graphics_views.smart_graphics_view import (
     SmartGraphicsView)
 
 
-class MainPycoeurWidget(PymonkBaseMainWidget):
+class PycoeurMayaWidget(PymonkBaseMayaWidget):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'pycoeur_view'
     icon_name = 'pycoeur'

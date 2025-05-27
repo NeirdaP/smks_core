@@ -2,13 +2,15 @@ from typing import List
 
 from pymel.core.nodetypes import Transform, Joint
 
-from smks_core.src.pymonk.core.exceptions.limb_models import \
-    LimbModelMultiAttributeError
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.exceptions.limb_models import (
+    LimbModelMultiAttributeError)
+
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
-from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_single_elements import \
-    MayaLimbSingleElements
+from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_single_elements\
+    import MayaLimbSingleElements
 
 
 class MayaLimbMultiElements(MayaLimbSingleElements):

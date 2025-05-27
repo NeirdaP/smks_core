@@ -1,12 +1,13 @@
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MissingLimbModelAttributeError)
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
-from smks_core.src.pymonk.core.maya.limb_part_tools.limb_recursive_decorators import (
-    from_parent_to_children)
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
+from smks_core.src.pymonk.core.maya.limb_part_tools.limb_recursive_decorators \
+    import from_parent_to_children
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
 
 
-def set_level_of_detail(limb: MayaLimb, level):
+def set_limb_level_of_detail(limb: MayaLimb, level):
     """
     Set the level of detail for the display attributes of the current limb.
 
@@ -52,4 +53,4 @@ def set_level_of_detail_recursively(limb: MayaLimb, level):
     Raises:
         ValueError: If the level is not between 1 and 3.
     """
-    set_level_of_detail(limb, level)
+    set_limb_level_of_detail(limb, level)

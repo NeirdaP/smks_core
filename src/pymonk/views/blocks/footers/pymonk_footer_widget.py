@@ -5,15 +5,16 @@ from qtpy.QtCore import Signal
 from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QPushButton,
                             QLineEdit, QLabel)
 
+from smks_core.src.pymonk.views.blocks.footers.graph_footer_widget import \
+    GraphFooterWidget
 from smks_core.src.python.observer_pattern import (
     connect_child_signals_to_parent_signals)
 from smks_core.src.pymonk.views.blocks.buttons_widget import ButtonsWidget
-from smks_core.src.pymonk.views.blocks.footers.abstract_footer_widget import (
-    AbstractFooterWidget)
+
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
-class PymonkFooterWidget(AbstractFooterWidget):
+class PymonkFooterWidget(GraphFooterWidget):
     limbs_mode_clicked = Signal()
     guides_mode_clicked = Signal()
     anim_mode_clicked = Signal()

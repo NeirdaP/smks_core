@@ -17,27 +17,6 @@ class ExtendedMayaLimb(BaseLimbExtension):
     """
     Class that controls a Maya PymelLimb (considered a models)
     """
-
-    @classmethod
-    def _get_ik_leader_recursive(cls, limb) -> MAYA_LIMB:
-        """
-        Recursively seek, bottom up, and return the top ik chain leader limbs
-        or ik attribute which is identified as the first MayaLimbModel with a
-        True, add_ik attribute value, and a parent with a False add_ik
-        attribute value.
-        Args:
-            limb: ExtendedMayaLimb instance.
-
-        Returns:
-            top ik chain leader limbs or ik attribute.
-
-        """
-        parent_limb = limb.parent
-        if not parent_limb.add_ik and limb.add_ik:
-            return limb
-        else:
-            return cls._get_ik_leader_recursive(parent_limb)
-
     def __repr__(self):
         return f'{self.__class__.__name__}({self.model})'
 
@@ -80,6 +59,7 @@ class ExtendedMayaLimb(BaseLimbExtension):
 
     @property
     def ik_leader(self):
+        raise DeprecationWarning('Please use MayaLimb.ik_leader instead')
         return self._get_ik_leader_recursive(self)
 
     def actorize_msh_grp(self, mode=None):

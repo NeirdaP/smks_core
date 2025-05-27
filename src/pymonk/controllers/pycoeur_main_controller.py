@@ -3,22 +3,24 @@ from smks_core.src.pymonk.api.controllers.pycoeur_anim_controller import (
     PycoeurAnimController)
 from smks_core.src.pymonk.api.controllers.pycoeur_limb_controller import (
     PycoeurLimbController)
-from smks_core.src.pymonk.views.context_menus.anim_context_menu import \
-    AnimAnimateMenu
-from smks_core.src.pymonk.views.context_menus.limb_context_menus import \
-    LimbAnimateMenu
+from smks_core.src.pymonk.views.context_menus.anim_context_menu import (
+    AnimAnimateMenu)
+from smks_core.src.pymonk.views.context_menus.limb_context_menus import (
+    LimbAnimateMenu)
 
 from smks_core.src.python.time import measure_elapsed_time
 
-from smks_core.src.pymonk.controllers.view_controllers._pymonk_graph_view_controller import _PymonkGraphViewController
-from smks_core.src.pymonk.controllers.view_controllers.pymonk_view_controller import PymonkViewController
+from smks_core.src.pymonk.controllers.view_controllers.\
+    _pymonk_graph_view_controller import _PymonkGraphViewController
+from smks_core.src.pymonk.controllers.view_controllers.pymonk_view_controller\
+    import PymonkViewController
 from smks_core.src.pymonk.core.exceptions.views import GraphFocusError
 from smks_core.src.pymonk.models.pymonk_editable_model import (
     PymonkEditableModel)
 from smks_core.src.pymonk.views.context_menus.asset_context_menus import (
     AssetAnimateMenu)
-from smks_core.src.pymonk.views.main_pycoeur_widget import (
-    MainPycoeurWidget)
+from smks_core.src.pymonk.views.pycoeur_maya_widget import (
+    PycoeurMayaWidget)
 
 
 class PycoeurMainController:
@@ -27,7 +29,7 @@ class PycoeurMainController:
     This class is a controller for the Pycoeur view. It provides methods for
     handling user input and interacting with the models.
     """
-    def __init__(self, model: PymonkEditableModel, view: MainPycoeurWidget):
+    def __init__(self, model: PymonkEditableModel, view: PycoeurMayaWidget):
         """
 
         Args:

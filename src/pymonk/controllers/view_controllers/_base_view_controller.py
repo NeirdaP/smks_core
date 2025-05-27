@@ -14,7 +14,7 @@ from smks_core.src.pipe.file_paths import get_incremented_file_path
 from smks_core.src.pymonk.api.facades.assets_facade import AssetsFacade
 from smks_core.src.pymonk.models.pymonk_editable_model import (
     PymonkEditableModel)
-from smks_core.src.pymonk.views.actorize_window import ActorizeWindow
+from smks_core.src.pymonk.views.actorize_maya_widget import ActorizeMayaWidget
 
 
 class _PymonkBaseViewController:
@@ -25,7 +25,7 @@ class _PymonkBaseViewController:
 
     def __init__(self,
                  model: PymonkEditableModel,
-                 view: ActorizeWindow,
+                 view: ActorizeMayaWidget,
                  report: Report,
                  logger: Logger):
         self._model = model

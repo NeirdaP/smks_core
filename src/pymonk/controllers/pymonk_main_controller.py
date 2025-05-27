@@ -8,6 +8,8 @@ from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
 from smks_core.src.maya.pymel_scene import get_selected_deformables
 from smks_core.src.maya.utils import track_select_order
 from smks_core.src.pymonk.api.facades.assets_facade import AssetsFacade
+from smks_core.src.pymonk.controllers.view_controllers.pymonk_actorize_view_controller import \
+    PymonkActorizeViewController
 from smks_core.src.pymonk.core.assets.asset import Asset
 from smks_core.src.pymonk.api.controllers._pymonk_asset_controller import (
     _PymonkAssetController)
@@ -18,8 +20,8 @@ from smks_core.src.pymonk.core.limbs.settings.utils import (
     get_limb_settings_names, is_custom_build_type, get_limb_settings,
     get_default_limb_settings)
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import get_dict
-from smks_core.src.pymonk.core.maya.limb_part_tools.guides.printing import \
-    print_guides_matrix_dict
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.printing import (
+    print_guides_matrix_dict)
 from smks_core.src.pymonk.core.maya.limb_part_tools.limb_build_tools import (
     delete_limb_and_children)
 from smks_core.src.pymonk.core.maya.limb_part_tools.limb_geometries import (
@@ -42,7 +44,7 @@ from smks_core.src.pymonk.core.maya.maya_limb_models.utils import (
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.graph_node\
     import GraphNode
-from smks_core.src.pymonk.views.main_rigging_widget import MainRiggingWidget
+from smks_core.src.pymonk.views.rigging_maya_widget import RiggingMayaWidget
 from smks_core.src.pymonk.views.signals import LimbAttributeChange
 from smks_core.src.python.json_tools import write_json_file
 from smks_core.src.python.maths.vectors.data_formats import Vector2
@@ -72,7 +74,7 @@ class PymonkMainController:
     """
     Concern: Handling the glue between the Graph View and the Models
     """
-    def __init__(self, model: PymonkEditableModel, view: MainRiggingWidget):
+    def __init__(self, model: PymonkEditableModel, view: RiggingMayaWidget):
         self._model = model
         self._view = view
 
@@ -85,8 +87,8 @@ class PymonkMainController:
         self._anim_facade = _PymonkViewAnimFacade()
 
         self._asset_controller = _PymonkAssetController()
-        self._view_controller = PymonkViewController(model, view,
-                                                     self._logging.logger)
+        self._view_controller = PymonkActorizeViewController(
+                model, view, self._logging.logger)
 
         self._graph_controller = _PymonkGraphViewController(model.graph, view)
         self._context_menu_controller = ContextMenuController(view)

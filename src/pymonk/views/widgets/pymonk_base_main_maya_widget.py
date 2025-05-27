@@ -1,11 +1,9 @@
-from qtpy.QtWidgets import QGridLayout
-
 from smks_core.src.pymonk.views.widgets.mirror_direction_radio_button_layout\
     import MirrorDirectionRadioButtonLayout
 from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 
 
-class PymonkBaseMainWidget(MayaWidget):
+class PymonkBaseMayaWidget(MayaWidget):
     """
     Abstract view dialog.
 
@@ -39,10 +37,6 @@ class PymonkBaseMainWidget(MayaWidget):
 
         self.left_to_right_btn = None
         self.right_to_left_btn = None
-
-        grid_layout = QGridLayout()
-
-        self.setLayout(grid_layout)
 
 
     #  __   __   __   __   ___  __  ___    ___  __

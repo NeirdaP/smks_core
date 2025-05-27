@@ -1,3 +1,5 @@
+from maya import cmds
+
 from smks_core.src.logging import LOGGER, get_
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.naming_conventions.sides import SideName
@@ -194,7 +196,8 @@ class Asset(AssetManagers):
             pm.parent(transforms, msh_grp)
 
     def set_asset_level_of_detail(self, level):
-        set_level_of_detail_recursively(self.root, level)
+        # set_level_of_detail_recursively(self.root, level)  # Deprecated
+        cmds.setAttr(str(self.root.level_of_detail_attr), level)
 
     @undoable
     def apply_preset(self, asset_structure: AssetStructure):

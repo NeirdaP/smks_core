@@ -1,6 +1,7 @@
 from pathlib import Path
 from typing import List, Dict, Any, Type, Union
 
+from qtpy.QtWidgets import QGridLayout
 from qtpy.QtCore import Signal, QPoint, QObject
 
 from smks_core.src.colors.data_formats import Color
@@ -28,8 +29,8 @@ from smks_core.src.pymonk.views.context_menus.selection_context_menu import (
 
 from smks_core.src.pymonk.views.blocks.footers.pymonk_footer_widget import (
     PymonkFooterWidget)
-from smks_core.src.pymonk.views.widgets.pymonk_base_main_widget import (
-    PymonkBaseMainWidget)
+from smks_core.src.pymonk.views.widgets.pymonk_base_main_maya_widget import (
+    PymonkBaseMayaWidget)
 
 from smks_core.src.pymonk.views.dialogs.progress_overview_dialog import (
     ProgressOverviewDialog)
@@ -39,7 +40,7 @@ from smks_core.src.pymonk.views.signals import LimbAttributeChange
 from smks_core.src.qt.utils import place_and_open_context_menu
 
 
-class MainRiggingWidget(PymonkBaseMainWidget):
+class RiggingMayaWidget(PymonkBaseMayaWidget):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'PyMonk - Supamonks Python Auto rigging System (beta)'
     icon_name = 'pymonk_yellow'
@@ -132,19 +133,25 @@ class MainRiggingWidget(PymonkBaseMainWidget):
         self._progress_dialog = ProgressOverviewDialog('Pymonk Log', self)
         self._change_build_type_dialog = None
 
-        # Create the custom logging handler
+        # Propagate signals
+        connect_children_signals_to_parent(
+                [self._header, self._body, self._footer], self)
+
+        self._header.selected_asset_name_changed.connect(self.setWindowTitle)
+        self._footer.show_log_clicked.connect(self.show_progress_dialog)
+
+        # Layout settings
+        main_layout = QGridLayout()
+
         widget_type_stretch = [(self._header, 0),
                                (self._body, 1),
                                (self._footer, 0)]
         for row, (widget, stretch) in enumerate(widget_type_stretch):
-            self.layout().addWidget(widget)
-            self.layout().setRowStretch(row, stretch)
+            main_layout.addWidget(widget)
+            main_layout.setRowStretch(row, stretch)
 
-        connect_children_signals_to_parent([
-            self._header, self._body, self._footer], self)
+        self.setLayout(main_layout)
 
-        self._header.selected_asset_name_changed.connect(self.setWindowTitle)
-        self._footer.show_log_clicked.connect(self.show_progress_dialog)
 
     # region Properties
     @property

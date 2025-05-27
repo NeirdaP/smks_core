@@ -6,6 +6,7 @@ from smks_core.src.pymonk.core.maya.maya_assets.maya_asset_structure_manager\
     import MayaAssetStructureManager
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_root_limb import (
     MayaRootLimb)
+from smks_core.src.python.object_types import check_type
 
 
 class AssetManagers(object):
@@ -13,6 +14,7 @@ class AssetManagers(object):
     Manager for Maya Asset sub Controller instances
     """
     def __init__(self, root: MayaRootLimb):
+        check_type(root, MayaRootLimb, 'root')
         self._root = root
 
         self._structure = None

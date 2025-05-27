@@ -37,6 +37,7 @@ class MayaLimbAttributes(MayaLimbMethods):
 
     @property
     def ik_anim_attr(self):
+        LOGGER.info(f'Listing connections to self.ik_attr: {self.ik_attr}')
         input_connections = pm.listConnections(self.ik_attr, p=True, s=True,
                                                d=False)
         if not input_connections:

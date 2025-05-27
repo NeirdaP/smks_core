@@ -29,7 +29,7 @@ from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
 from smks_core.src.exceptions import UserCancelledWarning, UserCancelledError
 from smks_core.src.qt.utils import get_user_confirm
-from smks_core.src.pymonk.views.actorize_window import ActorizeWindow
+from smks_core.src.pymonk.views.actorize_maya_widget import ActorizeMayaWidget
 from smks_core.src.pymonk.controllers._decorators import (
     log_exception, log_time_and_status)
 from smks_core.src.pymonk.controllers.view_controllers.\
@@ -58,7 +58,7 @@ class PymonkViewController(_PymonkBaseViewController):
         GUIDES = 'Guides'
         ANIMS = 'Anims'
 
-    def __init__(self, model: PymonkEditableModel, view: ActorizeWindow,
+    def __init__(self, model: PymonkEditableModel, view: ActorizeMayaWidget,
                  logger: Logger):
         # Services
         self._report = Report('Auto-rig', item_type='limb')
@@ -89,68 +89,39 @@ class PymonkViewController(_PymonkBaseViewController):
                                self.ModesEnum.GUIDES: self.set_guides_mode,
                                self.ModesEnum.ANIMS: self.set_animation_mode}
 
+
         self._signal_to_slot_dict = {
-            # view.selected_asset_name_changed: None,
-            view.create_asset_clicked: self.create_asset,
-            view.delete_asset_clicked: self._delete_asset,
-            view.rename_asset_clicked: self._rename_asset,
-
-            view.constraint_msh_grp_changed: model.set_constraint_msh_grp,
-            view.create_fly_changed: model.set_create_fly,
-            view.create_cog_changed: model.set_create_cog,
-
-            # ActorizeDialog
-            view.actorize_clicked: self._actorize,
-            view.create_asset_and_guides_clicked:
-                self.create_asset_guides_and_msh_grp,
-            view.build_rig_clicked: self._build_asset_rig,
-            view.unactorize_clicked: self._unactorize,
         }
 
-        view.set_directory_path(model.pipe.asset_data_directory)
-        view.set_create_cog_state(model.create_cog)
-        view.set_constrain_msh_grp_state(model.constrain_msh_grp)
-        view.set_auto_backup_skin_weights_state(model.auto_backup)
+        # self._signal_to_slot_dict = {
+        #     # view.selected_asset_name_changed: None,
+        #     view.create_asset_clicked: self.create_asset,
+        #     view.delete_asset_clicked: self._delete_asset,
+        #     view.rename_asset_clicked: self._rename_asset,
+        #
+        #     view.constraint_msh_grp_changed: model.set_constraint_msh_grp,
+        #     view.create_fly_changed: model.set_create_fly,
+        #     view.create_cog_changed: model.set_create_cog,
+        #
+        #     # ActorizeDialog
+        #     view.actorize_clicked: self._actorize,
+        #     view.create_asset_and_guides_clicked:
+        #         self.create_asset_guides_and_msh_grp,
+        #     view.build_rig_clicked: self._build_asset_rig,
+        #     view.unactorize_clicked: self._unactorize,
+        # }
 
     @property
     def signal_to_slot_dict(self):
         return self._signal_to_slot_dict
 
     @property
-    def skin_controller(self):
-        return self._skin_controller
-
-    @property
     def asset(self):
         return self._assets_facade.asset
 
     @property
-    def data_directory(self):
-        if self.asset is None:
-            return None
-        return self.asset.data_directory
-
-    @property
-    def task_name(self):
-        if self.asset is None:
-            return None
-        return self.asset.task_name
-
-    @property
     def selected_transforms(self):
         return self._maya_scene.selected_transforms
-
-    @property
-    def selected_guides(self):
-        return get_selected_guides()
-
-    @property
-    def selected_guide_locks(self):
-        return get_selected_guide_locks()
-
-    @property
-    def selected_guide_names(self) -> List[str]:
-        return [str(_) for _ in self.selected_guides]
     # endregion
 
     # region Public Methods
@@ -158,7 +129,7 @@ class PymonkViewController(_PymonkBaseViewController):
         self._view.show()
 
     def initialize(self):
-        connect_signals_to_slots(self._signal_to_slot_dict)
+        connect_signals_to_slots(self.signal_to_slot_dict)
         self.show_view()
 
     def create_asset(self):
