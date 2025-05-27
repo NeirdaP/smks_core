@@ -65,7 +65,7 @@ class LimbAttribute:
     LEVEL_OF_DETAIL = ShortAttr('level_of_detail',
                                 tooltip='Level of detail. A lower value means '
                                         'less controllers displayed.',
-                                min_value=1, max_value=3, dv=1, keyable=True)
+                                min_value=1, max_value=3, dv=1, keyable=False)
     LEVEL_OF_DETAIL_1 = BoolAttr('level_of_detail_1', dv=True,
                                  keyable=True)
     LEVEL_OF_DETAIL_2 = BoolAttr('level_of_detail_2', dv=False,
