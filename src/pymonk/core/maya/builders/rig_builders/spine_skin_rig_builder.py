@@ -4,8 +4,8 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.dag.checks import is_null
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
 
-from smks_core.src.pymonk.core.maya.builders.rig_builders.skin_rig_builder import (
-    SkinRigBuilder)
+from smks_core.src.pymonk.core.maya.builders.rig_builders.skin_rig_builder\
+    import SkinRigBuilder
 from smks_core.src.pymonk.core.maya.limb_tools import get_pelvis_limb
 
 

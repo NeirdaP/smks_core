@@ -225,7 +225,7 @@ class IkRigBuilder(RigBuilder):
 
         joints = []
         for i, joint in enumerate(self.limb.extended_skin_joints):
-            kwargs = {'name': str(i + 1),
+            kwargs = {'extra_part': str(i + 1),
                       'parent': parent,
                       'matrix': pm.xform(joint, q=True, ws=True, matrix=True),
                       'radius': joint.radius.get(),
@@ -244,7 +244,7 @@ class IkRigBuilder(RigBuilder):
         self._create_ik_pv()
 
     def _create_fk_pv(self):
-        """Create a fake pole vector bound to an fk chain."""
+        """Create a fake pole vector bound to a fk chain."""
         joints = self.limb.fk_joints
         limb_model = self.limb.model
         aim_vector = self.limb.aim_vector

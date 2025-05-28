@@ -18,12 +18,20 @@ from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.pymonk.core.maya.limbs.attributes.root_limb_attributes\
     import RootLimbAttribute
+from smks_core.src.maya.nodes.naming.utils import (
+    get_short_name, remove_namespaces_from_maya_name)
 
 
 class MayaRootLimb(MayaLimb):
     def __init__(self, maya_limb_model):
         super().__init__(maya_limb_model)
-        if not f'{maya_limb_model}' == 'root_limb':
+        maya_limb_model_name = str(maya_limb_model)
+        maya_limb_model_short_name = get_short_name(maya_limb_model_name)
+        maya_limb_model_short_name = remove_namespaces_from_maya_name(
+                maya_limb_model_short_name)
+        LOGGER.info(f'maya_limb_model_short_name: '
+                    f'{maya_limb_model_short_name}')
+        if not maya_limb_model_short_name == 'root_limb':
             raise LimbTypeError(f'Expected root, got: {maya_limb_model}')
 
     # region Properties

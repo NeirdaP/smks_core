@@ -2,8 +2,8 @@ import pymel.core as pm
 from pymel.core.nodetypes import Joint
 
 from smks_core.src.logging import LOGGER
-from smks_core.src.maya.nodes.attributes.get.cmds import \
-    get_transform_rotate_order
+from smks_core.src.maya.nodes.attributes.get.cmds import (
+    get_transform_rotate_order)
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.api.vectors import (
@@ -200,37 +200,6 @@ class EyeRigBuilder(RigBuilder):
     def _create_aim_system_grp(self):
         self.aim_system_grp = self._create_group('aim_system')
         pm.parent(self.aim_system_grp, self.limb_system_grp)
-
-    # def _create_aim_loc_old(self):
-    #     self.aim_loc = self._create_locator('eye_aim')
-    #
-    #     offset = (0, ) * 3
-    #
-    #     self.aim_loc_null = self._create_null('aim_loc')
-    #
-    #     pm.parent(self.aim_loc, self.aim_loc_null)
-    #     pm.parent(self.aim_loc_null, self.aim_system_grp)
-    #
-    #     old_offset = [a + b * self.limb.radius
-    #                   for a, b in zip(offset, self.aim_vector)]
-    #
-    #     offset = [_ * self.eye_ray_length for _ in self.aim_vector]
-    #
-    #     pm.move(*offset, self.aim_loc_null, objectSpace=True, relative=True)
-    #     pm.connectAttr(self.aim_anim_loc.t, self.aim_loc.t)
-    #     pm.connectAttr(self.aim_anim_null.t, self.aim_loc_null.t)
-
-    # def _create_up_loc_old(self):
-    #     self.up_loc = self._create_locator('eye_up')
-    #     pm.parent(self.up_loc, self.aim_system_grp)
-    #
-    #     offset = (0, ) * 3
-    #     up_axis = get_closest_axis(self.limb.model,
-    #                                ignore_axis=self.aim_vector,
-    #                                target_world_axis=self.up_vector)
-    #
-    #     offset = [a + b * self.limb.radius for a, b in zip(offset, up_axis)]
-    #     pm.move(*offset, self.up_loc, objectSpace=True, relative=True)
 
     def _create_up_loc(self):
         matrix = get_world_matrix(str(self.limb.guide_joints[0]))

@@ -205,14 +205,18 @@ class _BaseRigBuilder(_MayaRigBuilder):
         """
         LOGGER.info(f'Running {self}...')
 
-    def _create_fk_joint(self, name: str, parent: Transform=None,
-                         matrix: List[float]=None, radius: float=None,
-                         rotate_order: RotateOrder=RotateOrder.XYZ,
-                         pymonk_type: CustomAttribute=None) -> Joint:
+    def _create_fk_joint(
+            self, extra_part: str,
+            parent: Transform=None,
+            matrix: List[float]=MAYA_IDENTITY,
+            radius: float=1.0,
+            rotate_order: RotateOrder=RotateOrder.XYZ,
+            pymonk_type: CustomAttribute=LimbAttribute.FK_JOINTS) -> Joint:
         """
         Create a joint named after label and side
         Args:
-            name: extra string to be added to the name after side and limb_name
+            extra_part: extra string to be added to the name after side and
+            limb_name
             parent: transform parent (optional)
             matrix: transformation matrix to apply to item after creation (
             optional)
@@ -223,17 +227,8 @@ class _BaseRigBuilder(_MayaRigBuilder):
         Returns:
 
         """
-        if matrix is None:
-            matrix = MAYA_IDENTITY
-
-        if radius is None:
-            radius = 1.0
-
-        if pymonk_type is None:
-            pymonk_type = LimbAttribute.FK_JOINTS
-
         joint = create_fk_joint(core_name=self.naming.core_name,
-                                matrix=matrix, extra_part=name,
+                                matrix=matrix, extra_part=extra_part,
                                 parent=parent,
                                 radius=radius,
                                 rotate_order=rotate_order,
@@ -241,14 +236,14 @@ class _BaseRigBuilder(_MayaRigBuilder):
         self.connect_multi(joint, pymonk_type)
         return joint
 
-    def _create_ik_joint(self, name: str, parent: Transform=None,
+    def _create_ik_joint(self, extra_part: str, parent: Transform=None,
                          matrix: List[float]=None, radius: float=None,
                          rotate_order: RotateOrder=RotateOrder.XYZ,
                          pymonk_type: CustomAttribute=None) -> Joint:
         """
         Create a joint named after label and side
         Args:
-            name: extra string to be added to the name after side and
+            extra_part: extra string to be added to the name after side and
             limb_name.
             parent: transform parent (optional).
             matrix: transformation matrix to apply to item after creation (
@@ -264,8 +259,9 @@ class _BaseRigBuilder(_MayaRigBuilder):
             pymonk_type = LimbAttribute.IK_JOINTS
 
         joint = create_ik_joint(core_name=self.naming.core_name,
+                                side=self.naming.side,
                                 matrix=matrix,
-                                extra_part=name,
+                                extra_part=extra_part,
                                 parent=parent,
                                 radius=radius,
                                 rotate_order=rotate_order,
@@ -415,22 +411,27 @@ class _BaseRigBuilder(_MayaRigBuilder):
         LOGGER.info(f'parent: {parent}')
         return parent
 
-    def _create_skin_joint(self, name, radius=1.0, parent=None,
-                           matrix=MAYA_IDENTITY,
+    def _create_skin_joint(self,
+                           extra_part: str,
+                           radius: float=1.0,
+                           parent: Transform=None,
+                           matrix: List[float]=MAYA_IDENTITY,
                            rotate_order: RotateOrder=RotateOrder.XYZ):
         LOGGER.info(f'Creating skin_joint for: {self.limb}')
-        LOGGER.info(f'name: {name}')
+        LOGGER.info(f'name: {extra_part}')
         LOGGER.info(f'parent: {parent}')
-        return self._create_joint(name, parent=parent, radius=radius,
+        return self._create_joint(extra_part, parent=parent, radius=radius,
                                   matrix=matrix, rotate_order=rotate_order)
 
-    def _create_remote_skin_joint(self, name, radius=1.0, parent=None,
-                           matrix=MAYA_IDENTITY,
-                           rotate_order: RotateOrder=RotateOrder.XYZ):
+    def _create_remote_skin_joint(self, extra_part: str,
+                                  radius: float=1.0,
+                                  parent: Transform=None,
+                                  matrix: List[float]=MAYA_IDENTITY,
+                                  rotate_order: RotateOrder=RotateOrder.XYZ):
         LOGGER.info(f'Creating remote_skin_joint for: {self.limb}')
-        LOGGER.info(f'name: {name}')
+        LOGGER.info(f'name: {extra_part}')
         LOGGER.info(f'parent: {parent}')
-        return self._create_joint(name, parent=parent, radius=radius,
+        return self._create_joint(extra_part, parent=parent, radius=radius,
                                   matrix=matrix, rotate_order=rotate_order,
                                   pymonk_type=LimbAttribute.REMOTE_SKIN_JOINTS)
 
@@ -450,7 +451,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
 
             if self.limb.rig_mode == RigMode.PARENT_CONSTRAINT:
                 parent = self._get_skin_joint_parent(parent)
-                parent = self._create_skin_joint(name=name, radius=radius,
+                parent = self._create_skin_joint(extra_part=name, radius=radius,
                                                  parent=parent, matrix=matrix,
                                                  rotate_order=rotate_order)
             elif self.limb.rig_mode == RigMode.CONNECTION:
@@ -460,7 +461,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
                 #                                      matrix=matrix,
                 #                                      rotate_order=rotate_order)
                 parent = self._create_remote_skin_joint(
-                        name=name, radius=radius, parent=parent,
+                        extra_part=name, radius=radius, parent=parent,
                         matrix=matrix, rotate_order=rotate_order)
             else:
                 raise RigModeError(f'Unsupported RigMode: {rig_mode}')

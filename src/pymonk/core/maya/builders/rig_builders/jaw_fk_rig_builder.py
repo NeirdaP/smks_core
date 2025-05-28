@@ -65,7 +65,7 @@ class JawFkRigBuilder(FkRigBuilder):
 
         parent = self._get_skin_joint_parent(parent)
         radius = guide_jnt.radius.get()
-        fix_skin = self._create_skin_joint(name='fix',
+        fix_skin = self._create_skin_joint(extra_part='fix',
                                            radius=radius,
                                            parent=parent,
                                            matrix=matrix,
@@ -73,7 +73,7 @@ class JawFkRigBuilder(FkRigBuilder):
         cmds.setAttr(f'{fix_skin}.otherType', 'jaw_fix', type="string")
         self.connect_single(fix_skin, LimbAttribute.FIX_SKIN)
 
-        jaw_skin = self._create_skin_joint(name=name, radius=radius * .95,
+        jaw_skin = self._create_skin_joint(extra_part=name, radius=radius * .95,
                                            parent=parent, matrix=matrix,
                                            rotate_order=rotate_order)
 

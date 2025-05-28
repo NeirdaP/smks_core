@@ -45,7 +45,8 @@ class CustomAttribute(str):
                 keyable: bool=False,
                 dv: Any=None,
                 tooltip: str=None,
-                lock: bool=False):
+                lock: bool=False,
+                channel_box: bool=False):
         """
 
         Args:
@@ -66,6 +67,7 @@ class CustomAttribute(str):
         instance._keyable = keyable
         instance.dv = dv
         instance.lock = lock
+        instance.channel_box = channel_box
         return instance
 
     @property

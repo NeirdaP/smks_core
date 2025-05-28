@@ -164,6 +164,7 @@ class RootRigBuilder(RigBuilder):
     def _add_global_level_of_detail(self):
         lod_attr = add_model_attribute(self.position_anim_name,
                                        LimbAttribute.LEVEL_OF_DETAIL)
+
         lod_grp = self._create_group(LimbAttribute.LEVEL_OF_DETAIL,
                                      parent=self.root_system_grp)
         self.connect_single(lod_grp, RootLimbAttribute.LEVEL_OF_DETAIL_GRP)

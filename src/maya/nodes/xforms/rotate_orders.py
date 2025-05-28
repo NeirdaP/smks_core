@@ -3,8 +3,11 @@ import pymel.core as pm
 from maya import cmds as mc
 
 from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.exceptions import RotateOrderMismatchError
 from smks_core.src.maya.nodes.attributes.checks import is_connectable_attribute
 from smks_core.src.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
+from smks_core.src.maya.nodes.attributes.get.cmds import (
+    get_transform_rotate_order)
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.src.python.json_tools import clean_dict
 
@@ -128,3 +131,13 @@ def get_rotate_orders_table():
 
     rotate_orders = clean_dict(rotate_orders)
     return rotate_orders
+
+
+def check_rotate_order(transform_a: str, transform_b: str):
+    ro_a = get_transform_rotate_order(transform_a)
+    ro_b = get_transform_rotate_order(transform_b)
+    if ro_a != ro_b:
+        LOGGER.warning(f'{transform_a}: {ro_a}')
+        LOGGER.warning(f'{transform_b}: {ro_b}')
+        raise RotateOrderMismatchError(f'{transform_a} and {transform_b} '
+                                       f'have mismatching rotate orders.')

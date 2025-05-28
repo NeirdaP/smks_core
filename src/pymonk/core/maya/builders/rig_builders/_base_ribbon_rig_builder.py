@@ -392,7 +392,7 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
             matrix: List[float]=MAYA_IDENTITY,
             rotate_order: RotateOrder=RotateOrder.XZY,
             pymonk_type: CustomAttribute=LimbAttribute.LEADER_SKIN_JOINTS):
-        return self._create_joint(name=name,
+        return self._create_joint(extra_part=name,
                                   parent=parent,
                                   radius=radius,
                                   matrix=matrix,
@@ -407,7 +407,7 @@ class _BaseRibbonRigBuilder(_AbstractNurbsRigBuilder):
             matrix: List[float]=MAYA_IDENTITY,
             rotate_order: RotateOrder=RotateOrder.XZY,
             pymonk_type: CustomAttribute=LimbAttribute.FOLLOWER_SKIN_JOINTS):
-        return self._create_joint(name=name,
+        return self._create_joint(extra_part=name,
                                   parent=parent,
                                   radius=radius,
                                   matrix=matrix,

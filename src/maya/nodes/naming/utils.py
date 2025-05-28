@@ -3,6 +3,7 @@ from typing import List
 
 from maya import mel
 from maya import cmds
+from pymel import core as pm
 
 from smks_core.src.logging import LOGGER
 
@@ -259,3 +260,11 @@ def split_name_to_digits(name):
         name_parts.append(current_part)
 
     return name_parts
+
+
+def get_short_name(item):
+    item_short = item.split('|')[-1]
+    if len(pm.ls(item_short)) > 1:
+        raise RuntimeError(f'More than one item matches item short name: '
+                           f'{item_short}')
+    return item_short

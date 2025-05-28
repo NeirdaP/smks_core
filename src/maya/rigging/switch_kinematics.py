@@ -1,9 +1,12 @@
 import pymel.core as pm
 
-from smks_core.src.logging import LOGGER, Indent
+from smks_core.src.logging import LOGGER, Indent, get_
+from smks_core.src.maya.exceptions import RotateOrderMismatchError
 
-from smks_core.src.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
+from smks_core.src.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
+from smks_core.src.maya.nodes.xforms.rotate_orders import check_rotate_order
 
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.src.maya.rigging.automonk.tools import (check_snap_targets,
@@ -116,19 +119,26 @@ def display_message(side, limb, limb_increment, kinematics_mode, indent=0):
 
 def snap_item(item_to_snap, snap_target):
     LOGGER.info(f'Snapping {item_to_snap} > {snap_target}...')
-    assert item_to_snap, f'Expected an item_to_snap, got: {item_to_snap}.'
-    assert snap_target, f'Expected a snap_target, got: {snap_target}.'
-    # target_matrix = pm.xform(snap_target, q=True, ws=True, matrix=True)
 
-    target_pos = pm.xform(snap_target, q=True, ws=True, t=True)
-    target_rot = pm.xform(snap_target, q=True, ws=True, ro=True)
+    assert item_to_snap, f'Expected an item_to_snap, got: {item_to_snap}.'
+
+    assert snap_target, f'Expected a snap_target, got: {snap_target}.'
+
+    try:
+        check_rotate_order(item_to_snap, snap_target)
+    except RotateOrderMismatchError as e:
+        LOGGER.warning(str(e))
+    target_matrix = pm.xform(snap_target, q=True, ws=True, matrix=True)
+
+    # target_pos = pm.xform(snap_target, q=True, ws=True, t=True)
+    # target_rot = pm.xform(snap_target, q=True, ws=True, ro=True)
     target_scale = pm.xform(snap_target, q=True, os=True, s=True)
 
-    # pm.xform(item_to_snap, ws=True, matrix=target_matrix)
+    pm.xform(item_to_snap, ws=True, matrix=target_matrix)
 
-    pm.xform(item_to_snap, ws=True, t=target_pos)
-    pm.xform(item_to_snap, ws=True, ro=target_rot)
-    pm.xform(item_to_snap, os=True, s=target_scale)
+    # pm.xform(item_to_snap, ws=True, t=target_pos)
+    # pm.xform(item_to_snap, ws=True, ro=target_rot)
+    pm.xform(item_to_snap, os=True, s=target_scale)  # override scale object sp
 
     item_matrix = pm.xform(item_to_snap, q=True, ws=True, matrix=True)
     print('matrices (target, item):')
@@ -136,7 +146,7 @@ def snap_item(item_to_snap, snap_target):
     print(item_matrix)
 
     # tmp checks
-    # print(compare_list_values(target_matrix, item_matrix))
+    print(compare_list_values(target_matrix, item_matrix))
 
     current_time = pm.currentTime()
     for attr in XFORM_ATTRIBUTES:
@@ -203,25 +213,27 @@ def set_value(switch_attr, indent=0):
             switch_attr, new_state))
 
 
-def get_fk_items_to_snap(namespace, side, limb, limb_increment, indent=0):
+def get_fk_items_to_snap(namespace: str, side: str, limb: str,
+                         limb_increment: int, indent: int=0):
     """
-    Get items to snap from namespace, side, limbs and lim_increment base on name
-    pattern
-    :param namespace: character_namespace (str)
-    :param side: limbs side (str)
-    :param limb: limbs name (str)
-    :limb_increment: limbs increment if several occurences exist (int)
-    :param indent: for logging only
-    :return:
-    :rtype:
+    Args:
+        namespace: character_namespace
+        side: limbs side
+        limb: limbs name
+        limb_increment: limbs increment if several occurrences exist
+        indent: for logging only
+
+    Returns:
+        items to snap from namespace, side, limbs and lim_increment base on
+        name.
     """
     ind = Indent(indent)
 
     basename = get_basename(namespace, side, limb, limb_increment)
 
     # fk to snap
-    items_to_snap = get_pattern_items(
-        '{}_?_*fk*anim'.format(basename), label='items_to_snap', indent=2)
+    items_to_snap = get_pattern_items(f'{basename}_?_*fk*anim',
+                                      label='items_to_snap', indent=2)
 
     if 'leg' in limb:
         LOGGER.debug(
@@ -396,29 +408,22 @@ def check_foot_attributes(
             raise RuntimeError('Snap Aborted by user')
 
 
-def snap_items(
-        items_to_snap,
-        switch_attr,
-        naming_convention=DEFAULT_NAMING_CONVENTION,
-        set_values=1,
-        indent=0):
+def snap_items(items_to_snap, switch_attr, set_values=1):
     """
     Snap each item in the items_to_snap list with their declared snap_target
     """
-    ind = Indent(indent)
-    LOGGER.debug("{}Snapping {} items...".format(ind.nt(), len(items_to_snap)))
+    LOGGER.debug(f'{get_(0)}Snapping {len(items_to_snap)} items...')
     for item_to_snap in items_to_snap:
         snap_target = get_snap_target(item_to_snap)
-        LOGGER.debug(f'{ind.nt(1)}- {item_to_snap} -> {snap_target}')
+        LOGGER.debug(f'{get_(1)}- {item_to_snap} -> {snap_target}')
         if set_values:
             snap_item(item_to_snap, snap_target)
     set_value(switch_attr)
-    LOGGER.debug(
-        '{}switch_attr.get(): {}'.format(ind.nt(1), switch_attr.get()))
+    LOGGER.debug(f'{get_(1)}switch_attr.get(): {switch_attr.get()}')
 
 
-def switch_kinematics(
-        switch_anim, naming_convention=DEFAULT_NAMING_CONVENTION, indent=0):
+def switch_kinematics(switch_anim,
+                      naming_convention=DEFAULT_NAMING_CONVENTION):
     """
     Switch Given Switch Anim Controller Kinematics state
     :param switch_anim: PyMel Transform of an Anim Switch Controller
@@ -427,12 +432,9 @@ def switch_kinematics(
     import logging
     LOGGER.setLevel(logging.DEBUG)
 
-    ind = Indent(indent)
-
     # Get Switch item
     switch_anim = get_pymel_item(switch_anim)
-    LOGGER.debug("{}switching kinematics on: '{}'...".format(
-        ind.nt(), switch_anim))
+    LOGGER.debug(f"{get_(0)}switching kinematics on: '{switch_anim}'...")
 
     # Get Switch attribute, namespace, side, limbs and limb_increment
     switch_attr, namespace, side, limb, limb_increment = get_limb_parts(
@@ -446,12 +448,10 @@ def switch_kinematics(
     if 'leg' in limb:
         check_foot_attributes(
             namespace, side, limb_increment,
-            naming_convention=naming_convention, indent=indent + 1)
+            naming_convention=naming_convention, indent=1)
 
     # snap each item in items_to_snap to their snap_target
-    snap_items(
-        items_to_snap, switch_attr,
-        naming_convention=naming_convention, indent=indent + 1)
+    snap_items(items_to_snap, switch_attr)
 
     # display message at the end
     display_message(side, limb, limb_increment, kinematics_mode)

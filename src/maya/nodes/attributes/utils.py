@@ -120,6 +120,9 @@ def add_model_attribute(item_name: str,
     # apply lock state (default is False)
     new_attr.set(lock=attribute.lock)
 
+    if attribute.channel_box:
+        new_attr.set(e=True, channelBox=attribute.channel_box)
+
     restore_node_lock_state(item_name, lock_state)
 
     return new_attr

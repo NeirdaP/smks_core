@@ -256,7 +256,7 @@ class MayaBuilder(MayaLimbCachedProperties):
 
     def _create_joint(
             self,
-            name: str,
+            extra_part: str,
             parent: pm.nt.Transform=None,
             radius: float=1.0,
             matrix: List[float]=MAYA_IDENTITY,
@@ -265,7 +265,7 @@ class MayaBuilder(MayaLimbCachedProperties):
         """
         Create a joint named after label and side.
         Args:
-            name: extra string to be added to the name after side and limb_name
+            extra_part: extra string to be added to the name after side and limb_name
             parent: transform parent (optional)
             radius: joint radius (optional)
             matrix: transformation matrix to apply to the created joint
@@ -279,7 +279,7 @@ class MayaBuilder(MayaLimbCachedProperties):
         joint = create_joint(core_name=self.naming.core_name, matrix=matrix,
                              naming_convention=self.convention,
                              side=self.naming.side,
-                             extra_part=name,
+                             extra_part=extra_part,
                              parent=parent,
                              radius=radius,
                              rotate_order=rotate_order)
@@ -405,18 +405,24 @@ class MayaBuilder(MayaLimbCachedProperties):
                                  extra_part=extra_part,
                                  parent=parent,
                                  matrix=matrix,
+                                 side=self.naming.side,
                                  naming_convention=self.convention)
         LOGGER.info(f'locator: {locator}')
         LOGGER.info(f'pymonk_type: {pymonk_type}')
         self.connect_multi(locator, pymonk_type)
         return locator
 
-    def _create_pole_vector(self, name, parent=None,
-                            pymonk_type=None) -> Transform:
-        if pymonk_type is None:
-            pymonk_type = LimbAttribute.SYSTEM_NODES
+    def _create_pole_vector(
+            self, name, parent=None,
+            pymonk_type=LimbAttribute.SYSTEM_NODES) -> Transform:
+        LOGGER.info('Creating pole vector')
+        LOGGER.info(f'self.naming.core_name: {self.naming.core_name}')
+        LOGGER.info(f'extra_part: {name}')
+        LOGGER.info(f'self.convention: {self.convention}')
         pole_vector = create_pole_vector(core_name=self.naming.core_name,
-                                         extra_part=name, parent=parent,
+                                         extra_part=name,
+                                         parent=parent,
+                                         side=self.naming.side,
                                          naming_convention=self.convention)
         self.connect_multi(pole_vector, pymonk_type)
         return pole_vector
