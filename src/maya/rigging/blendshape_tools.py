@@ -1,5 +1,6 @@
 """BlendShape Tools Module."""
 import pymel.core as pm
+from maya import cmds
 
 from smks_core.src.logging import LOGGER, SPACE
 
@@ -269,9 +270,9 @@ def create_correctiv_blendshape(base_geo, skin_geo, result_bs=None, name=''):
 
     # Re-enable envelopes
     if disabled_envelopes:
-        for envelope_attr in disabled_envelopes:
-            LOGGER.debug("Setting '{}' to 1.0".format(envelope_attr))
-            pm.setAttr(envelope_attr, 1)
+        for envelope_attr, value in disabled_envelopes.items():
+            LOGGER.info(f"Setting '{envelope_attr}' to value: {value}")
+            cmds.setAttr(envelope_attr, value)
 
     # Create a blendShape that starts with skin_geo as the base, and blends
     # in result_bs and correctiv_bs as targets.

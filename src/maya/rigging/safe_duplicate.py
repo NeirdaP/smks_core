@@ -1,3 +1,8 @@
+from typing import Union
+
+from maya import cmds
+from pymel.core.nodetypes import Transform, Joint
+
 from smks_core.src.logging import LOGGER
 import pymel.core as pm
 from smks_core.src.maya.decorators import undoable
@@ -6,21 +11,28 @@ from smks_core.src.maya.nodes.deformers.tools import (disable_deformers as
                                                   _disable_deformers)
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_ghost_shapes
+from smks_core.src.python.object_types import check_type
+
 
 @undoable
-def safe_duplicate(item, suffix='safe_duplicate', disable_deformers=True,
-                   unlock=True):
+def safe_duplicate(item: Union[Transform, Joint],
+                   suffix: str=None,
+                   disable_deformers=True,
+                   unlock=True) -> Transform:
     """
     :rtype: pm.Transform
     """
     if item is None:
         raise RuntimeError(f'Expected a maya item to safe_duplicate, got '
                            f'{item}.')
-    if isinstance(item, (list, tuple, dict)):
-        raise RuntimeError('Please provide only one input item to duplicate')
+
+    if suffix is None:
+        suffix = 'safe_duplicate'
+    check_type(item, (Transform, Joint), 'item')
+
     item = get_pymel_item(item)
 
-    disabled_envelopes = []
+    disabled_envelopes = None
     if disable_deformers:
         disabled_envelopes = _disable_deformers(item)
 
@@ -32,8 +44,8 @@ def safe_duplicate(item, suffix='safe_duplicate', disable_deformers=True,
     if ghost_shapes:
         pm.delete(ghost_shapes)
 
-    for envelope in disabled_envelopes:
-        pm.setAttr(envelope, 1)
+    for envelope, value in disabled_envelopes.items():
+        cmds.setAttr(envelope, value)
 
     if unlock:
         for attr in XFORM_ATTS_EXTENDED:

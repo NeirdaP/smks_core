@@ -1,9 +1,12 @@
 import pprint
-from typing import List
+from typing import List, Dict
 
 import pymel.core as pm
-from maya import cmds as mc
+from maya import cmds as mc, cmds
+from pymel.core import Attribute
+from pymel.core.nodetypes import Transform
 
+from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.decorators import undoable
@@ -126,23 +129,27 @@ class MirrorFfd(object):
             mc.undoInfo(closeChunk=True)
 
 
-def disable_deformers(item: pm.nt.Transform,
-                      exclude_types: list=None) -> List[pm.Attribute]:
+def disable_deformers(item: Transform,
+                      exclude_types: list=None) -> Dict[str, float]:
     """Disable Deformers."""
     if exclude_types is None:
         exclude_types = []
 
-    disabled_envelopes = []
-    deformers = get_history_deformers(item)
-    envelope_attrs = [deformer.envelope for deformer in deformers]
+    disabled_envelopes = {}
+    deformers = get_history_deformers(str(item))
+    print_list(deformers, 'deformers')
+
+    envelope_attrs = [f'{_}.envelope' for _ in deformers]
     if not envelope_attrs:
         LOGGER.warning(f'Found {len(envelope_attrs)} envelope_attrs: '
                        f'{envelope_attrs}')
-        return []
+        return {}
+
     for envelope_attr in envelope_attrs:
-        if pm.getAttr(envelope_attr):
-            pm.setAttr(envelope_attr, 0)
-            disabled_envelopes.append(envelope_attr)
+        value = cmds.getAttr(envelope_attr)
+        if value:
+            cmds.setAttr(envelope_attr, 0)
+            disabled_envelopes[envelope_attr] = value
     return disabled_envelopes
 
 

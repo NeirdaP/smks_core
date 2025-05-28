@@ -1,8 +1,9 @@
 from typing import List, Tuple
 
-from maya import cmds as mc
+from maya import cmds as mc, cmds
 from pymel import core as pm
 from pymel.core import PyNode
+from pymel.core.nodetypes import Transform
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.deformers.skin_clusters.get.api import (
@@ -60,34 +61,46 @@ def get_connected_deformers(item='', deformer_type='') -> list:
 def check_skinnable_geometries(transforms):
     for transform in transforms:
         shapes = pm.listRelatives(transform, s=True)
-        no_intermediate_shapes = pm.listRelatives(transform, s=True, ni=True)
+        no_intermediate_shapes = pm.listRelatives(transform, s=True,
+                                                  ni=True)
         assert no_intermediate_shapes, (f'Expected noIntermediate shapes for '
                                         f'transform {transform}, got: '
                                         f'{no_intermediate_shapes}.')
 
 
+# def get_history_deformers(item: Transform) -> list:
+#     """
+#     Use the listHistory command to find all the deformers affecting given
+#     geometry.
+#     Args:
+#         item:
+#
+#     Returns:
+#
+#     """
+#     shapes = item.getShapes()
+#     history = pm.listHistory(item)
+#     deformers = []
+#     for connection in history:
+#         connection_type = connection.type()
+#         if connection_type in ('skinCluster', ):
+#             deformers.append(connection)
+#         else:
+#             LOGGER.warning(f'{connection} ({connection_type}) is not a valid '
+#                         f'deformer.')
+#     return deformers
+
 @measure_elapsed_time
-def get_history_deformers(item: pm.nt.Transform) -> list:
-    """
-    Use the listHistory command to find all the deformers affecting given
-    geometry.
-    Args:
-        item:
+def get_history_deformers(geometry_transform: str):
+    # Get history, filter to deformers
+    history = cmds.listHistory(geometry_transform, pruneDagObjects=True) or []
 
-    Returns:
-
-    """
-    shapes = item.getShapes()
-    history = pm.listHistory(item)
-    deformers = []
-    for connection in history:
-        connection_type = connection.type()
-        if connection_type in ('skinCluster', ):
-            deformers.append(connection)
-        else:
-            LOGGER.warning(f'{connection} ({connection_type}) is not a valid '
-                        f'deformer.')
-    return deformers
+    # Filter known deformers (could be extended)
+    deformers = cmds.ls(history,
+                        type=['skinCluster', 'blendShape', 'ffd', 'cluster',
+                              'nonLinear', 'wire', 'sculpt', 'wrap',
+                              'deltaMush'])
+    return deformers or []
 
 
 def get_deformer_weights(item, deformer):
