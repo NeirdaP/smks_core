@@ -6,11 +6,11 @@ from pymel.core.nodetypes import Transform, Joint, Lattice
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.dag.shapes.constants import (PM_COMPONENT_TYPES,
-                                                           PM_DEFORMABLE_TYPES,
                                                            TYPED_SHAPE_TYPES)
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.enums import MayaNode
+from smks_core.src.maya.nodes.node_types import validate_shape_type
 from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.python.object_types import check_type, check_types
@@ -150,6 +150,17 @@ def get_selected_deformables(ordered_selection=False) -> list:
     return deformables
 
 
+def get_selected_deformable_names(ordered_selection=False) -> List[str]:
+    """Return Selected deformables."""
+    deformables = []
+    for _ in TYPED_SHAPE_TYPES:
+        LOGGER.info(f'_: {_}')
+        items = get_selected_items_of_shape_type(
+                _, ordered_selection=ordered_selection)
+        deformables.extend(items)
+    return deformables
+
+
 def get_selected_components(ordered_selection=False, indent=0) -> list:
     components = []
     LOGGER.debug('Getting selected components...')
@@ -244,7 +255,7 @@ def get_selected_items_of_shape_type(shape_type: MayaShapeType,
                                      ordered_selection: bool=False):
     """Return Selected Items of Shape Type."""
 
-    shape_type = _validate_shape_type(shape_type)
+    shape_type = validate_shape_type(shape_type)
     LOGGER.info(f'shape_type: {shape_type}')
     selected_items = get_selected_items(ordered_selection=ordered_selection)
     transforms = []
@@ -285,29 +296,4 @@ def get_selected_items(os: bool=False, fl: bool=False,
 
 def get_ordered_selected_items():
     return get_selected_items(os=True, fl=True)
-# endregion
-
-
-# region Private Functions
-def _validate_single_shape_type(
-        single_element: Union[str, MayaShapeType]) -> str:
-    if isinstance(single_element, str):
-        return single_element
-    elif isinstance(single_element, MayaShapeType):
-        return single_element.value
-
-
-def _validate_shape_type(
-        input_value: Union[MayaShapeType, List[MayaShapeType]]) -> List[str]:
-    LOGGER.info(f'input_value: {input_value}')
-    valid_shape_type = []
-    if isinstance(input_value, (list, tuple)):
-        for sub_element in input_value:
-            valid_shape_type.append(_validate_single_shape_type(sub_element))
-    elif isinstance(input_value, (str, MayaShapeType)):
-        valid_shape_type.append(_validate_single_shape_type(input_value))
-    else:
-        raise ValueError(f'shape type input_value: {input_value}')
-
-    return valid_shape_type
 # endregion

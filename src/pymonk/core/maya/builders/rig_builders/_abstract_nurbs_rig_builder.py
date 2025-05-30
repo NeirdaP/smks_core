@@ -513,7 +513,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
 
     def _create_bend_anims_from_nulls(
             self, nulls, radii, scale_factor=1,
-            shape_preset: ShapePreset=ShapePreset.OCTAGON):
+            shape_preset: ShapePreset=ShapePreset.SPHERE):
         """
         Create anim controllers from given nulls
         Args:
@@ -559,7 +559,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
             self, nulls: List[Transform],
             scale_factor: float,
             radius: float,
-            shape_preset: ShapePreset=ShapePreset.SPHERE) -> List[Transform]:
+            shape_preset: ShapePreset=ShapePreset.FOCUS) -> List[Transform]:
         """
         Create anim controllers from given nulls
         Args:

@@ -5,3 +5,6 @@ class LockedMayaAttributeError(SupaException): pass
 
 
 class InfluenceOrderError(SupaException): pass
+
+
+class SelectionOrderTrackingNotActiveError(SupaException): pass

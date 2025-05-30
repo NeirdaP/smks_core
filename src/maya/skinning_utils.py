@@ -1,5 +1,6 @@
 from typing import List
 
+from maya import cmds
 from pymel import core as pm
 from pymel.core.nodetypes import Transform, SkinCluster, ObjectSet
 
@@ -20,6 +21,23 @@ from smks_core.src.python.object_types import check_type
 
 
 def get_source_skin_cluster(geometry) -> SkinCluster:
+    """
+
+    Args:
+        geometry:
+
+    Returns:
+        skinCluster node affecting given geometry.
+
+    Raises:
+        NoSkinClusterError: if no skinCluster node affects the geometry.
+    """
+    LOGGER.info(f'geometry: {geometry}')
+    shapes = cmds.listRelatives(str(geometry), c=True, s=True,
+                                noIntermediate=True)
+    LOGGER.info(f'shapes: {shapes}')
+
+
     source_skin_cluster = get_skin_cluster(geometry)
     LOGGER.info(f'source_skin_cluster: {source_skin_cluster}')
     if not source_skin_cluster:
