@@ -4,6 +4,7 @@ from typing import List, Tuple, Union, Any, Dict
 from smks_core.src.exceptions import ListSizeError
 from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.logging import LOGGER, get_
+from smks_core.src.maya.nodes.naming.utils import get_short_name
 from smks_core.src.python.object_types import check_type, check_types
 
 
@@ -108,8 +109,14 @@ def get_index_dict(list1: List, list2: List) -> Dict[int, int]:
 
     """
     assert len(list1) == len(list2)
-    mismatches = [_ for _ in list1 if _ not in list2]
+    short_list1 = [get_short_name(_) for _ in list1]
+    short_list2 = [get_short_name(_) for _ in list2]
+
+    mismatches = [_ for _ in short_list1 if _ not in short_list2]
     if mismatches:
+        LOGGER.warning('list1, list2')
+        for i in range(max([len(list1), len(list2)])):
+            LOGGER.warning(f'\t{i}: {list1[i]}, {list2[i]}')
         raise ValueError(f'Expected same items, got {len(mismatches)} '
                          f'mismatches: {mismatches}.')
     reorder_dict = {}
