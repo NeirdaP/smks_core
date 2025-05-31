@@ -53,53 +53,14 @@ from smks_core.src.pipe.file_paths import (get_task_skin_file_path,
                                            SKIN_DATA_EXT)
 from smks_core.src.pipe.utils import get_task_type
 from smks_core.src.python.dicts import print_dict
-from smks_core.src.python.file_paths import prepare_directory
+from smks_core.src.python.file_paths.creaters import prepare_directory
+from smks_core.src.python.file_paths.getters import \
+    get_extension_from_file_path
 from smks_core.src.python.json_tools import write_json_file
 from smks_core.src.python.object_types import check_type
 
 
-def _import_skin_weights_from_xml_file(item, file_path, ignore_missing=False):
-    """
-    Function that imports skin data from a xml file onto given item.
-    WARNING: Only supports a single skinCluster. For several skin clusters,
-    please use the _import_skin_weights_from_json_file function.
-    """
-    skin_cluster = get_skin_cluster(item)
-    skin_influences = get_skin_influences_from_xml(file_path)
-    if not skin_cluster:
-        skin_cluster = create_skin_cluster(item, skin_influences,
-                                           ignore_missing=ignore_missing)
-    result = import_skin(item, file_path)
-    normalize_weights(item, skin_cluster)
-    return result
-
-
-def _get_copy_weights_kwargs(surface_association: SurfaceAssociation,
-                             influence_association: tuple,
-                             mirror: MirrorTuple) -> dict:
-    kwargs = {
-        # CopySkinWeightsArg.SOURCE_SKIN          : source_skin_cluster,
-        CopySkinWeightsArg.SURFACE_ASSOCIATION  : surface_association,
-        CopySkinWeightsArg.INFLUENCE_ASSOCIATION: influence_association,
-        CopySkinWeightsArg.NO_MIRROR            : True}
-    if mirror:
-        kwargs[CopySkinWeightsArg.NO_MIRROR] = False
-        if mirror.search == 'l' and mirror.replace == 'r':
-            kwargs[CopySkinWeightsArg.MIRROR_INVERSE] = True
-        elif mirror.search == 'r' and mirror.replace == 'l':
-            kwargs[CopySkinWeightsArg.MIRROR_INVERSE] = False
-        else:
-            raise RuntimeError(f'Expected l, r or r, l mirror tuple, got: '
-                               f'{mirror}.')
-        kwargs[CopySkinWeightsArg.MIRROR_MODE] = 'YZ'
-        # kwargs[
-        #     CopySkinWeightsArg.DESTINATION_SKIN] = dest_skin_cluster
-    # else:
-    #     if not component_selection:
-    #         kwargs[CopySkinWeightsArg.DESTINATION_SKIN] = dest_skin_cluster
-    return kwargs
-
-
+# region Public Function
 def check_influences(source_skin_cluster: str, dest_skin_cluster: str):
     """
     TODO - Remove later
@@ -158,26 +119,6 @@ def check_weights_copy(source_geo: Transform,
             LOGGER.info(f'{get_(3)}copied_weight: {copied_weight}')
             assert source_weight == copied_weight, (
                 f'Expected {source_weight}, got {copied_weight}.')
-
-
-def _get_destination_items(destination_geo, component_selection):
-    """
-    Return the appropriate elements whether a components_selection has been
-    provided or a destination_geo.
-    Args:
-        destination_geo: allows to copy skin_weights for the entire shape.
-        component_selection: useful to copy skin weights only on a specific
-        set of vertices.
-
-    Returns:
-        (components_selection, current selection list)
-        or (destination_geo, None)
-    """
-    if component_selection:
-        LOGGER.info(f'{get_(2)}Storing current selection...')
-        return component_selection, cmds.ls(sl=True)
-    else:
-        return destination_geo, None
 
 
 @undoable
@@ -366,6 +307,17 @@ def export_skin_weights_to_file(item: Transform, file_path: Path) -> Path:
     return Path(file_path)
 
 
+def _get_data_from_file(file_path):
+    ext = get_extension_from_file_path(file_path)
+    ext_to_getter = {'json': get_deformers_weights_data_from_json_file,
+                     'xml' : get_skin_influences_from_xml}
+    getter_function = ext_to_getter.get(ext)
+    if getter_function is None:
+        raise FileExtensionError(f'Unexpected file extension: {ext}.')
+
+    return getter_function(file_path)
+
+
 def import_skin_weights_from_file(item: Transform, file_path: Path,
                                   remap_dict: dict=None):
     """
@@ -378,26 +330,32 @@ def import_skin_weights_from_file(item: Transform, file_path: Path,
     Returns:
 
     """
-    assert item, f'Expected item, got: {item}.'
+    if not item:
+        raise ValueError(f'Expected item, got: {item}.')
     # skin_clusters = get_skin_clusters(item)
     # if not skin_clusters:
     #     raise HistoryError('Given item has no skinCluster input.')
 
-    file_name, file_extension = os.path.splitext(file_path)
-    _ext = file_extension.lower()
-    assert _ext.startswith('.'), ('Expected an extension starting with ., '
-                                  f'got: {_ext}')
+    if remap_dict:
+        print_dict(remap_dict, 'remap_dict')
+        check_type(remap_dict, dict, 'remap_dict')
 
-    _ext = _ext[1:]
-    assert _ext in ('xml', 'json'), f'Expected xml or json, got: {_ext}'
-    if _ext == 'json':
-        return _import_skin_weights_from_json_file(item, file_path,
-                                                   remap_dict=remap_dict)
-    elif _ext == 'xml':
-        return _import_skin_weights_from_xml_file(item, file_path,
-                                                  ignore_missing=False)
-    else:
-        raise FileExtensionError(f'Unexpected file extension: {_ext}.')
+    deformers_data_list = _get_data_from_file(file_path)
+    if not deformers_data_list:
+        return False
+
+    for i, raw_skin_cluster_data_dict in enumerate(deformers_data_list):
+        skin_cluster_data = DeformerData(raw_skin_cluster_data_dict)
+        try:
+            if remap_dict:
+                skin_cluster_data.remap_influences(remap_dict)
+
+            create_skin_cluster_and_set_weights(skin_cluster_data, item, i)
+
+        except DeprecatedDeformerDataError as e:
+            DeprecatedDeformerDataError(f'{e}\nPlease re-export DeformerData '
+                                        f'for item: {item}')
+    return True
 
 
 def transfer_skin(source_geometry, dest_geometry, remap='.*;$1_glm'):
@@ -463,38 +421,6 @@ def import_skin(item: object, file_path: str, ext: str=SKIN_DATA_EXT,
     return result
 
 
-def check_if_all_influences_exist(influences: List[str]) -> List[Joint]:
-    """
-
-    Args:
-        influences:
-
-    Returns:
-
-    Raises:
-        MissingInfluencesError: if some influences do not exist in the scene
-
-    """
-    valid_influences = []
-    missing_influences = []
-    for influence in influences:
-        influence_candidates = pm.ls(influence, recursive=True)
-        if len(influence_candidates) == 1:
-            valid_influence = influence_candidates[0]
-            valid_influences.append(valid_influence)
-        else:
-            LOGGER.warning(f'more than one candidate has been found for '
-                        f'influence: {influence}: '
-                        f'({len(influence_candidates)})'
-                        f' {influence_candidates}')
-            missing_influences.append(influence)
-    if len(valid_influences) != len(influences):
-        LOGGER.error('Some influences are missing:')
-        print(missing_influences)
-        raise MissingInfluencesError(missing_influences)
-    return valid_influences
-
-
 def get_initialized_skin_cluster(skin_cluster_data: DeformerData, item, i):
     """
 
@@ -510,7 +436,7 @@ def get_initialized_skin_cluster(skin_cluster_data: DeformerData, item, i):
     skin_cluster_name = skin_cluster_data.name
     influences = skin_cluster_data.influences
 
-    valid_influences = check_if_all_influences_exist(influences)
+    valid_influences = _check_if_all_influences_exist(influences)
 
     skin_cluster = get_existing_skin_cluster(skin_cluster_name, item, i)
     if skin_cluster:
@@ -585,37 +511,6 @@ def check_influences_order(skin_cluster, influences):
             report.append(message)
             errors.append(message)
     return errors, report
-
-
-def _import_skin_weights_from_json_file(item, file_path: Path,
-                                        remap_dict: dict=None):
-    deformers_data_list = get_deformers_weights_data_from_json_file(file_path)
-    if not deformers_data_list:
-        return False
-
-    if remap_dict:
-        print_dict(remap_dict, 'remap_dict')
-        check_type(remap_dict, dict, 'remap_dict')
-
-    for i, raw_skin_cluster_data_dict in enumerate(deformers_data_list):
-        try:
-            skin_cluster_data = DeformerData(raw_skin_cluster_data_dict)
-            if remap_dict:
-                skin_cluster_data.remap_influences(remap_dict)
-
-            skin_cluster = get_initialized_skin_cluster(skin_cluster_data,
-                                                        item, i)
-
-            influences = skin_cluster_data.influences
-            weights_dict = skin_cluster_data.weights
-            pm.refresh()
-
-            set_skin_cluster_weights(item.name(), skin_cluster.name(),
-                                     influences, weights_dict)
-        except DeprecatedDeformerDataError as e:
-            DeprecatedDeformerDataError(f'{e}\nPlease re-export DeformerData '
-                                        f'for item: {item}')
-    return True
 
 
 def prune_skin_weights(curve, value=0.1):
@@ -754,24 +649,6 @@ def reconnect_post_skin_cluster(skin_cluster, post_skin_cluster):
                 f'skin_cluster {skin_cluster}...')
 
 
-def reconnect_shape_orig(shape_orig: Shape, first_skin_cluster: SkinCluster):
-    LOGGER.info(f'Connecting shape_orig.worldMesh[0] '
-                f'{shape_orig.worldMesh[0]} -> '
-                f'first_skin_cluster.input[0].inputGeometry'
-                f' {first_skin_cluster.input[0].inputGeometry}')
-    shape_orig.worldMesh[0].connect(first_skin_cluster.input[0].inputGeometry,
-                                    f=True)
-
-
-def reconnect_output_shape(last_skin_cluster: SkinCluster,
-                           geometry: Transform):
-    shape = geometry.getShape(noIntermediate=True)
-    LOGGER.info(f'Connecting last_skin_cluster.outputGeometry[0] '
-                f'{last_skin_cluster.outputGeometry[0]} -> shape.inMesh'
-                f' {shape.inMesh}')
-    last_skin_cluster.outputGeometry[0].connect(shape.inMesh, f=True)
-
-
 def restore_skin_clusters(shape_orig: Shape, skin_cluster: SkinCluster,
                           skin_clusters: list, index: int,
                           geometry: Transform):
@@ -794,10 +671,10 @@ def restore_skin_clusters(shape_orig: Shape, skin_cluster: SkinCluster,
         reconnect_pre_skin_cluster(skin_cluster, post_skin_cluster)
 
     first_skin_cluster = skin_clusters[0]
-    reconnect_shape_orig(shape_orig, first_skin_cluster)
+    _reconnect_shape_orig(shape_orig, first_skin_cluster)
 
     last_skin_cluster = skin_clusters[-1]
-    reconnect_output_shape(last_skin_cluster, geometry)
+    _reconnect_output_shape(last_skin_cluster, geometry)
 
 
 def create_unique_skin_cluster_duplicate(
@@ -865,3 +742,131 @@ def add_missing_mirror_influences(skin_cluster) -> List[str]:
                              lockWeights=True, weight=0.0)
             added.append(jnt)
     return added
+
+
+def create_skin_cluster_and_set_weights(skin_cluster_data: DeformerData,
+                                        item,
+                                        i: int):
+    skin_cluster = get_initialized_skin_cluster(skin_cluster_data, item, i)
+
+    influences = skin_cluster_data.influences
+    weights_dict = skin_cluster_data.weights
+    pm.refresh()
+
+    set_skin_cluster_weights(item.name(), skin_cluster.name(), influences,
+                             weights_dict)
+# endregion
+
+
+# region Private Function
+def _import_skin_weights_from_xml_file(item, file_path, ignore_missing=False):
+    """
+    Function that imports skin data from a xml file onto given item.
+    WARNING: Only supports a single skinCluster. For several skin clusters,
+    please use the _import_skin_weights_from_json_file function.
+    """
+    skin_cluster = get_skin_cluster(item)
+    skin_influences = get_skin_influences_from_xml(file_path)
+    if not skin_cluster:
+        skin_cluster = create_skin_cluster(item, skin_influences,
+                                           ignore_missing=ignore_missing)
+    result = import_skin(item, file_path)
+    normalize_weights(item, skin_cluster)
+    return result
+
+
+def _get_copy_weights_kwargs(surface_association: SurfaceAssociation,
+                             influence_association: tuple,
+                             mirror: MirrorTuple) -> dict:
+    kwargs = {
+        # CopySkinWeightsArg.SOURCE_SKIN          : source_skin_cluster,
+        CopySkinWeightsArg.SURFACE_ASSOCIATION  : surface_association,
+        CopySkinWeightsArg.INFLUENCE_ASSOCIATION: influence_association,
+        CopySkinWeightsArg.NO_MIRROR            : True}
+    if mirror:
+        kwargs[CopySkinWeightsArg.NO_MIRROR] = False
+        if mirror.search == 'l' and mirror.replace == 'r':
+            kwargs[CopySkinWeightsArg.MIRROR_INVERSE] = True
+        elif mirror.search == 'r' and mirror.replace == 'l':
+            kwargs[CopySkinWeightsArg.MIRROR_INVERSE] = False
+        else:
+            raise RuntimeError(f'Expected l, r or r, l mirror tuple, got: '
+                               f'{mirror}.')
+        kwargs[CopySkinWeightsArg.MIRROR_MODE] = 'YZ'
+        # kwargs[
+        #     CopySkinWeightsArg.DESTINATION_SKIN] = dest_skin_cluster
+    # else:
+    #     if not component_selection:
+    #         kwargs[CopySkinWeightsArg.DESTINATION_SKIN] = dest_skin_cluster
+    return kwargs
+
+
+def _get_destination_items(destination_geo, component_selection):
+    """
+    Return the appropriate elements whether a components_selection has been
+    provided or a destination_geo.
+    Args:
+        destination_geo: allows to copy skin_weights for the entire shape.
+        component_selection: useful to copy skin weights only on a specific
+        set of vertices.
+
+    Returns:
+        (components_selection, current selection list)
+        or (destination_geo, None)
+    """
+    if component_selection:
+        LOGGER.info(f'{get_(2)}Storing current selection...')
+        return component_selection, cmds.ls(sl=True)
+    else:
+        return destination_geo, None
+
+
+def _check_if_all_influences_exist(influences: List[str]) -> List[Joint]:
+    """
+
+    Args:
+        influences:
+
+    Returns:
+
+    Raises:
+        MissingInfluencesError: if some influences do not exist in the scene
+
+    """
+    valid_influences = []
+    missing_influences = []
+    for influence in influences:
+        influence_candidates = pm.ls(influence, recursive=True)
+        if len(influence_candidates) == 1:
+            valid_influence = influence_candidates[0]
+            valid_influences.append(valid_influence)
+        else:
+            LOGGER.warning(f'more than one candidate has been found for '
+                        f'influence: {influence}: '
+                        f'({len(influence_candidates)})'
+                        f' {influence_candidates}')
+            missing_influences.append(influence)
+    if len(valid_influences) != len(influences):
+        LOGGER.error('Some influences are missing:')
+        print(missing_influences)
+        raise MissingInfluencesError(missing_influences)
+    return valid_influences
+
+
+def _reconnect_output_shape(last_skin_cluster: SkinCluster,
+                            geometry: Transform):
+    shape = geometry.getShape(noIntermediate=True)
+    LOGGER.info(f'Connecting last_skin_cluster.outputGeometry[0] '
+                f'{last_skin_cluster.outputGeometry[0]} -> shape.inMesh'
+                f' {shape.inMesh}')
+    last_skin_cluster.outputGeometry[0].connect(shape.inMesh, f=True)
+
+
+def _reconnect_shape_orig(shape_orig: Shape, first_skin_cluster: SkinCluster):
+    LOGGER.info(f'Connecting shape_orig.worldMesh[0] '
+                f'{shape_orig.worldMesh[0]} -> '
+                f'first_skin_cluster.input[0].inputGeometry'
+                f' {first_skin_cluster.input[0].inputGeometry}')
+    shape_orig.worldMesh[0].connect(first_skin_cluster.input[0].inputGeometry,
+                                    f=True)
+# endregion

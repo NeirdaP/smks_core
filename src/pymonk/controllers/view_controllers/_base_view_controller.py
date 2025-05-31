@@ -10,7 +10,8 @@ from smks_core.src.maya.facades.skinning_facade import SkinningFacade
 from smks_core.src.maya.ui.dialogs import (get_existing_file_path_from_user,
                                            get_any_file_path_from_user)
 from smks_core.src.pipe.config import DataTypesExtension
-from smks_core.src.pipe.file_paths import get_incremented_file_path
+from smks_core.src.python.file_paths.versionning import \
+    get_incremented_file_path
 from smks_core.src.pymonk.api.facades.assets_facade import AssetsFacade
 from smks_core.src.pymonk.models.pymonk_editable_model import (
     PymonkEditableModel)

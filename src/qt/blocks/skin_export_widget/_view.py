@@ -3,7 +3,6 @@ from pathlib import Path
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QGroupBox, QHBoxLayout
 
-from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.python.observer_pattern import (
     connect_child_signals_to_parent_signals)
@@ -65,8 +64,6 @@ class _SkinExportWidget(QWidget):
         self._import_skin_button = SmartButton(icon=SmartIcon('import'))
         self._import_skin_button.clicked.connect(
                 self.import_skin_from_path_clicked)
-        self._import_skin_button.clicked.connect(
-                self._handle_import_skin_from_path)
         self._export_skin_button = SmartButton(icon=SmartIcon('export'))
         self._export_skin_button.clicked.connect(
                 self.export_skin_to_path_clicked)
@@ -93,7 +90,3 @@ class _SkinExportWidget(QWidget):
     def get_deformable_item(self):
         return self.deformable_item_holder.get()
     # endregion
-
-    @staticmethod
-    def _handle_import_skin_from_path():
-        LOGGER.info('import_skin_from_path clicked')

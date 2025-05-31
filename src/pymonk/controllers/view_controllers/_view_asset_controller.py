@@ -6,7 +6,8 @@ from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.scene import clear_selection
 from smks_core.src.maya.ui.panels import close_node_editor_windows
 from smks_core.src.pipe.config import DataTypesExtension
-from smks_core.src.pipe.file_paths import get_incremented_file_path
+from smks_core.src.python.file_paths.versionning import \
+    get_incremented_file_path
 from smks_core.src.pymonk.api.limb_models import get_root_limb_models
 from smks_core.src.pymonk.controllers.view_controllers._base_view_controller\
     import _PymonkBaseViewController

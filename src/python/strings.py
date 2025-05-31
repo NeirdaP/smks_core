@@ -1,4 +1,5 @@
 import re
+from typing import List, Union
 
 from smks_core.src.logging import LOGGER
 
@@ -74,3 +75,30 @@ def remove_leading_underscore(text: str):
 def get_nice_name_from_lower_snake_case(input_str: str):
     """Split given string on underscores and return a nice name using spaces"""
     return ' '.join([n.capitalize() for n in input_str.split('_')])
+
+
+def split_digit_sequences(input_string: str) -> List[Union[str, int]]:
+    """
+    Splits the input string into a list containing non-digit parts and digit
+    sequences.
+    Digit sequences are converted to integers while non-digit parts remain as
+    strings.
+
+    Parameters:
+    input_string (str): The string to be split.
+
+    Returns:
+    list: A list where each digit sequence is an integer and each non-digit
+    part is a string.
+
+    Example:
+    >>> split_digit_sequences("apple123banana45cherry6")
+    ['apple', 123, 'banana', 45, 'cherry', 6]
+    """
+    # Regular expression to split on digit sequences
+    parts = re.split(r'(\d+)', input_string)
+
+    # Convert digit sequences to integers
+    result = [int(part) if part.isdigit() else part for part in parts]
+
+    return result

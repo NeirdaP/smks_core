@@ -6,7 +6,8 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.ui.enums import FileMode
 from smks_core.src.pipe.config import DataTypesExtension
-from smks_core.src.pipe.file_paths import get_incremented_file_path
+from smks_core.src.python.file_paths.versionning import \
+    get_incremented_file_path
 from smks_core.src.pymonk.core.asset_data_paths.directories import \
     get_guides_matrix_data_directory
 from smks_core.src.pymonk.core.exceptions.limbs.guides import NoGuidesError

@@ -2,7 +2,7 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.pipe.config import DataTypesExtension, TaskType, DataType
 from smks_core.src.pipe.directories import get_skin_data_directory
 from smks_core.src.pipe.skinning import get_best_item_file_path
-from smks_core.src.python.file_paths import check_file_exists
+from smks_core.src.python.file_paths.checks import check_file_exists
 from smks_core.src.python.time import measure_elapsed_time
 from smks_core.src.qt.blocks.skin_export_widget._model import _SkinExportModel
 from smks_core.src.qt.blocks.skin_export_widget._view import _SkinExportWidget
@@ -35,7 +35,7 @@ class _SkinExportController:
         will be created for it if none deforms it yet.
         Note: Shapeless transforms such as groups will be Automatically ignored.
         """
-        self._model.import_skin()
+        self._import_skin()
 
     @show_error_dialog
     @measure_elapsed_time

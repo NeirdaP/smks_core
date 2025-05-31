@@ -2,7 +2,8 @@ from pathlib import Path
 
 from smks_core.src.pipe.config import TaskType
 from smks_core.src.pipe.directories import get_initialized_directory
-from smks_core.src.pipe.file_paths import get_latest_file_path_from_directory
+from smks_core.src.python.file_paths.versionning import \
+    get_latest_file_path_from_directory
 from smks_core.src.pymonk.core.data_types import (PymonkDataType,
                                                   ASSET_STRUCTURE_DATA_TYPE,
                                                   GUIDES_DATA_TYPE,

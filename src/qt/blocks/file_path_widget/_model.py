@@ -8,7 +8,8 @@ from smks_core.src.pipe.directories import (get_skin_data_directory,
                                             get_item_data_directory,
                                             get_initialized_directory,
                                             get_asset_data_directory)
-from smks_core.src.pipe.file_paths import get_latest_file_path_from_directory
+from smks_core.src.python.file_paths.versionning import \
+    get_latest_file_path_from_directory
 from smks_core.src.pymonk.api.facades.pymonk_pipe_facade import (
     PymonkPipeFacade)
 from smks_core.src.pymonk.core.data_types import (get_data_type_from_name,

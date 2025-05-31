@@ -13,9 +13,9 @@ from smks_core.src.pipe.exceptions import DirectoryError
 
 
 from smks_core.src.pymonk.core.data_types import (ASSET_STRUCTURE_DATA_TYPE)
-from smks_core.src.python.file_paths import (get_user_directory,
-                                             get_user_temp_directory,
-                                             prepare_directory)
+from smks_core.src.python.file_paths.creaters import prepare_directory
+from smks_core.src.python.file_paths.getters import (get_user_directory,
+                                                     get_user_temp_directory)
 from smks_core.src.python.object_types import check_type
 
 

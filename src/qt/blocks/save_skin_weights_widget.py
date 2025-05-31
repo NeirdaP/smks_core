@@ -31,13 +31,17 @@ class SaveSkinWeightsWidget(QWidget):
         """Constructor."""
         super().__init__(parent=parent)
 
-        self.skin_export_widget = SkinExportWidget()
-        self.mass_skin_export_widget = MassSkinExportWidget()
+        self.skin_export_widget = SkinExportWidget(parent=self)
+        # self._skin_export_widget_controller = self.skin_export_widget.controller()
+        self.mass_skin_export_widget = MassSkinExportWidget(parent=self)
 
-        self.setLayout(QVBoxLayout())
-        self.layout().addWidget(self.skin_export_widget)
-        self.layout().addWidget(self.mass_skin_export_widget)
-        self.layout().addStretch()
+        main_layout = QVBoxLayout()
+
+        main_layout.addWidget(self.skin_export_widget)
+        main_layout.addWidget(self.mass_skin_export_widget)
+        main_layout.addStretch()
+
+        self.setLayout(main_layout)
 
         # connect signals
         connect_children_signals_to_parent([

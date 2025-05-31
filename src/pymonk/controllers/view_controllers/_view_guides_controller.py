@@ -9,7 +9,8 @@ from smks_core.src.maya.ui.dialogs import get_file_path_from_user
 from smks_core.src.maya.ui.enums import FileMode
 from smks_core.src.maya.ui.panels import close_node_editor_windows
 from smks_core.src.pipe.config import DataTypesExtension
-from smks_core.src.pipe.file_paths import get_incremented_file_path
+from smks_core.src.python.file_paths.versionning import \
+    get_incremented_file_path
 from smks_core.src.pymonk.controllers.view_controllers._base_view_controller\
     import _PymonkBaseViewController
 from smks_core.src.pymonk.core.assets.asset import Asset

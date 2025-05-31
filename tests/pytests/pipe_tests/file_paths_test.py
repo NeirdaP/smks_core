@@ -3,8 +3,8 @@ from pathlib import Path
 
 from smks_core.src.pipe.config import DataType, DataTypesExtension
 from smks_core.src.pipe.directories import get_asset_structure_directory
-from smks_core.src.pipe.file_paths import (increment_file_path,
-                                           get_incremented_file_path)
+from smks_core.src.python.file_paths.versionning import (
+    get_incremented_file_path, increment_file_path)
 from smks_core.tests.pytests.pipe_tests.config import TASK_NAME
 
 
