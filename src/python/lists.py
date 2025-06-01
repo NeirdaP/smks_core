@@ -112,6 +112,7 @@ def get_index_dict(list1: List, list2: List) -> Dict[int, int]:
     short_list1 = [get_short_name(_) for _ in list1]
     short_list2 = [get_short_name(_) for _ in list2]
 
+    # make sure that short names are the same
     mismatches = [_ for _ in short_list1 if _ not in short_list2]
     if mismatches:
         LOGGER.warning('list1, list2')
@@ -120,8 +121,8 @@ def get_index_dict(list1: List, list2: List) -> Dict[int, int]:
         raise ValueError(f'Expected same items, got {len(mismatches)} '
                          f'mismatches: {mismatches}.')
     reorder_dict = {}
-    for index1, item1 in enumerate(list1):
-        index2 = list2.index(item1)
+    for index1, item1 in enumerate(short_list1):
+        index2 = short_list2.index(item1)
         reorder_dict[index1] = index2
     return reorder_dict
 

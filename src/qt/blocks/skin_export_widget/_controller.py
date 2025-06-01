@@ -3,6 +3,7 @@ from smks_core.src.pipe.config import DataTypesExtension, TaskType, DataType
 from smks_core.src.pipe.directories import get_skin_data_directory
 from smks_core.src.pipe.skinning import get_best_item_file_path
 from smks_core.src.python.file_paths.checks import check_file_exists
+from smks_core.src.python.observer_pattern import connect_signals_to_slots
 from smks_core.src.python.time import measure_elapsed_time
 from smks_core.src.qt.blocks.skin_export_widget._model import _SkinExportModel
 from smks_core.src.qt.blocks.skin_export_widget._view import _SkinExportWidget
@@ -18,24 +19,21 @@ class _SkinExportController:
         self._view.deformable_item_changed.connect(
                 self._handle_deformable_item_changed)
 
-        self._signals_to_slot = {
-            view.import_skin_from_path_clicked: self.import_skin,
-
-        }
-
     @property
     def incremental_export(self):
         return self._model.incremental_export
 
     @show_error_dialog
-    def import_skin(self):
+    def _import_skin(self):
         """
         Import skin weights from Json file located at "Import / Export file
         path" onto selected "Single Item" deformer history. A skinCluster node
         will be created for it if none deforms it yet.
         Note: Shapeless transforms such as groups will be Automatically ignored.
         """
-        self._import_skin()
+        LOGGER.info('Importing skin...')
+
+
 
     @show_error_dialog
     @measure_elapsed_time

@@ -157,3 +157,9 @@ class UserCancelledError(SupaException):
 
     def __init__(self, *args, **kwargs):
         super().__init__(self.message, *args, **kwargs)
+
+
+class NoRemapDictError(SupaException): pass
+
+
+class InvalidRemapDictError(SupaException): pass
