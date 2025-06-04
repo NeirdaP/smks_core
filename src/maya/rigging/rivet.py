@@ -313,3 +313,7 @@ def _get_orient_settings(point_on_surface_node: str,
             if dot_product > 0:  # vectors are aligned
                 LOGGER.info(f'perfect match between axis {axis} and {attr}')
                 return tan_attr, tangent_vector
+            elif dot_product < 0:  # vector are opposite
+                LOGGER.info(f'opposite orientation between axis {axis} and'
+                            f' {attr}')
+                return tan_attr, tangent_vector  # Maybe need to revert vector

@@ -96,6 +96,7 @@ def add_cancel_null(
         item: Transform, cancel_attrs=('t',),
         naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION):
     """Add a cancel null as parent of the given item."""
+    check_type(item, Transform, 'item')
     root_null = None
     # root_null = add_null(item, 'root_null')
     root_null = add_null(item, extra_part='root',

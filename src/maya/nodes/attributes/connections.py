@@ -276,7 +276,7 @@ def get_connected_make_nurb_sphere_nodes(node):
 def connect_attribute_lists(source_attrs: List[Attribute],
                             dest_attrs: List[Attribute], force=False):
     """Connect attributes."""
-    check_input_attrs(source_attrs, dest_attrs)
+    # check_input_attrs(source_attrs, dest_attrs)
     check_lists_are_the_same_length(source_attrs, dest_attrs)
     [connect_attributes(s, d, force=force) for s, d in zip(source_attrs,
                                                           dest_attrs)]
