@@ -58,7 +58,7 @@ class SpineFkRigBuilder(FkRigBuilder):
         lock_item_xforms(controller)
         return controller
 
-    def _create_anims(self):
+    def _create_anims(self, hide_spine_0=False):
         """
         Create anim controllers for every guide_joint the limbs has
         """
@@ -81,7 +81,8 @@ class SpineFkRigBuilder(FkRigBuilder):
                                      rotate_order=rotate_order)
             self.connect_multi(null, LimbAttribute.FK_ANIM_NULLS,
                                plug_name=LimbAttribute.LIMB_PART_LABEL)
-            if i:
+
+            if i or hide_spine_0 is False:
                 anim = self._create_anim(name, parent=null,
                                          parent_anim=parent_controller,
                                          rotate_order=rotate_order,
@@ -92,7 +93,7 @@ class SpineFkRigBuilder(FkRigBuilder):
                 # for spine specifically, parent the second spine anim to cog.
                 parent = anim
                 parent_controller = anim
-            else:
+            elif hide_spine_0 and i == 0:
                 self._create_spine_0_ctrl(name, parent=null,
                                           rotate_order=rotate_order,
                                           matrix=matrix)

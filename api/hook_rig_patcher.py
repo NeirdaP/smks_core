@@ -89,13 +89,50 @@ class HookRigPatcher:
         return pm.PyNode(f'{self.namespace}{node_attr}')
 
     @try_report
+    def lock_limbs(self):
+        """
+        It is important to lock limbs before deleting guides, because guides
+        influence the limb's position.
+        """
+        self.logger.info('Locking Limbs...')
+        limbs_to_lock = pm.ls('*_limb', r=True, type='joint')
+        if limbs_to_lock:
+            # Make sure to disconnect eye_msh_grps first
+            eye_msh_grps = pm.ls('?_eye_msh_grp', type='transform')
+            if eye_msh_grps:
+                for eye_msh_grp in eye_msh_grps:
+                    eye_msh_grp.t.disconnect()
+                    eye_msh_grp.r.disconnect()
+                    eye_msh_grp.s.disconnect()
+
+            pm.lockNode(limbs_to_lock, lock=False)
+            self.logger.info(f'Locking {len(limbs_to_lock)} transforms...')
+            for limb_model in limbs_to_lock:
+                self.logger.info(f'Locking {limb_model}\'s attrs...')
+                attrs = []
+                for channel in 'trs':
+                    for axis in 'xyz':
+                        attrs.append(f'{limb_model}.{channel}{axis}')
+                for attr in attrs:
+                    try:
+                        # print(f'Locking attr: {attr}...')
+                        lock_attributes((attr,), lock=True)
+
+                    except RuntimeError as e:
+                        self.logger.error(f'{e}')
+            pm.lockNode(limbs_to_lock, lock=True)
+
+    def delete_guides_grp(self):
+        self.lock_limbs()
+        cmds.delete(cmds.ls('guides_grp', recursive=True))
+
+    @try_report
     def lock_rig(self):
         self.logger.info('Locking Rig...')
-        items_to_lock = pm.ls('*_null', '*_grp', '*_msh', r=True,
+        items_to_lock = pm.ls('*_null', '*_grp', '*_msh', '*Base', r=True,
                               type='transform')
         if items_to_lock:
-            self.logger.info(f'Locking {len(items_to_lock)} nulls and '
-                          f'{len(items_to_lock)} grps...')
+            self.logger.info(f'Locking {len(items_to_lock)} transforms...')
             for transform in items_to_lock:
                 self.logger.info(f'Locking {transform}\'s attrs...')
                 attrs = []
