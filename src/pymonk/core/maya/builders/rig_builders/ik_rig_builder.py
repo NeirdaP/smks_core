@@ -10,16 +10,19 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.exceptions import AttributeNameError
 from smks_core.src.maya.nodes.attributes.add import add_attr, add_separator
 from smks_core.src.maya.nodes.attributes.connections import connect_attributes
+from smks_core.src.maya.nodes.attributes.custom_attribute import \
+    CustomAttribute
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.nodes.attributes.get.cmds import (
     get_transform_rotate_order)
 from smks_core.src.maya.nodes.attributes.lock import lock_xform_attributes
-from smks_core.src.maya.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.nodes.xforms.constants import IDENTITY
+from smks_core.src.maya.nodes.xforms.enums import MayaXform, RotateOrder
 from smks_core.src.maya.rigging.constants import DEFAULT_WORLD_UP_AXIS
 
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
-from smks_core.src.pymonk.core.maya.builders.builder_tools import (
+from smks_core.src.pymonk.core.maya.builders.utils import (
     connect_stretchy_parent_stretch_attribute)
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
 from smks_core.src.pymonk.core.maya.builders.rig_builders.rig_builder import (
@@ -211,33 +214,50 @@ class IkRigBuilder(RigBuilder):
 
         pm.connectAttr(self.limb.ik_attr, self.ik_anim_grp.visibility)
 
-    def _create_kinematics_joints(self, ik=False):
+    def _get_joint_parent(self, ik: bool):
+        if ik:
+            return self._get_best_ik_joint_parent()
+        return self._get_best_fk_joint_parent()
+
+    def _create_kinematics_joint(self,
+                                 ik: bool,
+                                 extra_part: str,
+                                 parent: Transform=None,
+                                 matrix: List[float]=IDENTITY,
+                                 radius: float=None,
+                                 rotate_order: RotateOrder=RotateOrder.XYZ,
+                                 inverse_scale: bool=True):
+        if ik:
+            create_method = self._create_ik_joint
+        else:
+            create_method = self._create_fk_joint
+        joint = create_method(extra_part=extra_part,
+                              parent=parent,
+                              matrix=matrix,
+                              radius=radius,
+                              rotate_order=rotate_order,
+                              inverse_scale=inverse_scale)
+        pm.makeIdentity(joint, t=False, r=True, s=True, apply=True)
+        return joint
+
+    def _create_kinematics_joints(self, ik: bool=False,
+                                  inverse_scale: bool=True):
         """
         Create both ik and fk joint chains base on skin_joints and also
         tip_guide's position.
-        :param ik: True for creating ik joint chain, False for fk joint chain.
-        :type ik: bool
+        Args:
+            ik: True for creating ik joint chain, False for fk joint chain.
         """
-        if ik:
-            parent = self._get_best_ik_joint_parent()
-        else:
-            parent = self._get_best_fk_joint_parent()
-
-        joints = []
+        parent = self._get_joint_parent(ik)
         for i, joint in enumerate(self.limb.extended_skin_joints):
-            kwargs = {'extra_part': str(i + 1),
-                      'parent': parent,
-                      'matrix': pm.xform(joint, q=True, ws=True, matrix=True),
-                      'radius': joint.radius.get(),
-                      'rotate_order': get_transform_rotate_order(joint)}
-            if ik:
-                joint = self._create_ik_joint(**kwargs)
-            else:
-                parent = kwargs.get('parent')
-                joint = self._create_fk_joint(**kwargs)
-            pm.makeIdentity(joint, t=False, r=True, s=True, apply=True)
-            parent = joint
-            joints.append(joint)
+            parent = self._create_kinematics_joint(
+                    ik,
+                    extra_part=str(i + 1),
+                    parent=parent,
+                    matrix=get_world_matrix(str(joint)),
+                    radius=joint.radius.get(),
+                    rotate_order=get_transform_rotate_order(joint),
+                    inverse_scale=inverse_scale)
 
     def _create_pole_vectors(self):
         self._create_fk_pv()

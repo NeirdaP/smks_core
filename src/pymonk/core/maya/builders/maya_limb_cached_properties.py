@@ -38,7 +38,6 @@ class MayaLimbCachedProperties(Builder):
     builder runtime.
     """
 
-
     def __init__(self, limb: MayaLimb):
         super().__init__(limb)
         check_type(limb, MayaLimb)

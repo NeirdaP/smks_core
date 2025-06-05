@@ -104,15 +104,6 @@ class _PymonkViewRigController(_PymonkBaseViewController):
             self.build_asset_rig(asset=asset)
         except ExistingRigError as e:
             if get_user_confirm(f'{e}\nWould you like to rebuild them?'):
-
-                try:
-                    backup_skin_weights = get_user_confirm(
-                        f'Would you like to export skin weights?')
-                    if backup_skin_weights:
-                        self.backup_skin_weights()
-                except UserCancelledError as e:
-                    self.logger.info(str(e))
-
                 self._delete_asset_rig(asset)
                 self.build_asset_rig(asset)
             else:
@@ -128,8 +119,16 @@ class _PymonkViewRigController(_PymonkBaseViewController):
         dialog = ConfirmDialog('Do you really want to delete the entire rig?')
         if dialog.exec_():
             self._view.show_progress_dialog()
-            if self._model.auto_backup:
-                self.backup_skin_weights()
+
+            try:
+                # if self._model.auto_backup:  # disabled: better to ask user
+                backup_skin_weights = get_user_confirm(
+                        f'Would you like to export skin weights?')
+                if backup_skin_weights:
+                    self.backup_skin_weights()
+            except UserCancelledError as e:
+                self.logger.info(str(e))
+
             self._delete_asset_rig(asset)
 
     @show_error_dialog

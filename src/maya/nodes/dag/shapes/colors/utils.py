@@ -90,12 +90,12 @@ def set_outliner_color(transforms: List[Transform], color: Color):
         cmds.setAttr(f'{transform}.outlinerColor', *color)
 
 
-def set_anim_color(item: str, rgb_color: Union[Tuple, List]):
-    check_color_format(rgb_color)
+def set_anim_color(item: str, color: Color):
+    check_color_format(color)
     for shape in get_shapes_from_node_type(item):
         cmds.setAttr(f'{shape}.overrideEnabled', 1)
         cmds.setAttr(f'{shape}.overrideRGBColors', True)
-        cmds.setAttr(f'{shape}.overrideColorRGB', *rgb_color)
+        cmds.setAttr(f'{shape}.overrideColorRGB', *color.as_float_tuple())
 
 
 def set_color_rgb(item: str, color: Color):

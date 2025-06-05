@@ -2,17 +2,21 @@ from typing import Union, List, Optional, Tuple
 
 from maya import cmds
 import pymel.core as pm
-from pymel.core import Attribute
+from pymel.core import Attribute, PyNode
 from pymel.core.nodetypes import (Transform, Joint, Shape, MakeNurbCircle,
                                   ObjectSet)
 
 from smks_core.src.colors.data_formats import Color
 from smks_core.src.logging import LOGGER
+
+from smks_core.src.python.maths.scalars.operations.enums import Operation
+from smks_core.src.python.object_types import check_type
+
 from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
     CustomAttribute)
-from smks_core.src.maya.nodes.attributes.set.pymel import (hide_item,
-                                                           set_transform_rotate_order)
+from smks_core.src.maya.nodes.attributes.set.pymel import (
+    hide_item, set_transform_rotate_order)
 from smks_core.src.maya.nodes.enums import MayaNode
 from smks_core.src.maya.nodes.utils import check_maya_node_name_is_available
 from smks_core.src.maya.nodes.rigging.tools import (get_shape_type,
@@ -21,15 +25,6 @@ from smks_core.src.maya.nodes.xforms.cmds import get_world_position
 from smks_core.src.maya.nodes.xforms.enums import MayaXform, RotateOrder
 from smks_core.src.maya.nodes.dg.operation_nodes import (
     get_node_type_from_operation)
-from smks_core.src.pymonk.core.maya.builders.maya_limb_cached_properties\
-    import MayaLimbCachedProperties
-from smks_core.src.pymonk.core.maya.limb_part_tools.anims.get import (
-    get_best_fk_anim_parent)
-
-from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_hierarchy_tools\
-    import recursively_get_root_limb
-
 from smks_core.src.maya.nodes.constraints.tools.pymel import matrix_constraint
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import (set_color,
                                                               set_anim_color)
@@ -43,17 +38,26 @@ from smks_core.src.maya.create.pole_vector import create_pole_vector
 from smks_core.src.maya.create.locator import create_locator
 from smks_core.src.maya.nodes.xforms.pymel import create_joint
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.xforms.constants import (MAYA_IDENTITY,
-                                                       DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
+from smks_core.src.maya.nodes.xforms.constants import (
+    MAYA_IDENTITY, DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
+
+from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 
 from smks_core.src.maya.rigging.constants import (DEFAULT_SCALE,
                                                   DEFAULT_AIM_AXIS,
                                                   DEFAULT_TRANSFORM_TYPE,
                                                   DEFAULT_FK_CONTROLLER)
-from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
+
+from smks_core.src.pymonk.core.maya.builders.maya_limb_cached_properties\
+    import MayaLimbCachedProperties
+from smks_core.src.pymonk.core.maya.limb_part_tools.anims.get import (
+    get_best_fk_anim_parent)
+
+from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
+from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_hierarchy_tools\
+    import recursively_get_root_limb
 from smks_core.src.pymonk.core.maya.limbs.attributes.root_limb_attributes\
     import RootLimbAttribute
-from smks_core.src.python.maths.scalars.operations.enums import Operation
 
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 
@@ -65,8 +69,6 @@ from smks_core.src.pymonk.core.exceptions.builders import (
 from smks_core.src.pymonk.core.exceptions import PymonkException
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MissingLimbModelAttributeError)
-
-from smks_core.src.python.object_types import check_type
 
 
 class MayaBuilder(MayaLimbCachedProperties):
@@ -207,8 +209,7 @@ class MayaBuilder(MayaLimbCachedProperties):
             parent: Transform=None,
             name_override: str=None,
             rotate_order: RotateOrder=RotateOrder.XYZ,
-            pymonk_type: CustomAttribute=LimbAttribute.SYSTEM_NODES) \
-            -> pm.PyNode:
+            pymonk_type: CustomAttribute=LimbAttribute.SYSTEM_NODES) -> PyNode:
         """
         Creates a transform node with the given name and type.
         Args:
@@ -261,11 +262,13 @@ class MayaBuilder(MayaLimbCachedProperties):
             radius: float=1.0,
             matrix: List[float]=MAYA_IDENTITY,
             rotate_order: RotateOrder=RotateOrder.XZY,
-            pymonk_type: CustomAttribute=LimbAttribute.SKIN_JOINTS) -> Joint:
+            pymonk_type: CustomAttribute=LimbAttribute.SKIN_JOINTS,
+            inverse_scale: bool=True) -> Joint:
         """
         Create a joint named after label and side.
         Args:
-            extra_part: extra string to be added to the name after side and limb_name
+            extra_part: extra string to be added to the name after side and
+            limb_name.
             parent: transform parent (optional)
             radius: joint radius (optional)
             matrix: transformation matrix to apply to the created joint
@@ -282,12 +285,8 @@ class MayaBuilder(MayaLimbCachedProperties):
                              extra_part=extra_part,
                              parent=parent,
                              radius=radius,
-                             rotate_order=rotate_order)
-        try:
-            if isinstance(parent, Joint):
-                pm.connectAttr(parent.scale, joint.inverseScale)
-        except Exception as e:
-            LOGGER.debug(str(e))
+                             rotate_order=rotate_order,
+                             inverse_scale=inverse_scale)
         self._initialize_joint_from_maya_limb_model(joint)
         self.connect_multi(joint, pymonk_type)
         return joint
@@ -501,7 +500,7 @@ class MayaBuilder(MayaLimbCachedProperties):
     def _create_anim(self, extra_part: str,
                      shape_preset: ShapePreset=DEFAULT_FK_CONTROLLER,
                      scale: tuple=DEFAULT_SCALE,
-                     color: Tuple[float, float, float]=None,
+                     color: Color=None,
                      line_width: float=PymonkEnum.CONTROLLER_WIDTH,
                      parent: Transform=None,
                      parent_anim: Transform=None,
@@ -934,7 +933,8 @@ class MayaBuilder(MayaLimbCachedProperties):
                 # initialize all_skin_set
                 self.all_skin_set = pm.sets(geometries, n=all_skin_set_name)
             else:
-                LOGGER.info('all_skin_set was not linked to root. Connecting it.')
+                LOGGER.info('all_skin_set was not linked to root. '
+                            'Connecting it.')
                 self.all_skin_set = pm.PyNode(all_skin_set_name)
                 pm.sets(self.all_skin_set, addElement=geometries)
 

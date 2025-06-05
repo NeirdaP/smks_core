@@ -3,6 +3,7 @@ import pymel.core as pm
 
 from collections import OrderedDict
 
+from smks_core.src.colors.enums import PrefColor
 from smks_core.src.logging import LOGGER, SPACE
 from smks_core.src.maya.decorators import undoable
 
@@ -24,7 +25,7 @@ class AnimTypes:
     SPECIAL = 'special'
 
 
-class Sides:
+class Side:
     LEFT = 'left'
     RIGHT = 'right'
     CENTER = 'center'
@@ -32,30 +33,43 @@ class Sides:
 
 ANIM_TYPES = (AnimTypes.FK, AnimTypes.IK, AnimTypes.BLEND, AnimTypes.MICRO,
               AnimTypes.SWITCH, AnimTypes.SPECIAL)
-SIDE_NAMES = (Sides.LEFT, Sides.CENTER, Sides.RIGHT)
+SIDE_NAMES = (Side.LEFT, Side.CENTER, Side.RIGHT)
 
 MAYA_RGB_COLORS = OrderedDict(
-    [(AnimTypes.FK, OrderedDict([(Sides.LEFT, (-0.89, -0.41, 4.14)),
-                                 (Sides.CENTER, (1.0, 1.0, 0.0)),
-                                 (Sides.RIGHT, (1.3, 0.04, 0.01))])),
-     (AnimTypes.IK, OrderedDict([(Sides.LEFT, (0.0, 1.0, 1.0)),
-                                 (Sides.CENTER, (7.04, 7.59, 0.03)),
-                                 (Sides.RIGHT, (1.76, 0.36, 0.33))])),
-     (AnimTypes.BLEND, OrderedDict([(Sides.LEFT, (0.0, 1.0, 1.0)),
-                                    (Sides.CENTER, (7.04, 7.59, 0.03)),
-                                    (Sides.RIGHT, (1.76, 0.36, 0.33))])),
-     (AnimTypes.BEND, OrderedDict([(Sides.LEFT, (0.0, 1.0, 1.0)),
-                                   (Sides.CENTER, (7.04, 7.59, 0.03)),
-                                   (Sides.RIGHT, (1.76, 0.36, 0.33))])),
-     (AnimTypes.MICRO, OrderedDict([(Sides.LEFT, (0.19, 0.31, 0.49)),
-                                    (Sides.CENTER, (0.37, 0.32, 0.05)),
-                                    (Sides.RIGHT, (0.74, 0.17, 0.13))])),
-     (AnimTypes.SWITCH, OrderedDict([(Sides.LEFT, (0.49, 7.7, 4.43)),
-                                     (Sides.CENTER, (6.56, 8.31, 0.01)),
-                                     (Sides.RIGHT, (2.77, 0.6, 0.57))])),
-     (AnimTypes.SPECIAL, OrderedDict([(Sides.LEFT, (0.31, 0.21, 6.05)),
-                                      (Sides.CENTER, (0.0, 1.0, 0.0)),
-                                      (Sides.RIGHT, (1.66, 0.27, 0.15))]))])
+    [(AnimTypes.FK, OrderedDict([
+        (Side.LEFT, PrefColor.BLUE.value),  # (-0.89, -0.41, 4.14)
+        (Side.CENTER, PrefColor.YELLOW.value),  #(1.0, 1.0, 0.0))
+        (Side.RIGHT, PrefColor.RED.value)  # (1.3, 0.04, 0.01)
+    ])),
+     (AnimTypes.IK, OrderedDict([
+         (Side.LEFT, PrefColor.LIGHT_BLUE.value),  # (0.0, 1.0, 1.0)
+         (Side.CENTER, PrefColor.LIGHT_YELLOW.value),  # (7.04, 7.59, 0.03)
+         (Side.RIGHT, PrefColor.PINK.value)])),  # (1.76, 0.36, 0.33)
+     (AnimTypes.BLEND, OrderedDict([
+         (Side.LEFT, PrefColor.LIGHT_BLUE.value),  # (0.0, 1.0, 1.0)
+         (Side.CENTER, PrefColor.LIGHT_YELLOW.value),  # (7.04, 7.59, 0.03)
+         (Side.RIGHT, PrefColor.PINK.value)  # (1.76, 0.36, 0.33)
+     ])),
+     (AnimTypes.BEND, OrderedDict([
+         (Side.LEFT, PrefColor.LIGHT_BLUE.value),  # (0.0, 1.0, 1.0)
+         (Side.CENTER, PrefColor.LIGHT_YELLOW.value),  # (7.04, 7.59, 0.03)
+         (Side.RIGHT, PrefColor.PINK.value)  # (1.76, 0.36, 0.33)
+     ])),
+     (AnimTypes.MICRO, OrderedDict([
+         (Side.LEFT, PrefColor.LIGHT_BLUE.value),  # (0.19, 0.31, 0.49)
+         (Side.CENTER, PrefColor.LIGHT_YELLOW.value),  # (0.37, 0.32, 0.05)
+         (Side.RIGHT, PrefColor.PINK.value)])  # (0.74, 0.17, 0.13))
+      ),
+     (AnimTypes.SWITCH, OrderedDict([
+         (Side.LEFT, PrefColor.LIGHT_BLUE.value),  # (0.49, 7.7, 4.43)
+         (Side.CENTER, PrefColor.LIGHT_YELLOW.value),  # (6.56, 8.31, 0.01)
+         (Side.RIGHT, PrefColor.PINK.value)  # (2.77, 0.6, 0.57)
+     ])),
+     (AnimTypes.SPECIAL, OrderedDict([
+         (Side.LEFT, PrefColor.COOL_BLUE.value),  # (0.31, 0.21, 6.05)
+         (Side.CENTER, PrefColor.GREEN.value),  # (0.0, 1.0, 0.0)
+         (Side.RIGHT, PrefColor.REDDISH_ORANGE.value)  # (1.66, 0.27, 0.15)
+     ]))])
 
 
 def get_items_rgb_color_dict(items):

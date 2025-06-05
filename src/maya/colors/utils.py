@@ -23,7 +23,7 @@ def get_rgb_code_from_name(queried_color: str) -> Color:
             return maya_color.value
 
 
-def check_color_format(color: Union[Tuple, List]):
+def check_color_format(color: Color):
     """
     Args:
         color:
@@ -33,7 +33,7 @@ def check_color_format(color: Union[Tuple, List]):
         ValueError: if color is not of length 3.
 
     """
-    check_type(color, (tuple, list), 'color')
-    if not len(color) == 3:
+    check_type(color, Color, 'color')
+    if not len(color.as_float_tuple()) == 3:
         raise ValueError(f'Expected an rgb color with 3 components, '
                          f'got: {color}.')

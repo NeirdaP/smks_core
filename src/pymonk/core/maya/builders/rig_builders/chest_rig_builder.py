@@ -11,9 +11,10 @@ from smks_core.src.maya.nodes.attributes.duplicate import duplicate_attribute
 from smks_core.src.maya.nodes.attributes.enums import ExtendedAttributeType
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
 
-from smks_core.src.pymonk.core.maya.builders.rig_builders.fk_rig_builder import (
-    FkRigBuilder)
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.builders.rig_builders.fk_rig_builder\
+    import FkRigBuilder
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 from smks_core.src.pymonk.core.exceptions.builders import MissingFollowerError
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MissingLimbModelAttributeError)

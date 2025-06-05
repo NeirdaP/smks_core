@@ -284,6 +284,7 @@ def create_transform(core_name=DefaultNames.TRANSFORM,
                      naming_convention=DEFAULT_NAMING_CONVENTION, parent=None,
                      side=None, scale=None):
     """
+    UNUSED? TODO - DELETE?
     Return a new joint item with a suffix _skin
     """
     name = naming_convention.get_name(core_name, rig_dag_type, side=side)
@@ -324,7 +325,8 @@ def create_joint(core_name: str=DefaultNames.JOINT,
                  extra_part: str=None,
                  scale=None,
                  shape_direction=None,
-                 shape_preset=None):
+                 shape_preset=None,
+                 inverse_scale: bool=True):
     """
     Return a new joint item with a suffix _skin
     Args:
@@ -341,6 +343,9 @@ def create_joint(core_name: str=DefaultNames.JOINT,
         scale:
         shape_direction:
         shape_preset:
+        inverse_scale: Set to False if you don't want the parent's
+        scale attribute to be connected into the new joint's scale attribute
+        (which is Maya default behavior if parent is a joint).
 
     Returns:
         Newly created joint
@@ -365,7 +370,8 @@ def create_joint(core_name: str=DefaultNames.JOINT,
                          scale=scale,
                          shape_direction=shape_direction,
                          shape_preset=shape_preset,
-                         rotate_order=rotate_order)
+                         rotate_order=rotate_order,
+                         inverse_scale=inverse_scale)
 
     joint_name =f'{new_joint}'
     reset_xform(joint_name, t=False, r=True, s=False)
@@ -387,7 +393,8 @@ def create_skin_joint(core_name: str=DefaultNames.JOINT,
                       extra_part: str=None,
                       scale=None,
                       shape_direction=None,
-                      shape_preset=None):
+                      shape_preset=None,
+                      inverse_scale=True):
     return create_joint(core_name=core_name, matrix=matrix,
                         naming_convention=naming_convention,
                         rig_dag_type=RigDagType.SKIN_JOINT, parent=parent,
@@ -395,7 +402,8 @@ def create_skin_joint(core_name: str=DefaultNames.JOINT,
                         rotate_order=rotate_order,
                         extra_part=extra_part, scale=scale,
                         shape_direction=shape_direction,
-                        shape_preset=shape_preset)
+                        shape_preset=shape_preset,
+                        inverse_scale=inverse_scale)
 
 
 def create_base_joint(core_name: str=DefaultNames.JOINT,
@@ -409,7 +417,8 @@ def create_base_joint(core_name: str=DefaultNames.JOINT,
                       extra_part: str=None,
                       scale=None,
                       shape_direction=None,
-                      shape_preset=None):
+                      shape_preset=None,
+                      inverse_scale: bool=True):
     return create_joint(core_name=core_name, matrix=matrix,
                         naming_convention=naming_convention,
                         rig_dag_type=RigDagType.BASE_JOINT,  # specific
@@ -419,7 +428,8 @@ def create_base_joint(core_name: str=DefaultNames.JOINT,
                         rotate_order=rotate_order,
                         extra_part=extra_part, scale=scale,
                         shape_direction=shape_direction,
-                        shape_preset=shape_preset)
+                        shape_preset=shape_preset,
+                        inverse_scale=inverse_scale)
 
 
 def create_fk_joint(core_name: str=DefaultNames.JOINT,
@@ -432,7 +442,8 @@ def create_fk_joint(core_name: str=DefaultNames.JOINT,
                     rotate_order: RotateOrder=RotateOrder.XYZ,
                     scale=None,
                     shape_direction=None,
-                    shape_preset=None):
+                    shape_preset=None,
+                    inverse_scale=True):
     return create_joint(core_name=core_name, matrix=matrix,
                         naming_convention=naming_convention,
                         rig_dag_type=RigDagType.FK_JOINT,  # specific
@@ -442,7 +453,8 @@ def create_fk_joint(core_name: str=DefaultNames.JOINT,
                         rotate_order=rotate_order,
                         extra_part=extra_part, scale=scale,
                         shape_direction=shape_direction,
-                        shape_preset=shape_preset)
+                        shape_preset=shape_preset,
+                        inverse_scale=inverse_scale)
 
 
 def create_ik_joint(core_name: str=DefaultNames.JOINT,
@@ -455,7 +467,8 @@ def create_ik_joint(core_name: str=DefaultNames.JOINT,
                     rotate_order: RotateOrder=RotateOrder.XYZ,
                     scale=None,
                     shape_direction=None,
-                    shape_preset=None):
+                    shape_preset=None,
+                    inverse_scale: bool=True):
     return create_joint(core_name=core_name,
                         matrix=matrix,
                         naming_convention=naming_convention,
@@ -468,7 +481,9 @@ def create_ik_joint(core_name: str=DefaultNames.JOINT,
                         extra_part=extra_part,
                         scale=scale,
                         shape_direction=shape_direction,
-                        shape_preset=shape_preset)
+                        shape_preset=shape_preset,
+                        inverse_scale=inverse_scale)
+
 
 def get_evenly_spaced_matrices_along_curve(
         amount: int, curve: Transform,

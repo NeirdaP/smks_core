@@ -18,9 +18,11 @@ class Clavicle(SideLimbSettings):
     def conditional_rig_builders(self) -> list:
         return [
             (True, 'PreRigBuilder'),
-            (LimbAttribute.ADD_FK, 'FkRigBuilder'),
+            (LimbAttribute.ADD_FK, 'ClavicleFkRigBuilder'),
             (LimbAttribute.IS_FK_CHAIN, 'FkChainRigBuilder'),
-            (LimbAttribute.ADD_IK, 'SingleIkRigBuilder'),  # clavicle specific
+            # (LimbAttribute.ADD_IK, 'SingleIkRigBuilder'),  # clavicle specific
+            (LimbAttribute.ADD_IK, 'ClavicleIkRigBuilder'),  # clavicle
+            # specific
             (True, 'SkinRigBuilder'),
             (LimbAttribute.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
             (LimbAttribute.FK_PARENT_SWITCH, 'FkParentSwitchRigBuilder'),

@@ -11,10 +11,12 @@ from smks_core.src.maya.ui.messages import mPrint
 from smks_core.src.python.object_types import check_type
 
 
-def get_short_name(item: str):
+def get_short_name(item: str, ensure_unique=True):
     """
     Args:
         item: item name
+        ensure_unique: Set to True to raise en error if short name appears
+        more than once in the scene.
 
     Returns:
         Unique short name from any type of name (long or short)
@@ -24,7 +26,7 @@ def get_short_name(item: str):
 
     """
     item_short = item.split('|')[-1]
-    if len(cmds.ls(item_short)) > 1:
+    if ensure_unique and len(cmds.ls(item_short)) > 1:
         raise HomonymsError(f'More than one item matches item short name: '
                             f'{item_short}')
     return item_short

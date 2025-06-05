@@ -1,9 +1,12 @@
 from typing import List
 
+from maya import cmds
 from pymel import core as pm
 from pymel.core.nodetypes import Transform
 
+from smks_core.src.exceptions import MoreThanOneNamespaceError
 from smks_core.src.logging import LOGGER
+from smks_core.src.maya.nodes.naming.utils import get_short_name
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.pymonk.api.controllers.pycoeur_limb_controller import \
     PycoeurLimbController
@@ -16,6 +19,7 @@ from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_root_limb import \
     MayaRootLimb
+from smks_core.src.qt.decorators import show_error_dialog
 
 
 def _get_clean_namespace(ns):
@@ -34,6 +38,7 @@ def _get_root_from_namespace(ns) -> List[MayaLimbModel]:
             if _.namespace() == _get_clean_namespace(ns)]
 
 
+@show_error_dialog
 def _get_asset_from_namespace(ns):
     root_limb_models = _get_root_from_namespace(ns)
     if not len(root_limb_models) == 1:
@@ -43,6 +48,24 @@ def _get_asset_from_namespace(ns):
     root_limb = MayaRootLimb(root_limb_models[0])
     return Asset(root_limb)
 
+
+def _get_namespaces_from_selection():
+    selected_nodes = cmds.ls(sl=True)
+    namespaces = []
+    for node in selected_nodes:
+        name_parts = get_short_name(node, ensure_unique=False).split(':')
+        namespace = ':'.join(name_parts[:-1])
+        if namespace not in namespaces:
+            namespaces.append(namespace)
+    return namespaces
+
+
+def _get_namespace_from_selection():
+    namespaces = _get_namespaces_from_selection()
+    if len(namespaces) > 1:
+        raise MoreThanOneNamespaceError('Expected only 1 namespace, '
+                                        f'got: {namespaces}.')
+    return namespaces[0]
 
 def _get_namespace_from_anim(anim):
     namespaces = anim.split(':')

@@ -1,26 +1,32 @@
 from smks_core.src.pymonk.api._private import (_switch_limb_to_fk,
-                                           _get_selected_controllers,
-                                           _get_selected_controller,
-                                           _get_asset_from_namespace,
-                                           _switch_limb_to_ik)
+                                               _get_selected_controllers,
+                                               _get_selected_controller,
+                                               _get_asset_from_namespace,
+                                               _switch_limb_to_ik,
+                                               _get_namespace_from_selection)
 from smks_core.src.pymonk.api.controllers.pycoeur_anim_controller import (
     PycoeurAnimController)
 from smks_core.src.pymonk.api.facades.assets_facade import AssetsFacade
+from smks_core.src.pymonk.core.assets.asset import Asset
 
 PYMONK_CONTROLLER = AssetsFacade()
 
 
-def set_asset_lod_from_namespace(ns: str, level: int):
+def set_asset_lod_from_namespace(level: int, asset: Asset=None, ns: str=None):
     """
     Set Level od Detail of an asset, based on given namespace.
     Args:
-        ns: namespace
         level: from 0 to 2
+        asset:
+        ns: namespace
 
     Raises:
 
     """
-    asset = _get_asset_from_namespace(ns)
+    if asset is None:
+        if ns is None:
+            ns = _get_namespace_from_selection()
+        asset = _get_asset_from_namespace(ns)
     asset.set_asset_level_of_detail(level)
 
 

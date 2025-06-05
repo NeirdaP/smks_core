@@ -2,7 +2,8 @@ from typing import List, Tuple, Union, Optional
 
 from maya import cmds
 from pymel import core as pm
-from pymel.core.nodetypes import Transform, DagNode, Locator, Shape
+from pymel.core import PyNode
+from pymel.core.nodetypes import Transform, DagNode, Locator, Shape, Joint
 
 from smks_core.src.colors.enums import AxisColor
 from smks_core.src.exceptions import TransformError
@@ -57,7 +58,8 @@ def dag_node(name: str='new_item#',
              shape_direction: Tuple[float, float, float]=DEFAULT_AIM_AXIS,
              always_on_top: bool=DEFAULT_ALWAYS_DRAW_ON_TOP_STATE,
              line_width: float=-1,
-             rotate_order: RotateOrder=RotateOrder.XYZ) -> DagNode:
+             rotate_order: RotateOrder=RotateOrder.XYZ,
+             inverse_scale: bool=True) -> DagNode:
     # Check inputs ############################################################
     if not rig_dag_type and not transform_type and not parent:
         raise TransformError(f'Expected either a rig_dag_type, a '
@@ -80,7 +82,9 @@ def dag_node(name: str='new_item#',
     # Create transform ####################################################
     if transform_type:
         transform = _create_transform(transform_type, name=name,
-                                      parent=parent, rotate_order=rotate_order)
+                                      parent=parent,
+                                      rotate_order=rotate_order,
+                                      inverse_scale=inverse_scale)
         assert pm.objectType(transform) in (MayaXform.TRANSFORM.value,
                                             MayaXform.JOINT.value)
         if matrix:
@@ -546,20 +550,44 @@ def set_lib_curve_direction(transform: str, direction):
     rotate_shapes(item=transform, rotation=rotation)
 
 
+def _nodes_are_joints(nodes: List[PyNode]):
+    return all([isinstance(_, Joint) for _ in nodes])
+
+
 def _create_transform(transform_type: MayaXform,
                       name: str=DefaultNames.TRANSFORM,
                       parent: Transform=None,
-                      rotate_order: RotateOrder=RotateOrder.XYZ):
+                      rotate_order: RotateOrder=RotateOrder.XYZ,
+                      inverse_scale: bool=True):
     """Create a transform node with the given transform type and name. If
     both new_transform and parent are joints, automatically connect parent's
     scale into new_transform's inverseScale attribute."""
     new_transform = pm.createNode(transform_type.value, name=name,
                                   parent=parent)
-    if all([isinstance(_, pm.nt.Joint) for _ in (new_transform, parent)]):
+    LOGGER.info(f'inverse_scale: {inverse_scale}')
+
+    nodes_are_joints = _nodes_are_joints([new_transform, parent])
+    if inverse_scale and nodes_are_joints:
         try:
             pm.connectAttr(parent.scale, new_transform.inverseScale)
         except Exception as e:
             LOGGER.warning(str(e))
+
+    if not inverse_scale and nodes_are_joints:
+        connections = pm.listConnections(new_transform.inverseScale, s=True,
+                                         d=False, p=True)
+        LOGGER.info(f'{new_transform} inverseScale connections: {connections}')
+        if connections:
+            LOGGER.warning(f'{new_transform} has incomming inverseScale '
+                           f'connections: {connections}')
+            LOGGER.warning('Disconnecting them.')
+            new_transform.inverseScale.disconnect()
+
+        connections = pm.listConnections(new_transform.inverseScale, s=True,
+                                         d=False, p=True)
+        LOGGER.info(f'{new_transform} inverseScale connections: {connections}')
+
+
 
     set_transform_rotate_order(new_transform, rotate_order)
     return new_transform

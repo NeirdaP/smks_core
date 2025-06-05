@@ -22,7 +22,7 @@ from smks_core.src.pymonk.core.exceptions.builders import SolePlacementError
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.pymonk.core.exceptions.limbs.guides import (
     MissingTipGuideError)
-from smks_core.src.pymonk.core.maya.builders.builder_tools import (
+from smks_core.src.pymonk.core.maya.builders.utils import (
     adjust_cube_ik_anim_shape)
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
 from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (

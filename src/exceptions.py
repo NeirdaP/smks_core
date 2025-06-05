@@ -163,3 +163,6 @@ class NoRemapDictError(SupaException): pass
 
 
 class InvalidRemapDictError(SupaException): pass
+
+
+class MoreThanOneNamespaceError(SupaException): pass

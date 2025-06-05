@@ -20,7 +20,7 @@ from smks_core.src.maya.nodes.xforms.pymel import (check_item_matrix,
 from smks_core.src.pymonk.core.exceptions.limbs.guides import (TipGuideError,
                                                                UpGuideError)
 from smks_core.src.pymonk.core.exceptions.limbs.limb import NoMirrorLimbError
-from smks_core.src.pymonk.core.maya.builders.builder_tools import (
+from smks_core.src.pymonk.core.maya.builders.utils import (
     get_limb_guides)
 from smks_core.src.pymonk.core.maya.limb_mirror_tools import (
     mirror_limb_is_valid)

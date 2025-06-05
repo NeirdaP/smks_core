@@ -6,41 +6,42 @@ from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.logging import LOGGER
-from smks_core.src.maya.nodes.attributes.attribute_types import DoubleAttr
-from smks_core.src.maya.nodes.attributes.custom_attribute import \
-    CustomAttribute
-from smks_core.src.maya.nodes.attributes.get.cmds import \
-    get_transform_rotate_order
-from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
-from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
-from smks_core.src.maya.nodes.xforms.enums import MayaXform, RotateOrder
-from smks_core.src.pymonk.core.maya.builders.builder_tools import (
-    add_roundness_attr, get_controls_from_degree)
-from smks_core.src.maya.nodes.dag.nurbs import get_cv_matrices_from_curve_cvs
-from smks_core.src.maya.nodes.constraints.tools.pymel import \
-    mass_constrain_items
-from smks_core.src.pymonk.core.maya.builders.decorators import log_build
 
 from smks_core.src.python.maths.constants import AXES
-from smks_core.src.maya.nodes.dg.enums import MayaDgType
+from smks_core.src.python.maths.scalars.utils import float_range
+from smks_core.src.python.object_types import check_type
+
+from smks_core.src.maya.nodes.attributes.attribute_types import DoubleAttr
+from smks_core.src.maya.nodes.attributes.custom_attribute import (
+    CustomAttribute)
+from smks_core.src.maya.nodes.attributes.get.cmds import (
+    get_transform_rotate_order)
+from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
+from smks_core.src.maya.nodes.constraints.tools.pymel import (
+    mass_constrain_items)
+from smks_core.src.maya.nodes.dag.nurbs import get_cv_matrices_from_curve_cvs
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
+from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
+from smks_core.src.maya.nodes.xforms.enums import MayaXform, RotateOrder
 from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.src.maya.nodes.xforms.pymel import (
     get_distance_between_items, get_evenly_spaced_matrices_along_curve)
 from smks_core.src.maya.rigging.script_curve import (
     get_curve_dict_from_transforms)
 
+from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
+from smks_core.src.pymonk.core.exceptions.builders import ExistingTipJointError
+from smks_core.src.pymonk.core.maya.builders.utils import (
+    add_roundness_attr, get_controls_from_degree)
+from smks_core.src.pymonk.core.maya.builders.decorators import log_build
 from smks_core.src.pymonk.core.maya.builders.rig_builders.\
     _abstract_nurbs_rig_builder import _AbstractNurbsRigBuilder
 from smks_core.src.pymonk.core.maya.builders.rig_builders.skin_proxy_builder\
     import SkinProxyRigBuilder
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
-from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
-
-from smks_core.src.pymonk.core.exceptions.builders import ExistingTipJointError
-from smks_core.src.python.maths.scalars.utils import float_range
-from smks_core.src.python.object_types import check_type
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 
 
 class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
@@ -550,7 +551,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                                                          parent=sub_anim_grp)
         radius = ik_spline_joints[0].radius.get()
         micro_anims = self._create_micro_anims_from_nulls(micro_anim_nulls,
-                                                          scale_factor=0.1,
+                                                          scale_factor=0.2,
                                                           radius=radius)
         self._create_follower_skin_joints_from_anims(micro_anims)
 

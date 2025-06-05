@@ -5,14 +5,17 @@ from pymel.core.nodetypes import Transform
 
 from smks_core.src.exceptions import AttributeNameError
 from smks_core.src.logging import LOGGER
+
 from smks_core.src.maya.bounding_boxes import get_items_bounding_box
+
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.nodes.attributes.duplicate import duplicate_attribute
 from smks_core.src.maya.nodes.attributes.enums import ExtendedAttributeType
 from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
-from smks_core.src.pymonk.core.exceptions.builders import MissingAnimError
 
+from smks_core.src.pymonk.core.exceptions.builders import MissingAnimError
 from smks_core.src.pymonk.core.exceptions.limbs.guides import NoGuidesError
+
 from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
     LimbAttribute)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
