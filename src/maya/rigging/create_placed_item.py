@@ -233,12 +233,14 @@ def create_placed_items(items: List,
     renamed_placed_items = []
 
     for i, item in enumerate(items):
+        LOGGER.info(f'item: {item}')
         constraint_config = {'aimVector': aim_axis, 'upVector': up_axis}
         center_components = get_atomic_components(item)
         center = get_pivots_center(center_components)
 
         size = get_pivots_size(center_components)
         if size <= min_size and len(center_components) > 1:
+            LOGGER.error(f'center_components: {center_components}')
             raise ValueError(f'Expected a size > {min_size}, got: {size} ('
                              f'from {len(center_components)} components).')
 

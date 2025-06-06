@@ -1,3 +1,4 @@
+from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.maya.naming_conventions.constants import (
     NAMING_CONVENTION_NAMES)
 from smks_core.src.maya.naming_conventions.enums import NamingConventionName
@@ -167,10 +168,12 @@ class MayaReadOnlyModel(MayaPrivateAttributesModel):
 
     @property
     def loops(self):
+        print_list(self._loops, 'self._loops')
         return self._loops
 
     @property
     def ups(self):
+        print_list(self._ups, 'self._ups')
         return self._ups
 
     @property

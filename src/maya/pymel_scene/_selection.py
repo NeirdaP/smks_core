@@ -131,7 +131,8 @@ def get_selected_cvs(ex=True) -> List[NurbsCurveCV]:
 
 def get_selected_components_of_shape_type(typ,
                                           ordered_selection=False) -> list:
-    selected_items = get_selected_items(ordered_selection=ordered_selection)
+    selected_items = get_selected_items(ordered_selection=ordered_selection,
+                                        typ=typ)
     components = []
     for item in selected_items:
         if type(item) in PM_COMPONENT_TYPES:
@@ -163,7 +164,7 @@ def get_selected_deformable_names(ordered_selection=False) -> List[str]:
 
 def get_selected_components(ordered_selection=False, indent=0) -> list:
     components = []
-    LOGGER.debug('Getting selected components...')
+    LOGGER.info('Getting selected components...')
     for typ in PM_COMPONENT_TYPES:
         items = get_selected_components_of_shape_type(
             typ=typ, ordered_selection=ordered_selection)
