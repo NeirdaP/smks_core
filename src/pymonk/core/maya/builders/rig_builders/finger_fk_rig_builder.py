@@ -12,13 +12,17 @@ class FingerFkRigBuilder(MetacarpalFkRigBuilder):
     Rig builder that creates basic skin joints and controllers based on guides
     joints.
     """
+    inverse_scale = False
     @log_build
     def build(self):
         """
         Run Fk Rig builder and then connect the fingers attributes
         """
         super().build()
-        disconnect_inverse_scales(self.limb.skin_joints)
+
+        if not self.inverse_scale:
+            disconnect_inverse_scales(self.limb.skin_joints)  # disabled 211
+
         if self.limb.ik_joints:
             raise NotImplementedError('Please disconnect inverse scales on '
                                       'both fk and ik scales.')

@@ -321,6 +321,8 @@ class _BaseRigBuilder(_MayaRigBuilder):
 
         LOGGER.debug(f'Creating tip_joint for limb {self}...')
         source_joints = self.limb.skin_joints
+        if not source_joints:
+            source_joints = self.limb.remote_skin_joints
         parent = source_joints[-1]
         matrix = pm.xform(self.limb.tip_guide, q=True, ws=True, matrix=True)
         radius = parent.radius.get()

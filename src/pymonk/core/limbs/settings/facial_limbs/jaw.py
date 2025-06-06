@@ -40,6 +40,8 @@ class Jaw(CenterLimbSettings):
             (True, 'PostRigBuilder'),
         ]
 
-    # @property
-    # def conditional_post_rig_builders(self) -> list:
-    #     return []
+    @property
+    def conditional_post_rig_builders(self) -> list:
+        # return [(True, 'JawFkStretchPostRigBuilder'),]  # TODO - Implement
+        # return [(True, 'FkStretchPostRigBuilder'),]
+        return []

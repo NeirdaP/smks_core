@@ -3,17 +3,18 @@ import pymel.core as pm
 from smks_core.src.logging import LOGGER
 
 from smks_core.src.maya.bounding_boxes import get_dimensions_from_transforms
-from smks_core.src.maya.nodes.attributes.get.cmds import \
-    get_transform_rotate_order
+from smks_core.src.maya.nodes.attributes.get.cmds import (
+    get_transform_rotate_order)
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
 
-from smks_core.src.pymonk.core.maya.builders.rig_builders.fk_rig_builder import (
-    FkRigBuilder)
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.builders.rig_builders.fk_rig_builder\
+    import FkRigBuilder
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 from smks_core.src.pymonk.core.maya.maya_limb_models.properties import (
     item_limb_property)
 from smks_core.src.maya.nodes.attributes.utils import add_model_attribute

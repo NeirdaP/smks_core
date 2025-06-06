@@ -1,8 +1,8 @@
 import pymel.core as pm
 
 from smks_core.src.maya.nodes.attributes.attribute_types import DoubleAttr
-from smks_core.src.maya.nodes.attributes.get.cmds import \
-    get_transform_rotate_order
+from smks_core.src.maya.nodes.attributes.get.cmds import (
+    get_transform_rotate_order)
 from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
@@ -212,9 +212,14 @@ class FkStretchPostRigBuilder(FkRigBuilder):
         optional_volume_preservation_attr = self._get_optional_mass_comp_attr(
             system_volume_preservation_attr)
 
+        scale_holder_joints = self.limb.skin_joints
+        if not scale_holder_joints:
+            scale_holder_joints = self.limb.remote_skin_joints
+        first_skin_joint = scale_holder_joints[0]
+
         self._connect_stretch_and_squash_attrs(
             optional_stretch_ratio_attr, optional_volume_preservation_attr,
-            self.limb.fk_anims[0], self.limb.skin_joints[0])
+            self.limb.fk_anims[0], first_skin_joint)
 
         self._create_or_update_limb_anim_set((LimbAttribute.FK_ANIMS, ))
         self._post_build()

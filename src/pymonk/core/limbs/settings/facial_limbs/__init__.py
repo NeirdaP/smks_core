@@ -1,5 +1,6 @@
 from .eyebrow import Eyebrow
 from .jaw import Jaw
+from .jaw_squash import JawSquash
 from .lower_eyelid import LowerEyelid
 # from .lower_lip import _LowerLip_DEBUG
 from .mouth import Mouth
@@ -20,6 +21,7 @@ FACIAL_LIMB_TYPES = (
     Mouth,
     # _LowerLip_DEBUG,
     Jaw,
+    JawSquash,
     UpperJaw,
     # MouthCorner,
     # Brow,
