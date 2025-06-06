@@ -3,7 +3,6 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.animation.pymel import reset_items_attrs
 from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
 from smks_core.src.maya.pymel_scene import select_items
-from smks_core.src.pymonk.api.facades.pymonk_facade import PymonkFacade
 from smks_core.src.pymonk.api.controllers.pymonk_switch_kinematics import (
     SwitchKinematics)
 

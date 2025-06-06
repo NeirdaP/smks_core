@@ -1,6 +1,7 @@
 from maya import cmds
 
 from smks_core.src.logging import LOGGER
+from smks_core.src.maya.decorators import undoable
 
 from smks_core.src.pymonk.core.maya.limb_part_tools.anims.get import (
     get_ik_leader_recursive)
@@ -39,6 +40,7 @@ class SwitchKinematics:
     # endregion
 
     # region Public Methods
+    @undoable
     def set_fk_mode(self):
         if self.fk:
             return f'{self.label} is already in fk mode.'
@@ -49,6 +51,7 @@ class SwitchKinematics:
 
         return f'{self.label} is now in fk mode.'
 
+    @undoable
     def set_ik_mode(self):
         if self.ik:
             return f'{self.label} is already in ik mode.'
