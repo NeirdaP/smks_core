@@ -20,6 +20,7 @@ from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_hierarchy_tools\
     import recursively_get_root_limb
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_root_limb import (
     MayaRootLimb)
+from smks_core.src.python.maths.constants import AXES
 
 from smks_core.src.python.maths.vectors.utils import get_axis_from_vector
 
@@ -126,6 +127,14 @@ class MayaLimbCachedProperties(Builder):
     @property
     def up_vector_name(self):
         return get_axis_from_vector(self.limb.up_vector)
+
+    @property
+    def abs_third_axis_name(self):
+        """Return the third (neither aim nor up) axis' name."""
+        major_axes = (self.abs_aim_vector_name, self.abs_up_vector_name)
+        for axis in AXES:
+            if axis not in major_axes:
+                return axis
 
     @property
     def abs_up_vector_name(self):

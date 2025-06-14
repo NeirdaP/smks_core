@@ -1,11 +1,17 @@
-import pymel.core as pm
+from typing import List
 
+import pymel.core as pm
+from pymel.core.nodetypes import Transform
+
+from smks_core.src.linguistics.english.tools import print_list
+from smks_core.src.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.attribute_types import DoubleAttr
 from smks_core.src.maya.nodes.attributes.get.cmds import (
     get_transform_rotate_order)
 from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
+from smks_core.src.maya.nodes.xforms.enums import RotateOrder
 from smks_core.src.python.maths.constants import AXES
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.pymel import set_limits
@@ -14,6 +20,7 @@ from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
     LimbAttribute)
 from smks_core.src.pymonk.core.maya.builders.rig_builders.fk_rig_builder\
     import FkRigBuilder
+from smks_core.src.python.maths.vectors.data_formats import Vector3
 
 
 class FkStretchPostRigBuilder(FkRigBuilder):
@@ -46,24 +53,20 @@ class FkStretchPostRigBuilder(FkRigBuilder):
                 add.input1.set(obj)
         return add.output
 
-    def _create_stretch_anim(self, joint, length_value):
-        joint_str = str(joint)
-        matrix = get_world_matrix(joint_str)
-        rotate_order = get_transform_rotate_order(joint_str)
-        radius = joint.radius.get() * .2
-        parent = self.limb.fk_anims[-1]
-        stretch_null = self._create_null('stretch',
-                                         parent=parent,
-                                         matrix=matrix,
-                                         rotate_order=rotate_order)
+    def _create_stretch_anim(self,
+                             matrix: List[float],
+                             rotate_order: RotateOrder,
+                             length_value: float,
+                             scale: Vector3,
+                             parent: Transform=None):
         stretch_cancel_null = self._create_null('stretch_cancel',
-                                                parent=stretch_null,
+                                                parent=parent,
                                                 matrix=matrix,
                                                 rotate_order=rotate_order)
         stretch_anim = self._create_anim('stretch',
                                          shape_direction=self.limb.aim_vector,
                                          shape_preset=ShapePreset.ARROW,
-                                         scale=(radius, ) * 3,
+                                         scale=scale,
                                          color=self.limb.switch_color,
                                          parent=stretch_cancel_null,
                                          matrix=matrix,
@@ -74,8 +77,12 @@ class FkStretchPostRigBuilder(FkRigBuilder):
                                                          extra_part='cancel')
         pm.connectAttr(neg_translate_attr, stretch_cancel_null.t)
 
+        return stretch_anim
+
+    def _constraint_stretch_anim(self, stretch_anim, joint):
         pm.parentConstraint(stretch_anim, joint)
 
+    def _connect_stretch_anim(self, stretch_anim, length_value):
         settings = []
         to_lock = []
         for axis in AXES:
@@ -92,12 +99,10 @@ class FkStretchPostRigBuilder(FkRigBuilder):
             attr_to_lock.set(lock=True)
 
         model_attr = LimbAttribute.MASS_COMP_AMOUNT
-        model_attr.dv = 1
+        model_attr.dv = 1  # override mass comp default value to 1
         anim_mass_comp_attr = add_model_attribute(f'{stretch_anim}',
                                                   model_attr)
         pm.connectAttr(anim_mass_comp_attr, self.limb.mass_comp_amount_attr)
-
-        return stretch_anim
 
     def _connect_stretch_and_squash_attrs(self, optional_stretch_ratio_attr,
                                           optional_mass_comp_attr, anim,
@@ -114,7 +119,9 @@ class FkStretchPostRigBuilder(FkRigBuilder):
             destination = f'{md}.i2{axis}'
             pm.connectAttr(source, destination)
         pm.connectAttr(anim.s, md.input1)
-        pm.connectAttr(md.output, joint.s, force=True)
+        pm.connectAttr(md.outputX, joint.sx, force=True)
+        pm.connectAttr(md.outputY, joint.sy, force=True)
+        pm.connectAttr(md.outputZ, joint.sz, force=True)
 
     def _add_double_sys_attr(self, *args, **kwargs):
         model_attr = DoubleAttr(*args, **kwargs)
@@ -174,7 +181,19 @@ class FkStretchPostRigBuilder(FkRigBuilder):
 
     def build(self):
         self._pre_build()
+        old_extended_skin_joints = self.limb.extended_skin_joints
+        print_list(old_extended_skin_joints, 'old_extended_skin_joints')
         self._create_tip_joint()
+        new_extended_skin_joints = self.limb.extended_skin_joints
+        print_list(new_extended_skin_joints,
+                   'new_extended_skin_joints')
+
+        old_amount = len(old_extended_skin_joints)
+        new_amount = len(new_extended_skin_joints)
+        if not new_amount == old_amount + 1:
+            raise RuntimeError('Expected one more extended_skin_joint '
+                               f'than {old_amount}, after '
+                               f'tip_joint creation, got: {new_amount}')
 
         self._initialize_limb_system_grp()
 
@@ -182,11 +201,42 @@ class FkStretchPostRigBuilder(FkRigBuilder):
         self._initialize_attribute(LimbAttribute.MASS_COMP_AMOUNT)
 
         extended_skin_joints = self.limb.extended_skin_joints
+        amount = len(extended_skin_joints)
+        if amount < 2:
+            raise ValueError('Expected a least 2 extended_skin_joints to get '
+                             f'default length from, got: '
+                             f'{extended_skin_joints}')
         length_attr = self._get_length_attr(extended_skin_joints[0],
                                             extended_skin_joints[-1])
         dv = length_attr.get()  # default length value
+        if dv < 0.001:
+            raise ValueError(f'Expected a positive default length, got: {dv}')
+        LOGGER.info(f'length_attr: {length_attr}')
+        LOGGER.info(f'length_attr.get(): {length_attr.get()}')
+        LOGGER.info(f'dv: {dv}')
 
-        stretch_anim = self._create_stretch_anim(self.tip_joint, dv)
+        tip_joint = self.tip_joint
+        tip_joint_str = str(tip_joint)
+        matrix = get_world_matrix(tip_joint_str)
+        rotate_order = get_transform_rotate_order(tip_joint_str)
+        last_fk_anim = self.limb.fk_anims[-1]
+
+        stretch_null = self._create_null('stretch',
+                                         parent=last_fk_anim,
+                                         matrix=matrix,
+                                         rotate_order=rotate_order)
+
+        radius = tip_joint.radius.get() * .2
+        stretch_anim = self._create_stretch_anim(
+                matrix=matrix,
+                rotate_order=rotate_order,
+                length_value=dv,
+                scale=Vector3(*(radius, ) * 3),
+                parent=stretch_null)
+
+        self._constraint_stretch_anim(stretch_anim, tip_joint)
+        self._connect_stretch_anim(stretch_anim, dv)
+
         main_translate_attr = self._get_main_translate_attr(stretch_anim)
 
         system_default_length_attr = self._get_system_default_length_attr(dv)
@@ -194,6 +244,8 @@ class FkStretchPostRigBuilder(FkRigBuilder):
             system_default_length_attr, main_translate_attr)
         global_scaled_length_attr = self._get_mult_double_attr(
             dv, self.root.global_scale_attr)
+        LOGGER.info(f'current_length_attr: {current_length_attr}')
+        LOGGER.info(f'current_length_attr.get(): {current_length_attr.get()}')
         global_scaled_length_attr.connect(system_default_length_attr)
 
         system_current_length_attr = self._get_system_current_length_attr(dv)

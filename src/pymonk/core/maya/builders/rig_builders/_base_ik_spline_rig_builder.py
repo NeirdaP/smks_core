@@ -1,7 +1,8 @@
 from typing import List, Union
 
 import pymel.core as pm
-from pymel.core import Attribute
+from maya import cmds
+from pymel.core import Attribute, PyNode
 from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.src.linguistics.english.tools import print_list
@@ -69,6 +70,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         self.blend_anim = None
         self.bend_anim_grp = None
         self.blend_skin = None
+        self.conditional_skins = None  # Joints that have conditional xforms
         self.segment_length = None
         self.straight_length_attr = None
 
@@ -211,6 +213,11 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
             self.blend_anim = self._create_blend_anim(mid_blend_joint)
             self.blend_skin = self._create_blend_skin(mid_blend_joint)
+
+            mid_joint = self.limb.skin_joints[1]  # arm_2 or leg_2
+            third_axis = PyNode(f'{mid_joint}.r{self.abs_third_axis_name}')  # rx
+            self.conditional_skins = self._create_conditional_skins(
+                    self.blend_skin, third_axis, input_sign=1)
             add_roundness_attr(self.blend_anim)
 
         self._build_segment_bend_systems(settings, blend_anim=self.blend_anim)
@@ -965,4 +972,53 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                 rotate_order=get_transform_rotate_order(blend_joint))
         pm.parentConstraint(blend_anim, blend_skin)
         return blend_skin
+
+    def _create_conditional_skins(self,
+                                  blend_skin: Joint,
+                                  intput_attribute: Attribute,
+                                  input_sign: int=1):
+        """
+        Use to preserve anatomic volume around elbows and knees.
+        Create offset skin joint on up axis meant to get a
+        conditional translation based on some driver's rotation.
+
+        Args:
+            blend_skin:
+            intput_attribute: attribute that drives the dyn translate attr.
+            input_sign: Set to -1 to revert input_attribute's value.
+            Defaults to 1.
+
+        Returns:
+
+        """
+        up_vector_name = self.abs_up_vector_name
+        blend_skin_name = str(blend_skin)
+
+        conditional_skins = []
+        for i in range(2):
+            sign_name = 'neg' if i else 'pos'
+            suffix = f'{sign_name}_up' if i else 'up'
+            conditional_skin = self._create_skin_joint(
+                    extra_part=f'{self.limb_labels[1]}_{suffix}',
+                    radius=blend_skin.radius.get(),
+                    parent=blend_skin,
+                    matrix=get_world_matrix(blend_skin_name),
+                    rotate_order=get_transform_rotate_order(blend_skin_name))
+
+            sign = -1 if i else 1
+
+            in_min = input_sign * 0
+            in_max = input_sign * 90
+            out_min = sign * 1
+            out_max = sign * 3
+
+            dyn_translate_attr = self._remap_attr(intput_attribute,
+                                                  in_min=in_min, in_max=in_max,
+                                                  out_min=out_min,
+                                                  out_max=out_max,
+                                                  extra_part=sign_name)
+            cmds.connectAttr(f'{dyn_translate_attr}',
+                             f'{conditional_skin}.t{up_vector_name}')
+            conditional_skins.append(conditional_skin)
+        return conditional_skins
     # endregion

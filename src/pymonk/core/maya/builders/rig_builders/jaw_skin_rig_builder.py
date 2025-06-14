@@ -83,6 +83,7 @@ class JawSkinRigBuilder(SkinRigBuilder):
         assert jaw_skin, f'Expected joint, got: {jaw_skin}'
 
         self._constrain_transforms(fk_anim, jaw_skin)
+        self._connect_scales(fk_anim, jaw_skin)
 
         connected_anim_nulls = self.limb.fk_chain_connected_anim_nulls
         if self.limb.rig_mode_is_connection and connected_anim_nulls:

@@ -10,7 +10,7 @@ from smks_core.src.pymonk.core.exceptions.limbs.anims import NoAnimsError
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
 
 from smks_core.src.pymonk.core.maya.builders.rig_builders._base_rig_builder\
-import _BaseRigBuilder
+    import _BaseRigBuilder
 from smks_core.src.maya.nodes.deformers.skin_clusters.create import (
     create_skin_cluster)
 from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
@@ -104,6 +104,9 @@ class SkinRigBuilder(_BaseRigBuilder):
         else:
             raise RigModeError(f'Expected RigMode from {RigMode}, got: '
                                f'{rig_mode}')
+
+    @staticmethod
+    def _connect_scales(leader, follower):
         leader.sx.connect(follower.sx)
         leader.sy.connect(follower.sy)
         leader.sz.connect(follower.sz)
@@ -148,6 +151,7 @@ class SkinRigBuilder(_BaseRigBuilder):
                 assert parent_limb_hook, (f'Expected parent_limb_hook, got: '
                                           f'{parent_limb_hook}')
                 self._constrain_transforms(fk_anim, parent_limb_hook)
+                self._connect_scales(fk_anim, parent_limb_hook)
 
     @staticmethod
     def _connect_fk_chain_connected_nulls(anim_null, connected_null):
@@ -167,6 +171,7 @@ class SkinRigBuilder(_BaseRigBuilder):
         assert joint, f'Expected joint, got: {joint}'
 
         self._constrain_transforms(fk_anim, joint)
+        self._connect_scales(fk_anim, joint)
         connected_anim_nulls = self.limb.fk_chain_connected_anim_nulls
         if self.limb.rig_mode_is_connection and connected_anim_nulls:
             self._connect_fk_chain_connected_nulls(connected_anim_nulls[i],

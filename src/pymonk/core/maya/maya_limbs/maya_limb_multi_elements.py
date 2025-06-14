@@ -2,6 +2,7 @@ from typing import List
 
 from pymel.core.nodetypes import Transform, Joint
 
+from smks_core.src.logging import LOGGER
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     LimbModelMultiAttributeError)
 
@@ -168,6 +169,10 @@ class MayaLimbMultiElements(MayaLimbSingleElements):
             (self.skin_joints + self.tip_joint)
         """
         extended_skin_joints = list(self.skin_joints)
+        if not extended_skin_joints:
+            LOGGER.warning(f'{self} has no skin joints, listing '
+                           f'remote_skin_joints instead...')
+            extended_skin_joints = list(self.remote_skin_joints)
         tip_joint = self.tip_joint
         if tip_joint:
             extended_skin_joints.append(tip_joint)

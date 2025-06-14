@@ -40,4 +40,4 @@ class JawSquash(CenterLimbSettings):
 
     @property
     def conditional_post_rig_builders(self) -> list:
-        return [(True, 'JawFkStretchPostRigBuilder'),]
+        return [(True, 'FkStretchPostRigBuilder'),]

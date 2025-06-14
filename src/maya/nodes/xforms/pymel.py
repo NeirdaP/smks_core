@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Tuple, Union
 
 from pymel import core as pm
 from pymel.core.datatypes import Vector
@@ -28,6 +28,7 @@ from smks_core.src.maya.nodes.naming.enums import DefaultNames
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.rigging.joints import (set_joint_side)
 from smks_core.src.python.lists import is_empty_list_of_lists
+from smks_core.src.python.maths.constants import AXES
 
 from smks_core.src.python.maths.tools import (similar_float_lists)
 from smks_core.src.python.maths.vectors.utils import (get_max_distance,
@@ -234,7 +235,9 @@ def add_world_matrix_and_translation(item, item_to_move, axis,
     pm.move(*translation, item_to_move, relative=True, objectSpace=True)
 
 
-def set_limits(item, channel, settings):
+def set_limits(item: Union[str, Transform],
+               channel: str,
+               settings: Union[Tuple, List]):
     """
     Set transform limits
     Args:
@@ -249,20 +252,22 @@ def set_limits(item, channel, settings):
     Raises:
         ValueError if none of the sub tuples or lists contain any value
     """
-    assert type(settings) in (tuple, list)
-    assert channel in 'trs'
-    assert len(channel) == 1
+    check_type(settings, (tuple, list))
+    if not channel in 'trs' or not len(channel) == 1:
+        raise ValueError(f'Expected a either \'t\', \'r\' or \'s\', got: '
+                         f'{channel}.')
 
     if is_empty_list_of_lists(settings):
         raise ValueError(f'Unable to define limit kwargs from empty settings '
                          f'such as: {settings}.')
 
     kwargs = {}
-    axes = 'xyz'
     for i, axis_settings in enumerate(settings):
-        axis = axes[i]
+        axis = AXES[i]
         if axis_settings:
-            assert len(axis_settings) == 2
+            amount = len(axis_settings)
+            if not amount == 2:
+                raise ValueError(f'Expected 2 axis settings, got: {amount}')
 
             enables = []
             limits = []
