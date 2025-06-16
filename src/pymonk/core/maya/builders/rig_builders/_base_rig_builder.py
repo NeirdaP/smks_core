@@ -23,7 +23,7 @@ from smks_core.src.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE,
                                                   DEFAULT_FK_CONTROLLER)
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
-    get_children_limbs)
+    get_children_limbs, is_only_child)
 from smks_core.src.pymonk.core.maya.limb_part_tools.anims.get import (
     get_best_fk_anim_parent)
 from smks_core.src.python.maths.constants import AXES_VEC
@@ -166,6 +166,10 @@ class _BaseRigBuilder(_MayaRigBuilder):
     @property
     def fk_chain_connected_anim_nulls(self):
         return self.limb.fk_chain_connected_anim_nulls
+
+    @property
+    def is_only_child(self):
+        return is_only_child(self.limb)
     # endregion
 
     # region Public Methods
@@ -1250,4 +1254,17 @@ class _BaseRigBuilder(_MayaRigBuilder):
                                LimbAttribute.FK_CHAIN_CONNECTED_ANIM_NULLS,
                                plug_name=LimbAttribute.LIMB_PART_LABEL)
             fk_anim.setParent(fk_chain_connected_anim_null)
+
+    def _get_remap_attr(self, input_attr,
+                        in_min: float, in_max: float,
+                        out_min: float, out_max: float,
+                        extra_part: str) -> Attribute:
+        blend_rv = self._create_node(MayaDgType.REMAP_VALUE,
+                                     extra_part=extra_part)
+        pm.connectAttr(input_attr, blend_rv.inputValue)
+        blend_rv.inputMin.set(in_min)
+        blend_rv.inputMax.set(in_max)
+        blend_rv.outputMin.set(out_min)
+        blend_rv.outputMax.set(out_max)
+        return blend_rv.outValue
     # endregion

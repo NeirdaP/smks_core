@@ -28,7 +28,8 @@ class Head(CenterLimbSettings):
             (LimbAttribute.ADD_FK, 'FkRigBuilder'),
             (LimbAttribute.IS_FK_CHAIN, 'FkChainRigBuilder'),
             (LimbAttribute.ADD_IK, 'IkRigBuilder'),
-            (True, 'HeadSkinRigBuilder'),
+            # (True, 'HeadSkinRigBuilder'),
+            (True, 'FkStretchRigBuilder'),
             (LimbAttribute.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
             (LimbAttribute.FK_PARENT_SWITCH, 'FkParentSwitchRigBuilder'),
             (LimbAttribute.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),
@@ -36,6 +37,6 @@ class Head(CenterLimbSettings):
             (True, 'PostRigBuilder'),
         ]
 
-    @property
-    def conditional_post_rig_builders(self) -> list:
-        return [(True, 'FkStretchPostRigBuilder'),]
+    # @property
+    # def conditional_post_rig_builders(self) -> list:
+    #     return [(True, 'FkStretchPostRigBuilder'),]

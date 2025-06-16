@@ -1,5 +1,7 @@
 from smks_core.src.pymonk.core.limbs.settings.center_limb_settings import (
     CenterLimbSettings)
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import \
+    LimbAttribute
 
 
 class JawSquash(CenterLimbSettings):
@@ -22,22 +24,23 @@ class JawSquash(CenterLimbSettings):
     # def conditional_mod_builders(self) -> list:
     #     return []
 
-    # @property
-    # def conditional_rig_builders(self) -> list:
-    #     return [
-    #         (True, 'PreRigBuilder'),
-    #         # (LimbAttribute.ADD_FK, 'FkRigBuilder'),
-    #         (LimbAttribute.ADD_FK, 'JawFkRigBuilder'),
-    #         (LimbAttribute.IS_FK_CHAIN, 'FkChainRigBuilder'),
-    #         (LimbAttribute.ADD_IK, 'IkRigBuilder'),
-    #         (True, 'JawSkinRigBuilder'),
-    #         (LimbAttribute.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
-    #         (LimbAttribute.FK_PARENT_SWITCH, 'FkParentSwitchRigBuilder'),
-    #         (LimbAttribute.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),
-    #         (LimbAttribute.ADD_RIBBON, 'RibbonRigBuilder'),
-    #         (True, 'PostRigBuilder'),
-    #     ]
-
     @property
-    def conditional_post_rig_builders(self) -> list:
-        return [(True, 'FkStretchPostRigBuilder'),]
+    def conditional_rig_builders(self) -> list:
+        return [
+            (True, 'PreRigBuilder'),
+            (LimbAttribute.ADD_FK, 'FkRigBuilder'),
+            (LimbAttribute.IS_FK_CHAIN, 'FkChainRigBuilder'),
+            (LimbAttribute.ADD_IK, 'IkRigBuilder'),
+            # (True, 'JawSquashSkinRigBuilder'),
+            # (True, 'SkinRigBuilder'),
+            (True, 'FkStretchRigBuilder'),
+            (LimbAttribute.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
+            (LimbAttribute.FK_PARENT_SWITCH, 'FkParentSwitchRigBuilder'),
+            (LimbAttribute.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),
+            (LimbAttribute.ADD_RIBBON, 'RibbonRigBuilder'),
+            (True, 'PostRigBuilder'),
+        ]
+
+    # @property
+    # def conditional_post_rig_builders(self) -> list:
+    #     return [(True, 'FkStretchPostRigBuilder'),]

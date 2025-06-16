@@ -1,8 +1,7 @@
-from smks_core.src.pymonk.core.maya.builders.post_rig_builders.\
-    fk_stretch_post_rig_builder import FkStretchPostRigBuilder
+from smks_core.src.pymonk.core.maya.builders.rig_builders.fk_stretch_rig_builder import FkStretchRigBuilder
 
 
-class JawFkStretchPostRigBuilder(FkStretchPostRigBuilder):
+class JawFkStretchRigBuilder(FkStretchRigBuilder):
 
     def build(self):
         super().build()

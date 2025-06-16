@@ -1,8 +1,9 @@
-import pymel.core as pm
 from pymel.core import Attribute
 from pymel.core.nodetypes import BlendColors, Condition
 
 from smks_core.src.logging import LOGGER
+from smks_core.src.maya.nodes.attributes.connections import (
+    connect_transform_attributes)
 from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.pymonk.core.maya.builders.rig_builders.skin_rig_builder\
@@ -22,7 +23,6 @@ class JawSkinRigBuilder(SkinRigBuilder):
     @property
     def blend_attrs(self):
         return [f'{_}.{LimbAttribute.ORIENT_BLEND}' for _ in self.blend_skins]
-
 
     # region Public Method
     def build(self):
@@ -87,15 +87,16 @@ class JawSkinRigBuilder(SkinRigBuilder):
 
         connected_anim_nulls = self.limb.fk_chain_connected_anim_nulls
         if self.limb.rig_mode_is_connection and connected_anim_nulls:
-            self._connect_fk_chain_connected_nulls(connected_anim_nulls[0],
-                                                   connected_skin_null)
+            # self._connect_fk_chain_connected_nulls(connected_anim_nulls[0],
+            #                                        connected_skin_null)
+            connect_transform_attributes(connected_anim_nulls[0],
+                                         connected_skin_null, channels='trs')
 
     def _add_mouth_closed_attr(self):
         """Add a sticky_lips attribute on jaw anim controller."""
         jaw_anim = self.limb.fk_anims[0]
         return add_model_attribute(f'{jaw_anim}',
                                    LimbAttribute.MOUTH_CLOSED)
-
 
     def _get_jaw_open_condition_attr(self, jaw_skin):
         cnd: Condition = self._create_node(MayaDgType.CONDITION, 'jaw')
@@ -129,17 +130,4 @@ class JawSkinRigBuilder(SkinRigBuilder):
         jaw_open_condition_attr.connect(blend.color2)
 
         return blend.output
-
-    def _get_remap_attr(self, input_attr,
-                        in_min: float, in_max: float,
-                        out_min: float, out_max: float,
-                        extra_part: str):
-        blend_rv = self._create_node(MayaDgType.REMAP_VALUE,
-                                     extra_part=extra_part)
-        pm.connectAttr(input_attr, blend_rv.inputValue)
-        blend_rv.inputMin.set(in_min)
-        blend_rv.inputMax.set(in_max)
-        blend_rv.outputMin.set(out_min)
-        blend_rv.outputMax.set(out_max)
-        return blend_rv.outValue
     # endregion

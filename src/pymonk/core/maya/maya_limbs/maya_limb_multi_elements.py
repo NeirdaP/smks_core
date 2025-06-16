@@ -2,7 +2,9 @@ from typing import List
 
 from pymel.core.nodetypes import Transform, Joint
 
+from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.logging import LOGGER
+from smks_core.src.maya.rigging.enums import RigMode
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     LimbModelMultiAttributeError)
 
@@ -177,6 +179,58 @@ class MayaLimbMultiElements(MayaLimbSingleElements):
         if tip_joint:
             extended_skin_joints.append(tip_joint)
         return extended_skin_joints
+
+    @property
+    def effective_skin_joints(self):
+        """
+        Returns:
+            List of joints that are meant for skinning.
+            Either skin_joints or remote_skin_joints
+
+        Raises:
+            RuntimeError: If both skin joints and remote skin joints exist.
+
+        """
+        skin_joints = self.skin_joints
+        remote_skin_joints = self.remote_skin_joints
+        if skin_joints and not remote_skin_joints:
+            return skin_joints
+        elif remote_skin_joints and not skin_joints:
+            return remote_skin_joints
+
+        print_list(skin_joints, 'skin_joints')
+        print_list(remote_skin_joints, 'remote_skin_joints')
+        raise RuntimeError('Expected either skin_joints or '
+                           'remote_skin_joints, got both.')
+
+    @property
+    def effective_fk_joints(self):
+        """
+        Returns:
+            List of joints that should be constrained by anim controllers.
+            Either fk_joints, skin_joints or remote_skin_joints.
+        """
+        fk_joints = self.fk_joints
+        skin_joints = self.skin_joints
+        remote_skin_joints = self.remote_skin_joints
+
+        if fk_joints:
+            return fk_joints
+
+        if skin_joints:
+            return skin_joints
+
+        if remote_skin_joints:
+            rig_mode = self.rig_mode
+            assert rig_mode == RigMode.CONNECTION, (
+                f'Expected RigMode connection, got: {rig_mode}')
+            return remote_skin_joints
+
+        print_list(fk_joints, 'fk_joints')
+        print_list(skin_joints, 'skin_joints')
+        print_list(remote_skin_joints, 'remote_skin_joints')
+        raise RuntimeError('Expected either fk_joints, skin_joints or '
+                           'remote_skin_joints, got None.')
 
     @property
     def mid_skin_joint(self) -> Joint:

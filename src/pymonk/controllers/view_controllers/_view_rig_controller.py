@@ -16,7 +16,7 @@ from smks_core.src.pymonk.core.maya.limb_part_tools.anims.anim_shape_data\
     import get_anims_shape_data
 from smks_core.src.pymonk.core.maya.limb_part_tools.anims.get import (
     get_selected_anim_controllers, get_anim_recursive)
-from smks_core.src.python.dicts import print_dict, print_dict_unfold
+from smks_core.src.python.dicts import print_dict
 from smks_core.src.python.json_tools import (get_ordered_dict_from_file,
                                              write_json_file)
 from smks_core.src.python.time import measure_elapsed_time

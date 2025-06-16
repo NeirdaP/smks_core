@@ -1,8 +1,11 @@
+from typing import List
+
 import pymel.core as pm
-from maya import cmds
 
 from smks_core.src.exceptions import RigModeError
 from smks_core.src.logging import LOGGER
+from smks_core.src.maya.nodes.attributes.connections import (
+    connect_transform_attributes)
 from smks_core.src.maya.nodes.deformers.get import check_skinnable_geometries
 from smks_core.src.maya.rigging.enums import RigMode
 from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
@@ -29,6 +32,35 @@ class SkinRigBuilder(_BaseRigBuilder):
         self.allowed_elements.update({
             LimbAttribute.FK_CHAIN_CONNECTED_SKIN_NULLS,
             LimbAttribute.CONNECTED_NULLS})
+
+    # region Properties
+    @property
+    def effective_fk_joints(self):
+        """
+        Returns:
+            List of joints that should be constrained by anim controllers.
+            Either fk_joints, skin_joints or remote_skin_joints.
+
+        Raises:
+            RuntimeError: if no joint could be found.
+        """
+        effective_fk_joints = self.limb.effective_fk_joints
+        if not effective_fk_joints:
+            raise RuntimeError(f'Expected effective_fk_joints, got '
+                               f'{effective_fk_joints}.')
+        return effective_fk_joints
+
+    @property
+    def skin_joints(self):
+        return self.limb.skin_joints
+
+    @property
+    def fk_anims(self):
+        anims = self.limb.fk_anims
+        if not anims:
+            raise NoAnimsError(f'Expected anims, got: {anims}')
+        return anims
+    # endregion
 
     # region Public Methods
     def auto_skin(self):
@@ -97,16 +129,16 @@ class SkinRigBuilder(_BaseRigBuilder):
         if self.limb.rig_mode_is_constraint:
             pm.parentConstraint(leader, follower)
         elif self.limb.rig_mode_is_connection:
-            for channel in 'tr':
-                for axis in 'xyz':
-                    attr = f'{channel}{axis}'
-                    cmds.connectAttr(f'{leader}.{attr}', f'{follower}.{attr}')
+            connect_transform_attributes(leader, follower, channels='tr')
         else:
             raise RigModeError(f'Expected RigMode from {RigMode}, got: '
                                f'{rig_mode}')
 
     @staticmethod
     def _connect_scales(leader, follower):
+        LOGGER.info('Connecting scales')
+        LOGGER.info(f'leader: {leader}')
+        LOGGER.info(f'follower: {follower}')
         leader.sx.connect(follower.sx)
         leader.sy.connect(follower.sy)
         leader.sz.connect(follower.sz)
@@ -146,7 +178,7 @@ class SkinRigBuilder(_BaseRigBuilder):
                                    f'orig_null: {orig_null}.')
 
         if parent_limb_hook:
-            if parent_limb_hook == parent_tip_joint:
+            if parent_limb_hook == parent_tip_joint and self.is_only_child:
                 assert fk_anim, f'Expected fk_anim, got: {fk_anim}'
                 assert parent_limb_hook, (f'Expected parent_limb_hook, got: '
                                           f'{parent_limb_hook}')
@@ -174,8 +206,8 @@ class SkinRigBuilder(_BaseRigBuilder):
         self._connect_scales(fk_anim, joint)
         connected_anim_nulls = self.limb.fk_chain_connected_anim_nulls
         if self.limb.rig_mode_is_connection and connected_anim_nulls:
-            self._connect_fk_chain_connected_nulls(connected_anim_nulls[i],
-                                                   connected_skin_null)
+            connect_transform_attributes(connected_anim_nulls[i],
+                                         connected_skin_null, channels='trs')
 
     def _connect_fk_controllers(self):
         """
@@ -186,30 +218,11 @@ class SkinRigBuilder(_BaseRigBuilder):
             RuntimeError: if no target can be identified for a particular
             fk_controller.
         """
-        fk_joints = self.limb.fk_joints
-        skin_joints = self.limb.skin_joints
-        remote_skin_joints = self.limb.remote_skin_joints
-        rig_mode = self.limb.rig_mode
-        anims = self.limb.fk_anims
-
-        # joints
-        if fk_joints:
-            joints = fk_joints
-        elif skin_joints:
-            joints = skin_joints
-        elif remote_skin_joints:
-            assert rig_mode == RigMode.CONNECTION, (
-                f'Expected RigMode connection, got: {rig_mode}')
-            joints = remote_skin_joints
-        else:
-            raise RuntimeError('Expected joints, got None.')
-
-        # anims
-        if not anims:
-            raise NoAnimsError(f'Expected anims, got: {anims}')
+        anims = self.fk_anims
+        effective_fk_joints = self.effective_fk_joints
 
         # connect
-        for i, (fk_anim, joint) in enumerate(zip(anims, joints)):
+        for i, (fk_anim, joint) in enumerate(zip(anims, effective_fk_joints)):
             self._connect_fk_controller(fk_anim, joint, i)
 
     def _check_limb_geometries(self):

@@ -211,6 +211,8 @@ def check_lists_are_the_same_length(list1: List, list2: List):
     length1 = len(list1)
     length2 = len(list2)
     if not length1 == length2:
+        print_list(list1, 'list1')
+        print_list(list2, 'list2')
         raise ListSizeError(f"list1 ({length1}) and list2 ({length2}) have "
                             f"different lengths.")
 

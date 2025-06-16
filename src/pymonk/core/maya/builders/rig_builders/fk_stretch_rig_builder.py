@@ -1,6 +1,7 @@
 from typing import List
 
 import pymel.core as pm
+from maya import cmds
 from pymel.core.nodetypes import Transform
 
 from smks_core.src.linguistics.english.tools import print_list
@@ -9,21 +10,24 @@ from smks_core.src.maya.nodes.attributes.attribute_types import DoubleAttr
 from smks_core.src.maya.nodes.attributes.get.cmds import (
     get_transform_rotate_order)
 from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
+from smks_core.src.maya.nodes.dag.hierarchy import get_parent
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.src.maya.nodes.xforms.enums import RotateOrder
+from smks_core.src.pymonk.core.maya.builders.exceptions import (
+    NoSkinJointsError)
+from smks_core.src.pymonk.core.maya.builders.rig_builders.skin_rig_builder import \
+    SkinRigBuilder
 from smks_core.src.python.maths.constants import AXES
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.pymel import set_limits
 
 from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
     LimbAttribute)
-from smks_core.src.pymonk.core.maya.builders.rig_builders.fk_rig_builder\
-    import FkRigBuilder
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 
 
-class FkStretchPostRigBuilder(FkRigBuilder):
+class FkStretchRigBuilder(SkinRigBuilder):
     """
     Fk Stretch Rig builder that creates a tip controller at the tip of the
     last children in the chain
@@ -33,11 +37,128 @@ class FkStretchPostRigBuilder(FkRigBuilder):
         self.allowed_elements.update({LimbAttribute.STRETCH_AMOUNT,
                                       LimbAttribute.MASS_COMP_AMOUNT})
 
+    # region Properties
     @property
     def default_stretch_blender(self):
         # should the stretch ratio be active (1.0) or not (0.0) by default
         return self.limb.stretch_amount_attr
+    # endregion
 
+    # region Public Methods
+    def build(self):
+        self._pre_build()
+
+        self._check_limb_geometries()
+
+        old_extended_skin_joints = self.limb.extended_skin_joints
+        print_list(old_extended_skin_joints, 'old_extended_skin_joints')
+        self._create_tip_joint()
+        new_extended_skin_joints = self.limb.extended_skin_joints
+        print_list(new_extended_skin_joints,
+                   'new_extended_skin_joints')
+
+        old_amount = len(old_extended_skin_joints)
+        new_amount = len(new_extended_skin_joints)
+        if not new_amount == old_amount + 1:
+            raise RuntimeError('Expected one more extended_skin_joint '
+                               f'than {old_amount}, after '
+                               f'tip_joint creation, got: {new_amount}')
+
+        first_skin_joint = self.limb.effective_skin_joints[0]
+        first_anim = self.limb.fk_anims[0]
+
+        first_skin_joint_parent = get_parent(str(first_skin_joint))
+
+        self._initialize_limb_system_grp()
+
+        self._initialize_attribute(LimbAttribute.STRETCH_AMOUNT)
+        self._initialize_attribute(LimbAttribute.MASS_COMP_AMOUNT)
+
+        extended_skin_joints = self.limb.extended_skin_joints
+        amount = len(extended_skin_joints)
+        if amount < 2:
+            raise ValueError('Expected a least 2 extended_skin_joints to get '
+                             f'default length from, got: '
+                             f'{extended_skin_joints}')
+        length_attr = self._get_length_attr(extended_skin_joints[0],
+                                            extended_skin_joints[-1])
+        dv = length_attr.get()  # default length value
+        if dv < 0.001:
+            raise ValueError(f'Expected a positive default length, got: {dv}')
+        LOGGER.info(f'length_attr: {length_attr}')
+        LOGGER.info(f'length_attr.get(): {length_attr.get()}')
+        LOGGER.info(f'dv: {dv}')
+
+        tip_joint = self.tip_joint
+        tip_joint_str = str(tip_joint)
+        matrix = get_world_matrix(tip_joint_str)
+        rotate_order = get_transform_rotate_order(tip_joint_str)
+        last_fk_anim = self.limb.fk_anims[-1]
+
+        skin_connected_null = self._create_null(extra_part='skin_connected',
+                                               parent=first_skin_joint_parent,
+                                               matrix=matrix,
+                                               rotate_order=rotate_order)
+        stretch_null = self._create_null('stretch',
+                                         parent=last_fk_anim,
+                                         matrix=matrix,
+                                         rotate_order=rotate_order)
+
+        radius = tip_joint.radius.get() * .2
+        stretch_anim = self._create_stretch_anim(
+                matrix=matrix,
+                rotate_order=rotate_order,
+                length_value=dv,
+                scale=Vector3(*(radius, ) * 3),
+                parent=stretch_null)
+
+        self._constraint_stretch_anim(stretch_anim, tip_joint)
+        self._connect_stretch_anim(stretch_anim, dv)
+
+        main_translate_attr = self._get_main_translate_attr(stretch_anim)
+
+        system_default_length_attr = self._get_system_default_length_attr(dv)
+        current_length_attr = self._get_current_length_attr(
+            system_default_length_attr, main_translate_attr)
+        global_scaled_length_attr = self._get_mult_double_attr(
+            dv, self.root.global_scale_attr)
+        LOGGER.info(f'current_length_attr: {current_length_attr}')
+        LOGGER.info(f'current_length_attr.get(): {current_length_attr.get()}')
+        global_scaled_length_attr.connect(system_default_length_attr)
+
+        system_current_length_attr = self._get_system_current_length_attr(dv)
+
+        current_length_attr.connect(system_current_length_attr)
+
+        system_stretch_ratio_attr = self._get_system_stretch_ratio_attr(
+            system_current_length_attr, system_default_length_attr)
+
+        system_volume_preservation_attr = (
+            self._get_system_volume_preservation_attr(
+                    system_stretch_ratio_attr))
+
+        optional_stretch_ratio_attr = self._get_optional_stretch_ratio_attr(
+            system_stretch_ratio_attr, blender=self.default_stretch_blender)
+        optional_volume_preservation_attr = self._get_optional_mass_comp_attr(
+            system_volume_preservation_attr)
+
+        self._connect_stretch_and_squash_attrs(
+            optional_stretch_ratio_attr, optional_volume_preservation_attr,
+            first_anim, first_skin_joint)
+        self._connect_rotation_attrs(first_anim, skin_connected_null)
+
+        self._create_or_update_limb_anim_set((LimbAttribute.FK_ANIMS, ))
+
+        if self.skin_joints:
+            self._create_children_anims_anchor()
+
+        if self.limb_geometries:
+            self.auto_skin()
+
+        self._post_build()
+    # endregion
+
+    # region Private Methods
     def _get_default_length_attr(self):
         extended_skin_joints = self.limb.extended_skin_joints
         return self._get_length_attr(extended_skin_joints[0],
@@ -123,6 +244,19 @@ class FkStretchPostRigBuilder(FkRigBuilder):
         pm.connectAttr(md.outputY, joint.sy, force=True)
         pm.connectAttr(md.outputZ, joint.sz, force=True)
 
+    def _connect_rotation_attrs(self, anim, joint):
+        for axis_name in AXES:
+            if axis_name != self.abs_aim_vector_name:
+
+                t_to_r_attr = self._get_remap_attr(
+                        input_attr=f'{anim}.t{axis_name}',
+                        in_min=-5,
+                        in_max=5,
+                        out_min=-20,
+                        out_max=20,
+                        extra_part=axis_name)
+                cmds.connectAttr(str(t_to_r_attr), f'{joint}.r{axis_name}')
+
     def _add_double_sys_attr(self, *args, **kwargs):
         model_attr = DoubleAttr(*args, **kwargs)
         return add_model_attribute(f'{self.limb_system_grp}', model_attr)
@@ -163,7 +297,10 @@ class FkStretchPostRigBuilder(FkRigBuilder):
         can parent to it and follow the limbs, whether it's in Ik or Fk mode.
         Better to use on limbs without ik-fk switch, but with ik-fk parent.
         """
-        tip_joint = self.limb.skin_joints[-1]
+        if not self.skin_joints:
+            raise NoSkinJointsError(f'Expected skin_joints, got: '
+                                    f'{self.skin_joints}')
+        tip_joint = self.skin_joints[-1]
         # try:
         #     if self.tip_joint:
         #         tip_joint = self.tip_joint
@@ -178,100 +315,4 @@ class FkStretchPostRigBuilder(FkRigBuilder):
                             LimbAttribute.CHILDREN_ANIMS_ANCHOR)
         pm.parentConstraint(tip_joint, self.children_anims_anchor)
         pm.connectAttr(tip_joint.s, self.children_anims_anchor.s)
-
-    def build(self):
-        self._pre_build()
-        old_extended_skin_joints = self.limb.extended_skin_joints
-        print_list(old_extended_skin_joints, 'old_extended_skin_joints')
-        self._create_tip_joint()
-        new_extended_skin_joints = self.limb.extended_skin_joints
-        print_list(new_extended_skin_joints,
-                   'new_extended_skin_joints')
-
-        old_amount = len(old_extended_skin_joints)
-        new_amount = len(new_extended_skin_joints)
-        if not new_amount == old_amount + 1:
-            raise RuntimeError('Expected one more extended_skin_joint '
-                               f'than {old_amount}, after '
-                               f'tip_joint creation, got: {new_amount}')
-
-        self._initialize_limb_system_grp()
-
-        self._initialize_attribute(LimbAttribute.STRETCH_AMOUNT)
-        self._initialize_attribute(LimbAttribute.MASS_COMP_AMOUNT)
-
-        extended_skin_joints = self.limb.extended_skin_joints
-        amount = len(extended_skin_joints)
-        if amount < 2:
-            raise ValueError('Expected a least 2 extended_skin_joints to get '
-                             f'default length from, got: '
-                             f'{extended_skin_joints}')
-        length_attr = self._get_length_attr(extended_skin_joints[0],
-                                            extended_skin_joints[-1])
-        dv = length_attr.get()  # default length value
-        if dv < 0.001:
-            raise ValueError(f'Expected a positive default length, got: {dv}')
-        LOGGER.info(f'length_attr: {length_attr}')
-        LOGGER.info(f'length_attr.get(): {length_attr.get()}')
-        LOGGER.info(f'dv: {dv}')
-
-        tip_joint = self.tip_joint
-        tip_joint_str = str(tip_joint)
-        matrix = get_world_matrix(tip_joint_str)
-        rotate_order = get_transform_rotate_order(tip_joint_str)
-        last_fk_anim = self.limb.fk_anims[-1]
-
-        stretch_null = self._create_null('stretch',
-                                         parent=last_fk_anim,
-                                         matrix=matrix,
-                                         rotate_order=rotate_order)
-
-        radius = tip_joint.radius.get() * .2
-        stretch_anim = self._create_stretch_anim(
-                matrix=matrix,
-                rotate_order=rotate_order,
-                length_value=dv,
-                scale=Vector3(*(radius, ) * 3),
-                parent=stretch_null)
-
-        self._constraint_stretch_anim(stretch_anim, tip_joint)
-        self._connect_stretch_anim(stretch_anim, dv)
-
-        main_translate_attr = self._get_main_translate_attr(stretch_anim)
-
-        system_default_length_attr = self._get_system_default_length_attr(dv)
-        current_length_attr = self._get_current_length_attr(
-            system_default_length_attr, main_translate_attr)
-        global_scaled_length_attr = self._get_mult_double_attr(
-            dv, self.root.global_scale_attr)
-        LOGGER.info(f'current_length_attr: {current_length_attr}')
-        LOGGER.info(f'current_length_attr.get(): {current_length_attr.get()}')
-        global_scaled_length_attr.connect(system_default_length_attr)
-
-        system_current_length_attr = self._get_system_current_length_attr(dv)
-
-        current_length_attr.connect(system_current_length_attr)
-
-        system_stretch_ratio_attr = self._get_system_stretch_ratio_attr(
-            system_current_length_attr, system_default_length_attr)
-
-        system_volume_preservation_attr = (
-            self._get_system_volume_preservation_attr(
-                    system_stretch_ratio_attr))
-
-        optional_stretch_ratio_attr = self._get_optional_stretch_ratio_attr(
-            system_stretch_ratio_attr, blender=self.default_stretch_blender)
-        optional_volume_preservation_attr = self._get_optional_mass_comp_attr(
-            system_volume_preservation_attr)
-
-        scale_holder_joints = self.limb.skin_joints
-        if not scale_holder_joints:
-            scale_holder_joints = self.limb.remote_skin_joints
-        first_skin_joint = scale_holder_joints[0]
-
-        self._connect_stretch_and_squash_attrs(
-            optional_stretch_ratio_attr, optional_volume_preservation_attr,
-            self.limb.fk_anims[0], first_skin_joint)
-
-        self._create_or_update_limb_anim_set((LimbAttribute.FK_ANIMS, ))
-        self._post_build()
+    # endregion

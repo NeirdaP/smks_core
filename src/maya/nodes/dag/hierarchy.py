@@ -11,6 +11,7 @@ from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.naming_conventions.naming_convention import (
     NamingConvention)
+from smks_core.src.maya.nodes.dag.exceptions import MoreThanOneParentError
 from smks_core.src.maya.nodes.naming.utils import resolve_name
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.nodes.utils import (restore_node_lock_states,
@@ -26,7 +27,10 @@ def get_parent(item: str):
     """Return given item's parent in maya hierarchy."""
     relatives = cmds.listRelatives(item, parent=True)
     if relatives:
-        return relatives[0]
+        if len(relatives) == 1:
+            return relatives[0]
+        raise MoreThanOneParentError(f'Expected only 1 parent, got: '
+                                     f'{relatives}')
     else:
         return None
 

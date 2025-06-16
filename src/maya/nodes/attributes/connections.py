@@ -355,9 +355,24 @@ def connect_items(item, controller, tolerance=0.0001):
     if reset_item:
         add_null(item)
 
-    for attr in 'trs':
+    # TODO - Remove old code when tested.
+    # for attr in 'trs':
+    #     for axis in AXES:
+    #         source = f'{controller.nodeName()}.{attr}{axis}'
+    #         destination = f'{item.nodeName()}.{attr}{axis}'
+    #         LOGGER.info(f'Connecting {source} -> {destination}')
+    #         pm.connectAttr(source, destination)
+    connect_transform_attributes(controller, item, channels='trs')
+
+
+def connect_transform_attributes(leader, follower, channels: str):
+    check_type(channels, str, channels)
+    for channel in channels:
+        if not channel in 'trs':
+            raise ValueError(f'Expected t, r or s, got: {channel}')
         for axis in AXES:
-            source = f'{controller.nodeName()}.{attr}{axis}'
-            destination = f'{item.nodeName()}.{attr}{axis}'
+            attr = f'{channel}{axis}'
+            source = f'{leader}.{attr}'
+            destination = f'{follower}.{attr}'
             LOGGER.info(f'Connecting {source} -> {destination}')
-            pm.connectAttr(source, destination)
+            cmds.connectAttr(source, destination)
