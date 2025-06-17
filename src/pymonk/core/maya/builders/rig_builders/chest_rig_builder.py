@@ -82,7 +82,7 @@ class ChestRigBuilder(FkRigBuilder):
                                        f' {self.limb}, got: {followers}.')
         attributes = list(LimbAttribute.STRETCH_ATTRIBUTES)
         attributes.remove(LimbAttribute.STRETCH_AMOUNT)
-        attributes.append(LimbAttribute.MASS_COMP_AMOUNT)
+        attributes.append(LimbAttribute.VOLUME_PRESERVATION_AMOUNT)
 
         for follower in self.followers:
             self._connect_follower_stretch_attribute(follower, attributes)

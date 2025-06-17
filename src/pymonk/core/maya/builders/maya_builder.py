@@ -96,8 +96,12 @@ class MayaBuilder(MayaLimbCachedProperties):
         self._rig_root_grp = None
 
         self._aim_vector = None
-        self._aim_vector_name = None
-        self._abs_aim_vector_name = None
+        self._aim_axis_name = None
+        self._abs_aim_axis_name = None
+
+        self._up_vector = None
+        self._up_axis_name = None
+        self._abs_up_axis_name = None
 
         # Get every necessary information from given limb_loc
         # self.auto_follow = self.auto_follow.get()
@@ -902,8 +906,8 @@ class MayaBuilder(MayaLimbCachedProperties):
                                 f'got: {amount}.')
         fk_anim = fk_anims[1]  # knee or elbow
         LOGGER.info('Locking fk_axes...')
-        for axis in (self.limb.abs_aim_vector_name,
-                     self.limb.abs_up_vector_name):
+        for axis in (self.limb.abs_aim_axis_name,
+                     self.limb.abs_up_axis_name):
             attribute = f'{fk_anim}.r{axis}'
             LOGGER.info(f'attribute: {attribute}')
             cmds.setAttr(attribute, lock=True)

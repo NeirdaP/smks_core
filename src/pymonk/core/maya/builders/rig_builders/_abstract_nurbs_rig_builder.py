@@ -488,10 +488,10 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         """
         sign = signs[end]
         name = ('start', 'end')[end]
-        abs_aim_vector_name = self.limb.abs_aim_vector_name
+        abs_aim_axis_name = self.limb.abs_aim_axis_name
         LOGGER.info(f'AXES: {AXES}')
-        LOGGER.info(f'abs_aim_vector_name: {abs_aim_vector_name}')
-        aim_axis_index = AXES.index(abs_aim_vector_name)
+        LOGGER.info(f'abs_aim_axis_name: {abs_aim_axis_name}')
+        aim_axis_index = AXES.index(abs_aim_axis_name)
         aim_sign = self.limb.aim_vector[aim_axis_index]
         final_sign = sign * aim_sign
         label = self.segment_labels[end]
@@ -711,7 +711,7 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         for joint in follower_skin_joints:
             for axis in AXES:
                 source = optional_mass_comp_attr
-                if axis == self.limb.abs_aim_vector_name:
+                if axis == self.limb.abs_aim_axis_name:
                     source = optional_stretch_ratio_attr
                 destination = self._get_mass_comp_destination_attr(joint, axis)
                 pm.connectAttr(source, destination)

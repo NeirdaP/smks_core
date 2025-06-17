@@ -105,7 +105,7 @@ class IrisFinishModBuilder(IrisModBuilder):
 
     def _unfold_uvs(self):
         pm.polyProjection(self.system_msh.faces, ch=False, type='Planar',
-                          ibd=True, md=self.aim_vector_name)
+                          ibd=True, md=self.aim_axis_name)
 
     def _finish_connect_control_attributes(self):
         """

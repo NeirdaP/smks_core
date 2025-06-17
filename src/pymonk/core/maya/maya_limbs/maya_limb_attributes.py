@@ -57,7 +57,7 @@ class MayaLimbAttributes(MayaLimbMethods):
 
     @property
     def mass_comp_amount_attr(self):
-        return self.attribute.get(LimbAttribute.MASS_COMP_AMOUNT)
+        return self.attribute.get(LimbAttribute.VOLUME_PRESERVATION_AMOUNT)
 
     @property
     def pin_amount_attr(self):

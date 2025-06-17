@@ -21,9 +21,9 @@ class EyeballFinishModBuilder(EyeballModBuilder):
         return self.limb.eyeball_loft_build_crvs
 
     def _unfold_uvs(self):
-        LOGGER.debug(f'self.abs_aim_vector_name: {self.abs_aim_vector_name}')
+        LOGGER.debug(f'self.abs_aim_axis_name: {self.abs_aim_axis_name}')
         pm.polyProjection(self.system_msh.faces, ch=False, type='Planar',
-                          ibd=True, md=self.abs_aim_vector_name)
+                          ibd=True, md=self.abs_aim_axis_name)
         pm.polyMapCut(self.system_msh.e[369], self.system_msh.e[371],
                       self.system_msh.e[373], self.system_msh.e[375],
                       self.system_msh.e[377], self.system_msh.e[379],

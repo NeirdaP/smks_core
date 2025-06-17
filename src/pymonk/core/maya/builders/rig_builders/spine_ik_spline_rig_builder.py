@@ -49,7 +49,7 @@ class SpineIkSplineRigBuilder(_BaseIkSplineRigBuilder):
         """
         settings = (self.start_tangent_null, self.end_tangent_null)
 
-        axis = self.limb.abs_aim_vector_name
+        axis = self.limb.abs_aim_axis_name
 
         for end, null in enumerate(settings):
             bend_sys_attr = self._get_tangent_sys_attr(end, blend_value=0.333)

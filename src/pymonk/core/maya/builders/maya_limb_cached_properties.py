@@ -2,6 +2,7 @@ import pymel.core as pm
 from pymel.core.nodetypes import Transform
 
 from smks_core.src.logging import LOGGER
+from smks_core.src.python.maths.vectors.data_formats import Vector3
 
 from smks_core.src.python.object_types import check_type
 from smks_core.src.python.maths.constants import AXES
@@ -59,11 +60,11 @@ class MayaLimbCachedProperties(Builder):
         self._limbs_grp = None
         self._rig_root_grp = None
 
-        self._aim_vector = None
-        self._up_vector = None
+        self._aim_vector: Vector3 = None
+        self._up_vector: Vector3 = None
 
-        self._aim_vector_name = None
-        self._abs_aim_vector_name = None
+        self._aim_axis_name: str = None
+        self._abs_aim_axis_name: str = None
 
         self._anim_offset_grp = None
         self._radius = None
@@ -118,44 +119,48 @@ class MayaLimbCachedProperties(Builder):
     # \  / |__  /  `  |  /  \ |__) /__`
     #  \/  |___ \__,  |  \__/ |  \ .__/
     @property
-    def up_vector(self):
-        if self._up_vector is None:
-            self._up_vector = self.limb.up_vector
-        return self._up_vector
-
-    @property
-    def up_vector_name(self):
-        return get_axis_from_vector(self.limb.up_vector)
-
-    @property
-    def abs_third_axis_name(self):
-        """Return the third (neither aim nor up) axis' name."""
-        major_axes = (self.abs_aim_vector_name, self.abs_up_vector_name)
-        for axis in AXES:
-            if axis not in major_axes:
-                return axis
-
-    @property
-    def abs_up_vector_name(self):
-        return get_axis_from_vector(self.limb.abs_up_vector)
-
-    @property
     def aim_vector(self):
         if self._aim_vector is None:
             self._aim_vector = self.limb.aim_vector
         return self._aim_vector
 
     @property
-    def aim_vector_name(self):
-        if self._aim_vector_name is None:
-            self._aim_vector_name = self.limb.aim_vector_name
-        return self._aim_vector_name
+    def up_vector(self):
+        if self._up_vector is None:
+            self._up_vector = self.limb.up_vector
+        return self._up_vector
+
+    # Axis names
+    @property
+    def aim_axis_name(self):
+        if self._aim_axis_name is None:
+            self._aim_axis_name = self.limb.aim_axis_name
+        return self._aim_axis_name
 
     @property
-    def abs_aim_vector_name(self):
-        if self._abs_aim_vector_name is None:
-            self._abs_aim_vector_name = self.limb.abs_aim_vector_name
-        return self._abs_aim_vector_name
+    def abs_aim_axis_name(self):
+        if self._abs_aim_axis_name is None:
+            self._abs_aim_axis_name = self.limb.abs_aim_axis_name
+        return self._abs_aim_axis_name
+
+    @property
+    def up_axis_name(self):
+        if self._up_axis_name is None:
+            self._up_axis_name = self.limb.up_axis_name
+        return self._up_axis_name
+        # return get_axis_from_vector(self.limb.up_vector)
+
+    @property
+    def abs_up_axis_name(self):
+        return get_axis_from_vector(self.limb.abs_up_vector)
+
+    @property
+    def abs_third_axis_name(self):
+        """Return the third (neither aim nor up) axis' name."""
+        major_axes = (self.abs_aim_axis_name, self.abs_up_axis_name)
+        for axis in AXES:
+            if axis not in major_axes:
+                return axis
 
     @property
     def sections(self):

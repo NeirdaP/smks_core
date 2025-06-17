@@ -47,7 +47,7 @@ class LipRibbonRigBuilder(_BaseRibbonRigBuilder):
         self._get_length_attr(self.length_curve)
 
         self._initialize_attribute(LimbAttribute.STRETCH_AMOUNT)
-        self._initialize_attribute(LimbAttribute.MASS_COMP_AMOUNT)
+        self._initialize_attribute(LimbAttribute.VOLUME_PRESERVATION_AMOUNT)
 
         self._add_volume_preservation(self.limb.follower_skin_joints)
         self._add_skin_proxy()

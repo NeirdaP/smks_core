@@ -742,7 +742,7 @@ class IkRigBuilder(RigBuilder):
         Returns:
             Appropriate scale axis stretch attribute.
         """
-        return pm.PyNode(f'{joint}.s{self.limb.abs_aim_vector_name}')
+        return pm.PyNode(f'{joint}.s{self.limb.abs_aim_axis_name}')
 
     def _connect_ik_joint_scale(self, length_offset_mult_attr, joint):
         joint_stretch_input_attr = self._get_joint_stretch_input_attr(joint)
@@ -762,7 +762,7 @@ class IkRigBuilder(RigBuilder):
         Returns:
 
         """
-        axis_name = self.limb.abs_aim_vector_name
+        axis_name = self.limb.abs_aim_axis_name
         stretch_attr = pm.PyNode(f'{joint}.s{axis_name}')
         pm.connectAttr(stretch_ratio_attr, stretch_attr)
         axes_left = list(AXES)
@@ -846,9 +846,9 @@ class IkRigBuilder(RigBuilder):
         pm.connectAttr(pin_anim_attr, self.limb.pin_amount_attr)
 
     def _connect_mass_comp_attribute(self):
-        self._initialize_attribute(LimbAttribute.MASS_COMP_AMOUNT)
+        self._initialize_attribute(LimbAttribute.VOLUME_PRESERVATION_AMOUNT)
         mass_comp_anim_attr = add_model_attribute(
-                f'{self.switch_anim}', LimbAttribute.MASS_COMP_AMOUNT)
+                f'{self.switch_anim}', LimbAttribute.VOLUME_PRESERVATION_AMOUNT)
         pm.connectAttr(mass_comp_anim_attr, self.limb.mass_comp_amount_attr)
 
     def _add_stretch_and_squash(self):

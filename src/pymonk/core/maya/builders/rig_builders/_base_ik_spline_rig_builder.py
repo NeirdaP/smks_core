@@ -56,7 +56,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         self.allowed_elements.update({LimbAttribute.IK_SPLINE_JOINTS,
                                       LimbAttribute.BEND_ANIMS,
                                       LimbAttribute.STRETCH_AMOUNT,
-                                      LimbAttribute.MASS_COMP_AMOUNT})
+                                      LimbAttribute.VOLUME_PRESERVATION_AMOUNT})
 
         self.base_name = self.limb.unique_label
         self._controls = None
@@ -192,7 +192,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         #     self.limb.attribute.add(attribute_name)
 
         self._initialize_attribute(LimbAttribute.STRETCH_AMOUNT)
-        self._initialize_attribute(LimbAttribute.MASS_COMP_AMOUNT)
+        self._initialize_attribute(LimbAttribute.VOLUME_PRESERVATION_AMOUNT)
 
         print_list(extended_skin_joints, 'extended_skin_joints')
         blend_skin_joints = self.limb.blend_skin_joints
@@ -291,7 +291,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             f'Expected either a start blend joint or an end blend joint, got: '
             f'{start_blend_joint}, {end_blend_joint}.')
         settings = ((self.start_tangent_null, 1), (self.end_tangent_null, -1))
-        axis = self.limb.abs_aim_vector_name
+        axis = self.limb.abs_aim_axis_name
 
         bend_sys_attrs = []
         for end, (null, factor) in enumerate(settings):
@@ -329,7 +329,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
             dest_attr = f'{mult_mass_comp_md}.i1'
 
         for axis in AXES:
-            if axis != self.limb.abs_aim_vector_name:
+            if axis != self.limb.abs_aim_axis_name:
                 pm.connectAttr(weighted_optional_mass_comp_attr,
                                f'{dest_attr}{axis}')
 
@@ -528,19 +528,19 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
     def _constraint_leader_anim_null_twist_axis(self, leader_joint,
                                                 constrained_null):
         """
-        UNUSED, replaced bu constraint with end_blend_joint
+        UNUSED, replaced by constraint with end_blend_joint
         Apply an orient constraint on twist axis only (self.aim_vector)
         :param leader_joint:
         :type leader_joint: pm.nt.Joint
         :param constrained_null:
         :type constrained_null: pm.nt.Transform
         """
-        abs_aim_vector_name = self.limb.abs_aim_vector_name
-        assert abs_aim_vector_name in AXES, f'Expected a ' \
-                                            f'self.abs_aim_vector_name in ' \
+        abs_aim_axis_name = self.limb.abs_aim_axis_name
+        assert abs_aim_axis_name in AXES, f'Expected a ' \
+                                            f'self.abs_aim_axis_name in ' \
                                             f'{AXES}, got: ' \
-                                            f'{abs_aim_vector_name}.'
-        skip_axes = [axis for axis in AXES if axis != abs_aim_vector_name]
+                                            f'{abs_aim_axis_name}.'
+        skip_axes = [axis for axis in AXES if axis != abs_aim_axis_name]
         # TODO - Test blend_orient_null instead of orient constraint
         pm.orientConstraint(leader_joint, constrained_null, mo=True,
                             skip=skip_axes)
@@ -991,7 +991,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
         Returns:
 
         """
-        up_vector_name = self.abs_up_vector_name
+        up_axis_name = self.abs_up_axis_name
         blend_skin_name = str(blend_skin)
 
         conditional_skins = []
@@ -1018,7 +1018,7 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
                                                   out_max=out_max,
                                                   extra_part=sign_name)
             cmds.connectAttr(f'{dyn_translate_attr}',
-                             f'{conditional_skin}.t{up_vector_name}')
+                             f'{conditional_skin}.t{up_axis_name}')
             conditional_skins.append(conditional_skin)
         return conditional_skins
     # endregion

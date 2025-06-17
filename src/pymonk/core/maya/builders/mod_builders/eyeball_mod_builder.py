@@ -117,11 +117,11 @@ class EyeballModBuilder(EyeballMixin, _EyePartModBuilder):
                 MayaDgType.CURVE_INFO, 'eyeball_revolve_crv')
         self.eyeball_revolve_crv.getShape().worldSpace[0].connect(
                 self.eyeball_revolve_crv_info.inputCurve)
-        LOGGER.debug(f'self.aim_vector_name: {self.aim_vector_name}')
-        LOGGER.debug(f'self.abs_aim_vector_name: {self.abs_aim_vector_name}')
+        LOGGER.debug(f'self.aim_axis_name: {self.aim_axis_name}')
+        LOGGER.debug(f'self.abs_aim_axis_name: {self.abs_aim_axis_name}')
         aim_attr = pm.PyNode(f'{self.eyeball_revolve_crv_info}.'
                              f'controlPoints[10].'
-                             f'{self.abs_aim_vector_name}Value')
+                             f'{self.abs_aim_axis_name}Value')
         aim_attr.connect(self.limb_system_grp.eyeball_tip)
 
         width_attr = pm.PyNode(f'{self.eyeball_revolve_crv_info}.'

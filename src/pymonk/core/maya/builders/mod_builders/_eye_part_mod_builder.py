@@ -25,7 +25,7 @@ class _EyePartModBuilder(EyeModBuilder):
     def __init__(self, limb):
         super().__init__(limb)
         self.width_axis_name = [axis for axis in AXES if axis not in (
-            self.aim_vector_name, self.up_vector_name)][0]
+            self.aim_axis_name, self.up_axis_name)][0]
 
     @property
     def default_eyeball_sections(self):

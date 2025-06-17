@@ -31,7 +31,7 @@ def snap_limb_ik_tip(limb: MayaLimb):
     LOGGER.info(f'Found child of type: {child}')
 
     for i, fk_anim in enumerate(limb.fk_anims):
-        value = cmds.getAttr(f'{fk_anim}.s{child.abs_aim_vector_name}') - 1
+        value = cmds.getAttr(f'{fk_anim}.s{child.abs_aim_axis_name}') - 1
         attr = f'{child.ik_base_anim}.length{i + 1}_offset'
         LOGGER.info(f'Setting attr: {attr} to value: {value}')
         cmds.setAttr(attr, value)

@@ -307,11 +307,11 @@ class LimbAttribute:
                                 max_value=1.0,
                                 dv=1,
                                 keyable=True)
-    MASS_COMP_AMOUNT = DoubleAttr('mass_comp_amount',
-                                  min_value=0.0,
-                                  max_value=1.0,
-                                  dv=0,
-                                  keyable=True)
+    VOLUME_PRESERVATION_AMOUNT = DoubleAttr('volume_preservation_amount',
+                                            min_value=0.0,
+                                            max_value=1.0,
+                                            dv=0,
+                                            keyable=True)
     PIN_AMOUNT = DoubleAttr('pin_amount',
                             min_value=0.0,
                             max_value=1.0,

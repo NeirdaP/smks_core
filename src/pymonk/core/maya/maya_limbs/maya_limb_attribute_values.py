@@ -187,7 +187,7 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
         return Vector3(*self.attribute.get_value(LimbAttribute.AIM_VECTOR))
 
     @property
-    def aim_vector_name(self) -> str:
+    def aim_axis_name(self) -> str:
         """
         Returns: 'x', 'y', 'z', '-x', '-y', '-z'
         """
@@ -202,7 +202,7 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
         return self.aim_vector.absolute()
 
     @property
-    def abs_aim_vector_name(self) -> str:
+    def abs_aim_axis_name(self) -> str:
         """
         Returns:
             'x', 'y', 'z'
@@ -218,7 +218,7 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
         return self.attribute.get_value(LimbAttribute.UP_VECTOR)
 
     @property
-    def abs_up_vector(self):
+    def abs_up_vector(self) -> Vector3:
         """
         Returns:
             [1, 0, 0], [0, 1, 0] or [0, 0, 1]
@@ -227,7 +227,11 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
         return self.up_vector.absolute()
 
     @property
-    def abs_up_vector_name(self) -> str:
+    def up_axis_name(self):
+        return get_axis_from_vector(self.up_vector)
+
+    @property
+    def abs_up_axis_name(self) -> str:
         """
         Returns:
             'x', 'y', 'z'

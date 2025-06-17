@@ -155,7 +155,7 @@ class SpecularModBuilder(SpecularMixin, _EyePartModBuilder):
 
         # output attrs
         revolve_surf = self.specular_revolve_surf
-        hoffset_attr = pm.PyNode(f'{revolve_surf}.r{self.abs_up_vector_name}')
+        hoffset_attr = pm.PyNode(f'{revolve_surf}.r{self.abs_up_axis_name}')
         voffset_attr = pm.PyNode(f'{revolve_surf}.r{self.width_axis_name}')
 
         # connect set range output attrs

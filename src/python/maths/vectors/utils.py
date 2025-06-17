@@ -126,6 +126,51 @@ def get_dot_product(coord1: Iterable, coord2: Iterable) -> float:
     return dot_product
 
 
+def vectors_are_aligned(vector_a, vector_b):
+    dot_product = get_dot_product(vector_a, vector_b)
+    LOGGER.info(f'\tdot product: {dot_product}')
+    return dot_product > 0  # vectors are aligned
+
+
+def vectors_are_opposite(vector_a, vector_b):
+    """
+    checks for general directional opposition, not strict anti-parallelism.
+    Args:
+        vector_a:
+        vector_b:
+
+    Returns:
+    """
+    dot_product = get_dot_product(vector_a, vector_b)
+    LOGGER.info(f'\tdot product: {dot_product}')
+    return dot_product < 0  # vectors are opposite
+
+
+# def vectors_are_antiparallel(vector_a, vector_b):
+#     """
+#     "Opposite" might imply they are exactly anti-parallel (i.e., one is the
+#     negative of the other, like [1, 0] and [-1, 0]).
+#
+#     Args:
+#         vector_a:
+#         vector_b:
+#
+#     Returns:
+#
+#     """
+#     norm_a = get_magnitude(vector_a)
+#     norm_b = get_magnitude(vector_b)
+#     dot_product = get_dot_product(vector_a, vector_b)
+#     return dot_product == -norm_a * norm_b
+
+
+def vectors_are_perpendicular(vector_a, vector_b):
+    dot_product = get_dot_product(vector_a, vector_b)
+    LOGGER.info(f'\tdot product: {dot_product}')
+    # return dot_product == 0  # vectors are perpendicular
+    return abs(dot_product) < 1e-9  # vectors are perpendicular
+
+
 def get_difference_vector(initial_point: Iterable,
                           terminal_point: Iterable) -> list:
     """

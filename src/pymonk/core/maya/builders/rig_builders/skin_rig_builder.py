@@ -121,14 +121,17 @@ class SkinRigBuilder(_BaseRigBuilder):
         return joint_null
 
     def _constrain_transforms(self, leader, follower):
-        rig_mode = self.limb.rig_mode
         if self.limb.rig_mode_is_constraint:
-            pm.parentConstraint(leader, follower)
+            self._constrain_transform_attributes(leader, follower)
         elif self.limb.rig_mode_is_connection:
             connect_transform_attributes(leader, follower, channels='tr')
         else:
             raise RigModeError(f'Expected RigMode from {RigMode}, got: '
-                               f'{rig_mode}')
+                               f'{self.limb.rig_mode}')
+
+    @staticmethod
+    def _constrain_transform_attributes(leader, follower):
+        pm.parentConstraint(leader, follower)
 
     @staticmethod
     def _connect_scales(leader, follower):
@@ -200,7 +203,7 @@ class SkinRigBuilder(_BaseRigBuilder):
 
         self._constrain_transforms(fk_anim, joint)
         self._connect_scales(fk_anim, joint)
-        connected_anim_nulls = self.limb.fk_chain_connected_anim_nulls
+        connected_anim_nulls = self.fk_chain_connected_anim_nulls
         if self.limb.rig_mode_is_connection and connected_anim_nulls:
             connect_transform_attributes(connected_anim_nulls[i],
                                          connected_skin_null, channels='trs')
