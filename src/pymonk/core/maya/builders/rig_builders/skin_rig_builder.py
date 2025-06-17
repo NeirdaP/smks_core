@@ -51,10 +51,6 @@ class SkinRigBuilder(_BaseRigBuilder):
         return effective_fk_joints
 
     @property
-    def skin_joints(self):
-        return self.limb.skin_joints
-
-    @property
     def fk_anims(self):
         anims = self.limb.fk_anims
         if not anims:

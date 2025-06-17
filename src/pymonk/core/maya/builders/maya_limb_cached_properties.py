@@ -2,10 +2,17 @@ import pymel.core as pm
 from pymel.core.nodetypes import Transform
 
 from smks_core.src.logging import LOGGER
+
+from smks_core.src.python.object_types import check_type
+from smks_core.src.python.maths.constants import AXES
+from smks_core.src.python.maths.vectors.utils import get_axis_from_vector
+
 from smks_core.src.pymonk.core.builder import Builder
 from smks_core.src.pymonk.core.exceptions import PymonkException
 from smks_core.src.pymonk.core.exceptions.limbs.limb import (
     MultipleChildrenLimbsError)
+from smks_core.src.pymonk.core.maya.maya_limbs.maya_root_limb import (
+    MayaRootLimb)
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
     get_children_limbs, get_parent_limb)
 from smks_core.src.pymonk.core.maya.limb_tools import (
@@ -14,20 +21,12 @@ from smks_core.src.pymonk.core.maya.maya_limb_managers.\
     maya_limb_naming_manager import MayaLimbNamingManager
 from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
-
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_hierarchy_tools\
     import recursively_get_root_limb
-from smks_core.src.pymonk.core.maya.maya_limbs.maya_root_limb import (
-    MayaRootLimb)
-from smks_core.src.python.maths.constants import AXES
-
-from smks_core.src.python.maths.vectors.utils import get_axis_from_vector
 
 from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
     LimbAttribute)
-
-from smks_core.src.python.object_types import check_type
 
 
 class MayaLimbCachedProperties(Builder):

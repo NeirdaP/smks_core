@@ -16,8 +16,8 @@ from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.src.maya.nodes.xforms.enums import RotateOrder
 from smks_core.src.pymonk.core.maya.builders.exceptions import (
     NoSkinJointsError)
-from smks_core.src.pymonk.core.maya.builders.rig_builders.skin_rig_builder import \
-    SkinRigBuilder
+from smks_core.src.pymonk.core.maya.builders.rig_builders.skin_rig_builder\
+    import SkinRigBuilder
 from smks_core.src.python.maths.constants import AXES
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.pymel import set_limits
@@ -200,7 +200,8 @@ class FkStretchRigBuilder(SkinRigBuilder):
 
         return stretch_anim
 
-    def _constraint_stretch_anim(self, stretch_anim, joint):
+    @staticmethod
+    def _constraint_stretch_anim(stretch_anim, joint):
         pm.parentConstraint(stretch_anim, joint)
 
     def _connect_stretch_anim(self, stretch_anim, length_value):
@@ -290,29 +291,4 @@ class FkStretchRigBuilder(SkinRigBuilder):
         for axis in AXES:
             if axis == self.limb.abs_aim_vector_name:
                 return pm.PyNode(f'{transform}.t{axis}')
-
-    def _create_children_anims_anchor(self):
-        """
-        Create a null that follows the last skin joint, so that controllers
-        can parent to it and follow the limbs, whether it's in Ik or Fk mode.
-        Better to use on limbs without ik-fk switch, but with ik-fk parent.
-        """
-        if not self.skin_joints:
-            raise NoSkinJointsError(f'Expected skin_joints, got: '
-                                    f'{self.skin_joints}')
-        tip_joint = self.skin_joints[-1]
-        # try:
-        #     if self.tip_joint:
-        #         tip_joint = self.tip_joint
-        # except MissingPymelLimbAttributeError as e:
-        #     LOGGER.warn(str(e))
-        matrix = pm.xform(tip_joint, q=True, ws=True, matrix=True)
-        children_anims_anchor = self._create_null(
-            LimbAttribute.CHILDREN_ANIMS_ANCHOR,
-            parent=self.root.last_root_controller,
-            matrix=matrix)
-        self.connect_single(children_anims_anchor,
-                            LimbAttribute.CHILDREN_ANIMS_ANCHOR)
-        pm.parentConstraint(tip_joint, self.children_anims_anchor)
-        pm.connectAttr(tip_joint.s, self.children_anims_anchor.s)
     # endregion

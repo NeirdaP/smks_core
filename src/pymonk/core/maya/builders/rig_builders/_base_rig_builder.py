@@ -7,8 +7,13 @@ from pymel.core import Attribute, PyNode
 from pymel.core.nodetypes import Joint, Transform
 
 from smks_core.src.exceptions import RigModeError
-from smks_core.src.linguistics.english.tools import print_list
+
 from smks_core.src.logging import LOGGER
+
+from smks_core.src.linguistics.english.tools import print_list
+
+from smks_core.src.python.maths.constants import AXES_VEC
+
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
     CustomAttribute)
 from smks_core.src.maya.nodes.attributes.get.cmds import (
@@ -19,17 +24,6 @@ from smks_core.src.maya.nodes.dg.matrix_nodes import (
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.src.maya.nodes.xforms.enums import MayaXform, RotateOrder
-from smks_core.src.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE,
-                                                  DEFAULT_FK_CONTROLLER)
-from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
-from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
-    get_children_limbs, is_only_child)
-from smks_core.src.pymonk.core.maya.limb_part_tools.anims.get import (
-    get_best_fk_anim_parent)
-from smks_core.src.python.maths.constants import AXES_VEC
-from smks_core.src.maya.rigging.enums import RigMode, RigModeName
-from smks_core.src.maya.rigging.reset_attributes import (
-    store_reset_data_for_all_attributes)
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import (
@@ -42,17 +36,30 @@ from smks_core.src.maya.nodes.xforms.pymel import (create_base_joint,
                                                    create_fk_joint,
                                                    create_ik_joint,
                                                    set_limits)
+
+from smks_core.src.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE,
+                                                  DEFAULT_FK_CONTROLLER)
+from smks_core.src.maya.rigging.enums import RigMode
+from smks_core.src.maya.rigging.reset_attributes import (
+    store_reset_data_for_all_attributes)
+
 from smks_core.src.maya.rigging.curve_tools import copy_curve_shape
 from smks_core.src.maya.rigging.display import set_auto_color
 
-from smks_core.src.pymonk.core.maya.builders.rig_builders._maya_rig_builder\
-    import _MayaRigBuilder
 from smks_core.src.pymonk.core.exceptions.builders import (
     ExistingTipJointError, MultipleConnectionsError,
     MissingBendExtremeAnimNullError)
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MissingLimbModelAttributeError)
-
+from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
+from smks_core.src.pymonk.core.maya.builders.exceptions import (
+    NoSkinJointsError)
+from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
+    get_children_limbs, is_only_child)
+from smks_core.src.pymonk.core.maya.limb_part_tools.anims.get import (
+    get_best_fk_anim_parent)
+from smks_core.src.pymonk.core.maya.builders.rig_builders._maya_rig_builder\
+    import _MayaRigBuilder
 from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
     LimbAttribute)
 
@@ -115,6 +122,25 @@ class _BaseRigBuilder(_MayaRigBuilder):
     @property
     def tip_joint(self):
         return self.limb.tip_joint
+
+    @property
+    def effective_tip_joint(self):
+        try:
+            tip_joint = self.tip_joint
+            if tip_joint:
+                return tip_joint
+        except MissingLimbModelAttributeError as e:
+            LOGGER.warn(str(e))
+
+        skin_joints = self.skin_joints
+        if not skin_joints:
+            raise NoSkinJointsError(f'Expected skin_joints, got: '
+                                    f'{skin_joints}.')
+        return skin_joints[-1]
+
+    @property
+    def skin_joints(self):
+        return self.limb.skin_joints
 
     @property
     def limb_geometries(self):
@@ -1062,13 +1088,9 @@ class _BaseRigBuilder(_MayaRigBuilder):
         can parent to it and follow the limbs, whether it's in Ik or Fk mode.
         Better to use on limbs without ik-fk switch, but with ik-fk parent.
         """
-        tip_joint = self.limb.skin_joints[-1]
-        try:
-            if self.tip_joint:
-                tip_joint = self.tip_joint
-        except MissingLimbModelAttributeError as e:
-            LOGGER.warn(str(e))
+        tip_joint = self.effective_tip_joint
         tip_joint_str = str(tip_joint)
+
         children_anims_anchor = self._create_null(
                 LimbAttribute.CHILDREN_ANIMS_ANCHOR,
                 parent=self.root.last_root_controller,
@@ -1112,8 +1134,6 @@ class _BaseRigBuilder(_MayaRigBuilder):
 
         Returns:
             Quotient attribute name
-
-
         """
         md = self._create_node(MayaDgType.MULTIPLY_DIVIDE,
                                extra_part=extra_part)
