@@ -62,8 +62,6 @@ from smks_core.src.pymonk.controllers._logging_manager import (
     _PymonkLoggingManager)
 from smks_core.src.pymonk.controllers.view_controllers.context_menu_controller\
     import ContextMenuController
-from smks_core.src.pymonk.controllers.view_controllers.pymonk_view_controller\
-    import PymonkViewController
 from smks_core.src.pymonk.models.pymonk_editable_model import (
     PymonkEditableModel)
 

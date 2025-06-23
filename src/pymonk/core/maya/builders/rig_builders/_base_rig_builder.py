@@ -11,6 +11,8 @@ from smks_core.src.exceptions import RigModeError
 from smks_core.src.logging import LOGGER
 
 from smks_core.src.linguistics.english.tools import print_list
+from smks_core.src.pymonk.core.maya.limb_part_tools.related_limb import (
+    get_inverse_scale_from_transform)
 
 from smks_core.src.python.maths.constants import AXES_VEC
 
@@ -97,6 +99,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
         self._guides = None
         self._fk_attr = None
         self._switch_anim = None
+        self._tip_guide_matrix = None
 
     # region Properties
     @property
@@ -120,6 +123,12 @@ class _BaseRigBuilder(_MayaRigBuilder):
         return self._guides
 
     @property
+    def tip_guide_matrix(self):
+        if self._tip_guide_matrix is None:
+            self._tip_guide_matrix = get_world_matrix(self.tip_guide_name)
+        return self._tip_guide_matrix
+
+    @property
     def tip_joint(self):
         return self.limb.tip_joint
 
@@ -141,6 +150,14 @@ class _BaseRigBuilder(_MayaRigBuilder):
     @property
     def skin_joints(self):
         return self.limb.skin_joints
+
+    @property
+    def remote_skin_joints(self):
+        return self.limb.remote_skin_joints
+
+    @property
+    def effective_skin_joints(self):
+        return self.limb.effective_skin_joints
 
     @property
     def limb_geometries(self):
@@ -196,6 +213,10 @@ class _BaseRigBuilder(_MayaRigBuilder):
     @property
     def is_only_child(self):
         return is_only_child(self.limb)
+
+    @property
+    def anim_anchor_source_joint(self):
+        return self.effective_tip_joint
     # endregion
 
     # region Public Methods
@@ -497,12 +518,31 @@ class _BaseRigBuilder(_MayaRigBuilder):
 
             if self.limb.rig_mode == RigMode.PARENT_CONSTRAINT:
                 parent = self._get_skin_joint_parent(parent)
-                parent = self._create_skin_joint(extra_part=name,
+                LOGGER.info(f'parent: {parent}')
+                if i == 0:
+                    inverse_scale = get_inverse_scale_from_transform(parent)
+                else:
+                    inverse_scale = True
+                LOGGER.info(f'inverse_scale: {inverse_scale}')
+                new_joint = self._create_skin_joint(extra_part=name,
                                                  radius=radius,
                                                  parent=parent,
                                                  matrix=matrix,
                                                  rotate_order=rotate_order,
-                                                 inverse_scale=True)
+                                                 inverse_scale=inverse_scale)
+
+                # TODO - Remove later ----------------------------------------
+                # check connections when inverse_scale is False
+                LOGGER.info(f'new_joint: {new_joint}')
+                scale_connections = pm.listConnections(new_joint.inverseScale)
+                print_list(scale_connections, 'scale_connections')
+                if not inverse_scale and scale_connections:
+                    raise RuntimeError('Expected no scale_connection got: '
+                                       f'{len(scale_connections)}.')
+                # TODO - Remove later ----------------------------------------
+
+                parent = new_joint
+
             elif self.limb.rig_mode == RigMode.CONNECTION:
                 parent = self._get_remote_skin_joint_parent(parent, i=i)
                 parent = self._create_remote_skin_joint(
@@ -712,7 +752,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
         LOGGER.info(f'Successfully ran {self}.')
         print('')
 
-    def _get_decompose_matrix_node(self, transform):
+    def _get_decompose_matrix_node(self, transform: Transform):
         """
         Retrieves or creates a DecomposeMatrix node for the given transform.
 
@@ -941,7 +981,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
         pm.connectAttr(output_position_attr, output_xform.t)
         return lerp_attr
 
-    def _get_add_double_attr(self, attr_1, attr_2, extra_part=''):
+    def _get_add_double_attr(self, attr_1, attr_2, extra_part: str=None):
         add = self._create_node(MayaDgType.ADD_DOUBLE_LINEAR,
                                 extra_part=extra_part)
         for input_obj, mdl_input in ((attr_1, add.input1),
@@ -952,8 +992,10 @@ class _BaseRigBuilder(_MayaRigBuilder):
                 mdl_input.set(input_obj)
         return add.output
 
-    def _get_mult_double_attr(self, attr_1: Attribute, attr_2: Attribute,
-                              extra_part=''):
+    def _get_mult_double_attr(self,
+                              attr_1: Union[float, int, Attribute],
+                              attr_2: Union[float, int, Attribute],
+                              extra_part: str=None) -> Attribute:
         """
         Create a multDoubleLinear node to get the result of a multiplication
         between given attributes attr_1 and attr_2 and return the output attr.
@@ -1088,18 +1130,18 @@ class _BaseRigBuilder(_MayaRigBuilder):
         can parent to it and follow the limbs, whether it's in Ik or Fk mode.
         Better to use on limbs without ik-fk switch, but with ik-fk parent.
         """
-        tip_joint = self.effective_tip_joint
-        tip_joint_str = str(tip_joint)
+        source_joint = self.anim_anchor_source_joint
+        source_joint_str = str(source_joint)
 
         children_anims_anchor = self._create_null(
                 LimbAttribute.CHILDREN_ANIMS_ANCHOR,
                 parent=self.root.last_root_controller,
-                matrix=get_world_matrix(tip_joint_str),
-                rotate_order=get_transform_rotate_order(tip_joint_str))
+                matrix=get_world_matrix(source_joint_str),
+                rotate_order=get_transform_rotate_order(source_joint_str))
         self.connect_single(children_anims_anchor,
                             LimbAttribute.CHILDREN_ANIMS_ANCHOR)
-        pm.parentConstraint(tip_joint, self.children_anims_anchor)
-        pm.connectAttr(tip_joint.s, self.children_anims_anchor.s)
+        pm.parentConstraint(source_joint, self.children_anims_anchor)
+        pm.connectAttr(source_joint.s, self.children_anims_anchor.s)
 
     def _get_length_attr(self, start_transform, end_transform, extra_part=''):
         """

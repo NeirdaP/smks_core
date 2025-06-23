@@ -5,8 +5,6 @@ from smks_core.src.pymonk.core.maya.builders.rig_builders._base_rig_builder\
     import _BaseRigBuilder
 from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
     LimbAttribute)
-from smks_core.src.pymonk.core.maya.limbs.attributes.root_limb_attributes\
-    import RootLimbAttribute
 
 
 class FkRigBuilder(_BaseRigBuilder):
@@ -17,14 +15,6 @@ class FkRigBuilder(_BaseRigBuilder):
     def __init__(self, limb):
         super().__init__(limb)
         self.allowed_elements.update({LimbAttribute.FK, })
-
-    def _init_left_handed_scale_grp(self):
-        if not self.left_handed_scale_grp:
-            left_handed_scale_grp = self._create_global_group(
-                    'left_handed_scale', parent=self.skin_grp)
-            cmds.setAttr(f'{left_handed_scale_grp}.sx', -1)
-            self.root.elements.connect.single(
-                    left_handed_scale_grp, LimbAttribute.LEFT_HANDED_SCALE_GRP)
 
     # region Public Methods
     @log_build
@@ -46,4 +36,12 @@ class FkRigBuilder(_BaseRigBuilder):
     def _init_attributes(self):
         """Add an fk attribute to the MayaLimbModel."""
         self.limb.attribute.add(LimbAttribute.FK)
+
+    def _init_left_handed_scale_grp(self):
+        if not self.left_handed_scale_grp:
+            left_handed_scale_grp = self._create_global_group(
+                    'left_handed_scale', parent=self.skin_grp)
+            cmds.setAttr(f'{left_handed_scale_grp}.sx', -1)
+            self.root.elements.connect.single(
+                    left_handed_scale_grp, LimbAttribute.LEFT_HANDED_SCALE_GRP)
     # endregion

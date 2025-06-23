@@ -379,6 +379,37 @@ def get_children_limbs_of_type(limb: MayaLimb, build_type: str=None,
             limb.children_maya_limb_models]
 
 
+def get_child_limb_of_type(limb: MayaLimb, build_type: str=None,
+                           limb_label: str=None, side: str=None,
+                           increment: int=None, namespace: str=None):
+    """
+    Args:
+        limb:
+        build_type:
+        limb_label:
+        side:
+        increment:
+        namespace:
+
+    Returns:
+        A single child limb of type, if any
+
+    Raises:
+        ValueError: If more than 1 child matches specs.
+    """
+    children_limbs = get_children_limbs_of_type(limb=limb,
+                                                build_type=build_type,
+                                                limb_label=limb_label,
+                                                side=side,
+                                                increment=increment,
+                                                namespace=namespace)
+    amount = len(children_limbs)
+    if amount > 1:
+        raise ValueError(f'Expected exactly 1 cog limb, got: '
+                         f'{children_limbs}')
+    return children_limbs[0]
+
+
 def delete_children(limb, recursive: bool=None):
     if recursive is None:
         recursive = False

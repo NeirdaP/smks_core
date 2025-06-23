@@ -10,9 +10,13 @@ from smks_core.src.logging import SPACE
 from smks_core.src.python.environments import get_current_user
 
 
-def get_indent(input_int):
+def get_indent(input_int: int):
     """
-    :param input_int: positive Integer
+    Args:
+        input_int: positive Integer
+
+    Returns:
+
     """
     if input_int < 0:
         raise ValueError(f'input_int should be stricly positive (got '

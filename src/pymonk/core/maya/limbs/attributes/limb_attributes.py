@@ -52,6 +52,7 @@ class LimbAttribute:
     FINGERS_ANIM = BoolAttr('fingers_anim')
 
     FIX_SKIN = BoolAttr('fix_skin')
+    STRETCH_SKIN = BoolAttr('stretch_skin')
 
     LEFT_HANDED_SCALE_GRP = BoolAttr('left_handed_scale_grp')
 
@@ -149,6 +150,7 @@ class LimbAttribute:
 
     # -------------------------------------------------------------------------
     TIP_JOINT = BoolAttr('tip_joint')
+    # SYSTEM_TIP_JOINT = BoolAttr('system_tip_joint')
 
     # Asset Structure Attributes
     FOLLOWERS = MultiAttr('followers')

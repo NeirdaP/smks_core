@@ -2,18 +2,17 @@
 from typing import List, Union
 
 # --- Maya-Specific ---
-from maya import cmds
 import pymel.core as pm
 from pymel.core.nodetypes import Transform
 
 from smks_core.src.exceptions import RigModeError
 # --- Maya-Agnostic Modules ---
 from smks_core.src.logging import LOGGER
-from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.maya.nodes.attributes.connections import (
-    connect_attributes, connect_transform_attributes)
+    connect_attributes)
 from smks_core.src.maya.rigging.enums import RigMode
-from smks_core.src.python.maths.constants import AXES, AXES_VEC
+from smks_core.src.maya.rigging.smart_create import get_matrix_from_position
+from smks_core.src.python.maths.constants import AXES
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 
 # --- Shared Maya Modules ---
@@ -22,12 +21,13 @@ from smks_core.src.maya.nodes.attributes.get.cmds import (
     get_transform_rotate_order)
 from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
 
-from smks_core.src.maya.nodes.dag.hierarchy import get_parent
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 
-from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
+from smks_core.src.maya.nodes.xforms.cmds import (get_world_matrix,
+                                                  get_world_position)
 from smks_core.src.maya.nodes.xforms.enums import RotateOrder
-from smks_core.src.maya.nodes.xforms.pymel import set_limits
+from smks_core.src.maya.nodes.xforms.pymel import (set_limits,
+                                                   get_distance_between_items)
 
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 
@@ -47,13 +47,18 @@ class FkStretchRigBuilder(SkinRigBuilder):
     def __init__(self, limb):
         super().__init__(limb)
         self.allowed_elements.update({LimbAttribute.STRETCH_AMOUNT,
-                                      LimbAttribute.VOLUME_PRESERVATION_AMOUNT})
+                                      LimbAttribute.VOLUME_PRESERVATION_AMOUNT,
+                                      LimbAttribute.STRETCH_SKIN})
 
     # region Properties
     @property
     def default_stretch_blender(self):
         # should the stretch ratio be active (1.0) or not (0.0) by default
         return self.limb.stretch_amount_attr
+
+    @property
+    def stretch_skin(self):
+        return self.limb.stretch_skin
     # endregion
 
     # region Public Methods
@@ -62,16 +67,17 @@ class FkStretchRigBuilder(SkinRigBuilder):
 
         self._check_limb_geometries()
 
-        first_skin_joint = self.limb.effective_skin_joints[0]
-        first_anim = self.limb.fk_anims[0]
+        first_skin_joint = self.effective_skin_joints[0]
+        last_skin_joint = self.effective_skin_joints[-1]
+        first_anim = self.fk_anims[0]
 
         orig_null, connected_skin_null = self._get_orig_and_connected_nulls(
                 first_skin_joint, i=0)
 
         self._constrain_transforms(first_anim, first_skin_joint)
 
-
-        self._create_tip_joint()
+        stretch_joint = self._create_stretch_joint(
+                source_joint=first_skin_joint, parent=first_skin_joint)
 
         default_length = self._get_default_length()
 
@@ -80,26 +86,27 @@ class FkStretchRigBuilder(SkinRigBuilder):
         self._initialize_attribute(LimbAttribute.STRETCH_AMOUNT)
         self._initialize_attribute(LimbAttribute.VOLUME_PRESERVATION_AMOUNT)
 
-        tip_joint = self.tip_joint
-        tip_joint_str = str(tip_joint)
-        tip_joint_matrix = get_world_matrix(tip_joint_str)
-        rotate_order = get_transform_rotate_order(tip_joint_str)
-        last_fk_anim = self.limb.fk_anims[-1]
+        matrix = get_matrix_from_position(
+                position=get_world_position(self.tip_guide_name),
+                base_matrix=get_world_matrix(str(first_skin_joint)))
+        rotate_order = get_transform_rotate_order(last_skin_joint)
+        last_anim = self.fk_anims[-1]
+
+        LOGGER.info(f'first_anim: {first_anim}')
+        LOGGER.info(f'last_anim: {last_anim}')
 
         stretch_null = self._create_null('stretch',
-                                         parent=last_fk_anim,
-                                         matrix=tip_joint_matrix,
+                                         parent=last_anim,
+                                         matrix=matrix,
                                          rotate_order=rotate_order)
 
-        radius = tip_joint.radius.get() * .2
+        radius = last_skin_joint.radius.get() * .2
         scale = Vector3(*(radius, ) * 3)
-        stretch_anim = self._create_stretch_anim(matrix=tip_joint_matrix,
+        stretch_anim = self._create_stretch_anim(matrix=matrix,
                                                  rotate_order=rotate_order,
-                                                 length_value=default_length,
                                                  scale=scale,
                                                  parent=stretch_null)
 
-        self._constraint_stretch_anim(stretch_anim, tip_joint)
         anim_vol_pres_attr = self._add_volume_preservation_attr(stretch_anim)
         connect_attributes(anim_vol_pres_attr, self.limb.mass_comp_amount_attr)
 
@@ -110,7 +117,7 @@ class FkStretchRigBuilder(SkinRigBuilder):
         system_default_length_attr = self._get_system_default_length_attr(
                 default_length)
 
-        current_length_attr = self._get_current_length_attr(
+        current_length_attr = self._get_add_double_attr(
                 system_default_length_attr, main_translate_attr)
         LOGGER.info(f'current_length_attr: {current_length_attr}')
         LOGGER.info(f'current_length_attr.get(): {current_length_attr.get()}')
@@ -137,7 +144,7 @@ class FkStretchRigBuilder(SkinRigBuilder):
         # TODO - Implement for several joints instead of first_skin_joint only?
         self._connect_stretch_and_squash_attrs(
             optional_stretch_ratio_attr, optional_volume_preservation_attr,
-            first_anim, first_skin_joint)
+            first_anim, stretch_joint)
 
         aim_min_t = default_length * -0.8  # aim min translate value (squash)
         aim_max_t = default_length * .8  # aim max translate value (stretch)
@@ -147,7 +154,7 @@ class FkStretchRigBuilder(SkinRigBuilder):
         up_max_r = 20  # up vector max rotate value
         third_min_r = 20  # third vector min rotate value
         third_max_r = -20  # third vector max rotate value
-        self._connect_rotation_attrs(stretch_anim, first_skin_joint,
+        self._connect_rotation_attrs(stretch_anim, stretch_joint,
                                      min_t, max_t,
                                      up_min_r, up_max_r,
                                      third_min_r, third_max_r)
@@ -168,47 +175,34 @@ class FkStretchRigBuilder(SkinRigBuilder):
 
     # region Private Methods
     @staticmethod
-    def _constrain_transform_attributes(leader, follower):
-        pm.pointConstraint(leader, follower)
+    def _get_xform_attribute_lock_settings(stretch_anim):
+        to_lock = []
+        for axis in AXES:
+            for channel in 'rs':
+                to_lock.append(pm.PyNode(f'{stretch_anim}.{channel}{axis}'))
+        return to_lock
+
+    @staticmethod
+    def _add_volume_preservation_attr(stretch_anim):
+        model_attr = LimbAttribute.VOLUME_PRESERVATION_AMOUNT
+        model_attr.dv = 1  # override mass comp default value to 1
+        return add_model_attribute(f'{stretch_anim}', model_attr)
 
     def _get_default_length(self):
-        extended_skin_joints = self.limb.extended_skin_joints
-        amount = len(extended_skin_joints)
-        if amount < 2:
-            raise ValueError('Expected a least 2 extended_skin_joints to get '
-                             f'default length from, got: '
-                             f'{extended_skin_joints}')
-
-        length_attr = self._get_default_length_attr(extended_skin_joints)
-        LOGGER.info(f'length_attr: {length_attr}')
-
-        default_length = length_attr.get()  # default length value
+        """
+        Calculate default length from first skin_joint to system_tip_joint
+        """
+        default_length = get_distance_between_items(
+                self.effective_skin_joints[0], self.tip_guide)
         LOGGER.info(f'default_length: {default_length}')
-
         if default_length < 0.001:
             raise ValueError(f'Expected a positive default length, got: '
                              f'{default_length}')
-        LOGGER.info(f'default_length: {default_length}')
         return default_length
-
-    def _get_default_length_attr(self, extended_skin_joints):
-        return self._get_length_attr(extended_skin_joints[0],
-                                     extended_skin_joints[-1])
-
-    def _get_current_length_attr(self, attr_1, attr_2, extra_part=''):
-        add = self._create_node(MayaDgType.ADD_DOUBLE_LINEAR,
-                                extra_part=extra_part)
-        for obj, input_attr in ((attr_1, add.input1), (attr_2, add.input2)):
-            if isinstance(obj, pm.Attribute):
-                pm.connectAttr(obj, input_attr)
-            else:
-                add.input1.set(obj)
-        return add.output
 
     def _create_stretch_anim(self,
                              matrix: List[float],
                              rotate_order: RotateOrder,
-                             length_value: float,
                              scale: Vector3,
                              parent: Transform=None):
         stretch_cancel_null = self._create_null('stretch_cancel',
@@ -230,18 +224,6 @@ class FkStretchRigBuilder(SkinRigBuilder):
         pm.connectAttr(neg_translate_attr, stretch_cancel_null.t)
 
         return stretch_anim
-
-    @staticmethod
-    def _constraint_stretch_anim(stretch_anim, joint):
-        pm.parentConstraint(stretch_anim, joint)
-
-    @staticmethod
-    def _get_xform_attribute_lock_settings(stretch_anim):
-        to_lock = []
-        for axis in AXES:
-            for channel in 'rs':
-                to_lock.append(pm.PyNode(f'{stretch_anim}.{channel}{axis}'))
-        return to_lock
 
     def _get_xform_attribute_settings(self, aim_min_t, aim_max_t,
                                       min_t, max_t):
@@ -275,12 +257,6 @@ class FkStretchRigBuilder(SkinRigBuilder):
         to_lock = self._get_xform_attribute_lock_settings(stretch_anim)
         for attr_to_lock in to_lock:
             attr_to_lock.set(lock=True)
-
-    @staticmethod
-    def _add_volume_preservation_attr(stretch_anim):
-        model_attr = LimbAttribute.VOLUME_PRESERVATION_AMOUNT
-        model_attr.dv = 1  # override mass comp default value to 1
-        return add_model_attribute(f'{stretch_anim}', model_attr)
 
     def _connect_stretch_and_squash_attrs(self, optional_stretch_ratio_attr,
                                           optional_mass_comp_attr, anim,
@@ -353,15 +329,17 @@ class FkStretchRigBuilder(SkinRigBuilder):
 
         for i, axis_name in enumerate(AXES):
             LOGGER.info(f'axis_name: {axis_name}')
-            # axis_vec = AXES_VEC[i]
-            anim_axis_vec = anim_axis_vectors[i]
-            LOGGER.info(f'anim_axis_vec: {anim_axis_vec}')
+
             rotation_range = settings.get(axis_name)
             if rotation_range is None:
+                # Connect aim axis rotations
+                connect_attributes(f'{anim}.r{axis_name}',
+                                   f'{joint}.r{axis_name}')
                 continue
 
             min_r, max_r = rotation_range
-
+            anim_axis_vec = anim_axis_vectors[i]
+            LOGGER.info(f'anim_axis_vec: {anim_axis_vec}')
             self._connect_perpendicular_vector(anim, joint, axis_name,
                                                min_t, max_t, min_r, max_r,
                                                anim_axis_vec,
@@ -371,10 +349,10 @@ class FkStretchRigBuilder(SkinRigBuilder):
         model_attr = DoubleAttr(*args, **kwargs)
         return add_model_attribute(f'{self.limb_system_grp}', model_attr)
 
-    def _get_system_default_length_attr(self, dv=1):
+    def _get_system_default_length_attr(self, dv: float=1.0):
         return self._add_double_sys_attr('default_length', dv=dv)
 
-    def _get_system_current_length_attr(self, dv=1):
+    def _get_system_current_length_attr(self, dv: float=1.0):
         return self._add_double_sys_attr('current_length', dv=dv)
 
     def _get_system_stretch_ratio_attr(self, current_length_attr,
@@ -392,9 +370,31 @@ class FkStretchRigBuilder(SkinRigBuilder):
         pm.connectAttr(volume_preservation_attr, sys_attr)
         return sys_attr
 
-    def _create_tip_joint(self):
-        super()._create_tip_joint()
-        pm.parent(self.tip_joint, self.root.skin_grp)
+    def _create_stretch_joint(self, source_joint, parent=None):
+        rig_mode = self.limb.rig_mode
+        name = 'stretch'
+        source_joint_str = str(source_joint)
+        matrix = get_world_matrix(source_joint_str)
+        rotate_order = get_transform_rotate_order(source_joint_str)
+        radius = source_joint.radius.get()
+
+        if rig_mode == RigMode.PARENT_CONSTRAINT:
+            parent = self._get_skin_joint_parent(parent)
+            stretch_joint = self._create_skin_joint(extra_part=name,
+                                                    radius=radius,
+                                                    parent=parent,
+                                                    matrix=matrix,
+                                                    rotate_order=rotate_order,
+                                                    inverse_scale=True)
+            self.connect_single(stretch_joint, LimbAttribute.STRETCH_SKIN)
+        elif rig_mode == RigMode.CONNECTION:
+            parent = self._get_remote_skin_joint_parent(parent, i=1)
+            stretch_joint = self._create_remote_skin_joint(extra_part=name,
+                    radius=radius, parent=parent, matrix=matrix,
+                    rotate_order=rotate_order, inverse_scale=True)
+        else:
+            raise RigModeError(f'Unsupported RigMode: {rig_mode}')
+        return stretch_joint
 
     def _get_main_translate_attr(self, transform: Union[str, Transform]):
         """

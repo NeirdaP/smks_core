@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Optional, Tuple
 
 from smks_core.src.linguistics.english.morphology.plural import plural
 from smks_core.src.logging import LOGGER
@@ -6,8 +6,10 @@ from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.scene import clear_selection
 from smks_core.src.maya.ui.panels import close_node_editor_windows
 from smks_core.src.pipe.config import DataTypesExtension
-from smks_core.src.python.file_paths.versionning import \
-    get_incremented_file_path
+from smks_core.src.pymonk.core.maya.limb_tools import add_child_limb
+from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
+from smks_core.src.python.file_paths.versionning import (
+    get_incremented_file_path)
 from smks_core.src.pymonk.api.limb_models import get_root_limb_models
 from smks_core.src.pymonk.controllers.view_controllers._base_view_controller\
     import _PymonkBaseViewController
@@ -90,8 +92,8 @@ class _PymonkViewAssetController(_PymonkBaseViewController):
             asset.root.segments = 2
 
         if self._model.create_cog:
-            asset.structure.add_child_limb(asset.root,
-                                           get_limb_settings('cog'))
+            add_child_limb(asset.root.model.name(), parent=asset.root,
+                           limb_settings=get_limb_settings('cog'))
         return asset
 
     @undoable

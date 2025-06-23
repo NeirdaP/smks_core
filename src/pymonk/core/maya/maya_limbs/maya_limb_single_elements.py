@@ -168,11 +168,16 @@ class MayaLimbSingleElements(MayaLimbBooleanStates):
     # |  \ | \__>
     @property
     def tip_joint(self) -> Joint:
+        """Optional joint created based on tip_guide's world matrix."""
         return self.get_single(LimbAttribute.TIP_JOINT)
 
     @tip_joint.setter
     def tip_joint(self, tip_joint):
         self.connect_single(tip_joint, LimbAttribute.TIP_JOINT)
+
+    @property
+    def stretch_skin(self) -> Joint:
+        return self.get_single(LimbAttribute.STRETCH_SKIN)
 
     @property
     def ik_base_anim(self) -> Transform:

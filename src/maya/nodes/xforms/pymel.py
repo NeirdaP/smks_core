@@ -2,7 +2,7 @@ from typing import List, Tuple, Union
 
 from pymel import core as pm
 from pymel.core.datatypes import Vector
-from pymel.core.nodetypes import Transform, Joint
+from pymel.core.nodetypes import Transform
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.enums import MayaSide
@@ -14,11 +14,9 @@ from smks_core.src.maya.nodes.attributes.set.cmds import set_joint_radius
 from smks_core.src.maya.nodes.create import dag_node
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.xforms.api.vectors import get_facing_ratios
-from smks_core.src.maya.nodes.xforms.cmds import (update_matrix_position,
-                                                  get_world_position,
-                                                  check_joint_rotations_are_null,
-                                                  reset_xform,
-                                                  get_world_matrix)
+from smks_core.src.maya.nodes.xforms.cmds import (
+    update_matrix_position, get_world_position, check_joint_rotations_are_null,
+    reset_xform)
 from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
 
 from smks_core.src.maya.maths.pymel import get_end_position
@@ -36,7 +34,8 @@ from smks_core.src.python.maths.vectors.utils import (get_max_distance,
 from smks_core.src.python.object_types import check_type
 
 
-def get_distance_between_items(item_a, item_b) -> float:
+def get_distance_between_items(item_a: Union[str, Transform],
+                               item_b: Union[str, Transform]) -> float:
     position_a = pm.xform(item_a, q=True, t=True, ws=True)
     position_b = pm.xform(item_b, q=True, t=True, ws=True)
     # return get_distance_between_positions(position_a, position_b)

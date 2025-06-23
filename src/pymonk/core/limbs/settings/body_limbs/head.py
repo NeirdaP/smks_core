@@ -29,7 +29,7 @@ class Head(CenterLimbSettings):
             (LimbAttribute.IS_FK_CHAIN, 'FkChainRigBuilder'),
             (LimbAttribute.ADD_IK, 'IkRigBuilder'),
             # (True, 'HeadSkinRigBuilder'),
-            (True, 'FkStretchRigBuilder'),
+            (True, 'HeadFkStretchRigBuilder'),
             (LimbAttribute.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
             (LimbAttribute.FK_PARENT_SWITCH, 'FkParentSwitchRigBuilder'),
             (LimbAttribute.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),

@@ -185,7 +185,7 @@ class PymonkActorizeViewController(PymonkViewController):
 
     @undoable
     @show_error_dialog
-    def actorize(self, asset):
+    def actorize(self):
         """
         Run a complete actorize:
         - Ask for an asset name and then use it to create a new Pymonk Asset
@@ -196,7 +196,8 @@ class PymonkActorizeViewController(PymonkViewController):
         """
         self.show_progress_dialog('actorize')
         self._logger.info('Actorizing asset')
-        self._create_sized_asset_guides_and_msh_grp_from_selection()
+        asset = self._create_sized_asset_guides_and_msh_grp_from_selection()
+        LOGGER.info(f'asset: {asset}')
         self._rig.build_asset_rig(asset)
 
     @undoable
@@ -442,7 +443,7 @@ class PymonkActorizeViewController(PymonkViewController):
 
     # region Private Methods
     def _actorize(self):
-        self.actorize(self.asset)
+        self.actorize()
 
     def _unactorize(self):
         self.unactorize(self.asset)

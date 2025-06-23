@@ -1,4 +1,4 @@
-from typing import List, Any
+from typing import List, Any, Optional
 
 from maya import cmds
 
@@ -33,7 +33,8 @@ from smks_core.src.pymonk.core.maya.maya_limb_models.naming import (
 from smks_core.src.pymonk.core.limbs.settings.limb_settings import LimbSettings
 from smks_core.src.pymonk.core.limbs.settings.utils import (
     get_default_limb_settings)
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 from smks_core.src.pymonk.core.maya.maya_limb_models.get import (
     get_new_or_existing_limb_model, get_limb_models, is_limb_model,
     get_maya_limb_model)
@@ -141,9 +142,8 @@ def get_limb_models_of_build_type(
     return list(limb_models_of_type)
 
 
-def get_related_limb_model(limb_part_node: str) -> MayaLimbModel:
+def get_related_limb_model(limb_part_node: str) -> Optional[MayaLimbModel]:
     """
-
     Args:
         limb_part_node: node supposedly connected to a limb.
 
@@ -152,10 +152,10 @@ def get_related_limb_model(limb_part_node: str) -> MayaLimbModel:
 
     Raises:
         TooManyLimbsError: if more than one related limb is identified
-
     """
-    attr = f'{limb_part_node}.{LimbAttribute.LIMB_PART_TYPE}'
-    connections = cmds.listConnections(attr, s=True, d=False, type=ID_TYPE)
+    connections = cmds.listConnections(
+            f'{limb_part_node}.{LimbAttribute.LIMB_PART_TYPE}',
+            s=True, d=False, type=ID_TYPE)
 
     related_limbs = set(connections)  # get a single one of each
     if not related_limbs:

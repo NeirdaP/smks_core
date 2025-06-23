@@ -8,6 +8,7 @@ from smks_core.src.maya.nodes.xforms.constants import (
 
 class PymonkEnum:
     ROOT = 'root'
+    COG = 'cog'
     CUSTOM = 'custom'
     PYCOEUR = 'pycoeur'
     HEAD = 'head'
