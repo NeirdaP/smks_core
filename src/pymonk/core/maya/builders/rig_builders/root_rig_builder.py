@@ -1,12 +1,11 @@
 import pymel.core as pm
 
 from smks_core.src.logging import LOGGER, Indent
-from smks_core.src.maya.nodes.attributes.get.cmds import \
-    get_transform_rotate_order
+from smks_core.src.maya.nodes.attributes.get.cmds import (
+    get_transform_rotate_order)
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
-from smks_core.src.maya.nodes.xforms.enums import RotateOrder
-from smks_core.src.maya.rigging.actor_config import ActorizeModes
+from smks_core.src.maya.rigging.actor_config import ActorizeMode
 
 from smks_core.src.maya.rigging.attributes.add import add_scale_attributes
 from smks_core.src.maya.rigging.connections import (
@@ -79,16 +78,13 @@ class RootRigBuilder(RigBuilder):
             LOGGER.warning(str(e))
         # self._post_build()
 
-    def actorize_msh_grp(self, mode=None):
-        if mode is None:
-            mode = ActorizeModes.CONSTRAINTS
-
+    def actorize_msh_grp(self, mode=ActorizeMode.CONSTRAINTS):
         last_root_controller = self.root.last_root_controller
         msh_grp = self.root.msh_grp
-        if mode is ActorizeModes.MATRIX:
+        if mode is ActorizeMode.MATRIX:
             LOGGER.info('Actorizing msh grp with matrix connections...')
             self._matrix_constraint(last_root_controller, [msh_grp,], mo=True)
-        elif mode is ActorizeModes.CONSTRAINTS:
+        elif mode is ActorizeMode.CONSTRAINTS:
             LOGGER.info('Actorizing msh grp with constraints...')
             args = (last_root_controller, msh_grp)
             pm.parentConstraint(*args, maintainOffset=True)

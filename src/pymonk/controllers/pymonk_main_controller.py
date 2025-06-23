@@ -170,7 +170,7 @@ class PymonkMainController:
             view.mass_export_skin_clicked:
                 self._view_controller.export_skin_weights_from_selected,
 
-            view.constrain_msh_grp_changed: model.set_constraint_msh_grp,
+            view.constrain_msh_grp_changed: model.set_constrain_msh_grp,
             view.auto_backup_skin_weights_changed:
                 model.set_auto_backup_skin_weights,
         })

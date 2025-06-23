@@ -1,6 +1,7 @@
 from typing import TypeVar
 
 from smks_core.src.logging import LOGGER
+from smks_core.src.maya.rigging.actor_config import ActorizeMode
 from smks_core.src.pymonk.core.exceptions.limb_models import LimbModelError
 from smks_core.src.pymonk.core.exceptions.limbs.limb import (
     MissingBuildTypeAttributeError)
@@ -62,7 +63,7 @@ class ExtendedMayaLimb(BaseLimbExtension):
         raise DeprecationWarning('Please use MayaLimb.ik_leader instead')
         return self._get_ik_leader_recursive(self)
 
-    def actorize_msh_grp(self, mode=None):
+    def actorize_msh_grp(self, mode=ActorizeMode.CONSTRAINTS):
         """
         Find a RigBuilder holding an actorize_msn_grp attribute (usually a
         RootRigBuilder) and execute it as a method.

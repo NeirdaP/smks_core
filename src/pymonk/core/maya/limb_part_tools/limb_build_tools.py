@@ -1,9 +1,13 @@
 from collections import OrderedDict
 
+from maya import cmds
+
+from smks_core.src.exceptions import RigModeError
 from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.logging import LOGGER
 from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.maya.nodes.xforms.change_shape import set_items_shape_data
+from smks_core.src.maya.rigging.actor_config import ActorizeMode
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 from smks_core.src.pymonk.core.exceptions.limbs.guides import NoGuidesError
 from smks_core.src.pymonk.core.limbs.limb_builder_manager import (
@@ -12,8 +16,6 @@ from smks_core.src.pymonk.core.maya.builders.builder_managers.tools import (
     get_builder_manager)
 from smks_core.src.pymonk.core.maya.builders.enums import Category
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
-from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import \
-    get_children_limbs
 from smks_core.src.pymonk.core.maya.limb_part_tools.guide_joints.\
     guide_joint_attributes import restore_guide_joints_radius
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.xforms import(
@@ -21,7 +23,6 @@ from smks_core.src.pymonk.core.maya.limb_part_tools.guides.xforms import(
 from smks_core.src.pymonk.core.maya.limb_part_tools.limb_recursive_decorators\
     import from_parent_to_children
 from smks_core.src.pymonk.core.maya.limb_tools import (delete_limb,
-                                                       get_children_limbs_of_type,
                                                        get_child_limb_of_type)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
 from smks_core.src.python.dicts import get_filtered_dict
@@ -155,4 +156,3 @@ def import_guide_joints_shape_from_file(asset, file_path, selection=None):
         shape_data = get_filtered_dict(shape_data, guide_joints)
 
     set_items_shape_data(guide_joints, shape_data)
-

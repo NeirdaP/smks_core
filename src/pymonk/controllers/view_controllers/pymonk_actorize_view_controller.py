@@ -55,7 +55,7 @@ class PymonkActorizeViewController(PymonkViewController):
             view.delete_asset_clicked: self._delete_asset,
             view.rename_asset_clicked: self._rename_asset,
 
-            view.constraint_msh_grp_changed: model.set_constraint_msh_grp,
+            view.constraint_msh_grp_changed: model.set_constrain_msh_grp,
             view.create_fly_changed: model.set_create_fly,
             view.create_cog_changed: model.set_create_cog,
 
@@ -233,10 +233,14 @@ class PymonkActorizeViewController(PymonkViewController):
         self._mod.delete_asset_mod(asset)
 
     def unactorize_msh_grp(self, asset):
-        asset.build_all_rig()
-        for builder in self.rig_builders:
-            if hasattr(builder, 'actorize_msh_grp'):
-                builder.unactorize_msh_grp()
+        self.delete_asset_rig(asset)
+        #
+        # for builder in self.rig_builders:
+        #     if hasattr(builder, 'actorize_msh_grp'):
+        #         builder.unactorize_msh_grp()
+        self.delete_asset_mod(asset)
+        asset.unactorize_msh_grp()
+        self.delete_asset_guides(asset)
 
     def unactorize(self, asset):
         """

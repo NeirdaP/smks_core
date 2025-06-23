@@ -1,9 +1,10 @@
 from enum import Enum
 
-from smks_core.src.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
+from smks_core.src.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION)
 
 
-class ActorizeModes(Enum):
+class ActorizeMode(Enum):
     CONSTRAINTS = 0
     MATRIX = 1
 

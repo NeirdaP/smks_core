@@ -403,6 +403,9 @@ def get_child_limb_of_type(limb: MayaLimb, build_type: str=None,
                                                 side=side,
                                                 increment=increment,
                                                 namespace=namespace)
+    if not children_limbs:
+        return None
+
     amount = len(children_limbs)
     if amount > 1:
         raise ValueError(f'Expected exactly 1 cog limb, got: '

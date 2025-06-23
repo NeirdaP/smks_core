@@ -1,5 +1,8 @@
+from smks_core.src.maya.rigging.actor_config import ActorizeMode
+from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 from smks_core.src.pymonk.core.maya.builders.builder_managers.tools import (
     get_rig_builder_manager)
+from smks_core.src.pymonk.core.maya.limb_tools import get_child_limb_of_type
 from smks_core.src.pymonk.core.maya.maya_assets.maya_asset_animation_manager\
     import MayaAssetAnimationManager
 from smks_core.src.pymonk.core.maya.maya_assets.maya_asset_structure_manager\
@@ -43,10 +46,14 @@ class AssetManagers(object):
             self._animation = MayaAssetAnimationManager(self.root)
         return self._animation
 
-    def _actorize_msh_grp(self):
+    def _actorize_msh_grp(self, mode=ActorizeMode.CONSTRAINTS):
         builder_manager_type = get_rig_builder_manager()
         builder_manager = builder_manager_type()
-        builder_manager.actorize_msh_grp(self.root, mode=None)
+        cog = get_child_limb_of_type(self.root, PymonkEnum.COG)
+        if cog:
+            builder_manager.actorize_msh_grp(cog, mode=mode)
+        else:
+            builder_manager.actorize_msh_grp(self.root, mode=mode)
 
     def _unactorize_msh_grp(self):
         builder_manager_type = get_rig_builder_manager()

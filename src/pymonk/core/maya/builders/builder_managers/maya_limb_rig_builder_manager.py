@@ -3,6 +3,7 @@ from typing import List
 import pymel.core as pm
 
 from smks_core.src.logging import LOGGER
+from smks_core.src.maya.rigging.actor_config import ActorizeMode
 from smks_core.src.pymonk.core.limbs.limb_builder_manager import (
     LimbBuilderManager)
 from smks_core.src.pymonk.core.maya.builders.builders_registry_setup import (
@@ -21,13 +22,15 @@ class MayaLimbRigBuilderManager(LimbBuilderManager):
     function = get_rig_builders
 
     @classmethod
-    def actorize_msh_grp(cls, limb: MayaRootLimb, mode=None):
+    def actorize_msh_grp(cls, limb: MayaRootLimb,
+                         mode=ActorizeMode.CONSTRAINTS):
         LOGGER.info(f'Actorizing {limb} msh_grp...')
 
         # for rig_builder in self.rig_builders:
         #     LOGGER.info(f'    rig_builder {rig_builder}...')
-        [rig_builder.actorize_msh_grp(mode)
-         for rig_builder in cls.get_builders(limb)]
+        for rig_builder in cls.get_builders(limb):
+            if hasattr(rig_builder, 'actorize_msh_grp'):
+                rig_builder.actorize_msh_grp(mode=mode)
 
         limb.progress.run_progress_handlers()
 

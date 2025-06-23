@@ -15,10 +15,10 @@ class PymonkEditableModel(PymonkReadOnlyModel):
         self._current_root_limb_model_index = index
         LOGGER.info(f'self.current_root_limb_index: {index}')
 
-    def set_constraint_msh_grp(self, state: bool):
+    def set_constrain_msh_grp(self, state: bool):
         check_type(state, bool, 'state')
-        self._constraint_msh_grp = state
-        LOGGER.info(f'self.constraint_msh_grp: {self.constrain_msh_grp}')
+        self._constrain_msh_grp = state
+        LOGGER.info(f'self.constrain_msh_grp: {self.constrain_msh_grp}')
 
     def set_create_fly(self, state: bool):
         check_type(state, bool, 'state')

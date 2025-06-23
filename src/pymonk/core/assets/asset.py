@@ -3,6 +3,7 @@ from maya import cmds
 from smks_core.src.logging import LOGGER, get_
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.naming_conventions.sides import SideName
+from smks_core.src.maya.rigging.actor_config import ActorizeMode
 from smks_core.src.pipe.directories import get_asset_data_directory
 
 from smks_core.src.pymonk.core.assets.asset_managers import AssetManagers
@@ -12,11 +13,9 @@ from smks_core.src.pymonk.core.decorators import add_progress_handlers
 
 from smks_core.src.pymonk.core.limbs.limb import Limb
 
-from smks_core.src.pymonk.core.exceptions.limbs.limb import LimbTypeError
 from smks_core.src.pymonk.core.maya.builders.enums import Category
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
-from smks_core.src.pymonk.core.maya.limb_part_tools.anims.display import (
-    set_level_of_detail_recursively)
+
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.xforms import(
     get_guide_names_for_placement_recursive, get_guide_joints_recursive)
 from smks_core.src.pymonk.core.maya.limb_part_tools.limb_build_tools import (
@@ -27,12 +26,8 @@ from smks_core.src.pymonk.core.maya.limb_tools import (
     get_or_create_mirror_limb, add_recursive_children_limbs)
 from smks_core.src.pymonk.core.maya.maya_limb_managers.\
     maya_limb_progress_tools import add_limb_handler
-from smks_core.src.pymonk.core.maya.maya_limb_models.decorators import (
-    unlock_root_model)
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
     get_children_limbs, get_hierarchy_sum)
-from smks_core.src.pymonk.core.maya.maya_limbs.maya_root_limb import (
-    MayaRootLimb)
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 
 from smks_core.src.python.time import measure_elapsed_time
@@ -160,11 +155,13 @@ class Asset(AssetManagers):
         self.root.set_animation_mode()
 
     @add_progress_handlers
-    def build_all_rig(self, actorize_msh_grp=False):
+    def build_all_rig(self, actorize_msh_grp=False,
+                      mode=ActorizeMode.CONSTRAINTS):
         LOGGER.info(f'build_all_rig...')
+        LOGGER.info(f'actorize_msh_grp: {actorize_msh_grp}')
         build_limb_recursively(self.root, Category.RIG)
         if actorize_msh_grp:
-            self._actorize_msh_grp()
+            self._actorize_msh_grp(mode=mode)
         build_limb_recursively(self.root, Category.POST_RIG)
 
     @add_progress_handlers
