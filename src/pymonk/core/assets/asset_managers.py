@@ -1,3 +1,4 @@
+from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.rigging.actor_config import ActorizeMode
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 from smks_core.src.pymonk.core.maya.builders.builder_managers.tools import (
@@ -55,10 +56,11 @@ class AssetManagers(object):
         else:
             builder_manager.actorize_msh_grp(self.root, mode=mode)
 
-    def _unactorize_msh_grp(self):
+    @undoable
+    def _unactorize_msh_grp(self, mode=ActorizeMode.CONSTRAINTS):
         builder_manager_type = get_rig_builder_manager()
         builder_manager = builder_manager_type()
-        builder_manager.unactorize_msh_grp(self.root, mode=None)
+        builder_manager.unactorize_msh_grp(self.root, mode=mode)
 
     def _delete_protected_groups(self):
         builder_manager_type = get_rig_builder_manager()

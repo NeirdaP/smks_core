@@ -89,3 +89,6 @@ class TooManyIkParentsError(PymonkException): pass
 
 
 class MirrorLimbError(PymonkException): pass
+
+
+class UnexpectedChildError(PymonkException): pass

@@ -26,6 +26,7 @@ from smks_core.src.pymonk.core.exceptions.limbs.limb import (LimbCreationError,
                                                              NoFootError)
 
 from smks_core.src.pymonk.core.limbs.enums import BuildType
+from smks_core.src.pymonk.core.limbs.limb import Limb
 
 from smks_core.src.pymonk.core.limbs.settings.limb_settings import LimbSettings
 from smks_core.src.pymonk.core.limbs.settings.utils import (
@@ -647,7 +648,7 @@ def add_mirror_limb(root: MayaRootLimb, original_limb: MayaLimb,
     return new_mirror_child
 
 
-def get_or_create_mirror_limb(root: MayaRootLimb, limb: MayaLimb,
+def get_or_create_mirror_limb(root: MayaRootLimb, limb: Limb,
                               mirror_vector: Vector3=MIRROR_VECTOR,
                               from_side: SideName=SideName.LEFT):
     """
@@ -661,7 +662,7 @@ def get_or_create_mirror_limb(root: MayaRootLimb, limb: MayaLimb,
     Returns:
 
     """
-    check_type(limb, MayaLimb)
+    check_type(limb, Limb)
 
     LOGGER.info(f'mirror_vector: {mirror_vector}')
     LOGGER.info(f'from_side: {from_side}')

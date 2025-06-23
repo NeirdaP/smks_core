@@ -1,23 +1,36 @@
-from typing import List
-
 import pymel.core as pm
 
-from smks_core.src.exceptions import RigModeError
 from smks_core.src.logging import LOGGER
+from smks_core.src.exceptions import RigModeError
+
+# Maya - Nodes
 from smks_core.src.maya.nodes.attributes.connections import (
     connect_transform_attributes)
+from smks_core.src.maya.nodes.constraints.get.pymel import (
+    get_incoming_constraints)
 from smks_core.src.maya.nodes.deformers.get import check_skinnable_geometries
-from smks_core.src.maya.rigging.enums import RigMode
-from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
-from smks_core.src.pymonk.core.exceptions.limbs.anims import NoAnimsError
-from smks_core.src.pymonk.core.maya.builders.decorators import log_build
-
-from smks_core.src.pymonk.core.maya.builders.rig_builders._base_rig_builder\
-    import _BaseRigBuilder
 from smks_core.src.maya.nodes.deformers.skin_clusters.create import (
     create_skin_cluster)
+from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
+
+# Maya - Rigging
+from smks_core.src.maya.rigging.actor_config import ActorizeMode
+from smks_core.src.maya.rigging.connections import (
+    get_xform_incoming_connection_nodes)
+from smks_core.src.maya.rigging.enums import RigMode
+
+# Pymonk - Exceptions
+from smks_core.src.pymonk.core.exceptions.limb_models import (
+    MissingLimbModelAttributeError)
+from smks_core.src.pymonk.core.exceptions.limbs.anims import NoAnimsError
+
+# Pymonk - Maya - Limbs
 from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
     LimbAttribute)
+# Pymonk - Maya - Builders
+from smks_core.src.pymonk.core.maya.builders.decorators import log_build
+from smks_core.src.pymonk.core.maya.builders.rig_builders._base_rig_builder\
+    import _BaseRigBuilder
 
 
 class SkinRigBuilder(_BaseRigBuilder):
@@ -226,4 +239,27 @@ class SkinRigBuilder(_BaseRigBuilder):
 
     def _check_limb_geometries(self):
         check_skinnable_geometries(self.limb_geometries)
+
+    def unactorize_msh_grp(self, mode=ActorizeMode.CONSTRAINTS):
+        """
+        Delete any incoming node connected to the global_msh_grp's xform
+        attributes (tx, ty, tz, rx, ry, rz, sx, sy, sz) to avoid geometries
+        offset (especially when the fly is not at the identity).
+        """
+        try:
+            msh_grp = self.root.msh_grp
+            rig_root_grp = self.root.rig_root_grp
+        except MissingLimbModelAttributeError as e:
+            LOGGER.info(str(e))
+            return
+        # self._parent_transforms(msh_grp, rig_root_grp, unlock=True)
+
+        if mode is ActorizeMode.MATRIX:
+            incoming_connection_nodes = get_xform_incoming_connection_nodes(
+                    msh_grp)
+            pm.delete(incoming_connection_nodes)
+        elif mode is ActorizeMode.CONSTRAINTS:
+            get_incoming_constraints(msh_grp, constraint_type=None)  # all type
+        else:
+            raise RigModeError(f'Unrecognized ActorizeMode: {mode}')
     # endregion

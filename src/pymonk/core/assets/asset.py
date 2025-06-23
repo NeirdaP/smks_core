@@ -89,8 +89,8 @@ class Asset(AssetManagers):
         LOGGER.info(f'{get_(1)}mirror_limb: {mirror_limb}')
 
         for child in get_children_limbs(limb):
-            mirror_child = get_or_create_mirror_limb(self.root, child,
-                                                     mirror_vector=mirror_vector)
+            mirror_child = get_or_create_mirror_limb(
+                    self.root, child, mirror_vector=mirror_vector)
             LOGGER.info(f'{get_(2)}mirror_child: {mirror_child}')
 
             if recursive:

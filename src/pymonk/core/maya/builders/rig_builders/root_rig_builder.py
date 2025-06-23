@@ -8,13 +8,11 @@ from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.src.maya.rigging.actor_config import ActorizeMode
 
 from smks_core.src.maya.rigging.attributes.add import add_scale_attributes
-from smks_core.src.maya.rigging.connections import (
-    get_xform_incoming_connection_nodes)
 
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
 
-from smks_core.src.pymonk.core.maya.builders.rig_builders.rig_builder import (
-    RigBuilder)
+from smks_core.src.pymonk.core.maya.builders.rig_builders.skin_rig_builder\
+    import SkinRigBuilder
 from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
     LimbAttribute)
 from smks_core.src.pymonk.core.exceptions.limb_models import (
@@ -28,7 +26,7 @@ from smks_core.src.pymonk.core.maya.limbs.attributes.root_limb_attributes\
     import RootLimbAttribute
 
 
-class RootRigBuilder(RigBuilder):
+class RootRigBuilder(SkinRigBuilder):
 
     def __init__(self, limb: MayaRootLimb):
         super().__init__(limb)
@@ -89,24 +87,6 @@ class RootRigBuilder(RigBuilder):
             args = (last_root_controller, msh_grp)
             pm.parentConstraint(*args, maintainOffset=True)
             pm.scaleConstraint(*args, maintainOffset=True)
-
-    def unactorize_msh_grp(self):
-        """
-        Delete any incoming node connected to the global_msh_grp's xform
-        attributes (tx, ty, tz, rx, ry, rz, sx, sy, sz) to avoid geometries
-        offset (especially when the fly is not at the identity).
-        """
-        try:
-            msh_grp = self.root.msh_grp
-            rig_root_grp = self.root.rig_root_grp
-        except MissingLimbModelAttributeError as e:
-            LOGGER.info(str(e))
-            return
-        # self._parent_transforms(msh_grp, rig_root_grp, unlock=True)
-
-        incoming_connection_nodes = get_xform_incoming_connection_nodes(
-                msh_grp)
-        pm.delete(incoming_connection_nodes)
     # endregion
 
     # region Private Methods

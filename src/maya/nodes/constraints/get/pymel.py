@@ -7,10 +7,14 @@ from smks_core.src.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES
 
 
 def get_incoming_constraints(constrained_node,
-                             constraint_type: ConstraintType) -> list:
+                             constraint_type: ConstraintType=None) -> list:
+    if constraint_type is None:
+        constraint_type = 'constraint'
+    else:
+        constraint_type = f'{constraint_type}Constraint'
+
     incoming_constraints = set(pm.listConnections(constrained_node,
-                                type=f'{constraint_type}Constraint',
-                                s=True, d=False))
+                                type=constraint_type, s=True, d=False))
     return list(incoming_constraints)
 
 

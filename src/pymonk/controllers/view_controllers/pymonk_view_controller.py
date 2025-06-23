@@ -1,5 +1,4 @@
 from logging import Logger
-from typing import List
 
 from smks_core.src.logging import LOGGER
 from smks_core.src.logging.report import Report
@@ -20,9 +19,10 @@ from smks_core.src.pymonk.core.exceptions.limbs.guides import (
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
     get_children_limbs)
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.locks import (
-    get_selected_guide_locks, unlock_selected_guides)
-from smks_core.src.pymonk.core.maya.limb_part_tools.guides.selection import \
-    get_selected_guides
+    unlock_selected_guides)
+from smks_core.src.pymonk.core.maya.limb_part_tools.limb_build_tools import (
+    delete_protected_groups)
+
 from smks_core.src.pymonk.views.utils import get_asset_structure_from_user
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
 from smks_core.src.qt.decorators import show_error_dialog
@@ -215,7 +215,7 @@ class PymonkViewController(_PymonkBaseViewController):
 
     @undoable
     @show_error_dialog
-    def actorize(self, asset):
+    def actorize(self):
         """
         Run a complete actorize:
         - Ask for an asset name and then use it to create a new Pymonk Asset
@@ -226,7 +226,7 @@ class PymonkViewController(_PymonkBaseViewController):
         """
         self.show_progress_dialog('actorize')
         self._logger.info('Actorizing asset')
-        self._create_sized_asset_guides_and_msh_grp_from_selection()
+        asset = self._create_sized_asset_guides_and_msh_grp_from_selection()
         self._rig.build_asset_rig(asset)
 
     @undoable
@@ -262,10 +262,7 @@ class PymonkViewController(_PymonkBaseViewController):
         self._mod.delete_asset_mod(asset)
 
     def unactorize_msh_grp(self, asset):
-        asset.build_all_rig()
-        for builder in self.rig_builders:
-            if hasattr(builder, 'actorize_msh_grp'):
-                builder.unactorize_msh_grp()
+        asset.unactorize_msh_grp()
 
     def unactorize(self, asset):
         """
@@ -278,16 +275,8 @@ class PymonkViewController(_PymonkBaseViewController):
             return
         self.unactorize_msh_grp(asset)
         self.delete_asset_limbs(asset)
-
-    def set_view_title_from_root_limb_model_index(self, index):
-        """TODO - Remove"""
-        raise DeprecationWarning('Deprecated method')
-    #     # if not asset_namespaces:
-    #     #     return
-    #     # asset_namespace = asset_namespaces[index]
-    #     # # self.view.setWindowTitle(asset_namespace)
-    #     # self.set_view_title(asset_namespace)
-    #     pass
+        self.delete_asset(asset)
+        delete_protected_groups()
 
     def set_view_title(self, text: str):
         self._view.setWindowTitle(text)
@@ -472,7 +461,7 @@ class PymonkViewController(_PymonkBaseViewController):
 
     # region Private Methods
     def _actorize(self):
-        self.actorize(self.asset)
+        self.actorize()
 
     def _unactorize(self):
         self.unactorize(self.asset)

@@ -39,7 +39,7 @@ class ActorizeMayaWidget(MayaWidget):
         super().__init__()
 
         self._progress_dialog = ProgressOverviewDialog('Pymonk Log', self)
-
+        self.setMinimumWidth(200)
         self.setLayout(QGridLayout())
 
         actorize_button = ExpandingButton(icon='actor',

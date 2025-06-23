@@ -25,6 +25,7 @@ class PymonkEnum:
     HAND = 'hand'
     TOES = 'toes'
     SOLE = 'sole'
+    LIMBS_GRP = 'limbs_grp'
     # CENTER = 'center'
     # EXPLICIT_CENTER = 'explicit_center'
     # LEFT = SupaSide.LEFT

@@ -1,4 +1,4 @@
-from typing import List, Optional, Dict
+from typing import List, Dict
 
 from pymel.core.nodetypes import Joint, Transform
 

@@ -8,7 +8,9 @@ from smks_core.src.logging import LOGGER
 from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.maya.nodes.xforms.change_shape import set_items_shape_data
 from smks_core.src.maya.rigging.actor_config import ActorizeMode
+from smks_core.src.pipe.config import MSH_GRP, RIG_ROOT_GRP
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
+from smks_core.src.pymonk.core.exceptions.builders import UnexpectedChildError
 from smks_core.src.pymonk.core.exceptions.limbs.guides import NoGuidesError
 from smks_core.src.pymonk.core.limbs.limb_builder_manager import (
     LimbBuilderManager)
@@ -156,3 +158,20 @@ def import_guide_joints_shape_from_file(asset, file_path, selection=None):
         shape_data = get_filtered_dict(shape_data, guide_joints)
 
     set_items_shape_data(guide_joints, shape_data)
+
+
+def delete_protected_groups():
+    cmds.select(clear=True)
+    groups = cmds.ls(MSH_GRP, PymonkEnum.LIMBS_GRP, RIG_ROOT_GRP)
+    skipped = []
+    for _ in groups:
+        children = cmds.listRelatives(_, c=True, ad=True) or []
+        for child in children:
+            if child not in groups:
+                LOGGER.warning(f'Expected empty group, got: {_} for '
+                               f'{len(children)}: {children}. {_} will not be '
+                               f'deleted.')
+                skipped.append(_)
+                continue
+        LOGGER.info(f'Deleting: {_}...')
+        cmds.delete(_)
