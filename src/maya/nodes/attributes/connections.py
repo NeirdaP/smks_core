@@ -4,7 +4,7 @@ from maya import cmds
 from pymel import core as pm
 from pymel.core import Attribute, PyNode
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.attributes.checks import (check_input_attrs,
                                                         check_attribute)

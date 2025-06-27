@@ -3,7 +3,7 @@ import datetime
 
 import pymel.core as pm
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 
 
 class ProgressWindowController(object):

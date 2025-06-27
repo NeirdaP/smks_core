@@ -1,14 +1,18 @@
+from typing import Union
+
 from qtpy.QtCore import Qt
 from qtpy.QtGui import QIcon, QColor, QPixmap
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.colors.data_formats import Color
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.python.object_types import check_type
 from supa.resources import get_icon_path_from_name, MissingResourceError
 
 
 class SmartIcon(QIcon):
     """Smart Icon."""
-    def __init__(self, icon_name: str, color=None, parent=None):
+    def __init__(self, icon_name: str, color: Union[Color, str]=None,
+                 parent=None):
         """Constructor."""
         try:
             check_type(icon_name, str, 'icon_name')
@@ -21,7 +25,13 @@ class SmartIcon(QIcon):
 
         super().__init__(path, parent=parent)
         if color and self.base_pixmap:
-            self.set_color(color_name=color)
+            if isinstance(color, Color):
+                self.set_color(color=color)
+            elif isinstance(color, str):
+                self.set_color(color_name=color)
+            else:
+                raise TypeError(f'Expected either Color or str, '
+                                f'got: {color} of type: {type(color)}.')
 
     @staticmethod
     def get_icon_path(icon_name: str):
@@ -34,13 +44,23 @@ class SmartIcon(QIcon):
         icon_path = get_icon_path_from_name(icon_name)
         return icon_path
 
-    def set_color(self, q_color=None, color_name=None):
+    def set_color(self, color: Color=None, color_name: str=None):
+        if color:
+            check_type(color, Color, 'color')
+        if color_name:
+            check_type(color_name, str, 'color_name')
+
+        if color and color_name:
+            raise ValueError(f'Expected either color or color_name, '
+                             f'got: {color} and {color_name}.')
         pixmap = self.base_pixmap
         mask = pixmap.createMaskFromColor(QColor('transparent'),
                                           Qt.MaskInColor)
 
-        if q_color is None:
+        if color is None and color_name:
             q_color = QColor(color_name)
+        else:
+            q_color = QColor(*color.as_int)
 
         pixmap.fill(q_color)
         pixmap.setMask(mask)

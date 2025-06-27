@@ -6,7 +6,8 @@ from pymel.core import PyNode
 from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.src.linguistics.english.morphology.plural import plural
-from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.naming_conventions.naming_convention import (

@@ -1,6 +1,6 @@
 from typing import Optional, Union
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pipe.ayon.exceptions import NoAyonAssetError
 from smks_core.src.pipe.ayon.utils import AyonAsset, get_ayon_asset
 from smks_core.src.pipe.kabaret.common import KabaretAsset

@@ -4,7 +4,7 @@ from maya import cmds
 
 from smks_core.src.exceptions import RigModeError
 from smks_core.src.linguistics.english.tools import print_list
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.maya.nodes.xforms.change_shape import set_items_shape_data
 from smks_core.src.maya.rigging.actor_config import ActorizeMode

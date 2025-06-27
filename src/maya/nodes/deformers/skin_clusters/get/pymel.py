@@ -7,7 +7,7 @@ from pymel.core.nodetypes import Transform, SkinCluster
 from smks_core.src.exceptions import NoSkinClusterError
 from smks_core.src.maya.nodes.deformers.skin_clusters.exceptions import (
     MultipleSkinClustersError)
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.enums import MayaArgs
 from smks_core.src.maya.nodes.deformers.skin_clusters.config import MirrorTuple
 from smks_core.src.maya.nodes.deformers.skin_clusters.enums import (

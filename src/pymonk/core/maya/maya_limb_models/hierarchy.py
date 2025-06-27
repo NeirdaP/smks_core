@@ -2,7 +2,7 @@ from typing import List, Optional
 
 from maya import cmds
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.dag.hierarchy import parent_locked_transforms
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MayaLimbModelParentError)

@@ -1,18 +1,32 @@
+from typing import Optional
+
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QSpinBox
 
+from smks_core.src.qt.styles.enums import CssCorner
 from smks_core.src.qt.styles.style_mixin import StyleMixin
 
 
 class SmartSpinBox(StyleMixin, QSpinBox):
-    _WIDGET_TYPE = 'QSpinBox'
-    _PADDING = None
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
         # self.setMaximumWidth(40)  # Adjust depending on font size
         self._marked: bool = False
         self.valueChanged.connect(self._handle_value_changed)
+        self.update_style()
+
+    @property
+    def _widget_type(self):
+        return 'QSpinBox'
+
+    @property
+    def _padding(self):
+        return 0
+
+    @property
+    def _radius(self) -> Optional[CssCorner]:
+        return 0
 
     @property
     def main_signal(self) -> Signal:

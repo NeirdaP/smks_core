@@ -22,4 +22,4 @@ def extract_item_color(item: Union[Transform, Joint]):
 def get_rgb_code_from_index(queried_index: int):
     """Return base 1 RGB code. matching with queried maya color index."""
     color: Color = MAYA_COLORS[queried_index].value
-    return color.as_float_tuple()
+    return color.as_float

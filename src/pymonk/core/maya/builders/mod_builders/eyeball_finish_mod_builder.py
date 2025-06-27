@@ -4,7 +4,7 @@ import pymel.core as pm
 from maya import cmds
 from pymel.core.nodetypes import Transform
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.plugins import load_plugin
 from smks_core.src.pymonk.core.maya.builders.mod_builders.eyeball_mod_builder import EyeballModBuilder

@@ -1,7 +1,7 @@
 from qtpy.QtWidgets import (QWidget, QVBoxLayout, QGridLayout, QLabel,
                             QPushButton)
 
-from smks_core.src.logging import get_
+from smks_core.src.logging.utils import get_
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 

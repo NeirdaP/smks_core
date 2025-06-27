@@ -1,5 +1,5 @@
 import pymel.core as pm
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
 from smks_core.src.maya.rigging.utils import create_named_node
 

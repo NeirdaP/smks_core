@@ -1,7 +1,7 @@
 from pymel.core import Attribute
 from pymel.core.nodetypes import BlendColors, Condition
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.attributes.connections import (
     connect_transform_attributes)
 from smks_core.src.maya.nodes.attributes.utils import add_model_attribute

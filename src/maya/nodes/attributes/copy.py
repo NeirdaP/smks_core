@@ -1,6 +1,6 @@
 from pymel import core as pm
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.attributes.constants import MULTI_ATTRIBUTE_TYPES
 from smks_core.src.maya.nodes.attributes.get.pymel import get_node_attrs
 from smks_core.src.python import compare_attribute_lists

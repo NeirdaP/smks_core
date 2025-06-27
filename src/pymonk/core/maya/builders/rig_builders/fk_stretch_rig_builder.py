@@ -7,7 +7,7 @@ from pymel.core.nodetypes import Transform
 
 from smks_core.src.exceptions import RigModeError
 # --- Maya-Agnostic Modules ---
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.attributes.connections import (
     connect_attributes)
 from smks_core.src.maya.rigging.enums import RigMode

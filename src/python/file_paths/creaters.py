@@ -1,6 +1,6 @@
 import os
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 
 
 def prepare_directory(dir_name: str):

@@ -1,7 +1,8 @@
 """Scene Ui Module."""
 from qtpy.QtWidgets import QVBoxLayout, QHBoxLayout, QSizePolicy
 
-from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.ui.messages import display_hud_message
 from smks_core.src.maya.nodes.naming.homonyms import get_scene_homonyms
 
@@ -11,7 +12,7 @@ from smks_core.src.maya.plugins import wipe_plugins
 from smks_core.src.maya.references.cmds import delete_ref_nodes
 
 from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
-from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
+from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
 from smks_core.src.qt.widgets.buttons.expanding_button import \
     ExpandingButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
@@ -74,7 +75,7 @@ class SceneWidget(MayaWidget):
         LOGGER.debug('callbacks:')
         for callback in callbacks:
             LOGGER.debug(f'{SPACE}- {callback}')
-        confirm_dialog = ConfirmDialog(f'The Following actions will be '
+        confirm_dialog = RoundedConfirmDialog(f'The Following actions will be '
                                        f'performed:\n\n- {message}\n\nDo you '
                                        f'want to continue?')
         if not confirm_dialog.exec_():

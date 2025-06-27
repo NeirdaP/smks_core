@@ -1,6 +1,6 @@
 from qtpy.QtWidgets import QVBoxLayout, QLabel, QWidget
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.qt.dialogs.abstract_dialog import AbstractDialog
 from smks_core.src.qt.styles.utils import get_style
 

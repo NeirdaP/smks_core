@@ -3,7 +3,7 @@ import sys
 from qtpy.QtWidgets import (QWidget, QVBoxLayout, QPushButton, QListWidget,
                             QAbstractItemView, QListWidgetItem)
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 
 
 class SysPathManagerUi(QWidget):

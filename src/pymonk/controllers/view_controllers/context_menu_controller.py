@@ -1,4 +1,4 @@
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pymonk.views.context_menus.asset_context_menus import AssetEditMenu
 from smks_core.src.pymonk.views.context_menus.limb_context_menus import \
     LimbEditMenu

@@ -3,8 +3,7 @@ import sys
 from pathlib import Path
 from typing import List, Tuple, Union
 
-from smks_core.src.logging import LOGGER
-
+from smks_core.src.logging.singletons import LOGGER
 
 """
 from pathlib import Path

@@ -2,7 +2,7 @@ from qtpy.QtWidgets import (QDialog, QGridLayout, QLabel, QVBoxLayout,
                             QHBoxLayout, QSizePolicy)
 from qtpy.QtCore import Qt, Signal
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pymonk.core.maya.builders.enums import Category
 from smks_core.src.pymonk.views.blocks.limb_builders_widget import (
     LimbBuildersWidget)
@@ -15,7 +15,7 @@ class ChangeLimbTypeDialog(QDialog):
     build_type_changed = Signal(str)
 
     def __init__(self, limb_name: str, limb_color: str, build_type: str,
-                 parent=None):
+                 limb_label=None, parent=None):
         super().__init__(parent=parent)
 
         # PySide

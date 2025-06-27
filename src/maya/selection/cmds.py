@@ -2,7 +2,8 @@ from typing import List, Union, Tuple
 
 from maya import cmds
 
-from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.naming.utils import (get_replaced_items,
                                                    get_namespaces_from_items,
                                                    get_pattern_from_name_parts)

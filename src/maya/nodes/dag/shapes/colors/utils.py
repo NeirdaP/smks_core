@@ -6,7 +6,7 @@ from pymel.core.nodetypes import Transform
 
 from smks_core.src.colors.data_formats import Color
 from smks_core.src.exceptions import NoShapeError
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.colors.utils import check_color_format
 from smks_core.src.maya.nodes.dag.shapes.get.cmds import (
     get_shapes_from_node_type)
@@ -95,7 +95,7 @@ def set_anim_color(item: str, color: Color):
     for shape in get_shapes_from_node_type(item):
         cmds.setAttr(f'{shape}.overrideEnabled', 1)
         cmds.setAttr(f'{shape}.overrideRGBColors', True)
-        cmds.setAttr(f'{shape}.overrideColorRGB', *color.as_float_tuple())
+        cmds.setAttr(f'{shape}.overrideColorRGB', *color.as_float)
 
 
 def set_color_rgb(item: str, color: Color):
@@ -106,7 +106,7 @@ def set_color_rgb(item: str, color: Color):
     LOGGER.info(f'Setting color: {color} to item: {item}')
     cmds.setAttr(f'{item}.overrideEnabled', 1)
     cmds.setAttr(f'{item}.overrideRGBColors', True)
-    cmds.setAttr(f'{item}.overrideColorRGB', *color.as_float_tuple())
+    cmds.setAttr(f'{item}.overrideColorRGB', *color.as_float)
 
 
 def set_shapes_color_on_selected_transforms(color):

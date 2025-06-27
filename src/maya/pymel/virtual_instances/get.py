@@ -4,7 +4,7 @@ from maya import cmds
 from pymel import core as pm
 from pymel.core.general import MayaNodeError
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.pymel.constants import STR_TO_PYMEL_TYPE_DICT
 from smks_core.src.maya.pymel.virtual_instances.custom import (
     CustomPymelTransform, CustomPymelJoint)

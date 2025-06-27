@@ -4,7 +4,8 @@ from typing import List, Union, Tuple
 import pymel.core as pm
 from maya import cmds
 
-from smks_core.src.logging import LOGGER, Indent
+from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.logging.indent import Indent
 
 from smks_core.src.exceptions import MatrixSpaceError
 

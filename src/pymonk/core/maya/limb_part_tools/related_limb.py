@@ -1,6 +1,6 @@
 from typing import Optional
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pymonk.core.maya.limb_type_tools import (
     get_maya_limb_from_model)
 from smks_core.src.pymonk.core.maya.maya_limb_models.utils import (

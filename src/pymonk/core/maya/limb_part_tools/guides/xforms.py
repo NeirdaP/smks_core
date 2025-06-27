@@ -4,7 +4,7 @@ from typing import List, Tuple, cast
 from pymel import core as pm
 from pymel.core.nodetypes import Transform
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
 
 from smks_core.src.maya.nodes.xforms.cmds import (get_world_matrix,

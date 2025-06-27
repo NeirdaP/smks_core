@@ -5,7 +5,7 @@ from pymel import core as pm
 from pymel.core.nodetypes import Transform
 
 from smks_core.src.exceptions import MoreThanOneNamespaceError
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.naming.utils import get_short_name
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.pymonk.api.controllers.pycoeur_limb_controller import \

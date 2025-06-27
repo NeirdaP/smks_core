@@ -4,7 +4,7 @@ from qtpy.QtGui import QPen, QColor, QPixmap
 from qtpy.QtCore import Signal, QPoint, QObject
 from qtpy.QtWidgets import QGraphicsScene, QGraphicsLineItem
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pymonk.views.blocks.body.graph_views.pymonk_icon import (
     PymonkIcon)
 from smks_core.src.python.maths.vectors.data_formats import (Vector2)
@@ -41,7 +41,7 @@ class AssetGraphicsScene(QGraphicsScene):
     # region Public Methods
     def draw_line(self, p1: Vector2, p2: Vector2, color: Color):
         line = QGraphicsLineItem(p1.x, p1.y, p2.x, p2.y)
-        line.setPen(QPen(QColor(*color.as_int_tuple())))
+        line.setPen(QPen(QColor(*color.as_int)))
         self.addItem(line)
         return line
 

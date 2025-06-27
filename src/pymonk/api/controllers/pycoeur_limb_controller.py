@@ -1,5 +1,4 @@
-
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.animation.pymel import reset_items_attrs
 from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
 from smks_core.src.maya.pymel_scene import select_items

@@ -1,6 +1,5 @@
 from maya import cmds
-from smks_core.src.logging import LOGGER
-
+from smks_core.src.logging.singletons import LOGGER
 
 """
 Flavien — 10/02/2023 12:36

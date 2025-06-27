@@ -7,7 +7,7 @@ from pymel.core import Attribute
 from pymel.core.nodetypes import Transform
 
 from smks_core.src.linguistics.english.tools import print_list
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.attributes.enums import ExtendedAttributeType

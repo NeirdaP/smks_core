@@ -1,7 +1,7 @@
 from maya import cmds
 from pymel.core.nodetypes import Transform
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
     get_child_of_types, get_children_limbs)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb

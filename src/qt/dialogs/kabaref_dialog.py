@@ -6,7 +6,7 @@ from qtpy.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QGridLayout,
                             QLineEdit, QSpinBox)
 
 from smks_core.src.colors.enums import CssColor
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.naming.namespaces import check_namespace
 from smks_core.src.maya.references import rename_ref_node, get_ref_nodes
 from smks_core.src.maya.references.cmds import (get_ref_root_nodes,

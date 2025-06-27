@@ -3,7 +3,7 @@ from typing import Union, Tuple, List
 from maya import cmds
 from pymel.core.nodetypes import Transform
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.bounding_boxes import (get_items_bounding_box,
                                                get_dimensions_from_b_box,
                                                get_max_bounding_size)

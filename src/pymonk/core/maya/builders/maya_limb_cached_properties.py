@@ -1,7 +1,7 @@
 import pymel.core as pm
 from pymel.core.nodetypes import Transform
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 
 from smks_core.src.python.object_types import check_type

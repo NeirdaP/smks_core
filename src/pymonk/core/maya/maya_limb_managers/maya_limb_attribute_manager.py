@@ -3,7 +3,7 @@ from typing import Union
 import pymel.core as pm
 from maya import cmds
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.attributes.attribute_types import MultiAttr
 from smks_core.src.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.src.maya.nodes.attributes.get.pymel import (

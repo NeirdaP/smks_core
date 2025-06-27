@@ -3,7 +3,7 @@ from typing import Optional, Dict, Any, Callable
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QGridLayout, QHBoxLayout
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
     CustomAttribute)
 from smks_core.src.pymonk.core.exceptions import PymonkException
@@ -235,6 +235,13 @@ class LimbSettingsWidget(QWidget):
 
     def _register_attribute_widget(self, attribute: CustomAttribute,
                                    widget: QWidget):
+        """
+        Method that registers given widget into the self._widgets dict,
+        using the attribute as a key.
+        Args:
+            attribute: attribute, used as a key for registration
+            widget: widget do register
+        """
         if attribute in self._widgets.keys():
             raise PymonkException(f'Attribute: {attribute} has already been '
                                   f'added to self.widgets.')

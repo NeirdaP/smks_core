@@ -1,4 +1,4 @@
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 import maya.cmds as mc
 from maya import mel
 

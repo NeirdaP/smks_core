@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from smks_core.src.exceptions import NoRemapDictError
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.ui.dialogs import (get_existing_file_path_from_user,
                                            get_any_file_path_from_user)
 from smks_core.src.pipe.directories import get_asset_data_directory

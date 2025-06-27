@@ -16,7 +16,7 @@ from smks_core.src.exceptions import (MissingInfluencesError,
                                       NoShapeError, NoIntermediateShapeError,
                                       TooManyShapesError)
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.maya_exceptions import InfluenceOrderError
 

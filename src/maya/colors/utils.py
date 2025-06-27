@@ -34,6 +34,6 @@ def check_color_format(color: Color):
 
     """
     check_type(color, Color, 'color')
-    if not len(color.as_float_tuple()) == 3:
+    if not len(color.as_float) == 3:
         raise ValueError(f'Expected an rgb color with 3 components, '
                          f'got: {color}.')

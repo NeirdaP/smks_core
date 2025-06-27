@@ -4,7 +4,8 @@ from qtpy.QtCore import Qt, Signal
 from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QMenuBar, QLabel,
                             QLineEdit, QAction)
 
-from smks_core.src.logging import LOGGER, get_
+from smks_core.src.logging.utils import get_
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.python.object_types import check_type
 
 from smks_core.src.qt.widgets.buttons.icon_button import IconWidget

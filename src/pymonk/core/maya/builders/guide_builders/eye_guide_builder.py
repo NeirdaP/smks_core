@@ -1,7 +1,7 @@
 import pymel.core as pm
 from pymel.core.nodetypes import NurbsCurve
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.create.eye_guide import create_eye_guide
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 

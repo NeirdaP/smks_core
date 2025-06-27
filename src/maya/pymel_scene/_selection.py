@@ -4,7 +4,7 @@ from pymel import core as pm
 from pymel.core import MeshVertex, MeshEdge, MeshFace, NurbsCurveCV
 from pymel.core.nodetypes import Transform, Joint, Lattice
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.dag.shapes.constants import (PM_COMPONENT_TYPES,
                                                            TYPED_SHAPE_TYPES)
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType

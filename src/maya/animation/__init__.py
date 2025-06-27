@@ -2,7 +2,8 @@
 import maya.cmds as mc
 from maya import mel
 
-from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.ui.messages import display_hud_message
 

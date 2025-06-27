@@ -2,7 +2,7 @@ from qtpy.QtWidgets import (QPushButton, QVBoxLayout, QGroupBox,
                             QHBoxLayout, QCheckBox, QLabel, QComboBox)
 from qtpy.QtGui import QColor, QPalette
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.get_type_objects import get_items_of_type
 from smks_core.src.maya.pymel_scene import select_items
 from smks_core.src.qt.dialogs.maya_dialog import MayaWidget

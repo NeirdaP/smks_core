@@ -2,7 +2,7 @@ from typing import List
 
 import pymel.core as pm
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.rigging.actor_config import ActorizeMode
 from smks_core.src.pymonk.core.limbs.limb_builder_manager import (
     LimbBuilderManager)

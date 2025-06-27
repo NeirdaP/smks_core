@@ -6,7 +6,7 @@ from maya import cmds
 from maya.api.OpenMaya import (MMatrix, MVector, MSpace, MTransformationMatrix,
                                MEulerRotation)
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.xforms.constants import (
     LEFT_HANDED_TRANSFORMATION_MATRIX)
 from smks_core.src.maya.nodes.xforms.enums import MirrorMethod

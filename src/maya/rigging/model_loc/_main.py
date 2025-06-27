@@ -2,7 +2,9 @@
 from ._abstract_model_loc import AbstractModelLoc
 from ._static import Static
 from ._private import Private
-from smks_core.src.logging import LOGGER, BALISE, Indent
+from smks_core.src.logging.constants import BALISE
+from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.logging.indent import Indent
 
 
 # -----------------------------------------------------------------------------

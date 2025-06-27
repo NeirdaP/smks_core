@@ -1,6 +1,6 @@
 from pymel.core.nodetypes import Joint
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 
 
 def reset_left_handed_joint(joint: Joint):

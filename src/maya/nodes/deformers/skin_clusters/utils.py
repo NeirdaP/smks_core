@@ -12,7 +12,9 @@ from smks_core.src.exceptions import (HistoryError, MissingInfluencesError,
 from smks_core.src.file.exceptions import FileExtensionError
 from smks_core.src.linguistics.english.tools import print_list
 
-from smks_core.src.logging import LOGGER, SPACE, get_
+from smks_core.src.logging.utils import get_
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
 
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.deformers.get import get_deformers_weights

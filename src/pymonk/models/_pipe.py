@@ -1,4 +1,4 @@
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 
 from smks_core.src.pipe.directories import get_asset_data_directory
 from smks_core.src.pipe.utils import get_project_name, get_task_type

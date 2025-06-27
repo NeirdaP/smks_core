@@ -6,7 +6,8 @@ from maya import cmds
 from pymel.core import Attribute
 
 from smks_core.src.file.tools import get_constant_from_file_ast
-from smks_core.src.logging import LOGGER, get_
+from smks_core.src.logging.utils import get_
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.report import Report
 
 from smks_core.src.maya.nodes.attributes.add import add_attr

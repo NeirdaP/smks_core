@@ -5,7 +5,7 @@ from pymel import core as pm
 from pymel.core import PyNode
 from pymel.core.nodetypes import Transform
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.deformers.skin_clusters.get.api import (
     get_skin_cluster_weights)
 

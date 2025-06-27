@@ -1,4 +1,5 @@
-from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.references.cmds import import_references
 from smks_core.src.pipe.kabaret import get_bksn_name
 

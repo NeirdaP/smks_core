@@ -1,6 +1,6 @@
 import pymel.core as pm
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 
 from smks_core.src.pymonk.core.maya.builders.mod_builders.mod_builder import (
     ModMayaBuilder)

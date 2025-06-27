@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 from typing import List
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.dag.shapes.presets.constants import (
     SHAPES_LIB_JSON_FILE_PATH)
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset

@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pipe.kabaret.burrow.assets import get_facial_path_from_asset
 from smks_core.src.pipe.kabaret.burrow.projects import (
     get_burrow_project_from_task)

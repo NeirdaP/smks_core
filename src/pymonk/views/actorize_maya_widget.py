@@ -6,7 +6,7 @@ from qtpy.QtCore import Signal
 from qtpy.QtWidgets import (QWidget, QLayout, QVBoxLayout, QGridLayout, QLabel,
                             QCheckBox)
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pymonk.views.dialogs.progress_overview_dialog import (
     ProgressOverviewDialog)
 from smks_core.src.qt.dialogs.maya_dialog import MayaWidget

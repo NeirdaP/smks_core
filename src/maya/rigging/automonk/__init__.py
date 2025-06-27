@@ -5,7 +5,7 @@ import traceback
 from smks_core.src.maya.rigging.automonk import rotate_orders_tools
 from smks_core.src.maya.rigging.automonk import (patch, character_sets, tools,
                                                  pickers)
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.rigging.automonk.rotate_orders_tools import (
     set_automonk_rotate_orders)
 

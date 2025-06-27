@@ -1,6 +1,6 @@
 import pymel.core as pm
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 
 from smks_core.src.maya.bounding_boxes import get_dimensions_from_transforms
 from smks_core.src.maya.nodes.attributes.get.cmds import (

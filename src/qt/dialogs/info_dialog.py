@@ -1,9 +1,8 @@
-from smks_core.src.qt.dialogs.abstract_confirm_dialog import (
-    AbstractConfirmDialog)
+from smks_core.src.qt.dialogs.rounded_info_dialog import RoundedInfoDialog
 from smks_core.src.qt.styles.utils import get_style
 
 
-class InfoDialog(AbstractConfirmDialog):
+class InfoDialog(RoundedInfoDialog):
     """Error Dialog."""
 
     def __init__(self, message, center=False):
@@ -15,8 +14,3 @@ class InfoDialog(AbstractConfirmDialog):
                               bg_color='light yellow', text_color='dark grey',
                               font='bold')
         self.setStyleSheet(css_style)
-
-        # self.accept_button.setStyleSheet(
-        #     Style.get_style(
-        #         bg_color='green',
-        #         text_color='dark grey', font='bold'))

@@ -7,7 +7,9 @@ from maya import cmds
 import pymel.core as pm
 
 from smks_core.src.exceptions import ReferencedShadingError, SupaException
-from smks_core.src.logging import LOGGER, SPACE, get_
+from smks_core.src.logging.utils import get_
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.attributes.connections import get_connections
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.ui.messages import mPrint

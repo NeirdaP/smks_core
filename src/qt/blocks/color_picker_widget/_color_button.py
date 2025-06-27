@@ -13,7 +13,7 @@ class ColorButton(QPushButton):
         self._color = color
 
         # Set Button Color
-        q_color = QColor(*color.as_int_tuple())
+        q_color = QColor(*color.as_int)
         self.setStyleSheet(
             'QPushButton {background-color: %s;}' % (q_color.name()))
 

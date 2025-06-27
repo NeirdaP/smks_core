@@ -1,14 +1,26 @@
-from qtpy.QtWidgets import QDialog, QVBoxLayout, QListWidget
+from smks_core.src.qt.colors.enums import StyleColor
+from smks_core.src.qt.dialogs.rounded_info_dialog import RoundedInfoDialog
+from smks_core.src.qt.widgets.buttons.default_buttons import (YesButton,
+                                                              NoButton)
 
 
-class ChoiceDialog(QDialog):
-    def __init__(self, message, items, *args, **kwargs):
-        """Constructor."""
-        super().__init__(*args, **kwargs)
-        self.setLayout(QVBoxLayout())
-        self.list_widget = QListWidget()
-        self._items = items
-        self._item_names = [
-            item.nodeName(stripNamespace=True) for item in self._items]
-        self.list_widget.addItems(self._item_names)
-        self.layout().addWidget(self.list_widget)
+class RoundedChoiceDialog(RoundedInfoDialog):
+    """Confirm Dialog."""
+    def __init__(self, message=None, center=False, parent=None):
+        super().__init__(message, center=center, parent=parent)
+
+    @property
+    def outline_color(self):
+        return StyleColor.LIGHT_BLUE
+
+    @property
+    def yes_button(self):
+        return YesButton(callback=self.accept, parent=self)
+
+    @property
+    def no_button(self):
+        return NoButton(callback=self.reject, parent=self)
+
+    @property
+    def buttons(self):
+        return [self.yes_button, self.no_button]

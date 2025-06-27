@@ -1,14 +1,14 @@
 from qtpy.QtWidgets import QVBoxLayout, QHBoxLayout, QPushButton
 
 from smks_core.src.colors.enums import PrefColor
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.rigging.optimize import (get_single_influence_items,
                                                  skin_to_constraint)
 
 from smks_core.src.maya.pymel_scene._selection import get_selected_items
 from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from smks_core.src.qt.utils import CustomPalette
-from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
+from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
 
 
 class OptimizeWidget(MayaWidget):
@@ -51,7 +51,7 @@ class OptimizeWidget(MayaWidget):
             "You are about to remove {} single influence skinCluster nodes and"
             " replace them by parent and scale constraints.\nDo you want to "
             "continue?".format(len(single_influenced_items)))
-        my_instance = ConfirmDialog(message)
+        my_instance = RoundedConfirmDialog(message)
         if not my_instance.exec_():
             message = "Optimization Aborted by user."
             LOGGER.error(message)

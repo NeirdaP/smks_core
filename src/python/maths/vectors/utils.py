@@ -1,7 +1,7 @@
 import math
 from typing import List, Iterable, Union, Type
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
 from smks_core.src.python.maths.constants import (ALL_AXES_VEC, ALL_AXES,
                                                   ALL_AXES_VEC_2D, ALL_AXES_2D)

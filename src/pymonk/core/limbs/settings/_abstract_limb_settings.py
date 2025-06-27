@@ -1,5 +1,5 @@
 from smks_core.src.colors.data_formats import Color
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.enums import MayaColor
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
 from smks_core.src.maya.naming_conventions.constants import (

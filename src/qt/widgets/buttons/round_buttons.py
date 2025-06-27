@@ -1,48 +1,21 @@
 from typing import Union, Callable
 
 from qtpy.QtWidgets import QWidget
-from qtpy.QtCore import Qt, Signal
+from qtpy.QtCore import Signal
 from qtpy.QtGui import QIcon
 
-from smks_core.src.qt.colors.enums import NiceQColor
-from smks_core.src.qt.styles.enums import (CssCorner, CssColor, CssWidth,
+from smks_core.src.colors.data_formats import Color
+from smks_core.src.colors.enums import PrefColor
+from smks_core.src.qt.styles.enums import (CssCorner, CssColorStyle, CssWidth,
                                            CssBorderStyle)
 from smks_core.src.qt.styles.utils import (get_hover_color,
                                            get_disabled_bg_color,
-                                           get_disabled_tx_color,
-                                           get_lighter_color)
+                                           get_disabled_tx_color)
 
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 
 
 class RoundButton(SmartButton):
-    # _PADDING = 5
-    # _RADIUS: int = CssCorner.RADIUS
-
-    # General
-    _PADDING = 5
-    _BACKGROUND_COLOR = CssColor.BACKGROUND
-    _OUTLINE_WIDTH = CssWidth.OUTLINE
-    _OUTLINE_STYLE = CssBorderStyle.SOLID
-    _OUTLINE_COLOR = CssColor.OUTLINE
-    _RADIUS: int = CssCorner.RADIUS
-
-    # Hover
-    _HOVER_BACKGROUND_COLOR = CssColor.BACKGROUND_HOVERED
-
-    # Checked
-    _CHECKED_BACKGROUND_COLOR = CssColor.BACKGROUND_CHECKED
-    _CHECKED_OUTLINE_WIDTH = CssWidth.OUTLINE_CHECKED
-    _CHECKED_OUTLINE_STYLE = CssBorderStyle.SOLID
-    _CHECKED_OUTLINE_COLOR = CssColor.OUTLINE_CHECKED
-
-    # Marked
-    _MARKED_BACKGROUND_COLOR = CssColor.BACKGROUND_MARKED
-    _MARKED_OUTLINE_WIDTH: int = CssWidth.OUTLINE_MARKED
-    _MARKED_OUTLINE_STYLE: str = CssBorderStyle.SOLID
-    _MARKED_OUTLINE_COLOR = CssColor.OUTLINE_MARKED
-    _MARKED_TEXT_COLOR = CssColor.TEXT_MARKED
-
     def __init__(self,
                  icon: Union[QIcon, str] = None,
                  icon_color=None,
@@ -52,18 +25,88 @@ class RoundButton(SmartButton):
                  parent: QWidget=None):
         super().__init__(icon=icon, text=text, icon_color=icon_color,
                          signal=signal, callback=callback, parent=parent)
-        self._HOVER_TEXT_COLOR = get_hover_color(self._TEXT_COLOR)
-        self._HOVER_BACKGROUND_COLOR = get_hover_color(self._BACKGROUND_COLOR)
-        self._DISABLED_TEXT_COLOR = get_disabled_tx_color(self._TEXT_COLOR)
-        self._DISABLED_BACKGROUND_COLOR = get_disabled_bg_color(
-                self._BACKGROUND_COLOR)
         self.update_style()
+
+    @property
+    def _padding(self):
+        return 5
+
+    @property
+    def _background_color(self) -> Color:
+        return CssColorStyle.BACKGROUND
+
+    @property
+    def _checked_background_color(self) -> Color:
+        return CssColorStyle.BACKGROUND_CHECKED
+
+    @property
+    def _checked_outline_color(self) -> Color:
+        return CssColorStyle.OUTLINE_CHECKED
+
+    @property
+    def _checked_outline_style(self) -> CssBorderStyle:
+        return CssBorderStyle.SOLID
+
+    @property
+    def _checked_outline_width(self) -> CssWidth:
+        return CssWidth.OUTLINE_CHECKED
+
+    @property
+    def _disabled_background_color(self) -> Color:
+        return get_disabled_bg_color(self._BACKGROUND_COLOR)
+
+    @property
+    def _disabled_text_color(self) -> Color:
+        return get_disabled_tx_color(self._text_color)
+        # lightness = self._text_color.l_int
+        # return Color(lightness, lightness, lightness)
+
+    @property
+    def _hover_background_color(self) -> Color:
+        return get_hover_color(self._background_color)
+
+    @property
+    def _hover_text_color(self) -> Color:
+        return get_hover_color(self._text_color)
+
+    @property
+    def _marked_background_color(self) -> Color:
+        return CssColorStyle.BACKGROUND_MARKED
+
+    @property
+    def _marked_outline_color(self) -> Color:
+        return CssColorStyle.OUTLINE_MARKED
+
+    @property
+    def _marked_outline_style(self) -> CssBorderStyle:
+        return CssBorderStyle.SOLID
+
+    @property
+    def _marked_outline_width(self) -> int:
+        return CssWidth.OUTLINE_MARKED
+
+    @property
+    def _marked_text_color(self) -> Color:
+        return CssColorStyle.TEXT_MARKED
+
+    @property
+    def _outline_color(self):
+        return CssColorStyle.OUTLINE
+
+    @property
+    def _outline_style(self) -> CssBorderStyle:
+        return CssBorderStyle.SOLID
+
+    @property
+    def _outline_width(self):
+        return CssWidth.OUTLINE
+
+    @property
+    def _radius(self):
+        return CssCorner.RADIUS
 
 
 class GreenButton(RoundButton):
-    _BACKGROUND_COLOR = f'{NiceQColor.GREEN.name()}'
-    _TEXT_COLOR = f'{get_lighter_color(Qt.green)}'
-    _icon_color = f'{get_lighter_color(Qt.green)}'
     def __init__(self,
                  icon: Union[QIcon, str] = None,
                  icon_color=None,
@@ -74,12 +117,21 @@ class GreenButton(RoundButton):
         super().__init__(icon=icon, text=text, icon_color=icon_color,
                          signal=signal, callback=callback, parent=parent)
         self.update_style()
+
+    @property
+    def _background_color(self) -> Color:
+        return PrefColor.GREEN.value
+
+    @property
+    def _icon_color(self):
+        return self._background_color.contrast_text_color
+
+    @property
+    def _text_color(self):
+        return self._background_color.contrast_text_color
 
 
 class YellowButton(RoundButton):
-    _BACKGROUND_COLOR = f'{NiceQColor.YELLOW.name()}'
-    _TEXT_COLOR = f'{get_lighter_color(Qt.yellow)}'
-    _icon_color = f'{get_lighter_color(Qt.yellow)}'
     def __init__(self,
                  icon: Union[QIcon, str] = None,
                  icon_color=None,
@@ -90,12 +142,21 @@ class YellowButton(RoundButton):
         super().__init__(icon=icon, text=text, icon_color=icon_color,
                          signal=signal, callback=callback, parent=parent)
         self.update_style()
+
+    @property
+    def _background_color(self):
+        return PrefColor.YELLOW.value
+
+    @property
+    def _icon_color(self):
+        return self._background_color.contrast_text_color
+
+    @property
+    def _text_color(self):
+        return self._background_color.contrast_text_color
 
 
 class RedButton(RoundButton):
-    _BACKGROUND_COLOR = f'{NiceQColor.RED.name()}'
-    _TEXT_COLOR = f'{get_lighter_color(Qt.red)}'
-    _icon_color = f'{get_lighter_color(Qt.red)}'
     def __init__(self,
                  icon: Union[QIcon, str] = None,
                  icon_color=None,
@@ -106,3 +167,15 @@ class RedButton(RoundButton):
         super().__init__(icon=icon, text=text, icon_color=icon_color,
                          signal=signal, callback=callback, parent=parent)
         self.update_style()
+
+    @property
+    def _background_color(self):
+        return PrefColor.RED.value
+
+    @property
+    def _icon_color(self):
+        return self._background_color.contrast_text_color
+
+    @property
+    def _text_color(self):
+        return self._background_color.contrast_text_color

@@ -44,7 +44,7 @@ def get_asset_name(flow_object, logger):
 
 
 def remove_eyes_msh(logger, pattern='msh_?_eye_grp', indent=0):
-    from smks_core.src.logging import Indent
+    from smks_core.src.logging.indent import Indent
     ind = Indent(indent)
     logger.info('{}Checking eye msh_grps from pattern \'{}\' ...'.format(
         ind.nt(), pattern))
@@ -87,7 +87,7 @@ def update_automonk_pickers():
 
 
 def reset_attributes(logger):
-    from smks_core.src.logging import SPACE
+    from smks_core.src.logging.constants import SPACE
     from smks_core.src.maya.rigging.reset_attributes import store_reset_data_for_all_attributes
     for side in 'lr':
         for limb, value in (['arm', 0], ['leg', 1]):
@@ -103,7 +103,7 @@ def reset_attributes(logger):
 def lock_eyelids(logger,
                  patterns=('facial:*lidLow_skin_anim',
                            'facial:*lidHigh_skin_anim')):
-    from smks_core.src.logging import SPACE
+    from smks_core.src.logging.constants import SPACE
     logger.info('Locking eyelid controllers...')
     lid_anims = cmds.ls(patterns)
     if len(lid_anims) != 4:

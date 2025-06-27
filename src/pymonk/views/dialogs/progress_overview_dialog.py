@@ -6,7 +6,7 @@ from qtpy.QtWidgets import (QWidget, QLayout, QDialog, QVBoxLayout,
                             QGridLayout, QTextEdit)
 from qtpy.QtGui import QTextCursor, QTextCharFormat
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pymonk.views.widgets.progress_bar import (
     ProgressBar)
 from smks_core.src.qt.widgets.buttons.round_buttons import GreenButton

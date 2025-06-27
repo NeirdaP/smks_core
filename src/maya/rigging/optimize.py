@@ -1,4 +1,5 @@
-from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
 import pymel.core as pm
 
 from smks_core.src.maya.nodes.deformers.get import get_single_influenced_items

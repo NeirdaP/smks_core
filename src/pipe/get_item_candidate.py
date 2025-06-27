@@ -1,4 +1,4 @@
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.naming.utils import (get_item_short_name,
                                                    get_namespaces_from_item,
                                                    get_core_name_from_item, )

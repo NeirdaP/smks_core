@@ -1,7 +1,8 @@
 """Facial Tools Module."""
 import pymel.core as pm
 
-from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
 
 from smks_core.src.maya.rigging.blendshape_tools import add_input_blendshape
 

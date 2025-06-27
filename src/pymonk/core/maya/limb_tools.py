@@ -3,7 +3,8 @@ from collections import OrderedDict
 from typing import List, Tuple, Optional, Dict
 
 # smks_core ------------------
-from smks_core.src.logging import LOGGER, get_
+from smks_core.src.logging.utils import get_
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
 from smks_core.src.maya.naming_conventions.sides import (get_mirror_side_name,
                                                          SideName,

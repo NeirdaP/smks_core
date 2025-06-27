@@ -1,7 +1,8 @@
 import pprint
 
 from smks_core.api.attributes_tool._attributes_model import AttributesModel
-from smks_core.src.logging import SPACE, LOGGER
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.animation.pymel import reset_items_attrs
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.nodes.attributes.get.pymel import get_default_value
@@ -121,7 +122,7 @@ class AttributesController:
 
     def _query_name(self):
         """Ask User to Provide System Base Name."""
-        my_instance = NameInputDialog(name='', parent=self)
+        my_instance = NameInputDialog(text_value='', parent=self)
         if my_instance.exec_():
             name = my_instance.textValue()
             return name

@@ -1,4 +1,4 @@
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pymonk.core.limbs.settings.utils import (get_limb_settings_names,
                                                             is_custom_build_type)
 

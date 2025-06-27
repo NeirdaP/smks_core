@@ -1,6 +1,6 @@
 import pymel.core as pm
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.deformers.add import add_non_linear
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 

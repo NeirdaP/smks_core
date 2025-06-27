@@ -6,7 +6,7 @@ from pymel.core import Attribute, PyNode
 from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.src.linguistics.english.tools import print_list
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 
 from smks_core.src.python.maths.constants import AXES
 from smks_core.src.python.maths.scalars.utils import float_range

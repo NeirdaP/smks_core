@@ -2,7 +2,8 @@ from typing import List, Union
 
 import pymel.core as pm
 
-from smks_core.src.logging import LOGGER, get_
+from smks_core.src.logging.utils import get_
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.attributes.connections import (get_input_connections,
                                                              get_output_connections,
                                                              connect_attributes)

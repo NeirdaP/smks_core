@@ -2,7 +2,7 @@ from typing import List
 
 from maya import cmds
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.maya_exceptions import (
     SelectionOrderTrackingNotActiveError)
 from smks_core.src.maya.nodes.dag.shapes.constants import TYPED_SHAPE_TYPES

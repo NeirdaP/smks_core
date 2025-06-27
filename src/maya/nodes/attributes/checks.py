@@ -4,7 +4,7 @@ from maya import cmds
 from pymel import core as pm
 from pymel.core import Attribute
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.maya_exceptions import LockedMayaAttributeError
 from smks_core.src.maya.nodes.attributes.enums import MayaAttrArg
 from smks_core.src.python.object_types import check_types

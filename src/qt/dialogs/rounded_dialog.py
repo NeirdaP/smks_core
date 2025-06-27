@@ -1,32 +1,20 @@
-from qtpy.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout
+from qtpy.QtWidgets import QDialog
 from qtpy.QtGui import QPainter, QPen, QBrush, QColor
 from qtpy.QtCore import Qt, QPoint
 
-from smks_core.src.qt.widgets.buttons.default_buttons import (OkButton,
-                                                              CancelButton)
 from smks_core.src.qt.colors.enums import StyleColor
 
 
 class RoundedDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent=parent)
-        self.setWindowTitle("Rounded QDialog Example")
+        self.setWindowTitle("RoundedDialog")
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
         self.setAttribute(Qt.WA_TranslucentBackground)
         self.setModal(True)
 
         # For dragging
         self._dragPos = QPoint()
-
-        # Setup UI
-        self.setLayout(QVBoxLayout())
-
-        self._buttons_layout = QHBoxLayout()
-
-        self._accept_button = OkButton(callback=self.accept)
-        self._reject_button = CancelButton(callback=self.reject)
-
-        self._buttons_layout.addWidget(self._accept_button)
 
     @property
     def background_color(self) -> QColor:
@@ -43,18 +31,6 @@ class RoundedDialog(QDialog):
     @property
     def outline_width(self) -> int:
         return 8
-
-    # def paintEvent(self, event):
-    #     painter = QPainter(self)
-    #     painter.setRenderHint(QPainter.Antialiasing)
-    #     rect = self.rect()
-    #     path = QPainterPath()
-    #     radius = 20  # adjust for desired roundness
-    #     path.addRoundedRect(rect, radius, radius)
-    #     painter.fillPath(path, QBrush(self.background_color))
-    #     pen = QPen(self.text_color, 2)
-    #     painter.setPen(pen)
-    #     painter.drawPath(path)
 
     def paintEvent(self, event):
         painter = QPainter(self)

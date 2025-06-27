@@ -1,7 +1,7 @@
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QVBoxLayout
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pymonk.views.blocks.body.asset_structure_buttons_widget\
     import AssetStructureButtonsWidget
 from smks_core.src.pymonk.views.blocks.body.guides_buttons_widget import (

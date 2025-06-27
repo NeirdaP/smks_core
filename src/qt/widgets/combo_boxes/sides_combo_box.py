@@ -11,14 +11,24 @@ from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 class SidesComboBox(StyleMixin, AbstractComboBox):
     side_changed = Signal(str)
 
-    _WIDGET_TYPE = 'QComboBox'
-
     def __init__(self, parent=None):
         super().__init__(parent=parent)
         self.sides = DEFAULT_NAMING_CONVENTION.valid_sides
         self.set_items()
 
         self.currentIndexChanged.connect(self._emit_side_changed)
+
+    @property
+    def _widget_type(self):
+        return 'QComboBox'
+
+    @property
+    def _radius(self):
+        return None
+
+    @property
+    def _padding(self) -> int:
+        return 0
 
     @property
     def main_signal(self) -> Signal:

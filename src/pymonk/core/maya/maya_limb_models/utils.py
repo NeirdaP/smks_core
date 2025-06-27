@@ -2,7 +2,7 @@ from typing import List, Any, Optional
 
 from maya import cmds
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.report import Report
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.naming_conventions.sides import (get_ordered_sides,

@@ -1,24 +1,55 @@
+# Standard library
 from typing import List, Optional
 
+# Local applications
 from smks_core.src.exceptions import SelectionError
 from smks_core.src.linguistics.english.tools import print_list
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
+
+# Core - Python
+from smks_core.src.python.json_tools import write_json_file
+from smks_core.src.python.maths.vectors.data_formats import Vector2
+from smks_core.src.python.observer_pattern import connect_signals_to_slots
+from smks_core.src.python.time import measure_elapsed_time
+
+# Core - Qt
+from smks_core.src.qt.decorators import show_error_dialog
+from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
+
+
+# Core - Maya
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
 from smks_core.src.maya.pymel_scene import get_selected_deformables
 from smks_core.src.maya.utils import track_select_order
+
+# Pymonk - Api
 from smks_core.src.pymonk.api.facades.assets_facade import AssetsFacade
-from smks_core.src.pymonk.controllers.view_controllers.pymonk_actorize_view_controller import \
-    PymonkActorizeViewController
-from smks_core.src.pymonk.core.assets.asset import Asset
 from smks_core.src.pymonk.api.controllers._pymonk_asset_controller import (
     _PymonkAssetController)
+
+# Pymonk - Controllers
+from smks_core.src.pymonk.controllers.view_controllers.\
+    pymonk_actorize_view_controller import PymonkActorizeViewController
+
+# Pymonk - Assets
+from smks_core.src.pymonk.core.assets.asset import Asset
 from smks_core.src.pymonk.core.assets.utils import print_asset_structure
+
+# Pymonk - Maya - Assets
+from smks_core.src.pymonk.core.maya.maya_assets.maya_asset_tools import (
+    get_maya_asset_from_root_limb_model)
+
+# Pymonk - Exceptions
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MissingLimbModelAttributeError)
+
+# Pymonk - Limbs
 from smks_core.src.pymonk.core.limbs.settings.utils import (
     get_limb_settings_names, is_custom_build_type, get_limb_settings,
     get_default_limb_settings)
+
+# Pymonk - Maya
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import get_dict
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.printing import (
     print_guides_matrix_dict)
@@ -30,30 +61,33 @@ from smks_core.src.pymonk.core.maya.limb_tools import (
     add_child_limb, set_follower_limbs_from_selection,
     get_or_create_mirror_limb)
 from smks_core.src.pymonk.core.maya.limb_type_tools import get_selected_limbs
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
-    LimbAttribute)
-from smks_core.src.pymonk.core.maya.maya_assets.maya_asset_tools import (
-    get_maya_asset_from_root_limb_model)
 
+# Pymonk - Maya - Limbs
+from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
+from smks_core.src.pymonk.core.maya.limbs.attributes.utils import (
+    set_limbs_build_type)
+
+# Pymonk - Maya - LimbModels
 from smks_core.src.pymonk.core.maya.maya_limb_models.hierarchy import (
     parent_limb_models)
 from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.src.pymonk.core.maya.maya_limb_models.utils import (
     update_limb_models, get_selected_limb_model_names)
-from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
+
+# Pymonk - Models
+from smks_core.src.pymonk.models.pymonk_editable_model import (
+    PymonkEditableModel)
+
+# Pymonk - Views
 from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.graph_node\
     import GraphNode
 from smks_core.src.pymonk.views.rigging_maya_widget import RiggingMayaWidget
 from smks_core.src.pymonk.views.signals import LimbAttributeChange
-from smks_core.src.python.json_tools import write_json_file
-from smks_core.src.python.maths.vectors.data_formats import Vector2
 
-from smks_core.src.python.observer_pattern import connect_signals_to_slots
-from smks_core.src.python.time import measure_elapsed_time
-from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
-from smks_core.src.pymonk.controllers._decorators import (
-    update_asset_display)
+# Pymonk - Controllers
+from smks_core.src.pymonk.controllers._decorators import (update_asset_display,
+                                                          log_time_and_status)
 from smks_core.src.pymonk.controllers.view_controllers.\
     _pymonk_graph_view_controller import _PymonkGraphViewController
 from smks_core.src.pymonk.controllers.view_controllers.\
@@ -62,10 +96,6 @@ from smks_core.src.pymonk.controllers._logging_manager import (
     _PymonkLoggingManager)
 from smks_core.src.pymonk.controllers.view_controllers.context_menu_controller\
     import ContextMenuController
-from smks_core.src.pymonk.models.pymonk_editable_model import (
-    PymonkEditableModel)
-
-from smks_core.src.qt.decorators import show_error_dialog
 
 
 class PymonkMainController:
@@ -129,7 +159,6 @@ class PymonkMainController:
                 self.export_preset_from_asset_structure,
             view.print_asset_structure_clicked: self._print_asset_structure,
             view.update_limb_models_clicked: update_limb_models,
-            # view.select_and_apply_preset_clicked: self.change_limb_type,
             view.change_limb_type_clicked: self._select_and_set_new_build_type,
             view.selected_build_type_changed:
                 self._handle_selected_build_type_changed,
@@ -364,40 +393,10 @@ class PymonkMainController:
         Parent every selected limb to the last limb selected.
         """
         selected_limbs = self.selected_limbs
-        # cached_settings = []
         for limb in selected_limbs:
             LOGGER.info(f'{limb}')
             LOGGER.info(f'graph_direction: {limb.graph_direction}')
-            # settings = limb.get_user_settings_attributes_dict()
-            # cached_settings.append(settings)
-            # print_dict(settings, limb.limb_label)
-
         parent_limb_models(get_selected_limb_model_names())
-        # print_list(selected_limbs, 'selected_limbs')
-        #
-        # new_selection = self.selected_limbs
-        # print_list(new_selection, 'new_selection')
-        #
-        # new_settings = []
-        # for limb in selected_limbs:
-        #     settings = limb.get_user_settings_attributes_dict()
-        #     new_settings.append(settings)
-        #
-        # print_list(new_settings, 'new_settings')
-        #
-        #
-        # for i, settings_dict in enumerate(cached_settings):
-        #     for key, value in settings_dict.items():
-        #         LOGGER.info('')
-        #         LOGGER.info(f'{i} key: {key}')
-        #         cached_value = cached_settings[i][key]
-        #         new_value = new_settings[i][key]
-        #         LOGGER.info(f'{i} cached value: {value}')
-        #         LOGGER.info(f'{i} new value: {value}')
-        #         assert cached_value == new_value
-
-    def add_child_limb_on_hovered(self):
-        self._add_child_limb_to_limbs(self.asset, self.target_limbs)
 
     def add_child_limb_on_selected(self):
         """ """
@@ -526,7 +525,10 @@ class PymonkMainController:
         Update both the asset label and the graph to display the latest
         state of the asset.
         """
-        self._graph_controller.update_asset_display(self.asset)
+        try:
+            self._graph_controller.update_asset_display(self.asset)
+        except Exception as e:
+            LOGGER.error(str(e))
 
     @update_asset_display
     def _set_background_path(self):
@@ -547,7 +549,7 @@ class PymonkMainController:
         """
         Delete asset guides for every limb of the asset.
         """
-        dialog = ConfirmDialog('Do you really want to delete all the guides?')
+        dialog = RoundedConfirmDialog('Do you really want to delete all the guides?')
         if dialog.exec_():
             self._view_controller.delete_asset_guides(self.asset)
 
@@ -568,15 +570,14 @@ class PymonkMainController:
         TODO -> Fix msh_grp deletion and lack of skin backup when deleting mod
         on a skinned Rig.
         """
-        raise DeprecationWarning('Please use delete asser rig instead.')
+        raise DeprecationWarning('Please use delete asset rig instead.')
         # self._view_controller.delete_asset_mod(self.asset)
 
     def _mirror_limbs(self, limbs: List[MayaLimb]):
+        root = self.asset.root
+        mirror_vector = self.mirror_vector
         for limb in limbs:
-            # self.asset.mirror(limb, mirror_vector=self.mirror_vector,
-            #                   recursive=False)
-            get_or_create_mirror_limb(self.asset.root, limb,
-                                      mirror_vector=self.mirror_vector)
+            get_or_create_mirror_limb(root, limb, mirror_vector=mirror_vector)
 
     def _get_limb_label_from_build_type(self, build_type) -> str:
         """
@@ -608,6 +609,9 @@ class PymonkMainController:
 
         return get_limb_settings(build_type, limb_label=limb_label)
 
+    @undoable
+    @show_error_dialog
+    @update_asset_display
     def _set_limb_position(self, graph_node: GraphNode, position: Vector2):
         self._graph_controller.handle_graph_node_position_changed(graph_node,
                                                                   position)
@@ -716,12 +720,11 @@ class PymonkMainController:
                 limb_settings.conditional_rig_builders,
                 limb_settings.conditional_post_rig_builders)
 
+    @log_time_and_status
     def _set_new_build_type(self):
         selected_limbs = self.selected_limbs
-        LOGGER.info(f'selected_limbs: {selected_limbs}')
         selected_build_type = self.model.selected_build_type
-        LOGGER.info(f'selected_build_type: {selected_build_type}')
-        for limb in selected_limbs:
-            limb.attribute.set(LimbAttribute.BUILD_TYPE, selected_build_type)
-
+        set_limbs_build_type(selected_limbs, selected_build_type)
+        self.logger.info(f'Set {selected_build_type} on '
+                         f'{len(selected_limbs)} selected limbs.')
     # endregion

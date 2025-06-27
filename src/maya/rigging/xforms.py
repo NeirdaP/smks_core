@@ -4,7 +4,8 @@ import maya.cmds as mc
 import maya.api.OpenMaya as om
 import pymel.core as pm
 
-from smks_core.src.logging import LOGGER, Indent
+from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.logging.indent import Indent
 
 from smks_core.src.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
 

@@ -5,7 +5,8 @@ from qtpy.QtWidgets import QGroupBox, QVBoxLayout
 
 from maya import cmds, mel
 
-from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.dag.hierarchy import get_full_hierarchy
 
 from supa.lib.mel_tools.utils import convertListToMelStringArr

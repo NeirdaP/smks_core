@@ -1,6 +1,6 @@
 from maya import mel, cmds as mc
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 
 
 def smooth_skin_weights(geo):

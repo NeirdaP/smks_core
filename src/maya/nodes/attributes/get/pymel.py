@@ -6,7 +6,7 @@ from pymel import core as pm
 from pymel.core import PyNode, Attribute
 from pymel.core.nodetypes import Shape
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.attributes.checks import _check_kwargs
 from smks_core.src.maya.nodes.attributes.constants import (MULTI_ATTRIBUTE_TYPES,
                                                            FORBIDDEN_ATTRIBUTE_TYPES,

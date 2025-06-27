@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 
 from smks_core.src.exceptions import DirectoryPathError
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.files.file_paths import get_scene_full_path
 
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item

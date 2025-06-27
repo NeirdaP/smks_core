@@ -2,7 +2,7 @@ from qtpy.QtCore import Qt
 from qtpy.QtWidgets import (QVBoxLayout, QGroupBox, QGridLayout, QLabel,
                                QHBoxLayout)
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.rigging.guides import (guide_item, unguide_items,
                                                guide_items)
 from smks_core.src.maya.rigging.orient import reorient_items

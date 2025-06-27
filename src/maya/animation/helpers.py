@@ -3,7 +3,7 @@ from typing import List
 import pymel.core as pm
 from pymel.core.nodetypes import Transform
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 
 from smks_core.src.maya.animation import ANIM_CURVE_TYPES
 

@@ -3,7 +3,7 @@
 from qtpy.QtGui import QColor
 from qtpy.QtWidgets import QWidget, QGridLayout
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.constants import MAYA_COLORS
 from smks_core.src.qt.widgets.buttons.color_button import ColorButton
 

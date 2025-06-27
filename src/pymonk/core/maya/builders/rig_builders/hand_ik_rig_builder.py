@@ -1,6 +1,6 @@
 import pymel.core as pm
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.bounding_boxes import get_dimensions_from_transforms
 from smks_core.src.maya.nodes.attributes.get.pymel import check_attrs_dv
 from smks_core.src.pymonk.core.maya.builders.rig_builders.ik_rig_builder\

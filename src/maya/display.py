@@ -3,7 +3,8 @@ from typing import List
 
 from maya import cmds
 
-from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.attributes.lock import (
     ensure_attribute_is_unlocked, ensure_attrs_are_unlocked,

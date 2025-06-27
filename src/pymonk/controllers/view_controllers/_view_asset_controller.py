@@ -1,7 +1,7 @@
 from typing import Optional, Tuple
 
 from smks_core.src.linguistics.english.morphology.plural import plural
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.scene import clear_selection
 from smks_core.src.maya.ui.panels import close_node_editor_windows
@@ -64,9 +64,10 @@ class _PymonkViewAssetController(_PymonkBaseViewController):
 
         message = (
             f'You are about to delete all assets ({amount}) from the scene and'
-            f' loose their asset structures.\nIf you continue, you won\'t '
-            f'be able to generate guides or rig controllers without creating '
-            'a new asset.\nDo you wish to continue?')
+            f' loose their asset structures.\n'
+            f'You will not be able to generate guides or rig controllers '
+            f'without creating a new asset.\n\n'
+            'Do you wish to continue?')
         if not get_user_confirm(message):
             cancel_message = 'Deletion cancelled by user.'
             LOGGER.warning(cancel_message)

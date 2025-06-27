@@ -10,7 +10,6 @@ from supa_tools_install import Signal
 
 
 class CollapseButton(RoundButton):
-    _PADDING = 5
     _TEXT_COLOR = PymonkColors.YELLOW.value.name()
 
     class Glyph(Enum):
@@ -31,6 +30,10 @@ class CollapseButton(RoundButton):
         size_policy = QSizePolicy(expand_policy, expand_policy)
         self.setSizePolicy(size_policy)
         self.set_state(False)
+
+    @property
+    def _padding(self):
+        return 5
 
     def set_state(self, state: bool):
         glyph = list(self.Glyph)[state].value

@@ -2,7 +2,7 @@ from qtpy.QtCore import Qt, Signal
 from qtpy.QtGui import QIntValidator, QDoubleValidator
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QGridLayout, QLabel, QLineEdit
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 
 from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget

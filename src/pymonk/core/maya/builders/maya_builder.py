@@ -7,7 +7,7 @@ from pymel.core.nodetypes import (Transform, Joint, Shape, MakeNurbCircle,
                                   ObjectSet)
 
 from smks_core.src.colors.data_formats import Color
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 
 from smks_core.src.python.maths.scalars.operations.enums import Operation
 from smks_core.src.python.object_types import check_type

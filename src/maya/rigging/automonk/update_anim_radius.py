@@ -1,5 +1,5 @@
 import maya.cmds as mc
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 
 
 def update_anim_radius():

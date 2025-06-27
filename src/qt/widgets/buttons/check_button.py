@@ -1,41 +1,18 @@
-from typing import Union, Callable
+from typing import Union, Callable, Optional
 
 from qtpy.QtCore import Signal
 from qtpy.QtGui import QIcon
 from qtpy.QtWidgets import QWidget
 
-from smks_core.src.logging import LOGGER
-from smks_core.src.qt.styles.enums import (CssColor, CssWidth,
+from smks_core.src.colors.data_formats import Color
+from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.qt.styles.enums import (CssColorStyle, CssWidth,
                                            CssBorderStyle, CssCorner)
 from smks_core.src.qt.widgets.buttons.expanding_button import (
     ExpandingButton)
 
 
 class CheckButton(ExpandingButton):
-
-    # General
-    _PADDING = 5
-    _BACKGROUND_COLOR = CssColor.BACKGROUND
-    _OUTLINE_WIDTH = CssWidth.OUTLINE
-    _OUTLINE_STYLE = CssBorderStyle.SOLID
-    _OUTLINE_COLOR = CssColor.OUTLINE
-    _RADIUS: int = CssCorner.RADIUS
-
-    # Hover
-    _HOVER_BACKGROUND_COLOR = CssColor.BACKGROUND_HOVERED
-
-    # Checked
-    _CHECKED_BACKGROUND_COLOR = CssColor.BACKGROUND_CHECKED
-    _CHECKED_OUTLINE_WIDTH = CssWidth.OUTLINE_CHECKED
-    _CHECKED_OUTLINE_STYLE = CssBorderStyle.SOLID
-    _CHECKED_OUTLINE_COLOR = CssColor.OUTLINE_CHECKED
-
-    # Marked
-    _MARKED_BACKGROUND_COLOR = CssColor.BACKGROUND_MARKED
-    _MARKED_OUTLINE_WIDTH: int = CssWidth.OUTLINE_MARKED
-    _MARKED_OUTLINE_STYLE: str = CssBorderStyle.SOLID
-    _MARKED_OUTLINE_COLOR = CssColor.OUTLINE_MARKED
-    _MARKED_TEXT_COLOR = CssColor.TEXT_MARKED
 
     def __init__(self, icon: Union[QIcon, str] = None,
                  icon_color=None,
@@ -54,11 +31,76 @@ class CheckButton(ExpandingButton):
             self.toggled.connect(callback)
 
         self.set_clickable(True)
+        self.update_style()
+
+    @property
+    def _background_color(self):
+        return CssColorStyle.BACKGROUND
+
+    @property
+    def _checked_background_color(self) -> Optional[Color]:
+        return CssColorStyle.BACKGROUND_CHECKED
+
+    @property
+    def _checked_outline_color(self) -> Optional[Color]:
+        return CssColorStyle.OUTLINE_CHECKED
+
+    @property
+    def _checked_outline_style(self) -> Optional[CssBorderStyle]:
+        return CssBorderStyle.SOLID
+
+    @property
+    def _checked_outline_width(self) -> Optional[CssWidth]:
+        return CssWidth.OUTLINE_CHECKED
+
+    @property
+    def _hover_background_color(self) -> Optional[Color]:
+        return CssColorStyle.BACKGROUND_HOVERED
+
+    @property
+    def _marked_background_color(self) -> Optional[Color]:
+        return CssColorStyle.BACKGROUND_MARKED
+
+    @property
+    def _marked_outline_color(self) -> Optional[Color]:
+        return CssColorStyle.OUTLINE_MARKED
+
+    @property
+    def _marked_outline_style(self) -> Optional[CssBorderStyle]:
+        return CssBorderStyle.SOLID
+
+    @property
+    def _marked_outline_width(self) -> Optional[int]:
+        return CssWidth.OUTLINE_MARKED
+
+    @property
+    def _marked_text_color(self) -> Optional[Color]:
+        return CssColorStyle.TEXT_MARKED
+
+    @property
+    def _outline_color(self) -> Optional[Color]:
+        return CssColorStyle.OUTLINE
+
+    @property
+    def _padding(self):
+        return 5
+
+    @property
+    def _radius(self) -> Optional[CssCorner]:
+        return CssCorner.RADIUS
 
     @property
     def main_signal(self) -> Signal:
         """Get the main signal for this widget"""
         return self.toggled
+
+    @property
+    def _outline_style(self) -> CssBorderStyle:
+        return CssBorderStyle.SOLID
+
+    @property
+    def _outline_width(self):
+        return CssWidth.OUTLINE
 
     def set_marked(self, marked: bool):
         LOGGER.info(f'Settings {self} as marked.')

@@ -2,7 +2,7 @@ from typing import Optional, Tuple
 
 from pymel.core.nodetypes import Transform, Joint, ObjectSet
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.naming_conventions.naming_convention import (
     NamingConvention)

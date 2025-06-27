@@ -3,7 +3,7 @@ from typing import List, Optional
 from pymel.core.nodetypes import Transform
 
 from smks_core.src.linguistics.english.tools import print_list
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 
 from smks_core.src.maya.naming_conventions.enums import NamingConventionName
 

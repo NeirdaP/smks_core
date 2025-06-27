@@ -3,7 +3,7 @@ from typing import List
 from pymel import core as pm
 from pymel.core.nodetypes import Transform
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pymonk.core.exceptions.builders import GuidesOrderError
 from smks_core.src.pymonk.core.exceptions.limbs.guides import (
     GuidesMismatchError)

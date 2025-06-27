@@ -1,7 +1,9 @@
 import pymel.core as pm
 from pymel.core import Attribute
 
-from smks_core.src.logging import LOGGER, SPACE, slog
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.logging.utils import slog
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.attributes.get.pymel import (split_attr,
                                                            get_alias_attr,

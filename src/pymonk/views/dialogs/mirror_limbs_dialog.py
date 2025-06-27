@@ -1,10 +1,9 @@
-
 from qtpy.QtWidgets import QLabel, QCheckBox
 
-from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
+from smks_core.src.qt.dialogs.rounded_info_dialog import RoundedInfoDialog
 
 
-class MirrorLimbsDialog(ConfirmDialog):
+class MirrorLimbsDialogRounded(RoundedInfoDialog):
     """Confirm Dialog."""
 
     def __init__(self, message=None, center=False, parent=None):

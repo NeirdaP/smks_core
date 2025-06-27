@@ -1,6 +1,7 @@
 import pymel.core as pm
 
-from smks_core.src.logging import LOGGER, SPACE
+from ...logging.constants import SPACE
+from ...logging.singletons import LOGGER
 
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from ..create.guide import create_guide as _create_guide

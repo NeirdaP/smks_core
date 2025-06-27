@@ -1,6 +1,6 @@
 from typing import TypeVar
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.rigging.actor_config import ActorizeMode
 from smks_core.src.pymonk.core.exceptions.limb_models import LimbModelError
 from smks_core.src.pymonk.core.exceptions.limbs.limb import (

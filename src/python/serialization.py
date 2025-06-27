@@ -1,7 +1,7 @@
 import ast
 from typing import Any, Type
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 
 
 def get_ast_valid_string(input_string: str) -> str:

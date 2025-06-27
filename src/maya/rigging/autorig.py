@@ -4,7 +4,8 @@ import datetime
 
 import pymel.core as pm
 
-from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.xforms.joints.constants import JointDisplayModes
 
 from smks_core.src.maya.nodes.xforms.local_rotation_axes import hide_items_local_axes

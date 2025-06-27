@@ -21,7 +21,7 @@ from smks_core.src.python.json_tools import (get_ordered_dict_from_file,
                                              write_json_file)
 from smks_core.src.python.time import measure_elapsed_time
 from smks_core.src.qt.decorators import show_error_dialog
-from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
+from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
 from smks_core.src.qt.utils import get_user_confirm
 from smks_core.src.pymonk.controllers._decorators import log_time_and_status
 from supa.lib.py_tools.projects.config import get_asset_patch_function
@@ -116,18 +116,23 @@ class _PymonkViewRigController(_PymonkBaseViewController):
         """
         Delete the rig for every limb of the asset
         """
-        dialog = ConfirmDialog('Do you really want to delete the entire rig?')
+        dialog = RoundedConfirmDialog('You are about to delete all animation '
+                               'controllers and rigging systems. Limbs and '
+                               'guides will remain, allowing you to rebuild '
+                               'the rig if necessary.\n'
+                               'Do you want to continue?')
         if dialog.exec_():
             self._view.show_progress_dialog()
 
-            try:
-                # if self._model.auto_backup:  # disabled: better to ask user
-                backup_skin_weights = get_user_confirm(
-                        f'Would you like to export skin weights?')
-                if backup_skin_weights:
-                    self.backup_skin_weights()
-            except UserCancelledError as e:
-                self.logger.info(str(e))
+            if self._skinning.all_skin_set_members:
+                try:
+                    # if self._model.auto_backup:  # disabled: better to ask user
+                    backup_skin_weights = get_user_confirm(
+                            f'Would you like to export skin weights?')
+                    if backup_skin_weights:
+                        self.backup_skin_weights()
+                except UserCancelledError as e:
+                    self.logger.info(str(e))
 
             self._delete_asset_rig(asset)
 

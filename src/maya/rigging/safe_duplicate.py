@@ -3,7 +3,7 @@ from typing import Union
 from maya import cmds
 from pymel.core.nodetypes import Transform, Joint
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 import pymel.core as pm
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.attributes.constants import XFORM_ATTS_EXTENDED

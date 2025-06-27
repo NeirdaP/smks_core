@@ -1,8 +1,7 @@
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pipe.kabaret.burrow.tasks.get import (
     get_current_burrow_task, get_asset_from_task)
 from smks_core.src.pipe.kabaret.exceptions import NoKabaretAssetError
-from smks_core.src.pipe.kitsu.tools import clear_kitsu_cache
 
 
 def get_facial_path_from_asset(asset):
@@ -63,42 +62,6 @@ def get_production_tracker_client_from_kabaret_context():
     """
     context = get_kabaret_context()
     return context.root().project().production_tracker_client()
-
-
-def get_assets_from_burrow_production_tracker_client() -> dict:
-    """
-    DEPRECATED - Using smks_core.pipe.kitsu.controller.KitsuController instead.
-    Get the production_tracker_client instance from kabaret_context, and ask
-    it to return the list of assets.
-    Returns:
-        list of assets
-    """
-    prod_tracker = get_production_tracker_client_from_kabaret_context()
-    clear_kitsu_cache()
-    return prod_tracker.get_assets()
-
-
-def get_asset_casting_from_burrow_production_tracker_client(
-        asset_name: str) -> tuple:
-    """
-    DEPRECATED - Using smks_core.pipe.kitsu.controller.KitsuController instead.
-    Get KitsuAsset casting data, from Burrow's ProductionTrackerClient object.
-    Args:
-        asset_name (str): name of the asset you need casting from
-
-    Returns (tuple):
-        casting
-    """
-    try:
-        clear_kitsu_cache()
-        prod_tracker = get_production_tracker_client_from_kabaret_context()
-        asset_id = prod_tracker.find_asset_id(asset_name)
-        full_casting = prod_tracker.get_asset_casting(asset_id)
-        return tuple([name for name, _id in full_casting])
-    except Exception as e:
-        LOGGER.error(str(e))
-        raise ValueError(f'Unable to get casting from asset_name: '
-                         f'{asset_name}.')
 
 
 def get_bake_output_name(asset):

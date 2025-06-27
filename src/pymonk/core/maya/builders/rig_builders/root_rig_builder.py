@@ -1,6 +1,7 @@
 import pymel.core as pm
 
-from smks_core.src.logging import LOGGER, Indent
+from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.logging.indent import Indent
 from smks_core.src.maya.nodes.attributes.get.cmds import (
     get_transform_rotate_order)
 from smks_core.src.maya.nodes.dg.enums import MayaDgType

@@ -1,13 +1,37 @@
+# Standard library
 from typing import Optional, List, Tuple, Dict, Type
 
 from pymel.core.nodetypes import Transform
 
+# Local application imports
 from smks_core.src.colors.enums import PrefColor
+from smks_core.src.colors.data_formats import Color
 from smks_core.src.linguistics.english.tools import print_list
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.utils import get_
+from smks_core.src.logging.singletons import LOGGER
+
+# Local Python
+from smks_core.src.python.dicts import get_dict_key_from_value
+from smks_core.src.python.maths.constants import SIGNS, AXES_VEC_2D
+from smks_core.src.python.maths.vectors.data_formats import (Vector2)
+from smks_core.src.python.object_types import check_type
+
+# Core - Maya
 from smks_core.src.maya.nodes.dag.colors.utils import extract_item_color
 from smks_core.src.maya.pymel_scene import select_items
+
+# Pymonk - Exceptions
+from smks_core.src.pymonk.core.exceptions.views import (MoreThaOneLimbError,
+                                                        MoreThaOneAnimError)
+
+# Pymonk - Assets
 from smks_core.src.pymonk.core.assets.asset import Asset
+
+# Pymonk - Maya - Assets
+from smks_core.src.pymonk.core.maya.maya_assets.maya_asset_tools import (
+    get_maya_asset_from_root_limb_model)
+
+# Pymonk - Maya - Limbs
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
     get_children_limbs)
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.checks import(
@@ -15,9 +39,17 @@ from smks_core.src.pymonk.core.maya.limb_part_tools.guides.checks import(
 from smks_core.src.pymonk.core.maya.limb_tools import set_new_graph_position
 from smks_core.src.pymonk.core.maya.limb_type_tools import (
     get_maya_limb_from_model, get_parent_position)
-from smks_core.src.pymonk.core.maya.maya_assets.maya_asset_tools import (
-    get_maya_asset_from_root_limb_model)
+from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
+from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_attribute_tools\
+    import limb_is_followed
+from smks_core.src.pymonk.core.maya.limbs.attributes.utils import (
+    get_common_limb_settings)
 
+# Pymonk - Maya - LimbModels
+from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
+    MayaLimbModel)
+
+# Pymonk - Graph
 from smks_core.src.pymonk.core.graph_settings.enums import (LimbNodeSetting,
                                                             BadgeNodeSetting,
                                                             GridSettings)
@@ -25,28 +57,15 @@ from smks_core.src.pymonk.core.graph_settings.utils import (
     get_axis_centers, get_slots_from_centers_and_sub_parts, get_splits,
     get_dimensions_from_units, get_label_dimensions,
     get_position_from_dimensions)
-from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
-    MayaLimbModel)
-from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_attribute_tools\
-    import limb_is_followed
-from smks_core.src.pymonk.core.maya.limbs.attributes.utils import (
-    get_common_limb_settings)
+
+# Pymonk - Models
+from smks_core.src.pymonk.models._graph import PymonkGraphModel
+
+# Pymonk - Views - GraphItems
 from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.\
     background_pixmap import BackgroundGraphicsPixmapItem
 from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.\
     graph_node import GraphNode
-from smks_core.src.pymonk.views.dialogs.background_scale_dialog import (
-    BackgroundScaleDialog)
-from smks_core.src.pymonk.views.rigging_maya_widget import RiggingMayaWidget
-from smks_core.src.python.dicts import get_dict_key_from_value
-from smks_core.src.python.maths.constants import SIGNS, AXES_VEC_2D
-from smks_core.src.python.maths.vectors.data_formats import (Vector2)
-from smks_core.src.colors.data_formats import Color
-from smks_core.src.python.object_types import check_type
-from smks_core.src.pymonk.core.exceptions.views import (MoreThaOneLimbError,
-                                                        MoreThaOneAnimError)
-from smks_core.src.pymonk.models._graph import PymonkGraphModel
 from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.\
     anim_graph_nodes import FkAnim, IkAnim, BendAnim, MicroAnim, AnimGraphNode
 from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.\
@@ -60,6 +79,11 @@ from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.\
 from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.utils\
     import (get_graph_nodes_from_guides, get_pycoeur_badge_from_sub_type,
             get_badge_type_from_sub_type)
+
+# Pymonk - Views - Dialogs
+from smks_core.src.pymonk.views.dialogs.background_scale_dialog import (
+    BackgroundScaleDialog)
+from smks_core.src.pymonk.views.rigging_maya_widget import RiggingMayaWidget
 
 
 class _PymonkGraphViewController:
@@ -517,14 +541,22 @@ class _PymonkGraphViewController:
         Returns:
 
         """
+        LOGGER.info(f'Drawing limb: {limb}')
         check_type(limb, MayaLimb, 'limb')
         node = self.view.draw_limb(parent=parent_node)
 
         # node settings
+        LOGGER.info(f'setting label: {limb.unique_label.capitalize()}')
         node.set_label(limb.unique_label.capitalize())  # Capitalize label
+
         # node.set_fill_color(PrefColor[limb.color.upper()].value)
+        LOGGER.info(f'setting fill_color: {limb.color}')
         node.set_fill_color(limb.color)
+
+        LOGGER.info(f'setting position: {limb.graph_offset}')
         node.set_position(limb.graph_offset)
+
+        LOGGER.info(f'setting node_shape...')
         self._set_node_shape(node, unit=LimbNodeSetting.UNIT, units=limb.units,
                              margin=LimbNodeSetting.MARGIN,
                              corner_radius=LimbNodeSetting.CORNER_RADIUS,
@@ -536,6 +568,7 @@ class _PymonkGraphViewController:
             self.model.edges.add(edge)
 
         self.model.register_node(node, limb.model)
+        LOGGER.info(f'Done Drawing limb: {limb}, returning node: {node}')
         return node
 
     def _add_badges(self, limb: MayaLimb,
@@ -726,12 +759,31 @@ class _PymonkGraphViewController:
         Raises:
             ValueError: if limb_model is False (Empty or None)
         """
-        limb_node = self._draw_limb(limb, parent_node=parent_node)
-        for child in get_children_limbs(limb):
-            self._recursive_draw_limb(child, parent_node=limb_node)
+        LOGGER.info(f'Drawing limb: {limb}')
+        try:
+            limb_node = self._draw_limb(limb, parent_node=parent_node)
+            LOGGER.info(f'limb_node: {limb_node}')
+        except Exception as e:
+            LOGGER.error(str(e))
 
+        for child in get_children_limbs(limb):
+            LOGGER.info(f'child: {child}')
+            try:
+                self._recursive_draw_limb(child, parent_node=limb_node)
+            except Exception as e:
+                LOGGER.error(str(e))
+                continue
+
+        LOGGER.info(f'adding badges to limb: {limb}, limb_node: {limb_node}')
         self._add_badges(limb, limb_node) # add badges after edge for z value
-        self._add_guide_badges(limb, limb_node)
+        LOGGER.info(f'adding guide badges to limb: {limb}, limb_node: '
+                    f'{limb_node}')
+        try:
+            self._add_guide_badges(limb, limb_node)
+        except Exception as e:
+            LOGGER.error(str(e))
+        LOGGER.info(f'Done Drawing limb: {limb}')
+
 
     def _draw_optional_background(self, asset):
         """
@@ -757,12 +809,13 @@ class _PymonkGraphViewController:
         Initiates the drawing of given asset limbs starting from its
         root_limb_model.
         """
+        LOGGER.info(f'drawing asset: {asset}')
+        LOGGER.info(f'{get_(1)}Clearing graph...')
         self.view.clear_graph()
         # self._draw_icon()  # Deprecated Icon background
 
         self._draw_optional_background(asset)
         self._draw_grid(GridSettings.GRID_SIZE, GridSettings.GRID_STEP)
-
         if asset and asset.root:
             self.view.enable_graph()
             self._recursive_draw_limb(asset.root)

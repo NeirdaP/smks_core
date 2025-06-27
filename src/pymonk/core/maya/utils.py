@@ -1,6 +1,6 @@
 from maya import cmds
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 
 
 def set_maya_to_limbs_mode():

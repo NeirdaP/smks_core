@@ -1,9 +1,9 @@
 from typing import Optional, List
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
-from smks_core.src.pymonk.core.exceptions.limbs.limb import \
-    MultipleChildrenLimbsError
+from smks_core.src.pymonk.core.exceptions.limbs.limb import (
+    MultipleChildrenLimbsError)
 
 from smks_core.src.pymonk.core.maya.limb_type_tools import (
     get_maya_limb_from_model)
@@ -15,8 +15,15 @@ from smks_core.src.python.object_types import check_type
 
 
 def get_children_limbs(limb: MayaLimb):
-    return [get_maya_limb_from_model(_) for _ in
-            limb.children_maya_limb_models]
+    LOGGER.info(f'Getting children limbs from limb: {limb}')
+    children = []
+    for _ in limb.children_maya_limb_models:
+        child_limb = get_maya_limb_from_model(_)
+        LOGGER.info(f'child_limb: {child_limb}')
+        children.append(child_limb)
+    return children
+    # return [get_maya_limb_from_model(_) for _ in  #tmp debug
+    #         limb.children_maya_limb_models]
 
 def is_only_child(limb: MayaLimb):
     parent_limb = get_parent_limb(limb)

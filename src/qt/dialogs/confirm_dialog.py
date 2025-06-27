@@ -1,14 +1,22 @@
 from smks_core.src.qt.colors.enums import StyleColor
-from smks_core.src.qt.dialogs.abstract_confirm_dialog import (
-    AbstractConfirmDialog)
+from smks_core.src.qt.dialogs.rounded_info_dialog import (
+    RoundedInfoDialog)
+from smks_core.src.qt.widgets.buttons.default_buttons import CancelButton
 
 
-class ConfirmDialog(AbstractConfirmDialog):
+class RoundedConfirmDialog(RoundedInfoDialog):
     """Confirm Dialog."""
     def __init__(self, message=None, center=False, parent=None):
         super().__init__(message, center=center, parent=parent)
-        self._buttons_layout.addWidget(self._reject_button)
 
     @property
     def outline_color(self):
         return StyleColor.LIGHT_BLUE
+
+    @property
+    def no_button(self):
+        return CancelButton(callback=self.reject, parent=self)
+
+    @property
+    def buttons(self):
+        return [self.yes_button, self.no_button]

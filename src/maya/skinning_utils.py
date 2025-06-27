@@ -4,10 +4,10 @@ from maya import cmds
 from pymel import core as pm
 from pymel.core.nodetypes import Transform, SkinCluster, ObjectSet
 
-from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
+from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
 
 from smks_core.src.exceptions import NoSkinClusterError
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.deformers.skin_clusters.config import MirrorTuple
 from smks_core.src.maya.nodes.deformers.skin_clusters.enums import (
     SurfaceAssociation, InfluenceAssociation)
@@ -119,7 +119,7 @@ def warn_user_for_non_skinned_items(non_skinned, items):
                   f'{message} then?'
     else:
         message = f'\'{items[0]}\' is {message} it?'
-    confirm_dialog = ConfirmDialog(message)
+    confirm_dialog = RoundedConfirmDialog(message)
     if not confirm_dialog.exec_():
         raise RuntimeError('Operation cancelled. :)')
 
@@ -143,7 +143,7 @@ def get_only_skinned_items_and_warn_if_not_all(items: List[Transform]) -> List[
 
 
 def confirm_skin_cluster_weights_copy(source_skin_cluster, dest_skin_cluster):
-    dialog = ConfirmDialog('You are about to copy skin weights from source '
+    dialog = RoundedConfirmDialog('You are about to copy skin weights from source '
                            f'skinCluster:\n{source_skin_cluster}\nto '
                            f'destination skinCluster:\n{dest_skin_cluster}.')
     return dialog.exec_()

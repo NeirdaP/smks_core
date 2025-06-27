@@ -4,7 +4,8 @@ from maya import cmds as mc
 from pymel import core as pm
 
 
-from smks_core.src.logging import LOGGER, get_
+from smks_core.src.logging.utils import get_
+from smks_core.src.logging.singletons import LOGGER
 
 from smks_core.src.maya.animation import ANIM_CURVE_TYPES
 from smks_core.src.maya.decorators import undoable

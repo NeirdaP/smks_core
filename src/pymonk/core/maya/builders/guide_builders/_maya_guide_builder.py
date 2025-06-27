@@ -5,7 +5,7 @@ import pymel.core as pm
 from pymel.core.nodetypes import (Transform, Joint, ArcLengthDimension,
                                   NurbsCurve)
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType

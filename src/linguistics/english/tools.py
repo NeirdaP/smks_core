@@ -1,5 +1,6 @@
 from smks_core.src.linguistics.english.morphology.plural import plural
-from smks_core.src.logging import LOGGER, get_
+from smks_core.src.logging.utils import get_
+from smks_core.src.logging.singletons import LOGGER
 
 
 def get_label(input_list: list, list_name: str):

@@ -2,11 +2,10 @@ from qtpy.QtWidgets import QGraphicsItem
 from qtpy.QtCore import QPointF, Qt, QObject, Signal
 from qtpy.QtGui import QPen, QTextOption
 
-from smks_core.src.logging import LOGGER
 from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.\
     _abstract_graph_node import SmartGraphicsItem
-from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.utils import \
-    _get_snapped_position
+from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.utils\
+    import _get_snapped_position
 from smks_core.src.python.maths.vectors.data_formats import Vector2
 
 

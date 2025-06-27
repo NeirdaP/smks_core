@@ -3,7 +3,9 @@ from maya import cmds
 from pymel.api.plugins import Transform
 from pymel.core import PyNode
 
-from smks_core.src.logging import LOGGER, SPACE, get_
+from smks_core.src.logging.utils import get_
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.naming_conventions.sides import SideName
 
 from smks_core.src.maya.nodes.attributes.add import add_attr

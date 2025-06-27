@@ -5,7 +5,7 @@ import pymel.core as pm
 from pymel.core import Attribute
 from pymel.core.nodetypes import Transform, ObjectSet
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.attributes.set.pymel import (hide_items,
                                                            show_items)
 from smks_core.src.pymonk.core.exceptions.limbs.limb import LimbTypeError

@@ -2,7 +2,7 @@ import os
 
 import pymel.core as pm
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.files.file_paths import get_maya_path
 from smks_core.src.maya.files.actions import reference_file
 

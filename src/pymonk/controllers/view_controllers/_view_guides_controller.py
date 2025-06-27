@@ -2,7 +2,7 @@ from pathlib import Path
 from typing import List, Optional
 
 from smks_core.src.exceptions import SelectionError
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.xforms.change_shape import set_items_shape_data
 from smks_core.src.maya.ui.dialogs import get_file_path_from_user
@@ -34,7 +34,7 @@ from smks_core.src.python.environments import get_current_user
 from smks_core.src.python.json_tools import (get_ordered_dict_from_file,
                                              write_json_file)
 from smks_core.src.qt.decorators import show_error_dialog
-from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
+from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
 from smks_core.src.pymonk.controllers._decorators import log_time_and_status
 
 
@@ -117,7 +117,7 @@ class _PymonkViewGuidesController(_PymonkBaseViewController):
             except ExistingGuidesError as e:
                 # If an ExistingGuidesError occurs, ask user if rebuild is
                 # wanted
-                dialog = ConfirmDialog(
+                dialog = RoundedConfirmDialog(
                         f'{e}.\nWould you like to rebuild them?')
                 if dialog.exec_():
                     # If yes, delete guides then run create function

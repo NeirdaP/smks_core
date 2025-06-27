@@ -1,15 +1,11 @@
 from logging import Logger
 
-from smks_core.src.logging import LOGGER
-from smks_core.src.maya.decorators import undoable
+
 from smks_core.src.pymonk.controllers.view_controllers.pymonk_view_controller\
     import PymonkViewController
 from smks_core.src.pymonk.core.assets.asset import Asset
 
-from smks_core.src.qt.decorators import show_error_dialog
-from smks_core.src.qt.utils import get_user_confirm
 from smks_core.src.pymonk.views.actorize_maya_widget import ActorizeMayaWidget
-from smks_core.src.pymonk.controllers._decorators import log_time_and_status
 from smks_core.src.pymonk.models.pymonk_editable_model import (
     PymonkEditableModel)
 
@@ -54,15 +50,7 @@ class PymonkActorizeViewController(PymonkViewController):
     # endregion
 
     # region Public Methods
-    def unactorize_msh_grp(self, asset: Asset):
-        self.delete_asset_rig(asset)
-        #
-        # for builder in self.rig_builders:
-        #     if hasattr(builder, 'actorize_msh_grp'):
-        #         builder.unactorize_msh_grp()
-        self.delete_asset_mod(asset)
-        asset.unactorize_msh_grp()
-        self.delete_asset_guides(asset)
+
     #
     # @undoable
     # @show_error_dialog

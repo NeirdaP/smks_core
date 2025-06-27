@@ -2,7 +2,7 @@
 from qtpy.QtWidgets import (QVBoxLayout, QWidget, QHBoxLayout, QLineEdit,
                                QGroupBox, QGridLayout)
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.pymel_scene._selection import get_selected_items
 
 from smks_core.src.pymonk.core.exceptions.views import NoControllerError

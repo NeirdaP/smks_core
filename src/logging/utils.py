@@ -1,0 +1,74 @@
+import logging
+import os
+import shutil
+from datetime import datetime
+
+from smks_core.src.linguistics.english.morphology.plural import plural
+from smks_core.src.logging.constants import SPACE
+
+
+# region Public Functions
+def _get_smks_core_logger(logger_name='smks_core',
+                          log_file='C:\Work\logs\smks_core_log.txt'):
+    logger = logging.getLogger(logger_name)
+    _remove_handlers(logger)
+    _rotate_log_file(log_file)
+    _add_handlers(logger, log_file)
+    logger.setLevel(logging.INFO)
+    return logger
+
+
+def get_(amount: int) -> str:
+    return SPACE * amount
+
+
+def slog(message, prefix='', suffix='', i=0, o=0, logger=None):
+    final_message = f'{get_(i + o)}{prefix}{message}{suffix}'
+    if logger:
+        logger.info(final_message)
+    else:
+        logging.info(final_message)
+# endregion
+
+
+# region Private Functions
+def _remove_handlers(logger):
+    while len(logger.handlers):
+        logger.removeHandler(logger.handlers[0])
+
+
+def _rotate_log_file(log_file):
+    """Rotate log file if it exists"""
+    if os.path.exists(log_file):
+        timestamp = datetime.now().strftime('%Y-%m-%d_%Hh%Mm%Ss')
+        backup_file = log_file.replace('.txt', f'_{timestamp}.txt')
+        print(f'Rotating old log: {log_file} -> {backup_file}')
+        shutil.move(log_file, backup_file)
+
+
+def _add_handlers(logger, log_file):
+    amount = len(logger.handlers)
+    if not amount:
+        # Console handler
+        file_prefix = '%(filename)s line %(lineno)s %(funcName)s()'
+        message_suffix = ' - %(levelname)s:  %(message)s'
+
+        console_handler = logging.StreamHandler()
+        console_format = f'{file_prefix}{message_suffix}'
+        console_formatter = logging.Formatter(console_format)
+        console_handler.setFormatter(console_formatter)
+        logger.addHandler(console_handler)
+
+        # File handler
+        print(f'Setting file_handler: {log_file}')
+        file_handler = logging.FileHandler(log_file)
+        file_format = f'%(asctime)s - {console_format}'
+        file_formatter = logging.Formatter(file_format)
+        file_handler.setFormatter(file_formatter)
+        logger.addHandler(file_handler)
+
+        logger.propagate = 0
+    else:
+        print(
+            f'Logger already has a {amount} handler{plural(logger.handlers)}.')
+# endregion

@@ -4,7 +4,7 @@ import pymel.core as pm
 from pymel.core import Attribute
 from pymel.internal.factories import virtualClasses
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.nodes.attributes.custom_attribute import CustomAttribute

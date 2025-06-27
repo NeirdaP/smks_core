@@ -1,6 +1,6 @@
 import maya.cmds as mc
 import pymel.core as pm
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
 
 

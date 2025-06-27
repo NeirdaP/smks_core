@@ -1,6 +1,6 @@
 import pprint
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 
 from smks_core.src.maya.ui.enums import FileMode
 

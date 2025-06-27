@@ -1,6 +1,6 @@
 from qtpy.QtCore import Signal
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pymonk.core.limbs.settings.utils import (
     get_limb_settings_names)
 from smks_core.src.qt.widgets.combo_boxes.abstract_combo_box import (

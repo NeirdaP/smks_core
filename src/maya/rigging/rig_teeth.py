@@ -1,4 +1,4 @@
-from smks_core.src.logging import LOGGER
+from ...logging.singletons import LOGGER
 from . import smart_bend
 from .. import bounding_boxes
 

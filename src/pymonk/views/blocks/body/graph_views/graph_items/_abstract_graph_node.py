@@ -1,10 +1,11 @@
 import weakref
 from typing import Tuple, List
 
-from qtpy.QtCore import QRect, Signal, Qt
+from qtpy.QtCore import QRect, Signal, Qt, QPoint
 from qtpy.QtGui import QBrush, QColor, QPen, QFont, QPainter
 from qtpy.QtWidgets import QGraphicsRectItem, QStyle
 
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pymonk.core.graph_settings.enums import OutlineStyle
 from smks_core.src.python.maths.vectors.data_formats import (Vector2)
 from smks_core.src.colors.data_formats import Color
@@ -48,10 +49,10 @@ class SmartGraphicsItem(SortableGraphicsItem):
     def __init__(self, parent=None):
         super().__init__(parent=parent)
         self._label: str = 'Abstract Node'
-        self._text_color: Color = None
-        self._fill_color: Color = None
-        self._outline_color: Color = None
-        self._pen_style: OutlineStyle = None
+        self._text_color: Color = Color(0, 0, 0, 1)  # BLACK
+        self._fill_color: Color = Color(255, 255, 255, 1)  # WHITE
+        self._outline_color: Color = Color(0, 0, 0, 1)  # BLACK
+        self._pen_style: OutlineStyle = OutlineStyle.SOLID_LINE
         self._outline_width: int = 1
         self._corner_radius: int = 0
         self._margin: int = 1
@@ -153,11 +154,11 @@ class SmartGraphicsItem(SortableGraphicsItem):
 
     def set_fill_color(self, color: Color):
         check_type(color, Color, 'color')
-        self._fill_color = color.as_int_tuple()
+        self._fill_color = color.as_int
 
     def set_outline_color(self, outline_color: Color):
         check_type(outline_color, Color, 'outline_color')
-        outline_color = outline_color.as_int_tuple()
+        outline_color = outline_color.as_int
         self._outline_color = outline_color
         self._text_color = outline_color
 
@@ -167,10 +168,13 @@ class SmartGraphicsItem(SortableGraphicsItem):
         Args:
             position: x, y position
         """
-        if not position:
-            raise ValueError(f'Expected a position, got {position}')
-        self.setPos(*position)
+        LOGGER.info(f'setting {self} position..')
+        LOGGER.info(f'    position: {position}')
+        check_type(position, Vector2, 'position')
+        self.setPos(*position)  # TODO - Restore
+        LOGGER.info(f'    updating edges...')
         self.update_edges()
+        LOGGER.info(f'    Done setting {self} position at: {position}')
 
     def set_splits(self, splits: List[Tuple[Vector2, Vector2]]):
         self._splits = splits

@@ -1,7 +1,8 @@
 """Create From Loops Ui Module."""
 from qtpy import QtWidgets
 
-from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.python.properties import ctrl_property
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.combo_boxes.mirror_plane_combo_box import \

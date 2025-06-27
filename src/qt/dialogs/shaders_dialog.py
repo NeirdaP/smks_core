@@ -15,7 +15,7 @@ from smks_core.src.maya.shaders import (get_assigned_shaders,
 from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
-from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
+from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
 from smks_core.src.qt.widgets.buttons.icon_button import IconWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
@@ -326,7 +326,7 @@ class ShadersWidget(MayaWidget):
                                    shader=self.shaders[shader_index])
 
         except ReferencedShadingError as e:
-            dialog = ConfirmDialog(
+            dialog = RoundedConfirmDialog(
                 message=f'Selected geometry "{e.shape}" is assigned to a shader'
                         f', which does not longer exist, from a previous '
                         f'version of the reference "{e.reference}".\nThis '
@@ -341,7 +341,7 @@ class ShadersWidget(MayaWidget):
 
     @show_error_dialog
     def _unassign_shader(self):
-        dialog = ConfirmDialog(message='Are you sure you want to unassign '
+        dialog = RoundedConfirmDialog(message='Are you sure you want to unassign '
                                        f'shader from shape '
                                        f'{self.selected_shape}?')
         if not dialog.exec_():
@@ -351,7 +351,7 @@ class ShadersWidget(MayaWidget):
     @show_error_dialog
     def _delete_ghost_shape(self):
         """Delete selected shape (only if it's a real ghost shape)"""
-        dialog = ConfirmDialog(message=f'Are you sure you want '
+        dialog = RoundedConfirmDialog(message=f'Are you sure you want '
                                        f'to delete shape '
                                        f'{self.selected_shape} ?')
         if not dialog.exec_():

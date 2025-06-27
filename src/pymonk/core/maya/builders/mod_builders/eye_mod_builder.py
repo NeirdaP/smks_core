@@ -2,7 +2,8 @@ import pymel.core as pm
 
 from smks_core.src.maya.nodes.constraints.tools.pymel import matrix_constraint
 
-from smks_core.src.logging import LOGGER, get_
+from smks_core.src.logging.utils import get_
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 
 from smks_core.src.pymonk.core.exceptions.builders import ExistingModError

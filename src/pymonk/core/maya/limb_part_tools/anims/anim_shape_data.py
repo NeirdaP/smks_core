@@ -1,4 +1,5 @@
-from smks_core.src.logging import LOGGER, get_
+from smks_core.src.logging.utils import get_
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.dag.shapes.nurbs import get_curve_scripts
 from smks_core.src.maya.nodes.xforms.change_shape import set_items_shape_data
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (

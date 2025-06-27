@@ -3,7 +3,7 @@ from typing import Optional, List, Dict, Any
 import pymel.core as pm
 from maya import cmds
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.colors.utils import get_rgb_code_from_name
 from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.maya.nodes.attributes.custom_attribute import CustomAttribute

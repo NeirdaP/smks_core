@@ -4,7 +4,7 @@ import pymel.core as pm
 from pymel.core import Attribute
 from pymel.core.nodetypes import ObjectSet
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.attributes.custom_attribute import CustomAttribute
 
 from smks_core.src.pymonk.core.maya.builders.maya_builder import MayaBuilder

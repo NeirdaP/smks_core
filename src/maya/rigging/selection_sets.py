@@ -1,5 +1,6 @@
 import maya.cmds as mc
-from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.get_type_objects import get_items_of_type
 from smks_core.src.maya.nodes.naming.utils import get_items_from_name_pattern
 from smks_core.src.linguistics.english.morphology.plural import plural

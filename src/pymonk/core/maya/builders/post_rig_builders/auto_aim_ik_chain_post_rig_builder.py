@@ -1,6 +1,6 @@
 import pymel.core as pm
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.dag.checks import is_null
 from smks_core.src.maya.nodes.attributes.utils import \
     get_auto_orient_weight_attr

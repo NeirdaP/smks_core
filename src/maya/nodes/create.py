@@ -7,7 +7,9 @@ from pymel.core.nodetypes import Transform, DagNode, Locator, Shape, Joint
 
 from smks_core.src.colors.enums import AxisColor
 from smks_core.src.exceptions import TransformError
-from smks_core.src.logging import LOGGER, SPACE, get_
+from smks_core.src.logging.utils import get_
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.attributes.set.pymel import (
     set_transform_rotate_order)

@@ -2,7 +2,7 @@ from typing import List, Dict
 
 from maya import cmds
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.xforms.cmds import (get_world_matrix,
                                                   set_world_matrix)

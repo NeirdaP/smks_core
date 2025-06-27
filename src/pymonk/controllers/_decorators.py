@@ -1,6 +1,7 @@
 import time
 from functools import wraps
 
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.python.functions import get_message_from_function
 
 
@@ -10,7 +11,10 @@ def update_asset_display(func):
     """
     def inner(self, *args, **kwargs):
         result = func(self, *args, **kwargs)
-        self._update_current_asset_display()
+        try:
+            self._update_current_asset_display()
+        except Exception as e:
+            LOGGER.error(str(e))
         return result
     inner.__name__ = func.__name__
     inner.__doc__ = func.__doc__

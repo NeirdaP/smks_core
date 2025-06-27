@@ -1,7 +1,8 @@
 from qtpy.QtGui import QPalette, QColor
 from qtpy.QtWidgets import QLabel
 
-from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
 
 
 class SelectedLimbsLabel(QLabel):

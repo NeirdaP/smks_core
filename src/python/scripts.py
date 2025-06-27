@@ -1,7 +1,7 @@
 import subprocess
 from pathlib import Path
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 
 
 def run_script_from_filepath(script_filepath: Path):

@@ -2,7 +2,8 @@ from typing import List
 
 from pymel.core.nodetypes import Transform
 
-from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.decorators import undoable
 
 from smks_core.src.maya.nodes.create import update_with_nurbs

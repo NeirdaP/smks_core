@@ -6,6 +6,7 @@ from smks_core.src.qt.widgets.combo_boxes.axis_combo_box import AxisComboBox
 from smks_core.src.qt.widgets.combo_boxes.sides_combo_box import SidesComboBox
 from smks_core.src.qt.widgets.spin_boxes.smart_spin_box import SmartSpinBox
 
+
 MAYA_ATTR_TYPE_TO_WIDGET = {
     # MayaAttributeType.BOOL  : CheckButton,
     # MayaAttributeType.BOOL  : QcheckBox,

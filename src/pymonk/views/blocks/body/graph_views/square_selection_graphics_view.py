@@ -2,7 +2,7 @@ from qtpy.QtWidgets import QGraphicsView, QGraphicsRectItem
 from qtpy.QtGui import QPainter, QColor, QBrush, QPen
 from qtpy.QtCore import QRectF, Qt
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from .graph_items.anim_graph_nodes import AnimGraphNode
 
 from .graphics_view import GraphicsView

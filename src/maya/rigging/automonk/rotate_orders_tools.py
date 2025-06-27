@@ -1,5 +1,6 @@
 import pymel.core as pm
-from smks_core.src.logging import LOGGER, Indent
+from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.logging.indent import Indent
 from smks_core.src.maya.nodes.xforms.rotate_orders import set_rotate_orders
 
 ROTATE_ORDERS_TABLE = {

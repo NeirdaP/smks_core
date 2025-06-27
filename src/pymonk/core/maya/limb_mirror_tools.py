@@ -1,4 +1,4 @@
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MirrorLimbModelError)

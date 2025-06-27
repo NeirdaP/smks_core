@@ -129,14 +129,14 @@ def get_slots_from_centers_and_sub_parts(x_centers: List,
         if secondary_direction.y < 0:
             y_centers.reverse()
         for y, sub_type in zip(y_centers, sub_parts):
-            slots[sub_type] = [(x, y) for x in x_centers]
+            slots[sub_type] = [Vector2(x, y) for x in x_centers]
     elif direction.y and not direction.x:
         if direction.y < 0:
             y_centers.reverse()
         if secondary_direction.x < 0:
             x_centers.reverse()
         for x, sub_type in zip(x_centers, sub_parts):
-            slots[sub_type] = [(x, y) for y in y_centers]
+            slots[sub_type] = [Vector2(x, y) for y in y_centers]
     else:
         NodeDirectionError(f'Expected one direction x or y, got: '
                            f'{direction.x}, {direction.y}.')

@@ -7,7 +7,7 @@ from pymel.core import PyNode
 from pymel.core.nodetypes import Shape, Transform
 
 from smks_core.src.exceptions import NoShapeError
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.dag.shapes.convert_geometries import convert_poly_to_nurbs
 from smks_core.src.maya.exceptions import MayaNodeTypeError
 from smks_core.src.maya.nodes.naming.homonyms import check_homonyms

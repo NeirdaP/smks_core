@@ -1,6 +1,7 @@
 from smks_core.src.exceptions import InvalidRemapDictError
 from smks_core.src.linguistics.english.tools import print_list
-from smks_core.src.logging import LOGGER, get_
+from smks_core.src.logging.utils import get_
+from smks_core.src.logging.singletons import LOGGER
 
 
 def remap_dict_is_valid(remap_dict, missing_influences):

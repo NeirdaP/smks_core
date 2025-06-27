@@ -6,7 +6,8 @@ from qtpy.QtWidgets import (QDialog, QLabel, QGridLayout, QVBoxLayout, QWidget,
 
 from smks_core.api.remap_dialog._data_structure import \
     get_optional_remaped_influence
-from smks_core.src.logging import LOGGER, get_
+from smks_core.src.logging.utils import get_
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.api.remap_dialog._widgets import (MissingLineEdit,
                                                  RemapLineEdit)
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton

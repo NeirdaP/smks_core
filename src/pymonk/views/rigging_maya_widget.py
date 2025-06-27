@@ -5,7 +5,7 @@ from qtpy.QtWidgets import QGridLayout
 from qtpy.QtCore import Signal, QPoint, QObject
 
 from smks_core.src.colors.data_formats import Color
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
     CustomAttribute)
 
@@ -219,6 +219,7 @@ class RiggingMayaWidget(PymonkBaseMayaWidget):
     def set_graph_minimum_size(self,grid_width: int ,grid_height: int):
         """PRoxy method"""
         LOGGER.info(f'Setting minimum size: {grid_width}, {grid_height}')
+        LOGGER.info(f'self._body.graph: {self._body.graph}')
         self._body.graph.setMinimumSize(grid_width, grid_height)
 
     def update_selection_label(self, limbs, guides, nodes):

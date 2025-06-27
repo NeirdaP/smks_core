@@ -1,4 +1,4 @@
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pipe.config import DataTypesExtension, TaskType, DataType
 from smks_core.src.pipe.directories import get_skin_data_directory
 from smks_core.src.pipe.skinning import get_best_item_file_path
@@ -8,7 +8,7 @@ from smks_core.src.python.time import measure_elapsed_time
 from smks_core.src.qt.blocks.skin_export_widget._model import _SkinExportModel
 from smks_core.src.qt.blocks.skin_export_widget._view import _SkinExportWidget
 from smks_core.src.qt.decorators import show_error_dialog
-from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
+from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
 from smks_core.src.qt.signals import ItemChange
 
 
@@ -47,7 +47,7 @@ class _SkinExportController:
         if check_file_exists(self._model.file_export_path):
             message = "File Already Exists.\nDo you want to override it?"
             LOGGER.warning(message)
-            confirm_dialog = ConfirmDialog(message)
+            confirm_dialog = RoundedConfirmDialog(message)
             if not confirm_dialog.exec_():
                 raise RuntimeError('Export aborted by user.')
 

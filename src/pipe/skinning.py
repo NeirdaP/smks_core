@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pipe.config import (SkinAction, DataTypesExtension,
                                        TaskType, DataType)
 from smks_core.src.pipe.directories import (get_item_data_directory,

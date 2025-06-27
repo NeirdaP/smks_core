@@ -4,7 +4,7 @@ from qtpy.QtCore import Signal, Qt, QObject
 from qtpy.QtWidgets import (QWidget, QGridLayout, QGraphicsView,
                             QHBoxLayout)
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
     CustomAttribute)
 from smks_core.src.pymonk.views.blocks.body.graph_views.graphics_view import (

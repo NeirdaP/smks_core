@@ -1,6 +1,6 @@
 from logging import Logger
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.report import Report
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.facades.rigging_facade import MayaRiggingFacade
@@ -26,7 +26,7 @@ from smks_core.src.pymonk.core.maya.limb_part_tools.limb_build_tools import (
 from smks_core.src.pymonk.views.utils import get_asset_structure_from_user
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
 from smks_core.src.qt.decorators import show_error_dialog
-from smks_core.src.qt.dialogs.confirm_dialog import ConfirmDialog
+from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
 from smks_core.src.exceptions import UserCancelledWarning, UserCancelledError
 from smks_core.src.qt.utils import get_user_confirm
 from smks_core.src.pymonk.views.actorize_maya_widget import ActorizeMayaWidget
@@ -215,6 +215,7 @@ class PymonkViewController(_PymonkBaseViewController):
 
     @undoable
     @show_error_dialog
+    @log_time_and_status
     def actorize(self):
         """
         Run a complete actorize:
@@ -224,10 +225,21 @@ class PymonkViewController(_PymonkBaseViewController):
         - Parent Selected items to the msh_grp
         - Build the rig controllers for every limb of the asset
         """
-        self.show_progress_dialog('actorize')
-        self._logger.info('Actorizing asset')
         asset = self._create_sized_asset_guides_and_msh_grp_from_selection()
         self._rig.build_asset_rig(asset)
+
+    @undoable
+    @show_error_dialog
+    @log_time_and_status
+    def unactorize_msh_grp(self, asset: Asset):
+        self.delete_asset_rig(asset)
+        #
+        # for builder in self.rig_builders:
+        #     if hasattr(builder, 'actorize_msh_grp'):
+        #         builder.unactorize_msh_grp()
+        self.delete_asset_mod(asset)
+        asset.unactorize_msh_grp()
+        self.delete_asset_guides(asset)
 
     @undoable
     @show_error_dialog
@@ -335,7 +347,7 @@ class PymonkViewController(_PymonkBaseViewController):
         """
         Delete asset guides for every limb of the asset.
         """
-        dialog = ConfirmDialog('Do you really want to delete all the guides?')
+        dialog = RoundedConfirmDialog('Do you really want to delete all the guides?')
         if dialog.exec_():
             self._delete_asset_guides(asset)
 
@@ -397,8 +409,9 @@ class PymonkViewController(_PymonkBaseViewController):
         Delete all children limbs of the root
         """
         message = ('You are about to delete all limbs from the scene and '
-                   'loose the asset structure.\nOnly the root limb will '
-                   'remain.\nDo you wish to continue?')
+                   'loose the asset structure.\n'
+                   'Only the root limb will remain.\n\n'
+                   'Do you wish to continue?')
         if not get_user_confirm(message):
             cancel_message = 'Deletion cancelled by user.'
             LOGGER.warning(cancel_message)

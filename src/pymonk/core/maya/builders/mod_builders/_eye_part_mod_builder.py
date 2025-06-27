@@ -4,7 +4,8 @@ import pymel.core as pm
 from pymel.core import Attribute
 from pymel.core.nodetypes import Transform
 
-from smks_core.src.logging import get_, LOGGER
+from smks_core.src.logging.utils import get_
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.attributes.attribute_types import BoolAttr
 from smks_core.src.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.src.maya.nodes.attributes.duplicate import duplicate_attribute

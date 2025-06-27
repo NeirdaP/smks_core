@@ -1,8 +1,11 @@
+from typing import Optional
+
 from qtpy.QtCore import Signal
 from qtpy.QtGui import QPixmap, QColor, QIcon
 
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.maths.vectors.utils import get_axis_from_vector
+from smks_core.src.qt.styles.enums import CssCorner
 from smks_core.src.qt.styles.style_mixin import StyleMixin
 from smks_core.src.qt.widgets.combo_boxes.abstract_combo_box import (
     AbstractComboBox)
@@ -10,8 +13,6 @@ from smks_core.src.qt.widgets.combo_boxes.abstract_combo_box import (
 
 class AbstractAxisComboBox(StyleMixin, AbstractComboBox):
     axis_vec_changed = Signal(Vector3)
-
-    _WIDGET_TYPE = 'QComboBox'
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
@@ -22,6 +23,20 @@ class AbstractAxisComboBox(StyleMixin, AbstractComboBox):
         self.colors = []
 
         self.currentIndexChanged.connect(self.emit_axis_vec_changed)
+        self.update_style()
+
+    @property
+    def _widget_type(self):
+        return 'QComboBox'
+
+    @property
+    def _padding(self) -> Optional[int]:
+        return 0
+
+    @property
+    def _radius(self) -> Optional[CssCorner]:
+        return 0
+
 
     @property
     def main_signal(self):

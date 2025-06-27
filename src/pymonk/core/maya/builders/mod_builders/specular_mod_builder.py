@@ -2,7 +2,7 @@ import pymel.core as pm
 from pymel.core import Attribute
 
 from smks_core.src.exceptions import AttributeNameError
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.attributes.utils import add_model_attribute

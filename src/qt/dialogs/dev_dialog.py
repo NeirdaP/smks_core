@@ -2,7 +2,7 @@ from qtpy.QtWidgets import QVBoxLayout, QLabel
 from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 import supa
 import smks_core
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 
 
 class DevWidget(MayaWidget):

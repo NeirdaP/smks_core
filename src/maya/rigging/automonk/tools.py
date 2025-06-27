@@ -2,7 +2,8 @@ import pymel.core as pm
 
 from smks_core.src.exceptions import SnapTargetError
 
-from smks_core.src.logging import LOGGER, Indent
+from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.logging.indent import Indent
 
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.ui.messages import display_hud_message

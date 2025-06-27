@@ -2,7 +2,7 @@ from pathlib import Path
 
 from pymel.core.nodetypes import Transform
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pipe.config import TaskType, DataType, DataTypesExtension
 from smks_core.src.pipe.directories import (get_skin_data_directory,
                                             get_item_data_directory,

@@ -2,7 +2,7 @@ from typing import List, Dict
 
 from pymel.core.nodetypes import Joint, Transform
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
 from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.maya.nodes.attributes.attribute_types import (Short2Attr,

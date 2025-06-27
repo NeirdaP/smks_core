@@ -3,7 +3,7 @@ from typing import List
 from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.src.linguistics.english.tools import print_list
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.rigging.enums import RigMode
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     LimbModelMultiAttributeError)

@@ -3,7 +3,7 @@ from typing import List
 from maya import cmds
 
 from smks_core.src.exceptions import MissingResetAttributeError
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
 from smks_core.src.maya.nodes.attributes.constants import XFORM_ATTRIBUTES

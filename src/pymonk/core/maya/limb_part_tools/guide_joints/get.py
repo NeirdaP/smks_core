@@ -1,6 +1,6 @@
 from maya import cmds
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.attributes.get.cmds import get_attribute_name
 from smks_core.src.maya.nodes.dag.shapes.get.cmds import has_nurbs_shape
 from smks_core.src.maya.nodes.xforms.enums import MayaXform

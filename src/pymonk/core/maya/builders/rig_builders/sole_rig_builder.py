@@ -4,7 +4,8 @@ import pymel.core as pm
 from pymel.core import Attribute
 from pymel.core.nodetypes import Transform, IkHandle
 
-from smks_core.src.logging import LOGGER, Indent
+from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.logging.indent import Indent
 from smks_core.src.maya.bounding_boxes import (
     create_plane_from_items_bounding_box)
 from smks_core.src.maya.naming_conventions.sides import SideName

@@ -4,7 +4,7 @@ import pymel.core as pm
 
 from smks_core.src.exceptions import AttributeNameError
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.nodes.attributes.duplicate import duplicate_attribute

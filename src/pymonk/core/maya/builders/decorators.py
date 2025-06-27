@@ -1,7 +1,7 @@
 import time
 from functools import wraps
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.python.functions import get_message_from_function
 from smks_core.src.pymonk.controllers._decorators import \
     get_time_suffix

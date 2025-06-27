@@ -1,4 +1,4 @@
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pymonk.api.controllers.pycoeur_anim_controller import (
     PycoeurAnimController)
 from smks_core.src.pymonk.api.controllers.pycoeur_limb_controller import (

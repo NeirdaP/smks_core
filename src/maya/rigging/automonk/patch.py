@@ -3,7 +3,7 @@ from six import string_types
 import pymel.core as pm
 
 from smks_core.src.linguistics.english.tools import print_list
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.nodes.constraints.tools.pymel import create_constraint

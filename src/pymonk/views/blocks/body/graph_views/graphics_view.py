@@ -1,6 +1,6 @@
 from qtpy.QtCore import Signal, QPoint, Qt
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pymonk.views.blocks.body.graph_views.\
     maya_like_graphics_view import MayaLikeGraphicsView
 

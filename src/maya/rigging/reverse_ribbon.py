@@ -1,7 +1,8 @@
 import copy
 
 from smks_core.src.exceptions import NormalError
-from smks_core.src.logging import LOGGER, SPACE
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
 import maya.cmds as mc
 import maya.mel as mel
 from smks_core.src.maya.rigging.ribbon_tools import get_uv_coordinates

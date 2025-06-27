@@ -1,35 +1,44 @@
 """
 Convenient module that provides functions to get user inputs through dialogs.
 """
-
+# Standard libraries
 from typing import Optional, Type, Dict, List
 
+# Qtpy
 from qtpy.QtGui import QColor
 from qtpy.QtWidgets import QWidget
 
+# Core
 from smks_core.src.colors.enums import PrefColor
 from smks_core.src.linguistics.english.morphology.plural import plural
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
+
+# Core - Qt
+from smks_core.src.qt.colors.constants import LIGHT_SHIFT
+from smks_core.src.qt.dialogs.input_dialogs.name_input_dialog import (
+    NameInputDialog)
+from smks_core.src.qt.utils import place_and_open_context_menu
+from smks_core.src.qt.widgets.combo_boxes.sides_combo_box import SidesComboBox
+
+# Core - Qt - Maya
+from smks_core.src.maya_qt.constants import MAYA_ATTR_TYPE_TO_WIDGET
+
+# Core - Maya
 from smks_core.src.maya.enums import MayaColorName
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
     CustomAttribute)
-from smks_core.src.maya_qt.constants import MAYA_ATTR_TYPE_TO_WIDGET
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
-from smks_core.src.pymonk.views.dialogs.change_limb_type_dialog import \
-    ChangeLimbTypeDialog
-from smks_core.src.qt.colors.constants import LIGHT_SHIFT
-from smks_core.src.qt.utils import place_and_open_context_menu
+
+# Pymonk
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
+from smks_core.src.pymonk.views.dialogs.change_limb_type_dialog import (
+    ChangeLimbTypeDialog)
 from smks_core.src.pymonk.views.context_menus.selection_context_menu import (
     SelectContextMenu)
-
 from smks_core.src.pymonk.views.dialogs.mirror_limbs_dialog import (
-    MirrorLimbsDialog)
-from smks_core.src.pymonk.views.dialogs.name_input_dialog import (
-    NameInputDialog)
+    MirrorLimbsDialogRounded)
 from smks_core.src.pymonk.views.widgets.limb_type_combo_box import (
     LimbTypeComboBox)
-
-from smks_core.src.qt.widgets.combo_boxes.sides_combo_box import SidesComboBox
 
 
 def get_asset_name(asset: str = Optional[str], parent: QWidget=None) -> str:
@@ -42,7 +51,9 @@ def get_asset_name(asset: str = Optional[str], parent: QWidget=None) -> str:
     Returns:
         char name
     """
-    name_dialog = NameInputDialog(name=asset, parent=parent)
+    name_dialog = NameInputDialog(title='Asset name',
+                                  label_text='Enter asset name',
+                                  text_value=asset, parent=parent)
     if name_dialog.exec_():
         asset_name = name_dialog.textValue()
         return asset_name
@@ -51,6 +62,13 @@ def get_asset_name(asset: str = Optional[str], parent: QWidget=None) -> str:
 
 
 def get_widget_type(attribute) -> Optional[Type[QWidget]]:
+    """
+    Args:
+        attribute:
+
+    Returns:
+        Widget type base on given attribute
+    """
     if attribute == LimbAttribute.SIDE:
         return SidesComboBox
     elif attribute == LimbAttribute.BUILD_TYPE:
@@ -78,9 +96,9 @@ def get_user_custom_shapes():
     Returns:
 
     """
-    dialog = MirrorLimbsDialog('Would you like to mirror custom shapes or '
-                               'keep circle with radius attribute '
-                               'instead?')
+    dialog = MirrorLimbsDialogRounded('Would you like to mirror custom shapes '
+                                      'or keep circle with radius attribute '
+                                      'instead?')
     result = dialog.exec_()
     LOGGER.info(f'result: {result}')
     if result:
@@ -102,9 +120,9 @@ def get_asset_structure_from_user(items, parent):
 
 def get_edge_color(state: bool):
     if state:
-        color = QColor(*PrefColor.SOFT_YELLOW.value.as_int_tuple())
+        color = QColor(*PrefColor.SOFT_YELLOW.value.as_int)
         return color, color.darker(LIGHT_SHIFT)
-    color = QColor(*PrefColor.MAYA_BUTTON.value.as_int_tuple())
+    color = QColor(*PrefColor.MAYA_BUTTON.value.as_int)
     return color, color.lighter(LIGHT_SHIFT)
 
 
@@ -154,7 +172,7 @@ def get_message_from_limb_models(limb_models):
         return f'{message}...'  # more than 1 limb selected
 
 
-def get_limb_label_from_user(prefilled: str=None,
+def get_limb_label_from_user(prefilled: str='',
                              parent: QWidget=None) -> Optional[str]:
     """
     Run an InputDialog to ask the User to type a custom limb label
@@ -165,9 +183,9 @@ def get_limb_label_from_user(prefilled: str=None,
     Returns:
         User defined label str.
     """
-    if prefilled is None:
-        prefilled = ''
-    name_dialog = NameInputDialog(name=prefilled, parent=parent)
+    name_dialog = NameInputDialog(title='Limb label',
+                                  label_text='Enter limb label',
+                                  text_value=prefilled, parent=parent)
     if not name_dialog.exec_():
         return None
 

@@ -1,6 +1,6 @@
 from typing import Optional
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.ui.dialogs import (get_user_text_input, file_dialog)
 from smks_core.src.maya.ui.enums import FileMode
 from smks_core.src.pipe.config import DataTypesExtension, TaskType

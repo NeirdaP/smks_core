@@ -1,7 +1,7 @@
 from maya import cmds
 
 from smks_core.src.exceptions import RigModeError
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.rigging.actor_config import ActorizeMode
 from smks_core.src.pymonk.core.maya.builders.rig_builders.skin_rig_builder\
     import SkinRigBuilder

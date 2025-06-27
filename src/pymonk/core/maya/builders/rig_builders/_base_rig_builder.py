@@ -8,7 +8,7 @@ from pymel.core.nodetypes import Joint, Transform
 
 from smks_core.src.exceptions import RigModeError
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 
 from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.pymonk.core.maya.limb_part_tools.related_limb import (

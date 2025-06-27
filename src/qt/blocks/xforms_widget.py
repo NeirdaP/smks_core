@@ -1,4 +1,4 @@
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from qtpy.QtWidgets import QWidget, QVBoxLayout
 
 from smks_core.src.maya.rigging.create_placed_item import create_replace_locators

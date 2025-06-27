@@ -1,6 +1,6 @@
 from typing import Dict, Any
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.src.maya.nodes.attributes.set.cmds import set_attribute_value
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum

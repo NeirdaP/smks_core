@@ -1,6 +1,6 @@
 from typing import List
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 import pymel.core as pm
 
 from smks_core.src.maya.nodes.naming.utils import get_item_short_name

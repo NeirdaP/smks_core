@@ -3,7 +3,7 @@ from abc import abstractmethod
 import pymel.core as pm
 from pymel.core import Attribute
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.dag.shapes.convert_geometries import convert_nurbs_to_poly
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.shaders import assign_lambert

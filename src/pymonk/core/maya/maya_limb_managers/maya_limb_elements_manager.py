@@ -4,7 +4,7 @@ import pymel.core as pm
 from maya import cmds
 from pymel.core import PyNode
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
     CustomAttribute)
 from smks_core.src.maya.nodes.attributes.utils import delete_attr

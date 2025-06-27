@@ -3,12 +3,6 @@ from enum import Enum
 from smks_core.src.colors.data_formats import Color
 
 
-class CssColor(Enum):
-    RED = 'coral'
-    YELLOW = 'yellow'
-    GREEN = 'palegreen'
-
-
 class PrefColor(Enum):
     MAYA_WINDOW = Color(68, 68, 68)  #444444
     MAYA_WINDOW_TEXT = Color(187, 187, 187)  #bbbbbb
@@ -38,6 +32,16 @@ class PrefColor(Enum):
     REDDISH_ORANGE = Color(230, 126, 34)  #E67E22
     BLACK = Color(0, 0, 0)
     WHITE = Color(255, 255, 255)
+
+
+class CssColor(Enum):
+    RED = 'coral'
+    YELLOW = 'yellow'
+    GREEN = (f'rgb('
+             f'{PrefColor.GREEN.value.as_int[0]}, '
+             f'{PrefColor.GREEN.value.as_int[1]},'
+             f'{PrefColor.GREEN.value.as_int[2]}'
+             f')')
 
 
 class AxisColor(Enum):

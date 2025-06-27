@@ -1,6 +1,6 @@
 import pymel.core as pm
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 
 from smks_core.src.maya.rigging.attribute_switches import create_switch_attribute
 from smks_core.src.pymonk.core.exceptions import PymonkException

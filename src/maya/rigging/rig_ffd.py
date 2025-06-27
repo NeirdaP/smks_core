@@ -1,7 +1,9 @@
 """Rig Ffd Module."""
 import pymel.core as pm
 
-from smks_core.src.logging import LOGGER, SPACE, Indent
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.logging.indent import Indent
 
 from smks_core.src.maya.nodes.xforms.local_rotation_axes import show_local_axes
 from smks_core.src.maya.decorators import undoable

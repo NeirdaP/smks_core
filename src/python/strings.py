@@ -1,7 +1,7 @@
 import re
 from typing import List, Union
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 
 
 def get_float_iterable(input_string) -> list:

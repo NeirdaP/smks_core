@@ -1,6 +1,6 @@
 import pymel.core as pm
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.attributes.report import report_attributes
 
 from smks_core.src.maya.rigging.blendshape_tools import add_output_blendshape

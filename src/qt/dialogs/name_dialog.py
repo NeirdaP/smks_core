@@ -4,7 +4,7 @@ from qtpy.QtWidgets import (QVBoxLayout, QPushButton, QHeaderView,
 
 from maya import cmds
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.naming.homonyms import get_scene_homonyms
 
 from smks_core.src.qt.dialogs.maya_dialog import MayaWidget

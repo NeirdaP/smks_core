@@ -3,7 +3,7 @@ import traceback
 import pymel.core as pm
 from maya import cmds
 
-from smks_core.src.logging import LOGGER
+from smks_core.src.logging.singletons import LOGGER
 
 
 def undoable(func):
