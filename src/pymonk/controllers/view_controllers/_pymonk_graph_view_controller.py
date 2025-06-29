@@ -54,9 +54,7 @@ from smks_core.src.pymonk.core.graph_settings.enums import (LimbNodeSetting,
                                                             BadgeNodeSetting,
                                                             GridSettings)
 from smks_core.src.pymonk.core.graph_settings.utils import (
-    get_axis_centers, get_slots_from_centers_and_sub_parts, get_splits,
-    get_dimensions_from_units, get_label_dimensions,
-    get_position_from_dimensions)
+    get_axis_centers, get_slots_from_centers_and_sub_parts)
 
 # Pymonk - Models
 from smks_core.src.pymonk.models._graph import PymonkGraphModel
@@ -64,8 +62,8 @@ from smks_core.src.pymonk.models._graph import PymonkGraphModel
 # Pymonk - Views - GraphItems
 from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.\
     background_pixmap import BackgroundGraphicsPixmapItem
-from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.\
-    graph_node import GraphNode
+from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.graph_node\
+    import GraphNode, set_node_shape
 from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.\
     anim_graph_nodes import FkAnim, IkAnim, BendAnim, MicroAnim, AnimGraphNode
 from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.\
@@ -76,9 +74,9 @@ from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.\
     guide_graph_nodes import GuideGraphNode
 from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.\
     limb_graph_nodes import LimbNode
-from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.utils\
-    import (get_graph_nodes_from_guides, get_pycoeur_badge_from_sub_type,
-            get_badge_type_from_sub_type)
+from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.utils import (
+    get_graph_nodes_from_guides, get_pycoeur_badge_from_sub_type,
+    get_badge_type_from_sub_type)
 
 # Pymonk - Views - Dialogs
 from smks_core.src.pymonk.views.dialogs.background_scale_dialog import (
@@ -264,12 +262,21 @@ class _PymonkGraphViewController:
 
     def handle_graph_node_position_changed(self, graph_node: GraphNode,
                                            position: Vector2):
+        LOGGER.info('handle_graph_node_position_changed')
+        LOGGER.info(f'graph_node: {graph_node}')
+        LOGGER.info(f'position: {position}')
+        LOGGER.info(f'self.model.is_node_registered(graph_node): '
+                    f'{self.model.is_node_registered(graph_node)}')
         if not self.model.is_node_registered(graph_node):
             # Non yet registered graph nodes are ignored to avoid re-assigning
             # the same position already stored inside the limb's attributes
             # during the limb_drawing (more cost-efficient).
+            LOGGER.warning(f'graph_node: {graph_node} is not yet registered '
+                           f'and will be skipped.')
             return
+        LOGGER.info(f'Getting limb_model from graph_node...')
         limb_model = self.model.get_limb_model_from_node(graph_node)
+        LOGGER.info(f'limb_model: {limb_model}')
         set_new_graph_position(limb_model, position)
 
     def get_selected_anims(self):
@@ -301,21 +308,6 @@ class _PymonkGraphViewController:
     def clear_positions_to_update(self):
         self._positions_to_update = []
 
-    def get_node_from_limb_model(
-            self, limb_model: MayaLimbModel) -> Optional[GraphNode]:
-        """
-        Args:
-            limb_model:
-
-        Returns:
-            graph node instance associated with given limb_model in
-            self._nodes dict.
-        """
-        LOGGER.warning('Delete later')
-        raise DeprecationWarning('Please stop using this')
-        return get_dict_key_from_value(self.current_model.graph_to_maya_node,
-                                       limb_model)
-
     def set_hovered_as_target(self):
         """
         Set currently hovered limb_models as target_limb_models
@@ -323,11 +315,6 @@ class _PymonkGraphViewController:
         hovered_limb_models = self.hovered_limb_models
         self.model.target_limb_models = set(hovered_limb_models)
         target_limb_models = self.model.target_limb_models
-
-    def get_nodes_from_limb_models(
-            self, limb_models: List[MayaLimbModel]) -> List[GraphNode]:
-        return [self.get_node_from_limb_model(limb_model) for limb_model in
-                limb_models]
 
     def get_hovered_anims(self) -> List[Transform]:
         hovered_graph_nodes = self.hovered_graph_nodes
@@ -517,20 +504,6 @@ class _PymonkGraphViewController:
         select_items(maya_nodes)
         return maya_nodes
 
-    @staticmethod
-    def _set_node_shape(node: GraphNode, unit, units, margin, corner_radius,
-                        outline_style):
-        node.set_pen_style(outline_style)
-        dimensions = get_dimensions_from_units(unit, units)
-        label_dimensions = get_label_dimensions(dimensions, margin)
-        shape_position = get_position_from_dimensions(dimensions)
-        label_position = get_position_from_dimensions(label_dimensions)
-        node.set_corner_radius(corner_radius)
-        node.set_shape_rect(*shape_position, *dimensions)
-        node.set_margin(margin)
-        node.set_label_rect(*label_position, *label_dimensions)
-        node.set_splits(get_splits(unit, units, dimensions))
-
     def _draw_limb(self, limb: MayaLimb,
                    parent_node: GraphNode=None) -> LimbNode:
         """
@@ -557,10 +530,10 @@ class _PymonkGraphViewController:
         node.set_position(limb.graph_offset)
 
         LOGGER.info(f'setting node_shape...')
-        self._set_node_shape(node, unit=LimbNodeSetting.UNIT, units=limb.units,
-                             margin=LimbNodeSetting.MARGIN,
-                             corner_radius=LimbNodeSetting.CORNER_RADIUS,
-                             outline_style=LimbNodeSetting.OUTLINE_STYLE)
+        set_node_shape(node, unit=LimbNodeSetting.UNIT, units=limb.units,
+                       margin=LimbNodeSetting.MARGIN,
+                       corner_radius=LimbNodeSetting.CORNER_RADIUS,
+                       outline_style=LimbNodeSetting.OUTLINE_STYLE)
 
         if parent_node:
             followed = limb_is_followed(limb)
@@ -704,12 +677,12 @@ class _PymonkGraphViewController:
         badge.set_fill_color(color)
         badge.set_position(position)
 
-        self._set_node_shape(badge,
-                             unit=BadgeNodeSetting.UNIT,
-                             units=BadgeNodeSetting.UNITS,
-                             margin=BadgeNodeSetting.MARGIN,
-                             corner_radius=BadgeNodeSetting.CORNER_RADIUS,
-                             outline_style=BadgeNodeSetting.OUTLINE_STYLE)
+        set_node_shape(badge,
+                       unit=BadgeNodeSetting.UNIT,
+                       units=BadgeNodeSetting.UNITS,
+                       margin=BadgeNodeSetting.MARGIN,
+                       corner_radius=BadgeNodeSetting.CORNER_RADIUS,
+                       outline_style=BadgeNodeSetting.OUTLINE_STYLE)
         return badge
 
     def _draw_grid_lines(self, grid_size, grid_step):
@@ -760,28 +733,18 @@ class _PymonkGraphViewController:
             ValueError: if limb_model is False (Empty or None)
         """
         LOGGER.info(f'Drawing limb: {limb}')
-        try:
-            limb_node = self._draw_limb(limb, parent_node=parent_node)
-            LOGGER.info(f'limb_node: {limb_node}')
-        except Exception as e:
-            LOGGER.error(str(e))
+        limb_node = self._draw_limb(limb, parent_node=parent_node)
+        LOGGER.info(f'limb_node: {limb_node}')
 
         for child in get_children_limbs(limb):
             LOGGER.info(f'child: {child}')
-            try:
-                self._recursive_draw_limb(child, parent_node=limb_node)
-            except Exception as e:
-                LOGGER.error(str(e))
-                continue
+            self._recursive_draw_limb(child, parent_node=limb_node)
 
         LOGGER.info(f'adding badges to limb: {limb}, limb_node: {limb_node}')
         self._add_badges(limb, limb_node) # add badges after edge for z value
         LOGGER.info(f'adding guide badges to limb: {limb}, limb_node: '
                     f'{limb_node}')
-        try:
-            self._add_guide_badges(limb, limb_node)
-        except Exception as e:
-            LOGGER.error(str(e))
+        self._add_guide_badges(limb, limb_node)
         LOGGER.info(f'Done Drawing limb: {limb}')
 
 

@@ -132,7 +132,7 @@ class PymonkMainController:
                 self._graph_controller.handle_graph_selection_changed,
 
             # Signals
-            view.item_position_changed: self._set_limb_position,
+            view.item_position_changed: self._set_limb_position,  # TODO -  Restore
             view.select_and_apply_preset_clicked: self.select_and_apply_preset,
             view.add_child_limb_on_selected_clicked:
                 self.add_child_limb_on_selected,
@@ -525,10 +525,8 @@ class PymonkMainController:
         Update both the asset label and the graph to display the latest
         state of the asset.
         """
-        try:
-            self._graph_controller.update_asset_display(self.asset)
-        except Exception as e:
-            LOGGER.error(str(e))
+        self._graph_controller.update_asset_display(self.asset)
+
 
     @update_asset_display
     def _set_background_path(self):
@@ -611,7 +609,6 @@ class PymonkMainController:
 
     @undoable
     @show_error_dialog
-    @update_asset_display
     def _set_limb_position(self, graph_node: GraphNode, position: Vector2):
         self._graph_controller.handle_graph_node_position_changed(graph_node,
                                                                   position)

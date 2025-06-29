@@ -171,7 +171,7 @@ class MayaLimbMultiElements(MayaLimbSingleElements):
             (self.skin_joints + self.tip_joint)
         """
         extended_skin_joints = list(self.skin_joints)
-        if not extended_skin_joints:
+        if not extended_skin_joints and self.rig_mode_is_connection:
             LOGGER.warning(f'{self} has no skin joints, listing '
                            f'remote_skin_joints instead...')
             extended_skin_joints = list(self.remote_skin_joints)

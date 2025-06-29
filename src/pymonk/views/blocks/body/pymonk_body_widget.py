@@ -1,10 +1,9 @@
 from typing import List, Dict, Any
 
-from qtpy.QtCore import Signal, Qt, QObject
+from qtpy.QtCore import Signal, Qt
 from qtpy.QtWidgets import (QWidget, QGridLayout, QGraphicsView,
-                            QHBoxLayout)
+                            QHBoxLayout, QGraphicsObject)
 
-from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
     CustomAttribute)
 from smks_core.src.pymonk.views.blocks.body.graph_views.graphics_view import (
@@ -30,7 +29,7 @@ from smks_core.src.qt.widgets.labels.smart_label import SmartLabel
 class PymonkBodyWidget(QWidget):
     # SmartGraphicsScene
     graph_selection_changed = Signal(list)
-    item_position_changed = Signal(QObject, Vector2)
+    item_position_changed = Signal(QGraphicsObject, Vector2)
 
     # AssetStructureButtonsWidget
     select_and_apply_preset_clicked = Signal()
@@ -172,7 +171,4 @@ class PymonkBodyWidget(QWidget):
         """Toggle logic method that inverts the initial state"""
         initial_state = self._limb_settings_widget.isVisible()
         self._set_limb_settings_state(1 - initial_state)
-
-    def _handle_item_position_changed(self, signal):
-        LOGGER.info(f'signal: {signal}')
     # endregion

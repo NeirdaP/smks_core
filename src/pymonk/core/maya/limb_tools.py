@@ -776,7 +776,12 @@ def add_recursive_children_limbs(root_model_name: str, limb: MayaLimb,
 
 def set_new_graph_position(limb_model: MayaLimbModel, position: Vector2):
     limb = get_maya_limb_from_model(limb_model)
+    LOGGER.info(f'limb: {limb}')
     parent_position = get_parent_position(limb_model)
+    LOGGER.info(f'parent_position: {parent_position}')
     offset = position.subtract(parent_position)
+    LOGGER.info(f'offset: {offset}')
     limb.graph_position = Vector2(0, 0)
+    LOGGER.info(f'limb.graph_position: {limb.graph_position}')
     limb.graph_offset = offset
+    LOGGER.info(f'limb.graph_offset: {limb.graph_offset}')

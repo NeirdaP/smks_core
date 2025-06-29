@@ -1,8 +1,8 @@
 from typing import Type
 
 from qtpy.QtGui import QPen, QColor, QPixmap
-from qtpy.QtCore import Signal, QPoint, QObject
-from qtpy.QtWidgets import QGraphicsScene, QGraphicsLineItem
+from qtpy.QtCore import Signal, QPoint
+from qtpy.QtWidgets import QGraphicsScene, QGraphicsLineItem, QGraphicsObject
 
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pymonk.views.blocks.body.graph_views.pymonk_icon import (
@@ -32,7 +32,7 @@ class AssetGraphicsScene(QGraphicsScene):
     - edges (to connect limb nodes together and represent hierarchy)
     """
     selection_changed = Signal(list)
-    item_position_changed = Signal(QObject, Vector2)
+    item_position_changed = Signal(QGraphicsObject, Vector2)
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
@@ -50,6 +50,7 @@ class AssetGraphicsScene(QGraphicsScene):
         node = LimbNode(parent=parent)
         node.position_changed.connect(self.item_position_changed.emit)
         self.addItem(node)
+        LOGGER.info(f'node: {node}')
         return node
 
     def draw_badge(self, badge_type: Type[BadgeGraphNode],

@@ -443,17 +443,25 @@ class _BaseRigBuilder(_MayaRigBuilder):
 
         if parent is None:
             parent = self._get_best_skin_joint_parent()
+            LOGGER.info(f'parent: {parent}')
 
         rig_mode = self.limb.rig_mode
         if all([parent == self.skin_grp, rig_mode == RigMode.CONNECTION]):
+            LOGGER.info(f'self.skin_grp: {self.skin_grp}')
+            LOGGER.info(f'rig_mode: {rig_mode}')
             parent = self.root_fix_skin
+            LOGGER.info(f'parent: {parent}')
         elif all([parent == self.skin_grp,
                   rig_mode == RigMode.PARENT_CONSTRAINT]):
+            LOGGER.info(f'self.skin_grp: {self.skin_grp}')
+            LOGGER.info(f'rig_mode: {rig_mode}')
             if self.is_valid_left_handed:
                 parent = self._create_left_handed_group('skin',
                                                         parent=parent)
+                LOGGER.info(f'parent: {parent}')
             else:
                 parent = self.root.global_scale_grp
+                LOGGER.info(f'parent: {parent}')
 
         LOGGER.info(f'parent: {parent}')
         return parent

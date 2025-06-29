@@ -58,10 +58,10 @@ def get_parent_position(limb_model: MayaLimbModel) -> Vector2:
 
     """
     parent_limb_model = get_parent_limb_model(limb_model)
+    if not parent_limb_model:
+        return Vector2(0, 0)
     parent_limb = get_maya_limb_from_model(parent_limb_model)
-    if parent_limb:
-        return parent_limb.graph_position
-    return Vector2(0, 0)
+    return parent_limb.graph_position
 
 
 def get_limbs_of_build_type(limb_type: str, side: str = None,

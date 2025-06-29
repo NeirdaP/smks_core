@@ -1,15 +1,16 @@
 from qtpy.QtWidgets import QGraphicsItem
 from qtpy.QtCore import QPointF, Qt, QObject, Signal
 from qtpy.QtGui import QPen, QTextOption
+from smks_core.src.pymonk.core.graph_settings.utils import (
+    get_dimensions_from_units, get_label_dimensions,
+    get_position_from_dimensions, get_splits)
 
 from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.\
     _abstract_graph_node import SmartGraphicsItem
-from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.utils\
-    import _get_snapped_position
 from smks_core.src.python.maths.vectors.data_formats import Vector2
 
 
-class GraphNode(QObject, SmartGraphicsItem):
+class GraphNode(SmartGraphicsItem):
     """
     Class that represents a common QGraphicsItem node that should be uses in
     Pymonk QGraphicsScenes.
@@ -26,8 +27,7 @@ class GraphNode(QObject, SmartGraphicsItem):
     position_changed = Signal(QObject, Vector2)
 
     def __init__(self, parent=None):
-        QObject.__init__(self, parent=parent)
-        SmartGraphicsItem.__init__(self, parent=parent)
+        super().__init__(parent=parent)
 
     # region Properties
     @property
@@ -43,33 +43,6 @@ class GraphNode(QObject, SmartGraphicsItem):
     # region Public Methods
     def type(self):
         return GraphNode.Type
-
-    def itemChange(self, change, value):
-        """
-        Subclassing of built function that watches any change on Graph items.
-        If an item position change occurs, update the edges linking the nodes
-        together.
-        Args:
-            change: type of change
-            value:
-
-        Returns:
-            inherited return value from mother class.itemChange method
-        """
-        if change == QGraphicsItem.ItemPositionChange:
-            _get_snapped_position(value)
-
-        if change == QGraphicsItem.ItemPositionHasChanged:
-            self.update_edges()
-
-            # # store position change
-            # position = (value.x(), value.y())
-            # node_size = (self.boundingRect().width(),
-            #              self.boundingRect().height())
-
-            self.position_changed.emit(self, Vector2(value.x(), value.y()))
-
-        return super().itemChange(change, value)
 
     def paint(self, painter, option, widget):
         super().paint(painter, option, widget)
@@ -95,3 +68,16 @@ class GraphNode(QObject, SmartGraphicsItem):
 
     # region Private Methods
 
+
+def set_node_shape(node: GraphNode, unit, units, margin, corner_radius,
+                   outline_style):
+    node.set_pen_style(outline_style)
+    dimensions = get_dimensions_from_units(unit, units)
+    label_dimensions = get_label_dimensions(dimensions, margin)
+    shape_position = get_position_from_dimensions(dimensions)
+    label_position = get_position_from_dimensions(label_dimensions)
+    node.set_corner_radius(corner_radius)
+    node.set_shape_rect(*shape_position, *dimensions)
+    node.set_margin(margin)
+    node.set_label_rect(*label_position, *label_dimensions)
+    node.set_splits(get_splits(unit, units, dimensions))

@@ -1,11 +1,10 @@
 from typing import Union, Callable, Optional
 
-from qtpy.QtCore import Signal
+from qtpy.QtCore import Signal, SignalInstance
 from qtpy.QtGui import QIcon
 from qtpy.QtWidgets import QWidget
 
 from smks_core.src.colors.data_formats import Color
-from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.qt.styles.enums import (CssColorStyle, CssWidth,
                                            CssBorderStyle, CssCorner)
 from smks_core.src.qt.widgets.buttons.expanding_button import (
@@ -17,7 +16,7 @@ class CheckButton(ExpandingButton):
     def __init__(self, icon: Union[QIcon, str] = None,
                  icon_color=None,
                  text: str = None,
-                 signal: Signal = None,
+                 signal: SignalInstance = None,
                  callback: Callable = None,
                  parent: QWidget = None):
         super().__init__(icon=icon, icon_color=icon_color, text=text,
@@ -103,7 +102,6 @@ class CheckButton(ExpandingButton):
         return CssWidth.OUTLINE
 
     def set_marked(self, marked: bool):
-        LOGGER.info(f'Settings {self} as marked.')
         self.setChecked(False)
         super().set_marked(marked)
 
@@ -111,7 +109,6 @@ class CheckButton(ExpandingButton):
         """Ignore clicks if button is set to non-clickable."""
         if self._clickable:
             if self._marked:
-                LOGGER.info(f'Unmarking {self}')
                 self.set_marked(False)
             # self.set_marked(False)
             # self.update_style()

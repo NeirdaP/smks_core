@@ -2,6 +2,8 @@ from qtpy.QtGui import QPixmap
 
 from pymel.core import PyNode
 
+from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.logging.utils import get_
 from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
     MayaLimbModel)
 from smks_core.src.pymonk.views.blocks.body.graph_views.graph_items.background_pixmap import BackgroundGraphicsPixmapItem
@@ -38,10 +40,14 @@ class PymonkGraphModel(BaseMVCModel):
         one to another
         TODO - Use UID to register limb_model
         """
+        LOGGER.info(f'Registering node: {node}...')
+        LOGGER.info(f'{get_(1)}limb_model: {limb_model}')
         self._graph_to_maya_node[node] = limb_model
 
         # Verify that node has been correctly registered
         self._check_node(node, limb_model)
+        is_registered = self.is_node_registered(node)
+        LOGGER.info(f'{get_(1)}is_node_registered: {is_registered}')
 
     def is_node_registered(self, node: GraphNode) -> bool:
         return node in self._graph_to_maya_node

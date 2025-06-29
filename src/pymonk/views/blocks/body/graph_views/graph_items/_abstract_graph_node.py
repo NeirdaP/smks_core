@@ -1,9 +1,9 @@
 import weakref
 from typing import Tuple, List
 
-from qtpy.QtCore import QRect, Signal, Qt, QPoint
+from qtpy.QtCore import QRect, Signal, Qt
 from qtpy.QtGui import QBrush, QColor, QPen, QFont, QPainter
-from qtpy.QtWidgets import QGraphicsRectItem, QStyle
+from qtpy.QtWidgets import QStyle, QGraphicsItem
 
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pymonk.core.graph_settings.enums import OutlineStyle
@@ -41,7 +41,7 @@ class SmartGraphicsItem(SortableGraphicsItem):
     """
     Type = SortableGraphicsItem.Type + 1
 
-    position_changed : Signal()
+    position_changed = Signal()
 
     # graph_node_is_hovered = Signal('_AbstractGraphNode')
     # graph_node_no_longer_hovered = Signal('_AbstractGraphNode')
@@ -63,9 +63,9 @@ class SmartGraphicsItem(SortableGraphicsItem):
 
         self._edges: list = []  # should it be stored in the models instead?
 
-        self.setFlags(QGraphicsRectItem.ItemIsMovable |
-                      QGraphicsRectItem.ItemIsSelectable |
-                      QGraphicsRectItem.ItemSendsGeometryChanges)
+        self.setFlags(QGraphicsItem.ItemIsMovable |
+                      QGraphicsItem.ItemIsSelectable |
+                      QGraphicsItem.ItemSendsGeometryChanges)
         self.setCacheMode(self.DeviceCoordinateCache)
         self.setZValue(1)
         self.setAcceptHoverEvents(True)
@@ -116,8 +116,19 @@ class SmartGraphicsItem(SortableGraphicsItem):
 
     @property
     def pen_style(self) -> Qt.PenStyle:
-        return {OutlineStyle.SOLID_LINE: Qt.SolidLine,
-                OutlineStyle.DOT_LINE: Qt.DotLine}[self._pen_style]
+        if self._pen_style is OutlineStyle.SOLID_LINE:
+            return Qt.SolidLine
+        elif self._pen_style is OutlineStyle.DOT_LINE:
+            return Qt.DotLine
+        elif self._pen_style == 0:
+            LOGGER.warning(f'Expected OutlineStyle, got: {self._pen_style}')
+            return Qt.SolidLine
+        elif self._pen_style == 1:
+            LOGGER.warning(f'Expected OutlineStyle, got: {self._pen_style}')
+            return Qt.DotLine
+        raise RuntimeError('Expected OutlineStyle.SOLID_LINE or '
+                           f'OutlineStyle.DOT_LINE, got: '
+                           f'{self._pen_style}')
 
     @property
     def highlighted_fill_q_color(self):
@@ -171,9 +182,7 @@ class SmartGraphicsItem(SortableGraphicsItem):
         LOGGER.info(f'setting {self} position..')
         LOGGER.info(f'    position: {position}')
         check_type(position, Vector2, 'position')
-        self.setPos(*position)  # TODO - Restore
-        LOGGER.info(f'    updating edges...')
-        self.update_edges()
+        self.setPos(*position)
         LOGGER.info(f'    Done setting {self} position at: {position}')
 
     def set_splits(self, splits: List[Tuple[Vector2, Vector2]]):
@@ -210,11 +219,11 @@ class SmartGraphicsItem(SortableGraphicsItem):
 
     def mousePressEvent(self, event):
         self.update()
-        QGraphicsRectItem.mousePressEvent(self, event)
+        QGraphicsItem.mousePressEvent(self, event)
 
     def mouseReleaseEvent(self, event):
         self.update()
-        QGraphicsRectItem.mouseReleaseEvent(self, event)
+        QGraphicsItem.mouseReleaseEvent(self, event)
 
     def paint(self, painter, option, widget):
         """

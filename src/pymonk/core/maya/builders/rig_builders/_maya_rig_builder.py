@@ -4,6 +4,7 @@ import pymel.core as pm
 from pymel.core import Attribute
 from pymel.core.nodetypes import ObjectSet
 
+from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.attributes.custom_attribute import CustomAttribute
 
@@ -141,10 +142,13 @@ class _MayaRigBuilder(MayaBuilder):
 
         parent_extended_skin_joints = parent.extended_skin_joints
         if parent_extended_skin_joints:
+            print_list(parent_extended_skin_joints,
+                       'parent_extended_skin_joints')
             return parent_extended_skin_joints[-1]
 
         parent_skin_joints = parent.skin_joints
         if parent_skin_joints:
+            print_list(parent_skin_joints,'parent_skin_joints')
             return parent_skin_joints[-1]
 
         return skin_grp
