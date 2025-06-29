@@ -262,21 +262,12 @@ class _PymonkGraphViewController:
 
     def handle_graph_node_position_changed(self, graph_node: GraphNode,
                                            position: Vector2):
-        LOGGER.info('handle_graph_node_position_changed')
-        LOGGER.info(f'graph_node: {graph_node}')
-        LOGGER.info(f'position: {position}')
-        LOGGER.info(f'self.model.is_node_registered(graph_node): '
-                    f'{self.model.is_node_registered(graph_node)}')
         if not self.model.is_node_registered(graph_node):
             # Non yet registered graph nodes are ignored to avoid re-assigning
             # the same position already stored inside the limb's attributes
             # during the limb_drawing (more cost-efficient).
-            LOGGER.warning(f'graph_node: {graph_node} is not yet registered '
-                           f'and will be skipped.')
             return
-        LOGGER.info(f'Getting limb_model from graph_node...')
         limb_model = self.model.get_limb_model_from_node(graph_node)
-        LOGGER.info(f'limb_model: {limb_model}')
         set_new_graph_position(limb_model, position)
 
     def get_selected_anims(self):
@@ -514,34 +505,20 @@ class _PymonkGraphViewController:
         Returns:
 
         """
-        LOGGER.info(f'Drawing limb: {limb}')
         check_type(limb, MayaLimb, 'limb')
         node = self.view.draw_limb(parent=parent_node)
-
-        # node settings
-        LOGGER.info(f'setting label: {limb.unique_label.capitalize()}')
         node.set_label(limb.unique_label.capitalize())  # Capitalize label
-
-        # node.set_fill_color(PrefColor[limb.color.upper()].value)
-        LOGGER.info(f'setting fill_color: {limb.color}')
         node.set_fill_color(limb.color)
-
-        LOGGER.info(f'setting position: {limb.graph_offset}')
         node.set_position(limb.graph_offset)
-
-        LOGGER.info(f'setting node_shape...')
         set_node_shape(node, unit=LimbNodeSetting.UNIT, units=limb.units,
                        margin=LimbNodeSetting.MARGIN,
                        corner_radius=LimbNodeSetting.CORNER_RADIUS,
                        outline_style=LimbNodeSetting.OUTLINE_STYLE)
-
         if parent_node:
             followed = limb_is_followed(limb)
             edge = self.view.draw_relationship(parent_node, node, followed)
             self.model.edges.add(edge)
-
         self.model.register_node(node, limb.model)
-        LOGGER.info(f'Done Drawing limb: {limb}, returning node: {node}')
         return node
 
     def _add_badges(self, limb: MayaLimb,
@@ -732,21 +709,11 @@ class _PymonkGraphViewController:
         Raises:
             ValueError: if limb_model is False (Empty or None)
         """
-        LOGGER.info(f'Drawing limb: {limb}')
         limb_node = self._draw_limb(limb, parent_node=parent_node)
-        LOGGER.info(f'limb_node: {limb_node}')
-
         for child in get_children_limbs(limb):
-            LOGGER.info(f'child: {child}')
             self._recursive_draw_limb(child, parent_node=limb_node)
-
-        LOGGER.info(f'adding badges to limb: {limb}, limb_node: {limb_node}')
         self._add_badges(limb, limb_node) # add badges after edge for z value
-        LOGGER.info(f'adding guide badges to limb: {limb}, limb_node: '
-                    f'{limb_node}')
         self._add_guide_badges(limb, limb_node)
-        LOGGER.info(f'Done Drawing limb: {limb}')
-
 
     def _draw_optional_background(self, asset):
         """

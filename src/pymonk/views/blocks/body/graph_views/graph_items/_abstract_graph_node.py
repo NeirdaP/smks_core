@@ -179,11 +179,8 @@ class SmartGraphicsItem(SortableGraphicsItem):
         Args:
             position: x, y position
         """
-        LOGGER.info(f'setting {self} position..')
-        LOGGER.info(f'    position: {position}')
         check_type(position, Vector2, 'position')
         self.setPos(*position)
-        LOGGER.info(f'    Done setting {self} position at: {position}')
 
     def set_splits(self, splits: List[Tuple[Vector2, Vector2]]):
         self._splits = splits

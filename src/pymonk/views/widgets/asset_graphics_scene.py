@@ -50,7 +50,6 @@ class AssetGraphicsScene(QGraphicsScene):
         node = LimbNode(parent=parent)
         node.position_changed.connect(self.item_position_changed.emit)
         self.addItem(node)
-        LOGGER.info(f'node: {node}')
         return node
 
     def draw_badge(self, badge_type: Type[BadgeGraphNode],

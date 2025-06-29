@@ -15,15 +15,9 @@ from smks_core.src.python.object_types import check_type
 
 
 def get_children_limbs(limb: MayaLimb):
-    LOGGER.info(f'Getting children limbs from limb: {limb}')
-    children = []
-    for _ in limb.children_maya_limb_models:
-        child_limb = get_maya_limb_from_model(_)
-        LOGGER.info(f'child_limb: {child_limb}')
-        children.append(child_limb)
-    return children
-    # return [get_maya_limb_from_model(_) for _ in  #tmp debug
-    #         limb.children_maya_limb_models]
+    return [get_maya_limb_from_model(_) for _ in
+            limb.children_maya_limb_models]
+
 
 def is_only_child(limb: MayaLimb):
     parent_limb = get_parent_limb(limb)

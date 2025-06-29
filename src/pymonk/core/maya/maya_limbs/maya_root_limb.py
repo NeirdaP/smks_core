@@ -29,8 +29,6 @@ class MayaRootLimb(MayaLimb):
         maya_limb_model_short_name = get_short_name(maya_limb_model_name)
         maya_limb_model_short_name = remove_namespaces_from_maya_name(
                 maya_limb_model_short_name)
-        LOGGER.info(f'maya_limb_model_short_name: '
-                    f'{maya_limb_model_short_name}')
         if not maya_limb_model_short_name == 'root_limb':
             raise LimbTypeError(f'Expected root, got: {maya_limb_model}')
 

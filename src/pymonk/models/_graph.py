@@ -40,14 +40,11 @@ class PymonkGraphModel(BaseMVCModel):
         one to another
         TODO - Use UID to register limb_model
         """
-        LOGGER.info(f'Registering node: {node}...')
-        LOGGER.info(f'{get_(1)}limb_model: {limb_model}')
         self._graph_to_maya_node[node] = limb_model
 
         # Verify that node has been correctly registered
         self._check_node(node, limb_model)
         is_registered = self.is_node_registered(node)
-        LOGGER.info(f'{get_(1)}is_node_registered: {is_registered}')
 
     def is_node_registered(self, node: GraphNode) -> bool:
         return node in self._graph_to_maya_node

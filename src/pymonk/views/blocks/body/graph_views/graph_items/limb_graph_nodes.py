@@ -19,13 +19,9 @@ class LimbNode(GraphNode):
         Args:
             position: x, y position
         """
-        LOGGER.info(f'setting {self} position..')
-        LOGGER.info(f'    position: {position}')
         check_type(position, Vector2, 'position')
         self.setPos(*position)
-        LOGGER.info(f'    updating edges...')
         self.update_edges()
-        LOGGER.info(f'    Done setting {self} position at: {position}')
 
     def itemChange(self, change, value):
         """
