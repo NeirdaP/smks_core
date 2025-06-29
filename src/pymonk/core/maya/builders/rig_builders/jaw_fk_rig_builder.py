@@ -69,13 +69,16 @@ class JawFkRigBuilder(FkRigBuilder):
                                            radius=radius,
                                            parent=parent,
                                            matrix=matrix,
-                                           rotate_order=rotate_order)
+                                           rotate_order=rotate_order,
+                                           inverse_scale=False)
         cmds.setAttr(f'{fix_skin}.otherType', 'jaw_fix', type="string")
         self.connect_single(fix_skin, LimbAttribute.FIX_SKIN)
 
-        jaw_skin = self._create_skin_joint(extra_part=name, radius=radius * .95,
+        jaw_skin = self._create_skin_joint(extra_part=name,
+                                           radius=radius * .95,
                                            parent=parent, matrix=matrix,
-                                           rotate_order=rotate_order)
+                                           rotate_order=rotate_order,
+                                           inverse_scale=False)
 
     def _create_blend_skin_joints(self):
         """
