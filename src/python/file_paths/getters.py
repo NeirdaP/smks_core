@@ -13,9 +13,9 @@ def get_user_directory():
     return Path("~").expanduser().resolve(strict=False)
 
 
-def get_user_temp_directory():
+def get_user_temp_directory() -> Path:
     """C:\\Users\\SIMON~1.REY\\AppData\\Local\\Temp"""
-    return tempfile.gettempdir()
+    return Path(tempfile.gettempdir())
 
 
 def get_extension_from_file_path(file_path):

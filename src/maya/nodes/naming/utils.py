@@ -4,7 +4,6 @@ from typing import List, Dict
 from maya import mel
 from maya import cmds
 
-from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.naming.exceptions import HomonymsError
 
 from smks_core.src.maya.ui.messages import mPrint
@@ -71,7 +70,7 @@ def get_namespaces_from_items(items):
                 if char_namespaces not in items_namespaces:
                     items_namespaces.append(char_namespaces)
     else:
-        LOGGER.error('No item provided to get namespaces from')
+        print('No item provided to get namespaces from')
     return items_namespaces
 
 
@@ -93,7 +92,7 @@ def get_item_short_name(item: str):
 
     name_parts = item.split('|')
     if not name_parts:
-        LOGGER.error("Unable to get any short name from selection.")
+        print("Unable to get any short name from selection.")
 
     short_name = name_parts[-1]
     return short_name

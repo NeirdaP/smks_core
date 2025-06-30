@@ -3,16 +3,19 @@ from pymel.core import Attribute
 from pymel.core.nodetypes import Transform
 
 from smks_core.src.maya.nodes.attributes.add import add_attr
+from smks_core.src.maya.nodes.attributes.attribute_types import DoubleAttr
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
-from smks_core.src.maya.nodes.attributes.get.cmds import \
-    get_transform_rotate_order
+from smks_core.src.maya.nodes.attributes.get.cmds import (
+    get_transform_rotate_order)
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
-from smks_core.src.pymonk.core.maya.builders.eye.eye_part_mixin import SpecularMixin
-from smks_core.src.pymonk.core.maya.builders.rig_builders._eye_part_rig_builder import _EyePartRigBuilder
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import \
-    LimbAttribute
+from smks_core.src.pymonk.core.maya.builders.eye.eye_part_mixin import (
+    SpecularMixin)
+from smks_core.src.pymonk.core.maya.builders.rig_builders.\
+    _eye_part_rig_builder import _EyePartRigBuilder
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 
 
 class SpecularRigBuilder(SpecularMixin, _EyePartRigBuilder):

@@ -2,10 +2,10 @@ import os
 from pathlib import Path
 
 from smks_core.src.exceptions import DirectoryPathError
-from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.files.file_paths import get_scene_full_path
+from smks_core.src.maya.nodes.naming.utils import (get_short_name,
+                                                   remove_namespaces_from_maya_name)
 
-from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.src.maya.ui.dialogs import file_dialog
 from smks_core.src.maya.ui.enums import FileMode
 from smks_core.src.pipe.config import TaskType, DataType
@@ -21,8 +21,15 @@ from smks_core.src.python.object_types import check_type
 
 def get_obj_export_temp_directory():
     """'C:\\Users\\SIMON~1.REY\\AppData\\Local\\Temp\\obj_export'"""
-    user_temp_directory = Path(get_user_temp_directory())
+    user_temp_directory = get_user_temp_directory()
     return user_temp_directory.joinpath('obj_export')
+
+def get_smks_core_logs_directory(logger_name='smks_core'):
+    """'C:\\Users\\SIMON~1.REY\\AppData\\Local\\Temp\\smks_core_logs'"""
+    user_temp_directory = get_user_temp_directory()
+    directory_path = user_temp_directory.joinpath(f'{logger_name}_logs')
+    prepare_directory(directory_path)
+    return directory_path.joinpath(f'{logger_name}_log.txt')
 
 
 def get_custom_asset_data_directory():
@@ -46,24 +53,24 @@ def get_asset_data_directory() -> Path:
             get_best_burrow_asset_data_directory)
         from smks_core.src.pipe.kabaret.burrow.tasks.get import (
             get_current_burrow_task)
-        LOGGER.info(f'Trying to get best asset data directory from burrow...')
+        print(f'Trying to get best asset data directory from burrow...')
         burrow_task = get_current_burrow_task()
         asset_data_directory = get_best_burrow_asset_data_directory(
                 burrow_task)
     except Exception as e:
         # raise e
-        LOGGER.error(f'{e}')
+        print(f'{e}')
         try:
-            LOGGER.info(f'Returning custom asset data directory...')
+            print(f'Returning custom asset data directory...')
             asset_data_directory = get_custom_asset_data_directory()
         except Exception as e:
-            LOGGER.error(f'{e}')
-            LOGGER.info(f'Returning default user_path...')
+            print(f'{e}')
+            print(f'Returning default user_path...')
             asset_data_directory = get_user_directory()
 
     if not asset_data_directory:
         raise DirectoryError('Unable to define any asset data directory.')
-    LOGGER.info(f'Returning asset_data_directory: {asset_data_directory} of '
+    print(f'Returning asset_data_directory: {asset_data_directory} of '
                 f'type: {type(asset_data_directory)}')
     return asset_data_directory
 
@@ -143,7 +150,7 @@ def get_script_data_directory(task_name: TaskType, data_type: DataType):
     return script_data_directory
 
 
-def get_item_data_directory(item_data_root_directory: Path, item):
+def get_item_data_directory(item_data_root_directory: Path, item: str):
     """
 
     Args:
@@ -152,9 +159,11 @@ def get_item_data_directory(item_data_root_directory: Path, item):
 
     Returns: 'C:/folder/shirt'
     """
-    # LOGGER.info(f'item_data_root_directory: {item_data_root_directory}')
-    item = get_pymel_item(item)
-    node_name = item.nodeName(stripNamespace=True)
+    # print(f'item_data_root_directory: {item_data_root_directory}')
+    # item = get_pymel_item(item)
+    # node_name = item.nodeName(stripNamespace=True)
+    short_name = get_short_name(item)
+    node_name = remove_namespaces_from_maya_name(short_name)
     return item_data_root_directory.joinpath(node_name)
 
 
