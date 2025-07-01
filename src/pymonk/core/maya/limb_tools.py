@@ -708,6 +708,8 @@ def get_or_create_mirror_limb(root: MayaRootLimb, limb: Limb,
                 check_mirrored_up_vector(limb, mirror_limb)
 
             return mirror_limb
+    raise NoMirrorLimbError(f'Unable to get or create mirror limb for: {limb}')
+
 
 def add_recursive_children_limbs(root_model_name: str, limb: MayaLimb,
                                  hierarchy_dict: Dict):

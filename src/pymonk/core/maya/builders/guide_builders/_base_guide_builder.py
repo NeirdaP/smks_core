@@ -20,10 +20,12 @@ from smks_core.src.maya.nodes.xforms.pymel import (check_item_matrix,
 from smks_core.src.pymonk.core.exceptions.limbs.guides import (TipGuideError,
                                                                UpGuideError)
 from smks_core.src.pymonk.core.exceptions.limbs.limb import NoMirrorLimbError
+from smks_core.src.pymonk.core.maya.builders.exceptions import \
+    MirrorLimbSkipError
 from smks_core.src.pymonk.core.maya.builders.utils import (
     get_limb_guides)
 from smks_core.src.pymonk.core.maya.limb_mirror_tools import (
-    mirror_limb_is_valid)
+    mirror_limb_is_valid, mirror_aim_vector)
 from smks_core.src.pymonk.core.maya.limb_part_tools.guide_joints.get import \
     get_best_guide_joints_parent
 from smks_core.src.pymonk.core.maya.limb_part_tools.guide_joints.set import (
@@ -31,7 +33,7 @@ from smks_core.src.pymonk.core.maya.limb_part_tools.guide_joints.set import (
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.checks import (
     check_guides_amount, check_guides_order)
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.xforms import (
-    mirror_guides_xforms, get_default_split_position, copy_guides_xforms)
+    mirror_guides_xforms, get_default_split_position)
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.memories import (
     get_guide_memory)
 
@@ -166,7 +168,6 @@ class _BaseGuideBuilder(_MayaGuideBuilder):
                 reset_left_handed_joint(joint)
             lock_joint_xforms(joint)
 
-
     def _create_guide_controllers(self):
         LOGGER.info('Creating guide_controllers...')
         for i, guide_joint in enumerate(self.limb.guide_joints):
@@ -223,6 +224,10 @@ class _BaseGuideBuilder(_MayaGuideBuilder):
         limb = self.limb
         mirror_limb = self.mirror_limb
         LOGGER.info(f'    mirror_limb: {mirror_limb}')
+        if mirror_limb is None:
+            raise MirrorLimbSkipError('No valid mirror limb could be found '
+                                      f'for {limb}')
+
         if not mirror_limb_is_valid(limb, mirror_limb):
             raise NoMirrorLimbError(f'mirror_limb: {mirror_limb} is not valid '
                                     f'for mirror and will be skipped.')
@@ -273,9 +278,18 @@ class _BaseGuideBuilder(_MayaGuideBuilder):
             return
 
         LOGGER.info(f'Mirroring {limb}...')
+        LOGGER.info('test13')
+        mirror_limb = self.mirror_limb
+        if mirror_limb:
+            LOGGER.info('test23')
+            mirror_aim_vector(limb, mirror_limb)
 
-        mirror_guides, _mirror_guide_joints = self._get_mirror_guide_tuple(
-                from_side)
+        try:
+            mirror_guides, _mirror_guide_joints = self._get_mirror_guide_tuple(
+                    from_side)
+        except MirrorLimbSkipError as e:
+            LOGGER.warning(str(e))
+            return
 
         guides_to_mirror = self._get_guides_to_mirror(from_side)
         # LOGGER.info(f'guides_to_mirror: {guides_to_mirror}')

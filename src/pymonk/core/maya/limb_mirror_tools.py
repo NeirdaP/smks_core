@@ -1,4 +1,5 @@
 from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.maya.maths.constants import MIRROR_VECTOR
 from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MirrorLimbModelError)
@@ -18,6 +19,36 @@ def check_mirror_parent(mirror_parent: MayaLimb, mirror_side: SideName):
 def mirror_limb_is_valid(limb, mirror_limb: MayaLimb) -> bool:
     _check_mirror_limb_model(limb, mirror_limb)  # TODO - Stop using for Perf.
     return mirror_limb.auto_mirror
+
+
+def mirror_aim_vector(limb: MayaLimb, mirror_limb: MayaLimb):
+    """
+    Mirrors the mirror limb's direction based on:
+     - source limb's direction
+     - mirror_limb.left_handed state
+    Args:
+        limb:
+        mirror_limb:
+
+    Returns:
+
+    """
+    limb_aim_vector = limb.aim_vector
+    LOGGER.info(f'limb_aim_vector: {limb_aim_vector}')
+    limb_up_vector = limb.up_vector
+    LOGGER.info(f'limb_up_vector: {limb_up_vector}')
+    if mirror_limb.left_handed:
+        mirrored_aim_vector = limb_aim_vector
+        mirrored_up_vector = limb_up_vector
+    else:
+        mirrored_aim_vector = limb_aim_vector.hadamard_product(MIRROR_VECTOR)
+        mirrored_up_vector = limb_up_vector.hadamard_product(MIRROR_VECTOR)
+    LOGGER.info(f'mirrored_direction: {mirrored_aim_vector}')
+    LOGGER.info(f'mirrored_direction: {mirrored_up_vector}')
+    mirror_limb.aim_vector = mirrored_aim_vector
+    mirror_limb.up_vector = mirrored_up_vector
+    LOGGER.info(f'mirror_limb.aim_vector: {mirror_limb.aim_vector}')
+    LOGGER.info(f'mirror_limb.up_vector: {mirror_limb.up_vector}')
 # endregion
 
 

@@ -186,6 +186,10 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
         """
         return Vector3(*self.attribute.get_value(LimbAttribute.AIM_VECTOR))
 
+    @aim_vector.setter
+    def aim_vector(self, aim_vector: Vector3):
+        self.attribute.set(LimbAttribute.AIM_VECTOR, aim_vector)
+
     @property
     def aim_axis_name(self) -> str:
         """
@@ -216,6 +220,10 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
             [1, 0, 0], [0, 1, 0], [0, 0, 1], [-1, 0, 0], [0, -1, 0], [0, 0, -1]
         """
         return self.attribute.get_value(LimbAttribute.UP_VECTOR)
+
+    @up_vector.setter
+    def up_vector(self, up_vector: Vector3):
+        self.attribute.set(LimbAttribute.UP_VECTOR, up_vector)
 
     @property
     def abs_up_vector(self) -> Vector3:
