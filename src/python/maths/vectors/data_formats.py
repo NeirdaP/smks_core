@@ -81,6 +81,9 @@ class Vector3(NamedTuple):
         check_type(vector, Vector3, 'vector')
         return Vector3(self.x - vector.x, self.y - vector.y, self.z - vector.z)
 
+    def dot_product(self, vector: 'Vector3') -> float:
+        return self.x * vector.x + self.y * vector.y + self.z * vector.z
+
 
 class Dimensions2(NamedTuple):
     width: float  # x-coordinate

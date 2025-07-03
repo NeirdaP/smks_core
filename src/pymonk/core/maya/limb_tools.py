@@ -38,7 +38,7 @@ from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
     get_children_limbs, get_parent_limb)
 from smks_core.src.pymonk.core.maya.limb_mirror_tools import (
-    check_mirror_parent, limb_is_valid_for_mirror)
+    check_mirror_parent, limb_is_valid_for_mirror, mirror_aim_vector)
 from smks_core.src.pymonk.core.maya.limb_type_tools import (
     get_maya_limb_from_model, get_parent_position)
 from smks_core.src.pymonk.core.maya.maya_limb_models.maya_limb_model import (
@@ -704,6 +704,10 @@ def get_or_create_mirror_limb(root: MayaRootLimb, limb: Limb,
             else:
                 LOGGER.info(f'symmetrizing mirror_limb...')
                 mirror_limb.symmetries(limb)
+
+                if mirror_limb:
+                    mirror_aim_vector(limb, mirror_limb)
+
                 check_mirrored_aim_vector(limb, mirror_limb)
                 check_mirrored_up_vector(limb, mirror_limb)
 

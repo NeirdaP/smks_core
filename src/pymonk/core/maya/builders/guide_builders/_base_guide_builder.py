@@ -20,14 +20,14 @@ from smks_core.src.maya.nodes.xforms.pymel import (check_item_matrix,
 from smks_core.src.pymonk.core.exceptions.limbs.guides import (TipGuideError,
                                                                UpGuideError)
 from smks_core.src.pymonk.core.exceptions.limbs.limb import NoMirrorLimbError
-from smks_core.src.pymonk.core.maya.builders.exceptions import \
-    MirrorLimbSkipError
+from smks_core.src.pymonk.core.maya.builders.exceptions import (
+    MirrorLimbSkipError)
 from smks_core.src.pymonk.core.maya.builders.utils import (
     get_limb_guides)
 from smks_core.src.pymonk.core.maya.limb_mirror_tools import (
-    mirror_limb_is_valid, mirror_aim_vector)
-from smks_core.src.pymonk.core.maya.limb_part_tools.guide_joints.get import \
-    get_best_guide_joints_parent
+    mirror_limb_is_valid)
+from smks_core.src.pymonk.core.maya.limb_part_tools.guide_joints.get import (
+    get_best_guide_joints_parent)
 from smks_core.src.pymonk.core.maya.limb_part_tools.guide_joints.set import (
     reset_left_handed_joint, lock_joint_xforms)
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.checks import (
@@ -278,12 +278,6 @@ class _BaseGuideBuilder(_MayaGuideBuilder):
             return
 
         LOGGER.info(f'Mirroring {limb}...')
-        LOGGER.info('test13')
-        mirror_limb = self.mirror_limb
-        if mirror_limb:
-            LOGGER.info('test23')
-            mirror_aim_vector(limb, mirror_limb)
-
         try:
             mirror_guides, _mirror_guide_joints = self._get_mirror_guide_tuple(
                     from_side)

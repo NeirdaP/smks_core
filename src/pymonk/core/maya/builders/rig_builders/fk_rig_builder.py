@@ -26,6 +26,10 @@ class FkRigBuilder(_BaseRigBuilder):
             self._init_left_handed_scale_grp()
 
         self._create_skin_joints()
+
+        self._print_skin_joints()  # For Debug (Optional)
+        self._print_transforms_scale(self.skin_joints)
+
         self._create_blend_skin_joints()
         self._create_anims()
         self._create_or_update_limb_anim_set()

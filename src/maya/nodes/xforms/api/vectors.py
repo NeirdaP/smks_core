@@ -51,6 +51,20 @@ def get_lines_intersection_point(
     return intersection_point.x, intersection_point.y, intersection_point.z
 
 
+def get_orient_vectors_from_matrix(matrix) -> Tuple[MVector, MVector, MVector]:
+    """
+    Args:
+        matrix: 16 float values list or tuple
+
+    Returns:
+        x, y and z orientation vectors from given matrix
+
+    """
+    return (MVector(matrix[0:3]),      # X axis
+            MVector(matrix[4:7]),      # Y axis
+            MVector(matrix[8:11]))     # Z axis
+
+
 def get_facing_ratios(matrix: Iterable, ref_axis: Iterable) -> list:
     """
     1 = straight up, 0 = 90 degrees from up, -1 = straight down
@@ -62,8 +76,6 @@ def get_facing_ratios(matrix: Iterable, ref_axis: Iterable) -> list:
         List of facing ratios for x, y and z axes based on given matrix
 
     """
-    x_vector = MVector(matrix[0:3])
-    y_vector = MVector(matrix[4:7])
-    z_vector = MVector(matrix[8:11])
+    orient_vectors = get_orient_vectors_from_matrix(matrix)
     ref_vector = MVector(*ref_axis)
-    return [_ * ref_vector for _ in (x_vector, y_vector, z_vector)]
+    return [_ * ref_vector for _ in orient_vectors]

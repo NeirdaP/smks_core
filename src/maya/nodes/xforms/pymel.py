@@ -13,7 +13,6 @@ from smks_core.src.maya.naming_conventions.naming_convention import (
 from smks_core.src.maya.nodes.attributes.set.cmds import set_joint_radius
 from smks_core.src.maya.nodes.create import dag_node
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.xforms.api.vectors import get_facing_ratios
 from smks_core.src.maya.nodes.xforms.cmds import (
     update_matrix_position, get_world_position, check_joint_rotations_are_null,
     reset_xform)
@@ -587,36 +586,3 @@ def mirror_transform(transforms=None, across=MirrorPlane.X, behaviour=True):
 
         # Finally set matrix for transform,
         pm.xform(transform, ws=True, m=mtx)
-
-
-def get_closest_axis(item, ignore_axis=(0, 0, 0), target_world_axis=(0, 0, 1)):
-    """
-    return the axis that is:
-    - the most aligned with given world_up_axis
-    - AND different from ignore_axis.
-    """
-    LOGGER.info(f'item: {item}')
-    LOGGER.info(f'ignore_axis: {ignore_axis}')
-    LOGGER.info(f'target_world_axis: {target_world_axis}')
-
-    matrix = pm.xform(item, q=True, m=True, ws=True)
-    facing_ratios = get_facing_ratios(matrix, target_world_axis)
-
-    up_axis_ratios = []
-    for axis, ratio in zip(ignore_axis, facing_ratios):
-        if axis:
-            up_axis_ratios.append(0)
-        else:
-            up_axis_ratios.append(ratio)
-
-    abs_ratios = [abs(_) for _ in up_axis_ratios]
-
-    most_facing_value = max(abs_ratios)
-
-    up_axis = []
-    for ratio in up_axis_ratios:
-        if abs(ratio) == most_facing_value:
-            up_axis.append(ratio / abs(ratio))
-        else:
-            up_axis.append(0)
-    return up_axis

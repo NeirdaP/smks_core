@@ -166,3 +166,6 @@ class InvalidRemapDictError(SupaException): pass
 
 
 class MoreThanOneNamespaceError(SupaException): pass
+
+
+class RadiusValueError(SupaException): pass

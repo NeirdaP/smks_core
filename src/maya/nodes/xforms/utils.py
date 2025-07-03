@@ -14,6 +14,7 @@ from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.src.python.maths.tools import (compare_list_values,
                                               similar_float_lists)
 from smks_core.src.python.maths.vectors.data_formats import Vector3
+from smks_core.src.python.maths.vectors.utils import get_facing_ratios
 
 
 def copy_anim_xforms(original_anim: str, mirror_anim: str = None):
@@ -153,3 +154,38 @@ def check_item_matrix(item: str, ref_matrix: List[float]) -> True:
 def get_left_handed_matrix_from_transform(transform: Transform):
     matrix = get_world_matrix(f'{transform}')
     return get_left_handed_matrix(matrix)
+
+
+def get_closest_axis(item: str,
+                     ignore_axis=Vector3(0, 0, 0),
+                     target_world_axis=Vector3(0, 0, 1)):
+    """
+    return the axis that is:
+    - the most aligned with given world_up_axis
+    - AND different from ignore_axis.
+    """
+    LOGGER.info(f'item: {item}')
+    LOGGER.info(f'ignore_axis: {ignore_axis}')
+    LOGGER.info(f'target_world_axis: {target_world_axis}')
+
+    matrix = cmds.xform(item, q=True, m=True, ws=True)
+    facing_ratios = get_facing_ratios(matrix, target_world_axis)
+
+    up_axis_ratios = []
+    for axis, ratio in zip(ignore_axis, facing_ratios):
+        if axis:
+            up_axis_ratios.append(0)
+        else:
+            up_axis_ratios.append(ratio)
+
+    abs_ratios = [abs(_) for _ in up_axis_ratios]
+
+    most_facing_value = max(abs_ratios)
+
+    up_axis = []
+    for ratio in up_axis_ratios:
+        if abs(ratio) == most_facing_value:
+            up_axis.append(ratio / abs(ratio))
+        else:
+            up_axis.append(0)
+    return Vector3(*up_axis)

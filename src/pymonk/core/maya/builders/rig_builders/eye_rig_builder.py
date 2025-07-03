@@ -9,7 +9,7 @@ from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.xforms.api.vectors import (
     get_lines_intersection_point)
 from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
-from smks_core.src.maya.nodes.xforms.pymel import get_closest_axis
+from smks_core.src.maya.nodes.xforms.utils import get_closest_axis
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 from smks_core.src.pymonk.core.exceptions.builders import SegmentsError
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
@@ -22,6 +22,7 @@ from smks_core.src.pymonk.core.maya.limbs.attributes.eye_limb_attributes\
 from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
     LimbAttribute)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
+from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.maths.vectors.utils import (
     get_distance_between_positions)
 
@@ -202,13 +203,14 @@ class EyeRigBuilder(RigBuilder):
         pm.parent(self.aim_system_grp, self.limb_system_grp)
 
     def _create_up_loc(self):
-        matrix = get_world_matrix(str(self.limb.guide_joints[0]))
+        guide_joint_name = self.guide_joint_name
+        matrix = get_world_matrix(guide_joint_name)
         self.up_loc = self._create_locator('eye_up', matrix=matrix)
 
-        pm.parent(self.up_loc, self.limb.fk_anims[-1])
+        pm.parent(self.up_loc, self.last_fk_anim)
 
         offset = (0, ) * 3
-        up_axis = get_closest_axis(self.limb.model,
+        up_axis = get_closest_axis(guide_joint_name,
                                    ignore_axis=self.aim_vector,
                                    target_world_axis=self.up_vector)
 
@@ -238,9 +240,14 @@ class EyeRigBuilder(RigBuilder):
                          worldUpObject=up_loc)
         aim_skin_joint.r.connect(eye_system_skin.r)
 
-    def _create_skin_joints(self):
+    def _create_single_sided_skin_joints(self):
         """
-        Create skin joints for every guide_joint the limbs has
+        Overrides _BaseRigBuilder._create_single_sided_skin_joint to apply
+        only on a single guide_jnt since eyes are not meant to have more
+        than 1 segment, and create two separate joints from this single
+        guide_jnt.
+        Raises:
+            SegmentsError: if self.limb has not exactly 1 guide_joint
         """
         guide_joints = self.limb.guide_joints
         amount = len(guide_joints)
@@ -248,24 +255,33 @@ class EyeRigBuilder(RigBuilder):
             raise SegmentsError(f'Expected exactly one guide_joint, got: '
                                 f'{amount}')
 
-        guide_joint = guide_joints[0]
-        guide_joint_str = f'{guide_joint}'
-        matrix = get_world_matrix(guide_joint_str)
-        rotate_order = get_transform_rotate_order(guide_joint_str)
-        name = '1'
-        radius = guide_joint.radius.get()
-        parent = self._get_skin_joint_parent(parent=None)
-        parent = self._create_skin_joint(name,
-                                         radius=radius,
-                                         parent=parent,
-                                         matrix=matrix,
-                                         rotate_order=rotate_order)
-        self._aim_skin_joint = self._create_skin_joint(
-                'aim',
-                radius=radius * .75,
-                parent=parent,
-                matrix=matrix,
-                rotate_order=rotate_order)
+        guide_jnt = guide_joints[0]
+        # guide_jnt_str = f'{guide_jnt}'
+        # matrix = get_world_matrix(guide_jnt_str)
+        # rotate_order = get_transform_rotate_order(guide_jnt_str)
+        rig_mode = self.limb.rig_mode
+        # radius = guide_jnt.radius.get()
+        # parent = self._create_skin_joint(name, radius=radius, parent=parent,
+        #                                  matrix=matrix,
+        #                                  rotate_order=rotate_order)
+        eye_skin = self._create_single_sided_skin_joint(
+                index=0, guide_jnt=guide_jnt, rig_mode=rig_mode, parent=None)
+
+        # self._aim_skin_joint = self._create_skin_joint(
+        #         'aim',
+        #         radius=radius * .75,
+        #         parent=parent,
+        #         matrix=matrix,
+        #         rotate_order=rotate_order)
+        self._aim_skin_joint = self._create_single_sided_skin_joint(
+                index=1, guide_jnt=guide_jnt, rig_mode=rig_mode,
+                parent=eye_skin, extra_part='aim', radius_factor=.75,
+                inverse_scale=False)
+
+        # fix left-handed
+        self.aim_skin_joint.jo.set(0, 0, 0)
+        self.aim_skin_joint.scale.set(1, 1, 1)
+
 
     def _add_skin_system(self):
         self._create_skin_system_grp()

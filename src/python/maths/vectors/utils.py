@@ -1,5 +1,5 @@
 import math
-from typing import List, Iterable, Union, Type
+from typing import List, Iterable, Union, Type, Tuple
 
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
@@ -390,3 +390,31 @@ def get_sign(axis: Union[Vector2, Vector3]) -> float:
                     RuntimeError('sign already has a value')
                 sign = new_value
     return sign
+
+
+def get_orient_vectors_from_matrix(matrix) -> Tuple[Vector3, Vector3, Vector3]:
+    """
+    Args:
+        matrix: 16 float values list or tuple
+
+    Returns:
+        x, y and z orientation vectors from given matrix
+
+    """
+    return (Vector3(*matrix[0:3]),      # X axis
+            Vector3(*matrix[4:7]),      # Y axis
+            Vector3(*matrix[8:11]))     # Z axis
+
+
+def get_facing_ratios(matrix: Iterable, ref_vector: Vector3):
+    """
+    1 = straight up, 0 = 90 degrees from up, -1 = straight down
+    Args:
+        matrix:
+        ref_vector:
+
+    Returns:
+        List of facing ratios for x, y and z axes based on given matrix
+    """
+    orient_vectors = get_orient_vectors_from_matrix(matrix)
+    return Vector3(*[_.dot_product(ref_vector)  for _ in orient_vectors])

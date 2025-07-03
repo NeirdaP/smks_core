@@ -1,4 +1,4 @@
-from typing import List, Tuple, Union
+from typing import List, Tuple, Union, Optional
 
 from maya import cmds
 
@@ -6,7 +6,7 @@ import pymel.core as pm
 from pymel.core import Attribute, PyNode
 from pymel.core.nodetypes import Joint, Transform
 
-from smks_core.src.exceptions import RigModeError
+from smks_core.src.exceptions import (RigModeError, RadiusValueError)
 
 from smks_core.src.logging.singletons import LOGGER
 
@@ -64,6 +64,7 @@ from smks_core.src.pymonk.core.maya.builders.rig_builders._maya_rig_builder\
     import _MayaRigBuilder
 from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
     LimbAttribute)
+from smks_core.src.python.object_types import check_type
 
 
 class _BaseRigBuilder(_MayaRigBuilder):
@@ -152,6 +153,10 @@ class _BaseRigBuilder(_MayaRigBuilder):
         return self.limb.skin_joints
 
     @property
+    def extended_skin_joints(self):
+        return self.limb.extended_skin_joints
+
+    @property
     def remote_skin_joints(self):
         return self.limb.remote_skin_joints
 
@@ -186,11 +191,11 @@ class _BaseRigBuilder(_MayaRigBuilder):
                 for _ in self.limb.blend_skin_joints]
 
     @property
-    def guide_joint(self):
+    def guide_joint(self) -> Transform:
         return self.limb.guide_joints[0]
 
     @property
-    def guide_joint_name(self):
+    def guide_joint_name(self) -> str:
         return self.limb.guide_joint_names[0]
 
     @property
@@ -217,6 +222,14 @@ class _BaseRigBuilder(_MayaRigBuilder):
     @property
     def anim_anchor_source_joint(self):
         return self.effective_tip_joint
+
+    @property
+    def fk_anims(self):
+        return self.limb.fk_anims
+
+    @property
+    def last_fk_anim(self) -> Transform:
+        return self.limb.fk_anims[-1]
     # endregion
 
     # region Public Methods
@@ -515,53 +528,107 @@ class _BaseRigBuilder(_MayaRigBuilder):
 
     def _create_single_sided_skin_joints(self):
         parent = None
-
         rig_mode = self.limb.rig_mode
         for i, guide_jnt in enumerate(self.limb.guide_joints):
-            name = str(i + 1)
-            guide_jnt_str = str(guide_jnt)
-            matrix = get_world_matrix(guide_jnt_str)
-            rotate_order = get_transform_rotate_order(guide_jnt_str)
-            radius = guide_jnt.radius.get()
+            parent = self._create_single_sided_skin_joint(index=i,
+                                                          guide_jnt=guide_jnt,
+                                                          rig_mode=rig_mode,
+                                                          parent=parent)
 
-            if self.limb.rig_mode == RigMode.PARENT_CONSTRAINT:
-                parent = self._get_skin_joint_parent(parent)
-                LOGGER.info(f'parent: {parent}')
-                if i == 0:
+    def _create_single_sided_skin_joint(
+            self, index: int, guide_jnt: Joint, rig_mode: int,
+            parent: Optional[Union[Transform, Joint]],
+            extra_part: Optional[str]=None, radius_factor:float=1.0,
+            inverse_scale: bool=None):
+        """
+
+        Args:
+            index: used to define default name and connect (or not) the
+            parent's inverseScale attribute into the new joint's scale attr.
+            guide_jnt: source joints to get world matrix from. Usually a
+            guide_joint.
+            rig_mode: Desired RigMode. Either PARENT_CONSTRAINT or CONNECTION
+            are currently supported.
+            parent: Optional parent transform both for automatic parenting and
+            inverseScale connection (if index is 0 only).
+            extra_part: Optional name string to ignore default name behavior.
+            radius_factor: Optional radius multiplication factor.
+            inverse_scale: Optional inverse scale state override. Defaults
+            to None which means automatic mode.
+
+        Returns:
+            Newly created Joint
+
+        Raises:
+            RigModeError: if rig mode is not either RigMode.PARENT_CONSTRAINT
+            or RigMode.CONNECTION.
+
+        """
+        if extra_part is None:
+            extra_part = str(index + 1)
+
+        if not 0.01 < radius_factor < 100:
+            raise RadiusValueError('Expected a radius factor within the '
+                                   f'range(0.01, 100), got: {radius_factor}.')
+
+        guide_jnt_str = str(guide_jnt)
+        matrix = get_world_matrix(guide_jnt_str)
+        rotate_order = get_transform_rotate_order(guide_jnt_str)
+        radius = guide_jnt.radius.get() * radius_factor
+
+        if rig_mode == RigMode.PARENT_CONSTRAINT:
+            parent = self._get_skin_joint_parent(parent)
+            LOGGER.info(f'parent: {parent}')
+
+            if inverse_scale is None:
+                if index == 0:
                     inverse_scale = get_inverse_scale_from_transform(parent)
                 else:
                     inverse_scale = True
-                LOGGER.info(f'inverse_scale: {inverse_scale}')
-                new_joint = self._create_skin_joint(extra_part=name,
-                                                 radius=radius,
-                                                 parent=parent,
-                                                 matrix=matrix,
-                                                 rotate_order=rotate_order,
-                                                 inverse_scale=inverse_scale)
-
-                # TODO - Remove later ----------------------------------------
-                # check connections when inverse_scale is False
-                LOGGER.info(f'new_joint: {new_joint}')
-                scale_connections = pm.listConnections(new_joint.inverseScale)
-                print_list(scale_connections, 'scale_connections')
-                if not inverse_scale and scale_connections:
-                    raise RuntimeError('Expected no scale_connection got: '
-                                       f'{len(scale_connections)}.')
-                # TODO - Remove later ----------------------------------------
-
-                parent = new_joint
-
-            elif self.limb.rig_mode == RigMode.CONNECTION:
-                parent = self._get_remote_skin_joint_parent(parent, i=i)
-                parent = self._create_remote_skin_joint(
-                        extra_part=name,
-                        radius=radius,
-                        parent=parent,
-                        matrix=matrix,
-                        rotate_order=rotate_order,
-                        inverse_scale=True)
             else:
-                raise RigModeError(f'Unsupported RigMode: {rig_mode}')
+                check_type(inverse_scale, bool,'inverse_scale')
+            LOGGER.info(f'inverse_scale: {inverse_scale}')
+            new_joint = self._create_skin_joint(extra_part=extra_part,
+                                                radius=radius,
+                                                parent=parent,
+                                                matrix=matrix,
+                                                rotate_order=rotate_order,
+                                                inverse_scale=inverse_scale)
+
+            # TODO - Remove later ----------------------------------------
+            # check connections when inverse_scale is False
+            LOGGER.info(f'new_joint: {new_joint}')
+            scale_connections = pm.listConnections(new_joint.inverseScale)
+            print_list(scale_connections, 'scale_connections')
+            if not inverse_scale and scale_connections:
+                raise RuntimeError('Expected no scale_connection got: '
+                                   f'{len(scale_connections)}.')
+            # TODO - Remove later ----------------------------------------
+
+            return new_joint
+
+        elif self.limb.rig_mode == RigMode.CONNECTION:
+            parent = self._get_remote_skin_joint_parent(parent, i=index)
+            return self._create_remote_skin_joint(extra_part=extra_part,
+                                                  radius=radius,
+                                                  parent=parent,
+                                                  matrix=matrix,
+                                                  rotate_order=rotate_order,
+                                                  inverse_scale=True)
+        else:
+            raise RigModeError(f'Unsupported RigMode: {rig_mode}')
+
+    def _print_skin_joints(self):
+        print_list(self.skin_joints, 'self.skin_joints')
+        print_list(self.remote_skin_joints, 'self.remote_skin_joints')
+        print_list(self.extended_skin_joints, 'self.extended_skin_joints')
+
+    def _print_transforms_scale(self, transforms):
+        LOGGER.info(f'Printing {len(transforms)} transforms...')
+        LOGGER.info(f'{self} self.left_handed: {self.left_handed}')
+        for transform in transforms:
+            LOGGER.info(f'transform: {transform} - scale: '
+                        f'{pm.xform(transform, q=True, ws=True, s=True)}')
 
     def _create_skin_joints(self):
         """
