@@ -10,8 +10,6 @@ from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.exceptions import AttributeNameError
 from smks_core.src.maya.nodes.attributes.add import add_attr, add_separator
 from smks_core.src.maya.nodes.attributes.connections import connect_attributes
-from smks_core.src.maya.nodes.attributes.custom_attribute import \
-    CustomAttribute
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.nodes.attributes.get.cmds import (
     get_transform_rotate_order)
@@ -109,6 +107,10 @@ class IkRigBuilder(RigBuilder):
     @property
     def ik_handles_parent(self):
         return self.limb.ik_anims[-1]
+
+    @property
+    def length(self):
+        return self.limb.length
     # endregion
 
     # region Public Method
@@ -328,14 +330,14 @@ class IkRigBuilder(RigBuilder):
         if not children:
             return self
 
-        if self.limb.build_type in (PymonkEnum.CLAVICLE, PymonkEnum.HIP):
+        if self.build_type in (PymonkEnum.CLAVICLE, PymonkEnum.HIP):
             for child in children:
                 if child.type in (PymonkEnum.ARM, PymonkEnum.LEG):
                     return child
         return self
 
     def _place_switch_anim_null(self, switch_anim_null, length):
-        self._offset_item_along_axis(switch_anim_null, self.limb.up_vector,
+        self._offset_item_along_axis(switch_anim_null, self.up_vector,
                                      length)
         pm.xform(switch_anim_null, ws=True, ro=(0, 0, 0))
 
@@ -346,12 +348,6 @@ class IkRigBuilder(RigBuilder):
         """
         switch_anim = self.switch_anim
         assert not switch_anim, f'Expected no switch_anim, got: {switch_anim}'
-
-        skin_joints = self.limb.skin_joints
-        base_skin_joint = skin_joints[0]
-
-        # base_skin_joint_radius = base_skin_joint.radius.get()
-        # scale = [base_skin_joint_radius, ] * 3
 
         parent = get_best_fk_anim_parent(self.parent)
 
@@ -848,7 +844,8 @@ class IkRigBuilder(RigBuilder):
     def _connect_mass_comp_attribute(self):
         self._initialize_attribute(LimbAttribute.VOLUME_PRESERVATION_AMOUNT)
         mass_comp_anim_attr = add_model_attribute(
-                f'{self.switch_anim}', LimbAttribute.VOLUME_PRESERVATION_AMOUNT)
+                f'{self.switch_anim}',
+                LimbAttribute.VOLUME_PRESERVATION_AMOUNT)
         pm.connectAttr(mass_comp_anim_attr, self.limb.mass_comp_amount_attr)
 
     def _add_stretch_and_squash(self):

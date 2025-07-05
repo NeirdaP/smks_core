@@ -13,8 +13,8 @@ from smks_core.src.maya.nodes.xforms.utils import get_closest_axis
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 from smks_core.src.pymonk.core.exceptions.builders import SegmentsError
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
-from smks_core.src.pymonk.core.maya.builders.rig_builders.rig_builder import (
-    RigBuilder)
+from smks_core.src.pymonk.core.maya.builders.rig_builders.ik_rig_builder\
+    import IkRigBuilder
 from smks_core.src.pymonk.core.maya.limb_type_tools import (
     get_maya_limb_of_build_type)
 from smks_core.src.pymonk.core.maya.limbs.attributes.eye_limb_attributes\
@@ -22,12 +22,11 @@ from smks_core.src.pymonk.core.maya.limbs.attributes.eye_limb_attributes\
 from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
     LimbAttribute)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
-from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.maths.vectors.utils import (
     get_distance_between_positions)
 
 
-class EyeRigBuilder(RigBuilder):
+class EyeRigBuilder(IkRigBuilder):
     def __init__(self, limb: MayaEyeLimb):
         super().__init__(limb)
         self._eye_ray_length = None
@@ -106,24 +105,26 @@ class EyeRigBuilder(RigBuilder):
     @property
     def aim_anim_name(self) -> str:
         return str(self.aim_anim)
+
+    @property
+    def guide_jnt(self):
+        return self.limb.guide_joints[0]
+
+    @property
+    def fk_orient_anim(self):
+        return self.limb.get_single(EyeLimbAttribute.FK_ORIENT_ANIM)
     # endregion
 
     # region Public Methods
     @log_build
     def build(self):
-        # LOGGER.info(f'{get_(1)}Building rig for: {self} ...')
+        self._init_attributes()
+        self._create_switch_anim()
         self._add_skin_system()
         self._add_aim_system()
-        # LOGGER.info(f'Done building rig for {self}.\n')
     # endregion
 
     # region Private Methods
-    def _get_eyes_anim_deprecated(self):
-        """
-        Deprecated - This requires to parent left and right eye under eyes limb
-        """
-        return self._get_first_anim_parent()  # bad design
-
     @staticmethod
     def _get_eyes_anim():
         eyes_limb = get_maya_limb_of_build_type(PymonkEnum.EYES)
@@ -150,9 +151,9 @@ class EyeRigBuilder(RigBuilder):
         aim_vector = self.aim_vector
         color = self.color
         shape_scale = (self.radius,) * 3
-        guide_joint_str = str(self.guide_joint)
-        matrix = get_world_matrix(guide_joint_str)
-        rotate_order = get_transform_rotate_order(guide_joint_str)
+        guide_joint_name = self.guide_joint_name
+        matrix = get_world_matrix(guide_joint_name)
+        rotate_order = get_transform_rotate_order(guide_joint_name)
         eyes_anim = self.eyes_anim
 
         self.aim_anim_orig_null = self._create_null('aim_anim_orig',
@@ -207,7 +208,7 @@ class EyeRigBuilder(RigBuilder):
         matrix = get_world_matrix(guide_joint_name)
         self.up_loc = self._create_locator('eye_up', matrix=matrix)
 
-        pm.parent(self.up_loc, self.last_fk_anim)
+        pm.parent(self.up_loc, self.first_fk_anim)
 
         offset = (0, ) * 3
         up_axis = get_closest_axis(guide_joint_name,
@@ -220,12 +221,13 @@ class EyeRigBuilder(RigBuilder):
     def _connect_aim_system(self):
         aim_vector = self.aim_vector
         up_vector = self.up_vector
-        base_anim = self.limb.fk_anims[0]
-        base_skin_joint = self.limb.skin_joints[0]
+        base_anim = self.first_fk_anim
+        base_skin_joint = self.first_skin_joint
         aim_skin_joint = self.aim_skin_joint
         eye_system_skin = self.eye_system_skin
         aim_anim = self.aim_anim
         up_loc = self.up_loc
+        fk_orient_anim = self.fk_orient_anim
 
         LOGGER.debug(f'aim_anim: {aim_anim}')
         LOGGER.debug(f'eye_skin: {eye_system_skin}')
@@ -238,7 +240,14 @@ class EyeRigBuilder(RigBuilder):
                          upVector=up_vector,
                          worldUpType='object',
                          worldUpObject=up_loc)
-        aim_skin_joint.r.connect(eye_system_skin.r)
+
+        # aim_skin_joint.r.connect(eye_system_skin.r)
+
+        blended_rot = self._get_blended_double3_attr(
+                aim_skin_joint, fk_orient_anim, attr='r',
+                blender=self.switch_anim.ik, extra_part='switch')
+        pm.connectAttr(blended_rot, eye_system_skin.r)
+
 
     def _create_single_sided_skin_joints(self):
         """
@@ -256,23 +265,9 @@ class EyeRigBuilder(RigBuilder):
                                 f'{amount}')
 
         guide_jnt = guide_joints[0]
-        # guide_jnt_str = f'{guide_jnt}'
-        # matrix = get_world_matrix(guide_jnt_str)
-        # rotate_order = get_transform_rotate_order(guide_jnt_str)
         rig_mode = self.limb.rig_mode
-        # radius = guide_jnt.radius.get()
-        # parent = self._create_skin_joint(name, radius=radius, parent=parent,
-        #                                  matrix=matrix,
-        #                                  rotate_order=rotate_order)
         eye_skin = self._create_single_sided_skin_joint(
                 index=0, guide_jnt=guide_jnt, rig_mode=rig_mode, parent=None)
-
-        # self._aim_skin_joint = self._create_skin_joint(
-        #         'aim',
-        #         radius=radius * .75,
-        #         parent=parent,
-        #         matrix=matrix,
-        #         rotate_order=rotate_order)
         self._aim_skin_joint = self._create_single_sided_skin_joint(
                 index=1, guide_jnt=guide_jnt, rig_mode=rig_mode,
                 parent=eye_skin, extra_part='aim', radius_factor=.75,
@@ -282,24 +277,32 @@ class EyeRigBuilder(RigBuilder):
         self.aim_skin_joint.jo.set(0, 0, 0)
         self.aim_skin_joint.scale.set(1, 1, 1)
 
-
     def _add_skin_system(self):
         self._create_skin_system_grp()
-        self._create_skin_joints()
         self.eye_system_skin = self._create_base_joint(
-                '', radius=self.radius, parent=self.skin_system_grp)
+                'system_rotation', radius=self.radius,
+                parent=self.skin_system_grp)
+
+        self._create_skin_joints()
 
     def _create_skin_system_grp(self):
-        self.skin_system_grp = self._create_group('skin_system')
+        self.skin_system_grp = self._create_group('skin_system',
+                                                  parent=self.limb_system_grp)
         pm.parent(self.skin_system_grp, self.root_system_grp)
+
+    def _create_fk_orient_anim(self):
+        fk_orient_anim = self._create_null_and_anim(
+                index=1, guide_jnt=self.guide_jnt,
+                shape_preset=ShapePreset.PIN, parent=self.first_fk_anim)
+        self.connect_single(fk_orient_anim, EyeLimbAttribute.FK_ORIENT_ANIM)
+        return fk_orient_anim
 
     def _add_aim_system(self):
         self._create_anims()
+        self._create_up_loc()
+        self._create_fk_orient_anim()
         self._create_aim_anim()
         self._place_aim_anim_null()
-        # self._create_aim_anim_loc()
         self._create_aim_system_grp()
-        # self._create_aim_loc()
-        self._create_up_loc()
         self._connect_aim_system()
     # endregion

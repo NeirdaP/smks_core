@@ -165,3 +165,5 @@ class EyeLimbAttribute:
 
     # Additional settings only for limbs of type Eye
     EYE_USER_SETTINGS = (CARTOON_STYLE, HERGE_STYLE)
+
+    FK_ORIENT_ANIM = BoolAttr('fk_orient_anim')

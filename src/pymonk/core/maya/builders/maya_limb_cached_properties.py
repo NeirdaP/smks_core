@@ -66,6 +66,8 @@ class MayaLimbCachedProperties(Builder):
         self._aim_axis_name: str = None
         self._abs_aim_axis_name: str = None
 
+        self._up_axis_name: str = None
+
         self._anim_offset_grp = None
         self._radius = None
 
@@ -82,14 +84,6 @@ class MayaLimbCachedProperties(Builder):
         self.first_controller_name = nc.get_first_controller_name()
         self.second_controller_name = nc.get_second_controller_name()
         self.third_controller_name = nc.get_third_controller_name()
-
-        # self.controller_settings = {
-        #     self.first_controller_name : {'color': 'green'},
-        #     self.second_controller_name: {'shape': 'Arrow4'},
-        #     self.third_controller_name : {'shape': 'Fly'}}
-        # self.controller_names = [self.first_controller_name,
-        #                          self.second_controller_name,
-        #                          self.third_controller_name, 'tip', 'up']
 
         self.base_position = pm.xform(self.limb.model, q=True, ws=True, t=True)
 
@@ -303,3 +297,13 @@ class MayaLimbCachedProperties(Builder):
         if self._naming is None:
             self._naming = MayaLimbNamingManager(self.limb)
         return self._naming
+
+    @property
+    def fk_joints(self):
+        if self._fk_joints is None:
+            self._fk_joints = self.limb.fk_joints
+        return self._fk_joints
+
+    @property
+    def fk_joint(self):
+        return self.fk_joints[0]

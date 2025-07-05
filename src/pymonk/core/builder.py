@@ -1,7 +1,8 @@
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
 from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.pymonk.core.limb_model import LimbModel
-from smks_core.src.pymonk.core.limbs.base_limb_extension import BaseLimbExtension
+from smks_core.src.pymonk.core.limbs.base_limb_extension import (
+    BaseLimbExtension)
 from smks_core.src.pymonk.core.limbs.limb import Limb
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 
@@ -11,6 +12,7 @@ class Builder(BaseLimbExtension):
         super().__init__(limb)
         self.allowed_elements = set()
         self._naming = None
+        self._fk_joints = None
 
     @property
     def builder_type(self):

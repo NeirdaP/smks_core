@@ -59,7 +59,7 @@ from smks_core.src.pymonk.core.maya.builders.exceptions import (
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
     get_children_limbs, is_only_child)
 from smks_core.src.pymonk.core.maya.limb_part_tools.anims.get import (
-    get_best_fk_anim_parent)
+    get_best_fk_anim_parent, get_switch_anim_recursive)
 from smks_core.src.pymonk.core.maya.builders.rig_builders._maya_rig_builder\
     import _MayaRigBuilder
 from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
@@ -124,6 +124,18 @@ class _BaseRigBuilder(_MayaRigBuilder):
         return self._guides
 
     @property
+    def guide_joints(self):
+        return self.limb.guide_joints
+
+    @property
+    def guide_joint(self) -> Transform:
+        return self.guide_joints[0]
+
+    @property
+    def guide_joint_name(self) -> str:
+        return self.limb.guide_joint_names[0]
+
+    @property
     def tip_guide_matrix(self):
         if self._tip_guide_matrix is None:
             self._tip_guide_matrix = get_world_matrix(self.tip_guide_name)
@@ -151,6 +163,10 @@ class _BaseRigBuilder(_MayaRigBuilder):
     @property
     def skin_joints(self):
         return self.limb.skin_joints
+
+    @property
+    def first_skin_joint(self):
+        return self.limb.skin_joints[0]
 
     @property
     def extended_skin_joints(self):
@@ -191,14 +207,6 @@ class _BaseRigBuilder(_MayaRigBuilder):
                 for _ in self.limb.blend_skin_joints]
 
     @property
-    def guide_joint(self) -> Transform:
-        return self.limb.guide_joints[0]
-
-    @property
-    def guide_joint_name(self) -> str:
-        return self.limb.guide_joint_names[0]
-
-    @property
     def is_attached_to_skeleton(self):
         """
         Returns (bool):
@@ -228,8 +236,16 @@ class _BaseRigBuilder(_MayaRigBuilder):
         return self.limb.fk_anims
 
     @property
+    def first_fk_anim(self):
+        return self.fk_anims[0]
+
+    @property
     def last_fk_anim(self) -> Transform:
-        return self.limb.fk_anims[-1]
+        return self.fk_anims[-1]
+
+    @property
+    def switch_anim(self):
+        return get_switch_anim_recursive(self.limb)
     # endregion
 
     # region Public Methods
@@ -748,35 +764,33 @@ class _BaseRigBuilder(_MayaRigBuilder):
 
         return parent
 
+    def _create_null_and_anim(self, index: int, guide_jnt: Joint,
+                              shape_preset: ShapePreset=DEFAULT_FK_CONTROLLER,
+                              parent=None):
+        name = str(index + 1)
+        kwargs = {'matrix': get_world_matrix(f'{guide_jnt}')}
+        rotate_order = get_transform_rotate_order(str(guide_jnt))
+        null = self._create_null(name, parent=parent,
+                                 rotate_order=rotate_order, **kwargs)
+        self.connect_multi(null, LimbAttribute.FK_ANIM_NULLS,
+                           plug_name=LimbAttribute.LIMB_PART_LABEL)
+        anim = self._create_anim(name, parent=null,
+                                 parent_anim=parent, shape_preset=shape_preset,
+                                 rotate_order=rotate_order, **kwargs)
+        self._duplicate_guide_jnt_shape(guide_jnt, anim)
+
+        # DIRTY FIX - TODO -> CLEAN
+        pm.setAttr(null.s, 1, 1, 1)  # Avoid having -1 scales on null
+        return anim
+
     def _create_anims(self):
         """
         Create anim controllers for every guide_joint the limbs has
         """
         parent = self._get_best_anim_parent()
-
-        anims = []
-        for i, guide_jnt in enumerate(self.limb.guide_joints):
-            name = str(i + 1)
-            kwargs = {'matrix': get_world_matrix(f'{guide_jnt}')}
-            rotate_order = get_transform_rotate_order(str(guide_jnt))
-            null = self._create_null(name,
-                                     parent=parent,
-                                     rotate_order=rotate_order,
-                                     **kwargs)
-            self.connect_multi(null, LimbAttribute.FK_ANIM_NULLS,
-                               plug_name=LimbAttribute.LIMB_PART_LABEL)
-            parent_controller = anims[-1] if i else parent
-            anim = self._create_anim(name, parent=null,
-                                     parent_anim=parent_controller,
-                                     rotate_order=rotate_order,
-                                     **kwargs)
-            anims.append(anim)
-            self._duplicate_guide_jnt_shape(guide_jnt, anim)
-
-            # DIRTY FIX - TODO -> CLEAN
-            pm.setAttr(null.s, 1, 1, 1)  # Avoid having -1 scales on null
-
-            parent = anim
+        for i, guide_jnt in enumerate(self.guide_joints):
+            parent = self._create_null_and_anim(index=i, guide_jnt=guide_jnt,
+                                                parent=parent)
 
     def _parent_children_skin_joints(self):
         """
