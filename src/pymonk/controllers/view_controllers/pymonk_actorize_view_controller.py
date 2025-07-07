@@ -3,7 +3,6 @@ from logging import Logger
 
 from smks_core.src.pymonk.controllers.view_controllers.pymonk_view_controller\
     import PymonkViewController
-from smks_core.src.pymonk.core.assets.asset import Asset
 
 from smks_core.src.pymonk.views.actorize_maya_widget import ActorizeMayaWidget
 from smks_core.src.pymonk.models.pymonk_editable_model import (

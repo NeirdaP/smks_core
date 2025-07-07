@@ -63,6 +63,7 @@ class ActorizeMayaWidget(MayaWidget):
         self._create_cog_check_box.stateChanged.connect(
                 self.create_cog_changed.emit)
 
+
         sequential_buttons_layout = QVBoxLayout()
         for button in (create_asset_and_guides_btn,
                        build_rig_button,

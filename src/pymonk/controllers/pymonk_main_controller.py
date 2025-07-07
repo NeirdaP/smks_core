@@ -117,6 +117,7 @@ class PymonkMainController:
         self._asset_controller = _PymonkAssetController()
         self._view_controller = PymonkActorizeViewController(
                 model, view, self._logging.logger)
+        model.set_constrain_msh_grp(False)
 
         self._graph_controller = _PymonkGraphViewController(model.graph, view)
         self._context_menu_controller = ContextMenuController(view)
