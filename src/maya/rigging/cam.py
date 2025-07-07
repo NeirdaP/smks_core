@@ -15,7 +15,8 @@ from smks_core.src.maya.nodes.attributes.connections import break_connections
 from smks_core.src.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
 from smks_core.src.maya.nodes.attributes.lock import lock_attributes
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
+    ShapePreset
 from smks_core.src.maya.rigging.constraint_switches import add_constraint_switch
 
 from smks_core.src.maya.rigging.actor import add_to_bake_output_set

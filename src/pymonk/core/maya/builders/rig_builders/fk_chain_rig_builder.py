@@ -7,7 +7,8 @@ from smks_core.src.pymonk.core.maya.builders.rig_builders.fk_rig_builder import 
 
 from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
     LimbAttribute)
-from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
+    ShapePreset
 from smks_core.src.maya.rigging.smart_create import get_matrix_from_position
 from smks_core.src.maya.nodes.xforms.pymel import get_projected_position
 from smks_core.src.maya.nodes.attributes.utils import add_model_attribute

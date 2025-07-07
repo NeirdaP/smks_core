@@ -25,7 +25,8 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (copy_skin,
 from smks_core.src.python.maths.tools import (similar_float_lists,
                                               compare_list_values)
 
-from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
+    ShapePreset
 from smks_core.src.maya.rigging.xforms import position_to_matrix
 
 from smks_core.src.pymonk.core.exceptions.builders import ExistingTipJointError

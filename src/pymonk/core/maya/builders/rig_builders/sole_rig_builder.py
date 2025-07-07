@@ -20,7 +20,8 @@ from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
 
 from smks_core.src.pymonk.core.exceptions.builders import SolePlacementError
 
-from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
+    ShapePreset
 from smks_core.src.pymonk.core.exceptions.limbs.guides import (
     MissingTipGuideError)
 from smks_core.src.pymonk.core.maya.builders.utils import (

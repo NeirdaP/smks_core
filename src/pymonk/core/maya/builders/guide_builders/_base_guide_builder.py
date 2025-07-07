@@ -13,7 +13,8 @@ from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.rigging.curve_tools import (
     add_shape_scale_factor_attribute)
 
-from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
+    ShapePreset
 from smks_core.src.maya.nodes.xforms.pymel import (check_item_matrix,
                                                    get_local_normalized_vector,
                                                    get_distance_between_items)

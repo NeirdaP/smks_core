@@ -4,8 +4,8 @@ from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.enums import RigMode, RigModeName
 from smks_core.src.python.maths.constants import ALL_AXES_VEC
 from smks_core.src.maya.pymel.constants import STR_TO_PYMEL_TYPE_DICT
-from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
-
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
+    ShapePreset
 
 # RIG_MODES = ['hierarchy',
 #              'connection',
@@ -65,7 +65,7 @@ DEFAULT_SHAPE_PRESET = 'Circle'
 DEFAULT_CONTROLLER = ShapePreset.CIRCLE
 DEFAULT_FK_CONTROLLER = ShapePreset.CIRCLE
 DEFAULT_IK_CONTROLLER = ShapePreset.SQUARE
-DEFAULT_FRAME = ShapePreset.SHIFTEDSQUARE
+DEFAULT_FRAME = ShapePreset.SHIFTED_SQUARE
 DEFAULT_FFD_CONTROLLER = ShapePreset.SPHERE
 DEFAULT_AUTO_COLOR_STATE = True
 

@@ -21,7 +21,8 @@ from smks_core.src.maya.nodes.create import create_controller
 from smks_core.src.maya.rigging.display import set_auto_color as _set_auto_color
 from smks_core.src.maya.rigging.orient import reorient_items
 from smks_core.src.maya.nodes.dag.hierarchy import add_null
-from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
+    ShapePreset
 
 from smks_core.src.maya.sets import get_set_members
 

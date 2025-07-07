@@ -1,7 +1,8 @@
 from pymel import core as pm
 from pymel.core.nodetypes import MakeNurbSphere
 
-from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
+    ShapePreset
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.constants import DEFAULT_SCALE
 

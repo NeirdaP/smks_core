@@ -1,7 +1,8 @@
 from smks_core.src.maya.enums import MayaColorName
 from smks_core.src.maya.naming_conventions.sides import SideName, MIRROR_SIDES
 
-from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
+    ShapePreset
 from smks_core.src.maya.nodes.xforms.constants import (
     DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
 
@@ -52,7 +53,7 @@ class PymonkEnum:
     DEFAULT_IK_CONTROLLER = ShapePreset.SQUARE
     DEFAULT_PV_CONTROLLER = ShapePreset.SPHERE
     DEFAULT_EYES_CONTROLLER = ShapePreset.EYES
-    DEFAULT_HEAD_CONTROLLER = ShapePreset.SHIFTEDCIRCLE
+    DEFAULT_HEAD_CONTROLLER = ShapePreset.SHIFTED_CIRCLE
     CONTROLLER_SCALE_RATIO = 1.2
     CONTROLLER_WIDTH = 2.5
     ALWAYS_DRAW_ON_TOP = DEFAULT_ALWAYS_DRAW_ON_TOP_STATE

@@ -41,7 +41,8 @@ from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.xforms.constants import (
     MAYA_IDENTITY, DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
 
-from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
+    ShapePreset
 
 from smks_core.src.maya.rigging.constants import (DEFAULT_SCALE,
                                                   DEFAULT_AIM_AXIS,

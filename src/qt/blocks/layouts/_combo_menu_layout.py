@@ -78,7 +78,10 @@ class ComboMenuLayout(QVBoxLayout):
     def get_icon(item: str):
         check_type(item, str, 'item')
         icon_name = item
-        return SmartIcon(icon_name)
+        LOGGER.info(f'Getting icon from icon_name: {icon_name}')
+        icon = SmartIcon(icon_name)
+        LOGGER.info(f'icon: {icon}')
+        return icon
     # endregion
 
     # region Public Methods

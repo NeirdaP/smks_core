@@ -22,7 +22,8 @@ from smks_core.src.maya.nodes.constraints.tools.pymel import (
     mass_constrain_items)
 from smks_core.src.maya.nodes.dag.nurbs import get_cv_matrices_from_curve_cvs
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
+    ShapePreset
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
 from smks_core.src.maya.nodes.xforms.enums import MayaXform, RotateOrder

@@ -1,52 +1,78 @@
-from typing import List, Tuple, Union, Optional
+# Standard Libraries
+from typing import List, Tuple, Union
 
+# Maya
 from maya import cmds
+
+# Pymel
 from pymel import core as pm
 from pymel.core import PyNode
 from pymel.core.nodetypes import Transform, DagNode, Locator, Shape, Joint
 
+# Core
 from smks_core.src.colors.enums import AxisColor
 from smks_core.src.exceptions import TransformError
 from smks_core.src.logging.utils import get_
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.python.object_types import check_type
+
+
+# Core - Maya
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.attributes.set.pymel import (
-    set_transform_rotate_order)
-from smks_core.src.maya.nodes.dag.shapes.colors.utils import (get_color,
-                                                              set_color_index,
-                                                              set_color)
+
+# Core - Maya - Naming Conventions
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.naming_conventions.naming_convention import (
     NamingConvention)
+
+# Core - Maya - Nodes
+from smks_core.src.maya.nodes.attributes.set.pymel import (
+    set_transform_rotate_order)
+from smks_core.src.maya.nodes.naming.enums import DefaultNames
+
+
+# Core - Maya - Nodes - Dag - Shapes
+from smks_core.src.maya.nodes.dag.shapes.colors.utils import (get_color,
+                                                              set_color_index,
+                                                              set_color)
 from smks_core.src.maya.nodes.dag.shapes.get.cmds import get_line_width
-from smks_core.src.maya.nodes.rigging.enums import RigDagType
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.utils import (
+    get_shape_dicts)
 from smks_core.src.maya.nodes.dag.shapes.constants import DEFAULT_LINE_WIDTH
 from smks_core.src.maya.nodes.dag.shapes.create.pymel import (
     create_surface_shape)
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.dag.shapes.nurbs import set_shape_line_width
-from smks_core.src.maya.nodes.dag.shapes.presets.constants import (
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.constants import (
     AXIS_TO_ROTATION_DICT, DEFAULT_ORIENTATION)
-from smks_core.src.maya.nodes.dag.shapes.presets.facade import (
-    ShapePresetFacade)
-from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.utils import (rotate_shapes,
+                                                       scale_shapes,
+                                                       delete_item_shapes)
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
+    ShapePreset
+
+# Core - Maya - Nodes - Rigging
+from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.nodes.rigging.tools import (get_transform_type,
                                                     get_shape_type)
-from smks_core.src.maya.nodes.dag.shapes.utils import (
-    rotate_shapes, scale_shapes, delete_item_shapes)
+
+
+# Core - Maya - Nodes - Xforms
 from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 from smks_core.src.maya.nodes.xforms.constants import (
     MAYA_IDENTITY, DEFAULT_SCALE, PM_TRANSFORM_TYPES,
     DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
 from smks_core.src.maya.nodes.xforms.enums import MayaXform, RotateOrder
+
+# Core - Maya - Pymel
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
+
+# Core - Maya - Rigging
 from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
                                                   DEFAULT_CONTROLLER,
                                                   DEFAULT_TRANSFORM_TYPE)
-from smks_core.src.maya.nodes.naming.enums import DefaultNames
-from smks_core.src.python.object_types import check_type
 
 
 def dag_node(name: str='new_item#',
@@ -290,8 +316,7 @@ def create_shape(shape_type: MayaShapeType,
             raise ValueError(
                 f"A shape preset is mandatory with '{shape_type}' "
                 f"shape type.")
-        shape_preset_controller = ShapePresetFacade()
-        shape_dicts = shape_preset_controller.get_shape_dicts(shape_preset)
+        shape_dicts = get_shape_dicts(shape_preset)
         if not shape_dicts:
             raise NameError(f'No shape_dict were found from shape_preset name:'
                             f' {shape_preset}')
@@ -588,7 +613,6 @@ def _create_transform(transform_type: MayaXform,
         connections = pm.listConnections(new_transform.inverseScale, s=True,
                                          d=False, p=True)
         LOGGER.info(f'{new_transform} inverseScale connections: {connections}')
-
 
 
     set_transform_rotate_order(new_transform, rotate_order)

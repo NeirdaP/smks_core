@@ -21,7 +21,8 @@ from smks_core.src.maya.nodes.attributes.get.cmds import (
     get_transform_rotate_order)
 from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
 
-from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
+    ShapePreset
 
 from smks_core.src.maya.nodes.xforms.cmds import (get_world_matrix,
                                                   get_world_position)

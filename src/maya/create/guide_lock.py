@@ -4,7 +4,8 @@ from smks_core.src.maya.naming_conventions.constants import (
 from smks_core.src.maya.nodes.create import dag_node
 from smks_core.src.maya.nodes.dag.shapes.constants import DEFAULT_LINE_WIDTH
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
+    ShapePreset
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
 from smks_core.src.maya.rigging.constants import (DEFAULT_SCALE,

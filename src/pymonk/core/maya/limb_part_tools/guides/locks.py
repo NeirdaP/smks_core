@@ -11,7 +11,8 @@ from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
 from smks_core.src.maya.nodes.attributes.lock import (unlock_item_xforms,
                                                       lock_item_xforms)
-from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
+    ShapePreset
 from smks_core.src.maya.nodes.xforms.cmds import (get_world_matrix,
                                                   set_world_matrix)
 from smks_core.src.maya.rigging.constants import DEFAULT_TRANSFORM_TYPE

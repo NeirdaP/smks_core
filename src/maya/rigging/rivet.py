@@ -18,7 +18,8 @@ from smks_core.src.maya.nodes.attributes.get.cmds import filter_fake_list_value
 from smks_core.src.maya.nodes.create import dag_node
 from smks_core.src.maya.nodes.builder import create_node
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
+    ShapePreset)
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
@@ -39,7 +40,7 @@ def create_rivet(
         edges,
         transform_type: MayaXform=DEFAULT_TRANSFORM_TYPE,
         shape_type: MayaShapeType=MayaShapeType.LOCATOR,
-        shape_preset: ShapePreset=ShapePreset.LOCATORTHICK,
+        shape_preset: ShapePreset=ShapePreset.LOCATOR_THICK,
         shape_direction: Vector3=DEFAULT_AIM_AXIS,
         item_ref_position: str=None,
         check_twist: bool=True,

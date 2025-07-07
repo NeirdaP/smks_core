@@ -1,0 +1,65 @@
+[
+    {
+        "degree": 1,
+        "knot": [
+            0,
+            1
+        ],
+        "overrideColor": 13,
+        "periodic": false,
+        "point": [
+            [
+                -1.0,
+                0.0,
+                0.0
+            ],
+            [
+                1.0,
+                0.0,
+                0.0
+            ]
+        ]
+    },
+    {
+        "degree": 1,
+        "knot": [
+            0,
+            1
+        ],
+        "overrideColor": 14,
+        "periodic": false,
+        "point": [
+            [
+                0.0,
+                -1.0,
+                0.0
+            ],
+            [
+                0.0,
+                1.0,
+                0.0
+            ]
+        ]
+    },
+    {
+        "degree": 1,
+        "knot": [
+            0,
+            1
+        ],
+        "overrideColor": 6,
+        "periodic": false,
+        "point": [
+            [
+                0.0,
+                0.0,
+                -1.0
+            ],
+            [
+                0.0,
+                0.0,
+                1.0
+            ]
+        ]
+    }
+]

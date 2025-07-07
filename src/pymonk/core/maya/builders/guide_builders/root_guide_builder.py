@@ -4,7 +4,8 @@ import pymel.core as pm
 from pymel.core.nodetypes import NurbsCurve, Transform, Joint
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
+    ShapePreset
 from smks_core.src.maya.nodes.xforms.constants import IDENTITY
 
 from smks_core.src.pymonk.core.maya.builders.guide_builders.guide_builder\

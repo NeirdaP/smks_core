@@ -102,3 +102,8 @@ def split_digit_sequences(input_string: str) -> List[Union[str, int]]:
     result = [int(part) if part.isdigit() else part for part in parts]
 
     return result
+
+
+def snake_to_upper_name(name: str) -> str:
+    """Convert 'circle' or 'my_shape' -> 'CIRCLE' or 'MY_SHAPE'"""
+    return name.upper()

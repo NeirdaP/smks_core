@@ -1,7 +1,9 @@
 from qtpy.QtCore import Signal
 
-from smks_core.src.maya.nodes.dag.shapes.presets.facade import SHAPE_PRESETS
-from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
+    ShapePreset)
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.utils import (
+    SHAPE_PRESETS)
 from smks_core.src.qt.blocks.layouts._combo_menu_layout import ComboMenuLayout
 
 

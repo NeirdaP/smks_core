@@ -8,7 +8,8 @@ from smks_core.src.pymonk.core.maya.builders.rig_builders._maya_rig_builder impo
     _MayaRigBuilder)
 from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.exceptions.shapes import ShapePresetError, ShapeTypeError
-from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
+    ShapePreset
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 
 

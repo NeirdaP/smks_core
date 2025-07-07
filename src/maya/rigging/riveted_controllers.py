@@ -8,7 +8,8 @@ from smks_core.src.maya.naming_conventions.naming_convention import (
     NamingConvention)
 from smks_core.src.maya.nodes.builder import create_node
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
+    ShapePreset
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
@@ -25,7 +26,7 @@ def create_riveted_controllers(
         cancel_null=False,
         core_name='new_rivet#',
         shape_type: MayaShapeType=MayaShapeType.LOCATOR,
-        shape_preset: ShapePreset=ShapePreset.LOCATORTHICK,
+        shape_preset: ShapePreset=ShapePreset.LOCATOR_THICK,
         item_ref_position='',
         rivet_suffix: str=DEFAULT_RIVET_SUFFIX,
         naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION,
