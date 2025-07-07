@@ -6,9 +6,17 @@ from smks_core.src.maya.ui.enums import FileMode
 from smks_core.src.pipe.config import DataTypesExtension, TaskType
 from smks_core.src.pipe.kabaret.burrow.tasks.get import (
     get_current_burrow_task, get_asset_from_task)
-from smks_core.src.pipe.kabaret.exceptions import NoKabaretAssetError
 from smks_core.src.qt.dialogs.task_type_selection_dialog import (
     TaskTypeSelectionDialog)
+
+
+def get_kabaret_asset():
+    LOGGER.info('Getting Kabaret asset...')
+    burrow_task = get_current_burrow_task()
+    LOGGER.info(f'burrow_task: {burrow_task}')
+    asset = get_asset_from_task(burrow_task)
+    LOGGER.info(f'asset: {asset}')
+    return asset
 
 
 def get_project_name():
@@ -31,14 +39,11 @@ def get_project_name():
         return user_defined_project_name
 
 
-def get_asset_name() -> Optional[str]:
-    try:
-        burrow_task = get_current_burrow_task()
-        asset = get_asset_from_task(burrow_task)
-        return asset.name
-    except NoKabaretAssetError as e:
-        LOGGER.warning(str(e))
-        return None
+def get_kabaret_asset_name() -> str:
+    asset = get_kabaret_asset()
+    asset_name = asset.name()
+    LOGGER.info(f'asset_name: {asset_name}')
+    return asset_name
 
 
 def get_task_type() -> TaskType:
@@ -73,7 +78,3 @@ def get_existing_skin_file_path_from_user(starting_directory):
     user_file_path = user_choice
     LOGGER.info(f'Returning user_file_path to: {user_file_path}')
     return user_file_path
-
-
-def get_kabaret_asset():
-    pass

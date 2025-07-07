@@ -1,6 +1,9 @@
 from smks_core.src.exceptions import SupaException
 
 
+class UnidentifiedAssetError(SupaException): pass
+
+
 class DirectoryError(SupaException): pass
 
 

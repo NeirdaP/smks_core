@@ -15,6 +15,7 @@ class PrefColor(Enum):
     MAYA_HIGHLIGHTED_TEXT = Color(255, 255, 255)  #ffffff
 
     DARK_GREY = Color(30, 30, 30)
+    LIGHT_GREY = Color(128, 128, 128)
     YELLOW = Color(255, 255, 10)
     SOFT_YELLOW = Color(244, 208, 63)  #F4D03F
     LIGHT_YELLOW = Color(255, 255, 120)

@@ -1,14 +1,28 @@
+# Standard Libraries
 from logging import Logger
 
+from smks_core.src.exceptions import UserCancelledWarning, UserCancelledError
+
+# Core - Logging
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.report import Report
+
+# Core - Python
+from smks_core.src.python.observer_pattern import connect_signals_to_slots
+
+# Core - Qt
+from smks_core.src.qt.decorators import show_error_dialog
+from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
+from smks_core.src.qt.utils import get_user_confirm
+
+# Core - Maya
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.facades.rigging_facade import MayaRiggingFacade
 from smks_core.src.maya.nodes.xforms.utils import (
     get_height_and_size_from_items)
 from smks_core.src.maya.ui.panels import close_node_editor_windows
-from smks_core.src.pymonk.controllers.view_controllers._base_view_controller\
-    import _PymonkBaseViewController
+
+# Pymonk - Core
 from smks_core.src.pymonk.core.asset_structures.asset_structure import (
     AssetStructure)
 from smks_core.src.pymonk.core.asset_structures.utils import (
@@ -23,29 +37,31 @@ from smks_core.src.pymonk.core.maya.limb_part_tools.guides.locks import (
 from smks_core.src.pymonk.core.maya.limb_part_tools.limb_build_tools import (
     delete_protected_groups)
 
-from smks_core.src.pymonk.views.utils import get_asset_structure_from_user
-from smks_core.src.python.observer_pattern import connect_signals_to_slots
-from smks_core.src.qt.decorators import show_error_dialog
-from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
-from smks_core.src.exceptions import UserCancelledWarning, UserCancelledError
-from smks_core.src.qt.utils import get_user_confirm
-from smks_core.src.pymonk.views.actorize_maya_widget import ActorizeMayaWidget
-from smks_core.src.pymonk.controllers._decorators import (
-    log_exception, log_time_and_status)
-from smks_core.src.pymonk.controllers.view_controllers.\
-    _pymonk_view_anim_facade import _PymonkViewAnimFacade
-from smks_core.src.pymonk.controllers.view_controllers.\
-    _view_asset_controller import _PymonkViewAssetController
-from smks_core.src.pymonk.controllers.view_controllers.\
-    _view_guides_controller import _PymonkViewGuidesController
-from smks_core.src.pymonk.controllers.view_controllers.\
-    _view_mod_controller import _PymonkViewModController
-from smks_core.src.pymonk.controllers.view_controllers.\
-    _view_rig_controller import _PymonkViewRigController
+# Pymonk - Models
 from smks_core.src.pymonk.models.pymonk_editable_model import (
     PymonkEditableModel)
 from supa.lib.py_tools.shared_controllers.skin_view_controller import (
     SkinViewController)
+
+# Pymonk - Views
+from smks_core.src.pymonk.views.utils import get_asset_structure_from_user
+from smks_core.src.pymonk.views.actorize_maya_widget import ActorizeMayaWidget
+
+# Pymonk - Controllers
+from smks_core.src.pymonk.controllers.view_controllers._base_view_controller\
+    import _PymonkBaseViewController
+from smks_core.src.pymonk.controllers._decorators import (
+    log_exception, log_time_and_status)
+from smks_core.src.pymonk.controllers.view_controllers.\
+    _pymonk_view_anim_facade import _PymonkViewAnimFacade
+from smks_core.src.pymonk.controllers.view_controllers._view_asset_controller\
+    import _PymonkViewAssetController
+from smks_core.src.pymonk.controllers.view_controllers._view_guides_controller\
+    import _PymonkViewGuidesController
+from smks_core.src.pymonk.controllers.view_controllers._view_mod_controller\
+    import _PymonkViewModController
+from smks_core.src.pymonk.controllers.view_controllers._view_rig_controller\
+    import _PymonkViewRigController
 
 
 class PymonkViewController(_PymonkBaseViewController):

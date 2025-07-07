@@ -1,6 +1,6 @@
 import os
 from pathlib import Path
-from typing import List
+from typing import List, Dict, Any
 
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.dag.shapes.presets.constants import (
@@ -8,6 +8,7 @@ from smks_core.src.maya.nodes.dag.shapes.presets.constants import (
 from smks_core.src.maya.nodes.dag.shapes.presets.enums import ShapePreset
 from smks_core.src.maya.nodes.dag.shapes.presets.exceptions import (
     ShapeNameAlreadyExistsError)
+from smks_core.src.python.dicts import print_dict
 from smks_core.src.python.json_tools import get_json_content, write_json_file
 
 from smks_core.src.python.object_types import check_type
@@ -42,7 +43,9 @@ class ShapePresetFacade:
                     f"Do you want to override it?")
         return True
 
-    def add_shape_definition(self, shape_name, curve_script, override=False):
+    def add_shape_definition(self, shape_name,
+                             curve_script: List[Dict[str, Any]],
+                             override=False):
         file_dict = self.shape_definitions
 
         # Check if shape_name already exists in file_dict
@@ -55,10 +58,12 @@ class ShapePresetFacade:
         file_dict.update({shape_name: curve_script})
 
         LOGGER.info(f'writing file at {self.path}...')
+        print_dict(file_dict, 'file_dict')
         write_json_file(file_dict, self.path)
         return True
 
-    def store_curve_script(self, name, curve_scripts, override=False):
+    def store_curve_script(self, name, curve_scripts: List[Dict[str, Any]],
+                           override=False):
         if override or self.is_available_shape_name(name):
             self.add_shape_definition(name, curve_scripts, override=override)
             return (f'A New curve scripts named {name} has been added to the '

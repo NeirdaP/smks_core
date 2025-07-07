@@ -41,7 +41,7 @@ from smks_core.src.pymonk.views.widgets.limb_type_combo_box import (
     LimbTypeComboBox)
 
 
-def get_asset_name(asset: str = Optional[str], parent: QWidget=None) -> str:
+def get_asset_name_from_user(asset: str = Optional[str], parent: QWidget=None) -> str:
     """
     Run an InputDialog to ask the User to type a name
     Args:

@@ -6,7 +6,6 @@ from qtpy.QtWidgets import (QFrame, QWidget, QLayout, QCheckBox, QSpinBox,
 from qtpy.QtGui import QColor, QPalette, QCursor
 
 from smks_core.src.colors.data_formats import Color
-from smks_core.src.colors.enums import PrefColor
 from smks_core.src.logging.utils import get_
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.indent import Indent
@@ -18,6 +17,8 @@ from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
 from smks_core.src.qt.dialogs.input_dialogs.file_path_input_dialog import (
     FilePathInputDialog)
 from smks_core.src.exceptions import UserCancelledError
+from smks_core.src.qt.dialogs.input_dialogs.name_input_dialog import (
+    NameInputDialog)
 from smks_core.src.qt.enums import PrefQColor
 from smks_core.src.qt.widgets.context_menu import ContextMenu
 from smks_core.src.qt.widgets.buttons.check_button import CheckButton
@@ -294,3 +295,31 @@ def place_and_open_context_menu(menu: ContextMenu) -> Optional[str]:
         return selected_q_action.text()
     else:
         return None
+
+
+def get_name_from_user(prefilled: str=None, entry_type=None,
+                       parent: QWidget=None) -> str:
+    """
+    Run an InputDialog to ask the User to type a name
+    Args:
+        prefilled: optional text value. Defaults to ''.
+        entry_type: optional entry type. Defaults to 'name'.
+        parent: optional parent widget. Defaults to None
+
+    Returns:
+        User defined name.
+    """
+    if prefilled is None:
+        prefilled = ''
+
+    if entry_type is None:
+        entry_type = 'name'
+
+    name_dialog = NameInputDialog(title=entry_type.capitalize(),
+                                  label_text=f'Enter {entry_type}',
+                                  text_value=prefilled, parent=parent)
+    if name_dialog.exec_():
+        name = name_dialog.textValue()
+        return name
+    else:
+        raise NameError(f'Unable to get {entry_type} from user.')

@@ -1,14 +1,5 @@
-from pathlib import Path
-from typing import Union
-
-from maya import cmds
-
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.ui.messages import display_hud_message
-from smks_core.src.maya.ui.dialogs import file_dialog
-from smks_core.src.maya.ui.enums import FileMode
-from smks_core.src.maya.ui.panels import close_node_editor_windows
-from smks_core.src.python.object_types import check_type
 
 
 class MayaViewFacade:

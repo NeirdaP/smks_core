@@ -1,6 +1,7 @@
 from enum import Enum
 
 from smks_core.src.colors.data_formats import Color
+from smks_core.src.colors.enums import PrefColor
 
 
 class AlignType(Enum):
@@ -26,8 +27,8 @@ class CssPseudoClass:
 
 
 class CssColorStyle:
-    BACKGROUND = Color(0, 0, 0, 0)
-    OUTLINE = Color(85, 85, 85)  #555
+    BACKGROUND = PrefColor.MAYA_BUTTON.value  # Color(0, 0, 0, 0)
+    OUTLINE = PrefColor.LIGHT_GREY.value  # Color(85, 85, 85)  #555
     TEXT =  Color(255, 255, 255)  #ffffff
 
     # BACKGROUND_HOVERED = 'rgba(255, 255, 255, 0.1)'

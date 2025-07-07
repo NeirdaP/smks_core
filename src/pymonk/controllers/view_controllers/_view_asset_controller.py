@@ -1,44 +1,61 @@
-from typing import Optional, Tuple
+# Standard Libraries
+from typing import Optional
 
+# Core
 from smks_core.src.linguistics.english.morphology.plural import plural
 from smks_core.src.logging.singletons import LOGGER
+
+# Core - Python
+from smks_core.src.python.file_paths.versionning import (
+    get_incremented_file_path)
+from smks_core.src.python.json_tools import (get_ordered_dict_from_file,
+                                             write_json_file)
+
+# Core - Qt
+from smks_core.src.qt.utils import get_user_confirm
+from smks_core.src.qt.decorators import show_error_dialog
+
+# Core - Maya
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.scene import clear_selection
 from smks_core.src.maya.ui.panels import close_node_editor_windows
+
+# Core - Pipe
+from smks_core.src.pipe.api import get_asset_name_from_pipe
 from smks_core.src.pipe.config import DataTypesExtension
-from smks_core.src.pymonk.core.maya.limb_tools import add_child_limb
-from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
-from smks_core.src.python.file_paths.versionning import (
-    get_incremented_file_path)
+
+# Pymonk - Core
+from smks_core.src.pymonk.core.exceptions.assets import NoAssetError
+
+# Pymonk - Core - Api
 from smks_core.src.pymonk.api.limb_models import get_root_limb_models
-from smks_core.src.pymonk.controllers.view_controllers._base_view_controller\
-    import _PymonkBaseViewController
+
+# Pymonk - Core - Assets
+from smks_core.src.pymonk.core.assets.asset import Asset
 from smks_core.src.pymonk.core.asset_structures.asset_structure import (
     AssetStructure)
-from smks_core.src.pymonk.core.assets.asset import Asset
-
-from smks_core.src.pymonk.core.exceptions.assets import NoAssetError
 from smks_core.src.pymonk.core.limbs.settings.utils import get_limb_settings
+
+# Pymonk - Core - Maya
+from smks_core.src.pymonk.core.maya.limb_tools import add_child_limb
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import get_dict
 from smks_core.src.pymonk.core.maya.maya_assets.maya_asset_tools import (
     create_maya_asset)
 from smks_core.src.pymonk.core.maya.maya_limb_models.utils import (
     delete_root_limb_models)
-from smks_core.src.pymonk.views.utils import get_asset_name
 
-from smks_core.src.python.json_tools import (get_ordered_dict_from_file,
-                                             write_json_file)
-from smks_core.src.qt.utils import get_user_confirm
+# Pymonk - Views
+from smks_core.src.pymonk.views.utils import get_asset_name_from_user
 
+# Pymonk - Controllers
 from smks_core.src.pymonk.controllers._decorators import log_time_and_status
-
-from smks_core.src.qt.decorators import show_error_dialog
-
+from smks_core.src.pymonk.controllers.view_controllers._base_view_controller\
+    import _PymonkBaseViewController
 
 
 class _PymonkViewAssetController(_PymonkBaseViewController):
     """
-    Concern: ?
+    Concern: Allow to create, delete and interact with Pymonk assets
     """
 
     # region Public Methods
@@ -54,7 +71,9 @@ class _PymonkViewAssetController(_PymonkBaseViewController):
         """
         self._view.show_progress_dialog()
         clear_selection()
-        name = self._get_user_name_input()
+        name = get_asset_name_from_pipe()
+        if not name:
+            name = self._get_user_name_input()
         nc = self._model.ui_naming_convention_name
         return create_maya_asset(name=name, naming_convention_name=nc)
 
@@ -181,7 +200,7 @@ class _PymonkViewAssetController(_PymonkBaseViewController):
         Returns:
             character name from the scene, and query it from user if None
         """
-        return get_asset_name(pre_filled_name, parent=self._view)
+        return get_asset_name_from_user(pre_filled_name, parent=self._view)
 
     def _get_asset_structure_dict_from_user(self) -> Optional[AssetStructure]:
         """

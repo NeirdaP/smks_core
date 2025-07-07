@@ -1,16 +1,29 @@
 from typing import Optional, Union
 
+# Logging
 from smks_core.src.logging.singletons import LOGGER
+
+# Pipe - Ayon
 from smks_core.src.pipe.ayon.exceptions import NoAyonAssetError
-from smks_core.src.pipe.ayon.utils import AyonAsset, get_ayon_asset
+from smks_core.src.pipe.ayon.utils import (AyonAsset, get_ayon_asset,
+                                           get_ayon_asset_name)
+
+# Pipe - Exceptions
+from smks_core.src.pipe.exceptions import UnidentifiedAssetError
+
+# Pipe - Kabaret
 from smks_core.src.pipe.kabaret.common import KabaretAsset
 from smks_core.src.pipe.kabaret.exceptions import NoKabaretAssetError
-from smks_core.src.pipe.utils import get_kabaret_asset
+from smks_core.src.pipe.utils import get_kabaret_asset, get_kabaret_asset_name
 
 
-def get_asset() -> Optional[Union[KabaretAsset, AyonAsset]]:
+def get_asset_from_pipe() -> Union[KabaretAsset, AyonAsset]:
     """
     Returns: Ayon asset instance, Kabaret asset instance, or None.
+
+    Raises:
+        UnidentifiedAssetError: if no asset can be identified either from
+        Ayon or Kabaret.
     """
     try:
         return get_ayon_asset()
@@ -24,11 +37,24 @@ def get_asset() -> Optional[Union[KabaretAsset, AyonAsset]]:
         LOGGER.warning(str(e))
         LOGGER.info('No Kabaret asset could be found.')
 
-    return None
+    raise UnidentifiedAssetError('Unable to identify an asset')
 
 
-def get_asset_name() -> Optional[str]:
-    asset = get_asset()
-    if not asset:
-        return None
-    return asset.name
+def get_asset_name_from_pipe() -> str:
+    """
+    Returns:
+        Asset name string.
+    """
+    try:
+        return get_ayon_asset_name()
+    except NoAyonAssetError as e:
+        LOGGER.warning(str(e))
+        LOGGER.info('No Ayon asset could be found.')
+
+    try:
+        return get_kabaret_asset_name()
+    except NoKabaretAssetError as e:
+        LOGGER.warning(str(e))
+        LOGGER.info('No Kabaret asset could be found.')
+
+    raise UnidentifiedAssetError('Unable to identify an asset')

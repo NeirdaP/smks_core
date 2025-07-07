@@ -38,7 +38,7 @@ class FkRigBuilder(_BaseRigBuilder):
 
     # region Private Methods
     def _init_attributes(self):
-        """Add an fk attribute to the MayaLimbModel."""
+        """Add a fk attribute to the MayaLimbModel."""
         self.limb.attribute.add(LimbAttribute.FK)
 
     def _init_left_handed_scale_grp(self):

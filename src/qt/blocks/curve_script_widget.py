@@ -1,24 +1,22 @@
 """Curve Script Ui Module."""
+from qtpy.QtCore import Signal
 from qtpy.QtWidgets import (QVBoxLayout, QWidget, QHBoxLayout, QLineEdit,
                                QGroupBox, QGridLayout)
 
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.pymel_scene._selection import get_selected_items
-
-from smks_core.src.pymonk.core.exceptions.views import NoControllerError
-
-from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
-from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
+from smks_core.src.qt.widgets.buttons.round_buttons import RoundButton
 
 
 class CurveScriptWidget(QGroupBox):
     """Curve Script Ui Class."""
+    script_selected_curve_clicked = Signal()
+    store_curve_script_clicked = Signal()
+    create_curve_from_script_clicked = Signal()
 
     def __init__(self, title='Curve Script', parent=None):
         """Constructor."""
         super().__init__(title, parent=parent)
-
-        self._controller = None
 
         self.events = {event: dict()
                        for event in ['New Curve Script Stored', ]}
@@ -26,81 +24,56 @@ class CurveScriptWidget(QGroupBox):
         intermediate_layout = QVBoxLayout()
         self.setLayout(intermediate_layout)
 
-        self.visibility_widget = QWidget()
+        self.visibility_widget = QWidget(parent=self)
         intermediate_layout.addWidget(self.visibility_widget)
 
         curve_script_layout = QVBoxLayout()
         self.visibility_widget.setLayout(curve_script_layout)
 
-        self.script_selected_curve_btn = SmartButton(icon=SmartIcon('list'))
-        curve_script_layout.addWidget(self.script_selected_curve_btn)
-        # ---------------------------------------------------------------------
+        script_selected_curve_btn = RoundButton('list', parent=self)
+        script_selected_curve_btn.setToolTip('Script selected curve')
+        script_selected_curve_btn.clicked.connect(
+                self.script_selected_curve_clicked)
 
-        # ---------------------------------------------------------------------
         curve_script_buttons_layout = QHBoxLayout()
-        self.curve_scripts_line = QLineEdit()
-        self.curve_scripts_line.setReadOnly(True)
-        self.curve_scripts_line.textChanged.connect(
-            self._curve_script_line_text_changed)
-        curve_script_layout.addWidget(self.curve_scripts_line)
+        self._curve_scripts_line = QLineEdit('', parent=self)
+        self._curve_scripts_line.setToolTip('Curve building script')
+        self._curve_scripts_line.setReadOnly(True)
 
-        # ---------------------------------------------------------------------
         curve_script_grid_layout = QGridLayout()
+
+        store_curve_script_button = RoundButton(icon='save',
+                                                icon_color='yellow')
+        store_curve_script_button.setToolTip('Store curve script as '
+                                             'ShapePreset')
+        store_curve_script_button.clicked.connect(
+                self.store_curve_script_clicked)
+
+        create_curve_from_script_button = RoundButton(icon='create')
+        create_curve_from_script_button.setToolTip('Create curve from script')
+        create_curve_from_script_button.clicked.connect(
+                self.create_curve_from_script_clicked)
+
+        curve_script_grid_layout.addWidget(store_curve_script_button, 0, 0)
+        curve_script_grid_layout.addWidget(create_curve_from_script_button,
+                                           0, 1)
+
+        curve_script_layout.addWidget(script_selected_curve_btn)
         curve_script_layout.addLayout(curve_script_grid_layout)
+        curve_script_layout.addWidget(self._curve_scripts_line)
 
-        # ---------------------------------------------------------------------
-        self.store_curve_script_button = SmartButton()
-        curve_script_grid_layout.addWidget(self.store_curve_script_button, 0, 0)
-        # ---------------------------------------------------------------------
-
-        # ---------------------------------------------------------------------
-        self.create_curve_from_script_button = SmartButton()
-        curve_script_grid_layout.addWidget(
-                self.create_curve_from_script_button, 0, 1)
-        # ---------------------------------------------------------------------
-
-    @property
-    def controller(self):
-        if self._controller is None:
-            raise NoControllerError('Please set a controller first.')
-        return self._controller
-
-    @property
-    def model(self):
-        return self.controller.model
-
-    @property
-    def curve_script(self):
-        return self.controller.curve_script
+        self.update_curve_scripts_line('')
 
     @property
     def selected_items(self):
         return get_selected_items()
 
-    def _script_selected_curve(self):
-        self.controller.script_selected_curve()
-        self._update_curve_scripts_line()
-
-    def set_controller(self, controller):
-        self._controller = controller
-        self.script_selected_curve_btn.subscribe(self._script_selected_curve)
-        self.store_curve_script_button.subscribe(
-            self.controller.store_curve_script)
-        self.create_curve_from_script_button.subscribe(
-            self.controller.create_curve_from_script)
-        self._initialize()
-
     # Private callbacks
-    def _update_curve_scripts_line(self):
-        self.curve_scripts_line.setText(str(self.curve_script))
+    def update_curve_scripts_line(self, text: str):
+        self._curve_scripts_line.setText(text)
 
     def _group_box_clicked(self):
         self.visibility_widget.setVisible(self.isChecked())
-
-    def _initialize(self):
-        self._update_curve_scripts_line()
-        # self.setChecked(False)
-        # self._group_box_clicked()
 
     @staticmethod
     def _curve_script_line_text_changed(text):
