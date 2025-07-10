@@ -73,6 +73,7 @@ class RiggingMayaWidget(PymonkBaseMayaWidget):
     add_child_limb_on_selected_clicked = Signal()
     mirror_asset_limbs_clicked = Signal()
     delete_asset_limbs_clicked = Signal()
+    add_limb_geometries_on_selected_clicked = Signal()
     build_or_rebuild_asset_guides_clicked = Signal()
     mirror_asset_guides_clicked = Signal()
     delete_asset_guides_clicked = Signal()

@@ -2,11 +2,14 @@ import pymel.core as pm
 
 from smks_core.src.logging.singletons import LOGGER
 
-from smks_core.src.maya.rigging.attribute_switches import create_switch_attribute
+from smks_core.src.maya.rigging.attribute_switches import (
+    create_switch_attribute, create_visibility_attribute)
 from smks_core.src.pymonk.core.exceptions import PymonkException
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
-from smks_core.src.pymonk.core.maya.builders.rig_builders.rig_builder import RigBuilder
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
+from smks_core.src.pymonk.core.maya.builders.rig_builders.rig_builder import (
+    RigBuilder)
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 
 
 class GeometriesVisibilitySwitchRigBuilder(RigBuilder):
@@ -47,9 +50,18 @@ class GeometriesVisibilitySwitchRigBuilder(RigBuilder):
             LOGGER.info(f'    - {i}: geo: {geometry}, label: {label}')
 
         pymel_anim_ctrl = pm.PyNode(anim_ctrl)
-        create_switch_attribute(
-                master_item=pymel_anim_ctrl,
-                attr_name=LimbAttribute.GEOMETRY_VISIBILITY_ENUM,
-                inputs=visibility_attrs, add_switch_attr=True, labels=labels)
+        if len(visibility_attrs) == 1:
+            create_visibility_attribute(
+                    leader_item=str(anim_ctrl),
+                    visibility_attr_model=LimbAttribute.GEOMETRY_VISIBILITY,
+                    inputs=[str(_) for _ in visibility_attrs])
+        elif len(visibility_attrs) > 1:
+            create_switch_attribute(
+                    master_item=pymel_anim_ctrl,
+                    attr_name=LimbAttribute.GEOMETRY_VISIBILITY_ENUM,
+                    inputs=visibility_attrs, add_switch_attr=True, labels=labels)
+        else:
+            raise RuntimeError('Expected at least one visibility_attr, '
+                               f'got: {visibility_attrs}')
         LOGGER.info('Successfully created switch_attribute:')
     # endregion

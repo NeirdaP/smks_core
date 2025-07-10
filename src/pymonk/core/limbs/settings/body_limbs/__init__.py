@@ -5,6 +5,7 @@ from .neck import Neck
 from .head import Head
 from .ear import Ear
 from .lower_teeth import LowerTeeth
+from .stretchy import Stretchy
 from .tongue import Tongue
 from .upper_teeth import UpperTeeth
 from .eye import Eye
@@ -65,5 +66,6 @@ BODY_LIMB_TYPES = (
     Foot,
     Toes,
     Sole,
+    Stretchy,
     Root,
 )

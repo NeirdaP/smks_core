@@ -392,7 +392,8 @@ def get_sign(axis: Union[Vector2, Vector3]) -> float:
     return sign
 
 
-def get_orient_vectors_from_matrix(matrix) -> Tuple[Vector3, Vector3, Vector3]:
+def get_orient_vectors_from_matrix(
+        matrix: List[float]) -> Tuple[Vector3, Vector3, Vector3]:
     """
     Args:
         matrix: 16 float values list or tuple

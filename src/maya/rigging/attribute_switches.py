@@ -1,31 +1,42 @@
+from typing import List
+
 import pymel.core as pm
+from maya import cmds
 
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
 
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.attributes.add import add_attr
+from smks_core.src.maya.nodes.attributes.attribute_types import BoolAttr
+from smks_core.src.maya.nodes.attributes.custom_attribute import (
+    CustomAttribute)
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
+from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
 
 AXES = ('X', 'Y', 'Z')
 COLORS = ('R', 'G', 'B')
 
 
-def get_switch_attr(name_particles: list, master_item, attr_name: str,
-                    attr_type=MayaAttributeType.ENUM, dv=0):
-    """Add either an enum or a short attribute to given master item."""
-    args = (master_item, attr_type, attr_name)
-    kwargs = {'dv': dv}
-    if attr_type==MayaAttributeType.ENUM:
-        str_name_particles = [_.split('|')[-1] for _ in name_particles]
-        kwargs['en'] = ':'.join(str_name_particles)
-    elif attr_type==MayaAttributeType.SHORT:
-        kwargs['min_value'] = 0
-        kwargs['max_value'] = len(name_particles) - 1
-    else:
-        raise TypeError(f'Unexpected attr_type: {attr_type}.')
-    switch_attr = add_attr(*args, **kwargs)
-    return switch_attr
+# region
+@undoable
+def create_visibility_attribute(leader_item: str,
+                                visibility_attr_model: CustomAttribute,
+                                inputs: List[str]) -> str:
+    """
+    Args:
+        leader_item: item that should hold the new visibility attribute (str)
+        visibility_attr_model:
+        inputs: List of attributes (str)
+
+    Returns:
+
+    """
+    leader_attr = add_model_attribute(leader_item, visibility_attr_model)
+    leader_attr_str = str(leader_attr)
+    for dest_attr in inputs:
+        cmds.connectAttr(leader_attr_str, dest_attr)
+    return leader_attr_str
 
 
 @undoable
@@ -80,15 +91,15 @@ def create_switch_attribute(master_item, attr_name, inputs,
 
     LOGGER.info(f'name_particles: {name_particles}')
 
-    index_attr = get_switch_attr(name_particles, master_item,
+    index_attr = _get_switch_attr(name_particles, master_item,
                                  f'{attr_name}_index',
-                                 attr_type=MayaAttributeType.SHORT, dv=dv)
+                                  attr_type=MayaAttributeType.SHORT, dv=dv)
 
     switch_attr = None
     if add_switch_attr:
-        switch_attr = get_switch_attr(name_particles, master_item,
+        switch_attr = _get_switch_attr(name_particles, master_item,
                                       f'{attr_name}_switch',
-                                      attr_type=MayaAttributeType.ENUM, dv=dv)
+                                       attr_type=MayaAttributeType.ENUM, dv=dv)
 
     cnds = []
     index = 0
@@ -220,3 +231,23 @@ def create_unswitch_attribute(master_item, attr_name, input_name, labels=None):
         pm.connectAttr(f'{cnds[-1]}.outColor{color}', attr)
 
     return switch_attr, output_attrs
+# endregion
+
+
+# region Private Functions
+def _get_switch_attr(name_particles: list, master_item, attr_name: str,
+                     attr_type=MayaAttributeType.ENUM, dv=0):
+    """Add either an enum or a short attribute to given master item."""
+    args = (master_item, attr_type, attr_name)
+    kwargs = {'dv': dv}
+    if attr_type==MayaAttributeType.ENUM:
+        str_name_particles = [_.split('|')[-1] for _ in name_particles]
+        kwargs['en'] = ':'.join(str_name_particles)
+    elif attr_type==MayaAttributeType.SHORT:
+        kwargs['min_value'] = 0
+        kwargs['max_value'] = len(name_particles) - 1
+    else:
+        raise TypeError(f'Unexpected attr_type: {attr_type}.')
+    switch_attr = add_attr(*args, **kwargs)
+    return switch_attr
+# endregion

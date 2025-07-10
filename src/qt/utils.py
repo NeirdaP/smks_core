@@ -50,7 +50,7 @@ class CustomPalette(object):
         super().__init__()
 
         qcolor = QColor(*color.as_int)
-        black = QColor(*PrefQColor.BLACK.value)
+        black = PrefQColor.BLACK.value
 
         self.palette = QPalette(qcolor)
         self.palette.setColor(QPalette.Base, qcolor)

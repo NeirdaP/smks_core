@@ -1,9 +1,11 @@
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.maths.constants import MIRROR_VECTOR
+from smks_core.src.maya.maths.constants import MIRROR_VECTOR, NEGATE_VECTOR
 from smks_core.src.maya.naming_conventions.sides import SideName
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MirrorLimbModelError)
 from smks_core.src.pymonk.core.exceptions.limbs.limb import LimbSideError
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
 
@@ -38,17 +40,25 @@ def mirror_aim_vector(limb: MayaLimb, mirror_limb: MayaLimb):
     limb_up_vector = limb.up_vector
     LOGGER.info(f'limb_up_vector: {limb_up_vector}')
     if mirror_limb.left_handed:
-        mirrored_aim_vector = limb_aim_vector
-        mirrored_up_vector = limb_up_vector
+        LOGGER.info(f'mirror_limb: {mirror_limb} is left handed. Applying '
+                    f'same values...')
+        mirror_limb.aim_vector = limb_aim_vector
+        mirror_limb.up_vector = limb_up_vector
+        LOGGER.info(f'mirror_limb.aim_vector: {mirror_limb.aim_vector}')
+        LOGGER.info(f'mirror_limb.up_vector: {mirror_limb.up_vector}')
     else:
-        mirrored_aim_vector = limb_aim_vector.hadamard_product(MIRROR_VECTOR)
-        mirrored_up_vector = limb_up_vector.hadamard_product(MIRROR_VECTOR)
-    LOGGER.info(f'mirrored_direction: {mirrored_aim_vector}')
-    LOGGER.info(f'mirrored_direction: {mirrored_up_vector}')
-    mirror_limb.aim_vector = mirrored_aim_vector
-    mirror_limb.up_vector = mirrored_up_vector
-    LOGGER.info(f'mirror_limb.aim_vector: {mirror_limb.aim_vector}')
-    LOGGER.info(f'mirror_limb.up_vector: {mirror_limb.up_vector}')
+        LOGGER.info(f'mirror_limb: {mirror_limb} is right handed. Mirroring '
+                    f'values...')
+        mirrored_aim_vector = limb_aim_vector.hadamard_product(NEGATE_VECTOR)
+        mirrored_up_vector = limb_up_vector.hadamard_product(NEGATE_VECTOR)
+        LOGGER.info(f'mirrored_direction: {mirrored_aim_vector}')
+        LOGGER.info(f'mirrored_direction: {mirrored_up_vector}')
+        mirror_limb.aim_vector = mirrored_aim_vector
+        mirror_limb.up_vector = mirrored_up_vector
+        LOGGER.info(f'mirror_limb.aim_vector: {mirror_limb.aim_vector}')
+        LOGGER.info(f'mirror_limb.up_vector: {mirror_limb.up_vector}')
+        _check_mirrored_aim_vector(limb, mirror_limb)
+        _check_mirrored_up_vector(limb, mirror_limb)
 # endregion
 
 
@@ -91,4 +101,57 @@ def _check_mirror_limb_model(limb: MayaLimb, mirror_limb: MayaLimb):
         raise MirrorLimbModelError(
                 f'Expected a mirror_limb.model different from self.model '
                 f'({limb_model}), got: {mirror_limb_model}.')
+
+
+def _check_mirrored_aim_vector(child_limb, mirror_child_limb):
+    _check_mirrored_vector(child_limb, mirror_child_limb,
+                           LimbAttribute.AIM_VECTOR)
+
+
+def _check_mirrored_up_vector(child_limb, mirror_child_limb):
+    _check_mirrored_vector(child_limb, mirror_child_limb,
+                           LimbAttribute.UP_VECTOR)
+
+
+def _check_mirrored_vector(child_limb: MayaLimb, mirror_child_limb,
+                           attribute):
+    """
+    Check if a mirrored vector matches the expected mirror image.
+
+    Args:
+        child_limb (Limb): The original limb or object.
+        mirror_child_limb (Limb): The mirrored limb or object to compare
+        with.
+        attribute (str): The name of the attribute representing the vector.
+
+    Raises:
+        ValueError: If the mirrored vector doesn't match the expected
+        mirror image.
+
+    The method compares the vector of the 'child_limb' with the expected
+    mirrored vector
+    and raises a ValueError if they are not equal.
+
+    Example:
+    If 'child_limb.get_attribute_value(attribute)' returns (1, 2, 3), then
+    'mirror_child_limb.get_attribute_value(attribute)' should return
+    (-1, -2, -3).
+    If not, a ValueError is raised with a descriptive error message.
+
+    Args:
+        child_limb (Limb): The original limb or object.
+        mirror_child_limb (Limb): The mirrored limb or object to compare
+        with.
+        attribute (str): The name of the attribute representing the vector.
+
+    Raises:
+        ValueError: If the mirrored vector doesn't match the expected
+        mirror image.
+    """
+    source_vector = child_limb.attribute.get_value(attribute)
+    mirror_vector = mirror_child_limb.attribute.get_value(attribute)
+    expected_vector = tuple([-1 * _ for _ in source_vector])
+    if mirror_vector != expected_vector:
+        raise ValueError(f'Expected mirror {attribute} {expected_vector} '
+                         f'from {source_vector}, got {mirror_vector}.')
 # endregion

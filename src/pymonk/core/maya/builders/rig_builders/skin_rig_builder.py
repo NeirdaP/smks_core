@@ -156,13 +156,21 @@ class SkinRigBuilder(_BaseRigBuilder):
         leader.sz.connect(follower.sz)
 
     def _get_orig_and_connected_nulls(self, joint, i=0):
-        if self.limb.rig_mode_is_connection:
-            orig_null = self._add_joint_orig_null(joint, i)
-            connected_skin_null = self._add_fk_chain_connected_skin_null(joint,
-                                                                         i)
-        else:
-            orig_null = None
-            connected_skin_null = None
+        """
+        Args:
+            joint:
+            i:
+
+        Returns:
+            orig and connected nulls tuple if rig mode is connection,
+            else None, None.
+
+        """
+        if not self.limb.rig_mode_is_connection:
+            return None, None
+
+        orig_null = self._add_joint_orig_null(joint, i)
+        connected_skin_null = self._add_fk_chain_connected_skin_null(joint, i)
         return orig_null, connected_skin_null
 
     def _constraint_parent_tip_joint(self, first_joint, orig_null, fk_anim):

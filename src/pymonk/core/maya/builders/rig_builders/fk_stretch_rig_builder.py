@@ -21,8 +21,8 @@ from smks_core.src.maya.nodes.attributes.get.cmds import (
     get_transform_rotate_order)
 from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
 
-from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
-    ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
+    ShapePreset)
 
 from smks_core.src.maya.nodes.xforms.cmds import (get_world_matrix,
                                                   get_world_position)
@@ -37,7 +37,8 @@ from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
     LimbAttribute)
 from smks_core.src.pymonk.core.maya.builders.rig_builders.skin_rig_builder\
     import SkinRigBuilder
-from smks_core.src.python.maths.vectors.utils import vectors_are_perpendicular
+from smks_core.src.python.maths.vectors.utils import (
+    vectors_are_perpendicular, get_orient_vectors_from_matrix)
 
 
 class FkStretchRigBuilder(SkinRigBuilder):
@@ -112,14 +113,19 @@ class FkStretchRigBuilder(SkinRigBuilder):
         connect_attributes(anim_vol_pres_attr, self.limb.mass_comp_amount_attr)
 
         main_translate_attr = self._get_main_translate_attr(stretch_anim)
+        scaled_main_translate_attr = self._get_mult_double_attr(
+                main_translate_attr, self.root.global_scale_attr,
+                extra_part='main_translate')
 
         global_scaled_length_attr = self._get_mult_double_attr(
-            default_length, self.root.global_scale_attr)
+            default_length, self.root.global_scale_attr,
+                extra_part='global_scaled_length')
         system_default_length_attr = self._get_system_default_length_attr(
                 default_length)
 
         current_length_attr = self._get_add_double_attr(
-                system_default_length_attr, main_translate_attr)
+                system_default_length_attr, scaled_main_translate_attr,
+                'current_length')
         LOGGER.info(f'current_length_attr: {current_length_attr}')
         LOGGER.info(f'current_length_attr.get(): {current_length_attr.get()}')
         connect_attributes(global_scaled_length_attr,
@@ -313,20 +319,10 @@ class FkStretchRigBuilder(SkinRigBuilder):
                     self.abs_third_axis_name: (third_min_r, third_max_r)}
 
         anim_matrix = get_world_matrix(str(anim))
-        anim_x_vector = anim_matrix[0:3]
-        anim_y_vector = anim_matrix[4:7]
-        anim_z_vector = anim_matrix[8:11]
-        anim_axis_vectors = [anim_x_vector,
-                        anim_y_vector,
-                        anim_z_vector]
+        anim_axis_vectors = get_orient_vectors_from_matrix(anim_matrix)
 
         joint_matrix = get_world_matrix(str(joint))
-        joint_x_vector = joint_matrix[0:3]
-        joint_y_vector = joint_matrix[4:7]
-        joint_z_vector = joint_matrix[8:11]
-        joint_axis_vectors = [joint_x_vector,
-                        joint_y_vector,
-                        joint_z_vector]
+        joint_axis_vectors = get_orient_vectors_from_matrix(joint_matrix)
 
         for i, axis_name in enumerate(AXES):
             LOGGER.info(f'axis_name: {axis_name}')

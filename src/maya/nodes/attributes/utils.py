@@ -104,16 +104,20 @@ def add_model_attribute(item_name: str,
     Returns:
         newly created Pymel attribute.
     """
+    LOGGER.info(f'attribute: {attribute}')
     validate_model_attribute(attribute)
     lock_state = ensure_node_is_unlocked(item_name)
     attr_type = attribute.attribute_type
     assert attr_type, f'Expected an attr_type, got: {attr_type}.'
     attr_name = str(attribute)
     kwargs = attribute.get_kwargs()
+    channel_box = attribute.channel_box
     keyable = kwargs.get('keyable')
     pymel_item = pm.PyNode(item_name)
     new_attr = add_attr(pymel_item, attr_type, attr_name, **kwargs)
     keyable_post = pm.addAttr(new_attr, q=True, keyable=True)
+    LOGGER.info(f'keyable: {keyable}')
+    LOGGER.info(f'keyable_post: {keyable_post}')
 
     if keyable and keyable_post != keyable:
         raise ValueError(f'Expected keyable: {keyable}, got: {keyable_post}.')
@@ -121,8 +125,10 @@ def add_model_attribute(item_name: str,
     # apply lock state (default is False)
     new_attr.set(lock=attribute.lock)
 
-    if attribute.channel_box:
+    if channel_box and not keyable:
         new_attr.set(e=True, channelBox=attribute.channel_box)
+    elif channel_box and keyable:
+        pm.setAttr(new_attr, k=True)
 
     restore_node_lock_state(item_name, lock_state)
 

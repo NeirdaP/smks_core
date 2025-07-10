@@ -33,8 +33,6 @@ from smks_core.src.pymonk.core.limbs.settings.limb_settings import LimbSettings
 from smks_core.src.pymonk.core.limbs.settings.utils import (
     get_default_limb_settings, get_mirror_limb_settings, get_limb_settings)
 
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
-    LimbAttribute)
 from smks_core.src.pymonk.core.maya.limb_hierarchy_tools import (
     get_children_limbs, get_parent_limb)
 from smks_core.src.pymonk.core.maya.limb_mirror_tools import (
@@ -63,6 +61,7 @@ from smks_core.src.python.maths.vectors.data_formats import Vector3, Vector2
 from smks_core.src.python.object_types import check_type
 
 
+# region Public Functions
 def create_maya_limb_from_limb_settings(limb_settings: LimbSettings,
                                         parent: MayaLimb=None,
                                         position=None) -> MayaLimb:
@@ -490,165 +489,6 @@ def delete_limbs(limbs):
     LOGGER.info(f'Deleted {len(deleted_limbs)} limbs.')
 
 
-def get_mirror_limb(limb: MayaLimb):
-    """
-    Return a limb with the same type and increment as self, but the
-    opposite side. If given MayaLimb is center sided, returns None.
-    Args:
-        limb:
-
-    Returns:
-        mirror pymel limb instance.
-
-    Raises:
-        NoMirrorLimbError: if no mirror LimbModel could be found.
-        IndexError: if more than 1 mirror LimbModel has been found.
-    """
-    LOGGER.info(f'Getting mirror_limb from: {limb}...')
-    mirror_limb_model = get_mirror_limb_model(limb_label=limb.limb_label,
-                                              build_type=limb.build_type,
-                                              side=limb.side,
-                                              ignore_increment=False,
-                                              increment=limb.increment,
-                                              namespace=limb.namespace)
-    if str(mirror_limb_model) == str(limb.model):
-        LOGGER.info(f'Expected a mirror_limb_model from {limb.model}, '
-                    f'got: {mirror_limb_model}')
-        return None
-    return get_maya_limb_from_model(mirror_limb_model)
-
-
-def get_mirror_limb_with_any_increment(limb: MayaLimb):
-    mirror_limb_model = get_mirror_limb_model(limb_label=limb.limb_label,
-                                              build_type=limb.build_type,
-                                              side=limb.side,
-                                              ignore_increment=True,
-                                              increment=None,
-                                              namespace=limb.namespace)
-    return get_maya_limb_from_model(mirror_limb_model)
-
-
-def check_mirror_limb(original_limb, new_mirror_limb):
-    LOGGER.info('Check if original_limb now has a mirror_limb identical '
-                'to new_mirror_limb')
-
-    LOGGER.info(f'original_limb: {original_limb}')
-    LOGGER.info(f'new_mirror_limb: {new_mirror_limb}')
-
-    mirror_limb = get_mirror_limb_with_any_increment(original_limb)
-    mirror_limb_model = f'{mirror_limb.model}'
-    new_mirror_limb_model = f'{new_mirror_limb.model}'
-
-    if mirror_limb_model != new_mirror_limb_model:
-        raise RuntimeError(f'Expected new_mirror_limb: {new_mirror_limb}, '
-                           f'got: {mirror_limb}.')
-
-
-def check_mirrored_vector(child_limb: MayaLimb, mirror_child_limb,
-                           attribute):
-    """
-    Check if a mirrored vector matches the expected mirror image.
-
-    Args:
-        child_limb (Limb): The original limb or object.
-        mirror_child_limb (Limb): The mirrored limb or object to compare
-        with.
-        attribute (str): The name of the attribute representing the vector.
-
-    Raises:
-        ValueError: If the mirrored vector doesn't match the expected
-        mirror image.
-
-    The method compares the vector of the 'child_limb' with the expected
-    mirrored vector
-    and raises a ValueError if they are not equal.
-
-    Example:
-    If 'child_limb.get_attribute_value(attribute)' returns (1, 2, 3), then
-    'mirror_child_limb.get_attribute_value(attribute)' should return
-    (-1, -2, -3).
-    If not, a ValueError is raised with a descriptive error message.
-
-    Args:
-        child_limb (Limb): The original limb or object.
-        mirror_child_limb (Limb): The mirrored limb or object to compare
-        with.
-        attribute (str): The name of the attribute representing the vector.
-
-    Raises:
-        ValueError: If the mirrored vector doesn't match the expected
-        mirror image.
-    """
-    source_vector = child_limb.attribute.get_value(attribute)
-    mirror_vector = mirror_child_limb.attribute.get_value(attribute)
-    expected_vector = tuple([-1 * _ for _ in source_vector])
-    if mirror_vector != expected_vector:
-        raise ValueError(f'Expected mirror {attribute} {expected_vector} '
-                         f'from {source_vector}, got {mirror_vector}.')
-
-
-def check_mirrored_aim_vector(child_limb, mirror_child_limb):
-    check_mirrored_vector(child_limb, mirror_child_limb,
-                          LimbAttribute.AIM_VECTOR)
-
-
-def check_mirrored_up_vector(child_limb, mirror_child_limb):
-    check_mirrored_vector(child_limb, mirror_child_limb,
-                          LimbAttribute.UP_VECTOR)
-
-
-def add_mirror_limb(root: MayaRootLimb, original_limb: MayaLimb,
-                    mirror_side: SideName, mirror_parent: MayaLimb=None,
-                    mirror_vector: Vector3=MIRROR_VECTOR):
-    """
-    Identify a mirror parent from given original_limb and add a new mirror
-    child to it with same settings as original_limb, but a mirrored side
-    and position.
-    Args:
-        root:
-        original_limb:
-        mirror_side: mirror side name (str)
-        mirror_parent:
-        mirror_vector: mirror vector to compute mirror position (tuple,
-        list)
-
-    Returns:
-    """
-
-    LOGGER.info('Adding mirror limb...')
-    LOGGER.info(f'root: {root}')
-    LOGGER.info(f'original_limb: {original_limb}')
-    LOGGER.info(f'mirror_side: {mirror_side}')
-    LOGGER.info(f'mirror_parent: {mirror_parent}')
-    LOGGER.info(f'mirror_vector: {mirror_vector}')
-    check_mirror_parent(mirror_parent, mirror_side)
-
-    # mirror settings
-    limb_settings = original_limb.settings
-    mirror_settings = get_mirror_limb_settings(limb_settings, mirror_side)
-    mirror_settings.global_index = get_next_global_index()
-
-    # mirror position
-    original_model_str = str(original_limb.model)
-    mirror_parent_str = str(mirror_parent.model)
-    mirror_position = get_mirror_position(original_model_str,
-                                          mirror_parent_str,
-                                          mirror_vector=mirror_vector)
-    # mirror child
-    # new_mirror_child = self.structure.add_child_limb(mirror_parent,
-    #         mirror_settings, position=mirror_position)
-
-    new_mirror_child = add_child_limb(root_model_name=root.model.name(),
-                                      parent=mirror_parent,
-                                      position=mirror_position,
-                                      limb_settings=mirror_settings)
-
-    # check mirror child
-    check_mirror_limb(original_limb, new_mirror_child)
-
-    return new_mirror_child
-
-
 def get_or_create_mirror_limb(root: MayaRootLimb, limb: Limb,
                               mirror_vector: Vector3=MIRROR_VECTOR,
                               from_side: SideName=SideName.LEFT):
@@ -691,11 +531,11 @@ def get_or_create_mirror_limb(root: MayaRootLimb, limb: Limb,
                             f'{mirror_limb}.')
             except NoMirrorLimbModelError:
                 # add new mirror limb.
-                mirror_limb = add_mirror_limb(root, original_limb=limb,
-                                              mirror_side=mirror_side,
-                                              mirror_parent=parent,
-                                              mirror_vector=mirror_vector)
-                LOGGER.info('Added a new  mirror_limb: {mirror_limb}.')
+                mirror_limb = _add_mirror_limb(root, original_limb=limb,
+                                               mirror_side=mirror_side,
+                                               mirror_parent=parent,
+                                               mirror_vector=mirror_vector)
+                LOGGER.info(f'Added a new  mirror_limb: {mirror_limb}.')
             LOGGER.info(f'mirror_limb: {mirror_limb}')
 
             if mirror_limb.left_handed:
@@ -705,14 +545,49 @@ def get_or_create_mirror_limb(root: MayaRootLimb, limb: Limb,
                 LOGGER.info(f'symmetrizing mirror_limb...')
                 mirror_limb.symmetries(limb)
 
-                if mirror_limb:
-                    mirror_aim_vector(limb, mirror_limb)
-
-                check_mirrored_aim_vector(limb, mirror_limb)
-                check_mirrored_up_vector(limb, mirror_limb)
+            if mirror_limb:
+                mirror_aim_vector(limb, mirror_limb)
 
             return mirror_limb
     raise NoMirrorLimbError(f'Unable to get or create mirror limb for: {limb}')
+
+
+def get_mirror_limb(limb: MayaLimb):
+    """
+    Return a limb with the same type and increment as self, but the
+    opposite side. If given MayaLimb is center sided, returns None.
+    Args:
+        limb:
+
+    Returns:
+        mirror pymel limb instance.
+
+    Raises:
+        NoMirrorLimbError: if no mirror LimbModel could be found.
+        IndexError: if more than 1 mirror LimbModel has been found.
+    """
+    LOGGER.info(f'Getting mirror_limb from: {limb}...')
+    mirror_limb_model = get_mirror_limb_model(limb_label=limb.limb_label,
+                                              build_type=limb.build_type,
+                                              side=limb.side,
+                                              ignore_increment=False,
+                                              increment=limb.increment,
+                                              namespace=limb.namespace)
+    if str(mirror_limb_model) == str(limb.model):
+        LOGGER.info(f'Expected a mirror_limb_model from {limb.model}, '
+                    f'got: {mirror_limb_model}')
+        return None
+    return get_maya_limb_from_model(mirror_limb_model)
+
+
+def get_mirror_limb_with_any_increment(limb: MayaLimb):
+    mirror_limb_model = get_mirror_limb_model(limb_label=limb.limb_label,
+                                              build_type=limb.build_type,
+                                              side=limb.side,
+                                              ignore_increment=True,
+                                              increment=None,
+                                              namespace=limb.namespace)
+    return get_maya_limb_from_model(mirror_limb_model)
 
 
 def add_recursive_children_limbs(root_model_name: str, limb: MayaLimb,
@@ -780,3 +655,74 @@ def set_new_graph_position(limb_model: MayaLimbModel, position: Vector2):
     offset = position.subtract(parent_position)
     limb.graph_position = Vector2(0, 0)
     limb.graph_offset = offset
+# enregion
+
+
+# region Private Functions
+def _add_mirror_limb(root: MayaRootLimb, original_limb: MayaLimb,
+                     mirror_side: SideName, mirror_parent: MayaLimb=None,
+                     mirror_vector: Vector3=MIRROR_VECTOR):
+    """
+    Identify a mirror parent from given original_limb and add a new mirror
+    child to it with same settings as original_limb, but a mirrored side
+    and position.
+    Args:
+        root:
+        original_limb:
+        mirror_side: mirror side name (str)
+        mirror_parent:
+        mirror_vector: mirror vector to compute mirror position (tuple,
+        list)
+
+    Returns:
+    """
+
+    LOGGER.info('Adding mirror limb...')
+    LOGGER.info(f'root: {root}')
+    LOGGER.info(f'original_limb: {original_limb}')
+    LOGGER.info(f'mirror_side: {mirror_side}')
+    LOGGER.info(f'mirror_parent: {mirror_parent}')
+    LOGGER.info(f'mirror_vector: {mirror_vector}')
+    check_mirror_parent(mirror_parent, mirror_side)
+
+    # mirror settings
+    limb_settings = original_limb.settings
+    mirror_settings = get_mirror_limb_settings(limb_settings, mirror_side)
+    mirror_settings.global_index = get_next_global_index()
+
+    # mirror position
+    original_model_str = str(original_limb.model)
+    mirror_parent_str = str(mirror_parent.model)
+    mirror_position = get_mirror_position(original_model_str,
+                                          mirror_parent_str,
+                                          mirror_vector=mirror_vector)
+    # mirror child
+    # new_mirror_child = self.structure.add_child_limb(mirror_parent,
+    #         mirror_settings, position=mirror_position)
+
+    new_mirror_child = add_child_limb(root_model_name=root.model.name(),
+                                      parent=mirror_parent,
+                                      position=mirror_position,
+                                      limb_settings=mirror_settings)
+
+    # check mirror child
+    _check_mirror_limb(original_limb, new_mirror_child)
+
+    return new_mirror_child
+
+
+def _check_mirror_limb(original_limb, new_mirror_limb):
+    LOGGER.info('Check if original_limb now has a mirror_limb identical '
+                'to new_mirror_limb')
+
+    LOGGER.info(f'original_limb: {original_limb}')
+    LOGGER.info(f'new_mirror_limb: {new_mirror_limb}')
+
+    mirror_limb = get_mirror_limb_with_any_increment(original_limb)
+    mirror_limb_model = f'{mirror_limb.model}'
+    new_mirror_limb_model = f'{new_mirror_limb.model}'
+
+    if mirror_limb_model != new_mirror_limb_model:
+        raise RuntimeError(f'Expected new_mirror_limb: {new_mirror_limb}, '
+                           f'got: {mirror_limb}.')
+# endregion

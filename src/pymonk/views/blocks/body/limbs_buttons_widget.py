@@ -11,6 +11,7 @@ class LimbsButtonsWidget(QWidget):
     parent_limbs_clicked = Signal()
     add_child_limb_on_selected_clicked = Signal()
     delete_selected_limbs_clicked = Signal()
+    add_limb_geometries_on_selected_clicked = Signal()
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
@@ -31,6 +32,9 @@ class LimbsButtonsWidget(QWidget):
 
             ('delete', self.delete_selected_limbs_clicked,
              'Delete selected limbs'),
+
+            ('geometry', self.add_limb_geometries_on_selected_clicked,
+             'Add selected geometries as limb geometries to selected limb'),
         ]
         for icon, signal, tooltip in buttons:
             button = RoundButton(icon=icon, signal=signal)

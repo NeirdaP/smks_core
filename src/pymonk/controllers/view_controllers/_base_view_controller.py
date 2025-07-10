@@ -42,6 +42,10 @@ class _PymonkBaseViewController:
         self._skinning = SkinningFacade()
 
     @property
+    def view(self):
+        return self._view
+
+    @property
     def logger(self):
         return self._logger
 

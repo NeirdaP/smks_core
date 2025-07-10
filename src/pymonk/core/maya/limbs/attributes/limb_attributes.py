@@ -36,7 +36,7 @@ class LimbAttribute:
                                                             'attribute')
     OFFSET_VISIBILITY = BoolAttr('offset_visibility', keyable=True)
     GEOMETRY_VISIBILITY = BoolAttr('geometry_visibility', dv=True,
-                                   keyable=True)
+                                   keyable=True, channel_box=True)
     GEOMETRY_VISIBILITY_ENUM = EnumAttr('geometry_visibility',
                                         keyable=True)
     ADD_RIBBON = BoolAttr('add_ribbon',

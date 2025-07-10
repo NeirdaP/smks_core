@@ -133,13 +133,15 @@ class PymonkMainController:
                 self._graph_controller.handle_graph_selection_changed,
 
             # Signals
-            view.item_position_changed: self._set_limb_position,  # TODO -  Restore
+            view.item_position_changed: self._set_limb_position,
             view.select_and_apply_preset_clicked: self.select_and_apply_preset,
             view.add_child_limb_on_selected_clicked:
                 self.add_child_limb_on_selected,
             view.delete_selected_limbs_clicked: self._delete_selected_limbs,
             view.mirror_asset_limbs_clicked: self._mirror_asset_limbs,
             view.delete_asset_limbs_clicked: self.delete_asset_limbs,
+            view.add_limb_geometries_on_selected_clicked:
+                self.add_limb_geometries_on_selected,
 
             view.build_or_rebuild_asset_guides_clicked:
                 self._build_or_rebuild_asset_guides,
@@ -428,10 +430,17 @@ class PymonkMainController:
 
     @undoable
     @show_error_dialog
-    def add_limb_geometries_on_hovered(self):
+    def add_limb_geometries_on_selected(self):
+        LOGGER.info('Adding geometries to selected limb...')
+        selected_limbs = self.selected_limbs
         geometries = get_selected_deformables()
+
+        if not selected_limbs:
+            raise SelectionError('Expected selected_limbs, got: '
+                                 f'{self.selected_limbs}')
+
         amount = len(geometries)
-        for limb in self.target_limbs:
+        for limb in selected_limbs:
             add_limb_geometries(limb, geometries)
             self._maya_view.message(f'Added {amount} geometries to {limb}.')
 
