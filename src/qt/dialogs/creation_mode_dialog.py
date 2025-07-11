@@ -1,14 +1,16 @@
-from qtpy.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel,
-                               QPushButton)
+from qtpy.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QLabel
 
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.rigging.smart_create import Mode
 from smks_core.src.python.functions import (get_nice_name_from_function,
                                             get_tool_tip_from_function)
-from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
+from smks_core.src.qt.widgets.buttons.round_buttons import RoundButton
 
 
 class CreationModeDialog(QDialog):
     """Selection Dialog."""
+
+
 
     def __init__(self, amount, parent=None):
         """."""
@@ -40,23 +42,32 @@ class CreationModeDialog(QDialog):
         question_layout.addWidget(question_label)
         question_layout.addStretch()
 
-        callbacks = ((self.ignore_selection, 'lightblue'),
+        settings = ((self.ignore_selection, 'lightblue'),
                      (self.create_at_center, 'lime'),
                      (self.create_for_each, 'yellow'),
                      (self.cancel, 'tomato'))
         h_layout = QHBoxLayout()
-        for callback, color in callbacks:
-            label = get_nice_name_from_function(callback)
-            button = SmartButton(text=label, parent=self)
-            button.clicked.connect(callback)
+
+        # Create buttons and connect to handlers
+        for callback, color in settings:
+            button = RoundButton(text=get_nice_name_from_function(callback))
+            button.setStyleSheet('RoundButton {color: %s}' % color)
             button.setToolTip(get_tool_tip_from_function(callback))
-            button.setStyleSheet('QPushButton {color: %s}' % color)
+            button.clicked.connect(callback)
             h_layout.addWidget(button)
 
         layout.addLayout(label_layout)
         layout.addLayout(question_layout)
         layout.addLayout(h_layout)
         self.setLayout(layout)
+
+    # def make_choice(self, *args):
+    #     LOGGER.info(f'args: {args}')
+    #     for arg in args:
+    #         if isinstance(arg, Mode):
+    #             choice = arg
+    #             self.done(choice.value)
+    #     raise ValueError(f'Unable to identify User Choice from args: {args}')
 
     def ignore_selection(self):
         """Ignore Selection and create a single item at the World's center."""

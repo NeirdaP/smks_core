@@ -9,6 +9,7 @@ from smks_core.src.colors.data_formats import Color
 from smks_core.src.logging.utils import get_
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.indent import Indent
+from smks_core.src.maya.rigging.smart_create import Mode
 from smks_core.src.pymonk.views.widgets.limb_type_combo_box import (
     LimbTypeComboBox)
 from smks_core.src.python.maths.vectors.data_formats import Vector2
@@ -221,14 +222,23 @@ def get_base_name_from_user(prefilled_name: str=None, parent=None) -> str:
     raise UserCancelledError('Cancelled by user.')
 
 
-def get_creation_mode_from_user(items):
-    new_dialog = CreationModeDialog(len(items))
+def get_creation_mode_from_user(items, parent=None) -> Mode:
+    """
+    Args:
+        items:
+        parent:
+
+    Returns:
+        Mode
+
+    Raises:
+        ValueError: if user cancels or closes the dialog.
+    """
+    new_dialog = CreationModeDialog(len(items), parent=parent)
     user_choice = new_dialog.exec_()
-    if not user_choice:
-        LOGGER.warning('Aborted by user')
-        return False
-    else:
-        return user_choice
+    selected_option = Mode(user_choice)
+    LOGGER.info(f'User selected: {selected_option.name}')
+    return selected_option
 
 
 def get_file_path_from_user(pre_filled_file_path=None) -> Path:

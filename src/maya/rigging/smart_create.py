@@ -71,18 +71,19 @@ MODE_TO_MATRICES_FUNCTION = {
     Mode.CREATE_FOR_EACH_MATRICES.value : get_create_for_each_matrices}
 
 
-def get_matrices_from_mode(mode, selected_items):
+def get_matrices_from_mode(mode: Mode, selected_items):
     if mode in MODE_TO_MATRICES_FUNCTION:
         return MODE_TO_MATRICES_FUNCTION[mode](selected_items)
     else:
         raise RuntimeError(f"Unrecognized mode: {mode}")
 
 
-def get_matrices_and_ref_transforms(transform_type=DEFAULT_TRANSFORM_TYPE,
-                                    shape_type=DEFAULT_CONTROLLER,
-                                    selected_items: list = None,
-                                    ref_transforms: list = None,
-                                    mode=Mode.IGNORE_SELECTION_MATRICES):
+def get_matrices_and_ref_transforms(
+        transform_type: MayaXform=DEFAULT_TRANSFORM_TYPE,
+        shape_type: MayaShapeType=None,
+        selected_items: list=None,
+        ref_transforms: list=None,
+        mode: Mode=Mode.IGNORE_SELECTION_MATRICES):
     """
     Args:
         transform_type:
@@ -114,7 +115,7 @@ def get_matrices_and_ref_transforms(transform_type=DEFAULT_TRANSFORM_TYPE,
 
 
 def smart_create_items(transform_type: MayaXform=DEFAULT_TRANSFORM_TYPE,
-                       shape_type: MayaShapeType=DEFAULT_CONTROLLER,
+                       shape_type: MayaShapeType=None,
                        shape_preset: ShapePreset=DEFAULT_CONTROLLER,
                        shape_direction: Vector3=DEFAULT_AIM_AXIS,
                        ref_transforms: list = None,
@@ -134,6 +135,8 @@ def smart_create_items(transform_type: MayaXform=DEFAULT_TRANSFORM_TYPE,
 
     # Get Matrices
     matrices = mode_data.get('matrices')
+    if matrices:
+        ref_transforms = []
 
     # create.create_multi(
     #     transform_type=transform_type,

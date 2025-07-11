@@ -138,7 +138,7 @@ class MayaBuildFacade:
     # endregion
 
     # region Public Methods
-    def create_items(self, mode, items, ref_transforms):
+    def create_items(self, mode: Mode, items: List, ref_transforms):
         """
         Triggers a smart items creation depending on selected parameters
         and current selection
