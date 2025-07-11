@@ -9,6 +9,7 @@ from pymel import core as pm
 from pymel.core import PyNode
 from pymel.core.nodetypes import Transform, DagNode, Locator, Shape, Joint
 
+from smks_core.src.colors.data_formats import Color
 # Core
 from smks_core.src.colors.enums import AxisColor
 from smks_core.src.exceptions import TransformError
@@ -378,6 +379,9 @@ def create_curve_shape(shape_dict: dict, transform: str,
     """
     _line_width = shape_dict.pop('lineWidth', None)  # remove lindWidth data
     override_color = shape_dict.pop('overrideColor', None)
+    override_color_rgb = shape_dict.pop('overrideColorRGB', None)
+    override_rgb_colors = shape_dict.pop('overrideRGBColors', None)
+    override_enabled = shape_dict.pop('overrideEnabled', None)
 
     transform_name = f'{name}_tmp'
     tmp_transform = cmds.curve(name=transform_name, **shape_dict)
@@ -396,6 +400,8 @@ def create_curve_shape(shape_dict: dict, transform: str,
     for s, shape in enumerate(shapes):
         if override_color:
             set_color(shape, override_color)
+        if override_color_rgb:
+            set_color(shape, Color(*override_color_rgb))
         if always_on_top:
             cmds.setAttr(f'{shape}.alwaysDrawOnTop', always_on_top)
         if line_width is not None:
