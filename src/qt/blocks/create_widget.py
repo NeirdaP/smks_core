@@ -14,7 +14,6 @@ from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 
 class ButtonsLayout(QWidget):
     create_dag_nodes_clicked = Signal()
-    create_multiple_dag_nodes_clicked = Signal()
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
@@ -23,13 +22,8 @@ class ButtonsLayout(QWidget):
         create_button = SmartButton()
         create_button.clicked.connect(self.create_dag_nodes_clicked.emit)
 
-        create_multiple_button = SmartButton()
-        create_multiple_button.clicked.connect(
-                self.create_multiple_dag_nodes_clicked.emit)
-
         settings = (
             (create_button, 5, -1),
-            (self._create_multiple, 5, -1),
         )
         for column, (callback, stretch_value, label) in enumerate(settings):
             button = SmartButton(callback, label=label)

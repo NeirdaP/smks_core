@@ -1,22 +1,21 @@
 from qtpy.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QLabel
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.exceptions import UserCancelledError
 from smks_core.src.maya.rigging.smart_create import Mode
 from smks_core.src.python.functions import (get_nice_name_from_function,
                                             get_tool_tip_from_function)
-from smks_core.src.qt.widgets.buttons.round_buttons import RoundButton
+from smks_core.src.qt.widgets.buttons.round_buttons import (GreenButton,
+                                                            RedButton,
+                                                            YellowButton,
+                                                            BlueButton)
 
 
 class CreationModeDialog(QDialog):
     """Selection Dialog."""
 
-
-
     def __init__(self, amount, parent=None):
         """."""
         super().__init__(parent=parent)
-
-        # self.setModal(True)
 
         layout = QVBoxLayout()
 
@@ -42,16 +41,15 @@ class CreationModeDialog(QDialog):
         question_layout.addWidget(question_label)
         question_layout.addStretch()
 
-        settings = ((self.ignore_selection, 'lightblue'),
-                     (self.create_at_center, 'lime'),
-                     (self.create_for_each, 'yellow'),
-                     (self.cancel, 'tomato'))
+        settings = ((self.ignore_selection, BlueButton),
+                     (self.create_at_center, GreenButton),
+                     (self.create_for_each, YellowButton),
+                     (self.cancel, RedButton))
         h_layout = QHBoxLayout()
 
         # Create buttons and connect to handlers
-        for callback, color in settings:
-            button = RoundButton(text=get_nice_name_from_function(callback))
-            button.setStyleSheet('RoundButton {color: %s}' % color)
+        for callback, button_class in settings:
+            button = button_class(text=get_nice_name_from_function(callback))
             button.setToolTip(get_tool_tip_from_function(callback))
             button.clicked.connect(callback)
             h_layout.addWidget(button)
@@ -60,14 +58,6 @@ class CreationModeDialog(QDialog):
         layout.addLayout(question_layout)
         layout.addLayout(h_layout)
         self.setLayout(layout)
-
-    # def make_choice(self, *args):
-    #     LOGGER.info(f'args: {args}')
-    #     for arg in args:
-    #         if isinstance(arg, Mode):
-    #             choice = arg
-    #             self.done(choice.value)
-    #     raise ValueError(f'Unable to identify User Choice from args: {args}')
 
     def ignore_selection(self):
         """Ignore Selection and create a single item at the World's center."""

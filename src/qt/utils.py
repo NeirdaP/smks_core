@@ -222,7 +222,7 @@ def get_base_name_from_user(prefilled_name: str=None, parent=None) -> str:
     raise UserCancelledError('Cancelled by user.')
 
 
-def get_creation_mode_from_user(items, parent=None) -> Mode:
+def get_creation_mode_from_user(items, parent=None) -> Optional[Mode]:
     """
     Args:
         items:
@@ -236,6 +236,10 @@ def get_creation_mode_from_user(items, parent=None) -> Mode:
     """
     new_dialog = CreationModeDialog(len(items), parent=parent)
     user_choice = new_dialog.exec_()
+    LOGGER.info(f'user_choice: {user_choice}')
+    if not user_choice:
+        return None
+
     selected_option = Mode(user_choice)
     LOGGER.info(f'User selected: {selected_option.name}')
     return selected_option

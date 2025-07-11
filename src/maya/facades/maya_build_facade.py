@@ -138,11 +138,24 @@ class MayaBuildFacade:
     # endregion
 
     # region Public Methods
+    @undoable
     def create_items(self, mode: Mode, items: List, ref_transforms):
         """
         Triggers a smart items creation depending on selected parameters
         and current selection
         """
+        if mode is Mode.CREATE_FOR_EACH_MATRICES:
+            LOGGER.info(f'mode.name: {mode.name} (each matrices)')
+            ref_transforms = None
+        elif mode is Mode.IGNORE_SELECTION_MATRICES:
+            LOGGER.info(f'mode.name: {mode.name} (ignore)')
+            items = []
+            ref_transforms = []
+        elif mode is Mode.CREATE_AT_CENTER_MATRICES:
+            LOGGER.info(f'mode.name: {mode.name} (center_matrices)')
+        else:
+            raise ValueError(f'Unrecognized mode: {mode}')
+        
         smart_create_items(transform_type=self.transform_type,
                            shape_type=self.shape_type,
                            shape_preset=self.shape_preset,
@@ -150,22 +163,6 @@ class MayaBuildFacade:
                            ref_transforms=ref_transforms,
                            selected_items=items,
                            mode=mode)
-
-    def create_multiple_items(self,
-                              mode: Mode,
-                              selected_items: List,
-                              ref_transforms: List):
-        """
-        Triggers a smart items creation depending on selected parameters
-        and current selection
-        """
-        for item in selected_items:
-            smart_create_items(transform_type=self.transform_type,
-                               shape_type=self.shape_type,
-                               shape_preset=self.shape_preset,
-                               shape_direction=self.aim_axis,
-                               ref_transforms=ref_transforms,
-                               selected_items=[item], mode=mode)
 
     @undoable
     def update_shape_from_shape_preset(self, items):

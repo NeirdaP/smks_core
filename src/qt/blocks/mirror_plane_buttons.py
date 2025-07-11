@@ -14,6 +14,7 @@ class MirrorPlaneButtons(QWidget):
         super().__init__(parent=parent)
 
         main_layout = QHBoxLayout()
+        main_layout.setContentsMargins(0, 0, 0, 0)
 
         self._yz = SmartButton(text='YZ')
         self._yz.setCheckable(True)

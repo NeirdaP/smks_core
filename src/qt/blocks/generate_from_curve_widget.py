@@ -1,6 +1,7 @@
 from qtpy.QtCore import Qt, Signal
 from qtpy.QtGui import QIntValidator, QDoubleValidator
-from qtpy.QtWidgets import QWidget, QVBoxLayout, QGridLayout, QLabel, QLineEdit
+from qtpy.QtWidgets import (QWidget, QVBoxLayout, QGridLayout, QLabel,
+                            QLineEdit, QHBoxLayout)
 
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
@@ -53,15 +54,23 @@ class GenerateFromCurveWidget(QWidget):
                 label='Up Object(Optional)',
                 transform_type=[MayaXform.TRANSFORM, MayaXform.JOINT])
 
+        h_layout = QHBoxLayout()
+
         # Button
-        create_chain_button = SmartButton(icon=SmartIcon('chain_from_curve'))
+        create_chain_button = SmartButton(icon=SmartIcon(
+                'chain_from_curve'), text='Chain From Curve')
+        create_chain_button.setToolTip('Create joint chain from curve')
         create_chain_button.clicked.connect(
                 self.create_chain_from_curve_clicked.emit)
 
         create_curve_from_chain_button = SmartButton(
-                icon=SmartIcon('curve_from_chain'))
+                icon=SmartIcon('curve_from_chain'), text='Curve From Chain')
+        create_curve_from_chain_button.setToolTip('Create Curve From Chain')
         create_curve_from_chain_button.clicked.connect(
                 self.create_curve_from_chain_clicked.emit)
+
+        h_layout.addWidget(create_chain_button)
+        h_layout.addWidget(create_curve_from_chain_button)
 
         grid_layout.addWidget(joints_amount_label, 0, 0)
         grid_layout.addWidget(self._joints_amount_line, 1, 0)
@@ -71,8 +80,8 @@ class GenerateFromCurveWidget(QWidget):
 
         layout.addLayout(grid_layout)
         layout.addWidget(self._up_object_holder)
-        layout.addWidget(create_chain_button)
-        layout.addWidget(create_curve_from_chain_button)
+
+        layout.addLayout(h_layout)
 
         self.setLayout(layout)
 

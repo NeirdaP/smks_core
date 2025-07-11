@@ -179,3 +179,28 @@ class RedButton(RoundButton):
     @property
     def _text_color(self):
         return self._background_color.contrast_text_color
+
+
+class BlueButton(RoundButton):
+    def __init__(self,
+                 icon: Union[QIcon, str] = None,
+                 icon_color=None,
+                 text: str = None,
+                 signal: Signal=None,
+                 callback: Callable=None,
+                 parent: QWidget=None):
+        super().__init__(icon=icon, text=text, icon_color=icon_color,
+                         signal=signal, callback=callback, parent=parent)
+        self.update_style()
+
+    @property
+    def _background_color(self):
+        return PrefColor.LIGHT_BLUE.value
+
+    @property
+    def _icon_color(self):
+        return self._background_color.contrast_text_color
+
+    @property
+    def _text_color(self):
+        return self._background_color.contrast_text_color
