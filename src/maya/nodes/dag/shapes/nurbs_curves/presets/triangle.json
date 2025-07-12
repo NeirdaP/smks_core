@@ -1,0 +1,49 @@
+[
+    {
+        "degree": 1,
+        "knot": [
+            0,
+            1,
+            2,
+            3,
+            4
+        ],
+        "lineWidth": -1.0,
+        "overrideColor": 0,
+        "overrideColorRGB": [
+            0.0,
+            0.0,
+            0.0
+        ],
+        "overrideEnabled": false,
+        "overrideRGBColors": false,
+        "periodic": false,
+        "point": [
+            [
+                0.0,
+                0.0,
+                0.0
+            ],
+            [
+                -0.5,
+                0.0,
+                0.0
+            ],
+            [
+                0.0,
+                1.0,
+                0.0
+            ],
+            [
+                0.5,
+                0.0,
+                0.0
+            ],
+            [
+                0.0,
+                0.0,
+                0.0
+            ]
+        ]
+    }
+]

@@ -4,6 +4,8 @@ from typing import List, Dict, Any
 
 # Core - Logging
 from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
+    ShapePreset
 
 # Core - Python
 from smks_core.src.python.file_paths.getters import get_files_from_directory
@@ -14,8 +16,7 @@ from smks_core.src.python.strings import snake_to_upper_name
 # Core - Maya - Nodes
 from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.constants import(
     SHAPE_PRESETS_DIRECTORY, ENUM_OUTPUT)
-from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
-    ShapePreset)
+
 from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.exceptions import (
     ShapeNameAlreadyExistsError, NoShapeDefinitionError)
 
@@ -78,7 +79,7 @@ def _generate_enum_code(shape_names):
     lines = [
         "from enum import Enum",
         "",
-        "class Shape(Enum):"
+        "class ShapePreset(Enum):"
     ]
     if not shape_names:
         lines.append("    pass  # No shapes found")
