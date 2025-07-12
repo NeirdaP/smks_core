@@ -1,6 +1,6 @@
 from qtpy.QtWidgets import QVBoxLayout, QRadioButton
 
-from smks_core.src.maya.naming_conventions.sides import SideName
+from smks_core.src.linguistics.naming_conventions.sides import SideName
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 
 

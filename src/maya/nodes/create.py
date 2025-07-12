@@ -13,9 +13,10 @@ from smks_core.src.colors.data_formats import Color
 # Core
 from smks_core.src.colors.enums import AxisColor
 from smks_core.src.exceptions import TransformError
-from smks_core.src.logging.utils import get_
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.maya.naming_conventions.utils import (
+    get_core_name_for_i_in_list)
 from smks_core.src.python.object_types import check_type
 
 
@@ -25,14 +26,13 @@ from smks_core.src.maya.decorators import undoable
 # Core - Maya - Naming Conventions
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
-from smks_core.src.maya.naming_conventions.naming_convention import (
-    NamingConvention)
+from smks_core.src.maya.naming_conventions.maya_naming_convention import (
+    MayaNamingConvention)
 
 # Core - Maya - Nodes
 from smks_core.src.maya.nodes.attributes.set.pymel import (
     set_transform_rotate_order)
-from smks_core.src.maya.nodes.naming.enums import DefaultNames
-
+from smks_core.src.maya.naming_conventions.enums import DefaultNames
 
 # Core - Maya - Nodes - Dag - Shapes
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import (get_color,
@@ -183,7 +183,7 @@ def create_sys_controller(
         core_name='new_sys_controller#',
         rig_dag_type: RigDagType=RigDagType.SYS_CONTROLLER,
         matrix=MAYA_IDENTITY,
-        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION,
+        naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION,
         parent=None,
         side=None,
         extra_part: str=None,
@@ -253,7 +253,7 @@ def preset_curves(core_names: list, matrices: list=None,
 
         # Looping on matrices
         for i, matrix in enumerate(matrices):
-            core_name = _get_core_name_for_i_in_list(i, core_names)
+            core_name = get_core_name_for_i_in_list(i, core_names)
             new_transform = create_preset_curve(
                     core_name=core_name, matrix=matrix,
                     naming_convention=naming_convention, parent=None,
@@ -268,7 +268,7 @@ def preset_curves(core_names: list, matrices: list=None,
             # Creating new transforms and shapes
             # Looping on parents
             for i, parent in enumerate(parents):
-                core_name = _get_core_name_for_i_in_list(i, core_names)
+                core_name = get_core_name_for_i_in_list(i, core_names)
                 new_transform = create_preset_curve(
                         core_name=core_name, matrix=MAYA_IDENTITY,
                         naming_convention=naming_convention, parent=parent,
@@ -341,20 +341,6 @@ def create_shape(shape_type: MayaShapeType,
         create_surface_shape(shape=new_shape, shape_preset=shape_preset,
                              scale=scale)
     return new_shapes
-
-
-def _delete_tmp_transform(tmp_transform_name: str):
-    cmds.select(clear=True)
-    pm.delete(tmp_transform_name)
-
-
-def _get_shapes_from_transform(transform: str) -> List[str]:
-    return cmds.listRelatives(transform, c=True, shapes=True)
-
-
-def _parent_shapes_to_transform(shapes: List[str], transform: str):
-    cmds.select(clear=True)
-    cmds.parent(shapes, transform, relative=True, s=True)
 
 
 def create_curve_shape(shape_dict: dict, transform: str,
@@ -543,32 +529,7 @@ def update_with_nurbs(items, replace=False,
     return items
 
 
-def _get_core_name_for_i_in_list(i: int, core_names: list):
-    """
-    Returns a core name based on the index and list of core names.
 
-    Parameters:
-    i (int): Index for the core name.
-    core_names (list of str): List of core names.
-
-    Returns:
-    str or None: Core name or None if the list is empty.
-
-    - If core_names is empty, returns None.
-    - If core_names has one item, appends i to it.
-    - Otherwise, returns the core name at index i.
-
-    Logs the core name using LOGGER.
-    """
-    LOGGER.info(f'Getting core_name from i: {i} and core_names: {core_names}')
-    if not core_names:
-        core_name = None
-    elif len(core_names) == 1:
-        core_name = f'{core_names[0]}{i}'
-    else:
-        core_name = core_names[i]
-    LOGGER.info(f'{get_(1)}returning core_name: {core_name}')
-    return core_name
 
 
 def set_lib_curve_direction(transform: str, direction):
@@ -583,6 +544,7 @@ def set_lib_curve_direction(transform: str, direction):
     rotate_shapes(item=transform, rotation=rotation)
 
 
+# region Private Functions
 def _nodes_are_joints(nodes: List[PyNode]):
     return all([isinstance(_, Joint) for _ in nodes])
 
@@ -623,3 +585,17 @@ def _create_transform(transform_type: MayaXform,
 
     set_transform_rotate_order(new_transform, rotate_order)
     return new_transform
+
+def _delete_tmp_transform(tmp_transform_name: str):
+    cmds.select(clear=True)
+    pm.delete(tmp_transform_name)
+
+
+def _get_shapes_from_transform(transform: str) -> List[str]:
+    return cmds.listRelatives(transform, c=True, shapes=True)
+
+
+def _parent_shapes_to_transform(shapes: List[str], transform: str):
+    cmds.select(clear=True)
+    cmds.parent(shapes, transform, relative=True, s=True)
+# endregion

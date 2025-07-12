@@ -5,8 +5,8 @@ from maya import cmds
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.report import Report
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
-from smks_core.src.maya.naming_conventions.sides import (get_ordered_sides,
-                                                         get_mirror_side_name)
+from smks_core.src.linguistics.naming_conventions.sides import (get_ordered_sides,
+                                                                get_mirror_side_name)
 from smks_core.src.maya.naming_conventions.utils import get_convention
 from smks_core.src.maya.nodes.attributes.connections import (
     get_output_connections_from_attribute)

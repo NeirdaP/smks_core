@@ -6,9 +6,9 @@ from typing import List, Tuple, Optional, Dict
 from smks_core.src.logging.utils import get_
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
-from smks_core.src.maya.naming_conventions.sides import (get_mirror_side_name,
-                                                         SideName,
-                                                         MIRROR_SIDES)
+from smks_core.src.linguistics.naming_conventions.sides import (get_mirror_side_name,
+                                                                SideName,
+                                                                MIRROR_SIDES)
 from smks_core.src.maya.nodes.dag.hierarchy import get_hierarchy_depth
 from smks_core.src.maya.nodes.xforms.cmds import get_mirror_position
 

@@ -3,7 +3,7 @@ from maya import cmds
 from smks_core.src.logging.utils import get_
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.naming_conventions.sides import SideName
+from smks_core.src.linguistics.naming_conventions.sides import SideName
 from smks_core.src.maya.rigging.actor_config import ActorizeMode
 from smks_core.src.pipe.directories import get_asset_data_directory
 

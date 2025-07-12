@@ -53,7 +53,7 @@ def resolve_name(name):
     i = 1
     resolved_name = str(short_name)
     while cmds.objExists(resolved_name):
-        resolved_name = '{}{}'.format(short_name, i)
+        resolved_name = f'{short_name}{i}'
         i += 1
     if not resolved_name:
         raise NameError('Unable to resolve name {}'.format(name))

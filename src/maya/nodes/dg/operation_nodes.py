@@ -2,9 +2,9 @@ from pymel.core.nodetypes import AddDoubleLinear
 
 from smks_core.src.maya.naming_conventions.constants import \
     DEFAULT_NAMING_CONVENTION
-from smks_core.src.maya.naming_conventions.naming_convention import \
-    NamingConvention
-from smks_core.src.maya.naming_conventions.sides import SideName
+from smks_core.src.maya.naming_conventions.maya_naming_convention import \
+    MayaNamingConvention
+from smks_core.src.linguistics.naming_conventions.sides import SideName
 from smks_core.src.maya.nodes.dg.dg_create import dg_node
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.python.maths.scalars.operations.enums import Operation
@@ -21,7 +21,7 @@ def get_node_type_from_operation(operation: Operation) -> MayaDgType:
 def create_add_double_linear(
         core_name: str,
         side: SideName=None,
-        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION) \
+        naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION) \
         -> AddDoubleLinear:
     """
     Create and return a new addDoubleLinear dg node

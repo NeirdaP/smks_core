@@ -1,4 +1,4 @@
-from smks_core.src.maya.naming_conventions.sides import SideName
+from smks_core.src.linguistics.naming_conventions.sides import SideName
 from smks_core.src.maya.rigging.enums import RigMode
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute

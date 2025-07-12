@@ -148,7 +148,7 @@ class HandFingersRigBuilder(FkRigBuilder):
         fingers_anim = self._create_anim(
                 extra_part='fingers',
                 shape_direction=self.limb.aim_vector,
-                shape_preset=ShapePreset.SHIFTEDCUBE,
+                shape_preset=ShapePreset.SHIFTED_CUBE,
                 scale=scale,
                 color=self.limb.ik_color,
                 parent=fingers_null,

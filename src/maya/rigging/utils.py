@@ -10,8 +10,8 @@ from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
-from smks_core.src.maya.naming_conventions.naming_convention import (
-    NamingConvention)
+from smks_core.src.maya.naming_conventions.maya_naming_convention import (
+    MayaNamingConvention)
 from smks_core.src.maya.nodes.dag.hierarchy import (get_controller_parent,
                                                     parent_items, add_null,
                                                     add_nulls)
@@ -30,7 +30,7 @@ from smks_core.src.maya.create_items import create_snapped_locators
 from smks_core.src.maya.decorators import undoable
 
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
-from smks_core.src.maya.naming_conventions.sides import (
+from smks_core.src.linguistics.naming_conventions.sides import (
     SideName, get_side_from_position)
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
@@ -95,7 +95,7 @@ def add_null_parents_to_selected_transforms():
 @undoable
 def add_cancel_null(
         item: Transform, cancel_attrs=('t',),
-        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION):
+        naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION):
     """Add a cancel null as parent of the given item."""
     check_type(item, Transform, 'item')
     root_null = None
@@ -205,7 +205,7 @@ def rig_items(items: List,
               scale: float=None,
               rig_mode: RigModeName=RigModeName.HIERARCHY,
               auto_color: bool=True,
-              naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION,
+              naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION,
               reparent: bool=True):
     """Add a controller on given item."""
     if not items:
@@ -299,7 +299,7 @@ def rig_items(items: List,
 def joints_from_cvs(
         long_name_curve: str, base_name: str=None, parent=False,
         auto_side: bool=False,
-        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION) \
+        naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION) \
         -> List[Joint]:
     """
     Create a join chain with one joint per control vertex on the input crv.
@@ -349,7 +349,7 @@ def rig_curve(
         scale=None,
         rig_mode: RigModeName=RigModeName.HIERARCHY,
         auto_color: bool=True,
-        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION):
+        naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION):
     """
     Rig Curve.
 
@@ -499,7 +499,7 @@ def set_rotate_orders(items=None):
 
 def create_named_node(
         core_name: str, node_type: MayaDgType, side: SideName=None,
-        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION) \
+        naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION) \
         -> PyNode:
     """
     Create a node named according to its type, side and naming_convention.

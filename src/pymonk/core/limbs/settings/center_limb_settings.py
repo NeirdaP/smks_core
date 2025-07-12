@@ -1,4 +1,4 @@
-from smks_core.src.maya.naming_conventions.sides import SideName
+from smks_core.src.linguistics.naming_conventions.sides import SideName
 from smks_core.src.pymonk.core.limbs.settings.limb_settings import LimbSettings
 
 

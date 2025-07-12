@@ -1,5 +1,7 @@
 import pymel.core as pm
 
+from smks_core.src.linguistics.naming_conventions.naming_convention import \
+    NamingConvention
 from smks_core.src.logging.utils import get_
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.indent import Indent
@@ -7,6 +9,8 @@ from smks_core.src.maya.exceptions import RotateOrderMismatchError
 
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
+from smks_core.src.maya.naming_conventions.maya_naming_convention import \
+    MayaNamingConvention
 from smks_core.src.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
 from smks_core.src.maya.nodes.xforms.rotate_orders import check_rotate_order
 
@@ -344,7 +348,8 @@ def get_items_to_snap(
 
 def check_foot_attributes(
         namespace, side, limb_increment, limb='foot',
-        naming_convention=DEFAULT_NAMING_CONVENTION, indent=0):
+        naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION,
+        indent=0):
     ind = Indent(indent)
     foot_ik_anim = ('{}{}_{}{}_ik_anim'.format(
         namespace, side, limb, limb_increment))

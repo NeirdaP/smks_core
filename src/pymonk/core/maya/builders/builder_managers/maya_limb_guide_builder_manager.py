@@ -6,7 +6,7 @@ from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
 
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
-from smks_core.src.maya.naming_conventions.sides import SideName
+from smks_core.src.linguistics.naming_conventions.sides import SideName
 
 from smks_core.src.maya.nodes.xforms.pymel import (get_local_normalized_vector,
                                                    get_distance_between_items)

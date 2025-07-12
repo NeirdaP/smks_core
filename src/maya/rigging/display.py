@@ -11,7 +11,7 @@ from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
 from smks_core.src.maya.enums import MayaColor
 
-from smks_core.src.maya.naming_conventions.sides import SideName
+from smks_core.src.linguistics.naming_conventions.sides import SideName
 from smks_core.src.maya.rigging.naming import get_item_side
 from smks_core.src.maya.constants import SIDES
 

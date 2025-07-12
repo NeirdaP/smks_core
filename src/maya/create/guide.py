@@ -3,8 +3,8 @@ from typing import List
 from maya import cmds
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.naming_conventions.naming_convention import (
-    NamingConvention)
+from smks_core.src.maya.naming_conventions.maya_naming_convention import (
+    MayaNamingConvention)
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.nodes.attributes.connections import (
     get_connected_make_nurb_sphere_nodes)
@@ -25,7 +25,7 @@ def _create_guide_transform(
         core_name='new_guide_node#',
         rig_dag_type: RigDagType=RigDagType.EYE_GUIDE,
         matrix: List[float]=MAYA_IDENTITY,
-        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION,
+        naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION,
         parent=None,
         side=None,
         extra_part: str=None,

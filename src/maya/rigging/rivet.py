@@ -7,8 +7,8 @@ from smks_core.src.logging.utils import get_
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
-from smks_core.src.maya.naming_conventions.naming_convention import (
-    NamingConvention)
+from smks_core.src.maya.naming_conventions.maya_naming_convention import (
+    MayaNamingConvention)
 
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.decorators import undoable
@@ -47,7 +47,7 @@ def create_rivet(
         name: str='new',
         delete_tmp_curves: bool=True,
         rivet_suffix: str='rivet',
-        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION):
+        naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION):
     """Create rivet."""
     if len(edges) != 2:
         raise RuntimeError('Please provide 2 edges.')
@@ -154,7 +154,7 @@ def create_rivet(
 def create_aim_constraint(
         rivet_item: str, base_name: str,
         aim_vector: Vector3, up_vector: Vector3,
-        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION):
+        naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION):
     node_type = MayaXform.AIM_CONSTRAINT
     name = naming_convention.get_name(base_name, item_type=node_type)
     aim_constraint = cmds.createNode(node_type.value, p=rivet_item, name=name)
@@ -171,7 +171,7 @@ def create_aim_constraint(
 
 def create_loft(
         base_name,
-        naming_convention:NamingConvention=DEFAULT_NAMING_CONVENTION) -> str:
+        naming_convention:MayaNamingConvention=DEFAULT_NAMING_CONVENTION) -> str:
     loft = create_node(MayaDgType.LOFT, core_name=base_name,
                        naming_convention=naming_convention)
     cmds.setAttr(f'{loft}.ic', s=2)
@@ -183,7 +183,7 @@ def create_loft(
 
 def get_curve_from_mesh_edge(
         base_name: str, edge: str,
-        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION) -> str:
+        naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION) -> str:
     """Create curveFromMeshEdge node"""
     item_name = edge.split('.')[0]
 

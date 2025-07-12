@@ -4,8 +4,8 @@ from pymel.core.nodetypes import Transform, Joint, ObjectSet
 
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
-from smks_core.src.maya.naming_conventions.naming_convention import (
-    NamingConvention)
+from smks_core.src.maya.naming_conventions.maya_naming_convention import (
+    MayaNamingConvention)
 from smks_core.src.maya.naming_conventions.utils import get_convention
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MissingLimbModelAttributeError)
@@ -57,7 +57,7 @@ class MayaLimbSingleElements(MayaLimbBooleanStates):
         return f'{self.side}_{self.unique_label}'
 
     @property
-    def naming_convention(self) -> NamingConvention:
+    def naming_convention(self) -> MayaNamingConvention:
         return get_convention(self.naming_convention_name)
 
     @unlock_model

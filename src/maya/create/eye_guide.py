@@ -2,8 +2,8 @@ from typing import Tuple, List
 
 
 from smks_core.src.maya.create.guide import _create_guide_transform
-from smks_core.src.maya.naming_conventions.naming_convention import (
-    NamingConvention)
+from smks_core.src.maya.naming_conventions.maya_naming_convention import (
+    MayaNamingConvention)
 
 from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
     ShapePreset
@@ -18,7 +18,7 @@ def create_eye_guide(
         core_name='new_guide_node#',
         rig_dag_type: RigDagType=RigDagType.EYE_GUIDE,
         matrix: List[float]=MAYA_IDENTITY,
-        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION,
+        naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION,
         parent=None,
         side=None,
         extra_part: str=None,

@@ -1,16 +1,19 @@
 from typing import Tuple, Dict, List, Type
 
+from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.logging.utils import get_
+
 from smks_core.src.maya.naming_conventions.constants import (
     SUPAMONKS_NAMING_CONVENTION, RABBIDS_NAMING_CONVENTION,
     KARLAB_NAMING_CONVENTION)
 from smks_core.src.maya.naming_conventions.enums import (
     NamingConventionInstance, NamingConventionName)
-from smks_core.src.maya.naming_conventions.naming_convention import (
-    NamingConvention)
+from smks_core.src.maya.naming_conventions.maya_naming_convention import (
+    MayaNamingConvention)
 from smks_core.src.python.object_types import check_type
 
 
-def check_convention(item: NamingConvention) -> bool:
+def check_convention(item: MayaNamingConvention) -> bool:
     """
     Args:
         item: NamingConvention instance.
@@ -21,15 +24,15 @@ def check_convention(item: NamingConvention) -> bool:
     Raises:
         TypeError: if given input_naming_convention is not a NamingConvention.
     """
-    if not isinstance(item, NamingConvention):
-        raise TypeError(f'{item}naming_convention {NamingConvention.name} is '
+    if not isinstance(item, MayaNamingConvention):
+        raise TypeError(f'{item}naming_convention {MayaNamingConvention.name} is '
                         f'not of a valid type.\nPlease use a naming '
                         f'convention that inherits from class:\n'
-                        f'{NamingConvention}.')
+                        f'{MayaNamingConvention}.')
     return True
 
 
-def get_conventions() -> List[NamingConvention]:
+def get_conventions() -> List[MayaNamingConvention]:
     """
 
     Returns:
@@ -39,7 +42,7 @@ def get_conventions() -> List[NamingConvention]:
     return [_.value for _ in NamingConventionInstance]
 
 
-def get_convention(convention_name: str) -> NamingConvention:
+def get_convention(convention_name: str) -> MayaNamingConvention:
     """
     Args:
         convention_name (str): Name of a declared naming convention class
@@ -67,7 +70,7 @@ def get_convention_names() -> List[str]:
     return [_.value for _ in NamingConventionName]
 
 
-def get_convention_types() -> List[Type[NamingConvention]]:
+def get_convention_types() -> List[Type[MayaNamingConvention]]:
     """
     Returns:
         Tuple of naming convention rigging
@@ -75,7 +78,7 @@ def get_convention_types() -> List[Type[NamingConvention]]:
     return [type(_) for _ in get_conventions()]
 
 
-def get_convention_names_types() -> List[Tuple[str, Type[NamingConvention]]]:
+def get_convention_names_types() -> List[Tuple[str, Type[MayaNamingConvention]]]:
     """
     Returns:
         A list of tuples for each NamingConvention, that includes name and type
@@ -89,7 +92,7 @@ def get_convention_names_types() -> List[Tuple[str, Type[NamingConvention]]]:
     return list(zip(convention_names, convention_types))
 
 
-def get_convention_name_dict() -> Dict[Type[NamingConvention], str]:
+def get_convention_name_dict() -> Dict[Type[MayaNamingConvention], str]:
     """
     Returns:
         dict that allows to find naming_convention name from type
@@ -100,7 +103,7 @@ def get_convention_name_dict() -> Dict[Type[NamingConvention], str]:
     return convention_name_dict
 
 
-def get_convention_index(input_naming_convention: NamingConvention) -> int:
+def get_convention_index(input_naming_convention: MayaNamingConvention) -> int:
     """
     Args:
         input_naming_convention:
@@ -109,3 +112,31 @@ def get_convention_index(input_naming_convention: NamingConvention) -> int:
         Index of the naming convention
     """
     return get_conventions().index(input_naming_convention)
+
+
+def get_core_name_for_i_in_list(i: int, core_names: list):
+    """
+    Returns a core name based on the index and list of core names.
+
+    Parameters:
+    i (int): Index for the core name.
+    core_names (list of str): List of core names.
+
+    Returns:
+    str or None: Core name or None if the list is empty.
+
+    - If core_names is empty, returns None.
+    - If core_names has one item, appends i to it.
+    - Otherwise, returns the core name at index i.
+
+    Logs the core name using LOGGER.
+    """
+    LOGGER.info(f'Getting core_name from i: {i} and core_names: {core_names}')
+    if not core_names:
+        core_name = None
+    elif len(core_names) == 1:
+        core_name = f'{core_names[0]}{i}'
+    else:
+        core_name = core_names[i]
+    LOGGER.info(f'{get_(1)}returning core_name: {core_name}')
+    return core_name

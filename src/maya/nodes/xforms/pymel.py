@@ -8,8 +8,8 @@ from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.enums import MayaSide
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
-from smks_core.src.maya.naming_conventions.naming_convention import (
-    NamingConvention)
+from smks_core.src.maya.naming_conventions.maya_naming_convention import (
+    MayaNamingConvention)
 from smks_core.src.maya.nodes.attributes.set.cmds import set_joint_radius
 from smks_core.src.maya.nodes.create import dag_node
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
@@ -21,7 +21,7 @@ from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
 from smks_core.src.maya.maths.pymel import get_end_position
 from smks_core.src.maya.nodes.xforms.enums import RotateOrder, MirrorPlane
 from smks_core.src.maya.rigging.constants import DEFAULT_SCALE
-from smks_core.src.maya.nodes.naming.enums import DefaultNames
+from smks_core.src.maya.naming_conventions.enums import DefaultNames
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.rigging.joints import (set_joint_side)
 from smks_core.src.python.lists import is_empty_list_of_lists
@@ -318,7 +318,7 @@ def create_group(core_name: str,
 
 def create_joint(core_name: str=DefaultNames.JOINT,
                  matrix: List[float]=None,
-                 naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION,
+                 naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION,
                  rig_dag_type: RigDagType=RigDagType.JOINT,
                  parent: Transform=None,
                  shape_type: MayaShapeType=None,
@@ -360,7 +360,7 @@ def create_joint(core_name: str=DefaultNames.JOINT,
         side = MayaSide.CENTER
 
     check_type(side, str)
-    check_type(naming_convention, NamingConvention, 'naming_convention')
+    check_type(naming_convention, MayaNamingConvention, 'naming_convention')
 
     name = naming_convention.get_name(core_name=core_name,
                                       item_type=rig_dag_type,
@@ -387,7 +387,7 @@ def create_joint(core_name: str=DefaultNames.JOINT,
 
 def create_skin_joint(core_name: str=DefaultNames.JOINT,
                       matrix: List[float]=None,
-                      naming_convention: NamingConvention=None,
+                      naming_convention: MayaNamingConvention=None,
                       parent: Transform=None,
                       shape_type: MayaShapeType=None,
                       side=None,
@@ -411,7 +411,7 @@ def create_skin_joint(core_name: str=DefaultNames.JOINT,
 
 def create_base_joint(core_name: str=DefaultNames.JOINT,
                       matrix: List[float]=None,
-                      naming_convention: NamingConvention=None,
+                      naming_convention: MayaNamingConvention=None,
                       parent: Transform=None,
                       shape_type: MayaShapeType=None,
                       side=None,
@@ -437,7 +437,7 @@ def create_base_joint(core_name: str=DefaultNames.JOINT,
 
 def create_fk_joint(core_name: str=DefaultNames.JOINT,
                     matrix: List[float]=None,
-                    naming_convention: NamingConvention=None,
+                    naming_convention: MayaNamingConvention=None,
                     parent: Transform=None,
                     shape_type: MayaShapeType=None,
                     side=None,
@@ -462,7 +462,7 @@ def create_fk_joint(core_name: str=DefaultNames.JOINT,
 
 def create_ik_joint(core_name: str=DefaultNames.JOINT,
                     matrix: List[float]=None,
-                    naming_convention: NamingConvention=None,
+                    naming_convention: MayaNamingConvention=None,
                     parent: Transform=None,
                     shape_type: MayaShapeType=None,
                     side=None,

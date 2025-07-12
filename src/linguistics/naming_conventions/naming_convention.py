@@ -1,42 +1,24 @@
-from abc import abstractmethod
+# Standard Libraries
 from collections import OrderedDict
 from typing import Any, List, Dict, Optional, Union
 
-from smks_core.src.maya.naming_conventions.naming_exceptions import (
-    SpecialCoreNameError, EmptyNameError, MultipleSidesError)
-from smks_core.src.maya.naming_conventions.sides import (get_mirror_side_name,
-                                                         SideName,
-                                                         MIRROR_SIDES)
-from smks_core.src.maya.nodes.enums import MayaNode
-from smks_core.src.maya.nodes.rigging.enums import RigDagType, RigDgType
+# Core - Python
 from smks_core.src.python.object_types import check_type
 
-
-class CoreElement:
-    """
-    Enum listing core elements (especially for special_core_names property)
-    """
-    RIG_ROOT = 'rig_root'
-    ASSET = 'asset'
-    FIRST_CTRL = 'first_controller'
-    SECOND_CTRL = 'second_controller'
-    THIRD_CTRL = 'third_controller'
+# Core - Naming Conventions
+from smks_core.src.linguistics.naming_conventions.exceptions import (
+    SpecialCoreNameError, EmptyNameError, MultipleSidesError)
+from smks_core.src.linguistics.naming_conventions.sides import (
+    get_mirror_side_name, SideName, MIRROR_SIDES)
 
 
-class NamingConvention(object):
-    @classmethod
-    def class_name(cls):
-        return cls.__name__
-
-    def __repr__(self):
-        return repr(self.class_name())
-
+class NamingConvention:
     def __init__(self):
-        super().__init__()
         self.verbose = False
         self.default_type_particle = 'item'
         self.type = 'naming_convention'
 
+    # region Properties
     @property
     def name(self):
         return self.class_name()
@@ -51,52 +33,56 @@ class NamingConvention(object):
         return list(self.sides.keys())
 
     @property
-    @abstractmethod
     def sides(self) -> OrderedDict:
         """
         Returns:
             OrderedDict of naming convention valid side particle. for side
         """
-        ...
+        raise NotImplementedError('Please Implement.')
 
     @property
-    @abstractmethod
     def types(self) -> Dict:
         """
         Returns:
             mapping dict of item type based name particle
         """
-        ...
+        raise NotImplementedError('Please Implement.')
 
     @property
-    @abstractmethod
     def attributes(self) -> Dict:
         """
         Returns:
             mapping dict of specific rigging attribute based name
         """
-        ...
+        raise NotImplementedError('Please Implement.')
 
     @property
-    @abstractmethod
     def special_core_names(self) -> OrderedDict:
         """
         Returns:
             OrderedDict of defined special core names, ordered by depth
             (first is root).
         """
-        ...
+        raise NotImplementedError('Please Implement.')
 
     @property
-    @abstractmethod
     def sets(self) -> Dict:
         """
         Returns:
             dict of set names for each specific rigging set.
         """
-        ...
+        raise NotImplementedError('Please Implement.')
+    # endregion
 
-    def get_dict_value(self, label: str, key: str, input_dict: dict,
+    # region Class Methods
+    @classmethod
+    def class_name(cls):
+        return cls.__name__
+    # endregion
+
+    # region Static Methods
+    @staticmethod
+    def get_dict_value(label: str, key: str, input_dict: dict,
                        valid: str) -> Any:
         """
         Args:
@@ -108,27 +94,35 @@ class NamingConvention(object):
         Returns:
             The value associated with the given key from the given input_dict
         """
-        # if key not in input_dict.keys():
-        #     raise KeyError(f'No definition of {label} \'{key}\' in '
-        #                    f'{self.name} naming convention.\n{valid}.')
         return input_dict[key]
 
     @staticmethod
     def get_printable_elements(elements_label: str, elements: list) -> str:
         """
+        Args:
+            elements_label:
+            elements:
 
-        :param elements_label:
-        :type elements_label:
-        :param elements:
-        :type elements:
-        :return: multi line printable elements
-        :rtype: str
+        Returns:
+            multi line printable elements
         """
         valid_parts = [f'Valid {elements_label}:', ]
         valid_parts.extend(elements)
         return_value = '\n    - '.join([str(_) for _ in valid_parts])
         return return_value
 
+    @staticmethod
+    def get_rules():
+        rules = ('Naming Convention Rules:'
+                 'object function should always come last as a suffix '
+                 '(msh_grp) optional object side should always come first as '
+                 'a prefix (l_arm_skin) try to have only 3 name parts '
+                 'whenever possible using lowerCamelCase for the central part '
+                 '(r_foreArmArmor_anim)',)
+        return '\n    - '.join(rules)
+    # endregion
+
+    # region Public Methods
     def get_printable_valid_types(self):
         return self.get_printable_elements('Types', list(self.types.keys()))
 
@@ -155,115 +149,23 @@ class NamingConvention(object):
         return self.get_printable_elements(
             'Valid Sets', list(self.sets.values()))
 
-    @staticmethod
-    def get_rules():
-        rules = (
-            'Naming Convention Rules:'
-            'object function should always come last as a suffix (msh_grp)',
-            'optional object side should always come first as a prefix '
-            '(l_arm_skin)',
-            'try to have only 3 name parts whenever possible using '
-            'lowerCamelCase for the central part (r_foreArmArmor_anim)',
-        )
-        return '\n    - '.join(rules)
-
-    def get_root_name(self):
-        core_name = self.special_core_names.get(CoreElement.RIG_ROOT)
-        return self.get_name(core_name=core_name,
-                             item_type=RigDagType.CONTROLLER,
-                             side=None, extra_part='')
-
     def get_first_controller_name(self):
-        core_name = self.special_core_names.get(CoreElement.FIRST_CTRL)
-        return core_name
-
+        raise NotImplementedError('Please implement')
 
     def get_second_controller_name(self):
-        core_name = self.special_core_names.get(CoreElement.SECOND_CTRL)
-        return core_name
+        raise NotImplementedError('Please implement')
 
     def get_third_controller_name(self):
-        core_name = self.special_core_names.get(CoreElement.THIRD_CTRL)
-        return core_name
+        raise NotImplementedError('Please implement')
 
     def get_core_controllers(self) -> OrderedDict:
         """
         Returns:
             OrderedDict of main controllers, use CoreElement enum as keys
         """
-        controllers = OrderedDict()
-        for key, value in list(self.special_core_names.items()):
-            controllers[key] = self.get_name(core_name=value,
-                                             item_type=RigDagType.CONTROLLER,
-                                             side=SideName.CENTER,
-                                             extra_part=None)
-        return controllers
+        raise NotImplementedError('Please implement.')
 
-    def get_side_particle(self, side: Optional[SideName]) -> str:
-        """
-
-        Args:
-            side:
-
-        Returns:
-            side text particle
-        """
-        if side == 'None':
-            side = None
-        if isinstance(side, str):
-            side = side.lower()
-        else:
-            side = None
-        # return self.get_dict_value('side', side, self.sides,
-        #                            self.get_printable_valid_sides())
-        return self.sides[side]
-
-    def get_special_core_name(self, core_name: Union[str, CoreElement]) -> str:
-        """
-
-        Args:
-            core_name:
-
-        Returns:
-            special_core_name if defined, otherwise core_name
-        """
-        try:
-            return self.special_core_names.get(core_name, core_name)
-        except KeyError:
-            raise SpecialCoreNameError(f'Special core name: {core_name} is '
-                                       f'not valid.')
-
-    def get_item_type_particle(self,
-            item_type: Union[MayaNode, RigDagType, RigDgType]) -> str:
-        # try:
-        #     return self.get_dict_value('item_type', item_type, self.rigging,
-        #                                self.get_printable_valid_types())
-        # except KeyError:
-        #     raise ItemTypeError(f'Item type: {item_type} is not valid.')
-        check_type(item_type, (MayaNode, RigDagType, RigDgType))
-        return self.types[item_type.value]
-
-    def get_attr_type_particle(self, attr_type: str) -> str:
-        # try:
-        #     return self.get_dict_value(
-        #         'attribute_type', attr_type, self.attributes,
-        #         self.get_printable_valid_attributes())
-        # except KeyError:
-        #     raise AttributeTypeError(f'Attribute type: {attr_type} is not '
-        #                              f'valid.')
-        return self.attributes[attr_type]
-
-    def get_set_type_particle(self, set_type: str):
-        # try:
-        #     return self.get_dict_value('set_type', set_type, self.sets,
-        #                                self.get_printable_valid_sets())
-        # except KeyError:
-        #     raise SetTypeError(f'Set Type: {set_type} is not valid.')
-        return self.sets[set_type]
-
-    @abstractmethod
-    def get_name(self, core_name: str,
-                 item_type: Union[MayaNode, RigDagType, RigDgType],
+    def get_name(self, core_name: str, item_type,
                  side: SideName=None, extra_part: str=None) -> str:
         """
         Args:
@@ -275,20 +177,7 @@ class NamingConvention(object):
         Returns:
             result name
         """
-        core_name = self.get_special_core_name(core_name)
-        side_particle = self.get_side_particle(side)
-        type_particle = self.get_item_type_particle(item_type)
-        try:
-            side = self.get_side_from_name(core_name)
-        except EmptyNameError:
-            side = 'center'
-        side_prefix = f'{side}_'
-        if core_name.startswith(side_prefix):
-            core_name = core_name.replace(side_prefix, '')
-        name_parts = [_f for _f
-                      in (side_particle, core_name, extra_part, type_particle)
-                      if _f]
-        return '_'.join(name_parts)
+        raise NotImplementedError('Please Implement.')
 
     def get_attr_name(self, att_type: str) -> str:
         """
@@ -298,7 +187,7 @@ class NamingConvention(object):
         Returns:
             Attribute name from given attribute type
         """
-        return self.get_attr_type_particle(att_type)
+        return self._get_attr_type_particle(att_type)
 
     def get_set_name(self, set_type) -> str:
         """
@@ -309,7 +198,7 @@ class NamingConvention(object):
         Returns:
             set name
         """
-        return self.get_set_type_particle(set_type)
+        return self._get_set_type_particle(set_type)
 
     def get_side_from_name(self, name: str) -> Optional[SideName]:
         """
@@ -379,27 +268,16 @@ class NamingConvention(object):
 
         return '_'.join(type_parts)
 
-    def get_rf_attributes(self):
-        return [self.attributes.get(_) for _ in self.attributes
-                if _.startswith('rf_')]
-
     def name_is_of_side(self, name: str, side: SideName) -> bool:
         _side = self.get_side_from_name(name)
         return  _side == side
-
-    def get_names_of_side(self, names: List[str], side: SideName) -> List[str]:
-        names_of_side = []
-        for name in names:
-            if self.name_is_of_side(name, side):
-                names_of_side.append(name)
-        return names_of_side
 
     def get_mirror_name(self, name: str, from_side: SideName):
         """For three sided limbs, allow to get the appropriate mirror guide."""
         name_parts = name.split('_')
         mirror_name_parts = []
 
-        side_particle = self.get_side_particle(from_side)
+        side_particle = self._get_side_particle(from_side)
 
         count = 0
         for i, part in enumerate(name_parts):
@@ -411,9 +289,58 @@ class NamingConvention(object):
                 mirror_side = get_mirror_side_name(from_side)
                 if mirror_side is None:
                     raise ValueError(f'No valid mirror side found for: {part}')
-                mirror_side_particle = self.get_side_particle(mirror_side)
+                mirror_side_particle = self._get_side_particle(mirror_side)
                 mirror_name_parts.append(mirror_side_particle)
             else:
                 mirror_name_parts.append(part)
         result = '_'.join(mirror_name_parts)
         return result
+    # endregion
+
+    # region Private Methods
+    def _get_side_particle(self, side: Optional[SideName]) -> str:
+        """
+
+        Args:
+            side:
+
+        Returns:
+            side text particle
+        """
+        if side == 'None':
+            side = None
+        if isinstance(side, str):
+            side = side.lower()
+        else:
+            side = None
+        return self.sides[side]
+
+    def _get_special_core_name(self, core_name: Union[str, Any]) -> str:
+        """
+
+        Args:
+            core_name:
+
+        Returns:
+            special_core_name if defined, otherwise core_name
+        """
+        try:
+            return self.special_core_names.get(core_name, core_name)
+        except KeyError:
+            raise SpecialCoreNameError(f'Special core name: {core_name} is '
+                                       f'not valid.')
+
+    def get_item_type_particle(self, item_type) -> str:
+        return self.types[item_type.value]
+
+    def _get_attr_type_particle(self, attr_type: str) -> str:
+        return self.attributes[attr_type]
+
+    def _get_set_type_particle(self, set_type: str):
+        return self.sets[set_type]
+    # endregion
+
+    # region Dunders
+    def __repr__(self):
+        return repr(self.class_name())
+    # endregion

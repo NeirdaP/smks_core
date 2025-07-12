@@ -1,8 +1,7 @@
 from maya import cmds
 
 from smks_core.src.colors.data_formats import Color
-from smks_core.src.maya.colors.utils import get_rgb_code_from_name
-from smks_core.src.maya.naming_conventions.sides import SideName
+from smks_core.src.linguistics.naming_conventions.sides import SideName
 from smks_core.src.maya.shaders import create_shader, ShaderType
 
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.enums import (GuideType,

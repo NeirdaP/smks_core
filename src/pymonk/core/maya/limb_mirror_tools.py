@@ -1,6 +1,6 @@
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.maths.constants import MIRROR_VECTOR, NEGATE_VECTOR
-from smks_core.src.maya.naming_conventions.sides import SideName
+from smks_core.src.maya.maths.constants import NEGATE_VECTOR
+from smks_core.src.linguistics.naming_conventions.sides import SideName
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MirrorLimbModelError)
 from smks_core.src.pymonk.core.exceptions.limbs.limb import LimbSideError

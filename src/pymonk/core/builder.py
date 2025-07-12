@@ -1,5 +1,5 @@
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
-from smks_core.src.maya.naming_conventions.sides import SideName
+from smks_core.src.linguistics.naming_conventions.sides import SideName
 from smks_core.src.pymonk.core.limb_model import LimbModel
 from smks_core.src.pymonk.core.limbs.base_limb_extension import (
     BaseLimbExtension)

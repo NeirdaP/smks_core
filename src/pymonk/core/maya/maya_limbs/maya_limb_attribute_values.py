@@ -5,7 +5,7 @@ from maya import cmds
 
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.colors.utils import get_rgb_code_from_name
-from smks_core.src.maya.naming_conventions.sides import SideName
+from smks_core.src.linguistics.naming_conventions.sides import SideName
 from smks_core.src.maya.nodes.attributes.custom_attribute import CustomAttribute
 from smks_core.src.maya.rigging.display import MAYA_RGB_COLORS, AnimTypes
 from smks_core.src.maya.rigging.enums import RigMode

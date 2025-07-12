@@ -1,0 +1,97 @@
+# Standard Libraries
+from collections import OrderedDict
+from typing import Union
+
+# Core - Naming Conventions
+from smks_core.src.linguistics.naming_conventions.naming_convention import (
+    NamingConvention)
+from smks_core.src.linguistics.naming_conventions.exceptions import (
+    EmptyNameError)
+from smks_core.src.linguistics.naming_conventions.sides import SideName
+
+# Core - Maya
+from smks_core.src.maya.nodes.enums import MayaNode
+from smks_core.src.maya.nodes.rigging.enums import RigDagType, RigDgType
+from smks_core.src.python.object_types import check_type
+
+
+class CoreElement:
+    """
+    Enum listing core elements (especially for special_core_names property)
+    """
+    RIG_ROOT = 'rig_root'
+    ASSET = 'asset'
+    FIRST_CTRL = 'first_controller'
+    SECOND_CTRL = 'second_controller'
+    THIRD_CTRL = 'third_controller'
+
+
+class MayaNamingConvention(NamingConvention):
+
+    def get_first_controller_name(self):
+        core_name = self.special_core_names.get(CoreElement.FIRST_CTRL)
+        return core_name
+
+    def get_second_controller_name(self):
+        core_name = self.special_core_names.get(CoreElement.SECOND_CTRL)
+        return core_name
+
+    def get_third_controller_name(self):
+        core_name = self.special_core_names.get(CoreElement.THIRD_CTRL)
+        return core_name
+
+    def get_core_controllers(self) -> OrderedDict:
+        """
+        Returns:
+            OrderedDict of main controllers, use CoreElement enum as keys
+        """
+        controllers = OrderedDict()
+        for key, value in list(self.special_core_names.items()):
+            controllers[key] = self.get_name(core_name=value,
+                                             item_type=RigDagType.CONTROLLER,
+                                             side=SideName.CENTER,
+                                             extra_part=None)
+        return controllers
+
+    def get_item_type_particle(self,
+            item_type: Union[MayaNode, RigDagType, RigDgType]) -> str:
+        check_type(item_type, (MayaNode, RigDagType, RigDgType))
+        return self.types[item_type.value]
+
+    def _get_attr_type_particle(self, attr_type: str) -> str:
+        return self.attributes[attr_type]
+
+    def _get_set_type_particle(self, set_type: str):
+        return self.sets[set_type]
+
+    def get_name(self, core_name: str,
+                 item_type: Union[MayaNode, RigDagType, RigDgType],
+                 side: SideName=None, extra_part: str=None) -> str:
+        """
+        Args:
+            core_name:
+            item_type:
+            side:
+            extra_part:
+
+        Returns:
+            result name
+        """
+        core_name = self._get_special_core_name(core_name)
+        side_particle = self._get_side_particle(side)
+        type_particle = self.get_item_type_particle(item_type)
+        try:
+            side = self.get_side_from_name(core_name)
+        except EmptyNameError:
+            side = 'center'
+        side_prefix = f'{side}_'
+        if core_name.startswith(side_prefix):
+            core_name = core_name.replace(side_prefix, '')
+        name_parts = [_f for _f
+                      in (side_particle, core_name, extra_part, type_particle)
+                      if _f]
+        return '_'.join(name_parts)
+
+    def get_rf_attributes(self):
+        return [self.attributes.get(_) for _ in self.attributes
+                if _.startswith('rf_')]

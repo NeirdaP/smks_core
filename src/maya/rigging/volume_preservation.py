@@ -4,8 +4,8 @@ from maya import cmds
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 
-from smks_core.src.maya.naming_conventions.naming_convention import (
-    NamingConvention)
+from smks_core.src.maya.naming_conventions.maya_naming_convention import (
+    MayaNamingConvention)
 from smks_core.src.maya.nodes.builder import create_node
 from smks_core.src.maya.nodes.dg.dg_create import dg_node
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
@@ -14,7 +14,7 @@ from smks_core.src.python.object_types import check_type
 
 def get_stretch_ratio_attr(
         input_attr: pm.Attribute, base_name, global_scale_attr=None,
-        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION):
+        naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION):
     """
     Return an attribute that reflects the stretchiness or squashiness of the
     given input_attr, based on its original value (considered its rest value).
@@ -48,7 +48,7 @@ def get_stretch_ratio_attr(
 
 def add_volume_preservation(
         stretch_ratio_attr: str, core_name, side,
-        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION) -> str:
+        naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION) -> str:
     """
     Return an attribute that allows mass conservation when used in combination
     with input stretch_ratio_attr

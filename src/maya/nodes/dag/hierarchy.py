@@ -9,8 +9,8 @@ from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
-from smks_core.src.maya.naming_conventions.naming_convention import (
-    NamingConvention)
+from smks_core.src.maya.naming_conventions.maya_naming_convention import (
+    MayaNamingConvention)
 from smks_core.src.maya.nodes.dag.exceptions import MoreThanOneParentError
 from smks_core.src.maya.nodes.naming.utils import resolve_name
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
@@ -122,7 +122,7 @@ def parent_items(item, controller):
 
 def add_null(
         item, extra_part: str=None, ignore_connected_attrs: bool=False,
-        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION) \
+        naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION) \
         -> Transform:
     """
     Add a null as a parent of the given item.

@@ -1,7 +1,7 @@
 from maya import cmds
 
-from smks_core.src.maya.naming_conventions.naming_convention import \
-    NamingConvention
+from smks_core.src.maya.naming_conventions.maya_naming_convention import \
+    MayaNamingConvention
 from smks_core.src.pymonk.core.limbs.settings.utils import (
     get_default_limb_settings, get_limb_settings_names, is_custom_build_type)
 from smks_core.src.pymonk.core.maya.limb_tools import add_child_limb
@@ -103,7 +103,7 @@ def test_asset_root_property(maya_scene, asset):
 
 def test_naming_convention_property(maya_scene, asset):
     naming_convention = asset.root.naming_convention
-    assert isinstance(naming_convention, NamingConvention), (
+    assert isinstance(naming_convention, MayaNamingConvention), (
         f'Expected that asset\'s naming_convention property returns an '
         f'instance of type NamingConvention, got: {naming_convention} of type:'
         f'{type(naming_convention)}.')

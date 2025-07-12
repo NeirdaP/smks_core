@@ -1,7 +1,7 @@
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION_NAME)
-from smks_core.src.maya.naming_conventions.sides import SideName
+from smks_core.src.linguistics.naming_conventions.sides import SideName
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.pymonk.models._graph import PymonkGraphModel
 from smks_core.src.pymonk.models._pipe import PymonkPipeModel

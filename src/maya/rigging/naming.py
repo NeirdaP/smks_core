@@ -4,6 +4,8 @@ from typing import List, Optional
 import maya.cmds as mc
 import maya.mel as mel
 
+from smks_core.src.linguistics.naming_conventions.naming_convention import \
+    NamingConvention
 from smks_core.src.logging.utils import get_
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
@@ -76,7 +78,7 @@ def get_roll_attr_name(naming_convention=DEFAULT_NAMING_CONVENTION):
 
 
 def get_global_anim_selection_set_name(
-        naming_convention=DEFAULT_NAMING_CONVENTION):
+        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION):
     return naming_convention.get_set_name('all_controllers')
 
 

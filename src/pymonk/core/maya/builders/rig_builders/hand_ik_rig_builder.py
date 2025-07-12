@@ -75,9 +75,9 @@ class HandIkRigBuilder(IkRigBuilder):
 
     # Private Methods
     def _do_create_ik_base_anim(self, null, scale, matrix):
-        ik_base_anim = self._create_ik_anim('ik',
-                shape_preset=ShapePreset.SHIFTEDCUBE, parent=null, scale=scale,
-                matrix=matrix, transform_type=MayaXform.JOINT)
+        ik_base_anim = self._create_ik_anim(
+                'ik', shape_preset=ShapePreset.SHIFTED_CUBE, parent=null,
+                scale=scale, matrix=matrix, transform_type=MayaXform.JOINT)
         self.connect_single(ik_base_anim, LimbAttribute.IK_BASE_ANIM)
         pm.makeIdentity(ik_base_anim, t=False, r=True, s=False, apply=True)
         ik_base_anim.drawStyle.set(2)

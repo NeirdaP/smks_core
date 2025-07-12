@@ -1,5 +1,5 @@
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.naming_conventions.sides import MIRROR_SIDES
+from smks_core.src.linguistics.naming_conventions.sides import MIRROR_SIDES
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.object_types import check_type
 

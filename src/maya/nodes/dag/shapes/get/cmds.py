@@ -8,8 +8,8 @@ from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.exceptions import MayaNodeTypeError
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
-from smks_core.src.maya.naming_conventions.naming_convention import (
-    NamingConvention)
+from smks_core.src.maya.naming_conventions.maya_naming_convention import (
+    MayaNamingConvention)
 from smks_core.src.maya.nodes.attributes.get.cmds import filter_fake_list_value
 from smks_core.src.maya.nodes.builder import create_node
 from smks_core.src.maya.nodes.dag.checks import check_maya_transform
@@ -84,7 +84,7 @@ def get_shape_from_transform(node: str, no_intermediate: bool=True) -> str:
 
 def get_geometry_nearest_uv(
         input_geometry: str, item_ref_position: str,
-        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION):
+        naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION):
     """Get geometry nearest UV."""
     input_type = get_maya_type(input_geometry)
     LOGGER.info(f'input_type: {input_type}')
@@ -151,7 +151,7 @@ def get_geometry_nearest_uv(
 def _normalize_uvs(
         input_geometry: str, output_attr_name: str,
         u_value: float, v_value: float,
-        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION):
+        naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION):
     """generate a nurbs_surface to query the min max U V values."""
     nurbs_geometry = create_node(MayaShapeType.NURBS_SURFACE,
                                  core_name=input_geometry,

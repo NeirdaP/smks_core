@@ -1,11 +1,11 @@
 from collections import OrderedDict
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.naming_conventions.naming_convention import (
-    NamingConvention)
+from smks_core.src.maya.naming_conventions.maya_naming_convention import (
+    MayaNamingConvention)
 
 
-class Karlab(NamingConvention):
+class Karlab(MayaNamingConvention):
 
     @property
     def sides(self):
@@ -71,7 +71,7 @@ class Karlab(NamingConvention):
 
     def get_name(self, core_name, item_type, side=None, extra_part=''):
         LOGGER.info('core_name: {}'.format(core_name))
-        side_particle = self.get_side_particle(side)
+        side_particle = self._get_side_particle(side)
         type_particle = self.get_item_type_particle(item_type)
         core_name = self.get_core_name(core_name)
         LOGGER.info('side_particle: {}'.format(side_particle))

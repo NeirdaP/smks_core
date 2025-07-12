@@ -1,5 +1,5 @@
-from smks_core.src.maya.naming_conventions.naming_convention import (
-    NamingConvention)
+from smks_core.src.maya.naming_conventions.maya_naming_convention import (
+    MayaNamingConvention)
 from smks_core.src.pymonk.core.limbs.base_limb_extension import (
     BaseLimbExtension)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb import MayaLimb
@@ -18,5 +18,5 @@ class MayaLimbNamingManager(BaseLimbExtension):
         return self._limb
 
     @property
-    def convention(self) -> NamingConvention:
+    def convention(self) -> MayaNamingConvention:
         return self.limb.naming_convention

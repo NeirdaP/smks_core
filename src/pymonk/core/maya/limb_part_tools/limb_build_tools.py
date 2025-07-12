@@ -2,15 +2,12 @@ from collections import OrderedDict
 
 from maya import cmds
 
-from smks_core.src.exceptions import RigModeError
 from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.naming_conventions.sides import SideName
+from smks_core.src.linguistics.naming_conventions.sides import SideName
 from smks_core.src.maya.nodes.xforms.change_shape import set_items_shape_data
-from smks_core.src.maya.rigging.actor_config import ActorizeMode
 from smks_core.src.pipe.config import MSH_GRP, RIG_ROOT_GRP
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
-from smks_core.src.pymonk.core.exceptions.builders import UnexpectedChildError
 from smks_core.src.pymonk.core.exceptions.limbs.guides import NoGuidesError
 from smks_core.src.pymonk.core.limbs.limb_builder_manager import (
     LimbBuilderManager)

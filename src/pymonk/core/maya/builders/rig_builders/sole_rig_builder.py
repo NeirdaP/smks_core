@@ -8,7 +8,7 @@ from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.indent import Indent
 from smks_core.src.maya.bounding_boxes import (
     create_plane_from_items_bounding_box)
-from smks_core.src.maya.naming_conventions.sides import SideName
+from smks_core.src.linguistics.naming_conventions.sides import SideName
 from smks_core.src.maya.nodes.attributes.add import add_separator, add_attr
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.nodes.attributes.get.cmds import \
@@ -303,7 +303,7 @@ class SoleRigBuilder(IkRigBuilder):
         scale = (radius, ) * 3
         ik_toes_anim = self._create_anim(extra_part='ik_toes',
                                          shape_direction=self.limb.aim_vector,
-                                         shape_preset=ShapePreset.SHIFTEDCUBE,
+                                         shape_preset=ShapePreset.SHIFTED_CUBE,
                                          matrix=matrix,
                                          scale=scale,
                                          parent=ik_toes_connected_anim_null,

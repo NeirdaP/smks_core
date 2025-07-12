@@ -11,8 +11,8 @@ from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 
-from smks_core.src.maya.naming_conventions.naming_convention import (
-    NamingConvention)
+from smks_core.src.maya.naming_conventions.maya_naming_convention import (
+    MayaNamingConvention)
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.nodes.attributes.lock import (ensure_attribute_is_unlocked,
@@ -121,7 +121,7 @@ def store_default_values(anim_controllers=[]):
 
 def get_stored_reset_attr_data(
         item: str,
-        naming_convention: NamingConvention=None) -> Optional[Dict[str, Any]]:
+        naming_convention: MayaNamingConvention=None) -> Optional[Dict[str, Any]]:
     """
     Retrieves the stored reset attribute data for a given item, formatted
     according to the naming convention.
@@ -310,7 +310,7 @@ def store_reset_data(item: str, data: dict,
 
 def get_reset_data_dict_from_item(
         item: str,
-        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION) -> Dict[str, Any]:
+        naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION) -> Dict[str, Any]:
     try:
         # Get reset data dictionary
         data = get_reset_data_dict(item, naming_convention=naming_convention)
@@ -322,7 +322,7 @@ def get_reset_data_dict_from_item(
 
 def store_reset_data_for_all_attributes(
         item: str,
-        naming_convention: NamingConvention=DEFAULT_NAMING_CONVENTION):
+        naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION):
     """Store Reset Attribute Data."""
     if not pm.objExists(item):
         raise RuntimeError(f'item: {item} doesn\'t exist.')

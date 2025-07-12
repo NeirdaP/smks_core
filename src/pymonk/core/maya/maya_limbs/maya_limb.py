@@ -4,14 +4,13 @@ from pymel.core.nodetypes import Joint, Transform
 
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
-from smks_core.src.maya.naming_conventions.sides import SideName
+from smks_core.src.linguistics.naming_conventions.sides import SideName
 from smks_core.src.maya.nodes.attributes.attribute_types import (Short2Attr,
                                                                  Double3Attr,
                                                                  Short3Attr)
 
 from smks_core.src.pymonk.core.exceptions import PymonkException
-from smks_core.src.pymonk.core.exceptions.limbs.limb import (
-    MultipleChildrenLimbsError, FollowerError, FollowerCycleError)
+from smks_core.src.pymonk.core.exceptions.limbs.limb import (FollowerError, FollowerCycleError)
 
 from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
     LimbAttribute)

@@ -1,7 +1,7 @@
 from typing import Optional
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.naming_conventions.sides import SideName
+from smks_core.src.linguistics.naming_conventions.sides import SideName
 from smks_core.src.pymonk.core.limbs.settings.body_limbs import Root
 from smks_core.src.pymonk.core.limbs.settings.limb_settings import LimbSettings
 from smks_core.src.pymonk.core.limbs.settings.limb_settings_registry import (

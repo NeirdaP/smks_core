@@ -1,11 +1,11 @@
-from smks_core.src.maya.naming_conventions.naming_convention import (
-    NamingConvention)
+from smks_core.src.maya.naming_conventions.maya_naming_convention import (
+    MayaNamingConvention)
 
 from smks_core.src.maya.naming_conventions.supamonks.constants import (
     SIDES, TYPES, ATTRIBUTES, SPECIAL_CORE_NAMES, SETS)
 
 
-class Supamonks(NamingConvention):
+class Supamonks(MayaNamingConvention):
     @property
     def sides(self):
         return SIDES

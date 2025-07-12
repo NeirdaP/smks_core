@@ -2,7 +2,7 @@ from typing import Any, Tuple
 
 import pymel.core as pm
 
-from smks_core.src.maya.naming_conventions.sides import SideName
+from smks_core.src.linguistics.naming_conventions.sides import SideName
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
     CustomAttribute)
 from smks_core.src.maya.nodes.attributes.set.cmds import (

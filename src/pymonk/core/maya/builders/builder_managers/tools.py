@@ -2,7 +2,7 @@ from enum import Enum
 from typing import Type
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.naming_conventions.sides import SideName
+from smks_core.src.linguistics.naming_conventions.sides import SideName
 from smks_core.src.pymonk.core.limbs.limb_builder_manager import (
     LimbBuilderManager)
 from smks_core.src.pymonk.core.maya.builders.builder_managers.\

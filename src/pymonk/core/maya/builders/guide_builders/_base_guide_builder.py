@@ -4,7 +4,7 @@ import pymel.core as pm
 from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.naming_conventions.sides import SideName
+from smks_core.src.linguistics.naming_conventions.sides import SideName
 from smks_core.src.maya.nodes.xforms.cmds import get_world_position
 from smks_core.src.maya.nodes.xforms.enums import RotateOrder
 

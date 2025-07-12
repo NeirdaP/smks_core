@@ -3,7 +3,7 @@ from pymel.core.nodetypes import Transform
 from smks_core.src.colors.data_formats import Color
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
-from smks_core.src.maya.naming_conventions.sides import SideName
+from smks_core.src.linguistics.naming_conventions.sides import SideName
 from smks_core.src.maya.shaders import assign_lambert
 from smks_core.src.pymonk.core.maya.limb_part_tools.guides.enums import (
     GuideType, GuideColor)
