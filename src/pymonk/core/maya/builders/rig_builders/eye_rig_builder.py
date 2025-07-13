@@ -1,18 +1,31 @@
+# Pymel
 import pymel.core as pm
 from pymel.core.nodetypes import Joint
 
+from smks_core.src.colors.data_formats import Color
+# Core
 from smks_core.src.logging.singletons import LOGGER
+
+# Core - Python - Math - Vectors
+from smks_core.src.python.maths.vectors.utils import (
+    get_distance_between_positions)
+
+# Core - Maya
 from smks_core.src.maya.nodes.attributes.get.cmds import (
     get_transform_rotate_order)
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
-from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
-    ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
+    ShapePreset)
 from smks_core.src.maya.nodes.xforms.api.vectors import (
     get_lines_intersection_point)
 from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.src.maya.nodes.xforms.utils import get_closest_axis
+
+# Core - Pymonk
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 from smks_core.src.pymonk.core.exceptions.builders import SegmentsError
+
+# Core - Pymonk - Maya
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
 from smks_core.src.pymonk.core.maya.builders.rig_builders.ik_rig_builder\
     import IkRigBuilder
@@ -23,8 +36,6 @@ from smks_core.src.pymonk.core.maya.limbs.attributes.eye_limb_attributes\
 from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
     LimbAttribute)
 from smks_core.src.pymonk.core.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
-from smks_core.src.python.maths.vectors.utils import (
-    get_distance_between_positions)
 
 
 class EyeRigBuilder(IkRigBuilder):
@@ -45,6 +56,8 @@ class EyeRigBuilder(IkRigBuilder):
 
     @property
     def eye_ray_length(self):
+        if self._eye_ray_length is None:
+            self._eye_ray_length = self._get_eye_ray_length()
         return self._eye_ray_length
 
     @property
@@ -134,8 +147,16 @@ class EyeRigBuilder(IkRigBuilder):
                                       f'{eyes_anims}')
         return eyes_limb.fk_anims[0]
 
-    def _get_eye_ray_length(self):
+    def _add_aim_system(self):
+        self._create_anims()
+        self._create_up_loc()
+        self._create_fk_orient_anim()
+        self._create_aim_anim()
+        self._place_aim_anim_null()
+        self._create_aim_system_grp()
+        self._connect_aim_system()
 
+    def _get_eye_ray_length(self):
         eyes_anim = self.eyes_anim
         kwargs = {'q': True, 'ws': True, 't': True}
         eye_center = pm.xform(self.model, **kwargs)
@@ -169,14 +190,14 @@ class EyeRigBuilder(IkRigBuilder):
                                           parent=self.aim_anim_null,
                                           shape_preset=ShapePreset.SQUARE,
                                           shape_direction=aim_vector,
-                                          scale=shape_scale, matrix=matrix,
+                                          scale=shape_scale,
+                                          color=color,
+                                          matrix=matrix,
                                           rotate_order=rotate_order,
                                           pymonk_type=LimbAttribute.IK_ANIMS)
-        set_color(f'{self.aim_anim}', color)
 
     def _place_aim_anim_null(self):
         """Place aim_anim_null based on a projection of eye ray onto eyes."""
-        self._eye_ray_length = self._get_eye_ray_length()
         self.aim_anim_null.translate.set([_ * self.eye_ray_length
                                           for _ in self.aim_vector])
 
@@ -249,7 +270,6 @@ class EyeRigBuilder(IkRigBuilder):
                 blender=self.switch_anim.ik, extra_part='switch')
         pm.connectAttr(blended_rot, eye_system_skin.r)
 
-
     def _create_single_sided_skin_joints(self):
         """
         Overrides _BaseRigBuilder._create_single_sided_skin_joint to apply
@@ -291,19 +311,37 @@ class EyeRigBuilder(IkRigBuilder):
                                                   parent=self.limb_system_grp)
         pm.parent(self.skin_system_grp, self.root_system_grp)
 
+    def _create_fk_orient_null_and_anim(
+            self, index: int, guide_jnt: Joint,
+            shape_preset: ShapePreset=ShapePreset.LINE, scale=(1.0, 1.0, 1.0),
+            color: Color=None,
+            parent=None):
+        name = str(index + 1)
+        kwargs = {'matrix': get_world_matrix(f'{guide_jnt}')}
+        rotate_order = get_transform_rotate_order(str(guide_jnt))
+        null = self._create_null(name, parent=parent,
+                                 rotate_order=rotate_order, **kwargs)
+        self.connect_multi(null, LimbAttribute.FK_ANIM_NULLS,
+                           plug_name=LimbAttribute.LIMB_PART_LABEL)
+        anim = self._create_anim(name, parent=null,
+                                 parent_anim=parent, shape_preset=shape_preset,
+                                 scale=scale,
+                                 color=color,
+                                 rotate_order=rotate_order, **kwargs)
+        # self._duplicate_guide_jnt_shape(guide_jnt, anim)
+
+        # DIRTY FIX - TODO -> CLEAN
+        pm.setAttr(null.s, 1, 1, 1)  # Avoid having -1 scales on null
+        return anim
+
     def _create_fk_orient_anim(self):
-        fk_orient_anim = self._create_null_and_anim(
-                index=1, guide_jnt=self.guide_jnt,
-                shape_preset=ShapePreset.PIN, parent=self.first_fk_anim)
+        fk_orient_anim = self._create_fk_orient_null_and_anim(
+                index=1,
+                guide_jnt=self.guide_jnt,
+                scale=(self.eye_ray_length,) * 3,
+                color=self.color,
+                shape_preset=ShapePreset.LINE,
+                parent=self.first_fk_anim)
         self.connect_single(fk_orient_anim, EyeLimbAttribute.FK_ORIENT_ANIM)
         return fk_orient_anim
-
-    def _add_aim_system(self):
-        self._create_anims()
-        self._create_up_loc()
-        self._create_fk_orient_anim()
-        self._create_aim_anim()
-        self._place_aim_anim_null()
-        self._create_aim_system_grp()
-        self._connect_aim_system()
     # endregion

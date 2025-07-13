@@ -1,7 +1,7 @@
 import pymel.core as pm
 
-from smks_core.src.maya.nodes.attributes.get.cmds import \
-    get_transform_rotate_order
+from smks_core.src.maya.nodes.attributes.get.cmds import (
+    get_transform_rotate_order)
 from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.src.pymonk.core.exceptions.builders import MissingSystemMshError
 from smks_core.src.pymonk.core.maya.builders.rig_builders.eye_rig_builder\
