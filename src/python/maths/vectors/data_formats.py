@@ -74,6 +74,9 @@ class Vector3(NamedTuple):
         """Scales the vector by a given factor."""
         return Vector3(self.x * factor, self.y * factor, self.z * factor)
 
+    def __add__(self, vector: 'Vector3') -> 'Vector3':
+        return Vector3(self.x + vector.x, self.y + vector.y, self.z + vector.z)
+
     def hadamard_product(self, vector: 'Vector3') -> 'Vector3':
         return Vector3(self.x * vector.x, self.y * vector.y, self.z * vector.z)
 
@@ -83,6 +86,11 @@ class Vector3(NamedTuple):
 
     def dot_product(self, vector: 'Vector3') -> float:
         return self.x * vector.x + self.y * vector.y + self.z * vector.z
+
+    def cross_product(self, vector: 'Vector3') -> 'Vector3':
+        return Vector3(self.y * vector.z - self.z * vector.y,
+                       self.z * vector.x - self.x * vector.z,
+                       self.x * vector.y - self.y * vector.x)
 
 
 class Dimensions2(NamedTuple):

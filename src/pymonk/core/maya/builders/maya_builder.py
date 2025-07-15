@@ -10,6 +10,7 @@ from smks_core.src.colors.data_formats import Color
 from smks_core.src.logging.singletons import LOGGER
 
 from smks_core.src.python.maths.scalars.operations.enums import Operation
+from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.object_types import check_type
 
 from smks_core.src.linguistics.naming_conventions.sides import SideName
@@ -1049,7 +1050,7 @@ class MayaBuilder(MayaLimbCachedProperties):
             f'{sign}Expected {self.limbs_grp} to be {self.root.model}\'s '
             f'parent, got: {root_model_parent}.')
 
-    def _offset_item_along_axis(self, item, local_axis, offset_value,
+    def _offset_item_along_axis(self, item, local_axis: Vector3, offset_value,
                                 offset_blend_attr=None):
         """
         offset given item along its local axis
@@ -1066,7 +1067,8 @@ class MayaBuilder(MayaLimbCachedProperties):
         # up_axis = get_closest_axis(self.models, ignore_axis=self.aim_vector,
         #                            target_world_axis=self.up_vector)
 
-        offset = [a * offset_value for a in local_axis]
+        # offset = [a * offset_value for a in local_axis]
+        offset = local_axis.scale(offset_value)
         pm.move(*offset, item, objectSpace=True, relative=True)
         if offset_blend_attr:
             blend_md = self._create_node(MayaDgType.MULTIPLY_DIVIDE,

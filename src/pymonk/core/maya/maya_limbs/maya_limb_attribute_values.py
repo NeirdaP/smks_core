@@ -18,6 +18,7 @@ from smks_core.src.pymonk.core.maya.maya_limbs.maya_limb_attributes import \
     MayaLimbAttributes
 from smks_core.src.pymonk.core.graph_settings.enums import (GraphicsSceneSetting)
 from smks_core.src.pymonk.core.graph_settings.utils import get_units_from_pixels
+from smks_core.src.python.maths.constants import AXES
 
 from smks_core.src.python.maths.vectors.data_formats import Vector2, Vector3
 from smks_core.src.python.maths.vectors.utils import get_axis_from_vector
@@ -226,6 +227,14 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
         self.attribute.set(LimbAttribute.UP_VECTOR, up_vector)
 
     @property
+    def third_vector(self):
+        return self.aim_vector.cross_product(self.up_vector)
+
+    @property
+    def abs_third_vector(self):
+        return self.third_vector.absolute()
+
+    @property
     def abs_up_vector(self) -> Vector3:
         """
         Returns:
@@ -245,6 +254,14 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
             'x', 'y', 'z'
         """
         return get_axis_from_vector(self.abs_up_vector)
+
+    @property
+    def abs_third_axis_name(self):
+        """Return the third (neither aim nor up) axis' name."""
+        major_axes = (self.abs_aim_axis_name, self.abs_up_axis_name)
+        for axis in AXES:
+            if axis not in major_axes:
+                return axis
 
     @property
     def segments(self) -> int:
@@ -345,17 +362,23 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
         return self.attribute.get_value(LimbAttribute.FK)
 
     @fk.setter
-    def fk(self, state):
-        self.attribute.set(LimbAttribute.IK, 1 - state)
+    def fk(self, value: float):
+        if not 0 <= value <= 1:
+            raise ValueError(f'Expected a float value between 0 and 1, got: '
+                             f'{value}')
+        self.attribute.set(LimbAttribute.IK, 1 - value)
 
     @property
     def ik(self):
         return self.attribute.get_value(LimbAttribute.IK)
 
     @ik.setter
-    def ik(self, state):
+    def ik(self, value: float):
+        if not 0 <= value <= 1:
+            raise ValueError(f'Expected a float value between 0 and 1, got: '
+                             f'{value}')
         try:
-            self.attribute.set(LimbAttribute.IK, state)
+            self.attribute.set(LimbAttribute.IK, value)
         except RuntimeError as e:
 
             input_connections = pm.listConnections(self.ik_attr, p=True,
@@ -365,8 +388,7 @@ class MayaLimbAttributeValues(MayaLimbAttributes):
                                                  f'{input_connections}.')
             leader_attr = pm.PyNode(input_connections[0])
             LOGGER.warning(f'{e}. Setting leader_attr: {leader_attr} instead.')
-            leader_attr.set(state)
-
+            leader_attr.set(value)
 
     @property
     def ik_color(self):

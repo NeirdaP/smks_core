@@ -4,15 +4,13 @@ from smks_core.src.maya.nodes.attributes.get.cmds import (
     get_transform_rotate_order)
 from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.src.pymonk.core.exceptions.builders import MissingSystemMshError
-from smks_core.src.pymonk.core.maya.builders.rig_builders.eye_rig_builder\
-    import EyeRigBuilder
+from smks_core.src.pymonk.core.maya.builders.rig_builders.eye_fk_rig_builder\
+    import EyeFkRigBuilder
 from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
     LimbAttribute)
 
-from smks_core.src.pymonk.core.maya.maya_limbs.maya_eye_limb import MayaEyeLimb
 
-
-class _EyePartRigBuilder(EyeRigBuilder):
+class _EyePartRigBuilder(EyeFkRigBuilder):
     # region Properties
     @property
     def name(self):
@@ -22,10 +20,6 @@ class _EyePartRigBuilder(EyeRigBuilder):
     @property
     def eye_skin(self):
         return self.limb.eye_system_skin
-
-    @property
-    def limb(self) -> MayaEyeLimb:
-        return self._limb
 
     @property
     def eyeball_aperture_system_grp_attr(self):

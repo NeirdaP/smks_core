@@ -80,7 +80,9 @@ class Eye(SideLimbSettings):
     def conditional_rig_builders(self) -> list:
         return [
             (True, 'PreRigBuilder'),
-            (EyeLimbAttribute.CARTOON_STYLE, 'EyeRigBuilder'),
+            (EyeLimbAttribute.CARTOON_STYLE, 'EyeFkRigBuilder'),
+            (EyeLimbAttribute.CARTOON_STYLE, 'EyeIkRigBuilder'),
+            (EyeLimbAttribute.CARTOON_STYLE, 'EyeSkinRigBuilder'),
             (EyeLimbAttribute.CARTOON_STYLE, 'CorneaRigBuilder'),
             (EyeLimbAttribute.CARTOON_STYLE, 'EyeballRigBuilder'),
             (EyeLimbAttribute.CARTOON_STYLE, 'IrisRigBuilder'),

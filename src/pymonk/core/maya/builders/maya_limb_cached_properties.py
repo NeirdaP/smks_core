@@ -2,10 +2,8 @@ import pymel.core as pm
 from pymel.core.nodetypes import Transform
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.python.maths.vectors.data_formats import Vector3
 
 from smks_core.src.python.object_types import check_type
-from smks_core.src.python.maths.constants import AXES
 from smks_core.src.python.maths.vectors.utils import get_axis_from_vector
 
 from smks_core.src.pymonk.core.builder import Builder
@@ -60,13 +58,19 @@ class MayaLimbCachedProperties(Builder):
         self._limbs_grp = None
         self._rig_root_grp = None
 
-        self._aim_vector: Vector3 = None
-        self._up_vector: Vector3 = None
+        self._aim_vector = None
+        self._abs_aim_vector = None
+        self._up_vector = None
+        self._abs_up_vector = None
+        self._third_vector = None
+        self._abs_third_vector = None
 
-        self._aim_axis_name: str = None
-        self._abs_aim_axis_name: str = None
+        self._aim_axis_name = None
+        self._abs_aim_axis_name = None
 
-        self._up_axis_name: str = None
+        self._up_axis_name = None
+
+        self._abs_third_axis_name = None
 
         self._anim_offset_grp = None
         self._radius = None
@@ -119,10 +123,36 @@ class MayaLimbCachedProperties(Builder):
         return self._aim_vector
 
     @property
+    def abs_aim_vector(self):
+        if self._abs_aim_vector is None:
+            self._abs_aim_vector = self.limb.abs_aim_vector
+        return self._abs_aim_vector
+
+    @property
     def up_vector(self):
         if self._up_vector is None:
             self._up_vector = self.limb.up_vector
         return self._up_vector
+
+    @property
+    def abs_up_vector(self):
+        if self._abs_up_vector is None:
+            self._abs_up_vector = self.limb.abs_up_vector
+        return self._abs_up_vector
+
+    @property
+    def third_vector(self):
+        """Return the third (neither aim nor up) axis vector."""
+        if self._third_vector is None:
+            self._third_vector = self.limb.third_vector
+        return self._third_vector
+
+    @property
+    def abs_third_vector(self):
+        """Return the third (neither aim nor up) axis vector."""
+        if self._abs_third_vector is None:
+            self._abs_third_vector = self.limb.abs_third_vector
+        return self._abs_third_vector
 
     # Axis names
     @property
@@ -151,10 +181,13 @@ class MayaLimbCachedProperties(Builder):
     @property
     def abs_third_axis_name(self):
         """Return the third (neither aim nor up) axis' name."""
-        major_axes = (self.abs_aim_axis_name, self.abs_up_axis_name)
-        for axis in AXES:
-            if axis not in major_axes:
-                return axis
+        # major_axes = (self.abs_aim_axis_name, self.abs_up_axis_name)
+        # for axis in AXES:
+        #     if axis not in major_axes:
+        #         return axis
+        if self._abs_third_axis_name is None:
+            self._abs_third_axis_name = self.limb.abs_third_axis_name
+        return self.limb.abs_third_axis_name
 
     @property
     def sections(self):

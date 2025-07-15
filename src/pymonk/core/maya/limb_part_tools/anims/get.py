@@ -9,6 +9,8 @@ from smks_core.src.maya.nodes.dag.shapes.get.cmds import has_nurbs_shape
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.constraint_switches import WORLD_PARENT
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
+from smks_core.src.pymonk.core.maya.limb_type_tools import (
+    get_maya_limb_of_build_type)
 
 from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
     LimbAttribute)
@@ -182,3 +184,11 @@ def get_leader_ik_attr_recursive(
     else:
         return get_leader_ik_attr_recursive(parent,
                                                 return_limb=return_limb)
+
+
+def get_eyes_anim():
+    eyes_limb = get_maya_limb_of_build_type(PymonkEnum.EYES)
+    eyes_anims = eyes_limb.fk_anims
+    assert len(eyes_anims) == 1, (f'Expected exactly 1 eyes_anim, got: '
+                                  f'{eyes_anims}')
+    return eyes_limb.fk_anims[0]

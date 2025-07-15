@@ -27,6 +27,10 @@ class Builder(BaseLimbExtension):
         return self.limb.model
 
     @property
+    def model_name(self) -> str:
+        return str(self.model)
+
+    @property
     def root(self):
         raise NotImplementedError()
 

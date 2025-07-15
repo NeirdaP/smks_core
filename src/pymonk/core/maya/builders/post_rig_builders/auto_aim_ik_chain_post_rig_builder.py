@@ -138,14 +138,13 @@ class AutoAimIkChainPostRigBuilder(IkRigBuilder):
         offset_jnt = self._create_base_joint(f'{_type}_aim_offset', **kwargs)
         zero_jnt = self._create_base_joint(f'{_type}_aim_zero', **kwargs)
 
-        self._offset_item_along_axis(up_loc, self.limb.up_vector,
-                                     ancestor.length)
+        self._offset_item_along_axis(up_loc, self.up_vector, ancestor.length)
 
         pm.aimConstraint(foot_ik_anim, aim_jnt,
                          o=(0, 0, 0),
                          w=1,
-                         aimVector=self.limb.aim_vector,
-                         upVector=self.limb.up_vector,
+                         aimVector=self.aim_vector,
+                         upVector=self.up_vector,
                          worldUpType='object', worldUpObject=up_loc)
 
 
@@ -157,15 +156,15 @@ class AutoAimIkChainPostRigBuilder(IkRigBuilder):
         pm.orientConstraint(ancestor_ik_base_anim, ancestor_ik_joint)
 
     def build(self):
-        ik_anim = self.limb.ik_anims[0]
+        ik_anim = self.ik_anims[0]
         LOGGER.info(f'ik_anim: {ik_anim}')
 
-        ik_offset_anim = self.limb.ik_offset_anim
+        ik_offset_anim = self.ik_offset_anim
         LOGGER.info(f'ik_offset_anim: {ik_offset_anim}')
 
         ancestor_type = self.aim_ancestor_type
         ancestor = get_ancestor_of_type(self.limb, ancestor_type,
-                                             recursive=True)
+                                        recursive=True)
         LOGGER.info(f'ancestor: {ancestor}')
 
         blend_attr = get_auto_orient_weight_attr(ik_anim, ancestor_type)

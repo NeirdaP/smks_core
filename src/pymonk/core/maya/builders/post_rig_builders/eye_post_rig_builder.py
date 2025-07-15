@@ -4,13 +4,13 @@ from maya import cmds
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
-from smks_core.src.pymonk.core.maya.builders.rig_builders.eye_rig_builder\
-    import EyeRigBuilder
+from smks_core.src.pymonk.core.maya.builders.rig_builders.eye_fk_rig_builder\
+    import EyeFkRigBuilder
 from smks_core.src.pymonk.core.maya.limb_type_tools import (
     get_maya_limb_of_build_type)
 
 
-class EyePostRigBuilder(EyeRigBuilder):
+class EyePostRigBuilder(EyeFkRigBuilder):
 
     # region Properties
     @property

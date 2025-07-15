@@ -46,3 +46,17 @@ def set_attribute_value(node_attribute_name: str, value: Any):
 def set_joint_radius(maya_joint: str, radius_value):
     check_type(radius_value, float, 'radius_value')
     cmds.setAttr(f'{maya_joint}.radius', radius_value)
+
+
+def set_attr_value_and_dv(attr_name: str, value: float):
+    """
+    Set both the attribute's value and its default value
+    Args:
+        attr_name:
+        value:
+
+    Returns:
+
+    """
+    cmds.setAttr(attr_name, value)
+    cmds.addAttr(attr_name, e=True, dv=value)

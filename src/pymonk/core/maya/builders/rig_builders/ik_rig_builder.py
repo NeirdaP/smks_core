@@ -1,6 +1,6 @@
 from typing import List, Tuple
 
-from maya import mel, cmds
+from maya import mel
 import pymel.core as pm
 from pymel.core import Attribute
 from pymel.core.nodetypes import Transform, Joint
@@ -14,6 +14,7 @@ from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.nodes.attributes.get.cmds import (
     get_transform_rotate_order)
 from smks_core.src.maya.nodes.attributes.lock import lock_xform_attributes
+from smks_core.src.maya.nodes.attributes.set.cmds import set_attr_value_and_dv
 from smks_core.src.maya.nodes.xforms.constants import IDENTITY
 from smks_core.src.maya.nodes.xforms.enums import MayaXform, RotateOrder
 from smks_core.src.maya.rigging.constants import DEFAULT_WORLD_UP_AXIS
@@ -82,6 +83,18 @@ class IkRigBuilder(RigBuilder):
         return self._stretchy_parent
 
     @property
+    def ik(self):
+        return self.limb.ik
+
+    @ik.setter
+    def ik(self, value: float):
+        self.limb.ik = value
+
+    @property
+    def fk(self):
+        return self.limb.fk
+
+    @property
     def ik_attr(self):
         return self.limb.ik_attr
 
@@ -139,7 +152,7 @@ class IkRigBuilder(RigBuilder):
             # -> try to have all visibility controls on each PymelLimb?
             self._connect_switch_attribute_to_root_switch_anim()
 
-        assert self.fk_attr.get() == 1, (f'Expected fk is reversed ik, '
+        assert self.fk == 1, (f'Expected fk is reversed ik, '
                                          f'got ik = {self.ik_attr}, '
                                          f'fk = {self.fk_attr}.')
 
@@ -169,14 +182,10 @@ class IkRigBuilder(RigBuilder):
             value: usually either 0, for fk mode, or 1 for ik mode.
         """
         try:
-            ik_attr = self.limb.ik_attr
-            ik_attr.set(value)
-            cmds.addAttr(ik_attr.name(), e=True, dv=value)
+            set_attr_value_and_dv(self.ik_attr.name(), value)
         except RuntimeError as e:
             LOGGER.warning(f'{str(e)}. Setting the switch_anim instead.')
-            switch_anim = self.switch_anim
-            switch_anim.ik.set(value)
-            cmds.addAttr(switch_anim.ik.name(), e=True, dv=value)
+            set_attr_value_and_dv(self.switch_anim.ik.name(), value)
 
     def _get_best_ik_joint_parent(self) -> Transform:
         """
@@ -444,10 +453,11 @@ class IkRigBuilder(RigBuilder):
         Connect the MayaLimbModel's "fk" attribute that reverses the ik
         attribute
         """
-        reversed_ik_attr = self._get_reversed_attr(self.limb.ik_attr)
-        fk_attr = pm.PyNode(f'{self.limb.model}.{LimbAttribute.FK}')
+        reversed_ik_attr = self._get_reversed_attr(self.ik_attr)
+        # fk_attr = pm.PyNode(f'{self.limb.model}.{LimbAttribute.FK}')
+        fk_attr = self.fk_attr
         self.connect_attr(reversed_ik_attr, fk_attr)
-        self.limb.ik_attr.set(0)
+        self.ik = 0
 
     def _get_solver_type(self):
         ik_joints_amount = len(self.limb.ik_joints)

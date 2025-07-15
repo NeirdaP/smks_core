@@ -237,6 +237,14 @@ class _BaseRigBuilder(_MayaRigBuilder):
         return self.limb.fk_anims
 
     @property
+    def ik_anims(self):
+        return self.limb.ik_anims
+
+    @property
+    def ik_offset_anim(self):
+        return self.limb.ik_offset_anim
+
+    @property
     def first_fk_anim(self):
         return self.fk_anims[0]
 
