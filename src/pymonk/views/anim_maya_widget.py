@@ -10,6 +10,8 @@ from smks_core.src.pymonk.views.widgets.pymonk_base_main_maya_widget import (
     PymonkBaseMayaWidget)
 from smks_core.src.pymonk.views.blocks.footers.anim_tools_footer_widget import(
     AnimToolsFooterWidget)
+from smks_core.src.python.observer_pattern import (
+    connect_children_signals_to_parent)
 
 
 class AnimMayaWidget(PymonkBaseMayaWidget):
@@ -17,10 +19,18 @@ class AnimMayaWidget(PymonkBaseMayaWidget):
     ui_name = 'anim_tools_view'
     icon_name = 'anim'
 
+    # PycoeurHeader - Signals
+    selected_asset_name_changed = Signal(str)
+
+    # AnimBodyWidget - Signals
     select_all_anims_clicked = Signal()
     flip_selected_anims_clicked = Signal()
     mirror_selected_anims_clicked = Signal()
     reset_selected_anims_clicked = Signal()
+
+    # AnimToolsFooterWidget - Signals
+    select_additional_anims_clicked = Signal()
+    lod_value_changed = Signal(int)
 
     def __init__(self):
         super().__init__()
@@ -31,6 +41,10 @@ class AnimMayaWidget(PymonkBaseMayaWidget):
         self._body_widget = AnimBodyWidget()
         self._footer_widget = AnimToolsFooterWidget()
 
+        connect_children_signals_to_parent([self._header_widget,
+                                            self._body_widget,
+                                            self._footer_widget], self)
+
         main_layout.addWidget(self._header_widget)
         main_layout.addWidget(self._body_widget)
         main_layout.addWidget(self._footer_widget)
@@ -38,7 +52,7 @@ class AnimMayaWidget(PymonkBaseMayaWidget):
         self.setLayout(main_layout)
 
     def set_controller(self, controller):
-        self._header_widget.set_controller(controller)
+        raise DeprecationWarning('Please use signals instead.')
         self.hierarchy_check_box.stateChanged.connect(
                 controller.set_edges_display)
         self.select_all_btn.subscribe(controller.select_all)

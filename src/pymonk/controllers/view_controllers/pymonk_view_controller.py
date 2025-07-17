@@ -1,13 +1,15 @@
 # Standard Libraries
 from logging import Logger
+from typing import Union
 
 from smks_core.src.exceptions import UserCancelledWarning, UserCancelledError
 
 # Core - Logging
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.report import Report
-from smks_core.src.pymonk.core.maya.limb_part_tools.guides.selection import \
-    get_selected_guides
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.selection import (
+    get_selected_guides)
+from smks_core.src.pymonk.views.anim_maya_widget import AnimMayaWidget
 
 # Core - Python
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
@@ -52,8 +54,8 @@ from smks_core.src.pymonk.views.actorize_maya_widget import ActorizeMayaWidget
 # Pymonk - Controllers
 from smks_core.src.pymonk.controllers.view_controllers._base_view_controller\
     import _PymonkBaseViewController
-from smks_core.src.pymonk.controllers._decorators import (
-    log_exception, log_time_and_status)
+from smks_core.src.pymonk.controllers._decorators import (log_exception,
+                                                          log_time_and_status)
 from smks_core.src.pymonk.controllers.view_controllers.\
     _pymonk_view_anim_facade import _PymonkViewAnimFacade
 from smks_core.src.pymonk.controllers.view_controllers._view_asset_controller\
@@ -76,7 +78,8 @@ class PymonkViewController(_PymonkBaseViewController):
         GUIDES = 'Guides'
         ANIMS = 'Anims'
 
-    def __init__(self, model: PymonkEditableModel, view: ActorizeMayaWidget,
+    def __init__(self, model: PymonkEditableModel,
+                 view: Union[ActorizeMayaWidget, AnimMayaWidget],
                  logger: Logger):
         # Services
         self._report = Report('Auto-rig', item_type='limb')
@@ -109,6 +112,7 @@ class PymonkViewController(_PymonkBaseViewController):
 
 
         self._signal_to_slot_dict = {
+            view.lod_value_changed: self._set_lod_value,
         }
 
         # self._signal_to_slot_dict = {
@@ -128,6 +132,8 @@ class PymonkViewController(_PymonkBaseViewController):
         #     view.build_rig_clicked: self._build_asset_rig,
         #     view.unactorize_clicked: self._unactorize,
         # }
+
+        connect_signals_to_slots(self._signal_to_slot_dict)
 
     @property
     def signal_to_slot_dict(self):
@@ -257,7 +263,7 @@ class PymonkViewController(_PymonkBaseViewController):
     @undoable
     @show_error_dialog
     @log_time_and_status
-    def unactorize_msh_grp(self, asset: Asset):
+    def _unactorize_msh_grp(self, asset: Asset):
         self.delete_asset_rig(asset)
         #
         # for builder in self.rig_builders:
@@ -266,6 +272,9 @@ class PymonkViewController(_PymonkBaseViewController):
         self.delete_asset_mod(asset)
         asset.unactorize_msh_grp()
         self.delete_asset_guides(asset)
+
+    # def unactorize_msh_grp(self, asset):
+    #     asset.unactorize_msh_grp()
 
     @undoable
     @show_error_dialog
@@ -299,9 +308,6 @@ class PymonkViewController(_PymonkBaseViewController):
     def delete_asset_mod(self, asset):
         self._mod.delete_asset_mod(asset)
 
-    def unactorize_msh_grp(self, asset):
-        asset.unactorize_msh_grp()
-
     def unactorize(self, asset):
         """
         Remove all controllers, guides, mod and limbs that had previously
@@ -311,7 +317,7 @@ class PymonkViewController(_PymonkBaseViewController):
         if not asset:
             self._maya_view.message('No asset could be found in the scene.')
             return
-        self.unactorize_msh_grp(asset)
+        self._unactorize_msh_grp(asset)
         self.delete_asset_limbs(asset)
         self.delete_asset(asset)
         delete_protected_groups()
@@ -380,6 +386,11 @@ class PymonkViewController(_PymonkBaseViewController):
     @undoable
     @show_error_dialog
     def mirror_limb_guides_with_custom_shapes(self):
+        """
+        TODO - Fix or remove
+        Returns:
+
+        """
         for target_limb in self._model.limbs.target_limbs:
             target_limb.mirror_guides(from_side=self._model.from_side,
                                       mirror_vector=self._model.mirror_vector,
@@ -627,4 +638,8 @@ class PymonkViewController(_PymonkBaseViewController):
 
     def _set_animation_mode(self):
         self._rig.set_animation_mode(self.asset)
+
+    def _set_lod_value(self, level: int):
+        LOGGER.info(f'Setting {self.asset} lod value to: {level}')
+        self.asset.set_asset_level_of_detail(level)
     # endregion

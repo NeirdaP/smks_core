@@ -1,8 +1,8 @@
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QHBoxLayout
 
-from smks_core.src.pymonk.views.widgets.pymonk_base_main_maya_widget import \
-    PymonkBaseMayaWidget
+from smks_core.src.pymonk.views.widgets.pymonk_base_main_maya_widget import (
+    PymonkBaseMayaWidget)
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 
 
@@ -11,6 +11,7 @@ class AnimBodyWidget(PymonkBaseMayaWidget):
     ui_name = 'anim_tools_view'
     icon_name = 'anim'
 
+    # Signals
     select_all_anims_clicked = Signal()
     flip_selected_anims_clicked = Signal()
     mirror_selected_anims_clicked = Signal()

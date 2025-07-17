@@ -7,7 +7,7 @@ class LodSlider(QSlider):
     def __init__(self, *args, **kwargs):
         super(LodSlider, self).__init__(*args, **kwargs)
         self.setOrientation(Qt.Horizontal)
-        self.setRange(0, 2)
+        self.setRange(1, 3)
         self.setTickPosition(QSlider.TicksBelow)
         self.setTickInterval(1)
         self.setMaximumWidth(50)

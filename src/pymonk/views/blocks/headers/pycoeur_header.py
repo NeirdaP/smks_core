@@ -1,7 +1,7 @@
-from PySide2.QtWidgets import QVBoxLayout
+from PySide2.QtCore import Signal
+from qtpy.QtWidgets import QVBoxLayout
 
-from smks_core.src.pymonk.views.blocks.headers._base_header import \
-    _BaseHeader
+from smks_core.src.pymonk.views.blocks.headers._base_header import _BaseHeader
 
 
 class PycoeurHeader(_BaseHeader):
@@ -21,6 +21,7 @@ class PycoeurHeader(_BaseHeader):
     * `set_controller`(controller: `Controller`): Sets the controller for this
     layout.
     """
+
     def __init__(self, parent=None):
         super().__init__(parent=parent)
 

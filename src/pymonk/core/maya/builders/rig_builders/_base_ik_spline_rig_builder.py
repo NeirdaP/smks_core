@@ -134,6 +134,31 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
     @property
     def optional_mass_comp_attr(self):
         return self.optional_mass_comp_node.outputR
+
+    @property
+    def follower_skin_joints(self):
+        return self.limb.follower_skin_joints
+
+    @property
+    def leader_skin_joints(self):
+        return self.limb.leader_skin_joints
+
+    @property
+    def skin_proxy_joints(self):
+        follower_skin_joints = self.follower_skin_joints
+        leader_skin_joints = self.leader_skin_joints
+        if not follower_skin_joints:
+            LOGGER.error('No follower_joints created yet.')
+        if not leader_skin_joints:
+            LOGGER.error('No leader_skin_joints created yet.')
+
+        skin_proxy_joints = list(follower_skin_joints)
+        skin_proxy_joints.insert(0, leader_skin_joints[0])
+        skin_proxy_joints.append(leader_skin_joints[-1])
+        if not skin_proxy_joints:
+            raise ValueError(f'Expected skin_proxy_joints, got: '
+                             f'{skin_proxy_joints}')
+        return skin_proxy_joints
     # endregion
 
     # region Static Methods
@@ -225,6 +250,8 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
         self._constraint_first_leader_anim_null(
                 self.bend_extreme_anim_nulls[0])
+
+        self._add_skin_proxy()
 
         self._create_or_update_limb_anim_set((
             LimbAttribute.BEND_ANIMS, LimbAttribute.BEND_EXTREME_ANIMS,
@@ -753,20 +780,9 @@ class _BaseIkSplineRigBuilder(_AbstractNurbsRigBuilder):
 
     def _add_skin_proxy(self):
         """Add Skin Proxy."""
-        # TODO - make sure the second proxy doesn't re-use the same joints.
-        follower_skin_joints = self.limb.follower_skin_joints
-        leader_skin_joints = self.limb.leader_skin_joints
-        if not follower_skin_joints:
-            LOGGER.error('No follower_joints created yet.')
-        if not leader_skin_joints:
-            LOGGER.error('No leader_skin_joints created yet.')
 
-        joints_list = list(follower_skin_joints)
-        joints_list.insert(0, leader_skin_joints[0])
-        joints_list.append(leader_skin_joints[-1])
-
-        self.skin_proxy_builder.items = joints_list
-        self.skin_proxy_builder.name = self.limb.unique_label
+        self.skin_proxy_builder.items = self.skin_proxy_joints
+        self.skin_proxy_builder.name = self.unique_label
         LOGGER.info(f'self.naming.core_name: {self.naming.core_name}')
         self.skin_proxy_builder.naming.core_name = self.naming.core_name
         self.skin_proxy_builder.naming.side = self.naming.side
