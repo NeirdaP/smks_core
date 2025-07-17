@@ -32,4 +32,6 @@ class Cog(CenterLimbSettings):
             (LimbAttribute.FK_PARENT_SWITCH, 'FkParentSwitchRigBuilder'),
             (LimbAttribute.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),
             (LimbAttribute.ADD_RIBBON, 'RibbonRigBuilder'),
+            (LimbAttribute.GEOMETRIES_VISIBILITY_SWITCH,
+             'GeometriesVisibilitySwitchRigBuilder'),
             (True, 'PostRigBuilder'), ]

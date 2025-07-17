@@ -6,6 +6,8 @@ from smks_core.src.exceptions import UserCancelledWarning, UserCancelledError
 # Core - Logging
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.report import Report
+from smks_core.src.pymonk.core.maya.limb_part_tools.guides.selection import \
+    get_selected_guides
 
 # Core - Python
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
@@ -138,6 +140,14 @@ class PymonkViewController(_PymonkBaseViewController):
     @property
     def selected_transforms(self):
         return self._maya_scene.selected_transforms
+
+    @property
+    def selected_guides(self):
+        return get_selected_guides()
+
+    @property
+    def selected_guide_names(self):
+        return [str(_) for _ in self.selected_guides]
     # endregion
 
     # region Public Methods
