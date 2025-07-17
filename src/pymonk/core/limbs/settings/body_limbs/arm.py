@@ -27,7 +27,7 @@ class Arm(SideLimbSettings):
         return [
             (True, 'PreRigBuilder'),
             (LimbAttribute.ADD_FK, 'FkRigBuilder'),
-            (LimbAttribute.ADD_IK, 'IkRigBuilder'),
+            (LimbAttribute.ADD_IK, 'HingeIkRigBuilder'),
             (True, 'SkinRigBuilder'),
             (LimbAttribute.FK_ORIENT_SWITCH, 'FkOrientSwitchRigBuilder'),
             # (AttributesEnum.IK_PARENT_SWITCH, 'IkParentSwitchRigBuilder'),

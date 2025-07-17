@@ -1,19 +1,19 @@
 from supa.resources import icons
 
+
 def run_pymonk_anim():
     from smks_core.src.pymonk.controllers._logging_manager import (
         _PymonkLoggingManager)
     from smks_core.src.pymonk.controllers.view_controllers.\
-        pymonk_view_controller import PymonkViewController
+        pymonk_anim_view_controller import PymonkAnimViewController
     from smks_core.src.pymonk.models.pymonk_editable_model import (
         PymonkEditableModel)
     from smks_core.src.pymonk.views.anim_maya_widget import (
         AnimMayaWidget)
     model = PymonkEditableModel()
     view = AnimMayaWidget()
-
     logging = _PymonkLoggingManager()
-    controller = PymonkViewController(model, view, logging.logger)
+    controller = PymonkAnimViewController(model, view, logging.logger)
     view.show()
     return controller
 

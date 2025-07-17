@@ -1,4 +1,6 @@
 import pymel.core as pm
+from maya import cmds
+
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.indent import Indent
 from smks_core.src.maya.decorators import undoable
@@ -278,8 +280,10 @@ class SkinProxyRigBuilder(_MayaRigBuilder):
         for node in nodes:
             if node.type() == MayaDgType.LOFT.value:
                 connections = pm.listConnections(
-                        node.outputSurface, type=MayaDgType.NURBS_TESSELATE)
+                        node.outputSurface,
+                        type=MayaDgType.NURBS_TESSELATE.value)
                 for nurbs_tessellate in connections:
-                    pm.setAttr(f'{nurbs_tessellate}.format', 3)
+                    cmds.setAttr(f'{nurbs_tessellate}.format', 3)
+                    cmds.setAttr(f'{nurbs_tessellate}.polygonType', 1)
         pm.parent(self.skin_proxy, self.skin_proxy_system_grp)
     # endregion

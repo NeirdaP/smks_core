@@ -110,11 +110,6 @@ class PymonkViewController(_PymonkBaseViewController):
                                self.ModesEnum.GUIDES: self.set_guides_mode,
                                self.ModesEnum.ANIMS: self.set_animation_mode}
 
-
-        self._signal_to_slot_dict = {
-            view.lod_value_changed: self._set_lod_value,
-        }
-
         # self._signal_to_slot_dict = {
         #     # view.selected_asset_name_changed: None,
         #     view.create_asset_clicked: self.create_asset,
@@ -132,8 +127,6 @@ class PymonkViewController(_PymonkBaseViewController):
         #     view.build_rig_clicked: self._build_asset_rig,
         #     view.unactorize_clicked: self._unactorize,
         # }
-
-        connect_signals_to_slots(self._signal_to_slot_dict)
 
     @property
     def signal_to_slot_dict(self):

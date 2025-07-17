@@ -1,9 +1,9 @@
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
-from smks_core.src.pymonk.core.maya.builders.rig_builders.ik_rig_builder import (
-    IkRigBuilder)
+from smks_core.src.pymonk.core.maya.builders.rig_builders.HingeIkRigBuilder import \
+    HingeIkRigBuilder
 
 
-class LegIkRigBuilder(IkRigBuilder):
+class LegIkRigBuilder(HingeIkRigBuilder):
     @log_build
     def build(self):
         super().build()

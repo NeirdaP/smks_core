@@ -1,12 +1,12 @@
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pymonk.core.maya.builders.decorators import log_build
-from smks_core.src.pymonk.core.maya.builders.rig_builders.ik_rig_builder import (
-    IkRigBuilder)
+from smks_core.src.pymonk.core.maya.builders.rig_builders.HingeIkRigBuilder import \
+    HingeIkRigBuilder
 from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
 from smks_core.src.pymonk.core.exceptions.builders import JointChainTooShortError
 
 
-class FingerIkRigBuilder(IkRigBuilder):
+class FingerIkRigBuilder(HingeIkRigBuilder):
     """
     Rig builder that creates ik rigging system with Ik-Fk switch.
     """
