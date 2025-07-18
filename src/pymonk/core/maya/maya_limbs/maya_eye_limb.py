@@ -30,6 +30,11 @@ class MayaEyeLimb(MayaLimb):
 
     @property
     def eye_system_skin(self) -> pm.PyNode:
+        """
+        Returns:
+            skin joints that stands at the origin and rotates either as the
+            aim joint of the fk controller, defined by switch ik-fk state.
+        """
         return self.elements.get_single(EyeLimbAttribute.EYE_SYSTEM_SKIN)
 
     @property

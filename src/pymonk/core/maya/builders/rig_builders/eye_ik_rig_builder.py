@@ -38,6 +38,7 @@ class EyeIkRigBuilder(IkRigBuilder):
         self._eyes_anim = None
         self._aim_skin_joint = None
 
+    # region Proparties
     @property
     def limb(self) -> MayaEyeLimb:
         return self._limb
@@ -83,6 +84,7 @@ class EyeIkRigBuilder(IkRigBuilder):
     @property
     def fk_orient_anim(self):
         return self.limb.get_single(EyeLimbAttribute.FK_ORIENT_ANIM)
+    # endregion
 
     # region Public Methods
     @log_build
@@ -125,6 +127,7 @@ class EyeIkRigBuilder(IkRigBuilder):
         return get_distance_between_positions(eye_center, intersection)
 
     def _create_up_loc(self):
+        """Create and up locator for the aim constraint"""
         guide_joint_name = self.guide_joint_name
         matrix = get_world_matrix(guide_joint_name)
         self.up_loc = self._create_locator('eye_up', matrix=matrix)
