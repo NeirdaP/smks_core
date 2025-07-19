@@ -1195,7 +1195,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
         the aim_axis.
         """
         settings = []
-        abs_aim_vector = self.limb.abs_aim_vector
+        abs_aim_vector = self.abs_aim_vector
         for axis in AXES_VEC:
             if tuple(abs_aim_vector) == tuple(axis):
                 # do not limit the aim_axis rotation to allow twist
