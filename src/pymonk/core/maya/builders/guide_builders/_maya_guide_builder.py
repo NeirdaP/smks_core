@@ -436,11 +436,14 @@ class _MayaGuideBuilder(MayaBuilder):
         up_guide = self.limb.up_guide
         vertices = self.plane_vertices
         if not base_guide:
-            raise BaseGuideError(f'Expected a base_guide, got: {base_guide}.')
+            raise BaseGuideError(f'Expected a base_guide, for {self}, got: '
+                                 f'{base_guide}.')
         if not tip_guide:
-            raise TipGuideError(f'Expected a tip_guide, got: {tip_guide}.')
+            raise TipGuideError(f'Expected a tip_guide, for {self}, got: '
+                                f'{tip_guide}.')
         if not up_guide:
-            raise UpGuideError(f'Expected an up_guide, got {up_guide}.')
+            raise UpGuideError(f'Expected an up_guide, for {self}, got'
+                               f' {up_guide}.')
 
         # force xform output into a tuple to be able to run set in the entire
         # list afterward
