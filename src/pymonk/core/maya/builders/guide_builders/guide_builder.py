@@ -8,7 +8,6 @@ from smks_core.src.pymonk.core.maya.limb_part_tools.guides.memories import (
     get_guide_memory)
 
 
-
 class GuideBuilder(_BaseGuideBuilder):
     """Default GuideBuilder"""
 

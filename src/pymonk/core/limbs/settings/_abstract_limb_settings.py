@@ -2,7 +2,8 @@ from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION_NAME)
-from smks_core.src.linguistics.naming_conventions.sides import SideName, MIRROR_SIDES
+from smks_core.src.linguistics.naming_conventions.sides import (SideName,
+                                                                MIRROR_SIDES)
 
 
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
@@ -12,33 +13,17 @@ from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.object_types import check_type
 
 
-class _AbstractLimbSettings(object):
+class _AbstractLimbSettings:
     """
     Provide default settings based on each limbs type
     """
-
-    @classmethod
-    def get_build_type(cls) -> str:
-        """
-        Returns:
-            Build style used by Pymonk system to identify the builders to run.
-        """
-        return cls.__name__.lower()
-
-    @classmethod
-    def get_limb_label(cls) -> str:
-        """
-        Returns:
-            Maya Joint label used for naming and skin weights mirroring.
-        """
-        return cls.get_build_type()
-
     def __init__(self):
-        super().__init__()
         # Stores the data (useful nodes, limbs settings)
         self._asset_name = None
-        self.side = SideName.CENTER
         self._global_index = None
+        self._naming_convention_name = DEFAULT_NAMING_CONVENTION_NAME
+
+        self.side = SideName.CENTER
 
         self.limb_sides = 1
 
@@ -66,8 +51,6 @@ class _AbstractLimbSettings(object):
 
         self.sections = 5
 
-        self._naming_convention_name = DEFAULT_NAMING_CONVENTION_NAME
-
         # Maya scene coordinates
         self.length = 10
         self.direction = (0, 1, 0)
@@ -90,6 +73,7 @@ class _AbstractLimbSettings(object):
 
         self.left_handed = False  # right-handed by default, like Maya
 
+    # region Properties
     @property
     def global_index(self):
         return self._global_index
@@ -108,28 +92,6 @@ class _AbstractLimbSettings(object):
         check_type(name, str, 'naming_convention_name')
         self._naming_convention_name = name
 
-    def set_side(self, new_side: SideName):
-        side = new_side.lower()
-
-        # Mirror the side if needed
-        if self._should_mirror:
-            self.mirror_side()
-            self.side = side
-        LOGGER.warning(f'No need to mirror (self.side: {self.side} is already '
-                       f'the same as side: {side}.')
-
-    def _should_mirror(self, side) -> bool:
-        """
-        Define the condition to decide if mirroring is required
-        Args:
-            side:
-
-        Returns bool:
-            True if mirroring is necessary based on current side attribute's
-            value and given new side argument.
-        """
-        return side in MIRROR_SIDES and side != self.side
-
     @property
     def color(self) -> str:
         color_name: str = PymonkEnum.SIDE_TO_COLOR.get(self.side).value
@@ -144,8 +106,38 @@ class _AbstractLimbSettings(object):
 
     @asset_name.setter
     def asset_name(self, asset_name):
-        raise LimbTypeError('Asset name can only be set for Limbs of type Root')
+        raise LimbTypeError(
+            'Asset name can only be set for Limbs of type Root')
+    # endregion
 
+    # region Class Methods
+    @classmethod
+    def get_build_type(cls) -> str:
+        """
+        Returns:
+            Build style used by Pymonk system to identify the builders to run.
+        """
+        return cls.__name__.lower()
+
+    @classmethod
+    def get_limb_label(cls) -> str:
+        """
+        Returns:
+            Maya Joint label used for naming and skin weights mirroring.
+        """
+        return cls.get_build_type()
+    # endregion
+
+    # region Public Methods
+    def set_side(self, new_side: SideName):
+        side = new_side.lower()
+
+        # Mirror the side if needed
+        if self._should_mirror:
+            self.mirror_side()
+            self.side = side
+        LOGGER.warning(f'No need to mirror (self.side: {self.side} is already '
+                       f'the same as side: {side}.')
 
     def apply_mirror_vector(self, input_vector):
         return [a * b for a, b in zip(input_vector, self.mirror_vector)]
@@ -184,3 +176,18 @@ class _AbstractLimbSettings(object):
             config_dict (dict): A dictionary containing attribute-value pairs.
         """
         self.__dict__.update(config_dict)
+    # endregion
+
+    # region Private Methods
+    def _should_mirror(self, side) -> bool:
+        """
+        Define the condition to decide if mirroring is required
+        Args:
+            side:
+
+        Returns bool:
+            True if mirroring is necessary based on current side attribute's
+            value and given new side argument.
+        """
+        return side in MIRROR_SIDES and side != self.side
+    # endregion

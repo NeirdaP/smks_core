@@ -11,6 +11,10 @@ class CenteredOrifice(ThreeSidesLimbSettings):
         self.shape_preset = 'Arrow4'
         self.shape_direction = (0, 0, 1)
 
+    @property
+    def conditional_guide_builders(self) -> list:
+        return [(True, 'OrificeGuideBuilder'), ]
+
 
 class SidedOrifice(SideLimbSettings):
     def __init__(self):

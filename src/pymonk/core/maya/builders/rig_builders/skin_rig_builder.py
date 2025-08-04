@@ -91,6 +91,8 @@ class SkinRigBuilder(_BaseRigBuilder):
             LOGGER.warning(str(e))
 
         self._connect_fk_controllers()
+        if len(self.skin_joints) > 1:
+            self._add_skin_proxy_on_joints(self.skin_joints)
         if self.limb_geometries:
             self.auto_skin()
         # self._post_build()

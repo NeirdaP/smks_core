@@ -132,6 +132,7 @@ class MayaBuilder(MayaLimbCachedProperties):
         self.naming.core_name = self.unique_label
         self.naming.side = self.side
 
+    # region Properties
     @property
     def all_skin_set(self):
         return self.root.all_skin_set
@@ -160,7 +161,9 @@ class MayaBuilder(MayaLimbCachedProperties):
     @property
     def lod3_attr(self):
         return self.root.lod3_attr
+    # endregion
 
+    # region Public Methods
     def get_name(self, item_type: Union[MayaNode, MayaDgType, RigDagType],
                  core_name: str=None, side: str=None,
                  extra_part: str=None) -> str:
@@ -201,6 +204,15 @@ class MayaBuilder(MayaLimbCachedProperties):
         return self.limb.elements.connect.single(element, attribute_model,
                                                  plug_name)
 
+    def delete(self):
+        """
+        Delete all the builder's parts, using the declared delete_attributes.
+        """
+        for attribute_name in self.allowed_elements:
+            self.limb.elements.delete(attribute_name)
+    # endregion
+
+    # region Private Method
     def _get_node_name(self, item_type: MayaDgType,
                        extra_part: str=None) -> str:
         node_name = self.get_name(item_type, extra_part=extra_part)
@@ -1035,13 +1047,6 @@ class MayaBuilder(MayaLimbCachedProperties):
         pm.connectAttr(attr_to_negate, negate_mdl.input2)
         return negate_mdl.output
 
-    def delete(self):
-        """
-        Delete all the builder's parts, using the declared delete_attributes.
-        """
-        for attribute_name in self.allowed_elements:
-            self.limb.elements.delete(attribute_name)
-
     def _check_root_model_parent(self, sign=''):
         """TODO - make this a pytest instead"""
         root_limb = recursively_get_root_limb(self.limb)
@@ -1131,3 +1136,4 @@ class MayaBuilder(MayaLimbCachedProperties):
         LOGGER.debug(f'global_group: {global_group}')
         self.root.elements.connect.multi(global_group, pymonk_type)
         return global_group
+    # endregion

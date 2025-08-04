@@ -314,6 +314,10 @@ class MayaLimbCachedProperties(Builder):
         return str(self.limb.tip_guide)
 
     @property
+    def guide_joints(self):
+        return self.limb.guide_joints
+
+    @property
     def radius(self):
         if self._radius is None:
             self._radius = self.limb.radius

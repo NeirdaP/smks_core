@@ -36,8 +36,8 @@ from smks_core.src.maya.rigging.volume_preservation import (
     add_volume_preservation)
 from smks_core.src.maya.rigging.script_curve import (
     get_curve_dict_from_transforms)
-from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
-    ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
+    ShapePreset)
 
 from smks_core.src.pymonk.core.enums.pymonk_enum import PymonkEnum
 
@@ -45,8 +45,7 @@ from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
     LimbAttribute)
 from smks_core.src.pymonk.core.maya.builders.rig_builders._base_rig_builder\
     import _BaseRigBuilder
-from smks_core.src.pymonk.core.maya.builders.rig_builders.skin_proxy_builder\
-    import SkinProxyRigBuilder
+
 from smks_core.src.python.object_types import check_type
 
 
@@ -98,12 +97,8 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
         self.limb_labels = ('start', 'mid', 'end')
         self.segment_labels = self.limb_labels
 
-        self._skin_proxy_builder = SkinProxyRigBuilder(limb)
 
     # region Properties
-    @property
-    def skin_proxy_builder(self):
-        return self._skin_proxy_builder
 
     @property
     def controls(self):
@@ -717,12 +712,6 @@ class _AbstractNurbsRigBuilder(_BaseRigBuilder):
                     source = optional_stretch_ratio_attr
                 destination = self._get_mass_comp_destination_attr(joint, axis)
                 pm.connectAttr(source, destination)
-
-    def _add_skin_proxy_on_joints(self, joints_list):
-        """Add Skin Proxy on given joints."""
-        self.skin_proxy_builder.items = joints_list
-        self.skin_proxy_builder.name = self.limb.unique_label
-        self.skin_proxy_builder.build()
 
     def _create_skin_proxy_curve(self):
         joints = self.limb.leader_skin_joints

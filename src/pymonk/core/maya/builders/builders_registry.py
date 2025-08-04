@@ -6,7 +6,7 @@ from smks_core.src.pymonk.core.exceptions.builders import (
 from smks_core.src.pymonk.core.maya.builders.enums import Category
 
 
-class BuildersRegistry(object):
+class BuildersRegistry:
     """
     Class that holds dicts for each builder groups (either, guide, mod or rig
     builder), allowing to get any builder class from its string name

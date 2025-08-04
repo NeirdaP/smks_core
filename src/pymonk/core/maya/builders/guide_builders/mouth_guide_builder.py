@@ -1,28 +1,34 @@
-from smks_core.src.logging.singletons import LOGGER
-
+# Maya - Pymel
 import pymel.core as pm
 
+# Core
+from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.python.maths.vectors.data_formats import Vector3
+
+# Core - Maya
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
+
 from smks_core.src.maya.nodes.dag.shapes.tools import mirror_nurbs_curve
+from smks_core.src.maya.nodes.xforms.local_rotation_axes import show_local_axes
+
+# Pymonk - Core
 from smks_core.src.pymonk.core.exceptions.limb_models import (
     MirrorLimbModelError)
 from smks_core.src.pymonk.core.exceptions.limbs.guides import (
     NoGuidesError, GuidesMismatchError)
 
+# Pymonk - Core - Maya
 from smks_core.src.pymonk.core.maya.builders.guide_builders.\
-    _base_guide_builder import _BaseGuideBuilder
+    orifice_guide_builder import OrificeGuideBuilder
 from smks_core.src.pymonk.core.maya.limb_part_tools.guide_joints.set import (
-    reset_left_handed_joint, lock_joint_xforms)
+    reset_left_handed_joint)
 from smks_core.src.pymonk.core.maya.maya_limb_models.properties import (
     item_limb_property)
-
-from smks_core.src.maya.nodes.xforms.local_rotation_axes import show_local_axes
-
-from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import LimbAttribute
-from smks_core.src.python.maths.vectors.data_formats import Vector3
+from smks_core.src.pymonk.core.maya.limbs.attributes.limb_attributes import (
+    LimbAttribute)
 
 
-class MouthGuideBuilder(_BaseGuideBuilder):
+class MouthGuideBuilder(OrificeGuideBuilder):
 
     def __init__(self, limb):
         super().__init__(limb)
@@ -34,17 +40,40 @@ class MouthGuideBuilder(_BaseGuideBuilder):
 
     base_guide = item_limb_property(LimbAttribute.BASE_GUIDE, None)
 
+    # region Property
     @property
     def root_guides(self):
-        return self.root.get_guides()
+        return self.root.guides
+
+    @property
+    def root_guide(self):
+        root_guides = self.root_guides
+        if len(root_guides) > 1:
+            raise IndexError(f'Expected a single root_guide, got '
+                             f'{len(root_guides)}')
+        return root_guides[0]
+
+    @property
+    def split_guides(self):
+        return self.limb.split_guides
+    # endregion
+
+    # region Public Methods
+    def build(self):
+        """
+        Create one or more guides from limb_loc stored data
+        """
+        super().build()
+        # self._restore_guides_position()
+        # self._check_distance_between_guides()
 
     def mirror_limb_guides(self, mirror_limb,
                            mirror_vector: Vector3=MIRROR_VECTOR,
                            custom_shapes=False):
-        limb = self.pymel_limb
+        limb = self.limb
         if mirror_limb == limb:
-            raise MirrorLimbModelError(f'Expected a mirror_pymel_limb different'
-                                       f' from limb ({limb}), got '
+            raise MirrorLimbModelError(f'Expected a mirror_pymel_limb '
+                                       f'different from limb ({limb}), got '
                                        f'{mirror_limb}.')
         auto_mirror = mirror_limb.auto_mirror.get()
         if not auto_mirror:
@@ -84,32 +113,22 @@ class MouthGuideBuilder(_BaseGuideBuilder):
                 dest_shape = destination_guide_joint.getShape()
                 if source_shape and dest_shape:
                     mirror_nurbs_curve(source_shape, dest_shape)
+    # endregion
 
-    @property
-    def root_guide(self):
-        root_guides = self.root_guides
-        if len(root_guides) > 1:
-            raise IndexError(f'Expected a single root_guide, got '
-                             f'{len(root_guides)}')
-        return root_guides[0]
-
-    # @property
-    # def guide_joints(self):
-    #     return self.pymel_limb.get_connected_elements(
-    #         AttributesEnum.GUIDE_JOINTS)
-
+    # region Private Methods
     def _create_guide_joints(self):
-        guides = self.limb.split_guides
+        guides = self.split_guides
         guides.insert(0, self.base_guide)
         for i, guide in enumerate(guides):
             if i:
-                parent = self.limb.guide_joints[-1]
+                parent = self.guide_joints[-1]
             else:
                 parent = self._get_parent_limb_guide_joint()
             pm.select(parent, replace=True)
+
             joint = self._create_guide_joint(i, parent=parent,
                                              rotate_order=self.rotate_order)
-            joint.radius.set(self.limb.radius)
+            joint.radius.set(self.radius)
             show_local_axes(joint)
             pm.pointConstraint(guide, joint)
 
@@ -119,11 +138,4 @@ class MouthGuideBuilder(_BaseGuideBuilder):
             joint.s.set(lock=True)
             joint.v.set(lock=True)
             # lock_joint_xforms(joint)  # use this if rotation not needed
-
-    def build(self):
-        """
-        Create one or more guides from limb_loc stored data
-        """
-        super().build()
-        self._restore_guides_position()
-        # self._check_distance_between_guides()
+    # endregion

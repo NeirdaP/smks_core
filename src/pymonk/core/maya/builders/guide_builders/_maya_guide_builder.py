@@ -1,9 +1,8 @@
-from abc import abstractmethod
 from typing import List, Optional, Callable
 
 import pymel.core as pm
 from pymel.core.nodetypes import (Transform, Joint, ArcLengthDimension,
-                                  NurbsCurve)
+                                  NurbsCurve, Shape)
 
 from smks_core.src.logging.singletons import LOGGER
 
@@ -12,7 +11,6 @@ from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.create.guide import create_guide
-from smks_core.src.maya.create.locator import create_locator
 from smks_core.src.maya.nodes.xforms.enums import RotateOrder
 from smks_core.src.maya.shaders import assign_lambert
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
@@ -63,7 +61,6 @@ class _MayaGuideBuilder(MayaBuilder):
                                       LimbAttribute.GUIDE_SYSTEM_NODES})
         # Settings attributes
         self.periodic = False
-        self.plane_vertices = 3
         self.scale_ratio = 1.0
         self.tip = True
         self.up = True
@@ -79,9 +76,9 @@ class _MayaGuideBuilder(MayaBuilder):
         self._up_guides_shader = None
 
         self.side_overrides = []
-        side_names = self.limb.side_names
+        side_names = self.side_names
         if len(side_names) > 1:
-            segments = self.limb.segments
+            segments = self.segments
             middle_index = segments // 2
             side_index = 0
             for i in range(segments):
@@ -91,6 +88,105 @@ class _MayaGuideBuilder(MayaBuilder):
                 if side_index == 1:
                     side_index += 1
 
+    # region Properties
+    @property
+    def plane_vertices(self):
+        return 3
+
+    @property
+    def side_names(self):
+        return self.limb.side_names
+
+    @property
+    def segments(self):
+        return self.limb.segments
+
+    @property
+    def length(self):
+        return self.limb.length
+
+    @property
+    def direction(self):
+        return self.limb.direction
+
+    @property
+    def up_direction(self):
+        return self.limb.up_direction
+    @property
+    def guides(self):
+        return self.limb.guides
+
+    @property
+    def base_guide(self):
+        return self.limb.base_guide
+
+    @property
+    def tip_guide(self):
+        return self.limb.tip_guide
+
+    @property
+    def up_guide(self):
+        return self.limb.up_guide
+
+    @property
+    def plane_guides(self):
+        self._check_guides_exist()
+        return [self.base_guide, self.tip_guide, self.up_guide]
+
+    @property
+    def _create_guide_function(self) -> Callable:
+        return create_guide
+    # endregion
+
+    # region Public Methods
+    def get_parent_limb_guide(self) -> Transform:
+        """
+        Returns:
+            Best parent's guide tip_guide if exists, else, last_guide
+        """
+        return get_best_parent_limb_guide(self.limb, self.parent, self.root)
+
+    def post_create(self):
+        """
+        DEPRECATED - Using PostGuideBuilder now
+        Returns:
+
+        """
+        LOGGER.info('post_create...')
+        # restore leader connections
+        leader = self.leader
+        base_guide = self.base_guide
+        tip_guide = self.tip_guide
+        if leader and tip_guide:
+            new_best_parent = base_guide
+            pm.parent(tip_guide, new_best_parent)
+            pm.parentConstraint(leader.model, tip_guide)
+            if leader.guides:
+                set_follower_display(tip_guide)
+                # parent leader_base_guide to follower_base_guide
+                pm.parent(leader.base_guide, new_best_parent)
+
+        # restore follower connections
+        try:
+            model = self.model
+            for follower in self.followers:
+                follower_tip_guide = follower.tip_guide
+                pm.parentConstraint(model, follower_tip_guide)
+                # matrix_constraint(self.pymel_limbs, follower_tip_guide)
+        except MissingLimbModelAttributeError as e:
+            LOGGER.warning(str(e))
+
+        self.root.model.v.set(0)
+
+    def delete_memory_locs(self):
+        try:
+            self.limb.elements.delete(LimbAttribute.GUIDES_MEMORY)
+        except (MissingLimbModelAttributeError,
+                LimbModelMultiAttributeError) as e:
+            LOGGER.warning(str(e))
+    # endregion
+
+    # region Private Methods
     def _set_guides_display_mode(self):
         guides_grp = self.root.guides_grp
         if guides_grp:
@@ -106,16 +202,9 @@ class _MayaGuideBuilder(MayaBuilder):
         Raises:
             ExistingGuidesError: if some guides already exist for Limb.
         """
-        if self.limb.guides:
+        if self.guides:
             raise ExistingGuidesError(f'Some guides already exist for Limb '
                                       f'{self.unique_label}.')
-
-    def get_parent_limb_guide(self) -> Transform:
-        """
-        Returns:
-            Best parent's guide tip_guide if exists, else, last_guide
-        """
-        return get_best_parent_limb_guide(self.limb, self.parent, self.root)
 
     def _get_side_override(self, i: int) -> Optional[str]:
         """
@@ -140,7 +229,7 @@ class _MayaGuideBuilder(MayaBuilder):
             guide:
             i:
         """
-        limb_segments = self.limb.segments
+        limb_segments = self.segments
 
         self.connect_multi(guide, LimbAttribute.GUIDES)
         if not i:
@@ -162,12 +251,8 @@ class _MayaGuideBuilder(MayaBuilder):
         """
         if not parent:
             raise MissingGuideParentError(f'Expected a parent guide, for new '
-                                          f'{self.limb.model} guide, '
+                                          f'{self.model} guide, '
                                           f'got: {parent}.')
-
-    @property
-    def _create_guide_function(self) -> Callable:
-        return create_guide
 
     def _create_guide_node(self, i: int, parent: Transform,
                            radius: float=1.0) -> Transform:
@@ -212,7 +297,7 @@ class _MayaGuideBuilder(MayaBuilder):
 
         Returns: Extra part str based on given i and side_override values.
         """
-        limb_segments = self.limb.segments
+        limb_segments = self.segments
         half = limb_segments // 2
         if i == 0 and limb_segments == 1:
             return ''
@@ -234,16 +319,16 @@ class _MayaGuideBuilder(MayaBuilder):
     def _create_guides(self):
         tip = self.tip
         up = self.up
-        limb_segments = self.limb.segments
+        limb_segments = self.segments
         # add 2 for tip and up (if both are True)
         guides_range = limb_segments + tip + up
         for i in range(guides_range):
-            parent = self.limb.guides[0] if i else self.get_parent_limb_guide()
+            parent = self.guides[0] if i else self.get_parent_limb_guide()
             if i >= limb_segments:
-                parent = self.limb.base_guide
+                parent = self.base_guide
             if not parent:
                 raise MissingGuideParentError(f'Expected a parent guide, for '
-                                              f'new {self.limb.model} guide, '
+                                              f'new {self.model} guide, '
                                               f'got: {parent}.')
             radius = (0.75 if i else 1) * self.scale_ratio
             self._create_guide_node(i, parent, radius=radius)
@@ -285,18 +370,18 @@ class _MayaGuideBuilder(MayaBuilder):
         return guide_joint
 
     def _constrain_limb_model(self):
-        pm.parentConstraint(self.limb.base_guide, self.limb.model)
+        pm.parentConstraint(self.base_guide, self.model)
 
     def _place_base_guide(self):
         """
         Place base guide.
         """
-        pm.xform(self.limb.base_guide, ws=True, t=self.base_position)
+        pm.xform(self.base_guide, ws=True, t=self.base_position)
 
     def _get_node_position(self,
                            start_position: Vector3,
                            direction_vector: Vector3):
-        length = self.limb.length
+        length = self.length
         end_position = get_end_position(start_position, direction_vector,
                                         length)
         return end_position
@@ -306,19 +391,19 @@ class _MayaGuideBuilder(MayaBuilder):
         Place tip and up guides.
         """
         base_p = self.base_position
-        for guide, direc in ((self.limb.tip_guide, self.limb.direction),
-                             (self.limb.up_guide, self.limb.up_direction)):
+        for guide, direc in ((self.tip_guide, self.direction),
+                             (self.up_guide, self.up_direction)):
             pm.xform(guide, ws=True, t=self._get_node_position(base_p, direc))
 
     def _check_distance_between_guides(self, check_tol=0.0001):
         """
         # TMP DEBUG - check distance between base and tip
         """
-        base_guide = self.limb.base_guide
-        tip_guide = self.limb.tip_guide
-        up_guide = self.limb.up_guide
-        length = self.limb.length
-        pymel_limb = self.limb.model
+        base_guide = self.base_guide
+        tip_guide = self.tip_guide
+        up_guide = self.up_guide
+        length = self.length
+        pymel_limb = self.model
         for guide, label in ((tip_guide, 'tip'), (up_guide, 'up')):
             if guide:
                 distance = get_distance_between_items(base_guide, guide)
@@ -415,7 +500,7 @@ class _MayaGuideBuilder(MayaBuilder):
         Raises:
             LimbLengthError: if self.limb_segments is not at least equals 2
         """
-        guides = self.limb.guides
+        guides = self.guides
         if len(guides) < 2:
             raise SegmentsError('Guide curve can only be created on limbs '
                                 'guide with 2 or more nodes.')
@@ -429,12 +514,16 @@ class _MayaGuideBuilder(MayaBuilder):
         # create nurbs curve with 1 point for each guide
         return self._create_curve_from_guides(guides)
 
-    def _create_plane(self, side: str=None,
-                      extra_part: str='guide') -> Transform:
-        base_guide = self.limb.base_guide
-        tip_guide = self.limb.tip_guide
-        up_guide = self.limb.up_guide
-        vertices = self.plane_vertices
+    def _check_guides_exist(self):
+        """
+        Raises:
+            BaseGuideError: If self.limb has no base_guide
+            TipGuideError: If self.limb has no tip_guide
+            UpGuideError: If self.limb has no up_guide
+        """
+        base_guide = self.base_guide
+        tip_guide = self.tip_guide
+        up_guide = self.up_guide
         if not base_guide:
             raise BaseGuideError(f'Expected a base_guide, for {self}, got: '
                                  f'{base_guide}.')
@@ -444,6 +533,24 @@ class _MayaGuideBuilder(MayaBuilder):
         if not up_guide:
             raise UpGuideError(f'Expected an up_guide, for {self}, got'
                                f' {up_guide}.')
+
+    def _connect_plane_vertices(self, poly_shape: Shape, extra_part: str=None):
+        vertices_amount = self.plane_vertices
+        plane_guides = self.plane_guides
+        guides_amount = len(plane_guides)
+        if vertices_amount != guides_amount:
+            raise ValueError(f'Expected as many vertices as guides, got: '
+                             f'{vertices_amount} vertices and {guides_amount} '
+                             f'guides.')
+
+        for i, guide in enumerate(plane_guides):
+            locator_shape = guide.getShape(type=MayaShapeType.LOCATOR.value)
+            pm.connectAttr(locator_shape.worldPosition[0], poly_shape.pnts[i])
+
+    def _create_plane(self, side: str=None,
+                      extra_part: str='guide') -> Transform:
+
+        vertices = self.plane_vertices
 
         # force xform output into a tuple to be able to run set in the entire
         # list afterward
@@ -458,57 +565,8 @@ class _MayaGuideBuilder(MayaBuilder):
                                                           p=plane_points)
         poly_plane = pm.PyNode(poly_plane)
         poly_shape = poly_plane.getShape(type=MayaShapeType.MESH.value)
-        if vertices == 3:
-            for i, guide in enumerate([self.limb.base_guide,
-                                       self.limb.tip_guide,
-                                       self.limb.up_guide]):
-                locator_shape = guide.getShape(
-                        type=MayaShapeType.LOCATOR.value)
-                pm.connectAttr(locator_shape.worldPosition[0],
-                               poly_shape.pnts[i])
-        elif vertices == 4:
-            settings = ((None, None, None),
-                        (-1, -1, None),
-                        (-1, -1, 1),
-                        (1, 1, 1))
-            for i, factors in enumerate(settings):
-                if i == 0:
-                    locator_shape = self.limb.up_guide.getShape(
-                        type=MayaShapeType.LOCATOR.value)
-                    pm.connectAttr(locator_shape.worldPosition[0],
-                                   poly_shape.pnts[i])
-                else:
-                    extra_part = f'{extra_part}square_corner{i}'
-                    square_locator = create_locator(
-                        core_name=self.unique_label,
-                        side=self.limb.side,
-                        parent=self.limb.base_guide,
-                        naming_convention=self.naming_convention,
-                        extra_part=extra_part)
-                    square_locator_shape = square_locator.getShape()
-                    pm.connectAttr(square_locator_shape.worldPosition[0],
-                                   poly_shape.pnts[i])
-                    md_type = MayaDgType.MULTIPLY_DIVIDE
-                    name = self.limb.naming_convention.get_name(
-                                    self.limb.unique_label, md_type,
-                                    side=self.limb.side, extra_part=extra_part)
-                    square_md = pm.createNode(md_type.value, n=name)
-                    pm.connectAttr(self.limb.up_guide.tx, square_md.input1X)
-                    pm.connectAttr(self.limb.up_guide.ty, square_md.input1Y)
-                    if factors[2] is None:
-                        pm.connectAttr(self.limb.up_guide.tz,
-                                       square_md.input1Z)
-                        square_md.input2.set(factors[0], factors[1], 1)
-                    else:
-                        pm.connectAttr(self.limb.tip_guide.tz,
-                                       square_md.input1Z)
-                        square_md.input2.set(*factors)
-                    pm.connectAttr(square_md.output, square_locator.t)
-                    self.connect_multi(
-                            square_locator,
-                            LimbAttribute.GUIDE_SYSTEM_NODES)
-        else:
-            raise ValueError(f'Expected 3 or 4 vertices, got: {vertices}.')
+
+        self._connect_plane_vertices(poly_shape, extra_part=extra_part)
 
         poly_plane_name = f'{poly_plane}'
         lambert_shader = assign_lambert([poly_plane_name, ],
@@ -519,39 +577,4 @@ class _MayaGuideBuilder(MayaBuilder):
         pm.parent(poly_plane, self.root.guide_helpers_grp)
         self.connect_multi(poly_plane, LimbAttribute.GUIDE_SYSTEM_NODES)
         return poly_plane
-
-    def post_create(self):
-        """
-        DEPRECATED - Using PostGuideBuilder now
-        Returns:
-
-        """
-        LOGGER.info('post_create...')
-        # restore leader connections
-        leader = self.leader
-        if leader and self.limb.tip_guide:
-            new_best_parent = self.limb.base_guide
-            pm.parent(self.limb.tip_guide, new_best_parent)
-            pm.parentConstraint(leader.model, self.limb.tip_guide)
-            if leader.guides:
-                set_follower_display(self.limb.tip_guide)
-                # parent leader_base_guide to follower_base_guide
-                pm.parent(leader.base_guide, new_best_parent)
-
-        # restore follower connections
-        try:
-            for follower in self.followers:
-                follower_tip_guide = follower.tip_guide
-                pm.parentConstraint(self.limb.model, follower_tip_guide)
-                # matrix_constraint(self.pymel_limbs, follower_tip_guide)
-        except MissingLimbModelAttributeError as e:
-            LOGGER.warning(str(e))
-
-        self.root.model.v.set(0)
-
-    def delete_memory_locs(self):
-        try:
-            self.limb.elements.delete(LimbAttribute.GUIDES_MEMORY)
-        except (MissingLimbModelAttributeError,
-                LimbModelMultiAttributeError) as e:
-            LOGGER.warning(str(e))
+    # endregion

@@ -11,6 +11,8 @@ from smks_core.src.exceptions import (RigModeError, RadiusValueError)
 from smks_core.src.logging.singletons import LOGGER
 
 from smks_core.src.linguistics.english.tools import print_list
+from smks_core.src.pymonk.core.maya.builders.rig_builders.skin_proxy_builder\
+    import SkinProxyRigBuilder
 from smks_core.src.pymonk.core.maya.limb_part_tools.related_limb import (
     get_inverse_scale_from_transform)
 
@@ -23,8 +25,8 @@ from smks_core.src.maya.nodes.attributes.get.cmds import (
 from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
 from smks_core.src.maya.nodes.dg.matrix_nodes import (
     add_target_to_blend_matrix_node)
-from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
-    ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
+    ShapePreset)
 from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.src.maya.nodes.xforms.enums import MayaXform, RotateOrder
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
@@ -102,6 +104,7 @@ class _BaseRigBuilder(_MayaRigBuilder):
         self._fk_attr = None
         self._switch_anim = None
         self._tip_guide_matrix = None
+        self._skin_proxy_builder = SkinProxyRigBuilder(limb)
 
     # region Properties
     @property
@@ -255,6 +258,10 @@ class _BaseRigBuilder(_MayaRigBuilder):
     @property
     def switch_anim(self):
         return get_switch_anim_recursive(self.limb)
+
+    @property
+    def skin_proxy_builder(self):
+        return self._skin_proxy_builder
     # endregion
 
     # region Public Methods
@@ -1427,4 +1434,13 @@ class _BaseRigBuilder(_MayaRigBuilder):
         blend_rv.outputMin.set(out_min)
         blend_rv.outputMax.set(out_max)
         return blend_rv.outValue
+
+    def _add_skin_proxy_on_joints(self, joints_list):
+        """Add Skin Proxy on given joints."""
+        if not len(joints_list) > 1:
+            raise ValueError(f'Expected at least 2 joints, got: '
+                             f'{joints_list}.')
+        self.skin_proxy_builder.items = joints_list
+        self.skin_proxy_builder.name = self.limb.unique_label
+        self.skin_proxy_builder.build()
     # endregion
