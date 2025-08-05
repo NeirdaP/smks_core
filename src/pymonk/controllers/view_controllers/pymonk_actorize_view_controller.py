@@ -1,13 +1,18 @@
 from logging import Logger
+from pathlib import Path
 
-
+from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.pipe.directories import get_custom_asset_data_directory
+from smks_core.src.pipe.exceptions import (DirectoryError,
+                                           NoAssetDataDirectoryError)
 from smks_core.src.pymonk.controllers.view_controllers.pymonk_view_controller\
     import PymonkViewController
 
 from smks_core.src.pymonk.views.actorize_maya_widget import ActorizeMayaWidget
 from smks_core.src.pymonk.models.pymonk_editable_model import (
     PymonkEditableModel)
-
+from smks_core.src.python.file_paths.getters import get_user_directory
+from smks_core.src.qt.utils import get_user_confirm
 
 
 class PymonkActorizeViewController(PymonkViewController):
@@ -42,12 +47,21 @@ class PymonkActorizeViewController(PymonkViewController):
             view.unactorize_clicked: self._unactorize,
         }
 
-        view.set_directory_path(model.pipe.asset_data_directory)
+        asset_data_directory = self._get_asset_data_directory()
+
+        view.set_directory_path(asset_data_directory)
         view.set_create_cog_state(model.create_cog)
         view.set_constrain_msh_grp_state(model.constrain_msh_grp)
         view.set_auto_backup_skin_weights_state(model.auto_backup)
     # endregion
 
+    @property
+    def model(self):
+        return self.model
+
+    @property
+    def asset_data_directory(self):
+        return self.asset.root.data_directory
     # region Public Methods
 
     #
@@ -76,4 +90,51 @@ class PymonkActorizeViewController(PymonkViewController):
     #     asset.delete_all_limbs(memory_locs=self._model.delete_memory_locs,
     #             protected_groups=self._model.delete_protected_groups)
     #     self._root_limb_models = []
+    # endregion
+
+    # region Private Methods
+    def _store_custom_asset_data_directory_as_attr(self, directory: Path):
+        """
+        Store custom asset data directory inside a Maya custom str attribute.
+        """
+        self.asset.store_asset_data_directory(directory)
+
+    def _get_alternative_asset_data_directory(self):
+        asset_data_directory = self.asset_data_directory
+
+        if asset_data_directory:
+            return asset_data_directory
+
+        try:
+            print(f'Returning custom asset data directory...')
+            asset_data_directory = get_custom_asset_data_directory()
+        except Exception as e:
+            print(f'{e}')
+            print(f'Returning default user_path...')
+            asset_data_directory = get_user_directory()
+
+        if asset_data_directory is None:
+            raise NoAssetDataDirectoryError('Expected an asset data '
+                                            f'directory, got: '
+                                            f'{asset_data_directory}.')
+        user_choice = get_user_confirm(
+                "No pipe asset could be identified. Would you like to "
+                f"store: {asset_data_directory} as a root attribute?")
+        if user_choice:
+            self._store_custom_asset_data_directory_as_attr(
+                    asset_data_directory)
+
+    def _get_asset_data_directory(self):
+        LOGGER.info('Setting asset data directory...')
+        try:
+            asset_data_directory = self.model.pipe.asset_data_directory
+        except Exception as e:
+            LOGGER.error(str(e))
+
+            asset_data_directory = self._get_alternative_asset_data_directory()
+
+        if not asset_data_directory:
+            raise DirectoryError('Unable to define any asset data directory.')
+        return asset_data_directory
+
     # endregion

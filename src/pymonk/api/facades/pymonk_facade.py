@@ -4,7 +4,7 @@ from smks_core.src.logging.report import Report
 from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
 from smks_core.src.pymonk.api.facades.assets_facade import AssetsFacade
 from smks_core.src.pymonk.core.asset_data_paths.files import \
-    get_anims_shape_latest_data_file_path
+    get_latest_anims_shape_data_file_path
 from smks_core.src.pymonk.core.maya.pymonk_maya_facade import PymonkMayaFacade
 from smks_core.src.pymonk.api.facades.pymonk_pipe_facade import (
     PymonkPipeFacade)
@@ -101,5 +101,5 @@ class PymonkFacade:
         return self._report
 
     def get_anims_shape_data_file_path(self):
-        return get_anims_shape_latest_data_file_path(self.asset.data_directory,
+        return get_latest_anims_shape_data_file_path(self.asset.data_directory,
                                                      self.asset.task_name)

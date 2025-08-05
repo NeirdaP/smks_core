@@ -1,9 +1,13 @@
+from pathlib import Path
+
 from maya import cmds
 
 from smks_core.src.logging.utils import get_
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.linguistics.naming_conventions.sides import SideName
+from smks_core.src.maya.nodes.attributes.attribute_types import StringAttr
+from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
 from smks_core.src.maya.rigging.actor_config import ActorizeMode
 from smks_core.src.pipe.directories import get_asset_data_directory
 
@@ -193,6 +197,18 @@ class Asset(AssetManagers):
             pm.select(cl=True)
             pm.parent(transforms, msh_grp)
 
+    def store_asset_data_directory(self, asset_data_directory: Path):
+        attr_name = 'asset_data_directory'
+        model_name = str(self.root.model)
+        asset_data_directory_attr_name = f'{model_name}.{attr_name}'
+        if not cmds.objExists(asset_data_directory_attr_name):
+            asset_data_directory_attr = add_model_attribute(
+                    model_name, StringAttr(attr_name))
+            LOGGER.info(f'Added new attribute: '
+                        f'{asset_data_directory_attr_name}')
+        cmds.setAttr(asset_data_directory_attr_name,
+                     str(asset_data_directory), type='string')
+
     def set_asset_level_of_detail(self, level):
         # set_level_of_detail_recursively(self.root, level)  # Deprecated
         cmds.setAttr(str(self.root.level_of_detail_attr), level)
@@ -221,3 +237,6 @@ class Asset(AssetManagers):
 
     def get_guide_joints(self):
         return get_guide_joints_recursive(self.root)
+
+    def __repr__(self) -> str:
+        return f'{self.__class__.__name__}({self.name})'

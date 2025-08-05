@@ -14,3 +14,9 @@ class EmptyResultSetError(SupaException): pass
 
 
 class SceneTypeError(SupaException): pass
+
+
+class NoBurrowTaskError(SupaException): pass
+
+
+class NoAssetDataDirectoryError(SupaException): pass

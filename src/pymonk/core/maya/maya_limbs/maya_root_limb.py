@@ -20,6 +20,7 @@ from smks_core.src.pymonk.core.maya.limbs.attributes.root_limb_attributes\
     import RootLimbAttribute
 from smks_core.src.maya.nodes.naming.utils import (
     get_short_name, remove_namespaces_from_maya_name)
+from smks_core.src.pymonk.core.maya.utils import validate_asset_root_directory
 
 
 class MayaRootLimb(MayaLimb):
@@ -49,15 +50,20 @@ class MayaRootLimb(MayaLimb):
     def data_directory(self) -> Optional[Path]:
         try:
             path = self.attribute.get_value(RootLimbAttribute.DATA_DIRECTORY)
-            return Path(path) if path else None
+            if not path:
+                return None
+            else:
+                validate_asset_root_directory(path)
+                return Path(path)
 
         except MissingLimbModelAttributeError:
             return None
 
     @data_directory.setter
-    def data_directory(self, data_directory):
+    def data_directory(self, data_directory: Path):
         data_dir_attr = RootLimbAttribute.DATA_DIRECTORY
         try:
+            validate_asset_root_directory(data_directory)
             self.attribute.set(data_dir_attr, data_directory)
         except MissingLimbModelAttributeError as e:
             LOGGER.info(f'{e}. Adding it...')

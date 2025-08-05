@@ -11,3 +11,6 @@ class MultipleRootsError(PymonkException): pass
 
 
 class RootTypeError(PymonkException): pass
+
+
+class InvalidPathError(PymonkException): pass

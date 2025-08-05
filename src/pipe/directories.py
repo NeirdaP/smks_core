@@ -9,8 +9,7 @@ from smks_core.src.maya.nodes.naming.utils import (get_short_name,
 from smks_core.src.maya.ui.dialogs import file_dialog
 from smks_core.src.maya.ui.enums import FileMode
 from smks_core.src.pipe.config import TaskType, DataType
-from smks_core.src.pipe.exceptions import DirectoryError
-
+from smks_core.src.pipe.exceptions import DirectoryError, NoBurrowTaskError
 
 from smks_core.src.pymonk.core.data_types import (ASSET_STRUCTURE_DATA_TYPE)
 from smks_core.src.python.file_paths.creaters import prepare_directory
@@ -35,6 +34,9 @@ def get_smks_core_logs_directory(logger_name='smks_core'):
 def get_custom_asset_data_directory():
     directory_path_str = file_dialog(file_mode=FileMode.DIR_NAME,
                                      starting_directory=get_scene_full_path())
+    if directory_path_str is None:
+        raise DirectoryError(f'Expected a directory from User, got: '
+                             f'{directory_path_str}.')
     directory_path = Path(directory_path_str)
     check_type(directory_path, Path, 'directory_path')
     if not directory_path.is_dir():
@@ -48,31 +50,16 @@ def get_asset_data_directory() -> Path:
     Root directory where all the task data can be exported or imported from
     M:/KABARET_PROJECTS/JOBS/ASSETS/CHARS/generic02/sources
     """
-    try:
-        from smks_core.src.pipe.kabaret.burrow.directories import (
-            get_best_burrow_asset_data_directory)
-        from smks_core.src.pipe.kabaret.burrow.tasks.get import (
-            get_current_burrow_task)
-        print(f'Trying to get best asset data directory from burrow...')
-        burrow_task = get_current_burrow_task()
-        asset_data_directory = get_best_burrow_asset_data_directory(
-                burrow_task)
-    except Exception as e:
-        # raise e
-        print(f'{e}')
-        try:
-            print(f'Returning custom asset data directory...')
-            asset_data_directory = get_custom_asset_data_directory()
-        except Exception as e:
-            print(f'{e}')
-            print(f'Returning default user_path...')
-            asset_data_directory = get_user_directory()
-
-    if not asset_data_directory:
-        raise DirectoryError('Unable to define any asset data directory.')
-    print(f'Returning asset_data_directory: {asset_data_directory} of '
-                f'type: {type(asset_data_directory)}')
-    return asset_data_directory
+    from smks_core.src.pipe.kabaret.burrow.directories import (
+        get_best_burrow_asset_data_directory)
+    from smks_core.src.pipe.kabaret.burrow.tasks.get import (
+        get_current_burrow_task)
+    print(f'Trying to get best asset data directory from burrow...')
+    burrow_task = get_current_burrow_task()
+    if burrow_task is None:
+        raise NoBurrowTaskError('Unable to identify a burrow task from '
+                                'the scene.')
+    return get_best_burrow_asset_data_directory(burrow_task)
 
 
 def get_task_data_directory(asset_data_directory: Path, task_type: TaskType):

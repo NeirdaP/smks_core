@@ -3,8 +3,7 @@ from smks_core.src.linguistics.naming_conventions.sides import MIRROR_SIDES
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.object_types import check_type
 
-from smks_core.src.pymonk.models.read_only_model import (
-    PymonkReadOnlyModel)
+from smks_core.src.pymonk.models.read_only_model import PymonkReadOnlyModel
 
 
 class PymonkEditableModel(PymonkReadOnlyModel):

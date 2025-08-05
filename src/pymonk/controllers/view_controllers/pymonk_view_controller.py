@@ -133,7 +133,7 @@ class PymonkViewController(_PymonkBaseViewController):
         return self._signal_to_slot_dict
 
     @property
-    def asset(self):
+    def asset(self) -> Asset:
         return self._assets_facade.asset
 
     @property
