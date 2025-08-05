@@ -1,8 +1,7 @@
 from pathlib import Path
-from typing import Any, Union, Optional
+from typing import Union, Optional
 
-from qtpy.QtWidgets import (QFrame, QWidget, QLayout, QCheckBox, QSpinBox,
-                            QGraphicsItem)
+from qtpy.QtWidgets import (QFrame, QWidget, QLayout, QGraphicsItem)
 from qtpy.QtGui import QColor, QPalette, QCursor
 
 from smks_core.src.colors.data_formats import Color
@@ -10,8 +9,7 @@ from smks_core.src.logging.utils import get_
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.indent import Indent
 from smks_core.src.maya.rigging.smart_create import Mode
-from smks_core.src.pymonk.views.widgets.limb_type_combo_box import (
-    LimbTypeComboBox)
+
 from smks_core.src.python.maths.vectors.data_formats import Vector2
 from smks_core.src.qt.dialogs.choice_dialog import RoundedChoiceDialog
 from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
@@ -27,8 +25,6 @@ from smks_core.src.qt.widgets.combo_boxes.axis_2d_combo_box import (
     Axis2DComboBox)
 from smks_core.src.qt.widgets.combo_boxes.axis_combo_box import (
     AxisComboBox)
-from smks_core.src.qt.widgets.combo_boxes.sides_combo_box import (
-    SidesComboBox)
 from smks_core.src.qt.widgets.spin_boxes.smart_spin_box import SmartSpinBox
 
 from smks_core.src.qt.dialogs.input_dialogs.rigging_name_input_dialog import (
@@ -40,7 +36,7 @@ from smks_core.src.qt.dialogs.creation_mode_dialog import(
 #  __             ___ ___ ___  ___
 # |__)  /\  |    |__   |   |  |__
 # |    /~~\ |___ |___  |   |  |___
-class CustomPalette(object):
+class CustomPalette:
     """
     Custom Palette object that returns QPalette instance through a get
     public method.
@@ -48,8 +44,6 @@ class CustomPalette(object):
 
     def __init__(self, color: Color):
         """Constructor."""
-        super().__init__()
-
         qcolor = QColor(*color.as_int)
         black = PrefQColor.BLACK.value
 
@@ -102,37 +96,6 @@ def get_widgets_from_layout(layout: QLayout, indent: int=0) -> list:
         elif _layout:
             widgets.append(_layout)
     return widgets
-
-
-def set_widget_value(widget: QWidget, value: Any):
-    """
-    Uses the appropriate method from given widget, based on its type, to
-    set it's new current value from value argument.
-    Args:
-        widget: PySide widget instance
-        value: new value to set for the given widget
-
-    Raises:
-        ValueError: if widget is of an unexpected type.
-    """
-    widget.setVisible(True)
-    widget.setEnabled(True)
-
-    if isinstance(widget, (AxisComboBox, Axis2DComboBox)):
-        return widget.set_current_axis(value)
-    elif isinstance(widget, SidesComboBox):
-        LOGGER.info(f'value: {value}')
-        value = value.capitalize()
-        return widget.setCurrentText(value)
-    elif isinstance(widget, LimbTypeComboBox):
-        return widget.setCurrentText(value)
-    elif isinstance(widget, QSpinBox):
-        return widget.setValue(value)
-    elif isinstance(widget, QCheckBox):
-        return widget.setChecked(value)
-    elif isinstance(widget, CheckButton):
-        return widget.setChecked(value)
-    raise ValueError(f'Unable to set value {value} for widget {widget}.')
 
 
 def mark_widget(widget: Union[

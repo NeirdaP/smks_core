@@ -14,8 +14,6 @@ from smks_core.src.maya.nodes.attributes.lock import (
 
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.dag.hierarchy import add_null
-from smks_core.src.pymonk.core.exceptions.limb_models import (
-    LimbModelMultiAttributeError)
 from smks_core.src.python.lists import (list_to_tuples,
                                         check_lists_are_the_same_length)
 from smks_core.src.python.maths.constants import AXES
@@ -234,7 +232,7 @@ def get_element_name(attribute: Any) -> Optional[str]:
     if amount == 1:
         return connected_elements[0]
 
-    raise LimbModelMultiAttributeError(f'Expected a single connection in '
+    raise ConnectionError(f'Expected a single connection in '
                                        f'attribute named \'{attribute}\', got '
                                        f'{amount}.')
 

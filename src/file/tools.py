@@ -1,5 +1,13 @@
 import ast
-from typing import Optional, Any
+from pathlib import Path
+from typing import Optional, Any, NamedTuple
+
+from smks_core.src.pipe.config import TaskType
+from smks_core.src.pipe.directories import get_initialized_directory
+
+from smks_core.src.python.file_paths.versionning import (
+    get_latest_file_path_from_directory)
+from smks_core.src.python.object_types import check_type
 
 
 def get_constant_from_file_ast(file_path, constant_name: str) -> Optional[Any]:
@@ -27,3 +35,12 @@ def get_constant_from_file_ast(file_path, constant_name: str) -> Optional[Any]:
                 if isinstance(target, ast.Name) and target.id == constant_name:
                     return ast.literal_eval(node.value)
     return None
+
+
+def get_latest_data_file_path(data_type: NamedTuple,
+                              asset_data_directory: Path,
+                              task_type: TaskType):
+    check_type(asset_data_directory, Path, 'asset_data_directory')
+    directory = get_initialized_directory(asset_data_directory, task_type,
+                                          data_type.name)
+    return get_latest_file_path_from_directory(directory, data_type.ext)

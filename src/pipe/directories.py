@@ -1,21 +1,27 @@
 import os
 from pathlib import Path
 
+# Core
 from smks_core.src.exceptions import DirectoryPathError
-from smks_core.src.maya.files.file_paths import get_scene_full_path
-from smks_core.src.maya.nodes.naming.utils import (get_short_name,
-                                                   remove_namespaces_from_maya_name)
 
-from smks_core.src.maya.ui.dialogs import file_dialog
-from smks_core.src.maya.ui.enums import FileMode
+# Core - Pipe
 from smks_core.src.pipe.config import TaskType, DataType
 from smks_core.src.pipe.exceptions import DirectoryError, NoBurrowTaskError
 
-from smks_core.src.pymonk.core.data_types import (ASSET_STRUCTURE_DATA_TYPE)
+# Core - Maya
+from smks_core.src.maya.files.file_paths import get_scene_full_path
+from smks_core.src.maya.nodes.naming.utils import (
+    get_short_name, remove_namespaces_from_maya_name)
+from smks_core.src.maya.ui.dialogs import file_dialog
+from smks_core.src.maya.ui.enums import FileMode
+
+# Core - Python
 from smks_core.src.python.file_paths.creaters import prepare_directory
-from smks_core.src.python.file_paths.getters import (get_user_directory,
-                                                     get_user_temp_directory)
+from smks_core.src.python.file_paths.getters import get_user_temp_directory
 from smks_core.src.python.object_types import check_type
+
+# Pymonk
+from smks_core.src.pipe.data_types import ASSET_STRUCTURE_DATA_TYPE
 
 
 def get_obj_export_temp_directory():

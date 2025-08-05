@@ -1,21 +1,24 @@
+# Standard Libraries
 from pathlib import Path
 
+# Pymel
 from pymel.core.nodetypes import Transform
 
+# Core
 from smks_core.src.logging.singletons import LOGGER
+
+# Core - Pipe
 from smks_core.src.pipe.config import TaskType, DataType, DataTypesExtension
+from smks_core.src.pipe.data_types import get_data_type_from_name, RigDataType
 from smks_core.src.pipe.directories import (get_skin_data_directory,
                                             get_item_data_directory,
                                             get_initialized_directory,
                                             get_asset_data_directory)
-from smks_core.src.python.file_paths.versionning import \
-    get_latest_file_path_from_directory
-from smks_core.src.pymonk.api.facades.pymonk_pipe_facade import (
-    PymonkPipeFacade)
-from smks_core.src.pymonk.core.data_types import (get_data_type_from_name,
-                                                  PymonkDataType)
-from smks_core.src.pymonk.core.asset_data_paths.files import (
-    get_latest_data_file_path)
+
+# Core - Files
+from smks_core.src.file.tools import get_latest_data_file_path
+from smks_core.src.python.file_paths.versionning import (
+    get_latest_file_path_from_directory)
 
 
 class _FilePathModel:
@@ -27,7 +30,7 @@ class _FilePathModel:
         self._scene_type = None
         self._version = None
 
-        self._pipe_facade = PymonkPipeFacade()
+        # self._pipe_facade = PymonkPipeFacade()
 
     @property
     def asset_data_directory(self):
@@ -107,7 +110,7 @@ class _FilePathModel:
 
     def set_version(self, version_name):
         self._version = version_name
-        data_type: PymonkDataType = self.data_type
+        data_type: RigDataType = self.data_type
         asset_data_directory: Path = NotImplementedError('Please implement')
         task_type: TaskType = NotImplementedError('Please implement')
         self._default_file_path = get_latest_data_file_path(
