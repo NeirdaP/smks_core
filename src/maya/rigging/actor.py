@@ -19,6 +19,7 @@ from smks_core.src.maya.rigging.attributes.add import add_scale_attributes
 from smks_core.src.maya.nodes.create import create_controller
 from smks_core.src.maya.nodes.xforms.pymel import create_group
 from smks_core.src.maya.nodes.dag.hierarchy import add_null
+from smks_core.src.pipe.kabaret.burrow.assets import get_bake_output_name
 
 
 def get_size_from_items(items):
@@ -69,7 +70,6 @@ def get_settings(add_fly, naming_convention):
 
 
 def add_to_bake_output_set(items, asset):
-    from smks_core.src.pipe.kabaret import get_bake_output_name
     set_name = get_bake_output_name(asset)
     if pm.objExists(set_name):
         pm.sets(set_name, edit=True, addElement=items)

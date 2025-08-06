@@ -8,6 +8,7 @@ from smks_core.src.maya.enums import MayaColor
 from smks_core.src.maya.nodes.attributes.add import add_attr
 
 from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.nodes.dag.object_sets import add_items_to_object_set
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
@@ -32,7 +33,7 @@ from smks_core.src.maya.naming_conventions.utils import check_convention
 from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 
 
-class CamRigger(object):
+class CamRigger:
     """
     Rig a given camera (or create a new one) with controllers and optional
     aim function
@@ -66,11 +67,11 @@ class CamRigger(object):
         for parent, children in input_dict.items():
             pm.parent(children, parent)
 
-    def __init__(self, asset=None, cam=None, scale=15, aim_system=False,
-                 naming_convention=DEFAULT_NAMING_CONVENTION, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, selection_set_name: str=None, cam=None,
+                 scale=15, aim_system=False,
+                 naming_convention=DEFAULT_NAMING_CONVENTION):
 
-        self._asset = asset
+        self._selection_set_name = selection_set_name
         check_convention(naming_convention)
         self.naming_convention = DEFAULT_NAMING_CONVENTION
 
@@ -109,8 +110,8 @@ class CamRigger(object):
         self.rig_cam()
 
     @property
-    def asset(self):
-        return self._asset
+    def selection_set_name(self):
+        return self._selection_set_name
 
     @property
     def cam(self):
@@ -460,19 +461,18 @@ class CamRigger(object):
             self.add_aim()
         self.add_display_attrs()
         self.lock_attrs()
-        if self.asset:
-            # self.add_bksn()
-            add_to_bake_output_set([self.cam, ], self.asset)
+        if self.selection_set_name:
+            add_items_to_object_set([str(self.cam)], self.selection_set_name)
         LOGGER.info('Rig Cam Done.')
 
         return self.position_anim
 
 
 @undoable
-def rig_cams(asset, cams=None, aim_system=False):
+def rig_cams(selection_set_name: str, cams=None, aim_system=False):
     pm.select(clear=True)
     if cams:
         for cam in cams:
-            CamRigger(asset, cam, aim_system=aim_system)
+            CamRigger(selection_set_name, cam, aim_system=aim_system)
     else:
-        CamRigger(asset, aim_system=aim_system)
+        CamRigger(selection_set_name, aim_system=aim_system)

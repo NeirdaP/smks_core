@@ -40,21 +40,34 @@ def get_asset_from_pipe() -> Union[KabaretAsset, AyonAsset]:
     raise UnidentifiedAssetError('Unable to identify an asset')
 
 
-def get_asset_name_from_pipe() -> str:
+def get_asset_name_from_pipe() -> Optional[str]:
     """
     Returns:
         Asset name string.
     """
-    try:
-        return get_ayon_asset_name()
-    except NoAyonAssetError as e:
-        LOGGER.warning(str(e))
+    LOGGER.info('Trying to get AyonAsset name...')
+    asset_name = get_ayon_asset_name()
+    if asset_name is None:
         LOGGER.info('No Ayon asset could be found.')
+    else:
+        return asset_name
 
-    try:
-        return get_kabaret_asset_name()
-    except NoKabaretAssetError as e:
-        LOGGER.warning(str(e))
+    LOGGER.info('Trying to get Kabaret Asset name...')
+    asset_name = get_kabaret_asset_name()
+    if asset_name is None:
         LOGGER.info('No Kabaret asset could be found.')
+    else:
+        return asset_name
 
-    raise UnidentifiedAssetError('Unable to identify an asset')
+    return None
+
+
+def get_bake_set_name_from_pipe():
+    """
+    TODO - Update with Ayon assets when available
+    Returns:
+
+    """
+    pipe_asset = get_asset_from_pipe()
+    selection_set_name = pipe_asset.get_bake_output_name()
+    return selection_set_name
