@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from typing import Optional
 
 # Core
 from smks_core.src.exceptions import DirectoryPathError
@@ -51,7 +52,7 @@ def get_custom_asset_data_directory():
     return directory_path
 
 
-def get_asset_data_directory() -> Path:
+def get_asset_data_directory() -> Optional[Path]:
     """
     Root directory where all the task data can be exported or imported from
     M:/KABARET_PROJECTS/JOBS/ASSETS/CHARS/generic02/sources
@@ -60,11 +61,11 @@ def get_asset_data_directory() -> Path:
         get_best_burrow_asset_data_directory)
     from smks_core.src.pipe.kabaret.burrow.tasks.get import (
         get_current_burrow_task)
-    print(f'Trying to get best asset data directory from burrow...')
+    print(f'Trying to get the best asset data directory from burrow...')
     burrow_task = get_current_burrow_task()
     if burrow_task is None:
-        raise NoBurrowTaskError('Unable to identify a burrow task from '
-                                'the scene.')
+        print('Unable to identify a burrow task from the scene.')
+        return None
     return get_best_burrow_asset_data_directory(burrow_task)
 
 
