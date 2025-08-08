@@ -13,8 +13,8 @@ from smks_core.src.maya.references.cmds import (get_ref_root_nodes,
                                                 get_ref_file_path,
                                                 get_ref_namespace, edit_ref)
 
-from smks_core.src.maya.selection.pymel import (get_selected_transforms)
-from smks_core.src.maya.pymel_scene import get_selected_reference
+from smks_core.src.maya.pymel_scene import (get_selected_reference,
+                                            get_selected_transforms)
 from smks_core.src.maya.pymel_scene import select_items
 from smks_core.src.maya.tidy_items import tidy_asset
 from smks_core.src.pipe.config import ASSET_TYPES
@@ -25,7 +25,7 @@ from smks_core.src.linguistics.english.morphology.plural import plural
 from smks_core.src.qt.colors.enums import StyleColor
 from smks_core.src.qt.styles.utils import get_style
 
-from supa.resources import get_icon_path, get_icon_path_from_name
+from smks_core.src.resources import get_icon_path, get_icon_path_from_name
 
 from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton

@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   width="128"
+   height="128"
+   viewBox="0 0 33.866666 33.866667"
+   version="1.1"
+   id="svg8"
+   inkscape:version="0.92.4 (5da689c313, 2019-01-14)"
+   sodipodi:docname="unguide.svg">
+  <defs
+     id="defs2" />
+  <sodipodi:namedview
+     id="base"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:pageopacity="0.0"
+     inkscape:pageshadow="2"
+     inkscape:zoom="2.3663968"
+     inkscape:cx="92.432029"
+     inkscape:cy="105.21261"
+     inkscape:document-units="px"
+     inkscape:current-layer="layer1"
+     showgrid="false"
+     units="px"
+     inkscape:pagecheckerboard="true"
+     inkscape:window-width="1920"
+     inkscape:window-height="1017"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1" />
+  <metadata
+     id="metadata5">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title></dc:title>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(0,-263.13332)">
+    <circle
+       transform="rotate(45)"
+       r="10.817528"
+       cy="186.06335"
+       cx="205.38202"
+       id="circle899"
+       style="opacity:1;fill:none;fill-opacity:1;stroke:#00ff00;stroke-width:1.58749999;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:1.58749999,4.76249998;stroke-opacity:1;stroke-dashoffset:0" />
+    <circle
+       style="opacity:1;fill:none;fill-opacity:1;stroke:#001391;stroke-width:1.40523839;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       id="path879"
+       cx="205.38202"
+       cy="186.06335"
+       r="4.6924925"
+       transform="rotate(45)" />
+    <path
+       sodipodi:type="star"
+       style="opacity:1;fill:none;fill-opacity:1;stroke:#001391;stroke-width:3.89952755;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       id="path881"
+       sodipodi:sides="3"
+       sodipodi:cx="28.442709"
+       sodipodi:cy="235.48436"
+       sodipodi:r1="26.366549"
+       sodipodi:r2="13.183274"
+       sodipodi:arg1="0"
+       sodipodi:arg2="1.0471976"
+       inkscape:flatsided="false"
+       inkscape:rounded="0"
+       inkscape:randomized="0"
+       d="m 54.809258,235.48436 -19.774912,11.41705 -19.774911,11.41705 0,-22.8341 0,-22.8341 19.774912,11.41705 z"
+       inkscape:transform-center-x="-6.5916372"
+       transform="matrix(0.37555412,0.37555412,-0.17289143,0.17289143,53.190008,234.89687)"
+       inkscape:transform-center-y="-4.3463576e-06" />
+    <path
+       style="fill:none;stroke:#001391;stroke-width:1.40523839;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       d="m 10.271292,273.40461 6.74265,6.74265"
+       id="path885"
+       inkscape:connector-curvature="0" />
+    <path
+       inkscape:connector-curvature="0"
+       id="path887"
+       d="m 10.271294,280.14726 6.742646,-6.74264"
+       style="fill:none;stroke:#001391;stroke-width:1.40523839;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+    <circle
+       style="opacity:1;fill:none;fill-opacity:1;stroke:#ff7e00;stroke-width:0.89730472;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:0.89730472,1.79460944;stroke-dashoffset:0;stroke-opacity:1"
+       id="circle901"
+       cx="210.01071"
+       cy="166.98424"
+       r="2.9965234"
+       transform="rotate(45)" />
+  </g>
+</svg>

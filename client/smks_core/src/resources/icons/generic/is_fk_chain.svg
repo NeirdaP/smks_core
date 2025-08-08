@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="128"
+   height="128"
+   viewBox="0 0 33.866666 33.866667"
+   version="1.1"
+   id="svg8"
+   inkscape:version="1.3 (0e150ed6c4, 2023-07-21)"
+   sodipodi:docname="is_fk_chain.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <defs
+     id="defs2">
+    <marker
+       style="overflow:visible"
+       id="ConcaveTriangle"
+       refX="0"
+       refY="0"
+       orient="auto-start-reverse"
+       inkscape:stockid="Concave triangle arrow"
+       markerWidth="2"
+       markerHeight="3"
+       viewBox="0 0 1 1"
+       inkscape:isstock="true"
+       inkscape:collect="always"
+       preserveAspectRatio="none">
+      <path
+         transform="scale(0.7)"
+         d="M -2,-4 9,0 -2,4 c 2,-2.33 2,-5.66 0,-8 z"
+         style="fill:context-stroke;fill-rule:evenodd;stroke:none"
+         id="path7" />
+    </marker>
+  </defs>
+  <sodipodi:namedview
+     id="base"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:pageopacity="0.0"
+     inkscape:pageshadow="2"
+     inkscape:zoom="3.959798"
+     inkscape:cx="33.208765"
+     inkscape:cy="40.027295"
+     inkscape:document-units="px"
+     inkscape:current-layer="layer1"
+     showgrid="false"
+     units="px"
+     inkscape:pagecheckerboard="true"
+     inkscape:window-width="1920"
+     inkscape:window-height="1017"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:snap-page="true"
+     inkscape:snap-bbox="true"
+     inkscape:snap-bbox-midpoints="true"
+     inkscape:snap-center="true"
+     inkscape:snap-global="false"
+     inkscape:showpageshadow="2"
+     inkscape:deskcolor="#d1d1d1" />
+  <metadata
+     id="metadata5">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(0,-263.13332)">
+    <ellipse
+       cy="291.35895"
+       cx="28.226248"
+       id="circle822"
+       style="opacity:1;fill:none;fill-opacity:1;stroke:#ffff00;stroke-width:1.4904;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:187;stroke-opacity:1;paint-order:normal"
+       rx="4.895216"
+       ry="4.8958344" />
+    <path
+       style="display:none;opacity:1;fill:none;fill-opacity:1;stroke:#000000;stroke-width:0.91500002;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:0.91500001, 7.32000007;stroke-dashoffset:0;stroke-opacity:1;paint-order:normal"
+       id="path824"
+       sodipodi:type="arc"
+       sodipodi:cx="2.4799702"
+       sodipodi:cy="296.13782"
+       sodipodi:rx="28.977852"
+       sodipodi:ry="28.906645"
+       sodipodi:start="4.712389"
+       sodipodi:end="0"
+       d="M 2.4799708,267.23117 A 28.977852,28.906645 0 0 1 31.457822,296.13782"
+       sodipodi:open="true" />
+    <path
+       style="display:none;fill:none;stroke:#ffffff;stroke-width:0.62275;stroke-linejoin:bevel;stroke-dasharray:0, 6.85025;stroke-dashoffset:0;stroke-opacity:1;marker-mid:url(#ConcaveTriangle)"
+       d="m 0,263.13332 5.1280994,5.26928 c 1.8488961,1.8998 0.035048,-0.0411 6.8470686,5.80256 7.162605,6.14441 4.83068,3.31962 7.162605,6.14441 9.088475,11.00938 3.656394,2.72437 9.088475,11.00938"
+       id="path5"
+       sodipodi:nodetypes="csssc"
+       inkscape:label="build_arrows" />
+    <g
+       id="g11"
+       inkscape:label="arrows">
+      <g
+         id="path11">
+        <path
+           d="m 22.061793,275.67464 2.071331,10.72608 -10.139527,-4.06562 c 3.45994,-0.59516 6.818327,-3.36758 8.068196,-6.66046 z"
+           style="color:#000000;fill:#ffffff;fill-rule:evenodd;-inkscape-stroke:none"
+           id="path14" />
+        <path
+           d="M 14.057675,269.09947 17.93072,279.3141 7.2457493,277.04021 c 3.3074297,-1.17742 6.1428927,-4.48275 6.8119257,-7.94074 z"
+           style="color:#000000;fill:#ffffff;fill-rule:evenodd;-inkscape-stroke:none"
+           id="path13" />
+        <path
+           d="M 7.6607996,263.50461 10.600673,274.02584 0.16314405,270.80137 C 3.5629638,269.9258 6.6838629,266.88852 7.6607996,263.50461 Z"
+           style="color:#000000;fill:#ffffff;fill-rule:evenodd;-inkscape-stroke:none"
+           id="path12" />
+      </g>
+    </g>
+  </g>
+</svg>

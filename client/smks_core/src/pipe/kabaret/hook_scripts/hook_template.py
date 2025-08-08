@@ -6,18 +6,18 @@ from smks_core.src.maya.pattern_actions import (delete_object_from_pattern,
                                                 lock_object_from_pattern)
 from smks_core.src.maya.rigging.reset_attributes import store_default_values
 from smks_core.src.maya.nodes.dag.shapes.tools import optimize_smooth
-from supa.lib.py_tools._archive.get_set_members import get_set_members
-from supa.lib.py_tools._archive.lock_connected_anim_attr import (
+from maya_tools.supa.lib.py_tools._archive.get_set_members import get_set_members
+from maya_tools.supa.lib.py_tools._archive.lock_connected_anim_attr import (
     lock_connected_anim_attr)
-from supa.lib.py_tools._archive.update_anim_set import update_anim_set
-from supa.lib.py_tools.projects.minuscule2.compute_global_scale import (
+from maya_tools.supa.lib.py_tools._archive.update_anim_set import update_anim_set
+from maya_tools.supa.lib.py_tools.projects.minuscule2.compute_global_scale import (
     compute_global_scale)
-from supa.lib.py_tools.projects.minuscule2.connect_mod_vis import (
+from maya_tools.supa.lib.py_tools.projects.minuscule2.connect_mod_vis import (
     connect_mod_vis)
-from supa.lib.py_tools.projects.minuscule2.get_shapes_from_asset_loc import (
+from maya_tools.supa.lib.py_tools.projects.minuscule2.get_shapes_from_asset_loc import (
     get_shapes_from_asset_loc)
-from supa.lib.py_tools.projects.minuscule2.pos_loc_test import pos_loc_test
-from supa.lib.py_tools.projects.minuscule2.test_module import test_module
+from maya_tools.supa.lib.py_tools.projects.minuscule2.pos_loc_test import pos_loc_test
+from maya_tools.supa.lib.py_tools.projects.minuscule2.test_module import test_module
 
 current_user = getuser()
 current_project = get_scene_info('project')

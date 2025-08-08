@@ -4,7 +4,7 @@ from qtpy.QtWidgets import QLineEdit
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.python.file_paths.checks import check_file_exists
 from smks_core.src.qt.utils import CustomPalette
-from supa.lib.py_tools.features.path_manager.palette_utils import (
+from maya_tools.supa.lib.py_tools.features.path_manager.palette_utils import (
     get_color_from_path)
 
 

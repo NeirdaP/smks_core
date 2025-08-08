@@ -8,3 +8,6 @@
 /client/smks_core/tests/pytests/maya_tests/pymonk_tests/.pytest_cache/CACHEDIR.TAG
 /client/smks_core/tests/pytests/maya_tests/pymonk_tests/.pytest_cache/.gitignore
 /client/smks_core/tests/pytests/maya_tests/pymonk_tests/.pytest_cache/README.md
+/package/*.zip
+/client/smks_core/tests/.pytest_cache/*
+/client/smks_core/version.py

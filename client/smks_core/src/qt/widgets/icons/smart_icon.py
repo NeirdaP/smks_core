@@ -6,7 +6,8 @@ from qtpy.QtGui import QIcon, QColor, QPixmap
 from smks_core.src.colors.data_formats import Color
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.python.object_types import check_type
-from supa.resources import get_icon_path_from_name, MissingResourceError
+from smks_core.src.resources import (MissingResourceError,
+                                     get_icon_path_from_name)
 
 
 class SmartIcon(QIcon):

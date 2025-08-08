@@ -20,7 +20,7 @@ from smks_core.src.maya.rigging.update_item_shape import update_items_shape
 from smks_core.src.maya.rigging.utils import rig_items, rig_curve
 from smks_core.src.python.object_types import check_type
 
-from supa.lib.py_tools.features.rigging_dialog.model.rigging_dialog_model\
+from maya_tools.supa.lib.py_tools.features.rigging_dialog.model.rigging_dialog_model\
     import RiggingDialogModel
 
 

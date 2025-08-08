@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   width="10cm"
+   height="10cm"
+   viewBox="0 0 100 99.999997"
+   version="1.1"
+   id="svg8"
+   inkscape:version="0.92.4 (5da689c313, 2019-01-14)"
+   sodipodi:docname="menu.svg"
+   inkscape:export-filename="E:\system\profiles\sreynaud\Documents\2D\icons\png\menu.png"
+   inkscape:export-xdpi="32.512001"
+   inkscape:export-ydpi="32.512001">
+  <defs
+     id="defs2" />
+  <sodipodi:namedview
+     id="base"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:pageopacity="0.0"
+     inkscape:pageshadow="2"
+     inkscape:zoom="1.979899"
+     inkscape:cx="117.92509"
+     inkscape:cy="184.07115"
+     inkscape:document-units="cm"
+     inkscape:current-layer="layer1"
+     showgrid="false"
+     units="cm"
+     showguides="true"
+     inkscape:guide-bbox="true"
+     inkscape:window-width="1920"
+     inkscape:window-height="1017"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1">
+    <sodipodi:guide
+       position="1.4699824,89.936193"
+       orientation="0,1"
+       id="guide3717"
+       inkscape:locked="false" />
+    <sodipodi:guide
+       position="9.8889725,77.909064"
+       orientation="1,0"
+       id="guide3719"
+       inkscape:locked="false" />
+    <sodipodi:guide
+       position="89.936195,83.922629"
+       orientation="1,0"
+       id="guide3721"
+       inkscape:locked="false" />
+    <sodipodi:guide
+       position="45.16855,9.8889722"
+       orientation="0,1"
+       id="guide3723"
+       inkscape:locked="false" />
+    <sodipodi:guide
+       position="15.902537,61.20472"
+       orientation="1,0"
+       id="guide3727"
+       inkscape:locked="false" />
+    <sodipodi:guide
+       position="55.992966,67.485553"
+       orientation="1,0"
+       id="guide3729"
+       inkscape:locked="false" />
+  </sodipodi:namedview>
+  <metadata
+     id="metadata5">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title />
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(0,-197.00002)">
+    <rect
+       id="rect3713"
+       width="52.984985"
+       height="80.047218"
+       x="9.8889723"
+       y="207.06383"
+       style="fill:#505050;stroke-width:0.99999998;fill-opacity:1;stroke:#000000;stroke-opacity:1;stroke-miterlimit:4;stroke-dasharray:none"
+       ry="6.2670422" />
+    <rect
+       style="fill:#cccccc;stroke-width:0;stroke:#000000;stroke-opacity:1;stroke-miterlimit:4;stroke-dasharray:none"
+       id="rect3725"
+       width="40.090427"
+       height="1.7372438"
+       x="15.902537"
+       y="215.75009"
+       ry="0.86862189" />
+    <rect
+       style="fill:#cccccc;stroke-width:0.26458332"
+       id="rect3725-1"
+       width="40.090427"
+       height="1.7372438"
+       x="15.902537"
+       y="226.7189"
+       ry="0.86862189" />
+    <rect
+       ry="0.86862189"
+       y="226.7189"
+       x="15.902537"
+       height="1.7372438"
+       width="40.090427"
+       id="rect1458"
+       style="fill:#cccccc;stroke-width:0;stroke:#000000;stroke-opacity:1;stroke-miterlimit:4;stroke-dasharray:none" />
+    <rect
+       ry="0.86862189"
+       y="237.68771"
+       x="15.902537"
+       height="1.7372438"
+       width="40.090427"
+       id="rect1460"
+       style="fill:#cccccc;stroke-width:0;stroke:#000000;stroke-opacity:1;stroke-miterlimit:4;stroke-dasharray:none" />
+    <rect
+       style="fill:#cccccc;stroke-width:0;stroke:#000000;stroke-opacity:1;stroke-miterlimit:4;stroke-dasharray:none"
+       id="rect1464"
+       width="40.090427"
+       height="1.7372438"
+       x="15.902537"
+       y="248.65652"
+       ry="0.86862189" />
+    <rect
+       ry="0.86862189"
+       y="259.62534"
+       x="15.902537"
+       height="1.7372438"
+       width="40.090427"
+       id="rect1468"
+       style="fill:#cccccc;stroke-width:0;stroke:#000000;stroke-opacity:1;stroke-miterlimit:4;stroke-dasharray:none" />
+  </g>
+</svg>

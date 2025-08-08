@@ -46,18 +46,24 @@ def get_asset_name_from_pipe() -> Optional[str]:
         Asset name string.
     """
     LOGGER.info('Trying to get AyonAsset name...')
-    asset_name = get_ayon_asset_name()
-    if asset_name is None:
-        LOGGER.info('No Ayon asset could be found.')
-    else:
-        return asset_name
+    try:
+        asset_name = get_ayon_asset_name()
+        if asset_name is None:
+            LOGGER.info('No Ayon asset could be found.')
+        else:
+            return asset_name
+    except ModuleNotFoundError as e:
+        LOGGER.error(str(e))
 
     LOGGER.info('Trying to get Kabaret Asset name...')
-    asset_name = get_kabaret_asset_name()
-    if asset_name is None:
-        LOGGER.info('No Kabaret asset could be found.')
-    else:
-        return asset_name
+    try:
+        asset_name = get_kabaret_asset_name()
+        if asset_name is None:
+            LOGGER.info('No Kabaret asset could be found.')
+        else:
+            return asset_name
+    except ModuleNotFoundError as e:
+        LOGGER.error(str(e))
 
     return None
 
