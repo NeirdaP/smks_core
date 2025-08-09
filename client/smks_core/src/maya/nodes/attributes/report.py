@@ -5,8 +5,8 @@ from pymel.core import Attribute, PyNode
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.indent import Indent
 from smks_core.src.maya.nodes.attributes.connections import connect_attributes
-from smks_core.src.maya.nodes.attributes.duplicate import duplicate_attribute
-from smks_core.src.maya.nodes.attributes.get.pymel import (
+from smks_core.src.maya import duplicate_attribute
+from smks_core.src.maya import (
     get_pymel_attribute_instance)
 from smks_core.src.python.object_types import check_type
 

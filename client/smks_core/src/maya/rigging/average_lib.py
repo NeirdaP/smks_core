@@ -3,11 +3,12 @@ import maya.cmds
 from smks_core.src.logging.singletons import LOGGER
 
 from smks_core.src.maya.nodes.attributes.add import add_attr, add_separator
-
-from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
 from smks_core.src.maya.nodes.attributes.copy import copy_attributes
 
-from smks_core.src.maya.rigging.attribute_switches import create_switch_attribute
+from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
+from smks_core.src.maya.rigging.attribute_switches import (
+    create_switch_attribute)
+
 
 AXES = ('X', 'Y', 'Z')
 COLORS = ('R', 'G', 'B')

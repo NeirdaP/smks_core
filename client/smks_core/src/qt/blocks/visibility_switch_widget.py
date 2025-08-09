@@ -2,7 +2,7 @@
 from qtpy import QtWidgets
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.rigging.attribute_switches import (
+from smks_core.src.maya import (
     create_switch_attribute)
 
 from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget

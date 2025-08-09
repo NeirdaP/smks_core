@@ -2,10 +2,9 @@
 import pymel.core as pm
 
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.utils import add_nurbs_shape_to_item
-from smks_core.src.maya.pymel_scene._selection import get_selected_items
-from smks_core.src.maya.pymel_scene import select_items
 from smks_core.src.maya.nodes.dag.shapes.utils import scale_shapes
+from smks_core.src.maya.nodes.utils import add_nurbs_shape_to_item
+from smks_core.src.maya.pymel_scene import select_items, get_selected_items
 
 
 @undoable

@@ -1,19 +1,31 @@
 """Shaders Module."""
+
+# Standard Libraries
 import os
 from enum import Enum
 from typing import Tuple, List
 
+# Maya
 from maya import cmds
+
+# Pymel
 import pymel.core as pm
 
+# Core
 from smks_core.src.exceptions import ReferencedShadingError, SupaException
+
+# Core - Logging
 from smks_core.src.logging.utils import get_
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
+
+# Core - Maya
 from smks_core.src.maya.nodes.attributes.connections import get_connections
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.ui.messages import mPrint
 from smks_core.src.maya.pymel.virtual_instances.get import get_pm_types
+
+# Core - Python
 from smks_core.src.python.lists import extract_digits
 from smks_core.src.python.object_types import check_type
 

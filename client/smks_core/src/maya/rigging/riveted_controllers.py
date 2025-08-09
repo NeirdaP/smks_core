@@ -3,21 +3,19 @@ from smks_core.src.logging.singletons import LOGGER
 from maya import cmds
 
 from smks_core.src.maya.naming_conventions.constants import (
-    DEFAULT_NAMING_CONVENTION, DEFAULT_RIVET_SUFFIX)
+    DEFAULT_RIVET_SUFFIX, DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.naming_conventions.maya_naming_convention import (
     MayaNamingConvention)
-from smks_core.src.maya.nodes.builder import create_node
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
-    ShapePreset
-from smks_core.src.maya.nodes.rigging.enums import RigDagType
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
+    ShapePreset)
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.nodes.create import create_controller
+from smks_core.src.maya.nodes.dag.hierarchy import add_null
 from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
                                                   DEFAULT_TRANSFORM_TYPE)
-from smks_core.src.maya.nodes.create import create_controller
-from smks_core.src.maya.rigging.utils import add_cancel_null
-from smks_core.src.maya.nodes.dag.hierarchy import add_null
 from smks_core.src.maya.rigging.rivet import create_rivet
+from smks_core.src.maya.rigging.utils import add_cancel_null
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 
 

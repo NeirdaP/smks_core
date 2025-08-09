@@ -4,11 +4,11 @@ from pymel import core as pm
 from pymel.core import Attribute, PyNode
 from pymel.core.nodetypes import Transform
 
-from smks_core.src.maya.nodes.attributes.constants import (MULTI_ATTRIBUTE_TYPES,
-                                                           MULTI_TO_SIMPLE_TYPES)
-from smks_core.src.maya.nodes.attributes.enums import (MayaAttributeType,
-                                                       ExtendedAttributeType,
-                                                       MayaAttrArg)
+from smks_core.src.maya import (MULTI_ATTRIBUTE_TYPES,
+                                MULTI_TO_SIMPLE_TYPES)
+from smks_core.src.maya import (MayaAttributeType,
+                                ExtendedAttributeType,
+                                MayaAttrArg)
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.src.python.maths.constants import AXES
 from smks_core.src.logging.constants import SPACE

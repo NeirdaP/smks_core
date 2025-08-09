@@ -5,7 +5,6 @@ from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.decorators import undoable
-
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_WHEEL_BLEND_ATTR_NAME)
 

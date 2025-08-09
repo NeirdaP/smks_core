@@ -1,5 +1,5 @@
-from smks_core.src.maya.rigging.constants import RIG_MODES
-from smks_core.src.qt.widgets.combo_boxes.type_combo_box import \
+from smks_core.src.maya import RIG_MODES
+from smks_core.src.qt.widgets.combo_boxes import \
     TypeComboBox
 
 

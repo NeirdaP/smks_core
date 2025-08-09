@@ -3,6 +3,7 @@ from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.indent import Indent
 from smks_core.src.maya.nodes.xforms.rotate_orders import set_rotate_orders
 
+
 ROTATE_ORDERS_TABLE = {
     'l_eye_ffd_offset_null': 4,
     'r_eye_ffd_offset_null': 4,

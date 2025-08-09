@@ -1,6 +1,6 @@
-from smks_core.src.maya.naming_conventions.enums import NamingConventionName
-from smks_core.src.maya.naming_conventions.utils import (get_convention,
-                                                         get_convention_index)
+from smks_core.src.maya import NamingConventionName
+from smks_core.src.maya import (get_convention,
+                                get_convention_index)
 from smks_core.src.python.object_types import check_type
 
 

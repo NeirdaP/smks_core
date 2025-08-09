@@ -6,8 +6,10 @@ import pymel.core as pm
 from maya import cmds
 from pymel.core.nodetypes import Transform, SkinCluster, Joint
 
+# TODO - improve encapsulation by not importing from pymonk in smks_core
 from pymonk.src.core.maya.builders.rig_builders.skin_proxy_builder import (
     SkinProxyRigBuilder)
+
 from smks_core.api.remap_dialog._facade import RemapFacade
 from smks_core.src.exceptions import SelectionError, MissingInfluencesError
 from smks_core.src.linguistics.english.morphology.plural import plural
@@ -24,18 +26,17 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.create import (
 from smks_core.src.maya.nodes.deformers.skin_clusters.enums import (
     InfluenceAssociation, SurfaceAssociation, SkinClusterArg)
 from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
-    get_skin_cluster_config_dict, get_skin_cluster)
+    get_skin_cluster, get_skin_cluster_config_dict)
 from smks_core.src.maya.nodes.deformers.skin_clusters.set.pymel import (
     update_dest_skin_cluster)
 from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (
-    copy_skin, create_unique_skin_cluster_duplicate,
-    add_skin_cluster_to_geometry, export_skin_weights_to_file,
-    import_skin_weights_from_file)
+    create_unique_skin_cluster_duplicate, add_skin_cluster_to_geometry,
+    import_skin_weights_from_file, export_skin_weights_to_file, copy_skin)
 from smks_core.src.maya.nodes.naming.utils import get_base_name
 from smks_core.src.maya.pymel_scene import select_items
-from smks_core.src.maya.scene._selection import get_selected_deformables
-from smks_core.src.maya.skinning_utils import (
-    confirm_skin_cluster_weights_copy, get_source_skin_cluster)
+from smks_core.src.maya.pymel_scene import get_selected_deformables
+from smks_core.src.maya.skinning_utils import (get_source_skin_cluster,
+                                               confirm_skin_cluster_weights_copy)
 from smks_core.src.python.file_paths.versionning import increment_file_path
 from smks_core.src.python.object_types import check_type
 from smks_core.src.python.time import measure_elapsed_time

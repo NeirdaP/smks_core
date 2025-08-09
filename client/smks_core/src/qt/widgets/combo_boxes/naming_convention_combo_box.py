@@ -1,6 +1,6 @@
-from smks_core.src.maya.naming_conventions.utils import (get_conventions,
-                                                         get_convention_names)
-from smks_core.src.qt.widgets.combo_boxes.type_combo_box import \
+from smks_core.src.maya import (get_conventions,
+                                get_convention_names)
+from smks_core.src.qt.widgets.combo_boxes import \
     TypeComboBox
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 

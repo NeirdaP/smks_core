@@ -1,19 +1,21 @@
+# Qtpy
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QVBoxLayout, QTabWidget
 
+# Smks_Core
+from smks_core.src.models.extendable_model import ExtendableModel
 from smks_core.src.python.observer_pattern import (
     connect_children_signals_to_parent)
-from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
-from smks_core.src.qt.dialogs.reset_attributes_widget import (
-    ResetAttributesWidget)
-from smks_core.src.models.extendable_model import ExtendableModel
-from smks_core.src.qt.signals import ItemChange
-from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
-from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 from smks_core.src.qt.blocks.attributes_variations_widget import (
     AttributesVariationsWidget)
 from smks_core.src.qt.blocks.report_attributes_widget import (
     ReportAttributesWidget)
+from smks_core.src.qt.dialogs.maya_widget import MayaWidget
+from smks_core.src.qt.dialogs.reset_attributes_widget import (
+    ResetAttributesWidget)
+from smks_core.src.qt.signals import ItemChange
+from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
+from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
 class AttributesDialogModel(ExtendableModel):

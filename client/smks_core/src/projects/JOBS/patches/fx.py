@@ -8,7 +8,8 @@ from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.nodes.dg.dg_create import dg_node
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 
-from smks_core.src.maya.rigging.attribute_switches import create_switch_attribute
+from smks_core.src.maya.rigging.attribute_switches import (
+    create_switch_attribute)
 
 
 def connect_visibility_grps(pattern='*pose*_grp', dv=0):
@@ -34,7 +35,7 @@ def patch_speed_lines(center_item: Transform, anims: List[Transform]):
 
     try:
 
-        from maya_tools.supa.lib.py_tools.projects.JOBS.patches.fx import patch_speed_lines
+        from maya_tools.src.lib.py_tools.projects.JOBS.patches.fx import patch_speed_lines
         patch_speed_lines('loc1')
 
     except Exception as e:

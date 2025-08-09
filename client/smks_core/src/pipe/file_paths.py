@@ -1,15 +1,15 @@
 import os
 
-from smks_core.src.maya.naming_conventions.constants import (
+from smks_core.src.maya import (
     LENGTH_PUPPET_NAMESPACE)
-from smks_core.src.maya.files.file_paths import (get_normalized_maya_path,
-                                                 MAYA_PATH_SEPARATOR)
-from smks_core.src.pipe.config import (DataTypesExtension, FilExtension,
-                                       DataType)
+from smks_core.src.maya import (get_normalized_maya_path,
+                                MAYA_PATH_SEPARATOR)
+from smks_core.src import (DataTypesExtension, FilExtension,
+                           DataType)
 from smks_core.src.pipe.directories import get_typed_data_directory
-from smks_core.src.pipe.utils import get_task_type
-from smks_core.src.python.file_paths.utils import split_path
-from smks_core.src.python.file_paths.versionning import (
+from smks_core.src import get_task_type
+from smks_core.src.python import split_path
+from smks_core.src.python import (
     get_latest_file_path_from_directory)
 
 
@@ -78,7 +78,7 @@ def get_default_file_path(asset_data_directory, scene_type: DataType,
 
     facial_directory_path = None
     if scene_type == DataType.FACIAL:
-        from smks_core.src.pipe.kabaret import (
+        from smks_core.src import (
             get_facial_file_path)
         from smks_core.src.pipe.kabaret.burrow.tasks import (
             get_current_burrow_task)

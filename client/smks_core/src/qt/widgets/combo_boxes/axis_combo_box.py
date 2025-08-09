@@ -1,7 +1,7 @@
-from smks_core.src.python.maths.constants import ALL_AXES, ALL_AXES_VEC
-from smks_core.src.qt.widgets.combo_boxes.abstract_axis_combo_box import (
+from smks_core.src.python import ALL_AXES, ALL_AXES_VEC
+from smks_core.src.qt.widgets.combo_boxes import (
     AbstractAxisComboBox)
-from smks_core.src.qt.widgets.combo_boxes.constants import RGB_COLORS
+from smks_core.src.qt.widgets.combo_boxes import RGB_COLORS
 
 
 class AxisComboBox(AbstractAxisComboBox):

@@ -5,17 +5,18 @@ from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.indent import Indent
 
-from smks_core.src.maya.nodes.xforms.local_rotation_axes import show_local_axes
 from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.nodes.dag.hierarchy import add_null
+from smks_core.src.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION)
+from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_atomic_components
+from smks_core.src.maya.nodes.xforms.local_rotation_axes import show_local_axes
+from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
+                                                  DEFAULT_FFD_CONTROLLER,
+                                                  DEFAULT_FFD_RIG_MODE)
 from smks_core.src.maya.rigging.create_placed_item import create_placed_item
 from smks_core.src.maya.rigging.display import set_auto_color
 from smks_core.src.maya.rigging.utils import rig_items
-from smks_core.src.maya.nodes.dag.hierarchy import add_null
-from smks_core.src.maya.rigging.constants import (DEFAULT_FFD_RIG_MODE,
-                                                  DEFAULT_AIM_AXIS,
-                                                  DEFAULT_FFD_CONTROLLER)
-from smks_core.src.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
-from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_atomic_components
 
 
 @undoable

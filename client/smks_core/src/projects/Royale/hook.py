@@ -6,7 +6,7 @@ import maya.cmds as mc
 
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.animation import remove_all_anim_curves
+from smks_core.src.maya import remove_all_anim_curves
 from smks_core.src.pipe.kabaret.burrow.assets import (get_asset,
                                                       get_asset_name,
                                                       get_asset_type)
@@ -46,10 +46,10 @@ try:
 
     logger.info('Imports...')
     from smks_studio.flow.organ.project.bank.asset import Prop, Char, Set, Cam
-    from smks_core.src.pipe import kabaret as kbt
+    from smks_core.src import kabaret as kbt
 
 
-    from smks_core.src.projects.Royale.royale_tools import (
+    from smks_core.src.projects import (
         rig_color_switch, set_script_node)
 
     logger.info('Getting asset...')

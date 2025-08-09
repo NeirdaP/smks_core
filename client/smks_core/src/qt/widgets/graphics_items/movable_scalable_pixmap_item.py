@@ -1,6 +1,6 @@
 from qtpy.QtWidgets import QGraphicsPixmapItem
 
-from smks_core.src.qt.widgets.graphics_items.movable_pixmap_item import \
+from smks_core.src.qt import \
     MovablePixmapItem
 
 

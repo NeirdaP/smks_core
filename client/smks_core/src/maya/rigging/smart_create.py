@@ -5,8 +5,8 @@ from maya import cmds
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.create import dag_node
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
-    ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
+    ShapePreset)
 from smks_core.src.maya.nodes.xforms.cmds import get_item_position
 from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
 from smks_core.src.maya.nodes.xforms.enums import MayaXform

@@ -1,4 +1,4 @@
-from smks_core.src.qt.dialogs.input_dialogs._abstract import _MayaInputDialog
+from smks_core.src.qt import _MayaInputDialog
 
 
 class InputDialog(_MayaInputDialog):

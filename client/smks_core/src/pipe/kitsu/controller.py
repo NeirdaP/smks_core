@@ -1,14 +1,14 @@
 from abc import ABC
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.pipe.kitsu.config import KitsuKey
-from smks_core.pipe.kitsu.exceptions import NoProjectError, ProjectNameError
-from smks_core.pipe.kitsu.tools import (get_kitsu_asset, authenticate,
-                                        get_asset_id, get_kitsu_project,
-                                        get_all_projects, get_asset_casting,
-                                        get_all_assets, clear_cache,
-                                        get_all_episodes,
-                                        get_shots_from_episode)
+from smks_core import KitsuKey
+from smks_core import NoProjectError, ProjectNameError
+from smks_core import (get_kitsu_asset, authenticate,
+                       get_asset_id, get_kitsu_project,
+                       get_all_projects, get_asset_casting,
+                       get_all_assets, clear_cache,
+                       get_all_episodes,
+                       get_shots_from_episode)
 
 
 class KitsuController(ABC):

@@ -1,6 +1,6 @@
 from qtpy.QtWidgets import QVBoxLayout, QLabel
-from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
-import supa
+from smks_core.src.qt.dialogs.maya_widget import MayaWidget
+import maya_tools
 import smks_core
 from smks_core.src.logging.singletons import LOGGER
 
@@ -13,15 +13,15 @@ class DevWidget(MayaWidget):
         super().__init__()
 
         self.setLayout(QVBoxLayout())
-        self.mt_lbl = QLabel(self.supa)
+        self.mt_lbl = QLabel(self.maya_tools)
         self.sc_lbl = QLabel(self.smks_core)
         self.layout().addWidget(self.mt_lbl)
         self.layout().addWidget(self.sc_lbl)
         self._update_labels()
 
     @property
-    def supa(self):
-        return supa.__file__
+    def maya_tools(self):
+        return maya_tools.__file__
 
     @property
     def smks_core(self):

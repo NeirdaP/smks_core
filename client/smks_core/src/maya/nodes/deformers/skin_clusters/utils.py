@@ -9,7 +9,7 @@ from pymel.core.nodetypes import Transform, SkinCluster, Mesh, Shape, Joint
 from smks_core.src.exceptions import (HistoryError, MissingInfluencesError,
                                       DeprecatedDeformerDataError,
                                       NoSkinClusterError, NoSkinWeightsData)
-from smks_core.src.file.exceptions import FileExtensionError
+from smks_core.src import FileExtensionError
 from smks_core.src.linguistics.english.tools import print_list
 
 from smks_core.src.logging.utils import get_
@@ -17,48 +17,48 @@ from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
 
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.deformers.get import get_deformers_weights
+from smks_core.src.maya import get_deformers_weights
 from smks_core.src.maya.nodes.deformers.skin_clusters.config import MirrorTuple
 from smks_core.src.maya.nodes.deformers.skin_clusters.create import (
     create_skin_cluster, check_skin_cluster_influences,
     create_extra_skin_cluster, _get_skin_cluster_name)
-from smks_core.src.maya.nodes.deformers.skin_clusters.enums import (
+from smks_core.src.maya import (
     CopySkinWeightsArg, SurfaceAssociation, InfluenceAssociation)
 
-from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
+from smks_core.src.maya import (
     get_skin_clusters)
-from smks_core.src.maya.nodes.deformers.skin_clusters.data.get import (
+from smks_core.src.maya import (
     get_skin_influences_from_xml)
-from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
+from smks_core.src.maya import (
     get_skin_cluster, get_existing_skin_cluster, get_skin_cluster_config_dict)
-from smks_core.src.maya.nodes.deformers.skin_clusters.set.api import (
+from smks_core.src.maya import (
     set_skin_cluster_weights)
-from smks_core.src.maya.nodes.deformers.skin_clusters.set.cmds import (
+from smks_core.src.maya import (
     reset_skin_cluster)
-from smks_core.src.maya.nodes.deformers.skin_clusters.get.cmds import (
+from smks_core.src.maya import (
     get_skin_clusters_from_selection)
 
-from smks_core.src.maya.nodes.deformers.skin_clusters.set.pymel import (
+from smks_core.src.maya import (
     add_influences_to_skin_cluster, normalize_weights)
 
-from smks_core.src.maya.nodes.deformers.weights_data import (
+from smks_core.src.maya import (
     get_deformers_weights_data_from_json_file, DeformerData,
     DeformerWeightsData)
 
 from smks_core.src.maya.files.file_paths import get_maya_path
-from smks_core.src.maya.selection.pymel import get_related_transform
+from smks_core.src.maya import get_related_transform
 
 from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_atomic_components
 
 from smks_core.src.pipe.directories import get_asset_data_directory
 from smks_core.src.pipe.file_paths import (get_task_skin_file_path,
                                            SKIN_DATA_EXT)
-from smks_core.src.pipe.utils import get_task_type
-from smks_core.src.python.dicts import print_dict
+from smks_core.src import get_task_type
+from smks_core.src.python import print_dict
 from smks_core.src.python.file_paths.creaters import prepare_directory
-from smks_core.src.python.file_paths.getters import \
+from smks_core.src.python import \
     get_extension_from_file_path
-from smks_core.src.python.json_tools import write_json_file
+from smks_core.src.python import write_json_file
 from smks_core.src.python.object_types import check_type
 
 

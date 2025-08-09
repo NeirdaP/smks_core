@@ -7,7 +7,6 @@ from smks_core.src.maya.naming_conventions.constants import (
 from smks_core.src.maya.naming_conventions.maya_naming_convention import (
     MayaNamingConvention)
 from smks_core.src.maya.nodes.builder import create_node
-from smks_core.src.maya.nodes.dg.dg_create import dg_node
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.python.object_types import check_type
 

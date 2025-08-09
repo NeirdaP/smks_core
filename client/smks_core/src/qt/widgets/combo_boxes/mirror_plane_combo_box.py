@@ -1,8 +1,8 @@
-from smks_core.src.python.maths.constants import (OPTIONAL_AXES_VEC,
-                                                  OPTIONAL_MIRROR_PLANES)
-from smks_core.src.qt.widgets.combo_boxes.abstract_axis_combo_box import (
+from smks_core.src.python import (OPTIONAL_AXES_VEC,
+                                  OPTIONAL_MIRROR_PLANES)
+from smks_core.src.qt.widgets.combo_boxes import (
     AbstractAxisComboBox)
-from smks_core.src.qt.widgets.combo_boxes.constants import RGB_COLORS
+from smks_core.src.qt.widgets.combo_boxes import RGB_COLORS
 
 
 class MirrorPlaneComboBox(AbstractAxisComboBox):

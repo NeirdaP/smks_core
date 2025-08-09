@@ -3,11 +3,10 @@ import pymel.core as pm
 
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
-
 from smks_core.src.maya.rigging.blendshape_tools import add_input_blendshape
-
-from smks_core.src.pipe.config import (RESULTS_SET_NAME, RESULT_PART, HIDE_SET_NAME,
-                                   HEAD_CHILDREN_SET_NAME, FACIAL_NS, )
+from smks_core.src.pipe.config import (FACIAL_NS, RESULT_PART,
+                                       RESULTS_SET_NAME,
+                                       HEAD_CHILDREN_SET_NAME, HIDE_SET_NAME)
 
 
 def connect_facial_result(result, reciever, facial_namespace=FACIAL_NS):

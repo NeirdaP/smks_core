@@ -2,7 +2,7 @@ from pymel import core as pm
 
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.indent import Indent
-from smks_core.src.maya.nodes.deformers.config import PM_DEFORMER_TYPES
+from smks_core.src.maya import PM_DEFORMER_TYPES
 
 
 def get_deformer_from_handle(handle):

@@ -1,11 +1,13 @@
+# Qtpy
 from qtpy.QtWidgets import QCheckBox, QVBoxLayout
 
+# Core - Maya
 from smks_core.src.maya.nodes.constraints.tools.pymel import matrix_constraint
 from smks_core.src.maya.pymel_scene import get_selected_transforms
+
+# Core - Qt
 from smks_core.src.qt import decorators
-from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
-
-
+from smks_core.src.qt.dialogs.maya_widget import MayaWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 

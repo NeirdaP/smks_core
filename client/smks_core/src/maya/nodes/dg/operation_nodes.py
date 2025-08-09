@@ -1,13 +1,13 @@
 from pymel.core.nodetypes import AddDoubleLinear
 
-from smks_core.src.maya.naming_conventions.constants import \
+from smks_core.src.maya import \
     DEFAULT_NAMING_CONVENTION
 from smks_core.src.maya.naming_conventions.maya_naming_convention import \
     MayaNamingConvention
 from smks_core.src.linguistics.naming_conventions.sides import SideName
 from smks_core.src.maya.nodes.dg.dg_create import dg_node
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
-from smks_core.src.python.maths.scalars.operations.enums import Operation
+from smks_core.src.python import Operation
 
 
 def get_node_type_from_operation(operation: Operation) -> MayaDgType:

@@ -1,4 +1,4 @@
-from smks_core.src.maya.models.maya_settable_model import MayaSettableModel
+from smks_core.src.maya import MayaSettableModel
 
 
 class AttributesModel(MayaSettableModel):

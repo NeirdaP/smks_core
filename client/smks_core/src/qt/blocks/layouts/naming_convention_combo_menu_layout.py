@@ -1,9 +1,9 @@
 from qtpy.QtCore import Signal
 
-from smks_core.src.maya.naming_conventions.constants import (
+from smks_core.src.maya import (
     NAMING_CONVENTION_NAMES)
-from smks_core.src.maya.naming_conventions.enums import NamingConventionName
-from smks_core.src.qt.blocks.layouts._combo_menu_layout import ComboMenuLayout
+from smks_core.src.maya import NamingConventionName
+from smks_core.src.qt.blocks import ComboMenuLayout
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 

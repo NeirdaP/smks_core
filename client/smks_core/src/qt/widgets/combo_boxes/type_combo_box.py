@@ -1,4 +1,4 @@
-from smks_core.src.qt.widgets.combo_boxes.abstract_combo_box import \
+from smks_core.src.qt.widgets.combo_boxes import \
     AbstractComboBox
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 

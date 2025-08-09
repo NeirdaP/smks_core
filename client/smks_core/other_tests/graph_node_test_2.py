@@ -1,6 +1,6 @@
 from qtpy import QtWidgets, QtGui, QtCore
 
-from smks_core.src.maya.ui.panels import get_maya_main_window
+from smks_core.src.maya import get_maya_main_window
 
 
 class GraphicsViewWidget(QtWidgets.QWidget):

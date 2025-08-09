@@ -7,11 +7,11 @@ from pymel.core import PyNode, Attribute
 from pymel.core.nodetypes import Shape
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.nodes.attributes.checks import _check_kwargs
-from smks_core.src.maya.nodes.attributes.constants import (MULTI_ATTRIBUTE_TYPES,
-                                                           FORBIDDEN_ATTRIBUTE_TYPES,
-                                                           FORBIDDEN_DATA_TYPES)
-from smks_core.src.maya.nodes.attributes.enums import MayaAttrArg
+from smks_core.src.maya import _check_kwargs
+from smks_core.src.maya import (MULTI_ATTRIBUTE_TYPES,
+                                FORBIDDEN_ATTRIBUTE_TYPES,
+                                FORBIDDEN_DATA_TYPES)
+from smks_core.src.maya import MayaAttrArg
 from smks_core.src.python.object_types import check_type
 
 

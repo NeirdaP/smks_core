@@ -1,13 +1,21 @@
-# import pprint
+# Maya
 from maya import cmds as mc
 import pymel.core as pm
+
+# Core - Logging
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.indent import Indent
+
+# Core - Maya
 from smks_core.src.maya.nodes.naming.utils import get_items_from_name_pattern
-from smks_core.src.maya.rigging.automonk.lib import EXCEPTIONS
-from smks_core.src.maya.rigging.automonk.lib import ALL_ANIM_SET_NAME
-from smks_core.src.maya.rigging.automonk.lib import ADDITIONNAL_SET_NAME
+
+# Core - Automonk
+from smks_core.src.maya.rigging.automonk.lib import (EXCEPTIONS,
+                                                     ADDITIONNAL_SET_NAME,
+                                                     ALL_ANIM_SET_NAME)
 from smks_core.src.maya.rigging.automonk.tools import rename_exception
+
+# Core - Selection
 from smks_core.src.maya.rigging.selection_sets import create_set
 
 

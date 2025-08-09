@@ -3,28 +3,28 @@ from typing import List
 import pymel.core as pm
 from pymel.core.nodetypes import Transform, NurbsCurve
 
-import smks_core.src.maya.ui.messages
+import smks_core
 from smks_core.src.exceptions import SelectionError, NoSelectedDeformableError
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.animation import get_selected_time_range
+from smks_core.src.maya import get_selected_time_range
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.selection.api import selection_to_vertex_names
-from smks_core.src.maya.pymel_scene._selection import (
+from smks_core.src.maya import selection_to_vertex_names
+from smks_core.src.maya import (
     get_selected_items_of_shape_type, get_selected_items)
-from smks_core.src.maya.pymel_scene import (get_selected_transforms,
-                                            get_selected_attributes,
-                                            select_items,
-                                            get_selected_items_of_type,
-                                            get_selected_joints,
-                                            get_selected_edges,
-                                            get_selected_deformables,
-                                            get_selected_components,
-                                            get_selected_sets,
-                                            get_selected_meshes,
-                                            get_selected_curves,
-                                            get_selected_non_linears,
-                                            get_selected_non_linear_handles,
-                                            get_selected_deformers)
+from smks_core.src.maya import (get_selected_transforms,
+                                get_selected_attributes,
+                                select_items,
+                                get_selected_items_of_type,
+                                get_selected_joints,
+                                get_selected_edges,
+                                get_selected_deformables,
+                                get_selected_components,
+                                get_selected_sets,
+                                get_selected_meshes,
+                                get_selected_curves,
+                                get_selected_non_linears,
+                                get_selected_non_linear_handles,
+                                get_selected_deformers)
 
 
 class MayaSceneFacade:

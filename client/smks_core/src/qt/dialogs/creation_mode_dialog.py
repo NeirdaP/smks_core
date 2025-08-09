@@ -1,13 +1,12 @@
 from qtpy.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QLabel
 
-from smks_core.src.exceptions import UserCancelledError
 from smks_core.src.maya.rigging.smart_create import Mode
 from smks_core.src.python.functions import (get_nice_name_from_function,
                                             get_tool_tip_from_function)
-from smks_core.src.qt.widgets.buttons.round_buttons import (GreenButton,
-                                                            RedButton,
+from smks_core.src.qt.widgets.buttons.round_buttons import (BlueButton,
+                                                            GreenButton,
                                                             YellowButton,
-                                                            BlueButton)
+                                                            RedButton)
 
 
 class CreationModeDialog(QDialog):

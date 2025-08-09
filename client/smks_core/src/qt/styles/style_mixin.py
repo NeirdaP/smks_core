@@ -3,8 +3,8 @@ from typing import Optional
 from qtpy.QtWidgets import QWidget
 
 from smks_core.src.colors.data_formats import Color
-from smks_core.src.qt.styles.enums import CssBorderStyle, CssWidth, CssCorner
-from smks_core.src.qt.styles.utils import (
+from smks_core.src.qt.styles import CssBorderStyle, CssWidth, CssCorner
+from smks_core.src.qt.styles import (
     get_background_color_declaration_block, get_outline_declaration_block,
     get_text_color_declaration_block, get_corner_declaration_block,
     get_padding_declaration_block, get_hover_selector, get_pressed_selector,

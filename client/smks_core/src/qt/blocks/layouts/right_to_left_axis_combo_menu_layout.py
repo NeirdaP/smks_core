@@ -1,4 +1,4 @@
-from smks_core.src.qt.blocks.layouts._axis_combo_menu_layout import (
+from smks_core.src.qt.blocks import (
     _AxisComboMenuLayout)
 
 

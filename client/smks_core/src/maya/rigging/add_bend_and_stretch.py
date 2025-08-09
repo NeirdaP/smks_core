@@ -7,28 +7,44 @@ from smks_core.src.logging.utils import get_
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.linguistics.naming_conventions.sides import SideName
+from smks_core.src.maya.naming_conventions.constants import \
+    DEFAULT_NAMING_CONVENTION
 
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.nodes.builder import create_node
-from smks_core.src.maya.nodes.rigging.enums import RigDagType
-from smks_core.src.python.maths.constants import AXES
-from smks_core.src.python.maths.vectors.utils import get_axis_from_vector
-
-from smks_core.src.maya.decorators import undoable
-
-from smks_core.src.maya.naming_conventions.constants import (
-    DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.nodes.create import create_controller
-from smks_core.src.maya.nodes.dg.enums import MayaDgType
-from smks_core.src.maya.nodes.xforms.joints.joints import get_main_axis
-from smks_core.src.maya.nodes.xforms.pymel import get_distance_between_items
-
-from smks_core.src.maya.rigging.volume_preservation import (
-    add_volume_preservation)
 from smks_core.src.maya.nodes.dag.hierarchy import add_null
 from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
     ShapePreset
+# from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
+# from smks_core.src.maya.nodes.builder import create_node
+from smks_core.src.maya.nodes.rigging.enums import RigDagType
+# from smks_core.src.python.maths.constants import AXES
+# from smks_core.src.python.maths.vectors.utils import get_axis_from_vector
+
+from smks_core.src.maya.decorators import undoable
+
+# from smks_core.src.maya import (
+#     DEFAULT_NAMING_CONVENTION)
+# from smks_core.src.maya.nodes.create import create_controller
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
+from smks_core.src.maya.nodes.xforms.joints.joints import get_main_axis
+from smks_core.src.maya.nodes.xforms.pymel import get_distance_between_items
+from smks_core.src.maya.rigging.volume_preservation import \
+    add_volume_preservation
+from smks_core.src.python.maths.constants import AXES
+from smks_core.src.python.maths.vectors.utils import get_axis_from_vector
+
+
+# from smks_core.src.maya import get_main_axis
+# from smks_core.src.maya.nodes.xforms.pymel import get_distance_between_items
+
+# from smks_core.src.maya import (
+#     add_volume_preservation)
+# from smks_core.src.maya.nodes.dag.hierarchy import add_null
+# from smks_core.src.maya import \
+#     ShapePreset
 
 
 def _get_chain_length(chain_items, indent=0):

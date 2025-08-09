@@ -1,6 +1,6 @@
 """Maya Library."""
-
 from smks_core.src.maya.enums import MayaColor
+
 
 ROOT_NS = ':'
 SHARED_REF_NODE = 'sharedReferenceNode'

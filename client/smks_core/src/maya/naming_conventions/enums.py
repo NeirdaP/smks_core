@@ -1,8 +1,8 @@
 from enum import Enum
 
-from smks_core.src.maya.naming_conventions.karlab import Karlab
-from smks_core.src.maya.naming_conventions.rabbids import Rabbids
-from smks_core.src.maya.naming_conventions.supamonks import Supamonks
+from smks_core.src.maya import Karlab
+from smks_core.src.maya import Rabbids
+from smks_core.src.maya import Supamonks
 
 
 

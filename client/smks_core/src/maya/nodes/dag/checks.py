@@ -1,8 +1,8 @@
 from maya import cmds
 
 from smks_core.src.linguistics.english.morphology.plural import plural
-from smks_core.src.maya.exceptions import MayaNodeTypeError
-from smks_core.src.maya.nodes.checks import check_maya_type
+from smks_core.src.maya import MayaNodeTypeError
+from smks_core.src.maya import check_maya_type
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 
 

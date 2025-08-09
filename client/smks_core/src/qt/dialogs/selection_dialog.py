@@ -5,7 +5,7 @@ from qtpy.QtGui import QColor, QPalette
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.get_type_objects import get_items_of_type
 from smks_core.src.maya.pymel_scene import select_items
-from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
+from smks_core.src.qt.dialogs.maya_widget import MayaWidget
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 ITEM_TYPES = (('objectSet', 'out_objectSet.png'),

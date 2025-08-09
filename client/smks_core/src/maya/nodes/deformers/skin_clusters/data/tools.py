@@ -3,7 +3,7 @@ import os
 from maya import cmds as mc
 
 from smks_core.src.maya.files.file_paths import get_maya_path
-from smks_core.pipe.file_paths import SKIN_DATA_EXT
+from smks_core import SKIN_DATA_EXT
 from smks_core.src.python import write_json_file
 
 

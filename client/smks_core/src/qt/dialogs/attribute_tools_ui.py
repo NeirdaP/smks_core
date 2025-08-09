@@ -4,8 +4,8 @@ from smks_core.src.logging.singletons import LOGGER
 from qtpy import QtWidgets
 
 from smks_core.src.maya.animation.pymel import get_attr_variations
-from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from smks_core.src.maya.selection.cmds import get_selection
+from smks_core.src.qt.dialogs.maya_widget import MayaWidget
 
 
 class AttributeToolsUi(MayaWidget):

@@ -1,9 +1,9 @@
 import pymel.core as pm
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.pipe.config import RESULTS_SET_NAME
-from smks_core.src.pipe.exceptions import (NoResultSetError, EmptyResultSetError,
-                                           SceneTypeError, )
-from smks_core.src.pipe.kabaret.burrow.tasks.get import get_current_burrow_task
+from smks_core.src import RESULTS_SET_NAME
+from smks_core.src import (NoResultSetError, EmptyResultSetError,
+                           SceneTypeError, )
+from smks_core.src.pipe.kabaret.burrow.tasks import get_current_burrow_task
 from smks_core.other_tests.abstract_test import AbstractTest
 
 

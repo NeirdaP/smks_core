@@ -4,12 +4,12 @@ from maya import cmds
 
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.naming.utils import (get_replaced_items,
                                                    get_namespaces_from_items,
                                                    get_pattern_from_name_parts)
-from smks_core.src.maya.nodes.dg.enums import MayaDgType
+from smks_core.src.maya.pymel_scene import get_selected_items
 from smks_core.src.maya.ui.messages import mPrint
-from smks_core.src.maya.pymel_scene._selection import get_selected_items
 from smks_core.src.python.object_types import check_types
 
 
@@ -186,8 +186,7 @@ def select_controllers(
 
 def get_controllers_from_namespaces_seq(ns_seq, anim_suffix='*_anim'):
     """Return controllers from namespace sequence."""
-    body_controllers_pattern = get_pattern_from_name_parts(
-        ns_seq, anim_suffix)
+    body_controllers_pattern = get_pattern_from_name_parts(ns_seq, anim_suffix)
     controllers = cmds.ls(body_controllers_pattern)
     return controllers
 

@@ -1,7 +1,7 @@
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QDialog, QVBoxLayout
 
-from smks_core.src.pipe.config import TaskType
+from smks_core.src import TaskType
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 
 

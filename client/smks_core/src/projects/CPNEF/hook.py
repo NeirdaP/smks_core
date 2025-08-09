@@ -5,10 +5,10 @@ from smks_core.src.logging.singletons import LOGGER
 import traceback
 import maya.cmds
 
-from smks_core.src.maya.animation import remove_anim_curves
-from smks_core.src.maya.display_layers import delete_empty_layers
-from smks_core.src.maya.references.cmds import import_references
-from smks_core.src.pipe.config import MSH_GRP
+from smks_core.src.maya import remove_anim_curves
+from smks_core.src.maya import delete_empty_layers
+from smks_core.src.maya import import_references
+from smks_core.src import MSH_GRP
 
 # GLOBAL VARIABLES ############################################################
 #   PRINT VARIABLES
@@ -34,8 +34,8 @@ try:
     LOGGER.info('Start...')
     from smks_core.src.projects.CPNEF import lib
 
-    from smks_core.src.maya.rigging.utils import lock_rig
-    from smks_core.src.maya.rigging.selection_sets import create_pattern_set
+    from smks_core.src.maya import lock_rig
+    from smks_core.src.maya import create_pattern_set
 
     # Set Env Variables from Project.Lib --------------------------------------
     ANIM_SET_NAME = str(lib.ANIM_SET_NAME)

@@ -1,7 +1,7 @@
 """
 usecase:
 
-from maya_tools.supa.lib.py_tools.projects.JOBS.facial_fix import restore_controllers
+from maya_tools.src.lib.py_tools.projects.JOBS.facial_fix import restore_controllers
 restore_controllers()
 """
 
@@ -9,11 +9,12 @@ import pymel.core as pm
 
 from smks_core.src.logging.utils import get_
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION as NC
+from smks_core.src.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION as NC)
 from smks_core.src.maya.nodes.create import create_controller
 from smks_core.src.maya.rigging.display import set_auto_color
-from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
-    ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
+    ShapePreset)
 
 
 def get_parent_null(core_name: str, side: str):

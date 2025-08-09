@@ -3,7 +3,7 @@ from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout
 
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
-from smks_core.src.qt.blocks.generate_from_curve_widget import (
+from smks_core.src.qt.blocks import (
     GenerateFromCurveWidget)
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 

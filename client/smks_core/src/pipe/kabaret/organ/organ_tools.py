@@ -1,5 +1,5 @@
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.selection.cmds import get_selection
+from smks_core.src.maya import get_selection
 
 FLOW = 'Organ'
 SUFFIX = f'({FLOW})...'

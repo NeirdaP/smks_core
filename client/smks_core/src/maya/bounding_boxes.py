@@ -3,10 +3,10 @@ import sys
 import pymel.core as pm
 
 from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_shapes
-from smks_core.src.python.maths.vectors.data_formats import (Vector3,
-                                                             Dimensions3,
-                                                             BoundingBox3)
 from smks_core.src.python.maths.matrices.utils import mult_mtx_pos
+from smks_core.src.python.maths.vectors.data_formats import (BoundingBox3,
+                                                             Dimensions3,
+                                                             Vector3)
 from smks_core.src.python.maths.vectors.utils import get_center_from_dimensions
 
 

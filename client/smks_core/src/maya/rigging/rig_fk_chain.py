@@ -1,29 +1,36 @@
 """Rig Fk Chain Module."""
-import pymel.core as pm
+
+# Maya
 import maya.cmds as mc
 
+# Pymel
+import pymel.core as pm
+
+# Core
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
+
+# Core - Python
+from smks_core.src.python.maths.constants import AXES
+
+# Core - Maya
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.naming.utils import get_item_short_name
 
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
+from smks_core.src.maya.nodes.attributes.add import add_attr, add_separator
 from smks_core.src.maya.nodes.attributes.connections import break_connections
 from smks_core.src.maya.nodes.attributes.get.pymel import split_attr
+from smks_core.src.maya.nodes.create import update_with_nurbs
+from smks_core.src.maya.nodes.dag.hierarchy import add_null, add_nulls
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
+    ShapePreset)
+from smks_core.src.maya.nodes.naming.utils import get_item_short_name
 from smks_core.src.maya.rigging.constants import DEFAULT_AIM_AXIS
 from smks_core.src.maya.rigging.display import set_auto_color
 from smks_core.src.maya.rigging.maya_abstract import MayaAbstract
 from smks_core.src.maya.rigging.naming import get_mult_attr_name
-from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
-    ShapePreset
-
-from smks_core.src.python.maths.constants import AXES
-from smks_core.src.maya.nodes.attributes.add import add_attr, add_separator
-
 from smks_core.src.maya.rigging.utils import rig_items
-from smks_core.src.maya.nodes.dag.hierarchy import add_null, add_nulls
-from smks_core.src.maya.nodes.create import update_with_nurbs
 
 
 def rig_fk_chain(leader=None, anims=tuple(), shape_direction=DEFAULT_AIM_AXIS,

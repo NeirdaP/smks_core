@@ -3,15 +3,14 @@ from qtpy.QtWidgets import (QVBoxLayout, QGroupBox, QGridLayout, QLabel,
                                QHBoxLayout)
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.rigging.guides import (guide_item, unguide_items,
-                                               guide_items)
-from smks_core.src.maya.rigging.orient import reorient_items
 from smks_core.src.maya.pymel_scene import get_selected_transforms
-from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
+from smks_core.src.maya.rigging.guides import (guide_items, unguide_items,
+                                               guide_item)
+from smks_core.src.maya.rigging.orient import reorient_items
+from smks_core.src.qt.dialogs.maya_widget import MayaWidget
 from smks_core.src.qt import decorators
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
-from smks_core.src.qt.widgets.combo_boxes.axis_combo_box import \
-    AxisComboBox
+from smks_core.src.qt.widgets.combo_boxes.axis_combo_box import AxisComboBox
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 

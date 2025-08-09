@@ -4,8 +4,8 @@ import traceback
 import maya.cmds
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.animation import remove_anim_curves
-from smks_core.src.maya.rigging.selection_sets import create_pattern_set
+from smks_core.src.maya import remove_anim_curves
+from smks_core.src.maya import create_pattern_set
 
 file_path = os.path.join(
     'L:', os.path.sep, 'SCRIPTBANK', 'Maya', 'SetupLIB', 'Simonk',

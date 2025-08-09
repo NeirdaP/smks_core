@@ -4,7 +4,7 @@ import pymel.core as pm
 from pymel import core as pm
 from pymel.core.nodetypes import Transform
 
-from smks_core.src.maya.nodes.xforms.cmds import update_matrix_position
+from smks_core.src.maya import update_matrix_position
 from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
 
 

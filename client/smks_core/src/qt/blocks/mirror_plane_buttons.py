@@ -1,9 +1,6 @@
 from qtpy.QtWidgets import QWidget, QHBoxLayout
 from qtpy.QtCore import Signal
 
-from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.qt.exceptions import MirrorPlaneError
-from smks_core.src.qt.widgets.buttons.round_buttons import RoundButton
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 
 

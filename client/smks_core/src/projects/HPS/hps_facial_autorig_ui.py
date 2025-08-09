@@ -1,10 +1,10 @@
 from qtpy.QtWidgets import QVBoxLayout, QHBoxLayout
 
-from smks_core.src.qt.dialogs.info_dialog import InfoDialog
-from smks_core.src.projects.HPS import hps_facial_autorig
+from smks_core.src.qt import InfoDialog
+from smks_core.src.projects import hps_facial_autorig
 from smks_core.src.qt.decorators import show_error_dialog
 
-from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
+from smks_core.src.qt.dialogs.maya_widget import MayaWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 

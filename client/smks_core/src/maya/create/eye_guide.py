@@ -1,17 +1,17 @@
 from typing import Tuple, List
 
 
-from smks_core.src.maya.create.guide import _create_guide_transform
-from smks_core.src.maya.naming_conventions.maya_naming_convention import (
-    MayaNamingConvention)
+from smks_core.src.maya.create import _create_guide_transform
+from smks_core.src.maya.naming_conventions.maya_naming_convention import \
+    MayaNamingConvention
 
-from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
-    ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
+    ShapePreset)
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
-from smks_core.src.maya.rigging.constants import DEFAULT_SCALE, DEFAULT_AIM_AXIS
+from smks_core.src.maya import DEFAULT_SCALE, DEFAULT_AIM_AXIS
 
 
 def create_eye_guide(

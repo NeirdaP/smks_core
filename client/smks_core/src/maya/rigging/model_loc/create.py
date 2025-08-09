@@ -1,5 +1,7 @@
-from smks_core.src.maya.pymel.virtual_instances.create import create_new_unique_virtual_instance
-from smks_core.src.maya.pymel.virtual_instances.custom import register_virtual_class
+from smks_core.src.maya.pymel.virtual_instances.create import (
+    create_new_unique_virtual_instance)
+from smks_core.src.maya.pymel.virtual_instances.custom import (
+    register_virtual_class)
 from smks_core.src.maya.rigging.model_loc._main import ModelLoc
 
 

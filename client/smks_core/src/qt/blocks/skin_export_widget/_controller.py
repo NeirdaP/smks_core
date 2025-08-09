@@ -1,12 +1,11 @@
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.pipe.config import DataTypesExtension, TaskType, DataType
+from smks_core.src import DataTypesExtension, TaskType, DataType
 from smks_core.src.pipe.directories import get_skin_data_directory
 from smks_core.src.pipe.skinning import get_best_item_file_path
 from smks_core.src.python.file_paths.checks import check_file_exists
-from smks_core.src.python.observer_pattern import connect_signals_to_slots
 from smks_core.src.python.time import measure_elapsed_time
-from smks_core.src.qt.blocks.skin_export_widget._model import _SkinExportModel
-from smks_core.src.qt.blocks.skin_export_widget._view import _SkinExportWidget
+from smks_core.src.qt.blocks import _SkinExportModel
+from smks_core.src.qt.blocks import _SkinExportWidget
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
 from smks_core.src.qt.signals import ItemChange

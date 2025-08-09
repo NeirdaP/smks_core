@@ -5,13 +5,13 @@ from qtpy.QtWidgets import QWidget, QVBoxLayout, QGroupBox, QHBoxLayout
 
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.python.observer_pattern import (
+from smks_core.src.python import (
     connect_child_signals_to_parent_signals)
 from smks_core.src.qt.signals import ItemChange
 from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
-from smks_core.src.qt.blocks.file_path_widget import FilePathWidget
+from smks_core.src.qt.blocks import FilePathWidget
 
 
 class _SkinExportWidget(QWidget):

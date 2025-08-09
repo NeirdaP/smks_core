@@ -2,7 +2,7 @@ from qtpy.QtCore import Qt, Signal
 from qtpy.QtWidgets import QWidget, QLabel, QGridLayout, QVBoxLayout
 
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
-from smks_core.src.qt.blocks.skin_cluster_input_widget import (
+from smks_core.src.qt.blocks import (
     SkinClusterInputWidget)
 
 

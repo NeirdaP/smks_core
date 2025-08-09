@@ -1,7 +1,11 @@
 import pymel.core as pm
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.nodes.attributes.connections import (get_input_connections,
-                                                             break_connections)
+from smks_core.src.maya.nodes.attributes.connections import (
+    get_input_connections, break_connections)
+
+
+# from smks_core.src.maya import (get_input_connections,
+#                                 break_connections)
 
 
 def transfer_connection(previous_attr, new_attr):

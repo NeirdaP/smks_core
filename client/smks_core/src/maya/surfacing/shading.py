@@ -2,6 +2,7 @@ import maya.cmds as cmds
 
 from smks_core.src.maya.nodes.attributes.connections import dependencies_of
 
+
 ASSIGNATIONS_ATTRIBUTE = '_smks_assignations'
 
 

@@ -3,9 +3,9 @@ from typing import List
 from maya import cmds, cmds as mc
 
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
-from smks_core.src.maya.maths.constants import MIRROR_VECTOR
+from smks_core.src.maya import MIRROR_VECTOR
 from smks_core.src.python.maths.vectors.data_formats import Vector3
-from smks_core.src.python.maths.vectors.utils import get_mirror_local_position
+from smks_core.src.python import get_mirror_local_position
 from smks_core.src.python.object_types import check_type
 
 

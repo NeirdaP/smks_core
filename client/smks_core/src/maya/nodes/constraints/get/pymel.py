@@ -1,7 +1,7 @@
 from pymel import core as pm
 from pymel.core.nodetypes import Transform, Constraint
 
-from smks_core.src.maya.nodes.constraints.constants import CONSTRAINT_TYPES
+from smks_core.src.maya import CONSTRAINT_TYPES
 from smks_core.src.maya.nodes.constraints.enums import ConstraintType
 from smks_core.src.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES
 

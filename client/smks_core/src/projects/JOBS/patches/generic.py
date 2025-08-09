@@ -11,12 +11,12 @@ from smks_core.src.maya.nodes.attributes.lock import lock_attributes
 from smks_core.src.maya.nodes.xforms.pymel import set_limits
 from smks_core.src.maya.rigging.reset_attributes import store_reset_data
 from smks_core.src.pipe.config import FilExtension
+from smks_core.src.projects.JOBS.patches.config import POSITION_ANIM
+from smks_core.src.projects.JOBS.patches.shared import (set_enum_dv,
+                                                        unlock_lineup_size)
 from smks_core.src.python.file_paths.versionning import (
     get_latest_file_path_from_directory)
-from smks_core.src.projects.JOBS.patches.config import POSITION_ANIM
 
-from smks_core.src.projects.JOBS.patches.shared import (unlock_lineup_size,
-                                                        set_enum_dv)
 
 try:
     from pymonk.src.controllers.view_controllers import pymonk_view_controller
@@ -228,7 +228,7 @@ def import_dk_anim(file_path: Path):
 
 def get_dk_anim_path():
     import os
-    from maya_tools.supa.tools.anim import dkAnim
+    from maya_tools.src.tools.anim import dkAnim
     path = dkAnim.__file__
     print(path)
     dirname = os.path.dirname(path)

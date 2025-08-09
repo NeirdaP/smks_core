@@ -9,7 +9,7 @@ from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.indent import Indent
 from smks_core.src.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES
-from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_shape_atomic_components
+from smks_core.src.maya import get_shape_atomic_components
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.python.object_types import check_type
 

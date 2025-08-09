@@ -1,13 +1,13 @@
 from typing import Any
 
-from smks_core.pipe.kitsu.config import KitsuKey
-from smks_core.pipe.kitsu.controller import KitsuController
-from smks_core.pipe.kitsu.tools import (get_assets_from_shot,
-                                        get_shots_from_episode,
-                                        get_episode_name, authenticate_local)
-from smks_core.src.projects.JOBS.kitsu_controller.config import (Priority,
-                                                                 Tags)
-from smks_core.src.projects.METI.kitsu_controller.config import (
+from smks_core import KitsuKey
+from smks_core import KitsuController
+from smks_core import (get_assets_from_shot,
+                       get_shots_from_episode,
+                       get_episode_name, authenticate_local)
+from smks_core.src.projects import (Priority,
+                                    Tags)
+from smks_core.src.projects import (
     PROJECT_NAME, MetiDataKey)
 
 

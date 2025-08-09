@@ -1,11 +1,8 @@
-from typing import List
-
 from smks_core.src.logging.singletons import LOGGER
 import pymel.core as pm
 
 from smks_core.src.maya.nodes.naming.utils import get_item_short_name
 from smks_core.src.maya.nodes.utils import build_curve, add_nurbs_shape_to_item
-from smks_core.src.python.object_types import check_type
 
 
 def set_transform_shape_data(transform, name, shape_dicts):

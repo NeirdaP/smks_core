@@ -2,9 +2,9 @@ from dataclasses import dataclass
 from typing import Union, Tuple
 import colorsys
 
-from smks_core.src.colors.constants import (SRGB_THRESHOLD, SRGB_LOW_SCALE,
-                                            SRGB_A, SRGB_GAMMA, LUMA_B, LUMA_G,
-                                            LUMA_R)
+from smks_core.src import (SRGB_THRESHOLD, SRGB_LOW_SCALE,
+                           SRGB_A, SRGB_GAMMA, LUMA_B, LUMA_G,
+                           LUMA_R)
 from smks_core.src.python.maths.scalars.utils import is_close
 
 

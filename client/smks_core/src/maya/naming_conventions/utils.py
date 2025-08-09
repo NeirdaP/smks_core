@@ -3,13 +3,13 @@ from typing import Tuple, Dict, List, Type
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.utils import get_
 
-from smks_core.src.maya.naming_conventions.constants import (
+from smks_core.src.maya import (
     SUPAMONKS_NAMING_CONVENTION, RABBIDS_NAMING_CONVENTION,
     KARLAB_NAMING_CONVENTION)
-from smks_core.src.maya.naming_conventions.enums import (
+from smks_core.src.maya import (
     NamingConventionInstance, NamingConventionName)
-from smks_core.src.maya.naming_conventions.maya_naming_convention import (
-    MayaNamingConvention)
+from smks_core.src.maya.naming_conventions.maya_naming_convention import \
+    MayaNamingConvention
 from smks_core.src.python.object_types import check_type
 
 

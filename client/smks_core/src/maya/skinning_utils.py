@@ -1,13 +1,21 @@
+# Standard Libraries
 from typing import List
 
+# Maya
 from maya import cmds
+
+# Pymel
 from pymel import core as pm
 from pymel.core.nodetypes import Transform, SkinCluster, ObjectSet
 
-from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
-
+# Core
 from smks_core.src.exceptions import NoSkinClusterError
 from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.pipe.skinning import get_best_item_file_path
+from smks_core.src.python.object_types import check_type
+from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
+
+# Core - Maya
 from smks_core.src.maya.nodes.deformers.skin_clusters.config import MirrorTuple
 from smks_core.src.maya.nodes.deformers.skin_clusters.enums import (
     SurfaceAssociation, InfluenceAssociation)
@@ -16,8 +24,6 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
 from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (
     import_skin_weights_from_file, copy_skin, export_skin_weights_to_file)
 from smks_core.src.maya.pymel_scene import get_selected_deformables
-from smks_core.src.pipe.skinning import get_best_item_file_path
-from smks_core.src.python.object_types import check_type
 
 
 def get_source_skin_cluster(geometry) -> SkinCluster:

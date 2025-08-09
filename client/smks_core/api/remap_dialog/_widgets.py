@@ -3,9 +3,9 @@ from qtpy.QtGui import QValidator
 from qtpy.QtWidgets import QLineEdit, QCompleter
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.nodes.naming.utils import get_short_name
-from smks_core.src.python.dicts import get_dict_key_from_value
-from smks_core.src.qt.colors.enums import HexaColor
+from smks_core.src.maya import get_short_name
+from smks_core.src.python import get_dict_key_from_value
+from smks_core.src.qt import HexaColor
 
 
 class CompleterValidator(QValidator):

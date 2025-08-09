@@ -8,6 +8,7 @@ from smks_core.src.maya.decorators import undoable
 from smks_core.src.exceptions import InvalidBlendshapeNodeError
 from smks_core.src.maya.pymel.virtual_instances.get import get_pm_types
 
+
 BLENDSHAPE_TYPES = ('blendShape', 'DPK_bcs')
 PM_BLENDSHAPE_TYPES = get_pm_types(BLENDSHAPE_TYPES)
 

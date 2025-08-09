@@ -8,38 +8,38 @@ from smks_core.src.logging.singletons import LOGGER
 
 from smks_core.src.exceptions import (NoSkinClusterError,
                                       SelectionError, TooManyDeformablesError)
-from smks_core.src.maya.facades.maya_scene_facade import MayaSceneFacade
-from smks_core.src.maya.facades.rigging_facade import MayaRiggingFacade
+from smks_core.src.maya import MayaSceneFacade
+from smks_core.src.maya import MayaRiggingFacade
 from smks_core.src.maya.decorators import undoable
 
-from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
+from smks_core.src.maya import (
     check_skin_clusters_order)
 
-from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (
+from smks_core.src.maya import (
     get_geometries_from_items, copy_skin, get_shape_orig,
     create_destination_skin_cluster_from_source)
-from smks_core.src.maya.nodes.dag.shapes.get.cmds import (
+from smks_core.src.maya import (
     get_deformables_from_items)
 
-from smks_core.src.maya.nodes.dag.checks import check_maya_geometry_transform
-from smks_core.src.maya.selection.pymel import get_related_transforms
+from smks_core.src.maya import check_maya_geometry_transform
+from smks_core.src.maya import get_related_transforms
 
 from smks_core.src.python.object_types import check_type
 
-from maya_tools.supa.lib.py_tools.features.skinning_panel.dialogs.\
+from maya_tools.src.lib.py_tools.features.skinning_panel.dialogs.\
     skin_cluster_selection_dialog import SkinClusterSelectionDialog
-from maya_tools.supa.lib.py_tools.features.skinning_panel.dialogs.skinning_dialog import (
+from maya_tools.src.lib.py_tools.features.skinning_panel.dialogs.skinning_dialog import (
     SkinningWidget)
-from smks_core.src.models.skin_view_model import (
+from smks_core.src import (
     SkinViewModel)
 from smks_core.src.qt.decorators import show_error_dialog
 
 from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
-from smks_core.src.qt.blocks.skin_cluster_input_widget import (
+from smks_core.src.qt.blocks import (
     SkinClusterInputWidget)
-from smks_core.src.maya.data_formats.skin_data_type import (
+from smks_core.src.maya import (
     SkinClusterTuple)
-from smks_core.src.shared_controllers.utils import (
+from smks_core.src.shared_controllers import (
     prepare_skin_cluster_for_copy_skin, set_geometry_from_deformable,
     restore_skin_cluster_after_copy_skin)
 

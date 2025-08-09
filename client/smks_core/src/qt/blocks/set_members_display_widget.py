@@ -3,8 +3,8 @@ from qtpy.QtWidgets import (QGroupBox, QVBoxLayout, QWidget, QHBoxLayout,
 
 from smks_core.src.logging.singletons import LOGGER
 
-from smks_core.src.maya.rigging.sets import (hide_shapes_from_set,
-                                             show_shapes_from_set)
+from smks_core.src.maya import (hide_shapes_from_set,
+                                show_shapes_from_set)
 
 
 class SetMembersDisplayWidget(QGroupBox):

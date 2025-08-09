@@ -1,7 +1,7 @@
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QGridLayout, QVBoxLayout
 
-from smks_core.src.qt.widgets.buttons.expanding_button import ExpandingButton
+from smks_core.src.qt import ExpandingButton
 
 
 class MassCopySkinWeightsButtonsWidget(QWidget):

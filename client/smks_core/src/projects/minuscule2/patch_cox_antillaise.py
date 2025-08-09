@@ -52,7 +52,7 @@ def patch_cox_antillaise():
 
 # patch_cox_antillaise()
 # try:
-#     from maya_tools.supa.lib.py_tools.minuscule2 import patch_cox_antillaise
+#     from maya_tools.src.lib.py_tools.minuscule2 import patch_cox_antillaise
 #     reload(patch_cox_antillaise)
 
 

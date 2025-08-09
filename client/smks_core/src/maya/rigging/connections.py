@@ -1,16 +1,20 @@
 import pymel.core as pm
 from pymel.core import Attribute
 
+# Core - Logging
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.utils import slog
-from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.attributes.get.pymel import (split_attr,
-                                                           get_alias_attr,
-                                                           get_in_mesh_attr,
-                                                           get_out_mesh_attr)
-from smks_core.src.maya.nodes.dag.shapes.tools import is_mesh
 
+# Core - Maya
+from smks_core.src.maya.decorators import undoable
+
+# Core - Maya - Nodes
+from smks_core.src.maya.nodes.attributes.get.pymel import (get_in_mesh_attr,
+                                                           get_out_mesh_attr,
+                                                           get_alias_attr,
+                                                           split_attr)
+from smks_core.src.maya.nodes.dag.shapes.tools import is_mesh
 from smks_core.src.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES
 
 

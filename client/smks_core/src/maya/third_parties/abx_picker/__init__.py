@@ -1,9 +1,9 @@
 # Picker Functions
 from maya import cmds
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.animation.pymel import reset_items_attrs
-from smks_core.src.maya.rigging.switch_kinematics import switch_kinematics
-from smks_core.src.pipe.config import FACIAL_NS
+from smks_core.src.maya import reset_items_attrs
+from smks_core.src.maya import switch_kinematics
+from smks_core.src import FACIAL_NS
 
 ABX_SUFFIX = '_PIKR'
 ABX_NODE_TYPE = 'geometryVarGroup'

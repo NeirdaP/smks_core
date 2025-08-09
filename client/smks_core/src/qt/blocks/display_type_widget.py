@@ -4,7 +4,7 @@ from qtpy.QtWidgets import QGroupBox, QVBoxLayout, QHBoxLayout, QCheckBox
 from qtpy.QtCore import Signal
 
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
-from smks_core.src.qt.widgets.combo_boxes.display_type_combo_box import (
+from smks_core.src.qt.widgets.combo_boxes import (
     DisplayTypeComboBox)
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 

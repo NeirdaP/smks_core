@@ -1,6 +1,6 @@
 from enum import Enum
 
-from smks_core.src.maya.nodes.enums import MayaNode
+from smks_core.src.maya import MayaNode
 
 
 class MayaXform(MayaNode):

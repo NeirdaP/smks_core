@@ -1,24 +1,26 @@
+# Qtpy
 from qtpy.QtGui import QDoubleValidator
 from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
                             QCheckBox)
 
+# Core - Logging
 from smks_core.src.logging.singletons import LOGGER
+
+# Core - Maya
 from smks_core.src.maya.blendshapes import (get_blendshapes_nodes_from_item,
                                             get_all_static_blendshapes,
                                             get_item_blendshapes)
-
-from smks_core.src.maya.rigging.blendshape_tools import (remote_blendshapes,
-                                                         add_smart_input_blendshapes,
-                                                         copy_blendshape_node)
+from smks_core.src.maya.pymel_scene import (get_selected_items,
+                                            get_selected_meshes, select_items)
+from smks_core.src.maya.rigging.blendshape_tools import (
+    remote_blendshapes, add_smart_input_blendshapes, copy_blendshape_node)
 from smks_core.src.maya.rigging.extract_blendshapes import (
     extract_blendshapes_from_item)
 
-from smks_core.src.maya.pymel_scene._selection import get_selected_items
-from smks_core.src.maya.pymel_scene import get_selected_meshes
-from smks_core.src.maya.pymel_scene import select_items
+# Core - Qt
 from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
 
-from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
+from smks_core.src.qt.dialogs.maya_widget import MayaWidget
 from smks_core.src.qt import decorators
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 

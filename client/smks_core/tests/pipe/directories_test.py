@@ -1,10 +1,9 @@
 from pathlib import Path
 
-from smks_core.src.pipe.config import TaskType, DataType, DataTypesExtension
+from smks_core.src import TaskType, DataType, DataTypesExtension
 from smks_core.src.pipe.directories import (get_task_data_directory,
                                             get_typed_data_directory,
                                             get_asset_structure_directory)
-from smks_core.tests.pipe._fixtures import asset_data_directory
 from smks_core.tests.pipe._config import TASK_NAME, DATA_TYPE
 
 

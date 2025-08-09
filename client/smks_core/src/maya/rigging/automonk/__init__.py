@@ -1,11 +1,20 @@
 """
 API used by AutoMonk MEL system to run python patches and tools
 """
+
+# Standard Libraries
 import traceback
-from smks_core.src.maya.rigging.automonk import rotate_orders_tools
-from smks_core.src.maya.rigging.automonk import (patch, character_sets, tools,
-                                                 pickers)
+
+# Core - Logging
 from smks_core.src.logging.singletons import LOGGER
+
+# Core - Automonk
+from smks_core.src.maya.rigging.automonk.tools import (
+    duplicate_template_joints as _duplicate_template_joints,
+    store_items_reset_attr_data, set_snap_target as _set_snap_target,
+    create_prop_anim as _create_prop_anim)
+from smks_core.src.maya.rigging.automonk import (pickers, rotate_orders_tools,
+                                                 character_sets, patch)
 from smks_core.src.maya.rigging.automonk.rotate_orders_tools import (
     set_automonk_rotate_orders)
 
@@ -31,7 +40,7 @@ def pass_exceptions(func):
 
 @pass_exceptions
 def duplicate_template_joints(*args, **kwargs):
-    return tools.duplicate_template_joints(*args, **kwargs)
+    return _duplicate_template_joints(*args, **kwargs)
 
 
 @pass_exceptions
@@ -61,17 +70,17 @@ def import_facial_picker():
 
 # @pass_exceptions
 def store_reset_attr():
-    tools.store_items_reset_attr_data()
+    store_items_reset_attr_data()
 
 
 # @pass_exceptions
 def set_snap_target(*args, **kwargs):
     """Set string attribute value to hold snap_target item name"""
-    tools.set_snap_target(*args, **kwargs)
+    _set_snap_target(*args, **kwargs)
 
 
 def create_prop_anim():
-    tools.create_prop_anim()
+    _create_prop_anim()
 
 
 def patch_prop_offset():

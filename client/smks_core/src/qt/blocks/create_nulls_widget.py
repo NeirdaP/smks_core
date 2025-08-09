@@ -2,7 +2,7 @@
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout
 from qtpy.QtCore import Signal
 
-from smks_core.src.maya.rigging.utils import (
+from smks_core.src.maya import (
     add_cancel_null_parents_to_selected_transforms)
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon

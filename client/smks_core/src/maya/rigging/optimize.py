@@ -1,10 +1,13 @@
-from smks_core.src.logging.constants import SPACE
-from smks_core.src.logging.singletons import LOGGER
 import pymel.core as pm
 
+# Core
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
+
+# Core - Maya
 from smks_core.src.maya.nodes.deformers.get import get_single_influenced_items
-from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import \
-    get_skin_cluster
+from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
+    get_skin_cluster)
 
 
 def get_single_influence_items(items):

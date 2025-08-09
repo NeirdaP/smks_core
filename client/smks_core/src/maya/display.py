@@ -7,8 +7,11 @@ from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.attributes.lock import (
-    ensure_attribute_is_unlocked, ensure_attrs_are_unlocked,
-    restore_attrs_lock_state)
+    ensure_attrs_are_unlocked, restore_attrs_lock_state)
+
+
+# from smks_core.src.maya import (ensure_attrs_are_unlocked,
+#     restore_attrs_lock_state)
 
 
 def get_viewport_visiblity(items: List[str], mode=0):

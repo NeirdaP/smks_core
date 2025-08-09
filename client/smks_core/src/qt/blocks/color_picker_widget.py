@@ -4,8 +4,8 @@ from qtpy.QtGui import QColor
 from qtpy.QtWidgets import QWidget, QGridLayout
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.constants import MAYA_COLORS
-from smks_core.src.qt.widgets.buttons.color_button import ColorButton
+from smks_core.src.maya import MAYA_COLORS
+from smks_core.src.qt import ColorButton
 
 
 class ColorPickerWidget(QWidget):

@@ -1,4 +1,4 @@
-from smks_core.src.qt.widgets.combo_boxes.axis_combo_box import \
+from smks_core.src.qt.widgets.combo_boxes import \
     AxisComboBox
 
 

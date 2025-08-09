@@ -1,9 +1,9 @@
 from pymel.core import Attribute
 from pymel.core.nodetypes import Transform
 
-from smks_core.src.maya.nodes.attributes.checks import check_duplicate_attribute
-from smks_core.src.maya.nodes.attributes.add import add_kwarg_attribute
-from smks_core.src.maya.nodes.attributes.get.pymel import get_attr_kwargs
+from smks_core.src.maya import check_duplicate_attribute
+from smks_core.src.maya import add_kwarg_attribute
+from smks_core.src.maya import get_attr_kwargs
 
 from smks_core.src.python.object_types import check_type
 

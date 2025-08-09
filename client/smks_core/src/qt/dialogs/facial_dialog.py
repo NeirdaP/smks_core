@@ -2,13 +2,13 @@ from qtpy.QtWidgets import QVBoxLayout, QTabWidget
 
 from smks_core.src.logging.singletons import LOGGER
 
-from maya_tools.supa.lib.py_tools.features.facial_panel.facial_panel_widgets.check_widget\
-    import CheckWidget
-from maya_tools.supa.lib.py_tools.features.facial_panel.facial_panel_widgets.clean_tab\
-    import CleanTab
-from maya_tools.supa.lib.py_tools.features.facial_panel.facial_panel_widgets.\
+from maya_tools.src.lib.py_tools.features.facial_panel.facial_panel_widgets.\
+    check_widget import CheckWidget
+from maya_tools.src.lib.py_tools.features.facial_panel.facial_panel_widgets.\
+    clean_tab import CleanTab
+from maya_tools.src.lib.py_tools.features.facial_panel.facial_panel_widgets.\
     facial_create_ui import FacialCreateWidget
-from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
+from smks_core.src.qt.dialogs.maya_widget import MayaWidget
 
 
 class FacialWidget(MayaWidget):

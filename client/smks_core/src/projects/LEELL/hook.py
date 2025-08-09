@@ -2,12 +2,12 @@
 import sys
 import maya.cmds
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.animation import remove_anim_curves
-from smks_core.src.maya.nodes.naming.utils import remove_all_namespaces
-from smks_core.src.maya.references.cmds import import_references
-from smks_core.src.maya.rigging.actor import actorize
-from smks_core.src.maya.rigging.utils import lock_rig
-from smks_core.src.pipe.kabaret.organ.bksn import add_to_BKSN
+from smks_core.src.maya import remove_anim_curves
+from smks_core.src.maya import remove_all_namespaces
+from smks_core.src.maya import import_references
+from smks_core.src.maya import actorize
+from smks_core.src.maya import lock_rig
+from smks_core.src import add_to_BKSN
 
 # Logger ----------------------------------------------------------------------
 logger = LOGGER.getLogger('hook')

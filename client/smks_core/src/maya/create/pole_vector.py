@@ -4,7 +4,7 @@ from smks_core.src.maya.nodes.create import dag_node
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
 
 from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
-from smks_core.src.maya.rigging.constants import DEFAULT_SCALE
+from smks_core.src.maya import DEFAULT_SCALE
 
 
 def create_pole_vector(core_name='new_pole_vector#',

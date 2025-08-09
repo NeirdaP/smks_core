@@ -1,6 +1,6 @@
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.indent import Indent
-from smks_core.src.maya.naming_conventions.constants import (
+from smks_core.src.maya import (
     DEFAULT_NAMING_CONVENTION, SUPAMONKS_NAMING_CONVENTION)
 
 

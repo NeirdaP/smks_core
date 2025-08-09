@@ -1,7 +1,7 @@
-from smks_core.src.qt.widgets.graphics_items.sortable_graphics_pixmap_item import SortableGraphicsPixmapItem
-from smks_core.src.qt.widgets.graphics_items.sortable_graphics_item import(
+from smks_core.src.qt import SortableGraphicsPixmapItem
+from smks_core.src.qt import(
     SortableGraphicsItem)
-from smks_core.src.qt.widgets.graphics_views.smart_graphics_view import (
+from smks_core.src.qt import (
     SmartGraphicsView)
 
 

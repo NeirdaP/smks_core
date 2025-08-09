@@ -6,7 +6,7 @@ import sys
 debug = 0
 
 hook_tools_path = 'M:/KABARET_PROJECTS/MINUS/SYSTEM/TOOLS/SETUP/SCRIPTS/python/hook_tools/'
-supa.lib.py_tools_path = 'M:/KABARET_PROJECTS/MINUS/SYSTEM/TOOLS/SETUP/SCRIPTS/python/supa.lib.py_tools'
+supa.lib.py_tools_path = 'M:/KABARET_PROJECTS/MINUS/SYSTEM/TOOLS/SETUP/SCRIPTS/python/src.lib.py_tools'
 
 module_bank = supa.lib.py_tools_path
 

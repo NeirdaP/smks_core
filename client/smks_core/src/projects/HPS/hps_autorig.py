@@ -3,18 +3,20 @@ from smks_core.src.logging.singletons import LOGGER
 
 import pymel.core as pm
 
-from smks_core.src.maya.nodes.create import create_preset_curve
+from smks_core.src.maya import create_preset_curve
 from smks_core.src.maya.nodes.xforms.joints.constants import JointDisplayModes
-from smks_core.src.maya.nodes.xforms.local_rotation_axes import hide_items_local_axes
-from smks_core.src.maya.decorators import undoable_break
+from smks_core.src.maya.nodes.xforms.local_rotation_axes import (
+    hide_items_local_axes)
+from smks_core.src.maya import undoable_break
 from smks_core.src.maya.nodes.xforms.joints.joints import set_draw_style
-from smks_core.src.maya.rigging.autorig import AutoRig
-from smks_core.src.maya.rigging.constraint_switches import add_constraint_switch
-from smks_core.src.maya.rigging.utils import (create_controller, lock_items,
-                                              get_suffix_items)
+from smks_core.src.maya import AutoRig
+from smks_core.src.maya.rigging.constraint_switches import (
+    add_constraint_switch)
+from smks_core.src.maya import (create_controller, lock_items,
+                                get_suffix_items)
 from smks_core.src.maya.nodes.utils import add_nurbs_shape_to_item
-from smks_core.src.maya.nodes.xforms.pymel import (get_distance_between_items)
-from smks_core.src.maya.nodes.xforms.utils import get_closest_axis
+from smks_core.src.maya import (get_distance_between_items)
+from smks_core.src.maya import get_closest_axis
 from . import hps_tools, hps_rigging, hps_display, hps_lib
 
 LINE = '-' * 80

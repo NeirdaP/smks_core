@@ -5,9 +5,9 @@ from qtpy.QtGui import QPixmap, QColor, QIcon
 
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.maths.vectors.utils import get_axis_from_vector
-from smks_core.src.qt.styles.enums import CssCorner
-from smks_core.src.qt.styles.style_mixin import StyleMixin
-from smks_core.src.qt.widgets.combo_boxes.abstract_combo_box import (
+from smks_core.src.qt.styles import CssCorner
+from smks_core.src.qt.styles import StyleMixin
+from smks_core.src.qt.widgets.combo_boxes import (
     AbstractComboBox)
 
 

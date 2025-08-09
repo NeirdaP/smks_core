@@ -1,10 +1,11 @@
 import pymel.core as pm
 
-from smks_core.src.projects.JOBS.kitsu_controller.jobs_kitsu_controller import JobsKitsuController
-from smks_core.src.projects.JOBS.casting_display.config import (
+from smks_core.src.projects.JOBS.kitsu_controller.jobs_kitsu_controller import(
+    JobsKitsuController)
+from smks_core.src.projects import (
     RIG_COMPOUND_GRP_NAME)
 from smks_core.src.qt.decorators import show_error_dialog
-from smks_core.src.qt.blocks.message_widget import MessageWidget
+from smks_core.src.qt.blocks import MessageWidget
 
 
 class CastingDisplay(object):

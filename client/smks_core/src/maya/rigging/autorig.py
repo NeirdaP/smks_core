@@ -6,17 +6,18 @@ import pymel.core as pm
 
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.nodes.xforms.joints.constants import JointDisplayModes
-
-from smks_core.src.maya.nodes.xforms.local_rotation_axes import hide_items_local_axes
 from smks_core.src.maya.nodes.constraints.tools.pymel import matrix_constraint
+from smks_core.src.maya.nodes.xforms.joints.constants import JointDisplayModes
 from smks_core.src.maya.nodes.xforms.joints.joints import set_draw_style
-from smks_core.src.maya.rigging.constraint_switches import add_constraint_switch
+from smks_core.src.maya.nodes.xforms.local_rotation_axes import (
+    hide_items_local_axes)
+from smks_core.src.maya.rigging.constraint_switches import (
+    add_constraint_switch)
 from smks_core.src.maya.rigging.utils import (create_controller,
                                               get_suffix_items, lock_items)
 
-from smks_core.src.projects import hps_tools
-from smks_core.src.projects.HPS import hps_display, hps_rigging, hps_lib
+from smks_core.src.projects.HPS import (hps_display, hps_lib, hps_rigging,
+                                        hps_tools)
 
 LINE = '-' * 80
 
@@ -79,7 +80,7 @@ class AbstractAutorig(object):
     # | |\ | |  |
     # | | \| |  |
     def __init__(self):
-        super(AbstractAutorig, self).__init__()
+        super().__init__()
         self.version = self._get_version()
         if __name__ == '__main__':
             LOGGER.info('{} version: {}'.format(self.file_name, self.version))

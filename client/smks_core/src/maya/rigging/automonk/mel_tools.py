@@ -1,13 +1,13 @@
 import os
 from maya import mel
 
-from smks_core.src.maya.files.file_paths import get_maya_path
 from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.maya.files.file_paths import get_maya_path
 
 
 def get_am_src():
-    import supa
-    supa_file_path = os.path.dirname(supa.__file__)
+    import maya_tools
+    supa_file_path = os.path.dirname(maya_tools.__file__)
     am_src_path = os.path.join(
         supa_file_path, 'lib', 'mel_tools', 'am', 'amSrc.mel')
 
@@ -64,22 +64,22 @@ def build_rig(
         shoulder_twist_patch,
         auto_color_controllers
     )
-    LOGGER.debug('options: {}'.format(options))
+    LOGGER.debug(f'options: {options}')
 
     options_str = ', '.join([str(_) for _ in options])
-    LOGGER.debug('options_str: {}'.format(options_str))
+    LOGGER.debug(f'options_str: {options_str}')
 
     source_autoMonk2()
 
     cmd = ('autoMonk2(\"%s\", { %s, %s }, %d, { %s });' % (
         root_jnt, teethHigh, teethLow, foot_pivot, options_str))
 
-    LOGGER.debug('cmd: {}'.format(cmd))
+    LOGGER.debug(f'cmd: {cmd}')
     mel.eval(cmd)
 
 
 def delete_built_rig():
     source_autoMonk2()
     cmd = ('deleteAutoMonkBuild();')
-    LOGGER.debug('cmd: {}'.format(cmd))
+    LOGGER.debug(f'cmd: {cmd}')
     mel.eval(cmd)

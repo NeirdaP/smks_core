@@ -1,12 +1,13 @@
 from typing import Any
 
-from smks_core.pipe.kitsu.config import KitsuKey
-from smks_core.pipe.kitsu.controller import KitsuController
-from smks_core.pipe.kitsu.tools import (get_assets_from_shot,
-                                        get_shots_from_episode,
-                                        get_episode_name)
-from smks_core.src.projects.JOBS.kitsu_controller.config import (
-    Priority, JobsDataKey, PROJECT_NAME)
+from smks_core.src.pipe.kitsu.config import KitsuKey
+from smks_core.src.pipe.kitsu.controller import KitsuController
+from smks_core.src.pipe.kitsu.tools import (get_episode_name,
+                                            get_shots_from_episode,
+                                            get_assets_from_shot)
+from smks_core.src.projects.JOBS.kitsu_controller.config import (JobsDataKey,
+                                                                 PROJECT_NAME,
+                                                                 Priority)
 from smks_core.src.projects.JOBS.patches.config import (HEELS_PROPS,
                                                         GLOVES_PROPS)
 

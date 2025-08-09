@@ -10,9 +10,9 @@ from smks_core.src.pipe.kabaret.burrow.directories import (get_project_path,
                                                            get_mod_path_from_asset,
                                                            get_asset_sources_directory_from_asset,
                                                            get_asset_sources_directory_from_task)
-from smks_core.src.pipe.kabaret.burrow.projects import (
+from smks_core.src import (
     get_burrow_project_from_task)
-from smks_core.src.pipe.kabaret.burrow.tasks.get import (
+from smks_core.src.pipe.kabaret.burrow.tasks import (
     get_current_burrow_task, get_burrow_task_name, get_maya_task_path,
     get_path_basename_from_task, get_asset_from_task)
 

@@ -8,7 +8,7 @@ from smks_core.src.python.object_types import check_type
 # Core - Naming Conventions
 from smks_core.src.linguistics.naming_conventions.exceptions import (
     SpecialCoreNameError, EmptyNameError, MultipleSidesError)
-from smks_core.src.linguistics.naming_conventions.sides import (
+from smks_core.src.linguistics.naming_conventions import (
     get_mirror_side_name, SideName, MIRROR_SIDES)
 
 

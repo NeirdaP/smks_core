@@ -3,8 +3,8 @@ from typing import Optional
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QSpinBox
 
-from smks_core.src.qt.styles.enums import CssCorner
-from smks_core.src.qt.styles.style_mixin import StyleMixin
+from smks_core.src.qt.styles import CssCorner
+from smks_core.src.qt.styles import StyleMixin
 
 
 class SmartSpinBox(StyleMixin, QSpinBox):

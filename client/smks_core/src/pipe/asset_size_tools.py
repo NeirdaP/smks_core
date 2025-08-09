@@ -2,10 +2,10 @@ from maya import cmds
 
 from ..logging.singletons import LOGGER
 from .file_paths import LENGTH_PUPPET_FILE_PATH
-from smks_core.src.maya.files.actions import reference_file
-from smks_core.src.maya.naming_conventions.constants import (LENGTH_PUPPET_NAMESPACE,
-                                                             LENGTH_PUPPET_REF_NODE)
-from smks_core.src.maya.references.cmds import remove_reference
+from smks_core.src.maya import reference_file
+from smks_core.src.maya import (LENGTH_PUPPET_NAMESPACE,
+                                LENGTH_PUPPET_REF_NODE)
+from smks_core.src.maya import remove_reference
 
 
 def reference_length_puppet(file_path=LENGTH_PUPPET_FILE_PATH,

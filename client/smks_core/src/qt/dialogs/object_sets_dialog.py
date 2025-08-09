@@ -1,9 +1,11 @@
 from qtpy.QtWidgets import QVBoxLayout, QCheckBox
 
-from smks_core.src.maya.sets import get_non_set_members_by_pattern
-from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
 from smks_core.src.maya.rigging.automonk.character_sets import \
-    (create_character_sets, additionnal_set, facial_additionnal_set, )
+    create_character_sets
+# from smks_core.src.maya import get_non_set_members_by_pattern
+from smks_core.src.qt.dialogs.maya_widget import MayaWidget
+# from smks_core.src.maya import \
+#     (create_character_sets, additionnal_set, facial_additionnal_set, )
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 

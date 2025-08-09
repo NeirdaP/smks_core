@@ -4,7 +4,7 @@ import maya.cmds as mc
 
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
-from smks_core.src.maya.rigging.display import DEFAULT_COLOR, COLORS
+from smks_core.src.maya import DEFAULT_COLOR, COLORS
 from . import hps_tools
 
 

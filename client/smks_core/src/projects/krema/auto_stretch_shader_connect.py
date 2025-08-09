@@ -112,7 +112,6 @@ def run():
 
     try:
 
-        from smks_core.src.projects.krema import auto_stretch_shader_connect
         reload(auto_stretch_shader_connect)
         auto_stretch_shader_connect.auto_stretch_connect('facial_cgfxShader')
     except Exception:

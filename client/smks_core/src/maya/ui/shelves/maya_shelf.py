@@ -15,7 +15,7 @@ class MayaShelf:
     By default, it creates an empty shelf called `CustomShelf`.
     """
     _name = 'CustomShelf'
-    _icon_path = ('C:\\Work\\scripts\\maya_tools\\supa\\resources\\icons\\'
+    _icon_path = ('C:\\Work\\scripts\\maya_tools\\src\\resources\\icons\\'
                   'generic\\')
 
     def __init__(self):

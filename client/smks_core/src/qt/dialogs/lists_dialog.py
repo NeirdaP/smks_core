@@ -1,10 +1,15 @@
-from smks_core.src.logging.singletons import LOGGER
+# Qtpy
 from qtpy.QtWidgets import QVBoxLayout, QGridLayout, QListWidget
 
-from smks_core.src.maya.pymel_scene import select_items
+# Core
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.python.lists import get_mismatching_items
 
-from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
+# Core - Maya
+from smks_core.src.maya.pymel_scene import select_items
+
+# Core - Qt
+from smks_core.src.qt.dialogs.maya_widget import MayaWidget
 from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 
@@ -57,4 +62,4 @@ class ListsWidget(MayaWidget):
         among them.
         """
         mismatching_items = get_mismatching_items(self.list1, self.list2)
-        LOGGER.info('mismatching_items: {}'.format(mismatching_items))
+        LOGGER.info(f'mismatching_items: {mismatching_items}')

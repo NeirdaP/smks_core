@@ -3,7 +3,8 @@ from pathlib import Path
 import pymel.core as pm
 from maya import cmds
 
-from maya_tools.supa.lib.py_tools.hook_scripts.hook_rig_patcher import HookRigPatcher
+from maya_tools.src.lib.py_tools.hook_scripts.hook_rig_patcher import (
+    HookRigPatcher)
 from smks_core.src.file.tools import get_constant_from_file_ast
 from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.logging.utils import get_
@@ -11,12 +12,13 @@ from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.rigging.reset_attributes import (get_reset_data_dict,
                                                          store_reset_data)
 from smks_core.src.pipe.kabaret.burrow.exceptions import BakeOutputError
-from smks_core.src.python.decorators import try_report
-from smks_core.src.projects.JOBS.kitsu_controller.jobs_kitsu_controller import JobsKitsuController
-from smks_core.src.projects.JOBS.patches.config import (NAMESPACE,
-                                                        DEFAULT_SIZE)
+from smks_core.src.projects.JOBS.kitsu_controller.jobs_kitsu_controller import(
+    JobsKitsuController)
+
+from smks_core.src.projects.JOBS.patches.config import NAMESPACE, DEFAULT_SIZE
 from smks_core.src.projects.JOBS.patches.exceptions import (
-    MissingPropsError, NoRigCompoundGrpChildrenError)
+    NoRigCompoundGrpChildrenError, MissingPropsError)
+from smks_core.src.python.decorators import try_report
 
 
 class AbstractPatcher(HookRigPatcher):

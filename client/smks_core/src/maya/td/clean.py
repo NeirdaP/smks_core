@@ -3,13 +3,14 @@ import os
 import pymel.core as pm
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.nodes.dag.shapes.constants import DEFAULT_MAYA_SHAPE_SUFFIX
-
 from smks_core.src.maya.create_items import create_system_grp
+from smks_core.src.maya.files.actions import export_obj, import_file
+from smks_core.src.maya.nodes.dag.shapes.constants import (
+    DEFAULT_MAYA_SHAPE_SUFFIX)
+
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.files.actions import import_file, export_obj
-from smks_core.src.maya.shaders import get_assigned_shaders, assign_shader
 from smks_core.src.maya.nodes.utils import get_multiple_shaped_items
+from smks_core.src.maya.shaders import get_assigned_shaders, assign_shader
 from smks_core.src.pipe.config import CLEAN_BACKUP_GRP
 from smks_core.src.pipe.directories import get_obj_export_temp_directory
 from smks_core.src.python.time import get_timestamp

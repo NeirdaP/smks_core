@@ -3,10 +3,10 @@ from typing import Union, List, Optional
 
 from maya import cmds
 
-from smks_core.src.maya.ui.enums import FileMode
-from smks_core.src.maya.ui.exceptions import FileModeError
+from smks_core.src.maya import FileMode
+from smks_core.src.maya import FileModeError
 from smks_core.src.python.object_types import check_type
-from smks_core.src.exceptions import UserPathError, UserCancelledError
+from smks_core.src.exceptions import UserPathError
 
 
 def get_user_text_input(label: str='text'):

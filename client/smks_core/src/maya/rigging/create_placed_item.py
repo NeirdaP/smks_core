@@ -8,23 +8,23 @@ from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.create import dag_node
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_atomic_components
-from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
-    ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
+    ShapePreset)
+from smks_core.src.maya.nodes.xforms.cmds import TYPED_TRANSFORMS_TYPES
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
-from smks_core.src.maya.nodes.xforms.joints.joints import mirror_joint
 
-from smks_core.src.maya.rigging.xforms import get_lookat_matrix
-from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
-                                                  DEFAULT_UP_AXIS,
-                                                  DEFAULT_TRANSFORM_TYPE,
-                                                  DEFAULT_CONTROLLER,
-                                                  DEFAULT_SHAPE_PRESET,
-                                                  DEFAULT_SHAPE_TYPE)
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
-from smks_core.src.maya.nodes.xforms.cmds import TYPED_TRANSFORMS_TYPES
-from smks_core.src.maya.nodes.xforms.pymel import (get_pivots_size,
-                                                   get_pivots_center)
+from smks_core.src.maya.nodes.xforms.joints.joints import mirror_joint
+from smks_core.src.maya.nodes.xforms.pymel import (get_pivots_center,
+                                                   get_pivots_size)
+from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
+                                                  DEFAULT_UP_AXIS,
+                                                  DEFAULT_CONTROLLER,
+                                                  DEFAULT_TRANSFORM_TYPE,
+                                                  DEFAULT_SHAPE_TYPE,
+                                                  DEFAULT_SHAPE_PRESET)
+from smks_core.src.maya.rigging.xforms import get_lookat_matrix
 from smks_core.src.python.maths.constants import DEFAULT_MIRROR_PLANE
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.object_types import check_type

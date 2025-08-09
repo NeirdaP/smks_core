@@ -1,7 +1,7 @@
 from qtpy.QtWidgets import QLabel
 
-from smks_core.src.qt.styles.enums import CssColorStyle
-from smks_core.src.qt.styles.style_mixin import StyleMixin
+from smks_core.src.qt.styles import CssColorStyle
+from smks_core.src.qt.styles import StyleMixin
 
 
 class SmartLabel(StyleMixin, QLabel):

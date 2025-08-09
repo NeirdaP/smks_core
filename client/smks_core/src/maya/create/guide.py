@@ -3,22 +3,22 @@ from typing import List
 from maya import cmds
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.naming_conventions.maya_naming_convention import (
-    MayaNamingConvention)
+from smks_core.src.maya.naming_conventions.maya_naming_convention import \
+    MayaNamingConvention
 from smks_core.src.maya.nodes.attributes.add import add_attr
-from smks_core.src.maya.nodes.attributes.connections import (
+from smks_core.src.maya import (
     get_connected_make_nurb_sphere_nodes)
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.nodes.create import dag_node, create_axes_locator_shape
-from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
-    ShapePreset
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
+    ShapePreset)
 from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
-from smks_core.src.maya.rigging.constants import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
-                                                  DEFAULT_GUIDE_RADIUS)
-from smks_core.src.maya.nodes.xforms.joints.constants import MIN_RADIUS
+from smks_core.src.maya import (DEFAULT_SCALE, DEFAULT_AIM_AXIS,
+                                DEFAULT_GUIDE_RADIUS)
+from smks_core.src.maya import MIN_RADIUS
 
 
 def _create_guide_transform(

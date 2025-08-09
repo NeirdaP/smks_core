@@ -1,7 +1,7 @@
 from smks_core.src.logging.singletons import LOGGER
 import sys
 
-from smks_core.src.maya.animation import remove_all_anim_curves
+from smks_core.src.maya import remove_all_anim_curves
 
 #  _                                  ____       _   _   _
 # | |    ___   __ _  __ _  ___ _ __  / ___|  ___| |_| |_(_)_ __   __ _ ___

@@ -3,11 +3,12 @@ from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
 import pymel.core as pm
 from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.nodes.attributes.connections import (
+    connect_attributes, break_connections)
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
-from smks_core.src.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
-from smks_core.src.maya.nodes.attributes.connections import (break_connections,
-                                                             connect_attributes)
-from smks_core.src.maya.rigging.utils import create_controller
+from smks_core.src.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION)
+from smks_core.src.maya.nodes.create import create_controller
 from smks_core.src.maya.pymel_scene import get_selected_transforms
 
 

@@ -4,7 +4,7 @@ from typing import List, Dict
 from maya import mel
 from maya import cmds
 
-from smks_core.src.maya.nodes.naming.exceptions import HomonymsError
+from smks_core.src.maya import HomonymsError
 
 from smks_core.src.maya.ui.messages import mPrint
 from smks_core.src.python.object_types import check_type

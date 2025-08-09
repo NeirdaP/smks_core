@@ -6,7 +6,6 @@ import maya.cmds as mc
 import pymel.core as pm
 
 from smks_core.src.logging.constants import SPACE
-
 from smks_core.src.python.environments import get_current_user
 
 

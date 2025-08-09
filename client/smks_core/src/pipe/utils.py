@@ -1,13 +1,12 @@
 from typing import Optional
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.ui.dialogs import (get_user_text_input, file_dialog)
-from smks_core.src.maya.ui.enums import FileMode
-from smks_core.src.pipe.config import DataTypesExtension, TaskType
-from smks_core.src.pipe.kabaret.burrow.tasks.get import (
+from smks_core.src.maya import (get_user_text_input, file_dialog)
+from smks_core.src.maya import FileMode
+from smks_core.src import DataTypesExtension, TaskType
+from smks_core.src.pipe.kabaret.burrow.tasks import (
     get_current_burrow_task, get_asset_from_task)
-from smks_core.src.pipe.kabaret.exceptions import NoKabaretAssetError
-from smks_core.src.qt.dialogs.task_type_selection_dialog import (
+from smks_core.src.qt import (
     TaskTypeSelectionDialog)
 
 
@@ -24,9 +23,9 @@ def get_kabaret_asset() -> Optional[object]:
 
 def get_project_name():
     try:
-        from smks_core.src.pipe.kabaret.burrow.projects import (
+        from smks_core.src import (
             get_burrow_project_from_task, get_burrow_project_name)
-        from smks_core.src.pipe.kabaret.burrow.tasks.get import (
+        from smks_core.src.pipe.kabaret.burrow.tasks import (
             get_current_burrow_task)
         current_task = get_current_burrow_task()
         project = get_burrow_project_from_task(current_task)
@@ -54,7 +53,7 @@ def get_kabaret_asset_name() -> Optional[str]:
 
 def get_task_type() -> TaskType:
     try:
-        from smks_core.src.pipe.kabaret.burrow.tasks.get import (
+        from smks_core.src.pipe.kabaret.burrow.tasks import (
             get_current_burrow_task, get_burrow_task_name)
         current_task = get_current_burrow_task()
         task_name = get_burrow_task_name(current_task)

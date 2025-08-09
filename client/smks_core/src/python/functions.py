@@ -1,7 +1,7 @@
 from collections import namedtuple
 from typing import Callable
 
-from smks_core.src.linguistics.english.morphology.conjugate import (
+from smks_core.src import (
     get_verb_past_tense)
 from smks_core.src.python.strings import (get_nice_name_from_lower_snake_case,
                                           remove_leading_underscore)

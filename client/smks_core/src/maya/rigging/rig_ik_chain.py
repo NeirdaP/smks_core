@@ -1,16 +1,23 @@
 """Rig Ik Chain Module."""
+
+# Maya
 import maya.cmds as mc
+
+# Pymel
 import pymel.core as pm
 
+# Core - Logging
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
 
-from smks_core.src.maya.nodes.attributes.add import add_attr
-
+# Core - Maya
 from smks_core.src.maya.decorators import undoable
 
+# Core - Maya - Nodes
+from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.nodes.naming.utils import get_base_name
 
+# Core - Maya - Rigging
 from smks_core.src.maya.rigging.attributes.reverse import reverse_attributes
 from smks_core.src.maya.rigging.create_placed_item import create_placed_item
 

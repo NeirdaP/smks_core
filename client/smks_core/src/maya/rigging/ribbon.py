@@ -5,15 +5,13 @@ from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
 
 from smks_core.src.maya.nodes.attributes.add import add_attr
-from smks_core.src.python.maths.vectors.utils import get_axis_from_vector
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.dg.enums import MayaDgType
-
 from smks_core.src.maya.nodes.create import create_controller
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.pymel import create_group
 from smks_core.src.maya.rigging.volume_preservation import (
     add_volume_preservation)
-
+from smks_core.src.python.maths.vectors.utils import get_axis_from_vector
 
 
 class Ribbon(object):
@@ -380,8 +378,9 @@ class Ribbon(object):
                                     parent=anim_grp)
                 controller = create_controller(core_name=core_name,
                                                extra_part=str(i), parent=null,
-                                                                                                   shape_preset=shape_type, shape_direction=self.aim_vector,
-                                                                                                   scale=scale)
+                                               shape_preset=shape_type,
+                                               shape_direction=self.aim_vector,
+                                               scale=scale)
                 pm.xform(null, ws=True, matrix=matrix)
                 pm.parentConstraint(controller, joint)
                 if label == 'follower':

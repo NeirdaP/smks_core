@@ -1,4 +1,4 @@
-from maya_tools.supa.lib.py_tools.hook_scripts.hook_rig_patcher import HookRigPatcher
+from maya_tools.src.lib.py_tools.hook_scripts.hook_rig_patcher import HookRigPatcher
 from smks_core.src.logging.singletons import LOGGER
 
 

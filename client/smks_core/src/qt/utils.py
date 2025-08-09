@@ -10,7 +10,7 @@ from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.indent import Indent
 from smks_core.src.maya.rigging.smart_create import Mode
 
-from smks_core.src.python.maths.vectors.data_formats import Vector2
+from smks_core.src.python import Vector2
 from smks_core.src.qt.dialogs.choice_dialog import RoundedChoiceDialog
 from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
 from smks_core.src.qt.dialogs.input_dialogs.file_path_input_dialog import (
@@ -19,17 +19,17 @@ from smks_core.src.exceptions import UserCancelledError
 from smks_core.src.qt.dialogs.input_dialogs.name_input_dialog import (
     NameInputDialog)
 from smks_core.src.qt.enums import PrefQColor
-from smks_core.src.qt.widgets.context_menu import ContextMenu
+from smks_core.src.qt import ContextMenu
 from smks_core.src.qt.widgets.buttons.check_button import CheckButton
-from smks_core.src.qt.widgets.combo_boxes.axis_2d_combo_box import (
-    Axis2DComboBox)
-from smks_core.src.qt.widgets.combo_boxes.axis_combo_box import (
+from smks_core.src.qt.widgets.combo_boxes.axis_2d_combo_box import \
+    Axis2DComboBox
+from smks_core.src.qt.widgets.combo_boxes import (
     AxisComboBox)
 from smks_core.src.qt.widgets.spin_boxes.smart_spin_box import SmartSpinBox
 
 from smks_core.src.qt.dialogs.input_dialogs.rigging_name_input_dialog import (
     RiggingNameInputDialog)
-from smks_core.src.qt.dialogs.creation_mode_dialog import(
+from smks_core.src.qt import(
     CreationModeDialog)
 
 

@@ -1,7 +1,7 @@
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.pipe.kabaret.burrow.tasks.get import (
+from smks_core.src.pipe.kabaret.burrow.tasks import (
     get_current_burrow_task, get_asset_from_task)
-from smks_core.src.pipe.kabaret.exceptions import NoKabaretAssetError
+from smks_core.src import NoKabaretAssetError
 
 
 def get_facial_path_from_asset(asset):

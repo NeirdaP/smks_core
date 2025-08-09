@@ -1,16 +1,16 @@
 import pymel.core as pm
 
+from ..nodes.constraints.tools.cmds import remove_constraints
+from ..nodes.create import create_shape
+from ..nodes.xforms.pymel import get_chain_length
+from ..shaders import assign_lambert
 from ...logging.constants import SPACE
 from ...logging.singletons import LOGGER
 
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from ..create.guide import create_guide as _create_guide
-from smks_core.src.maya.nodes.xforms.pymel import get_chain_length
 from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
-from smks_core.src.maya.shaders import assign_lambert
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.constraints.tools.cmds import remove_constraints
-from smks_core.src.maya.nodes.create import create_shape
 from ..nodes.dag.shapes.colors.utils import set_color
 from ..nodes.dag.shapes.enums import MayaShapeType
 from ..nodes.dg.enums import MayaDgType

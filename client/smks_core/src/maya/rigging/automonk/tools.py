@@ -1,30 +1,31 @@
 import pymel.core as pm
 
+# Core
 from smks_core.src.exceptions import SnapTargetError
-
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.indent import Indent
 
+# Core - Maya
 from smks_core.src.maya.nodes.attributes.add import add_attr
-from smks_core.src.maya.ui.messages import display_hud_message
+from smks_core.src.maya.nodes.create import create_controller
+from smks_core.src.maya.nodes.dag.hierarchy import add_null
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
+    ShapePreset)
+from smks_core.src.maya.rigging.automonk.lib import (SNAP_TARGET_ATTR,
+                                                     PROP_OFFSET_CORE_NAME,
+                                                     PROP_CORE_NAME,
+                                                     ALL_ANIM_SET_NAME)
+from smks_core.src.maya.rigging.automonk.mel_tools import (build_rig,
+                                                           delete_built_rig)
+from smks_core.src.maya.sets import get_set_members
+from smks_core.src.maya.ui.messages import display_hud_message
 
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
 
-from smks_core.src.maya.rigging.automonk.lib import SNAP_TARGET_ATTR
-from smks_core.src.maya.rigging.automonk.lib import PROP_CORE_NAME
-from smks_core.src.maya.rigging.automonk.lib import PROP_OFFSET_CORE_NAME
-from smks_core.src.maya.rigging.automonk.lib import ALL_ANIM_SET_NAME
-from smks_core.src.maya.rigging.automonk.mel_tools import (build_rig,
-                                                           delete_built_rig)
-from smks_core.src.maya.nodes.create import create_controller
-from smks_core.src.maya.rigging.display import set_auto_color as _set_auto_color
 from smks_core.src.maya.rigging.orient import reorient_items
-from smks_core.src.maya.nodes.dag.hierarchy import add_null
-from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
-    ShapePreset
-
-from smks_core.src.maya.sets import get_set_members
+from smks_core.src.maya.rigging.display import (set_auto_color as
+                                                _set_auto_color)
 
 
 def reorient_template_joints(input_items):

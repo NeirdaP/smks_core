@@ -3,7 +3,7 @@ from pymel.core import PyNode
 
 from smks_core.src.logging.utils import get_
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.nodes.attributes.attribute_types import DoubleAttr
+from smks_core.src.maya import DoubleAttr
 from smks_core.src.maya.nodes.attributes.connections import connect_attributes
 from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
 from smks_core.src.maya.rigging.utils import add_cancel_null

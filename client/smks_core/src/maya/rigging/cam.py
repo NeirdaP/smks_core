@@ -1,36 +1,36 @@
+# Pymel
 import pymel.core as pm
 
+# Core - Logging
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
+
+# Core - Maya
 from smks_core.src.maya.colors.utils import get_rgb_code_from_name
-from smks_core.src.maya.enums import MayaColor
-
-from smks_core.src.maya.nodes.attributes.add import add_attr
-
+from smks_core.src.maya.create.locator import create_locator
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.dag.object_sets import add_items_to_object_set
-from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
+from smks_core.src.maya.naming_conventions.utils import check_convention
+
+# Core - Maya - Nodes
+from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.nodes.attributes.connections import break_connections
 from smks_core.src.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
 from smks_core.src.maya.nodes.attributes.lock import lock_attributes
-from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
-    ShapePreset
-from smks_core.src.maya.rigging.constraint_switches import add_constraint_switch
-
-from smks_core.src.maya.rigging.actor import add_to_bake_output_set
 from smks_core.src.maya.nodes.create import dag_node, create_controller
-
-from smks_core.src.maya.create.locator import create_locator
-
-from smks_core.src.maya.rigging.constants import DEFAULT_TRANSFORM_TYPE
-
 from smks_core.src.maya.nodes.dag.hierarchy import add_null
-
-from smks_core.src.maya.naming_conventions.utils import check_convention
+from smks_core.src.maya.nodes.dag.object_sets import add_items_to_object_set
+from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
+    ShapePreset)
 from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
+
+# Core - Maya - Rigging
+from smks_core.src.maya.rigging.constants import DEFAULT_TRANSFORM_TYPE
+from smks_core.src.maya.rigging.constraint_switches import (
+    add_constraint_switch)
 
 
 class CamRigger:

@@ -1,35 +1,35 @@
 from getpass import getuser
 import maya.cmds
 
-from smks_core.src.maya.animation import remove_anim_curves
-from smks_core.src.maya.pattern_actions import (delete_object_from_pattern,
-                                                lock_object_from_pattern)
-from smks_core.src.maya.rigging.reset_attributes import store_default_values
-from smks_core.src.maya.nodes.dag.shapes.tools import optimize_smooth
-from maya_tools.supa.lib.py_tools._archive.get_set_members import get_set_members
-from maya_tools.supa.lib.py_tools._archive.lock_connected_anim_attr import (
+from smks_core.src.maya import remove_anim_curves
+from smks_core.src.maya import (delete_object_from_pattern,
+                                lock_object_from_pattern)
+from smks_core.src.maya import store_default_values
+from smks_core.src.maya import optimize_smooth
+from maya_tools.src.lib.py_tools._archive.get_set_members import get_set_members
+from maya_tools.src.lib.py_tools._archive.lock_connected_anim_attr import (
     lock_connected_anim_attr)
-from maya_tools.supa.lib.py_tools._archive.update_anim_set import update_anim_set
-from smks_core.src.projects.minuscule2.compute_global_scale import (
+from maya_tools.src.lib.py_tools._archive.update_anim_set import update_anim_set
+from smks_core.src.projects import (
     compute_global_scale)
-from smks_core.src.projects.minuscule2.connect_mod_vis import (
+from smks_core.src.projects import (
     connect_mod_vis)
-from smks_core.src.projects.minuscule2.get_shapes_from_asset_loc import (
+from smks_core.src.projects import (
     get_shapes_from_asset_loc)
-from smks_core.src.projects.minuscule2.pos_loc_test import pos_loc_test
-from smks_core.src.projects.minuscule2.test_module import test_module
+from smks_core.src.projects import pos_loc_test
+from smks_core.src.projects import test_module
 
 current_user = getuser()
 current_project = get_scene_info('project')
 current_asset = get_scene_info('asset')
 
 debug = 1
-# supa.lib.py_tools_path = os.path.join(
+# src.lib.py_tools_path = os.path.join(
 #     'M:', os.path.sep, 'KABARET_PROJECTS', 'MINUS', 'SYSTEM', 'TOOLS',
 #     'SETUP', 'SCRIPTS', 'python'
 # )
 
-# additionnal_paths = [supa.lib.py_tools_path]
+# additionnal_paths = [src.lib.py_tools_path]
 # for path in additionnal_paths:
 #     if path not in sys.path:
 #         print "Updating sys.path with '%s'..." % path

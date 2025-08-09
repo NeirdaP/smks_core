@@ -5,16 +5,16 @@ from maya import cmds
 from smks_core.src.exceptions import NoShapeError
 from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.exceptions import MayaNodeTypeError
+from smks_core.src.maya import MayaNodeTypeError
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
-from smks_core.src.maya.naming_conventions.maya_naming_convention import (
-    MayaNamingConvention)
+from smks_core.src.maya.naming_conventions.maya_naming_convention import \
+    MayaNamingConvention
 from smks_core.src.maya.nodes.attributes.get.cmds import filter_fake_list_value
 from smks_core.src.maya.nodes.builder import create_node
-from smks_core.src.maya.nodes.dag.checks import check_maya_transform
+from smks_core.src.maya import check_maya_transform
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.node_types import get_maya_type
+from smks_core.src.maya import get_maya_type
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.python.object_types import check_type

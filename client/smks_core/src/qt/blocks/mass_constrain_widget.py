@@ -2,9 +2,9 @@ from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel,
                                QCheckBox)
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.nodes.constraints.tools.cmds import mass_constraint
+from smks_core.src.maya import mass_constraint
 
-from smks_core.src.qt.widgets.buttons.expanding_button import \
+from smks_core.src.qt import \
     ExpandingButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 from smks_core.src.python.functions import get_tool_tip_from_function

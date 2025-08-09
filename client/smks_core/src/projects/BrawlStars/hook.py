@@ -2,11 +2,11 @@ import maya.cmds as mc
 from smks_core.src.logging.singletons import LOGGER
 import sys
 
-from smks_core.src.maya.animation import remove_all_anim_curves
-from smks_core.src.maya.rigging.utils import create_controller
+from smks_core.src.maya import remove_all_anim_curves
+from smks_core.src.maya.nodes.create import create_controller
 from smks_core.src.projects.BrawlStars import patches
-from smks_core.src.projects.BrawlStars.patches import (lamp_patch,
-                                                       resize_character, )
+from smks_core.src.projects import (lamp_patch,
+                                    resize_character, )
 
 #  _                                  ____       _   _   _
 # | |    ___   __ _  __ _  ___ _ __  / ___|  ___| |_| |_(_)_ __   __ _ ___

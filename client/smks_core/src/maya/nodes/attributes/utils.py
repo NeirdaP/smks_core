@@ -8,15 +8,15 @@ from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
 
 from smks_core.src.maya.nodes.attributes.add import add_attr
-from smks_core.src.maya.nodes.attributes.attribute_types import DoubleAttr
-from smks_core.src.maya.nodes.attributes.checks import (check_attribute)
-from smks_core.src.maya.nodes.attributes.custom_attribute import CustomAttribute
-from smks_core.src.maya.nodes.attributes.lock import unlock_attr, lock_attr
+from smks_core.src.maya import DoubleAttr
+from smks_core.src.maya import (check_attribute)
+from smks_core.src.maya import CustomAttribute
+from smks_core.src.maya import unlock_attr, lock_attr
 
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 
-from smks_core.src.maya.nodes.utils import (ensure_node_is_unlocked,
-                                            restore_node_lock_state)
+from smks_core.src.maya import (ensure_node_is_unlocked,
+                                restore_node_lock_state)
 
 from smks_core.src.python.object_types import check_type
 

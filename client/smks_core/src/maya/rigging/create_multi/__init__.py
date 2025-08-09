@@ -4,12 +4,11 @@ import pymel.core as pm
 from smks_core.src.logging.singletons import LOGGER
 
 from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.naming_conventions.constants import \
+    DEFAULT_NAMING_CONVENTION
+from smks_core.src.maya.nodes.xforms.constants import (DEFAULT_SCALE,
+                                                       MAYA_IDENTITY)
 from smks_core.src.maya.nodes.xforms.pymel import create_transform
-from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
-
-from smks_core.src.maya.rigging.constants import DEFAULT_SCALE
-from smks_core.src.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
-
 
 #  __  __       _ _   _
 # |  \/  |_   _| | |_(_)

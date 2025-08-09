@@ -3,14 +3,14 @@ from typing import List, Tuple
 
 from pymel.core import PyNode
 
-from smks_core.src.maya.nodes.attributes.checks import check_input_attrs
-from smks_core.src.maya.nodes.attributes.connections import connect_attribute_lists
+from smks_core.src.maya import check_input_attrs
+from smks_core.src.maya import connect_attribute_lists
 from smks_core.src.maya.nodes.attributes.get.pymel import get_node_attrs
-from smks_core.src.maya.nodes.attributes.set.pymel import (
+from smks_core.src.maya import (
     set_dest_attrs_from_source_attrs)
-from smks_core.src.python.lists import (get_matching_items,
-                                        get_mismatching_items, get_alt_items,
-                                        check_lists_are_the_same_length)
+from smks_core.src.python import (get_matching_items,
+                                  get_mismatching_items, get_alt_items,
+                                  check_lists_are_the_same_length)
 
 from smks_core.src.python.object_types import check_types
 

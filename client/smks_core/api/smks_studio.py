@@ -16,17 +16,17 @@ objects.
 - Attributes: Operations to manage and retrieve attribute connections.
 - Rigging: Functions for rigging cameras, actors, and creating preset curves.
 """
-from smks_core.src.maya.animation import remove_all_anim_curves
-from smks_core.src.maya.bounding_boxes import get_node_dimensions
-from smks_core.src.maya.nodes.attributes.connections import (
+from smks_core.src.maya import remove_all_anim_curves
+from smks_core.src.maya import get_node_dimensions
+from smks_core.src.maya import (
     get_available_attr_from_multi, dependencies_of)
-from smks_core.src.maya.nodes.cameras import create_default_camera
-from smks_core.src.maya.nodes.create import create_preset_curve
-from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_children_shapes
-from smks_core.src.maya.rigging.actor import actorize
-from smks_core.src.maya.rigging.cam import rig_cams
-from smks_core.src.maya.shaders import get_assigned_shaders
-from smks_core.src.maya.surfacing.shading import (
+from smks_core.src.maya import create_default_camera
+from smks_core.src.maya import create_preset_curve
+from smks_core.src.maya import get_children_shapes
+from smks_core.src.maya import actorize
+from smks_core.src.maya import rig_cams
+from smks_core.src.maya import get_assigned_shaders
+from smks_core.src.maya import (
     get_shaders_from_objects,
     get_shaders_assignations,
     get_shading_engines_assignations,
@@ -34,7 +34,7 @@ from smks_core.src.maya.surfacing.shading import (
     get_shaders_from_shading_node,
     get_shading_group_from_shader,
     assign_shader)
-from smks_core.src.python.maths.constants import ALL_AXES
+from smks_core.src.python import ALL_AXES
 
 
 REQUIRED_OBJECTS = (

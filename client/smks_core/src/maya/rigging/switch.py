@@ -1,7 +1,8 @@
 from smks_core.src.logging.singletons import LOGGER
 import pymel.core as pm
 
-from smks_core.src.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
+from smks_core.src.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.nodes.attributes.connections import connect_attributes
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
 

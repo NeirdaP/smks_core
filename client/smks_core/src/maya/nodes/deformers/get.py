@@ -3,16 +3,14 @@ from typing import List, Tuple
 from maya import cmds as mc, cmds
 from pymel import core as pm
 from pymel.core import PyNode
-from pymel.core.nodetypes import Transform
 
-from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.nodes.deformers.skin_clusters.get.api import (
+from smks_core.src.maya import (
     get_skin_cluster_weights)
 
-from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
+from smks_core.src.maya import (
     get_skin_influences, is_skin_cluster, get_skin_clusters)
 
-from smks_core.src.maya.nodes.deformers.weights_data import DeformerData
+from smks_core.src.maya import DeformerData
 
 from smks_core.src.python.time import measure_elapsed_time
 

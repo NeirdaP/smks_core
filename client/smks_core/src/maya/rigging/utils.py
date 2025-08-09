@@ -6,60 +6,53 @@ from pymel.core import PyNode
 from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.src.linguistics.english.morphology.plural import plural
+from smks_core.src.linguistics.naming_conventions.sides import (
+    get_side_from_position, SideName)
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.maya.create_items import create_snapped_locators
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.naming_conventions.maya_naming_convention import (
     MayaNamingConvention)
-from smks_core.src.maya.nodes.dag.hierarchy import (get_controller_parent,
-                                                    parent_items, add_null,
-                                                    add_nulls)
+from smks_core.src.maya.nodes.attributes.connections import (
+    connect_attribute_lists, connect_items)
+from smks_core.src.maya.nodes.create import dag_node
+from smks_core.src.maya.nodes.dag.hierarchy import (add_nulls, add_null,
+                                                    get_controller_parent,
+                                                    parent_items)
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
+    ShapePreset)
 from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.utils import (
     get_shape_dicts)
-from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
-    ShapePreset
+from smks_core.src.maya.nodes.xforms.cmds import (get_world_position,
+                                                  TRANSFORM_TYPES)
+from smks_core.src.maya.nodes.xforms.constants import (MAYA_IDENTITY,
+                                                       DEFAULT_SCALE)
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 
 from smks_core.src.maya.nodes.xforms.joints.constants import JointDisplayModes
-from smks_core.src.maya.nodes.xforms.local_rotation_axes import (
-    hide_items_local_axes)
-
-from smks_core.src.maya.create_items import create_snapped_locators
 
 from smks_core.src.maya.decorators import undoable
 
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
-from smks_core.src.linguistics.naming_conventions.sides import (
-    SideName, get_side_from_position)
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 
 from smks_core.src.maya.nodes.xforms.joints.joints import set_draw_style
 
-from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
-                                                  DEFAULT_TRANSFORM_TYPE,
-                                                  DEFAULT_CONTROLLER)
-from smks_core.src.maya.nodes.attributes.connections import (
-    connect_attribute_lists, connect_items)
-from smks_core.src.maya.nodes.create import (
-    create_controller as _create_controller, dag_node)
-
-
-from smks_core.src.maya.nodes.xforms.rotate_orders import (
-    set_rotate_orders as _set_rotate_orders)
-
-from smks_core.src.maya.nodes.xforms.cmds import (TRANSFORM_TYPES,
-                                                  get_world_position)
-from smks_core.src.maya.nodes.xforms.constants import (DEFAULT_SCALE,
-                                                       MAYA_IDENTITY)
-
 from smks_core.src.maya.nodes.utils import build_curve
+from smks_core.src.maya.nodes.xforms.local_rotation_axes import (
+    hide_items_local_axes)
+from smks_core.src.maya.pymel_scene import (get_selected_transforms,
+                                            select_items)
+from smks_core.src.maya.rigging.add_bend_and_stretch import _create_controller
+from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
+                                                  DEFAULT_CONTROLLER,
+                                                  DEFAULT_TRANSFORM_TYPE)
 from smks_core.src.maya.rigging.display import set_auto_color
 from smks_core.src.maya.rigging.enums import RigModeName
 
-from smks_core.src.maya.pymel_scene import (select_items,
-                                            get_selected_transforms)
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.object_types import check_type
 

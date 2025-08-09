@@ -8,14 +8,13 @@ from qtpy.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QGridLayout,
 from smks_core.src.colors.enums import CssColor
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.naming.namespaces import check_namespace
-from smks_core.src.maya.references import rename_ref_node, get_ref_nodes
-from smks_core.src.maya.references.cmds import (get_ref_root_nodes,
+from smks_core.src.maya.pymel_scene import (get_selected_transforms,
+                                            get_selected_reference,
+                                            select_items)
+from smks_core.src.maya.references.cmds import (rename_ref_node, get_ref_nodes,
+                                                get_ref_root_nodes,
                                                 get_ref_file_path,
                                                 get_ref_namespace, edit_ref)
-
-from smks_core.src.maya.pymel_scene import (get_selected_reference,
-                                            get_selected_transforms)
-from smks_core.src.maya.pymel_scene import select_items
 from smks_core.src.maya.tidy_items import tidy_asset
 from smks_core.src.pipe.config import ASSET_TYPES
 from smks_core.src.pipe.path_tools import get_asset_file_path
@@ -25,11 +24,10 @@ from smks_core.src.linguistics.english.morphology.plural import plural
 from smks_core.src.qt.colors.enums import StyleColor
 from smks_core.src.qt.styles.utils import get_style
 
-from smks_core.src.resources import get_icon_path, get_icon_path_from_name
-
-from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
+from smks_core.src.qt.dialogs.maya_widget import MayaWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
+from smks_core.src.resources import get_icon_path
 
 
 class EditDialog(QDialog):

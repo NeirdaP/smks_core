@@ -8,11 +8,11 @@ from smks_core.src.logging.singletons import LOGGER
 
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.attributes.add import add_attr
-from smks_core.src.maya.nodes.attributes.attribute_types import BoolAttr
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
     CustomAttribute)
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
+
 
 AXES = ('X', 'Y', 'Z')
 COLORS = ('R', 'G', 'B')

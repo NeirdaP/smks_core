@@ -4,8 +4,15 @@ from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.blendshapes import (get_blendshapes_nodes_from_item,
                                             get_blendshapes_name_from_node)
-from smks_core.src.maya.nodes.deformers import disable_deformers
-from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_items_ghost_shapes
+from smks_core.src.maya.nodes.dag.shapes.get.pymel import (
+    get_items_ghost_shapes)
+from smks_core.src.maya.nodes.deformers.tools import disable_deformers
+
+
+# from smks_core.src.maya import (get_blendshapes_nodes_from_item,
+#                                 get_blendshapes_name_from_node)
+# from smks_core.src.maya import disable_deformers
+# from smks_core.src.maya import get_items_ghost_shapes
 
 
 def extract_blendshapes_from_item(item, values=[1],

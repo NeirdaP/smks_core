@@ -2,9 +2,9 @@ from typing import Union
 
 from maya import cmds
 
-from smks_core.src.maya.exceptions import MayaNodeTypeError
+from smks_core.src.maya import MayaNodeTypeError
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.rigging.constants import RIG_DAG_TYPE_TO_STRUCTURE
+from smks_core.src.maya import RIG_DAG_TYPE_TO_STRUCTURE
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.enums import MayaXform

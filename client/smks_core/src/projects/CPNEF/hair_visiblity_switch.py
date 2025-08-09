@@ -3,7 +3,7 @@ from smks_core.src.logging.singletons import LOGGER
 
 try:
     import maya.cmds
-    from smks_core.src.maya.rigging.attribute_switches import (
+    from smks_core.src.maya import (
         create_switch_attribute)
     inputs = []
     prefix = 'mod:Hair'

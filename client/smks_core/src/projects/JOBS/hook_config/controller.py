@@ -8,8 +8,8 @@ from pymonk.src.core import PymonkException
 from smks_core.src.logging.singletons import LOGGER
 
 # Core - Python
-from smks_core.src.python.json_tools import (get_ordered_dict_from_file,
-                                             write_json_file)
+from smks_core.src.python import (get_ordered_dict_from_file,
+                                  write_json_file)
 from smks_core.src.python.ordered_dicts import (increment_key_index,
                                                 decrement_key_index)
 
@@ -26,7 +26,7 @@ class HookConfigController(object):
         self._limb = None
 
         self.file_path = Path(
-            '/supa/lib/py_tools/projects/JOBS/limb_to_props.json')
+            '/src/lib/py_tools/projects/JOBS/limb_to_props.json')
 
     @property
     def data(self):

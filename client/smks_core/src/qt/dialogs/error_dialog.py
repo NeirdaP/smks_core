@@ -1,6 +1,5 @@
 from smks_core.src.qt.colors.enums import NiceQColor
-from smks_core.src.qt.dialogs.rounded_info_dialog import (
-    RoundedInfoDialog)
+from smks_core.src.qt.dialogs.rounded_info_dialog import RoundedInfoDialog
 from smks_core.src.qt.styles.utils import get_style
 
 

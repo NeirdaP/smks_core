@@ -1,17 +1,23 @@
 """Animation Ui Module."""
 from qtpy import QtWidgets
 
+# Core - Models
+from smks_core.src.models.extendable_model import ExtendableModel
+
+# Core # Qt
+from smks_core.src.qt.blocks.mass_constrain_widget import (
+    MassConstrainWidget, MassConstrainUiModel)
+from smks_core.src.qt.blocks.tangent_widget import TangentWidget
+from smks_core.src.qt.blocks.time_offset_widget import (TimeOffsetWidget,
+                                                        TimeOffsetUiModel)
+from smks_core.src.qt.dialogs.maya_widget import MayaWidget
+from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
+
+# Core - Maya
 from smks_core.src.maya.animation import select_anim_curves
 from smks_core.src.maya.create_items import create_snapped_locators
-
 from smks_core.src.maya.rigging.utils import create_snapped_controller
 from smks_core.src.maya.selection.cmds import select_controllers
-
-from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
-from smks_core.src.models.extendable_model import ExtendableModel
-from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
-from smks_core.src.qt.blocks.mass_constrain_widget import MassConstrainUiModel
-from smks_core.src.qt.blocks.time_offset_widget import TimeOffsetUiModel
 
 
 class AnimationUiModel(ExtendableModel):
@@ -87,9 +93,9 @@ class AnimationUi(MayaWidget):
 
         select_layout.addLayout(select_controllers_layout)
 
-        settings = (('Set', tangent_ui.TangentWidget),
-                    ('Constrain', mass_constrain_ui.MassConstrainWidget),
-                    ('Time Offset', time_offset_ui.TimeOffsetWidget))
+        settings = (('Set', TangentWidget),
+                    ('Constrain', MassConstrainWidget),
+                    ('Time Offset', TimeOffsetWidget))
         for label, widget in settings:
             group_box = QtWidgets.QGroupBox(label)
             layout = QtWidgets.QVBoxLayout()

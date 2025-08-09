@@ -5,7 +5,7 @@ from smks_core.src.maya.naming_conventions.constants import (
 from smks_core.src.maya.naming_conventions.maya_naming_convention import \
     MayaNamingConvention
 from smks_core.src.linguistics.naming_conventions.sides import SideName
-from smks_core.src.maya.nodes.enums import MayaNode
+from smks_core.src.maya import MayaNode
 
 
 def create_node(

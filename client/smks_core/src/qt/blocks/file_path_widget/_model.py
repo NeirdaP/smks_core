@@ -8,16 +8,16 @@ from pymel.core.nodetypes import Transform
 from smks_core.src.logging.singletons import LOGGER
 
 # Core - Pipe
-from smks_core.src.pipe.config import TaskType, DataType, DataTypesExtension
-from smks_core.src.pipe.data_types import get_data_type_from_name, RigDataType
+from smks_core.src import TaskType, DataType, DataTypesExtension
+from smks_core.src import get_data_type_from_name, RigDataType
 from smks_core.src.pipe.directories import (get_skin_data_directory,
                                             get_item_data_directory,
                                             get_initialized_directory,
                                             get_asset_data_directory)
 
 # Core - Files
-from smks_core.src.file.tools import get_latest_data_file_path
-from smks_core.src.python.file_paths.versionning import (
+from smks_core.src import get_latest_data_file_path
+from smks_core.src.python import (
     get_latest_file_path_from_directory)
 
 

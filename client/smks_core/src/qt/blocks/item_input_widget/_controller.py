@@ -8,10 +8,10 @@ from qtpy.QtGui import QIcon
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.python.object_types import check_type
-from smks_core.src.qt.blocks.item_input_widget._model import (
+from smks_core.src.qt.blocks import (
     _ItemInputWidgetModel)
 from smks_core.src.qt.signals import ItemChange
-from smks_core.src.qt.blocks.item_input_widget._widget import _ItemInputWidget
+from smks_core.src.qt.blocks import _ItemInputWidget
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 

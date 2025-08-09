@@ -9,15 +9,15 @@ from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
-from smks_core.src.maya.naming_conventions.maya_naming_convention import (
-    MayaNamingConvention)
-from smks_core.src.maya.nodes.dag.exceptions import MoreThanOneParentError
-from smks_core.src.maya.nodes.naming.utils import resolve_name
+from smks_core.src.maya.naming_conventions.maya_naming_convention import \
+    MayaNamingConvention
+from smks_core.src.maya import MoreThanOneParentError
+from smks_core.src.maya import resolve_name
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
-from smks_core.src.maya.nodes.utils import (restore_node_lock_states,
-                                            ensure_nodes_are_unlocked)
-from smks_core.src.maya.nodes.xforms.cmds import (set_world_matrix,
-                                                  get_world_matrix)
+from smks_core.src.maya import (restore_node_lock_states,
+                                ensure_nodes_are_unlocked)
+from smks_core.src.maya import (set_world_matrix,
+                                get_world_matrix)
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.python.maths.constants import AXES
 from smks_core.src.python.object_types import check_type

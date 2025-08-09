@@ -12,9 +12,9 @@ from smks_core.src.exceptions import MatrixSpaceError
 from smks_core.src.maya.nodes.attributes.add import add_attr, add_separator
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.constraints.get.pymel import get_weight_alias_list
-from smks_core.src.maya.nodes.constraints.tools.pymel import (create_constraint,
-                                                              check_constraint_types)
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
+from smks_core.src.maya.nodes.constraints.tools.pymel import (
+    create_constraint, check_constraint_types)
 from smks_core.src.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES
 from smks_core.src.python.maths.tools import compare_list_signs
 from smks_core.src.python.maths.tools import compare_list_values

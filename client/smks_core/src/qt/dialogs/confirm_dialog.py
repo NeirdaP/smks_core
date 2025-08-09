@@ -1,6 +1,5 @@
 from smks_core.src.qt.colors.enums import StyleColor
-from smks_core.src.qt.dialogs.rounded_info_dialog import (
-    RoundedInfoDialog)
+from smks_core.src.qt.dialogs.rounded_info_dialog import RoundedInfoDialog
 from smks_core.src.qt.widgets.buttons.default_buttons import CancelButton
 
 

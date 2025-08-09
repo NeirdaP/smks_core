@@ -1,7 +1,9 @@
 import pymel.core as pm
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
+from smks_core.src.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.rigging.utils import create_named_node
+
 
 CONFIG_NULLS = ['browL_anim_null', 'browL_curve_null', 'browR_anim_null',
                 'browR_curve_null', 'extraBack_anim_null',

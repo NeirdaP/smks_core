@@ -3,11 +3,11 @@ from pathlib import Path
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QVBoxLayout
 
-from smks_core.src.python.observer_pattern import (
+from smks_core.src.python import (
     connect_child_signals_to_parent_signals)
-from smks_core.src.qt.blocks.file_path_widget._model import _FilePathModel
-from smks_core.src.qt.blocks.file_path_widget._view import _FilePathWidget
-from smks_core.src.qt.blocks.file_path_widget._controller import (
+from smks_core.src.qt.blocks import _FilePathModel
+from smks_core.src.qt.blocks import _FilePathWidget
+from smks_core.src.qt.blocks import (
     _FilePathController)
 
 

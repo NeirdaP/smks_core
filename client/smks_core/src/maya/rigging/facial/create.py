@@ -4,11 +4,14 @@ import pymel.core as pm
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.indent import Indent
 from smks_core.src.maya.decorators import undoable
-
-from smks_core.src.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
-
-from smks_core.src.maya.rigging.utils import create_rig_node
+from smks_core.src.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.rigging.model_loc.create import create_new_model_loc
+
+# from smks_core.src.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION)
+#
+# from smks_core.src.maya import create_rig_node
 
 # from smks_core.rigging.facial.parts import HeadRoot
 # from smks_core.rigging.facial.parts import Brow, BrowIn, BrowMid, BrowOut

@@ -9,8 +9,8 @@ from smks_core.src.maya.nodes.dag.shapes.constants import (PM_COMPONENT_TYPES,
                                                            TYPED_SHAPE_TYPES)
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
-from smks_core.src.maya.nodes.enums import MayaNode
-from smks_core.src.maya.nodes.node_types import validate_shape_type
+from smks_core.src.maya import MayaNode
+from smks_core.src.maya import validate_shape_type
 from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.python.object_types import check_type, check_types

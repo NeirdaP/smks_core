@@ -3,7 +3,7 @@ from enum import Enum
 from qtpy.QtCore import Qt
 from qtpy.QtGui import QColor
 
-from smks_core.src.colors.enums import PrefColor
+from smks_core.src import PrefColor
 
 
 class BaseQColor:

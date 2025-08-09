@@ -1,8 +1,9 @@
 from qtpy.QtCore import Qt
 from qtpy.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout
 
-from smks_core.src.qt.widgets.buttons.default_buttons import OkButton, CancelButton
 from smks_core.src.qt.styles.utils import get_style
+from smks_core.src.qt.widgets.buttons.default_buttons import (OkButton,
+                                                              CancelButton)
 
 
 class  AbstractDialog(QDialog):

@@ -1,20 +1,21 @@
 from smks_core.src.logging.singletons import LOGGER
 import maya.cmds
 
-from smks_core.src.python.maths.constants import AXES
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
-from smks_core.src.maya.nodes.xforms.joints import get_radius, get_smart_main_axis
 from smks_core.src.maya.nodes.naming.utils import get_base_name
-from smks_core.src.maya.rigging.attribute_switches import (create_switch_attribute,
-                                                           create_unswitch_attribute)
-from smks_core.src.maya.rigging.average_lib import (_create_item_from_ref_item,
+from smks_core.src.maya.nodes.xforms.joints.joints import (get_smart_main_axis,
+                                                           get_radius)
+from smks_core.src.maya.nodes.xforms.pymel import get_distance_between_items
+from smks_core.src.maya.rigging.attribute_switches import (
+    create_switch_attribute, create_unswitch_attribute)
+from smks_core.src.maya.rigging.average_lib import (COLORS,
+                                                    _create_item_from_ref_item,
                                                     _init_group,
                                                     _create_system_grp,
                                                     _create_avg_null,
                                                     _create_rotation_limit_lines,
                                                     _duplicate_am_attrs)
-from smks_core.src.maya.rigging.display import COLORS
-from smks_core.src.maya.nodes.xforms.pymel import get_distance_between_items
+from smks_core.src.python.maths.constants import AXES
 from smks_core.src.python.maths.vectors.utils import get_sign
 
 

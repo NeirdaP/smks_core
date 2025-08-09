@@ -4,8 +4,8 @@ from qtpy.QtWidgets import (QWidget, QVBoxLayout, QGridLayout, QLabel,
                             QLineEdit, QHBoxLayout, QCheckBox)
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.animation import get_anim_curves, offset_anim_curves
-from smks_core.src.maya.animation.cmds import offset_time_range
+from smks_core.src.maya import get_anim_curves, offset_anim_curves
+from smks_core.src.maya import offset_time_range
 
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 

@@ -5,12 +5,11 @@ from pymonk.src.api.facades.pymonk_facade import PymonkFacade
 from smks_core.src.linguistics.english.tools import print_list
 
 
-from smks_core.src.projects.JOBS.kitsu_controller.jobs_kitsu_controller import JobsKitsuController
-from smks_core.src.projects.JOBS.patches.abstract_patcher import (
-    AbstractPatcher)
-
-from smks_core.src.projects.JOBS.patches.config import (NAMESPACE,
-                                                        COG_NULL,
+from smks_core.src.projects.JOBS.kitsu_controller.jobs_kitsu_controller import(
+    JobsKitsuController)
+from smks_core.src.projects.JOBS.patches.abstract_patcher import \
+    AbstractPatcher
+from smks_core.src.projects.JOBS.patches.config import (NAMESPACE, COG_NULL,
                                                         DOG_RIG_COMPOUND_GRP)
 
 

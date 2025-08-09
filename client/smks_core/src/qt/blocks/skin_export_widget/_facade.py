@@ -1,12 +1,12 @@
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QVBoxLayout
 
-from smks_core.src.python.observer_pattern import (
+from smks_core.src.python import (
     connect_child_signals_to_parent_signals)
-from smks_core.src.qt.blocks.skin_export_widget._controller import (
+from smks_core.src.qt.blocks import (
     _SkinExportController)
-from smks_core.src.qt.blocks.skin_export_widget._model import _SkinExportModel
-from smks_core.src.qt.blocks.skin_export_widget._view import _SkinExportWidget
+from smks_core.src.qt.blocks import _SkinExportModel
+from smks_core.src.qt.blocks import _SkinExportWidget
 from smks_core.src.qt.signals import ItemChange
 
 

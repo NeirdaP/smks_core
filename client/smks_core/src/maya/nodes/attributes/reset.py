@@ -5,11 +5,12 @@ from maya import cmds
 from smks_core.src.exceptions import MissingResetAttributeError
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
+from smks_core.src.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.rigging.naming import get_reset_attr_name
-from smks_core.src.python.serialization import deserialize_dict
+from smks_core.src.python import deserialize_dict
 from smks_core.src.python.time import measure_elapsed_time
 
 

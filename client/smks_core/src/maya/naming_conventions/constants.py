@@ -1,10 +1,10 @@
-from smks_core.src.maya.naming_conventions.enums import (
+from smks_core.src.maya import (
     NamingConventionInstance, NamingConventionName)
-from smks_core.src.maya.naming_conventions.karlab import Karlab
-from smks_core.src.maya.naming_conventions.maya_naming_convention import (
-    MayaNamingConvention)
-from smks_core.src.maya.naming_conventions.rabbids import Rabbids
-from smks_core.src.maya.naming_conventions.supamonks import Supamonks
+from smks_core.src.maya import Karlab
+from smks_core.src.maya.naming_conventions.maya_naming_convention import \
+    MayaNamingConvention
+from smks_core.src.maya import Rabbids
+from smks_core.src.maya import Supamonks
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
 
 GLM_SUFFIX = 'glm'

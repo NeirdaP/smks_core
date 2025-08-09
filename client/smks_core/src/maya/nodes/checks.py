@@ -1,8 +1,8 @@
 from typing import List
 
-from smks_core.src.maya.exceptions import MayaNodeTypeError
-from smks_core.src.maya.nodes.enums import MayaNode
-from smks_core.src.maya.nodes.node_types import get_maya_type
+from smks_core.src.maya import MayaNodeTypeError
+from smks_core.src.maya import MayaNode
+from smks_core.src.maya import get_maya_type
 
 
 def check_maya_type(node: str,

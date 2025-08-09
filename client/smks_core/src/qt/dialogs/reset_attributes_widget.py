@@ -2,7 +2,7 @@
 from qtpy.QtWidgets import QWidget, QGridLayout, QVBoxLayout, QCheckBox
 from qtpy.QtCore import Signal
 
-from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
+from smks_core.src.qt.dialogs.maya_widget import MayaWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 

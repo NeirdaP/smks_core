@@ -1,13 +1,13 @@
 from qtpy.QtCore import Qt
 from qtpy.QtWidgets import QVBoxLayout, QLabel
 
-from smks_core.src.projects.HPS.hps_autorig import HpsAutoRig
-from smks_core.src.projects.HPS import hps_tools
+from smks_core.src.projects import HpsAutoRig
+from smks_core.src.projects import hps_tools
 
 from smks_core.src.qt import decorators
-from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
+from smks_core.src.qt.dialogs.maya_widget import MayaWidget
 from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
-from smks_core.src.qt.dialogs.info_dialog import InfoDialog
+from smks_core.src.qt import InfoDialog
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 

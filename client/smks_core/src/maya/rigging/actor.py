@@ -6,20 +6,32 @@ import pymel.core as pm
 from smks_core.src.exceptions import InputError
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
-from smks_core.src.maya.naming_conventions.constants import DEFAULT_NAMING_CONVENTION
-from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
-
-from smks_core.src.maya.rigging.constants import ACTOR_DIRECTION
 from smks_core.src.maya.constants import DEFAULT_SIZE
-from smks_core.src.maya.rigging.actor_config import (DEFAULT_SHAPE, DEFAULT_COLOR,
-                                                     CONTROLLERS_DICT)
-from smks_core.src.maya.rigging.attributes.add import add_scale_attributes
+from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.create import create_controller
-from smks_core.src.maya.nodes.xforms.pymel import create_group
 from smks_core.src.maya.nodes.dag.hierarchy import add_null
-from smks_core.src.pipe.kabaret.burrow.assets import get_bake_output_name
+from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
+from smks_core.src.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION)
+from smks_core.src.maya.nodes.xforms.pymel import create_group
+from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
+from smks_core.src.maya.rigging.actor_config import (CONTROLLERS_DICT,
+                                                     DEFAULT_SHAPE)
+from smks_core.src.maya.rigging.attributes.add import add_scale_attributes
+from smks_core.src.maya.rigging.constants import ACTOR_DIRECTION
+from smks_core.src.maya.rigging.display import DEFAULT_COLOR
+
+# from smks_core.src.maya import ACTOR_DIRECTION
+# from smks_core.src.maya import DEFAULT_SIZE
+# from smks_core.src.maya import (DEFAULT_SHAPE, DEFAULT_COLOR,
+#                                 CONTROLLERS_DICT)
+# from smks_core.src.maya import add_scale_attributes
+# from smks_core.src.maya.nodes.create import create_controller
+# from smks_core.src.maya.nodes.xforms.pymel import create_group
+# from smks_core.src.maya.nodes.dag.hierarchy import add_null
+from smks_core.src.pipe.kabaret.burrow.assets import (get_bake_output_name,
+                                                      get_asset,
+                                                      get_asset_name)
 
 
 def get_size_from_items(items):
@@ -155,8 +167,8 @@ def actorize(items,
     if add_bake_output_set:
         if asset is None:
             try:
-                from smks_core.src.pipe.kabaret import get_asset
-                from smks_core.src.pipe.kabaret import get_asset_name
+                # from smks_core.src import get_asset
+                # from smks_core.src import get_asset_name
                 asset = get_asset()
                 asset_name = get_asset_name(asset)
                 if not asset_name and raise_error:

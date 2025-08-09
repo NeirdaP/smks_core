@@ -4,24 +4,23 @@ from maya import cmds
 
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
-
-from smks_core.src.maya.nodes.attributes.add import add_attr
-
 from smks_core.src.maya.blendshapes import (get_input_blendshapes_from_node,
-                                            get_blendshapes_name_from_node, )
-from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.dg.enums import MayaDgType
-
-from smks_core.src.maya.nodes.naming.utils import get_base_name
+                                            get_blendshapes_name_from_node)
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.naming_conventions.utils import check_convention
+
+from smks_core.src.maya.nodes.attributes.add import add_attr
+
+from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.deformers.get import get_connected_deformers
 from smks_core.src.maya.nodes.deformers.tools import disable_deformers
-from smks_core.src.maya.nodes.rigging.enums import RigDagType
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
+from smks_core.src.maya.nodes.naming.utils import get_base_name
 
-from smks_core.src.maya.rigging.add_grouped_blendshapes import (get_hierarchy_dict,
-                                                                get_shaped_children)
+from smks_core.src.maya.nodes.rigging.enums import RigDagType
+from smks_core.src.maya.rigging.add_grouped_blendshapes import (
+    get_shaped_children, get_hierarchy_dict)
 from smks_core.src.maya.rigging.safe_duplicate import safe_duplicate
 
 

@@ -6,13 +6,13 @@ from qtpy.QtWidgets import (QGridLayout, QGroupBox, QLabel, QLineEdit,
 from qtpy.QtGui import QMessageBox
 
 from smks_core.src.maya.nodes.attributes.copy import copy_attributes
-from smks_core.src.projects.minuscule2.eye_shader import (
+from smks_core.src.projects import (
     constrain_locators,
     create_locators_from_attributes, apply_cgfx_shader, create_shader_anim,
     connect_shader_anim_to_shader,
     connect_shader_attributes_to_item_attributes,
     update_shader_anim_from_eye_geo_attributes, )
-from smks_core.src.qt.dialogs.maya_dialog import MayaWidget
+from smks_core.src.qt.dialogs.maya_widget import MayaWidget
 from smks_core.src.projects.minuscule2 import eye_shader
 
 

@@ -1,12 +1,14 @@
-from smks_core.src.qt.widgets.smart_widget import SmartWidget
-
+# Shiboken
 try:
     from shiboken import wrapInstance
 except ImportError:
     from shiboken2 import wrapInstance
 
+# Maya
 from maya.app.general.mayaMixin import MayaQWidgetDockableMixin
 
+# Core - Qt
+from smks_core.src.qt.widgets.smart_widget import SmartWidget
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 

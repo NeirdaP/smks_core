@@ -1,4 +1,4 @@
-from smks_core.src.maya.rigging.selection_sets import SelectionSetsBuilder
+from smks_core.src.maya import SelectionSetsBuilder
 
 
 class SupaClashSelectionSetsBuilder(SelectionSetsBuilder):
