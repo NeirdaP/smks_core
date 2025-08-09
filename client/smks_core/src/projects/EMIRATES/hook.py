@@ -4,9 +4,9 @@ from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
 import maya.cmds
 
-from smks_core.src.maya import remove_all_namespaces
-from smks_core.src.maya import import_references
-from smks_core.src.maya import actorize
+from smks_core.src.maya.nodes.naming.utils import remove_all_namespaces
+from smks_core.src.maya.references.cmds import import_references
+from smks_core.src.maya.rigging.actor import actorize
 
 from smks_core.src.maya import delete_hidden_items
 from smks_core.src.maya import get_selected_meshes

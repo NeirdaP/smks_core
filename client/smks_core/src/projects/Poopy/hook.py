@@ -4,8 +4,8 @@ from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
 import traceback
 
-from smks_core.src.maya import remove_all_anim_curves
-from smks_core.src.maya import import_references
+from smks_core.src.maya.animation import remove_all_anim_curves
+from smks_core.src.maya.references.cmds import import_references
 
 # import maya.cmds
 
@@ -32,7 +32,7 @@ for path in sys.path:
 try:
     # START ###################################################################
     LOGGER.info('Start...')
-    from smks_core.src.maya import lock_rig
+    from smks_core.src.maya.rigging.utils import lock_rig
 
     import_references()
     remove_all_anim_curves()

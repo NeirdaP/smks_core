@@ -19,7 +19,7 @@ from smks_core.src.maya import (
 from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
 
 from smks_core.src.maya import get_end_position
-from smks_core.src.maya import RotateOrder, MirrorPlane
+from smks_core.src.maya.nodes.xforms.enums import RotateOrder, MirrorPlane
 from smks_core.src.maya import DEFAULT_SCALE
 from smks_core.src.maya import DefaultNames
 from smks_core.src.maya.nodes.rigging.enums import RigDagType

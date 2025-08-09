@@ -7,7 +7,7 @@ from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya import (get_items_bounding_box,
                                 get_dimensions_from_b_box,
                                 get_max_bounding_size)
-from smks_core.src.maya import MIRROR_VECTOR
+from smks_core.src.maya.maths.constants import MIRROR_VECTOR
 from smks_core.src.maya import get_transforms_recursive
 from smks_core.src.maya import get_left_handed_matrix
 from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix

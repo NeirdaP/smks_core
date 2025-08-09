@@ -25,9 +25,9 @@ for path in sys.path:
 try:
     # START ###################################################################
     LOGGER.info('Start...')
-    from smks_core.src.maya import remove_anim_curves
-    from smks_core.src.maya import import_references
-    from smks_core.src.maya import lock_rig
+    from smks_core.src.maya.animation import remove_anim_curves
+    from smks_core.src.maya.references.cmds import import_references
+    from smks_core.src.maya.rigging.utils import lock_rig
     from smks_core.src.maya import patch_squash
     from maya_tools.src.projects.DISNEYBOUNCE import lib
     from maya_tools.src.projects.DISNEYBOUNCE import sticker_switch

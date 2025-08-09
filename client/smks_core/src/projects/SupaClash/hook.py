@@ -5,7 +5,7 @@ from smks_core.src.logging.singletons import LOGGER
 import traceback
 import maya.cmds
 
-from smks_core.src.maya import remove_anim_curves
+from smks_core.src.maya.animation import remove_anim_curves
 
 # GLOBAL VARIABLES ############################################################
 #   PRINT VARIABLES
@@ -29,8 +29,8 @@ for path in sys.path:
 try:
     # START ###################################################################
     logger.info('Start...')
-    from smks_core.src.maya import import_references
-    from smks_core.src.maya import lock_rig
+    from smks_core.src.maya.references.cmds import import_references
+    from smks_core.src.maya.rigging.utils import lock_rig
     from smks_core.src.projects import (
         SupaClashSelectionSetsBuilder)
 

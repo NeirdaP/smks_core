@@ -8,9 +8,9 @@ from smks_core.src.maya.animation import remove_anim_curves
 from smks_core.src.maya.references.cmds import import_references
 from smks_core.src.pipe.kabaret.organ.bksn import add_to_BKSN
 
-# from smks_core.src.maya import remove_anim_curves
-# from smks_core.src.maya import import_references
-# from smks_core.src import add_to_BKSN
+# from smks_core.src.maya.animation import remove_anim_curves
+# from smks_core.src.maya.references.cmds import import_references
+# from smks_core.src.pipe.kabaret.organ.bksn import add_to_BKSN
 
 file_path = os.path.join(
     'L:', os.path.sep, 'SCRIPTBANK', 'Maya', 'SetupLIB', 'Simonk',

@@ -1,7 +1,7 @@
 from getpass import getuser
 import maya.cmds
 
-from smks_core.src.maya import remove_anim_curves
+from smks_core.src.maya.animation import remove_anim_curves
 from smks_core.src.maya import (delete_object_from_pattern,
                                 lock_object_from_pattern)
 from smks_core.src.maya import store_default_values

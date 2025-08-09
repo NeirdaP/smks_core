@@ -5,10 +5,10 @@ from smks_core.src.logging.singletons import LOGGER
 import traceback
 import maya.cmds
 
-from smks_core.src.maya import remove_anim_curves
+from smks_core.src.maya.animation import remove_anim_curves
 from smks_core.src.maya.nodes.attributes.lock import lock_attributes
 from smks_core.src.maya import get_scene_image_planes, get_scene_cameras
-from smks_core.src import add_to_BKSN
+from smks_core.src.pipe.kabaret.organ.bksn import add_to_BKSN
 
 file_path = os.path.join(
     'L:', os.path.sep, 'SCRIPTBANK', 'Maya', 'SetupLIB', 'Simonk',

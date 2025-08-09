@@ -5,11 +5,11 @@ import traceback
 import maya.cmds
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya import remove_anim_curves
-from smks_core.src.maya import import_references
+from smks_core.src.maya.animation import remove_anim_curves
+from smks_core.src.maya.references.cmds import import_references
 
 from smks_core.src.maya import create_pattern_set
-from smks_core.src import add_to_BKSN
+from smks_core.src.pipe.kabaret.organ.bksn import add_to_BKSN
 
 file_path = os.path.join(
     'L:', os.path.sep, 'SCRIPTBANK', 'Maya', 'SetupLIB', 'Simonk',
@@ -27,7 +27,7 @@ try:
     handler.setLevel(LOGGER.INFO)
     logger.addHandler(handler)
 
-    from smks_core.src.maya import lock_rig
+    from smks_core.src.maya.rigging.utils import lock_rig
 
 
     # Import from Ref ---------------------------------------------------------

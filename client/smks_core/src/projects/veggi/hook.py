@@ -64,10 +64,10 @@ logger.setLevel(LOGGER.INFO)
 try:
     from smks_studio.flow.organ.project.bank.asset import Prop, Char
 
-    from smks_core.src.maya import remove_anim_curves
-    from smks_core.src.maya import import_references
+    from smks_core.src.maya.animation import remove_anim_curves
+    from smks_core.src.maya.references.cmds import import_references
     from smks_core.src.maya import add_scale_attributes
-    from smks_core.src.maya import lock_rig
+    from smks_core.src.maya.rigging.utils import lock_rig
     from smks_core.src.maya import create_pattern_set
     from smks_core.src.pipe.kabaret.burrow.assets import (get_asset,
                                                           get_asset_name,

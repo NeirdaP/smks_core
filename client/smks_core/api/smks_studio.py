@@ -16,14 +16,14 @@ objects.
 - Attributes: Operations to manage and retrieve attribute connections.
 - Rigging: Functions for rigging cameras, actors, and creating preset curves.
 """
-from smks_core.src.maya import remove_all_anim_curves
+from smks_core.src.maya.animation import remove_all_anim_curves
 from smks_core.src.maya import get_node_dimensions
 from smks_core.src.maya import (
     get_available_attr_from_multi, dependencies_of)
 from smks_core.src.maya import create_default_camera
 from smks_core.src.maya import create_preset_curve
 from smks_core.src.maya import get_children_shapes
-from smks_core.src.maya import actorize
+from smks_core.src.maya.rigging.actor import actorize
 from smks_core.src.maya import rig_cams
 from smks_core.src.maya import get_assigned_shaders
 from smks_core.src.maya import (

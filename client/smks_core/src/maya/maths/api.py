@@ -1,6 +1,6 @@
 import maya.api.OpenMaya as om
 
-from smks_core.src.python import normalize
+from smks_core.src.python.maths.scalars.utils import normalize
 
 
 def get_end_position(start_pos, direction, length):
