@@ -10,14 +10,14 @@ from maya_tools.supa.lib.py_tools._archive.get_set_members import get_set_member
 from maya_tools.supa.lib.py_tools._archive.lock_connected_anim_attr import (
     lock_connected_anim_attr)
 from maya_tools.supa.lib.py_tools._archive.update_anim_set import update_anim_set
-from maya_tools.supa.lib.py_tools.projects.minuscule2.compute_global_scale import (
+from smks_core.src.projects.minuscule2.compute_global_scale import (
     compute_global_scale)
-from maya_tools.supa.lib.py_tools.projects.minuscule2.connect_mod_vis import (
+from smks_core.src.projects.minuscule2.connect_mod_vis import (
     connect_mod_vis)
-from maya_tools.supa.lib.py_tools.projects.minuscule2.get_shapes_from_asset_loc import (
+from smks_core.src.projects.minuscule2.get_shapes_from_asset_loc import (
     get_shapes_from_asset_loc)
-from maya_tools.supa.lib.py_tools.projects.minuscule2.pos_loc_test import pos_loc_test
-from maya_tools.supa.lib.py_tools.projects.minuscule2.test_module import test_module
+from smks_core.src.projects.minuscule2.pos_loc_test import pos_loc_test
+from smks_core.src.projects.minuscule2.test_module import test_module
 
 current_user = getuser()
 current_project = get_scene_info('project')

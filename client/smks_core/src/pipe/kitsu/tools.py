@@ -1,7 +1,7 @@
 import gazu
 
 from smks_core.src.pipe.kitsu.config import Id, KitsuKey
-from maya_tools.supa.lib.py_tools.projects.JOBS.kitsu_controller.config import JobsDataKey
+from smks_core.src.projects.JOBS.kitsu_controller import JobsDataKey
 
 
 def authenticate(login=Id.LOGIN, password=Id.PASSWORD):

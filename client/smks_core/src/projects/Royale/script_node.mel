@@ -1,0 +1,3 @@
+source "P:/KABARET_PROJECTS/Royale/TOOLS/MAYA/SCRIPTS/lib.mel";
+$color_switch_script_job = `scriptJob -attributeChange $attr_name detect_color_change`;
+print("$color_switch_script_job: " + $color_switch_script_job);

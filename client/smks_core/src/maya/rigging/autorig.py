@@ -15,8 +15,8 @@ from smks_core.src.maya.rigging.constraint_switches import add_constraint_switch
 from smks_core.src.maya.rigging.utils import (create_controller,
                                               get_suffix_items, lock_items)
 
-from maya_tools.supa.lib.py_tools.projects.HPS import hps_tools, hps_rigging
-from maya_tools.supa.lib.py_tools.projects.HPS import hps_display, hps_lib
+from smks_core.src.projects import hps_tools
+from smks_core.src.projects.HPS import hps_display, hps_rigging, hps_lib
 
 LINE = '-' * 80
 

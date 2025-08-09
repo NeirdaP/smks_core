@@ -1,0 +1,1 @@
+python("from maya_tools.supa.lib.py_tools.projects.Royale import royale_tools; ns=':test_ns:'; royale_tools.set_smart_script_node(ns)")

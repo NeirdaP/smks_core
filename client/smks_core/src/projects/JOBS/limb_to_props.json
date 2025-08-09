@@ -1,0 +1,199 @@
+{
+    "anneau_accessory002": [
+        "accessory002"
+    ],
+    "belt": [
+        "accessory006"
+    ],
+    "beltback": [
+        "accessory006"
+    ],
+    "beltfront": [
+        "accessory006"
+    ],
+    "chignon": [
+        "haircut017",
+        "haircut008"
+    ],
+    "earrings": [
+        "faceAccessory007",
+        "faceAccessory008"
+    ],
+    "faceAccessory001": [
+        "faceAccessory001"
+    ],
+    "faceAccessory005": [
+        "faceAccessory005"
+    ],
+    "faceAccessory010": [
+        "faceAccessory010"
+    ],
+    "faceAccessory011": [
+        "faceAccessory011"
+    ],
+    "faceAccessory012": [
+        "faceAccessory012"
+    ],
+    "faceAccessory017": [
+        "faceAccessory017"
+    ],
+    "glasses": [
+        "faceAccessory001",
+        "faceAccessory005",
+        "faceAccessory010",
+        "faceAccessory011",
+        "faceAccessory012",
+        "faceAccessory017"
+    ],
+    "haircut001": [
+        "haircut001"
+    ],
+    "haircut002": [
+        "haircut002"
+    ],
+    "haircut006": [
+        "haircut006"
+    ],
+    "haircut006_fix": [
+        "haircut006"
+    ],
+    "haircut006_front": [
+        "haircut006"
+    ],
+    "haircut013_1": [
+        "haircut013"
+    ],
+    "haircut013_10": [
+        "haircut013"
+    ],
+    "haircut013_11": [
+        "haircut013"
+    ],
+    "haircut013_12": [
+        "haircut013"
+    ],
+    "haircut013_13": [
+        "haircut013"
+    ],
+    "haircut013_14": [
+        "haircut013"
+    ],
+    "haircut013_15": [
+        "haircut013"
+    ],
+    "haircut013_16": [
+        "haircut013"
+    ],
+    "haircut013_17": [
+        "haircut013"
+    ],
+    "haircut013_18": [
+        "haircut013"
+    ],
+    "haircut013_19": [
+        "haircut013"
+    ],
+    "haircut013_2": [
+        "haircut013"
+    ],
+    "haircut013_20": [
+        "haircut013"
+    ],
+    "haircut013_21": [
+        "haircut013"
+    ],
+    "haircut013_22": [
+        "haircut013"
+    ],
+    "haircut013_3": [
+        "haircut013"
+    ],
+    "haircut013_4": [
+        "haircut013"
+    ],
+    "haircut013_5": [
+        "haircut013"
+    ],
+    "haircut013_6": [
+        "haircut013"
+    ],
+    "haircut013_7": [
+        "haircut013"
+    ],
+    "haircut013_8": [
+        "haircut013"
+    ],
+    "haircut013_9": [
+        "haircut013"
+    ],
+    "haircut014": [
+        "haircut014"
+    ],
+    "haircut020": [
+        "haircut020"
+    ],
+    "haircut020_fix": [
+        "haircut020"
+    ],
+    "haircut022": [
+        "haircut022"
+    ],
+    "haircut032": [
+        "haircut032"
+    ],
+    "haircut_013_fix": [
+        "haircut013"
+    ],
+    "headwear": [
+        "unknown"
+    ],
+    "hood": [
+        "top010"
+    ],
+    "hood_fix": [
+        "top010"
+    ],
+    "littlewick": [
+        "unknown"
+    ],
+    "mustache": [
+        "face001",
+        "face002",
+        "face003",
+        "face005"
+    ],
+    "pigtail": [
+        "haircut023"
+    ],
+    "pocket": [
+        "top010"
+    ],
+    "pocket_fix": [
+        "top010"
+    ],
+    "ponytail": [
+        "haircut022"
+    ],
+    "skirt": [
+        "bottom004",
+        "layerTop005"
+    ],
+    "skirtback": [
+        "bottom004",
+        "layerTop005"
+    ],
+    "skirtfix": [
+        "bottom004",
+        "layerTop005"
+    ],
+    "skirtfront": [
+        "bottom004",
+        "layerTop005"
+    ],
+    "strand": [
+        "unknown"
+    ],
+    "tallwick": [
+        "unknown"
+    ]
+}

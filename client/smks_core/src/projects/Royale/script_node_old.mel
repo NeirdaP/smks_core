@@ -1,0 +1,59 @@
+global string $item;
+global string $attr_name;
+global string $current_color;
+global int $color_switch_script_job;
+
+string $items[] = `ls -type "transform" "msh_grp" "DEFORM"`;
+string $controllers[] = `ls -type "transform" "superROOT" "placer_Ctrl" "c_position_anim"`;
+$item = $items[0];
+$attr_name = ($controllers[0] + ".color");
+
+global proc update_vray_attr_sub_value(){
+    global string $item;
+    global string $current_color;
+
+    string $searched_key = "color";
+    global string $current_color;
+    string $vray_user_attr = $item + ".vrayUserAttributes";
+    string $previous_value = `getAttr $vray_user_attr`;
+    print("$previous_value: " + $previous_value + "\n");
+
+    string $value_array[] = stringToStringArray($previous_value, ";");
+    int $found_key = 0;
+    for($i=0; $i<`size $value_array`; $i++){
+        string $sub_value = $value_array[$i];
+        print("$sub_value: " + $sub_value + "\n");
+        string $split_parts[] = stringToStringArray($sub_value, "=");
+        if($split_parts[0] == $searched_key){
+            $value_array[$i] = ($split_parts[0] + "=" + $current_color);
+            $found_key = 1;
+        }
+    }
+
+    // get new value
+    string $new_value = $new_value = stringArrayToString($value_array, ";");
+    if($found_key == 0){
+        $new_value += ($searched_key + "=" + $current_color);
+    }
+    print("$new_value: " + $new_value + "\n");
+    if($previous_value == $new_value){
+        print("previous and new values are identical!\n");
+    }
+    else{
+        print("Updating vray_user_attr '" + $vray_user_attr + "' with new_value: " + $new_value + "...\n");
+        setAttr $vray_user_attr -type "string" $new_value;
+        print("vray_user_attr value is now: '" + `getAttr $vray_user_attr` + "\n");
+    }
+}
+
+global proc detect_color_change(){
+    global string $item;
+    global string $attr_name;
+    global string $current_color;
+    $current_color = `getAttr -asString $attr_name`;
+    update_vray_attr_sub_value();
+}
+
+$color_switch_script_job = `scriptJob -attributeChange $attr_name detect_color_change`;
+
+print("$color_switch_script_job: " + $color_switch_script_job);
