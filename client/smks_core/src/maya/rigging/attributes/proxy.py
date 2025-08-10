@@ -7,8 +7,8 @@ from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya import (get_input_connections,
                                 get_output_connections,
                                 connect_attributes)
-from smks_core.src.maya import duplicate_attribute
-from smks_core.src.maya import (
+from smks_core.src.maya.nodes.attributes.duplicate import duplicate_attribute
+from smks_core.src.maya.nodes.attributes.get.pymel import (
     get_pymel_attribute_instance)
 
 from smks_core.src.maya import \

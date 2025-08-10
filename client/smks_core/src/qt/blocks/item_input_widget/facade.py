@@ -4,7 +4,7 @@ from qtpy.QtGui import QIcon
 from qtpy.QtWidgets import QWidget, QVBoxLayout
 from qtpy.QtCore import Signal
 
-from smks_core.src.maya import MayaNode
+from smks_core.src.maya.nodes.enums import MayaNode
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.python.object_types import check_type
 from smks_core.src.qt.signals import ItemChange

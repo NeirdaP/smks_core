@@ -1,7 +1,7 @@
 from typing import List
 
 from smks_core.src.maya import MayaNodeTypeError
-from smks_core.src.maya import MayaNode
+from smks_core.src.maya.nodes.enums import MayaNode
 from smks_core.src.maya import get_maya_type
 
 

@@ -1,6 +1,6 @@
 from typing import Any
 
-from smks_core.src.maya import ExtendedAttributeType
+from smks_core.src.maya.nodes.attributes.enums import ExtendedAttributeType
 
 
 class CustomAttribute(str):

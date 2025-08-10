@@ -25,7 +25,7 @@ from smks_core.src.maya.rigging.display import DEFAULT_COLOR
 # from smks_core.src.maya import DEFAULT_SIZE
 # from smks_core.src.maya import (DEFAULT_SHAPE, DEFAULT_COLOR,
 #                                 CONTROLLERS_DICT)
-# from smks_core.src.maya import add_scale_attributes
+# from smks_core.src.maya.rigging.attributes.add import add_scale_attributes
 # from smks_core.src.maya.nodes.create import create_controller
 # from smks_core.src.maya.nodes.xforms.pymel import create_group
 # from smks_core.src.maya.nodes.dag.hierarchy import add_null

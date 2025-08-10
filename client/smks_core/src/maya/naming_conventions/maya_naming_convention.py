@@ -10,7 +10,7 @@ from smks_core.src.linguistics.naming_conventions.exceptions import (
 from smks_core.src.linguistics.naming_conventions.sides import SideName
 
 # Core - Maya
-from smks_core.src.maya import MayaNode
+from smks_core.src.maya.nodes.enums import MayaNode
 from smks_core.src.maya.nodes.rigging.enums import RigDagType, RigDgType
 from smks_core.src.python.object_types import check_type
 

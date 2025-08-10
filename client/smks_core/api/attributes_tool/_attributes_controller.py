@@ -6,7 +6,7 @@ from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya import reset_items_attrs
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya import get_default_value
-from smks_core.src.maya import set_default_value
+from smks_core.src.maya.nodes.attributes.set.pymel import set_default_value
 
 from smks_core.src.maya import report_deformer_attributes
 from smks_core.src import VRAY_ATTR

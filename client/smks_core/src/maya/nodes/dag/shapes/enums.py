@@ -1,4 +1,4 @@
-from smks_core.src.maya import MayaNode
+from smks_core.src.maya.nodes.enums import MayaNode
 
 
 class MayaShapeType(MayaNode):

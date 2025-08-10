@@ -1,5 +1,5 @@
 from smks_core.src.exceptions import NodeOperationError
-from smks_core.src.python import Operation
+from smks_core.src.python.maths.scalars.operations.enums import Operation
 
 
 def get_has_min_value(operation: Operation) -> bool:

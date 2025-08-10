@@ -3,7 +3,7 @@ from pymel import core as pm
 from pymel.core import PyNode
 
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
-from smks_core.src.maya import load_plugin
+from smks_core.src.maya.plugins import load_plugin
 
 
 def dg_node(node_type: MayaDgType, name: str) -> PyNode:

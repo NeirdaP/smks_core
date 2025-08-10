@@ -1,4 +1,5 @@
-from smks_core.src.maya import CustomAttribute
+from smks_core.src.maya.nodes.attributes.custom_attribute import (
+    CustomAttribute)
 from smks_core.src.maya import (MayaAttributeType,
                                 ExtendedAttributeType)
 
