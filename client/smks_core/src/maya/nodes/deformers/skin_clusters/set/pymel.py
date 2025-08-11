@@ -9,7 +9,7 @@ from smks_core.src.maya import SkinClusterArg
 from smks_core.src.maya import (
     get_max_influences)
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
-from smks_core.src.python import print_dict
+from smks_core.src.python.dicts import print_dict
 from smks_core.src.python.time import measure_elapsed_time
 
 

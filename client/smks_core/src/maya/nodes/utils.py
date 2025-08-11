@@ -17,7 +17,7 @@ from smks_core.src.maya import (
     show_items_joint_orient, set_items_rotate_order_for_anim)
 from smks_core.src.maya.nodes.create import dag_node, set_lib_curve_direction
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya import get_curve_scripts
+from smks_core.src.maya.nodes.dag.shapes.nurbs import get_curve_scripts
 from smks_core.src.maya import check_homonyms
 from smks_core.src.maya import get_shape_color
 from smks_core.src.maya import (set_shape_scale,

@@ -5,7 +5,7 @@ from qtpy.QtCore import Signal
 from qtpy.QtGui import QIcon
 
 from smks_core.src.colors.data_formats import Color
-from smks_core.src import PrefColor
+from smks_core.src.colors.enums import PrefColor
 from smks_core.src.qt.styles import (CssCorner, CssColorStyle, CssWidth,
                                      CssBorderStyle)
 from smks_core.src.qt.styles import (get_hover_color,

@@ -54,7 +54,7 @@ from smks_core.src.pipe.directories import get_asset_data_directory
 from smks_core.src.pipe.file_paths import (get_task_skin_file_path,
                                            SKIN_DATA_EXT)
 from smks_core.src import get_task_type
-from smks_core.src.python import print_dict
+from smks_core.src.python.dicts import print_dict
 from smks_core.src.python.file_paths.creaters import prepare_directory
 from smks_core.src.python import \
     get_extension_from_file_path

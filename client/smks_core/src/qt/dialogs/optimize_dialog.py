@@ -1,6 +1,6 @@
 from qtpy.QtWidgets import QVBoxLayout, QHBoxLayout, QPushButton
 
-from smks_core.src import PrefColor
+from smks_core.src.colors.enums import PrefColor
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya import (get_single_influence_items,
                                 skin_to_constraint)

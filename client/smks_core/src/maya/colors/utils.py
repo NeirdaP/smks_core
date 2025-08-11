@@ -1,5 +1,5 @@
 from smks_core.src.colors.data_formats import Color
-from smks_core.src import PrefColor
+from smks_core.src.colors.enums import PrefColor
 from smks_core.src.maya import MAYA_COLORS
 from smks_core.src.python.object_types import check_type
 

@@ -4,7 +4,7 @@ import pymel.core as pm
 from collections import OrderedDict
 
 from smks_core.src.colors.enums import PrefColor
-# from smks_core.src import PrefColor
+# from smks_core.src.colors.enums import PrefColor
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.decorators import undoable
