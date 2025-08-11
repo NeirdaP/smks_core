@@ -1,11 +1,13 @@
 """Curve Script Ui Module."""
+# Qtpy
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import (QVBoxLayout, QWidget, QHBoxLayout, QLineEdit,
                                QGroupBox, QGridLayout)
 
+# Core
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.pymel_scene import get_selected_items
-from smks_core.src.qt import RoundButton
+from smks_core.src.qt.widgets.buttons.round_buttons import RoundButton
 
 
 class CurveScriptWidget(QGroupBox):

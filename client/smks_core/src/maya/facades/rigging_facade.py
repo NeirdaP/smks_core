@@ -4,9 +4,10 @@ import pymel.core as pm
 from smks_core.src.maya import mirror_items_attrs
 from smks_core.src.maya import reset_item_attrs
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya import MayaSceneFacade
-from smks_core.src.maya import SkinningFacade
-from smks_core.src.maya import MayaSelectionOrderFacade
+from smks_core.src.maya.facades.maya_scene_facade import MayaSceneFacade
+from smks_core.src.maya.facades.skinning_facade import SkinningFacade
+from smks_core.src.maya.facades.maya_selection_order_facade import (
+    MayaSelectionOrderFacade)
 from smks_core.src.maya import (select_in_msh,
                                 select_out_msh,
                                 connect_meshes)

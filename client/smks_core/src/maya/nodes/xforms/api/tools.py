@@ -2,8 +2,8 @@ from typing import List
 
 from maya import cmds
 
-from smks_core.src.maya import get_mirrored_matrix
-from smks_core.src.maya import MirrorMethod
+from smks_core.src.maya.nodes.xforms.api.matrices import get_mirrored_matrix
+from smks_core.src.maya.nodes.xforms.enums import MirrorMethod
 
 
 def mirror_transform(transform, method: MirrorMethod) -> List[float]:

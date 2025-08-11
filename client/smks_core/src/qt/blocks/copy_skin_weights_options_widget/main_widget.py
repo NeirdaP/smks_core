@@ -3,7 +3,7 @@ from typing import Union, List, Tuple
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import (QWidget, QHBoxLayout, QGridLayout)
 
-from smks_core.src.python import (
+from smks_core.src.python.observer_pattern import (
     connect_children_signals_to_parent)
 from smks_core.src.qt.blocks import InfluenceAssociationWidget
 from smks_core.src.qt.blocks import SurfaceAssociationWidget

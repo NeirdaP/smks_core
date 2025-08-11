@@ -1,6 +1,8 @@
-from smks_core.src.maya import DEFAULT_CONTROLLER
-from smks_core.src.qt.widgets.combo_boxes import \
-    TypeComboBox
+# Core - Maya
+from smks_core.src.maya.rigging.constants import DEFAULT_CONTROLLER
+
+# Core - Qt
+from smks_core.src.qt.widgets.combo_boxes.type_combo_box import TypeComboBox
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 

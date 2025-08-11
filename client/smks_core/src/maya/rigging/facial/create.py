@@ -8,19 +8,8 @@ from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.rigging.model_loc.create import create_new_model_loc
 
-# from smks_core.src.maya.naming_conventions.constants import (
-    DEFAULT_NAMING_CONVENTION)
-#
-# from smks_core.src.maya import create_rig_node
 
-# from smks_core.rigging.facial.parts import HeadRoot
-# from smks_core.rigging.facial.parts import Brow, BrowIn, BrowMid, BrowOut
-# from smks_core.rigging.facial.parts import LidHigh, LidLow
-# from smks_core.rigging.facial.parts import Nostril
-# from smks_core.rigging.facial.parts import Jaw
-# from smks_core.rigging.facial.parts import Cheekbone
-# from smks_core.rigging.facial.parts import Cheek
-# from smks_core.rigging.facial.parts import LipHigh, LipLow
+
 
 """
 Dans l'idee jimagine qu'on peut prevoir:

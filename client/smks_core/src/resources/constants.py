@@ -4,6 +4,7 @@ from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.enums import RigModeName
 
+
 RASTER_EXTS = ('png', 'bmp', 'tif', 'tiff', 'gif', 'jpg', 'jpeg')
 VECTOR_EXTS = ('svg', 'eps', 'pdf', 'ai', 'dxf')
 EXTS = VECTOR_EXTS + RASTER_EXTS

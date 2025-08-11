@@ -1,30 +1,43 @@
+# Maya
 from maya import cmds
+
+# Pymel
 import pymel.core as pm
 
+# Core
 from smks_core.src.logging.utils import get_
 from smks_core.src.logging.constants import SPACE
+
+# Core - Maya
+from smks_core.src.maya.constants import DEFAULT_SIZE
 from smks_core.src.maya.nodes.constraints.enums import ConstraintType
-from smks_core.src.maya import (
+from smks_core.src.maya.nodes.constraints.get.cmds import (
     get_constraint_leaders)
+
 from smks_core.src.maya.nodes.constraints.get.pymel import (
     get_incoming_constraint)
-from smks_core.src.maya import (
+from smks_core.src.maya.nodes.deformers.skin_clusters.get.cmds import (
     get_skin_clusters_from_selection)
-
-from smks_core.src.maya import (
+from smks_core.src.maya.nodes.deformers.skin_clusters.set.cmds import (
     reset_skin_cluster)
-from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
-from pymonk.src.api.assets import reset_all_assets_controllers_cmds
-from smks_core.src.python.decorators import try_report
-from smks_core.src.projects import (
+from smks_core.src.projects.JOBS.patches.abstract_patcher import (
     AbstractPatcher)
-from smks_core.src.projects import (ADULT_SIZE,
-                                    DEFAULT_SIZE)
+from smks_core.src.projects.JOBS.patches.config import ADULT_SIZE
+from smks_core.src.projects.METI.kitsu_controller.meti_kitsu_controller import(
+    MetiKitsuController)
+from smks_core.src.projects.METI.patches.config import (NAMESPACE, COG_NULL,
+                                                        COG_HEELS_POS, SIDES,
+                                                        ADULT_TEETH,
+                                                        ASSET_NAME_TO_TEETH)
+from smks_core.src.python.decorators import try_report
 from smks_core.src.projects.JOBS.patches.shared import set_enum_dv
-from smks_core.src.projects import MetiKitsuController
-from smks_core.src.projects import (
-    SIDES, ADULT_TEETH, ASSET_NAME_TO_TEETH, NAMESPACE, COG_NULL,
-    COG_HEELS_POS)
+
+# from smks_core.src.maya import (
+#     reset_skin_cluster)
+from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
+
+# Pymonk
+from pymonk.src.api.assets import reset_all_assets_controllers_cmds
 
 
 class CharacterPatcher(AbstractPatcher):

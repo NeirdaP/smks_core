@@ -1,12 +1,19 @@
+# Standard Libraries
 from typing import Type, Union
 
+# Maya
 from maya import cmds
+
+# Pymel
 from pymel import core as pm
 from pymel.core.general import MayaNodeError
 
+# Core - Logging
 from smks_core.src.logging.singletons import LOGGER
+
+# Core - Maya
 from smks_core.src.maya.pymel.constants import STR_TO_PYMEL_TYPE_DICT
-from smks_core.src.maya import (
+from smks_core.src.maya.pymel.virtual_instances.custom import (
     CustomPymelTransform, CustomPymelJoint)
 
 

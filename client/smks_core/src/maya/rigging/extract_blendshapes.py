@@ -9,12 +9,6 @@ from smks_core.src.maya.nodes.dag.shapes.get.pymel import (
 from smks_core.src.maya.nodes.deformers.tools import disable_deformers
 
 
-# from smks_core.src.maya import (get_blendshapes_nodes_from_item,
-#                                 get_blendshapes_name_from_node)
-# from smks_core.src.maya import disable_deformers
-# from smks_core.src.maya import get_items_ghost_shapes
-
-
 def extract_blendshapes_from_item(item, values=[1],
                                   keep_current_weights=False):
     """Extract BlendShapes from Item."""

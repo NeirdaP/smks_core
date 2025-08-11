@@ -1,30 +1,32 @@
 import pprint
 
-from smks_core.api import AttributesModel
+from smks_core.api.attributes_tool._attributes_model import AttributesModel
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya import reset_items_attrs
+from smks_core.src.maya.animation.pymel import reset_items_attrs
 from smks_core.src.maya.nodes.attributes.add import add_attr
-from smks_core.src.maya import get_default_value
+from smks_core.src.maya.nodes.attributes.get.pymel import get_default_value
+from smks_core.src.maya.nodes.attributes.reset import (
+    get_stored_reset_attr_data)
 from smks_core.src.maya.nodes.attributes.set.pymel import set_default_value
+from smks_core.src.maya.nodes.deformers.tools import report_deformer_attributes
 
-from smks_core.src.maya import report_deformer_attributes
-from smks_core.src import VRAY_ATTR
+from smks_core.src.maya.pymel_scene import (get_selected_transforms,
+                                            get_selected_attributes)
+from smks_core.src.maya.rigging.attributes.vray import get_vray_attr_value
+from smks_core.src.maya.rigging.reset_attributes import (
+    store_items_reset_attr_data)
+from smks_core.src.pipe.config import VRAY_ATTR
 from smks_core.src.python.maths.constants import AXES
 from smks_core.src.maya.rigging.attributes.reverse import reverse_attributes
-from smks_core.src.maya import (
-    store_items_reset_attr_data, get_stored_reset_attr_data)
-from smks_core.src.maya import (get_selected_transforms,
-                                get_selected_attributes)
-from smks_core.src.maya import get_vray_attr_value
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
 
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.attributes_maya_widget import (
     AttributesMayaWidget)
+from smks_core.src.qt.dialogs.info_dialog import InfoDialog
 from smks_core.src.qt.dialogs.input_dialogs.name_input_dialog import (
     NameInputDialog)
-from smks_core.src.qt import InfoDialog
 
 
 class AttributesController:

@@ -6,7 +6,7 @@ from maya import cmds as mc
 
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.exceptions import RotateOrderMismatchError
-from smks_core.src.maya import is_connectable_attribute
+from smks_core.src.maya.nodes.attributes.checks import is_connectable_attribute
 from smks_core.src.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
 from smks_core.src.maya.nodes.attributes.get.cmds import (
     get_transform_rotate_order)

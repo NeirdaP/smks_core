@@ -1,10 +1,13 @@
+# Standard Libraries
 from typing import Optional
 
+# Qtpy
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QSpinBox
 
-from smks_core.src.qt.styles import CssCorner
-from smks_core.src.qt.styles import StyleMixin
+# Core - Styles
+from smks_core.src.qt.styles.enums import CssCorner
+from smks_core.src.qt.styles.style_mixin import StyleMixin
 
 
 class SmartSpinBox(StyleMixin, QSpinBox):

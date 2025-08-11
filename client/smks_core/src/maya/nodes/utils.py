@@ -1,49 +1,56 @@
+# Standard Libraries
 import copy
 import os
 from collections import OrderedDict
 from typing import List, Dict, Any
 
+# Maya
 import maya.mel
 from maya import cmds
 
+# Pymel
 import pymel.core as pm
 
+# Core - Logging
 from smks_core.src.logging.utils import get_
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
+
+# Core - Maya
+from smks_core.src.maya.constants import DEFAULT_SIZE
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya import set_items_display_type
-from smks_core.src.maya import (
+from smks_core.src.maya.display import set_items_display_type
+from smks_core.src.maya.nodes.attributes.set.pymel import (
     show_items_joint_orient, set_items_rotate_order_for_anim)
 from smks_core.src.maya.nodes.create import dag_node, set_lib_curve_direction
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.dag.shapes.nurbs import get_curve_scripts
-from smks_core.src.maya import check_homonyms
-from smks_core.src.maya import get_shape_color
-from smks_core.src.maya import (set_shape_scale,
-                                parent_shape,
-                                set_shape_nice_name,
-                                set_shape_color)
-from smks_core.src.maya import (scale_shapes,
-                                get_shape_scale)
-from smks_core.src.maya import (
+from smks_core.src.maya.nodes.dag.shapes.get.cmds import get_shape_color
+from smks_core.src.maya.nodes.dag.shapes.get.pymel import (
     get_atomic_components, get_ring_centers, get_shapes,
     get_shape_atomic_components)
+from smks_core.src.maya.nodes.dag.shapes.nurbs import get_curve_scripts
+from smks_core.src.maya.nodes.dag.shapes.set.pymel import (set_shape_scale,
+                                                           parent_shape,
+                                                           set_shape_nice_name,
+                                                           set_shape_color)
+from smks_core.src.maya.nodes.dag.shapes.utils import (scale_shapes,
+                                                       get_shape_scale)
+from smks_core.src.maya.nodes.naming.homonyms import check_homonyms
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
-from smks_core.src.maya import (
+from smks_core.src.maya.nodes.xforms.local_rotation_axes import (
     show_items_local_axes, hide_items_local_axes)
+from smks_core.src.maya.nodes.xforms.pymel import get_pivots_size
+from smks_core.src.maya.pymel_scene import (get_selected_items, select_items,
+                                            get_selected_curves,
+                                            get_selected_joints,
+                                            get_selected_transforms)
 
-from smks_core.src.maya import get_pivots_size
-from smks_core.src.maya import DEFAULT_SIZE
-
-from smks_core.src.maya.pymel_scene import get_selected_items
-from smks_core.src.maya import get_selected_curves
-from smks_core.src.maya import (get_selected_transforms,
-                                get_selected_joints,
-                                select_items)
+# Core - Json
 from smks_core.src.python import json_tools
+
+# Core - Maths
 from smks_core.src.python.maths.vectors.data_formats import Vector3
-from smks_core.src.python import get_scaled_positions
+from smks_core.src.python.maths.vectors.utils import get_scaled_positions
 from smks_core.src.python.object_types import check_type
 
 

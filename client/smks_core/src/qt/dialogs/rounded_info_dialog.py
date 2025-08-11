@@ -4,10 +4,10 @@ from qtpy.QtCore import Qt
 from qtpy.QtWidgets import QLabel, QVBoxLayout, QHBoxLayout, QPushButton
 
 from smks_core.src.python.object_types import check_type
+from smks_core.src.qt.dialogs.rounded_dialog import RoundedDialog
 
-from smks_core.src.qt import RoundedDialog
 from smks_core.src.qt.styles.utils import get_style
-from smks_core.src.qt import OkButton
+from smks_core.src.qt.widgets.buttons.default_buttons import OkButton
 
 
 class RoundedInfoDialog(RoundedDialog):

@@ -1,6 +1,6 @@
-from smks_core.src.maya import is_connectable_attribute
-from smks_core.src.maya import get_in_mesh_attr
-from smks_core.src.maya import get_shape
+from smks_core.src.maya.nodes.attributes.checks import is_connectable_attribute
+from smks_core.src.maya.nodes.attributes.get.pymel import get_in_mesh_attr
+from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_shape
 
 
 def check_connectable_meshs(source_msh, dest_msh):

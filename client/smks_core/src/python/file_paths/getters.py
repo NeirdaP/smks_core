@@ -4,7 +4,7 @@ from glob import glob
 from pathlib import Path
 from typing import List
 
-from smks_core.src import FileExtensionError
+from smks_core.src.file.exceptions import FileExtensionError
 
 
 def get_user_directory():

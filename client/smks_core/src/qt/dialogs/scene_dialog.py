@@ -3,18 +3,17 @@ from qtpy.QtWidgets import QVBoxLayout, QHBoxLayout, QSizePolicy
 
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.maya.nodes.dag.shapes.tools import delete_items_ghost_shapes
+from smks_core.src.maya.nodes.naming.homonyms import get_scene_homonyms
+from smks_core.src.maya.references.cmds import delete_ref_nodes
 from smks_core.src.maya.ui.messages import display_hud_message
-from smks_core.src.maya import get_scene_homonyms
 
-from smks_core.src.maya import delete_items_ghost_shapes
 from smks_core.src.maya.nodes.utils import delete_unused_nodes
 from smks_core.src.maya.plugins import wipe_plugins
-from smks_core.src.maya import delete_ref_nodes
 
 from smks_core.src.qt.dialogs.maya_widget import MayaWidget
 from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
-from smks_core.src.qt import \
-    ExpandingButton
+from smks_core.src.qt.widgets.buttons.expanding_button import ExpandingButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 

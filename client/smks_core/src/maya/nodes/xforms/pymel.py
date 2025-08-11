@@ -5,31 +5,34 @@ from pymel.core.datatypes import Vector
 from pymel.core.nodetypes import Transform
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya import MayaSide
+from smks_core.src.maya.enums import MayaSide
+from smks_core.src.maya.maths.api import get_end_position
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
-from smks_core.src.maya.naming_conventions.maya_naming_convention import \
-    MayaNamingConvention
-from smks_core.src.maya import set_joint_radius
+from smks_core.src.maya.naming_conventions.maya_naming_convention import (
+    MayaNamingConvention)
+from smks_core.src.maya.nodes.attributes.set.cmds import set_joint_radius
 from smks_core.src.maya.nodes.create import dag_node
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya import (
-    update_matrix_position, get_world_position, check_joint_rotations_are_null,
-    reset_xform)
-from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
+from smks_core.src.maya.nodes.xforms.cmds import (get_world_position,
+                                                  reset_xform,
+                                                  check_joint_rotations_are_null,
+                                                  update_matrix_position)
 
-from smks_core.src.maya import get_end_position
+from smks_core.src.maya.nodes.xforms.constants import (MAYA_IDENTITY,
+                                                       DEFAULT_SCALE)
+
 from smks_core.src.maya.nodes.xforms.enums import RotateOrder, MirrorPlane
-from smks_core.src.maya import DEFAULT_SCALE
-from smks_core.src.maya import DefaultNames
+from smks_core.src.maya.naming_conventions.enums import DefaultNames
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
-from smks_core.src.maya import (set_joint_side)
-from smks_core.src.python import is_empty_list_of_lists
+from smks_core.src.maya.rigging.joints import set_joint_side
+from smks_core.src.python.lists import is_empty_list_of_lists
 from smks_core.src.python.maths.constants import AXES
 
 from smks_core.src.python.maths.tools import (similar_float_lists)
-from smks_core.src.python import (get_max_distance,
-                                  get_coordinates_average)
+from smks_core.src.python.maths.vectors.utils import (get_coordinates_average,
+                                                      get_max_distance)
+
 from smks_core.src.python.object_types import check_type
 
 

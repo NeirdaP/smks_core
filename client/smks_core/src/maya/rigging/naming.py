@@ -4,14 +4,11 @@ from typing import List, Optional
 import maya.cmds as mc
 import maya.mel as mel
 
-from smks_core.src.linguistics.naming_conventions.naming_convention import \
-    NamingConvention
-# from smks_core.src.linguistics.naming_conventions import \
-#     NamingConvention
+from smks_core.src.linguistics.naming_conventions.naming_convention import (
+    NamingConvention)
 from smks_core.src.logging.utils import get_
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
-# from smks_core.src.maya import split_name_to_digits
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.nodes.naming.utils import split_name_to_digits

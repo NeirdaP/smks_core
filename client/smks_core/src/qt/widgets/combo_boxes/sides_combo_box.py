@@ -2,8 +2,8 @@ from qtpy.QtCore import Signal
 
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
-from smks_core.src.qt.styles import StyleMixin
-from smks_core.src.qt.widgets.combo_boxes import (
+from smks_core.src.qt.styles.style_mixin import StyleMixin
+from smks_core.src.qt.widgets.combo_boxes.abstract_combo_box import (
     AbstractComboBox)
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 

@@ -1,6 +1,6 @@
 from qtpy.QtWidgets import QVBoxLayout, QHBoxLayout
 
-from smks_core.src.qt import InfoDialog
+from smks_core.src.qt.dialogs.info_dialog import InfoDialog
 from smks_core.src.projects import hps_facial_autorig
 from smks_core.src.qt.decorators import show_error_dialog
 

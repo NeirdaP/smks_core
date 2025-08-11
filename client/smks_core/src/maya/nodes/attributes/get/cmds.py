@@ -6,7 +6,7 @@ from smks_core.src.maya.nodes.attributes.custom_attribute import (
     CustomAttribute)
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.nodes.xforms.enums import RotateOrder
-from smks_core.src.python import Vector2, Vector3
+from smks_core.src.python.maths.vectors.data_formats import Vector2, Vector3
 
 
 def filter_fake_list_value(value) -> Tuple:

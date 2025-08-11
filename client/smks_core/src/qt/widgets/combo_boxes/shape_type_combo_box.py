@@ -1,6 +1,5 @@
 from smks_core.src.maya.nodes.dag.shapes.constants import SHAPE_TYPES
-from smks_core.src.qt.widgets.combo_boxes import (
-    TypeComboBox)
+from smks_core.src.qt.widgets.combo_boxes.type_combo_box import TypeComboBox
 
 
 class ShapeTypeComboBox(TypeComboBox):

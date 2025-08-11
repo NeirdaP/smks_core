@@ -2,14 +2,15 @@
 from collections import OrderedDict
 from typing import Any, List, Dict, Optional, Union
 
+from smks_core.src.linguistics.naming_conventions.sides import (
+    SideName, MIRROR_SIDES, get_mirror_side_name)
+
 # Core - Python
 from smks_core.src.python.object_types import check_type
 
 # Core - Naming Conventions
 from smks_core.src.linguistics.naming_conventions.exceptions import (
     SpecialCoreNameError, EmptyNameError, MultipleSidesError)
-from smks_core.src.linguistics.naming_conventions import (
-    get_mirror_side_name, SideName, MIRROR_SIDES)
 
 
 class NamingConvention:

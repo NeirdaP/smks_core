@@ -1,4 +1,4 @@
-from smks_core.src.maya import get_scene_full_path
+from smks_core.src.maya.files.file_paths import get_scene_full_path
 from . import get_asset_name
 import toolPrint
 import os

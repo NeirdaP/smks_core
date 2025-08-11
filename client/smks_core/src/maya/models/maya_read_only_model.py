@@ -1,7 +1,7 @@
 from smks_core.src.linguistics.english.tools import print_list
-from smks_core.src.maya import (
+from smks_core.src.maya.naming_conventions.constants import (
     NAMING_CONVENTION_NAMES)
-from smks_core.src.maya import NamingConventionName
+from smks_core.src.maya.naming_conventions.enums import NamingConventionName
 from smks_core.src.maya import get_convention
 from smks_core.src.maya.nodes.dag.shapes.constants import (
     TYPED_OPTIONAL_SHAPE_TYPES)
@@ -9,7 +9,7 @@ from smks_core.src.maya import \
     SHAPE_PRESETS
 from smks_core.src.maya import (
     TYPED_OPTIONAL_TRANSFORMS_TYPES)
-from smks_core.src.maya import RIG_MODE_NAMES
+from smks_core.src.maya.rigging.constants import RIG_MODE_NAMES
 from smks_core.src.python.maths.constants import ALL_AXES_VEC
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.maya import (

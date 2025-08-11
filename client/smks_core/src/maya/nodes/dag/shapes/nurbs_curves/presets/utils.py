@@ -4,21 +4,21 @@ from typing import List, Dict, Any
 
 # Core - Logging
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
-    ShapePreset)
+
 
 # Core - Python
-from smks_core.src.python import get_files_from_directory
-from smks_core.src.python import get_json_content, write_json_file
+from smks_core.src.python.file_paths.getters import get_files_from_directory
+from smks_core.src.python.json_tools import get_json_content, write_json_file
 from smks_core.src.python.object_types import check_type
 from smks_core.src.python.strings import snake_to_upper_name
 
 # Core - Maya - Nodes
-from smks_core.src.maya import(
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.constants import(
     SHAPE_PRESETS_DIRECTORY, ENUM_OUTPUT)
-
-from smks_core.src.maya import (
-    ShapeNameAlreadyExistsError, NoShapeDefinitionError)
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
+    ShapePreset)
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.exceptions\
+    import NoShapeDefinitionError, ShapeNameAlreadyExistsError
 
 
 # region Public Functions

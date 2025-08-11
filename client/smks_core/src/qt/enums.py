@@ -4,6 +4,7 @@ from enum import Enum
 # Qtpy
 from qtpy.QtGui import QColor
 
+# Core
 from smks_core.src.colors.enums import PrefColor
 
 

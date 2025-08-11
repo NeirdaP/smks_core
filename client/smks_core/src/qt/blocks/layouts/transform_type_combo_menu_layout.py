@@ -1,9 +1,9 @@
 from qtpy.QtCore import Signal
 
-from smks_core.src.maya import (
+from smks_core.src.maya.nodes.xforms.cmds import (
     TYPED_OPTIONAL_TRANSFORMS_TYPES, OPTIONAL_TRANSFORM_TYPES)
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
-from smks_core.src.qt.blocks import ComboMenuLayout
+from smks_core.src.qt.blocks.layouts._combo_menu_layout import ComboMenuLayout
 
 
 class TransformTypeComboMenuLayout(ComboMenuLayout):

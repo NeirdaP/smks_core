@@ -2,9 +2,9 @@ from pymel import core as pm
 
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya import update_attr
+from smks_core.src.maya.nodes.attributes.set.pymel import update_attr
 
-from smks_core.src import VRAY_ATTR
+from smks_core.src.pipe.config import VRAY_ATTR
 
 
 def get_item_vray_user_attr_name(item):

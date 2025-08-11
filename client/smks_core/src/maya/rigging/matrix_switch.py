@@ -8,11 +8,6 @@ from smks_core.src.maya.nodes.attributes.add import add_attr, add_separator
 from smks_core.src.maya.nodes.dg.dg_create import create_matrix_nodes
 
 
-# from smks_core.src.maya import undoable_break
-#
-# from smks_core.src.maya import create_matrix_nodes
-
-
 def get_nice_names_from_exceptions(leader_items, exceptions):
     """
     Return nices names for each leader item from a given list of exceptions.

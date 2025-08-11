@@ -1,6 +1,8 @@
-from smks_core.src.maya import RIG_MODES
-from smks_core.src.qt.widgets.combo_boxes import \
-    TypeComboBox
+# Core - Maya
+from smks_core.src.maya.rigging.constants import RIG_MODES
+
+# Core - Qt
+from smks_core.src.qt.widgets.combo_boxes.type_combo_box import TypeComboBox
 
 
 class RigModeComboBox(TypeComboBox):

@@ -3,7 +3,7 @@ from typing import Union
 from pymel.core.nodetypes import Joint, Transform
 
 from smks_core.src.colors.data_formats import Color
-from smks_core.src.maya import MAYA_COLORS
+from smks_core.src.maya.constants import MAYA_COLORS
 
 
 def extract_item_color(item: Union[Transform, Joint]):

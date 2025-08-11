@@ -3,13 +3,28 @@ from typing import Optional
 from qtpy.QtWidgets import QWidget
 
 from smks_core.src.colors.data_formats import Color
-from smks_core.src.qt.styles import CssBorderStyle, CssWidth, CssCorner
-from smks_core.src.qt.styles import (
-    get_background_color_declaration_block, get_outline_declaration_block,
-    get_text_color_declaration_block, get_corner_declaration_block,
-    get_padding_declaration_block, get_hover_selector, get_pressed_selector,
-    get_focus_selector, get_disabled_selector, get_checked_selector,
-    get_selector, get_style_sheet_from_rule_sets, get_rule_set)
+from smks_core.src.qt.styles.enums import CssBorderStyle, CssWidth, CssCorner
+from smks_core.src.qt.styles.utils import (get_hover_selector, get_selector,
+                                           get_pressed_selector,
+                                           get_checked_selector,
+                                           get_disabled_selector,
+                                           get_focus_selector,
+                                           get_background_color_declaration_block,
+                                           get_outline_declaration_block,
+                                           get_text_color_declaration_block,
+                                           get_corner_declaration_block,
+                                           get_padding_declaration_block,
+                                           get_rule_set,
+                                           get_style_sheet_from_rule_sets)
+
+
+# from smks_core.src.qt.styles import CssBorderStyle, CssWidth, CssCorner
+# from smks_core.src.qt.styles import (
+#     get_background_color_declaration_block, get_outline_declaration_block,
+#     get_text_color_declaration_block, get_corner_declaration_block,
+#     get_padding_declaration_block, get_hover_selector, get_pressed_selector,
+#     get_focus_selector, get_disabled_selector, get_checked_selector,
+#     get_selector, get_style_sheet_from_rule_sets, get_rule_set)
 
 
 class StyleMixin:

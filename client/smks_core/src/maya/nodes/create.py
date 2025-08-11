@@ -9,14 +9,17 @@ from pymel import core as pm
 from pymel.core import PyNode
 from pymel.core.nodetypes import Transform, DagNode, Locator, Shape, Joint
 
-from smks_core.src.colors.data_formats import Color
 # Core
-from smks_core.src import AxisColor
+from smks_core.src.colors.data_formats import Color
+from smks_core.src.colors.enums import AxisColor
 from smks_core.src.exceptions import TransformError
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya import (
-    get_core_name_for_i_in_list)
+
+
+from smks_core.src.maya.rigging.constants import (DEFAULT_CONTROLLER,
+                                                  DEFAULT_AIM_AXIS,
+                                                  DEFAULT_TRANSFORM_TYPE)
 from smks_core.src.python.object_types import check_type
 
 
@@ -26,54 +29,52 @@ from smks_core.src.maya.decorators import undoable
 # Core - Maya - Naming Conventions
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
-from smks_core.src.maya.naming_conventions.maya_naming_convention import \
-    MayaNamingConvention
+from smks_core.src.maya.naming_conventions.maya_naming_convention import (
+    MayaNamingConvention)
+from smks_core.src.maya.naming_conventions.enums import DefaultNames
+from smks_core.src.maya.naming_conventions.utils import (
+    get_core_name_for_i_in_list)
 
-# Core - Maya - Nodes
-from smks_core.src.maya import (
-    set_transform_rotate_order)
-from smks_core.src.maya import DefaultNames
 
 # Core - Maya - Nodes - Dag - Shapes
-from smks_core.src.maya import (get_color,
-                                set_color_index,
-                                set_color)
-from smks_core.src.maya import get_line_width
+from smks_core.src.maya.nodes.dag.shapes.colors.utils import (set_color,
+                                                              set_color_index,
+                                                              get_color)
+from smks_core.src.maya.nodes.dag.shapes.create.pymel import (
+    create_surface_shape)
+from smks_core.src.maya.nodes.dag.shapes.get.cmds import get_line_width
+from smks_core.src.maya.nodes.dag.shapes.nurbs import set_shape_line_width
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.constants\
+    import AXIS_TO_ROTATION_DICT, DEFAULT_ORIENTATION
+from smks_core.src.maya.nodes.dag.shapes.utils import (scale_shapes,
+                                                       delete_item_shapes,
+                                                       rotate_shapes)
 from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.utils import (
     get_shape_dicts)
 from smks_core.src.maya.nodes.dag.shapes.constants import DEFAULT_LINE_WIDTH
-from smks_core.src.maya import (
-    create_surface_shape)
+
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya import set_shape_line_width
-from smks_core.src.maya import (
-    AXIS_TO_ROTATION_DICT, DEFAULT_ORIENTATION)
-from smks_core.src.maya import (rotate_shapes,
-                                scale_shapes,
-                                delete_item_shapes)
 from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
     ShapePreset)
 
 # Core - Maya - Nodes - Rigging
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
-from smks_core.src.maya import (get_transform_type,
-                                get_shape_type)
+from smks_core.src.maya.nodes.attributes.set.pymel import (
+    set_transform_rotate_order)
 
+from smks_core.src.maya.nodes.rigging.tools import (get_transform_type,
+                                                    get_shape_type)
+from smks_core.src.maya.nodes.xforms.constants import (
+    MAYA_IDENTITY, DEFAULT_SCALE, DEFAULT_ALWAYS_DRAW_ON_TOP_STATE,
+    PM_TRANSFORM_TYPES)
 
 # Core - Maya - Nodes - Xforms
 from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
-from smks_core.src.maya import (
-    MAYA_IDENTITY, DEFAULT_SCALE, PM_TRANSFORM_TYPES,
-    DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
 from smks_core.src.maya.nodes.xforms.enums import MayaXform, RotateOrder
 
 # Core - Maya - Pymel
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
 
-# Core - Maya - Rigging
-from smks_core.src.maya import (DEFAULT_AIM_AXIS,
-                                DEFAULT_CONTROLLER,
-                                DEFAULT_TRANSFORM_TYPE)
 
 
 def dag_node(name: str='new_item#',
@@ -581,7 +582,6 @@ def _create_transform(transform_type: MayaXform,
         connections = pm.listConnections(new_transform.inverseScale, s=True,
                                          d=False, p=True)
         LOGGER.info(f'{new_transform} inverseScale connections: {connections}')
-
 
     set_transform_rotate_order(new_transform, rotate_order)
     return new_transform

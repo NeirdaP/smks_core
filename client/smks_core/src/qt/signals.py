@@ -1,5 +1,7 @@
+# Standard Libraries
 from typing import Any
 
+# Qtpy
 from qtpy.QtCore import QObject
 
 

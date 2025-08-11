@@ -1,6 +1,9 @@
 from qtpy.QtWidgets import QScrollArea, QWidget, QVBoxLayout, QSizePolicy
 
-from smks_core.src.qt import DraggableLabel
+from smks_core.src.qt.widgets.labels.draggable_label import DraggableLabel
+
+
+# from smks_core.src.qt import DraggableLabel
 
 
 class ReorderableScrollArea(QScrollArea):

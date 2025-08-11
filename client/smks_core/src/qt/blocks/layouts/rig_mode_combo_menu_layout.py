@@ -1,8 +1,8 @@
 from qtpy.QtCore import Signal
 
-from smks_core.src.maya import RIG_MODE_NAMES
+from smks_core.src.maya.rigging.constants import RIG_MODE_NAMES
 from smks_core.src.maya.rigging.enums import RigModeName
-from smks_core.src.qt.blocks import ComboMenuLayout
+from smks_core.src.qt.blocks.layouts._combo_menu_layout import ComboMenuLayout
 
 
 class RigModeComboMenuLayout(ComboMenuLayout):

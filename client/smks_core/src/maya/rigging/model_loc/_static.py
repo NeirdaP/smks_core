@@ -7,13 +7,11 @@ import pymel.core as pm
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.indent import Indent
 from smks_core.src.maya.naming_conventions.supamonks import Supamonks
-from smks_core.src.maya.naming_conventions.utils import \
-    get_convention_name_dict
+from smks_core.src.maya.naming_conventions.utils import (
+    get_convention_name_dict)
 from smks_core.src.python.serialization import serialize_dict, deserialize_dict
 
-# from smks_core.src.maya import Supamonks
-# from smks_core.src.maya import get_convention_name_dict
-# from smks_core.src.python import deserialize_dict, serialize_dict
+
 
 BALISE = '=' * 80
 
@@ -24,7 +22,7 @@ class Static(object):
         """
         Convert given val into a safely storable as string value
         :param val: input value (any type)
-        :parem indent: Allow the indentation of any logging message for clarity
+        :param indent: Allow the indentation of any logging message for clarity
         :return: value representation as a serialisable string
         """
         ind = Indent(indent)

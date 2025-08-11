@@ -1,6 +1,5 @@
 from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
-from smks_core.src.qt.widgets.combo_boxes import \
-    TypeComboBox
+from smks_core.src.qt.widgets.combo_boxes.type_combo_box import TypeComboBox
 
 
 class TransformTypeComboBox(TypeComboBox):

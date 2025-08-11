@@ -5,7 +5,7 @@ from qtpy.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QLabel
 
 from smks_core.src.python.object_types import check_type
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
-from smks_core.src.qt import CustomLineEdit
+from smks_core.src.qt.widgets.line_edits.custom_line_edit import CustomLineEdit
 
 
 class _FilePathWidget(QWidget):

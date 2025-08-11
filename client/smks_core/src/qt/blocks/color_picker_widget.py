@@ -1,11 +1,12 @@
 """Color Picker Module."""
-
+# Qtpy
 from qtpy.QtGui import QColor
 from qtpy.QtWidgets import QWidget, QGridLayout
 
+# Core
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya import MAYA_COLORS
-from smks_core.src.qt import ColorButton
+from smks_core.src.maya.constants import MAYA_COLORS
+from smks_core.src.qt.widgets.buttons.color_button import ColorButton
 
 
 class ColorPickerWidget(QWidget):

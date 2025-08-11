@@ -7,8 +7,7 @@ from qtpy.QtWidgets import QWidget
 from smks_core.src.colors.data_formats import Color
 from smks_core.src.qt.styles import (CssColorStyle, CssWidth,
                                      CssBorderStyle, CssCorner)
-from smks_core.src.qt import (
-    ExpandingButton)
+from smks_core.src.qt.widgets.buttons.expanding_button import ExpandingButton
 
 
 class CheckButton(ExpandingButton):

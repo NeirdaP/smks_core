@@ -2,8 +2,8 @@ from typing import Optional
 
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya import (get_user_text_input, file_dialog)
-from smks_core.src.maya import FileMode
-from smks_core.src import DataTypesExtension, TaskType
+from smks_core.src.maya.ui.enums import FileMode
+from smks_core.src.pipe.config import DataTypesExtension, TaskType
 from smks_core.src.pipe.kabaret.burrow.tasks import (
     get_current_burrow_task, get_asset_from_task)
 from smks_core.src.qt import (

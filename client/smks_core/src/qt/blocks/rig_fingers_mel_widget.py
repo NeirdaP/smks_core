@@ -7,9 +7,9 @@ from maya import cmds, mel
 
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya import get_full_hierarchy
 
 from maya_tools.src.lib.mel_tools.utils import convertListToMelStringArr
+from smks_core.src.maya.nodes.dag.hierarchy import get_full_hierarchy
 from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 

@@ -6,9 +6,9 @@ from qtpy.QtGui import QColor
 from smks_core.src.colors.data_formats import Color
 from smks_core.src.colors.enums import PrefColor
 from smks_core.src.python.object_types import check_type
-from smks_core.src.qt import LIGHT_SHIFT
-from smks_core.src.qt.styles import (AlignType, CssProperty,
-                                     CssPseudoClass, CssCorner)
+from smks_core.src.qt.colors.constants import LIGHT_SHIFT
+from smks_core.src.qt.styles.enums import (AlignType, CssPseudoClass,
+                                           CssProperty, CssCorner)
 
 
 # region Public Methods

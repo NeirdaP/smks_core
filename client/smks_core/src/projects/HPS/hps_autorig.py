@@ -3,7 +3,7 @@ from smks_core.src.logging.singletons import LOGGER
 
 import pymel.core as pm
 
-from smks_core.src.maya import create_preset_curve
+from smks_core.src.maya.nodes.create import create_preset_curve
 from smks_core.src.maya.nodes.xforms.joints.constants import JointDisplayModes
 from smks_core.src.maya.nodes.xforms.local_rotation_axes import (
     hide_items_local_axes)

@@ -5,8 +5,9 @@ from pymel import core as pm
 from pymel.core.nodetypes import SkinCluster, Transform
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya import SkinClusterArg
-from smks_core.src.maya import (
+from smks_core.src.maya.nodes.deformers.skin_clusters.enums import (
+    SkinClusterArg)
+from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
     get_max_influences)
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.src.python.dicts import print_dict

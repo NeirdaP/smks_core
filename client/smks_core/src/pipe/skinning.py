@@ -10,7 +10,7 @@ from smks_core.src.python import (
     get_incremented_file_path, get_latest_file_path_from_directory)
 
 from smks_core.src.python.file_paths.creaters import prepare_directory
-from smks_core.src.python import write_json_file
+from smks_core.src.python.json_tools import write_json_file
 
 
 def should_increment(action, incremental_export):

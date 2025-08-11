@@ -1,7 +1,7 @@
 # Picker Functions
 from maya import cmds
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya import reset_items_attrs
+from smks_core.src.maya.animation.pymel import reset_items_attrs
 from smks_core.src.maya import switch_kinematics
 from smks_core.src import FACIAL_NS
 

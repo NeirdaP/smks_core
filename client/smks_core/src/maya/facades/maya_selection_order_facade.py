@@ -1,4 +1,4 @@
-from smks_core.src.maya import track_select_order
+from smks_core.src.maya.utils import track_select_order
 
 
 class MayaSelectionOrderFacade:

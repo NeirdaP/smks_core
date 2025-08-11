@@ -4,10 +4,6 @@ from smks_core.src.maya.nodes.attributes.connections import (
     get_input_connections, break_connections)
 
 
-# from smks_core.src.maya import (get_input_connections,
-#                                 break_connections)
-
-
 def transfer_connection(previous_attr, new_attr):
     previous_attr.set(lock=False)
     input_connections = get_input_connections(previous_attr)

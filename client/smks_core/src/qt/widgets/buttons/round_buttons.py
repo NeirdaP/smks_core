@@ -6,11 +6,16 @@ from qtpy.QtGui import QIcon
 
 from smks_core.src.colors.data_formats import Color
 from smks_core.src.colors.enums import PrefColor
-from smks_core.src.qt.styles import (CssCorner, CssColorStyle, CssWidth,
-                                     CssBorderStyle)
-from smks_core.src.qt.styles import (get_hover_color,
-                                     get_disabled_bg_color,
-                                     get_disabled_tx_color)
+from smks_core.src.qt.styles.enums import (CssColorStyle, CssBorderStyle,
+                                           CssWidth, CssCorner)
+from smks_core.src.qt.styles.utils import (get_disabled_bg_color,
+                                           get_disabled_tx_color,
+                                           get_hover_color)
+# from smks_core.src.qt.styles import (CssCorner, CssColorStyle, CssWidth,
+#                                      CssBorderStyle)
+# from smks_core.src.qt.styles import (get_hover_color,
+#                                      get_disabled_bg_color,
+#                                      get_disabled_tx_color)
 
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 

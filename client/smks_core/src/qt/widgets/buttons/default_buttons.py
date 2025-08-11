@@ -1,5 +1,5 @@
-from smks_core.src.qt import (GreenButton,
-                              RedButton)
+from smks_core.src.qt.widgets.buttons.round_buttons import (GreenButton,
+                                                            RedButton)
 
 
 class YesButton(GreenButton):

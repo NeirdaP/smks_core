@@ -3,10 +3,10 @@ from collections import OrderedDict
 from typing import Union
 
 # Core - Naming Conventions
-from smks_core.src.linguistics.naming_conventions import (
-    NamingConvention)
 from smks_core.src.linguistics.naming_conventions.exceptions import (
     EmptyNameError)
+from smks_core.src.linguistics.naming_conventions.naming_convention import (
+    NamingConvention)
 from smks_core.src.linguistics.naming_conventions.sides import SideName
 
 # Core - Maya

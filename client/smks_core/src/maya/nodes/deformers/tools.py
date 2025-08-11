@@ -10,10 +10,11 @@ from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.attributes.enums import ExtendedAttributeType
-from smks_core.src.maya import report_attributes
-from smks_core.src.maya import get_history_deformers
-from smks_core.src.maya import (
+from smks_core.src.maya.nodes.attributes.report import report_attributes
+from smks_core.src.maya.nodes.deformers.get import get_history_deformers
+from smks_core.src.maya.nodes.deformers.non_linears.get import (
     get_non_linear_deformer_attributes)
+
 from smks_core.src.python.lists import extract_digits
 
 

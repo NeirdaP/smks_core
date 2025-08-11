@@ -1,12 +1,19 @@
+# Standard Libraries
 from typing import List, Dict, Any
 
+# Maya
 from maya import cmds
+
+# Pymel
 from pymel import core as pm
 from pymel.core import Attribute
 
+# Core
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya import LockedMayaAttributeError
-from smks_core.src.maya import MayaAttrArg
+from smks_core.src.maya.maya_exceptions import LockedMayaAttributeError
+from smks_core.src.maya.nodes.attributes.enums import MayaAttrArg
+
+# Python
 from smks_core.src.python.object_types import check_types
 
 
@@ -124,4 +131,3 @@ def validate_attribute(attribute: str):
         info = cmds.getAttr(attribute, **{flag: True})
         if cmds.getAttr(attribute, **{flag: True}):
             raise LockedMayaAttributeError(f'{attribute} is locked.')
-

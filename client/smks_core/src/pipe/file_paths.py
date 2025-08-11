@@ -7,9 +7,9 @@ from smks_core.src.maya import (get_normalized_maya_path,
 from smks_core.src import (DataTypesExtension, FilExtension,
                            DataType)
 from smks_core.src.pipe.directories import get_typed_data_directory
-from smks_core.src import get_task_type
+from smks_core.src.pipe.utils import get_task_type
 from smks_core.src.python import split_path
-from smks_core.src.python import (
+from smks_core.src.python.file_paths.versionning import (
     get_latest_file_path_from_directory)
 
 

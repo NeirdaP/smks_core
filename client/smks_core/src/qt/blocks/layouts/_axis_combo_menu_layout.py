@@ -1,8 +1,8 @@
 from qtpy.QtCore import Signal
 
-from smks_core.src.python import ALL_AXES, ALL_AXES_VEC
+from smks_core.src.python.maths.constants import ALL_AXES, ALL_AXES_VEC
 from smks_core.src.python.maths.vectors.data_formats import Vector3
-from smks_core.src.qt.blocks import ComboMenuLayout
+from smks_core.src.qt.blocks.layouts._combo_menu_layout import ComboMenuLayout
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 

@@ -10,10 +10,6 @@ from smks_core.src.maya.nodes.attributes.lock import (
     ensure_attrs_are_unlocked, restore_attrs_lock_state)
 
 
-# from smks_core.src.maya import (ensure_attrs_are_unlocked,
-#     restore_attrs_lock_state)
-
-
 def get_viewport_visiblity(items: List[str], mode=0):
     """Return items' viewport visibility."""
     visible_items = []

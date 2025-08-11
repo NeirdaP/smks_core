@@ -1,7 +1,10 @@
+# Qtpy
 from qtpy.QtCore import Qt
 from qtpy.QtWidgets import QGraphicsPixmapItem
 
-from smks_core.src.qt import SortableGraphicsPixmapItem
+# Core - Qt
+from smks_core.src.qt.widgets.graphics_items.sortable_graphics_pixmap_item\
+    import SortableGraphicsPixmapItem
 
 
 class MovablePixmapItem(SortableGraphicsPixmapItem):

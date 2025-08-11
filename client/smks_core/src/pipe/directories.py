@@ -6,23 +6,21 @@ from typing import Optional
 from smks_core.src.exceptions import DirectoryPathError
 
 # Core - Pipe
-from smks_core.src import TaskType, DataType
-from smks_core.src import DirectoryError
+from smks_core.src.pipe.config import TaskType, DataType
+from smks_core.src.pipe.data_types import ASSET_STRUCTURE_DATA_TYPE
+from smks_core.src.pipe.exceptions import DirectoryError
 
 # Core - Maya
-from smks_core.src.maya import get_scene_full_path
-from smks_core.src.maya import (
+from smks_core.src.maya.nodes.naming.utils import (
     get_short_name, remove_namespaces_from_maya_name)
-from smks_core.src.maya import file_dialog
-from smks_core.src.maya import FileMode
+from smks_core.src.maya.files.file_paths import get_scene_full_path
+from smks_core.src.maya.ui.dialogs import file_dialog
+from smks_core.src.maya.ui.enums import FileMode
 
 # Core - Python
 from smks_core.src.python.file_paths.creaters import prepare_directory
-from smks_core.src.python import get_user_temp_directory
+from smks_core.src.python.file_paths.getters import get_user_temp_directory
 from smks_core.src.python.object_types import check_type
-
-# Pymonk
-from smks_core.src import ASSET_STRUCTURE_DATA_TYPE
 
 
 def get_obj_export_temp_directory():
@@ -59,7 +57,7 @@ def get_asset_data_directory() -> Optional[Path]:
     """
     from smks_core.src.pipe.kabaret.burrow.directories import (
         get_best_burrow_asset_data_directory)
-    from smks_core.src.pipe.kabaret.burrow.tasks import (
+    from smks_core.src.pipe.kabaret.burrow.tasks.get import (
         get_current_burrow_task)
     print(f'Trying to get the best asset data directory from burrow...')
     burrow_task = get_current_burrow_task()

@@ -1,9 +1,17 @@
+# Qtpy
 from qtpy.QtCore import QEvent, Signal
 from qtpy.QtWidgets import QLineEdit
 
+# Core - Logging
 from smks_core.src.logging.singletons import LOGGER
+
+# Core - File Paths
 from smks_core.src.python.file_paths.checks import check_file_exists
-from smks_core.src.qt import CustomPalette
+
+# Core - Qt
+from smks_core.src.qt.utils import CustomPalette
+
+# Maya Tools - Palette Utils
 from maya_tools.src.lib.py_tools.features.path_manager.palette_utils import (
     get_color_from_path)
 

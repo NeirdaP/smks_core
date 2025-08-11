@@ -1,8 +1,8 @@
 from pymel import core as pm
 
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya import \
-    DEFAULT_NAMING_CONVENTION
+from smks_core.src.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION)
 
 
 @undoable

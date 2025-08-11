@@ -1,8 +1,7 @@
-from smks_core.src.maya.naming_conventions.maya_naming_convention import \
-    MayaNamingConvention
-
-from smks_core.src.maya import (
-    SIDES, TYPES, ATTRIBUTES, SPECIAL_CORE_NAMES, SETS)
+from smks_core.src.maya.naming_conventions.maya_naming_convention import (
+    MayaNamingConvention)
+from smks_core.src.maya.naming_conventions.supamonks.constants import (
+    SIDES, ATTRIBUTES, SPECIAL_CORE_NAMES, SETS, TYPES)
 
 
 class Supamonks(MayaNamingConvention):

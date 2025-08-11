@@ -1,9 +1,9 @@
 import os
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya import MayaViewFacade
-from smks_core.src.maya import file_dialog
-from smks_core.src.maya import FileMode
+from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
+from smks_core.src.maya.ui.dialogs import file_dialog
+from smks_core.src.maya.ui.enums import FileMode
 
 
 class PathController:

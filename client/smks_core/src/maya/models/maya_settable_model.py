@@ -4,8 +4,9 @@ from pymel.core.nodetypes import Transform
 
 from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.maya.models.maya_read_only_model import MayaReadOnlyModel
 
-from smks_core.src.maya import NamingConventionName
+from smks_core.src.maya.naming_conventions.enums import NamingConventionName
 
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
@@ -16,8 +17,6 @@ from smks_core.src.python.maths.constants import AXES_VEC
 
 from smks_core.src.python.maths.vectors.data_formats import Vector3
 from smks_core.src.python.object_types import check_type
-
-from smks_core.src.maya import MayaReadOnlyModel
 
 
 class MayaSettableModel(MayaReadOnlyModel):

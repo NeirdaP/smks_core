@@ -3,7 +3,7 @@ from typing import List
 from pymel import core as pm
 from pymel.core.nodetypes import Shape
 
-from smks_core.src.maya import set_color_index
+from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color_index
 from smks_core.src.maya.nodes.dag.shapes.utils import scale_shapes
 
 
