@@ -2,7 +2,7 @@
 import sys
 import traceback
 
-import maya.cmds as mc
+from maya import cmds
 
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
@@ -46,7 +46,6 @@ try:
 
     logger.info('Imports...')
     from smks_studio.flow.organ.project.bank.asset import Prop, Char, Set, Cam
-    from smks_core.src import kabaret as kbt
 
 
     from smks_core.src.projects import (
@@ -74,22 +73,22 @@ try:
                        'superROOT': 'globalScale',
                        'c_position_anim': 'lineupSize'}
         for controller in list(scale_attrs.keys()):
-            if mc.objExists(controller):
+            if cmds.objExists(controller):
 
                 # Set Global Scale
                 attr = scale_attrs.get(controller)
                 attribute = f'{controller}.{attr}'
-                if not mc.objExists(attribute):
+                if not cmds.objExists(attribute):
                     raise AttributeError(
                         'Controller \'{}\' has no \'{}\' attribute'.format(
                             controller, attribute))
-                mc.setAttr(attribute, scale_value)
+                cmds.setAttr(attribute, scale_value)
                 logger.info(f'{SPACE * 2}Applied scale {scale_value} to '
                             f'{attribute}')
 
                 # royale_tools.set_script_job(
                 #     color_attribute, vray_attr_holder, asset)
-                if mc.objExists('switchcolor'):
+                if cmds.objExists('switchcolor'):
                     rig_color_switch(asset)
                     set_script_node()
 

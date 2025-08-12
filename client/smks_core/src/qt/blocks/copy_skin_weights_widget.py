@@ -4,12 +4,13 @@ from qtpy.QtWidgets import QWidget, QVBoxLayout, QTabWidget
 
 from smks_core.src.python.observer_pattern import (
     connect_children_signals_to_parent)
-from smks_core.src.qt.blocks import (
+from smks_core.src.qt.blocks.copy_skin_weights_buttons_old_widget import (
     MassCopySkinWeightsButtonsWidget)
-from smks_core.src.qt.blocks import (
+from smks_core.src.qt.blocks.copy_skin_weights_buttons_widget import (
     CopySkinWeightsButtonsWidget)
-from smks_core.src.qt.blocks import CopySkinWeightsOptionsWidget
-from smks_core.src.qt.blocks import SkinProxyCopyWidget
+from smks_core.src.qt.blocks.copy_skin_weights_options_widget.main_widget\
+    import CopySkinWeightsOptionsWidget
+from smks_core.src.qt.blocks.skin_proxy_copy_widget import SkinProxyCopyWidget
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 from smks_core.src.python.functions import get_tool_tip_from_function
 

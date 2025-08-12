@@ -1,4 +1,4 @@
-from smks_core.src import IRREGULAR_PAST
+from smks_core.src.linguistics.english.constants import IRREGULAR_PAST
 
 
 def get_verb_past_tense(verb: str):

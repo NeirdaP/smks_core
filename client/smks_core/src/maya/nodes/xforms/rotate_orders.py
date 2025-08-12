@@ -11,7 +11,8 @@ from smks_core.src.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
 from smks_core.src.maya.nodes.attributes.get.cmds import (
     get_transform_rotate_order)
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
-from smks_core.src.python import clean_dict
+from smks_core.src.python.json_tools import clean_dict
+
 
 RO_ATTR = 'rotateOrder'
 

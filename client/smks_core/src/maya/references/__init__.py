@@ -3,8 +3,9 @@ import maya.cmds as mc
 import pymel.core as pm
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya import (get_references,
-                                get_ref_namespace, rename_ref_node)
+from smks_core.src.maya.references.cmds import (get_references,
+                                                get_ref_namespace,
+                                                rename_ref_node)
 
 
 def get_references_namespace():

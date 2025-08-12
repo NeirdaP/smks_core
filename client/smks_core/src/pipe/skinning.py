@@ -2,14 +2,15 @@ import os
 from pathlib import Path
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src import (SkinAction, DataTypesExtension,
-                           TaskType, DataType)
+from smks_core.src.pipe.config import (SkinAction, DataTypesExtension,
+                                       TaskType, DataType)
+
 from smks_core.src.pipe.directories import (get_item_data_directory,
                                             get_skin_data_directory)
-from smks_core.src.python import (
-    get_incremented_file_path, get_latest_file_path_from_directory)
 
 from smks_core.src.python.file_paths.creaters import prepare_directory
+from smks_core.src.python.file_paths.versionning import (
+    get_incremented_file_path, get_latest_file_path_from_directory)
 from smks_core.src.python.json_tools import write_json_file
 
 

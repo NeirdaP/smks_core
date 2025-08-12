@@ -4,8 +4,7 @@ import pymel.core as pm
 from pymel.core.nodetypes import Transform
 
 from smks_core.src.logging.singletons import LOGGER
-
-from smks_core.src.maya import ANIM_CURVE_TYPES
+from smks_core.src.maya.animation import ANIM_CURVE_TYPES
 
 from smks_core.src.maya.nodes.attributes.add import add_attr
 
@@ -13,8 +12,7 @@ from smks_core.src.maya.bounding_boxes import get_dimensions
 
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.attributes.get.pymel import get_node_attrs
-
-from smks_core.src.maya import get_incoming_connections
+from smks_core.src.maya.rigging.connections import get_incoming_connections
 
 
 TARGET_ATTR = 'ws_target'

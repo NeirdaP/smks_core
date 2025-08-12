@@ -1,7 +1,7 @@
 from pymel import core as pm
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya import get_missing_targets
+from smks_core.src.maya.references import get_missing_targets
 
 
 def node_is_referenced(node):

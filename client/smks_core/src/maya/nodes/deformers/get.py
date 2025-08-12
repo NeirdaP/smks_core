@@ -4,13 +4,11 @@ from maya import cmds as mc, cmds
 from pymel import core as pm
 from pymel.core import PyNode
 
-from smks_core.src.maya import (
+from smks_core.src.maya.nodes.deformers.skin_clusters.get.api import (
     get_skin_cluster_weights)
-
-from smks_core.src.maya import (
-    get_skin_influences, is_skin_cluster, get_skin_clusters)
-
-from smks_core.src.maya import DeformerData
+from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
+    get_skin_influences, get_skin_clusters, is_skin_cluster)
+from smks_core.src.maya.nodes.deformers.weights_data import DeformerData
 
 from smks_core.src.python.time import measure_elapsed_time
 

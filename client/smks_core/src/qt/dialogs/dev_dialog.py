@@ -1,13 +1,18 @@
+# Qtpy
 from qtpy.QtWidgets import QVBoxLayout, QLabel
-from smks_core.src.qt.dialogs.maya_widget import MayaWidget
-import maya_tools
+
+# Core
 import smks_core
 from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.qt.dialogs.maya_widget import MayaWidget
+
+# Maya Tools
+import maya_tools
 
 
-class DevWidget(MayaWidget):
+class DevMayaWidget(MayaWidget):
     """DevDialog"""
-    ui_name = 'Dev_Dialog'
+    ui_name = 'Dev_Maya_Widget'
 
     def __init__(self):
         super().__init__()

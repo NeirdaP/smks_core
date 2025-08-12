@@ -5,9 +5,6 @@ from maya import cmds as mc
 from smks_core.src.python.lists import as_list
 
 
-# from smks_core.src.python import as_list
-
-
 def wipe_plugins():
     unknownPlugins = mc.unknownPlugin(q=True, list=True)
     if unknownPlugins:

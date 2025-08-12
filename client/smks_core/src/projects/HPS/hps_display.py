@@ -1,11 +1,13 @@
+import maya.cmds as mc
+
+
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
-import maya.cmds as mc
 
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
-from smks_core.src.maya import DEFAULT_COLOR, COLORS
-from . import hps_tools
+from smks_core.src.maya.rigging.display import DEFAULT_COLOR, COLORS
+from smks_core.src.projects.HPS.hps_tools import get_item_side
 
 
 @undoable
@@ -19,7 +21,7 @@ def set_auto_color(items):
         LOGGER.debug('{}- {}'.format(SPACE, item))
 
         LOGGER.debug("{}Getting item's side...".format(SPACE * 2))
-        side = hps_tools.get_item_side(item)
+        side = get_item_side(item)
         LOGGER.debug("{}side: '{}'".format(SPACE * 3, side))
 
         LOGGER.debug("{}Getting corresponding color...".format(SPACE * 2))

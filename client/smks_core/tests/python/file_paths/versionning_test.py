@@ -32,7 +32,7 @@ def test_increment_file_path():
 
 
 def test_get_incremented_file_path():
-    from smks_core.src.python import (
+    from smks_core.src.python.file_paths.versionning import (
         get_incremented_file_path)
     directory_path = Path(r'C:\Users\simon.reynaud\Documents\Rig\skin\pCube1')
     file_suffix = 'rebuild_backup'

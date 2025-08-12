@@ -159,8 +159,6 @@ def actorize(items,
     if add_bake_output_set:
         if asset is None:
             try:
-                # from smks_core.src import get_asset
-                # from smks_core.src import get_asset_name
                 asset = get_asset()
                 asset_name = get_asset_name(asset)
                 if not asset_name and raise_error:

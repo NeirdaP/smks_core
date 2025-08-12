@@ -1,10 +1,11 @@
 from collections import namedtuple
 from typing import Callable
 
-from smks_core.src import (
+from smks_core.src.linguistics.english.morphology.conjugate import (
     get_verb_past_tense)
 from smks_core.src.python.strings import (get_nice_name_from_lower_snake_case,
                                           remove_leading_underscore)
+
 
 # Define the Message namedtuple
 Message = namedtuple('Message', ['start', 'success', 'fail'])

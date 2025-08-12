@@ -18,6 +18,8 @@ from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.nodes.attributes.get.pymel import get_node_attrs
 from smks_core.src.maya.nodes.attributes.lock import (
     ensure_attribute_is_unlocked, restore_attribute_lock_state)
+from smks_core.src.maya.nodes.attributes.reset import \
+    get_stored_reset_attr_data
 from smks_core.src.maya.rigging.constants import (
     PM_NON_RESETABLE_ATTRIBUTE_TYPES)
 from smks_core.src.maya.rigging.naming import get_reset_attr_name
@@ -120,7 +122,7 @@ def store_default_values(anim_controllers=[]):
     add_reset_attr(listObj=anim_controllers)
 
 
-def get_stored_reset_attr_data(
+def _get_stored_reset_attr_data(
         item: str,
         naming_convention: MayaNamingConvention=None) -> Optional[Dict[str, Any]]:
     """
@@ -246,16 +248,6 @@ def add_reset_data_attr(item, reset_attr_name):
     return reset_data_attr
 
 
-def get_reset_data_attribute(item, naming_convention=DEFAULT_NAMING_CONVENTION):
-    reset_attr_name = get_reset_attr_name(naming_convention)
-    reset_data_attr_name = f'{item}.{reset_attr_name}'
-    if not cmds.objExists(reset_data_attr_name):
-        reset_data_attr = add_reset_data_attr(item, reset_attr_name)
-    else:
-        reset_data_attr = pm.Attribute(reset_data_attr_name)
-    return reset_data_attr
-
-
 def store_reset_data(item: str, data: dict,
                      naming_convention=DEFAULT_NAMING_CONVENTION):
     """
@@ -286,13 +278,11 @@ def store_reset_data(item: str, data: dict,
 
     if filtered_data:
         # get data attr as a Pymel Attribute
-        attr = get_reset_data_attribute(item,
-                                        naming_convention=naming_convention)
+        reset_attr_name = get_reset_attr_name(naming_convention)
         stored_data = get_stored_reset_attr_data(
-                item, naming_convention=naming_convention)
-        attr_name = f'{attr}'  # turn it into a str to use it with cmds
+                item, reset_attr_name=reset_attr_name)
 
-        lock_state = ensure_attribute_is_unlocked(attr_name)  # unlock data attr
+        lock_state = ensure_attribute_is_unlocked(reset_attr_name)  # unlock data attr
 
         if stored_data:
             new_data = stored_data.copy()
@@ -302,11 +292,11 @@ def store_reset_data(item: str, data: dict,
 
         serialized_data = serialize_dict(new_data)  # turn dict it into str
 
-        pymel_attr = pm.PyNode(attr)
+        pymel_attr = pm.PyNode(reset_attr_name)
         pymel_attr.set(serialized_data)
         # cmds.setAttr(attr, filtered_data, type="string")  # set data attr
 
-        restore_attribute_lock_state(attr_name, lock_state)  # relock data attr
+        restore_attribute_lock_state(reset_attr_name, lock_state)  # relock data attr
 
 
 def get_reset_data_dict_from_item(

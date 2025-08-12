@@ -1,7 +1,7 @@
 from maya import cmds as mc
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya import CONSTRAINT_TYPES
+from smks_core.src.maya.nodes.constraints.constants import CONSTRAINT_TYPES
 
 
 def get_constraint_leaders(constraint):

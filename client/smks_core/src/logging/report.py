@@ -1,5 +1,5 @@
+from smks_core.src.logging._abstract_report import AbstractReport
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src import AbstractReport
 
 
 class Report(AbstractReport):

@@ -2,9 +2,10 @@ from pathlib import Path
 
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pipe.kabaret.burrow.assets import get_facial_path_from_asset
-from smks_core.src import (
+from smks_core.src.pipe.kabaret.burrow.projects import (
     get_burrow_project_from_task)
-from smks_core.src.pipe.kabaret.burrow.tasks import get_asset_from_task
+from smks_core.src.pipe.kabaret.burrow.tasks.get import get_asset_from_task
+
 from smks_core.src.python.environments import get_current_user
 
 from smks_core.src.python.object_types import check_type

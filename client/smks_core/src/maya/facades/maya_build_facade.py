@@ -7,21 +7,21 @@ from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.decorators import undoable
 
 from smks_core.src.maya.nodes.create import update_with_nurbs
-from smks_core.src.maya import MirrorFfd
-from smks_core.src.maya import create_placed_items
+from smks_core.src.maya.nodes.deformers.tools import MirrorFfd
+from smks_core.src.maya.rigging.create_placed_item import create_placed_items
 from smks_core.src.maya.rigging.display import set_auto_color
 
 from smks_core.src.maya.rigging.orient import reorient_items
-from smks_core.src.maya import rig_ffd
-from smks_core.src.maya import create_ik_chain_from_curve
+from smks_core.src.maya.rigging.rig_ffd import rig_ffd
+from smks_core.src.maya.rigging.rig_ik_chain import create_ik_chain_from_curve
+from smks_core.src.maya.rigging.smart_create import Mode, smart_create_items
+from smks_core.src.maya.rigging.update_item_shape import update_items_shape
 
-from smks_core.src.maya import smart_create_items, Mode
-from smks_core.src.maya import update_items_shape
 from smks_core.src.maya.rigging.utils import rig_items, rig_curve
 from smks_core.src.python.object_types import check_type
 
-from maya_tools.src.lib.py_tools.features.rigging_dialog.model.rigging_dialog_model\
-    import RiggingDialogModel
+from maya_tools.src.lib.py_tools.features.rigging_dialog.model.\
+    rigging_dialog_model import RiggingDialogModel
 
 
 class MayaBuildFacade:

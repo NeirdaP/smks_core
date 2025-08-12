@@ -4,17 +4,26 @@ from maya import cmds
 from pymel import core as pm
 from pymel.core.nodetypes import Transform, SkinCluster
 
+# Core
 from smks_core.src.exceptions import NoSkinClusterError
-from smks_core.src.maya import (
-    MultipleSkinClustersError)
+
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya import MayaArgs
-from smks_core.src.maya.nodes.deformers.skin_clusters.config import MirrorTuple
-from smks_core.src.maya import (
-    SkinClusterArg)
-from smks_core.src.maya.nodes.dag.shapes.constants import PM_DEFORMABLE_TYPES
-from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.src.linguistics.english.tools import print_list
+
+
+# Core - Maya
+from smks_core.src.maya.enums import MayaArgs
+
+# Core - Maya - Nodes
+from smks_core.src.maya.nodes.deformers.skin_clusters.config import MirrorTuple
+from smks_core.src.maya.nodes.dag.shapes.constants import PM_DEFORMABLE_TYPES
+from smks_core.src.maya.nodes.deformers.skin_clusters.enums import (
+    SkinClusterArg)
+from smks_core.src.maya.nodes.deformers.skin_clusters.exceptions import (
+    MultipleSkinClustersError)
+
+# Core - Pymel
+from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.src.python.object_types import check_type
 
 from smks_core.src.python.time import measure_elapsed_time

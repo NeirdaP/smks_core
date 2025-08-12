@@ -3,10 +3,11 @@ from smks_core.src.logging.singletons import LOGGER
 import maya.cmds as mc
 
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya import AbstractAutorig
-from smks_core.src.maya import guide_items, unguide_items
 from smks_core.src.maya.nodes.create import create_controller
-from . import hps_tools, hps_lib
+from smks_core.src.maya.rigging.autorig import AbstractAutorig
+from smks_core.src.maya.rigging.guides import guide_items, unguide_items
+from smks_core.src.projects.HPS.hps_lib import get
+from smks_core.src.projects.HPS.hps_tools import create_joint, get_scale_factor
 
 
 LINE = '-' * 80
@@ -20,7 +21,7 @@ class HpsFacialAutoRig(AbstractAutorig):
     @staticmethod
     def _get_roll_jnts(root):
         all_jnts = mc.listRelatives(root, ad=True, type='joint')
-        roll_pattern = hps_lib.get('roll_pattern')
+        roll_pattern = get('roll_pattern')
         all_rolls = mc.ls(roll_pattern)
         roll_jnts = [_ for _ in all_rolls if _ in all_jnts]
         LOGGER.info('roll_jnts: {}'.format(roll_jnts))
@@ -41,10 +42,10 @@ class HpsFacialAutoRig(AbstractAutorig):
 
         # Initialize attributes
         # Project attributes
-        self.sides = hps_lib.get('sides')
-        self.primary_axis = hps_lib.get('primary_axis')
-        self.secondary_axis = hps_lib.get('secondary_axis')
-        self.world_up = hps_lib.get('world_up')
+        self.sides = get('sides')
+        self.primary_axis = get('primary_axis')
+        self.secondary_axis = get('secondary_axis')
+        self.world_up = get('world_up')
 
         # Empty attributes
         self.eye_jnts = {}
@@ -67,8 +68,8 @@ class HpsFacialAutoRig(AbstractAutorig):
         radius = 1.0
         for side in self.sides:
             sign = 1 if 'Left' in side else -1
-            eye_jnt = hps_tools.create_joint('{}Eye'.format(side))
-            end_jnt = hps_tools.create_joint('{}Eye_end'.format(side))
+            eye_jnt = create_joint('{}Eye'.format(side))
+            end_jnt = create_joint('{}Eye_end'.format(side))
             end_jnt = mc.parent(end_jnt, eye_jnt)[0]
             mc.setAttr('{}.radius'.format(end_jnt), radius * .5)
             self.eye_jnts[side] = eye_jnt
@@ -119,7 +120,7 @@ class HpsFacialAutoRig(AbstractAutorig):
 
             # Create controller
             aim_axis = self._get_side_axis(side, self.primary_axis)
-            scale_factor = hps_tools.get_scale_factor(eye_jnt)
+            scale_factor = get_scale_factor(eye_jnt)
             aim_anim = create_controller('Circle', name=eye_jnt,
                                          suffix='anim', direction=aim_axis,
                                          scale=(scale_factor,) * 3)

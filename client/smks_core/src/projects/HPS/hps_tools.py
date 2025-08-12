@@ -6,11 +6,12 @@ from smks_core.src.maya.files.file_paths import get_scene_full_path
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.attributes.connections import break_connections
-from smks_core.src.maya import \
-    JOINTS_XFORM_ATTS_EXTENDED
-from smks_core.src.maya.references.cmds import get_references
-from smks_core.src.maya import (import_reference,
-                                remove_reference)
+from smks_core.src.maya.nodes.attributes.constants import (
+    JOINTS_XFORM_ATTS_EXTENDED)
+
+from smks_core.src.maya.references.cmds import (get_references,
+                                                import_reference,
+                                                remove_reference)
 from smks_core.src.pipe.file_paths import split_maya_path
 
 LINE = '-' * 80

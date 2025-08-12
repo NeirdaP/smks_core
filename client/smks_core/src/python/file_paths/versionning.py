@@ -3,9 +3,9 @@ from pathlib import Path
 from typing import List, Union
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.python import (
-    get_file_names_from_file_paths, get_files_from_directory,
-    get_sorted_file_names)
+from smks_core.src.python.file_paths.getters import (get_files_from_directory,
+                                                     get_file_names_from_file_paths,
+                                                     get_sorted_file_names)
 from smks_core.src.python.strings import (get_digit_sequences_from_string,
                                           split_digit_sequences)
 

@@ -7,9 +7,9 @@ from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
     ShapePreset)
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
-from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
-from smks_core.src.maya import (DEFAULT_SCALE,
-                                DEFAULT_AIM_AXIS)
+from smks_core.src.maya.nodes.xforms.constants import (MAYA_IDENTITY,
+                                                       DEFAULT_SCALE)
+from smks_core.src.maya.rigging.constants import DEFAULT_AIM_AXIS
 
 
 def create_guide_lock(core_name='new_guide_lock#',

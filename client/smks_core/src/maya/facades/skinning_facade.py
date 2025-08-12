@@ -7,21 +7,24 @@ from pymel.core.nodetypes import Transform
 from smks_core.src.exceptions import (DeprecatedDeformerDataError,
                                       NoAllSkinSetMembersError)
 from smks_core.src.file.exceptions import FileExtensionError
+from smks_core.src.logging.mass_skin_action_report import MassSkinActionReport
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src import MassSkinActionReport
-from smks_core.src.maya import (
+from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_SKIN_PROXY_SUFFIX)
+
 from smks_core.src.maya.nodes.dg.dg_create import dg_node
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.pymel_scene import get_selected_deformables
-from smks_core.src.maya import (import_skin_weights_on_item,
-                                export_skin_weights_from_item,
-                                get_only_skinned_items_and_warn_if_not_all)
-from smks_core.src import (SkinAction, DataTypesExtension,
-                           TaskType, DataType, ALL_SKIN_SET)
+from smks_core.src.maya.skinning_utils import (
+    get_only_skinned_items_and_warn_if_not_all, import_skin_weights_on_item,
+    export_skin_weights_from_item)
+from smks_core.src.pipe.config import (ALL_SKIN_SET, DataTypesExtension,
+                                       SkinAction, TaskType, DataType)
+
 from smks_core.src.pipe.directories import get_skin_data_directory
-from smks_core.src.python import (
+from smks_core.src.python.global_progress_notifier import (
     GlobalProgressNotifier)
+
 
 _lock = threading.Lock()
 

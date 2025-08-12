@@ -1,10 +1,10 @@
 from smks_core.src.maya.naming_conventions.enums import NamingConventionName
-from smks_core.src.maya import (get_convention,
-                                get_convention_index)
+from smks_core.src.maya.naming_conventions.utils import (get_convention,
+                                                         get_convention_index)
 from smks_core.src.python.object_types import check_type
 
 
-class NamingConventionController(object):
+class NamingConventionController:
     """
     A controller class for managing naming conventions in Autodesk Maya.
     This class provides functionality for selecting a naming convention
@@ -39,7 +39,6 @@ class NamingConventionController(object):
     and retrieving the corresponding instance and index.
     """
     def __init__(self, model):
-        super().__init__()
         self._model = model
 
     # Properties

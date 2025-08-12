@@ -5,7 +5,7 @@ from smks_core.src.exceptions import ListSizeError
 from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.logging.utils import get_
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya import get_short_name
+from smks_core.src.maya.nodes.naming.utils import get_short_name
 from smks_core.src.python.object_types import check_type, check_types
 
 

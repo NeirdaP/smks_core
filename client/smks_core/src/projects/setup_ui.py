@@ -1,15 +1,21 @@
+# Standard Libraries
 import os
-import maya.OpenMayaUI as omui
 
-from smks_core.src.logging.singletons import LOGGER
-import maya
+# Qtpy
 from qtpy import QtGui, QtWidgets, QtCore
+
+# Maya
+import maya
+import maya.OpenMayaUI as omui
 from shiboken import wrapInstance
 from maya.app.general.mayaMixin import MayaQWidgetDockableMixin
 
-from smks_core.src.maya import MayaItem
+# Core
+from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.maya.hierarchy import MayaItem
 from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
 from smks_core.src.projects.entomon import tests
+
 
 ICON_PATH = os.path.join(
     'L:',

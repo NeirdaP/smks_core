@@ -1,7 +1,7 @@
 from maya import cmds as mc
 
-from smks_core.src.maya import (get_constraints_leaders,
-                                get_all_constraints)
+from smks_core.src.maya.nodes.constraints.get.cmds import (
+    get_constraints_leaders, get_all_constraints)
 
 
 def select_constraint_leaders(constraints: list=None):

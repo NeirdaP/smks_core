@@ -7,6 +7,7 @@ from smks_core.src.colors.enums import PrefColor
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.enums import MayaColor
 from smks_core.src.maya.naming_conventions.supamonks.constants import SIDES
 
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color

@@ -1,7 +1,7 @@
 from maya import cmds
 from pymel import core as pm
-from smks_core.src.maya import (
-    SurfaceAssociation, InfluenceAssociation)
+from smks_core.src.maya.nodes.deformers.skin_clusters.enums import (
+    InfluenceAssociation, SurfaceAssociation)
 
 from smks_core.src.maya import (
     get_skin_cluster, get_skin_cluster_config_dict)

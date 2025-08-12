@@ -1,5 +1,5 @@
-from smks_core.src import (find_closest_parent_of_type,
-                           find_attr_in_flow)
+from smks_core.src.pipe.kabaret.common import (find_closest_parent_of_type,
+                                               find_attr_in_flow)
 
 
 def get_current_burrow_task() -> object:

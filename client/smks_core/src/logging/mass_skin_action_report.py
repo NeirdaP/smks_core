@@ -1,6 +1,6 @@
+from smks_core.src.logging._abstract_report import AbstractReport
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src import AbstractReport
 from smks_core.src.linguistics.english.morphology.plural import plural
 
 

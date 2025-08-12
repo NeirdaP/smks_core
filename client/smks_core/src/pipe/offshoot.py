@@ -1,7 +1,8 @@
+from maya import cmds
+
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.references.cmds import import_references
-from smks_core.src import get_bksn_name
 
 
 def rename_destination_items(items, source_asset, destination_asset):
@@ -16,18 +17,18 @@ def check_destination_bksn(source_asset, destination_asset):
     source_bksn = '_'.join([source_asset, 'BKSN'])
     destination_bksn = '_'.join([destination_asset, 'BKSN'])
 
-    if not maya.cmds.objExists(destination_bksn):
-        if not maya.cmds.objExists(source_bksn):
+    if not cmds.objExists(destination_bksn):
+        if not cmds.objExists(source_bksn):
             return False
         else:
-            destination_bksn = maya.cmds.rename(source_bksn, destination_bksn)
+            destination_bksn = cmds.rename(source_bksn, destination_bksn)
 
     return True
 
 
 def offshoot_asset():
 
-    maya.cmds.undoInfo(openChunk=True)
+    cmds.undoInfo(openChunk=True)
     try:
 
         # Current Asset
@@ -69,5 +70,5 @@ def offshoot_asset():
         destination_vray_user_attribute = None
 
     finally:
-        maya.cmds.undoInfo(closeChunk=True)
+        cmds.undoInfo(closeChunk=True)
     return True
