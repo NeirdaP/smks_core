@@ -3,22 +3,42 @@ from smks_core.src.logging.singletons import LOGGER
 
 import pymel.core as pm
 
+from smks_core.src.maya.decorators import undoable_break
 from smks_core.src.maya.nodes.create import create_preset_curve
 from smks_core.src.maya.nodes.xforms.joints.constants import JointDisplayModes
 from smks_core.src.maya.nodes.xforms.local_rotation_axes import (
     hide_items_local_axes)
 from smks_core.src.maya.nodes.xforms.joints.joints import set_draw_style
+from smks_core.src.maya.rigging.autorig import AutoRig
 from smks_core.src.maya.rigging.constraint_switches import (
     add_constraint_switch)
 
 from smks_core.src.maya.nodes.utils import add_nurbs_shape_to_item
 from smks_core.src.maya.nodes.xforms.pymel import get_distance_between_items
 from smks_core.src.maya.nodes.xforms.utils import get_closest_axis
-from . import hps_tools, hps_rigging, hps_display, hps_lib
-from ...maya.decorators import undoable_break
-from ...maya.rigging.autorig import AutoRig
-from ...maya.rigging.utils import (create_controller, get_suffix_items,
-                                   lock_items)
+from smks_core.src.maya.rigging.utils import (create_controller,
+                                              get_suffix_items, lock_items)
+from smks_core.src.projects.HPS.hps_display import (set_auto_color,
+                                                    add_to_display_layer)
+from smks_core.src.projects.HPS.hps_lib import get
+from smks_core.src.projects.HPS.hps_rigging import ik_fk_blend
+from smks_core.src.projects.HPS.hps_tools import (get_scale_factor,
+                                                  create_joint, get_input_name,
+                                                  get_anim_input_null_name,
+                                                  get_anim_null_name,
+                                                  get_anim_output_name,
+                                                  get_ik_name, parent_like_jnt,
+                                                  get_anim_name,
+                                                  place_like_jnt, mimic_radius,
+                                                  get_system_grp,
+                                                  connect_items,
+                                                  get_all_ancestors)
+
+# from . import hps_tools, hps_rigging, hps_display, hps_lib
+# from ...maya.decorators import undoable_break
+# from ...maya.rigging.autorig import AutoRig
+# from ...maya.rigging.utils import (create_controller, get_suffix_items,
+#                                    lock_items)
 
 LINE = '-' * 80
 
@@ -31,7 +51,7 @@ class HpsAutoRig(AutoRig):
     @staticmethod
     def _get_roll_jnts(root):
         all_jnts = pm.listRelatives(root, ad=True, type='joint')
-        roll_pattern = hps_lib.get('roll_pattern')
+        roll_pattern = get('roll_pattern')
         all_rolls = pm.ls(roll_pattern)
         roll_jnts = [_ for _ in all_rolls if _ in all_jnts]
         LOGGER.info('roll_jnts: {}'.format(roll_jnts))
@@ -161,16 +181,13 @@ class HpsAutoRig(AutoRig):
             self.jnts.append(jnt)
 
             # break_input_connections(jnt)
-            scale_factor = hps_tools.get_scale_factor(jnt)
+            scale_factor = get_scale_factor(jnt)
 
             # Create new items for each joint in the hierarchy
-            input_jnt = hps_tools.create_joint(hps_tools.get_input_name(jnt))
-            anim_input_null = hps_tools.create_joint(
-                hps_tools.get_anim_input_null_name(jnt))
-            anim_null = hps_tools.create_joint(
-                hps_tools.get_anim_null_name(jnt))
-            anim_output = hps_tools.create_joint(
-                hps_tools.get_anim_output_name(jnt))
+            input_jnt = create_joint(get_input_name(jnt))
+            anim_input_null = create_joint(get_anim_input_null_name(jnt))
+            anim_null = create_joint(get_anim_null_name(jnt))
+            anim_output = create_joint(get_anim_output_name(jnt))
 
             ik_jnt = None
             ik_fingers_jnt = None
@@ -180,11 +197,10 @@ class HpsAutoRig(AutoRig):
                 LOGGER.debug(
                     '{}{} is one of the ik_jnts. Creating ik_jnt...'.format(
                         SPACE * 3, jnt))
-                ik_jnt = hps_tools.create_joint(hps_tools.get_ik_name(jnt))
+                ik_jnt = create_joint(get_ik_name(jnt))
                 if jnt.endswith(self.hand):
-                    ik_fingers_jnt = hps_tools.create_joint(
-                        hps_tools.get_ik_name(
-                            jnt.replace(self.hand, 'Fingers')))
+                    ik_fingers_jnt = create_joint(
+                            get_ik_name(jnt.replace(self.hand, 'Fingers')))
                     LOGGER.debug(
                         '{}ik_fingers_jnt: {}'.format(
                             SPACE * 4, ik_fingers_jnt))
@@ -208,27 +224,24 @@ class HpsAutoRig(AutoRig):
 
             if jnt != self.root:
                 # parent input_jnt like jnt
-                input_jnt = hps_tools.parent_like_jnt(
-                    input_jnt, jnt, hps_tools.get_input_name)
-                anim_input_null = hps_tools.parent_like_jnt(
-                    anim_input_null, jnt, hps_tools.get_anim_name)
-                anim_output = hps_tools.parent_like_jnt(
-                    anim_output, jnt, hps_tools.get_anim_output_name)
+                input_jnt = parent_like_jnt(input_jnt, jnt, get_input_name)
+                anim_input_null = parent_like_jnt(anim_input_null, jnt,
+                                                  get_anim_name)
+                anim_output = parent_like_jnt(anim_output, jnt,
+                                              get_anim_output_name)
                 if ik_jnt:
-                    ik_jnt = hps_tools.parent_like_jnt(
-                        ik_jnt, jnt, hps_tools.get_ik_name,
-                        alt_callback=hps_tools.get_anim_output_name)
+                    ik_jnt = parent_like_jnt(ik_jnt, jnt, get_ik_name,
+                                             alt_callback=get_anim_output_name)
 
             # place input_jnt like jnt
             for item in (input_jnt, anim_input_null, anim_output):
-                hps_tools.place_like_jnt(item, jnt)
+                place_like_jnt(item, jnt)
             if ik_jnt:
-                hps_tools.place_like_jnt(ik_jnt, jnt)
-                hps_tools.mimic_radius(ik_jnt, jnt)
+                place_like_jnt(ik_jnt, jnt)
+                mimic_radius(ik_jnt, jnt)
                 if ik_fingers_jnt:
-                    hps_tools.place_like_jnt(ik_fingers_jnt, jnt)
-                    anim_grp = hps_tools.get_system_grp(
-                        '{}_anim_grp'.format(jnt))
+                    place_like_jnt(ik_fingers_jnt, jnt)
+                    anim_grp = get_system_grp(f'{jnt}_anim_grp')
                     self.anim_grps[jnt] = anim_grp
                     # ik_fingers_jnt = mc.parent(ik_fingers_jnt, anim_grp)[0]
                     pm.parent(ik_fingers_jnt, anim_grp)
@@ -236,11 +249,10 @@ class HpsAutoRig(AutoRig):
             # connect attributes
             pm.parentConstraint(anim, anim_output)
             pm.scaleConstraint(anim, anim_output)
-            hps_tools.connect_items(
-                input_jnt, anim_input_null, anim_output, jnt)
+            connect_items(input_jnt, anim_input_null, anim_output, jnt)
             if ik_jnt:
                 LOGGER.debug('{}Rigging ik_fk_blend...'.format(SPACE * 2))
-                self.ik_switch_attrs[jnt.name()] = hps_rigging.ik_fk_blend(
+                self.ik_switch_attrs[jnt.name()] = ik_fk_blend(
                     ik_jnt, anim_output, jnt)
 
             # Add orient and scale Constraint Switch for FK Controllers
@@ -249,7 +261,7 @@ class HpsAutoRig(AutoRig):
                 .format(jnt, self.orient_switch_items))
             if jnt in self.orient_switch_items:
                 LOGGER.debug('{}Adding orient switch...'.format(SPACE * 2))
-                base_ancestors = hps_tools.get_all_ancestors(jnt)
+                base_ancestors = get_all_ancestors(jnt)
                 LOGGER.debug('base_ancestors: {}'.format(base_ancestors))
                 leader_items = []
                 LOGGER.debug('Looking for leader_items...')
@@ -368,12 +380,11 @@ class HpsAutoRig(AutoRig):
             for anim in anims:
                 anim = pm.PyNode(anim)
                 LOGGER.debug('{}anim: {}'.format(SPACE * 2, anim))
-                hps_display.set_auto_color([anim])
+                set_auto_color([anim])
 
-        rig_layer = hps_display.add_to_display_layer(
-            [self.anim_grp], 'Rig', 17)
-        mocap_layer = hps_display.add_to_display_layer(
-            list(self.inputs.values()), 'Mocap', 13)
+        rig_layer = add_to_display_layer([self.anim_grp], 'Rig', 17)
+        mocap_layer = add_to_display_layer(list(self.inputs.values()), 'Mocap',
+                                           13)
         # mc.setAttr('{}.displayType'.format('Geo'), 2)
         geo_layer = pm.PyNode('Geo')
         geo_layer.displayType.set(2)
@@ -398,7 +409,7 @@ class HpsAutoRig(AutoRig):
                 status='Parenting item {}/{}'.format(
                     self.progress, len(self.items_to_clean)))
 
-            pm.parent(items, hps_tools.get_system_grp(grp))
+            pm.parent(items, get_system_grp(grp))
 
         # Lock items
         items_to_lock = get_suffix_items(['skin', 'grp', 'null', 'ik_handle'])
@@ -445,7 +456,7 @@ class HpsAutoRig(AutoRig):
             for name, axis in (['aim', world_aim_axis], ['up', world_up_axis]):
                 LOGGER.debug('{}- {}'.format(SPACE, name))
 
-                target = hps_tools.create_joint('tmp_{}'.format(name))
+                target = create_joint('tmp_{}'.format(name))
                 LOGGER.debug('{}target: {}'.format(SPACE * 2, target))
                 LOGGER.debug('{}target: {}, axis: {}'.format(
                     SPACE * 2, target, axis))

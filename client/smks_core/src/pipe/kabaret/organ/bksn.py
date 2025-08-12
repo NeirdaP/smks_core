@@ -1,3 +1,7 @@
+from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.maya.rigging.selection_sets import create_pattern_set
+
+
 def add_to_BKSN(asset, name_pattern='msh_grp'):
     """
     Add To BKSN.
@@ -7,6 +11,6 @@ def add_to_BKSN(asset, name_pattern='msh_grp'):
     already exist.
     """
     bksn = create_pattern_set(name_pattern=name_pattern,
-                              set_name=kbt.get_bksn_name(asset),
+                              set_name=get_bksn_name(asset),
                               fill_existing=True)
     LOGGER.debug('bksn: {}'.format(bksn))

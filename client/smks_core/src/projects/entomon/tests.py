@@ -2,14 +2,15 @@ from smks_core.src.logging.singletons import LOGGER
 import maya.cmds
 
 from smks_core.src.maya.display import get_viewport_visiblity
-from smks_core.src.maya import CHANNELS
-from smks_core.src.maya import get_scene_homonyms
+from smks_core.src.maya.nodes.attributes.constants import CHANNELS
+from smks_core.src.maya.nodes.naming.homonyms import get_scene_homonyms
+from smks_core.src.pipe.kabaret.common import get_scene_info
+
 from smks_core.src.python.maths.tools import similar_float_lists
 
 
-class Test(object):
+class Test:
     def __init__(self, test_label):
-        super().__init__()
 
         self.logger = LOGGER.getLogger(':')
         self.logger.setLevel(LOGGER.INFO)

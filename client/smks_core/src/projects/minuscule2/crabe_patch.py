@@ -18,9 +18,9 @@ def get_geometry_deformers(geometry):
 
     related_deformers = []
 
-    dg.dPrint(2, debug, 'geometry: {}'.format(geometry))
+    LOGGER.info(2, debug, 'geometry: {}'.format(geometry))
 
-    dg.dPrint(2, debug, 'Looking for related_deformers...')
+    LOGGER.info(2, debug, 'Looking for related_deformers...')
     related_deformers = maya.mel.eval(
         "findRelatedDeformer {};".format(geometry))
     dg.dlPrint(2, debug, 'related_deformers', related_deformers)
@@ -36,13 +36,13 @@ def get_geometries_skin_clusters(geometries=None):
 
     skin_clusters = []
     for geometry in geometries:
-        dg.dPrint(2, debug, 'geometry: {}'.format(geometry))
+        LOGGER.info(2, debug, 'geometry: {}'.format(geometry))
 
-        dg.dPrint(2, debug, 'Looking for related_deformers...')
+        LOGGER.info(2, debug, 'Looking for related_deformers...')
         related_deformers = get_geometry_deformers(geometry)
         dg.dlPrint(2, debug, 'related_deformers', related_deformers)
 
-        dg.dPrint(2, debug, 'Looking for skinCluster in related_deformers...')
+        LOGGER.info(2, debug, 'Looking for skinCluster in related_deformers...')
         found_skin_clusters = maya.cmds.ls(
             related_deformers, typ='skinCluster')
         dg.dlPrint(2, debug, 'found_skin_clusters', found_skin_clusters)
@@ -66,7 +66,7 @@ def disable_skin_clusters(skin_clusters=None):
 
     for skin_cluster in skin_clusters:
         # Turn on move mode
-        dg.dPrint(
+        LOGGER.info(
             2, debug, "Turning move mode on on skin_cluster '{}'..."
             .format(skin_cluster))
         maya.mel.eval(
@@ -84,7 +84,7 @@ def enable_skin_clusters(skin_clusters=None):
 
     for skin_cluster in skin_clusters:
         # Turn off move mode
-        dg.dPrint(
+        LOGGER.info(
             2, debug, "Turning move mode off on skin_cluster '{}'..."
             .format(skin_cluster))
 
@@ -122,7 +122,7 @@ def enable_geometries_skin_clusters(geometries=None):
 def run():
     debug = 1
 
-    dg.dPrint(1, debug, 'running...')
+    LOGGER.info(1, debug, 'running...')
 
     maya.cmds.undoInfo(openChunk=True)
 
@@ -136,14 +136,14 @@ def run():
     dg.dlPrint(1, debug, 'ribbon1_first_anim_nulls', ribbon1_first_anim_nulls)
 
     # Geometries---------------------------------------------------------------
-    dg.dPrint(1, debug, 'Getting geometries...')
+    LOGGER.info(1, debug, 'Getting geometries...')
     cartilage_geometries = maya.cmds.ls('C_cartilages_geo', sn=True)
     paw_geometries = maya.cmds.ls('?_patteA?_geo', sn=True)
 
     geometries = cartilage_geometries + paw_geometries
     dg.dlPrint(1, debug, 'geometries', geometries)
 
-    dg.dPrint(1, debug, 'Looking for skinClusters from geometries...')
+    LOGGER.info(1, debug, 'Looking for skinClusters from geometries...')
     skin_clusters = get_geometries_skin_clusters(geometries)
 
     # Disable skin_clusters ---------------------------------------------------
@@ -152,8 +152,8 @@ def run():
     for switch, ribbon1_first_anim_null in \
             zip(switches, ribbon1_first_anim_nulls):
 
-        dg.dPrint(2, debug, 'switch: {}'.format(switch))
-        dg.dPrint(
+        LOGGER.info(2, debug, 'switch: {}'.format(switch))
+        LOGGER.info(
             2, debug, 'ribbon1_first_anim_null: {}'
             .format(ribbon1_first_anim_null))
 
@@ -164,10 +164,10 @@ def run():
 
         # Activate auto Hide --------------------------------------------------
         auto_hide_attr = ('{}.autoHide'.format(switch))
-        dg.dPrint(2, debug, 'auto_hide_attr: {}'.format(auto_hide_attr))
+        LOGGER.info(2, debug, 'auto_hide_attr: {}'.format(auto_hide_attr))
 
         ik_attr = ('{}.ik'.format(switch))
-        dg.dPrint(2, debug, 'ik_attr: {}'.format(ik_attr))
+        LOGGER.info(2, debug, 'ik_attr: {}'.format(ik_attr))
 
         if side in ['l', 'r']:
             maya.cmds.setAttr(auto_hide_attr, 1)
@@ -207,7 +207,7 @@ def run():
                     objectSpace=True,
                     worldSpaceDistance=True)
 
-        dg.dPrint(2, debug, '\n')
+        LOGGER.info(2, debug, '\n')
 
     # Re-enable skin_clusters -------------------------------------------------
     enable_skin_clusters(skin_clusters=skin_clusters)

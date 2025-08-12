@@ -8,7 +8,7 @@ def connect_mod_vis():
 
 	### Connecting Mod Visibility Attribute ###
 	
-	dg.dPrint(1, debug, 'Connecting Mod Visibility Attribute...')
+	LOGGER.info(1, debug, 'Connecting Mod Visibility Attribute...')
 
 	error_message = ''
 
@@ -29,10 +29,10 @@ def connect_mod_vis():
 		error_message += "\nError: visibility_attribute ("+visibility_attribute+") doesn't exist"
 
 	if error_message != '':
-		dg.dPrint(2, debug,  error_message)
+		LOGGER.info(2, debug,  error_message)
 		return None
 
 	cmds.connectAttr( mod_vis_attribute, visibility_attribute);						# Connecting mod_vis_attribute into visibility_attribute
 	cmds.setAttr(visibility_attribute, lock=True);									# Locking visibility_attribute
 
-	dg.dPrint(1, debug, 'Mod Visibility Attribute Connected.')
+	LOGGER.info(1, debug, 'Mod Visibility Attribute Connected.')

@@ -7,12 +7,12 @@ from qtpy.QtCore import Signal
 from smks_core.src.maya.nodes.enums import MayaNode
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.python.object_types import check_type
-from smks_core.src.qt.signals import ItemChange
-from smks_core.src.qt.blocks import _ItemInputWidget
-from smks_core.src.qt.blocks import (
+from smks_core.src.qt.blocks.item_input_widget._controller import (
     _ItemInputWidgetController)
-from smks_core.src.qt.blocks import (
+from smks_core.src.qt.blocks.item_input_widget._model import (
     _ItemInputWidgetModel)
+from smks_core.src.qt.blocks.item_input_widget._widget import _ItemInputWidget
+from smks_core.src.qt.signals import ItemChange
 
 
 class _ItemInputFacade(QWidget):

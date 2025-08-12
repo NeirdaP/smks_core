@@ -11,11 +11,6 @@ from smks_core.src.qt.styles.enums import (CssColorStyle, CssBorderStyle,
 from smks_core.src.qt.styles.utils import (get_disabled_bg_color,
                                            get_disabled_tx_color,
                                            get_hover_color)
-# from smks_core.src.qt.styles import (CssCorner, CssColorStyle, CssWidth,
-#                                      CssBorderStyle)
-# from smks_core.src.qt.styles import (get_hover_color,
-#                                      get_disabled_bg_color,
-#                                      get_disabled_tx_color)
 
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 

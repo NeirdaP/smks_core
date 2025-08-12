@@ -8,9 +8,6 @@ from smks_core.src.maya.animation import remove_anim_curves
 from smks_core.src.maya.references.cmds import import_references
 from smks_core.src.pipe.kabaret.organ.bksn import add_to_BKSN
 
-# from smks_core.src.maya.animation import remove_anim_curves
-# from smks_core.src.maya.references.cmds import import_references
-# from smks_core.src.pipe.kabaret.organ.bksn import add_to_BKSN
 
 file_path = os.path.join(
     'L:', os.path.sep, 'SCRIPTBANK', 'Maya', 'SetupLIB', 'Simonk',
@@ -25,9 +22,8 @@ for path in sys.path:
 try:
     logger = LOGGER.getLogger('HOOK')
 
-
-    from smks_core.src.maya import clean_scene
-    from smks_core.src.maya import create_pattern_set
+    from smks_core.src.maya.rigging.clean import clean_scene
+    from smks_core.src.maya.rigging.selection_sets import create_pattern_set
 
     from smks_core.src.projects.krema import maps, vray_tools
 

@@ -11,7 +11,7 @@ from smks_core.src.qt.signals import ItemChange
 from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
-from smks_core.src.qt.blocks import FilePathWidget
+from smks_core.src.qt.blocks.file_path_widget.widget import FilePathWidget
 
 
 class _SkinExportWidget(QWidget):

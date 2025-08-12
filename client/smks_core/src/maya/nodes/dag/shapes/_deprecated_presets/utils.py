@@ -1,8 +1,7 @@
 from pathlib import Path
 
-from smks_core.src.maya import (
+from smks_core.src.maya.nodes.dag.shapes._deprecated_presets.constants import (
     SHAPES_LIB_JSON_FILE_PATH)
-
 from smks_core.src.python.json_tools import get_json_content, write_json_file
 
 

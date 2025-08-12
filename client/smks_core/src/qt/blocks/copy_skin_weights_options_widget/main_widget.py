@@ -1,12 +1,17 @@
+# Standard Libraries
 from typing import Union, List, Tuple
 
+# Qtpy
 from qtpy.QtCore import Signal
-from qtpy.QtWidgets import (QWidget, QHBoxLayout, QGridLayout)
+from qtpy.QtWidgets import QWidget, QHBoxLayout, QGridLayout
 
+# Core
 from smks_core.src.python.observer_pattern import (
     connect_children_signals_to_parent)
-from smks_core.src.qt.blocks import InfluenceAssociationWidget
-from smks_core.src.qt.blocks import SurfaceAssociationWidget
+from smks_core.src.qt.blocks.copy_skin_weights_options_widget.\
+    influence_association_widget import InfluenceAssociationWidget
+from smks_core.src.qt.blocks.copy_skin_weights_options_widget.\
+    surface_association_widget import SurfaceAssociationWidget
 
 
 class CopySkinWeightsOptionsWidget(QWidget):

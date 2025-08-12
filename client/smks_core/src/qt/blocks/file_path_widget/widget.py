@@ -5,13 +5,19 @@ from qtpy.QtWidgets import QWidget, QVBoxLayout
 
 from smks_core.src.python.observer_pattern import (
     connect_child_signals_to_parent_signals)
-from smks_core.src.qt.blocks import _FilePathModel
-from smks_core.src.qt.blocks import _FilePathWidget
-from smks_core.src.qt.blocks import (
+from smks_core.src.qt.blocks.file_path_widget._controller import (
     _FilePathController)
+from smks_core.src.qt.blocks.file_path_widget._model import _FilePathModel
+from smks_core.src.qt.blocks.file_path_widget._view import _FilePathWidget
 
 
-class _FilePathFacade(QWidget):
+# from smks_core.src.qt.blocks import _FilePathModel
+# from smks_core.src.qt.blocks import _FilePathWidget
+# from smks_core.src.qt.blocks import (
+#     _FilePathController)
+
+
+class FilePathWidget(QWidget):
     """Facade Widget that encapsulates the MVC pattern"""
     reset_clicked = Signal()
     browse_clicked = Signal()

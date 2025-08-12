@@ -32,8 +32,6 @@ from smks_core.src.projects.METI.patches.config import (NAMESPACE, COG_NULL,
 from smks_core.src.python.decorators import try_report
 from smks_core.src.projects.JOBS.patches.shared import set_enum_dv
 
-# from smks_core.src.maya import (
-#     reset_skin_cluster)
 from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
 
 # Pymonk

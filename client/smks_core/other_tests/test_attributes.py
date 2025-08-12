@@ -3,7 +3,7 @@ from smks_core.src.logging.singletons import LOGGER
 import pymel.core as pm
 from maya import cmds
 
-from smks_core.src.maya import ATTR_TYPES
+from smks_core.src.maya.nodes.attributes.constants import ATTR_TYPES
 
 
 def run():
@@ -110,9 +110,9 @@ def create_connection_test_node(
 
 
 def test_proxy_attribute():
-    from smks_core.src.maya import add_proxy_attribute
-    from smks_core.src.maya import (
+    from smks_core.src.maya.nodes.attributes.connections import (
         get_input_connections, get_output_connections)
+    from smks_core.src.maya.rigging.attributes.proxy import add_proxy_attribute
 
     LOGGER.info('attr_types: ')
     for _ in ATTR_TYPES:

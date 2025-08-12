@@ -1,5 +1,8 @@
+# Standard Libraries
 import sys
 import traceback
+
+# Core
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
 
@@ -28,9 +31,11 @@ try:
     from smks_core.src.maya.animation import remove_anim_curves
     from smks_core.src.maya.references.cmds import import_references
     from smks_core.src.maya.rigging.utils import lock_rig
-    from smks_core.src.maya import patch_squash
-    from maya_tools.src.projects.DISNEYBOUNCE import lib
-    from maya_tools.src.projects.DISNEYBOUNCE import sticker_switch
+    from smks_core.src.maya.rigging.squash import patch_squash
+
+    from smks_core.src.projects.DISNEYBOUNCE import lib
+    from smks_core.src.projects.DISNEYBOUNCE import sticker_switch
+    from smks_core.src.pipe.kabaret.common import get_scene_info
 
     # Set Env Variables from Project.Lib --------------------------------------
     # ANIM_SET_NAME = str(lib.ANIM_SET_NAME)

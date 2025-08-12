@@ -1,10 +1,14 @@
-from smks_core.src.logging.constants import SPACE
-from smks_core.src.logging.singletons import LOGGER
+# Standard Libraries
 import traceback
-import maya.cmds as mc
 import sys
 
-from smks_core.src.maya import ROTATE_ORDERS
+# Maya
+from maya import cmds
+
+# Core
+from smks_core.src.logging.constants import SPACE
+from smks_core.src.logging.singletons import LOGGER
+
 
 # GLOBAL VARIABLES ############################################################
 #   PRINT VARIABLES
@@ -21,6 +25,11 @@ logger.addHandler(handler)
 logger.setLevel(LOGGER.INFO)
 
 try:
+    from smks_core.src.maya.nodes.xforms.constants import ROTATE_ORDERS
+    from smks_core.src.pipe.kabaret.common import (get_scene_info,
+                                                   update_vray_attr_from_asset)
+    from smks_core.src.pipe.kabaret.organ.bksn import add_to_BKSN
+
     asset = get_scene_info('asset')
     asset_type = get_scene_info('asset_type')
     LOGGER.info('asset_type: {}'.format(asset_type))
@@ -31,24 +40,24 @@ try:
         'c_traj_anim': 'walk_ctrl',
     }
     for old, new in rename_dict.items():
-        if mc.objExists(old):
-            renamed = mc.rename(old, new)
+        if cmds.objExists(old):
+            renamed = cmds.rename(old, new)
             LOGGER.info("{} - renamed '{}' into '{}'".format(
                 SPACE, old, renamed))
 
     # # Offset arms controllers.
     # items = ('FKShoulder_L', 'FKShoulder_R')
     # for item in items:
-    #     if mc.objExists(item):
+    #     if cmds.objExists(item):
     #         attr = '.'.join([item, 'r'])
     #         value = (0, 45, 0)
     #         LOGGER.info('Setting {} to {}'.format(attr, value))
-    #         mc.setAttr(attr, *value)
+    #         cmds.setAttr(attr, *value)
 
     # Update BKSN
     if asset_type != 'SETS':
         LOGGER.info('Looking for BKSN...')
-        bksns = mc.ls('*_BKSN')
+        bksns = cmds.ls('*_BKSN')
         if not bksns:
             # Create BKSN if missing
             LOGGER.info(
@@ -60,7 +69,7 @@ try:
                     bksns))
         else:
             LOGGER.info('{}Updating _BKSN name...'.format(SPACE))
-            new_bksn = mc.rename(bksns[0], '{}_BKSN'.format(asset))
+            new_bksn = cmds.rename(bksns[0], '{}_BKSN'.format(asset))
             LOGGER.info('{}Successfully renamed {} into {}'.format(
                 SPACE * 2, bksns[0], new_bksn))
 
@@ -128,12 +137,12 @@ try:
             for item in items:
 
                 attr = '{}.rotateOrder'.format(item)
-                if mc.objExists(attr):
+                if cmds.objExists(attr):
                     new_rotate_order = ROTATE_ORDERS.index(ro)
                     LOGGER.info(
                         "{}changing {}'s rotate order to {} ({})...".format(
                             SPACE, item, ro, new_rotate_order))
-                    mc.setAttr(attr, new_rotate_order)
+                    cmds.setAttr(attr, new_rotate_order)
                 else:
                     LOGGER.warning('Unable to find item {}'.format(item))
                     missing_items.append(item)
@@ -142,9 +151,9 @@ try:
     # for obj in ['LocalEyelidRig_Eye', 'Eye']:
     #     for side in ['_L', '_R']:
     #         item = (obj + side)
-    #         if mc.objExists(item):
-    #             mc.setAttr(item + '.jo', 0, 0, 0, type='float3')
-    #             mc.setAttr(obj + side + '.rotateOrder', 0)
+    #         if cmds.objExists(item):
+    #             cmds.setAttr(item + '.jo', 0, 0, 0, type='float3')
+    #             cmds.setAttr(obj + side + '.rotateOrder', 0)
 
 
 except Exception as e:

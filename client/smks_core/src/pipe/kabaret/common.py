@@ -58,3 +58,11 @@ def find_attr_in_parents(start_object, attribute_name):
 
 class KabaretAsset:
     name = 'FakeKabaretAsset'
+
+
+def get_scene_info():
+    raise NotImplementedError('Please implement if necessary')
+
+
+def update_vray_attr_from_asset():
+    raise NotImplementedError('Please implement if necessary')

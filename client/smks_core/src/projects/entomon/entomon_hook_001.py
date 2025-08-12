@@ -1,14 +1,19 @@
 import os
 import sys
+import traceback
+
+from maya import cmds
+
+# Core
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
-import traceback
-import maya.cmds
 
 from smks_core.src.maya.animation import remove_anim_curves
 from smks_core.src.maya.nodes.attributes.lock import lock_attributes
-from smks_core.src.maya import get_scene_image_planes, get_scene_cameras
+from smks_core.src.maya.nodes.cameras import (get_scene_image_planes,
+                                              get_scene_cameras)
 from smks_core.src.pipe.kabaret.organ.bksn import add_to_BKSN
+
 
 file_path = os.path.join(
     'L:', os.path.sep, 'SCRIPTBANK', 'Maya', 'SetupLIB', 'Simonk',
@@ -29,14 +34,14 @@ try:
     # Clean Image Planes
     image_planes = get_scene_image_planes()
     logger.info("Deleting '{}' image plane.".format(len(image_planes)))
-    maya.cmds.delete(image_planes)
+    cmds.delete(image_planes)
     # -------------------------------------------------------------------------
 
     # Clean Cameras
     cameras = get_scene_cameras()
     for camera in cameras:
         logger.info("setting '{}' camera's visiblity to 0".format(camera))
-        maya.cmds.setAttr('{}.v'.format(camera), 0)
+        cmds.setAttr('{}.v'.format(camera), 0)
     # -------------------------------------------------------------------------
 
     # Remove Dynamics
@@ -48,7 +53,7 @@ try:
     # -------------------------------------------------------------------------
 
     # Create BKSN -------------------------------------------------------------
-    mesh_groups = maya.cmds.ls('msh_grp', 'Geometry', sn=True)
+    mesh_groups = cmds.ls('msh_grp', 'Geometry', sn=True)
     bksn_content = []
     if mesh_groups:
         bksn_content = mesh_groups
@@ -63,15 +68,15 @@ try:
                 .format(amount))
 
     else:
-        bksn_content = maya.cmds.spaceLocator(n='default_bksn_content')
+        bksn_content = cmds.spaceLocator(n='default_bksn_content')
 
     add_to_BKSN(bksn_content)
     # -------------------------------------------------------------------------
 
     # Lock Joints -------------------------------------------------------------
 
-    joints = maya.cmds.ls('FK*_?', type='joint', sn=True)
-    set_members = maya.cmds.sets('control_set', q=True)
+    joints = cmds.ls('FK*_?', type='joint', sn=True)
+    set_members = cmds.sets('control_set', q=True)
     logger.info('joints: {}'.format(joints))
     logger.info('set_members: {}'.format(set_members))
 
@@ -92,7 +97,7 @@ try:
     # # Test ------------------------------------------------------------------
     # test = 0
     # if test:
-    #     maya.cmds.group(em=True, n='Hook Applyied')
+    #     cmds.group(em=True, n='Hook Applyied')
     # # -----------------------------------------------------------------------
 
     # update_face_atlas_infos()

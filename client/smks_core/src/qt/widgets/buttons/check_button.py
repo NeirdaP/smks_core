@@ -5,8 +5,9 @@ from qtpy.QtGui import QIcon
 from qtpy.QtWidgets import QWidget
 
 from smks_core.src.colors.data_formats import Color
-from smks_core.src.qt.styles import (CssColorStyle, CssWidth,
-                                     CssBorderStyle, CssCorner)
+from smks_core.src.qt.styles.enums import (CssColorStyle, CssBorderStyle,
+                                           CssWidth, CssCorner)
+
 from smks_core.src.qt.widgets.buttons.expanding_button import ExpandingButton
 
 
