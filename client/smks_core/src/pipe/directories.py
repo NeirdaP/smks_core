@@ -4,6 +4,7 @@ from typing import Optional
 
 # Core
 from smks_core.src.exceptions import DirectoryPathError
+from smks_core.src.logging.singletons import LOGGER
 
 # Core - Pipe
 from smks_core.src.pipe.config import TaskType, DataType
@@ -60,11 +61,21 @@ def get_asset_data_directory() -> Optional[Path]:
     from smks_core.src.pipe.kabaret.burrow.tasks.get import (
         get_current_burrow_task)
     print(f'Trying to get the best asset data directory from burrow...')
-    burrow_task = get_current_burrow_task()
-    if burrow_task is None:
-        print('Unable to identify a burrow task from the scene.')
-        return None
-    return get_best_burrow_asset_data_directory(burrow_task)
+    try:
+        burrow_task = get_current_burrow_task()
+    except Exception as e:
+        LOGGER.error(str(e))
+        burrow_task = None
+
+    try:
+        if burrow_task is None:
+            print('Unable to identify a burrow task from the scene.')
+            return None
+        return get_best_burrow_asset_data_directory(burrow_task)
+
+    except Exception as e:
+        LOGGER.error(str(e))
+        burrow_task = None
 
 
 def get_task_data_directory(asset_data_directory: Path, task_type: TaskType):
