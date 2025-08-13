@@ -4,7 +4,6 @@ from typing import Optional
 
 # Core
 from smks_core.src.exceptions import DirectoryPathError
-from smks_core.src.logging.singletons import LOGGER
 
 # Core - Pipe
 from smks_core.src.pipe.config import TaskType, DataType
@@ -64,7 +63,7 @@ def get_asset_data_directory() -> Optional[Path]:
     try:
         burrow_task = get_current_burrow_task()
     except Exception as e:
-        LOGGER.error(str(e))
+        print(str(e))
         burrow_task = None
 
     try:
@@ -74,7 +73,7 @@ def get_asset_data_directory() -> Optional[Path]:
         return get_best_burrow_asset_data_directory(burrow_task)
 
     except Exception as e:
-        LOGGER.error(str(e))
+        print(str(e))
         burrow_task = None
 
 
