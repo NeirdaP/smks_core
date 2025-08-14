@@ -20,7 +20,8 @@ class TaskTypeSelectionDialog(QDialog):
 
         for i, task_type in enumerate(TaskType):
             button = SmartButton(text=task_type.value)
-            button.clicked.connect(lambda x=i: self.done(x))
+            button.clicked.connect(lambda checked_state=False,
+                                          x=i: self.done(x))
             main_layout.addWidget(button)
 
         self.setLayout(main_layout)

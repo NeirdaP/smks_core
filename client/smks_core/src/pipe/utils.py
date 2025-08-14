@@ -7,12 +7,13 @@ from smks_core.src.pipe.config import DataTypesExtension, TaskType
 from smks_core.src.pipe.kabaret.burrow.projects import (
     get_burrow_project_from_task, get_burrow_project_name)
 from smks_core.src.pipe.kabaret.burrow.tasks.get import (
-    get_current_burrow_task, get_asset_from_task)
+    get_current_burrow_task, get_asset_from_task, get_burrow_task_name)
 from smks_core.src.pipe.kabaret.common import KabaretAsset
 from smks_core.src.qt.dialogs.task_type_selection_dialog import (
     TaskTypeSelectionDialog)
 
 
+# region Public Functions
 def get_kabaret_asset() -> KabaretAsset:
     LOGGER.info('Getting Kabaret asset...')
     burrow_task = get_current_burrow_task()
@@ -50,23 +51,14 @@ def get_kabaret_asset_name() -> Optional[str]:
 
 def get_task_type() -> TaskType:
     try:
-        from smks_core.src.pipe.kabaret.burrow.tasks import (
-            get_current_burrow_task, get_burrow_task_name)
         current_task = get_current_burrow_task()
         task_name = get_burrow_task_name(current_task)
         return TaskType(task_name)
     except Exception as e:
         LOGGER.error(str(e))
         LOGGER.warning('Unable to get task name from '
-                       'smks_core.pipe.kabaret.burrow package. '
-                       'Getting user input')
-
-        # user_defined_task_name = get_user_text_input('task name')
-        dialog = TaskTypeSelectionDialog()
-        choice_index = dialog.exec_()
-        user_defined_task_type = list(TaskType)[choice_index]
-        LOGGER.info(f'user_defined_task_type: {user_defined_task_type}')
-        return user_defined_task_type
+                       'smks_core.pipe.kabaret.burrow package.')
+    return _get_task_type_from_user()
 
 
 def get_existing_skin_file_path_from_user(starting_directory):
@@ -80,3 +72,16 @@ def get_existing_skin_file_path_from_user(starting_directory):
     user_file_path = user_choice
     LOGGER.info(f'Returning user_file_path to: {user_file_path}')
     return user_file_path
+# endregion
+
+
+# region Private Functions
+def _get_task_type_from_user():
+    LOGGER.info('Getting task type from user...')
+    dialog = TaskTypeSelectionDialog()
+    choice_index = dialog.exec_()
+    LOGGER.info(f'choice_index: {choice_index}')
+    user_defined_task_type = list(TaskType)[choice_index]
+    LOGGER.info(f'user_defined_task_type: {user_defined_task_type}')
+    return user_defined_task_type
+# endregion
