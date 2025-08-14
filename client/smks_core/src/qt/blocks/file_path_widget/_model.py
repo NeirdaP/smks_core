@@ -13,7 +13,7 @@ from smks_core.src.pipe.data_types import get_data_type_from_name, RigDataType
 from smks_core.src.pipe.directories import (get_skin_data_directory,
                                             get_item_data_directory,
                                             get_initialized_directory,
-                                            get_asset_data_directory)
+                                            get_asset_data_directory_from_pipe)
 
 # Core - Files
 from smks_core.src.file.tools import get_latest_data_file_path
@@ -34,7 +34,7 @@ class _FilePathModel:
 
     @property
     def asset_data_directory(self):
-        return get_asset_data_directory()
+        return get_asset_data_directory_from_pipe()
 
     @property
     def default_file_path(self) -> Path:

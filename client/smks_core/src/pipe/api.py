@@ -10,7 +10,7 @@ from smks_core.src.pipe.ayon.utils import (AyonAsset, get_ayon_asset,
                                            get_ayon_asset_name)
 
 # Core - Pipe - Exceptions
-from smks_core.src.pipe.exceptions import UnidentifiedAssetError
+from smks_core.src.pipe.exceptions import UnidentifiedPipeAssetError
 
 # Core - Pipe - Kabaret
 from smks_core.src.pipe.kabaret.common import KabaretAsset
@@ -40,7 +40,7 @@ def get_asset_from_pipe() -> Union[KabaretAsset, AyonAsset]:
         LOGGER.warning(str(e))
         LOGGER.info('No Kabaret asset could be found.')
 
-    raise UnidentifiedAssetError('Unable to identify an asset')
+    raise UnidentifiedPipeAssetError('Unable to identify an asset')
 
 
 def get_asset_name_from_pipe() -> Optional[str]:

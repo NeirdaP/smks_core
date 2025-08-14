@@ -1,5 +1,7 @@
+from smks_core.src.pipe.kabaret.burrow.exceptions import NoBurrowTaskError
 from smks_core.src.pipe.kabaret.common import (find_closest_parent_of_type,
                                                find_attr_in_flow)
+from smks_core.src.pipe.kabaret.exceptions import NoKabaretAssetError
 
 
 def get_current_burrow_task() -> object:
@@ -7,12 +9,16 @@ def get_current_burrow_task() -> object:
     Returns:
         Current Kabaret task instance based on _SESSION's parent objects.
     """
-    from smks_studio.flow.common.dcc_scripts.maya.process.startup import (
-        _SESSION)
-    from smks_studio.flow.common.task import Task
-    task = find_closest_parent_of_type(_SESSION.kabaret_context, Task)
-    return task
-
+    try:
+        from smks_studio.flow.common.dcc_scripts.maya.process.startup import (
+            _SESSION)
+        from smks_studio.flow.common.task import Task
+        task = find_closest_parent_of_type(_SESSION.kabaret_context, Task)
+        return task
+    except Exception as e:
+        print(str(e))
+        raise NoBurrowTaskError('Unable to identify any burrow task from the '
+                                'scene.')
 
 def get_burrow_task_name(task: object) -> str:
     """
@@ -47,4 +53,7 @@ def get_asset_from_task(task):
     """
     task = get_current_burrow_task() if not task else task
     asset = find_attr_in_flow(task, 'asset')
+    if asset is None:
+        raise NoKabaretAssetError('Unable to identify any BurrowAsset from '
+                                 f'task: {task}')
     return asset

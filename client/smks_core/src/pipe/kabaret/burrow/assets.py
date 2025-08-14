@@ -1,4 +1,3 @@
-from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pipe.kabaret.burrow.tasks.get import (
     get_current_burrow_task, get_asset_from_task)
 from smks_core.src.pipe.kabaret.exceptions import NoKabaretAssetError
@@ -34,9 +33,9 @@ def get_asset_tags(asset):
 
     """
     tags_str = asset.tags.get()
-    LOGGER.info(f'tags_str: {tags_str}')
+    print(f'tags_str: {tags_str}')
     tags = tags_str.split(',')
-    LOGGER.info(f'tags: {tags}')
+    print(f'tags: {tags}')
     return tags
 
 
@@ -97,5 +96,5 @@ def get_asset_from_flow_shad_anim(flow_shad_anim):
     # assert isinstance(flow_shad_anim, MayaAnimActor),
     # asset = flow_shad_anim.asset()
     asset = flow_shad_anim.get_entity()
-    LOGGER.info(f'asset : {asset}')
+    print(f'asset : {asset}')
     return asset

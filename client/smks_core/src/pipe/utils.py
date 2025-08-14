@@ -8,18 +8,17 @@ from smks_core.src.pipe.kabaret.burrow.projects import (
     get_burrow_project_from_task, get_burrow_project_name)
 from smks_core.src.pipe.kabaret.burrow.tasks.get import (
     get_current_burrow_task, get_asset_from_task)
+from smks_core.src.pipe.kabaret.common import KabaretAsset
 from smks_core.src.qt.dialogs.task_type_selection_dialog import (
     TaskTypeSelectionDialog)
 
 
-def get_kabaret_asset() -> Optional[object]:
+def get_kabaret_asset() -> KabaretAsset:
     LOGGER.info('Getting Kabaret asset...')
     burrow_task = get_current_burrow_task()
     LOGGER.info(f'burrow_task: {burrow_task}')
     asset = get_asset_from_task(burrow_task)
     LOGGER.info(f'asset: {asset}')
-    # if asset is None:
-    #     raise NoKabaretAssetError('No Kabaret Asset could be found')
     return asset
 
 

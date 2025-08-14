@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.pipe.kabaret.burrow.exceptions import NoBurrowTaskError
 from smks_core.src.pipe.kabaret.burrow.assets import get_facial_path_from_asset
 from smks_core.src.pipe.kabaret.burrow.projects import (
     get_burrow_project_from_task)
@@ -14,7 +14,7 @@ from smks_core.src.python.object_types import check_type
 # @normpath
 def get_project_path(project) -> Path:
     path = Path(project.path())
-    LOGGER.info(f'path: {path} type: {type(path)}')
+    print(f'path: {path} type: {type(path)}')
     check_type(path, Path, 'path')
     return path
 
@@ -98,7 +98,7 @@ def get_asset_sources_directory_from_task(task) -> Path:
     asset = get_asset_from_task(task)
     asset_sources_directory = get_asset_sources_directory_from_asset(asset)
     # LOGGER.info(f'asset_sources_directory: {asset_sources_directory}')
-    LOGGER.info(f'asset_sources_directory: {asset_sources_directory}')
+    print(f'asset_sources_directory: {asset_sources_directory}')
     check_type(asset_sources_directory, Path)
     return asset_sources_directory
 
@@ -115,19 +115,21 @@ def get_best_burrow_asset_data_directory(task: object) -> Path:
         M:/KABARET_PROJECTS/JOBS/ASSETS/CHARS/generic02/sources
         M:/KABARET_PROJECTS/JOBS/USERS/simonk
     """
-    # LOGGER.info(f'task: {task}')
+    if task is None:
+        raise NoBurrowTaskError(f'Expected a Burrow Task, got: {task}.')
+
     try:
         directory = get_asset_sources_directory_from_task(task)
         message = 'asset_sources_directory'
     except Exception as e:
-        LOGGER.warning(str(e))
-        LOGGER.info('Getting project_from_task')
+        print(str(e))
+        print('Getting project_from_task')
         project = get_burrow_project_from_task(task)
         # LOGGER.info(f'project: {project}')
 
         directory = get_user_directory_from_project(project)
         message = 'project_user_directory'
-    LOGGER.info(f'Returning {message}: {directory}')
+    print(f'Returning {message}: {directory}')
     return directory
 
 

@@ -9,6 +9,9 @@ from smks_core.src.exceptions import DirectoryPathError
 from smks_core.src.pipe.config import TaskType, DataType
 from smks_core.src.pipe.data_types import ASSET_STRUCTURE_DATA_TYPE
 from smks_core.src.pipe.exceptions import DirectoryError
+from smks_core.src.pipe.kabaret.burrow.exceptions import NoBurrowTaskError
+from smks_core.src.pipe.kabaret.burrow.directories import (
+    get_best_burrow_asset_data_directory)
 
 # Core - Maya
 from smks_core.src.maya.nodes.naming.utils import (
@@ -16,6 +19,7 @@ from smks_core.src.maya.nodes.naming.utils import (
 from smks_core.src.maya.files.file_paths import get_scene_full_path
 from smks_core.src.maya.ui.dialogs import file_dialog
 from smks_core.src.maya.ui.enums import FileMode
+from smks_core.src.pipe.kabaret.burrow.tasks.get import get_current_burrow_task
 
 # Core - Python
 from smks_core.src.python.file_paths.creaters import prepare_directory
@@ -27,6 +31,7 @@ def get_obj_export_temp_directory():
     """'C:\\Users\\SIMON~1.REY\\AppData\\Local\\Temp\\obj_export'"""
     user_temp_directory = get_user_temp_directory()
     return user_temp_directory.joinpath('obj_export')
+
 
 def get_smks_core_logs_directory(logger_name='smks_core'):
     """'C:\\Users\\SIMON~1.REY\\AppData\\Local\\Temp\\smks_core_logs'"""
@@ -50,31 +55,14 @@ def get_custom_asset_data_directory():
     return directory_path
 
 
-def get_asset_data_directory() -> Optional[Path]:
+def get_asset_data_directory_from_pipe() -> Path:
     """
     Root directory where all the task data can be exported or imported from
     M:/KABARET_PROJECTS/JOBS/ASSETS/CHARS/generic02/sources
     """
-    from smks_core.src.pipe.kabaret.burrow.directories import (
-        get_best_burrow_asset_data_directory)
-    from smks_core.src.pipe.kabaret.burrow.tasks.get import (
-        get_current_burrow_task)
     print(f'Trying to get the best asset data directory from burrow...')
-    try:
-        burrow_task = get_current_burrow_task()
-    except Exception as e:
-        print(str(e))
-        burrow_task = None
-
-    try:
-        if burrow_task is None:
-            print('Unable to identify a burrow task from the scene.')
-            return None
-        return get_best_burrow_asset_data_directory(burrow_task)
-
-    except Exception as e:
-        print(str(e))
-        burrow_task = None
+    burrow_task = get_current_burrow_task()
+    return get_best_burrow_asset_data_directory(burrow_task)
 
 
 def get_task_data_directory(asset_data_directory: Path, task_type: TaskType):
@@ -139,14 +127,14 @@ def get_asset_structure_directory(asset_data_directory, task_name):
 
 def get_skin_data_directory(task_name: TaskType, data_type: DataType):
     """This function does not require any asset_data_directory."""
-    asset_data_directory = get_asset_data_directory()
+    asset_data_directory = get_asset_data_directory_from_pipe()
     skin_data_directory = get_typed_data_directory(asset_data_directory,
                                                    task_name, data_type)
     return skin_data_directory
 
 def get_script_data_directory(task_name: TaskType, data_type: DataType):
     """This function does not require any asset_data_directory."""
-    asset_data_directory = get_asset_data_directory()
+    asset_data_directory = get_asset_data_directory_from_pipe()
     script_data_directory = get_typed_data_directory(asset_data_directory,
                                                      task_name, data_type)
     return script_data_directory
@@ -179,7 +167,7 @@ def init_directory(directory_path) -> Path:
     return Path(directory_path)
 
 
-def get_initialized_directory(asset_data_directory,
+def get_initialized_directory(asset_data_directory: Path,
                               task_type: TaskType,
                               data_type: DataType):
     """
@@ -193,6 +181,8 @@ def get_initialized_directory(asset_data_directory,
         asset_data_directory. Initialized the directory if it does not already
         exist.
     """
+    check_type(asset_data_directory, Path, 'asset_data_directory')
+    check_type(task_type, TaskType, 'task_type')
     check_type(data_type, DataType, 'data_type')
     typed_data_directory = get_typed_data_directory(asset_data_directory,
                                                     task_type, data_type)
