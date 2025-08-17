@@ -6,7 +6,7 @@ from pymel.core.nodetypes import Transform
 
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.enums import MayaSide
-from smks_core.src.maya.maths.api import get_end_position
+from smks_core.src.maya.maths.pymel import get_end_position
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.naming_conventions.maya_naming_convention import (
