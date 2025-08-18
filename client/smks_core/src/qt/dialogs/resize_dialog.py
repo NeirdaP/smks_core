@@ -1,7 +1,7 @@
 from qtpy.QtWidgets import QDialog
 
-from smks_core.src.qt.blocks import \
-    ResizeControllerLayout
+from smks_core.src.qt.blocks.resize_controller_layout import (
+    ResizeControllerLayout)
 
 
 class ResizeDialog(QDialog):

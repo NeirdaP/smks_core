@@ -72,6 +72,7 @@ def get_icon_path_from_name(icon_name: str) -> str:
     Returns:
         existing icon file path
     """
+    from smks_core.src.resources import icons
     global _ICON_FOLDERS
     if not _ICON_FOLDERS:
         raise ResourcesRegistrationError('Please register icon folders first.')
