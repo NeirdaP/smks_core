@@ -2,7 +2,7 @@
 from typing import Union, List, Optional
 
 # Pymel
-from pymel import core as pm
+import pymel.core as pm
 from pymel.core import MeshVertex, MeshEdge, MeshFace, NurbsCurveCV
 from pymel.core.nodetypes import Transform, Joint, Lattice
 
@@ -167,7 +167,7 @@ def get_selected_deformable_names(ordered_selection=False) -> List[str]:
     return deformables
 
 
-def get_selected_components(ordered_selection=False, indent=0) -> list:
+def get_selected_components(ordered_selection=False) -> list:
     components = []
     LOGGER.info('Getting selected components...')
     for typ in PM_COMPONENT_TYPES:
@@ -294,6 +294,7 @@ def get_selected_items(os: bool=False, fl: bool=False,
     if typ:
         ls_arguments['typ'] = typ
 
+    LOGGER.info(f'ls_arguments: {ls_arguments}')
     selected_items = pm.ls(**ls_arguments)
     if not selected_items:
         LOGGER.warning('No item selected')

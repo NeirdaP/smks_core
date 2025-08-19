@@ -2,8 +2,6 @@ import pymel.core as pm
 from maya import cmds
 
 
-
-
 def test_get_selected_components():
     from smks_core.src.maya.pymel_scene import get_selected_components
 
