@@ -1,0 +1,13 @@
+from .version import __version__
+from .addon import (
+    SmksCoreAddon,
+    SMKS_CORE_ROOT_DIR,
+)
+
+
+__all__ = (
+    "__version__",
+
+    "SmksCoreAddon",
+    "SMKS_CORE_ROOT_DIR",
+)
