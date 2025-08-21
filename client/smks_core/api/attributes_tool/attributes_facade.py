@@ -1,8 +1,8 @@
+from smks_core.api.attributes_tool._attributes_controller import (
+    AttributesController)
 from smks_core.api.attributes_tool._attributes_model import AttributesModel
 from smks_core.src.qt.dialogs.attributes_maya_widget import (
     AttributesMayaWidget)
-from smks_core.api import (
-    AttributesController)
 
 
 class AttributesToolFacade:

@@ -1,20 +1,13 @@
 from qtpy.QtWidgets import QVBoxLayout
 
-from maya_tools.src.lib.py_tools.features.rigging_dialog.view.tabs_widget.create_widget import \
-    DisplayWidget
+from maya_tools.src.lib.py_tools.features.rigging_dialog.view.tabs_widget.\
+    create_widget import DisplayWidget
 
 from smks_core.src.qt.blocks.resize_controller_layout import (
     ResizeControllerLayout)
 from smks_core.src.qt.blocks.set_members_display_widget import (
     SetMembersDisplayWidget)
 from smks_core.src.qt.dialogs.maya_widget import MayaWidget
-
-
-
-
-class DisplayDialogModel(object):
-    def __init__(self):
-        super().__init__()
 
 
 class DisplayMayaWidget(MayaWidget):
