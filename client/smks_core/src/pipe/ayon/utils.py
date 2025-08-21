@@ -1,6 +1,6 @@
+from pathlib import Path
 from typing import Optional
 
-from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pipe.ayon.exceptions import NoAyonAssetError
 
 
@@ -9,7 +9,7 @@ class AyonAsset:
 
 
 def get_ayon_asset() -> AyonAsset:
-    LOGGER.info('Getting Ayon asset...')
+    print('Getting Ayon asset...')
     asset = AyonAsset()
     if asset is None or asset.name == 'FakeAyonAsset':
         raise NoAyonAssetError('Please implement this function.')
@@ -17,8 +17,84 @@ def get_ayon_asset() -> AyonAsset:
 
 
 def get_ayon_asset_name() -> Optional[str]:
-    try:
-        return get_ayon_asset().name
-    except NoAyonAssetError as e:
-        LOGGER.info(str(e))
-        return None
+    # try:
+    #     return get_ayon_asset().name
+    # except NoAyonAssetError as e:
+    #     LOGGER.info(str(e))
+    #     return None
+
+    from ayon_core.pipeline.context_tools import get_current_context
+    from ayon_api import get_folder_by_path
+
+    current_context = get_current_context()
+
+    return get_folder_by_path(
+            folder_path=current_context['folder_path'],
+            project_name=current_context['project_name'])['name']
+
+
+def get_ayon_project_name() -> str:
+    from ayon_core.pipeline.context_tools import get_current_project_name
+    return get_current_project_name()
+
+
+def get_task_file_path() -> Path:
+    """
+    Get Template data and resolve work directory template.
+    """
+    import ayon_api
+    from ayon_core.pipeline import (Anatomy, get_current_context,
+                                    get_current_host_name, )
+    from ayon_core.pipeline.workfile import get_workdir
+
+    # Get Current Context
+    context = get_current_context()
+    project_name = context["project_name"]
+    folder_path = context["folder_path"]
+    task_name = context["task_name"]
+
+    # Get Entities
+    project_entity = ayon_api.get_project(project_name)
+    folder_entity = ayon_api.get_folder_by_path(project_name, folder_path)
+    task_entity = ayon_api.get_task_by_name(project_name, folder_entity["id"],
+                                            task_name)
+    host_name = get_current_host_name()
+    return Path(get_workdir(project_entity, folder_entity, task_entity,
+                            host_name))
+
+
+def get_task_file_path_breakdown():
+    """
+    Get Template data and resolve work directory template.
+    """
+    import ayon_api
+    from ayon_core.pipeline import (Anatomy, get_current_context,
+                                    get_current_host_name, )
+    from ayon_core.pipeline.template_data import get_template_data
+    from ayon_core.lib import StringTemplate
+
+    # Get Current Context
+    host_name = get_current_host_name()
+    context = get_current_context()
+    project_name = context["project_name"]
+    folder_path = context["folder_path"]
+    task_name = context["task_name"]
+
+    # Get Entities
+    project_entity = ayon_api.get_project(project_name)
+    folder_entity = ayon_api.get_folder_by_path(project_name, folder_path)
+    task_entity = ayon_api.get_task_by_name(project_name, folder_entity["id"],
+            task_name)
+
+    # Get Template Data
+    template_data = get_template_data(project_entity, folder_entity,
+            task_entity, host_name)
+
+    # Add Roots to template data
+    anatomy = Anatomy(project_name, project_entity=project_entity)
+    template_data["root"] = anatomy.roots
+
+    # Resolve Path
+    work_dir = anatomy.templates["work"]["default"]["directory"]
+    work_dir = StringTemplate.format_template(work_dir, template_data)
+    print(work_dir)

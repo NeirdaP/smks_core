@@ -8,6 +8,10 @@ def get_current_burrow_task() -> object:
     """
     Returns:
         Current Kabaret task instance based on _SESSION's parent objects.
+
+    Raises:
+        NoBurrowTaskError: If any exception is raised during
+        find_closest_parent_of_type on a Kabaret session.
     """
     try:
         from smks_studio.flow.common.dcc_scripts.maya.process.startup import (

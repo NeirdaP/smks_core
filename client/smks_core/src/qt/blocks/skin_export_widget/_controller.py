@@ -33,8 +33,6 @@ class _SkinExportController:
         """
         LOGGER.info('Importing skin...')
 
-
-
     @show_error_dialog
     @measure_elapsed_time
     def export_skin(self):

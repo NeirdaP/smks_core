@@ -1,14 +1,15 @@
 import os
 from pathlib import Path
-from typing import Optional
 
 # Core
 from smks_core.src.exceptions import DirectoryPathError
+from smks_core.src.pipe.ayon.utils import get_task_file_path
 
 # Core - Pipe
 from smks_core.src.pipe.config import TaskType, DataType
 from smks_core.src.pipe.data_types import ASSET_STRUCTURE_DATA_TYPE
-from smks_core.src.pipe.exceptions import DirectoryError
+from smks_core.src.pipe.exceptions import (DirectoryError,
+                                           NoAssetDataDirectoryError)
 from smks_core.src.pipe.kabaret.burrow.exceptions import NoBurrowTaskError
 from smks_core.src.pipe.kabaret.burrow.directories import (
     get_best_burrow_asset_data_directory)
@@ -61,8 +62,19 @@ def get_asset_data_directory_from_pipe() -> Path:
     M:/KABARET_PROJECTS/JOBS/ASSETS/CHARS/generic02/sources
     """
     print(f'Trying to get the best asset data directory from burrow...')
-    burrow_task = get_current_burrow_task()
-    return get_best_burrow_asset_data_directory(burrow_task)
+    try:
+        burrow_task = get_current_burrow_task()
+        return get_best_burrow_asset_data_directory(burrow_task)
+    except NoBurrowTaskError as e:
+        print(str(e))
+
+    try:
+        return get_task_file_path()
+    except Exception as e:
+        print(str(e))
+
+    raise NoAssetDataDirectoryError('Expected an asset data directory from '
+                                    'pipe, got None.')
 
 
 def get_task_data_directory(asset_data_directory: Path, task_type: TaskType):
@@ -143,7 +155,6 @@ def get_script_data_directory(task_name: TaskType, data_type: DataType):
 def get_item_data_directory(item_data_root_directory: Path, item: str):
     """
 
-    Args:
         item_data_root_directory: 'C:/folder'
         item: 'shirt'
 

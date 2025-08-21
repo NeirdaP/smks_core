@@ -3,6 +3,7 @@ from typing import Optional
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.ui.dialogs import get_user_text_input, file_dialog
 from smks_core.src.maya.ui.enums import FileMode
+from smks_core.src.pipe.ayon.utils import get_ayon_project_name
 from smks_core.src.pipe.config import DataTypesExtension, TaskType
 from smks_core.src.pipe.kabaret.burrow.projects import (
     get_burrow_project_from_task, get_burrow_project_name)
@@ -30,13 +31,20 @@ def get_project_name():
         return get_burrow_project_name(project)
     except Exception as e:
         LOGGER.error(str(e))
-        LOGGER.warning('Unable to get project name from '
-                       'smks_core.pipe.kabaret.burrow package. '
-                       'Getting user input')
+        LOGGER.warning('Unable to get project name from: '
+                       'smks_core.pipe.kabaret.burrow package.')
 
-        user_defined_project_name = get_user_text_input('project name')
-        LOGGER.info(f'user_defined_project_name: {user_defined_project_name}')
-        return user_defined_project_name
+    try:
+        return get_ayon_project_name()
+    except Exception as e:
+        LOGGER.error(str(e))
+        LOGGER.warning('Unable to get project name from: '
+                       'smks_core.pipe.ayon.utils.get_ayon_project_name')
+
+    LOGGER.info('Getting project name from user input...')
+    user_defined_project_name = get_user_text_input('project name')
+    LOGGER.info(f'user_defined_project_name: {user_defined_project_name}')
+    return user_defined_project_name
 
 
 def get_kabaret_asset_name() -> Optional[str]:

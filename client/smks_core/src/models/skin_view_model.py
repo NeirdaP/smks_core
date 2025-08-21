@@ -228,6 +228,9 @@ class SkinViewModel:
         LOGGER.info(f'ls: {cmds.ls(orderedSelection=True)}')
         selected_deformables = get_selected_deformables(ordered_selection=True)
         LOGGER.info(f'selected_deformables: {selected_deformables}')
+        if not selected_deformables:
+            raise SelectionError('Expected at least 2 deformable items '
+                                 f'selected, got: {selected_deformables}.')
 
         source_item = selected_deformables.pop(-1)
         LOGGER.info(f'source_item: {source_item} (type: {type(source_item)})')
