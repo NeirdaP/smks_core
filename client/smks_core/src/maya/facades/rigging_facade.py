@@ -51,21 +51,6 @@ class MayaRiggingFacade(MayaSelectionOrderFacade):
         anim_controller.point_leader.set(index)
         pm.xform(anim_controller, ws=True, matrix=matrix)
 
-    def select_in_mesh(self):
-        select_in_msh(self.selected_transforms)
-
-    def select_out_mesh(self):
-        select_out_msh(self.selected_transforms)
-
-    def connect_out_to_in_mesh(self):
-        """
-        Connect first selected mesh shape's outMesh attribute into the last
-        selected mesh shape's inMesh attribute.
-        :return:
-        """
-        source_msh, dest_msh = self.selected_transforms
-        connect_meshes(source_msh, dest_msh)
-
     def export_skin_weights_from_selected(self):
         """
         Export skin weights from all the selected deformable items to a

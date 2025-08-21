@@ -1,3 +1,4 @@
+from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QVBoxLayout
 
 from smks_core.src.maya.pymel_scene import get_selected_transforms
@@ -5,11 +6,15 @@ from smks_core.src.qt.dialogs.maya_widget import MayaWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 
 
-class GeometriesWidget(MayaWidget):
+class GeometriesMayaWidget(MayaWidget):
     """Animation UI."""
 
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'Geometries Dialog'
+
+    select_in_mesh_clicked = Signal()
+    select_out_mesh_clicked = Signal()
+    connect_meshes_clicked = Signal()
 
     @property
     def selected_transforms(self):
@@ -21,16 +26,16 @@ class GeometriesWidget(MayaWidget):
     def __init__(self):
         super().__init__()
 
-        self.select_in_mesh_btn = SmartButton()
-        self.select_out_mesh_btn = SmartButton()
-        self.connect_btn = SmartButton()
+        select_in_mesh_btn = SmartButton()
+        select_in_mesh_btn.clicked.connect(self.select_in_mesh_clicked)
+
+        select_out_mesh_btn = SmartButton()
+        select_out_mesh_btn.clicked.connect(self.select_out_mesh_clicked)
+
+        connect_btn = SmartButton()
+        connect_btn.clicked.connect(self.connect_meshes_clicked)
 
         self.setLayout(QVBoxLayout())
-        self.layout().addWidget(self.select_in_mesh_btn)
-        self.layout().addWidget(self.select_out_mesh_btn)
-        self.layout().addWidget(self.connect_btn)
-
-    def set_controller(self, controller):
-        self.select_in_mesh_btn.subscribe(controller.select_in_mesh)
-        self.select_out_mesh_btn.subscribe(controller.select_out_mesh)
-        self.connect_btn.subscribe(controller.connect_out_to_in_mesh)
+        self.layout().addWidget(select_in_mesh_btn)
+        self.layout().addWidget(select_out_mesh_btn)
+        self.layout().addWidget(connect_btn)
