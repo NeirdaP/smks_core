@@ -38,7 +38,7 @@ class SmartGraphicsView(QGraphicsView):
     """
 
     def __init__(self, scene: QGraphicsScene=None, parent: QWidget=None):
-        super().__init__(scene, parent=parent)
+        super().__init__(parent=parent)
         self.setRenderHint(QPainter.Antialiasing)
 
     def fit_view(self):
