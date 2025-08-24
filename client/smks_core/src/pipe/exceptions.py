@@ -18,5 +18,7 @@ class SceneTypeError(SupaException): pass
 
 class NoAssetDataDirectoryError(SupaException): pass
 
+class NoPipeAssetDataDirectoryError(SupaException): pass
+
 
 class NoDataDirectoryError(SupaException): pass

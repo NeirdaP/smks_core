@@ -8,9 +8,6 @@ from smks_core.src.maya.facades.maya_selection_order_facade import (
     MayaSelectionOrderFacade)
 from smks_core.src.maya.nodes.attributes.reset import reset_item_attrs
 from smks_core.src.maya.pymel_scene import select_items
-from smks_core.src.maya.rigging.connections import (select_out_msh,
-                                                    select_in_msh,
-                                                    connect_meshes)
 
 
 class MayaRiggingFacade(MayaSelectionOrderFacade):

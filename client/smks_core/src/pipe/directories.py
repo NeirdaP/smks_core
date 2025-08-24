@@ -9,7 +9,7 @@ from smks_core.src.pipe.ayon.utils import get_task_file_path
 from smks_core.src.pipe.config import TaskType, DataType
 from smks_core.src.pipe.data_types import ASSET_STRUCTURE_DATA_TYPE
 from smks_core.src.pipe.exceptions import (DirectoryError,
-                                           NoAssetDataDirectoryError)
+                                           NoPipeAssetDataDirectoryError)
 from smks_core.src.pipe.kabaret.burrow.exceptions import NoBurrowTaskError
 from smks_core.src.pipe.kabaret.burrow.directories import (
     get_best_burrow_asset_data_directory)
@@ -73,7 +73,7 @@ def get_asset_data_directory_from_pipe() -> Path:
     except Exception as e:
         print(str(e))
 
-    raise NoAssetDataDirectoryError('Expected an asset data directory from '
+    raise NoPipeAssetDataDirectoryError('Expected an asset data directory from '
                                     'pipe, got None.')
 
 
