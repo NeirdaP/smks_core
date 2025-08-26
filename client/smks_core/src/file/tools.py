@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Optional, Any, NamedTuple
 
 # Core - Pipe
-from smks_core.src.pipe.config import TaskType
+from smks_core.src.pipe.enums import TaskType
 from smks_core.src.pipe.directories import get_initialized_directory
 
 # Core - Python

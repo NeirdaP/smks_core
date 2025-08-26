@@ -18,8 +18,9 @@ from smks_core.src.maya.pymel_scene import get_selected_deformables
 from smks_core.src.maya.skinning_utils import (
     get_only_skinned_items_and_warn_if_not_all, import_skin_weights_on_item,
     export_skin_weights_from_item)
-from smks_core.src.pipe.config import (ALL_SKIN_SET, DataTypesExtension,
-                                       SkinAction, TaskType, DataType)
+from smks_core.src.pipe.constants import (ALL_SKIN_SET)
+from smks_core.src.pipe.enums import (TaskType, DataType, DataTypesExtension,
+                                      SkinAction)
 
 from smks_core.src.pipe.directories import get_skin_data_directory
 from smks_core.src.python.global_progress_notifier import (

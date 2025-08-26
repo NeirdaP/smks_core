@@ -16,7 +16,7 @@ from smks_core.src.maya.pymel_scene import (get_selected_transforms,
 from smks_core.src.maya.rigging.attributes.vray import get_vray_attr_value
 from smks_core.src.maya.rigging.reset_attributes import (
     store_items_reset_attr_data)
-from smks_core.src.pipe.config import VRAY_ATTR
+from smks_core.src.pipe.constants import VRAY_ATTR
 from smks_core.src.python.maths.constants import AXES
 from smks_core.src.maya.rigging.attributes.reverse import reverse_attributes
 from smks_core.src.python.observer_pattern import connect_signals_to_slots

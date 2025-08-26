@@ -24,7 +24,7 @@ def get_current_burrow_task() -> object:
         raise NoBurrowTaskError('Unable to identify any burrow task from the '
                                 'scene.')
 
-def get_burrow_task_name(task: object) -> str:
+def get_task_name_from_burrow(task: object) -> str:
     """
     Return a string of given Kabaret task's name.
     """

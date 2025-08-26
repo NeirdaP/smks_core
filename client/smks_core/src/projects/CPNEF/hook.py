@@ -8,7 +8,7 @@ import maya.cmds
 from smks_core.src.maya.animation import remove_anim_curves
 from smks_core.src.maya.display_layers import delete_empty_layers
 from smks_core.src.maya.references.cmds import import_references
-from smks_core.src.pipe.config import MSH_GRP
+from smks_core.src.pipe.constants import MSH_GRP
 
 
 # GLOBAL VARIABLES ############################################################

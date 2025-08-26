@@ -1,7 +1,7 @@
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.naming.utils import (get_item_short_name,
                                                    get_namespaces_from_item)
-from smks_core.src.pipe.config import FACIAL_NS, MINUS_NS
+from smks_core.src.pipe.constants import FACIAL_NS, MINUS_NS
 
 
 def get_best_item_candidate(saved_item_long=None, saved_asset_id=None,

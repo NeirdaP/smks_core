@@ -6,7 +6,7 @@ from smks_core.src.exceptions import DirectoryPathError
 from smks_core.src.pipe.ayon.utils import get_task_file_path
 
 # Core - Pipe
-from smks_core.src.pipe.config import TaskType, DataType
+from smks_core.src.pipe.enums import TaskType, DataType
 from smks_core.src.pipe.data_types import ASSET_STRUCTURE_DATA_TYPE
 from smks_core.src.pipe.exceptions import (DirectoryError,
                                            NoPipeAssetDataDirectoryError)

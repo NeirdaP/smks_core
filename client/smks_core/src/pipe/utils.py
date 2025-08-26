@@ -1,17 +1,17 @@
 from typing import Optional
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.ui.dialogs import get_user_text_input, file_dialog
-from smks_core.src.maya.ui.enums import FileMode
-from smks_core.src.pipe.ayon.utils import get_ayon_project_name
-from smks_core.src.pipe.config import DataTypesExtension, TaskType
+from smks_core.src.maya.maya_user_utils import get_user_text_input
+from smks_core.src.pipe.ayon.utils import (get_ayon_project_name,
+                                           get_task_name_from_ayon)
+from smks_core.src.pipe.enums import TaskType
+from smks_core.src.pipe.exceptions import (NoPipeTaskError,
+                                           NoPipeProjectNameError)
 from smks_core.src.pipe.kabaret.burrow.projects import (
     get_burrow_project_from_task, get_burrow_project_name)
 from smks_core.src.pipe.kabaret.burrow.tasks.get import (
-    get_current_burrow_task, get_asset_from_task, get_burrow_task_name)
+    get_current_burrow_task, get_asset_from_task, get_task_name_from_burrow)
 from smks_core.src.pipe.kabaret.common import KabaretAsset
-from smks_core.src.qt.dialogs.task_type_selection_dialog import (
-    TaskTypeSelectionDialog)
 
 
 # region Public Functions
@@ -24,7 +24,15 @@ def get_kabaret_asset() -> KabaretAsset:
     return asset
 
 
-def get_project_name():
+def get_project_name() -> str:
+    """
+
+    Returns:
+
+    Raises:
+        NoPipeProjectNameError: if no project name could be identified either
+        from Ayon or Kabaret (Burrow)
+    """
     try:
         current_task = get_current_burrow_task()
         project = get_burrow_project_from_task(current_task)
@@ -41,10 +49,8 @@ def get_project_name():
         LOGGER.warning('Unable to get project name from: '
                        'smks_core.pipe.ayon.utils.get_ayon_project_name')
 
-    LOGGER.info('Getting project name from user input...')
-    user_defined_project_name = get_user_text_input('project name')
-    LOGGER.info(f'user_defined_project_name: {user_defined_project_name}')
-    return user_defined_project_name
+    raise NoPipeProjectNameError('Unable to retrive any project name either '
+                                 'from Ayon or Kabaret (Burrow).')
 
 
 def get_kabaret_asset_name() -> Optional[str]:
@@ -57,39 +63,35 @@ def get_kabaret_asset_name() -> Optional[str]:
     return asset_name
 
 
-def get_task_type() -> TaskType:
+def get_task_type_from_pipe() -> TaskType:
+    """
+
+    Returns:
+
+    Raises:
+        NoPipeTaskError: if no PipeTask could be identified from either
+        Ayon ot Kabaret (Burrow).
+
+    """
     try:
-        current_task = get_current_burrow_task()
-        task_name = get_burrow_task_name(current_task)
+        task_name = get_task_name_from_ayon()
         return TaskType(task_name)
     except Exception as e:
         LOGGER.error(str(e))
         LOGGER.warning('Unable to get task name from '
-                       'smks_core.pipe.kabaret.burrow package.')
-    return _get_task_type_from_user()
+                       'smks_core.src.pipe.ayon.utils using '
+                       'get_task_name_from_ayon() function.')
 
+    try:
+        current_task = get_current_burrow_task()
+        task_name = get_task_name_from_burrow(current_task)
+        return TaskType(task_name)
+    except Exception as e:
+        LOGGER.error(str(e))
+        LOGGER.warning('Unable to get task name from '
+                       'smks_core.src.pipe.kabaret.burrow.tasts.get using '
+                       'get_task_name_from_burrow() function.')
 
-def get_existing_skin_file_path_from_user(starting_directory):
-    """Ask User to select an existing skin file path"""
-    user_choice = file_dialog(FileMode.SINGLE_EXISTING_FILE,
-                              file_filter=f'*{DataTypesExtension.SKIN}',
-                              starting_directory=starting_directory)
-    LOGGER.info(f'user_choice: {user_choice}')
-    if not user_choice:
-        return
-    user_file_path = user_choice
-    LOGGER.info(f'Returning user_file_path to: {user_file_path}')
-    return user_file_path
-# endregion
-
-
-# region Private Functions
-def _get_task_type_from_user():
-    LOGGER.info('Getting task type from user...')
-    dialog = TaskTypeSelectionDialog()
-    choice_index = dialog.exec_()
-    LOGGER.info(f'choice_index: {choice_index}')
-    user_defined_task_type = list(TaskType)[choice_index]
-    LOGGER.info(f'user_defined_task_type: {user_defined_task_type}')
-    return user_defined_task_type
+    raise NoPipeTaskError('Unable to get a task type either from Ayon or '
+                          'Kabaret (Burrow).')
 # endregion

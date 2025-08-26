@@ -2,7 +2,7 @@
 from pathlib import Path
 from typing import Optional
 
-from pymonk.src.core.assets.asset import Asset
+from pymonk.src.core.maya.assets.maya_asset import MayaAsset
 from pymonk.src.core import PymonkException
 # Core
 from smks_core.src.logging.singletons import LOGGER
@@ -39,12 +39,12 @@ class HookConfigController(object):
         return list(self.data.keys())
 
     @property
-    def asset(self) -> Optional[Asset]:
+    def asset(self) -> Optional[MayaAsset]:
         root_limbs = get_root_limb_models(ignore_referenced=False)
         if len(root_limbs) != 1:
             raise PymonkException(f'Expected exactly 1 root limb, '
                                   f'got: {root_limbs}.')
-        return Asset(root_limbs[0])
+        return MayaAsset(root_limbs[0])
 
     @property
     def view(self):

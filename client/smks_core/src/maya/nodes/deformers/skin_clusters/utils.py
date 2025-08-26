@@ -55,7 +55,7 @@ from smks_core.src.maya.selection.pymel import get_related_transform
 from smks_core.src.pipe.directories import get_asset_data_directory_from_pipe
 from smks_core.src.pipe.file_paths import (get_task_skin_file_path,
                                            SKIN_DATA_EXT)
-from smks_core.src.pipe.utils import get_task_type
+from smks_core.src.pipe.utils import get_task_type_from_pipe
 
 # Core - Python
 from smks_core.src.python.dicts import print_dict
@@ -376,7 +376,7 @@ def transfer_skin(source_geometry, dest_geometry, remap='.*;$1_glm'):
     :return:
     :rtype:
     """
-    task_name = get_task_type()
+    task_name = get_task_type_from_pipe()
     asset_data_directory = get_asset_data_directory_from_pipe()
     skin_export_path = get_task_skin_file_path(asset_data_directory, task_name,
                                                source_geometry)

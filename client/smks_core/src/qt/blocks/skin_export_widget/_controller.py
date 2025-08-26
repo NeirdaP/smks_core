@@ -1,5 +1,5 @@
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.pipe.config import DataTypesExtension, TaskType, DataType
+from smks_core.src.pipe.enums import TaskType, DataType, DataTypesExtension
 from smks_core.src.pipe.directories import get_skin_data_directory
 from smks_core.src.pipe.skinning import get_best_item_file_path
 from smks_core.src.python.file_paths.checks import check_file_exists

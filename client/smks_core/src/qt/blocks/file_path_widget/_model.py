@@ -8,7 +8,7 @@ from pymel.core.nodetypes import Transform
 from smks_core.src.logging.singletons import LOGGER
 
 # Core - Pipe
-from smks_core.src.pipe.config import TaskType, DataType, DataTypesExtension
+from smks_core.src.pipe.enums import TaskType, DataType, DataTypesExtension
 from smks_core.src.pipe.data_types import get_data_type_from_name, RigDataType
 from smks_core.src.pipe.directories import (get_skin_data_directory,
                                             get_item_data_directory,

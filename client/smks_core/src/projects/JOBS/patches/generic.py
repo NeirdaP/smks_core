@@ -10,7 +10,7 @@ from smks_core.src.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
 from smks_core.src.maya.nodes.attributes.lock import lock_attributes
 from smks_core.src.maya.nodes.xforms.pymel import set_limits
 from smks_core.src.maya.rigging.reset_attributes import store_reset_data
-from smks_core.src.pipe.config import FilExtension
+from smks_core.src.pipe.enums import FilExtension
 from smks_core.src.projects.JOBS.patches.config import POSITION_ANIM
 from smks_core.src.projects.JOBS.patches.shared import (set_enum_dv,
                                                         unlock_lineup_size)

@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from smks_core.src.pipe.utils import get_existing_skin_file_path_from_user
+from smks_core.src.user_utils import get_existing_skin_file_path_from_user
 from smks_core.src.python.observer_pattern import connect_signals_to_slots
 from smks_core.src.qt.blocks.file_path_widget._model import _FilePathModel
 from smks_core.src.qt.blocks.file_path_widget._view import _FilePathWidget

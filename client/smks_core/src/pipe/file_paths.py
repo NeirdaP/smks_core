@@ -4,11 +4,10 @@ from smks_core.src.maya.files.file_paths import (get_normalized_maya_path,
                                                  MAYA_PATH_SEPARATOR)
 from smks_core.src.maya.naming_conventions.constants import (
     LENGTH_PUPPET_NAMESPACE)
-from smks_core.src.pipe.config import (FilExtension, DataTypesExtension,
-                                       DataType)
+from smks_core.src.pipe.enums import DataType, FilExtension, DataTypesExtension
 from smks_core.src.pipe.directories import get_typed_data_directory
 
-from smks_core.src.pipe.utils import get_task_type
+from smks_core.src.pipe.utils import get_task_type_from_pipe
 from smks_core.src.python.file_paths.utils import split_path
 from smks_core.src.python.file_paths.versionning import (
     get_latest_file_path_from_directory)
@@ -62,7 +61,7 @@ def get_item_task_file_path(asset_data_directory, scene_type, item):
     except AttributeError:
         node_name = item.split(':')[-1].split('.')[0]
 
-    task_name = get_task_type()
+    task_name = get_task_type_from_pipe()
 
     if scene_type == DataType.SKIN:
         return get_task_skin_file_path(asset_data_directory, task_name,
@@ -75,7 +74,7 @@ def get_item_task_file_path(asset_data_directory, scene_type, item):
 def get_default_file_path(asset_data_directory, scene_type: DataType,
                           version='VALID', item=None, versioned=False):
     """Get Default File Path."""
-    current_task_name = get_task_type()
+    current_task_name = get_task_type_from_pipe()
 
     facial_directory_path = None
     if scene_type == DataType.FACIAL:

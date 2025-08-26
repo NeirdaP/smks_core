@@ -2,8 +2,7 @@
 from collections import namedtuple
 
 # Core - Pipe
-from smks_core.src.pipe.config import DataType, DataTypesExtension
-
+from smks_core.src.pipe.enums import DataType, DataTypesExtension
 
 RigDataType = namedtuple('RigDataType', ['name', 'ext'])
 SKIN_DATA_TYPE = RigDataType(name=DataType.SKIN,

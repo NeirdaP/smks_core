@@ -22,3 +22,9 @@ class NoPipeAssetDataDirectoryError(SupaException): pass
 
 
 class NoDataDirectoryError(SupaException): pass
+
+
+class NoPipeTaskError(SupaException): pass
+
+
+class NoPipeProjectNameError(SupaException): pass

@@ -10,7 +10,7 @@ from smks_core.src.pipe.kabaret.burrow.directories import (
 from smks_core.src.pipe.kabaret.burrow.projects import (
     get_burrow_project_from_task)
 from smks_core.src.pipe.kabaret.burrow.tasks.get import (
-    get_current_burrow_task, get_burrow_task_name, get_maya_task_path,
+    get_current_burrow_task, get_task_name_from_burrow, get_maya_task_path,
     get_path_basename_from_task, get_asset_from_task)
 
 
@@ -24,7 +24,7 @@ def run(indent=0):
     tests = [(get_current_burrow_task, None),
              (get_burrow_project_from_task, get_current_burrow_task()),
              (get_project_path, get_burrow_project_from_task(get_current_burrow_task())),
-             (get_burrow_task_name, get_current_burrow_task()),
+             (get_task_name_from_burrow, get_current_burrow_task()),
              (get_maya_task_path, get_current_burrow_task()),
              (get_path_basename_from_task, get_current_burrow_task()),
              (get_asset_from_task, get_current_burrow_task()),

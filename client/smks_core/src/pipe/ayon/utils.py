@@ -98,3 +98,8 @@ def get_task_file_path_breakdown():
     work_dir = anatomy.templates["work"]["default"]["directory"]
     work_dir = StringTemplate.format_template(work_dir, template_data)
     print(work_dir)
+
+
+def get_task_name_from_ayon():
+    raise NotImplementedError('Please implement get_task_name_from_ayon() '
+                              'function')

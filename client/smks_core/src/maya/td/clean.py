@@ -11,7 +11,7 @@ from smks_core.src.maya.nodes.dag.shapes.constants import (
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.utils import get_multiple_shaped_items
 from smks_core.src.maya.shaders import get_assigned_shaders, assign_shader
-from smks_core.src.pipe.config import CLEAN_BACKUP_GRP
+from smks_core.src.pipe.constants import CLEAN_BACKUP_GRP
 from smks_core.src.pipe.directories import get_obj_export_temp_directory
 from smks_core.src.python.time import get_timestamp
 
