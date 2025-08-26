@@ -28,3 +28,6 @@ class NoPipeTaskError(SupaException): pass
 
 
 class NoPipeProjectNameError(SupaException): pass
+
+
+class TaskNameError(SupaException): pass

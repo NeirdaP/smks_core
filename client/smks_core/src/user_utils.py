@@ -44,7 +44,7 @@ def get_existing_skin_file_path_from_user(starting_directory):
     return user_file_path
 
 
-def get_task_type_from_user(parent=None):
+def get_task_type_from_user(parent=None) -> TaskType:
     LOGGER.info('Getting task type from user...')
     dialog = TaskTypeSelectionDialog(parent=parent)
     choice_index = dialog.exec_()
