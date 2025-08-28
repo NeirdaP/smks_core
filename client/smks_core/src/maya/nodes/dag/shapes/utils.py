@@ -3,7 +3,7 @@ from pymel import core as pm
 
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_atomic_components
-from smks_core.src.python.maths.vectors.data_formats import Vector3
+from smks_core.src.maths.vectors.data_formats import Vector3
 
 
 def display_shape(item: str, state=False) -> bool:

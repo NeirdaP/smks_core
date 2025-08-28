@@ -1,9 +1,19 @@
+# Standard Libraries
 from typing import Union, Tuple, List
 
+# Maya
 from maya import cmds
+
+# Pymel
 from pymel.core.nodetypes import Transform
 
 from smks_core.src.logging.singletons import LOGGER
+
+# Core - Maths
+from smks_core.src.maths.tools import compare_list_values, similar_float_lists
+from smks_core.src.maths.vectors.data_formats import Vector3
+
+# Core - Maya
 from smks_core.src.maya.bounding_boxes import (get_items_bounding_box,
                                                get_dimensions_from_b_box,
                                                get_max_bounding_size)
@@ -12,9 +22,6 @@ from smks_core.src.maya.nodes.dag.hierarchy import get_transforms_recursive
 from smks_core.src.maya.nodes.xforms.api.matrices import get_left_handed_matrix
 from smks_core.src.maya.nodes.xforms.api.vectors import get_facing_ratios
 from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
-from smks_core.src.python.maths.tools import (compare_list_values,
-                                              similar_float_lists)
-from smks_core.src.python.maths.vectors.data_formats import Vector3
 
 
 def copy_anim_xforms(original_anim: str, mirror_anim: str = None):

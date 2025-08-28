@@ -11,7 +11,7 @@ from smks_core.src.maya.naming_conventions.constants import (
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.nodes.dg.dg_create import dg_node
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
-from smks_core.src.python.maths.constants import SIGNS
+from smks_core.src.maths.constants import SIGNS
 from smks_core.src.python.object_types import check_type
 
 

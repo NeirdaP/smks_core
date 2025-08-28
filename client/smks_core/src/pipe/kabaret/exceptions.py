@@ -1,4 +1,7 @@
-from smks_core.src.exceptions import SupaException
+from smks_core.src.pipe.exceptions import PipeException
 
 
-class NoKabaretAssetError(SupaException): pass
+class NoKabaretAssetError(PipeException): pass
+
+
+class NoKabaretTaskError(PipeException): pass

@@ -15,7 +15,7 @@ from smks_core.src.maya.nodes.utils import build_curve
 from smks_core.src.maya.rigging.script_curve import (
     get_curve_script_from_items)
 from smks_core.src.maya.nodes.attributes.add import add_attr
-from smks_core.src.python.maths.constants import AXES
+from smks_core.src.maths.constants import AXES
 
 
 @undoable

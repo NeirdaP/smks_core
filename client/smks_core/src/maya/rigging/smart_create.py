@@ -14,7 +14,7 @@ from smks_core.src.maya.nodes.xforms.pymel import get_pivots_center
 from smks_core.src.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE,
                                                   DEFAULT_CONTROLLER,
                                                   DEFAULT_AIM_AXIS)
-from smks_core.src.python.maths.vectors.data_formats import Vector3
+from smks_core.src.maths.vectors.data_formats import Vector3
 
 DEFAULT_MATRICES = [list(MAYA_IDENTITY), ]
 

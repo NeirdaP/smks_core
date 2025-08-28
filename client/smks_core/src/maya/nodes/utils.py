@@ -49,8 +49,8 @@ from smks_core.src.maya.pymel_scene import (get_selected_items, select_items,
 from smks_core.src.python import json_tools
 
 # Core - Maths
-from smks_core.src.python.maths.vectors.data_formats import Vector3
-from smks_core.src.python.maths.vectors.utils import get_scaled_positions
+from smks_core.src.maths.vectors.data_formats import Vector3
+from smks_core.src.maths.vectors.utils import get_scaled_positions
 from smks_core.src.python.object_types import check_type
 
 

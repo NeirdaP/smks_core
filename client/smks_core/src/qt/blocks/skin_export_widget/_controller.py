@@ -1,8 +1,8 @@
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pipe.enums import TaskType, DataType, DataTypesExtension
-from smks_core.src.pipe.directories import get_skin_data_directory
+from smks_core.src.pipe.api import get_skin_data_directory
 from smks_core.src.pipe.skinning import get_best_item_file_path
-from smks_core.src.python.file_paths.checks import check_file_exists
+from smks_core.src.files.utils import check_file_exists
 from smks_core.src.python.time import measure_elapsed_time
 from smks_core.src.qt.blocks.skin_export_widget._model import _SkinExportModel
 from smks_core.src.qt.blocks.skin_export_widget._view import _SkinExportWidget

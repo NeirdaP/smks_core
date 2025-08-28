@@ -11,7 +11,7 @@ from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
 
 # Core - Python
-from smks_core.src.python.maths.constants import AXES
+from smks_core.src.maths.constants import AXES
 
 # Core - Maya
 from smks_core.src.maya.decorators import undoable

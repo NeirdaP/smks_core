@@ -6,7 +6,7 @@ from qtpy.QtWidgets import QLineEdit
 from smks_core.src.logging.singletons import LOGGER
 
 # Core - File Paths
-from smks_core.src.python.file_paths.checks import check_file_exists
+from smks_core.src.files.utils import check_file_exists
 
 # Core - Qt
 from smks_core.src.qt.utils import CustomPalette

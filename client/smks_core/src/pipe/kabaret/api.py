@@ -4,6 +4,9 @@ from typing import Optional
 # Core - Logging
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pipe.enums import TaskType
+from smks_core.src.pipe.kabaret.burrow.directories import \
+    get_best_burrow_asset_data_directory
+from smks_core.src.pipe.kabaret.burrow.exceptions import NoBurrowTaskError
 from smks_core.src.pipe.kabaret.burrow.projects import (
     get_burrow_project_from_task, get_burrow_project_name)
 
@@ -11,6 +14,7 @@ from smks_core.src.pipe.kabaret.burrow.projects import (
 from smks_core.src.pipe.kabaret.burrow.tasks.get import (
     get_current_burrow_task, get_asset_from_task, get_task_name_from_burrow)
 from smks_core.src.pipe.kabaret.common import KabaretAsset
+from smks_core.src.pipe.kabaret.exceptions import NoKabaretTaskError
 
 
 def get_kabaret_project():
@@ -45,3 +49,11 @@ def get_kabaret_asset_name() -> Optional[str]:
 def get_kabaret_task_name() -> str:
     current_task = get_current_burrow_task()
     return get_task_name_from_burrow(current_task)
+
+
+def get_best_kabaret_asset_data_directory():
+    try:
+        burrow_task = get_current_burrow_task()
+    except NoBurrowTaskError as e:
+        raise NoKabaretTaskError(str(e))
+    return get_best_burrow_asset_data_directory(burrow_task)

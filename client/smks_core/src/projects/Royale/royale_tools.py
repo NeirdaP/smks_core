@@ -28,7 +28,8 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
 from smks_core.src.maya.nodes.deformers.skin_clusters.set.pymel import (
     normalize_weights)
 from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (
-    remove_unused_influences, transfer_skin)
+    remove_unused_influences)
+from smks_core.src.api import transfer_skin
 
 from smks_core.src.maya.nodes.xforms.joints.constants import JointDisplayModes
 
@@ -45,7 +46,7 @@ from smks_core.src.maya.rigging.naming import get_parent_name_from_digits
 from smks_core.src.maya.rigging.safe_duplicate import safe_duplicate
 
 # Core - Python
-from smks_core.src.python.maths.scalars.utils import is_close
+from smks_core.src.maths.scalars.utils import is_close
 
 
 GRP_SUFFIX = 'grp'

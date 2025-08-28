@@ -15,8 +15,8 @@ from smks_core.src.maya.rigging.average_lib import (COLORS,
                                                     _create_avg_null,
                                                     _create_rotation_limit_lines,
                                                     _duplicate_am_attrs)
-from smks_core.src.python.maths.constants import AXES
-from smks_core.src.python.maths.vectors.utils import get_sign
+from smks_core.src.maths.constants import AXES
+from smks_core.src.maths.vectors.utils import get_sign
 
 
 class AverageSystem(object):

@@ -36,8 +36,8 @@ from smks_core.src.maya.rigging.volume_preservation import (
     add_volume_preservation)
 
 # Core - Maths
-from smks_core.src.python.maths.constants import AXES
-from smks_core.src.python.maths.vectors.utils import get_axis_from_vector
+from smks_core.src.maths.constants import AXES
+from smks_core.src.maths.vectors.utils import get_axis_from_vector
 
 
 def _get_chain_length(chain_items, indent=0):

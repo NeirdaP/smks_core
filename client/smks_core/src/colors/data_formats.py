@@ -5,7 +5,7 @@ import colorsys
 from smks_core.src.colors.constants import (LUMA_R, LUMA_G, LUMA_B,
                                             SRGB_THRESHOLD, SRGB_LOW_SCALE,
                                             SRGB_A, SRGB_GAMMA)
-from smks_core.src.python.maths.scalars.utils import is_close
+from smks_core.src.maths.scalars.utils import is_close
 
 
 @dataclass

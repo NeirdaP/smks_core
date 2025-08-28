@@ -1,4 +1,11 @@
+# Core - Linguistics
 from smks_core.src.linguistics.english.tools import print_list
+
+# Core - Maths
+from smks_core.src.maths.constants import ALL_AXES_VEC
+from smks_core.src.maths.vectors.data_formats import Vector3
+
+# Core - Maya
 from smks_core.src.maya.models._maya_private_attributes_model import (
     MayaPrivateAttributesModel)
 from smks_core.src.maya.naming_conventions.constants import (
@@ -12,8 +19,6 @@ from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.utils import (
 from smks_core.src.maya.nodes.xforms.cmds import (
     TYPED_OPTIONAL_TRANSFORMS_TYPES)
 from smks_core.src.maya.rigging.constants import RIG_MODE_NAMES
-from smks_core.src.python.maths.constants import ALL_AXES_VEC
-from smks_core.src.python.maths.vectors.data_formats import Vector3
 
 
 class MayaReadOnlyModel(MayaPrivateAttributesModel):

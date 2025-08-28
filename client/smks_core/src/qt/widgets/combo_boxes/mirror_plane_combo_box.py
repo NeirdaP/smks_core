@@ -1,6 +1,7 @@
 # Core - Maths
-from smks_core.src.python.maths.constants import (OPTIONAL_MIRROR_PLANES,
-                                                  OPTIONAL_AXES_VEC)
+from smks_core.src.maths.constants import (OPTIONAL_MIRROR_PLANES,
+                                           OPTIONAL_AXES_VEC)
+
 
 # Core - Qt
 from smks_core.src.qt.widgets.combo_boxes.abstract_axis_combo_box import (

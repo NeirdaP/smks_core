@@ -2,7 +2,7 @@
 import math
 from typing import Tuple
 
-from smks_core.src.python.maths.vectors.data_formats import Vector3, Vector2
+from smks_core.src.maths.vectors.data_formats import Vector3, Vector2
 
 PI = math.pi
 

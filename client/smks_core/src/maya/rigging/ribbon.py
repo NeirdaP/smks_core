@@ -11,7 +11,7 @@ from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.pymel import create_group
 from smks_core.src.maya.rigging.volume_preservation import (
     add_volume_preservation)
-from smks_core.src.python.maths.vectors.utils import get_axis_from_vector
+from smks_core.src.maths.vectors.utils import get_axis_from_vector
 
 
 class Ribbon(object):

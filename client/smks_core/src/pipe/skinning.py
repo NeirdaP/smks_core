@@ -5,11 +5,11 @@ from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pipe.enums import (TaskType, DataType, DataTypesExtension,
                                       SkinAction)
 
-from smks_core.src.pipe.directories import (get_item_data_directory,
-                                            get_skin_data_directory)
+from smks_core.src.pipe.api import (get_skin_data_directory,
+                                    get_item_data_directory)
 
-from smks_core.src.python.file_paths.creaters import prepare_directory
-from smks_core.src.python.file_paths.versionning import (
+from smks_core.src.files.utils import prepare_directory
+from smks_core.src.files.versionning import (
     get_incremented_file_path, get_latest_file_path_from_directory)
 from smks_core.src.python.json_tools import write_json_file
 

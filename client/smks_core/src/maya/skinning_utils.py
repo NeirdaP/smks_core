@@ -22,7 +22,8 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.enums import (
 from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
     get_skin_cluster, sort_skinned_and_non_skinned_items)
 from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (
-    import_skin_weights_from_file, copy_skin, export_skin_weights_to_file)
+    import_skin_weights_from_file, copy_skin)
+from smks_core.src.api import export_skin_weights_to_file
 from smks_core.src.maya.pymel_scene import get_selected_deformables
 
 

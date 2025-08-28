@@ -3,8 +3,12 @@ import pymel.core as pm
 from smks_core.src.logging.utils import get_
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.indent import Indent
-from smks_core.src.maya.exceptions import RotateOrderMismatchError
 
+# Core - Maths
+from smks_core.src.maths.tools import compare_list_values
+
+# Core - Maya
+from smks_core.src.maya.exceptions import RotateOrderMismatchError
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.naming_conventions.maya_naming_convention import (
@@ -15,9 +19,7 @@ from smks_core.src.maya.nodes.xforms.rotate_orders import check_rotate_order
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.src.maya.rigging.automonk.tools import (check_snap_targets,
                                                        get_snap_target)
-from smks_core.src.python.maths.scalars.utils import is_close
-
-from smks_core.src.python.maths.tools import (compare_list_values)
+from smks_core.src.maths.scalars.utils import is_close
 
 
 def get_switch_attr(switch_anim, naming_convention=DEFAULT_NAMING_CONVENTION,

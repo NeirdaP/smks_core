@@ -16,7 +16,7 @@ from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.dag.hierarchy import add_null
 from smks_core.src.python.lists import (check_lists_are_the_same_length,
                                         list_to_tuples)
-from smks_core.src.python.maths.constants import AXES
+from smks_core.src.maths.constants import AXES
 from smks_core.src.python.object_types import check_type
 
 

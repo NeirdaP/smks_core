@@ -29,9 +29,9 @@ from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.nodes.xforms.pymel import get_distance_between_items
 from smks_core.src.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE,
                                                   DEFAULT_AIM_AXIS)
-from smks_core.src.python.maths.constants import AXES
-from smks_core.src.python.maths.vectors.data_formats import Vector3
-from smks_core.src.python.maths.vectors.utils import get_dot_product
+from smks_core.src.maths.constants import AXES
+from smks_core.src.maths.vectors.data_formats import Vector3
+from smks_core.src.maths.vectors.utils import get_dot_product
 from smks_core.src.python.object_types import check_type
 
 

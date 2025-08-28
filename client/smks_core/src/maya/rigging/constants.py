@@ -1,3 +1,7 @@
+# Core - Maths
+from smks_core.src.maths.constants import ALL_AXES_VEC
+
+# Core - Maya
 from smks_core.src.maya.nodes.attributes.constants import MULTI_ATTRIBUTE_TYPES
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
@@ -5,7 +9,7 @@ from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.pymel.constants import STR_TO_PYMEL_TYPE_DICT
 from smks_core.src.maya.rigging.enums import RigMode, RigModeName
-from smks_core.src.python.maths.constants import ALL_AXES_VEC
+
 
 RIG_MODES = [RigMode.DEFAULT, RigMode.PARENT_CONSTRAINT, RigMode.CONNECTION,
              RigMode.HIERARCHY]

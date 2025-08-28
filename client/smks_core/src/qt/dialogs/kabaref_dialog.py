@@ -19,7 +19,7 @@ from smks_core.src.maya.tidy_items import tidy_asset
 from smks_core.src.pipe.constants import ASSET_TYPES
 from smks_core.src.pipe.path_tools import get_asset_file_path
 
-from smks_core.src.python.file_paths.checks import check_file
+from smks_core.src.files.utils import check_file
 from smks_core.src.linguistics.english.morphology.plural import plural
 from smks_core.src.qt.colors.enums import StyleColor
 from smks_core.src.qt.styles.utils import get_style

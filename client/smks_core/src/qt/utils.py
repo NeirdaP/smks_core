@@ -12,7 +12,7 @@ from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.indent import Indent
 
 # Core - Maths
-from smks_core.src.python.maths.vectors.data_formats import Vector2
+from smks_core.src.maths.vectors.data_formats import Vector2
 
 # Core - Qt - Enums
 from smks_core.src.qt.enums import PrefQColor

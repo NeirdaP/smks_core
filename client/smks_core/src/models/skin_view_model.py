@@ -31,13 +31,14 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.set.pymel import (
     update_dest_skin_cluster)
 from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (
     create_unique_skin_cluster_duplicate, add_skin_cluster_to_geometry,
-    import_skin_weights_from_file, export_skin_weights_to_file, copy_skin)
+    import_skin_weights_from_file, copy_skin)
+from smks_core.src.api import export_skin_weights_to_file
 from smks_core.src.maya.nodes.naming.utils import get_base_name
 from smks_core.src.maya.pymel_scene import select_items
 from smks_core.src.maya.pymel_scene import get_selected_deformables
 from smks_core.src.maya.skinning_utils import (get_source_skin_cluster,
                                                confirm_skin_cluster_weights_copy)
-from smks_core.src.python.file_paths.versionning import increment_file_path
+from smks_core.src.files.versionning import increment_file_path
 from smks_core.src.python.object_types import check_type
 from smks_core.src.python.time import measure_elapsed_time
 from smks_core.src.qt.blocks.create_skin_proxy_widget import (

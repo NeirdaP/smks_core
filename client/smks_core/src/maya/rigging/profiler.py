@@ -1,7 +1,7 @@
 from smks_core.src.logging.singletons import LOGGER
 from maya import cmds
 
-from smks_core.src.python.file_paths.getters import get_user_temp_directory
+from smks_core.src.files.utils import get_user_temp_directory
 
 
 def profile_frame(buffer_size=100):

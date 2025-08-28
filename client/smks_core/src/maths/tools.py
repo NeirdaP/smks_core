@@ -2,8 +2,8 @@ import math
 from typing import List
 
 from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.maths.scalars.utils import is_close
 from smks_core.src.python.lists import check_lists_are_the_same_length
-from smks_core.src.python.maths.scalars.utils import is_close
 
 
 def compare_list_values(list_a, list_b, tolerance=0.0001):

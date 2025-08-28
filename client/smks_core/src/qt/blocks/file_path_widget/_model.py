@@ -10,14 +10,14 @@ from smks_core.src.logging.singletons import LOGGER
 # Core - Pipe
 from smks_core.src.pipe.enums import TaskType, DataType, DataTypesExtension
 from smks_core.src.pipe.data_types import get_data_type_from_name, RigDataType
-from smks_core.src.pipe.directories import (get_skin_data_directory,
-                                            get_item_data_directory,
-                                            get_initialized_directory,
-                                            get_asset_data_directory_from_pipe)
+from smks_core.src.pipe.api import (get_asset_data_directory_from_pipe,
+                                    get_skin_data_directory,
+                                    get_item_data_directory,
+                                    get_initialized_pipe_directory)
 
 # Core - Files
-from smks_core.src.file.tools import get_latest_data_file_path
-from smks_core.src.python.file_paths.versionning import (
+from smks_core.src.api import get_latest_data_file_path
+from smks_core.src.files.versionning import (
     get_latest_file_path_from_directory)
 
 
@@ -102,7 +102,7 @@ class _FilePathModel:
 
         asset_data_directory = None
         task_name = None
-        directory = get_initialized_directory(
+        directory = get_initialized_pipe_directory(
                 data_type.name, asset_data_directory=asset_data_directory,
                 task_type=task_name)
         self._default_file_path = get_latest_file_path_from_directory(

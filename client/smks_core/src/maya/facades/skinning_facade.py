@@ -6,7 +6,7 @@ from pymel.core.nodetypes import Transform
 
 from smks_core.src.exceptions import (DeprecatedDeformerDataError,
                                       NoAllSkinSetMembersError)
-from smks_core.src.file.exceptions import FileExtensionError
+from smks_core.src.files.exceptions import FileExtensionError
 from smks_core.src.logging.mass_skin_action_report import MassSkinActionReport
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.naming_conventions.constants import (
@@ -22,7 +22,7 @@ from smks_core.src.pipe.constants import (ALL_SKIN_SET)
 from smks_core.src.pipe.enums import (TaskType, DataType, DataTypesExtension,
                                       SkinAction)
 
-from smks_core.src.pipe.directories import get_skin_data_directory
+from smks_core.src.pipe.api import get_skin_data_directory
 from smks_core.src.python.global_progress_notifier import (
     GlobalProgressNotifier)
 

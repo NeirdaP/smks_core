@@ -1,5 +1,6 @@
+from smks_core.src.maths.constants import AXES
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
-from smks_core.src.python.maths.constants import AXES
+
 
 DISPLAY_TYPES = ('Normal', 'Template', 'Reference')
 MULTI_ATTRIBUTE_TYPES = (MayaAttributeType.SHORT2,

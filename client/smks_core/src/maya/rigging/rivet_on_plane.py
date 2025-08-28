@@ -8,7 +8,7 @@ from smks_core.src.maya.nodes.xforms.cmds import (get_world_matrix,
                                                   set_world_matrix)
 from smks_core.src.maya.rigging.enums import RigModeName
 from smks_core.src.maya.rigging.rivet import create_rivet
-from smks_core.src.python.maths.vectors.data_formats import Vector3
+from smks_core.src.maths.vectors.data_formats import Vector3
 from smks_core.src.python.object_types import check_types
 
 

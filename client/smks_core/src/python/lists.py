@@ -271,3 +271,11 @@ def list_to_tuples(input_list: list) -> list:
 
     # Use zip to pair elements from the two lists
     return list(zip(list1, list2))
+
+
+def get_list_extended(input_list):
+    extended_list = set(input_list)
+    extended_list.update([_.lower() for _ in input_list])
+    extended_list.update([_.upper() for _ in input_list])
+    extended_list.update([_.capitalize() for _ in input_list])
+    return tuple(extended_list)

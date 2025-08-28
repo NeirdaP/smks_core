@@ -9,7 +9,7 @@ import maya.mel as mel
 from smks_core.src.maya.nodes.xforms.pymel import get_distance_between_items
 from smks_core.src.maya.rigging.constants import UP_DICT
 from smks_core.src.maya.rigging.ribbon_tools import get_uv_coordinates
-from smks_core.src.python.maths.vectors.utils import get_coordinates_average
+from smks_core.src.maths.vectors.utils import get_coordinates_average
 
 
 class ReverseRibbon(object):

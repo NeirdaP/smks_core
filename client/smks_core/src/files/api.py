@@ -1,28 +1,13 @@
 import fnmatch
 import os
 
+from smks_core.src.files.constants import (IMG_EXTS, VID_EXTS, AUD_EXTS,
+                                           REPLACE_IF_EXISTS, UPDATE_IF_EXISTS,
+                                           RENAME_IF_EXISTS)
+from smks_core.src.files.utils import (_void_logger, _void_progress_visitor)
 
-IMG_EXTS = ['.tiff', '.tif', '.exr', '.jpeg', '.jpg', '.png', '.tx']
-VID_EXTS = ['.mp4', '.avi', '.mov', '.mkv', '.webm']
-AUD_EXTS = ['.mp3', '.wav', '.flac', '.aac']
-
-
-def get_list_extended(input_list):
-    extended_list = set(input_list)
-    extended_list.update([_.lower() for _ in input_list])
-    extended_list.update([_.upper() for _ in input_list])
-    extended_list.update([_.capitalize() for _ in input_list])
-    return tuple(extended_list)
-
-
-IMG_EXTS_EXTENDED = get_list_extended(IMG_EXTS)
-
-
-REPLACE_IF_EXISTS = 1
-UPDATE_IF_EXISTS = 2
-RENAME_IF_EXISTS = 3
-SKIP_IF_EXISTS = 4
 ENV_VAR_MATCHER = None
+SEQ_MATCHER = None
 
 
 def is_image(file):
@@ -35,14 +20,6 @@ def is_video(file):
 
 def is_audio(file):
     return any(file[-6:].lower().endswith(ext) for ext in AUD_EXTS)
-
-
-def _void_progress_visitor(progress, message):
-    pass
-
-
-def _void_logger(message):
-    pass
 
 
 def url_to_path(url):
@@ -376,9 +353,6 @@ def find_frame_range(path):
     return base, path, first, last
 
 
-SEQ_MATCHER = None
-
-
 def seq_matcher():
     import re
 
@@ -498,8 +472,8 @@ def make_smart_path(path, environ=None, path_key_suffix="_PATH"):
 
 def compute_smart_path(path, environ=None):
     import re
-    global ENV_VAR_MATCHER
 
+    global ENV_VAR_MATCHER
     if environ is None:
         environ = os.environ
 

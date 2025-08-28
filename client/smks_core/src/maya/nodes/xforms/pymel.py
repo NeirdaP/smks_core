@@ -1,10 +1,21 @@
+# Standard Libraries
 from typing import List, Tuple, Union
 
+# Pymel
 from pymel import core as pm
 from pymel.core.datatypes import Vector
 from pymel.core.nodetypes import Transform
 
+# Core - Logging
 from smks_core.src.logging.singletons import LOGGER
+
+# Core - Maths
+from smks_core.src.maths.tools import similar_float_lists
+from smks_core.src.maths.constants import AXES
+from smks_core.src.maths.vectors.utils import (get_coordinates_average,
+                                               get_max_distance)
+
+# Maya
 from smks_core.src.maya.enums import MayaSide
 from smks_core.src.maya.maths.pymel import get_end_position
 from smks_core.src.maya.naming_conventions.constants import (
@@ -18,21 +29,15 @@ from smks_core.src.maya.nodes.xforms.cmds import (get_world_position,
                                                   reset_xform,
                                                   check_joint_rotations_are_null,
                                                   update_matrix_position)
-
 from smks_core.src.maya.nodes.xforms.constants import (MAYA_IDENTITY,
                                                        DEFAULT_SCALE)
-
 from smks_core.src.maya.nodes.xforms.enums import RotateOrder, MirrorPlane
 from smks_core.src.maya.naming_conventions.enums import DefaultNames
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.rigging.joints import set_joint_side
+
+# Python
 from smks_core.src.python.lists import is_empty_list_of_lists
-from smks_core.src.python.maths.constants import AXES
-
-from smks_core.src.python.maths.tools import (similar_float_lists)
-from smks_core.src.python.maths.vectors.utils import (get_coordinates_average,
-                                                      get_max_distance)
-
 from smks_core.src.python.object_types import check_type
 
 

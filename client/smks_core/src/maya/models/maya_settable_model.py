@@ -13,9 +13,9 @@ from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
     ShapePreset)
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.enums import RigModeName
-from smks_core.src.python.maths.constants import AXES_VEC
+from smks_core.src.maths.constants import AXES_VEC
 
-from smks_core.src.python.maths.vectors.data_formats import Vector3
+from smks_core.src.maths.vectors.data_formats import Vector3
 from smks_core.src.python.object_types import check_type
 
 

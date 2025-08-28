@@ -10,7 +10,7 @@ from smks_core.src.maya.nodes.attributes.enums import (MayaAttributeType,
                                                        ExtendedAttributeType,
                                                        MayaAttrArg)
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
-from smks_core.src.python.maths.constants import AXES
+from smks_core.src.maths.constants import AXES
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.indent import Indent

@@ -1,14 +1,22 @@
 """Module regrouping tools to create constraint_switches."""
+
+# Standard Libraries
 from typing import List, Union, Tuple
 
+# Pymel
 import pymel.core as pm
 from maya import cmds
 
+# Core - Logging
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.indent import Indent
 
 from smks_core.src.exceptions import MatrixSpaceError
 
+# Core - Maths
+from smks_core.src.maths.tools import compare_list_signs, compare_list_values
+
+# Core - Maya
 from smks_core.src.maya.nodes.attributes.add import add_attr, add_separator
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.constraints.get.pymel import get_weight_alias_list
@@ -16,8 +24,7 @@ from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.nodes.constraints.tools.pymel import (
     create_constraint, check_constraint_types)
 from smks_core.src.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES
-from smks_core.src.python.maths.tools import compare_list_signs
-from smks_core.src.python.maths.tools import compare_list_values
+
 
 WORLD_PARENT_GRP_NAME = 'world_parent_grp'
 WORLD_PARENT = 'World'

@@ -1,7 +1,7 @@
 
 
 def test_get_dot_product():
-    from smks_core.src.python.maths.vectors.utils import get_dot_product
+    from smks_core.src.maths.vectors.utils import get_dot_product
     x_vector = (1, 0, 0)
     y_vector = (0, 1, 0)
     z_vector = (0, 0, 1)
@@ -18,8 +18,8 @@ def test_get_dot_product():
 
 
 def test_get_facing_ratios():
-    from smks_core.src.python.maths.vectors.utils import get_facing_ratios
-    from smks_core.src.python.maths.vectors.data_formats import Vector3
+    from smks_core.src.maths.vectors.utils import get_facing_ratios
+    from smks_core.src.maths.vectors.data_formats import Vector3
     identity_matrix = [1.0, 0.0, 0.0, 0.0,
                        0.0, 1.0, 0.0, 0.0,
                        0.0, 0.0, 1.0, 0.0,

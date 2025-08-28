@@ -6,7 +6,7 @@ def test_increment_file_path():
     'apple123banana45cherry6'
     ['apple', 123, 'banana', 45, 'cherry', 6]
     """
-    from smks_core.src.python.file_paths.versionning import increment_file_path
+    from smks_core.src.files.versionning import increment_file_path
     directory_path = r'C:\Users\simon.reynaud\Documents\Rig\skin\pCube1'
     test_version = '000'
     expected_version = '001'
@@ -32,7 +32,7 @@ def test_increment_file_path():
 
 
 def test_get_incremented_file_path():
-    from smks_core.src.python.file_paths.versionning import (
+    from smks_core.src.files.versionning import (
         get_incremented_file_path)
     directory_path = Path(r'C:\Users\simon.reynaud\Documents\Rig\skin\pCube1')
     file_suffix = 'rebuild_backup'
