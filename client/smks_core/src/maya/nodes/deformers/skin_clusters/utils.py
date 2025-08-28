@@ -55,7 +55,7 @@ from smks_core.src.maya.selection.pymel import get_related_transform
 from smks_core.src.pipe.directories import get_asset_data_directory_from_pipe
 from smks_core.src.pipe.file_paths import (get_task_skin_file_path,
                                            SKIN_DATA_EXT)
-from smks_core.src.pipe.utils import get_task_type_from_pipe
+from smks_core.src.pipe.api import get_task_type_from_pipe
 
 # Core - Python
 from smks_core.src.python.dicts import print_dict

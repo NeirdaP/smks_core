@@ -3,7 +3,7 @@ from pathlib import Path
 
 # Core
 from smks_core.src.exceptions import DirectoryPathError
-from smks_core.src.pipe.ayon.utils import get_task_file_path
+from smks_core.src.pipe.ayon.api import get_task_file_path
 
 # Core - Pipe
 from smks_core.src.pipe.enums import TaskType, DataType

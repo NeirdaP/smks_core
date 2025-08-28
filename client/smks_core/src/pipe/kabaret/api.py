@@ -1,0 +1,47 @@
+# Standard Libraries
+from typing import Optional
+
+# Core - Logging
+from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.pipe.enums import TaskType
+from smks_core.src.pipe.kabaret.burrow.projects import (
+    get_burrow_project_from_task, get_burrow_project_name)
+
+# Core - Pipe - Kabaret
+from smks_core.src.pipe.kabaret.burrow.tasks.get import (
+    get_current_burrow_task, get_asset_from_task, get_task_name_from_burrow)
+from smks_core.src.pipe.kabaret.common import KabaretAsset
+
+
+def get_kabaret_project():
+    current_task = get_current_burrow_task()
+    return get_burrow_project_from_task(current_task)
+
+
+def get_kabaret_project_name():
+    project = get_kabaret_project()
+    return get_burrow_project_name(project)
+
+
+def get_kabaret_asset() -> KabaretAsset:
+    LOGGER.info('Getting Kabaret asset...')
+    burrow_task = get_current_burrow_task()
+    LOGGER.info(f'burrow_task: {burrow_task}')
+    asset = get_asset_from_task(burrow_task)
+    LOGGER.info(f'asset: {asset}')
+    return asset
+
+
+def get_kabaret_asset_name() -> Optional[str]:
+    asset = get_kabaret_asset()
+    LOGGER.info(f'asset: {asset}')
+    if asset is None:
+        return None
+    asset_name = asset.name()
+    LOGGER.info(f'asset_name: {asset_name}')
+    return asset_name
+
+
+def get_kabaret_task_name() -> str:
+    current_task = get_current_burrow_task()
+    return get_task_name_from_burrow(current_task)

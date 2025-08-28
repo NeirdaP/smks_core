@@ -1,3 +1,5 @@
+
+
 def test_get_dot_product():
     from smks_core.src.python.maths.vectors.utils import get_dot_product
     x_vector = (1, 0, 0)
@@ -16,7 +18,7 @@ def test_get_dot_product():
 
 
 def test_get_facing_ratios():
-    from smks_core.src.maya.nodes.xforms.api.vectors import get_facing_ratios
+    from smks_core.src.python.maths.vectors.utils import get_facing_ratios
     from smks_core.src.python.maths.vectors.data_formats import Vector3
     identity_matrix = [1.0, 0.0, 0.0, 0.0,
                        0.0, 1.0, 0.0, 0.0,

@@ -26,3 +26,6 @@ MINUS_NS = project_settings.get('minus').get('NS')
 
 VALID_ACTIONS = (SkinAction.IMPORT, SkinAction.EXPORT, SkinAction.RESTORE)
 TASK_NAMES = [_.value for _ in TaskType]
+OPTIONAL_TASK_NAMES = list(TASK_NAMES)
+OPTIONAL_TASK_NAMES.insert(0, 'None')
+print(f'OPTIONAL_TASK_NAMES: {OPTIONAL_TASK_NAMES}')

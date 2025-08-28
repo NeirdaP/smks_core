@@ -7,7 +7,7 @@ from smks_core.src.maya.naming_conventions.constants import (
 from smks_core.src.pipe.enums import DataType, FilExtension, DataTypesExtension
 from smks_core.src.pipe.directories import get_typed_data_directory
 
-from smks_core.src.pipe.utils import get_task_type_from_pipe
+from smks_core.src.pipe.api import get_task_type_from_pipe
 from smks_core.src.python.file_paths.utils import split_path
 from smks_core.src.python.file_paths.versionning import (
     get_latest_file_path_from_directory)

@@ -1,33 +1,37 @@
 from smks_core.src.exceptions import SupaException
 
 
-class UnidentifiedPipeAssetError(SupaException): pass
+class PipeException(SupaException): pass
 
 
-class DirectoryError(SupaException): pass
+class DirectoryError(PipeException): pass
 
 
-class NoResultSetError(SupaException): pass
+class NoResultSetError(PipeException): pass
 
 
-class EmptyResultSetError(SupaException): pass
+class EmptyResultSetError(PipeException): pass
 
 
-class SceneTypeError(SupaException): pass
+class SceneTypeError(PipeException): pass
 
 
-class NoAssetDataDirectoryError(SupaException): pass
-
-class NoPipeAssetDataDirectoryError(SupaException): pass
+class NoAssetDataDirectoryError(PipeException): pass
 
 
-class NoDataDirectoryError(SupaException): pass
+class NoPipeProjectNameError(PipeException): pass
 
 
-class NoPipeTaskError(SupaException): pass
+class NoPipeAssetError(PipeException): pass
 
 
-class NoPipeProjectNameError(SupaException): pass
+class NoPipeAssetNameError(PipeException): pass
 
 
-class TaskNameError(SupaException): pass
+class NoPipeTaskError(PipeException): pass
+
+
+class NoPipeDataDirectoryError(PipeException): pass
+
+
+class NoPipeAssetDataDirectoryError(PipeException): pass

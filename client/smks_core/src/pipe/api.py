@@ -6,18 +6,52 @@ from smks_core.src.logging.singletons import LOGGER
 
 # Core - Pipe - Ayon
 from smks_core.src.pipe.ayon.exceptions import NoAyonAssetError
-from smks_core.src.pipe.ayon.utils import (AyonAsset, get_ayon_asset,
-                                           get_ayon_asset_name)
+from smks_core.src.pipe.ayon.api import (AyonAsset, get_ayon_asset,
+                                         get_ayon_asset_name,
+                                         get_ayon_project_name,
+                                         get_task_name_from_ayon)
+from smks_core.src.pipe.enums import TaskType
 
 # Core - Pipe - Exceptions
-from smks_core.src.pipe.exceptions import UnidentifiedPipeAssetError
+from smks_core.src.pipe.exceptions import (NoPipeAssetError,
+                                           NoPipeAssetNameError,
+                                           NoPipeProjectNameError,
+                                           NoPipeTaskError)
 
 # Core - Pipe - Kabaret
+from smks_core.src.pipe.kabaret.api import (get_kabaret_asset,
+                                            get_kabaret_asset_name,
+                                            get_kabaret_project_name,
+                                            get_kabaret_task_name)
 from smks_core.src.pipe.kabaret.common import KabaretAsset
 from smks_core.src.pipe.kabaret.exceptions import NoKabaretAssetError
 
-# Core - Pipe - Utils
-from smks_core.src.pipe.utils import get_kabaret_asset, get_kabaret_asset_name
+
+def get_project_name_from_pipe() -> str:
+    """
+
+    Returns:
+
+    Raises:
+        NoPipeProjectNameError: if no project name could be identified either
+        from Ayon or Kabaret (Burrow)
+    """
+    try:
+        return get_kabaret_project_name()
+    except Exception as e:
+        LOGGER.error(str(e))
+        LOGGER.warning('Unable to get project name from: '
+                       'smks_core.pipe.kabaret.burrow package.')
+
+    try:
+        return get_ayon_project_name()
+    except Exception as e:
+        LOGGER.error(str(e))
+        LOGGER.warning('Unable to get project name from: '
+                       'smks_core.pipe.ayon.utils.get_ayon_project_name')
+
+    raise NoPipeProjectNameError('Unable to retrive any project name either '
+                                 'from Ayon or Kabaret (Burrow).')
 
 
 def get_asset_from_pipe() -> Union[KabaretAsset, AyonAsset]:
@@ -40,7 +74,7 @@ def get_asset_from_pipe() -> Union[KabaretAsset, AyonAsset]:
         LOGGER.warning(str(e))
         LOGGER.info('No Kabaret asset could be found.')
 
-    raise UnidentifiedPipeAssetError('Unable to identify an asset')
+    raise NoPipeAssetError('Unable to identify any asset from pipe.')
 
 
 def get_asset_name_from_pipe() -> Optional[str]:
@@ -68,7 +102,7 @@ def get_asset_name_from_pipe() -> Optional[str]:
     except ModuleNotFoundError as e:
         LOGGER.error(str(e))
 
-    return None
+    raise NoPipeAssetNameError('Unable to identify any asset name from pipe.')
 
 
 def get_bake_set_name_from_pipe():
@@ -80,3 +114,35 @@ def get_bake_set_name_from_pipe():
     pipe_asset = get_asset_from_pipe()
     selection_set_name = pipe_asset.get_bake_output_name()
     return selection_set_name
+
+
+def get_task_type_from_pipe() -> TaskType:
+    """
+
+    Returns:
+
+    Raises:
+        NoPipeTaskError: if no PipeTask could be identified from either
+        Ayon ot Kabaret (Burrow).
+
+    """
+    try:
+        task_name = get_task_name_from_ayon()
+        return TaskType(task_name)
+    except Exception as e:
+        LOGGER.error(str(e))
+        LOGGER.warning('Unable to get task name from '
+                       'smks_core.src.pipe.ayon.utils using '
+                       'get_task_name_from_ayon() function.')
+
+    try:
+        task_name = get_kabaret_task_name()
+        return TaskType(task_name)
+    except Exception as e:
+        LOGGER.error(str(e))
+        LOGGER.warning('Unable to get task name from '
+                       'smks_core.src.pipe.kabaret.burrow.tasts.get using '
+                       'get_task_name_from_burrow() function.')
+
+    raise NoPipeTaskError('Unable to get a task type either from Ayon or '
+                          'Kabaret (Burrow).')

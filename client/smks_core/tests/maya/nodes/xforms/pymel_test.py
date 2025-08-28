@@ -1,3 +1,4 @@
+from smks_core.tests._maya_fixtures import maya_scene
 
 
 def test_get_local_normalized_vector(maya_scene):
