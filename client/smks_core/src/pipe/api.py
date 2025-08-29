@@ -103,6 +103,9 @@ def get_asset_name_from_pipe() -> Optional[str]:
     """
     Returns:
         Asset name string.
+
+    Raises:
+        NoPipeAssetNameError: if not Pipe Asset could be identified.
     """
     LOGGER.info('Trying to get AyonAsset name...')
     try:

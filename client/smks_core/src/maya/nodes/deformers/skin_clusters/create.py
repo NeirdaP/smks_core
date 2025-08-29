@@ -23,8 +23,9 @@ from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_pymel_deformable
 
 
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
-from smks_core.src.python.lists import (check_list_items_order, get_index_dict,
-                                        get_list_as_string)
+from smks_core.src.python.lists import (get_list_as_string,
+                                        check_list_items_order)
+from smks_core.src.maya.nodes.naming.utils import get_index_dict
 
 
 def _can_be_deformed(item) -> bool:
@@ -64,7 +65,7 @@ def _can_be_deformed(item) -> bool:
 
 
 Influences = namedtuple('Influences',
-                             ['valid', 'missing', 'ignored'])
+                        ['valid', 'missing', 'ignored'])
 
 
 def _get_valid_influences(influences,

@@ -46,7 +46,7 @@ from smks_core.src.maya.pymel_scene import (get_selected_items, select_items,
                                             get_selected_transforms)
 
 # Core - Json
-from smks_core.src.python import json_tools
+from smks_core.src.files import json_tools
 
 # Core - Maths
 from smks_core.src.maths.vectors.data_formats import Vector3

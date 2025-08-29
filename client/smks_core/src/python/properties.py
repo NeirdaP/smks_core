@@ -1,4 +1,3 @@
-from smks_core.src.logging.singletons import LOGGER
 
 
 def ctrl_property(name, val=None):
@@ -47,7 +46,7 @@ def model_property(name, val=None):
     if val is None:
         @pro.setter
         def pro(self, val):
-            LOGGER.warning(f'Setting {name} ({type(name)}) to None.')
+            print(f'Warning: Setting {name} ({type(name)}) to None.')
             if not self.model:
                 raise RuntimeError(f'No self.models: {self.model}')
             setattr(self.model, name, val)

@@ -1,8 +1,8 @@
+# Standard Libraries
 from collections import OrderedDict
 from typing import Any, Union
 
-from smks_core.src.logging.constants import SPACE
-from smks_core.src.logging.singletons import LOGGER
+# Core - Python
 from smks_core.src.python.object_types import check_type
 
 
@@ -17,20 +17,20 @@ def print_dict(input_dict: dict, label: str, separator: str=':'):
 
     """
     if input_dict is None:
-        LOGGER.info(f'{label}: {None}')
+        print(f'{label}: {None}')
         return
 
-    LOGGER.info(f'{label}:')
+    print(f'{label}:')
     _ = ' ' * 4
     for key, value in input_dict.items():
-        LOGGER.info(f'{_}{key}{_}{separator}{_}{value}')
+        print(f'{_}{key}{_}{separator}{_}{value}')
 
 
 def print_dict_unfold(input_dict: dict):
     for key, value in input_dict.items():
-        LOGGER.info(f'{key} ({len(value)}):')
+        print(f'{key} ({len(value)}):')
         for item in value:
-            LOGGER.info(f'\t{item}')
+            print(f'\t{item}')
 
 
 def get_missing_keys(dict_a, dict_b):
@@ -71,7 +71,7 @@ def dict_depth(input_dict: dict, key: str):
         results = []
         for child in children_dict.get(key):
             result = dict_depth(child, key)
-            LOGGER.info(f'result: {result}')
+            print(f'result: {result}')
             results.append(result)
         max_results = 0
         if results:
@@ -158,18 +158,19 @@ def compare_dicts(dict_a, dict_b):
         )
 
     if differences:
-        LOGGER.debug('Found {} differences:'.format(len(differences)))
+        print('Found {} differences:'.format(len(differences)))
         for difference in differences:
-            LOGGER.debug('{}- {}'.format(SPACE, difference))
+            print(f'\t- {difference}')
     return differences
 
 
 def print_differences(differences, indent=0):
     if differences:
-        LOGGER.info('{}Found {} difference{}:'.format(
-            SPACE * indent, len(differences), 's' * (len(differences) > 1)))
+        ind = '\t' * indent
+        plural = 's' * (len(differences) > 1)
+        print(f'{ind}Found {len(differences)} difference{plural}:')
         for difference in differences:
-            LOGGER.info('{}- {}'.format(SPACE * (indent + 1), difference))
+            print(f'{ind}\t- {difference}')
 
 
 def get_dict_key_from_value(input_dict: dict, value: Any) -> Any:

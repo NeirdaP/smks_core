@@ -1,7 +1,6 @@
+# Standard libraries
 import ast
 from typing import Any, Type
-
-from smks_core.src.logging.singletons import LOGGER
 
 
 def get_ast_valid_string(input_string: str) -> str:
@@ -84,7 +83,7 @@ def deserialize_string(input_string, expected_type: Type=None, valid_starts=None
     try:
         return ast.literal_eval(valid_string)
     except Exception as e:
-        LOGGER.error(f'Could not deserialize input_string:\n{input_string}\n'
+        print(f'Error: Could not deserialize input_string:\n{input_string}\n'
                      f'into {expected_type}, because: {e}')
         raise e
 

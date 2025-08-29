@@ -4,9 +4,6 @@ class SupaException(Exception): pass
 class FileTypeError(SupaException): pass
 
 
-class ListSizeError(SupaException): pass
-
-
 # |\/|  /\  \ /  /\
 # |  | /~~\  |  /~~\
 class MayaVersionError(SupaException): pass

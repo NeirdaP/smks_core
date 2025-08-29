@@ -11,7 +11,7 @@ from smks_core.src.pipe.api import (get_skin_data_directory,
 from smks_core.src.files.utils import prepare_directory
 from smks_core.src.files.versionning import (
     get_incremented_file_path, get_latest_file_path_from_directory)
-from smks_core.src.python.json_tools import write_json_file
+from smks_core.src.files.json_tools import write_json_file
 
 
 def should_increment(action, incremental_export):

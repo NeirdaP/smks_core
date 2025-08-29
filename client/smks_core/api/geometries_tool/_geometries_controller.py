@@ -3,7 +3,7 @@ from smks_core.src.maya.facades.rigging_facade import MayaRiggingFacade
 from smks_core.src.maya.rigging.connections import (select_in_msh,
                                                     select_out_msh,
                                                     connect_meshes)
-from smks_core.src.python.observer_pattern import connect_signals_to_slots
+from smks_core.src.qt.observer_pattern import connect_signals_to_slots
 from smks_core.src.qt.dialogs.geometries_dialog import GeometriesMayaWidget
 
 

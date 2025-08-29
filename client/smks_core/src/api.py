@@ -1,13 +1,15 @@
 # Standard Libraries
 import os
 from pathlib import Path
-from typing import NamedTuple
+from typing import NamedTuple, Callable
 
 # Core
 from pymel.core.nodetypes import Transform
 
 # Core - Exceptions
-from smks_core.src.exceptions import NoSkinClusterError, NoSkinWeightsData
+from smks_core.src.exceptions import (NoSkinClusterError, NoSkinWeightsData)
+from smks_core.src.linguistics.english.morphology.conjugate import (
+    get_verb_past_tense)
 
 # Core - Maya
 from smks_core.src.maya.nodes.deformers.get import get_deformers_weights
@@ -27,7 +29,8 @@ from smks_core.src.pipe.file_paths import get_task_skin_file_path
 from smks_core.src.files.utils import prepare_directory
 from smks_core.src.files.versionning import (
     get_latest_file_path_from_directory)
-from smks_core.src.python.json_tools import write_json_file
+from smks_core.src.files.json_tools import write_json_file
+from smks_core.src.python.functions import Message
 from smks_core.src.python.object_types import check_type
 
 
@@ -97,3 +100,45 @@ def get_latest_data_file_path(data_type: NamedTuple,
     directory = get_initialized_pipe_directory(asset_data_directory, task_type,
                                                data_type.name)
     return get_latest_file_path_from_directory(directory, data_type.ext)
+
+
+def get_message_from_function(func: Callable) -> Message:
+    """
+    Split given function's name with underscores _ and output start and end
+    message.
+    Args:
+        func:
+
+    Returns:
+
+    """
+    full_name = func.__name__
+
+    name_parts = full_name.split('_')
+
+    action_verb = None  # verb
+    start_parts = []
+    end_parts = []
+    for name_part in name_parts:
+        if name_part and action_verb is None:
+            if name_part.endswith('e'):
+                action_verb = name_part[:-1]  # Final e clashes with suffixes.
+            else:
+                action_verb = name_part
+        elif name_part:
+            start_parts.append(name_part)
+            end_parts.append(name_part)
+
+    start_action = action_verb + 'ing'
+    end_action = get_verb_past_tense(action_verb)
+
+    start_parts.insert(0, start_action.capitalize())
+
+    end_parts.insert(0, end_action)
+    end_parts.insert(0, 'Successfully')
+
+    start = ' '.join(start_parts)
+    success = ' '.join(end_parts)
+    fail = f'{start} failed'
+
+    return Message(start=start, success=success, fail=fail)

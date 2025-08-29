@@ -19,7 +19,7 @@ from smks_core.src.maya.rigging.reset_attributes import (
 from smks_core.src.pipe.constants import VRAY_ATTR
 from smks_core.src.maths.constants import AXES
 from smks_core.src.maya.rigging.attributes.reverse import reverse_attributes
-from smks_core.src.python.observer_pattern import connect_signals_to_slots
+from smks_core.src.qt.observer_pattern import connect_signals_to_slots
 
 from smks_core.src.qt.decorators import show_error_dialog
 from smks_core.src.qt.dialogs.attributes_maya_widget import (

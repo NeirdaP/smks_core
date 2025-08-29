@@ -6,7 +6,7 @@ from smks_core.src.linguistics.english.tools import print_list
 from smks_core.src.maya.nodes.deformers.skin_clusters.enums import (
     SkinClusterArg)
 from smks_core.src.python.dicts import print_dict
-from smks_core.src.python.json_tools import get_json_content
+from smks_core.src.files.json_tools import get_json_content
 from smks_core.src.python.object_types import check_type, force_type
 
 

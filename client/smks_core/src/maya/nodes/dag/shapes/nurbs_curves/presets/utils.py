@@ -8,7 +8,7 @@ from smks_core.src.logging.singletons import LOGGER
 
 # Core - Python
 from smks_core.src.files.utils import get_files_from_directory
-from smks_core.src.python.json_tools import get_json_content, write_json_file
+from smks_core.src.files.json_tools import get_json_content, write_json_file
 from smks_core.src.python.object_types import check_type
 from smks_core.src.python.strings import snake_to_upper_name
 

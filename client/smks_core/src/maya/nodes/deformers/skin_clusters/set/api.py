@@ -8,7 +8,8 @@ from maya.api.OpenMayaAnim import MFnSkinCluster
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.dag.shapes.get.cmds import (
     get_shape_from_transform)
-from smks_core.src.python.lists import check_list_items_order, get_index_dict
+from smks_core.src.python.lists import check_list_items_order
+from smks_core.src.maya.nodes.naming.utils import get_index_dict
 from smks_core.src.python.object_types import check_type
 
 

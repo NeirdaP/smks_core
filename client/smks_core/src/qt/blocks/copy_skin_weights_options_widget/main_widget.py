@@ -6,7 +6,7 @@ from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QHBoxLayout, QGridLayout
 
 # Core
-from smks_core.src.python.observer_pattern import (
+from smks_core.src.qt.observer_pattern import (
     connect_children_signals_to_parent)
 from smks_core.src.qt.blocks.copy_skin_weights_options_widget.\
     influence_association_widget import InfluenceAssociationWidget

@@ -1,7 +1,6 @@
+# Standard libraries
 import re
 from typing import List, Union
-
-from smks_core.src.logging.singletons import LOGGER
 
 
 def get_float_iterable(input_string) -> list:
@@ -58,7 +57,7 @@ def get_camel_from_lower_snake(lower_snake_case_text: str):
     category_name_parts = lower_snake_case_text.split('_')
     capitalized_parts = [part.capitalize() for part in category_name_parts]
     camel_case_text = ''.join(capitalized_parts)
-    LOGGER.info(f'camel_case_text: {camel_case_text}')
+    print(f'camel_case_text: {camel_case_text}')
     return camel_case_text
 
 

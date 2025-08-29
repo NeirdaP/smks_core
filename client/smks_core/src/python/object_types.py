@@ -1,3 +1,4 @@
+# Standard Libraries
 from typing import Any, Optional, Union, Tuple, Type
 
 
@@ -28,7 +29,7 @@ def check_type(item: Any, object_type: Union[Type, Tuple[Type, ...]],
     return True
 
 
-def check_types(iterable, object_type, label):
+def check_types(iterable, object_type, label: str):
     """
     Check if an item is an instance of a specified type or tuple of rigging.
 

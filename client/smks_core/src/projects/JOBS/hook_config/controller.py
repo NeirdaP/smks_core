@@ -9,8 +9,8 @@ from pymonk.src.core.maya.maya_limbs.maya_root_limb import MayaRootLimb
 from smks_core.src.logging.singletons import LOGGER
 
 # Core - Python
-from smks_core.src.python.json_tools import (write_json_file,
-                                             get_ordered_dict_from_file)
+from smks_core.src.files.json_tools import (write_json_file,
+                                            get_ordered_dict_from_file)
 from smks_core.src.python.ordered_dicts import (increment_key_index,
                                                 decrement_key_index)
 

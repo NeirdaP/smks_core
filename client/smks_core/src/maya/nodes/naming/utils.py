@@ -293,3 +293,31 @@ def swap_name_parts(
             rename += 1
     return rename
 # endregion
+def get_index_dict(list1: List, list2: List) -> Dict[int, int]:
+    """
+    Return a remapping dict with corresponding indices between lists.
+    Args:
+        list1: e.g. ['0', '1', '2', '3', '4']
+        list2: e.g. ['2', '0', '4', '3', '1']
+
+    Returns:
+        e.g. {0: 1, 1: 4, 2: 0, 3: 3, 4: 2}
+
+    """
+    assert len(list1) == len(list2)
+    short_list1 = [get_short_name(_) for _ in list1]
+    short_list2 = [get_short_name(_) for _ in list2]
+
+    # make sure that short names are the same
+    mismatches = [_ for _ in short_list1 if _ not in short_list2]
+    if mismatches:
+        print('list1, list2:')
+        for i in range(max([len(list1), len(list2)])):
+            print(f'\t{i}: {list1[i]}, {list2[i]}')
+        raise ValueError(f'Expected same items, got {len(mismatches)} '
+                         f'mismatches: {mismatches}.')
+    reorder_dict = {}
+    for index1, item1 in enumerate(short_list1):
+        index2 = short_list2.index(item1)
+        reorder_dict[index1] = index2
+    return reorder_dict

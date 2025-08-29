@@ -4,7 +4,7 @@ from qtpy.QtWidgets import QVBoxLayout, QTabWidget
 
 # Smks_Core
 from smks_core.src.models.extendable_model import ExtendableModel
-from smks_core.src.python.observer_pattern import (
+from smks_core.src.qt.observer_pattern import (
     connect_children_signals_to_parent)
 from smks_core.src.qt.blocks.attributes_variations_widget import (
     AttributesVariationsWidget)

@@ -1,7 +1,6 @@
+# Standard libraries
 import subprocess
 from pathlib import Path
-
-from smks_core.src.logging.singletons import LOGGER
 
 
 def run_script_from_filepath(script_filepath: Path):
@@ -13,7 +12,7 @@ def run_script_from_filepath(script_filepath: Path):
     Returns:
 
     """
-    LOGGER.info(f'Running patch_file from: {script_filepath}.')
+    print(f'Running patch_file from: {script_filepath}.')
     try:
         with open(script_filepath, 'r') as script_file:
             script_content = script_file.read()
@@ -22,6 +21,6 @@ def run_script_from_filepath(script_filepath: Path):
             subprocess.run(['python', '-c', script_content], check=True)
 
     except subprocess.CalledProcessError as e:
-        LOGGER.error(f"Error executing script '{script_filepath}': {e}")
+        print(f"Error executing script '{script_filepath}': {e}")
     except Exception as e:
-        LOGGER.error(f"Error reading script '{script_filepath}': {e}")
+        print(f"Error reading script '{script_filepath}': {e}")
