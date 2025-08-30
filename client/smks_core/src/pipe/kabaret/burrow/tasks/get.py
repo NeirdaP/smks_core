@@ -1,3 +1,4 @@
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pipe.kabaret.burrow.exceptions import NoBurrowTaskError
 from smks_core.src.pipe.kabaret.common import (find_closest_parent_of_type,
                                                find_attr_in_flow)
@@ -20,7 +21,7 @@ def get_current_burrow_task() -> object:
         task = find_closest_parent_of_type(_SESSION.kabaret_context, Task)
         return task
     except Exception as e:
-        print(str(e))
+        LOGGER.warning(str(e))
         raise NoBurrowTaskError('Unable to identify any burrow task from the '
                                 'scene.')
 

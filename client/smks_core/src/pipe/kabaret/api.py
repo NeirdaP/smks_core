@@ -14,7 +14,8 @@ from smks_core.src.pipe.kabaret.burrow.projects import (
 from smks_core.src.pipe.kabaret.burrow.tasks.get import (
     get_current_burrow_task, get_asset_from_task, get_task_name_from_burrow)
 from smks_core.src.pipe.kabaret.common import KabaretAsset
-from smks_core.src.pipe.kabaret.exceptions import NoKabaretTaskError
+from smks_core.src.pipe.kabaret.exceptions import (NoKabaretTaskError,
+                                                   NoKabaretAssetError)
 
 
 def get_kabaret_project():
@@ -28,11 +29,15 @@ def get_kabaret_project_name():
 
 
 def get_kabaret_asset() -> KabaretAsset:
-    LOGGER.info('Getting Kabaret asset...')
-    burrow_task = get_current_burrow_task()
-    LOGGER.info(f'burrow_task: {burrow_task}')
-    asset = get_asset_from_task(burrow_task)
-    LOGGER.info(f'asset: {asset}')
+    try:
+        LOGGER.info('Trying to get Kabaret asset...')
+        burrow_task = get_current_burrow_task()
+        LOGGER.info(f'burrow_task: {burrow_task}')
+        asset = get_asset_from_task(burrow_task)
+        LOGGER.info(f'asset: {asset}')
+    except NoBurrowTaskError as e:
+        LOGGER.warning(str(e))
+        raise NoKabaretAssetError('Unable to get any Kabaret Asset from pipe.')
     return asset
 
 

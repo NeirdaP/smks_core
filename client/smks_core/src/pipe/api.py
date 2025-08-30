@@ -124,7 +124,7 @@ def get_asset_name_from_pipe() -> Optional[str]:
             LOGGER.info('No Kabaret asset could be found.')
         else:
             return asset_name
-    except ModuleNotFoundError as e:
+    except (ModuleNotFoundError, NoKabaretAssetError) as e:
         LOGGER.error(str(e))
 
     raise NoPipeAssetNameError('Unable to identify any asset name from pipe.')

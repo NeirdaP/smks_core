@@ -1,5 +1,4 @@
-# Keep this function separate from the rest to avoid circular imports
-
+# Keep this function separated from the rest, to avoid circular imports
 from smks_core.src.files.utils import (get_user_temp_directory,
                                        prepare_directory)
 
