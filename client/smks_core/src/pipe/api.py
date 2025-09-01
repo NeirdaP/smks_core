@@ -143,13 +143,12 @@ def get_bake_set_name_from_pipe():
 
 def get_task_type_from_pipe() -> TaskType:
     """
-
     Returns:
+        TaskType instance
 
     Raises:
         NoPipeTaskError: if no PipeTask could be identified from either
         Ayon ot Kabaret (Burrow).
-
     """
     try:
         task_name = get_task_name_from_ayon()

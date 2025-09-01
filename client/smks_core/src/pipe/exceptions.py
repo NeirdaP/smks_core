@@ -35,3 +35,6 @@ class NoPipeDataDirectoryError(PipeException): pass
 
 
 class NoPipeAssetDataDirectoryError(PipeException): pass
+
+
+class NoPipeTaskIndexError(PipeException): pass
