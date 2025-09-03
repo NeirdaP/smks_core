@@ -20,7 +20,8 @@ from smks_core.src.pipe.ayon.api import (AyonAsset, get_ayon_asset,
                                          get_ayon_asset_name,
                                          get_ayon_project_name,
                                          get_task_name_from_ayon,
-                                         get_task_file_path)
+                                         get_task_file_path,
+                                         get_ayon_project_directory)
 from smks_core.src.pipe.data_types import ASSET_STRUCTURE_DATA_TYPE
 from smks_core.src.pipe.enums import TaskType, DataType
 
@@ -185,12 +186,12 @@ def get_asset_data_directory_from_pipe() -> Path:
         print(str(e))
 
     try:
-        return get_task_file_path()
+        return get_ayon_project_directory()
     except Exception as e:
         print(str(e))
 
-    raise NoPipeAssetDataDirectoryError('Expected an asset data directory from '
-                                    'pipe, got None.')
+    raise NoPipeAssetDataDirectoryError('Expected an asset data directory '
+                                        'from pipe, got None.')
 
 def get_task_data_directory(asset_data_directory: Path, task_type: TaskType):
     """

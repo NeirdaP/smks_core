@@ -1,6 +1,8 @@
 from pathlib import Path
 from typing import Optional
 
+from smks_core.src.pipe.ayon.constants import (LIBRARIES_DIRECTORY,
+                                               ANIMBANK_DIRECTORY)
 from smks_core.src.pipe.ayon.exceptions import NoAyonAssetError
 
 
@@ -36,6 +38,31 @@ def get_ayon_asset_name() -> Optional[str]:
 def get_ayon_project_name() -> str:
     from ayon_core.pipeline.context_tools import get_current_project_name
     return get_current_project_name()
+
+
+def get_ayon_project_directory():
+    """
+        Get Template data and resolve work directory template.
+        """
+    from pathlib import Path
+    import ayon_api
+    from ayon_core.pipeline import (Anatomy, get_current_context,
+                                    get_current_host_name)
+
+    # Get Current Context
+    context = get_current_context()
+    project_name = context["project_name"]
+
+    # Get Entities
+    project_entity = ayon_api.get_project(project_name)
+
+    project_root = project_entity['config']['roots']['work']['windows']
+    return Path(project_root, project_name)
+
+
+def get_ayon_anim_bank_directory():
+    project_directory = get_ayon_project_directory()
+    return Path(project_directory, LIBRARIES_DIRECTORY, ANIMBANK_DIRECTORY)
 
 
 def get_task_file_path() -> Path:
