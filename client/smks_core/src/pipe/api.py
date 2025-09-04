@@ -2,8 +2,6 @@
 from pathlib import Path
 from typing import Optional, Union
 
-# Core - Exceptions
-
 # Core - Logging
 from smks_core.src.logging.singletons import LOGGER
 
@@ -20,8 +18,8 @@ from smks_core.src.pipe.ayon.api import (AyonAsset, get_ayon_asset,
                                          get_ayon_asset_name,
                                          get_ayon_project_name,
                                          get_task_name_from_ayon,
-                                         get_task_file_path,
-                                         get_ayon_project_directory)
+                                         get_ayon_project_directory,
+                                         get_ayon_project_anim_bank_directory)
 from smks_core.src.pipe.data_types import ASSET_STRUCTURE_DATA_TYPE
 from smks_core.src.pipe.enums import TaskType, DataType
 
@@ -31,15 +29,16 @@ from smks_core.src.pipe.exceptions import (NoPipeAssetError,
                                            NoPipeProjectNameError,
                                            NoPipeTaskError,
                                            NoPipeAssetDataDirectoryError,
-                                           DirectoryError)
+                                           DirectoryError,
+                                           NoPipeAnimDataDirectoryError)
 
 # Core - Pipe - Kabaret
-from smks_core.src.pipe.kabaret.api import (
-    get_kabaret_asset,
-    get_kabaret_asset_name,
-    get_kabaret_project_name,
-    get_kabaret_task_name,
-    get_best_kabaret_asset_data_directory)
+from smks_core.src.pipe.kabaret.api import (get_kabaret_asset,
+                                            get_kabaret_asset_name,
+                                            get_kabaret_project_name,
+                                            get_kabaret_task_name,
+                                            get_best_kabaret_asset_data_directory,
+                                            get_kabaret_project_anim_bank_directory)
 from smks_core.src.pipe.kabaret.common import KabaretAsset
 from smks_core.src.pipe.kabaret.exceptions import (NoKabaretAssetError,
                                                    NoKabaretTaskError)
@@ -193,6 +192,22 @@ def get_asset_data_directory_from_pipe() -> Path:
     raise NoPipeAssetDataDirectoryError('Expected an asset data directory '
                                         'from pipe, got None.')
 
+
+def get_anim_data_directory_from_pipe() -> Path:
+    print(f'Trying to get the best asset data directory from burrow...')
+    try:
+        return get_kabaret_project_anim_bank_directory()
+    except NoKabaretTaskError as e:
+        print(str(e))
+
+    try:
+        return get_ayon_project_anim_bank_directory()
+    except Exception as e:
+        print(str(e))
+
+    raise NoPipeAnimDataDirectoryError('Expected an asset data directory '
+                                        'from pipe, got None.')
+
 def get_task_data_directory(asset_data_directory: Path, task_type: TaskType):
     """
     <asset_data_directory>/Rig
@@ -238,7 +253,6 @@ def get_typed_data_directory(asset_data_directory: Path, task_type: TaskType,
 
 def get_asset_structure_directory(asset_data_directory, task_name):
     """
-
     Args:
         asset_data_directory:
         task_name:

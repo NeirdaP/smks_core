@@ -38,3 +38,6 @@ class NoPipeAssetDataDirectoryError(PipeException): pass
 
 
 class NoPipeTaskIndexError(PipeException): pass
+
+
+class NoPipeAnimDataDirectoryError(PipeException): pass

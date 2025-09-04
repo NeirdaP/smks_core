@@ -1,4 +1,5 @@
 # Standard Libraries
+from pathlib import Path
 from typing import Optional
 
 # Core - Logging
@@ -14,6 +15,9 @@ from smks_core.src.pipe.kabaret.burrow.projects import (
 from smks_core.src.pipe.kabaret.burrow.tasks.get import (
     get_current_burrow_task, get_asset_from_task, get_task_name_from_burrow)
 from smks_core.src.pipe.kabaret.common import KabaretAsset
+from smks_core.src.pipe.kabaret.constants import (ANIMBANK_DIRECTORY,
+                                                  LIBRARIES_DIRECTORY,
+                                                  COMMON_RESOURCES)
 from smks_core.src.pipe.kabaret.exceptions import (NoKabaretTaskError,
                                                    NoKabaretAssetError)
 
@@ -62,3 +66,14 @@ def get_best_kabaret_asset_data_directory():
     except NoBurrowTaskError as e:
         raise NoKabaretTaskError(str(e))
     return get_best_burrow_asset_data_directory(burrow_task)
+
+
+def get_kabaret_project_anim_bank_directory():
+    try:
+        burrow_task = get_current_burrow_task()
+    except NoBurrowTaskError as e:
+        raise NoKabaretTaskError(str(e))
+
+    asset = get_asset_from_task(burrow_task)
+    return Path(asset.path(),
+                COMMON_RESOURCES, LIBRARIES_DIRECTORY, ANIMBANK_DIRECTORY)

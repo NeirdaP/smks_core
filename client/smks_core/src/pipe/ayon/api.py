@@ -60,7 +60,7 @@ def get_ayon_project_directory():
     return Path(project_root, project_name)
 
 
-def get_ayon_anim_bank_directory():
+def get_ayon_project_anim_bank_directory():
     project_directory = get_ayon_project_directory()
     return Path(project_directory, LIBRARIES_DIRECTORY, ANIMBANK_DIRECTORY)
 
