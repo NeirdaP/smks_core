@@ -44,9 +44,16 @@ def clean_rabbid_shape_instances():
 
     """
     rr_sides: str = 'LR'  # side naming convention from ubi soft raving rabbids
-    settings: List[Tuple] = [('legSwitch', 'hip'), ('armSwitch', 'clav')]
+    sided_settings: List[Tuple] = [('legSwitch', 'hip'), ('armSwitch', 'clav')]
+
     for side in rr_sides:
-        for shape_instance_core_name, core_parent_to_keep in settings:
+        for shape_instance_core_name, core_parent_to_keep in sided_settings:
             shape_instance_name = f'c_{shape_instance_core_name}_{side}'
             parent_to_keep = f'c_{core_parent_to_keep}_{side}'
             clean_extra_shape_instances(shape_instance_name, parent_to_keep)
+
+    settings = [('neckSwitch', 'neck'), ('spineSwitch1', 'cog')]
+    for shape_instance_core_name, core_parent_to_keep in settings:
+        shape_instance_name = f'c_{shape_instance_core_name}'
+        parent_to_keep = f'c_{core_parent_to_keep}'
+        clean_extra_shape_instances(shape_instance_name, parent_to_keep)
