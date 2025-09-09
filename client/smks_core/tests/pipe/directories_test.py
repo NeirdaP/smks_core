@@ -2,8 +2,9 @@ from pathlib import Path
 
 from smks_core.src.pipe.enums import TaskType, DataType, DataTypesExtension
 from smks_core.src.pipe.api import (get_task_data_directory,
-                                    get_typed_data_directory,
                                     get_asset_structure_directory)
+from smks_core.src.pipe.kabaret.api import \
+    get_kabaret_asset_task_data_directory
 from smks_core.tests.pipe._config import TASK_NAME, DATA_TYPE
 from smks_core.tests.pipe._fixtures import asset_data_directory
 
@@ -18,8 +19,8 @@ def test_get_task_data_directory(asset_data_directory):
 
 
 def test_get_typed_data_directory(asset_data_directory):
-    typed_data_directory = get_typed_data_directory(asset_data_directory,
-                                                    TASK_NAME, DATA_TYPE)
+    typed_data_directory = get_kabaret_asset_task_data_directory(asset_data_directory,
+                                                                 TASK_NAME, DATA_TYPE)
     expected = Path(asset_data_directory, TASK_NAME.value, DATA_TYPE.value)
     assert typed_data_directory == expected, (f'Expected {expected}, got: '
                                               f'{typed_data_directory}.')

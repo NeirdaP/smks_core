@@ -40,8 +40,8 @@ class _SkinExportWidget(QWidget):
         """
         super().__init__(parent=parent)
 
-        self.setLayout(QVBoxLayout())
-        self.layout().setContentsMargins(0, 0, 0, 0)
+        main_layout = QVBoxLayout()
+        main_layout.setContentsMargins(0, 0, 0, 0)
 
         # Import / Export -----------------------------------------------------
         ie_group_box = QGroupBox('Single Item')
@@ -81,8 +81,10 @@ class _SkinExportWidget(QWidget):
         ie_group_box.setLayout(import_export_layout)
         # ---------------------------------------------------------------------
 
-        self.layout().addWidget(ie_group_box)
-        self.layout().addStretch()
+        main_layout.addWidget(ie_group_box)
+        main_layout.addStretch()
+
+        self.setLayout(main_layout)
 
     # region Public Methods
     def set_item_path(self, path: Path):
@@ -94,5 +96,4 @@ class _SkinExportWidget(QWidget):
     def _handle_import_skin_clicked(self):
         LOGGER.info('import_skin_from_path_clicked signal emitting')
         self.import_skin_from_path_clicked.emit()
-
     # endregion

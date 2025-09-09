@@ -1,4 +1,5 @@
 # Standard Libraries
+from pathlib import Path
 from typing import List
 
 # Maya
@@ -11,7 +12,7 @@ from pymel.core.nodetypes import Transform, SkinCluster, ObjectSet
 # Core
 from smks_core.src.exceptions import NoSkinClusterError
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.pipe.skinning import get_best_item_file_path
+from smks_core.src.pipe.api import get_best_item_file_path
 from smks_core.src.python.object_types import check_type
 from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
 
@@ -54,7 +55,7 @@ def get_source_skin_cluster(geometry) -> SkinCluster:
     return source_skin_cluster
 
 
-def import_skin_weights_on_item(skin_data_directory: str, item: Transform,
+def import_skin_weights_on_item(skin_data_directory: Path, item: Transform,
                                 ext: str, remap_dict=None):
     file_path = get_best_item_file_path(skin_data_directory, item, ext,
                                         increment_state=False)

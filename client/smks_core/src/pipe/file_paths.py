@@ -6,8 +6,9 @@ from smks_core.src.maya.naming_conventions.constants import (
     LENGTH_PUPPET_NAMESPACE)
 from smks_core.src.pipe.enums import DataType, FilExtension, DataTypesExtension
 
-from smks_core.src.pipe.api import (get_task_type_from_pipe,
-                                    get_typed_data_directory)
+from smks_core.src.pipe.api import (get_task_type_from_pipe)
+from smks_core.src.pipe.kabaret.api import \
+    get_kabaret_asset_task_data_directory
 from smks_core.src.files.utils import split_path
 from smks_core.src.files.versionning import (
     get_latest_file_path_from_directory)
@@ -38,8 +39,8 @@ def get_task_file_path(asset_data_directory: str, task_name: str,
     Returns:
         File path based on given task, sub_folder and item_name.
     """
-    typed_data_directory = get_typed_data_directory(asset_data_directory,
-                                                    task_name, data_type)
+    typed_data_directory = get_kabaret_asset_task_data_directory(asset_data_directory,
+                                                                 task_name, data_type)
     return get_item_skin_file_path_from_root(typed_data_directory, item_name)
 
 

@@ -1,3 +1,6 @@
+from smks_core.src.pipe.kabaret.common import KabaretProject
+
+
 def get_burrow_project_from_task(task) -> object:
     """
      Wrapper function for smks_studio.burrow.task.Task's root().project()
@@ -12,7 +15,7 @@ def get_burrow_project_from_task(task) -> object:
     return task.root().project()
 
 
-def get_burrow_project_name(project) -> str:
+def get_burrow_project_name(project: KabaretProject) -> str:
     """
     Wrapper function for smks_studio.burrow.project.Project's name() method.
     Args:

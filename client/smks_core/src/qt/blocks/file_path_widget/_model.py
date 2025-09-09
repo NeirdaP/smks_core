@@ -8,12 +8,12 @@ from pymel.core.nodetypes import Transform
 from smks_core.src.logging.singletons import LOGGER
 
 # Core - Pipe
-from smks_core.src.pipe.enums import TaskType, DataType, DataTypesExtension
+from smks_core.src.pipe.enums import TaskType, DataTypesExtension
 from smks_core.src.pipe.data_types import get_data_type_from_name, RigDataType
-from smks_core.src.pipe.api import (get_asset_data_directory_from_pipe,
-                                    get_skin_data_directory,
-                                    get_item_data_directory,
-                                    get_initialized_pipe_directory)
+from smks_core.src.pipe.api import (
+    get_asset_data_directory_from_pipe, get_item_data_directory,
+    get_initialized_pipe_directory,
+    get_asset_task_skinning_data_directory_from_pipe)
 
 # Core - Files
 from smks_core.src.api import get_latest_data_file_path
@@ -77,8 +77,10 @@ class _FilePathModel:
         LOGGER.info(f'version: {version}')
         LOGGER.info(f'geometry: {geometry}')
 
-        skin_data_directory = get_skin_data_directory(TaskType.RIG,
-                                                      DataType.SKIN)
+        # skin_data_directory = get_skin_data_directory(TaskType.RIG,
+        #                                               DataType.SKIN)
+        skin_data_directory = (
+            get_asset_task_skinning_data_directory_from_pipe(TaskType.RIG))
         item_data_dir = get_item_data_directory(skin_data_directory, geometry)
         LOGGER.info(f'item_data_dir: {item_data_dir}')
         ext = DataTypesExtension.SKIN

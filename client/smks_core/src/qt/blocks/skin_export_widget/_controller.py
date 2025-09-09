@@ -1,7 +1,7 @@
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.pipe.enums import TaskType, DataType, DataTypesExtension
-from smks_core.src.pipe.api import get_skin_data_directory
-from smks_core.src.pipe.skinning import get_best_item_file_path
+from smks_core.src.pipe.enums import TaskType, DataTypesExtension
+from smks_core.src.pipe.api import (
+    get_best_item_file_path, get_asset_task_skinning_data_directory_from_pipe)
 from smks_core.src.files.utils import check_file_exists
 from smks_core.src.python.time import measure_elapsed_time
 from smks_core.src.qt.blocks.skin_export_widget._model import _SkinExportModel
@@ -55,8 +55,10 @@ class _SkinExportController:
         deformable_item = item_change.value
         LOGGER.info('Handling deformable item changed...')
         LOGGER.info(f'deformable_item: {deformable_item}')
-        skin_data_directory = get_skin_data_directory(task_name=TaskType.RIG,
-                                                      data_type=DataType.SKIN)
+        # skin_data_directory = get_skin_data_directory(task_type=TaskType.RIG,
+        #                                               data_type=DataType.SKIN)
+        skin_data_directory = get_asset_task_skinning_data_directory_from_pipe(
+                TaskType.RIG)
         item_path = get_best_item_file_path(
                 skin_data_directory, deformable_item, DataTypesExtension.SKIN,
                 increment_state=False)

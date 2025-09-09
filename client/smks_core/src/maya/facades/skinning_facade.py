@@ -19,10 +19,10 @@ from smks_core.src.maya.skinning_utils import (
     get_only_skinned_items_and_warn_if_not_all, import_skin_weights_on_item,
     export_skin_weights_from_item)
 from smks_core.src.pipe.constants import (ALL_SKIN_SET)
-from smks_core.src.pipe.enums import (TaskType, DataType, DataTypesExtension,
-                                      SkinAction)
+from smks_core.src.pipe.enums import DataTypesExtension, SkinAction
 
-from smks_core.src.pipe.api import get_skin_data_directory
+from smks_core.src.pipe.api import (
+    get_asset_task_skinning_data_directory_from_pipe)
 from smks_core.src.python.global_progress_notifier import (
     GlobalProgressNotifier)
 
@@ -99,8 +99,8 @@ class SkinningFacade:
         if not items:
             raise ValueError(f'Expected items, got: {items}.')
 
-        skin_data_directory = get_skin_data_directory(TaskType.RIG,
-                                                      DataType.SKIN)
+        skin_data_directory = (
+            get_asset_task_skinning_data_directory_from_pipe())
         ext = DataTypesExtension.SKIN
 
         action = SkinAction.IMPORT
@@ -112,8 +112,7 @@ class SkinningFacade:
             # placeholder file path, not the actual one.
             fake_file_path = f'{skin_data_directory}.{item}.{ext}.'
             try:
-                import_skin_weights_on_item(skin_data_directory, item,
-                                            ext)
+                import_skin_weights_on_item(skin_data_directory, item, ext)
                 success_message = (item, fake_file_path)
                 report.add_success(success_message)
 
@@ -143,8 +142,10 @@ class SkinningFacade:
         if not items:
             raise ValueError(f'Expected items, got: {items}.')
 
-        skin_data_directory = get_skin_data_directory(TaskType.RIG,
-                                                      DataType.SKIN)
+        # skin_data_directory = get_skin_data_directory(TaskType.RIG,
+        #                                               DataType.SKIN)
+        skin_data_directory = (
+            get_asset_task_skinning_data_directory_from_pipe())
         action = SkinAction.EXPORT
         ext = DataTypesExtension.SKIN
 

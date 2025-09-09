@@ -1,13 +1,11 @@
 from pathlib import Path
 from typing import Optional
 
+from smks_core.src.pipe.ayon.common import AyonAsset
 from smks_core.src.pipe.ayon.constants import (LIBRARIES_DIRECTORY,
                                                ANIMBANK_DIRECTORY)
 from smks_core.src.pipe.ayon.exceptions import NoAyonAssetError
-
-
-class AyonAsset:
-    name = 'FakeAyonAsset'
+from smks_core.src.pipe.constants import PYMONK_DATA_DIR, SKINNING_DATA_DIR
 
 
 def get_ayon_asset() -> AyonAsset:
@@ -42,12 +40,12 @@ def get_ayon_project_name() -> str:
 
 def get_ayon_project_directory():
     """
-        Get Template data and resolve work directory template.
-        """
+    Get Template data and resolve work directory template.
+    """
+    print('Getting asset data directory from Ayon...')
     from pathlib import Path
     import ayon_api
-    from ayon_core.pipeline import (Anatomy, get_current_context,
-                                    get_current_host_name)
+    from ayon_core.pipeline import (get_current_context)
 
     # Get Current Context
     context = get_current_context()
@@ -64,14 +62,30 @@ def get_ayon_project_anim_bank_directory():
     project_directory = get_ayon_project_directory()
     return Path(project_directory, LIBRARIES_DIRECTORY, ANIMBANK_DIRECTORY)
 
+def get_ayon_task_name():
+    raise NotImplementedError('Please implement get_task_name_from_ayon() '
+                              'function')
 
-def get_task_file_path() -> Path:
+
+def get_ayon_asset_task_pymonk_data_directory():
+    task_file_path = _get_task_file_path()
+    return Path(task_file_path, PYMONK_DATA_DIR)
+
+
+def get_ayon_asset_task_skinning_data_directory():
+    task_file_path = _get_task_file_path()
+    return Path(task_file_path, SKINNING_DATA_DIR)
+# endregion
+
+
+# Private Functions
+def _get_task_file_path() -> Path:
     """
     Get Template data and resolve work directory template.
     """
     import ayon_api
-    from ayon_core.pipeline import (Anatomy, get_current_context,
-                                    get_current_host_name, )
+    from ayon_core.pipeline import (get_current_context,
+                                    get_current_host_name)
     from ayon_core.pipeline.workfile import get_workdir
 
     # Get Current Context
@@ -90,7 +104,7 @@ def get_task_file_path() -> Path:
                             host_name))
 
 
-def get_task_file_path_breakdown():
+def _get_task_file_path_breakdown():
     """
     Get Template data and resolve work directory template.
     """
@@ -125,8 +139,4 @@ def get_task_file_path_breakdown():
     work_dir = anatomy.templates["work"]["default"]["directory"]
     work_dir = StringTemplate.format_template(work_dir, template_data)
     print(work_dir)
-
-
-def get_task_name_from_ayon():
-    raise NotImplementedError('Please implement get_task_name_from_ayon() '
-                              'function')
+# endregion

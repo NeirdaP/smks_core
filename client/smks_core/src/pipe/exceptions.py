@@ -41,3 +41,11 @@ class NoPipeTaskIndexError(PipeException): pass
 
 
 class NoPipeAnimDataDirectoryError(PipeException): pass
+
+
+class NoPipeAssetTaskDataDirectoryError(PipeException):
+    pass
+
+
+class NoPipeAssetTaskSkinningDataDirectoryError(PipeException):
+    pass

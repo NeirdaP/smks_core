@@ -1,7 +1,11 @@
 # Standard Libraries
+import os
 from pathlib import Path
-from typing import Optional, Union
+from typing import Union
 
+from smks_core.src.files.json_tools import write_json_file
+from smks_core.src.files.versionning import (
+    get_incremented_file_path, get_latest_file_path_from_directory)
 # Core - Logging
 from smks_core.src.logging.singletons import LOGGER
 
@@ -14,38 +18,48 @@ from smks_core.src.maya.ui.enums import FileMode
 
 # Core - Pipe - Ayon
 from smks_core.src.pipe.ayon.exceptions import NoAyonAssetError
-from smks_core.src.pipe.ayon.api import (AyonAsset, get_ayon_asset,
-                                         get_ayon_asset_name,
-                                         get_ayon_project_name,
-                                         get_task_name_from_ayon,
-                                         get_ayon_project_directory,
-                                         get_ayon_project_anim_bank_directory)
+from smks_core.src.pipe.ayon.api import (
+    get_ayon_asset,
+    get_ayon_asset_name,
+    get_ayon_project_name,
+    get_ayon_task_name,
+    get_ayon_project_directory,
+    get_ayon_project_anim_bank_directory,
+    get_ayon_asset_task_pymonk_data_directory,
+    get_ayon_asset_task_skinning_data_directory)
+from smks_core.src.pipe.ayon.common import AyonAsset
 from smks_core.src.pipe.data_types import ASSET_STRUCTURE_DATA_TYPE
-from smks_core.src.pipe.enums import TaskType, DataType
+from smks_core.src.pipe.enums import TaskType, DataType, DataTypesExtension
 
 # Core - Pipe - Exceptions
-from smks_core.src.pipe.exceptions import (NoPipeAssetError,
-                                           NoPipeAssetNameError,
-                                           NoPipeProjectNameError,
-                                           NoPipeTaskError,
-                                           NoPipeAssetDataDirectoryError,
-                                           DirectoryError,
-                                           NoPipeAnimDataDirectoryError)
+from smks_core.src.pipe.exceptions import (
+    NoPipeAssetError,
+    NoPipeAssetNameError,
+    NoPipeProjectNameError,
+    NoPipeTaskError,
+    NoPipeAssetDataDirectoryError,
+    DirectoryError,
+    NoPipeAnimDataDirectoryError,
+    NoPipeAssetTaskDataDirectoryError,
+    NoPipeAssetTaskSkinningDataDirectoryError)
 
 # Core - Pipe - Kabaret
-from smks_core.src.pipe.kabaret.api import (get_kabaret_asset,
-                                            get_kabaret_asset_name,
-                                            get_kabaret_project_name,
-                                            get_kabaret_task_name,
-                                            get_best_kabaret_asset_data_directory,
-                                            get_kabaret_project_anim_bank_directory)
+from smks_core.src.pipe.kabaret.api import (
+    get_kabaret_asset,
+    get_kabaret_asset_name,
+    get_kabaret_project_name,
+    get_kabaret_task_name,
+    get_best_kabaret_asset_data_directory,
+    get_kabaret_project_anim_bank_directory,
+    get_kabaret_asset_task_data_directory,
+    get_kabaret_asset_sources_directory)
 from smks_core.src.pipe.kabaret.common import KabaretAsset
 from smks_core.src.pipe.kabaret.exceptions import (NoKabaretAssetError,
                                                    NoKabaretTaskError)
 
 # Core - Python
-from smks_core.src.files.utils import (init_directory,
-                                       get_user_temp_directory)
+from smks_core.src.files.utils import (init_directory, get_user_temp_directory,
+                                       prepare_directory)
 from smks_core.src.python.object_types import check_type
 
 
@@ -99,7 +113,7 @@ def get_asset_from_pipe() -> Union[KabaretAsset, AyonAsset]:
     raise NoPipeAssetError('Unable to identify any asset from pipe.')
 
 
-def get_asset_name_from_pipe() -> Optional[str]:
+def get_asset_name_from_pipe() -> str:
     """
     Returns:
         Asset name string.
@@ -151,7 +165,7 @@ def get_task_type_from_pipe() -> TaskType:
         Ayon ot Kabaret (Burrow).
     """
     try:
-        task_name = get_task_name_from_ayon()
+        task_name = get_ayon_task_name()
         return TaskType(task_name)
     except Exception as e:
         LOGGER.error(str(e))
@@ -223,34 +237,6 @@ def get_task_data_directory(asset_data_directory: Path, task_type: TaskType):
     return asset_data_directory.joinpath(str(task_type.value))
 
 
-def get_typed_data_directory(asset_data_directory: Path, task_type: TaskType,
-                             data_type: DataType):
-    """
-    <asset_data_directory>/Rig/skin
-    Args:
-        asset_data_directory: (example:
-        'M:/KABARET_PROJECTS/JOBS/ASSETS/CHARS/generic02/sources').
-        task_type: (example: TaskType.RIG)
-        data_type: (example: 'skin', 'asset_structure', 'shapes').
-
-    Returns: example: <asset_data_directory>/Rig/skin.
-
-    """
-    if not asset_data_directory:
-        raise ValueError(f'Expected an asset_data_directory, got: '
-                         f'{asset_data_directory}')
-
-    if not data_type:
-        raise ValueError(f'Expected a data_type, got: {data_type}')
-
-    check_type(asset_data_directory, Path)
-    check_type(data_type, DataType)
-
-    task_data_directory = get_task_data_directory(asset_data_directory,
-                                                  task_type)
-    return task_data_directory.joinpath(data_type.value)
-
-
 def get_asset_structure_directory(asset_data_directory, task_name):
     """
     Args:
@@ -262,7 +248,7 @@ def get_asset_structure_directory(asset_data_directory, task_name):
     assert asset_data_directory, (f'Expected an asset_data_directory, '
                                   f'got: {asset_data_directory}')
     assert task_name, f'Expected a task_name, got: {task_name}.'
-    asset_structure_directory = get_typed_data_directory(
+    asset_structure_directory = get_kabaret_asset_task_data_directory(
         asset_data_directory, task_name, ASSET_STRUCTURE_DATA_TYPE.name)
     return asset_structure_directory
 
@@ -287,19 +273,11 @@ def get_custom_asset_data_directory():
     return directory_path
 
 
-def get_skin_data_directory(task_name: TaskType, data_type: DataType):
-    """This function does not require any asset_data_directory."""
-    asset_data_directory = get_asset_data_directory_from_pipe()
-    skin_data_directory = get_typed_data_directory(asset_data_directory,
-                                                   task_name, data_type)
-    return skin_data_directory
-
-
 def get_script_data_directory(task_name: TaskType, data_type: DataType):
     """This function does not require any asset_data_directory."""
     asset_data_directory = get_asset_data_directory_from_pipe()
-    script_data_directory = get_typed_data_directory(asset_data_directory,
-                                                     task_name, data_type)
+    script_data_directory = get_kabaret_asset_task_data_directory(
+            asset_data_directory, task_name, data_type)
     return script_data_directory
 
 
@@ -321,7 +299,7 @@ def get_item_data_directory(item_data_root_directory: Path, item: str):
 
 def get_initialized_pipe_directory(asset_data_directory: Path,
                                    task_type: TaskType,
-                                   data_type: DataType):
+                                   data_type: DataType) -> Path:
     """
     Args:
         data_type:
@@ -336,7 +314,101 @@ def get_initialized_pipe_directory(asset_data_directory: Path,
     check_type(asset_data_directory, Path, 'asset_data_directory')
     check_type(task_type, TaskType, 'task_type')
     check_type(data_type, DataType, 'data_type')
-    typed_data_directory = get_typed_data_directory(asset_data_directory,
-                                                    task_type, data_type)
+    typed_data_directory = get_kabaret_asset_task_data_directory(
+            asset_data_directory, task_type, data_type)
     return init_directory(typed_data_directory)
+
+
+def get_asset_task_skinning_data_directory_from_pipe(
+        task_type=TaskType.RIG) -> Path:
+    """
+    Root directory where all the task data can be exported or imported from:
+    M:/KABARET_PROJECTS/JOBS/ASSETS/CHARS/generic02/sources
+    """
+    try:
+        print(f'Trying to get the best asset data directory from Kabaret...')
+        asset_data_directory = get_kabaret_asset_sources_directory()
+        return Path(asset_data_directory, task_type.value,
+                    DataType.SKIN.value)
+    except NoKabaretTaskError as e:
+        print(str(e))
+
+    try:
+        print(f'Trying to get the best asset data directory from Ayon...')
+        return get_ayon_asset_task_skinning_data_directory()
+    except Exception as e:
+        print(str(e))
+    raise NoPipeAssetTaskSkinningDataDirectoryError('Expected an asset data '
+                                                    'directory from pipe.')
+
+def get_asset_task_pymonk_data_directory_from_pipe(task_type=TaskType.RIG) -> (
+        Path):
+    """
+    Root directory where all the task data can be exported or imported from
+    M:/KABARET_PROJECTS/JOBS/ASSETS/CHARS/generic02/sources
+    """
+    print(f'Trying to get the best asset data directory from burrow...')
+    try:
+        asset_data_directory = get_kabaret_asset_sources_directory()
+        return Path(asset_data_directory, task_type.value,
+                    DataType.SKIN.value)
+    except NoKabaretTaskError as e:
+        print(str(e))
+
+    try:
+        return get_ayon_asset_task_pymonk_data_directory()
+    except Exception as e:
+        print(str(e))
+
+    raise NoPipeAssetTaskDataDirectoryError('Expected an asset data directory '
+                                        'from pipe, got None.')
+
+def get_asset_task_item_skinning_data_directory_from_pipe(
+        deformable_item: str) -> Path:
+    skin_data_directory = get_asset_task_skinning_data_directory_from_pipe(
+            TaskType.RIG)
+    # skin_data_directory = get_skin_data_directory(task_name=TaskType.RIG,
+    #                                               data_type=DataType.SKIN)
+    return get_best_item_file_path(skin_data_directory, deformable_item,
+            DataTypesExtension.SKIN, increment_state=False)
+
+
+def save_remap_dict_to_json_file(item, remap_dict, increment_state=True,
+                                 ext=DataTypesExtension.SKIN):
+    # skin_data_directory = get_skin_data_directory(TaskType.RIG, DataType.SKIN)
+    skin_data_directory = get_asset_task_skinning_data_directory_from_pipe(
+            TaskType.RIG)
+    LOGGER.info(f'skin_data_directory: {skin_data_directory}')
+
+    file_path =  get_best_item_file_path(skin_data_directory, item, ext,
+                                         increment_state)
+
+    head, tail = os.path.split(file_path)
+    prepare_directory(head)
+    write_json_file(remap_dict, file_path)
+
+
+def get_best_item_file_path(skin_data_directory: Path, item,
+                            ext: str,
+                            increment_state: bool=False,
+                            file_suffix=None) -> Path:
+    """
+
+    Args:
+        skin_data_directory:
+        item:
+        ext:
+        increment_state: Set to True to return a non-existing incremented path
+        file_suffix:
+
+    Returns:
+
+    """
+
+    item_data_dir = get_item_data_directory(skin_data_directory, item)
+    LOGGER.info(f'item_data_dir: {item_data_dir}')
+    if increment_state:
+        return get_incremented_file_path(item_data_dir, ext,
+                                         file_suffix=file_suffix)
+    return get_latest_file_path_from_directory(item_data_dir, ext)
 # endregion
