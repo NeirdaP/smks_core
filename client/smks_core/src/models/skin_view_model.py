@@ -35,7 +35,8 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (
 from smks_core.src.api import export_skin_weights_to_file
 from smks_core.src.maya.nodes.naming.utils import get_base_name
 from smks_core.src.maya.pymel_scene import select_items
-from smks_core.src.maya.pymel_scene import get_selected_deformables
+from smks_core.src.maya.scene._selection import get_selected_deformables
+# from smks_core.src.maya.pymel_scene import get_selected_deformables
 from smks_core.src.maya.skinning_utils import (get_source_skin_cluster,
                                                confirm_skin_cluster_weights_copy)
 from smks_core.src.files.versionning import increment_file_path
@@ -227,7 +228,8 @@ class SkinViewModel:
         LOGGER.info('running copy_skin...')
 
         LOGGER.info(f'ls: {cmds.ls(orderedSelection=True)}')
-        selected_deformables = get_selected_deformables(ordered_selection=True)
+        selected_deformables: List[str] = get_selected_deformables(
+                ordered_selection=True)
         LOGGER.info(f'selected_deformables: {selected_deformables}')
         if not selected_deformables:
             raise SelectionError('Expected at least 2 deformable items '
