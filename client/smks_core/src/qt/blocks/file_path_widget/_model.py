@@ -11,7 +11,7 @@ from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pipe.enums import TaskType, DataTypesExtension
 from smks_core.src.pipe.data_types import get_data_type_from_name, RigDataType
 from smks_core.src.pipe.api import (
-    get_asset_data_directory_from_pipe, get_item_data_directory,
+    retrieve_asset_data_directory_from_pipe, resolve_item_data_directory,
     get_initialized_pipe_directory,
     get_asset_task_skinning_data_directory_from_pipe)
 
@@ -34,7 +34,7 @@ class _FilePathModel:
 
     @property
     def asset_data_directory(self):
-        return get_asset_data_directory_from_pipe()
+        return retrieve_asset_data_directory_from_pipe()
 
     @property
     def default_file_path(self) -> Path:
@@ -81,7 +81,7 @@ class _FilePathModel:
         #                                               DataType.SKIN)
         skin_data_directory = (
             get_asset_task_skinning_data_directory_from_pipe(TaskType.RIG))
-        item_data_dir = get_item_data_directory(skin_data_directory, geometry)
+        item_data_dir = resolve_item_data_directory(skin_data_directory, geometry)
         LOGGER.info(f'item_data_dir: {item_data_dir}')
         ext = DataTypesExtension.SKIN
         latest_file_path = get_latest_file_path_from_directory(item_data_dir,

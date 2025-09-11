@@ -6,12 +6,11 @@ from smks_core.src.maya.naming_conventions.constants import (
     LENGTH_PUPPET_NAMESPACE)
 from smks_core.src.pipe.enums import DataType, FilExtension, DataTypesExtension
 
-from smks_core.src.pipe.api import (get_task_type_from_pipe)
-from smks_core.src.pipe.kabaret.api import \
-    get_kabaret_asset_task_data_directory
+from smks_core.src.pipe.api import retrieve_task_type_from_pipe
+from smks_core.src.pipe.kabaret.api import (
+    retrieve_kabaret_asset_task_data_directory)
 from smks_core.src.files.utils import split_path
-from smks_core.src.files.versionning import (
-    get_latest_file_path_from_directory)
+from smks_core.src.files.versionning import get_latest_file_path_from_directory
 
 
 LENGTH_PUPPET_FILE_NAME = f'{LENGTH_PUPPET_NAMESPACE}.{FilExtension.MA}'
@@ -39,8 +38,8 @@ def get_task_file_path(asset_data_directory: str, task_name: str,
     Returns:
         File path based on given task, sub_folder and item_name.
     """
-    typed_data_directory = get_kabaret_asset_task_data_directory(asset_data_directory,
-                                                                 task_name, data_type)
+    typed_data_directory = retrieve_kabaret_asset_task_data_directory(asset_data_directory,
+                                                                      task_name, data_type)
     return get_item_skin_file_path_from_root(typed_data_directory, item_name)
 
 
@@ -62,7 +61,7 @@ def get_item_task_file_path(asset_data_directory, scene_type, item):
     except AttributeError:
         node_name = item.split(':')[-1].split('.')[0]
 
-    task_name = get_task_type_from_pipe()
+    task_name = retrieve_task_type_from_pipe()
 
     if scene_type == DataType.SKIN:
         return get_task_skin_file_path(asset_data_directory, task_name,
@@ -75,15 +74,15 @@ def get_item_task_file_path(asset_data_directory, scene_type, item):
 def get_default_file_path(asset_data_directory, scene_type: DataType,
                           version='VALID', item=None, versioned=False):
     """Get Default File Path."""
-    current_task_name = get_task_type_from_pipe()
+    current_task_name = retrieve_task_type_from_pipe()
 
     facial_directory_path = None
     if scene_type == DataType.FACIAL:
         from smks_core.src.pipe.kabaret.burrow.directories import (
             get_facial_file_path)
-        from smks_core.src.pipe.kabaret.burrow.tasks.get import (
-            get_current_burrow_task)
-        current_task = get_current_burrow_task()
+        from smks_core.src.pipe.kabaret.burrow.tasks import (
+            retrieve_current_burrow_task)
+        current_task = retrieve_current_burrow_task()
         facial_directory_path = get_facial_file_path(current_task)
 
     file_path = get_file_path_from_settings(

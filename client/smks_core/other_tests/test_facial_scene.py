@@ -4,13 +4,14 @@ from smks_core.other_tests.abstract_test import AbstractTest
 from smks_core.src.pipe.constants import RESULTS_SET_NAME
 from smks_core.src.pipe.exceptions import (SceneTypeError, NoResultSetError,
                                            EmptyResultSetError)
-from smks_core.src.pipe.kabaret.burrow.tasks.get import get_current_burrow_task
+from smks_core.src.pipe.kabaret.burrow.tasks import (
+    retrieve_current_burrow_task)
 
 
 def test_scene_name(valid_facial_scene_types=('facial', )):
     LOGGER.info('Testing scene name...')
     # Check scene name
-    current_task = get_current_burrow_task()
+    current_task = retrieve_current_burrow_task()
     LOGGER.info('current_task: {}'.format(current_task))
 
     maya_task_name = current_task.name()

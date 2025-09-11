@@ -1,6 +1,7 @@
 from pathlib import Path
 from typing import Optional
 
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pipe.ayon.common import AyonAsset
 from smks_core.src.pipe.ayon.constants import (LIBRARIES_DIRECTORY,
                                                ANIMBANK_DIRECTORY)
@@ -16,7 +17,7 @@ def get_ayon_asset() -> AyonAsset:
     return asset
 
 
-def get_ayon_asset_name() -> Optional[str]:
+def retrieve_ayon_asset_name() -> Optional[str]:
     # try:
     #     return get_ayon_asset().name
     # except NoAyonAssetError as e:
@@ -33,7 +34,7 @@ def get_ayon_asset_name() -> Optional[str]:
             project_name=current_context['project_name'])['name']
 
 
-def get_ayon_project_name() -> str:
+def retrieve_ayon_project_name() -> str:
     from ayon_core.pipeline.context_tools import get_current_project_name
     return get_current_project_name()
 
@@ -42,7 +43,7 @@ def get_ayon_project_directory():
     """
     Get Template data and resolve work directory template.
     """
-    print('Getting asset data directory from Ayon...')
+    LOGGER.debug('Getting asset data directory from Ayon...')
     from pathlib import Path
     import ayon_api
     from ayon_core.pipeline import (get_current_context)
@@ -58,13 +59,16 @@ def get_ayon_project_directory():
     return Path(project_root, project_name)
 
 
-def get_ayon_project_anim_bank_directory():
+def retrieve_ayon_project_anim_bank_directory():
     project_directory = get_ayon_project_directory()
     return Path(project_directory, LIBRARIES_DIRECTORY, ANIMBANK_DIRECTORY)
 
-def get_ayon_task_name():
-    raise NotImplementedError('Please implement get_task_name_from_ayon() '
-                              'function')
+def get_ayon_task_name() -> str:
+    from ayon_core.pipeline import get_current_context
+
+    # Get Current Context
+    context = get_current_context()
+    return context["task_name"]
 
 
 def get_ayon_asset_task_pymonk_data_directory():

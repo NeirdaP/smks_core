@@ -19,8 +19,8 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (
     import_skin_weights_from_file)
 
 # Pipe
-from smks_core.src.pipe.api import (get_task_type_from_pipe,
-                                    get_asset_data_directory_from_pipe,
+from smks_core.src.pipe.api import (retrieve_task_type_from_pipe,
+                                    retrieve_asset_data_directory_from_pipe,
                                     get_initialized_pipe_directory)
 from smks_core.src.pipe.enums import TaskType
 from smks_core.src.pipe.file_paths import get_task_skin_file_path
@@ -77,8 +77,8 @@ def transfer_skin(source_geometry, dest_geometry, remap='.*;$1_glm'):
         dest_geometry: maya geometry that already has a skinCluster on it
         remap:
     """
-    task_name = get_task_type_from_pipe()
-    asset_data_directory = get_asset_data_directory_from_pipe()
+    task_name = retrieve_task_type_from_pipe()
+    asset_data_directory = retrieve_asset_data_directory_from_pipe()
     skin_export_path = get_task_skin_file_path(asset_data_directory, task_name,
                                                source_geometry)
     export_skin_weights_to_file(source_geometry, skin_export_path)

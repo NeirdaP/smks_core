@@ -3,8 +3,8 @@ from pathlib import Path
 from smks_core.src.pipe.kabaret.burrow.exceptions import NoBurrowTaskError
 from smks_core.src.pipe.kabaret.burrow.assets import get_facial_path_from_asset
 from smks_core.src.pipe.kabaret.burrow.projects import (
-    get_burrow_project_from_task)
-from smks_core.src.pipe.kabaret.burrow.tasks.get import get_asset_from_task
+    identify_kabaret_project_from_task)
+from smks_core.src.pipe.kabaret.burrow.tasks import identify_asset_from_task
 
 from smks_core.src.python.environments import get_current_user
 
@@ -87,7 +87,7 @@ def get_user_directory_from_project(project, user=None) -> Path:
     return user_directory
 
 
-def get_asset_sources_directory_from_task(task) -> Path:
+def identify_asset_sources_directory_from_task(task) -> Path:
     """
     Args:
         task: Kabaret Task instance
@@ -95,7 +95,7 @@ def get_asset_sources_directory_from_task(task) -> Path:
     Returns:
         Example: M:/KABARET_PROJECTS/JOBS/ASSETS/CHARS/generic02/sources
     """
-    asset = get_asset_from_task(task)
+    asset = identify_asset_from_task(task)
     asset_sources_directory = get_asset_sources_directory_from_asset(asset)
     # LOGGER.info(f'asset_sources_directory: {asset_sources_directory}')
     print(f'asset_sources_directory: {asset_sources_directory}')
@@ -119,12 +119,12 @@ def get_best_burrow_asset_data_directory(task: object) -> Path:
         raise NoBurrowTaskError(f'Expected a Burrow Task, got: {task}.')
 
     try:
-        directory = get_asset_sources_directory_from_task(task)
+        directory = identify_asset_sources_directory_from_task(task)
         message = 'asset_sources_directory'
     except Exception as e:
         print(str(e))
         print('Getting project_from_task')
-        project = get_burrow_project_from_task(task)
+        project = identify_kabaret_project_from_task(task)
         # LOGGER.info(f'project: {project}')
 
         directory = get_user_directory_from_project(project)
@@ -141,5 +141,5 @@ def get_facial_file_path(task) -> Path:
     Returns:
         Facial file path from same asset as task
     """
-    asset = get_asset_from_task(task)
+    asset = identify_asset_from_task(task)
     return get_facial_path_from_asset(asset)

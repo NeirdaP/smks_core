@@ -11,13 +11,15 @@ from smks_core.src.python.object_types import check_type
 # Core - Pipe - Kabaret
 from smks_core.src.pipe.kabaret.burrow.directories import (
     get_best_burrow_asset_data_directory,
-    get_asset_sources_directory_from_task)
+    identify_asset_sources_directory_from_task)
 from smks_core.src.pipe.kabaret.burrow.exceptions import NoBurrowTaskError
 from smks_core.src.pipe.kabaret.burrow.projects import (
-    get_burrow_project_from_task, get_burrow_project_name)
-from smks_core.src.pipe.kabaret.burrow.tasks.get import (
-    get_current_burrow_task, get_asset_from_task, get_task_name_from_burrow)
-from smks_core.src.pipe.kabaret.common import KabaretAsset, KabaretProject
+    identify_kabaret_project_from_task, get_burrow_project_name)
+from smks_core.src.pipe.kabaret.burrow.tasks import (
+    retrieve_current_burrow_task, get_burrow_task_name,
+    identify_asset_from_task)
+from smks_core.src.pipe.kabaret.common import (KabaretAsset, KabaretProject,
+                                               KabaretTask)
 from smks_core.src.pipe.kabaret.constants import (ANIMBANK_DIRECTORY,
                                                   LIBRARIES_DIRECTORY,
                                                   COMMON_RESOURCES)
@@ -25,24 +27,24 @@ from smks_core.src.pipe.kabaret.exceptions import (NoKabaretTaskError,
                                                    NoKabaretAssetError)
 
 
-def get_kabaret_task():
+def retrieve_kabaret_task() -> KabaretTask:
     try:
-        return get_current_burrow_task()
+        return retrieve_current_burrow_task()
     except NoBurrowTaskError as e:
         raise NoKabaretTaskError(str(e))
 
 
-def get_kabaret_project() -> KabaretProject:
-    kabaret_task = get_kabaret_task()
-    return get_burrow_project_from_task(kabaret_task)
+def retrieve_kabaret_project() -> KabaretProject:
+    kabaret_task = retrieve_kabaret_task()
+    return identify_kabaret_project_from_task(kabaret_task)
 
 
-def get_kabaret_project_name() -> str:
-    project = get_kabaret_project()
+def retrieve_kabaret_project_name() -> str:
+    project = retrieve_kabaret_project()
     return get_burrow_project_name(project)
 
 
-def get_kabaret_asset() -> KabaretAsset:
+def retrieve_kabaret_asset() -> KabaretAsset:
     """
     Returns:
         KabaretAsset
@@ -50,11 +52,11 @@ def get_kabaret_asset() -> KabaretAsset:
         NoKabaretAssetError: if no asset could be identified
     """
     try:
-        LOGGER.info('Trying to get Kabaret asset...')
-        kabaret_task = get_kabaret_task()
-        LOGGER.info(f'kabaret_task: {kabaret_task}')
-        asset = get_asset_from_task(kabaret_task)
-        LOGGER.info(f'asset: {asset}')
+        LOGGER.debug('Trying to get Kabaret asset...')
+        kabaret_task = retrieve_kabaret_task()
+        LOGGER.debug(f'kabaret_task: {kabaret_task}')
+        asset = identify_asset_from_task(kabaret_task)
+        LOGGER.debug(f'asset: {asset}')
         if asset:
             return asset
     except NoBurrowTaskError as e:
@@ -62,8 +64,8 @@ def get_kabaret_asset() -> KabaretAsset:
     raise NoKabaretAssetError('Unable to get any Kabaret Asset from pipe.')
 
 
-def get_kabaret_asset_name() -> str:
-    asset = get_kabaret_asset()
+def retrieve_kabaret_asset_name() -> str:
+    asset = retrieve_kabaret_asset()
     LOGGER.info(f'asset: {asset}')
     asset_name = asset.name()
     LOGGER.info(f'asset_name: {asset_name}')
@@ -71,24 +73,24 @@ def get_kabaret_asset_name() -> str:
 
 
 def get_kabaret_task_name() -> str:
-    kabaret_task = get_kabaret_task()
-    return get_task_name_from_burrow(kabaret_task)
+    kabaret_task = retrieve_kabaret_task()
+    return get_burrow_task_name(kabaret_task)
 
 
 def get_kabaret_asset_sources_directory():
-    kabaret_task = get_kabaret_task()
-    return get_asset_sources_directory_from_task(kabaret_task)
+    kabaret_task = retrieve_kabaret_task()
+    return identify_asset_sources_directory_from_task(kabaret_task)
 
 
-def get_best_kabaret_asset_data_directory():
-    print('Getting asset data directory from Kabaret...')
-    kabaret_task = get_kabaret_task()
+def retrieve_kabaret_asset_data_directory():
+    LOGGER.debug('Getting asset data directory from Kabaret...')
+    kabaret_task = retrieve_kabaret_task()
     return get_best_burrow_asset_data_directory(kabaret_task)
 
 
-def get_kabaret_project_anim_bank_directory():
-    kabaret_task = get_kabaret_task()
-    asset = get_asset_from_task(kabaret_task)
+def retrieve_kabaret_project_anim_bank_directory():
+    kabaret_task = retrieve_kabaret_task()
+    asset = identify_asset_from_task(kabaret_task)
     return Path(asset.path(),
                 COMMON_RESOURCES, LIBRARIES_DIRECTORY, ANIMBANK_DIRECTORY)
 
@@ -100,7 +102,7 @@ def get_best_kabaret_asset_task_data_directory(asset_data_directory: Path,
     Root directory where all the task data can be exported or imported from
     M:/KABARET_PROJECTS/JOBS/ASSETS/CHARS/generic02/sources/Rig
     """
-    task_data_directory = get_kabaret_asset_task_data_directory(
+    task_data_directory = retrieve_kabaret_asset_task_data_directory(
             asset_data_directory, task_type, data_type)
     return task_data_directory.joinpath(data_type.value)
 
@@ -112,7 +114,7 @@ def get_best_kabaret_asset_task_skin_data_directory(asset_data_directory: Path,
     Root directory where all the task data can be exported or imported from
     M:/KABARET_PROJECTS/JOBS/ASSETS/CHARS/generic02/sources/Rig/Skin
     """
-    asset_task_data_directory = get_kabaret_asset_task_data_directory(
+    asset_task_data_directory = retrieve_kabaret_asset_task_data_directory(
             asset_data_directory, task_type)
     return asset_task_data_directory.joinpath(data_type.value)
 
@@ -133,9 +135,9 @@ def get_kabaret_task_data_directory(asset_data_directory: Path,
     return asset_data_directory.joinpath(str(task_type.value))
 
 
-def get_kabaret_asset_task_data_directory(asset_data_directory: Path,
-                                          task_type: TaskType,
-                                          data_type: DataType):
+def retrieve_kabaret_asset_task_data_directory(asset_data_directory: Path,
+                                               task_type: TaskType,
+                                               data_type: DataType):
     """
     DEPRECATED - use: get_best_kabaret_asset_task_skin_data_directory()
     <asset_data_directory>/Rig/skin

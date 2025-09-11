@@ -6,12 +6,12 @@ from smks_core.src.pipe.kabaret.burrow.assets import (
 from smks_core.src.pipe.kabaret.burrow.directories import (
     get_project_path, get_asset_path, get_mod_path_from_asset,
     get_asset_sources_directory_from_asset,
-    get_asset_sources_directory_from_task)
+    identify_asset_sources_directory_from_task)
 from smks_core.src.pipe.kabaret.burrow.projects import (
-    get_burrow_project_from_task)
-from smks_core.src.pipe.kabaret.burrow.tasks.get import (
-    get_current_burrow_task, get_task_name_from_burrow, get_maya_task_path,
-    get_path_basename_from_task, get_asset_from_task)
+    identify_kabaret_project_from_task)
+from smks_core.src.pipe.kabaret.burrow.tasks import (
+    retrieve_current_burrow_task, get_burrow_task_name,
+    get_path_basename_from_task, identify_asset_from_task, get_maya_task_path)
 
 
 def run(indent=0):
@@ -21,13 +21,15 @@ def run(indent=0):
     successes = []
     fails = []
 
-    tests = [(get_current_burrow_task, None),
-             (get_burrow_project_from_task, get_current_burrow_task()),
-             (get_project_path, get_burrow_project_from_task(get_current_burrow_task())),
-             (get_task_name_from_burrow, get_current_burrow_task()),
-             (get_maya_task_path, get_current_burrow_task()),
-             (get_path_basename_from_task, get_current_burrow_task()),
-             (get_asset_from_task, get_current_burrow_task()),
+    tests = [(retrieve_current_burrow_task, None),
+             (identify_kabaret_project_from_task,
+              retrieve_current_burrow_task()),
+             (get_project_path, identify_kabaret_project_from_task(
+                     retrieve_current_burrow_task())),
+             (get_burrow_task_name, retrieve_current_burrow_task()),
+             (get_maya_task_path, retrieve_current_burrow_task()),
+             (get_path_basename_from_task, retrieve_current_burrow_task()),
+             (identify_asset_from_task, retrieve_current_burrow_task()),
              (get_asset, None),
              (get_asset_name, get_asset()),
              (get_asset_type, get_asset()),
@@ -36,7 +38,8 @@ def run(indent=0):
              (get_mod_path_from_asset, get_asset()),
              (get_facial_path_from_asset, get_asset()),
              (get_asset_sources_directory_from_asset, get_asset()),
-             (get_asset_sources_directory_from_task, get_current_burrow_task())]
+             (identify_asset_sources_directory_from_task,
+              retrieve_current_burrow_task())]
     ran = 0
     for ran, (test, arg) in enumerate(tests):
         try:

@@ -1,5 +1,5 @@
-from smks_core.src.pipe.kabaret.burrow.tasks.get import (
-    get_current_burrow_task, get_asset_from_task)
+from smks_core.src.pipe.kabaret.burrow.tasks import (
+    retrieve_current_burrow_task, identify_asset_from_task)
 from smks_core.src.pipe.kabaret.exceptions import NoKabaretAssetError
 
 
@@ -81,8 +81,8 @@ def get_asset(flow_shad_anim=None):
     """
     asset = None
     if flow_shad_anim is None:
-        current_task = get_current_burrow_task()
-        return get_asset_from_task(current_task)
+        current_task = retrieve_current_burrow_task()
+        return identify_asset_from_task(current_task)
     else:
         return get_asset_from_flow_shad_anim(flow_shad_anim)
 

@@ -12,7 +12,7 @@ from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.utils import get_multiple_shaped_items
 from smks_core.src.maya.shaders import get_assigned_shaders, assign_shader
 from smks_core.src.pipe.constants import CLEAN_BACKUP_GRP
-from smks_core.src.pipe.api import get_obj_export_temp_directory
+from smks_core.src.pipe.api import retrieve_obj_export_temp_directory
 from smks_core.src.python.time import get_timestamp
 
 
@@ -31,7 +31,7 @@ def export_item(item, backup_grp_name=CLEAN_BACKUP_GRP):
 
     # Export item into an obj file
     pm.select(item, r=True)
-    exported_obj_file = export_obj(os.path.join(get_obj_export_temp_directory(),
+    exported_obj_file = export_obj(os.path.join(retrieve_obj_export_temp_directory(),
                                                 f'{item_nice}.obj'))
     imported_nodes = import_file(exported_obj_file)
 
