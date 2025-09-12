@@ -103,7 +103,7 @@ def identify_asset_sources_directory_from_task(task) -> Path:
     return asset_sources_directory
 
 
-def get_best_burrow_asset_data_directory(task: object) -> Path:
+def resolve_best_burrow_asset_data_directory(task: object) -> Path:
     """
     Args:
         task (burrow.Task): Kabaret Task instance

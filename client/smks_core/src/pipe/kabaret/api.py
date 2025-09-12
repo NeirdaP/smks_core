@@ -10,7 +10,7 @@ from smks_core.src.python.object_types import check_type
 
 # Core - Pipe - Kabaret
 from smks_core.src.pipe.kabaret.burrow.directories import (
-    get_best_burrow_asset_data_directory,
+    resolve_best_burrow_asset_data_directory,
     identify_asset_sources_directory_from_task)
 from smks_core.src.pipe.kabaret.burrow.exceptions import NoBurrowTaskError
 from smks_core.src.pipe.kabaret.burrow.projects import (
@@ -82,10 +82,10 @@ def get_kabaret_asset_sources_directory():
     return identify_asset_sources_directory_from_task(kabaret_task)
 
 
-def retrieve_kabaret_asset_data_directory():
+def get_kabaret_asset_data_directory():
     LOGGER.debug('Getting asset data directory from Kabaret...')
     kabaret_task = retrieve_kabaret_task()
-    return get_best_burrow_asset_data_directory(kabaret_task)
+    return resolve_best_burrow_asset_data_directory(kabaret_task)
 
 
 def retrieve_kabaret_project_anim_bank_directory():

@@ -25,7 +25,6 @@ from smks_core.src.pipe.ayon.api import (
     retrieve_ayon_asset_name,
     retrieve_ayon_project_name,
     get_ayon_task_name,
-    get_ayon_project_directory,
     retrieve_ayon_project_anim_bank_directory,
     get_ayon_asset_task_pymonk_data_directory,
     get_ayon_asset_task_skinning_data_directory)
@@ -51,7 +50,7 @@ from smks_core.src.pipe.kabaret.api import (
     retrieve_kabaret_asset_name,
     retrieve_kabaret_project_name,
     get_kabaret_task_name,
-    retrieve_kabaret_asset_data_directory,
+    get_kabaret_asset_data_directory,
     retrieve_kabaret_project_anim_bank_directory,
     retrieve_kabaret_asset_task_data_directory,
     get_kabaret_asset_sources_directory)
@@ -188,19 +187,19 @@ def retrieve_asset_data_directory_from_pipe() -> Path:
     Root directory where all the task data can be exported or imported from
     M:/KABARET_PROJECTS/JOBS/ASSETS/CHARS/generic02/sources
     """
-    LOGGER.debug(f'Trying to get an asset data directory from the pipe...')
+    LOGGER.debug(f'Retrieving asset_data_directory from the pipe...')
     try:
-        return retrieve_kabaret_asset_data_directory()
+        return get_kabaret_asset_data_directory()
     except NoKabaretTaskError as e:
         LOGGER.debug(str(e))
 
     try:
-        return get_ayon_project_directory()
+        return get_ayon_asset_task_pymonk_data_directory()
     except Exception as e:
         LOGGER.debug(str(e))
 
-    raise NoPipeAssetDataDirectoryError('Unable to retrieve any asset data '
-                                        'directory from the pipe.')
+    raise NoPipeAssetDataDirectoryError('Unable to retrieve any '
+                                        'asset_data_directory from the pipe.')
 
 
 def retrieve_anim_data_directory_from_pipe() -> Path:
@@ -218,7 +217,8 @@ def retrieve_anim_data_directory_from_pipe() -> Path:
     raise NoPipeAnimDataDirectoryError('Unable to retrieve any anim '
                                        'bank directory from the pipe.')
 
-def retrieve_task_data_directory(asset_data_directory: Path, task_type: TaskType):
+def retrieve_task_data_directory(asset_data_directory: Path,
+                                 task_type: TaskType):
     """
     <asset_data_directory>/Rig
     Args:
@@ -371,7 +371,8 @@ def get_asset_task_item_skinning_data_directory_from_pipe(
 
 def save_remap_dict_to_json_file(item, remap_dict, increment_state=True,
                                  ext=DataTypesExtension.SKIN):
-    # skin_data_directory = get_skin_data_directory(TaskType.RIG, DataType.SKIN)
+    # skin_data_directory = get_skin_data_directory(TaskType.RIG,
+    #     DataType.SKIN)
     skin_data_directory = get_asset_task_skinning_data_directory_from_pipe(
             TaskType.RIG)
     LOGGER.info(f'skin_data_directory: {skin_data_directory}')
