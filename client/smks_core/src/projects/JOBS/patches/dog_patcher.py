@@ -17,27 +17,27 @@ class DogPatcher(AbstractPatcher):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        self.pymonk_controller = PymonkFacade()
-        self.pymonk_asset = self.pymonk_controller.asset
+        self._pymonk_facade = PymonkFacade()
+        self._pymonk_asset = self._pymonk_facade.asset
 
         self.kitsu = JobsKitsuController()
         self.casting = self.kitsu.get_asset_casting(self.asset_name)
-        self.namespace = NAMESPACE
+        self._namespace = NAMESPACE
 
         print(f'Printing with logger: {self.log}')
-        self.log.info(f'self.asset_name: {self.asset_name}')
-        self.log.info(f'self.tags: {self.tags}')
-        self.log.info(f'self.log: {self.log}')
-        self.log.info(f'self.pymonk_controller: {self.pymonk_controller}')
-        self.log.info(f'self.pymonk_asset: {self.pymonk_asset}')
-        self.log.info(f'self.kitsu: {self.kitsu}')
-        self.log.info(f'self.namespace: {self.namespace}')
+        self.logger.info(f'self.asset_name: {self.asset_name}')
+        self.logger.info(f'self.tags: {self.tags}')
+        self.logger.info(f'self.log: {self.log}')
+        self.logger.info(f'self.pymonk_controller: {self._pymonk_facade}')
+        self.logger.info(f'self.pymonk_asset: {self.pymonk_asset}')
+        self.logger.info(f'self.kitsu: {self.kitsu}')
+        self.logger.info(f'self.namespace: {self.namespace}')
         print('--------')
 
         self._cog_null = pm.PyNode(COG_NULL)
 
         self._lineup_attr = self.maya_attr('position_anim.lineupSize')
-        self.log.info(f'self.lineup_attr: {self.lineup_attr}')
+        self.logger.info(f'self.lineup_attr: {self.lineup_attr}')
 
         print_list(self.casting, 'casting')
 
@@ -46,9 +46,9 @@ class DogPatcher(AbstractPatcher):
         return DOG_RIG_COMPOUND_GRP
 
     def run(self):
-        self.log.info(f'Patching character: {self.asset_name}...')
+        self.logger.info(f'Patching character: {self.asset_name}...')
         if not self.asset_name.startswith('dog'):
-            self.log.error(f'{self.asset_name} is not identified as a dog and '
+            self.logger.error(f'{self.asset_name} is not identified as a dog and '
                           f'should rather be patched using the HumanPatcher.')
             return
 
