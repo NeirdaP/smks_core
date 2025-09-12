@@ -188,7 +188,8 @@ class CamRigger:
     def create_cam(self):
         LOGGER.debug('{}Creating new cam...'.format(SPACE))
         self.cam = dag_node(transform_type=self.transform_type,
-                            shape_type='camera', name=self.default_cam_name)
+                            shape_type=MayaShapeType.CAMERA,
+                            name=self.default_cam_name)
         pm.setAttr(self.cam_shape.locatorScale, self.scale_ratio)
 
     def add_aim(self):

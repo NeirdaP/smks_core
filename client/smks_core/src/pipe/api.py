@@ -1,7 +1,7 @@
 # Standard Libraries
 import os
 from pathlib import Path
-from typing import Union
+from typing import Union, Optional
 
 # Core - Logging
 from smks_core.src.logging.singletons import LOGGER
@@ -146,15 +146,19 @@ def retrieve_asset_name_from_pipe() -> str:
     raise NoPipeAssetNameError('Unable to retrieve any asset_name from pipe.')
 
 
-def retrieve_bake_set_name_from_pipe():
+def retrieve_bake_set_name_from_pipe() -> Optional[str]:
     """
     TODO - Update with Ayon assets when available
     Returns:
 
     """
-    pipe_asset = retrieve_asset_from_pipe()
-    selection_set_name = pipe_asset.get_bake_output_name()
-    return selection_set_name
+    try:
+        pipe_asset = retrieve_asset_from_pipe()
+        return pipe_asset.get_bake_output_name()
+    except Exception as e:
+        LOGGER.warning(f'Unable to retrieve bake_set_name from pipe. {e}')
+
+    return None
 
 
 def identify_task_type_from_name(task_name: str) -> TaskType:
