@@ -50,7 +50,7 @@ from smks_core.src.maya.nodes.deformers.weights_data import (
 from smks_core.src.maya.selection.pymel import get_related_transform
 
 # Core - Pipe
-from smks_core.src.pipe.file_paths import (SKIN_DATA_EXT)
+from smks_core.src.pipe.file_paths import SKIN_DATA_EXT
 
 # Core - Python
 from smks_core.src.python.dicts import print_dict

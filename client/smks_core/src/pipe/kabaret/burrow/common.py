@@ -1,7 +1,6 @@
-from typing import Protocol
 
 
-class BurrowTask(Protocol):
+class BurrowTask:
     """Mock Burrow (Kabaret) task class."""
     @staticmethod
     def name():
