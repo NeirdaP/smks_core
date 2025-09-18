@@ -5,10 +5,9 @@ from qtpy.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QLabel
 
 from smks_core.src.python.object_types import check_type
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
-from smks_core.src.qt.widgets.line_edits.custom_line_edit import CustomLineEdit
 
 
-class _FilePathWidget(QWidget):
+class _PathWidget(QWidget):
     """File Path Holder Widget."""
     reset_clicked = Signal()
     browse_clicked = Signal()
@@ -21,18 +20,14 @@ class _FilePathWidget(QWidget):
         main_layout.setContentsMargins(0, 0, 0, 0)
 
         # File Path Elements --------------------------------------------------
-        path_layout = QVBoxLayout()
-        path_layout.setContentsMargins(0, 0, 0, 0)
+        self._path_layout = QVBoxLayout()
+        self.path_layout.setContentsMargins(0, 0, 0, 0)
         if label:
             check_type(label, str, 'label')
-            path_layout.addWidget(QLabel(label))
+            self.path_layout.addWidget(QLabel(label))
 
-        self._file_path_line = CustomLineEdit()
-        if label:
-            self._file_path_line.setToolTip(label)
-        self._file_path_line.textChanged.connect(self.file_path_changed.emit)
-
-        path_layout.addWidget(self._file_path_line)
+        # self._file_path_line = FileLineEdit()
+        self._file_path_line = None
 
         buttons_placer_layout = QVBoxLayout()
         buttons_placer_layout.addStretch()
@@ -50,13 +45,27 @@ class _FilePathWidget(QWidget):
 
         buttons_placer_layout.addLayout(buttons_layout)
 
-        main_layout.addLayout(path_layout)
+        main_layout.addLayout(self.path_layout)
         main_layout.addLayout(buttons_placer_layout)
 
         self.setLayout(main_layout)
 
+    @property
+    def path_layout(self):
+        return self._path_layout
+
+    @property
+    def file_path_line(self):
+        return self._file_path_line
+
+    def init_line_edit(self, label):
+        if label:
+            self.file_path_line.setToolTip(label)
+        self.file_path_line.textChanged.connect(self.file_path_changed.emit)
+        self.path_layout.addWidget(self._file_path_line)
+
     def set_file_path(self, path: Path):
-        self._file_path_line.setText(str(path))
+        self.file_path_line.setText(str(path))
 
     def get_file_path(self):
         return self._view.text()

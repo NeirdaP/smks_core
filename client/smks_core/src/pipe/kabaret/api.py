@@ -10,7 +10,7 @@ from smks_core.src.python.object_types import check_type
 
 # Core - Pipe - Kabaret
 from smks_core.src.pipe.kabaret.burrow.directories import (
-    resolve_best_burrow_asset_data_directory,
+    get_burrow_asset_data_directory,
     identify_asset_sources_directory_from_task)
 from smks_core.src.pipe.kabaret.burrow.exceptions import NoBurrowTaskError
 from smks_core.src.pipe.kabaret.burrow.projects import (
@@ -85,7 +85,37 @@ def get_kabaret_asset_sources_directory():
 def get_kabaret_asset_data_directory():
     LOGGER.debug('Getting asset data directory from Kabaret...')
     kabaret_task = retrieve_kabaret_task()
-    return resolve_best_burrow_asset_data_directory(kabaret_task)
+    return get_burrow_asset_data_directory(kabaret_task)
+
+
+def get_kabaret_pymonk_asset_structure_directory(task_type: TaskType):
+    LOGGER.debug('Getting pymonk asset structure directory from Kabaret...')
+    kabaret_task = retrieve_kabaret_task()
+    directory = get_burrow_asset_data_directory(kabaret_task)
+    return Path(directory, task_type.value,
+                DataType.ASSET_STRUCTURE.value)
+
+
+def get_kabaret_pymonk_asset_guides_matrix_directory(task_type: TaskType):
+    LOGGER.debug('Getting pymonk asset structure directory from Kabaret...')
+    kabaret_task = retrieve_kabaret_task()
+    directory = identify_asset_sources_directory_from_task(kabaret_task)
+    return Path(directory, task_type.value,
+                DataType.GUIDES.value)
+
+
+def get_kabaret_pymonk_asset_guide_joints_shape_directory(task_type: TaskType):
+    LOGGER.debug('Getting pymonk asset structure directory from Kabaret...')
+    kabaret_task = retrieve_kabaret_task()
+    directory = identify_asset_sources_directory_from_task(kabaret_task)
+    return Path(directory, task_type.value, DataType.GUIDE_JOINTS_SHAPE.value)
+
+
+def get_kabaret_pymonk_asset_anim_shape_directory(task_type: TaskType):
+    LOGGER.debug('Getting pymonk asset structure directory from Kabaret...')
+    kabaret_task = retrieve_kabaret_task()
+    directory = identify_asset_sources_directory_from_task(kabaret_task)
+    return Path(directory, task_type.value, DataType.ANIMS_SHAPE.value)
 
 
 def retrieve_kabaret_project_anim_bank_directory():

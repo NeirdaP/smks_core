@@ -27,7 +27,7 @@ from smks_core.src.qt.styles.utils import get_style
 from smks_core.src.qt.dialogs.maya_widget import MayaWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
-from smks_core.src.resources import get_icon_path
+from smks_core.src.resources import get_icon_path_from_name
 
 
 class EditDialog(QDialog):
@@ -254,7 +254,7 @@ class KabarefWidget(MayaWidget):
         tools_layout = QGridLayout()
         tools_label = QLabel()
         tools_label.setToolTip('Tools')
-        icon_path = get_icon_path('tool')
+        icon_path = get_icon_path_from_name('tool')
         tools_pixmap = QPixmap(icon_path)
         tools_label.setPixmap(tools_pixmap)
         tools_layout.addWidget(tools_label, 0, 0)

@@ -1,4 +1,6 @@
 """Script Curve."""
+from typing import List, Dict
+
 import maya.cmds as mc
 import pymel.core as pm
 from pymel.core.nodetypes import Transform
@@ -104,7 +106,7 @@ def get_shape_dict_from_items(
 
 def get_curve_script(curve_item: Transform, store_shape_name=False,
                      suffix='scripted',
-                     return_transform_name=False):
+                     return_transform_name=False) -> Dict:
     """
     Args:
         curve_item: nurbsCurve transform node

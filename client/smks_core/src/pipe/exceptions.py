@@ -16,6 +16,8 @@ class EmptyResultSetError(PipeException): pass
 class SceneTypeError(PipeException): pass
 
 
+class InvalidAssetDataDirectoryError(PipeException): pass
+
 class NoAssetDataDirectoryError(PipeException): pass
 
 
@@ -49,3 +51,6 @@ class NoPipeAssetTaskDataDirectoryError(PipeException):
 
 class NoPipeAssetTaskSkinningDataDirectoryError(PipeException):
     pass
+
+
+class NoInitializedPipeDirectory(PipeException): pass

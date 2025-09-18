@@ -6,6 +6,9 @@ import smks_core
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.qt.dialogs.maya_widget import MayaWidget
 
+# Pymonk
+import pymonk
+
 # Maya Tools
 import maya_tools
 
@@ -17,30 +20,25 @@ class DevMayaWidget(MayaWidget):
     def __init__(self):
         super().__init__()
 
-        self.setLayout(QVBoxLayout())
-        self.mt_lbl = QLabel(self.maya_tools)
-        self.sc_lbl = QLabel(self.smks_core)
-        self.layout().addWidget(self.mt_lbl)
-        self.layout().addWidget(self.sc_lbl)
-        self._update_labels()
+        main_layout = QVBoxLayout()
+        self.setLayout(main_layout)
 
-    @property
-    def maya_tools(self):
-        return maya_tools.__file__
-
-    @property
-    def smks_core(self):
-        return smks_core.__file__
-
-    def _update_labels(self):
         LOGGER.info('Updating labels...')
-        for lbl in (self.mt_lbl, self.sc_lbl):
-            if 'E:' in lbl.text():
-                LOGGER.info('E: has been found')
-                lbl.setStyleSheet('QLabel {color: lime; font: bold}')
-            elif 'C:' in lbl.text():
-                LOGGER.info('C: has been found')
-                lbl.setStyleSheet('QLabel {color: yellow; font: bold}')
-            else:
-                LOGGER.info('Neither E: nor C: has been found')
-                lbl.setStyleSheet('QLabel {color: orange; font: bold}')
+        for repo in (maya_tools, smks_core, pymonk):
+            label = QLabel(repo.__file__)
+            main_layout.addWidget(label)
+            self._update_label(label)
+
+        main_layout.addStretch(1)
+
+    @staticmethod
+    def _update_label(label: QLabel):
+        if 'E:' in label.text():
+            LOGGER.info('E: has been found')
+            label.setStyleSheet('QLabel {color: lime; font: bold}')
+        elif 'C:' in label.text():
+            LOGGER.info('C: has been found')
+            label.setStyleSheet('QLabel {color: yellow; font: bold}')
+        else:
+            LOGGER.info('Neither E: nor C: has been found')
+            label.setStyleSheet('QLabel {color: orange; font: bold}')

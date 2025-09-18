@@ -1,10 +1,12 @@
 from pathlib import Path
 
-from smks_core.src.pipe.kabaret.burrow.exceptions import NoBurrowTaskError
+from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.pipe.kabaret.burrow.exceptions import (NoBurrowTaskError,
+                                                          NoBurrowAssetDataDirectoryError)
 from smks_core.src.pipe.kabaret.burrow.assets import get_facial_path_from_asset
-from smks_core.src.pipe.kabaret.burrow.projects import (
-    identify_kabaret_project_from_task)
 from smks_core.src.pipe.kabaret.burrow.tasks import identify_asset_from_task
+from smks_core.src.pipe.kabaret.common import (KabaretTask, KabaretAsset,
+                                               KabaretProject)
 
 from smks_core.src.python.environments import get_current_user
 
@@ -12,7 +14,7 @@ from smks_core.src.python.object_types import check_type
 
 
 # @normpath
-def get_project_path(project) -> Path:
+def get_project_path(project: KabaretProject) -> Path:
     path = Path(project.path())
     print(f'path: {path} type: {type(path)}')
     check_type(path, Path, 'path')
@@ -44,7 +46,7 @@ def get_mod_path_from_asset(asset) -> Path:
 
 
 # @normpath
-def get_asset_sources_directory_from_asset(asset) -> Path:
+def get_asset_sources_directory_from_asset(asset: KabaretAsset) -> Path:
     """
     Args:
         asset: Kabaret Asset instance
@@ -55,7 +57,7 @@ def get_asset_sources_directory_from_asset(asset) -> Path:
     return Path(asset.sources.path())
 
 
-def get_users_directory_from_project(project) -> Path:
+def get_users_directory_from_project(project: KabaretProject) -> Path:
     """
     Args:
         project: Kabaret Project instance
@@ -87,7 +89,7 @@ def get_user_directory_from_project(project, user=None) -> Path:
     return user_directory
 
 
-def identify_asset_sources_directory_from_task(task) -> Path:
+def identify_asset_sources_directory_from_task(task: KabaretTask) -> Path:
     """
     Args:
         task: Kabaret Task instance
@@ -103,7 +105,7 @@ def identify_asset_sources_directory_from_task(task) -> Path:
     return asset_sources_directory
 
 
-def resolve_best_burrow_asset_data_directory(task: object) -> Path:
+def get_burrow_asset_data_directory(task: KabaretTask) -> Path:
     """
     Args:
         task (burrow.Task): Kabaret Task instance
@@ -113,24 +115,14 @@ def resolve_best_burrow_asset_data_directory(task: object) -> Path:
 
     Examples:
         M:/KABARET_PROJECTS/JOBS/ASSETS/CHARS/generic02/sources
-        M:/KABARET_PROJECTS/JOBS/USERS/simonk
     """
-    if task is None:
-        raise NoBurrowTaskError(f'Expected a Burrow Task, got: {task}.')
-
     try:
-        directory = identify_asset_sources_directory_from_task(task)
-        message = 'asset_sources_directory'
+        return identify_asset_sources_directory_from_task(task)
     except Exception as e:
-        print(str(e))
-        print('Getting project_from_task')
-        project = identify_kabaret_project_from_task(task)
-        # LOGGER.info(f'project: {project}')
-
-        directory = get_user_directory_from_project(project)
-        message = 'project_user_directory'
-    print(f'Returning {message}: {directory}')
-    return directory
+        LOGGER.warning('Unable to resolve asset_data_directory from '
+                       f'Burrow: {e}')
+    raise NoBurrowAssetDataDirectoryError('Unable to resolve '
+                                          'asset_data_directory from Burrow')
 
 
 def get_facial_file_path(task) -> Path:

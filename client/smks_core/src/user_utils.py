@@ -31,7 +31,8 @@ from smks_core.src.qt.dialogs.task_type_selection_dialog import (
     TaskTypeSelectionDialog)
 
 
-def get_existing_skin_file_path_from_user(starting_directory):
+def get_existing_skin_file_path_from_user(
+        starting_directory) -> Optional[Path]:
     """Ask User to select an existing skin file path"""
     user_choice = file_dialog(FileMode.SINGLE_EXISTING_FILE,
                               file_filter=f'*{DataTypesExtension.SKIN}',
@@ -41,6 +42,18 @@ def get_existing_skin_file_path_from_user(starting_directory):
         return
     user_file_path = user_choice
     LOGGER.info(f'Returning user_file_path to: {user_file_path}')
+    return user_file_path
+
+
+def get_existing_directory_from_user(starting_directory) -> Optional[Path]:
+    user_choice = file_dialog(FileMode.DIR_NAME,
+                              # file_filter=f'*{DataTypesExtension.SKIN}',
+                              starting_directory=starting_directory)
+    LOGGER.info(f'user_choice: {user_choice}')
+    if not user_choice:
+        return
+    user_file_path = user_choice
+    LOGGER.info(f'Returning user_directory_path to: {user_file_path}')
     return user_file_path
 
 

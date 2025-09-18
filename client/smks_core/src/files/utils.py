@@ -27,6 +27,10 @@ def check_file_exists(file_path):
     return os.path.isfile(file_path)
 
 
+def check_directory_exists(directory_path):
+    return os.path.isdir(directory_path)
+
+
 def prepare_directory(dir_name: Union[str, Path]):
     """
     Create given directory, including missing parent directories only if it
@@ -39,7 +43,7 @@ def prepare_directory(dir_name: Union[str, Path]):
         os.makedirs(dir_name)
 
 
-def init_directory(directory_path) -> Path:
+def init_directory(directory_path: Path) -> Path:
     if '.' in os.path.basename(directory_path):
         raise DirectoryPathError(f'Expected a directory with no ., got: '
                                  f'{directory_path}')

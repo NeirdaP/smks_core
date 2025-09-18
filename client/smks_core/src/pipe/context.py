@@ -2,6 +2,7 @@
 from functools import cached_property
 from pathlib import Path
 
+from smks_core.src.files.utils import init_directory
 # Core - Logging
 from smks_core.src.logging.singletons import LOGGER
 
@@ -9,9 +10,10 @@ from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pipe.api import (retrieve_project_name_from_pipe,
                                     retrieve_asset_name_from_pipe,
                                     retrieve_task_type_from_pipe,
-                                    retrieve_asset_data_directory_from_pipe)
+                                    retrieve_asset_data_directory_from_pipe,
+                                    resolve_pipe_directory)
 from smks_core.src.pipe.constants import TASK_NAMES
-from smks_core.src.pipe.enums import TaskType
+from smks_core.src.pipe.enums import TaskType, DataType
 from smks_core.src.pipe.exceptions import NoPipeTaskError, NoPipeTaskIndexError
 
 
@@ -49,8 +51,23 @@ class PipeContext:
 
     @cached_property
     def asset_data_directory(self) -> Path:
-        LOGGER.info(f'Retrieving asset_data_directory from the pipe...')
         return retrieve_asset_data_directory_from_pipe()
+
+    @property
+    def asset_structure_data_directory(self) -> Path:
+        return self._get_pipe_directory(DataType.ASSET_STRUCTURE)
+
+    @property
+    def guides_matrix_data_directory(self) -> Path:
+        return self._get_pipe_directory(DataType.GUIDES)
+
+    @property
+    def guide_joints_shape_data_directory(self) -> Path:
+        return self._get_pipe_directory(DataType.GUIDE_JOINTS_SHAPE)
+
+    @cached_property
+    def anim_shape_data_directory(self) -> Path:
+        return self._get_pipe_directory(DataType.ANIMS_SHAPE)
 
     @property
     def task_index(self) -> int:
@@ -63,3 +80,8 @@ class PipeContext:
         except NoPipeTaskError as e:
             LOGGER.warning(str(e))
         raise NoPipeTaskIndexError(f'No task index could be found from pipe.')
+
+    # region Private Methods
+    def _get_pipe_directory(self, data_type: DataType) -> Path:
+        return resolve_pipe_directory(self.asset_data_directory, data_type)
+    # endregion

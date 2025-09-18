@@ -370,6 +370,9 @@ def build_curve(curve_script: Dict[str, List[Dict[str, Any]]],
     root_transform = None
 
     for item_name, shape_dicts in curve_script.items():
+        assert isinstance(shape_dicts, list), ('Expected shape_dicts list, '
+                                               f'got: {shape_dicts}')
+
         if not shape_dicts:
             continue
 

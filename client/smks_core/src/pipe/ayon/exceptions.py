@@ -1,4 +1,4 @@
-from smks_core.src.exceptions import SupaException
+from smks_core.src.pipe.exceptions import PipeException
 
 
-class NoAyonAssetError(SupaException): pass
+class NoAyonAssetError(PipeException): pass

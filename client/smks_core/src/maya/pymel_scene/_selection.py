@@ -11,7 +11,8 @@ from smks_core.src.logging.singletons import LOGGER
 
 # Core - Maya
 from smks_core.src.maya.nodes.dag.shapes.constants import (PM_COMPONENT_TYPES,
-                                                           TYPED_SHAPE_TYPES)
+                                                           TYPED_SHAPE_TYPES,
+                                                           COMPONENT_FILTERS_AS_INTS)
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.enums import MayaNode
@@ -134,7 +135,7 @@ def get_selected_cvs(ex=True) -> List[NurbsCurveCV]:
     return pm.filterExpand(ex=ex, sm=28)
 
 
-def get_selected_components_of_shape_type(typ,
+def get_selected_components_of_shape_type(typ: str,
                                           ordered_selection=False) -> list:
     selected_items = get_selected_items(ordered_selection=ordered_selection,
                                         typ=typ)
@@ -168,13 +169,13 @@ def get_selected_deformable_names(ordered_selection=False) -> List[str]:
 
 
 def get_selected_components(ordered_selection=False) -> list:
-    components = []
-    LOGGER.info('Getting selected components...')
-    for typ in PM_COMPONENT_TYPES:
-        items = get_selected_components_of_shape_type(
-            typ=typ, ordered_selection=ordered_selection)
-        components.extend(items)
-    return components
+    LOGGER.info(f'Getting selected components (selectionMask: '
+                f'{COMPONENT_FILTERS_AS_INTS})...')
+    # for typ in PM_COMPONENT_TYPES:
+    #     items = get_selected_components_of_shape_type(
+    #         typ=typ, ordered_selection=ordered_selection)
+    #     components.extend(items)
+    return pm.filterExpand(selectionMask=COMPONENT_FILTERS_AS_INTS)
 
 
 def get_selected_ffds() -> List[Lattice]:

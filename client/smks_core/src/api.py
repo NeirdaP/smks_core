@@ -10,6 +10,7 @@ from pymel.core.nodetypes import Transform
 from smks_core.src.exceptions import (NoSkinClusterError, NoSkinWeightsData)
 from smks_core.src.linguistics.english.morphology.conjugate import (
     get_verb_past_tense)
+from smks_core.src.maya.files.file_paths import get_scene_full_path
 
 # Core - Maya
 from smks_core.src.maya.nodes.deformers.get import get_deformers_weights
@@ -17,12 +18,18 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
     get_skin_clusters)
 from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (
     import_skin_weights_from_file)
+from smks_core.src.maya.ui.dialogs import file_dialog
+from smks_core.src.maya.ui.enums import FileMode
 
 # Pipe
 from smks_core.src.pipe.api import (retrieve_task_type_from_pipe,
                                     retrieve_asset_data_directory_from_pipe,
-                                    get_initialized_pipe_directory)
+                                    get_initialized_pipe_directory,
+                                    resolve_pipe_directory)
+from smks_core.src.pipe.constants import PYMONK_DATA_DIR
 from smks_core.src.pipe.enums import TaskType
+from smks_core.src.pipe.exceptions import (DirectoryError,
+                                           InvalidAssetDataDirectoryError)
 from smks_core.src.pipe.file_paths import get_task_skin_file_path
 
 # Core - Files
@@ -140,5 +147,39 @@ def get_message_from_function(func: Callable) -> Message:
     start = ' '.join(start_parts)
     success = ' '.join(end_parts)
     fail = f'{start} failed'
+    stopped = f'{start} stopped'
 
-    return Message(start=start, success=success, fail=fail)
+    return Message(start=start, success=success, fail=fail, stopped=stopped)
+
+def _validate_asset_data_directory(asset_data_directory: Path) -> Path:
+    """
+    Ensure asset_data_directory is valid:
+    - exists
+    - is a directory and not a file path
+    - ends with PYMONK_DATA_DIR
+    Args:
+        asset_data_directory:
+
+    Raises:
+        InvalidAssetDataDirectoryError: if asset_data_directory is None.
+    """
+    if asset_data_directory is None:
+        raise InvalidAssetDataDirectoryError('Expected an asset data '
+                                             'directory, got: '
+                                             f'{asset_data_directory}.')
+
+    asset_data_directory = Path(asset_data_directory)
+    check_type(asset_data_directory, Path, 'directory_path')
+    if not asset_data_directory.is_dir():
+        raise ValueError(f'Expected an existing directory path, got: '
+                         f'{asset_data_directory}')
+    if not asset_data_directory.name == PYMONK_DATA_DIR:
+        asset_data_directory = resolve_pipe_directory(asset_data_directory,
+                                                      PYMONK_DATA_DIR)
+    return asset_data_directory
+
+def get_asset_data_directory_from_user() -> Path:
+    scene_path = get_scene_full_path()
+    asset_data_directory = file_dialog(file_mode=FileMode.DIR_NAME,
+                                       starting_directory=scene_path)
+    return _validate_asset_data_directory(asset_data_directory)

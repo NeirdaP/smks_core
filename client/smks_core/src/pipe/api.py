@@ -12,48 +12,43 @@ from smks_core.src.files.versionning import (
     get_incremented_file_path, get_latest_file_path_from_directory)
 
 # Core - Maya
-from smks_core.src.maya.files.file_paths import get_scene_full_path
 from smks_core.src.maya.nodes.naming.utils import (
     get_short_name, remove_namespaces_from_maya_name)
-from smks_core.src.maya.ui.dialogs import file_dialog
-from smks_core.src.maya.ui.enums import FileMode
 
 # Core - Pipe - Ayon
 from smks_core.src.pipe.ayon.exceptions import NoAyonAssetError
-from smks_core.src.pipe.ayon.api import (
-    get_ayon_asset,
-    retrieve_ayon_asset_name,
-    retrieve_ayon_project_name,
-    get_ayon_task_name,
-    retrieve_ayon_project_anim_bank_directory,
-    get_ayon_asset_task_pymonk_data_directory,
-    get_ayon_asset_task_skinning_data_directory)
+from smks_core.src.pipe.ayon.api import (get_ayon_asset,
+                                         retrieve_ayon_asset_name,
+                                         retrieve_ayon_project_name,
+                                         get_ayon_task_name,
+                                         get_ayon_asset_task_pymonk_data_directory,
+                                         get_ayon_asset_task_skinning_data_directory,
+                                         get_ayon_asset_task_data_directory,
+                                         retrieve_ayon_project_anim_bank_directory)
 from smks_core.src.pipe.ayon.common import AyonAsset
 from smks_core.src.pipe.data_types import ASSET_STRUCTURE_DATA_TYPE
 from smks_core.src.pipe.enums import (TaskType, DataType, DataTypesExtension)
 
 # Core - Pipe - Exceptions
-from smks_core.src.pipe.exceptions import (
-    NoPipeAssetError,
-    NoPipeAssetNameError,
-    NoPipeProjectNameError,
-    NoPipeTaskError,
-    NoPipeAssetDataDirectoryError,
-    DirectoryError,
-    NoPipeAnimDataDirectoryError,
-    NoPipeAssetTaskDataDirectoryError,
-    NoPipeAssetTaskSkinningDataDirectoryError)
+from smks_core.src.pipe.exceptions import (NoPipeAssetError,
+                                           NoPipeAssetNameError,
+                                           NoPipeProjectNameError,
+                                           NoPipeTaskError,
+                                           NoPipeAssetDataDirectoryError,
+                                           NoPipeAssetTaskDataDirectoryError,
+                                           NoPipeAssetTaskSkinningDataDirectoryError,
+                                           NoInitializedPipeDirectory,
+                                           NoPipeAnimDataDirectoryError)
 
 # Core - Pipe - Kabaret
-from smks_core.src.pipe.kabaret.api import (
-    retrieve_kabaret_asset,
-    retrieve_kabaret_asset_name,
-    retrieve_kabaret_project_name,
-    get_kabaret_task_name,
-    get_kabaret_asset_data_directory,
-    retrieve_kabaret_project_anim_bank_directory,
-    retrieve_kabaret_asset_task_data_directory,
-    get_kabaret_asset_sources_directory)
+from smks_core.src.pipe.kabaret.api import (retrieve_kabaret_asset,
+                                            retrieve_kabaret_asset_name,
+                                            retrieve_kabaret_project_name,
+                                            get_kabaret_task_name,
+                                            get_kabaret_asset_data_directory,
+                                            retrieve_kabaret_asset_task_data_directory,
+                                            get_kabaret_asset_sources_directory,
+                                            retrieve_kabaret_project_anim_bank_directory)
 from smks_core.src.pipe.kabaret.common import KabaretAsset
 from smks_core.src.pipe.kabaret.exceptions import (NoKabaretAssetError,
                                                    NoKabaretTaskError)
@@ -85,10 +80,25 @@ def retrieve_project_name_from_pipe() -> str:
     except Exception as e:
         LOGGER.debug(str(e))
         LOGGER.debug('Unable to get project name from: '
-                       'smks_core.pipe.ayon.utils.get_ayon_project_name')
+                     'smks_core.pipe.ayon.utils.get_ayon_project_name')
 
     raise NoPipeProjectNameError('Unable to retrieve any project name from '
                                  'the pipe.')
+
+
+def resolve_anim_data_directory_from_pipe():
+    try:
+        return retrieve_ayon_project_anim_bank_directory()
+    except Exception as e:
+        LOGGER.warning(str(e))
+
+    try:
+        return retrieve_kabaret_project_anim_bank_directory()
+    except Exception as e:
+        LOGGER.warning(str(e))
+
+    raise NoPipeAnimDataDirectoryError('Unable to resolve any '
+                                       'anim_data_directory from pipe.')
 
 
 def retrieve_asset_from_pipe() -> Union[KabaretAsset, AyonAsset]:
@@ -191,31 +201,18 @@ def retrieve_asset_data_directory_from_pipe() -> Path:
     try:
         return get_kabaret_asset_data_directory()
     except NoKabaretTaskError as e:
-        LOGGER.debug(str(e))
+        LOGGER.warning('Could not retrieve any asset_data_directory from '
+                       f'Kabaret: {e}')
 
     try:
         return get_ayon_asset_task_pymonk_data_directory()
     except Exception as e:
-        LOGGER.debug(str(e))
+        LOGGER.warning('Could not retrieve any asset_data_directory from '
+                       f'Ayon: {e}')
 
     raise NoPipeAssetDataDirectoryError('Unable to retrieve any '
                                         'asset_data_directory from the pipe.')
 
-
-def retrieve_anim_data_directory_from_pipe() -> Path:
-    LOGGER.debug(f'Trying to get the best asset data directory from burrow...')
-    try:
-        return retrieve_kabaret_project_anim_bank_directory()
-    except NoKabaretTaskError as e:
-        LOGGER.debug(str(e))
-
-    try:
-        return retrieve_ayon_project_anim_bank_directory()
-    except Exception as e:
-        LOGGER.debug(str(e))
-
-    raise NoPipeAnimDataDirectoryError('Unable to retrieve any anim '
-                                       'bank directory from the pipe.')
 
 def retrieve_task_data_directory(asset_data_directory: Path,
                                  task_type: TaskType):
@@ -253,20 +250,6 @@ def retrieve_obj_export_temp_directory():
     """'C:\\Users\\SIMON~1.REY\\AppData\\Local\\Temp\\obj_export'"""
     user_temp_directory = get_user_temp_directory()
     return user_temp_directory.joinpath('obj_export')
-
-
-def retrieve_custom_asset_data_directory():
-    directory_path_str = file_dialog(file_mode=FileMode.DIR_NAME,
-                                     starting_directory=get_scene_full_path())
-    if directory_path_str is None:
-        raise DirectoryError(f'Expected a directory from User, got: '
-                             f'{directory_path_str}.')
-    directory_path = Path(directory_path_str)
-    check_type(directory_path, Path, 'directory_path')
-    if not directory_path.is_dir():
-        raise ValueError(f'Expected an existing directory path, got: '
-                         f'{directory_path}')
-    return directory_path
 
 
 def retrieve_script_data_directory(task_name: TaskType, data_type: DataType):
@@ -310,10 +293,23 @@ def get_initialized_pipe_directory(asset_data_directory: Path,
     check_type(asset_data_directory, Path, 'asset_data_directory')
     check_type(task_type, TaskType, 'task_type')
     check_type(data_type, DataType, 'data_type')
-    typed_data_directory = retrieve_kabaret_asset_task_data_directory(
-            asset_data_directory, task_type, data_type)
-    return init_directory(typed_data_directory)
+    try:
+        asset_data_directory = get_kabaret_asset_data_directory()
+        return init_directory(retrieve_kabaret_asset_task_data_directory(
+                asset_data_directory, task_type, data_type))
+    except Exception as e:
+        LOGGER.warning('Unable to retrieve Kabaret asset task data '
+                       f'directory: {e}')
 
+    try:
+        asset_data_directory = get_ayon_asset_task_pymonk_data_directory()
+        return init_directory(get_ayon_asset_task_data_directory())
+    except Exception as e:
+        LOGGER.warning('Unable to retrieve Ayon asset task data '
+                       f'directory: {e}')
+
+    raise NoInitializedPipeDirectory('Unable to initialize a pipe directory '
+                                     'either from Kabaret or Ayon.')
 
 def get_asset_task_skinning_data_directory_from_pipe(
         task_type=TaskType.RIG) -> Path:
@@ -385,6 +381,26 @@ def save_remap_dict_to_json_file(item, remap_dict, increment_state=True,
     write_json_file(remap_dict, file_path)
 
 
+def resolve_pipe_directory(asset_data_directory: Path,
+                           data_type: DataType,
+                           kabaret: bool=False) -> Path:
+    """
+    Resolve and initialize a directory Path, if it does not already exist,
+    from an asset_data_directory and a data_type.
+    Args:
+        asset_data_directory:
+        data_type:
+        kabaret:
+
+    Returns:
+        An Existing directory Path instance
+    """
+    if kabaret:
+        raise NotImplementedError('Please implement Kabaret logic (sources '
+                                  'folder and task type).')
+    return init_directory(Path(asset_data_directory, data_type.value))
+
+
 def get_best_item_file_path(skin_data_directory: Path, item,
                             ext: str,
                             increment_state: bool=False,
@@ -418,8 +434,8 @@ def _retrieve_task_name_from_pipe() -> str:
     except Exception as e:
         LOGGER.debug(str(e))
         LOGGER.debug('Unable to get task name from '
-                       'smks_core.src.pipe.ayon.utils using '
-                       'get_task_name_from_ayon() function.')
+                     'smks_core.src.pipe.ayon.utils using '
+                     'get_task_name_from_ayon() function.')
 
     try:
         return get_kabaret_task_name()

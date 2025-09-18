@@ -34,12 +34,20 @@ class KabaretProject:
     def name():
         return 'FakeKabaretProject'
 
+    @staticmethod
+    def path():
+        return 'FakeKabaretProjectPath'
+
 
 class KabaretAsset:
     """Mock Kabaret Asset class"""
     @staticmethod
     def name():
         return 'FakeKabaretAsset'
+
+    @staticmethod
+    def sources():
+        return 'FakeKabaretAssetSourcesDirectory'
 
     @staticmethod
     def get_bake_output_name():

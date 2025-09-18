@@ -1,7 +1,10 @@
-from smks_core.src.exceptions import SupaException
+from smks_core.src.pipe.exceptions import PipeException
 
 
-class BakeOutputError(SupaException): pass
+class BakeOutputError(PipeException): pass
 
 
-class NoBurrowTaskError(SupaException): pass
+class NoBurrowTaskError(PipeException): pass
+
+
+class NoBurrowAssetDataDirectoryError(PipeException): pass

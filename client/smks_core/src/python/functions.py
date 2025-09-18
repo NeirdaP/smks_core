@@ -8,7 +8,7 @@ from smks_core.src.python.strings import (get_nice_name_from_lower_snake_case,
 
 
 # Define the Message namedtuple
-Message = namedtuple('Message', ['start', 'success', 'fail'])
+Message = namedtuple('Message', ['start', 'success', 'fail', 'stopped'])
 
 
 def get_nice_name_from_function(func: Callable):
