@@ -64,6 +64,7 @@ def retrieve_ayon_project_anim_bank_directory():
     project_directory = get_ayon_project_directory()
     return Path(project_directory, LIBRARIES_DIRECTORY, ANIMBANK_DIRECTORY)
 
+
 def get_ayon_task_name() -> str:
     from ayon_core.pipeline import get_current_context
 
