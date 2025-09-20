@@ -1,6 +1,8 @@
 import sys
+from typing import List, Union
 
 import pymel.core as pm
+from pymel.core.nodetypes import Transform
 
 from smks_core.src.maths.matrices.utils import mult_mtx_pos
 from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_shapes
@@ -8,6 +10,7 @@ from smks_core.src.maths.vectors.data_formats import (BoundingBox3,
                                                       Dimensions3,
                                                       Vector3)
 from smks_core.src.maths.vectors.utils import get_center_from_dimensions
+from smks_core.src.python.object_types import check_types
 
 
 def get_b_box(item):
@@ -46,7 +49,8 @@ def check_bbox(bbox: BoundingBox3, max_float: float=10000,
                              f'{max_float}, got: {coordinate}.')
 
 
-def get_items_bounding_box(items, include_shapes=True, max_float=10000,
+def get_items_bounding_box(items: List[Union[str, Transform]],
+                           include_shapes=True, max_float=10000,
                            min_float=0.01):
     """
     Get a bounding bow based on given item's transform coordinates.
@@ -105,21 +109,21 @@ def get_node_dimensions(node):
     return get_dimensions_from_b_box(get_b_box(node))
 
 
-def get_dimensions(items: tuple) -> tuple:
+def get_dimensions(items: List[Union[str, Transform]]) -> Dimensions3:
     """
     Get the total width, height and depth dimensions of the given items list.
-    :param items: list of items (list)
-    :return: x, y and z dimensions (width, height, depth) of the given items
-    list.
+    Args:
+        items: list of items (list)
+
+    Returns:
+        x, y and z dimensions (width, height, depth) of the given items list.
     """
-    assert isinstance(items, tuple), ('Expected an iterable of type tuple, '
-                                      f'got: {items} of type {type(items)}.')
+    check_types(items, (str, Transform), 'items')
     for item in items:
         if pm.objExists(item) == 0:
             raise NameError(f"Item '{item}' doesn't exist.")
     b_box = get_items_bounding_box(items)
-    dimensions = tuple(get_dimensions_from_b_box(b_box))
-    return dimensions
+    return get_dimensions_from_b_box(b_box)
 
 
 def get_item_bounding_box(item):

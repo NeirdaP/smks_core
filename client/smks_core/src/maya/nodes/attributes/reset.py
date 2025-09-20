@@ -57,7 +57,7 @@ def get_reset_value(attr: str,
     else:
         item, attr_name = attr.split('.')
 
-        if attr_name in cmds.listAttr(item, userDefined=True) or []:
+        if attr_name in (cmds.listAttr(item, userDefined=True) or []):
             return cmds.addAttr(attr, q=True, dv=True)
         else:
             try:
@@ -77,7 +77,7 @@ def get_reset_value(attr: str,
                 return reset_value
 
 
-def reset_item_attrs(item, user_attr_exceptions: set=None,
+def reset_item_attrs(item: str, user_attr_exceptions: set=None,
                      type_exceptions=(MayaAttributeType.STRING, )):
     """
 

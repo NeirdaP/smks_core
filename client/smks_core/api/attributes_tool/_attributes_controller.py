@@ -191,28 +191,7 @@ class AttributesController:
         else:
             True
 
-    @property
-    def _ignored_channels(self):
-        # xforms = self.model.ignored_xforms
-        # axes = 'xyz'
 
-        # xforms_short = [xform + axis for axis in axes for xform in xforms]
-        # xforms_long = [
-        #     XFORMS_DICT.get(xform) + axis.capitalize()
-        #     for axis in axes for xform in xforms]
-        # ['t', 'r', 's', 'Translate', 'Rotate', 'Scale', 'Custom_Attributes']
-        # return xforms_short + xforms_long
-        ignored_channels = []
-        for _ in (
-                self.reset_translates, self.reset_rotates, self.reset_scales,
-                self.reset_custom_attributes):
-            if _:
-                ignored_channels.extend(_)
-        LOGGER.info('ignored_channels: {}'.format(ignored_channels))
-        return ignored_channels
-
-    def reset_attributes(self):
-        reset_items_attrs(self.selected_transforms, self._ignored_channels)
 
     @show_error_dialog
     def store_reset_data(self):

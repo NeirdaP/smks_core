@@ -6,12 +6,15 @@ from pymel.core.nodetypes import Transform
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.animation import ANIM_CURVE_TYPES
 
-from smks_core.src.maya.nodes.attributes.add import add_attr
-
 from smks_core.src.maya.bounding_boxes import get_dimensions
 
 from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.nodes.attributes.attribute_types import StringAttr
 from smks_core.src.maya.nodes.attributes.get.pymel import get_node_attrs
+from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
+from smks_core.src.maya.nodes.create import create_controller
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
+    ShapePreset)
 from smks_core.src.maya.rigging.connections import get_incoming_connections
 
 
@@ -21,32 +24,40 @@ TARGET_ATTR = 'ws_target'
 def add_world_space_leader(item):
     """
     Add a world space animated transform to parent given item
-    :param item:
-    :type item:
-    :return:
-    :rtype:
+    Args:
+        item:
+
+    Returns:
+        Newly created world space animated transform
     """
     size = max(get_dimensions([item, ]))
-    my_circle = pm.circle(radius=size, n=f'{item}_world_space_anim')[0]
-    add_attr(my_circle, 'string', ln=TARGET_ATTR, dv=item)
+    # my_circle = pm.circle(radius=size, n=f'{item}_world_space_anim')[0]
+    scale = [size, ] * 3
+    world_controller = create_controller(f'{item}_world_space_anim',
+                                         shape_preset=ShapePreset.AXES,
+                                         scale=scale)
+    # add_attr(world_controller, 'string', ln=TARGET_ATTR, dv=item)
+    add_model_attribute(str(world_controller),
+                        StringAttr(TARGET_ATTR, dv=item))
 
     keyframes = pm.keyframe(item, query=True, timeChange=True)
     if not keyframes:
         matrix = pm.xform(item, q=True, ws=True, matrix=True)
-        pm.xform(my_circle, ws=True, matrix=matrix)
+        pm.xform(world_controller, ws=True, matrix=matrix)
     else:
         original_frame = pm.currentTime(query=True)
         for frame in keyframes:
             pm.currentTime(frame)
             pm.refresh()
             matrix = pm.xform(item, q=True, ws=True, matrix=True)
-            pm.xform(my_circle, ws=True, matrix=matrix)
+            pm.xform(world_controller, ws=True, matrix=matrix)
 
             for transform in 'trs':
                 for axis in 'xyz':
-                    pm.setKeyframe(my_circle, attribute=f'{transform}{axis}')
+                    pm.setKeyframe(world_controller,
+                                   attribute=f'{transform}{axis}')
         pm.currentTime(original_frame)
-    pm.parentConstraint(my_circle, item, mo=False)
+    pm.parentConstraint(world_controller, item, mo=False)
 
 
 def get_constraints(target, constrained_attributes):

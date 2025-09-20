@@ -85,6 +85,17 @@ class MayaSceneFacade:
         return selected_transforms
 
     @property
+    def selected_transform_names(self) -> List[str]:
+        return [str(_) for _ in self.selected_transforms]
+
+    @property
+    def ordered_selected_transforms(self):
+        selected_transforms = get_selected_transforms(ordered_selection=True)
+        if not selected_transforms:
+            raise SelectionError('Please select at least one transform node.')
+        return selected_transforms
+
+    @property
     def selected_deformables(self) -> List[Transform]:
         return get_selected_deformables(ordered_selection=False)
 

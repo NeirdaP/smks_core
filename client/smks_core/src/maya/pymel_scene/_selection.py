@@ -10,9 +10,8 @@ from pymel.core.nodetypes import Transform, Joint, Lattice
 from smks_core.src.logging.singletons import LOGGER
 
 # Core - Maya
-from smks_core.src.maya.nodes.dag.shapes.constants import (PM_COMPONENT_TYPES,
-                                                           TYPED_SHAPE_TYPES,
-                                                           COMPONENT_FILTERS_AS_INTS)
+from smks_core.src.maya.nodes.dag.shapes.constants import (
+    PM_COMPONENT_TYPES, TYPED_SHAPE_TYPES, COMPONENT_FILTERS_AS_INTS)
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.enums import MayaNode
@@ -46,7 +45,8 @@ def get_selected_transforms(ordered_selection: bool=False) -> List[Transform]:
     items such as components
     Return strictly selected transforms if from_components is set to False.
     """
-    selected_transforms = pm.ls(type=MayaXform.TRANSFORM.value, sl=True)
+    selected_transforms = pm.ls(type=MayaXform.TRANSFORM.value, sl=True,
+                                os=ordered_selection)
     return selected_transforms
 
 

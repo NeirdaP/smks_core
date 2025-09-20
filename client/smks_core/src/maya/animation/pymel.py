@@ -3,7 +3,7 @@ from typing import Dict, Any, List
 from maya import cmds as mc
 from pymel import core as pm
 
-
+from smks_core.src.exceptions import MissingResetAttributeError
 from smks_core.src.logging.utils import get_
 from smks_core.src.logging.singletons import LOGGER
 
@@ -76,8 +76,12 @@ def reset_item_attrs(item, attr_exceptions=(), type_exceptions=('string',)):
     kwargs['user_defined'] = True
     user_attrs = get_node_attrs(item, **kwargs)
 
-    reset_attr_data = get_stored_reset_attr_data(item)
-    if reset_attr_data is None:
+    try:
+        reset_attr_data = get_stored_reset_attr_data(item)
+        if reset_attr_data is None:
+            reset_attr_data = {}
+    except MissingResetAttributeError as e:
+        LOGGER.warning(f'Unable to get stored_reset_attr_data: {e}')
         reset_attr_data = {}
 
     # Adding exceptions for visibility
@@ -101,7 +105,7 @@ def reset_item_attrs(item, attr_exceptions=(), type_exceptions=('string',)):
 
             # check if attr is in attr_exceptions
             elif attr in attr_exceptions:
-                raise AttributeError('{} is an attr_exception.'.format(attr))
+                raise AttributeError(f'{attr} is an attr_exception.')
             else:
                 # get reset value
                 reset_value = get_reset_value(
@@ -139,8 +143,6 @@ def reset_item_attrs(item, attr_exceptions=(), type_exceptions=('string',)):
         for skipped_attr in skipped:
             LOGGER.info(f'{get_(1)}- {skipped_attr}')
     return True
-
-    # mc.headsUpMessage(message)
 
 
 @measure_elapsed_time

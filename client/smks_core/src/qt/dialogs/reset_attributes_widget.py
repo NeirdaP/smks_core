@@ -3,6 +3,8 @@ from qtpy.QtWidgets import QWidget, QGridLayout, QVBoxLayout, QCheckBox
 from qtpy.QtCore import Signal
 
 from smks_core.src.qt.dialogs.maya_widget import MayaWidget
+from smks_core.src.qt.observer_pattern import (
+    connect_child_signals_to_parent_signals)
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
@@ -11,24 +13,21 @@ AXES = 'xyz'
 XFORMS_DICT = {'t': 'translate', 'r': 'rotate', 's': 'scale'}
 
 
-class ResetAttributesModel(object):
-    """Reset Attributes UI."""
-
-    def __init__(self):
-        """Constructor."""
-        super().__init__()
-        self.ignored_xforms = str(BASE_XFORMS)
-        self.exceptions = []
-
-
 class ResetAttributesMayaWidget(MayaWidget):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'Reset_Attributes_Dialog'
+
+    translate_attributes_changed = Signal(bool)
+    rotate_attributes_changed = Signal(bool)
+    scale_attributes_changed = Signal(bool)
+    user_defined_attributes_changed = Signal(bool)
+    reset_attr_clicked = Signal()
 
     def __init__(self):
         super().__init__()
         main_layout = QVBoxLayout()
         self._widget = ResetAttributesWidget(parent=self)
+        connect_child_signals_to_parent_signals(self._widget, self)
         main_layout.addWidget(self._widget)
         self.setLayout(main_layout)
 
@@ -144,9 +143,9 @@ class ResetAttributesRigDialog(ResetAttributesWidget):
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'Reset_Attributes_Rig_Dialog'
 
-    def __init__(self, model):
+    def __init__(self, model, parent=None):
         """Constructor."""
-        super().__init__(model=model)
+        super().__init__(parent=parent)
 
         buttons_layout = QVBoxLayout()
 

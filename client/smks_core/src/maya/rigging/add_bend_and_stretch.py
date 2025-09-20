@@ -3,8 +3,8 @@ from maya import cmds
 
 # Pymel
 import pymel.core as pm
-from pymel.api.plugins import Transform
 from pymel.core import PyNode
+from pymel.core.nodetypes import Transform
 
 # Core
 from smks_core.src.logging.utils import get_

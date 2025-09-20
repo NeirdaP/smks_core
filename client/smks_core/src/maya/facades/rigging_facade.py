@@ -33,7 +33,7 @@ class MayaRiggingFacade(MayaSelectionOrderFacade):
 
     @staticmethod
     @undoable
-    def reset_anim_controller(anim_controller):
+    def reset_anim_controller(anim_controller: str):
         reset_item_attrs(anim_controller)
 
     @staticmethod
