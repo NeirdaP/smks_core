@@ -43,12 +43,18 @@ class ResetAttributesModel:
 
     def set_reset_translates(self, state: bool):
         self._reset_translates = state
+        LOGGER.info(f'self.reset_translates: {self.reset_translates}')
 
     def set_reset_rotates(self, state: bool):
         self._reset_rotates = state
+        LOGGER.info(f'self.reset_rotates: {self.reset_rotates}')
+
 
     def set_reset_scales(self, state: bool):
         self._reset_scales = state
+        LOGGER.info(f'self.reset_scales: {self.reset_scales}')
+
 
     def set_reset_user_defined_attributes(self, state: bool):
         self._reset_user_defined = state
+        LOGGER.info(f'self.reset_user_defined: {self.reset_user_defined}')

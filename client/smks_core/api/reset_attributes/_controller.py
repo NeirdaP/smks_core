@@ -2,6 +2,7 @@
 from typing import List
 
 from smks_core.api.reset_attributes._model import ResetAttributesModel
+from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.animation.pymel import reset_items_attrs
 from smks_core.src.maya.facades.maya_scene_facade import MayaSceneFacade
 from smks_core.src.maya.facades.rigging_facade import MayaRiggingFacade
@@ -66,6 +67,12 @@ class ResetAttributesController:
     # region Private Properties
     def _reset_attr(self):
         # reset_items_attrs(self.selected_transforms, self.ignored_channels)
-        for controller in self.selected_transform_names:
-            self.rigging_facade.reset_anim_controller(str(controller))
+        LOGGER.info('Resetting selected attributes...')
+        selected_transform_names = self.selected_transform_names
+        ignored_channels = self.model.ignored_channels
+        LOGGER.info(f'ignored_channels: {ignored_channels}')
+        for controller in selected_transform_names:
+            LOGGER.info(f'\tcontroller: {controller}')
+            self.rigging_facade.reset_anim_controller(
+                    str(controller), user_attr_exceptions=ignored_channels)
     # endregion

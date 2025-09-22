@@ -4,6 +4,7 @@ from maya import cmds
 
 from smks_core.src.exceptions import MissingResetAttributeError
 from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.maya.animation import ANIM_CURVE_TYPES
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
@@ -51,6 +52,7 @@ def get_reset_value(attr: str,
     Get reset value either from reset_attr_data, or from attribute type default
      values.
     """
+    LOGGER.info(f'Getting reset value for: {attr}...')
     attr_type = cmds.getAttr(attr, type=True)
     if attr_type in type_exceptions:
         raise TypeError(f'Attribute {attr} is of exception type: {attr_type}.')
@@ -77,6 +79,27 @@ def get_reset_value(attr: str,
                 return reset_value
 
 
+def reset_attribute(item: str, attr: str,
+                    type_exceptions=(MayaAttributeType.STRING, )):
+    full_attr = f'{item}.{attr}'
+    LOGGER.info(f'full_attr: {full_attr}')
+
+    reset_value = get_reset_value(full_attr, type_exceptions=type_exceptions)
+    LOGGER.info(f'reset_value: {reset_value}')
+
+    connections = cmds.listConnections(full_attr, s=True, d=False) or []
+    if connections:
+        LOGGER.info(f'{attr} has incoming connections!')
+        for connection in connections:
+            connection_type = cmds.objectType(connection)
+            LOGGER.info(f'connection: {connection} type: '
+                        f'{connection_type}')
+            if connection_type in ANIM_CURVE_TYPES:
+                LOGGER.info(f'incoming connection: {connection} is an '
+                            f'animation curve.')
+                cmds.setAttr(full_attr, reset_value)
+
+
 def reset_item_attrs(item: str, user_attr_exceptions: set=None,
                      type_exceptions=(MayaAttributeType.STRING, )):
     """
@@ -92,23 +115,23 @@ def reset_item_attrs(item: str, user_attr_exceptions: set=None,
     kwargs = {'shortNames': True, 'unlocked': True, 'visible': True,
               'multi': False, 'keyable': True}
     item_attrs = cmds.listAttr(item, userDefined=False, **kwargs) or []
+
+    LOGGER.info(f'item_attrs: {item_attrs}')
     # user_attrs = cmds.listAttr(item, userDefined=True, **kwargs) or []
 
     permanent_exceptions = {'v', 'visibility'}
     # if user_attr_exceptions is None:
     #     user_attr_exceptions = set()
     attr_exceptions = user_attr_exceptions or set() | permanent_exceptions
+    LOGGER.info(f'attr_exceptions: {attr_exceptions}')
+
     attrs_to_reset = set(item_attrs) - attr_exceptions
     attrs_to_reset = [_ for _ in attrs_to_reset
                       if cmds.getAttr(f'{item}.{_}', type=True)
                       not in type_exceptions]
 
     for attr in attrs_to_reset:
-        full_attr = f'{item}.{attr}'
-        if not cmds.listConnections(full_attr, s=True, d=False) or []:
-            reset_value = get_reset_value(full_attr,
-                                          type_exceptions=type_exceptions)
-            cmds.setAttr(full_attr, reset_value)
+        reset_attribute(item, attr, type_exceptions)
 
 
 def get_custom_reset_value(node: str, attr_name: str):

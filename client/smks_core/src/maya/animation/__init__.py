@@ -7,7 +7,7 @@ from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.ui.messages import display_hud_message
 
-ANIM_CURVE_TYPES = tuple([f'animCurve{_}' for _ in ('TL', 'TU', 'TA', 'TT')])
+ANIM_CURVE_TYPES = tuple([f'animCurveT{_}' for _ in 'LUAT'])
 
 IN_TAN_TYPES = ['linear', 'spline', 'clamped', 'flat', 'plateau', 'auto']
 
