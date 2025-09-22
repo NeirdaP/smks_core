@@ -31,7 +31,7 @@ def get_node_editor_widgets() -> List:
 def close_node_editor_windows() -> Optional[int]:
     """
     List MainWindow's children NodeEditor widget and close them.
-    Does not close docked NodeEditor Tabs.
+    Warning: Does not close docked NodeEditor Tabs.
     Returns:
         Amount of node editor windows closed, or None.
     """
@@ -43,8 +43,11 @@ def close_node_editor_windows() -> Optional[int]:
     # Print the names of the NodeEditor panels
     amount = len(node_editor_widgets)
     for widget in node_editor_widgets:
-        LOGGER.info(f'Closing: {widget.objectName()}...')
-        widget.close()
+        try:
+            LOGGER.info(f'Closing: {widget.objectName()}...')
+            widget.close()
+        except RuntimeError as e:
+            LOGGER.warning(str(e))
     return amount
 
 
