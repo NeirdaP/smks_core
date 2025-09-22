@@ -1,4 +1,5 @@
 from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.maths.constants import AXES
 from smks_core.src.qt.dialogs.reset_attributes_widget import BASE_XFORMS
 
 
@@ -16,29 +17,35 @@ class ResetAttributesModel:
         self._reset_user_defined = True
 
     @property
-    def reset_translates(self):
-        return self._reset_translates
+    def reset_translates(self) -> str:
+        return '' if self._reset_translates else 't'
 
     @property
-    def reset_rotates(self):
-        return self._reset_rotates
+    def reset_rotates(self) -> str:
+        return '' if self._reset_rotates else 'r'
 
     @property
-    def reset_scales(self):
-        return self._reset_scales
+    def reset_scales(self) -> str:
+        return '' if self._reset_scales else 's'
 
     @property
-    def reset_user_defined(self):
-        return self._reset_user_defined
+    def reset_user_defined(self) -> str:
+        return '' if self._reset_user_defined else 'ud'
 
     @property
     def ignored_channels(self):
         ignored_channels = []
-        for _ in (self.reset_translates, self.reset_rotates,
-                  self.reset_scales, self.reset_user_defined):
-            if not _:
-                ignored_channels.extend(_)
-        LOGGER.info(f'ignored_channels: {ignored_channels}')
+        for channel in (self.reset_translates,
+                        self.reset_rotates,
+                        self.reset_scales):
+            if channel:
+                for axis in AXES:
+                    ignored_channels.append(f'{channel}{axis}')
+
+        reset_user_defined = self.reset_user_defined
+        if reset_user_defined:
+            ignored_channels.append(reset_user_defined)
+
         return ignored_channels
 
     def set_reset_translates(self, state: bool):

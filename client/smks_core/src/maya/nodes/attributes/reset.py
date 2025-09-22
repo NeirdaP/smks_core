@@ -11,6 +11,7 @@ from smks_core.src.maya.naming_conventions.constants import (
 from smks_core.src.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.rigging.naming import get_reset_attr_name
+from smks_core.src.python.object_types import check_type
 from smks_core.src.python.serialization import deserialize_dict
 from smks_core.src.python.time import measure_elapsed_time
 
@@ -92,15 +93,14 @@ def reset_attribute(item: str, attr: str,
         LOGGER.info(f'{attr} has incoming connections!')
         for connection in connections:
             connection_type = cmds.objectType(connection)
-            LOGGER.info(f'connection: {connection} type: '
-                        f'{connection_type}')
+            LOGGER.info(f'connection: {connection} type: {connection_type}')
             if connection_type in ANIM_CURVE_TYPES:
                 LOGGER.info(f'incoming connection: {connection} is an '
                             f'animation curve.')
                 cmds.setAttr(full_attr, reset_value)
 
 
-def reset_item_attrs(item: str, user_attr_exceptions: set=None,
+def reset_item_attrs(item: str, user_attr_exceptions: List[str]=None,
                      type_exceptions=(MayaAttributeType.STRING, )):
     """
 
@@ -112,6 +112,8 @@ def reset_item_attrs(item: str, user_attr_exceptions: set=None,
     Returns:
 
     """
+    check_type(user_attr_exceptions, list, 'user_attr_exceptions')
+
     kwargs = {'shortNames': True, 'unlocked': True, 'visible': True,
               'multi': False, 'keyable': True}
     item_attrs = cmds.listAttr(item, userDefined=False, **kwargs) or []
@@ -119,10 +121,8 @@ def reset_item_attrs(item: str, user_attr_exceptions: set=None,
     LOGGER.info(f'item_attrs: {item_attrs}')
     # user_attrs = cmds.listAttr(item, userDefined=True, **kwargs) or []
 
-    permanent_exceptions = {'v', 'visibility'}
-    # if user_attr_exceptions is None:
-    #     user_attr_exceptions = set()
-    attr_exceptions = user_attr_exceptions or set() | permanent_exceptions
+    attr_exceptions = {'v', 'visibility'}  # add permanent exceptions
+    attr_exceptions.update(user_attr_exceptions or [])
     LOGGER.info(f'attr_exceptions: {attr_exceptions}')
 
     attrs_to_reset = set(item_attrs) - attr_exceptions

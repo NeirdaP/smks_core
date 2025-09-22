@@ -32,6 +32,29 @@ class ResetAttributesMayaWidget(MayaWidget):
         self.setLayout(main_layout)
 
 
+
+class ResetAttributesRigMayaWidget(MayaWidget):
+    # Make this unique enough if using it to clear previous instance!
+    ui_name = 'Reset_Attributes_Dialog'
+
+    translate_attributes_changed = Signal(bool)
+    rotate_attributes_changed = Signal(bool)
+    scale_attributes_changed = Signal(bool)
+    user_defined_attributes_changed = Signal(bool)
+    reset_attr_clicked = Signal()
+
+    store_reset_data_clicked = Signal()
+    query_reset_data_clicked = Signal()
+
+    def __init__(self):
+        super().__init__()
+        main_layout = QVBoxLayout()
+        self._widget = ResetAttributesRigWidget(parent=self)
+        connect_child_signals_to_parent_signals(self._widget, self)
+        main_layout.addWidget(self._widget)
+        self.setLayout(main_layout)
+
+
 class ResetAttributesWidget(QWidget):
     """Reset Attributes UI."""
     translate_attributes_changed = Signal(bool)
@@ -137,13 +160,16 @@ class ResetAttributesWidget(QWidget):
 
 
 
-class ResetAttributesRigDialog(ResetAttributesWidget):
+class ResetAttributesRigWidget(ResetAttributesWidget):
     """Reset Attributes UI."""
 
     # Make this unique enough if using it to clear previous instance!
     ui_name = 'Reset_Attributes_Rig_Dialog'
 
-    def __init__(self, model, parent=None):
+    store_reset_data_clicked = Signal()
+    query_reset_data_clicked = Signal()
+
+    def __init__(self, parent=None):
         """Constructor."""
         super().__init__(parent=parent)
 
@@ -155,9 +181,3 @@ class ResetAttributesRigDialog(ResetAttributesWidget):
         buttons_layout.addWidget(self.store_reset_data_btn)
 
         self.layout().addLayout(buttons_layout, 0, 1)
-
-    def set_controller(self, controller):
-        super().set_controller(controller)
-        self.store_reset_data_btn.subscribe(controller.store_reset_data)
-        self.query_reset_data_btn.subscribe(controller.query_reset_data)
-
