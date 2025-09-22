@@ -13,11 +13,17 @@ and tags.
 - Pipeline integration: Designed for seamless integration with a production
 pipeline, providing asset-related data extraction.
 """
+from smks_core.api._services import _exported_names
 from smks_core.src.pipe.kabaret.burrow.assets import (get_asset,
                                                       get_asset_name,
                                                       get_asset_type,
                                                       get_asset_type_name,
                                                       get_asset_tags)
 
-REQUIRED_OBJECTS = (get_asset, get_asset_name, get_asset_type,
-                    get_asset_type_name, get_asset_tags)
+
+__all__ = _exported_names(
+        get_asset,
+        get_asset_name,
+        get_asset_type,
+        get_asset_type_name,
+        get_asset_tags)

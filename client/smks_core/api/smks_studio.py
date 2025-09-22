@@ -17,6 +17,9 @@ objects.
 - Rigging: Functions for rigging cameras, actors, and creating preset curves.
 """
 
+# Core - Api
+from smks_core.api._services import _exported_names
+
 # Core - Maths
 from smks_core.src.maths.constants import ALL_AXES
 
@@ -44,7 +47,8 @@ from smks_core.src.maya.surfacing.shading import (
     assign_shader)
 
 
-REQUIRED_OBJECTS = (
+# __all__ is built dynamically so IDE refactors keep it in sync with imports
+__all__ = _exported_names(
     remove_all_anim_curves,
     get_node_dimensions,
     get_available_attr_from_multi,

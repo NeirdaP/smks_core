@@ -1,5 +1,5 @@
 # Core - Api
-from smks_core.api.reset_attributes._controller import (
+from smks_core.api.reset_attributes.controllers.controller import (
     ResetAttributesController)
 from smks_core.api.reset_attributes._model import ResetAttributesModel
 

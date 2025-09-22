@@ -1,21 +1,14 @@
 import pprint
 
 from smks_core.api.attributes_tool._attributes_model import AttributesModel
-from smks_core.src.logging.constants import SPACE
-from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.animation.pymel import reset_items_attrs
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.nodes.attributes.get.pymel import get_default_value
-from smks_core.src.maya.nodes.attributes.reset import (
-    get_stored_reset_attr_data)
 from smks_core.src.maya.nodes.attributes.set.pymel import set_default_value
 from smks_core.src.maya.nodes.deformers.tools import report_deformer_attributes
 
 from smks_core.src.maya.pymel_scene import (get_selected_transforms,
                                             get_selected_attributes)
 from smks_core.src.maya.rigging.attributes.vray import get_vray_attr_value
-from smks_core.src.maya.rigging.reset_attributes import (
-    store_items_reset_attr_data)
 from smks_core.src.pipe.constants import VRAY_ATTR
 from smks_core.src.maths.constants import AXES
 from smks_core.src.maya.rigging.attributes.reverse import reverse_attributes
@@ -190,26 +183,3 @@ class AttributesController:
             return None
         else:
             True
-
-
-
-    @show_error_dialog
-    def store_reset_data(self):
-        """Store reset data values."""
-        LOGGER.debug('self.selected_transforms: {}'.format(
-            self.selected_transforms))
-        store_items_reset_attr_data(self.selected_transforms)
-
-    @show_error_dialog
-    def query_reset_data(self):
-        """Query reset data stored on selected items."""
-        for item in self.selected_transforms:
-            reset_attrs_data = get_stored_reset_attr_data(f'{item}')
-            message = ''
-            if reset_attrs_data:
-                for key, value in sorted(reset_attrs_data.items()):
-                    line = f'{SPACE}{key}: {value}'
-                    message += f'\n{line}'
-                    LOGGER.info(line)
-            info_dialog = InfoDialog(message)
-            info_dialog.exec_()
