@@ -33,5 +33,5 @@ MAYA_ICONS = {MayaXform.JOINT.value: 'out_joint',
               'parent': 'parent',
               'none': 'Mute_ON',
               'ik_spline': 'out_ikSplineSolver'}
-print({k: type(k) for k in MAYA_ICONS.keys()})
+# print({k: type(k) for k in MAYA_ICONS.keys()})
 

@@ -28,7 +28,6 @@ VALID_ACTIONS = (SkinAction.IMPORT, SkinAction.EXPORT, SkinAction.RESTORE)
 TASK_NAMES = [_.value for _ in TaskType]
 OPTIONAL_TASK_NAMES = list(TASK_NAMES)
 OPTIONAL_TASK_NAMES.insert(0, 'None')
-print(f'OPTIONAL_TASK_NAMES: {OPTIONAL_TASK_NAMES}')
 
 SKINNING_DATA_DIR = 'skinning_data'  # Studio defined skinning data folder path
 PYMONK_DATA_DIR = 'pymonk_data'  # Studio defined pymonk data folder path
