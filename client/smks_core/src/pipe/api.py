@@ -22,9 +22,7 @@ from smks_core.src.pipe.ayon.api import (get_ayon_asset,
                                          retrieve_ayon_project_name,
                                          get_ayon_task_name,
                                          get_ayon_root_data_directory,
-                                         get_ayon_asset_task_skinning_data_directory,
-                                         get_ayon_asset_task_data_directory,
-                                         retrieve_ayon_project_anim_bank_directory)
+                                         get_ayon_asset_task_skinning_data_directory)
 from smks_core.src.pipe.ayon.common import AyonAsset
 from smks_core.src.pipe.data_types import ASSET_STRUCTURE_DATA_TYPE
 from smks_core.src.pipe.enums import (TaskType, DataType, DataTypesExtension)
@@ -37,8 +35,7 @@ from smks_core.src.pipe.exceptions import (NoPipeAssetError,
                                            NoPipeRootDataDirectoryError,
                                            NoPipeAssetTaskDataDirectoryError,
                                            NoPipeAssetTaskSkinningDataDirectoryError,
-                                           NoInitializedPipeDirectory,
-                                           NoPipeAnimDataDirectoryError)
+                                           NoInitializedPipeDirectory)
 
 # Core - Pipe - Kabaret
 from smks_core.src.pipe.kabaret.api import (retrieve_kabaret_asset,
@@ -47,8 +44,7 @@ from smks_core.src.pipe.kabaret.api import (retrieve_kabaret_asset,
                                             get_kabaret_task_name,
                                             get_kabaret_root_data_directory,
                                             retrieve_kabaret_asset_task_data_directory,
-                                            get_kabaret_asset_sources_directory,
-                                            retrieve_kabaret_project_anim_bank_directory)
+                                            get_kabaret_asset_sources_directory)
 from smks_core.src.pipe.kabaret.common import KabaretAsset
 from smks_core.src.pipe.kabaret.exceptions import (NoKabaretAssetError,
                                                    NoKabaretTaskError)
@@ -84,21 +80,6 @@ def retrieve_project_name_from_pipe() -> str:
 
     raise NoPipeProjectNameError('Unable to retrieve any project name from '
                                  'the pipe.')
-
-
-def resolve_anim_data_directory_from_pipe():
-    try:
-        return retrieve_ayon_project_anim_bank_directory()
-    except Exception as e:
-        LOGGER.warning(str(e))
-
-    try:
-        return retrieve_kabaret_project_anim_bank_directory()
-    except Exception as e:
-        LOGGER.warning(str(e))
-
-    raise NoPipeAnimDataDirectoryError('Unable to resolve any '
-                                       'anim_data_directory from pipe.')
 
 
 def retrieve_asset_from_pipe() -> Union[KabaretAsset, AyonAsset]:
