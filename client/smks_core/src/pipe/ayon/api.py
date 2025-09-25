@@ -3,8 +3,6 @@ from typing import Optional
 
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pipe.ayon.common import AyonAsset
-from smks_core.src.pipe.ayon.constants import (LIBRARIES_DIRECTORY,
-                                               ANIMBANK_DIRECTORY)
 from smks_core.src.pipe.ayon.exceptions import NoAyonAssetError
 from smks_core.src.pipe.enums import DataType
 
@@ -57,11 +55,6 @@ def get_ayon_project_directory():
 
     project_root = project_entity['config']['roots']['work']['windows']
     return Path(project_root, project_name)
-
-
-def retrieve_ayon_project_anim_bank_directory():
-    project_directory = get_ayon_project_directory()
-    return Path(project_directory, LIBRARIES_DIRECTORY, ANIMBANK_DIRECTORY)
 
 
 def get_ayon_task_name() -> str:
