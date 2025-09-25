@@ -43,9 +43,6 @@ class CustomLineEdit(QLineEdit):
     def setText(self, text):
         super().setText(text)
         self._update_palette()
-
-    def is_path_valid(self):
-        return check_file_exists(self.text())
     # endregion
 
     # region Private Methods
