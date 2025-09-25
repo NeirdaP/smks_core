@@ -20,9 +20,6 @@ from smks_core.src.pipe.kabaret.burrow.tasks import (
     identify_asset_from_task)
 from smks_core.src.pipe.kabaret.common import (KabaretAsset, KabaretProject,
                                                KabaretTask)
-from smks_core.src.pipe.kabaret.constants import (ANIMBANK_DIRECTORY,
-                                                  LIBRARIES_DIRECTORY,
-                                                  COMMON_RESOURCES)
 from smks_core.src.pipe.kabaret.exceptions import (NoKabaretTaskError,
                                                    NoKabaretAssetError)
 
@@ -116,13 +113,6 @@ def get_kabaret_pymonk_asset_anim_shape_directory(task_type: TaskType):
     kabaret_task = retrieve_kabaret_task()
     directory = identify_asset_sources_directory_from_task(kabaret_task)
     return Path(directory, task_type.value, DataType.ANIMS_SHAPE.value)
-
-
-def retrieve_kabaret_project_anim_bank_directory():
-    kabaret_task = retrieve_kabaret_task()
-    asset = identify_asset_from_task(kabaret_task)
-    return Path(asset.path(),
-                COMMON_RESOURCES, LIBRARIES_DIRECTORY, ANIMBANK_DIRECTORY)
 
 
 def get_best_kabaret_asset_task_data_directory(asset_data_directory: Path,
