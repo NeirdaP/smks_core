@@ -16,9 +16,9 @@ class EmptyResultSetError(PipeException): pass
 class SceneTypeError(PipeException): pass
 
 
-class InvalidAssetDataDirectoryError(PipeException): pass
+class InvalidDirectoryError(PipeException): pass
 
-class NoAssetDataDirectoryError(PipeException): pass
+class NoRootDataDirectoryError(PipeException): pass
 
 
 class NoPipeProjectNameError(PipeException): pass
@@ -36,7 +36,7 @@ class NoPipeTaskError(PipeException): pass
 class NoPipeDataDirectoryError(PipeException): pass
 
 
-class NoPipeAssetDataDirectoryError(PipeException): pass
+class NoPipeRootDataDirectoryError(PipeException): pass
 
 
 class NoPipeTaskIndexError(PipeException): pass

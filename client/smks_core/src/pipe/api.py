@@ -21,7 +21,7 @@ from smks_core.src.pipe.ayon.api import (get_ayon_asset,
                                          retrieve_ayon_asset_name,
                                          retrieve_ayon_project_name,
                                          get_ayon_task_name,
-                                         get_ayon_asset_task_pymonk_data_directory,
+                                         get_ayon_root_data_directory,
                                          get_ayon_asset_task_skinning_data_directory,
                                          get_ayon_asset_task_data_directory,
                                          retrieve_ayon_project_anim_bank_directory)
@@ -34,7 +34,7 @@ from smks_core.src.pipe.exceptions import (NoPipeAssetError,
                                            NoPipeAssetNameError,
                                            NoPipeProjectNameError,
                                            NoPipeTaskError,
-                                           NoPipeAssetDataDirectoryError,
+                                           NoPipeRootDataDirectoryError,
                                            NoPipeAssetTaskDataDirectoryError,
                                            NoPipeAssetTaskSkinningDataDirectoryError,
                                            NoInitializedPipeDirectory,
@@ -45,7 +45,7 @@ from smks_core.src.pipe.kabaret.api import (retrieve_kabaret_asset,
                                             retrieve_kabaret_asset_name,
                                             retrieve_kabaret_project_name,
                                             get_kabaret_task_name,
-                                            get_kabaret_asset_data_directory,
+                                            get_kabaret_root_data_directory,
                                             retrieve_kabaret_asset_task_data_directory,
                                             get_kabaret_asset_sources_directory,
                                             retrieve_kabaret_project_anim_bank_directory)
@@ -192,6 +192,28 @@ def retrieve_task_type_from_pipe() -> TaskType:
 
 
 # region Directory Functions
+def retrieve_root_data_directory_from_pipe() -> Path:
+    """
+    Root directory where all the task data can be exported or imported from
+    M:/KABARET_PROJECTS/JOBS/ASSETS/CHARS/generic02/sources
+    """
+    LOGGER.debug(f'Retrieving asset_data_directory from the pipe...')
+    try:
+        return get_kabaret_root_data_directory()
+    except NoKabaretTaskError as e:
+        LOGGER.warning('Could not retrieve any asset_data_directory from '
+                       f'Kabaret: {e}')
+
+    try:
+        return get_ayon_root_data_directory()
+    except Exception as e:
+        LOGGER.warning('Could not retrieve any asset_data_directory from '
+                       f'Ayon: {e}')
+
+    raise NoPipeRootDataDirectoryError('Unable to retrieve any '
+                                        'asset_data_directory from the pipe.')
+
+
 def retrieve_asset_data_directory_from_pipe() -> Path:
     """
     Root directory where all the task data can be exported or imported from
@@ -199,18 +221,18 @@ def retrieve_asset_data_directory_from_pipe() -> Path:
     """
     LOGGER.debug(f'Retrieving asset_data_directory from the pipe...')
     try:
-        return get_kabaret_asset_data_directory()
+        return get_kabaret_root_data_directory()
     except NoKabaretTaskError as e:
         LOGGER.warning('Could not retrieve any asset_data_directory from '
                        f'Kabaret: {e}')
 
     try:
-        return get_ayon_asset_task_pymonk_data_directory()
+        return get_ayon_root_data_directory()
     except Exception as e:
         LOGGER.warning('Could not retrieve any asset_data_directory from '
                        f'Ayon: {e}')
 
-    raise NoPipeAssetDataDirectoryError('Unable to retrieve any '
+    raise NoPipeRootDataDirectoryError('Unable to retrieve any '
                                         'asset_data_directory from the pipe.')
 
 
@@ -276,34 +298,34 @@ def resolve_item_data_directory(item_data_root_directory: Path, item: str):
     return item_data_root_directory.joinpath(node_name)
 
 
-def get_initialized_pipe_directory(asset_data_directory: Path,
+def get_initialized_pipe_directory(root_data_directory: Path,
                                    task_type: TaskType,
                                    data_type: DataType) -> Path:
     """
     Args:
         data_type:
         task_type:
-        asset_data_directory:
+        root_data_directory:
 
     Returns:
         A directory, based on given data_type_name, task_name and
         asset_data_directory. Initialized the directory if it does not already
         exist.
     """
-    check_type(asset_data_directory, Path, 'asset_data_directory')
+    check_type(root_data_directory, Path, 'root_data_directory')
     check_type(task_type, TaskType, 'task_type')
     check_type(data_type, DataType, 'data_type')
     try:
-        asset_data_directory = get_kabaret_asset_data_directory()
+        root_data_directory = get_kabaret_root_data_directory()
         return init_directory(retrieve_kabaret_asset_task_data_directory(
-                asset_data_directory, task_type, data_type))
+                root_data_directory, task_type, data_type))
     except Exception as e:
         LOGGER.warning('Unable to retrieve Kabaret asset task data '
                        f'directory: {e}')
 
     try:
-        asset_data_directory = get_ayon_asset_task_pymonk_data_directory()
-        return init_directory(get_ayon_asset_task_data_directory())
+        root_data_directory = get_ayon_root_data_directory()
+        return init_directory(root_data_directory)
     except Exception as e:
         LOGGER.warning('Unable to retrieve Ayon asset task data '
                        f'directory: {e}')
@@ -348,7 +370,7 @@ def get_asset_task_pymonk_data_directory_from_pipe(task_type=TaskType.RIG) -> (
         print(str(e))
 
     try:
-        return get_ayon_asset_task_pymonk_data_directory()
+        return get_ayon_root_data_directory()
     except Exception as e:
         print(str(e))
 

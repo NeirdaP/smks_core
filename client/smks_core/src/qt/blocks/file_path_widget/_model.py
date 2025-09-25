@@ -105,7 +105,7 @@ class _FilePathModel:
         asset_data_directory = None
         task_name = None
         directory = get_initialized_pipe_directory(
-                data_type.name, asset_data_directory=asset_data_directory,
+                data_type.name, root_data_directory=asset_data_directory,
                 task_type=task_name)
         self._default_file_path = get_latest_file_path_from_directory(
                 directory, data_type.ext)

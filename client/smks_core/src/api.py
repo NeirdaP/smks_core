@@ -3,16 +3,17 @@ import os
 from pathlib import Path
 from typing import NamedTuple, Callable
 
-# Core
+# Pymel
 from pymel.core.nodetypes import Transform
 
 # Core - Exceptions
 from smks_core.src.exceptions import (NoSkinClusterError, NoSkinWeightsData)
 from smks_core.src.linguistics.english.morphology.conjugate import (
     get_verb_past_tense)
-from smks_core.src.maya.files.file_paths import get_scene_full_path
+
 
 # Core - Maya
+from smks_core.src.maya.files.file_paths import get_scene_full_path
 from smks_core.src.maya.nodes.deformers.get import get_deformers_weights
 from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
     get_skin_clusters)
@@ -26,10 +27,8 @@ from smks_core.src.pipe.api import (retrieve_task_type_from_pipe,
                                     retrieve_asset_data_directory_from_pipe,
                                     get_initialized_pipe_directory,
                                     resolve_pipe_directory)
-from smks_core.src.pipe.constants import PYMONK_DATA_DIR
-from smks_core.src.pipe.enums import TaskType
-from smks_core.src.pipe.exceptions import (DirectoryError,
-                                           InvalidAssetDataDirectoryError)
+from smks_core.src.pipe.enums import TaskType, DataType
+from smks_core.src.pipe.exceptions import InvalidDirectoryError
 from smks_core.src.pipe.file_paths import get_task_skin_file_path
 
 # Core - Files
@@ -37,6 +36,8 @@ from smks_core.src.files.utils import prepare_directory
 from smks_core.src.files.versionning import (
     get_latest_file_path_from_directory)
 from smks_core.src.files.json_tools import write_json_file
+
+# Core - Python
 from smks_core.src.python.functions import Message
 from smks_core.src.python.object_types import check_type
 
@@ -151,6 +152,32 @@ def get_message_from_function(func: Callable) -> Message:
 
     return Message(start=start, success=success, fail=fail, stopped=stopped)
 
+
+def _validate_root_data_directory(root_data_directory: Path) -> Path:
+    """
+    Ensure asset_data_directory is valid:
+    - exists
+    - is a directory and not a file path
+    - ends with PYMONK_DATA_DIR
+    Args:
+        root_data_directory:
+
+    Raises:
+        InvalidAssetDataDirectoryError: if asset_data_directory is None.
+    """
+    if root_data_directory is None:
+        raise InvalidDirectoryError('Expected an asset data '
+                                             'directory, got: '
+                                             f'{root_data_directory}.')
+
+    root_data_directory = Path(root_data_directory)
+    check_type(root_data_directory, Path, 'directory_path')
+    if not root_data_directory.is_dir():
+        raise ValueError(f'Expected an existing directory path, got: '
+                         f'{root_data_directory}')
+    return root_data_directory
+
+
 def _validate_asset_data_directory(asset_data_directory: Path) -> Path:
     """
     Ensure asset_data_directory is valid:
@@ -164,7 +191,7 @@ def _validate_asset_data_directory(asset_data_directory: Path) -> Path:
         InvalidAssetDataDirectoryError: if asset_data_directory is None.
     """
     if asset_data_directory is None:
-        raise InvalidAssetDataDirectoryError('Expected an asset data '
+        raise InvalidDirectoryError('Expected an asset data '
                                              'directory, got: '
                                              f'{asset_data_directory}.')
 
@@ -173,13 +200,13 @@ def _validate_asset_data_directory(asset_data_directory: Path) -> Path:
     if not asset_data_directory.is_dir():
         raise ValueError(f'Expected an existing directory path, got: '
                          f'{asset_data_directory}')
-    if not asset_data_directory.name == PYMONK_DATA_DIR:
+    if not asset_data_directory.name == DataType.PYMONK_DATA_DIR.value:
         asset_data_directory = resolve_pipe_directory(asset_data_directory,
-                                                      PYMONK_DATA_DIR)
+                                                      DataType.PYMONK_DATA_DIR)
     return asset_data_directory
 
-def get_asset_data_directory_from_user() -> Path:
+def get_root_data_directory_from_user() -> Path:
     scene_path = get_scene_full_path()
     asset_data_directory = file_dialog(file_mode=FileMode.DIR_NAME,
                                        starting_directory=scene_path)
-    return _validate_asset_data_directory(asset_data_directory)
+    return _validate_root_data_directory(asset_data_directory)

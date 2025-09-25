@@ -1,8 +1,8 @@
 from pathlib import Path
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.pipe.kabaret.burrow.exceptions import (NoBurrowTaskError,
-                                                          NoBurrowAssetDataDirectoryError)
+from smks_core.src.pipe.kabaret.burrow.exceptions import (
+    NoBurrowAssetDataDirectoryError)
 from smks_core.src.pipe.kabaret.burrow.assets import get_facial_path_from_asset
 from smks_core.src.pipe.kabaret.burrow.tasks import identify_asset_from_task
 from smks_core.src.pipe.kabaret.common import (KabaretTask, KabaretAsset,
@@ -105,7 +105,7 @@ def identify_asset_sources_directory_from_task(task: KabaretTask) -> Path:
     return asset_sources_directory
 
 
-def get_burrow_asset_data_directory(task: KabaretTask) -> Path:
+def get_burrow_root_data_directory(task: KabaretTask) -> Path:
     """
     Args:
         task (burrow.Task): Kabaret Task instance
@@ -123,6 +123,10 @@ def get_burrow_asset_data_directory(task: KabaretTask) -> Path:
                        f'Burrow: {e}')
     raise NoBurrowAssetDataDirectoryError('Unable to resolve '
                                           'asset_data_directory from Burrow')
+
+
+def get_burrow_asset_data_directory(task: KabaretTask) -> Path:
+    raise NotImplementedError('Please rely on get_burrow_root_data_directory instead.')
 
 
 def get_facial_file_path(task) -> Path:

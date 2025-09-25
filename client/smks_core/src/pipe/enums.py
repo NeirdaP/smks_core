@@ -8,6 +8,8 @@ class TaskType(Enum):
 
 
 class DataType(Enum):
+    PYMONK_DATA_DIR = 'pymonk_data'
+    SKINNING_DATA_DIR = 'skinning_data'
     SKIN = 'skin'
     MODEL = 'models'
     GUIDE_JOINTS_SHAPE = 'guide_joints_shape'

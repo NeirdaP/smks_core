@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pymel.core as pm
 
 from smks_core.src.maya.animation.helpers import mirror_items_attrs
@@ -24,6 +26,10 @@ class MayaRiggingFacade(MayaSelectionOrderFacade):
         self._maya_scene = MayaSceneFacade()
 
     @property
+    def skinning_facade(self):
+        return self._skinning_facade
+
+    @property
     def selected_items(self):
         return self._maya_scene.selected_items
 
@@ -48,40 +54,48 @@ class MayaRiggingFacade(MayaSelectionOrderFacade):
         anim_controller.point_leader.set(index)
         pm.xform(anim_controller, ws=True, matrix=matrix)
 
-    def export_skin_weights_from_selected(self):
+    def export_skin_weights_on_items(self, items, skin_data_directory: Path):
         """
         Export skin weights from all the selected deformable items to a
         corresponding Json file.
-        Note: Shapeless transforms such as groups will be Automatically ignored.
+        Note: Shapeless transforms such as groups will be Automatically
+        ignored.
+        """
+        self.skinning_facade.export_skin_weights_from_items(
+                items, skin_data_directory)
+        self.skinning_facade.add_geometries_to_all_skin_set(items)
+        select_items(items)
+
+    def export_skin_weights_from_selected(self, skin_data_directory: Path):
+        """
+        Export skin weights from all the selected deformable items to a
+        corresponding Json file.
+        Note: Shapeless transforms such as groups will be Automatically
+        ignored.
         """
         self.export_skin_weights_on_items(
-                self._skinning_facade.selected_skinned_items)
+                self.skinning_facade.selected_skinned_items,
+                skin_data_directory)
 
-    def import_skin_weight_on_selected(self):
+    def import_skin_weight_on_items(self, items, skin_data_directory: Path):
         """
         Import skin weights from all the selected deformable items into a
         corresponding Json file.
-        Note: Shapeless transforms such as groups will be Automatically ignored.
+        Note: Shapeless transforms such as groups will be Automatically
+        ignored.
         """
-        self.import_skin_weight_on_items(
-                self._skinning_facade.selected_skinned_items)
-
-    def export_skin_weights_on_items(self, items):
-        """
-        Export skin weights from all the selected deformable items to a
-        corresponding Json file.
-        Note: Shapeless transforms such as groups will be Automatically ignored.
-        """
-        self._skinning_facade.export_skin_weights_from_items(items)
-        self._skinning_facade.add_geometries_to_all_skin_set(items)
-        select_items(items)
-
-    def import_skin_weight_on_items(self, items):
-        """
-        Import skin weights from all the selected deformable items into a
-        corresponding Json file.
-        Note: Shapeless transforms such as groups will be Automatically ignored.
-        """
-        self._skinning_facade.import_skin_weight_on_items(items)
+        self.skinning_facade.import_skin_weight_on_items(items,
+                                                         skin_data_directory)
         # self.add_geometries_to_all_skin_set(self.selected_skinned_items)
         select_items(items)
+
+    def import_skin_weight_on_selected(self, skin_data_directory: Path):
+        """
+        Import skin weights from all the selected deformable items into a
+        corresponding Json file.
+        Note: Shapeless transforms such as groups will be Automatically
+        ignored.
+        """
+        self.import_skin_weight_on_items(
+                self.skinning_facade.selected_skinned_items,
+                skin_data_directory)

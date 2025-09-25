@@ -6,7 +6,6 @@ from smks_core.src.pipe.ayon.common import AyonAsset
 from smks_core.src.pipe.ayon.constants import (LIBRARIES_DIRECTORY,
                                                ANIMBANK_DIRECTORY)
 from smks_core.src.pipe.ayon.exceptions import NoAyonAssetError
-from smks_core.src.pipe.constants import PYMONK_DATA_DIR, SKINNING_DATA_DIR
 from smks_core.src.pipe.enums import DataType
 
 
@@ -73,37 +72,18 @@ def get_ayon_task_name() -> str:
     return context["task_name"]
 
 
-def get_ayon_asset_task_pymonk_data_directory():
-    task_file_path = _resolve_task_file_path()
-    return Path(task_file_path, PYMONK_DATA_DIR)
+def get_ayon_root_data_directory():
+    return _resolve_task_file_path()
 
-
-def get_ayon_pymonk_asset_structure_data_directory():
-    asset_data_directory = get_ayon_asset_task_pymonk_data_directory()
-    return Path(asset_data_directory, DataType.ASSET_STRUCTURE.value)
-
-
-def get_ayon_pymonk_asset_guides_matrix_directory():
-    asset_data_directory = get_ayon_asset_task_pymonk_data_directory()
-    return Path(asset_data_directory, DataType.GUIDES.value)
-
-
-def get_ayon_pymonk_asset_guide_joints_shape_directory():
-    asset_data_directory = get_ayon_asset_task_pymonk_data_directory()
-    return Path(asset_data_directory, DataType.GUIDE_JOINTS_SHAPE.value)
-
-
-def get_ayon_pymonk_asset_anim_shape_directory():
-    asset_data_directory = get_ayon_asset_task_pymonk_data_directory()
-    return Path(asset_data_directory, DataType.ANIMS_SHAPE.value)
 
 def get_ayon_asset_task_data_directory():
     task_file_path = _resolve_task_file_path()
-    return Path(task_file_path, SKINNING_DATA_DIR)
+    return Path(task_file_path, DataType.PYMONK_DATA_DIR.value)
+
 
 def get_ayon_asset_task_skinning_data_directory():
     task_file_path = _resolve_task_file_path()
-    return Path(task_file_path, SKINNING_DATA_DIR)
+    return Path(task_file_path, DataType.SKINNING_DATA_DIR.value)
 # endregion
 
 

@@ -1,8 +1,8 @@
-from typing import Dict
+from typing import Dict, Tuple, Union
 
 from maya import cmds, mel
 from maya.api.OpenMaya import (MSelectionList, MDagPath, MFn,
-                               MFnSingleIndexedComponent)
+                               MFnSingleIndexedComponent, MFnTripleIndexedComponent)
 from maya.api.OpenMayaAnim import MFnSkinCluster
 
 from smks_core.src.maya.nodes.dag.shapes.get.cmds import (
@@ -34,7 +34,9 @@ def get_skin_cluster_weights(geometry: str, skin_cluster: str = None):
                                          component_count, skin_cluster)
 
 
-def _prepare_geometry(geometry: str) -> tuple:
+def _prepare_geometry(
+        geometry: str) -> Tuple[MDagPath, int, Union[int,
+                                                        Tuple[int, int, int]]]:
     """
     Identifies the type of geometry (mesh or NURBS curve) and prepares the
     required data for weight extraction.
@@ -69,10 +71,38 @@ def _prepare_geometry(geometry: str) -> tuple:
         spans = cmds.getAttr(f"{geometry}.spans")
         degree = cmds.getAttr(f"{geometry}.degree")
         component_count = spans + degree
+    elif geometry_type == 'lattice':
+        component_type = MFn.kLatticeComponent
+        s_div = cmds.getAttr(f"{geometry}.sDivisions")
+        t_div = cmds.getAttr(f"{geometry}.tDivisions")
+        u_div = cmds.getAttr(f"{geometry}.uDivisions")
+        component_count = (s_div, t_div, u_div)  # return tuple, not int
     else:
         raise ValueError(f"Unsupported geometry type: {geometry_type}")
 
     return geometry_m_dag_path, component_type, component_count
+
+
+def _get_single_indexed_components(component_type, component_indices):
+    # component_indices = [c for c in range(component_count)]
+    # single_fn = MFnSingleIndexedComponent()
+    # shape_comp = single_fn.create(component_type)
+    # single_fn.addElements(component_indices)
+
+    # Single-indexed: vertices, CVs
+    fn = MFnSingleIndexedComponent()
+    comp = fn.create(component_type)
+    fn.addElements(component_indices)
+    return comp
+
+
+def _get_triple_indexed_components(component_type, component_indices):
+    # Triple-indexed: lattice points (s, t, u)
+    fn = MFnTripleIndexedComponent()
+    comp = fn.create(component_type)
+    # Build full index space
+    fn.addElements(component_indices)
+    return comp
 
 
 def _extract_skin_cluster_weights(
@@ -103,10 +133,27 @@ def _extract_skin_cluster_weights(
 
     # NOTE: this supports querying specific components, you do not have to do
     # them all
-    component_indices = [c for c in range(component_count)]
-    single_fn = MFnSingleIndexedComponent()
-    shape_comp = single_fn.create(component_type)
-    single_fn.addElements(component_indices)
+    if component_type in (MFn.kMeshVertComponent, MFn.kCurveCVComponent):
+        component_indices = [c for c in range(component_count)]
+        shape_comp = _get_single_indexed_components(component_type,
+                                                    component_indices)
+    elif component_type == MFn.kLatticeComponent:
+        s_div, t_div, u_div = component_count  # needs tuple instead of int
+        component_indices = []
+        for s in range(s_div):
+            for t in range(t_div):
+                for u in range(u_div):
+                    flat_id = (s * t_div * u_div) + (t * u_div) + u
+                    component_indices.append(flat_id)
+        shape_comp = _get_triple_indexed_components(component_type,
+                                                    [(s, t, u) for s in
+                                                     range(s_div) for t in
+                                                     range(t_div) for u in
+                                                     range(u_div)])
+    else:
+        raise RuntimeError(f"Unsupported component type for component "
+                           f"creation: {component_type}")
+
 
     # quickly get all weights for all comps and influences as a gigantic flat
     # list

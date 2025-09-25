@@ -77,10 +77,3 @@ class MassSkinExportWidget(QWidget):
             return increment_file_path(self.file_path, file_suffix=None)
         else:
             return self.file_path
-
-    def set_controller(self):
-        """TODO - Implement Properly using signals"""
-        self.mass_import_skin_button.subscribe(
-                controller.import_skin_weight_on_selected)
-        self.mass_export_skin_button.subscribe(
-                controller.export_skin_weights_from_selected)

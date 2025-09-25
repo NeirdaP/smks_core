@@ -11,7 +11,7 @@ from smks_core.src.python.object_types import check_type
 # Core - Pipe - Kabaret
 from smks_core.src.pipe.kabaret.burrow.directories import (
     get_burrow_asset_data_directory,
-    identify_asset_sources_directory_from_task)
+    identify_asset_sources_directory_from_task, get_burrow_root_data_directory)
 from smks_core.src.pipe.kabaret.burrow.exceptions import NoBurrowTaskError
 from smks_core.src.pipe.kabaret.burrow.projects import (
     identify_kabaret_project_from_task, get_burrow_project_name)
@@ -82,10 +82,10 @@ def get_kabaret_asset_sources_directory():
     return identify_asset_sources_directory_from_task(kabaret_task)
 
 
-def get_kabaret_asset_data_directory():
+def get_kabaret_root_data_directory():
     LOGGER.debug('Getting asset data directory from Kabaret...')
     kabaret_task = retrieve_kabaret_task()
-    return get_burrow_asset_data_directory(kabaret_task)
+    return get_burrow_root_data_directory(kabaret_task)
 
 
 def get_kabaret_pymonk_asset_structure_directory(task_type: TaskType):

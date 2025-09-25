@@ -1,4 +1,5 @@
 import threading
+from pathlib import Path
 from typing import List
 
 import pymel.core as pm
@@ -18,11 +19,9 @@ from smks_core.src.maya.pymel_scene import get_selected_deformables
 from smks_core.src.maya.skinning_utils import (
     get_only_skinned_items_and_warn_if_not_all, import_skin_weights_on_item,
     export_skin_weights_from_item)
-from smks_core.src.pipe.constants import (ALL_SKIN_SET)
+from smks_core.src.pipe.constants import ALL_SKIN_SET
 from smks_core.src.pipe.enums import DataTypesExtension, SkinAction
 
-from smks_core.src.pipe.api import (
-    get_asset_task_skinning_data_directory_from_pipe)
 from smks_core.src.python.global_progress_notifier import (
     GlobalProgressNotifier)
 
@@ -94,13 +93,12 @@ class SkinningFacade:
     # endregion
 
     # region Public Methods
-    def import_skin_weight_on_items(self, items: List[Transform]):
+    def import_skin_weight_on_items(self, items: List[Transform],
+                                    skin_data_directory: Path):
 
         if not items:
             raise ValueError(f'Expected items, got: {items}.')
 
-        skin_data_directory = (
-            get_asset_task_skinning_data_directory_from_pipe())
         ext = DataTypesExtension.SKIN
 
         action = SkinAction.IMPORT
@@ -136,16 +134,13 @@ class SkinningFacade:
             self.all_skin_set.add(geometry)
 
     def export_skin_weights_from_items(self, items: list,
+                                       skin_data_directory: Path,
                                        incremental_export=True,
                                        file_suffix: str=None):
         LOGGER.info(f'Exporting skin weights from items: {items}...')
         if not items:
             raise ValueError(f'Expected items, got: {items}.')
 
-        # skin_data_directory = get_skin_data_directory(TaskType.RIG,
-        #                                               DataType.SKIN)
-        skin_data_directory = (
-            get_asset_task_skinning_data_directory_from_pipe())
         action = SkinAction.EXPORT
         ext = DataTypesExtension.SKIN
 
@@ -165,7 +160,8 @@ class SkinningFacade:
                 self._notify_progress()
         report.print_final_report(warnings=False)
 
-    def export_all_skin_set_members_skin_weights(self):
+    def export_all_skin_set_members_skin_weights(self,
+                                                 skin_data_directory: Path):
         """
         Export skin weights from all the selected deformable items into a
         corresponding Json file.
@@ -177,6 +173,7 @@ class SkinningFacade:
             raise NoAllSkinSetMembersError('The all_skin_set is empty. Skin '
                                            'weights export canceled.')
         self.export_skin_weights_from_items(self.all_skin_set_members,
+                                            skin_data_directory,
                                             file_suffix='rebuild_backup')
 
     def add_handler(self, handler) -> None:

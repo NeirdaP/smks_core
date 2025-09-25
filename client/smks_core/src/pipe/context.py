@@ -2,7 +2,6 @@
 from functools import cached_property
 from pathlib import Path
 
-from smks_core.src.files.utils import init_directory
 # Core - Logging
 from smks_core.src.logging.singletons import LOGGER
 
@@ -10,9 +9,9 @@ from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pipe.api import (retrieve_project_name_from_pipe,
                                     retrieve_asset_name_from_pipe,
                                     retrieve_task_type_from_pipe,
-                                    retrieve_asset_data_directory_from_pipe,
-                                    resolve_pipe_directory)
-from smks_core.src.pipe.constants import TASK_NAMES
+                                    resolve_pipe_directory,
+                                    retrieve_root_data_directory_from_pipe)
+from smks_core.src.pipe.constants import (TASK_NAMES)
 from smks_core.src.pipe.enums import TaskType, DataType
 from smks_core.src.pipe.exceptions import NoPipeTaskError, NoPipeTaskIndexError
 
@@ -50,8 +49,18 @@ class PipeContext:
         return retrieve_task_type_from_pipe()
 
     @cached_property
+    def root_data_directory(self) -> Path:
+        return retrieve_root_data_directory_from_pipe()
+
+    @cached_property
     def asset_data_directory(self) -> Path:
-        return retrieve_asset_data_directory_from_pipe()
+        return resolve_pipe_directory(self.root_data_directory,
+                                      DataType.PYMONK_DATA_DIR)
+
+    @cached_property
+    def skinning_data_directory(self) -> Path:
+        return resolve_pipe_directory(self.root_data_directory,
+                                      DataType.SKINNING_DATA_DIR)
 
     @property
     def asset_structure_data_directory(self) -> Path:
