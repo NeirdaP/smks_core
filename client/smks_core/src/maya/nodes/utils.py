@@ -497,3 +497,8 @@ def add_nurbs_shape_to_item(item, ref_shape_item, replace_shape=False,
             set_shape_color(ref_shape, i, color_indexes)
 
     pm.delete(ref_duplicate)
+
+
+def get_all_anim_controllers_name() -> List[str]:
+    return cmds.ls('*_anim', type=[MayaXform.TRANSFORM.value,
+                                   MayaXform.JOINT.value])
