@@ -33,24 +33,31 @@ def check_directory_exists(directory_path):
 
 def prepare_directory(dir_name: Union[str, Path]):
     """
-    Create given directory, including missing parent directories only if it
-    does not already exist
+    Ensure the given directory exists. Creates all missing parent directories
+    if necessary.
     """
-    if isinstance(dir_name, Path):
-        dir_name = str(dir_name)
-    if not os.path.isdir(dir_name):
-        print(f'Creating all missing directories to path: {dir_name}')
-        os.makedirs(dir_name)
+    path = Path(dir_name)
+    if path.is_file():
+        raise DirectoryPathError(f'Expected a directory, got: {path}.')
+    if not path.is_dir():
+        print(f'Creating all missing directories to path: {path}.')
+        path.mkdir(parents=True, exist_ok=True)
+    return path
 
 
 def init_directory(directory_path: Path) -> Path:
-    if '.' in os.path.basename(directory_path):
-        raise DirectoryPathError(f'Expected a directory with no ., got: '
-                                 f'{directory_path}')
+    """
+    Initialize and validate a directory path.
+    Raises DirectoryPathError if the path looks like a file.
+    """
     if directory_path is None:
         raise RuntimeError('No path selected.')
-    prepare_directory(directory_path)
-    return Path(directory_path)
+
+    path = Path(directory_path)
+    if '.' in path.name:
+        raise DirectoryPathError(f'Expected a directory with no \'.\', got: '
+                                 f'{path}')
+    return prepare_directory(directory_path)
 
 
 def split_path(file_path: str, separators: List[str]=None):
