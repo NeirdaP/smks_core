@@ -14,7 +14,6 @@ from smks_core.src.maya.plugins import wipe_plugins
 from smks_core.src.qt.dialogs.maya_widget import MayaWidget
 from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
 from smks_core.src.qt.widgets.buttons.expanding_button import ExpandingButton
-from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
 class SceneWidget(MayaWidget):
@@ -30,8 +29,8 @@ class SceneWidget(MayaWidget):
 
         h_layout = QHBoxLayout()
 
-        clean_scene_button = ExpandingButton(self._clean_scene,
-                                             SmartIcon('clean'))
+        clean_scene_button = ExpandingButton(icon='clean')
+        clean_scene_button.clicked.connect(self._clean_scene)
         clean_scene_button.setText('')
         clean_scene_button.setSizePolicy(QSizePolicy.Expanding,
                                          QSizePolicy.Expanding)
@@ -50,7 +49,8 @@ class SceneWidget(MayaWidget):
                       self._delete_ref_nodes: 'reference'}
         for callback in self.callbacks:
             icon_name = icons_dict.get(callback)
-            button = ExpandingButton(callback, icon=SmartIcon(icon_name))
+            button = ExpandingButton(icon=icon_name)
+            button.clicked.connect(callback)
             buttons_layout.addWidget(button)
         # ---------------------------------------------------------------------
 

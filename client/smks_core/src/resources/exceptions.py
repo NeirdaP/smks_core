@@ -8,3 +8,6 @@ class ResourcesRegistrationError(ResourcesError): pass
 
 
 class MissingResourceError(ResourcesError): pass
+
+
+class NoPairedIconError(SupaException): pass

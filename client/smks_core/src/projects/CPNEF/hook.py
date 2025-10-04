@@ -47,7 +47,7 @@ try:
     import_references()
 
     # Update Vray User Attribute ----------------------------------------------
-    # tools.update_vray_attr_from_asset(msh_grp=MSH_GRP)
+    # concrete.update_vray_attr_from_asset(msh_grp=MSH_GRP)
     # -------------------------------------------------------------------------
 
     anim_set = ''

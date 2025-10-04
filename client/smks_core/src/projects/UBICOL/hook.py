@@ -43,7 +43,7 @@ try:
 
     # Update Vray User Attribute ----------------------------------------------
     # if 'prime' not in path_tools.get_scene_info('asset'):  # Done by Organ
-    #     tools.update_vray_attr_from_asset(msh_grp=MSH_GRP)
+    #     concrete.update_vray_attr_from_asset(msh_grp=MSH_GRP)
     # -------------------------------------------------------------------------
 
     anim_set = ''

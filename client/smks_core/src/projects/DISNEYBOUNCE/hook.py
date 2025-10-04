@@ -48,7 +48,7 @@ try:
     # -------------------------------------------------------------------------
 
     # Update Vray User Attribute ----------------------------------------------
-    # tools.update_vray_attr_from_asset(msh_grp=MSH_GRP)
+    # concrete.update_vray_attr_from_asset(msh_grp=MSH_GRP)
     # -------------------------------------------------------------------------
 
     # anim_set = ''
@@ -92,7 +92,7 @@ try:
 
     # base_bksn = 'ActorBase_BKSN'
     # if maya.cmds.objExists(base_bksn):
-    #     asset = tools.get_scene_info('asset')
+    #     asset = concrete.get_scene_info('asset')
     #     LOGGER.info('Current asset: {}'.format(asset))
     #     asset_bksn = '{}_BKSN'.format(asset)
     #     LOGGER.info('A base_bksn has been found.')

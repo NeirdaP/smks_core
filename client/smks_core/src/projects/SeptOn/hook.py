@@ -53,7 +53,7 @@ try:
             SPACE * 2, bksns[0], new_bksn))
 
     # Update VrayUserAttr
-    # tools.update_vray_attr_from_asset()  # Done when baking Anim
+    # concrete.update_vray_attr_from_asset()  # Done when baking Anim
 
     lock_rig()
     set_rotate_orders()
