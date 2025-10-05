@@ -15,7 +15,7 @@ from smks_core.src.qt.blocks.item_input_widget._widget import _ItemInputWidget
 from smks_core.src.qt.signals import ItemChange
 
 
-class _ItemInputFacade(QWidget):
+class ItemInputWidget(QWidget):
     item_changed = Signal(ItemChange)
     items_changed = Signal(list)
 
