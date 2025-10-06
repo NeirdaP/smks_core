@@ -228,8 +228,8 @@ def import_dk_anim(file_path: Path):
 
 def get_dk_anim_path():
     import os
-    from maya_tools.src.tools.concrete.anim import dkAnim
-    path = dkAnim.__file__
+    from maya_tools.src.tools.concrete.anim import _dk_anim_tool
+    path = _dk_anim_tool.__file__
     print(path)
     dirname = os.path.dirname(path)
     print(f'dirname: {dirname}')
