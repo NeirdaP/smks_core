@@ -1,4 +1,4 @@
-from typing import Iterable, T
+from typing import Iterable, T, Type, Union
 
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.pipe.kabaret.burrow.common import BurrowTask
@@ -71,8 +71,9 @@ def identify_asset_from_task(task):
     return asset
 
 
-def _find_closest_parent_of_type(child: "flow.Object",
-                                 object_types: Iterable[T]|type[T]) -> T:
+def _find_closest_parent_of_type(
+        child: "flow.Object",
+        object_types: Union[Iterable[T], Type[T]]) -> T:
     """
     Recursively finds the closest parent of the specified type in the flow
     hierarchy. Useful to reuse components in different depth so that you can

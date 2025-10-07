@@ -1,7 +1,7 @@
 from maya import cmds
 
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.tests._maya_fixtures import maya_scene
+from smks_core.tests.maya.maya_fixtures import maya_scene
 
 
 def test_get_selected_items_of_shape_type(maya_scene):
