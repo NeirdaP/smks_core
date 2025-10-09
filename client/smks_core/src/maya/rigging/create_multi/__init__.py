@@ -1,7 +1,10 @@
 import traceback
+from typing import List
+
 import pymel.core as pm
 
 from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.maths.vectors.data_formats import Vector3
 
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.naming_conventions.constants import \
@@ -34,32 +37,36 @@ def multi(func):
                 if pm.undoInfo():
                     pm.undo()
                 traceback.print_exc()
-                raise e
+                raise
 
     inner.__name__ = func.__name__
     inner.__doc__ = func.__doc__
     try:
         return inner
-    except Exception as e:
-        raise e
+    except Exception:
+        raise
 
 
 @undoable
 def transform(
         core_names,
-        matrices=[],
+        matrices: List = None,
         naming_convention=DEFAULT_NAMING_CONVENTION,
         parent=None,
         side=None,
-        scale=DEFAULT_SCALE):
+        scale: Vector3 = DEFAULT_SCALE):
     """
     Return a new joint item with a suffix _skin
     """
     valid_core_names_types = (list, tuple)
     if not isinstance(core_names, valid_core_names_types):
-        raise TypeError('Expected core_names of type {}, got {}'.format(
-            valid_core_names_types, type(core_names)))
+        raise TypeError(f'Expected core_names of type {valid_core_names_types}'
+                        f', got {type(core_names)}')
     transforms = []
+
+    if matrices is None:
+        matrices = []
+
     for i, core_name in enumerate(core_names):
         if len(matrices) == len(core_names):
             matrix = matrices[i]

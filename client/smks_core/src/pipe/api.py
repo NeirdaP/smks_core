@@ -1,7 +1,7 @@
 # Standard Libraries
 import os
 from pathlib import Path
-from typing import Union, Optional
+from typing import Union, Optional, Dict
 
 # Core - Logging
 from smks_core.src.logging.singletons import LOGGER
@@ -23,7 +23,7 @@ from smks_core.src.pipe.ayon.api import (get_ayon_asset,
                                          get_ayon_task_name,
                                          get_ayon_root_data_directory,
                                          get_ayon_asset_task_skinning_data_directory)
-from smks_core.src.pipe.ayon.common import AyonAsset
+
 from smks_core.src.pipe.data_types import ASSET_STRUCTURE_DATA_TYPE
 from smks_core.src.pipe.enums import (TaskType, DataType, DataTypesExtension)
 
@@ -82,7 +82,7 @@ def retrieve_project_name_from_pipe() -> str:
                                  'the pipe.')
 
 
-def retrieve_asset_from_pipe() -> Union[KabaretAsset, AyonAsset]:
+def retrieve_asset_from_pipe() -> Union[KabaretAsset, Dict]:
     """
     Returns: Ayon asset instance, Kabaret asset instance, or None.
 

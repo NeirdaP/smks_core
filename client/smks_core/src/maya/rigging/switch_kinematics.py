@@ -341,7 +341,7 @@ def get_items_to_snap(
                 str(e)),
             button=[ok, ],
             defaultButton=ok)
-        raise e
+        raise
 
     return items_to_snap, kinematics_mode
 

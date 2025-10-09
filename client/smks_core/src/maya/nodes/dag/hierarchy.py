@@ -176,9 +176,9 @@ def add_null(
                 attr = pm.PyNode(f'{item}.{channel}{axis}')
                 try:
                     attr.set(0)
-                except RuntimeError as e:
+                except RuntimeError:
                     if not ignore_connected_attrs:
-                        raise e
+                        raise
     return new_null
 
 

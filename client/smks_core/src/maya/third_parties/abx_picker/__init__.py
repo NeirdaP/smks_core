@@ -39,7 +39,7 @@ def display_selection_afterwards(func):
             import traceback
             # LOGGER.warning(str(e))
             traceback.print_exc()
-            raise e
+            raise
         finally:
             display_selection()
         # LOGGER.debug('result {}'.format(result))

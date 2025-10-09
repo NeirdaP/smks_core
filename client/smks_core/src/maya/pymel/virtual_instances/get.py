@@ -49,8 +49,8 @@ def get_virtual_instance_from_name(
         # if Pymel cannot find an existing node, create a new one
         cmds.select(clear=True)  # clear selection to avoid unwanted parenting
         return class_type(name=name)
-    except BaseException as e:
-        raise e
+    except BaseException:
+        raise
 
 
 def list_virtual_instances(class_type: Type, id_attr: str,

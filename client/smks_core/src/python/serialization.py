@@ -85,7 +85,7 @@ def deserialize_string(input_string, expected_type: Type=None, valid_starts=None
     except Exception as e:
         print(f'Error: Could not deserialize input_string:\n{input_string}\n'
                      f'into {expected_type}, because: {e}')
-        raise e
+        raise
 
 
 def deserialize_dict(input_string: str) -> dict:

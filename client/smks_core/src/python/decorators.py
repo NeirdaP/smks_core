@@ -23,5 +23,5 @@ def try_report(func: Callable) -> Callable:
         except Exception as e:
             if self.report is not None:
                 self.report.add_exception(e)
-            raise e
+            raise
     return inner

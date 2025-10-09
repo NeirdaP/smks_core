@@ -81,8 +81,8 @@ def register_virtual_class(class_type):
             result = None
             try:
                 result = func(*args, **kwargs)
-            except Exception as e:
-                raise e
+            except Exception:
+                raise
             finally:
                 LOGGER.debug(f'Unregistering virtual class {class_type}...')
                 virtualClasses.unregister(class_type)

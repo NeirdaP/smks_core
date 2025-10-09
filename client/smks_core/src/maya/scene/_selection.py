@@ -33,7 +33,7 @@ def get_selected_transforms(ordered_selection: bool=False) -> List[str]:
             LOGGER.info('Please re-select now that the selection order is '
                         'tracked.')
             cmds.ls(clear=True)
-            raise e
+            raise
         kwargs = {'orderedSelection': True}
     else:
         kwargs = {'sl': True}

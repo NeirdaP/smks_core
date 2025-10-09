@@ -1,15 +1,14 @@
 from pathlib import Path
-from typing import Optional
+from typing import Optional, Dict
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.pipe.ayon.common import AyonAsset
 from smks_core.src.pipe.ayon.exceptions import NoAyonAssetError
 from smks_core.src.pipe.enums import DataType
 
 
-def get_ayon_asset() -> AyonAsset:
+def get_ayon_asset() -> Dict:
     print('Getting Ayon asset...')
-    asset = AyonAsset()
+    raise NotImplementedError()
     if asset is None or asset.name == 'FakeAyonAsset':
         raise NoAyonAssetError('Please implement this function.')
     return asset

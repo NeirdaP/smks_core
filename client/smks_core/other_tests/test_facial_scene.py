@@ -53,5 +53,5 @@ def run():
     try:
         test_instance = AbstractTest([test_scene_name, test_result_set])
         return test_instance.run()
-    except Exception as e:
-        raise e
+    except Exception:
+        raise

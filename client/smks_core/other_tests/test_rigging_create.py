@@ -63,5 +63,5 @@ def run():
     try:
         test_instance = RiggingCreateTest()
         return test_instance.run()
-    except Exception as e:
-        raise e
+    except Exception:
+        raise

@@ -19,7 +19,7 @@ def undoable(func):
             cmds.undoInfo(closeChunk=True)
             if cmds.undoInfo():
                 cmds.undo()
-            raise e
+            raise
         cmds.undoInfo(closeChunk=True)
         return result
     return inner
@@ -42,14 +42,14 @@ def multi(func):
                 if pm.undoInfo():
                     pm.undo()
                 traceback.print_exc()
-                raise e
+                raise
 
     inner.__name__ = func.__name__
     inner.__doc__ = func.__doc__
     try:
         return inner
-    except Exception as e:
-        raise e
+    except Exception:
+        raise
 
 
 # def undoable_break_old(func):

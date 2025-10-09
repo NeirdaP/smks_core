@@ -23,21 +23,21 @@ def add_scale_attributes(item, use_existing_attributes=False,
         global_scale_attr = add_attr(item, attr_type=MayaAttributeType.DOUBLE,
                                      ln=global_scale_attr_name,
                                      min_value=0.001, dv=1.0)
-    except AttributeNameError as e:
+    except AttributeNameError:
         if use_existing_attributes:
             global_scale_attr = pm.PyNode(f'{item}.{global_scale_attr_name}')
         else:
-            raise e
+            raise
     try:
         lineup_size_attr = add_attr(item,
                                     attr_type=MayaAttributeType.DOUBLE,
                                     ln=lineup_size_attr_name,
                                     min_value=0.001, dv=1.0)
-    except AttributeNameError as e:
+    except AttributeNameError:
         if use_existing_attributes:
             lineup_size_attr = pm.PyNode(f'{item}.{lineup_size_attr_name}')
         else:
-            raise e
+            raise
 
     name = naming_convention.get_name(core_name='global_lineup',
                                       item_type=MayaDgType.MULT_DOUBLE_LINEAR,
