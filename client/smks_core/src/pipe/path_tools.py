@@ -1,8 +1,9 @@
+# Standard Libraries
 import os
 import sys
 from pathlib import Path
-from typing import List, Tuple, Union
 
+# Core - Logging
 from smks_core.src.logging.singletons import LOGGER
 
 """
@@ -61,7 +62,7 @@ def get_asset_file_path(asset_name, drive='P:', project='current',
                         f'{version}={asset_name}_for_anim.ma')
 
 
-def check_paths(check_tuples: List[Tuple[Path, str]]):
+def check_paths(check_tuples: list[tuple[Path, str]]):
     """
     Args:
         check_tuples: List of tuples with (Path, last_directory_name)
@@ -80,7 +81,7 @@ def get_path_from_file() -> Path:
     return path
 
 
-def add_paths_to_sys_path(paths: Union[List[Path], Tuple[Path, ...]]):
+def add_paths_to_sys_path(paths: list[Path] | tuple[Path, ...]):
     for path_to_add in paths:
         if not path_to_add.exists():
             raise RuntimeError(f'Expected an existing path, got: {path_to_add}')

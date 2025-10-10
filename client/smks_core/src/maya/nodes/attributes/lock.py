@@ -82,7 +82,7 @@ def unlock_item_xforms(item):
 
 def unlock_attr(attribute) -> bool:
     """
-    Unlock an attribute if is it lockedm and return its initial lock state.
+    Unlock an attribute if is it locked and return its initial lock state.
     Args:
         attribute: attribute to unlock (only if locked.) and get lock state
         from.

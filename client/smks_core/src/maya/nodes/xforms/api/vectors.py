@@ -1,4 +1,4 @@
-from typing import Union, Tuple, List, Iterable
+from typing import Iterable
 
 from maya.api.OpenMaya import MVector
 
@@ -6,8 +6,8 @@ from smks_core.src.exceptions import ParallelError
 
 
 def get_lines_intersection_point(
-        a1: Union[Tuple, List], a2: Union[Tuple, List], b1: Union[Tuple, List],
-        b2: Union[Tuple, List]) -> Tuple[float, float, float]:
+        a1: tuple | list, a2: tuple | list,
+        b1: tuple | list, b2: tuple | list) -> tuple[float, float, float]:
     """
     Find the intersection point of 2 non-parallel lines.
     line_a is defined by points a1 and a2.
@@ -51,7 +51,7 @@ def get_lines_intersection_point(
     return intersection_point.x, intersection_point.y, intersection_point.z
 
 
-def get_orient_vectors_from_matrix(matrix) -> Tuple[MVector, MVector, MVector]:
+def get_orient_vectors_from_matrix(matrix) -> tuple[MVector, MVector, MVector]:
     """
     Args:
         matrix: 16 float values list or tuple

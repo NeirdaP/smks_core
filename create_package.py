@@ -34,11 +34,11 @@ import subprocess
 import sys
 import zipfile
 from pathlib import Path
-from typing import Iterable, Optional, Pattern, Tuple, Union
+from typing import Iterable, Optional, Pattern, Union
 
 import package
 
-FileMapping = Tuple[Union[str, io.BytesIO], str]
+FileMapping = tuple[Union[str, io.BytesIO], str]
 ADDON_NAME: str = package.name
 ADDON_VERSION: str = package.version
 ADDON_CLIENT_DIR: Union[str, None] = getattr(package, "client_dir", None)

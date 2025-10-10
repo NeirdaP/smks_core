@@ -1,10 +1,8 @@
-from typing import List, Tuple
-
 from maya.api.OpenMaya import (MGlobal, MFn, MItMeshVertex, MItMeshEdge,
                                MItMeshPolygon, MFnSingleIndexedComponent)
 
 
-def get_selection_to_vertex_indices() -> List[Tuple[str, List[int]]]:
+def get_selection_to_vertex_indices() -> list[tuple[str, list[int]]]:
     """
     Retrieves vertex indices from the current selection in Maya.
 
@@ -59,6 +57,6 @@ def get_selection_to_vertex_indices() -> List[Tuple[str, List[int]]]:
     return mesh_vertices
 
 
-def selection_to_vertex_names() -> List[str]:
+def selection_to_vertex_names() -> list[str]:
     for mesh_name, vertex_indices in get_selection_to_vertex_indices():
         return [f'{mesh_name}.vtx[{i}]' for i in vertex_indices]

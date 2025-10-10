@@ -1,6 +1,5 @@
 # 2D -------------------------------------------------------------------------
 import math
-from typing import Tuple
 
 from smks_core.src.maths.vectors.data_formats import Vector3, Vector2
 
@@ -27,7 +26,7 @@ ALL_AXES_VEC_2D = AXES_VEC_2D + NEG_AXES_VEC_2D
 # 3D -------------------------------------------------------------------------
 AXES = list(AXES_2D)
 AXES.append('z')
-AXES: Tuple[str, str, str] = tuple(AXES)
+AXES: tuple[str, str, str] = tuple(AXES)
 
 NEG_AXES = ['-' + a for a in AXES]
 

@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Union, Tuple
+from typing import Union
 import colorsys
 
 from smks_core.src.colors.constants import (LUMA_R, LUMA_G, LUMA_B,
@@ -41,7 +41,7 @@ class Color:
         return self._float_to_int(self.b)
 
     @property
-    def as_int(self) -> Tuple[int, int, int]:
+    def as_int(self) -> tuple[int, int, int]:
         return self.r_int, self.g_int, self.b_int
 
     @property
@@ -104,7 +104,7 @@ class Color:
 
     # region Class Methods
     @classmethod
-    def _normalize_channel(cls, value: Union[int, float]) -> float:
+    def _normalize_channel(cls, value: int | float) -> float:
         if isinstance(value, int):
             if not 0 <= value <= 255:
                 raise ValueError(f"Integer color values must be in [0, 255], "

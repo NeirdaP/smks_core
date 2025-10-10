@@ -1,5 +1,3 @@
-from typing import Union, List, Tuple
-
 from qtpy.QtGui import QIcon
 from qtpy.QtWidgets import QWidget, QVBoxLayout
 from qtpy.QtCore import Signal
@@ -20,11 +18,10 @@ class ItemInputWidget(QWidget):
     items_changed = Signal(list)
 
     def __init__(
-            self, icon: Union[str, QIcon]=None,
-            transform_type: Union[MayaXform, Tuple[MayaXform, ...],
-            List[MayaXform]]=None,
-            shape_type: Union[MayaNode, Tuple[MayaNode, ...],
-            List[MayaNode]]=None,
+            self, icon: str | QIcon=None,
+            transform_type: MayaXform | tuple[MayaXform, ...] |
+                            list[MayaXform]=None,
+            shape_type: MayaNode | tuple[MayaNode, ...] | list[MayaNode]=None,
             attribute_type: bool = False,
             label: str=None,
             multi: bool=False,
@@ -83,10 +80,9 @@ class ItemInputWidget(QWidget):
     def set_icon(self, icon):
         self._controller.set_icon(icon)
 
-    def set_transform_type(
-            self,
-            transform_type: Union[MayaXform, Tuple[MayaXform, ...],
-            List[MayaXform]]):
+    def set_transform_type(self, transform_type: MayaXform |
+                                                 tuple[MayaXform, ...] |
+                                                 list[MayaXform]):
         self._controller.set_transform_type(transform_type)
 
     def set_shape_type(self, shape_type):
@@ -97,7 +93,7 @@ class ItemInputWidget(QWidget):
 
     # region Private Methods
     @staticmethod
-    def _get_str_type(item_type: Union[str, MayaNode]):
+    def _get_str_type(item_type: str | MayaNode):
         if isinstance(item_type, str):
             return item_type
         elif isinstance(item_type, MayaNode):

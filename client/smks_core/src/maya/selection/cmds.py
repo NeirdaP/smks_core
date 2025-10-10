@@ -1,5 +1,3 @@
-from typing import List, Union, Tuple
-
 from maya import cmds
 
 from smks_core.src.logging.constants import SPACE
@@ -14,8 +12,8 @@ from smks_core.src.python.object_types import check_types
 
 
 def get_node_types_list(
-        node_type_input: Union[MayaDgType,
-        List[MayaDgType], Tuple[MayaDgType]]) -> List[str]:
+        node_type_input: MayaDgType | list[MayaDgType] | tuple[MayaDgType]) \
+        -> list[str]:
     """ Convenient way to turn a MayaNodeType enum into a str."""
     if isinstance(node_type_input, (tuple, list)):
         check_types(node_type_input, MayaDgType, 'maya_node_type')
@@ -30,8 +28,8 @@ def get_node_types_list(
 
 
 def get_maya_nodes(
-        node_type_input: Union[MayaDgType, List[MayaDgType],
-        Tuple[MayaDgType]]=None) -> List[str]:
+        node_type_input: MayaDgType | list[MayaDgType] |
+                         tuple[MayaDgType]=None) -> list[str]:
     node_types = get_node_types_list(node_type_input)
     return cmds.ls(type=node_types)
 

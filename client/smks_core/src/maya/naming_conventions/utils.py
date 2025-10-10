@@ -1,4 +1,4 @@
-from typing import Tuple, Dict, List, Type
+from typing import Type
 
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.utils import get_
@@ -32,7 +32,7 @@ def check_convention(item: MayaNamingConvention) -> bool:
     return True
 
 
-def get_conventions() -> List[MayaNamingConvention]:
+def get_conventions() -> list[MayaNamingConvention]:
     """
 
     Returns:
@@ -62,7 +62,7 @@ def get_convention(convention_name: str) -> MayaNamingConvention:
     return convention
 
 
-def get_convention_names() -> List[str]:
+def get_convention_names() -> list[str]:
     """
     Returns:
         List of NamingConvention names.
@@ -70,7 +70,7 @@ def get_convention_names() -> List[str]:
     return [_.value for _ in NamingConventionName]
 
 
-def get_convention_types() -> List[Type[MayaNamingConvention]]:
+def get_convention_types() -> list[Type[MayaNamingConvention]]:
     """
     Returns:
         Tuple of naming convention rigging
@@ -78,7 +78,7 @@ def get_convention_types() -> List[Type[MayaNamingConvention]]:
     return [type(_) for _ in get_conventions()]
 
 
-def get_convention_names_types() -> List[Tuple[str, Type[MayaNamingConvention]]]:
+def get_convention_names_types() -> list[tuple[str, Type[MayaNamingConvention]]]:
     """
     Returns:
         A list of tuples for each NamingConvention, that includes name and type
@@ -92,7 +92,7 @@ def get_convention_names_types() -> List[Tuple[str, Type[MayaNamingConvention]]]
     return list(zip(convention_names, convention_types))
 
 
-def get_convention_name_dict() -> Dict[Type[MayaNamingConvention], str]:
+def get_convention_name_dict() -> dict[Type[MayaNamingConvention], str]:
     """
     Returns:
         dict that allows to find naming_convention name from type

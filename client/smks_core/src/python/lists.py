@@ -1,6 +1,6 @@
 """List Tools Module."""
 # Standard Libraries
-from typing import List, Tuple, Union, Any
+from typing import Any
 
 # Core - Linguistics
 from smks_core.src.linguistics.english.tools import print_list
@@ -46,7 +46,7 @@ def compare_attribute_lists(attr_list1, attr_list2):
     print(message)
 
 
-def get_matching_items(list1: List[str], list2: List[str]) -> List[str]:
+def get_matching_items(list1: list[str], list2: list[str]) -> list[str]:
     """
     Get Matching items.
 
@@ -67,8 +67,8 @@ def get_matching_items(list1: List[str], list2: List[str]) -> List[str]:
     return similar_list
 
 
-def get_mismatching_items(list1: List[str],
-                          list2: List[str]) -> Tuple[List[str], List[str]]:
+def get_mismatching_items(list1: list[str],
+                          list2: list[str]) -> tuple[list[str], list[str]]:
     """
     Return mismatching items.
 
@@ -131,7 +131,7 @@ def get_alt_items(mismatching_list1, mismatching_list2, search, replace):
         return alt_items1, alt_items2
 
 
-def extract_digits(input_str) -> List[str]:
+def extract_digits(input_str) -> list[str]:
     """Return a list containing every positive digit from the given string."""
     return [_ for _ in input_str if _.isdigit()]
 
@@ -154,7 +154,7 @@ def is_empty_list_of_lists(lst: list) -> bool:
     return all(not sub_lst for sub_lst in lst)
 
 
-def get_list_as_string(items: Union[List[str], Tuple[str]]):
+def get_list_as_string(items: list[str] | tuple[str]):
     """
     Args:
         items: list of items
@@ -205,8 +205,8 @@ def get_list_extended(input_list):
     return tuple(extended_list)
 
 
-def check_list_items_order(list1: List[Any],
-                           list2: List[Any]) -> Tuple[List, List]:
+def check_list_items_order(list1: list[Any],
+                           list2: list[Any]) -> tuple[list, list]:
     amount1 = len(list1)
     amount2 = len(list2)
     if amount1 != amount2:
@@ -227,7 +227,7 @@ def check_list_items_order(list1: List[Any],
     return errors, report
 
 
-def check_lists_are_the_same_length(list1: List, list2: List):
+def check_lists_are_the_same_length(list1: list, list2: list):
     length1 = len(list1)
     length2 = len(list2)
     if not length1 == length2:

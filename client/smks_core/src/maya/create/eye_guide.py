@@ -1,5 +1,4 @@
-from typing import Tuple, List
-
+from smks_core.src.maths.vectors.data_formats import Vector3
 from smks_core.src.maya.create.guide import _create_guide_transform
 from smks_core.src.maya.naming_conventions.maya_naming_convention import (
     MayaNamingConvention)
@@ -14,17 +13,16 @@ from smks_core.src.maya.nodes.xforms.constants import (MAYA_IDENTITY,
 from smks_core.src.maya.rigging.constants import DEFAULT_AIM_AXIS
 
 
-
 def create_eye_guide(
         core_name='new_guide_node#',
-        rig_dag_type: RigDagType=RigDagType.EYE_GUIDE,
-        matrix: List[float]=MAYA_IDENTITY,
-        naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION,
+        rig_dag_type: RigDagType = RigDagType.EYE_GUIDE,
+        matrix: list[float] = MAYA_IDENTITY,
+        naming_convention: MayaNamingConvention = DEFAULT_NAMING_CONVENTION,
         parent=None,
         side=None,
-        extra_part: str=None,
-        scale: Tuple[float, float, float]=DEFAULT_SCALE,
-        shape_direction=DEFAULT_AIM_AXIS):
+        extra_part: str = None,
+        scale: tuple[float, float, float] = DEFAULT_SCALE,
+        shape_direction: Vector3 = DEFAULT_AIM_AXIS):
     """
     Args:
         core_name:

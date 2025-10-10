@@ -1,6 +1,4 @@
 """Css StyleSheets related functions"""
-from typing import Tuple, Union, Optional, List
-
 from qtpy.QtGui import QColor
 
 from smks_core.src.colors.data_formats import Color
@@ -45,34 +43,39 @@ def get_style(q_class: str='QWidget',
 
 
 def get_colored_style(q_class='QWidget', bg_color=None, font=None,
-                      text_color=None, align: AlignType =None):
+                      text_color=None, align: AlignType = None):
     return get_style(q_class=q_class, bg_color=bg_color, font=font,
                      text_color=text_color, align=align)
 
 
 def get_selector(widget_type: str,
-                 pseudo_class: Optional[CssPseudoClass]=None):
+                 pseudo_class: CssPseudoClass | None = None):
     if pseudo_class is None:
         pseudo_class = ''
     return f'{widget_type}{pseudo_class}'
 
+
 def get_hover_selector(widget_type):
     return get_selector(widget_type, CssPseudoClass.HOVER)
+
 
 def get_pressed_selector(widget_type):
     return get_selector(widget_type, CssPseudoClass.PRESSED)
 
+
 def get_checked_selector(widget_type):
     return get_selector(widget_type, CssPseudoClass.CHECKED)
 
+
 def get_disabled_selector(widget_type):
     return get_selector(widget_type, CssPseudoClass.DISABLED)
+
 
 def get_focus_selector(widget_type):
     return get_selector(widget_type, CssPseudoClass.FOCUS)
 
 
-def get_background_color_declaration_block(color: Optional[Color]):
+def get_background_color_declaration_block(color: Color | None):
     return _get_declaration_block(CssProperty.BACKGROUND_COLOR,
                                   [color, ])
 
@@ -81,7 +84,7 @@ def get_text_color_declaration_block(color: Color):
     return _get_declaration_block(CssProperty.COLOR, [color, ])
 
 
-def get_corner_declaration_block(value: Union[int, CssCorner]):
+def get_corner_declaration_block(value: int | CssCorner):
     return _get_declaration_block(CssProperty.BORDER_RADIUS, [value, ])
 
 
@@ -89,7 +92,7 @@ def get_padding_declaration_block(value: int):
     return _get_declaration_block(CssProperty.PADDING, [value, ])
 
 
-def get_outline_declaration_block(values: Union[Tuple, List]):
+def get_outline_declaration_block(values: tuple | list):
     return _get_declaration_block(CssProperty.BORDER, values)
 
 
@@ -107,18 +110,19 @@ def get_disabled_tx_color(color: Color) -> Color:
     # return QColor(Qt.darkGray)
     return PrefColor.DARK_GREY.value
 
-def get_rule_set(selector, declaration_blocks: List):
+
+def get_rule_set(selector, declaration_blocks: list):
     declaration_blocks_str = ''.join(declaration_blocks)
     return f"""{selector} {{ {declaration_blocks_str} }}"""
 
 
-def get_style_sheet_from_rule_sets(rule_sets: List):
+def get_style_sheet_from_rule_sets(rule_sets: list):
     return ''.join(rule_sets)
 # endregion
 
 
 # region Private Functions
-def _get_declaration_block(css_property: CssProperty, values: List):
+def _get_declaration_block(css_property: CssProperty, values: list):
     """
 
     Args:

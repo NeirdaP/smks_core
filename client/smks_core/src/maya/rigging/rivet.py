@@ -1,8 +1,8 @@
 """Rivet Module."""
-from typing import List, Tuple, Dict
-
+# Maya
 from maya import cmds
 
+# Core
 from smks_core.src.logging.utils import get_
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.naming_conventions.constants import (
@@ -221,7 +221,7 @@ def create_tmp_curve(base_name, naming_convention=DEFAULT_NAMING_CONVENTION):
     return cmds.curve(d=1, p=[(0, 0, 0), (0, 1, 0)], name=node_name)
 
 def get_cvs_from_curve_from_mesh_edge_node(curve_from_mesh_edge,
-                                           curve) -> List[str]:
+                                           curve) -> list[str]:
     shapes = cmds.listRelatives(curve, shapes=True)
     assert len(shapes) == 1, f'Expected a single shape, got: {shapes}.'
     shape = shapes[0]
@@ -280,7 +280,7 @@ def _is_twisted(cvs, l_cvs) -> bool:
 
 
 def _get_position_settings(
-        loft: str, item_ref_position: str) -> Dict[str, float]:
+        loft: str, item_ref_position: str) -> dict[str, float]:
     u_value, v_value = get_geometry_nearest_uv(input_geometry=loft,
             item_ref_position=item_ref_position)
 
@@ -290,7 +290,7 @@ def _get_position_settings(
 
 
 def _get_orient_settings(point_on_surface_node: str,
-                         item_ref_position: str) -> Tuple[str, Vector3]:
+                         item_ref_position: str) -> tuple[str, Vector3]:
     """
     Adjust the rivet orient so that it fits the item_ref_position's orient.
     Returns:

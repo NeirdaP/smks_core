@@ -3,7 +3,6 @@
 # Standard Libraries
 import os
 from enum import Enum
-from typing import Tuple, List
 
 # Maya
 from maya import cmds
@@ -98,7 +97,7 @@ def _check_shader(shader):
                         f"'{type(shader)}'.")
 
 
-def _check_shapes(shapes: List[str]):
+def _check_shapes(shapes: list[str]):
     """
     Prevent the assignation of a dead referenced shader
     Args:
@@ -121,7 +120,7 @@ def _check_shapes(shapes: List[str]):
                         reference=connection, shape=shape)
 
 
-def assign_shader_to_items(shapes: List[str], shader: str):
+def assign_shader_to_items(shapes: list[str], shader: str):
     """
     Assign the shader to the given shapes.
 
@@ -169,7 +168,7 @@ def create_shader(
         shader_type: ShaderType=ShaderType.LAMBERT,
         shader_name: str=None,
         use_existing=False) \
-        -> Tuple[pm.nt.ShadingDependNode, pm.nt.ShadingEngine]:
+        -> tuple[pm.nt.ShadingDependNode, pm.nt.ShadingEngine]:
     """
     Create a new shader and return a list containing:
         [shader's name, shading engine's name]
@@ -226,7 +225,7 @@ def create_new_lambert(base_name):
                          use_existing=False)
 
 
-def assign_shader(meshes: List[str],
+def assign_shader(meshes: list[str],
                   shader_type: ShaderType,
                   shader_name: str,
                   use_existing: bool=False):
@@ -250,7 +249,7 @@ def assign_shader(meshes: List[str],
     return shading_node
 
 
-def assign_lambert(meshes: List[str], shader_name: str, use_existing=False):
+def assign_lambert(meshes: list[str], shader_name: str, use_existing=False):
     """Assign a lambert shader to given meshes."""
     [check_type(_, str) for _ in meshes]
     return assign_shader(meshes, ShaderType.LAMBERT, shader_name,

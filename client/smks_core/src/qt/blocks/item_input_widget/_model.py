@@ -1,5 +1,3 @@
-from typing import List, Union, Tuple
-
 from pymel.core import PyNode
 
 from smks_core.src.exceptions import SelectionError
@@ -26,7 +24,7 @@ class _ItemInputWidgetModel:
 
     # region Properties
     @property
-    def instances(self) -> List:
+    def instances(self) -> list:
         return self._instances
 
     @property
@@ -74,15 +72,15 @@ class _ItemInputWidgetModel:
 
     # region Static Methods
     @staticmethod
-    def _get_instances_names(instances: List[PyNode]):
+    def _get_instances_names(instances: list[PyNode]):
         return [str(_) for _ in instances]
     # endregion
 
     # region Public Method
     def set_transform_type(
             self,
-            transform_type: Union[MayaXform, Tuple[MayaXform, ...],
-            List[MayaXform]]):
+            transform_type: MayaXform | tuple[MayaXform, ...] |
+            list[MayaXform]):
         check_type(transform_type, (MayaXform, tuple, list), 'transform_type')
         self._transform_type = transform_type
 

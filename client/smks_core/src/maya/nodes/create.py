@@ -1,6 +1,3 @@
-# Standard Libraries
-from typing import List, Tuple, Union
-
 # Maya
 from maya import cmds
 
@@ -82,10 +79,10 @@ def dag_node(name: str='new_item#',
              transform_type: MayaXform=None,
              shape_type: MayaShapeType=None,
              parent: Transform=None,
-             matrix: List[float]=MAYA_IDENTITY,
+             matrix: list[float]=MAYA_IDENTITY,
              scale=DEFAULT_SCALE,
              shape_preset: ShapePreset=DEFAULT_CONTROLLER,
-             shape_direction: Tuple[float, float, float]=DEFAULT_AIM_AXIS,
+             shape_direction: tuple[float, float, float]=DEFAULT_AIM_AXIS,
              always_on_top: bool=DEFAULT_ALWAYS_DRAW_ON_TOP_STATE,
              line_width: float=-1,
              rotate_order: RotateOrder=RotateOrder.XYZ,
@@ -153,7 +150,7 @@ def create_controller(
         parent=None,
         side=None,
         extra_part: str=None,
-        scale: Union[Tuple[float, float, float], List[float]]=DEFAULT_SCALE,
+        scale: tuple[float, float, float] | list[float]=DEFAULT_SCALE,
         shape_direction=DEFAULT_AIM_AXIS,
         shape_preset=DEFAULT_CONTROLLER,
         line_width: float=-1,
@@ -306,7 +303,7 @@ def create_shape(shape_type: MayaShapeType,
                  scale=DEFAULT_SCALE,
                  name='new_shape#',
                  always_on_top: bool=DEFAULT_ALWAYS_DRAW_ON_TOP_STATE,
-                 line_width: float=DEFAULT_LINE_WIDTH) -> List[Shape]:
+                 line_width: float=DEFAULT_LINE_WIDTH) -> list[Shape]:
     check_type(transform, Transform, 'transform')
     check_type(shape_type, MayaShapeType, 'shape_type')
 
@@ -400,7 +397,7 @@ def create_curve_shape(shape_dict: dict, transform: str,
 
 def create_axes_locator_shape(
         transform: Transform,
-        scale: Tuple[int, int, int]=DEFAULT_SCALE) -> List[Locator]:
+        scale: tuple[int, int, int]=DEFAULT_SCALE) -> list[Locator]:
     """
     Create and parent a triple coloured locator shape to given transform
     Args:
@@ -546,7 +543,7 @@ def set_lib_curve_direction(transform: str, direction):
 
 
 # region Private Functions
-def _nodes_are_joints(nodes: List[PyNode]):
+def _nodes_are_joints(nodes: list[PyNode]):
     return all([isinstance(_, Joint) for _ in nodes])
 
 
@@ -591,11 +588,11 @@ def _delete_tmp_transform(tmp_transform_name: str):
     pm.delete(tmp_transform_name)
 
 
-def _get_shapes_from_transform(transform: str) -> List[str]:
+def _get_shapes_from_transform(transform: str) -> list[str]:
     return cmds.listRelatives(transform, c=True, shapes=True)
 
 
-def _parent_shapes_to_transform(shapes: List[str], transform: str):
+def _parent_shapes_to_transform(shapes: list[str], transform: str):
     cmds.select(clear=True)
     cmds.parent(shapes, transform, relative=True, s=True)
 # endregion

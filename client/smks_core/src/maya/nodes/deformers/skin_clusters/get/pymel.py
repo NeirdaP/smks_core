@@ -1,5 +1,4 @@
-from typing import List, Tuple, Optional
-
+# Maya
 from maya import cmds
 from pymel import core as pm
 from pymel.core.nodetypes import Transform, SkinCluster
@@ -78,7 +77,7 @@ def check_skinned(item: Transform):
                                  f'skinCluster.')
 
 
-def sort_skinned_and_non_skinned_items(items: list) -> Tuple[List, List]:
+def sort_skinned_and_non_skinned_items(items: list) -> tuple[list, list]:
     """
     Filter given items list to return only those whose shapes are directly
     deformed by a skinCluster node.
@@ -116,7 +115,7 @@ def get_only_skinned_items(items) -> list:
     return skinned
 
 
-def get_skin_clusters(geometry_transform: Transform) -> List[SkinCluster]:
+def get_skin_clusters(geometry_transform: Transform) -> list[SkinCluster]:
     """
     Return the skinCluster deforming given item's shape in build order:
     - item at index 0 in the list is the first skinCluster in the
@@ -228,7 +227,7 @@ def get_skin_influences(skin_cluster):
     return pm.skinCluster(skin_cluster, q=True, inf=True)
 
 
-def get_skin_cluster(item: Transform) -> Optional[SkinCluster]:
+def get_skin_cluster(item: Transform) -> SkinCluster | None:
     """
     Return the skinCluster deforming given item's shape.
     Args:

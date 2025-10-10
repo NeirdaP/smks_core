@@ -1,5 +1,4 @@
 # Standard Libraries
-from typing import Union, Tuple, List
 
 # Maya
 from maya import cmds
@@ -31,8 +30,8 @@ def copy_anim_xforms(original_anim: str, mirror_anim: str = None):
 
 def mirror_center_anim(
         anim: str,
-        mirror_t_vector: Union[Tuple[int], List[int]] = (-1, 1, 1),
-        mirror_r_vector: Union[Tuple[int], List[int]] = (1, -1, -1)):
+        mirror_t_vector: tuple[int] | list[int] = (-1, 1, 1),
+        mirror_r_vector: tuple[int] | list[int] = (1, -1, -1)):
     """
     Args:
         anim:
@@ -57,7 +56,7 @@ def switch_anim_xforms(original_anim: str, mirror_anim: str=None):
     cmds.xform(mirror_anim, ws=False, matrix=original_matrix)
 
 
-def switch_anims_xforms(original_anims: List[str], mirror_anims: List[str]):
+def switch_anims_xforms(original_anims: list[str], mirror_anims: list[str]):
     anims_amount = len(original_anims)
     mirror_anims_amount = len(mirror_anims)
     if not mirror_anims_amount == anims_amount:
@@ -99,7 +98,7 @@ def mirror_anim(anim, mirror_anim, mirror_t_vector: Vector3=MIRROR_VECTOR,
         return 1
 
 
-def get_height_and_size_from_items(transforms) -> Tuple[float, float]:
+def get_height_and_size_from_items(transforms) -> tuple[float, float]:
     """
     Get the bounding box of given transform's center and return it's height,
     and bigget size
@@ -135,7 +134,7 @@ def compare_matrices(matrix1, matrix2):
                          f'{matrix2}.')
 
 
-def check_item_matrix(item: str, ref_matrix: List[float]) -> True:
+def check_item_matrix(item: str, ref_matrix: list[float]) -> True:
     """
     Check that given item's world matrix is equal to ref_matrix.
     Args:

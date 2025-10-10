@@ -21,7 +21,7 @@ from smks_core.src.python.object_types import check_types
 # .__/ |  |  | | |___ /~~\ |  \    /~~\  |   |  |  \ | |__) \__/  |  |___ .__/
 def get_nodes_matching_attributes(
         item1: PyNode,
-        item2: PyNode) -> Tuple[List[str], Tuple[List[str], List[str]]]:
+        item2: PyNode) -> tuple[List[str], tuple[List[str], List[str]]]:
     """
 
     Args:
@@ -41,10 +41,10 @@ def get_nodes_matching_attributes(
     return matching_attributes, mismatching_attributes
 
 def get_alt_attributes_from_mismatching_attributes(
-        matching_attributes: Tuple[str],
-        mismatching_attributes1: Tuple[str],
-        mismatching_attributes2: Tuple[str],
-        search, replace) -> Tuple[List[str], List[str]]:
+        matching_attributes: tuple[str],
+        mismatching_attributes1: tuple[str],
+        mismatching_attributes2: tuple[str],
+        search, replace) -> tuple[List[str], List[str]]:
     """
     Resolve matching attributes and mismatching attrs into two compatible
     source and destination lists.

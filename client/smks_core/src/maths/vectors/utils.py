@@ -1,5 +1,5 @@
 import math
-from typing import List, Iterable, Union, Type, Tuple
+from typing import Iterable, Union, Type
 
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.maths.constants import MIRROR_VECTOR
@@ -40,7 +40,7 @@ def get_distance_between_positions(position_a, position_b):
     return distance
 
 
-def get_max_distance(points_list: List[Vector3]) -> float:
+def get_max_distance(points_list: list[Vector3]) -> float:
     """
 
     Args:
@@ -393,7 +393,7 @@ def get_sign(axis: Union[Vector2, Vector3]) -> float:
 
 
 def get_orient_vectors_from_matrix(
-        matrix: List[float]) -> Tuple[Vector3, Vector3, Vector3]:
+        matrix: list[float]) -> tuple[Vector3, Vector3, Vector3]:
     """
     Args:
         matrix: 16 float values list or tuple

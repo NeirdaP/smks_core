@@ -1,4 +1,4 @@
-from typing import Dict, Tuple, Union
+from typing import Dict
 
 from maya import cmds, mel
 from maya.api.OpenMaya import (MSelectionList, MDagPath, MFn,
@@ -35,8 +35,7 @@ def get_skin_cluster_weights(geometry: str, skin_cluster: str = None):
 
 
 def _prepare_geometry(
-        geometry: str) -> Tuple[MDagPath, int, Union[int,
-                                                        Tuple[int, int, int]]]:
+        geometry: str) -> tuple[MDagPath, int, int | tuple[int, int, int]]:
     """
     Identifies the type of geometry (mesh or NURBS curve) and prepares the
     required data for weight extraction.

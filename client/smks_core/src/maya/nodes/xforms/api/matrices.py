@@ -1,6 +1,6 @@
+# Standard Libraries
 import operator
 from functools import reduce
-from typing import List, Tuple
 
 from maya import cmds
 from maya.api.OpenMaya import (MMatrix, MVector, MSpace, MTransformationMatrix,
@@ -67,7 +67,7 @@ def get_oriented_pivot_from_loop() -> MMatrix:
 
 
 def get_axes_from_matrix(
-        input_matrix: List[float]) -> Tuple[MVector, MVector, MVector]:
+        input_matrix: list[float]) -> tuple[MVector, MVector, MVector]:
     """
     Convenient function to get 3 MVector instances from a 16 floats flat
     list matrix to perform vector operations (cross product, dot product, etc.)
@@ -114,7 +114,7 @@ def is_right_handed(transform) -> bool:
     return dot_product > 0
 
 
-def get_flat_matrix_from_m_matrix(input_mmatrix: MMatrix) -> List[float]:
+def get_flat_matrix_from_m_matrix(input_mmatrix: MMatrix) -> list[float]:
     """
     Convenient way to convert a nested MMatrix into a 16 float flat list matrix
     Args:
@@ -129,7 +129,7 @@ def get_flat_matrix_from_m_matrix(input_mmatrix: MMatrix) -> List[float]:
     return list(input_mmatrix)
 
 
-def get_mirrored_position_matrix(input_matrix: List[float]):
+def get_mirrored_position_matrix(input_matrix: list[float]):
     # Create a copy of the input matrix to avoid mutating the original
     mirrored_matrix = input_matrix[:]
 
@@ -146,7 +146,7 @@ def get_mirrored_position_matrix(input_matrix: List[float]):
     return mirrored_matrix
 
 
-def get_left_handed_matrix(input_matrix: List[float]) -> List[float]:
+def get_left_handed_matrix(input_matrix: list[float]) -> list[float]:
     """
     Turn input matrix into an OpenMaya MMatrix and multiply it by a
     left-handed transformation MMatrix.
@@ -173,7 +173,7 @@ def get_mirror_joint_orientation_matrix(input_matrix):
     raise NotImplementedError('Implement first.')
 
 
-def get_mirror_joint_behavior_matrix(input_matrix: List[float]) -> List[float]:
+def get_mirror_joint_behavior_matrix(input_matrix: list[float]) -> list[float]:
     """
     Mimic Maya's mirror_joint behavior and output the mirrored matrix
     Returns:
@@ -209,9 +209,8 @@ def get_mirror_joint_behavior_matrix(input_matrix: List[float]) -> List[float]:
     return get_flat_matrix_from_m_matrix(mirrored_matrix.asMatrix())
 
 
-
-def get_mirrored_matrix(input_matrix: List[float],
-                      method: MirrorMethod) -> List[float]:
+def get_mirrored_matrix(input_matrix: list[float],
+                      method: MirrorMethod) -> list[float]:
     if method is MirrorMethod.MAYA_MIRROR_JOINT_BEHAVIOR:
         return get_mirror_joint_behavior_matrix(input_matrix)
     elif method is MirrorMethod.MAYA_MIRROR_JOINT_ORIENTATION:

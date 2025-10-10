@@ -1,5 +1,4 @@
-from typing import List, Tuple
-
+# Pymel
 import pymel.core as pm
 from pymel import core as pm
 from pymel.core.nodetypes import Transform
@@ -9,8 +8,8 @@ from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
 
 
 def create_width_curves(split_amount: int, length: float, width: float,
-                        base_name:str, aim_vector: Tuple[float, float, float],
-                        parent: Transform) -> List[Transform]:
+                        base_name:str, aim_vector: tuple[float, float, float],
+                        parent: Transform) -> list[Transform]:
     step = length / (split_amount - 1)
     curves = []
     for i in range(split_amount):

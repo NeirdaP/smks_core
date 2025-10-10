@@ -42,7 +42,7 @@ class _ItemInputWidgetController(QObject):
 
     def set_transform_type(
             self,
-            transform_type: Union[MayaXform, Tuple[MayaXform, ...],
+            transform_type: Union[MayaXform, tuple[MayaXform, ...],
             List[MayaXform]]):
         self._model.set_transform_type(transform_type)
 

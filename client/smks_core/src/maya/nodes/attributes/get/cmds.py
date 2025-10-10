@@ -1,4 +1,4 @@
-from typing import Tuple, Union, Any
+from typing import Any
 
 from maya import cmds
 
@@ -9,7 +9,7 @@ from smks_core.src.maya.nodes.xforms.enums import RotateOrder
 from smks_core.src.maths.vectors.data_formats import Vector2, Vector3
 
 
-def filter_fake_list_value(value) -> Tuple:
+def filter_fake_list_value(value) -> tuple:
     """
     cmds.getAttr sometimes returns a list containing a single tuple.
     Make sure that the value returned is the tuple and not a list with a
@@ -38,8 +38,8 @@ def get_attribute_value(attribute: str):
     return filter_fake_list_value(value)
 
 
-def get_node_attribute_value(
-        node, attribute_name: Union[str, CustomAttribute]) -> Any:
+def get_node_attribute_value(node,
+                             attribute_name: str | CustomAttribute) -> Any:
     """
 
     Args:

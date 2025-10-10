@@ -1,16 +1,17 @@
-from typing import List, Tuple
-
+# Maya
 from maya import cmds as mc, cmds
 from pymel import core as pm
 from pymel.core import PyNode
 
+# Core
+from smks_core.src.python.time import measure_elapsed_time
+
+# Core - Maya
 from smks_core.src.maya.nodes.deformers.skin_clusters.get.api import (
     get_skin_cluster_weights)
 from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
     get_skin_influences, get_skin_clusters, is_skin_cluster)
 from smks_core.src.maya.nodes.deformers.weights_data import DeformerData
-
-from smks_core.src.python.time import measure_elapsed_time
 
 
 def get_connected_deformers(item='', deformer_type='') -> list:
@@ -144,8 +145,8 @@ def get_deformers_weights(item):
     return deformers_weights
 
 
-def get_single_influenced_items(
-        items: List[PyNode]) -> List[Tuple[PyNode, List[pm.nt.Joint]]]:
+def get_single_influenced_items(items: list[PyNode]) \
+        -> list[tuple[PyNode, list[pm.nt.Joint]]]:
     """
     Args:
         items: List of maya items
