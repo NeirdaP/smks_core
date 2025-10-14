@@ -44,13 +44,11 @@ def rig_fk_chain(leader=None, anims=tuple(), shape_direction=DEFAULT_AIM_AXIS,
     parent null.
     A custom attribute is also added to display or hide the parent
     controllers' shapes.
-    :param leader: animation controller meant to drive the other anims'
-    rotations.
-    :param anims: animation controllers meant to be driven by leader's
-    rotations.
-    :param shape_direction: main axis of the fk chain (default is Y, (0, 1, 0)).
-    :param shape_preset: name of the shape preset (default is 'Sphere').
-    :return: None
+    Args:
+        leader: animation controller meant to drive the other anims' rotations.
+        anims: animation controllers meant to be driven by leader's rotations.
+        shape_direction: main axis of the fk chain (default is Y, (0, 1, 0)).
+        shape_preset: name of the shape preset (default is 'Sphere').
     """
     if not leader and not anims:
         selected_items = pm.ls(sl=True, type='transform')
