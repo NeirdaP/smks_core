@@ -14,8 +14,7 @@ from smks_core.src.pipe.enums import FilExtension
 from smks_core.src.projects.JOBS.patches.config import POSITION_ANIM
 from smks_core.src.projects.JOBS.patches.shared import (set_enum_dv,
                                                         unlock_lineup_size)
-from smks_core.src.files.versionning import (
-    get_latest_file_path_from_directory)
+from smks_core.src.files.versionning import get_latest_file_path_from_directory
 
 
 try:

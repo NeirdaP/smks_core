@@ -3,7 +3,6 @@ import traceback
 from maya import cmds
 from pymel import core as pm
 from pymel.core import PyNode
-from pymel.core.nodetypes import Transform
 
 from smks_core.src.logging.utils import get_
 from smks_core.src.logging.singletons import LOGGER
@@ -15,11 +14,8 @@ from smks_core.src.maya.nodes.xforms.cmds import (get_world_matrix,
                                                   set_world_matrix)
 
 from smks_core.src.maya.rigging.blendshape_tools import add_input_blendshape
-from smks_core.src.headless.linguistics import plural
 
 from pymonk.src.api.constants import LINEUP_SIZE_ATTR
-from smks_core.src.projects.JOBS.patches.config import WIRE_NAME
-from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
 
 
 def unlock_lineup_size():
@@ -49,20 +45,6 @@ def connect_blendshapes():
                                  blendshape_weight=1)
     except Exception:
         traceback.print_exc()
-
-
-def add_geometries_to_wire(geometries, wire=WIRE_NAME):
-    plr = plural(geometries, singular_noun='geometry')
-    label = f'geometr{plr}'
-    dialog = RoundedConfirmDialog(f'Do you want to add {len(geometries)} {label} to '
-                           f'the {wire} deformer?')
-    if dialog.exec_():
-        for geometry in geometries:
-            LOGGER.info(f'Adding geometry: {geometry} to wire: {wire}')
-            if not isinstance(geometry, Transform):
-                raise TypeError(f'Expected Transform, got: {geometry}')
-            cmds.deformer(wire, edit=True, frontOfChain=True,
-                          g=geometry.name())
 
 
 def set_enum_dv(full_attr: str, search: str):

@@ -3,10 +3,8 @@ from smks_core.src.headless.linguistics.naming_conventions.exceptions import (
 from smks_core.src.headless.linguistics.naming_conventions.naming_convention\
     import NamingConvention
 from smks_core.src.headless.linguistics.naming_conventions.sides import (
-    SideName, get_ordered_sides, get_mirror_side_name, MIRROR_SIDES)
-
-
-
+    SideName, get_ordered_sides, get_mirror_side_name, MIRROR_SIDES,
+    get_side_from_position)
 
 
 __all__ = ['EmptyNameError',
@@ -14,5 +12,6 @@ __all__ = ['EmptyNameError',
            'SideName',
            'get_ordered_sides',
            'get_mirror_side_name',
-           'MIRROR_SIDES'
+           'MIRROR_SIDES',
+           'get_side_from_position'
            ]

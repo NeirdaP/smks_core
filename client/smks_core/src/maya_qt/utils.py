@@ -1,6 +1,10 @@
 from typing import List
 
+from maya import cmds
 from pymel.core.nodetypes import Transform
+
+from smks_core.src.headless.linguistics import plural
+from smks_core.src.logging.singletons import LOGGER
 
 from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
     sort_skinned_and_non_skinned_items)
@@ -10,6 +14,7 @@ from smks_core.src.maya.ui.skinning_utils import (
 from smks_core.src.pipe.api import \
     get_asset_task_skinning_data_directory_from_pipe
 from smks_core.src.pipe.enums import TaskType
+from smks_core.src.projects.JOBS.patches.config import WIRE_NAME
 from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
 
 
@@ -59,3 +64,17 @@ def _restore_skin_weights():
         print(str(e))
     finally:
         print('Successfully restored skin weights.')
+
+
+def add_geometries_to_wire(geometries, wire=WIRE_NAME):
+    plr = plural(geometries, singular_noun='geometry')
+    label = f'geometr{plr}'
+    dialog = RoundedConfirmDialog(f'Do you want to add {len(geometries)} {label} to '
+                           f'the {wire} deformer?')
+    if dialog.exec_():
+        for geometry in geometries:
+            LOGGER.info(f'Adding geometry: {geometry} to wire: {wire}')
+            if not isinstance(geometry, Transform):
+                raise TypeError(f'Expected Transform, got: {geometry}')
+            cmds.deformer(wire, edit=True, frontOfChain=True,
+                          g=geometry.name())
