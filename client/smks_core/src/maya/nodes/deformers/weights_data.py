@@ -2,7 +2,7 @@ from pathlib import Path
 from typing import List, Dict
 
 from smks_core.src.exceptions import DeprecatedDeformerDataError
-from smks_core.src.linguistics.english.tools import print_list
+from smks_core.src.headless.linguistics.english.tools import print_list
 from smks_core.src.maya.nodes.deformers.skin_clusters.enums import (
     SkinClusterArg)
 from smks_core.src.python.dicts import print_dict

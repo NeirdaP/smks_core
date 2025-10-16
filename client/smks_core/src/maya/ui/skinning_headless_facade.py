@@ -3,7 +3,7 @@ from pathlib import Path
 from typing import List
 
 import pymel.core as pm
-from pymel.core.nodetypes import Transform
+from pymel.core.nodetypes import Transform, ObjectSet
 
 from smks_core.src.exceptions import (DeprecatedDeformerDataError,
                                       NoAllSkinSetMembersError)
@@ -12,12 +12,13 @@ from smks_core.src.logging.mass_skin_action_report import MassSkinActionReport
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_SKIN_PROXY_SUFFIX)
+from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
+    get_only_skinned_items)
 
 from smks_core.src.maya.nodes.dg.dg_create import dg_node
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.pymel_scene import get_selected_deformables
-from smks_core.src.maya.skinning_utils import (
-    get_only_skinned_items_and_warn_if_not_all, import_skin_weights_on_item,
+from smks_core.src.maya.skinning_utils import (import_skin_weights_on_item,
     export_skin_weights_from_item)
 from smks_core.src.pipe.constants import ALL_SKIN_SET
 from smks_core.src.pipe.enums import DataTypesExtension, SkinAction
@@ -29,7 +30,7 @@ from smks_core.src.python.global_progress_notifier import (
 _lock = threading.Lock()
 
 
-class SkinningFacade:
+class SkinningHeadlessFacade:
     """
     Concern: Provide a simplified interface to import/export skinWeights:
 
@@ -51,11 +52,11 @@ class SkinningFacade:
     # region Properties
 
     @property
-    def all_skin_set(self):
+    def all_skin_set(self) -> ObjectSet:
         name = ALL_SKIN_SET
         try:
             return pm.PyNode(name)
-        except pm.MayaNodeError as e:
+        except pm.MayaNodeError:
             return dg_node(MayaDgType.OBJECT_SET, name)
 
     @property
@@ -81,8 +82,7 @@ class SkinningFacade:
 
     @property
     def selected_skinned_items(self):
-        return get_only_skinned_items_and_warn_if_not_all(
-                self.selected_deformables)
+        return get_only_skinned_items(self.selected_deformables)
 
     @property
     def skinned_item(self):

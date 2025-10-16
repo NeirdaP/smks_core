@@ -12,7 +12,7 @@ from pymel.core.nodetypes import Transform, SkinCluster, Mesh, Shape, Joint
 from smks_core.src.exceptions import (HistoryError, MissingInfluencesError,
                                       DeprecatedDeformerDataError)
 from smks_core.src.files.exceptions import FileExtensionError
-from smks_core.src.linguistics.english.tools import print_list
+from smks_core.src.headless.linguistics.english.tools import print_list
 
 # Core - Logging
 from smks_core.src.logging.utils import get_

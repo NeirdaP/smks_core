@@ -1,4 +1,4 @@
-from smks_core.src.linguistics.english.morphology.plural import plural
+from smks_core.src.headless.linguistics.english.morphology.plural import plural
 from smks_core.src.logging.utils import get_
 from smks_core.src.logging.singletons import LOGGER
 

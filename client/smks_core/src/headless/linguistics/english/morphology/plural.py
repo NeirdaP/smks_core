@@ -2,8 +2,8 @@
 from typing import Iterable
 
 # Core
-from smks_core.src.linguistics.english.constants import ES_PLURALS
-from smks_core.src.linguistics.english.enums import PluralSuffix
+from smks_core.src.headless.linguistics.english.constants import ES_PLURALS
+from smks_core.src.headless.linguistics.english.enums import PluralSuffix
 from smks_core.src.python.object_types import check_type
 from smks_core.src.python.utils import get_length
 

@@ -7,7 +7,7 @@ from pymel.core.nodetypes import Transform, SkinCluster
 from smks_core.src.exceptions import NoSkinClusterError
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.linguistics.english.tools import print_list
+from smks_core.src.headless.linguistics.english.tools import print_list
 
 
 # Core - Maya

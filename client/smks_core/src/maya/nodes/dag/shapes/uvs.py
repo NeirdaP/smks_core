@@ -5,7 +5,7 @@ import pymel.core as pm
 
 from smks_core.src.exceptions import (NoComponentsShapeError, NoShapeError,
                                       TooManyShapesError)
-from smks_core.src.linguistics.english.tools import print_list
+from smks_core.src.headless.linguistics.english.tools import print_list
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.logging.indent import Indent
 from smks_core.src.maya.nodes.dag.shapes.get.pymel import (

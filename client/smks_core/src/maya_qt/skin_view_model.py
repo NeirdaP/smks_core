@@ -12,7 +12,7 @@ from pymonk.src.core.maya.builders.rig_builders.skin_proxy_builder import (
 
 from smks_core.api.remap_dialog._facade import RemapFacade
 from smks_core.src.exceptions import SelectionError, MissingInfluencesError
-from smks_core.src.linguistics.english.morphology.plural import plural
+from smks_core.src.headless.linguistics import plural
 from smks_core.src.logging.utils import get_
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.decorators import undoable
@@ -36,9 +36,8 @@ from smks_core.src.api import export_skin_weights_to_file
 from smks_core.src.maya.nodes.naming.utils import get_base_name
 from smks_core.src.maya.pymel_scene import select_items
 from smks_core.src.maya.scene._selection import get_selected_deformables
-# from smks_core.src.maya.pymel_scene import get_selected_deformables
-from smks_core.src.maya.skinning_utils import (get_source_skin_cluster,
-                                               confirm_skin_cluster_weights_copy)
+from smks_core.src.maya.skinning_utils import (get_source_skin_cluster)
+from smks_core.src.maya_qt.utils import confirm_skin_cluster_weights_copy
 from smks_core.src.files.versionning import increment_file_path
 from smks_core.src.python.object_types import check_type
 from smks_core.src.python.time import measure_elapsed_time
@@ -48,7 +47,8 @@ from smks_core.src.qt.blocks.create_skin_proxy_widget import (
 
 class SkinViewModel:
     """
-    TODO - Move in smks_core as it is shared between Pymonk and SkinningPanel
+    Model that allows to set and query settings for skinning action such as:
+    - copy_skin
     """
     def __init__(self):
         super().__init__()

@@ -10,7 +10,7 @@ from pymel.core.nodetypes import Transform
 from smks_core.src.logging.utils import get_
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.linguistics.naming_conventions.sides import SideName
+from smks_core.src.headless.linguistics.naming_conventions import SideName
 
 # Core - Maya
 from smks_core.src.maya.naming_conventions.constants import (

@@ -5,7 +5,7 @@ import pymel.core as pm
 from smks_core.src.maya.animation.helpers import mirror_items_attrs
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.facades.maya_scene_facade import MayaSceneFacade
-from smks_core.src.maya.facades.skinning_facade import SkinningFacade
+from smks_core.src.maya.ui.skinning_facade import SkinningViewFacade
 from smks_core.src.maya.facades.maya_selection_order_facade import (
     MayaSelectionOrderFacade)
 from smks_core.src.maya.nodes.attributes.reset import reset_item_attrs
@@ -22,7 +22,7 @@ class MayaRiggingFacade(MayaSelectionOrderFacade):
     # .__/  |  /~~\  |  | \__,     |  | |___  |  |  | \__/ |__/ .__/
     def __init__(self):
         super().__init__()
-        self._skinning_facade = SkinningFacade()
+        self._skinning_facade = SkinningViewFacade()
         self._maya_scene = MayaSceneFacade()
 
     @property

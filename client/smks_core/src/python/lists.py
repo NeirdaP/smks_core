@@ -3,7 +3,7 @@
 from typing import Any
 
 # Core - Linguistics
-from smks_core.src.linguistics.english.tools import print_list
+from smks_core.src.headless.linguistics.english.tools import print_list
 
 # Core - Python
 from smks_core.src.python.exceptions import ListSizeError

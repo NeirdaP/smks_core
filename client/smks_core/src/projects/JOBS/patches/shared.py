@@ -15,7 +15,7 @@ from smks_core.src.maya.nodes.xforms.cmds import (get_world_matrix,
                                                   set_world_matrix)
 
 from smks_core.src.maya.rigging.blendshape_tools import add_input_blendshape
-from smks_core.src.linguistics.english.morphology.plural import plural
+from smks_core.src.headless.linguistics import plural
 
 from pymonk.src.api.constants import LINEUP_SIZE_ATTR
 from smks_core.src.projects.JOBS.patches.config import WIRE_NAME

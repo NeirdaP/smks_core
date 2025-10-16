@@ -9,7 +9,7 @@ from smks_core.src.maya.nodes.attributes.connections import connect_attributes
 from smks_core.src.maya.nodes.attributes.copy import copy_attributes
 from smks_core.src.maya.nodes.attributes.lock import lock_attributes
 
-from smks_core.src.linguistics.english.tools import print_list
+from smks_core.src.headless.linguistics.english.tools import print_list
 from smks_core.src.maya.rigging.attributes import (connect_similar_attributes,
                                                    update_similar_attributes)
 

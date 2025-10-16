@@ -17,7 +17,7 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.set.cmds import (
     reset_skin_cluster)
 
 from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
-from smks_core.src.linguistics.english.tools import print_list
+from smks_core.src.headless.linguistics.english.tools import print_list
 from smks_core.src.projects.JOBS.patches.abstract_patcher import (
     AbstractPatcher)
 from smks_core.src.projects.JOBS.patches.config import (COG_NULL,

@@ -3,7 +3,7 @@ from typing import List, Union
 from maya import cmds
 
 from smks_core.src.exceptions import NoShapeError
-from smks_core.src.linguistics.english.tools import print_list
+from smks_core.src.headless.linguistics.english.tools import print_list
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.exceptions import MayaNodeTypeError
 from smks_core.src.maya.naming_conventions.constants import (

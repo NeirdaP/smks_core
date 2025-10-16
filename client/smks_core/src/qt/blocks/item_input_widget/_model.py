@@ -1,7 +1,7 @@
 from pymel.core import PyNode
 
 from smks_core.src.exceptions import SelectionError
-from smks_core.src.linguistics.english.morphology.plural import plural
+from smks_core.src.headless.linguistics import plural
 from smks_core.src.logging.utils import get_
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES

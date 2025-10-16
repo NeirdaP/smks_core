@@ -12,7 +12,7 @@ from smks_core.src.maya.naming_conventions.supamonks.constants import SIDES
 
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
 
-from smks_core.src.linguistics.naming_conventions.sides import SideName
+from smks_core.src.headless.linguistics.naming_conventions import SideName
 from smks_core.src.maya.rigging.naming import get_item_side
 
 

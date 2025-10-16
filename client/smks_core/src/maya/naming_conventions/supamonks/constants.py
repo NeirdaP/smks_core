@@ -1,6 +1,6 @@
 from collections import OrderedDict
 
-from smks_core.src.linguistics.naming_conventions.sides import SideName
+from smks_core.src.headless.linguistics.naming_conventions import SideName
 from smks_core.src.maya.naming_conventions.maya_naming_convention import (
     CoreElement)
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType

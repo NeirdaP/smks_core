@@ -1,5 +1,5 @@
 # Core - Linguistics
-from smks_core.src.linguistics.english.tools import print_list
+from smks_core.src.headless.linguistics.english.tools import print_list
 
 # Core - Maths
 from smks_core.src.maths.constants import ALL_AXES_VEC

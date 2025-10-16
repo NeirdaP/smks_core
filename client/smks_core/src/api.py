@@ -7,10 +7,9 @@ from typing import NamedTuple, Callable
 from pymel.core.nodetypes import Transform
 
 # Core - Exceptions
-from smks_core.src.exceptions import (NoSkinClusterError, NoSkinWeightsData)
-from smks_core.src.linguistics.english.morphology.conjugate import (
+from smks_core.src.exceptions import NoSkinClusterError, NoSkinWeightsData
+from smks_core.src.headless.linguistics import (
     get_verb_past_tense)
-
 
 # Core - Maya
 from smks_core.src.maya.files.file_paths import get_scene_full_path
@@ -222,3 +221,5 @@ def compute_export_basename():
     else:
         asset_name = os.path.basename(file_path).split('.')[0]
     return asset_name
+
+

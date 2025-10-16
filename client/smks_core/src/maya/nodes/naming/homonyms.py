@@ -1,7 +1,7 @@
 from maya import cmds
 from pymel import core as pm
 
-from smks_core.src.linguistics.english.morphology.plural import plural
+from smks_core.src.headless.linguistics import plural
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.nodes.naming.exceptions import HomonymsError
 

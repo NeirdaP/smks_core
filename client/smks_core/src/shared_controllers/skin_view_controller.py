@@ -27,7 +27,7 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (
 from smks_core.src.maya.selection.pymel import get_related_transforms
 
 # Core - Models
-from smks_core.src.models.skin_view_model import SkinViewModel
+from smks_core.src.maya_qt.skin_view_model import SkinViewModel
 
 # Core - Python
 from smks_core.src.python.object_types import check_type

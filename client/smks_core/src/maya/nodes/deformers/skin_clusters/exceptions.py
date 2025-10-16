@@ -1,5 +1,5 @@
 from smks_core.src.exceptions import SupaException
-from smks_core.src.linguistics.english.tools import print_list
+from smks_core.src.headless.linguistics.english.tools import print_list
 
 
 class MultipleSkinClustersError(SupaException):

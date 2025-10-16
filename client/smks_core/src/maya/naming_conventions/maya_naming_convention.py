@@ -3,11 +3,11 @@ from collections import OrderedDict
 from typing import Union
 
 # Core - Naming Conventions
-from smks_core.src.linguistics.naming_conventions.exceptions import (
+from smks_core.src.headless.linguistics.naming_conventions import (
     EmptyNameError)
-from smks_core.src.linguistics.naming_conventions.naming_convention import (
+from smks_core.src.headless.linguistics.naming_conventions import (
     NamingConvention)
-from smks_core.src.linguistics.naming_conventions.sides import SideName
+from smks_core.src.headless.linguistics.naming_conventions import SideName
 
 # Core - Maya
 from smks_core.src.maya.nodes.enums import MayaNode

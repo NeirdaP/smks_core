@@ -3,7 +3,7 @@ import shutil
 from datetime import datetime
 from pathlib import Path
 
-from smks_core.src.linguistics.english.morphology.plural import plural
+from smks_core.src.headless.linguistics import plural
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.files.services import get_smks_core_logs_directory
 

@@ -5,8 +5,8 @@ import pymel.core as pm
 from pymel.core import PyNode
 from pymel.core.nodetypes import Transform, Joint
 
-from smks_core.src.linguistics.english.morphology.plural import plural
-from smks_core.src.linguistics.naming_conventions.sides import (
+from smks_core.src.headless.linguistics import plural
+from smks_core.src.headless.linguistics.naming_conventions import (
     get_side_from_position, SideName)
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
