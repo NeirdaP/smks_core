@@ -12,7 +12,7 @@ from smks_core.src.colors.enums import AxisColor
 from smks_core.src.exceptions import TransformError
 from smks_core.src.logging.constants import SPACE
 from smks_core.src.logging.singletons import LOGGER
-
+from smks_core.src.maths.vectors.data_formats import Vector3
 
 from smks_core.src.maya.rigging.constants import (DEFAULT_CONTROLLER,
                                                   DEFAULT_AIM_AXIS,
@@ -299,13 +299,16 @@ def preset_curves(core_names: list, matrices: list=None,
 def create_shape(shape_type: MayaShapeType,
                  transform: Transform,
                  shape_preset: ShapePreset=DEFAULT_CONTROLLER,
-                 shape_direction=DEFAULT_AIM_AXIS,
-                 scale=DEFAULT_SCALE,
+                 shape_direction: Vector3=DEFAULT_AIM_AXIS,
+                 scale: Vector3=DEFAULT_SCALE,
                  name='new_shape#',
                  always_on_top: bool=DEFAULT_ALWAYS_DRAW_ON_TOP_STATE,
-                 line_width: float=DEFAULT_LINE_WIDTH) -> list[Shape]:
-    check_type(transform, Transform, 'transform')
-    check_type(shape_type, MayaShapeType, 'shape_type')
+                 line_width: float=DEFAULT_LINE_WIDTH,
+                 dry: bool=False) -> list[Shape] | list[str]:
+
+    if not dry:
+        check_type(transform, Transform, 'transform')
+        check_type(shape_type, MayaShapeType, 'shape_type')
 
     new_shape = None
     new_shapes = []
@@ -326,14 +329,23 @@ def create_shape(shape_type: MayaShapeType,
                                         scale=scale,
                                         always_on_top=always_on_top,
                                         line_width=line_width,
-                                        name=f'{name}_{i + 1}')
+                                        name=f'{name}_{i + 1}',
+                                        dry=dry)
+            if dry:
+                new_shapes.extend(shapes)
+                continue
+
             pymel_shapes = map(pm.PyNode, shapes)
             new_shapes.extend(pymel_shapes)
 
     else:
-        new_shape = pm.createNode(shape_type.value, p=transform,
-                                  name=f'{name}Shape')
-        new_shapes.append(new_shape)
+        shape_name = f'{name}Shape'
+        if dry:
+            new_shapes.append(shape_name)
+        else:
+            new_shape = pm.createNode(shape_type.value, p=transform,
+                                      name=shape_name)
+            new_shapes.append(new_shape)
 
     if new_shape and shape_type is MayaShapeType.NURBS_SURFACE:
         create_surface_shape(shape=new_shape, shape_preset=shape_preset,
@@ -346,7 +358,8 @@ def create_curve_shape(shape_dict: dict, transform: str,
                        scale=DEFAULT_SCALE,
                        name='new_curve_shape#',
                        always_on_top: bool=DEFAULT_ALWAYS_DRAW_ON_TOP_STATE,
-                       line_width: float=DEFAULT_LINE_WIDTH):
+                       line_width: float=DEFAULT_LINE_WIDTH,
+                       dry: bool=False) -> list:
     """
     Create a curve shape
     Args:
@@ -357,10 +370,15 @@ def create_curve_shape(shape_dict: dict, transform: str,
         name:
         always_on_top:
         line_width:
+        dry:
 
     Returns:
 
     """
+    shape_name = f'{name}Shape'
+    if dry:
+        return [shape_name, ]
+
     _line_width = shape_dict.pop('lineWidth', None)  # remove lindWidth data
     override_color = shape_dict.pop('overrideColor', None)
     override_color_rgb = shape_dict.pop('overrideColorRGB', None)
@@ -379,8 +397,6 @@ def create_curve_shape(shape_dict: dict, transform: str,
     _delete_tmp_transform(tmp_transform_name)
 
     shapes = _get_shapes_from_transform(transform)
-
-    shape_name = f'{name}Shape'
     for s, shape in enumerate(shapes):
         if override_color:
             set_color(shape, override_color)
@@ -390,19 +406,25 @@ def create_curve_shape(shape_dict: dict, transform: str,
             cmds.setAttr(f'{shape}.alwaysDrawOnTop', always_on_top)
         if line_width is not None:
             cmds.setAttr(f'{shape}.lineWidth', line_width)
-        cmds.rename(shape, shape_name)
+        if len(shapes) == 1:
+            valid_shape_name = shape_name
+        else:
+            valid_shape_name = f'shape_name{s+1}'
+        cmds.rename(shape, valid_shape_name)
 
     return _get_shapes_from_transform(transform)  # return renamed shapes.
 
 
-def create_axes_locator_shape(
-        transform: Transform,
-        scale: tuple[int, int, int]=DEFAULT_SCALE) -> list[Locator]:
+def create_axes_locator_shape(transform: Transform,
+                              scale: Vector3=DEFAULT_SCALE,
+                              dry: bool=False) -> list[Shape, str]:
     """
     Create and parent a triple coloured locator shape to given transform
     Args:
         transform: transform that will be the parent of the new shapes.
         scale: scale value
+        dry: Set to True to only return shape names without creating them.
+        Defaults to False.
 
     Returns:
         new shapes
@@ -413,9 +435,15 @@ def create_axes_locator_shape(
 
     new_shapes = []
     for axis in 'xyz':
+        name = f'{transform.shortName()}_{axis}'
+        if dry:
+            new_shapes.append(name)
+            continue
+
         new_axis_shapes = create_shape(shape_type=MayaShapeType.LOCATOR,
                                        transform=transform, scale=scale,
-                                       name=f'{transform.shortName()}_{axis}')
+                                       name=name, dry=dry)
+
         if len(new_axis_shapes) > 1:
             raise IndexError(f'Expected only one new_axis_shape, got '
                              f'{len(new_axis_shapes)}.')

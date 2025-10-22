@@ -31,10 +31,7 @@ def get_shape_dicts(shape_preset: ShapePreset) -> list:
     check_type(shape_preset, ShapePreset, 'shape_preset')
     # return _get_shape_definitions()[shape_preset.value]  # deprecated
     for file in _get_shape_files():
-        LOGGER.info(f'shape_preset.value: {shape_preset.value}')
-        LOGGER.info(f'file.stem: {file.stem}')
         if shape_preset.value == file.stem:
-            LOGGER.info(f'Getting shape definition from file: {file}')
             return get_json_content(file)
     raise NoShapeDefinitionError('Unable to get a shape definition from: '
                                  f'{shape_preset}')

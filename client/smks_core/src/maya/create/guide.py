@@ -3,6 +3,7 @@ from typing import List
 
 # Maya
 from maya import cmds
+from pymel.core.nodetypes import Transform
 
 # Core - Logging
 from smks_core.src.logging.singletons import LOGGER
@@ -41,42 +42,54 @@ def _create_guide_transform(
         extra_part: str=None,
         scale=DEFAULT_SCALE,
         shape_preset=ShapePreset.SPHERE,
-        shape_direction=DEFAULT_AIM_AXIS):
+        shape_direction=DEFAULT_AIM_AXIS,
+        dry: bool = False) -> Transform | list[str]:
+    names = []
     name = naming_convention.get_name(core_name=core_name,
                                       item_type=RigDagType.GUIDE, side=side,
                                       extra_part=extra_part)
-    guide = dag_node(name=name, rig_dag_type=rig_dag_type, parent=parent,
-                     matrix=matrix, scale=scale,
-                     shape_preset=shape_preset,
-                     shape_direction=shape_direction)
-    create_axes_locator_shape(guide)
+    if dry:
+        names.append(name)
+        guide = None
+    else:
+        guide = dag_node(name=name, rig_dag_type=rig_dag_type, parent=parent,
+                         matrix=matrix, scale=scale,
+                         shape_preset=shape_preset,
+                         shape_direction=shape_direction)
+        assert isinstance(guide, Transform)
+        names.extend(create_axes_locator_shape(guide, dry=dry))
 
-    # Create leader radius attribute
-    radius_attr = add_attr(guide,
-                           MayaAttributeType.DOUBLE,
-                           'radius',
-                           min_value=MIN_RADIUS,
-                           dv=DEFAULT_GUIDE_RADIUS)
+        if not dry:
+            # Create leader radius attribute
+            radius_attr = add_attr(guide,
+                                   MayaAttributeType.DOUBLE,
+                                   'radius',
+                                   min_value=MIN_RADIUS,
+                                   dv=DEFAULT_GUIDE_RADIUS)
 
-    radius_attr_str = str(radius_attr)
-    # Connect new leader radius attribute in the shapes size attributes
-    for _shape in guide.getShapes():
-        LOGGER.info(f'_shape: {_shape}')
-        mns = get_connected_make_nurb_sphere_nodes(_shape)
-        LOGGER.info(f'mns: {mns}')
-        if mns:
-            for make_nurbs_sphere_node in mns:
-                cmds.connectAttr(radius_attr_str,
-                                 f'{make_nurbs_sphere_node}.radius')
-        else:
-            LOGGER.info(f'_shape: {_shape} is not a NurbsSphere')
+            radius_attr_str = str(radius_attr)
+            # Connect new leader radius attribute in the shapes size attributes
+            for _shape in guide.getShapes():
+                LOGGER.info(f'_shape: {_shape}')
+                mns = get_connected_make_nurb_sphere_nodes(_shape)
+                LOGGER.info(f'mns: {mns}')
+                if mns:
+                    for make_nurbs_sphere_node in mns:
+                        cmds.connectAttr(radius_attr_str,
+                                         f'{make_nurbs_sphere_node}.radius')
+                else:
+                    LOGGER.info(f'_shape: {_shape} is not a NurbsSphere')
 
-            for axis in [_.upper() for _ in 'xyz']:
-                scale_attribute = f'{_shape}.localScale{axis}'
-                if cmds.objExists(scale_attribute):
-                    if cmds.getAttr(scale_attribute) > 0:
-                        cmds.connectAttr(radius_attr_str, scale_attribute)
-    return guide
+                    for axis in [_.upper() for _ in 'xyz']:
+                        scale_attribute = f'{_shape}.localScale{axis}'
+                        if cmds.objExists(scale_attribute):
+                            if cmds.getAttr(scale_attribute) > 0:
+                                cmds.connectAttr(radius_attr_str,
+                                                 scale_attribute)
+    if dry:
+        return names
+    else:
+        return guide
 
 
 def create_guide(core_name='new_guide_node#',
@@ -87,12 +100,15 @@ def create_guide(core_name='new_guide_node#',
                  side=None,
                  extra_part=None,
                  scale=DEFAULT_SCALE,
-                 shape_direction=DEFAULT_AIM_AXIS):
+                 shape_direction=DEFAULT_AIM_AXIS,
+                 dry: bool=False):
     return _create_guide_transform(core_name=core_name,
-                                    rig_dag_type=rig_dag_type,
-                                    matrix=matrix,
-                                    naming_convention=naming_convention,
-                                    parent=parent, side=side,
-                                    extra_part=extra_part,
-                                    scale=scale,
-                                    shape_direction=shape_direction)
+                                   rig_dag_type=rig_dag_type,
+                                   matrix=matrix,
+                                   naming_convention=naming_convention,
+                                   parent=parent,
+                                   side=side,
+                                   extra_part=extra_part,
+                                   scale=scale,
+                                   shape_direction=shape_direction,
+                                   dry=dry)

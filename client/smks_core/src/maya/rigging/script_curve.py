@@ -1,5 +1,5 @@
 """Script Curve."""
-from typing import List, Dict
+from typing import Dict, Any
 
 import maya.cmds as mc
 import pymel.core as pm
@@ -202,23 +202,23 @@ def get_curve_script_from_items(items, suffix='scripted', degree=1,
     return {name: [shape_dict, ]}
 
 
-def get_curve_dict_from_transforms(transforms, periodic=False):
+def get_curve_dict_from_transforms(transforms: list,
+                                   periodic: bool=False) -> dict[str, Any]:
     """
-    Get a dict with point coordinates and right amount of knots to create a
-    new Maya nurbsCurve.
-    :param transforms: transforms to build curve from (1 transform per curve
-    point)
-    :type transforms: list
-    :param periodic: True for closed curve, False for open curve (default is
-    False).
-    :type periodic: bool
-    :return: Maya curve creation dict based on given guides and
-    self.periodic state
-    :rtype: dict
+    Get a dict with point coordinates and right amount of knots to create a new
+    Maya nurbsCurve.
+    Args:
+        transforms: transforms to build curve from (1 transform per curve
+        point)
+        periodic: True for closed curve, False for open curve (default is
+        False).
+
+    Returns:
+        Maya curve creation dict based on given guides and periodic state
     """
     curve_dict = {}
     # wrap xform output into a tuple to be able to run set in the entire
-    # list afterwards
+    # list afterward
     curve_points = [tuple(pm.xform(transform, q=True, ws=True, t=True))
                     for transform in transforms]
     if periodic:
