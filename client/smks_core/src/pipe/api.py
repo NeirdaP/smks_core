@@ -427,6 +427,11 @@ def get_best_item_file_path(skin_data_directory: Path, item,
         return get_incremented_file_path(item_data_dir, ext,
                                          file_suffix=file_suffix)
     return get_latest_file_path_from_directory(item_data_dir, ext)
+
+def get_gpu_controller_set_name_from_pipe() -> str:
+    raise NotImplementedError('PLease implement')
+    gpu_controller_set_name = None
+    return gpu_controller_set_name
 # endregion
 
 

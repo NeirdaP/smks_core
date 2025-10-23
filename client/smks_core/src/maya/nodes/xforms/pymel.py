@@ -337,7 +337,8 @@ def create_joint(core_name: str=DefaultNames.JOINT,
                  scale=None,
                  shape_direction=None,
                  shape_preset=None,
-                 inverse_scale: bool=True):
+                 inverse_scale: bool=True,
+                 dry: bool=False):
     """
     Return a new joint item with a suffix _skin
     Args:
@@ -357,6 +358,7 @@ def create_joint(core_name: str=DefaultNames.JOINT,
         inverse_scale: Set to False if you don't want the parent's
         scale attribute to be connected into the new joint's scale attribute
         (which is Maya default behavior if parent is a joint).
+        dry:
 
     Returns:
         Newly created joint
@@ -368,12 +370,15 @@ def create_joint(core_name: str=DefaultNames.JOINT,
         side = MayaSide.CENTER
 
     check_type(side, str)
-    check_type(naming_convention, MayaNamingConvention, 'naming_convention')
+    check_type(naming_convention, MayaNamingConvention,'naming_convention')
 
-    name = naming_convention.get_name(core_name=core_name,
-                                      item_type=rig_dag_type,
-                                      extra_part=extra_part, side=side)
-    new_joint = dag_node(name=name,
+    joint_name = naming_convention.get_name(core_name=core_name,
+                                            item_type=rig_dag_type,
+                                            extra_part=extra_part, side=side)
+    if dry:
+        return joint_name
+
+    new_joint = dag_node(name=joint_name,
                          rig_dag_type=rig_dag_type,
                          parent=parent,
                          shape_type=shape_type,

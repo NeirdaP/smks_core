@@ -1,10 +1,9 @@
 import threading
 
-from smks_core.src.maya.ui.skinning_headless_facade import (
-    SkinningHeadlessFacade)
-from smks_core.src.maya_qt.utils import (
-    get_only_skinned_items_and_warn_if_not_all)
-
+from smks_core.src.maya.facades.skinning_headless_facade import \
+    SkinningHeadlessFacade
+from smks_core.src.maya_qt.utils import \
+    get_only_skinned_items_and_warn_if_not_all
 
 _lock = threading.Lock()
 

@@ -12,7 +12,7 @@ from smks_core.src.exceptions import (NoSkinClusterError,
                                       SelectionError, TooManyDeformablesError)
 
 # Core - Maya
-from smks_core.src.maya.data_formats.skin_data_type import SkinClusterTuple
+from smks_core.src.maya.core.data_formats.skin_data_type import SkinClusterTuple
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.facades.maya_scene_facade import MayaSceneFacade
 from smks_core.src.maya.facades.rigging_facade import MayaRiggingFacade

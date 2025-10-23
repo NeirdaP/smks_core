@@ -1,4 +1,4 @@
-class SkinClusterTuple(object):
+class SkinClusterTuple:
     def __init__(self, geometry, skin_clusters, skin_cluster):
         super().__init__()
         self.geometry = geometry

@@ -1,7 +1,7 @@
 from maya import cmds
 
 from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maya.files.actions import reference_file
+from smks_core.src.maya.core.file_utils import reference_file
 from smks_core.src.maya.naming_conventions.constants import (
     LENGTH_PUPPET_NAMESPACE, LENGTH_PUPPET_REF_NODE)
 from smks_core.src.maya.references.cmds import remove_reference

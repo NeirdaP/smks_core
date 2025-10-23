@@ -4,7 +4,7 @@ import pymel.core as pm
 
 from smks_core.src.logging.singletons import LOGGER
 from smks_core.src.maya.create_items import create_system_grp
-from smks_core.src.maya.files.actions import export_obj, import_file
+from smks_core.src.maya.core.file_utils import import_file, export_obj
 from smks_core.src.maya.nodes.dag.shapes.constants import (
     DEFAULT_MAYA_SHAPE_SUFFIX)
 

@@ -20,6 +20,7 @@ from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.pymel_scene import get_selected_deformables
 from smks_core.src.maya.skinning_utils import (import_skin_weights_on_item,
     export_skin_weights_from_item)
+
 from smks_core.src.pipe.constants import ALL_SKIN_SET
 from smks_core.src.pipe.enums import DataTypesExtension, SkinAction
 

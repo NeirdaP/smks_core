@@ -12,7 +12,7 @@ from smks_core.src.headless.linguistics import (
     get_verb_past_tense)
 
 # Core - Maya
-from smks_core.src.maya.files.file_paths import get_scene_full_path
+from smks_core.src.maya.core.file_paths import get_scene_full_path
 from smks_core.src.maya.nodes.deformers.get import get_deformers_weights
 from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
     get_skin_clusters)

@@ -1,7 +1,7 @@
 import os
 
-from smks_core.src.maya.files.file_paths import (get_normalized_maya_path,
-                                                 MAYA_PATH_SEPARATOR)
+from smks_core.src.maya.core.file_paths import (get_normalized_maya_path,
+                                                MAYA_PATH_SEPARATOR)
 from smks_core.src.maya.naming_conventions.constants import (
     LENGTH_PUPPET_NAMESPACE)
 from smks_core.src.pipe.enums import DataType, FilExtension, DataTypesExtension

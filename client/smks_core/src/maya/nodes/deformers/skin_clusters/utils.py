@@ -26,7 +26,7 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.create import (
     create_skin_cluster, check_skin_cluster_influences,
     create_extra_skin_cluster, _get_skin_cluster_name)
 
-from smks_core.src.maya.files.file_paths import get_maya_path
+from smks_core.src.maya.core.file_paths import get_maya_path
 
 from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_atomic_components
 from smks_core.src.maya.nodes.deformers.skin_clusters.data.get import (
