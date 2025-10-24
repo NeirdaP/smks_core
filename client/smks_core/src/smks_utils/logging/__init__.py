@@ -5,4 +5,5 @@ from .services import print_list
 
 __all__ = ['Report',
            'LOGGER',
-           'get_', ]
+           'get_',
+           'print_list']
