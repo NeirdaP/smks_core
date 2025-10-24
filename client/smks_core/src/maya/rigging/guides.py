@@ -4,8 +4,8 @@ from ..nodes.constraints.tools.cmds import remove_constraints
 from ..nodes.create import create_shape
 from ..nodes.xforms.pymel import get_chain_length
 from ..shaders import assign_lambert
-from ...logging.constants import SPACE
-from ...logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import SPACE
+from smks_core.src.smks_utils.logging import LOGGER
 
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from ..create.guide import create_guide as _create_guide

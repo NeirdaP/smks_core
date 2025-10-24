@@ -4,7 +4,7 @@ from maya import cmds as mc
 
 from smks_core.src.maya.core.file_paths import get_maya_path
 from smks_core import SKIN_DATA_EXT
-from smks_core.src.files.json_tools import write_json_file
+from smks_core.src.smks_utils.files import write_json_file
 
 
 def remap_skin_data(adict, k, suffix='', degree=0, max_value=0):

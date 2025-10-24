@@ -1,5 +1,5 @@
 from maya_tools.src.lib.py_tools.hook_scripts.hook_rig_patcher import HookRigPatcher
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 
 
 class CharacterHookPatcher(HookRigPatcher):

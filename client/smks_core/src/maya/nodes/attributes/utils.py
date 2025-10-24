@@ -9,8 +9,8 @@ from pymel import core as pm
 from pymel.core import Attribute
 
 # Core - Logging
-from smks_core.src.logging.constants import SPACE
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging.constants import SPACE
+from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya - Attributes
 from smks_core.src.maya.nodes.attributes.add import add_attr
@@ -25,7 +25,7 @@ from smks_core.src.maya.nodes.utils import (ensure_node_is_unlocked,
                                             restore_node_lock_state)
 
 # Core - Python
-from smks_core.src.python.object_types import check_type
+from smks_core.src.smks_utils.python.object_types import check_type
 
 
 def delete_attr(attribute: str) -> bool:

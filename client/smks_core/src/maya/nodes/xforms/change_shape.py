@@ -5,7 +5,7 @@ from typing import List
 import pymel.core as pm
 
 # Core - Logging
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya - Nodes
 from smks_core.src.maya.nodes.naming.utils import get_item_short_name

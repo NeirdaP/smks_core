@@ -5,8 +5,8 @@ from qtpy.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QGridLayout,
                             QLabel, QGroupBox, QPushButton, QComboBox,
                             QLineEdit, QSpinBox)
 
-from smks_core.src.colors.enums import CssColor
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.colors import CssColor
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.nodes.naming.namespaces import check_namespace
 from smks_core.src.maya.pymel_scene import (get_selected_transforms,
                                             get_selected_reference,
@@ -19,8 +19,8 @@ from smks_core.src.maya.tidy_items import tidy_asset
 from smks_core.src.pipe.constants import ASSET_TYPES
 from smks_core.src.pipe.path_tools import get_asset_file_path
 
-from smks_core.src.files.utils import check_file
-from smks_core.src.headless.linguistics import plural
+from smks_core.src.smks_utils.files import check_file
+from smks_core.src.smks_utils.linguistics import plural
 from smks_core.src.qt.colors.enums import StyleColor
 from smks_core.src.qt.styles.utils import get_style
 

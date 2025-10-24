@@ -2,9 +2,9 @@
 import pymel.core as pm
 from maya import cmds
 
-from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maths.constants import DEFAULT_MIRROR_PLANE
-from smks_core.src.maths.vectors.data_formats import Vector3
+from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.maths import DEFAULT_MIRROR_PLANE
+from smks_core.src.smks_utils.maths import Vector3
 
 LIMB_TYPE_LABELS = (None,
                     'Root',

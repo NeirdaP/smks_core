@@ -1,7 +1,7 @@
 """EMIRATES HOOK SCRIPT Module."""
 import sys
 import maya.cmds
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.animation import remove_anim_curves
 from smks_core.src.maya.nodes.naming.utils import remove_all_namespaces
 from smks_core.src.maya.references.cmds import import_references

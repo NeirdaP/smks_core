@@ -4,8 +4,8 @@ from maya import cmds
 from pymel import core as pm
 from pymel.core import PyNode
 
-from smks_core.src.logging.utils import get_
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging.utils import get_
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.attributes.set.pymel import set_default_value
 from smks_core.src.maya.nodes.constraints.get.pymel import (

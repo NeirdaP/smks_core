@@ -1,6 +1,6 @@
 # Picker Functions
 from maya import cmds
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.animation.pymel import reset_items_attrs
 from smks_core.src.maya.rigging.switch_kinematics import switch_kinematics
 from smks_core.src.pipe.constants import FACIAL_NS

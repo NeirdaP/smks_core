@@ -21,7 +21,7 @@ objects.
 from smks_core.api._services import _exported_names
 
 # Core - Maths
-from smks_core.src.maths.constants import ALL_AXES
+from smks_core.src.smks_utils.maths import ALL_AXES
 
 # Core - Maya
 from smks_core.src.maya.animation import remove_all_anim_curves

@@ -9,8 +9,8 @@ from smks_core.src.pipe.enums import DataType, FilExtension, DataTypesExtension
 from smks_core.src.pipe.api import retrieve_task_type_from_pipe
 from smks_core.src.pipe.kabaret.api import (
     retrieve_kabaret_asset_task_data_directory)
-from smks_core.src.files.utils import split_path
-from smks_core.src.files.versionning import get_latest_file_path_from_directory
+from smks_core.src.smks_utils.files import (
+    get_latest_file_path_from_directory, split_path)
 
 
 LENGTH_PUPPET_FILE_NAME = f'{LENGTH_PUPPET_NAMESPACE}.{FilExtension.MA}'

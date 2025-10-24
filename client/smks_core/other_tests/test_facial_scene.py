@@ -1,5 +1,5 @@
 import pymel.core as pm
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.other_tests.abstract_test import AbstractTest
 from smks_core.src.pipe.constants import RESULTS_SET_NAME
 from smks_core.src.pipe.exceptions import (SceneTypeError, NoResultSetError,

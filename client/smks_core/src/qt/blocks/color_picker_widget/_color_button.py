@@ -2,7 +2,7 @@ from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QPushButton
 from qtpy.QtGui import QColor
 
-from smks_core.src.colors.data_formats import Color
+from smks_core.src.smks_utils.colors import Color
 
 
 class ColorButton(QPushButton):

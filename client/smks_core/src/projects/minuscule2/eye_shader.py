@@ -2,14 +2,13 @@ import os
 import maya.cmds
 import maya.mel
 
-from smks_core.src.logging.constants import SPACE
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging.constants import SPACE
+from smks_core.src.smks_utils.logging import LOGGER, print_list
 from smks_core.src.maya.bounding_boxes import get_dimensions
 from smks_core.src.maya.nodes.attributes.connections import connect_attributes
 from smks_core.src.maya.nodes.attributes.copy import copy_attributes
 from smks_core.src.maya.nodes.attributes.lock import lock_attributes
 
-from smks_core.src.headless.linguistics.english.tools import print_list
 from smks_core.src.maya.rigging.attributes import (connect_similar_attributes,
                                                    update_similar_attributes)
 

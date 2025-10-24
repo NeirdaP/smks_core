@@ -3,16 +3,16 @@ from collections import OrderedDict
 from typing import Union
 
 # Core - Naming Conventions
-from smks_core.src.headless.linguistics.naming_conventions import (
+from smks_core.src.smks_utils.linguistics.naming_conventions import (
     EmptyNameError)
-from smks_core.src.headless.linguistics.naming_conventions import (
+from smks_core.src.smks_utils.linguistics.naming_conventions import (
     NamingConvention)
-from smks_core.src.headless.linguistics.naming_conventions import SideName
+from smks_core.src.smks_utils.linguistics.naming_conventions import SideName
 
 # Core - Maya
 from smks_core.src.maya.nodes.enums import MayaNode
 from smks_core.src.maya.nodes.rigging.enums import RigDagType, RigDgType
-from smks_core.src.python.object_types import check_type
+from smks_core.src.smks_utils.python.object_types import check_type
 
 
 class CoreElement:

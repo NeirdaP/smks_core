@@ -5,7 +5,7 @@ from pymel import core as pm
 from pymel.core.nodetypes import Transform
 from six import string_types
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
@@ -19,8 +19,8 @@ from smks_core.src.maya.nodes.utils import (ensure_nodes_are_unlocked,
 from smks_core.src.maya.nodes.xforms.cmds import (set_world_matrix,
                                                   get_world_matrix)
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
-from smks_core.src.maths.constants import AXES
-from smks_core.src.python.object_types import check_type
+from smks_core.src.smks_utils.maths import AXES
+from smks_core.src.smks_utils.python.object_types import check_type
 
 
 def get_parent(item: str):

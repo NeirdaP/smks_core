@@ -2,7 +2,7 @@ import os
 
 import pymel.core as pm
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.create_items import create_system_grp
 from smks_core.src.maya.core.file_utils import import_file, export_obj
 from smks_core.src.maya.nodes.dag.shapes.constants import (
@@ -13,7 +13,7 @@ from smks_core.src.maya.nodes.utils import get_multiple_shaped_items
 from smks_core.src.maya.shaders import get_assigned_shaders, assign_shader
 from smks_core.src.pipe.constants import CLEAN_BACKUP_GRP
 from smks_core.src.pipe.api import retrieve_obj_export_temp_directory
-from smks_core.src.python.time import get_timestamp
+from smks_core.src.smks_utils.python.time import get_timestamp
 
 
 def _check_imported_nodes(imported_nodes):

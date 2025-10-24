@@ -10,8 +10,8 @@ import pymel.core as pm
 
 # Core
 import smks_core
-from smks_core.src.logging.constants import SPACE
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging.constants import SPACE
+from smks_core.src.smks_utils.logging import LOGGER
 
 from smks_core.src.exceptions import GlobalScaleError, NoSkinClusterError
 
@@ -46,7 +46,7 @@ from smks_core.src.maya.rigging.naming import get_parent_name_from_digits
 from smks_core.src.maya.rigging.safe_duplicate import safe_duplicate
 
 # Core - Python
-from smks_core.src.maths.scalars.utils import is_close
+from smks_core.src.smks_utils.maths import is_close
 
 
 GRP_SUFFIX = 'grp'

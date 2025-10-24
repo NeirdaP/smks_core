@@ -3,7 +3,7 @@ import os
 from maya import mel
 from maya import cmds
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.nodes.attributes.connections import connect_attributes
 from smks_core.src.maya.nodes.attributes.set.pymel import set_default_value

@@ -1,6 +1,6 @@
 from maya import cmds
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 
 from smks_core.src.maya.nodes.deformers.get import get_connected_deformers
 from smks_core.src.maya.nodes.deformers.skin_clusters.utils import copy_skin

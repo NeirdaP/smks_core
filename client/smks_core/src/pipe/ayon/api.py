@@ -1,7 +1,7 @@
 from pathlib import Path
 from typing import Optional, Dict
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.pipe.ayon.exceptions import NoAyonAssetError
 from smks_core.src.pipe.enums import DataType
 

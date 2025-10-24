@@ -1,4 +1,4 @@
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 import maya.cmds
 
 from smks_core.src.maya.rigging.create_placed_item import create_placed_clones

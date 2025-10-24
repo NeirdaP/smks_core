@@ -4,16 +4,16 @@ from maya import cmds
 from pymel import core as pm
 from pymel.core.nodetypes import Transform
 
-from smks_core.src.colors.data_formats import Color
+from smks_core.src.smks_utils.colors import Color
 from smks_core.src.exceptions import NoShapeError
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.colors.utils import check_color_format
 from smks_core.src.maya.nodes.dag.shapes.get.cmds import (
     get_shapes_from_node_type)
 
 from smks_core.src.maya.nodes.naming.homonyms import check_homonyms
 from smks_core.src.maya.pymel_scene import get_selected_transforms
-from smks_core.src.python.object_types import check_type
+from smks_core.src.smks_utils.python.object_types import check_type
 
 
 def get_index_color(item: str):

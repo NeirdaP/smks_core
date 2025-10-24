@@ -1,4 +1,4 @@
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from qtpy.QtWidgets import QVBoxLayout, QCheckBox
 
 from smks_core.src.projects import (squash_scale_patch,

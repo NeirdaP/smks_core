@@ -2,9 +2,9 @@ import pymel.core as pm
 from pymel.core import Attribute
 
 # Core - Logging
-from smks_core.src.logging.constants import SPACE
-from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.logging.utils import slog
+from smks_core.src.smks_utils.logging.constants import SPACE
+from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.logging.utils import slog
 
 # Core - Maya
 from smks_core.src.maya.decorators import undoable

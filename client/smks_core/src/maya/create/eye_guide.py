@@ -1,4 +1,4 @@
-from smks_core.src.maths.vectors.data_formats import Vector3
+from smks_core.src.smks_utils.maths import Vector3
 from smks_core.src.maya.create.guide import _create_guide_transform
 from smks_core.src.maya.naming_conventions.maya_naming_convention import (
     MayaNamingConvention)

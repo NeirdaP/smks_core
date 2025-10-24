@@ -4,8 +4,8 @@ import datetime
 
 import pymel.core as pm
 
-from smks_core.src.logging.constants import SPACE
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging.constants import SPACE
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.nodes.constraints.tools.pymel import matrix_constraint
 from smks_core.src.maya.nodes.xforms.joints.constants import JointDisplayModes
 from smks_core.src.maya.nodes.xforms.joints.joints import set_draw_style

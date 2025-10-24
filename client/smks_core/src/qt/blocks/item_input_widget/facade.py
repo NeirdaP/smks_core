@@ -4,7 +4,7 @@ from qtpy.QtCore import Signal
 
 from smks_core.src.maya.nodes.enums import MayaNode
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
-from smks_core.src.python.object_types import check_type
+from smks_core.src.smks_utils.python.object_types import check_type
 from smks_core.src.qt.blocks.item_input_widget._controller import (
     _ItemInputWidgetController)
 from smks_core.src.qt.blocks.item_input_widget._model import (

@@ -1,5 +1,5 @@
-from smks_core.src.logging.constants import SPACE
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging.constants import SPACE
+from smks_core.src.smks_utils.logging import LOGGER
 from maya import cmds
 
 from smks_core.src.maya.naming_conventions.constants import (
@@ -16,7 +16,7 @@ from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
                                                   DEFAULT_TRANSFORM_TYPE)
 from smks_core.src.maya.rigging.rivet import create_rivet
 from smks_core.src.maya.rigging.utils import add_cancel_null
-from smks_core.src.maths.vectors.data_formats import Vector3
+from smks_core.src.smks_utils.maths import Vector3
 
 
 def create_riveted_controllers(

@@ -1,6 +1,6 @@
 from qtpy.QtWidgets import QPushButton
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
 from smks_core.src.maya.pymel_scene import get_selected_items
 from smks_core.src.maya.pymel_scene import select_items

@@ -1,6 +1,6 @@
 from collections import OrderedDict
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.naming_conventions.maya_naming_convention import (
     MayaNamingConvention)
 

@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.pipe.kabaret.burrow.exceptions import (
     NoBurrowAssetDataDirectoryError)
 from smks_core.src.pipe.kabaret.burrow.assets import get_facial_path_from_asset
@@ -8,9 +8,9 @@ from smks_core.src.pipe.kabaret.burrow.tasks import identify_asset_from_task
 from smks_core.src.pipe.kabaret.common import (KabaretTask, KabaretAsset,
                                                KabaretProject)
 
-from smks_core.src.python.environments import get_current_user
+from smks_core.src.smks_utils.python import get_current_user
 
-from smks_core.src.python.object_types import check_type
+from smks_core.src.smks_utils.python.object_types import check_type
 
 
 # @normpath

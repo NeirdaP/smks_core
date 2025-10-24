@@ -12,9 +12,9 @@ from maya import cmds
 import pymel.core as pm
 
 # Core - Logging
-from smks_core.src.logging.utils import get_
-from smks_core.src.logging.constants import SPACE
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging.utils import get_
+from smks_core.src.smks_utils.logging.constants import SPACE
+from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
 from smks_core.src.maya.constants import DEFAULT_SIZE
@@ -46,12 +46,11 @@ from smks_core.src.maya.pymel_scene import (get_selected_items, select_items,
                                             get_selected_transforms)
 
 # Core - Json
-from smks_core.src.files import json_tools
+from smks_core.src.smks_utils.files import json_utils
 
 # Core - Maths
-from smks_core.src.maths.vectors.data_formats import Vector3
-from smks_core.src.maths.vectors.utils import get_scaled_positions
-from smks_core.src.python.object_types import check_type
+from smks_core.src.smks_utils.maths import Vector3, get_scaled_positions
+from smks_core.src.smks_utils.python.object_types import check_type
 
 
 def ensure_node_is_unlocked(node: str) -> bool:

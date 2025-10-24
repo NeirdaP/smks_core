@@ -10,7 +10,7 @@ from smks_core.src.maya.pymel_scene import (get_selected_transforms,
                                             get_selected_attributes)
 from smks_core.src.maya.rigging.attributes.vray import get_vray_attr_value
 from smks_core.src.pipe.constants import VRAY_ATTR
-from smks_core.src.maths.constants import AXES
+from smks_core.src.smks_utils.maths import AXES
 from smks_core.src.maya.rigging.attributes.reverse import reverse_attributes
 from smks_core.src.qt.observer_pattern import connect_signals_to_slots
 

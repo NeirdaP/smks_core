@@ -2,7 +2,7 @@ from enum import Enum
 
 from maya import cmds
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.nodes.create import dag_node
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
@@ -14,7 +14,7 @@ from smks_core.src.maya.nodes.xforms.pymel import get_pivots_center
 from smks_core.src.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE,
                                                   DEFAULT_CONTROLLER,
                                                   DEFAULT_AIM_AXIS)
-from smks_core.src.maths.vectors.data_formats import Vector3
+from smks_core.src.smks_utils.maths import Vector3
 
 DEFAULT_MATRICES = [list(MAYA_IDENTITY), ]
 

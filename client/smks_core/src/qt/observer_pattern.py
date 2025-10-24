@@ -3,7 +3,7 @@ from typing import OrderedDict, Dict, Union, Callable, TypeVar, List
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 
 TSignal = TypeVar("TSignal")  # Placeholder for Signal type
 

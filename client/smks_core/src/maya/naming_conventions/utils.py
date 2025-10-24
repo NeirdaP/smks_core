@@ -1,7 +1,7 @@
 from typing import Type
 
-from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.logging.utils import get_
+from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.logging.utils import get_
 from smks_core.src.maya.naming_conventions.constants import (
     SUPAMONKS_NAMING_CONVENTION, RABBIDS_NAMING_CONVENTION,
     KARLAB_NAMING_CONVENTION)
@@ -10,7 +10,7 @@ from smks_core.src.maya.naming_conventions.enums import (
     NamingConventionInstance, NamingConventionName)
 from smks_core.src.maya.naming_conventions.maya_naming_convention import \
     MayaNamingConvention
-from smks_core.src.python.object_types import check_type
+from smks_core.src.smks_utils.python.object_types import check_type
 
 
 def check_convention(item: MayaNamingConvention) -> bool:

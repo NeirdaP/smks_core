@@ -1,6 +1,6 @@
 import os
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from qtpy import QtGui, QtWidgets, QtCore
 
 from smks_core.src.maya.hierarchy import MayaItem

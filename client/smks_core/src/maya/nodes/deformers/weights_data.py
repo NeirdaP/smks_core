@@ -2,12 +2,12 @@ from pathlib import Path
 from typing import List, Dict
 
 from smks_core.src.exceptions import DeprecatedDeformerDataError
-from smks_core.src.headless.linguistics.english.tools import print_list
+from smks_core.src.smks_utils.logging import print_list
 from smks_core.src.maya.nodes.deformers.skin_clusters.enums import (
     SkinClusterArg)
-from smks_core.src.python.dicts import print_dict
-from smks_core.src.files.json_tools import get_json_content
-from smks_core.src.python.object_types import check_type, force_type
+from smks_core.src.smks_utils.python.dicts import print_dict
+from smks_core.src.smks_utils.files import get_json_content
+from smks_core.src.smks_utils.python.object_types import check_type, force_type
 
 
 class DeformerWeightsData:

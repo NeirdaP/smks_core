@@ -7,7 +7,7 @@ import pymel.core as pm
 from maya import cmds
 from pymel.core.nodetypes import Transform
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.naming_conventions.maya_naming_convention import (
@@ -23,7 +23,7 @@ from smks_core.src.maya.nodes.attributes.reset import \
 from smks_core.src.maya.rigging.constants import (
     PM_NON_RESETABLE_ATTRIBUTE_TYPES)
 from smks_core.src.maya.rigging.naming import get_reset_attr_name
-from smks_core.src.python.serialization import serialize_dict
+from smks_core.src.smks_utils.python.serialization import serialize_dict
 
 
 RESET_ATTR_NAME = get_reset_attr_name()

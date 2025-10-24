@@ -3,8 +3,8 @@ from typing import List, Union
 from maya import cmds
 
 from smks_core.src.exceptions import NoShapeError
-from smks_core.src.headless.linguistics.english.tools import print_list
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import print_list
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.exceptions import MayaNodeTypeError
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
@@ -17,7 +17,7 @@ from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.node_types import get_maya_type
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
-from smks_core.src.python.object_types import check_type
+from smks_core.src.smks_utils.python.object_types import check_type
 
 
 def get_shapes(transform: str):

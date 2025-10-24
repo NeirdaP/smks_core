@@ -4,7 +4,7 @@ from qtpy.QtCore import Signal, SignalInstance
 from qtpy.QtGui import QIcon
 from qtpy.QtWidgets import QWidget
 
-from smks_core.src.colors.data_formats import Color
+from smks_core.src.smks_utils.colors import Color
 from smks_core.src.qt.styles.enums import (CssColorStyle, CssBorderStyle,
                                            CssWidth, CssCorner)
 

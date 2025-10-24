@@ -6,7 +6,7 @@ import pymel.core as pm
 from pymel.core import PyNode
 from pymel.core.nodetypes import Transform, SkinCluster
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 
 from smks_core.src.exceptions import (NoSkinClusterError,
                                       SelectionError, TooManyDeformablesError)
@@ -27,10 +27,10 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (
 from smks_core.src.maya.selection.pymel import get_related_transforms
 
 # Core - Models
-from smks_core.src.maya_qt.skin_view_model import SkinViewModel
+from smks_core.src.maya.ui.skin_view_model import SkinViewModel
 
 # Core - Python
-from smks_core.src.python.object_types import check_type
+from smks_core.src.smks_utils.python.object_types import check_type
 
 # Core - Qt
 from smks_core.src.qt.blocks.skin_cluster_input_widget import (

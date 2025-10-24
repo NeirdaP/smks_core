@@ -1,4 +1,4 @@
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 import maya.cmds
 
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
@@ -15,8 +15,7 @@ from smks_core.src.maya.rigging.average_lib import (COLORS,
                                                     _create_avg_null,
                                                     _create_rotation_limit_lines,
                                                     _duplicate_am_attrs)
-from smks_core.src.maths.constants import AXES
-from smks_core.src.maths.vectors.utils import get_sign
+from smks_core.src.smks_utils.maths import AXES, get_sign
 
 
 class AverageSystem(object):

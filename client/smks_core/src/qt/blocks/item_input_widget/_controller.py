@@ -1,13 +1,13 @@
-from typing import List, Union, Tuple
+from typing import List, Union
 
 from pymel.core import PyNode
 
 from qtpy.QtCore import Signal, QObject
 from qtpy.QtGui import QIcon
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
-from smks_core.src.python.object_types import check_type
+from smks_core.src.smks_utils.python.object_types import check_type
 from smks_core.src.qt.blocks.item_input_widget._model import (
     _ItemInputWidgetModel)
 from smks_core.src.qt.blocks.item_input_widget._widget import _ItemInputWidget

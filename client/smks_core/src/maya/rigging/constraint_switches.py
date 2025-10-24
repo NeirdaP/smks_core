@@ -8,13 +8,13 @@ import pymel.core as pm
 from maya import cmds
 
 # Core - Logging
-from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.logging.indent import Indent
+from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.logging.indent import Indent
 
 from smks_core.src.exceptions import MatrixSpaceError
 
 # Core - Maths
-from smks_core.src.maths.tools import compare_list_signs, compare_list_values
+from smks_core.src.smks_utils.maths import compare_list_signs, compare_list_values
 
 # Core - Maya
 from smks_core.src.maya.nodes.attributes.add import add_attr, add_separator

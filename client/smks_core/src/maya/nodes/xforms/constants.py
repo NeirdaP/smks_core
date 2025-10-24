@@ -2,7 +2,7 @@ import copy
 
 from maya.api.OpenMaya import MMatrix
 
-from smks_core.src.maths.vectors.data_formats import Vector3
+from smks_core.src.smks_utils.maths import Vector3
 from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 from smks_core.src.maya.pymel.virtual_instances.get import get_pm_types
 

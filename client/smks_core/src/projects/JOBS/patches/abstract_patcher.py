@@ -5,10 +5,9 @@ from maya import cmds
 
 from maya_tools.src.lib.py_tools.hook_scripts.hook_rig_patcher import (
     HookRigPatcher)
-from smks_core.src.files.utils import get_constant_from_file_ast
-from smks_core.src.headless.linguistics.english.tools import print_list
-from smks_core.src.logging.utils import get_
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.files import get_constant_from_file_ast
+from smks_core.src.smks_utils.logging.utils import get_
+from smks_core.src.smks_utils.logging import LOGGER, print_list
 from smks_core.src.maya.rigging.reset_attributes import (get_reset_data_dict,
                                                          store_reset_data)
 from smks_core.src.pipe.kabaret.burrow.exceptions import BakeOutputError
@@ -18,7 +17,7 @@ from smks_core.src.projects.JOBS.kitsu_controller.jobs_kitsu_controller import(
 from smks_core.src.projects.JOBS.patches.config import NAMESPACE, DEFAULT_SIZE
 from smks_core.src.projects.JOBS.patches.exceptions import (
     NoRigCompoundGrpChildrenError, MissingPropsError)
-from smks_core.src.python.decorators import try_report
+from smks_core.src.smks_utils.python.decorators import try_report
 
 
 class AbstractPatcher(HookRigPatcher):

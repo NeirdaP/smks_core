@@ -7,7 +7,7 @@ from pymel.core import MeshVertex, MeshEdge, MeshFace, NurbsCurveCV
 from pymel.core.nodetypes import Transform, Joint, Lattice
 
 # Core - Logging
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
 from smks_core.src.maya.nodes.dag.shapes.constants import (
@@ -18,7 +18,7 @@ from smks_core.src.maya.nodes.enums import MayaNode
 from smks_core.src.maya.nodes.node_types import validate_shape_type
 from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
-from smks_core.src.python.object_types import check_type, check_types
+from smks_core.src.smks_utils.python.object_types import check_type, check_types
 
 
 # region Public Functions

@@ -5,8 +5,8 @@ import pymel.core as pm
 from maya import cmds as mc, cmds
 from pymel.core.nodetypes import Transform
 
-from smks_core.src.headless.linguistics.english.tools import print_list
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import print_list
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.attributes.enums import ExtendedAttributeType
@@ -15,7 +15,7 @@ from smks_core.src.maya.nodes.deformers.get import get_history_deformers
 from smks_core.src.maya.nodes.deformers.non_linears.get import (
     get_non_linear_deformer_attributes)
 
-from smks_core.src.python.lists import extract_digits
+from smks_core.src.smks_utils.python.lists import extract_digits
 
 
 def fix_skinnable_geometries(transforms):

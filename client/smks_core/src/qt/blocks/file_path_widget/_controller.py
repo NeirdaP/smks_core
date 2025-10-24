@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.qt.observer_pattern import connect_signals_to_slots
 from smks_core.src.qt.blocks.file_path_widget._model import _FilePathModel
 from smks_core.src.qt.blocks.file_path_widget._view import _PathWidget

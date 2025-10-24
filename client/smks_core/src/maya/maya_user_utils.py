@@ -6,7 +6,7 @@ from maya import cmds
 from smks_core.src.exceptions import UserPathError
 from smks_core.src.maya.ui.dialogs import file_dialog
 from smks_core.src.maya.ui.enums import FileMode
-from smks_core.src.python.object_types import check_type
+from smks_core.src.smks_utils.python.object_types import check_type
 
 
 def get_user_text_input(label: str='text'):

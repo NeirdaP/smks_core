@@ -5,7 +5,7 @@ from pathlib import Path
 from pymel.core.nodetypes import Transform
 
 # Core
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Pipe
 from smks_core.src.pipe.enums import TaskType, DataTypesExtension
@@ -17,7 +17,7 @@ from smks_core.src.pipe.api import (
 
 # Core - Files
 from smks_core.src.api import get_latest_data_file_path
-from smks_core.src.files.versionning import (
+from smks_core.src.smks_utils.files import (
     get_latest_file_path_from_directory)
 
 

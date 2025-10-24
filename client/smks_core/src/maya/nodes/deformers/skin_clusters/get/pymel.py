@@ -6,9 +6,7 @@ from pymel.core.nodetypes import Transform, SkinCluster
 # Core
 from smks_core.src.exceptions import NoSkinClusterError
 
-from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.headless.linguistics.english.tools import print_list
-
+from smks_core.src.smks_utils.logging import LOGGER, print_list
 
 # Core - Maya
 from smks_core.src.maya.enums import MayaArgs
@@ -23,9 +21,9 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.exceptions import (
 
 # Core - Pymel
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
-from smks_core.src.python.object_types import check_type
+from smks_core.src.smks_utils.python.object_types import check_type
 
-from smks_core.src.python.time import measure_elapsed_time
+from smks_core.src.smks_utils.python.time import measure_elapsed_time
 
 
 @measure_elapsed_time

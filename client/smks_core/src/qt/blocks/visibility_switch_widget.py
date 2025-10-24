@@ -1,7 +1,7 @@
 """Visibility Switch."""
 from qtpy import QtWidgets
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.rigging.attribute_switches import (
     create_switch_attribute)
 

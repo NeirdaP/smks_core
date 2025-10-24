@@ -3,8 +3,8 @@ from xml.etree.ElementTree import ElementTree
 
 from maya import cmds as mc
 
-from smks_core.src.logging.constants import SPACE
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging.constants import SPACE
+from smks_core.src.smks_utils.logging import LOGGER
 
 
 def get_skin_clusters(item):

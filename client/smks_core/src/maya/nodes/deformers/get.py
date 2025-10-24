@@ -4,7 +4,7 @@ from pymel import core as pm
 from pymel.core import PyNode
 
 # Core
-from smks_core.src.python.time import measure_elapsed_time
+from smks_core.src.smks_utils.python.time import measure_elapsed_time
 
 # Core - Maya
 from smks_core.src.maya.nodes.deformers.skin_clusters.get.api import (

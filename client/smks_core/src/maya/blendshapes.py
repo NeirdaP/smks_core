@@ -1,9 +1,9 @@
 import maya.cmds as mc
 import pymel.core as pm
 
-from smks_core.src.logging.constants import SPACE
-from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.logging.indent import Indent
+from smks_core.src.smks_utils.logging.constants import SPACE
+from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.logging.indent import Indent
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.exceptions import InvalidBlendshapeNodeError
 from smks_core.src.maya.pymel.virtual_instances.get import get_pm_types

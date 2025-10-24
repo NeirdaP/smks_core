@@ -2,7 +2,7 @@ from typing import Union
 
 from pymel.core.nodetypes import Joint, Transform
 
-from smks_core.src.colors.data_formats import Color
+from smks_core.src.smks_utils.colors import Color
 from smks_core.src.maya.constants import MAYA_COLORS
 
 

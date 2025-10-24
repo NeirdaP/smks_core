@@ -3,8 +3,8 @@
 from maya import cmds
 
 # Core
-from smks_core.src.logging.utils import get_
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging.utils import get_
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.naming_conventions.maya_naming_convention import (
@@ -29,10 +29,9 @@ from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.nodes.xforms.pymel import get_distance_between_items
 from smks_core.src.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE,
                                                   DEFAULT_AIM_AXIS)
-from smks_core.src.maths.constants import AXES
-from smks_core.src.maths.vectors.data_formats import Vector3
-from smks_core.src.maths.vectors.utils import get_dot_product
-from smks_core.src.python.object_types import check_type
+from smks_core.src.smks_utils.maths import AXES, Vector3, get_dot_product
+
+from smks_core.src.smks_utils.python.object_types import check_type
 
 
 @undoable

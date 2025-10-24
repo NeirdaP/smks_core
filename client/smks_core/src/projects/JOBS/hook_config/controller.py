@@ -6,13 +6,13 @@ from pymonk.src.core.maya.limb_type_tools import get_maya_limb_from_model
 from pymonk.src.core.maya.maya_limb_models.utils import get_root_limb_models
 from pymonk.src.core.maya.maya_limbs.maya_root_limb import MayaRootLimb
 # Core
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Python
-from smks_core.src.files.json_tools import (write_json_file,
+from smks_core.src.smks_utils.files import (write_json_file,
                                             get_ordered_dict_from_file)
-from smks_core.src.python.ordered_dicts import (increment_key_index,
-                                                decrement_key_index)
+from smks_core.src.smks_utils.python.ordered_dicts import (increment_key_index,
+                                                           decrement_key_index)
 
 # Pymonk
 from pymonk.src.core.exceptions import PymonkException

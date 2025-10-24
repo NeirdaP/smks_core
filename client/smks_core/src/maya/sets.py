@@ -1,7 +1,7 @@
 import pymel.core as pm
 from maya import cmds as mc
-from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.logging.indent import Indent
+from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.logging.indent import Indent
 
 
 def get_set_members(set_name, recursive=True, recursive_members=[]):

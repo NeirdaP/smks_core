@@ -3,7 +3,7 @@ from typing import Union
 from maya import cmds
 from pymel.core.nodetypes import Transform, Joint
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 import pymel.core as pm
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.attributes.constants import XFORM_ATTS_EXTENDED
@@ -11,7 +11,7 @@ from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_ghost_shapes
 from smks_core.src.maya.nodes.deformers.tools import (disable_deformers as
                                                       _disable_deformers)
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
-from smks_core.src.python.object_types import check_type
+from smks_core.src.smks_utils.python.object_types import check_type
 
 
 @undoable

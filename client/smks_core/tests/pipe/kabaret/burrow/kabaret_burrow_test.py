@@ -1,5 +1,5 @@
-from smks_core.src.logging.indent import Indent
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging.indent import Indent
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.pipe.kabaret.burrow.assets import (
     get_asset, get_asset_name, get_asset_type, get_asset_type_name,
     get_facial_path_from_asset)

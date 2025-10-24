@@ -1,5 +1,5 @@
 # Core - Maths
-from smks_core.src.maths.constants import ALL_AXES, ALL_AXES_VEC
+from smks_core.src.smks_utils.maths import ALL_AXES, ALL_AXES_VEC
 
 # Core - Qt
 from smks_core.src.qt.widgets.combo_boxes.abstract_axis_combo_box import (

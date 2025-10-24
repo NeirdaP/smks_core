@@ -1,5 +1,5 @@
 # Core - Maths
-from smks_core.src.maths.constants import ALL_AXES_VEC
+from smks_core.src.smks_utils.maths import ALL_AXES_VEC
 
 # Core - Maya
 from smks_core.src.maya.nodes.attributes.constants import MULTI_ATTRIBUTE_TYPES

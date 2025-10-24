@@ -2,8 +2,8 @@
 from qtpy.QtWidgets import QMenu
 
 # Core - Python
-from smks_core.src.python.functions import (get_nice_name_from_function,
-                                            get_tool_tip_from_function)
+from smks_core.src.smks_utils.python.functions import (get_nice_name_from_function,
+                                                       get_tool_tip_from_function)
 
 # Core - Qt
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon

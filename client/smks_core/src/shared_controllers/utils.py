@@ -5,7 +5,7 @@ from typing import List, Callable
 from pymel.core import PyNode
 from pymel.core.nodetypes import SkinCluster, Transform
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
 from smks_core.src.maya.core.data_formats.skin_data_type import SkinClusterTuple
@@ -15,8 +15,8 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (
     make_skin_cluster_unique, restore_skin_clusters)
 
 # Core - Python
-from smks_core.src.python.lists import get_list_as_string
-from smks_core.src.python.object_types import check_type
+from smks_core.src.smks_utils.python.lists import get_list_as_string
+from smks_core.src.smks_utils.python.object_types import check_type
 
 # Core - Qt
 from smks_core.src.qt.blocks.skin_cluster_input_widget import (

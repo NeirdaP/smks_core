@@ -1,4 +1,4 @@
-from smks_core.src.maths.constants import AXES
+from smks_core.src.smks_utils.maths import AXES
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
 
 

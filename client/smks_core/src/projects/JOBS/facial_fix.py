@@ -7,8 +7,8 @@ restore_controllers()
 
 import pymel.core as pm
 
-from smks_core.src.logging.utils import get_
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging.utils import get_
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION as NC)
 from smks_core.src.maya.nodes.create import create_controller

@@ -6,13 +6,13 @@ from qtpy.QtWidgets import (QFrame, QWidget, QLayout, QGraphicsItem)
 from qtpy.QtGui import QColor, QPalette, QCursor
 
 # Core
-from smks_core.src.colors.data_formats import Color
-from smks_core.src.logging.utils import get_
-from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.logging.indent import Indent
+from smks_core.src.smks_utils.colors import Color
+from smks_core.src.smks_utils.logging.utils import get_
+from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.logging.indent import Indent
 
 # Core - Maths
-from smks_core.src.maths.vectors.data_formats import Vector2
+from smks_core.src.smks_utils.maths import Vector2
 
 # Core - Qt - Enums
 from smks_core.src.qt.enums import PrefQColor

@@ -5,7 +5,7 @@ from qtpy.QtWidgets import (QVBoxLayout, QWidget, QHBoxLayout, QLineEdit,
                                QGroupBox, QGridLayout)
 
 # Core
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.pymel_scene import get_selected_items
 from smks_core.src.qt.widgets.buttons.round_buttons import RoundButton
 

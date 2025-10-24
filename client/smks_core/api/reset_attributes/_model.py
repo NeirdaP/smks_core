@@ -1,5 +1,5 @@
-from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maths.constants import AXES
+from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.maths import AXES
 from smks_core.src.qt.dialogs.reset_attributes_widget import BASE_XFORMS
 
 

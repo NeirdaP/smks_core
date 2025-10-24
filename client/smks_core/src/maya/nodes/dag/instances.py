@@ -5,7 +5,7 @@ from typing import Tuple, List
 from maya import cmds
 
 # Core - Linguistics
-from smks_core.src.headless.linguistics.english.tools import print_list
+from smks_core.src.smks_utils.logging import print_list
 
 
 def clean_extra_shape_instances(shape_instance: str, parent_to_keep: str):

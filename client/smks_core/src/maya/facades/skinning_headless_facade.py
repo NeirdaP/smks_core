@@ -7,9 +7,9 @@ from pymel.core.nodetypes import Transform, ObjectSet
 
 from smks_core.src.exceptions import (DeprecatedDeformerDataError,
                                       NoAllSkinSetMembersError)
-from smks_core.src.files.exceptions import FileExtensionError
-from smks_core.src.logging.mass_skin_action_report import MassSkinActionReport
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.files import FileExtensionError
+from smks_core.src.smks_utils.logging.mass_skin_action_report import MassSkinActionReport
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_SKIN_PROXY_SUFFIX)
 from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
@@ -24,7 +24,7 @@ from smks_core.src.maya.skinning_utils import (import_skin_weights_on_item,
 from smks_core.src.pipe.constants import ALL_SKIN_SET
 from smks_core.src.pipe.enums import DataTypesExtension, SkinAction
 
-from smks_core.src.python.global_progress_notifier import (
+from smks_core.src.smks_utils.python.global_progress_notifier import (
     GlobalProgressNotifier)
 
 

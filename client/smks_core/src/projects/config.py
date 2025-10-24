@@ -1,4 +1,4 @@
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.projects.CCXI.patches.beau import patch_beau
 from smks_core.src.projects.JOBS.patches.generic import (patch_generic,
                                                          patch_dog001)

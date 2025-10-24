@@ -1,8 +1,8 @@
 import maya.cmds as mc
-from smks_core.src.logging.constants import SPACE
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging.constants import SPACE
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.get_type_objects import get_items_of_type
-from smks_core.src.headless.linguistics import plural
+from smks_core.src.smks_utils.linguistics import plural
 from smks_core.src.maya.nodes.naming.utils import get_items_from_name_pattern
 
 GLOBAL_ANIM_SELECTION_SET = 'all_anim_set'

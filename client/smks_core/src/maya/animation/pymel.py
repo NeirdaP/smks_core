@@ -4,8 +4,8 @@ from maya import cmds as mc
 from pymel import core as pm
 
 from smks_core.src.exceptions import MissingResetAttributeError
-from smks_core.src.logging.utils import get_
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging.utils import get_
+from smks_core.src.smks_utils.logging import LOGGER
 
 from smks_core.src.maya.animation import ANIM_CURVE_TYPES
 from smks_core.src.maya.decorators import undoable
@@ -16,8 +16,8 @@ from smks_core.src.maya.nodes.attributes.reset import (get_xform_reset_value,
                                                        get_stored_reset_attr_data)
 
 from smks_core.src.maya.rigging.connections import get_incoming_connections
-from smks_core.src.python.object_types import check_type
-from smks_core.src.python.time import measure_elapsed_time
+from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python.time import measure_elapsed_time
 
 
 def get_reset_value(full_attr: pm.Attribute,

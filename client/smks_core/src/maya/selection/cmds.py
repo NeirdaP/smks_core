@@ -1,14 +1,14 @@
 from maya import cmds
 
-from smks_core.src.logging.constants import SPACE
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging.constants import SPACE
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.naming.utils import (get_replaced_items,
                                                    get_namespaces_from_items,
                                                    get_pattern_from_name_parts)
 from smks_core.src.maya.pymel_scene import get_selected_items
 from smks_core.src.maya.ui.messages import mPrint
-from smks_core.src.python.object_types import check_types
+from smks_core.src.smks_utils.python.object_types import check_types
 
 
 def get_node_types_list(

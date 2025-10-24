@@ -1,6 +1,6 @@
 from pymel import core as pm
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.dag.shapes.get.pymel import (
     get_items_ghost_shapes)

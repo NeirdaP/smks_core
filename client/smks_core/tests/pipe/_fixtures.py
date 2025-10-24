@@ -1,6 +1,6 @@
 import pytest
 
-from smks_core.src.files.utils import get_user_directory
+from smks_core.src.smks_utils.files import get_user_directory
 
 
 @pytest.fixture(scope='function')

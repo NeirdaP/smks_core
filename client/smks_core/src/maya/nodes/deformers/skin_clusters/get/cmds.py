@@ -1,7 +1,7 @@
 from maya import cmds
 
 from smks_core.src.exceptions import NoSkinClusterError
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 
 
 def get_skin_clusters_from_selection(sel=None) -> list:

@@ -9,12 +9,12 @@ from pymel import core as pm
 from pymel.core import Attribute
 
 # Core
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.maya_exceptions import LockedMayaAttributeError
 from smks_core.src.maya.nodes.attributes.enums import MayaAttrArg
 
 # Python
-from smks_core.src.python.object_types import check_types
+from smks_core.src.smks_utils.python.object_types import check_types
 
 
 def check_input_attrs(source_attrs: List[str], dest_attrs: List[str]):

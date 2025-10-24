@@ -1,7 +1,7 @@
 from qtpy.QtWidgets import QVBoxLayout, QHBoxLayout, QPushButton
 
-from smks_core.src.colors.enums import PrefColor
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.colors import PrefColor
+from smks_core.src.smks_utils.logging import LOGGER
 
 from smks_core.src.maya.pymel_scene import get_selected_items
 from smks_core.src.maya.rigging.optimize import (get_single_influence_items,

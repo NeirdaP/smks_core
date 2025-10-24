@@ -1,6 +1,6 @@
 import maya.cmds
 
-from smks_core.src.logging.constants import SPACE
+from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.rigging.blendshape_tools import add_input_blendshape
 

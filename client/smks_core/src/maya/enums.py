@@ -1,6 +1,6 @@
 from enum import Enum
 
-from smks_core.src.colors.data_formats import Color
+from smks_core.src.smks_utils.colors import Color
 
 
 class MayaArgs:

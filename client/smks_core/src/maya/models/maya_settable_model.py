@@ -1,9 +1,14 @@
-from typing import List, Optional
-
+# Pymel
 from pymel.core.nodetypes import Transform
 
-from smks_core.src.headless.linguistics.english.tools import print_list
-from smks_core.src.logging.singletons import LOGGER
+# Core
+# ----Utils
+from smks_core.src.smks_utils.logging import LOGGER, print_list
+from smks_core.src.smks_utils.maths import Vector3, AXES_VEC
+from smks_core.src.smks_utils.python.object_types import check_type
+
+# Core
+# ----Maya
 from smks_core.src.maya.models.maya_read_only_model import MayaReadOnlyModel
 
 from smks_core.src.maya.naming_conventions.enums import NamingConventionName
@@ -13,20 +18,16 @@ from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
     ShapePreset)
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.enums import RigModeName
-from smks_core.src.maths.constants import AXES_VEC
-
-from smks_core.src.maths.vectors.data_formats import Vector3
-from smks_core.src.python.object_types import check_type
 
 
 class MayaSettableModel(MayaReadOnlyModel):
-    def set_transform_type(self, transform_type: Optional[MayaXform]):
+    def set_transform_type(self, transform_type: MayaXform | None):
         if transform_type is not None:
             check_type(transform_type, MayaXform, 'transform_type')
         self._transform_type = transform_type
         LOGGER.info(f'self.transform_type: {self.transform_type}')
 
-    def set_shape_type(self, shape_type: Optional[MayaShapeType]):
+    def set_shape_type(self, shape_type: MayaShapeType | None):
         if shape_type is not None:
             check_type(shape_type, MayaShapeType, 'shape_type')
         self._shape_type = shape_type
@@ -128,7 +129,7 @@ class MayaSettableModel(MayaReadOnlyModel):
     def set_replace_shape(self, state):
         self._replace_shape = state
 
-    def set_snap_targets(self, snap_targets: List):
+    def set_snap_targets(self, snap_targets: list):
         self._snap_targets = snap_targets
 
     def set_auto_show_local_axes(self, state):
@@ -152,7 +153,7 @@ class MayaSettableModel(MayaReadOnlyModel):
     def set_ffd_right_to_left_axis(self, value):
         self._ffd_right_to_left_axis = value
 
-    def add_loop(self, components_list: List[str]):
+    def add_loop(self, components_list: list[str]):
         """Add a new loop (list of maya components such as vertices)"""
         self._loops.append(components_list)
         print_list(self._loops, 'loops')
@@ -169,7 +170,7 @@ class MayaSettableModel(MayaReadOnlyModel):
         print_list(self._loops, 'loops')
         return len(self._loops)
 
-    def add_up(self, components_list: List[str]):
+    def add_up(self, components_list: list[str]):
         """Add a new up (list of maya components such as vertices)"""
         self._ups.append(components_list)
         print_list(self._ups, 'ups')

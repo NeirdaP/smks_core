@@ -11,7 +11,7 @@ from shiboken import wrapInstance
 from maya.app.general.mayaMixin import MayaQWidgetDockableMixin
 
 # Core
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.hierarchy import MayaItem
 from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
 from smks_core.src.projects.entomon import tests

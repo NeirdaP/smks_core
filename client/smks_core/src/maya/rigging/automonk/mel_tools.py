@@ -1,7 +1,7 @@
 import os
 from maya import mel
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.core.file_paths import get_maya_path
 
 

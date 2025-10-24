@@ -12,7 +12,7 @@ from smks_core.src.qt.blocks.copy_skin_weights_options_widget.main_widget\
     import CopySkinWeightsOptionsWidget
 from smks_core.src.qt.blocks.skin_proxy_copy_widget import SkinProxyCopyWidget
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
-from smks_core.src.python.functions import get_tool_tip_from_function
+from smks_core.src.smks_utils.python.functions import get_tool_tip_from_function
 
 
 class CopySkinWeightsWidget(QWidget):

@@ -4,7 +4,7 @@ from maya import cmds
 from pymel import core as pm
 from pymel.core import Attribute, PyNode
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.attributes.checks import (check_input_attrs,
                                                         check_attribute)
@@ -14,10 +14,10 @@ from smks_core.src.maya.nodes.attributes.lock import (
 
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.dag.hierarchy import add_null
-from smks_core.src.python.lists import (list_to_tuples,
-                                        check_lists_are_the_same_length)
-from smks_core.src.maths.constants import AXES
-from smks_core.src.python.object_types import check_type
+from smks_core.src.smks_utils.python.lists import (list_to_tuples,
+                                                   check_lists_are_the_same_length)
+from smks_core.src.smks_utils.maths import AXES
+from smks_core.src.smks_utils.python.object_types import check_type
 
 
 def disconnect_attr(source_attr, dest_attr):

@@ -4,8 +4,8 @@ from maya import cmds
 from pymel.core.nodetypes import Transform
 
 # Core - Logging
-from smks_core.src.logging.constants import SPACE
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging.constants import SPACE
+from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
 from smks_core.src.maya.colors.utils import get_rgb_code_from_name

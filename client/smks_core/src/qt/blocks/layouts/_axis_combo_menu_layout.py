@@ -2,8 +2,8 @@
 from qtpy.QtCore import Signal
 
 # Core - Maths
-from smks_core.src.maths.constants import ALL_AXES, ALL_AXES_VEC
-from smks_core.src.maths.vectors.data_formats import Vector3
+from smks_core.src.smks_utils.maths import ALL_AXES, ALL_AXES_VEC
+from smks_core.src.smks_utils.maths import Vector3
 
 # Core - Qt
 from smks_core.src.qt.blocks.layouts._combo_menu_layout import ComboMenuLayout

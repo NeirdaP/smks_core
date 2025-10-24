@@ -1,6 +1,6 @@
 # Core - Maths
-from smks_core.src.maths.constants import (OPTIONAL_MIRROR_PLANES,
-                                           OPTIONAL_AXES_VEC)
+from smks_core.src.smks_utils.maths import (OPTIONAL_MIRROR_PLANES,
+                                            OPTIONAL_AXES_VEC)
 
 
 # Core - Qt

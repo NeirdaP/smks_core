@@ -3,7 +3,7 @@ from functools import cached_property
 from pathlib import Path
 
 # Core - Logging
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Pipe
 from smks_core.src.pipe.api import (retrieve_project_name_from_pipe,

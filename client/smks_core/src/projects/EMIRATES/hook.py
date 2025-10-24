@@ -3,8 +3,8 @@ import sys
 
 from maya import cmds
 
-from smks_core.src.logging.constants import SPACE
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging.constants import SPACE
+from smks_core.src.smks_utils.logging import LOGGER
 
 from smks_core.src.maya.nodes.naming.utils import remove_all_namespaces
 from smks_core.src.maya.pymel_scene import get_selected_meshes

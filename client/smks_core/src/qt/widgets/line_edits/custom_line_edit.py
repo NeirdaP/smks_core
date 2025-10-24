@@ -3,10 +3,10 @@ from qtpy.QtCore import QEvent, Signal
 from qtpy.QtWidgets import QLineEdit
 
 # Core - Logging
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - File Paths
-from smks_core.src.files.utils import check_file_exists
+from smks_core.src.smks_utils.files import check_file_exists
 
 # Core - Qt
 from smks_core.src.qt.utils import CustomPalette

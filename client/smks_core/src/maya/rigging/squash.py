@@ -1,6 +1,6 @@
 """Squash Module."""
-from smks_core.src.logging.constants import SPACE
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging.constants import SPACE
+from smks_core.src.smks_utils.logging import LOGGER
 import pymel.core as pm
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.attributes.connections import (

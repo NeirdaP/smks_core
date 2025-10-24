@@ -2,16 +2,16 @@ from qtpy.QtWidgets import (QGroupBox, QVBoxLayout, QHBoxLayout, QLabel,
                                QCheckBox, QGridLayout, QLineEdit, QPushButton,
                                QComboBox)
 
-from smks_core.src.logging.constants import SPACE
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging.constants import SPACE
+from smks_core.src.smks_utils.logging import LOGGER
 
 from smks_core.src.maya.rigging.constraint_switches import (
     add_constraint_switch)
 from smks_core.src.maya.pymel_scene import get_selected_transforms
-from smks_core.src.python.properties import ctrl_property
+from smks_core.src.smks_utils.python.properties import ctrl_property
 from smks_core.src.qt.widgets.buttons.expanding_button import ExpandingButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
-from smks_core.src.python.functions import get_tool_tip_from_function
+from smks_core.src.smks_utils.python.functions import get_tool_tip_from_function
 
 
 class ConstraintSwitchWidget(QGroupBox):

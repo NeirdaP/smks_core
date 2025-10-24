@@ -1,9 +1,9 @@
 # Core - Linguistics
-from smks_core.src.headless.linguistics.english.tools import print_list
+from smks_core.src.smks_utils.logging import print_list
 
 # Core - Maths
-from smks_core.src.maths.constants import ALL_AXES_VEC
-from smks_core.src.maths.vectors.data_formats import Vector3
+from smks_core.src.smks_utils.maths import ALL_AXES_VEC
+from smks_core.src.smks_utils.maths import Vector3
 
 # Core - Maya
 from smks_core.src.maya.models._maya_private_attributes_model import (

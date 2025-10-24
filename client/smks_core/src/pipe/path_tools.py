@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 # Core - Logging
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 
 """
 from pathlib import Path

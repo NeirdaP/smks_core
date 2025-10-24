@@ -1,6 +1,6 @@
 from typing import List
 
-from smks_core.src.python.object_types import check_type
+from smks_core.src.smks_utils.python.object_types import check_type
 
 
 def check_matrix_is_valid(input_matrix: List[float]):

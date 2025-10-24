@@ -11,13 +11,12 @@ from pymel.core.nodetypes import Transform, SkinCluster, Mesh, Shape, Joint
 # Core
 from smks_core.src.exceptions import (HistoryError, MissingInfluencesError,
                                       DeprecatedDeformerDataError)
-from smks_core.src.files.exceptions import FileExtensionError
-from smks_core.src.headless.linguistics.english.tools import print_list
+from smks_core.src.smks_utils.files import FileExtensionError
 
 # Core - Logging
-from smks_core.src.logging.utils import get_
-from smks_core.src.logging.constants import SPACE
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging.utils import get_
+from smks_core.src.smks_utils.logging.constants import SPACE
+from smks_core.src.smks_utils.logging import LOGGER, print_list
 
 # Core - Maya
 from smks_core.src.maya.decorators import undoable
@@ -53,10 +52,10 @@ from smks_core.src.maya.selection.pymel import get_related_transform
 from smks_core.src.pipe.file_paths import SKIN_DATA_EXT
 
 # Core - Python
-from smks_core.src.python.dicts import print_dict
-from smks_core.src.files.utils import (prepare_directory,
-                                       get_extension_from_file_path)
-from smks_core.src.python.object_types import check_type
+from smks_core.src.smks_utils.python.dicts import print_dict
+from smks_core.src.smks_utils.files import (prepare_directory,
+                                            get_extension_from_file_path)
+from smks_core.src.smks_utils.python.object_types import check_type
 
 
 # region Public Function

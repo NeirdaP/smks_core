@@ -1,8 +1,8 @@
 """References Module."""
 import maya.cmds as mc
 import pymel.core as pm
-from smks_core.src.logging.constants import SPACE
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging.constants import SPACE
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.references.cmds import (get_references,
                                                 get_ref_namespace,
                                                 rename_ref_node)

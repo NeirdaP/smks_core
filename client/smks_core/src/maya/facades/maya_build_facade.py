@@ -2,8 +2,8 @@ from typing import List
 
 from pymel.core.nodetypes import Transform
 
-from smks_core.src.logging.constants import SPACE
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging.constants import SPACE
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
 
 from smks_core.src.maya.nodes.create import update_with_nurbs
@@ -18,7 +18,7 @@ from smks_core.src.maya.rigging.smart_create import Mode, smart_create_items
 from smks_core.src.maya.rigging.update_item_shape import update_items_shape
 
 from smks_core.src.maya.rigging.utils import rig_items, rig_curve
-from smks_core.src.python.object_types import check_type
+from smks_core.src.smks_utils.python.object_types import check_type
 
 from maya_tools.src.lib.py_tools.features.rigging_dialog.model.\
     rigging_dialog_model import RiggingDialogModel

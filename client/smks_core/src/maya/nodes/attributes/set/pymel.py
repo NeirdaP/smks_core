@@ -6,14 +6,14 @@ from pymel.core import Attribute
 from pymel.core.nodetypes import Transform
 from six import string_types
 
-from smks_core.src.logging.constants import SPACE
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging.constants import SPACE
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.nodes.attributes.checks import check_input_attrs
 from smks_core.src.maya.nodes.xforms.enums import RotateOrder
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
-from smks_core.src.python.object_types import check_type
+from smks_core.src.smks_utils.python.object_types import check_type
 
 
 def set_attr_value(attr, value):

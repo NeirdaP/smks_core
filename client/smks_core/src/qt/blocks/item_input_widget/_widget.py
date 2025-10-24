@@ -3,7 +3,7 @@ from qtpy.QtGui import QIcon
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QGridLayout, QLineEdit, QLabel
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 
 

@@ -2,7 +2,7 @@ from qtpy.QtCore import Signal
 from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,
                             QCheckBox)
 
-from smks_core.src.files.versionning import increment_file_path
+from smks_core.src.smks_utils.files import increment_file_path
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 

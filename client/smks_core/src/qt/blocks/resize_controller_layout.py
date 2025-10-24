@@ -3,7 +3,7 @@ from qtpy.QtGui import QColor, QPalette
 from qtpy.QtWidgets import (QVBoxLayout, QPushButton, QSlider, QHBoxLayout,
                             QLabel)
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.nodes.dag.shapes.utils import scale_shapes
 
 from smks_core.src.maya.pymel_scene import get_selected_items

@@ -1,4 +1,4 @@
-from ...logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 import maya.cmds as mc
 import pymel.core as pm
 from .constants import DEFAULT_AIM_AXIS, DEFAULT_UP_AXIS

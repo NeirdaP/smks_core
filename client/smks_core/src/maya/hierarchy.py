@@ -5,8 +5,8 @@ import pprint
 import maya.cmds as mc
 import pymel.core as pm
 
-from smks_core.src.logging.constants import SPACE
-from smks_core.src.python.environments import get_current_user
+from smks_core.src.smks_utils.logging.constants import SPACE
+from smks_core.src.smks_utils.python import get_current_user
 
 
 def get_indent(input_int: int):

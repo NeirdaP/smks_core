@@ -5,7 +5,7 @@ import pymel.core as pm
 
 from smks_core.src.exceptions import InputError
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.constants import DEFAULT_SIZE
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.create import create_controller

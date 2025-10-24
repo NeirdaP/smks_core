@@ -4,14 +4,14 @@ from maya import cmds as mc
 from pymel import core as pm
 from pymel.core.nodetypes import SkinCluster, Transform
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.nodes.deformers.skin_clusters.enums import (
     SkinClusterArg)
 from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
     get_max_influences)
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
-from smks_core.src.python.dicts import print_dict
-from smks_core.src.python.time import measure_elapsed_time
+from smks_core.src.smks_utils.python.dicts import print_dict
+from smks_core.src.smks_utils.python.time import measure_elapsed_time
 
 
 def add_influences_to_skin_cluster(skin_cluster: SkinCluster,

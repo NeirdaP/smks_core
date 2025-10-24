@@ -3,8 +3,8 @@ from typing import List
 
 import pymel.core as pm
 
-from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maths.vectors.data_formats import Vector3
+from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.maths import Vector3
 
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.naming_conventions.constants import \

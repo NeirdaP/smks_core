@@ -2,8 +2,8 @@ from typing import List, Union
 
 import pymel.core as pm
 
-from smks_core.src.logging.utils import get_
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging.utils import get_
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.connections import (
     get_input_connections, connect_attributes, get_output_connections)
 
@@ -14,7 +14,7 @@ from smks_core.src.maya.nodes.dg.operation_nodes import (
     create_add_double_linear)
 
 from smks_core.src.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES
-from smks_core.src.python.object_types import check_type
+from smks_core.src.smks_utils.python.object_types import check_type
 
 REPORT_ATTRIBUTE_IGNORE_TYPES = ('TdataCompound',)
 

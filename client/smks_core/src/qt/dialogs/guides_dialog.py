@@ -2,7 +2,7 @@ from qtpy.QtCore import Qt
 from qtpy.QtWidgets import (QVBoxLayout, QGroupBox, QGridLayout, QLabel,
                                QHBoxLayout)
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.pymel_scene import get_selected_transforms
 from smks_core.src.maya.rigging.guides import (guide_items, unguide_items,
                                                guide_item)

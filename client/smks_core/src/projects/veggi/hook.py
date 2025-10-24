@@ -51,8 +51,8 @@ MSH_GRP = 'msh_grp'
 print(BALISE)
 
 # LOGGER SETTING ##############################################################
-from smks_core.src.logging.constants import SPACE
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging.constants import SPACE
+from smks_core.src.smks_utils.logging import LOGGER
 
 logger = LOGGER.getLogger()
 handler = LOGGER.StreamHandler(sys.stdout)

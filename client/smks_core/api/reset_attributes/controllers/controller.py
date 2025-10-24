@@ -2,7 +2,7 @@
 from typing import List
 
 from smks_core.api.reset_attributes._model import ResetAttributesModel
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.facades.maya_scene_facade import MayaSceneFacade
 from smks_core.src.maya.facades.rigging_facade import MayaRiggingFacade
 

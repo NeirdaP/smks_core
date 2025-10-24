@@ -5,14 +5,14 @@ import pymel.core as pm
 
 from smks_core.src.exceptions import (NoComponentsShapeError, NoShapeError,
                                       TooManyShapesError)
-from smks_core.src.headless.linguistics.english.tools import print_list
-from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.logging.indent import Indent
+from smks_core.src.smks_utils.logging import print_list
+from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.logging.indent import Indent
 from smks_core.src.maya.nodes.dag.shapes.get.pymel import (
     get_shape_atomic_components)
 from smks_core.src.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.python.object_types import check_type
+from smks_core.src.smks_utils.python.object_types import check_type
 
 
 class SampleSpaceEnum:

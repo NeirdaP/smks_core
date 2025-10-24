@@ -4,8 +4,8 @@ from qtpy.QtWidgets import QWidget
 from qtpy.QtCore import Signal
 from qtpy.QtGui import QIcon
 
-from smks_core.src.colors.data_formats import Color
-from smks_core.src.colors.enums import PrefColor
+from smks_core.src.smks_utils.colors import Color
+from smks_core.src.smks_utils.colors import PrefColor
 from smks_core.src.qt.styles.enums import (CssColorStyle, CssBorderStyle,
                                            CssWidth, CssCorner)
 from smks_core.src.qt.styles.utils import (get_disabled_bg_color,

@@ -1,7 +1,7 @@
-from smks_core.src.colors.data_formats import Color
-from smks_core.src.colors.enums import PrefColor
+from smks_core.src.smks_utils.colors import Color
+from smks_core.src.smks_utils.colors import PrefColor
 from smks_core.src.maya.constants import MAYA_COLORS
-from smks_core.src.python.object_types import check_type
+from smks_core.src.smks_utils.python.object_types import check_type
 
 
 def get_color_index(color: Color) -> int:

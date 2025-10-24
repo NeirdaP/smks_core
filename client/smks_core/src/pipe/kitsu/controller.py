@@ -1,6 +1,6 @@
 from abc import ABC
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core import KitsuKey
 from smks_core import NoProjectError, ProjectNameError
 from smks_core import (get_kitsu_asset, authenticate,

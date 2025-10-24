@@ -2,8 +2,9 @@ from maya import cmds
 from pymel import core as pm
 
 from pymonk.src.api.assets import reset_all_assets_controllers_cmds
-from smks_core.src.logging.utils import get_
-from smks_core.src.logging.constants import SPACE
+from smks_core.src.smks_utils.logging.utils import get_
+from smks_core.src.smks_utils.logging import print_list
+from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.maya.nodes.attributes.utils import reorder_enum_attr
 from smks_core.src.maya.nodes.constraints.enums import ConstraintType
 from smks_core.src.maya.nodes.constraints.get.cmds import (
@@ -17,7 +18,6 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.set.cmds import (
     reset_skin_cluster)
 
 from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
-from smks_core.src.headless.linguistics.english.tools import print_list
 from smks_core.src.projects.JOBS.patches.abstract_patcher import (
     AbstractPatcher)
 from smks_core.src.projects.JOBS.patches.config import (COG_NULL,
@@ -27,7 +27,7 @@ from smks_core.src.projects.JOBS.patches.config import (COG_NULL,
                                                         DEFAULT_SIZE,
                                                         COG_HEELS_POS)
 from smks_core.src.projects.JOBS.patches.shared import set_enum_dv
-from smks_core.src.python.decorators import try_report
+from smks_core.src.smks_utils.python.decorators import try_report
 
 
 class HumanPatcher(AbstractPatcher):

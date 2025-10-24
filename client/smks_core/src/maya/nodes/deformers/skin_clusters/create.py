@@ -16,15 +16,15 @@ from smks_core.src.exceptions import (MissingInfluencesError,
                                       NoShapeError, NoIntermediateShapeError,
                                       TooManyShapesError)
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.maya_exceptions import InfluenceOrderError
 from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_pymel_deformable
 
 
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
-from smks_core.src.python.lists import (get_list_as_string,
-                                        check_list_items_order)
+from smks_core.src.smks_utils.python.lists import (get_list_as_string,
+                                                   check_list_items_order)
 from smks_core.src.maya.nodes.naming.utils import get_index_dict
 
 

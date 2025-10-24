@@ -9,7 +9,7 @@ from pymel import core as pm
 from pymel.core.general import MayaNodeError
 
 # Core - Logging
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
 from smks_core.src.maya.pymel.constants import STR_TO_PYMEL_TYPE_DICT

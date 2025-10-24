@@ -3,14 +3,14 @@ from pathlib import Path
 from typing import List, Dict, Any
 
 # Core - Logging
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 
 
 # Core - Python
-from smks_core.src.files.utils import get_files_from_directory
-from smks_core.src.files.json_tools import get_json_content, write_json_file
-from smks_core.src.python.object_types import check_type
-from smks_core.src.python.strings import snake_to_upper_name
+from smks_core.src.smks_utils.files import get_files_from_directory
+from smks_core.src.smks_utils.files import get_json_content, write_json_file
+from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python.strings import snake_to_upper_name
 
 # Core - Maya - Nodes
 from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.constants import(

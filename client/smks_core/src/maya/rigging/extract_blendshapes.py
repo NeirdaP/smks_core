@@ -1,7 +1,7 @@
 """Extract BlendShapes Module."""
 import maya.cmds as mc
-from smks_core.src.logging.constants import SPACE
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging.constants import SPACE
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.blendshapes import (get_blendshapes_nodes_from_item,
                                             get_blendshapes_name_from_node)
 from smks_core.src.maya.nodes.dag.shapes.get.pymel import (

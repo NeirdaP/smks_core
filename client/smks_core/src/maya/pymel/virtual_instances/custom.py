@@ -4,7 +4,7 @@ import pymel.core as pm
 from pymel.core.nodetypes import Transform, Joint
 from pymel.internal.factories import virtualClasses
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 
 
 class CustomPymelTransform(Transform):

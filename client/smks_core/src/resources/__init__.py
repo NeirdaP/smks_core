@@ -3,7 +3,7 @@ from pathlib import Path
 from typing import List, Optional
 
 from smks_core.src.resources.exceptions import NoPairedIconError
-from smks_core.src.python.object_types import check_type
+from smks_core.src.smks_utils.python.object_types import check_type
 from smks_core.src.resources.constants import EXTS, MAYA_ICONS
 from smks_core.src.resources.exceptions import (ResourcesRegistrationError,
                                                 MissingResourceError)

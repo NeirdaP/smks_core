@@ -1,5 +1,5 @@
 import pymel.core as pm
-from smks_core.src.logging.constants import SPACE
+from smks_core.src.smks_utils.logging.constants import SPACE
 
 for i in range(23):
     items = pm.ls('_{}_*'.format(i), type='transform')

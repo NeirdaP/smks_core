@@ -1,14 +1,15 @@
 # Maya
 import maya.cmds
 
-# Core
-from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maths.tools import similar_float_lists
+# Core - Utils
+from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.maths import similar_float_lists
+
+# Core - Maya
 from smks_core.src.maya.display import get_viewport_visiblity
 from smks_core.src.maya.nodes.attributes.constants import CHANNELS
 from smks_core.src.maya.nodes.naming.homonyms import get_scene_homonyms
 from smks_core.src.pipe.kabaret.common import get_scene_info
-
 
 
 class Test:

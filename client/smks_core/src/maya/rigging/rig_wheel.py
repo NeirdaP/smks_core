@@ -3,7 +3,7 @@ import pymel.core as pm
 from pymel.core import Attribute
 from pymel.core.nodetypes import Transform, Joint
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_WHEEL_BLEND_ATTR_NAME)
@@ -11,8 +11,8 @@ from smks_core.src.maya.naming_conventions.constants import (
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.nodes.dg.dg_create import dg_node
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
-from smks_core.src.maths.constants import SIGNS
-from smks_core.src.python.object_types import check_type
+from smks_core.src.smks_utils.maths import SIGNS
+from smks_core.src.smks_utils.python.object_types import check_type
 
 
 def _rig_wheel(radius_value, translate_input, rotation_attr, blend_controller,

@@ -5,7 +5,7 @@ from maya import cmds
 from maya.internal.common.ae.matrix_fields import IDENTITY
 from pymel import core as pm
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
 from smks_core.src.maya.nodes.attributes.lock import lock_attributes
 from smks_core.src.maya.nodes.xforms.pymel import set_limits
@@ -14,7 +14,7 @@ from smks_core.src.pipe.enums import FilExtension
 from smks_core.src.projects.JOBS.patches.config import POSITION_ANIM
 from smks_core.src.projects.JOBS.patches.shared import (set_enum_dv,
                                                         unlock_lineup_size)
-from smks_core.src.files.versionning import get_latest_file_path_from_directory
+from smks_core.src.smks_utils.files import get_latest_file_path_from_directory
 
 
 try:

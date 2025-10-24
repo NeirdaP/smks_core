@@ -3,7 +3,7 @@ from qtpy.QtGui import QPixmap
 from qtpy.QtWidgets import (QDialog, QVBoxLayout, QGraphicsView,
                             QGraphicsScene, QPushButton, QApplication)
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.qt.styles.utils import get_style
 
 

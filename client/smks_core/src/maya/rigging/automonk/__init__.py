@@ -6,7 +6,7 @@ API used by AutoMonk MEL system to run python patches and tools
 import traceback
 
 # Core - Logging
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Automonk
 from smks_core.src.maya.rigging.automonk.tools import (

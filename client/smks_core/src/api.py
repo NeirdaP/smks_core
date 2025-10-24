@@ -8,7 +8,7 @@ from pymel.core.nodetypes import Transform
 
 # Core - Exceptions
 from smks_core.src.exceptions import NoSkinClusterError, NoSkinWeightsData
-from smks_core.src.headless.linguistics import (
+from smks_core.src.smks_utils.linguistics import (
     get_verb_past_tense)
 
 # Core - Maya
@@ -31,14 +31,14 @@ from smks_core.src.pipe.exceptions import InvalidDirectoryError
 from smks_core.src.pipe.file_paths import get_task_skin_file_path
 
 # Core - Files
-from smks_core.src.files.utils import prepare_directory
-from smks_core.src.files.versionning import (
+from smks_core.src.smks_utils.files import prepare_directory
+from smks_core.src.smks_utils.files import (
     get_latest_file_path_from_directory)
-from smks_core.src.files.json_tools import write_json_file
+from smks_core.src.smks_utils.files import write_json_file
 
 # Core - Python
-from smks_core.src.python.functions import Message
-from smks_core.src.python.object_types import check_type
+from smks_core.src.smks_utils.python.functions import Message
+from smks_core.src.smks_utils.python.object_types import check_type
 
 
 def export_skin_weights_to_file(item: Transform, file_path: Path) -> Path:

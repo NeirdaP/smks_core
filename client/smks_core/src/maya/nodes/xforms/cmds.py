@@ -6,12 +6,11 @@ from maya import cmds, cmds as mc
 
 # Core - Maya
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
-from smks_core.src.maya.maths.constants import MIRROR_VECTOR
 
 # Core - Python
-from smks_core.src.maths.vectors.data_formats import Vector3
-from smks_core.src.maths.vectors.utils import get_mirror_local_position
-from smks_core.src.python.object_types import check_type
+from smks_core.src.smks_utils.maths import (Vector3, get_mirror_local_position,
+                                            MIRROR_VECTOR)
+from smks_core.src.smks_utils.python.object_types import check_type
 
 
 TYPED_TRANSFORMS_TYPES = (MayaXform.TRANSFORM, MayaXform.JOINT)

@@ -4,11 +4,11 @@ from pathlib import Path
 from typing import Union, Optional, Dict
 
 # Core - Logging
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Files
-from smks_core.src.files.json_tools import write_json_file
-from smks_core.src.files.versionning import (
+from smks_core.src.smks_utils.files import write_json_file
+from smks_core.src.smks_utils.files import (
     get_incremented_file_path, get_latest_file_path_from_directory)
 
 # Core - Maya
@@ -50,9 +50,10 @@ from smks_core.src.pipe.kabaret.exceptions import (NoKabaretAssetError,
                                                    NoKabaretTaskError)
 
 # Core - Python
-from smks_core.src.files.utils import (init_directory, get_user_temp_directory,
-                                       prepare_directory)
-from smks_core.src.python.object_types import check_type
+from smks_core.src.smks_utils.files import (init_directory,
+                                            get_user_temp_directory,
+                                            prepare_directory)
+from smks_core.src.smks_utils.python.object_types import check_type
 
 
 def retrieve_project_name_from_pipe() -> str:

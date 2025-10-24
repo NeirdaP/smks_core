@@ -4,20 +4,20 @@ from maya import cmds
 # Pymel
 from pymel import core as pm
 from pymel.core import PyNode
-from pymel.core.nodetypes import Transform, DagNode, Locator, Shape, Joint
+from pymel.core.nodetypes import Transform, DagNode, Shape, Joint
 
 # Core
-from smks_core.src.colors.data_formats import Color
-from smks_core.src.colors.enums import AxisColor
+from smks_core.src.smks_utils.colors import Color
+from smks_core.src.smks_utils.colors import AxisColor
 from smks_core.src.exceptions import TransformError
-from smks_core.src.logging.constants import SPACE
-from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.maths.vectors.data_formats import Vector3
+from smks_core.src.smks_utils.logging.constants import SPACE
+from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.maths import Vector3
 
 from smks_core.src.maya.rigging.constants import (DEFAULT_CONTROLLER,
                                                   DEFAULT_AIM_AXIS,
                                                   DEFAULT_TRANSFORM_TYPE)
-from smks_core.src.python.object_types import check_type
+from smks_core.src.smks_utils.python.object_types import check_type
 
 
 # Core - Maya

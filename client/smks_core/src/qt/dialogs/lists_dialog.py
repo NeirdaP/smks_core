@@ -2,8 +2,8 @@
 from qtpy.QtWidgets import QVBoxLayout, QGridLayout, QListWidget
 
 # Core
-from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.python.lists import get_mismatching_items
+from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.python.lists import get_mismatching_items
 
 # Core - Maya
 from smks_core.src.maya.pymel_scene import select_items

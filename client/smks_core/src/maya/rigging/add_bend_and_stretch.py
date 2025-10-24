@@ -7,10 +7,10 @@ from pymel.core import PyNode
 from pymel.core.nodetypes import Transform
 
 # Core
-from smks_core.src.logging.utils import get_
-from smks_core.src.logging.constants import SPACE
-from smks_core.src.logging.singletons import LOGGER
-from smks_core.src.headless.linguistics.naming_conventions import SideName
+from smks_core.src.smks_utils.logging.utils import get_
+from smks_core.src.smks_utils.logging.constants import SPACE
+from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.linguistics.naming_conventions import SideName
 
 # Core - Maya
 from smks_core.src.maya.naming_conventions.constants import (
@@ -36,8 +36,7 @@ from smks_core.src.maya.rigging.volume_preservation import (
     add_volume_preservation)
 
 # Core - Maths
-from smks_core.src.maths.constants import AXES
-from smks_core.src.maths.vectors.utils import get_axis_from_vector
+from smks_core.src.smks_utils.maths import AXES, get_axis_from_vector
 
 
 def _get_chain_length(chain_items, indent=0):

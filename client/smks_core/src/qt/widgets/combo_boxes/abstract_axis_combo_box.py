@@ -6,8 +6,8 @@ from qtpy.QtCore import Signal
 from qtpy.QtGui import QPixmap, QColor, QIcon
 
 # Core - Python
-from smks_core.src.maths.vectors.data_formats import Vector3
-from smks_core.src.maths.vectors.utils import get_axis_from_vector
+from smks_core.src.smks_utils.maths import Vector3
+from smks_core.src.smks_utils.maths import get_axis_from_vector
 
 # Core - Qt
 from smks_core.src.qt.styles.enums import CssCorner

@@ -1,6 +1,6 @@
 import maya.api.OpenMaya as om
 
-from smks_core.src.maths.scalars.utils import normalize
+from smks_core.src.smks_utils.maths import normalize
 
 
 def get_end_position(start_pos, direction, length):
@@ -14,7 +14,8 @@ def get_end_position(start_pos, direction, length):
     # Step 3: Scale the normalized direction vector by the length scalar value
     scaled_direction_vector = direction_vector * length
 
-    # Step 4: Calculate the end position vector by adding scaled direction to start position
+    # Step 4: Calculate the end position vector by adding scaled direction to
+    # start position
     end_vector = start_vector + scaled_direction_vector
 
     # Step 5: Convert the end vector back to a Maya API MPoint (if needed)

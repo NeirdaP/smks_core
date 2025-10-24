@@ -1,6 +1,6 @@
 import pprint
-from smks_core.src.logging.constants import SPACE
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging.constants import SPACE
+from smks_core.src.smks_utils.logging import LOGGER
 import maya.cmds as mc
 import pymel.core as pm
 

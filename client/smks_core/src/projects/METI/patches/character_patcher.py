@@ -5,8 +5,8 @@ from maya import cmds
 import pymel.core as pm
 
 # Core
-from smks_core.src.logging.utils import get_
-from smks_core.src.logging.constants import SPACE
+from smks_core.src.smks_utils.logging.utils import get_
+from smks_core.src.smks_utils.logging.constants import SPACE
 
 # Core - Maya
 from smks_core.src.maya.constants import DEFAULT_SIZE
@@ -29,7 +29,7 @@ from smks_core.src.projects.METI.patches.config import (NAMESPACE, COG_NULL,
                                                         COG_HEELS_POS, SIDES,
                                                         ADULT_TEETH,
                                                         ASSET_NAME_TO_TEETH)
-from smks_core.src.python.decorators import try_report
+from smks_core.src.smks_utils.python.decorators import try_report
 from smks_core.src.projects.JOBS.patches.shared import set_enum_dv
 
 from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY

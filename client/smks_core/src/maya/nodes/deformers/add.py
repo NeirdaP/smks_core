@@ -3,7 +3,7 @@ from typing import List
 from maya import cmds as mc
 from pymel import core as pm
 
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.nodes.deformers.tools import report_deformer_attributes
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 

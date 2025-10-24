@@ -1,4 +1,4 @@
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 from qtpy.QtWidgets import QVBoxLayout, QListWidget
 from smks_core.src.qt.dialogs.maya_widget import MayaWidget
 

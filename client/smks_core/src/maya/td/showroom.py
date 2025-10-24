@@ -1,7 +1,7 @@
 import pymel.core as pm
 from maya import mel
-from smks_core.src.logging.constants import SPACE
-from smks_core.src.logging.singletons import LOGGER
+from smks_core.src.smks_utils.logging.constants import SPACE
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.bounding_boxes import (get_node_dimensions, get_b_box,
                                                get_items_bounding_box,
                                                get_bounding_box_center)

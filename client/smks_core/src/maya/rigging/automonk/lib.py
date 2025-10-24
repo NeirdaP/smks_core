@@ -1,4 +1,4 @@
-from smks_core.src.headless.linguistics.naming_conventions import SideName
+from smks_core.src.smks_utils.linguistics.naming_conventions import SideName
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
