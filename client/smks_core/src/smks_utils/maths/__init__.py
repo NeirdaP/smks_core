@@ -1,7 +1,7 @@
 from .constants import (ALL_AXES, ALL_AXES_VEC, ALL_AXES_VEC_2D, AXES,
                         AXES_VEC_2D, PI, SIGNS, OPTIONAL_MIRROR_PLANES,
                         OPTIONAL_AXES_VEC, ALL_AXES_2D, MIRROR_VECTOR,
-                        NEGATE_VECTOR, AXES_VEC)
+                        NEGATE_VECTOR, AXES_VEC, DEFAULT_MIRROR_PLANE)
 from .matrices.utils import mult_mtx_pos
 from .scalars.operations.enums import Operation
 from .scalars.operations.utils import get_dv, get_has_min_value
@@ -34,6 +34,7 @@ __all__ = ['ALL_AXES',
            'Vector3',
            'OPTIONAL_MIRROR_PLANES',
            'OPTIONAL_AXES_VEC',
+           'DEFAULT_MIRROR_PLANE',
            'BoundingBox2',
            'BoundingBox3',
            'Dimensions2',

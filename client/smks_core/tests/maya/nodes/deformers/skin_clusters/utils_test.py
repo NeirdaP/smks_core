@@ -1,5 +1,6 @@
 from maya import cmds
 from pymel import core as pm
+
 from smks_core.src.maya.nodes.deformers.skin_clusters.enums import (
     InfluenceAssociation, SurfaceAssociation)
 from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
@@ -11,7 +12,6 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (
 from smks_core.src.api import export_skin_weights_to_file
 from smks_core.tests.maya.nodes.deformers.skin_clusters._fixtures import (
     set_skin_weights, test_cube, test_joints, destination_test_cube)
-from smks_core.tests.maya.maya_fixtures import maya_scene
 
 
 def test_export_import_skin_weights(maya_scene, test_cube, test_joints):

@@ -433,7 +433,8 @@ def create_base_joint(core_name: str=DefaultNames.JOINT,
                       scale=None,
                       shape_direction=None,
                       shape_preset=None,
-                      inverse_scale: bool=True):
+                      inverse_scale: bool=True,
+                      dry: bool=False):
     return create_joint(core_name=core_name, matrix=matrix,
                         naming_convention=naming_convention,
                         rig_dag_type=RigDagType.BASE_JOINT,  # specific
@@ -444,7 +445,8 @@ def create_base_joint(core_name: str=DefaultNames.JOINT,
                         extra_part=extra_part, scale=scale,
                         shape_direction=shape_direction,
                         shape_preset=shape_preset,
-                        inverse_scale=inverse_scale)
+                        inverse_scale=inverse_scale,
+                        dry=dry)
 
 
 def create_fk_joint(core_name: str=DefaultNames.JOINT,

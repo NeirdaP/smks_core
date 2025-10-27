@@ -1,5 +1,6 @@
 import gazu
 
+import pymonk.tests.conftest
 from smks_core.src.pipe.kitsu import Id, KitsuKey
 from smks_core.src.projects import JobsDataKey
 
@@ -27,7 +28,7 @@ def get_all_projects():
 
 
 def clear_cache():
-    gazu.asset.get_asset.clear_cache()
+    pymonk.tests.conftest.asset.get_asset.clear_cache()
 
 
 def get_all_episodes(project_dict):
@@ -39,11 +40,11 @@ def get_shots_from_episode(episode):
 
 
 def get_assets_from_shot(shot):
-    return gazu.asset.all_assets_for_shot(shot)
+    return pymonk.tests.conftest.asset.all_assets_for_shot(shot)
 
 
 def get_all_assets(project):
-    return gazu.asset.all_assets_for_project(project)
+    return pymonk.tests.conftest.asset.all_assets_for_project(project)
 
 
 def get_episode_name(episode):
@@ -56,13 +57,13 @@ def get_kitsu_project(project_name: str):
 
 def get_kitsu_asset(project_name: str, asset_name: str):
     project = get_kitsu_project(project_name)
-    asset = gazu.asset.get_asset_by_name(project, asset_name)
+    asset = pymonk.tests.conftest.asset.get_asset_by_name(project, asset_name)
     return asset
 
 
 def get_asset_id(project_name: str, asset_name: str):
     project = get_kitsu_project(project_name)
-    return gazu.asset.get_asset_by_name(project, asset_name)[KitsuKey.ID]
+    return pymonk.tests.conftest.asset.get_asset_by_name(project, asset_name)[KitsuKey.ID]
 
 
 def get_asset_casting(project_name: str, asset_name: str) -> list:
@@ -100,5 +101,5 @@ def get_asset_casting(project_name: str, asset_name: str) -> list:
 
 
 def clear_kitsu_cache():
-    gazu.asset.get_asset.clear_cache()
+    pymonk.tests.conftest.asset.get_asset.clear_cache()
     # gazu.casting.get_asset_casting.clear_cache()

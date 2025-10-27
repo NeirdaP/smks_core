@@ -58,7 +58,11 @@ def parent_locked_transforms(transforms: List[str]):
         raise ValueError('Expected at least two transform nodes to parent, '
                          f'got {amount}: {transforms}')
     node_lock_states = ensure_nodes_are_unlocked(transforms)
+    print(node_lock_states)
     print(transforms)
+    for transform in transforms:
+        print(f'transform: {transform} - Exists: {cmds.objExists(transform)}')
+        print(f'cmds.ls({transform}): {cmds.ls(transform)}')
     cmds.parent(transforms)
     restore_node_lock_states(node_lock_states)
 

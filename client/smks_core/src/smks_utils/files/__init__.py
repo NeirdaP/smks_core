@@ -2,7 +2,7 @@ from .constants import (IMG_EXTS, VID_EXTS, AUD_EXTS, REPLACE_IF_EXISTS,
                         UPDATE_IF_EXISTS, RENAME_IF_EXISTS)
 from .exceptions import FileExtensionError, DirectoryPathError
 from .json_utils import (get_ordered_dict_from_file, write_json_file,
-                         get_json_content, get_key_value_fom_file)
+                         get_json_content, get_key_value_fom_file, clean_dict)
 from .utils import (get_file_names_from_file_paths, get_files_from_directory,
                     get_sorted_file_names, get_user_temp_directory,
                     prepare_directory, _void_logger, _void_progress_visitor,
@@ -42,4 +42,5 @@ __all__ = ['get_ordered_dict_from_file',
            'split_path',
            'get_extension_from_file_path',
            'get_user_directory',
+           'clean_dict',
            ]

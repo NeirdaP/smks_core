@@ -37,7 +37,8 @@ from smks_core.src.maya.nodes.naming.utils import get_base_name
 from smks_core.src.maya.pymel_scene import select_items
 from smks_core.src.maya.scene._selection import get_selected_deformables
 from smks_core.src.maya.skinning_utils import (get_source_skin_cluster)
-from smks_core.src.maya.ui.utils import confirm_skin_cluster_weights_copy
+from smks_core.src.maya.ui.skinning_utils import \
+    confirm_skin_cluster_weights_copy
 from smks_core.src.smks_utils.files import increment_file_path
 from smks_core.src.smks_utils.python.object_types import check_type
 from smks_core.src.smks_utils.python.time import measure_elapsed_time

@@ -1,5 +1,3 @@
-from smks_core.tests.maya.maya_fixtures import maya_scene
-
 
 def test_get_local_normalized_vector(maya_scene):
     import pymel.core as pm

@@ -111,6 +111,7 @@ def add_model_attribute(item_name: str,
     Returns:
         newly created Pymel attribute.
     """
+    check_type(item_name, str)
     validate_model_attribute(attribute)
     lock_state = ensure_node_is_unlocked(item_name)
     attr_type = attribute.attribute_type
