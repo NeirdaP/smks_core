@@ -8,7 +8,7 @@ from .utils import (get_file_names_from_file_paths, get_files_from_directory,
                     prepare_directory, _void_logger, _void_progress_visitor,
                     get_constant_from_file_ast, check_file, check_file_exists,
                     init_directory, split_path, get_extension_from_file_path,
-                    get_user_directory)
+                    get_user_directory, check_directory_exists)
 from .versionning import (increment_file_path,
                           get_latest_file_path_from_directory,
                           get_incremented_file_path)
@@ -43,4 +43,5 @@ __all__ = ['get_ordered_dict_from_file',
            'get_extension_from_file_path',
            'get_user_directory',
            'clean_dict',
+           'check_directory_exists',
            ]

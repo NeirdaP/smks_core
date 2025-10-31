@@ -1,6 +1,5 @@
 import gazu
 
-import pymonk.tests.conftest
 from smks_core.src.pipe.kitsu import Id, KitsuKey
 from smks_core.src.projects import JobsDataKey
 
@@ -28,7 +27,7 @@ def get_all_projects():
 
 
 def clear_cache():
-    pymonk.tests.conftest.asset.get_asset.clear_cache()
+    gazu.asset.get_asset.clear_cache()
 
 
 def get_all_episodes(project_dict):
