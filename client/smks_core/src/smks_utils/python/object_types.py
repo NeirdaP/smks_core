@@ -16,7 +16,8 @@ def check_type(item: Any, object_type: Type | tuple[Type, ...],
         True if the item is of the correct type.
 
     Raises:
-        TypeError: If the item is not an instance of the specified type or rigging.
+        TypeError: If the item is not an instance of the specified type or
+        rigging.
     """
     if not isinstance(item, object_type):
         label_message = f'{label} of type ' if label else ''

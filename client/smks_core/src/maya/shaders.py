@@ -26,7 +26,7 @@ from smks_core.src.maya.pymel.virtual_instances.get import get_pm_types
 
 # Core - Python
 from smks_core.src.smks_utils.python.lists import extract_digits
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 
 
 class ShaderType(Enum):

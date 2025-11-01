@@ -55,7 +55,7 @@ from smks_core.src.pipe.file_paths import SKIN_DATA_EXT
 from smks_core.src.smks_utils.python.dicts import print_dict
 from smks_core.src.smks_utils.files import (prepare_directory,
                                             get_extension_from_file_path)
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 
 
 # region Public Function

@@ -25,7 +25,7 @@ from smks_core.src.maya.nodes.utils import (ensure_node_is_unlocked,
                                             restore_node_lock_state)
 
 # Core - Python
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 
 
 def delete_attr(attribute: str) -> bool:

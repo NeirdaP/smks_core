@@ -30,7 +30,7 @@ from smks_core.src.maya.selection.pymel import get_related_transforms
 from smks_core.src.maya.ui.skin_view_model import SkinViewModel
 
 # Core - Python
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 
 # Core - Qt
 from smks_core.src.qt.blocks.skin_cluster_input_widget import (

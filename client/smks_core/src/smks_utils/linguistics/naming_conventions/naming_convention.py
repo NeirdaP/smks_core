@@ -6,7 +6,7 @@ from smks_core.src.smks_utils.linguistics.naming_conventions.sides import (
     SideName, MIRROR_SIDES, get_mirror_side_name)
 
 # Core - Python
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 
 # Core - Naming Conventions
 from smks_core.src.smks_utils.linguistics.naming_conventions.exceptions import (

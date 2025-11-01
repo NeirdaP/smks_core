@@ -16,7 +16,7 @@ from smks_core.src.maya.nodes.attributes.reset import (get_xform_reset_value,
                                                        get_stored_reset_attr_data)
 
 from smks_core.src.maya.rigging.connections import get_incoming_connections
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 from smks_core.src.smks_utils.python.time import measure_elapsed_time
 
 

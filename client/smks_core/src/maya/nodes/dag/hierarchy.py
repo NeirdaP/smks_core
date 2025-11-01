@@ -20,7 +20,7 @@ from smks_core.src.maya.nodes.xforms.cmds import (set_world_matrix,
                                                   get_world_matrix)
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.smks_utils.maths import AXES
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 
 
 def get_parent(item: str):

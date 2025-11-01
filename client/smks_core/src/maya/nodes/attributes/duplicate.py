@@ -6,7 +6,7 @@ from smks_core.src.maya.nodes.attributes.checks import (
     check_duplicate_attribute)
 from smks_core.src.maya.nodes.attributes.get.pymel import get_attr_kwargs
 
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 
 
 def duplicate_attribute(source_attribute: Attribute,

@@ -21,7 +21,7 @@ from smks_core.src.maya.nodes.dag.shapes.constants import (DEFORMABLE_TYPES,
                                                            COMPONENT_NAMES,
                                                            PM_DEFORMABLE_TYPES,
                                                            SHAPE_TYPES)
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 
 
 def get_shapes(item: PyNode, no_intermediate: bool=True) -> List[Shape]:

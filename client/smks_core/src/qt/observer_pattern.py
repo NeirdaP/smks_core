@@ -5,6 +5,7 @@ from qtpy.QtWidgets import QWidget
 
 from smks_core.src.smks_utils.logging import LOGGER
 
+
 TSignal = TypeVar("TSignal")  # Placeholder for Signal type
 
 

@@ -6,7 +6,7 @@ from qtpy.QtWidgets import QPushButton, QWidget
 
 from smks_core.src.smks_utils.colors import PrefColor
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 from smks_core.src.qt.styles.enums import CssColorStyle
 from smks_core.src.qt.styles.style_mixin import StyleMixin
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon

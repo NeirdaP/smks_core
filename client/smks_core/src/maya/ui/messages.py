@@ -2,7 +2,7 @@ import sys
 
 from maya import cmds
 
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 
 
 def mPrint(message):

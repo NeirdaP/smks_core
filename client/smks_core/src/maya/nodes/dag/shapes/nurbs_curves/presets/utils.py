@@ -9,7 +9,7 @@ from smks_core.src.smks_utils.logging import LOGGER
 # Core - Python
 from smks_core.src.smks_utils.files import get_files_from_directory
 from smks_core.src.smks_utils.files import get_json_content, write_json_file
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 from smks_core.src.smks_utils.python.strings import snake_to_upper_name
 
 # Core - Maya - Nodes

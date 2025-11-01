@@ -7,7 +7,7 @@ from maya.api.OpenMayaAnim import MFnSkinCluster
 
 from smks_core.src.maya.nodes.dag.shapes.get.cmds import (
     get_shape_from_transform)
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 
 
 def get_skin_cluster_weights(geometry: str, skin_cluster: str = None):

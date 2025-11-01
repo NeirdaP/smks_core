@@ -53,7 +53,7 @@ from smks_core.src.pipe.kabaret.exceptions import (NoKabaretAssetError,
 from smks_core.src.smks_utils.files import (init_directory,
                                             get_user_temp_directory,
                                             prepare_directory)
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 
 
 def retrieve_project_name_from_pipe() -> str:

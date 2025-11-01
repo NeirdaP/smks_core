@@ -7,7 +7,7 @@ from maya import cmds
 from smks_core.src.maya.nodes.naming.exceptions import HomonymsError
 
 from smks_core.src.maya.ui.messages import mPrint
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 
 
 def get_short_name(item: str, ensure_unique=True):

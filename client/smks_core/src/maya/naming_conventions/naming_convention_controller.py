@@ -1,7 +1,7 @@
 from smks_core.src.maya.naming_conventions.enums import NamingConventionName
 from smks_core.src.maya.naming_conventions.utils import (get_convention,
                                                          get_convention_index)
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 
 
 class NamingConventionController:

@@ -2,7 +2,7 @@ from typing import Dict
 
 from smks_core.src.maya.facades.maya_scene_facade import MayaSceneFacade
 from smks_core.src.smks_utils.python.dicts import print_dict
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 from smks_core.api.remap_dialog._checks import remap_dict_is_valid
 
 

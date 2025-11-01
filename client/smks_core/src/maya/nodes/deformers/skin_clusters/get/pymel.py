@@ -21,7 +21,7 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.exceptions import (
 
 # Core - Pymel
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 
 from smks_core.src.smks_utils.python.time import measure_elapsed_time
 

@@ -2,7 +2,7 @@
 from typing import Iterable
 
 # Core
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 from smks_core.src.smks_utils.python.utils import get_length
 
 # Local imports

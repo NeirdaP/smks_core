@@ -10,7 +10,7 @@ from smks_core.src.smks_utils.maths import (BoundingBox3,
                                                     Dimensions3,
                                                     Vector3)
 from smks_core.src.smks_utils.maths import get_center_from_dimensions
-from smks_core.src.smks_utils.python.object_types import check_types
+from smks_core.src.smks_utils.python import check_types
 
 
 def get_b_box(item):

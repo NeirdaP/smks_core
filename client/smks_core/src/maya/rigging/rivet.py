@@ -31,7 +31,7 @@ from smks_core.src.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE,
                                                   DEFAULT_AIM_AXIS)
 from smks_core.src.smks_utils.maths import AXES, Vector3, get_dot_product
 
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 
 
 @undoable

@@ -17,7 +17,7 @@ from smks_core.src.maya.nodes.dag.hierarchy import add_null
 from smks_core.src.smks_utils.python.lists import (list_to_tuples,
                                                    check_lists_are_the_same_length)
 from smks_core.src.smks_utils.maths import AXES
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 
 
 def disconnect_attr(source_attr, dest_attr):

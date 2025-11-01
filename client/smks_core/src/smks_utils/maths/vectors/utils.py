@@ -3,7 +3,7 @@ from typing import Iterable, Union, Type
 
 from smks_core.src.smks_utils.logging import LOGGER
 
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 
 from .. import (ALL_AXES_VEC, ALL_AXES, ALL_AXES_VEC_2D, ALL_AXES_2D,
                 MIRROR_VECTOR)

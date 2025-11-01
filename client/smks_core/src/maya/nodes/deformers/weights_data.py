@@ -7,7 +7,7 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.enums import (
     SkinClusterArg)
 from smks_core.src.smks_utils.python.dicts import print_dict
 from smks_core.src.smks_utils.files import get_json_content
-from smks_core.src.smks_utils.python.object_types import check_type, force_type
+from smks_core.src.smks_utils.python import check_type, force_type
 
 
 class DeformerWeightsData:

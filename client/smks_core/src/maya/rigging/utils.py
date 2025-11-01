@@ -54,7 +54,7 @@ from smks_core.src.maya.rigging.display import set_auto_color
 from smks_core.src.maya.rigging.enums import RigModeName
 
 from smks_core.src.smks_utils.maths import Vector3
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 
 
 def create_controller(shape_preset: ShapePreset,

@@ -8,7 +8,7 @@ from smks_core.src.maya.nodes.attributes.connections import connect_attributes
 from smks_core.src.maya.nodes.attributes.duplicate import duplicate_attribute
 from smks_core.src.maya.nodes.attributes.get.pymel import (
     get_pymel_attribute_instance)
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 
 
 REPORT_ATTRIBUTE_IGNORE_TYPES = ('TdataCompound',)

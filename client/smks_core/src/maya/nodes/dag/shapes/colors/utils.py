@@ -13,7 +13,7 @@ from smks_core.src.maya.nodes.dag.shapes.get.cmds import (
 
 from smks_core.src.maya.nodes.naming.homonyms import check_homonyms
 from smks_core.src.maya.pymel_scene import get_selected_transforms
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 
 
 def get_index_color(item: str):

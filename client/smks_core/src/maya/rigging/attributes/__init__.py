@@ -13,7 +13,7 @@ from smks_core.src.smks_utils.python.lists import (get_matching_items,
                                                    get_mismatching_items, get_alt_items,
                                                    check_lists_are_the_same_length)
 
-from smks_core.src.smks_utils.python.object_types import check_types
+from smks_core.src.smks_utils.python import check_types
 
 
 #  __                       __          ___ ___  __     __       ___  ___  __

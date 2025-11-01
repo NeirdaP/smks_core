@@ -10,7 +10,7 @@ from smks_core.src.maya.naming_conventions.enums import (
     NamingConventionInstance, NamingConventionName)
 from smks_core.src.maya.naming_conventions.maya_naming_convention import \
     MayaNamingConvention
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 
 
 def check_convention(item: MayaNamingConvention) -> bool:

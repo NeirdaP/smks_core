@@ -18,8 +18,7 @@ from smks_core.src.smks_utils.maths import Vector3
 from smks_core.src.maya.rigging.constants import (DEFAULT_CONTROLLER,
                                                   DEFAULT_AIM_AXIS,
                                                   DEFAULT_TRANSFORM_TYPE)
-from smks_core.src.smks_utils.python.object_types import (check_type,
-                                                          check_types)
+from smks_core.src.smks_utils.python import check_type
 
 # Core - Maya
 from smks_core.src.maya.decorators import undoable

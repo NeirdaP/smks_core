@@ -5,7 +5,7 @@ from pymel.core.nodetypes import Transform
 # ----Utils
 from smks_core.src.smks_utils.logging import LOGGER, print_list
 from smks_core.src.smks_utils.maths import Vector3, AXES_VEC
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 
 # Core
 # ----Maya

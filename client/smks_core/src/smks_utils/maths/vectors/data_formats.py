@@ -1,7 +1,7 @@
 from math import sqrt, hypot
 from typing import Union, NamedTuple
 
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 
 
 class Vector2(NamedTuple):

@@ -10,7 +10,7 @@ from smks_core.src.maya.nodes.xforms.enums import MayaXform
 # Core - Python
 from smks_core.src.smks_utils.maths import (Vector3, get_mirror_local_position,
                                             MIRROR_VECTOR)
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 
 
 TYPED_TRANSFORMS_TYPES = (MayaXform.TRANSFORM, MayaXform.JOINT)

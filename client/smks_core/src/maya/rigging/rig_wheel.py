@@ -12,7 +12,7 @@ from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.nodes.dg.dg_create import dg_node
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.smks_utils.maths import SIGNS
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 
 
 def _rig_wheel(radius_value, translate_input, rotation_attr, blend_controller,

@@ -27,7 +27,7 @@ from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
                                                   DEFAULT_SHAPE_PRESET)
 from smks_core.src.maya.rigging.xforms import get_lookat_matrix
 from smks_core.src.smks_utils.maths import Vector3
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 
 
 @undoable

@@ -12,7 +12,7 @@ from smks_core.src.maya.nodes.dag.shapes.get.pymel import (
     get_shape_atomic_components)
 from smks_core.src.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 
 
 class SampleSpaceEnum:

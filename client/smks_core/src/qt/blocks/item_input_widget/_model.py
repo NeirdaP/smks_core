@@ -10,7 +10,7 @@ from smks_core.src.maya.pymel_scene import (get_selected_attributes,
                                             get_selected_items_of_shape_type,
                                             get_selected_items_of_type)
 from smks_core.src.smks_utils.python.lists import get_list_as_string
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 
 
 class _ItemInputWidgetModel:

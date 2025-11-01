@@ -8,7 +8,7 @@ from smks_core.src.maya.nodes.naming.utils import (get_replaced_items,
                                                    get_pattern_from_name_parts)
 from smks_core.src.maya.pymel_scene import get_selected_items
 from smks_core.src.maya.ui.messages import mPrint
-from smks_core.src.smks_utils.python.object_types import check_types
+from smks_core.src.smks_utils.python import check_types
 
 
 def get_node_types_list(

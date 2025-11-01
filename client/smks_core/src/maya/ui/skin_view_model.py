@@ -40,7 +40,7 @@ from smks_core.src.maya.skinning_utils import (get_source_skin_cluster)
 from smks_core.src.maya.ui.skinning_utils import \
     confirm_skin_cluster_weights_copy
 from smks_core.src.smks_utils.files import increment_file_path
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 from smks_core.src.smks_utils.python.time import measure_elapsed_time
 from smks_core.src.qt.blocks.create_skin_proxy_widget import (
     SkinProxyNameInputDialog)

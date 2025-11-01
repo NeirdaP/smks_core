@@ -7,7 +7,7 @@ from smks_core.src.smks_utils.logging import print_list
 
 # Core - Python
 from smks_core.src.smks_utils.python.exceptions import ListSizeError
-from smks_core.src.smks_utils.python.object_types import check_type, check_types
+from smks_core.src.smks_utils.python import check_type, check_types
 
 
 def compare_attribute_lists(attr_list1, attr_list2):

@@ -13,7 +13,7 @@ from pymel.core.nodetypes import Transform, SkinCluster, ObjectSet
 from smks_core.src.exceptions import NoSkinClusterError
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.pipe.api import get_best_item_file_path
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 
 # Core - Maya
 from smks_core.src.maya.nodes.deformers.skin_clusters.config import MirrorTuple

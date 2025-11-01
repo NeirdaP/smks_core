@@ -3,7 +3,7 @@ from typing import List
 from qtpy.QtCore import Qt
 from qtpy.QtWidgets import QLabel, QVBoxLayout, QHBoxLayout, QPushButton
 
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 from smks_core.src.qt.dialogs.rounded_dialog import RoundedDialog
 
 from smks_core.src.qt.styles.utils import get_style

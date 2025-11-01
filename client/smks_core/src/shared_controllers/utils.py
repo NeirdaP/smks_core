@@ -16,7 +16,7 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (
 
 # Core - Python
 from smks_core.src.smks_utils.python.lists import get_list_as_string
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 
 # Core - Qt
 from smks_core.src.qt.blocks.skin_cluster_input_widget import (

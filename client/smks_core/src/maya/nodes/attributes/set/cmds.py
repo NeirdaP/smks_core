@@ -3,7 +3,7 @@ from typing import Any
 from maya import cmds
 
 from smks_core.src.maya.nodes.attributes.checks import is_attribute
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 
 
 def get_set_attribute_kwargs_from_value_type(value) -> dict:

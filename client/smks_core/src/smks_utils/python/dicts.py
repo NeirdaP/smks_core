@@ -3,7 +3,7 @@ from collections import OrderedDict
 from typing import Any, Union
 
 # Core - Python
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 
 
 def print_dict(input_dict: dict, label: str, separator: str=':'):

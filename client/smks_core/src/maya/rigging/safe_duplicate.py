@@ -11,7 +11,7 @@ from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_ghost_shapes
 from smks_core.src.maya.nodes.deformers.tools import (disable_deformers as
                                                       _disable_deformers)
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
-from smks_core.src.smks_utils.python.object_types import check_type
+from smks_core.src.smks_utils.python import check_type
 
 
 @undoable
