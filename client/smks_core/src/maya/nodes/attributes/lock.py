@@ -41,18 +41,20 @@ def restore_attrs_lock_state(attr_lock_states: Dict[str, bool]):
         restore_attribute_lock_state(attr, lock_state)
 
 
-def lock_attributes(attributes, lock=True, keyable=False, channel_box=True):
+def lock_attributes(attributes: list[str] | tuple[str, ...], lock=True,
+                    keyable=False,
+                    channel_box=True):
     """Lock Attributes."""
     if not attributes:
         raise NameError("No attribute given.")
     for attribute in attributes:
-        if not pm.objExists(attribute):
+        if not cmds.objExists(attribute):
             raise NameError(f"attribute {attribute} doesn't exist")
 
         LOGGER.debug(f"Locking attribute '{attribute}' (lock={lock}, "
                      f"keyable={keyable}, channelBox={channel_box})")
-        pm.setAttr(attribute, lock=lock, keyable=keyable,
-                   channelBox=channel_box)
+        cmds.setAttr(attribute, lock=lock, keyable=keyable,
+                     channelBox=channel_box)
 
 
 def lock_item_xforms(item):
