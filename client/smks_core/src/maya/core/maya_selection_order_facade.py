@@ -1,4 +1,5 @@
-from smks_core.src.maya.utils import track_select_order
+from smks_core.src.maya.ui import (
+    activate_selection_order_tracking_and_display_message)
 
 
 class MayaSelectionOrderFacade:
@@ -13,6 +14,6 @@ class MayaSelectionOrderFacade:
 
     # region Public Methods
     def track_select_order(self):
-        track_select_order()
+        activate_selection_order_tracking_and_display_message()
         self.ordered = True
     # endregion
