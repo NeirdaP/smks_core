@@ -1,7 +1,7 @@
-from pymel import core as pm
+from maya import cmds
 
 
-def view_fit(items):
-    pm.select(items, replace=True)
-    pm.viewFit()
-    pm.select(clear=True)
+def view_fit(items: list[str]):
+    cmds.select(items, replace=True)
+    cmds.viewFit()
+    cmds.select(clear=True)
