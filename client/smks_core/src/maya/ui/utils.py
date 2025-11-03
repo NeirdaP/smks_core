@@ -1,6 +1,12 @@
 from maya import cmds
 from pymel.core.nodetypes import Transform
 
+from smks_core.src.maya.pymel_scene import select_items
+from smks_core.src.maya.scene import activate_selection_order_tracking
+from smks_core.src.maya.ui import uv_editor
+from smks_core.src.maya.ui.messages import display_hud_message
+from smks_core.src.maya.ui.viewports import view_fit
+
 from smks_core.src.smks_utils.linguistics import plural
 from smks_core.src.smks_utils.logging import LOGGER
 
@@ -20,3 +26,24 @@ def add_geometries_to_wire(geometries, wire=WIRE_NAME):
                 raise TypeError(f'Expected Transform, got: {geometry}')
             cmds.deformer(wire, edit=True, frontOfChain=True,
                           g=geometry.name())
+
+
+def display_items_uvs(items: list[str]):
+    """
+    Fit maya viewport to show given items, display uv editor and then
+    select items.
+    Args:
+        items:
+
+    Returns:
+
+    """
+    view_fit(items)
+    uv_editor()
+    select_items(items)
+
+
+def track_select_order():
+    """Activate Selection Order Tracking."""
+    display_hud_message('Now Tracking The Selection Order...')
+    activate_selection_order_tracking()
