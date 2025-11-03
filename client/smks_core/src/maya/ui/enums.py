@@ -16,3 +16,8 @@ class FileMode(Enum):
     DIR_NAME_FILES_VISIBLE = 2
     DIR_NAME = 3
     MULTIPLE_EXISTING_FILES = 4
+
+
+class LayoutType:
+    SHELF = 'shelfLayout'
+    TAB = 'tabLayout'
