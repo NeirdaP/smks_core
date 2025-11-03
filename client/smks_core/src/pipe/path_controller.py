@@ -1,9 +1,11 @@
+# Standard Libraries
 import os
 
+# Core - Logging
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.facades.maya_view_facade import MayaViewFacade
-from smks_core.src.maya.ui.dialogs import file_dialog
-from smks_core.src.maya.ui.enums import FileMode
+
+# Core - Maya - Ui
+from smks_core.src.maya.ui import MayaViewFacade, FileMode, file_dialog
 
 
 class PathController:
