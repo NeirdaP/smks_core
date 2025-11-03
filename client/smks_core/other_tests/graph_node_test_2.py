@@ -5,7 +5,7 @@ from qtpy.QtWidgets import (QWidget, QGraphicsScene, QGraphicsView,
                                QGraphicsRectItem, QVBoxLayout)
 
 # Core
-from smks_core.src.maya.ui.panels import get_maya_main_window
+from smks_core.src.maya.ui import get_maya_main_window
 
 
 
