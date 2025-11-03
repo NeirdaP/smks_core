@@ -5,12 +5,13 @@ from collections import OrderedDict
 from typing import List, Dict, Any
 
 # Maya
-import maya.mel
-from maya import cmds
+from maya import cmds, mel
 
 # Pymel
 import pymel.core as pm
 
+from smks_core.src.maya.nodes.attributes.lock import lock_attributes
+from smks_core.src.smks_utils.files import write_json_file, get_json_content
 # Core - Logging
 from smks_core.src.smks_utils.logging.utils import get_
 from smks_core.src.smks_utils.logging.constants import SPACE
@@ -136,7 +137,7 @@ def lock_nodes(items, state):
 
 
 def delete_unused_nodes():
-    maya.mel.eval('MLdeleteUnused;')
+    mel.eval('MLdeleteUnused;')
     return 0
 
 
@@ -299,7 +300,7 @@ def export_curve_scripts(items, destination_file_path=None,
             maximum=10000,
             progress=9000,
             label_text='Writing file...')
-    if json_tools.write_json_file(
+    if write_json_file(
             curve_scripts_dict,
             destination_file_path,
             progress_callback=progress_callback):
@@ -322,7 +323,7 @@ def import_curve_scripts(items, source_file_path=None, progress_callback=None):
         raise RuntimeError("source_file_path '{}' doesn't exist.".format(
             source_file_path))
 
-    shape_data = json_tools.get_json_content(source_file_path)
+    shape_data = get_json_content(source_file_path)
     # pprint.pprint(shape_data)
     found_shape_data = 0
     for item in items:
@@ -498,3 +499,24 @@ def add_nurbs_shape_to_item(item, ref_shape_item, replace_shape=False,
 def get_all_anim_controllers_name() -> List[str]:
     return cmds.ls('*_anim', type=[MayaXform.TRANSFORM.value,
                                    MayaXform.JOINT.value])
+
+
+def lock_rig(self):
+    self.log.info('Locking Rig...')
+    items_to_lock = cmds.ls('*_null', '*_grp', '*_msh',
+                            r=True, type='transform')
+    if items_to_lock:
+        self.log.info(f'Locking {len(items_to_lock)} nulls and '
+                      f'{len(items_to_lock)} grps...')
+        for transform in items_to_lock:
+            self.log.info(f'Locking {transform}\'s attrs...')
+            attrs = []
+            for channel in 'trs':
+                for axis in 'xyz':
+                    attrs.append(f'{transform}.{channel}{axis}')
+            for attr in attrs:
+                try:
+                    # print(f'Locking attr: {attr}...')
+                    lock_attributes((attr, ), lock=True)
+                except RuntimeError as e:
+                    self.log.error(f'{e}')
