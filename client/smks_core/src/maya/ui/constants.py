@@ -22,3 +22,6 @@ MAYA_ATTR_TYPE_TO_WIDGET = {
     MayaAttributeType.SHORT3: AxisComboBox,
     MayaAttributeType.STRING: SidesComboBox
 }
+
+
+NODE_EDITOR_NAME = 'Node Editor'
