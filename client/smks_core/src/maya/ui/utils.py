@@ -43,7 +43,8 @@ def display_items_uvs(items: list[str]):
     select_items(items)
 
 
-def track_select_order():
+def activate_selection_order_tracking_and_display_message(
+        message: str='Now Tracking The Selection Order...'):
     """Activate Selection Order Tracking."""
-    display_hud_message('Now Tracking The Selection Order...')
+    display_hud_message(message)
     activate_selection_order_tracking()
