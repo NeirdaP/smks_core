@@ -18,6 +18,6 @@ class FileMode(Enum):
     MULTIPLE_EXISTING_FILES = 4
 
 
-class LayoutType:
-    SHELF = 'shelfLayout'
-    TAB = 'tabLayout'
+class MayaUIType:
+    SHELF_LAYOUT = 'shelfLayout'
+    TAB_LAYOUT = 'tabLayout'
