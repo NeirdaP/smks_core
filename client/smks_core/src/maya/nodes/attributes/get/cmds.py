@@ -87,3 +87,11 @@ def get_attribute_name(node_attribute):
 def get_transform_rotate_order(transform: str):
     rotate_order_str = cmds.getAttr(f'{transform}.ro', asString=True)
     return RotateOrder(rotate_order_str)
+
+
+def attr_exists(attr_name):
+    if '.' not in attr_name:
+        return False  # must include object and attribute, like "pCube1.translateX"
+
+    obj, attr = attr_name.split('.', 1)
+    return cmds.attributeQuery(attr, node=obj, exists=True)
