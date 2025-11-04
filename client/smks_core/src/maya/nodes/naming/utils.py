@@ -1,12 +1,10 @@
 """Names Module."""
-from typing import List, Dict
 
 from maya import mel
 from maya import cmds
 
-from smks_core.src.maya.nodes.naming.exceptions import HomonymsError
+from .exceptions import HomonymsError
 
-from smks_core.src.maya.ui.messages import mPrint
 from smks_core.src.smks_utils.python import check_type
 
 
@@ -105,7 +103,7 @@ def get_name_parts_from_item(item=None, part=None):
     """
     if not item:
         message = 'No item given to get name parts from.'
-        mPrint(message)
+        print(message)
         raise NameError(message)
 
     item_short_name = get_item_short_name(item)
@@ -132,7 +130,7 @@ def get_namespaces_from_item(item=None):
     """
     if not item:
         message = 'No item given to get namespace from.'
-        mPrint(message)
+        print(message)
         raise NameError(message)
 
     namespaces = get_name_parts_from_item(item=item, part='namespace')
@@ -147,14 +145,14 @@ def get_core_name_from_item(item=None):
     """Return the short name without any namespace."""
     if not item:
         message = 'No item given to get core name from.'
-        mPrint(message)
+        print(message)
         raise NameError(message)
 
     core_name = get_name_parts_from_item(item=item, part='core')
     return core_name
 
 
-def get_pattern_from_name_parts(namespaces: List[str]=None, core_name=''):
+def get_pattern_from_name_parts(namespaces: list[str]=None, core_name: str=''):
     if namespaces is None:
         namespaces = []
     name_parts = list(namespaces)
@@ -166,16 +164,16 @@ def get_pattern_from_name_parts(namespaces: List[str]=None, core_name=''):
         return None
 
 
-def get_replaced_items(items: List, search: str, replace: str):
+def get_replaced_items(items: list, search: str, replace: str):
     if not items:
-        mPrint("items argument can not be empty!")
+        print("items argument can not be empty!")
 
     for item in items:
         if not cmds.objExists(item):
-            mPrint(f"Item: '{item}' doesn't exist!")
+            print(f"Item: '{item}' doesn't exist!")
 
     if not search and not replace:
-        mPrint("Both search and replace are empty! select_replaced_items() "
+        print("Both search and replace are empty! select_replaced_items() "
                "aborted.")
 
     replaced_items = []
@@ -205,7 +203,7 @@ def get_list_from_mel_string_array(string_array):
 
 
 def filter_name(name: str, show_namespace: bool=True,
-                search_replace: Dict=None):
+                search_replace: dict=None):
     """."""
     filtered_name = ''
     if not show_namespace:
@@ -228,7 +226,7 @@ def remove_all_namespaces():
                 cmds.namespace(removeNamespace=ns, mergeNamespaceWithRoot=True)
 
 
-def split_name_to_digits(name) -> List:
+def split_name_to_digits(name) -> list:
     """
     Split a name when digits sequence occurs.
     Args:
@@ -292,8 +290,8 @@ def swap_name_parts(
             cmds.rename(item, new_name)
             rename += 1
     return rename
-# endregion
-def get_index_dict(list1: List, list2: List) -> Dict[int, int]:
+
+def get_index_dict(list1: list, list2: list) -> dict[int, int]:
     """
     Return a remapping dict with corresponding indices between lists.
     Args:
@@ -321,3 +319,4 @@ def get_index_dict(list1: List, list2: List) -> Dict[int, int]:
         index2 = short_list2.index(item1)
         reorder_dict[index1] = index2
     return reorder_dict
+# endregion
