@@ -10,9 +10,8 @@ from maya import cmds, mel
 # Pymel
 import pymel.core as pm
 
-from smks_core.src.maya.nodes.attributes.lock import lock_attributes
-from smks_core.src.smks_utils.files import write_json_file, get_json_content
 # Core - Logging
+from smks_core.src.smks_utils.files import write_json_file, get_json_content
 from smks_core.src.smks_utils.logging.utils import get_
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
@@ -21,26 +20,7 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.constants import DEFAULT_SIZE
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.display import set_items_display_type
-from smks_core.src.maya.nodes.attributes.set.pymel import (
-    show_items_joint_orient, set_items_rotate_order_for_anim)
-from smks_core.src.maya.nodes.create import dag_node, set_lib_curve_direction
-from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.dag.shapes.get.cmds import get_shape_color
-from smks_core.src.maya.nodes.dag.shapes.get.pymel import (
-    get_atomic_components, get_ring_centers, get_shapes,
-    get_shape_atomic_components)
-from smks_core.src.maya.nodes.dag.shapes.nurbs import get_curve_scripts
-from smks_core.src.maya.nodes.dag.shapes.set.pymel import (set_shape_scale,
-                                                           parent_shape,
-                                                           set_shape_nice_name,
-                                                           set_shape_color)
-from smks_core.src.maya.nodes.dag.shapes.utils import (scale_shapes,
-                                                       get_shape_scale)
-from smks_core.src.maya.nodes.naming.homonyms import check_homonyms
-from smks_core.src.maya.nodes.xforms.enums import MayaXform
-from smks_core.src.maya.nodes.xforms.local_rotation_axes import (
-    show_items_local_axes, hide_items_local_axes)
-from smks_core.src.maya.nodes.xforms.pymel import get_pivots_size
+
 from smks_core.src.maya.pymel_scene import (get_selected_items, select_items,
                                             get_selected_curves,
                                             get_selected_joints,
@@ -49,6 +29,29 @@ from smks_core.src.maya.pymel_scene import (get_selected_items, select_items,
 # Core - Maths
 from smks_core.src.smks_utils.maths import Vector3, get_scaled_positions
 from smks_core.src.smks_utils.python import check_type
+
+
+# Local Relative Imports
+from .attributes.lock import lock_attributes
+from .builder import create_node
+from .attributes.set.pymel import (
+    show_items_joint_orient, set_items_rotate_order_for_anim)
+from .create import dag_node, set_lib_curve_direction
+from .dag.shapes.enums import MayaShapeType
+from .dag.shapes.get.cmds import get_shape_color
+from .dag.shapes.get.pymel import (
+    get_atomic_components, get_ring_centers, get_shapes,
+    get_shape_atomic_components)
+from .dag.shapes.nurbs import get_curve_scripts
+from .dag.shapes.set.pymel import (set_shape_scale, parent_shape,
+                                   set_shape_nice_name, set_shape_color)
+from .dag.shapes.utils import scale_shapes, get_shape_scale
+from .dg.enums import MayaDgType
+from .naming.homonyms import check_homonyms
+from .xforms.enums import MayaXform
+from .xforms.local_rotation_axes import (show_items_local_axes,
+                                         hide_items_local_axes)
+from .xforms.pymel import get_pivots_size
 
 
 def ensure_node_is_unlocked(node: str) -> bool:
@@ -520,3 +523,32 @@ def lock_rig(self):
                     lock_attributes((attr, ), lock=True)
                 except RuntimeError as e:
                     self.log.error(f'{e}')
+
+
+def multiply_double_attributes(attr_1: float | int | str,
+                               attr_2: float | int | str,
+                               extra_part: str=None) -> tuple[str, str]:
+    """
+    Create a multDoubleLinear node to get the result of a multiplication
+    between given attributes attr_1 and attr_2 and return the output attr.
+    Args:
+        attr_1:
+        attr_2:
+        extra_part:
+
+    Returns:
+        multiplication result attribute and multDoubleLinear node
+    """
+    mdl = create_node(MayaDgType.MULT_DOUBLE_LINEAR,'',
+                      extra_part=extra_part)
+    for i, input_obj in enumerate([attr_1, attr_2]):
+        mdl_input_attr = f'{mdl}.input{i + 1}'
+        if isinstance(input_obj, str):
+            if not cmds.objExists(input_obj):
+                raise ValueError(f'Expected an existing attribute, got: '
+                                 f'{input_obj}')
+            cmds.connectAttr(input_obj, mdl_input_attr)
+        else:
+            cmds.setAttr(mdl_input_attr, input_obj)
+
+    return f'{mdl}.output', mdl
