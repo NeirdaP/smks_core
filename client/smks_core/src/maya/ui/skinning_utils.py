@@ -2,7 +2,7 @@ from typing import List
 
 from pymel.core.nodetypes import Transform
 
-from smks_core.src.exceptions import NoSkinClusterError
+from smks_core.src.maya.nodes.exceptions import NoSkinClusterError
 
 from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
     sort_skinned_and_non_skinned_items)
