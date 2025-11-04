@@ -32,7 +32,7 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.set.pymel import (
 from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (
     create_unique_skin_cluster_duplicate, add_skin_cluster_to_geometry,
     import_skin_weights_from_file, copy_skin)
-from smks_core.src.api import export_skin_weights_to_file
+from smks_core.src.tmp import export_skin_weights_to_file
 from smks_core.src.maya.nodes.naming.utils import get_base_name
 from smks_core.src.maya.pymel_scene import select_items
 from smks_core.src.maya.scene._selection import get_selected_deformables
