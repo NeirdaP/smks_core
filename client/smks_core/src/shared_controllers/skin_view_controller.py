@@ -8,8 +8,8 @@ from pymel.core.nodetypes import Transform, SkinCluster
 
 from smks_core.src.smks_utils.logging import LOGGER
 
-from smks_core.src.exceptions import (NoSkinClusterError,
-                                      SelectionError, TooManyDeformablesError)
+from smks_core.src.exceptions import (SelectionError, TooManyDeformablesError)
+from smks_core.src.maya.nodes.exceptions import NoSkinClusterError
 
 # Core - Maya
 from smks_core.src.maya.core.data_formats.skin_data_type import SkinClusterTuple
