@@ -19,8 +19,8 @@ from smks_core.src.maya.nodes.attributes.connections import (
     connect_attribute_lists, connect_items)
 from smks_core.src.maya.nodes.create import dag_node
 from smks_core.src.maya.nodes.dag.hierarchy import (add_nulls, add_null,
-                                                    get_controller_parent,
-                                                    parent_items)
+                                                    get_controller_parent)
+from smks_core.src.pymel.nodes.dag.hierarchy import parent_items
 from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
     ShapePreset)
 from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.utils import (
