@@ -9,7 +9,7 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.set.pymel import (
     update_dest_skin_cluster)
 from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (
     import_skin_weights_from_file, copy_skin)
-from smks_core.src.api import export_skin_weights_to_file
+from smks_core.src.tmp import export_skin_weights_to_file
 from smks_core.tests.maya.nodes.deformers.skin_clusters._fixtures import (
     set_skin_weights, test_cube, test_joints, destination_test_cube)
 
