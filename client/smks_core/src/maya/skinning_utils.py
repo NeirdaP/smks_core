@@ -10,7 +10,7 @@ from pymel import core as pm
 from pymel.core.nodetypes import Transform, SkinCluster, ObjectSet
 
 # Core
-from smks_core.src.exceptions import NoSkinClusterError
+from smks_core.src.maya.nodes.exceptions import NoSkinClusterError
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.pipe.api import get_best_item_file_path
 from smks_core.src.smks_utils.python import check_type
@@ -23,7 +23,7 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
     get_skin_cluster)
 from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (
     import_skin_weights_from_file, copy_skin)
-from smks_core.src.api import export_skin_weights_to_file
+from smks_core.src.tmp import export_skin_weights_to_file
 from smks_core.src.maya.pymel_scene import get_selected_deformables
 
 
