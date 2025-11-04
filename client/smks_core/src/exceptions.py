@@ -73,7 +73,6 @@ class ParallelError(SupaException): pass
 #  __   ___  ___  __   __         ___  __   __
 # |  \ |__  |__  /  \ |__)  |\/| |__  |__) /__`
 # |__/ |___ |    \__/ |  \  |  | |___ |  \ .__/
-class NoSkinClusterError(SupaException): pass
 
 
 class NoSkinWeightsData(SupaException): pass
