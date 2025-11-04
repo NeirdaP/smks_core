@@ -1,11 +1,18 @@
-from typing import List, Optional
+# Maya
+import traceback
 
 from maya import cmds
+
+# Pymel
 from pymel import core as pm
 from pymel.core.nodetypes import Transform
-from six import string_types
 
+# Core - Smks Utils
 from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.maths import AXES
+from smks_core.src.smks_utils.python import check_type
+
+# Core - Maya
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
@@ -19,8 +26,7 @@ from smks_core.src.maya.nodes.utils import (ensure_nodes_are_unlocked,
 from smks_core.src.maya.nodes.xforms.cmds import (set_world_matrix,
                                                   get_world_matrix)
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
-from smks_core.src.smks_utils.maths import AXES
-from smks_core.src.smks_utils.python import check_type
+
 
 
 def get_parent(item: str):
@@ -35,7 +41,7 @@ def get_parent(item: str):
         return None
 
 
-def get_all_ancestors(node) -> Optional[List[str]]:
+def get_all_ancestors(node) -> list[str] | None:
     """
     
     Args:
@@ -50,7 +56,40 @@ def get_all_ancestors(node) -> Optional[List[str]]:
     return [parent].extend(get_all_ancestors(parent))
 
 
-def parent_locked_transforms(transforms: List[str]):
+def parent_dag_nodes(child: str, parent: str):
+    """
+
+    Args:
+        child:
+        parent:
+
+    Returns:
+
+    """
+    check_type(child, str, 'item')
+    check_type(parent, str, 'parent')
+
+    try:
+        cmds.parent(child, parent)
+    except Exception as e:
+        traceback.print_exc()
+        LOGGER.error(f'Unable to parent {child} to {parent}: {e}')
+        raise
+
+    for attr in ('r', 'jo'):
+        full_attr = f'{child}.{attr}'
+        if not cmds.objExists(full_attr):
+            continue
+        LOGGER.info(f'Resetting {full_attr} attribute...')
+        for axis in AXES:
+            try:
+                cmds.setAttr(f'{full_attr}{axis}', 0)
+            except Exception as e:
+                traceback.print_exc()
+                raise
+
+
+def parent_locked_transforms(transforms: list[str]):
     print(f'transforms: {transforms}')
     check_type(transforms, list, 'transforms')
     amount = len(transforms)
@@ -107,21 +146,6 @@ def get_controller_parent(item, controller_parents, parent, reparent):
         if not parent:
             return item_parent
     return None
-
-
-def parent_items(item, controller):
-    if type(item) in (tuple, list,):
-        valid_types = string_types.extend([pm.nt.Transform, pm.nt.Joint])
-        raise TypeError(f'Got item of unexpected type {type(item)}. Valid '
-                        f'types are: {valid_types}')
-    pm.parent(item, controller)
-    for attr in ('r', 'jo'):
-        for axis in 'xyz':
-            try:
-                full_attr = pm.PyNode(f'{item}.{attr}{axis}')
-                full_attr.set(0)
-            except pm.MayaAttributeError as e:
-                LOGGER.warning(e)
 
 
 def add_null(
