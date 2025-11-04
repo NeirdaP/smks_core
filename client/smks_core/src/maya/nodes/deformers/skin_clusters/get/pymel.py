@@ -4,7 +4,7 @@ from pymel import core as pm
 from pymel.core.nodetypes import Transform, SkinCluster
 
 # Core
-from smks_core.src.exceptions import NoSkinClusterError
+from smks_core.src.maya.nodes.exceptions import NoSkinClusterError
 
 from smks_core.src.smks_utils.logging import LOGGER, print_list
 
