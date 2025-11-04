@@ -1,10 +1,11 @@
-from smks_core.api.remap_dialog._dialog import RemapInfluencesDialog
-from smks_core.api.remap_dialog._model import RemapModel
+
 from smks_core.src.exceptions import MissingInfluencesError
 
-from smks_core.api.remap_dialog._controller import (
-    RemapDialogController)
+from smks_core.api.remap_dialog._controller import RemapDialogController
 
+# Local Relatives Imports
+from ._dialog import RemapInfluencesDialog
+from ._model import RemapModel
 
 
 class RemapFacade:
