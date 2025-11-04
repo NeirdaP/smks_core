@@ -2,7 +2,7 @@
 from typing import Any, Type
 
 
-def check_type(item: Any, object_type: Type | tuple[Type, ...],
+def check_type(item: Any, object_type: Type | list[Type] | tuple[Type, ...],
                label: str | None = None) -> bool:
     """
     Check if an item is an instance of a specified type or tuple of rigging.
