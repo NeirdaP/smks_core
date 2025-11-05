@@ -10,7 +10,8 @@ from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.naming_conventions.maya_naming_convention import (
     MayaNamingConvention)
-from smks_core.src.maya.nodes.attributes.get.cmds import filter_fake_list_value
+
+from smks_core.src.maya.maths import filter_fake_list_value
 from smks_core.src.maya.nodes.builder import create_node
 from smks_core.src.maya.nodes.dag.checks import check_maya_transform
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
