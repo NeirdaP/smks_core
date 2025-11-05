@@ -16,7 +16,8 @@ def get_set_attribute_kwargs_from_value_type(value) -> dict:
 
     Returns:
         A dictionary containing keyword arguments for setting the attribute.
-        If the value is a string, the dictionary will include `{'type': 'string'}`.
+        If the value is a string, the dictionary will include
+        `{'type': 'string'}`.
         Otherwise, it will return an empty dictionary.
     """
     if isinstance(value, str):
@@ -26,12 +27,14 @@ def get_set_attribute_kwargs_from_value_type(value) -> dict:
 
 def set_attribute_value(node_attribute_name: str, value: Any):
     """
-    Set the value of a node attribute with optional type-specific keyword arguments.
+    Set the value of a node attribute with optional type-specific keyword
+    arguments.
 
     Args:
         node_attribute_name (str): The name of the node attribute to set.
         value (Any): The value to set for the attribute. The type of the value
-                     determines additional keyword arguments passed to `cmds.setAttr`.
+                     determines additional keyword arguments passed to
+                     `cmds.setAttr`.
 
     Raises:
         ValueError: If `node_attribute_name` is invalid or fails validation.
