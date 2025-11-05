@@ -2,19 +2,27 @@
 # Maya
 from maya import cmds
 
-# Core
+
+# Core - Smks Utils
 from smks_core.src.smks_utils.logging.utils import get_
 from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.maths import AXES, Vector3, get_dot_product
+from smks_core.src.smks_utils.python import check_type
+
+# Core - Maya
+from smks_core.src.maya.maths import filter_fake_list_value
+
+
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.naming_conventions.maya_naming_convention import (
     MayaNamingConvention)
 
-from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.decorators import undoable
+
+from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.nodes.attributes.connections import connect_attributes
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
-from smks_core.src.maya.nodes.attributes.get.cmds import filter_fake_list_value
 from smks_core.src.maya.nodes.builder import create_node
 from smks_core.src.maya.nodes.create import dag_node
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
@@ -27,11 +35,10 @@ from smks_core.src.maya.nodes.xforms.cmds import get_world_matrix
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 
 from smks_core.src.maya.nodes.xforms.pymel import get_distance_between_items
+
 from smks_core.src.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE,
                                                   DEFAULT_AIM_AXIS)
-from smks_core.src.smks_utils.maths import AXES, Vector3, get_dot_product
 
-from smks_core.src.smks_utils.python import check_type
 
 
 @undoable
