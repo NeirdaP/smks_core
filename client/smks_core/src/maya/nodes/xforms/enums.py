@@ -22,15 +22,6 @@ class MirrorMethod(Enum):
     LEFT_HANDED_MIRROR = 2
 
 
-class RotateOrder(Enum):
-    XYZ = 'xyz'
-    YZX = 'yzx'
-    ZXY = 'zxy'
-    XZY = 'xzy'
-    YXZ = 'yxz'
-    ZYX = 'zyx'
-
-
 class MirrorPlane(Enum):
     X = 'YZ'
     Y = 'XZ'
