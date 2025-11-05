@@ -11,7 +11,7 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.nodes.attributes.checks import check_input_attrs
-from smks_core.src.maya.nodes.xforms.enums import RotateOrder
+from smks_core.src.maya.nodes.xforms.rotate_orders import RotateOrder
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
 from smks_core.src.smks_utils.python import check_type
 

@@ -30,7 +30,8 @@ from smks_core.src.maya.nodes.xforms.cmds import (get_world_position,
                                                   update_matrix_position)
 from smks_core.src.maya.nodes.xforms.constants import (MAYA_IDENTITY,
                                                        DEFAULT_SCALE)
-from smks_core.src.maya.nodes.xforms.enums import RotateOrder, MirrorPlane
+from smks_core.src.maya.nodes.xforms.enums import MirrorPlane
+from smks_core.src.maya.nodes.xforms.rotate_orders import RotateOrder
 from smks_core.src.maya.naming_conventions.enums import DefaultNames
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.rigging.joints import set_joint_side
