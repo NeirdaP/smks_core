@@ -56,8 +56,6 @@ from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
 
 # Core - Maya - Nodes - Rigging
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
-from smks_core.src.maya.nodes.attributes.set.pymel import (
-    set_transform_rotate_order)
 
 from smks_core.src.maya.nodes.rigging.tools import (get_transform_type,
                                                     get_shape_type)
@@ -67,7 +65,9 @@ from smks_core.src.maya.nodes.xforms.constants import (
 
 # Core - Maya - Nodes - Xforms
 from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
-from smks_core.src.maya.nodes.xforms.enums import MayaXform, RotateOrder
+from smks_core.src.maya.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.nodes.xforms.rotate_orders import (
+    RotateOrder, set_transform_rotate_order)
 
 # Core - Maya - Pymel
 from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
@@ -661,7 +661,7 @@ def _create_transform(transform_type: MayaXform,
                                          d=False, p=True)
         LOGGER.info(f'{new_transform} inverseScale connections: {connections}')
 
-    set_transform_rotate_order(new_transform, rotate_order)
+    set_transform_rotate_order(f'{new_transform}', rotate_order)
     return new_transform
 
 def _delete_tmp_transform(tmp_transform_name: str):
