@@ -100,14 +100,14 @@ def check_attribute(attribute: str):
         raise AttributeError(f'Attribute: "{attribute}" does not exist.')
 
 
-def is_connectable_attribute(attribute: Attribute) -> bool:
+def is_connectable_attribute(attribute: str | Attribute) -> bool:
     """
     Return True if given attribute has no incoming_connection and False
     otherwise.
 
     """
-    incoming_connections = pm.listConnections(attribute, p=True, s=True,
-                                              d=False)
+    incoming_connections = cmds.listConnections(attribute, p=True, s=True,
+                                                d=False) or []
     if incoming_connections:
         return False
     return True
