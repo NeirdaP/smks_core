@@ -15,9 +15,8 @@ from .constants import RO_ATTR
 
 # region Public Functions
 def get_transform_rotate_order(transform: str) -> RotateOrder:
-    rotate_order_str = cmds.getAttr(f'{transform}.{RO_ATTR}',
-                                    asString=True)
-    return RotateOrder(rotate_order_str)
+    rotate_order_index = cmds.getAttr(f'{transform}.{RO_ATTR}')
+    return RotateOrder(rotate_order_index)
 
 
 def set_transform_rotate_order(transform: str, rotate_order: RotateOrder):
