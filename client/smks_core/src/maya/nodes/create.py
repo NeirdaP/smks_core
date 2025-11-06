@@ -570,7 +570,11 @@ def add_nurbs_curve_shape_to_item(
     if isinstance(color, (list, tuple)):  # assume item has one color.
         raise NotImplementedError('Please implement multi shapes feature.')
 
-    line_width = get_line_width(item)
+    try:
+        line_width = get_line_width(item)
+    except ValueError as e:
+        LOGGER.warning(f'Unable to get lineWidth from {item=}: {e}')
+        line_width = -1
 
     if replace:
         delete_item_shapes(item)
