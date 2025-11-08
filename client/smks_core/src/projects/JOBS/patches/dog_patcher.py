@@ -1,7 +1,7 @@
 from pymel import core as pm
 
 from pymonk.src.api.assets import reset_all_assets_controllers_cmds
-from pymonk.src.api.facades.pymonk_facade import PymonkFacade
+from pymonk.src.api.pymonk_facade import PymonkFacade
 from smks_core.src.smks_utils.logging import print_list
 
 from smks_core.src.projects.JOBS.kitsu_controller.jobs_kitsu_controller import(
