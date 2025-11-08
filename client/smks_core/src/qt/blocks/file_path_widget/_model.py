@@ -10,8 +10,9 @@ from smks_core.src.smks_utils.logging import LOGGER
 # Core - Pipe
 from smks_core.src.pipe.enums import TaskType, DataTypesExtension
 from smks_core.src.pipe.data_types import get_data_type_from_name, RigDataType
-from smks_core.src.pipe.api import (
-    retrieve_asset_data_directory_from_pipe, resolve_item_data_directory,
+from smks_core.src.pipe import (
+    retrieve_root_data_directory_from_pipe,
+    resolve_item_data_directory,
     get_initialized_pipe_directory,
     get_asset_task_skinning_data_directory_from_pipe)
 
@@ -34,7 +35,7 @@ class _FilePathModel:
 
     @property
     def asset_data_directory(self):
-        return retrieve_asset_data_directory_from_pipe()
+        return retrieve_root_data_directory_from_pipe()
 
     @property
     def default_file_path(self) -> Path:
