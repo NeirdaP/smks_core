@@ -1,6 +1,5 @@
 # Standard Libraries
 from collections import OrderedDict
-from typing import Union
 
 # Core - Naming Conventions
 from smks_core.src.smks_utils.linguistics.naming_conventions import (
@@ -54,7 +53,7 @@ class MayaNamingConvention(NamingConvention):
         return controllers
 
     def get_item_type_particle(self,
-            item_type: Union[MayaNode, RigDagType, RigDgType]) -> str:
+            item_type: MayaNode | RigDagType | RigDgType) -> str:
         check_type(item_type, (MayaNode, RigDagType, RigDgType))
         return self.types[item_type.value]
 
@@ -65,7 +64,7 @@ class MayaNamingConvention(NamingConvention):
         return self.sets[set_type]
 
     def get_name(self, core_name: str,
-                 item_type: Union[MayaNode, RigDagType, RigDgType],
+                 item_type: MayaNode | RigDagType | RigDgType,
                  side: SideName=None, extra_part: str=None) -> str:
         """
         Args:
