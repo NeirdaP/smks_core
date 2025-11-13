@@ -51,10 +51,20 @@ from .kabaret.common import KabaretAsset
 from .kabaret.exceptions import NoKabaretAssetError, NoKabaretTaskError
 
 
+def try_to_retrieve_data_from(func):
+    """Unused yet, may help to refactor later"""
+    try:
+        return func()
+    except Exception as e:
+        LOGGER.info(str(e))
+        LOGGER.info(f'Unable to get project name from: '
+                    f'{func.__module__}.{func.__name__}')
+        return None
+
+
 # region Public Functions
 def retrieve_project_name_from_pipe() -> str:
     """
-
     Returns:
 
     Raises:
@@ -62,18 +72,18 @@ def retrieve_project_name_from_pipe() -> str:
         from Ayon or Kabaret (Burrow)
     """
     try:
+        return retrieve_ayon_project_name()
+    except Exception as e:
+        LOGGER.debug(str(e))
+        LOGGER.debug('Unable to get project name from: '
+                     'smks_core.pipe.ayon.api.retrieve_ayon_project_name')
+
+    try:
         return retrieve_kabaret_project_name()
     except Exception as e:
         LOGGER.debug(str(e))
         LOGGER.debug('Unable to get project name from: '
                        'smks_core.pipe.kabaret.burrow package.')
-
-    try:
-        return retrieve_ayon_project_name()
-    except Exception as e:
-        LOGGER.debug(str(e))
-        LOGGER.debug('Unable to get project name from: '
-                     'smks_core.pipe.ayon.utils.get_ayon_project_name')
 
     raise NoPipeProjectNameError('Unable to retrieve any project name from '
                                  'the pipe.')
