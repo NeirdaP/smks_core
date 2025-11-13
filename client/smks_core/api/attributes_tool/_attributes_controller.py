@@ -1,12 +1,12 @@
 import pprint
 
 from smks_core.api.attributes_tool._attributes_model import AttributesModel
-from smks_core.src.maya.nodes.attributes.add import add_attr
+from smks_core.src.pymel.core.nodes.attributes.utils import add_attr
 from smks_core.src.maya.nodes.attributes.get.pymel import get_default_value
 from smks_core.src.maya.nodes.attributes.set.pymel import set_default_value
-from smks_core.src.maya.nodes.deformers.tools import report_deformer_attributes
+from smks_core.src.pymel.core.deformer_utils import report_deformer_attributes
 
-from smks_core.src.maya.pymel_scene import (get_selected_transforms,
+from smks_core.src.pymel.core.nodes.selection import (get_selected_transforms,
                                             get_selected_attributes)
 from smks_core.src.maya.rigging.attributes.vray import get_vray_attr_value
 from smks_core.src.pipe.constants import VRAY_ATTR
