@@ -14,10 +14,10 @@ from smks_core.src.qt.dialogs.maya_widget import MayaWidget
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 # Core - Maya
-from smks_core.src.maya.animation import select_anim_curves
+from smks_core.src.maya.animation.utils import select_anim_curves
 from smks_core.src.maya.create_items import create_snapped_locators
-from smks_core.src.maya.rigging.utils import create_snapped_controller
-from smks_core.src.maya.selection.cmds import select_controllers
+from smks_core.src.pymel.core.utils import (select_controllers,
+                                            create_snapped_controller)
 
 
 class AnimationUiModel(ExtendableModel):
