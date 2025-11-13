@@ -1,10 +1,10 @@
-# -*- coding: utf-8 -*-
+# Core - Utils
+from smks_core.src.smks_utils.logging import LOGGER, BALISE, Indent
+
+# Local
 from ._abstract_model_loc import AbstractModelLoc
 from ._static import Static
 from ._private import Private
-from smks_core.src.smks_utils.logging.constants import BALISE
-from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.smks_utils.logging.indent import Indent
 
 
 # -----------------------------------------------------------------------------

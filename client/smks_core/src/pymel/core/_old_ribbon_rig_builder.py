@@ -5,14 +5,15 @@ from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.maths import get_axis_from_vector
 
-
-from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.create import create_controller
+from smks_core.src.pymel.core.utils import create_controller, create_group
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
-from smks_core.src.maya.nodes.xforms.pymel import create_group
 from smks_core.src.maya.rigging.volume_preservation import (
     add_volume_preservation)
+
+
+# Local Relative Imports
+from .nodes.attributes.utils import add_attr
 
 
 class Ribbon:

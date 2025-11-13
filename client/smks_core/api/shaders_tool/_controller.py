@@ -5,8 +5,8 @@ from pymel.core.nodetypes import Shape
 from smks_core.api.shaders_tool._model import ShadersToolModel
 from smks_core.api.shaders_tool.view.shaders_maya_widget import (
     ShadersMayaWidget)
-from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_ghost_shapes
-from smks_core.src.maya.shaders import get_assigned_shaders
+from smks_core.src.pymel.core.nodes.dag.shapes.utils import get_ghost_shapes
+from smks_core.src.pymel.core.utils import get_assigned_shaders
 
 
 class ShadersToolController:

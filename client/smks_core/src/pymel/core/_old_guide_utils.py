@@ -1,19 +1,21 @@
 import pymel.core as pm
 
-from ..nodes.constraints.tools.cmds import remove_constraints
-from ..nodes.create import create_shape
-from ..nodes.xforms.pymel import get_chain_length
-from ..shaders import assign_lambert
 from smks_core.src.smks_utils.logging import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 
-from smks_core.src.maya.nodes.attributes.add import add_attr
-from ..create.guide import create_guide as _create_guide
 from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 from smks_core.src.maya.decorators import undoable
-from ..nodes.dag.shapes.colors.utils import set_color
-from ..nodes.dag.shapes.enums import MayaShapeType
-from ..nodes.dg.enums import MayaDgType
+from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
+from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
+from smks_core.src.maya.nodes.constraints.tools.cmds import remove_constraints
+from smks_core.src.maya.shaders import assign_lambert
+
+# Local Relative Imports
+from .nodes.dag.dag_node_utils import create_shape
+from .nodes.dag.xforms.utils import get_chain_length
+from .nodes.attributes.utils import add_attr
+from .utils import create_guide as _create_guide
 
 
 def create_guide(name, increment, segments, size=1.0):

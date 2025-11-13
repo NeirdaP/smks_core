@@ -1,17 +1,20 @@
 from pymel.core import PyNode
 
 from smks_core.src.exceptions import SelectionError
+
+# Core - Utils
+from smks_core.src.smks_utils.python import check_type, get_list_as_string
 from smks_core.src.smks_utils.linguistics import plural
-from smks_core.src.smks_utils.logging.utils import get_
-from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES
+from smks_core.src.smks_utils.logging import LOGGER, get_
+
+# Core - Maya
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
-from smks_core.src.maya.pymel_scene import (get_selected_attributes,
+
+# Core - Pymel
+from smks_core.src.pymel.core.nodes.dag.xforms import PM_TRANSFORM_TYPES
+from smks_core.src.pymel.core.nodes.selection import (get_selected_attributes,
                                             get_selected_items_of_shape_type,
                                             get_selected_items_of_type)
-from smks_core.src.smks_utils.python.lists import get_list_as_string
-from smks_core.src.smks_utils.python import check_type
-
 
 class _ItemInputWidgetModel:
     def __init__(self, multi=False):
