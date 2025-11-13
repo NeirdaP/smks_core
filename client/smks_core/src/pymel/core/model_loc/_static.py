@@ -1,22 +1,26 @@
 # -*- coding: utf-8 -*-
+# Standard Libraries
 import ast
 import json
 import traceback
+
+# Pymel
 import pymel.core as pm
 
-from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.smks_utils.logging.indent import Indent
-from smks_core.src.maya.naming_conventions.supamonks import Supamonks
-from smks_core.src.maya.naming_conventions.utils import (
-    get_convention_name_dict)
-from smks_core.src.smks_utils.python.serialization import serialize_dict, deserialize_dict
+# Core - Utils
+from smks_core.src.smks_utils.logging import LOGGER, Indent
+from smks_core.src.smks_utils.python import serialize_dict, deserialize_dict
+
+# Core - Naming
+from smks_core.src.maya.naming_conventions import (Supamonks,
+                                                   get_convention_name_dict)
 
 
 
 BALISE = '=' * 80
 
 
-class Static(object):
+class Static:
     @staticmethod
     def _get_serialized_value(val, indent=0):
         """
