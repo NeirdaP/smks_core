@@ -1,10 +1,9 @@
-from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.smks_utils.logging.indent import Indent
+from smks_core.src.smks_utils.logging import LOGGER, Indent
 
 BALISE = '=' * 80
 
 
-class Private(object):
+class Private:
     """
     Private methods holder class
     """
