@@ -18,10 +18,9 @@ from smks_core.src.maya.naming_conventions.constants import (
 from smks_core.src.maya.decorators import undoable
 
 # Core - Maya - Nodes
-from smks_core.src.maya.nodes.attributes.add import add_attr
+from .nodes.attributes.utils import add_attr
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.nodes.builder import create_node
-from smks_core.src.maya.nodes.create import create_controller
 from smks_core.src.maya.nodes.dag.hierarchy import add_null
 from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
     ShapePreset)
@@ -29,7 +28,6 @@ from smks_core.src.maya.nodes.rigging.enums import RigDagType
 
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.joints.joints import get_main_axis
-from smks_core.src.maya.nodes.xforms.pymel import get_distance_between_items
 
 # Core - Maya - Rigging
 from smks_core.src.maya.rigging.volume_preservation import (
@@ -37,6 +35,10 @@ from smks_core.src.maya.rigging.volume_preservation import (
 
 # Core - Maths
 from smks_core.src.smks_utils.maths import AXES, get_axis_from_vector
+
+# Local Relative Imports
+from .utils import create_controller
+from .nodes.dag.xforms.utils import get_distance_between_items
 
 
 def _get_chain_length(chain_items, indent=0):
