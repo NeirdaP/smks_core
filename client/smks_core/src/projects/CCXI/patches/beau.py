@@ -1,12 +1,20 @@
+# Maya
 from maya import cmds
+
+# Pymel
 from pymel.core import PyNode
 
+# Core - Utils
 from smks_core.src.smks_utils.logging.utils import get_
 from smks_core.src.smks_utils.logging import LOGGER
+
+# Core - Maya
 from smks_core.src.maya.nodes.attributes.attribute_types import DoubleAttr
 from smks_core.src.maya.nodes.attributes.connections import connect_attributes
-from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
 from smks_core.src.maya.rigging.utils import add_cancel_null
+
+# Core - Pymel
+from smks_core.src.pymel.core.nodes.attributes.utils import add_model_attribute
 
 
 def _parent_and_scale_constrain_items(*items: str):
