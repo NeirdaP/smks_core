@@ -1,24 +1,28 @@
-from smks_core.src.smks_utils.logging import LOGGER
 import maya.cmds
 
+# Core - Utils
+from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.maths import AXES, get_sign
+
+# Core - Maya
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
 from smks_core.src.maya.nodes.naming.utils import get_base_name
 from smks_core.src.maya.nodes.xforms.joints.joints import (get_smart_main_axis,
                                                            get_radius)
-from smks_core.src.maya.nodes.xforms.pymel import get_distance_between_items
 from smks_core.src.maya.rigging.attribute_switches import (
     create_switch_attribute, create_unswitch_attribute)
 from smks_core.src.maya.rigging.average_lib import (COLORS,
-                                                    _create_item_from_ref_item,
-                                                    _init_group,
-                                                    _create_system_grp,
-                                                    _create_avg_null,
-                                                    _create_rotation_limit_lines,
-                                                    _duplicate_am_attrs)
-from smks_core.src.smks_utils.maths import AXES, get_sign
+                                                    create_item_from_ref_item,
+                                                    init_group, create_avg_null,
+                                                    create_rotation_limit_lines,
+                                                    duplicate_am_attrs)
+
+# Local Relative Imports
+from .average_utils import create_system_grp
+from .nodes.dag.xforms.utils import get_distance_between_items
 
 
-class AverageSystem(object):
+class AverageSystem:
 
     def __init__(self, main_item, ref_item):
         super().__init__()
@@ -326,25 +330,25 @@ class AverageSystem(object):
         maya.cmds.select(clear=True)
 
         # Create base_jnt and radius
-        self.base_jnt = _create_item_from_ref_item(
+        self.base_jnt = create_item_from_ref_item(
             self, self.main_item, 'avg_base_jnt')
         logger.debug('self.base_jnt: {}'.format(self.base_jnt))
 
         # Init SetupGrp (if does not exist yet)
-        setup_grp = _init_group('setup_grp')
+        setup_grp = init_group('setup_grp')
         logger.debug('setup_grp: {}'.format(setup_grp))
 
         # Create system_grp
-        system_grp = _create_system_grp(self)
+        system_grp = create_system_grp(self)
         logger.debug('system_grp: {}'.format(system_grp))
         maya.cmds.parent(system_grp, setup_grp)
 
         # Create self.avg_null
-        self.avg_null = _create_avg_null(self, system_grp)
+        self.avg_null = create_avg_null(self, system_grp)
         logger.debug('self.avg_null: {}'.format(self.avg_null))
 
         # Create rotation limit lines
-        limit_lines = _create_rotation_limit_lines(self, self.avg_null)
+        limit_lines = create_rotation_limit_lines(self, self.avg_null)
         self.default_rot_limit, self.min_rot_limit, self.max_rot_limit \
             = limit_lines
         # Create switch attributes for them
@@ -374,7 +378,7 @@ class AverageSystem(object):
         maya.cmds.parent(self.center_jnt, self.avg_null)
 
         # Create self.orient_offset_loc
-        self.orient_offset_loc = _create_item_from_ref_item(
+        self.orient_offset_loc = create_item_from_ref_item(
                 self, self.center_jnt,'avg_orient_offset_loc',
                 item_type='locator')
         logger.debug(f'self.orient_offset_loc: {self.orient_offset_loc}')
@@ -561,13 +565,13 @@ class AverageSystem(object):
         self.logger.info(
             'Creating orient_template on parent_item {}...'
             .format(parent_item))
-        limit_lines = _create_rotation_limit_lines(
+        limit_lines = create_rotation_limit_lines(
             self, parent_item, as_joints=True)
         self.default_rot_limit, self.min_rot_limit, self.max_rot_limit \
             = limit_lines
         for limit_line in limit_lines:
-            _duplicate_am_attrs(source_item=parent_item,
-                                destination_item=limit_line)
+            duplicate_am_attrs(source_item=parent_item,
+                               destination_item=limit_line)
             anim_radius_attr = '{}.animRadius'.format(limit_line)
             if maya.cmds.objExists(anim_radius_attr):
                 radius = maya.cmds.getAttr('{}.radius'.format(limit_line))
