@@ -1,9 +1,15 @@
+# Qt
 from qtpy.QtWidgets import QPushButton
 
+# Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
+
+# Core - Maya
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
-from smks_core.src.maya.pymel_scene import get_selected_items
-from smks_core.src.maya.pymel_scene import select_items
+
+# Core - Pymel
+from smks_core.src.pymel.core.nodes.selection import get_selected_items
+from smks_core.src.pymel.core.nodes.selection import select_items
 
 
 class ColorButton(QPushButton):
