@@ -1,4 +1,4 @@
-from maya import cmds as mc
+from maya import cmds
 
 from smks_core.src.maya.nodes.constraints.get.cmds import (
     get_constraints_leaders, get_all_constraints)
@@ -6,8 +6,8 @@ from smks_core.src.maya.nodes.constraints.get.cmds import (
 
 def select_constraint_leaders(constraints: list=None):
     if not constraints:
-        constraints = mc.ls(type='constraint', sl=True)
-    mc.select(get_constraints_leaders(constraints), r=True)
+        constraints = cmds.ls(type='constraint', sl=True)
+    cmds.select(get_constraints_leaders(constraints), r=True)
 
 
 def mass_constraint(parentConstraint=True, pointConstraint=False,
@@ -19,36 +19,43 @@ def mass_constraint(parentConstraint=True, pointConstraint=False,
     Add constraints on every selected object, one by one, using last selected
     item as the master.
     """
-    selected_items = mc.ls(sl=True)
+    selected_items = cmds.ls(sl=True)
 
     if selected_items:
-        mc.undoInfo(openChunk=True)
+        cmds.undoInfo(openChunk=True)
         slaves = selected_items[:-1]
         master = selected_items[-1]
 
         for slave in slaves:
             print(("constraining slave {}".format(slave)))
             if parentConstraint:
-                mc.parentConstraint(master, slave, mo=maintainOffset)
+                cmds.parentConstraint(master, slave, mo=maintainOffset)
 
             if pointConstraint:
-                mc.pointConstraint(master, slave, mo=maintainOffset)
+                cmds.pointConstraint(master, slave, mo=maintainOffset)
 
             if orientConstraint:
-                mc.orientConstraint(master, slave, mo=maintainOffset)
+                cmds.orientConstraint(master, slave, mo=maintainOffset)
 
             if scaleConstraint:
-                mc.scaleConstraint(master, slave, mo=maintainOffset)
-        mc.undoInfo(closeChunk=True)
+                cmds.scaleConstraint(master, slave, mo=maintainOffset)
+        cmds.undoInfo(closeChunk=True)
 
 
 def select_all_constraints():
     """."""
-    mc.select(get_all_constraints())
+    cmds.select(get_all_constraints())
 
 
 def remove_constraints(item):
     """Delete all item's constraints."""
-    connections = mc.listConnections(item, type='constraint', s=True, d=False)
+    connections = cmds.listConnections(item, type='constraint', s=True, d=False)
     if connections:
-        mc.delete(list(set(connections)))
+        cmds.delete(list(set(connections)))
+
+
+def update_up(pattern, new_up):
+    """Update upObject with new_up on a pattern-based aimConstraints list."""
+    constraints = cmds.ls(pattern, sn=True)
+    for constraint in constraints:
+        cmds.aimConstraint(constraint, e=True, worldUpObject=new_up)
