@@ -1,5 +1,5 @@
 # Standard Libraries
-from typing import List, Dict, Any
+from typing import Any
 
 # Maya
 from maya import cmds
@@ -10,14 +10,14 @@ from pymel.core import Attribute
 
 # Core
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.maya_exceptions import LockedMayaAttributeError
-from smks_core.src.maya.nodes.attributes.enums import MayaAttrArg
-
-# Python
 from smks_core.src.smks_utils.python import check_types
 
+# Local Relative Imports
+from .exceptions import LockedMayaAttributeError
+from .enums import MayaAttrArg
 
-def check_input_attrs(source_attrs: List[str], dest_attrs: List[str]):
+
+def check_input_attrs(source_attrs: list[str], dest_attrs: list[str]):
     """
     Args:
         source_attrs:
@@ -72,7 +72,7 @@ def check_dvs_are_identical(attr_a: Attribute, attr_b: Attribute):
                          f'{attr_b}, got: {dv_a}, {dv_b}.')
 
 
-def _check_kwargs(kwargs: Dict[str, Any]):
+def _check_kwargs(kwargs: dict[str, Any]):
     """
     Args:
         kwargs:
