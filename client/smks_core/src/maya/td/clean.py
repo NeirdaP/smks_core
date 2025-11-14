@@ -1,19 +1,23 @@
+# Standard Libraries
 import os
 
+# Pymel
 import pymel.core as pm
 
+# Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.python import get_timestamp
+
+# Core - Pipe
+from smks_core.src.pipe.constants import CLEAN_BACKUP_GRP
+from smks_core.src.pipe.api import retrieve_obj_export_temp_directory
+
+# Core - Maya
 from smks_core.src.maya.create_items import create_system_grp
 from smks_core.src.maya.core.file_utils import import_file, export_obj
 from smks_core.src.maya.nodes.dag.shapes.constants import (
     DEFAULT_MAYA_SHAPE_SUFFIX)
-
-from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.utils import get_multiple_shaped_items
-from smks_core.src.maya.shaders import get_assigned_shaders, assign_shader
-from smks_core.src.pipe.constants import CLEAN_BACKUP_GRP
-from smks_core.src.pipe.api import retrieve_obj_export_temp_directory
-from smks_core.src.smks_utils.python.time import get_timestamp
 
 
 def _check_imported_nodes(imported_nodes):
@@ -62,58 +66,6 @@ def export_item(item, backup_grp_name=CLEAN_BACKUP_GRP):
     LOGGER.info(f'Cleaned item: "{clean_item}" and backup the original item '
                 f'as "{item}"')
     return clean_item
-
-
-@undoable
-def clean_item(item, obj_export=True, backup_grp_name=CLEAN_BACKUP_GRP):
-    """
-    Clean given item by exporting it as an obj file, re-importing it and
-    re-applying its shaders.
-    """
-    pm.makeIdentity(item, apply=True, t=True, r=True, s=True, n=False, pn=True)
-    pm.delete(item, ch=True)
-
-    items = pm.ls(item.name(), long=False)
-    if not items:
-        raise RuntimeError(f'No item nammed "{item}" exists in the scene.')
-    if len(items) > 1:
-        raise RuntimeError(f'More than 1 item is nammed "{item}" in the scene.')
-
-    # get shader
-    assigned_shaders = []
-    for shape in item.getShapes():
-        shaders = get_assigned_shaders(shape)
-        if shaders:
-            assigned_shaders.extend(shaders)
-    LOGGER.info(f'assigned_shaders: {assigned_shaders}')
-
-    assigned_shaders = list(set(assigned_shaders))
-
-    assigned_shader = None
-    if assigned_shaders:
-        if len(assigned_shaders) > 1:
-            raise RuntimeError(f'More than one ({len(assigned_shaders)}) '
-                               f'shaders are connected to item : {item}.')
-        assigned_shader = assigned_shaders[0]
-    # Store item_nice name, getting rid of Maya invalid caracters
-    if obj_export:
-        export_item(item, backup_grp_name)
-
-    if assigned_shader:
-        assign_shader([item], assigned_shader.type(), assigned_shader.name(),
-                      use_existing=True)
-
-
-def clean_items(items):
-    if not items:
-        raise RuntimeError('No items to clean were provided.')
-    cleaned = [clean_item(_) for _ in items]
-    if not cleaned:
-        raise RuntimeError('None of the {len(items)} provided items could be '
-                           'cleaned.')
-    message = f'Successfully cleaned {len(cleaned)}/{len(items)} items.'
-    LOGGER.info(message)
-    return message
 
 
 def clean_shape_names(shape_suffix=DEFAULT_MAYA_SHAPE_SUFFIX):
