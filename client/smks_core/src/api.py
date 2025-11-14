@@ -9,8 +9,8 @@ from smks_core.src.smks_utils.linguistics import get_verb_past_tense
 
 # Core - Maya
 from smks_core.src.maya.core.file_paths import get_scene_full_path
-from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (
-    import_skin_weights_from_file)
+from smks_core.src.pymel.core.utils import (import_skin_weights_from_file,
+                                            export_skin_weights_to_file)
 from smks_core.src.maya.ui.dialogs import file_dialog
 from smks_core.src.maya.ui.enums import FileMode
 
@@ -29,7 +29,6 @@ from smks_core.src.smks_utils.files import get_latest_file_path_from_directory
 # Core - Python
 from smks_core.src.smks_utils.python.functions import Message
 from smks_core.src.smks_utils.python import check_type
-from smks_core.src.tmp import export_skin_weights_to_file
 
 
 def transfer_skin(source_geometry, dest_geometry, remap='.*;$1_glm'):
