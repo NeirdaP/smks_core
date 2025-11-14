@@ -1,15 +1,15 @@
+# Maya
+from maya import cmds
+
 # Pymel
 import pymel.core as pm
-from maya import cmds
 from pymel.core.nodetypes import Transform
 
 # Core - Logging
-from smks_core.src.smks_utils.logging.constants import SPACE
-from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER, SPACE
 
 # Core - Maya
 from smks_core.src.maya.colors.utils import get_rgb_code_from_name
-from smks_core.src.maya.create.locator import create_locator
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
@@ -22,8 +22,7 @@ from smks_core.src.maya.nodes.attributes.attribute_types import (SeparatorAttr,
 from smks_core.src.maya.nodes.attributes.connections import break_connections
 from smks_core.src.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
 from smks_core.src.maya.nodes.attributes.lock import lock_attributes
-from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
-from smks_core.src.maya.nodes.create import dag_node, create_controller
+
 from smks_core.src.maya.nodes.dag.hierarchy import add_null
 from smks_core.src.maya.nodes.dag.object_sets import add_items_to_object_set
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
@@ -34,11 +33,15 @@ from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 
 # Core - Maya - Rigging
 from smks_core.src.maya.rigging.constants import DEFAULT_TRANSFORM_TYPE
-from smks_core.src.maya.rigging.constraint_switches import (
-    add_constraint_switch)
+
+# Local Relative Imports
+from .nodes.attributes.utils import add_model_attribute
+from .nodes.dag.dag_node_utils import dag_node
+from .utils import (create_controller, create_locator,
+                    add_constraint_switch)
 
 
-class CamRigger:
+class CamRigBuilder:
     """
     Rig a given camera (or create a new one) with controllers and optional
     aim function
@@ -540,6 +543,6 @@ def rig_cams(selection_set_name: str, cams=None, aim_system=False):
     pm.select(clear=True)
     if cams:
         for cam in cams:
-            CamRigger(selection_set_name, cam, aim_system=aim_system)
+            CamRigBuilder(selection_set_name, cam, aim_system=aim_system)
     else:
-        CamRigger(selection_set_name, aim_system=aim_system)
+        CamRigBuilder(selection_set_name, aim_system=aim_system)
