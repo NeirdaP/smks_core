@@ -2,7 +2,6 @@ import maya.cmds
 
 from smks_core.src.smks_utils.logging import LOGGER
 
-from smks_core.src.maya.nodes.attributes.add import add_attr, add_separator
 from smks_core.src.maya.nodes.attributes.copy import copy_attributes
 
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
@@ -15,7 +14,7 @@ COLORS = ('R', 'G', 'B')
 
 
 # Private methods #########################################################
-def _init_group(group_name):
+def init_group(group_name):
     logger = LOGGER.getLogger("smks_core.rigging")
     if not maya.cmds.objExists(group_name):
         group = maya.cmds.group(em=True, n=group_name)
@@ -32,8 +31,8 @@ def _init_group(group_name):
                 return group_name
 
 
-def _create_item_from_ref_item(system, ref_item, name_suffix,
-                               item_type='joint'):
+def create_item_from_ref_item(system, ref_item, name_suffix,
+                              item_type='joint'):
 
     logger = LOGGER.getLogger("smks_core.rigging")
     logger.setLevel(LOGGER.INFO)
@@ -90,7 +89,7 @@ def _create_item_from_ref_item(system, ref_item, name_suffix,
     return new_item
 
 
-def _create_rotate_master_axis_switch(master_item, input_item):
+def create_rotate_master_axis_switch(master_item, input_item):
     logger = LOGGER.getLogger("smks_core.rigging")
     logger.setLevel(LOGGER.INFO)
 
@@ -102,7 +101,7 @@ def _create_rotate_master_axis_switch(master_item, input_item):
     return axis_switch_attrs
 
 
-def _create_translate_master_axis_switch(master_item, input_item):
+def create_translate_master_axis_switch(master_item, input_item):
     logger = LOGGER.getLogger("smks_core.rigging")
     logger.setLevel(LOGGER.INFO)
 
@@ -114,44 +113,7 @@ def _create_translate_master_axis_switch(master_item, input_item):
     return axis_switch_attrs
 
 
-def _create_system_grp(system):
-    logger = LOGGER.getLogger("smks_core.rigging")
-    logger.setLevel(LOGGER.INFO)
-
-    system_grp_name = '_'.join((system.base_name, 'avg', 'system', 'grp'))
-    system_grp = maya.cmds.group(em=True, n=system_grp_name)
-
-    add_separator(system_grp, 'rotation_settings')
-    rotation_factor_attrs = add_attr(system_grp, attr_type='double3',
-                                     ln='rotation_factor',
-                                     dv=(0.5, 0.5, 0.5), children=AXES)
-    rotation_factor_attr = rotation_factor_attrs[0]
-
-    rot_axis_switch_attrs = _create_rotate_master_axis_switch(system_grp,
-                                                              system.main_item)
-    master_axis_switch_attr, master_axis_switch_output_attr = (
-        rot_axis_switch_attrs)
-
-    add_attr(system_grp, attr_type='separator', ln='translation_settings')
-
-    translate_axis_switch_attrs = _create_translate_master_axis_switch(
-        system_grp, system.main_item)
-    translate_switch_attr, translate_output_attr = translate_axis_switch_attrs
-
-    _average_base_jnt(system, master_axis_switch_output_attr,
-                      rotation_factor_attr)
-
-    system.rot_master_axis_switch_attr = master_axis_switch_attr
-    system.rot_master_axis_switch_output_attr = master_axis_switch_output_attr
-
-    system.translate_master_axis_switch_attr = translate_switch_attr
-    system.translate_master_axis_switch_output_attr = translate_output_attr
-
-    logger.debug(f'system_grp: {system_grp}')
-    return system_grp
-
-
-def _create_avg_null(system, setup_grp):
+def create_avg_null(system, setup_grp):
     logger = LOGGER.getLogger("smks_core.rigging")
     logger.setLevel(LOGGER.INFO)
 
@@ -165,7 +127,7 @@ def _create_avg_null(system, setup_grp):
     return avg_null
 
 
-def _average_base_jnt(system, rotation_factor_attr):
+def average_base_jnt(system, rotation_factor_attr):
     """
         multiply system.main_item rotation by input rotation_factor_attr
     and then feed it into system.base_jnt's rotation
@@ -193,12 +155,12 @@ def _average_base_jnt(system, rotation_factor_attr):
         maya.cmds.connectAttr(master_attr, slave_attr)
 
 
-def _duplicate_am_attrs(source_item, destination_item):
+def duplicate_am_attrs(source_item, destination_item):
     copy_attributes(source_item, destination_item, copy_value=True)
     return True
 
 
-def _create_rotation_limit_lines(system, avg_null, as_joints=False):
+def create_rotation_limit_lines(system, avg_null, as_joints=False):
     logger = LOGGER.getLogger("smks_core.rigging")
     logger.setLevel(LOGGER.INFO)
 
