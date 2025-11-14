@@ -1,4 +1,5 @@
 [tool.poetry.dependencies]
 pytest = "7.4.2"
 qtpy = "2.4.1"
+maya = "2024"
 pymel = "1.2.0"
