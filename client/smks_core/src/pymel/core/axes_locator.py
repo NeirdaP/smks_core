@@ -1,11 +1,18 @@
-from smks_core.src.maya.naming_conventions.constants import (
-    DEFAULT_NAMING_CONVENTION)
-from smks_core.src.maya.nodes.create import dag_node, create_axes_locator_shape
+# Core - Maya
+from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
+
+# Core - Maya - Nodes
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.constants import (MAYA_IDENTITY,
                                                        DEFAULT_SCALE)
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
+
+# Core - Maya -Rigging
 from smks_core.src.maya.rigging.constants import DEFAULT_TRANSFORM_TYPE
+
+# Local Relative Imports
+from .nodes.dag.create import create_axes_locator_shape
+from .nodes.dag.dag_node_utils import dag_node
 
 
 def create_axes_locator(core_name='new_tri_locator#', matrix=MAYA_IDENTITY,
