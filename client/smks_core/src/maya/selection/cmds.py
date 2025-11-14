@@ -1,14 +1,14 @@
+# Maya
 from maya import cmds
 
-from smks_core.src.smks_utils.logging.constants import SPACE
-from smks_core.src.smks_utils.logging import LOGGER
+# Core - Utils
+from smks_core.src.smks_utils.python import check_types
+
+
+# Core - Maya
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.naming.utils import (get_replaced_items,
-                                                   get_namespaces_from_items,
                                                    get_pattern_from_name_parts)
-from smks_core.src.maya.pymel_scene import get_selected_items
-from smks_core.src.maya.ui.messages import mPrint
-from smks_core.src.smks_utils.python import check_types
 
 
 def get_node_types_list(
@@ -67,119 +67,14 @@ def select_replaced_items(items, search: str, replace: str):
         raise TypeError(f'Expected items of type {valid_items_types}, '
                         f'got {type(items)}')
     if not items:
-        mPrint("items argument can not be empty!")
+        print("items argument can not be empty!")
 
     if not search and not replace:
-        mPrint("Both search and replace are empty! select_replaced_items() "
+        print("Both search and replace are empty! select_replaced_items() "
                "aborted.")
 
     replaced_items = get_replaced_items(items, search, replace)
     cmds.select(replaced_items, r=True)
-
-
-def select_controllers(
-        pattern='all', anim_suffix='*_anim', facial_namespace='facial'):
-    """
-    Select Controllers.
-
-    Select all maya items by name, following this pattern example:
-    'Character_id0:*_anim'
-    'Character_id0:facial:*_anim'.
-    """
-    # Get namespace_seqs
-    LOGGER.debug('Getting namespace_seqs from selection...')
-    namespace_seqs = get_namespaces_from_items(get_selected_items())
-    LOGGER.debug('namespace_seqs: {}'.format(namespace_seqs))
-    for ns_seq in namespace_seqs:
-        LOGGER.debug('{} - {}'.format(SPACE, ns_seq))
-    if not namespace_seqs:
-        LOGGER.warning('No namespace found from selection.')
-
-    # Add Optionnal Facial Namespace
-    LOGGER.debug('Adding facial_namespace if necessary...')
-    body_namespace_seqs = []
-    facial_namespace_seqs = []
-    if pattern in ('all', facial_namespace):
-        for ns_seq in namespace_seqs:
-            LOGGER.debug('{} - {}'.format(SPACE, ns_seq))
-            if ns_seq:
-                if facial_namespace not in ns_seq:
-                    body_namespace_seqs.append(ns_seq)
-                    new_seq = list(ns_seq)
-                    new_seq.append(facial_namespace)
-                    facial_namespace_seqs.append(new_seq)
-                else:
-                    facial_namespace_seqs.append(ns_seq)
-    LOGGER.debug('body_namespace_seqs: {}'.format(body_namespace_seqs))
-    for ns_seq in body_namespace_seqs:
-        LOGGER.debug('{} - {}'.format(SPACE, ns_seq))
-
-    LOGGER.debug('facial_namespace_seqs: {}'.format(facial_namespace_seqs))
-    for ns_seq in facial_namespace_seqs:
-        LOGGER.debug('{} - {}'.format(SPACE, ns_seq))
-
-    # Get controllers from namespace sequences
-    assets = []
-    body_controllers = []
-    for body_namespace_seq in body_namespace_seqs:
-        LOGGER.debug('body_namespace_seq: {}'.format(body_namespace_seq))
-        controllers = get_controllers_from_namespaces_seq(
-            body_namespace_seq, anim_suffix)
-        assets.append(':'.join(body_namespace_seq))
-        if controllers:
-            body_controllers.extend(controllers)
-    LOGGER.debug('body_controllers ({}):'.format(len(body_controllers)))
-    for controller in body_controllers:
-        LOGGER.debug('{} - {}'.format(SPACE, controller))
-
-    facial_controllers = []
-    for facial_namespace_seq in facial_namespace_seqs:
-        LOGGER.debug('facial_namespace_seq: {}'.format(facial_namespace_seq))
-        controllers = get_controllers_from_namespaces_seq(
-            facial_namespace_seq, anim_suffix)
-        if controllers:
-            facial_controllers.extend(controllers)
-    LOGGER.debug('facial_controllers ({}):'.format(len(facial_controllers)))
-    for controller in facial_controllers:
-        LOGGER.debug('{} - {}'.format(SPACE, controller))
-
-    # Get Controllers to select -----------------------------------------------
-    controllers = []
-    if pattern == 'all':
-        controllers = body_controllers + facial_controllers
-    elif pattern == 'facial':
-        controllers = facial_controllers
-    elif pattern == 'body':
-        controllers = body_controllers
-    LOGGER.debug('controllers: {}'.format(controllers))
-
-    cmds.select(controllers, r=True)
-    selected = cmds.ls(sl=True)
-
-    sel_amount = len(selected)
-    ctrl_amount = len(controllers)
-    assets_amount = len(assets)
-
-    plural = False
-    if sel_amount > 1:
-        plural = True
-
-    assets_plural = False
-    if assets_amount > 1:
-        assets_plural = True
-
-    if sel_amount != ctrl_amount:
-        _plural = 's' * plural
-        LOGGER.warning(f"Selected only {sel_amount}/{ctrl_amount} found "
-                       f"controller{_plural} '{assets}'.")
-    else:
-        LOGGER.debug(
-            "Selected {} controller{} from {} asset{}: {}.".format(
-                sel_amount,
-                's' * plural,
-                assets_amount,
-                's' * assets_plural,
-                assets))
 
 
 def get_controllers_from_namespaces_seq(ns_seq, anim_suffix='*_anim'):
