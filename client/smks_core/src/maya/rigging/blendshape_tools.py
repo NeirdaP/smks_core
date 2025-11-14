@@ -1,26 +1,28 @@
 """BlendShape Tools Module."""
-import pymel.core as pm
+# Maya
 from maya import cmds
 
-from smks_core.src.smks_utils.logging.constants import SPACE
-from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.blendshapes import (get_input_blendshapes_from_node,
-                                            get_blendshapes_name_from_node)
+# Pymel
+import pymel.core as pm
+
+# Core - Utils
+from smks_core.src.smks_utils.logging import LOGGER, SPACE
+
+# Core - Maya
+from smks_core.src.maya.blendshapes import (get_input_blendshapes_from_node)
+
+from smks_core.src.maya.decorators import undoable
+
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.naming_conventions.utils import check_convention
 
-from smks_core.src.maya.nodes.attributes.add import add_attr
-
-from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.deformers.get import get_connected_deformers
 from smks_core.src.maya.nodes.deformers.tools import disable_deformers
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.naming.utils import get_base_name
-
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
-from smks_core.src.maya.rigging.add_grouped_blendshapes import (
-    get_shaped_children, get_hierarchy_dict)
+
 from smks_core.src.maya.rigging.safe_duplicate import safe_duplicate
 
 
@@ -87,80 +89,6 @@ def copy_blendshape_node(blendshape_nodes=(), destination_item=''):
         new_blendshape_nodes.append(new_blendshape_node)
 
     return new_blendshape_nodes
-
-
-def add_grouped_attrs(base_item, attrs_hierarchy_dict: dict,
-                      search_replace: dict):
-    """Add Grouped Attrs."""
-    attrs = []
-    separators = []
-    for attr_name, children_dict in attrs_hierarchy_dict.items():
-        if children_dict:
-            nice_name = str(attr_name)
-            for search, replace in search_replace.items():
-                nice_name = attr_name.replace(search, replace)
-            separators.append(add_attr(base_item, 'separator',
-                                       attr_name, nn=nice_name))
-            add_grouped_attrs(base_item, children_dict,
-                              search_replace=search_replace)
-        else:
-            attrs.append(add_attr(base_item, 'double', attr_name,
-                                  min_value=0, max_value=10))
-    return attrs
-
-
-def remote_blendshapes(bs_node='', bs_grp='', base_item='', remote_item=None,
-                       remote_factor=1.0):
-    """Remote blendShapes."""
-    if (not bs_node and not bs_grp) or (bs_node and bs_grp):
-        LOGGER.error('Please provide either a blendShape node or a bs group')
-        return False
-    elif bs_grp and not bs_node:
-        bs = get_shaped_children(bs_grp)
-        hierarchy_dict = get_hierarchy_dict(bs_grp)
-        bs_node = pm.blendShape(
-            bs, base_item, name='{}_bs_node'.format(base_item))[0]
-    elif bs_node and not bs_grp:
-        bs_node_exists = pm.objExists(bs_node)
-        bs_node_type = pm.objectType(bs_node)
-        if not bs_node_exists or bs_node_type != 'blendShape':
-            LOGGER.error('Please provide a blendShape node')
-            return False
-    else:
-        LOGGER.error('Unexpected event.')
-        return False
-
-    LOGGER.debug('bs_node {}...'.format(bs_node))
-
-    if not remote_item:
-        remote_item = pm.createNode('transform', name='{}_remote_null')
-
-    # Get bs_names --------------------------------------------------------
-    LOGGER.debug('Getting bs_names from bs_node {}...'.format(bs_node))
-    bs_names = get_blendshapes_name_from_node(bs_node)
-    if not bs_names:
-        LOGGER.error('No blendShapes could be found from given node.')
-        return False
-
-    add_grouped_attrs(remote_item, hierarchy_dict,
-                      search_replace={'_bs_grp': ''})
-
-    for bs_name in bs_names:
-        # Add attr to remotely control the blendshape
-        remote_attr = pm.PyNode(f'{remote_item}.{bs_name}')
-        bs_attr = pm.PyNode(f'{bs_node}.{bs_name}')
-        LOGGER.debug(f'bs_attr: {bs_attr}')
-
-        if remote_factor != 1.0:
-            # Create mult double linear
-            mult = pm.createNode('multDoubleLinear', name=f'{bs_name}_mult')
-            remote_attr.connect(mult.input1)
-            mult.input2.set(remote_factor)
-            mult.output.connect(bs_attr)
-        else:
-            remote_attr.connect(bs_attr)
-
-    pm.select(remote_item, replace=True)
 
 
 @undoable
