@@ -3,9 +3,10 @@
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout
 from qtpy.QtCore import Signal
 
+import smks_core.src.pymel.core.nodes.utils
 # Core - Maya
-from smks_core.src.maya.rigging.utils import (
-    add_cancel_null_parents_to_selected_transforms)
+from smks_core.src.pymel.core.utils import \
+    add_cancel_null_parents_to_selected_transforms
 
 # Core - Qt
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
@@ -47,6 +48,6 @@ class CreateNullsWidget(QWidget):
         """
         raise DeprecationWarning('Please connect signals instead')
         create_nulls_btn.subscribe(
-                controller.add_null_parents_to_selected_transforms)
+                smks_core.src.pymel.core.nodes.utils.add_null_parents_to_selected_transforms)
         create_cancel_nulls_btn.subscribe(
                 add_cancel_null_parents_to_selected_transforms)

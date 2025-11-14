@@ -1,19 +1,17 @@
 import random
-from typing import List
 
 from pymel import core as pm
 from pymel.core import Attribute
 from pymel.core.nodetypes import Transform
-from six import string_types
 
+# Core - Utils
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.python import check_type
+
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.attributes.add import add_attr
 from smks_core.src.maya.nodes.attributes.checks import check_input_attrs
 from smks_core.src.maya.nodes.xforms.rotate_orders import RotateOrder
-from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
-from smks_core.src.smks_utils.python import check_type
 
 
 def set_attr_value(attr, value):
@@ -27,44 +25,6 @@ def set_attr_value(attr, value):
     LOGGER.debug(f'Setting value: {value}...')
     pm.setAttr(attr, value, **settings)
     return pm.getAttr(attr)
-
-
-def update_attr(full_attr, value, replace=True):
-    """
-    Update Attr.
-
-    Check if given attr exists and creates it if not, and then sets it's value
-    to given value.
-    """
-    LOGGER.debug(f'full_attr: {full_attr}')
-
-    if not pm.objExists(full_attr):
-        LOGGER.debug(f'{SPACE}Creating attr...')
-        item, attr_name = full_attr.split('.')
-        item = get_pymel_item(item)
-
-        value_type = type(value)
-        if value_type in string_types:
-            attr = add_attr(item, 'string', attr_name)
-            if not replace:
-                value = ';'.join([full_attr.get(), value])
-        elif value_type is float:
-            attr = add_attr(item, 'double', attr_name)
-        else:
-            raise TypeError(f"Unable to guess attribute type from value_type "
-                            f"'{value_type}'.")
-    else:
-        # attr = full_attr
-        attr = full_attr
-    attr = pm.Attribute(full_attr)
-    LOGGER.debug(f'attr: {attr}')
-    LOGGER.debug(f'attr_type: {attr.type()}')
-
-    # Update
-    LOGGER.debug(f"{SPACE}Setting value '{value}'...")
-    if replace:
-        new_value = set_attr_value(attr, value)
-    LOGGER.debug(f"{SPACE}new_value: {new_value}")
 
 
 def set_default_value(attribute, new_value):
@@ -181,8 +141,8 @@ def set_dest_attr_from_source(source_attr, dest_attr, force=False):
         pm.setAttr(dest_attr, value)
 
 
-def set_dest_attrs_from_source_attrs(source_attrs: List[Attribute],
-                                     dest_attrs: List[Attribute],
+def set_dest_attrs_from_source_attrs(source_attrs: list[Attribute],
+                                     dest_attrs: list[Attribute],
                                      force: bool=False):
     """Update attributes."""
     check_input_attrs(source_attrs, dest_attrs)

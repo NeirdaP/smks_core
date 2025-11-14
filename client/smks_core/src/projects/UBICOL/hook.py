@@ -6,7 +6,7 @@ import maya.cmds
 
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.animation import remove_anim_curves
+from smks_core.src.maya.animation.utils import remove_anim_curves
 from smks_core.src.maya.references.cmds import import_references
 
 from smks_core.src.maya.rigging.selection_sets import create_pattern_set

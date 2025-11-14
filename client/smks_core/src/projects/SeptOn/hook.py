@@ -7,7 +7,6 @@ from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.animation import remove_items_anim_curves
 
-
 # GLOBAL VARIABLES ############################################################
 #   PRINT VARIABLES
 BALISE = '{0} HOOK {0}'.format('#' * 35)

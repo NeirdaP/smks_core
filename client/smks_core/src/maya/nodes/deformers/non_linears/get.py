@@ -1,8 +1,6 @@
 from pymel import core as pm
 
-from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.smks_utils.logging.indent import Indent
-from smks_core.src.maya.nodes.deformers.config import PM_DEFORMER_TYPES
+from smks_core.src.smks_utils.logging import LOGGER, Indent
 
 
 def get_deformer_from_handle(handle):
@@ -19,24 +17,6 @@ def get_deformer_from_handle(handle):
         raise RuntimeError(f'More than one deformer has been found from handle '
                            f'{handle}')
     return deformers[0]
-
-
-def get_non_linear_deformer_attributes(deformer):
-    """
-    Return given deformer's keyable attributes.
-    Args:
-        deformer: nonLinear deformer node.
-
-    Returns: list of keyable attributes
-
-    Raises:
-        AssertionError: if given input is not a deformer.
-
-    """
-    assert isinstance(deformer, PM_DEFORMER_TYPES), (f'Expected a deformer of type: '
-                                                     f'{PM_DEFORMER_TYPES}, got: {deformer} of '
-                                                     f'type: {type(deformer)}.')
-    return pm.listAttr(deformer, m=True, c=True, k=True)
 
 
 def get_handle_shape_attributes(handle_shape, indent=0):

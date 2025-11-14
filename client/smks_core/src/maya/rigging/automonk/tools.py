@@ -6,8 +6,8 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.logging.indent import Indent
 
 # Core - Maya
-from smks_core.src.maya.nodes.attributes.add import add_attr
-from smks_core.src.maya.nodes.create import create_controller
+from smks_core.src.pymel.core.nodes.attributes.utils import add_attr
+from smks_core.src.pymel.core.utils import create_controller
 from smks_core.src.maya.nodes.dag.hierarchy import add_null
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
 from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
@@ -21,7 +21,7 @@ from smks_core.src.maya.rigging.automonk.mel_tools import (build_rig,
 from smks_core.src.maya.sets import get_set_members
 from smks_core.src.maya.ui.messages import display_hud_message
 
-from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
+from smks_core.src.pymel.core.virtual_instances.get import get_pymel_item
 
 from smks_core.src.maya.rigging.orient import reorient_items
 from smks_core.src.maya.rigging.display import (set_auto_color as

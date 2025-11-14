@@ -5,14 +5,14 @@ import pymel.core as pm
 from smks_core.src.smks_utils.logging import print_list
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.attributes.add import add_attr
+from smks_core.src.pymel.core.nodes.attributes.utils import (add_attr)
+from smks_core.src.pymel.core.nodes.utils import add_proxy_attributes
 from smks_core.src.maya.nodes.attributes.connections import (
     get_output_connections, connect_attributes)
-from smks_core.src.maya.nodes.constraints.tools.pymel import create_constraint
+from smks_core.src.pymel.core.constraint_utils import create_constraint
 from smks_core.src.maya.nodes.dg.operation_nodes import (
     create_add_double_linear)
-from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
-from smks_core.src.maya.rigging.attributes.proxy import add_proxy_attributes
+from smks_core.src.pymel.core.virtual_instances.get import get_pymel_item
 from smks_core.src.maya.rigging.automonk.lib import PROP_OFFSET_ANIM
 from smks_core.src.maya.rigging.automonk.tools import (set_limits,
                                                        set_snap_target)

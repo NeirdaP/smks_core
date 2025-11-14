@@ -1,9 +1,13 @@
 from typing import Dict, Any, List
 
-from maya import cmds as mc
+from maya import cmds
 from pymel import core as pm
 
 from smks_core.src.exceptions import MissingResetAttributeError
+
+
+from smks_core.src.smks_utils.python import check_type
+from smks_core.src.smks_utils.python.time import measure_elapsed_time
 from smks_core.src.smks_utils.logging.utils import get_
 from smks_core.src.smks_utils.logging import LOGGER
 
@@ -16,8 +20,7 @@ from smks_core.src.maya.nodes.attributes.reset import (get_xform_reset_value,
                                                        get_stored_reset_attr_data)
 
 from smks_core.src.maya.rigging.connections import get_incoming_connections
-from smks_core.src.smks_utils.python import check_type
-from smks_core.src.smks_utils.python.time import measure_elapsed_time
+
 
 
 def get_reset_value(full_attr: pm.Attribute,
@@ -154,12 +157,12 @@ def reset_items_attrs(items, attr_exceptions=()):
     items_amount = len(items)
     amount = 0
 
-    mc.progressWindow(
+    cmds.progressWindow(
         title='Resetting Attributes...', isInterruptable=True,
         maxValue=items_amount)
 
     for i, item in enumerate(items):
-        mc.progressWindow(
+        cmds.progressWindow(
             edit=True, progress=i, status='Item: {}/{}'.format(
                 i, items_amount))
         if reset_item_attrs(item, attr_exceptions=attr_exceptions):
@@ -167,9 +170,9 @@ def reset_items_attrs(items, attr_exceptions=()):
     message = '{}reset {}/{} item{}.'.format(
         'Successfully ' * (amount > 0), amount, items_amount, 's' * (
             items_amount > 1))
-    mc.progressWindow(endProgress=1)
+    cmds.progressWindow(endProgress=1)
     LOGGER.info(message)
-    mc.headsUpMessage(message, time=3)
+    cmds.headsUpMessage(message, time=3)
     return amount
 
 

@@ -4,7 +4,7 @@ from smks_core.src.smks_utils.logging import LOGGER
 import traceback
 import maya.cmds
 
-from smks_core.src.maya.animation import remove_anim_curves
+from smks_core.src.maya.animation.utils import remove_anim_curves
 from smks_core.src.maya.references.cmds import import_references
 from smks_core.src.maya.rigging.selection_sets import create_pattern_set
 from smks_core.src.pipe.kabaret.organ.bksn import add_to_BKSN

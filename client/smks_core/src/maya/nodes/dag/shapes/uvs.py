@@ -1,18 +1,14 @@
-import sys
-from typing import List, Union
 
+# Pymel
 import pymel.core as pm
+from pymel.api.plugins import Transform
 
-from smks_core.src.exceptions import (NoComponentsShapeError, NoShapeError,
+# Core
+from smks_core.src.exceptions import (NoShapeError,
                                       TooManyShapesError)
-from smks_core.src.smks_utils.logging import print_list
-from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.smks_utils.logging.indent import Indent
-from smks_core.src.maya.nodes.dag.shapes.get.pymel import (
-    get_shape_atomic_components)
-from smks_core.src.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES
-from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.smks_utils.python import check_type
+# Core - Utils
+from smks_core.src.smks_utils.logging import LOGGER, Indent, print_list
+
 
 
 class SampleSpaceEnum:
@@ -34,7 +30,7 @@ SAMPLE_SPACE_LABELS = ('world',
 TRANSFER_UVS_LABELS = ('None', 'Single', 'All')
 
 
-def get_sorted_shapes_dict(item, shape_type='all') -> List:
+def get_sorted_shapes_dict(item, shape_type='all') -> list:
     """
     Args:
         item:
@@ -78,26 +74,6 @@ def get_sorted_shapes_dict(item, shape_type='all') -> List:
 #     return changed_shapes
 
 
-def get_source_shapes_dict(source_msh):
-    """
-    :param source_msh: Deformable item's transform node.
-    :type source_msh: pm.nt.Transform
-    :return: dict of source_msh's shapes sorted by type (orig or deformed).
-    :rtype: dict
-    """
-
-    if not isinstance(source_msh, PM_TRANSFORM_TYPES):
-        raise TypeError(f'Expected a source_msh of type {PM_TRANSFORM_TYPES}, '
-                        f'got {type(source_msh)}.')
-
-    source_shapes = {}
-    for shape_type in ('orig', 'deformed'):
-        shapes = get_sorted_shapes_dict(source_msh, shape_type=shape_type)
-        print_list(shapes, 'source_{}_shapes'.format(shape_type), 2)
-        source_shapes[shape_type] = shapes
-    return source_shapes
-
-
 def get_destination_shapes_dict(dest_msh):
     """
     Return a single destination shape to transfer UVs to and return an error
@@ -122,86 +98,6 @@ def get_destination_shapes_dict(dest_msh):
 #             'More than one ({}) destination shape has been found from {}.'
 #             .format(len(dest_shapes), dest_msh))
 #     return dest_shapes[0]
-
-
-def check_shape_has_components(shape):
-    """Check if given shape has components to detect empty shapes."""
-    if not get_shape_atomic_components(shape):
-        raise NoComponentsShapeError(f"shape '{shape}' has no "
-                                                f"components.")
-
-
-def check_destination_shapes(dest_msh):
-    dest_shapes = get_destination_shapes_dict(dest_msh)
-    dest_shape_orig = dest_shapes.get('orig', [])
-    if not dest_shape_orig and not dest_shapes.get('deformed', []):
-        raise NoShapeError(
-            'No destination shape found from item {}.'.format(dest_msh))
-    if len(dest_shape_orig) > 1:
-        raise TooManyShapesError(
-            'More than one destination shape found for {}'.format(dest_msh),
-            shapes=dest_shape_orig)
-    for shape_type in ('orig', 'deformed'):
-        shapes = dest_shapes.get(shape_type, [])
-        for shape in shapes:
-            check_shape_has_components(shape)
-
-
-def check_source_shapes(source_msh):
-    source_shapes = get_source_shapes_dict(source_msh)
-    if not source_shapes.get('orig', []) and not source_shapes.get(
-            'deformed', []):
-        raise NoShapeError(f'No source shape found from item '
-                                      f'{source_msh}.')
-    source_orig_shapes = source_shapes.get('orig', [])
-    if len(source_orig_shapes) > 1:
-        raise TooManyShapesError(f'More than one source shape found '
-                                            f'for {source_msh}',
-                                                      shapes=source_orig_shapes)
-    for shape_type in ('orig', 'deformed'):
-        shapes = source_shapes.get(shape_type, [])
-        LOGGER.info(f'shapes: {shapes}')
-        for shape in shapes:
-            check_shape_has_components(shape)
-
-
-def get_valid_source_shape(source_msh, indent=0):
-    """
-
-    :param source_msh:
-    :type source_msh: pm.nt.Transform
-    :param indent:
-    :type indent: int
-    :return:
-    :rtype:
-    :raises:
-        TooManyShapesError:
-    """
-    # get_source_shapes_dict(source_msh)
-    ind = Indent(indent)
-    source_shapes = get_source_shapes_dict(source_msh)
-    LOGGER.info(f'source_shapes: {source_shapes}')
-    if sys.version.startswith('2'):
-        for key, value in source_shapes.items():
-            LOGGER.info(f'{ind.nt(1)}{key}: {value}')
-    elif sys.version.startswith('3'):
-        for key, value in source_shapes.items():
-            LOGGER.info(f'{ind.nt(1)}{key}: {value}')
-    shapes_deformed = source_shapes.get('deformed')
-    if not shapes_deformed:
-        raise RuntimeError(f'No shape_deformed could be found from '
-                           f'{source_msh}')
-    if len(shapes_deformed) > 1:
-        raise TooManyShapesError(
-            f'More than one Deformed Shape was found from {source_msh}',
-            shapes=shapes_deformed)
-    valid_source_shape = shapes_deformed[0]
-
-    LOGGER.info('Returning valid_source_shape: {} ({})'.format(
-        valid_source_shape, type(valid_source_shape)))
-    if not valid_source_shape:
-        raise RuntimeError('No valid_source_shape could be found.')
-    return valid_source_shape
 
 
 def get_valid_dest_shape(dest_msh):
@@ -240,61 +136,6 @@ def set_intermediate_state(shape, state):
     if intermediate_attr.get() != state:
         LOGGER.info(f'Setting {intermediate_attr} state to: {state}')
         intermediate_attr.set(state)
-
-
-def transfer_shape_uvs(
-        source_transform: Union[pm.nt.Transform, pm.nt.Joint],
-        destination_transform: Union[pm.nt.Transform, pm.nt.Joint],
-        transfer_uvs: int=1,
-        sample_space: int=SampleSpaceEnum.WORLD,
-        delete_history: bool=True,
-        relock: bool=False):
-    """
-    transfer Uvs from a specific source shape to a destination shape.
-    Args:
-        source_transform:
-        destination_transform:
-        transfer_uvs:
-        sample_space:
-        delete_history:
-        relock:
-
-    Returns:
-    """
-    if not isinstance(source_transform, PM_TRANSFORM_TYPES):
-        raise TypeError(f'Expected a {PM_TRANSFORM_TYPES} node, got '
-                        f'{type(source_transform)}.')
-    if not isinstance(destination_transform, PM_TRANSFORM_TYPES):
-        raise TypeError(f'Expected a {PM_TRANSFORM_TYPES} node, got '
-                        f'{type(destination_transform)}.')
-
-    shape_type = MayaShapeType.MESH.value
-    check_type(shape_type, str, 'shape_type')
-    source_shapes = source_transform.getShapes(type=shape_type)
-    dest_shapes = destination_transform.getShapes(type=shape_type)
-
-    for source_shape in source_shapes:
-        if not isinstance(source_shape, pm.nt.Mesh):
-            raise TypeError(f'Expected a source_shape of type mesh shape, got: '
-                            f'{source_shape} ({type(source_shape)})".')
-
-    for dest_shape in dest_shapes:
-        if not isinstance(dest_shape, pm.nt.Mesh):
-            raise TypeError(f'Expected a dest_shape of type mesh shape, got: '
-                            f'{dest_shape} ({type(dest_shape)})".')
-
-    if len(source_shapes) > 1:
-        raise IndexError(f'Expected only 1 source shape, got '
-                         f'{len(source_shapes)}')
-
-    # set shape states
-    shape_states = get_intermediate_states(dest_shapes)
-    for shape, state in shape_states.items():
-        state = (shape.name() != dest_shape.name())
-        set_intermediate_state(shape, state)
-
-    # transfer uvs
-    # mc.select(source_item, dest_item, replace=True)
 
 
 def transfer_shape_uvs(source_shape: pm.nt.Mesh, destination_shape: pm.nt.Mesh,
@@ -364,56 +205,6 @@ def transfer_shape_uvs(source_shape: pm.nt.Mesh, destination_shape: pm.nt.Mesh,
         pm.lockNode(destination_shape, lock=destination_shape_lock_state)
 
 
-def transfer_uv(
-        source_transform, dest_transforms, transfer_uvs=1,
-        sample_space=SampleSpaceEnum.WORLD, delete_history=True, relock=False):
-    """
-    Transfer UVs from source_msh to dest_meshes list.
-    transferUVs: Controls UV set transfer.
-        0 means no UV sets are transferred,
-        1 means that a single UV set (specified by sourceUVSet and targetUVSet)
-            is transferred
-        2 means that all UV sets are transferred.
-
-    sampleSpace: Selects which space the attribute transfer is performed in.
-        0 is world space,
-        1 is models space,
-        4 is component-based,
-        5 is topology-based.
-
-        The default is world space.
-    Args:
-        source_transform: source shape holding desired UVs (shape)
-        dest_transforms: destination shapes to update UVs for (shape)
-        transfer_uvs:
-        sample_space:
-        delete_history:
-        relock:
-
-    Returns:
-
-    """
-    if not isinstance(source_transform, PM_TRANSFORM_TYPES):
-        raise TypeError(f'Expected a transform or joint node, got '
-                        f'{type(source_transform)}.')
-
-    if not dest_transforms:
-        raise ValueError(f'Expected dest_shapes input, got: {dest_transforms} '
-                         f'({type(dest_transforms)})')
-    if type(dest_transforms) not in (list, tuple):
-        raise ValueError(f'Expected {(list, tuple)} input for dest_shapes, got '
-                         f'{type(dest_transforms)}')
-
-    if sample_space not in (0, 4):
-        raise RuntimeError(f'sample_space should be either 0 (World) or 4 '
-                           f'(Component) (Given Value: {sample_space})')
-
-    for dest_shape in dest_transforms:
-        transfer_shape_uvs(source_transform, dest_shape,
-                           transfer_uvs=transfer_uvs, sample_space=sample_space,
-                           delete_history=delete_history, relock=relock)
-
-
-def layout_uvs(mshs: List[pm.nt.Transform]):
+def layout_uvs(mshs: list[Transform]):
     pm.select(mshs)
     pm.runtime.LayoutUV()

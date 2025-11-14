@@ -1,19 +1,24 @@
-from typing import Union, List
-
+# Maya
 from maya import cmds
+
+# Pymel
 from pymel import core as pm
 from pymel.core.nodetypes import Transform
 
-from smks_core.src.smks_utils.colors import Color
+# Core - Exceptions
 from smks_core.src.exceptions import NoShapeError
+
+# Core - Utils
+from smks_core.src.smks_utils.python import check_type
+from smks_core.src.smks_utils.colors import Color
 from smks_core.src.smks_utils.logging import LOGGER
+
+# Core - Maya
+from smks_core.src.maya.scene import get_selected_transforms
 from smks_core.src.maya.colors.utils import check_color_format
 from smks_core.src.maya.nodes.dag.shapes.get.cmds import (
     get_shapes_from_node_type)
-
 from smks_core.src.maya.nodes.naming.homonyms import check_homonyms
-from smks_core.src.maya.pymel_scene import get_selected_transforms
-from smks_core.src.smks_utils.python import check_type
 
 
 def get_index_color(item: str):
@@ -62,20 +67,20 @@ def copy_color_settings(source_item, destination_item):
         # cmds.setAttr(f'{destination_item}.override{attr}', value)
 
 
-def set_color(item: str, color: Union[int, Color]):
+def set_color(item: str, color: int | Color):
     color_targets = get_shapes_from_node_type(item)
     for target in color_targets:
         target_name = target
         LOGGER.info(f'target_name: {target_name}')
         if isinstance(color, int):
-            # color_index = get_color_index(color)
             set_color_index(target_name, color)
-        else:
-            check_type(color, Color, 'color')
+        elif isinstance(color, Color):
             set_color_rgb(target_name, color)
+        else:
+            raise ValueError('Expected either an int or a Color instance, '
+                             f'got: {color} of type: {type(color)}')
 
-
-def set_color_on_transforms(transforms: List[Transform], color: Color):
+def set_color_on_transforms(transforms: list[Transform], color: Color):
     LOGGER.info(f'color: {color}')
     for item in transforms:
         try:
@@ -84,7 +89,7 @@ def set_color_on_transforms(transforms: List[Transform], color: Color):
             LOGGER.warning(str(e))
 
 
-def set_outliner_color(transforms: List[Transform], color: Color):
+def set_outliner_color(transforms: list[Transform], color: Color):
     for transform in transforms:
         cmds.setAttr(f'{transform}.useOutlinerColor', True)
         LOGGER.info(f'Settings {transform}\'s color to: {color}')

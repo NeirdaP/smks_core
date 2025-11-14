@@ -4,7 +4,7 @@ import pymel.core as pm
 from .constants import DEFAULT_AIM_AXIS, DEFAULT_UP_AXIS
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
-from ..create.locator import create_locator
+from ...pymel.core.utils import create_locator
 from ..decorators import undoable
 
 

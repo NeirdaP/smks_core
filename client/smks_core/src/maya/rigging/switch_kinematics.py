@@ -16,7 +16,7 @@ from smks_core.src.maya.naming_conventions.maya_naming_convention import (
 from smks_core.src.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
 from smks_core.src.maya.nodes.xforms.rotate_orders import check_rotate_order
 
-from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
+from smks_core.src.pymel.core.virtual_instances.get import get_pymel_item
 from smks_core.src.maya.rigging.automonk.tools import (check_snap_targets,
                                                        get_snap_target)
 

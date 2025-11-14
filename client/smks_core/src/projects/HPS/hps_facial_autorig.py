@@ -3,9 +3,9 @@ from smks_core.src.smks_utils.logging import LOGGER
 import maya.cmds as mc
 
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.create import create_controller
+from smks_core.src.pymel.core.utils import create_controller
 from smks_core.src.maya.rigging.autorig import AbstractAutorig
-from smks_core.src.maya.rigging.guides import guide_items, unguide_items
+from smks_core.src.pymel.core._old_guide_utils import guide_items, unguide_items
 from smks_core.src.projects.HPS.hps_lib import get
 from smks_core.src.projects.HPS.hps_tools import create_joint, get_scale_factor
 

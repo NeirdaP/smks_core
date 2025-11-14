@@ -13,7 +13,7 @@ from smks_core.src.maya.naming_conventions.supamonks.constants import SIDES
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
 
 from smks_core.src.smks_utils.linguistics.naming_conventions import SideName
-from smks_core.src.maya.rigging.naming import get_item_side
+from smks_core.src.pymel.core.naming_utils import get_item_side
 
 
 class AnimTypes:

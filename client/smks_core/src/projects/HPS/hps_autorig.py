@@ -1,23 +1,26 @@
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
+    ShapePreset
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 
 import pymel.core as pm
 
 from smks_core.src.maya.decorators import undoable_break
-from smks_core.src.maya.nodes.create import create_preset_curve
 from smks_core.src.maya.nodes.xforms.joints.constants import JointDisplayModes
 from smks_core.src.maya.nodes.xforms.local_rotation_axes import (
     hide_items_local_axes)
 from smks_core.src.maya.nodes.xforms.joints.joints import set_draw_style
 from smks_core.src.maya.rigging.autorig import AutoRig
-from smks_core.src.maya.rigging.constraint_switches import (
-    add_constraint_switch)
 
-from smks_core.src.maya.nodes.utils import add_nurbs_shape_to_item
-from smks_core.src.maya.nodes.xforms.pymel import get_distance_between_items
+from smks_core.src.pymel.core.utils import (add_nurbs_shape_to_item,
+                                            create_preset_curve,
+                                            add_constraint_switch,
+                                            create_controller)
+from smks_core.src.pymel.core.nodes.dag.xforms.utils import \
+    get_distance_between_items
 from smks_core.src.maya.nodes.xforms.utils import get_closest_axis
-from smks_core.src.maya.rigging.utils import (create_controller,
-                                              get_suffix_items, lock_items)
+from smks_core.src.maya.rigging.utils import get_suffix_items, lock_items
+
 from smks_core.src.projects.HPS.hps_display import (set_auto_color,
                                                     add_to_display_layer)
 from smks_core.src.projects.HPS.hps_lib import get
@@ -33,6 +36,7 @@ from smks_core.src.projects.HPS.hps_tools import (get_scale_factor,
                                                   get_system_grp,
                                                   connect_items,
                                                   get_all_ancestors)
+from smks_core.src.smks_utils.maths import Vector3
 
 # from . import hps_tools, hps_rigging, hps_display, hps_lib
 # from ...maya.decorators import undoable_break
@@ -206,9 +210,15 @@ class HpsAutoRig(AutoRig):
                             SPACE * 4, ik_fingers_jnt))
                 LOGGER.debug('{}ik_jnt: {}'.format(SPACE * 4, ik_jnt))
 
-            anim = create_controller(
-                'Circle', name=jnt, suffix='anim', direction=self.primary_axis,
-                scale=(scale_factor,) * 3)
+            # anim = create_controller(
+            #     'Circle', name=jnt, suffix='anim', direction=self.primary_axis,
+            #     scale=(scale_factor,) * 3)
+            anim = create_controller(core_name=jnt,
+                                     shape_preset=ShapePreset.CIRCLE,
+                                     shape_direction=self.primary_axis,
+                                     scale=Vector3(scale_factor,
+                                                   scale_factor,
+                                                   scale_factor))
 
             # anim = mc.parent(anim, anim_null)[0]
             pm.parent(anim, anim_null)

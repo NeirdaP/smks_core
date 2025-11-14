@@ -6,13 +6,11 @@ from pymel.core.nodetypes import Transform
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.animation import ANIM_CURVE_TYPES
 
-from smks_core.src.maya.bounding_boxes import get_dimensions
-
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.attributes.attribute_types import StringAttr
 from smks_core.src.maya.nodes.attributes.get.pymel import get_node_attrs
-from smks_core.src.maya.nodes.attributes.utils import add_model_attribute
-from smks_core.src.maya.nodes.create import create_controller
+from smks_core.src.pymel.core.nodes.attributes.utils import add_model_attribute
+from smks_core.src.pymel.core.utils import create_controller, get_dimensions
 from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
     ShapePreset)
 from smks_core.src.maya.rigging.connections import get_incoming_connections

@@ -1,88 +1,64 @@
 """Rig Tools Module."""
-from typing import List, Union
 
 import pymel.core as pm
 from pymel.core import PyNode
 from pymel.core.nodetypes import Transform, Joint
 
-from smks_core.src.smks_utils.linguistics import plural
+# Core - Utils
+from smks_core.src.smks_utils.maths import Vector3
+from smks_core.src.smks_utils.python import check_type
 from smks_core.src.smks_utils.linguistics.naming_conventions import (
     get_side_from_position, SideName)
-from smks_core.src.smks_utils.logging.constants import SPACE
-from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.create_items import create_snapped_locators
+from smks_core.src.smks_utils.logging import LOGGER, SPACE
+
+# Core - Maya
+from smks_core.src.maya.decorators import undoable
+
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.naming_conventions.maya_naming_convention import (
     MayaNamingConvention)
+
+# Core - Maya - Nodes
 from smks_core.src.maya.nodes.attributes.connections import (
-    connect_attribute_lists, connect_items)
-from smks_core.src.maya.nodes.create import dag_node
-from smks_core.src.maya.nodes.dag.hierarchy import (add_nulls, add_null,
-                                                    get_controller_parent)
-from smks_core.src.pymel.nodes.dag.hierarchy import parent_items
-from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
-    ShapePreset)
-from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.utils import (
-    get_shape_dicts)
+    connect_attribute_lists)
+from smks_core.src.maya.nodes.dag.hierarchy import add_null
+
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
+
 from smks_core.src.maya.nodes.xforms.cmds import (get_world_position,
                                                   TRANSFORM_TYPES)
-from smks_core.src.maya.nodes.xforms.constants import (MAYA_IDENTITY,
-                                                       DEFAULT_SCALE)
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 
 from smks_core.src.maya.nodes.xforms.joints.constants import JointDisplayModes
-
-from smks_core.src.maya.decorators import undoable
-
-from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
-from smks_core.src.maya.nodes.rigging.enums import RigDagType
-from smks_core.src.maya.nodes.dg.enums import MayaDgType
-
 from smks_core.src.maya.nodes.xforms.joints.joints import set_draw_style
 
-from smks_core.src.maya.nodes.utils import build_curve
 from smks_core.src.maya.nodes.xforms.local_rotation_axes import (
     hide_items_local_axes)
-from smks_core.src.maya.pymel_scene import (get_selected_transforms,
-                                            select_items)
-from smks_core.src.maya.rigging.add_bend_and_stretch import _create_controller
-from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
-                                                  DEFAULT_CONTROLLER,
-                                                  DEFAULT_TRANSFORM_TYPE)
-from smks_core.src.maya.rigging.display import set_auto_color
-from smks_core.src.maya.rigging.enums import RigModeName
 
-from smks_core.src.smks_utils.maths import Vector3
-from smks_core.src.smks_utils.python import check_type
+# Projects
+from smks_core.src.projects.RRDC.patches import _set_rotate_orders
 
 
-def create_controller(shape_preset: ShapePreset,
-                      name='new_controller',
-                      suffix='anim',
-                      direction=(0, 1, 0),
-                      scale=(1, 1, 1),
-                      naming_convention=DEFAULT_NAMING_CONVENTION):
-    """Create Controller."""
-    shapes_dicts = get_shape_dicts(shape_preset)
 
-    side = naming_convention.get_side_from_name(name)
-    name = naming_convention.get_name(name, RigDagType.CONTROLLER, side=side)
-    curve_item = build_curve({shape_preset.value: shapes_dicts},
-                             direction=direction,
-                             scale=scale,
-                             name=name,
-                             suffix=suffix)
-    return curve_item
-
-
-def add_null_parents_to_selected_transforms():
-    """Create nulls above selected transforms."""
-    selected_transforms = get_selected_transforms()
-    nulls = add_nulls(selected_transforms)
-    LOGGER.info(f"Created {len(nulls)} null{plural(nulls)} from"
-                f" {len(selected_transforms)} selected transforms.")
-    select_items(selected_transforms)
+# def create_controller(shape_preset: ShapePreset,
+#                       name='new_controller',
+#                       suffix='anim',
+#                       direction=(0, 1, 0),
+#                       scale=(1, 1, 1),
+#                       naming_convention=DEFAULT_NAMING_CONVENTION):
+#     """DEPRECATED
+#     Create Controller."""
+#     shapes_dicts = get_shape_dicts(shape_preset)
+#
+#     side = naming_convention.get_side_from_name(name)
+#     name = naming_convention.get_name(name, RigDagType.CONTROLLER, side=side)
+#     curve_item = build_curve({shape_preset.value: shapes_dicts},
+#                              direction=direction,
+#                              scale=scale,
+#                              name=name,
+#                              suffix=suffix)
+#     return curve_item
 
 
 @undoable
@@ -133,19 +109,6 @@ def add_cancel_nulls(items, cancel_attrs=('t',)):
     return root_nulls, renamed_items
 
 
-def add_cancel_null_parents_to_selected_transforms(self):
-    """
-    Create cancel nulls, that nullifies the item's transformation above
-    selected transforms.
-    """
-    selected_transforms = get_selected_transforms()
-    nulls = add_cancel_nulls(selected_transforms)
-    LOGGER.info(f"Created {len(nulls)} cancel_null"
-                f"{plural(nulls)} from "
-                f"{len(selected_transforms)} selected_transforms")
-    select_items(selected_transforms)
-
-
 # def get_parent(item, force_parent=None):
 #     # item_relatives = pm.listRelatives(item, p=True)
 #     LOGGER.debug('Detecting item_parent...')
@@ -157,7 +120,7 @@ def add_cancel_null_parents_to_selected_transforms(self):
 #     return item.getParent()
 
 
-def get_item_scale_vector_from_scalar(item: Union[Transform, Joint],
+def get_item_scale_vector_from_scalar(item: Transform | Joint,
                                       scale: float=None,
                                       min_scale_value: float=0.1) -> Vector3:
     """
@@ -190,110 +153,11 @@ def get_item_scale_vector_from_scalar(item: Union[Transform, Joint],
     return Vector3(*(scale,) * 3)
 
 
-@undoable
-def rig_items(items: List,
-              shape_preset: ShapePreset=DEFAULT_CONTROLLER,
-              add_nulls: bool=True,
-              direction: Vector3=DEFAULT_AIM_AXIS,
-              scale: float=None,
-              rig_mode: RigModeName=RigModeName.HIERARCHY,
-              auto_color: bool=True,
-              naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION,
-              reparent: bool=True):
-    """Add a controller on given item."""
-    if not items:
-        raise ValueError(f'Expected a list of items to rig, got {items}')
-
-    check_type(items, list, 'items')
-    check_type(shape_preset, ShapePreset, 'shape_preset')
-    check_type(add_nulls, bool, 'add_nulls')
-    check_type(scale, (int, float), 'scale')
-    check_type(rig_mode, RigModeName, 'rig_mode')
-
-    controllers = []
-    followers = []
-    controller_parents = {}
-    parent = None
-
-    # return controllers
-    for i, item in enumerate(items):
-        matrix = pm.xform(item, query=True, ws=True, matrix=True)
-        scale_vector = get_item_scale_vector_from_scalar(item, scale=scale)
-
-        # Define core_name
-        item_name = item.nodeName()
-        core_name = naming_convention.get_core_name(item_name)
-
-        # Get controller's parent (usually Last controller) -------------------
-        parent = get_controller_parent(item, controller_parents, parent,
-                                       reparent)
-
-        # Get side from item's name through naming_convention -----------------
-        side = naming_convention.get_side_from_name(item_name)
-
-        # Create controller ---------------------------------------------------
-        controller = _create_controller(core_name=core_name,
-                                        matrix=matrix,
-                                        naming_convention=naming_convention,
-                                        parent=parent,
-                                        side=side, scale=scale_vector,
-                                        shape_direction=direction,
-                                        shape_preset=shape_preset,
-                                        transform_type=DEFAULT_TRANSFORM_TYPE)
-        controller_parents[item.name()] = controller
-        # -----------------------------------------------------------------
-
-        nulls = []
-        if add_nulls:
-            null = add_null(controller)
-            nulls.append(null)
-
-        controllers.append(controller)
-
-    if len(items) != len(controllers):
-        raise IndexError(f'items ({len(items)}) and controllers '
-                         f'({len(controllers)}) have different indexes.')
-
-    for i, item in enumerate(items):
-        # item_short = naming.get_item_short_name(item)
-        # item_short = item.shortName()
-        if len(pm.ls(item.shortName())) > 1:
-            raise NameError(f"More than one item has short name: "
-                            f"'{item.shortName()}'")
-        controller = controllers[i]
-
-        if rig_mode is RigModeName.HIERARCHY:
-            parent_items(item, controller)
-        elif rig_mode is RigModeName.CONNECTION:
-            connect_items(item, controller)
-        elif rig_mode is RigModeName.POINT_CONSTRAINT:
-            pm.pointConstraint(controller, item)
-        elif rig_mode is RigModeName.ORIENT_CONSTRAINT:
-            pm.orientConstraint(controller, item)
-        elif rig_mode is RigModeName.POINT_AND_ORIENT:
-            pm.pointConstraint(controller, item)
-            pm.orientConstraint(controller, item)
-        elif rig_mode is RigModeName.PARENT_CONSTRAINT:
-            pm.parentConstraint(controller, item)
-        long_list = pm.ls(item.shortName(), long=True)
-        if len(long_list) != 1:
-            raise RuntimeError(f'More than one item long name found for name: '
-                               f'{item.shortName()}')
-        item_long = long_list[0]
-        followers.append(item_long)
-
-    if auto_color and controllers:
-        set_auto_color(controllers)
-
-    return controllers
-    # return controllers, followers
-
-
 def joints_from_cvs(
         long_name_curve: str, base_name: str=None, parent=False,
         auto_side: bool=False,
         naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION) \
-        -> List[Joint]:
+        -> list[Joint]:
     """
     Create a join chain with one joint per control vertex on the input crv.
     Args:
@@ -331,53 +195,6 @@ def joints_from_cvs(
                                           side=side, extra_part=str(i))
         joints.append(pm.joint(p=position, name=name))
     return joints
-
-
-def rig_curve(
-        long_name_curve,
-        shape_preset: ShapePreset=DEFAULT_CONTROLLER,
-        add_nulls: bool=True,
-        base_name: str=None,
-        direction: Vector3=DEFAULT_AIM_AXIS,
-        scale=None,
-        rig_mode: RigModeName=RigModeName.HIERARCHY,
-        auto_color: bool=True,
-        naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION):
-    """
-    Rig Curve.
-
-    Create controllers for each control vertex of the input crv.
-    """
-    joints = joints_from_cvs(long_name_curve, base_name=base_name,
-                             parent=False, auto_side=True,
-                             naming_convention=naming_convention)
-    if not joints:
-        raise RuntimeError(f'No joints could be created from long_name_curve '
-                           f'{long_name_curve}.')
-    LOGGER.info(f'rig_mode: {rig_mode}')
-    rig_items(joints,
-              shape_preset=shape_preset,
-              add_nulls=add_nulls,
-              direction=direction,
-              scale=scale,
-              rig_mode=rig_mode,
-              auto_color=auto_color,
-              naming_convention=naming_convention)
-
-
-def create_snapped_controller():
-    """Create Snapped Controller."""
-    locators = create_snapped_locators()
-    if locators:
-        for locator in locators:
-            controller = create_controller(ShapePreset.LOCATORTHICK,
-                                            name=locator,
-                                            suffix='anim',
-                                            direction=(0, 1, 0),
-                                            scale=(1, 1, 1))
-            pm.parent(controller, locator, relative=True)
-            set_color(controller, 'light blue')
-    return locators
 
 
 def clean_rig():
@@ -510,23 +327,3 @@ def create_named_node(
     return pm.createNode(node_type, name)
 
 
-def create_rig_node(rig_dag_type: RigDagType, core_name='new_rig_node#',
-                    matrix=MAYA_IDENTITY,
-                    naming_convention=DEFAULT_NAMING_CONVENTION, parent=None,
-                    side=None, scale=DEFAULT_SCALE,
-                    shape_direction=DEFAULT_AIM_AXIS,
-                    shape_preset=DEFAULT_CONTROLLER,
-                    transform_type=DEFAULT_TRANSFORM_TYPE):
-    """
-    Return a new controller item
-    """
-    name = naming_convention.get_name(core_name=core_name,
-                                      item_type=rig_dag_type, side=side)
-    new_controller = dag_node(name=name,
-                              rig_dag_type=rig_dag_type,
-                              parent=parent,
-                              matrix=matrix, scale=scale,
-                              shape_direction=shape_direction,
-                              shape_preset=shape_preset,
-                              transform_type=transform_type)
-    return new_controller

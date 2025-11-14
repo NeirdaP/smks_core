@@ -19,15 +19,15 @@ from smks_core.src.maya.nodes.exceptions import NoSkinClusterError
 # Core - Maya
 from smks_core.src.maya.naming_conventions.constants import GLM_SUFFIX
 
-from smks_core.src.maya.nodes.attributes.add import add_attr
+from smks_core.src.pymel.core.nodes.attributes.utils import add_attr
 from smks_core.src.maya.nodes.attributes.lock import lock_attributes
 
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.dag.hierarchy import get_all_ancestors
-from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
-    get_skin_cluster, get_skin_influences)
-from smks_core.src.maya.nodes.deformers.skin_clusters.set.pymel import (
-    normalize_weights)
+from smks_core.src.pymel.core.nodes import (get_skin_influences)
+from smks_core.src.pymel.core.nodes import (get_skin_cluster,
+                                            create_skin_cluster)
+from smks_core.src.pymel.core.nodes.dg.skin_clusters import normalize_weights
 from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (
     remove_unused_influences)
 from smks_core.src.api import transfer_skin
@@ -36,13 +36,11 @@ from smks_core.src.maya.nodes.xforms.joints.constants import JointDisplayModes
 
 from smks_core.src.maya.nodes.xforms.joints.joints import set_draw_style
 
-from smks_core.src.maya.nodes.dag.shapes.tools import is_mesh
+from smks_core.src.pymel.core.utils import is_mesh
 
-from smks_core.src.maya.nodes.deformers.skin_clusters.create import (
-    create_skin_cluster)
 from smks_core.src.maya.rigging.attributes.vray import (
     get_item_vray_user_attr_name)
-from smks_core.src.maya.rigging.connections import get_out_msh
+from smks_core.src.pymel.core.poly_mesh_utils import get_out_msh
 from smks_core.src.maya.rigging.naming import get_parent_name_from_digits
 from smks_core.src.maya.rigging.safe_duplicate import safe_duplicate
 

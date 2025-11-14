@@ -2,7 +2,7 @@ from qtpy.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QCheckBox
 from qtpy.QtCore import Signal
 
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.deformers.tools import report_deformer_attributes
+from smks_core.src.pymel.core.deformer_utils import report_deformer_attributes
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.models.extendable_model import ExtendableModel
 from smks_core.src.smks_utils.python import check_type

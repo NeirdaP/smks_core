@@ -3,7 +3,7 @@ import pymel.core as pm
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.core.file_paths import get_scene_full_path
-from smks_core.src.maya.nodes.attributes.add import add_attr
+from smks_core.src.pymel.core.nodes.attributes.utils import add_attr
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.attributes.connections import break_connections
 from smks_core.src.maya.nodes.attributes.constants import (

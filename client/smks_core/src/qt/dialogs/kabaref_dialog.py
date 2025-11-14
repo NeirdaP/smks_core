@@ -8,7 +8,7 @@ from qtpy.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QGridLayout,
 from smks_core.src.smks_utils.colors import CssColor
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.nodes.naming.namespaces import check_namespace
-from smks_core.src.maya.pymel_scene import (get_selected_transforms,
+from smks_core.src.pymel.core.nodes.selection import (get_selected_transforms,
                                             get_selected_reference,
                                             select_items)
 from smks_core.src.maya.references.cmds import (rename_ref_node, get_ref_nodes,

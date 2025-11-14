@@ -6,7 +6,7 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.python.lists import get_mismatching_items
 
 # Core - Maya
-from smks_core.src.maya.pymel_scene import select_items
+from smks_core.src.pymel.core.nodes.selection import select_items
 
 # Core - Qt
 from smks_core.src.qt.dialogs.maya_widget import MayaWidget

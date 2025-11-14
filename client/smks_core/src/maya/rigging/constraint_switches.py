@@ -1,8 +1,5 @@
 """Module regrouping tools to create constraint_switches."""
 
-# Standard Libraries
-from typing import List, Union, Tuple
-
 # Pymel
 import pymel.core as pm
 from maya import cmds
@@ -14,16 +11,11 @@ from smks_core.src.smks_utils.logging.indent import Indent
 from smks_core.src.exceptions import MatrixSpaceError
 
 # Core - Maths
-from smks_core.src.smks_utils.maths import compare_list_signs, compare_list_values
+from smks_core.src.smks_utils.maths import (compare_list_signs,
+                                            compare_list_values)
 
 # Core - Maya
-from smks_core.src.maya.nodes.attributes.add import add_attr, add_separator
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.constraints.get.pymel import get_weight_alias_list
-from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
-from smks_core.src.maya.nodes.constraints.tools.pymel import (
-    create_constraint, check_constraint_types)
-from smks_core.src.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES
 
 
 WORLD_PARENT_GRP_NAME = 'world_parent_grp'
@@ -75,17 +67,6 @@ def compare_lists_brute_force(list_of_lists):
                 non_identical_signs.append([i, j])
             total += 1
     return non_identical_signs
-
-
-def _check_constrained_items(constrained_items):
-    if not constrained_items:
-        raise RuntimeError('Please provide at least one constrained_item')
-
-    # check that given constrained_items are transforms
-    for item in constrained_items:
-        if not isinstance(item, PM_TRANSFORM_TYPES):
-            raise TypeError("Expected item of type {}, got {}".format(
-                PM_TRANSFORM_TYPES, type(item)))
 
 
 def _check_constrained_items_scales(constrained_items: list):
@@ -317,164 +298,12 @@ def get_control_attrs(control_node):
     return control_attrs
 
 
-def _create_constraint(constraint_type: str, leader_items: list,
-                       constrained_item: pm.nt.Transform,
-                       control_object: pm.nt.Transform,
-                       default_leader_index: int=0,
-                       enum_labels: List=None,
-                       indent=0):
-    """
-
-    Args:
-        constraint_type:
-        leader_items:
-        constrained_item:
-        control_object:
-        default_leader_index:
-        enum_labels: list of enum labels
-
-    Returns:
-
-    Raises:
-        IndexError: if enum_labels if not empty, and if length does not match
-        leader_items' length.
-
-    """
-    ind = Indent(indent)
-    if enum_labels:
-        leader_length = len(leader_items)
-        labels_length = len(enum_labels)
-        if labels_length != leader_length:
-            raise IndexError(f'Expected an enum label list of the same size as '
-                             f'leader_items ({leader_length}), got: '
-                             f'{labels_length}.')
-
-    # Create control attr on control object
-    add_separator(control_object,f'{constraint_type}_switch')
-    if not enum_labels:
-        enum_labels = get_nice_names(leader_items)
-    else:
-        enum_labels = get_nice_names(enum_labels)
-    en = ':'.join(enum_labels)
-
-    control_attr_name = get_control_attr_name(constraint_type)
-    control_attr = add_attr(control_object, MayaAttributeType.ENUM,
-                            control_attr_name, en=en, dv=default_leader_index)
-
-    new_constraint = create_constraint(leader_items, constrained_item,
-                                       constraint_type, maintain_offset=False)
-    weights_aliases = get_weight_alias_list(new_constraint)
-
-    for i, weight_alias in enumerate(weights_aliases):
-        # Create network --------------------------------------
-        node_name = '_'.join([constrained_item.shortName(),
-                              constraint_type,
-                              leader_items[i].shortName(),
-                              'switch',
-                              'cnd'])
-        cnd_node = pm.createNode('condition', name=node_name)
-
-        # Set Network nodes values ----------------------------
-        cnd_node.firstTerm.set(i)
-        cnd_node.colorIfTrueR.set(1)
-        cnd_node.colorIfFalseR.set(0)
-
-        # Connect Network input and output --------------------
-        pm.connectAttr(control_attr, cnd_node.secondTerm)
-        pm.connectAttr(cnd_node.outColorR, weight_alias)
-
-
-def _constraint_switch(
-        constraint_type,
-        leader_items,
-        constrained_item,
-        control_object,
-        default_leader_index=0,
-        maintain_offset=True,
-        ignore_namespaces=True,
-        indent=0):
-    """
-
-    :param constraint_type: constraint type name
-    :type constraint_type: str
-    :param leader_items: list of leader items
-    :type leader_items: list
-    :param constrained_item: item that should become constrained by leader items
-    :type constrained_item: Maya node
-    :param control_object: item that should hold the enum switch attribute
-    :type control_object: Maya node
-    :param default_leader_index: default value of the enum switch attribute
-    :type default_leader_index: int
-    :param maintain_offset:
-    :type maintain_offset: bool
-    :param ignore_namespaces:
-    :type ignore_namespaces:
-    :param indent:
-    :type indent: int
-    :return:
-    :rtype:
-    """
-    leader_items = list(leader_items)
-    # short_leader_items = [i.split('|')[-1] for i in leader_items]
-    # if ignore_namespaces:
-    #     LOGGER.debug('ignoring namespaces...')
-    #     short_leader_items = [i.split(':')[-1] for i in short_leader_items]
-    # LOGGER.debug('short_leader_items:')
-    # for item in short_leader_items:
-    #     LOGGER.debug('{}- {}'.format(SPACE, item))
-
-    _check_leader_items(leader_items)
-
-    # Get constrained_item's scale as a reference to compare leader_items with
-    valid_leader_items = _get_valid_leader_items(
-        leader_items, constrained_item, maintain_offset=maintain_offset)
-    _create_constraint(constraint_type,
-                       valid_leader_items,
-                       constrained_item,
-                       control_object,
-                       default_leader_index=default_leader_index,
-                       enum_labels=leader_items)
-
-
-@undoable
-def add_constraint_switch(
-        constraint_types: Union[List, Tuple],
-        leader_items: Union[List, Tuple],
-        constrained_items: Union[List, Tuple],
-        control_object: pm.nt.Transform,
-        default_leader_index: int=0,
-        maintain_offset: bool=True,
-        ignore_namespaces: bool=True):
-    """
-    Args:
-        constraint_types: list of item among ('point', 'parent', 'orient',
-        'scale')
-        leader_items: list of potential leader items
-        constrained_items: list of elements to constrain
-        control_object: item that will hold the switch attribute
-        default_leader_index:
-        maintain_offset:
-        ignore_namespaces:
-    """
-    check_constraint_types(constraint_types)
-    _check_constrained_items(constrained_items)
-    _check_constrained_items_scales(constrained_items)
-
-    for constrained_item in constrained_items:
-        for constraint_type in constraint_types:
-            _constraint_switch(constraint_type,
-                               leader_items,
-                               constrained_item,
-                               control_object,
-                               default_leader_index=default_leader_index,
-                               maintain_offset=maintain_offset,
-                               ignore_namespaces=ignore_namespaces)
-
 @undoable
 def orient_switch_anim_controller(anim_controller: str, index: int):
     matrix = cmds.xform(anim_controller, q=True, ws=True, matrix=True)
     anim_controller.orient_leader.set(index)
     pm.xform(anim_controller, ws=True, matrix=matrix)
+
 
 @undoable
 def parent_switch_anim_controller(anim_controller: str, index: int):

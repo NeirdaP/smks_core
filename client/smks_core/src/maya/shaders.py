@@ -14,19 +14,13 @@ import pymel.core as pm
 from smks_core.src.exceptions import ReferencedShadingError, SupaException
 
 # Core - Logging
-from smks_core.src.smks_utils.logging.utils import get_
-from smks_core.src.smks_utils.logging.constants import SPACE
-from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER, SPACE, get_
+from smks_core.src.smks_utils.python import check_type, extract_digits
 
 # Core - Maya
 from smks_core.src.maya.nodes.attributes.connections import get_connections
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.ui.messages import mPrint
-from smks_core.src.maya.pymel.virtual_instances.get import get_pm_types
-
-# Core - Python
-from smks_core.src.smks_utils.python.lists import extract_digits
-from smks_core.src.smks_utils.python import check_type
 
 
 class ShaderType(Enum):
@@ -43,8 +37,6 @@ class ShaderType(Enum):
 SHADER_TYPES = (ShaderType.LAMBERT.value,
                 ShaderType.BLINN.value,
                 ShaderType.PHONG.value)
-
-PM_SHADER_TYPES = get_pm_types(SHADER_TYPES)
 
 """
 >>> shdr, sg = createSurfaceShader( 'blinn' )
@@ -133,35 +125,6 @@ def assign_shader_to_items(shapes: list[str], shader: str):
     shading_group = get_shading_group(shader)
     if shading_group:
         cmds.sets(shapes, edit=True, forceElement=shading_group)
-
-
-def unassign_shader(shape, shader=None):
-    """
-    Un-assign shader
-    Args:
-        shape:
-        shader:
-
-    """
-    if not shader:
-        shader = get_assigned_shaders(shape)
-        LOGGER.info('shader: {}'.format(shader))
-    if not shader:
-        raise RuntimeError(
-            'No shader seems to be assigned to shape:\n{}{}'.format(
-                SPACE, shape))
-    shading_group = get_shading_group(shader)
-    LOGGER.info('shading_group: {}'.format(shading_group))
-
-    shape = str(shape)
-    shading_group = str(shading_group)
-    LOGGER.info('unassigning shape from shading_group...'.format())
-    LOGGER.info('{}shape: {}({})'.format(SPACE, shading_group, type(shape)))
-    LOGGER.info('{}shading group: {} ({})'.format(
-        SPACE, shading_group, type(shading_group)))
-    LOGGER.info("maya.cmds.sets('{}', rm='{}')".format(
-        str(shape), str(shading_group)))
-    cmds.sets(shape, rm=str(shading_group))
 
 
 def create_shader(
@@ -382,19 +345,6 @@ def get_shader_connections(shape):
         LOGGER.info('{} -> {}'.format(src, dest))
         shader_connections.append([src, dest])
     return shader_connections
-
-
-def get_assigned_shaders(shape):
-    shaders = []
-    for src, dest in get_shader_connections(shape):
-        connections = pm.listConnections(dest, p=False, c=True)
-        for sub_src, sub_dest in connections:
-            if type(sub_src) in PM_SHADER_TYPES:
-                shaders.append(sub_src)
-
-            if type(sub_dest) in PM_SHADER_TYPES:
-                shaders.append(sub_dest)
-    return shaders
 
 
 def get_new_dest_attr(dest_attr, indent=0):

@@ -3,9 +3,9 @@ import pymel.core as pm
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 
-from smks_core.src.maya.nodes.attributes.add import add_attr, add_separator
-from smks_core.src.maya.create.locator import create_locator
-from smks_core.src.maya.nodes.create import create_controller
+from ...pymel.core.nodes.attributes.utils import add_attr, add_separator
+from ...pymel.core.utils import create_locator
+from smks_core.src.pymel.core.nodes.dag import create_controller
 from . import hps_tools
 
 

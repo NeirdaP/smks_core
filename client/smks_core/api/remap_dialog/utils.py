@@ -1,7 +1,7 @@
 from smks_core.api.remap_dialog._facade import RemapFacade
 from smks_core.src.exceptions import MissingInfluencesError
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.skinning_utils import import_skin_weights_on_item
+from smks_core.src.pymel.core.utils import import_skin_weights_on_item
 
 
 def import_and_remap_skin_weights_on_item(skin_data_directory: str, item,

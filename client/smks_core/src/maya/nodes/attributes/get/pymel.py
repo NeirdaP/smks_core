@@ -14,20 +14,6 @@ from smks_core.src.maya.nodes.attributes.enums import MayaAttrArg
 from smks_core.src.smks_utils.python import check_type
 
 
-def get_pymel_attribute_instance(node, attribute_name: str) -> pm.Attribute:
-    """
-
-    Args:
-        node: maya node
-        attribute_name: attribute name
-
-    Returns:
-        Attribute instance.
-
-    """
-    return pm.PyNode(f'{node}.{attribute_name}')
-
-
 def check_attrs_dv(attr_a: pm.Attribute, attr_b: pm.Attribute):
     """
     Check if both custom attributes have identical default values.

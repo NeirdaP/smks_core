@@ -4,7 +4,8 @@ from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.decorators import undoable_break
 
-from smks_core.src.maya.nodes.attributes.add import add_attr, add_separator
+from smks_core.src.pymel.core.nodes.attributes.utils import (add_attr,
+                                                             add_separator)
 from smks_core.src.maya.nodes.dg.dg_create import create_matrix_nodes
 
 

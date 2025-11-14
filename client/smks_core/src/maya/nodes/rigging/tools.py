@@ -1,8 +1,6 @@
-from typing import Union
-
 from maya import cmds
 
-from smks_core.src.maya.exceptions import MayaNodeTypeError
+from smks_core.src.maya.nodes.exceptions import MayaNodeTypeError
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.rigging.constants import (
     RIG_DAG_TYPE_TO_STRUCTURE)
@@ -19,7 +17,7 @@ def get_shape_type(rig_dag_type: RigDagType) -> MayaShapeType:
     return RIG_DAG_TYPE_TO_STRUCTURE[rig_dag_type].shape_type
 
 
-def object_type(maya_node: str) -> Union[MayaXform, MayaShapeType, MayaDgType]:
+def object_type(maya_node: str) -> MayaXform | MayaShapeType | MayaDgType:
     node_type = cmds.objectType(maya_node)
     for enum in [MayaXform, MayaShapeType, MayaDgType]:
         for _type in enum:

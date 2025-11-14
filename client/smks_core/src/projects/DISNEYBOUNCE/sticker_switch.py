@@ -5,7 +5,7 @@ from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 import maya.cmds as mc
 
-from smks_core.src.maya.nodes.attributes.add import add_attr
+from smks_core.src.pymel.core.nodes.attributes.utils import add_attr
 
 
 def switch_asset(declination, generic='FrozenSisters'):

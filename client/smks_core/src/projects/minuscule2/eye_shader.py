@@ -4,7 +4,7 @@ import maya.mel
 
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER, print_list
-from smks_core.src.maya.bounding_boxes import get_dimensions
+from smks_core.src.pymel.core.utils import get_dimensions
 from smks_core.src.maya.nodes.attributes.connections import connect_attributes
 from smks_core.src.maya.nodes.attributes.copy import copy_attributes
 from smks_core.src.maya.nodes.attributes.lock import lock_attributes

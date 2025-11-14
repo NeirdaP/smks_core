@@ -8,7 +8,7 @@ from pymel import core as pm
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
 from smks_core.src.maya.nodes.attributes.lock import lock_attributes
-from smks_core.src.maya.nodes.xforms.pymel import set_limits
+from smks_core.src.pymel.core.nodes.dag.xforms.utils import set_limits
 from smks_core.src.maya.rigging.reset_attributes import store_reset_data
 from smks_core.src.pipe.enums import FilExtension
 from smks_core.src.projects.JOBS.patches.config import POSITION_ANIM

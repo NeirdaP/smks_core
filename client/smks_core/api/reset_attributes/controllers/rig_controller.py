@@ -3,7 +3,7 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.logging.utils import get_
 from smks_core.src.maya.nodes.attributes.reset import (
     get_stored_reset_attr_data)
-from smks_core.src.maya.pymel_scene import get_selected_transforms
+from smks_core.src.pymel.core.nodes.selection import get_selected_transforms
 from smks_core.src.maya.rigging.reset_attributes import (
     store_items_reset_attr_data)
 from smks_core.src.qt.dialogs.info_dialog import InfoDialog

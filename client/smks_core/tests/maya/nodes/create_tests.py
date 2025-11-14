@@ -1,6 +1,7 @@
 from maya import cmds
 
-from smks_core.src.maya.nodes.create import create_shape, dag_node
+from smks_core.src.pymel.core.nodes.dag.dag_node_utils import (dag_node,
+                                                               create_shape)
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.nodes.xforms.enums import MayaXform

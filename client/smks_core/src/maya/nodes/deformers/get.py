@@ -1,17 +1,12 @@
 # Maya
-from maya import cmds as mc, cmds
+from maya import cmds
+
+# Pymel
 from pymel import core as pm
 from pymel.core import PyNode
 
 # Core
-from smks_core.src.smks_utils.python.time import measure_elapsed_time
-
-# Core - Maya
-from smks_core.src.maya.nodes.deformers.skin_clusters.get.api import (
-    get_skin_cluster_weights)
-from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
-    get_skin_influences, get_skin_clusters, is_skin_cluster)
-from smks_core.src.maya.nodes.deformers.weights_data import DeformerData
+from smks_core.src.smks_utils.python import measure_elapsed_time
 
 
 def get_connected_deformers(item='', deformer_type='') -> list:
@@ -28,22 +23,22 @@ def get_connected_deformers(item='', deformer_type='') -> list:
     """
     intermediate_type = 'objectSet'
 
-    if mc.objExists(item) == 0:
-        mc.headsUpMessage("Error: Give, item doesn't exist. Can only find a "
+    if cmds.objExists(item) == 0:
+        cmds.headsUpMessage("Error: Give, item doesn't exist. Can only find a "
                           "deformer from a given item.")
-    shapes = mc.listRelatives(item, shapes=True, ni=True)
+    shapes = cmds.listRelatives(item, shapes=True, ni=True)
 
     if not shapes:
         return
 
     searched_items = []
     for shape in shapes:
-        connections = mc.listConnections(shape, s=True, t=intermediate_type)
+        connections = cmds.listConnections(shape, s=True, t=intermediate_type)
         if not connections:
             continue
 
         for connection in connections:
-            sub_connections = mc.listConnections(connection, s=True,
+            sub_connections = cmds.listConnections(connection, s=True,
                                                  t=deformer_type)
             if not sub_connections:
                 continue
@@ -102,47 +97,6 @@ def get_history_deformers(geometry_transform: str):
 
 def get_deformer_weights(item, deformer):
     raise NotImplementedError('Please implement first.')
-
-
-def get_serialized_skin_influences(skin_cluster):
-    """
-    Return a serialized (string names only), list of influences from given
-    skinCluster for json export purposes.
-    Args:
-        skin_cluster str, pm.nt.SkinCluster: skinCluster node.
-
-    Returns (list): list of influences names.
-
-    """
-    influence_names = [_.name() for _ in get_skin_influences(skin_cluster)]
-    # influence_names.sort()  # messing around with weights order
-    return influence_names
-
-
-def get_deformers_weights(item):
-    """
-    Get serialized deformer weights for export and saving as json data.
-    Args:
-        item:
-
-    Returns:
-
-    """
-    # deformers = get_history_deformers(item)  # TODO - DEBUG
-    deformers = get_skin_clusters(item)
-    deformers_weights = []
-    for deformer in deformers:
-        weights_data = DeformerData()
-        weights_data.name = deformer.nodeName()
-        weights_data.type = deformer.type()
-        if is_skin_cluster(deformer):
-            weights_data.influences = get_serialized_skin_influences(deformer)
-            weights_data.weights = get_skin_cluster_weights(str(item),
-                                                            str(deformer))
-        else:
-            weights_data.weights = get_deformer_weights(item, deformer)
-        deformers_weights.append(weights_data.dict)
-    return deformers_weights
 
 
 def get_single_influenced_items(items: list[PyNode]) \

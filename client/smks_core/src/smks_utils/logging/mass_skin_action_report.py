@@ -1,7 +1,9 @@
-from smks_core.src.smks_utils.logging._abstract_report import AbstractReport
-from smks_core.src.smks_utils.logging.constants import SPACE
-from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.linguistics import plural
+
+# Local Relative Imports
+from ._abstract_report import AbstractReport
+from .constants import SPACE
+from .singletons import LOGGER
 
 
 class MassSkinActionReport(AbstractReport):

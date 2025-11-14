@@ -3,7 +3,8 @@ from qtpy.QtWidgets import QVBoxLayout, QHBoxLayout, QSizePolicy
 
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.nodes.dag.shapes.tools import delete_items_ghost_shapes
+from smks_core.src.pymel.core.nodes.dag.shapes.utils import \
+    delete_items_ghost_shapes
 from smks_core.src.maya.nodes.naming.homonyms import get_scene_homonyms
 from smks_core.src.maya.references.cmds import delete_ref_nodes
 from smks_core.src.maya.ui.messages import display_hud_message

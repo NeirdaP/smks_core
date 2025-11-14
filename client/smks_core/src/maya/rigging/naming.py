@@ -1,36 +1,17 @@
 """Rigging Name Module."""
-from typing import List, Optional
-
-import maya.cmds as mc
-import maya.mel as mel
+from maya import cmds, mel
 
 from smks_core.src.smks_utils.linguistics.naming_conventions import (
     NamingConvention)
-from smks_core.src.smks_utils.logging.utils import get_
-from smks_core.src.smks_utils.logging.constants import SPACE
-from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER, SPACE, get_
+
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.nodes.naming.utils import split_name_to_digits
-from smks_core.src.maya.pymel.virtual_instances.get import get_pymel_item
-
-
-def get_item_side(item, naming_convention=DEFAULT_NAMING_CONVENTION):
-    """Return item side."""
-    # if '_' not in str(item):
-    #     LOGGER.error("Given item ('{}') has no '_' in its name.".format(item))
-    #     return None
-    # item_short_name = naming.get_item_short_name(item)
-    # splits = item_short_name.split('_')
-    # return splits[SIDE_INDEX]
-    pymel_item = get_pymel_item(item)
-    normalized_side = naming_convention.get_side_from_name(
-        pymel_item.nodeName(stripNamespace=True))
-    return naming_convention.get_side_particle(normalized_side)
 
 
 def rename_particle(old, new, relative_to='|'):
-    items_to_rename = mc.ls(
+    items_to_rename = cmds.ls(
         '*{}*'.format(relative_to, old), type='transform', long=True)
     amount = len(items_to_rename)
     LOGGER.debug('Renamming {} items...'.format(amount))
@@ -56,7 +37,7 @@ def rename_particle(old, new, relative_to='|'):
         LOGGER.debug('{}old: {}'.format(SPACE * 3, item))
         LOGGER.debug('{}into'.format(SPACE * 3))
         LOGGER.debug('{}new: {}'.format(SPACE * 3, new_name))
-        items_to_rename[n] = mc.rename(item, new_name)
+        items_to_rename[n] = cmds.rename(item, new_name)
 
     LOGGER.debug('Renammed {}/{} controllers.'.format(
         amount, len(items_renamed)))
@@ -91,12 +72,12 @@ def get_default_cam_name(naming_convention=None):
 
 def rename_hik(char, name):
     """Rename HumanIK Character definition and connected Nodes."""
-    char = mc.ls(char, type="HIKCharacterNode")
+    char = cmds.ls(char, type="HIKCharacterNode")
     if not char:
         raise RuntimeError(
             'No HumanIK Character named {} exists in the scene'.format(char))
     # rename HIKCharacterNode
-    new_name = mc.rename(char, name)
+    new_name = cmds.rename(char, name)
     # rename Character
     mel.eval('hikSetCurrentCharacter("{}");'.format(new_name))
     mel.eval('hikRenameConnectedNodes("{}","{}");'.format(new_name, char))
@@ -106,7 +87,7 @@ def rename_hik(char, name):
 #     return '_'.join(filter(None, [type_particle, core_name, side_particle]))
 
 
-def _get_parent_name_parts_from_digits(name_parts: List[str]) -> List[str]:
+def _get_parent_name_parts_from_digits(name_parts: list[str]) -> list[str]:
     """
     Get parent name from digits
     Args:
@@ -136,7 +117,7 @@ def _get_parent_name_parts_from_digits(name_parts: List[str]) -> List[str]:
     return parent_name_parts
 
 
-def get_parent_name_from_digits(name: str) -> Optional[str]:
+def get_parent_name_from_digits(name: str) -> str | None:
     """
     Args:
         name:

@@ -4,55 +4,19 @@ import maya.cmds as mc
 import maya.api.OpenMaya as om
 import pymel.core as pm
 
+# Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.smks_utils.logging.indent import Indent
 
+# Core - Maya
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
-
-from smks_core.src.maya.nodes.attributes.add import add_attr
-from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
-from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
-
 from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
                                                   DEFAULT_UP_AXIS)
-from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_atomic_components
 
-from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
-from smks_core.src.maya.nodes.xforms.pymel import get_pivots_center
-
-
-@undoable
-def snap_items(items_to_snap=(), target_items=()):
-    """snap given items"""
-
-    if not target_items or not items_to_snap:
-        LOGGER.error('Check inputs')
-        return False
-
-    # Get target settings
-    settings = {'ws': True}
-    targets = []
-    transform_item_types = list(TRANSFORM_TYPES)
-    transform_item_types.append('locator')
-    object_type = pm.objectType(target_items[0])
-    if len(target_items) == 1 and object_type in transform_item_types:
-        settings['matrix'] = pm.xform(
-            target_items, q=True, ws=True, matrix=True)
-        targets = list(target_items)
-    else:
-        atomic_components = get_atomic_components(target_items)
-        settings['translation'] = get_pivots_center(atomic_components)
-        targets = list(atomic_components)
-
-    # Snap items
-    for item in items_to_snap:
-        pm.xform(item, **settings)
+# Core - Pymel
 
 
 def get_name_without_suffix(name, suffix):
@@ -78,74 +42,6 @@ def get_matching_target_item(item, target_suffix='_new_loc'):
 def get_matching_item_to_snap(item, target_suffix='_new_loc'):
     item_to_snap = get_name_without_suffix(item, target_suffix)
     return item_to_snap
-
-
-@undoable
-def snap_by_name_pattern(
-        target_suffix='_new_loc',
-        selected_targets=True,
-        constraint=False,
-        force_unlock=False,
-        delete_const=True,
-        indent=0):
-
-    ind = Indent(indent)
-
-    selected_items = pm.ls(sl=True)
-
-    snapped_couples = []
-    attrs_to_relock = []
-    for item in selected_items:
-        if selected_targets:
-            target_item = str(item)
-            item_to_snap = get_matching_item_to_snap(
-                target_item, target_suffix=target_suffix)
-        else:
-            item_to_snap = str(item)
-            target_item = get_matching_target_item(
-                item_to_snap, target_suffix=target_suffix)
-
-        if not pm.objExists(item_to_snap):
-            LOGGER.warning("item_to_snap '{}'' does not exist.")
-        if not pm.objExists(target_item):
-            LOGGER.warning("target_item '{}'' does not exist.")
-
-        locked = False
-        for attr in XFORM_ATTRIBUTES:
-            attribute = '.'.join([item_to_snap, attr])
-            if pm.getAttr(attribute, lock=True):
-                if not force_unlock:
-                    locked = True
-                else:
-                    pm.setAttr(attribute, lock=False)
-                    attrs_to_relock.append(attribute)
-
-        if locked:
-            LOGGER.warning(
-                'Item {} has locked xform attributes and will be skipped. '
-                'Use flag force_unlock if you want to snap locked items.')
-            continue
-        else:
-            if constraint:
-                constraint_snap(
-                    item_to_snap, target_item, delete_const=delete_const)
-            else:
-                snap_items(
-                    items_to_snap=[item_to_snap],
-                    target_items=[target_item])
-            snapped_couples.append([item_to_snap, target_item])
-
-    for item_to_snap, target_item in snapped_couples:
-        m1 = pm.xform(item_to_snap, q=True, ws=True, matrix=True)
-        m2 = pm.xform(target_item, q=True, ws=True, matrix=True)
-        for i, (a, b) in enumerate(zip(m1, m2)):
-            tolerance = 0.0001
-            if not -tolerance < a - b < tolerance:
-                LOGGER.debug('Snap failed on couple: {1}.{0} - {2}.{0}'.format(
-                    i, item_to_snap, target_item))
-
-    for attr in attrs_to_relock:
-        pm.setAttr(attr, lock=True)
 
 
 def get_lookat_matrix(center, aim_target_position, up_target_position,
@@ -329,65 +225,6 @@ def get_offset_vector(vector_a, vector_b, core_name,
     pm.connectAttr(vector_b, sum_pma.input3D[1])
 
     return sum_pma.output3D
-
-
-def blend_positions(transform_a, transform_b, output_transform=None,
-                   naming_convention=DEFAULT_NAMING_CONVENTION):
-    """
-    Blend the positions of two transforms and output the result.
-
-    This function blends the world positions of two transforms (`transform_a`
-    and `transform_b`)
-    and drivers the position of an output transform that represents the
-    blended position. If not output_transform is provided, a new one is created.
-
-    Args:
-        transform_a (PyNode): The first transform node.
-        transform_b (PyNode): The second transform node.
-        output_transform (PyNode, optional): The output transform node. If not
-        provided, a new locator named '{transform_a}_{transform_b}_blend_loc'
-        will be created.
-        naming_convention (NamingConvention, optional): The naming convention
-        for creating node names. Defaults to DEFAULT_NAMING_CONVENTION.
-
-    Returns:
-        PyNode: The output transform node containing the blended position.
-
-    Example:
-        blend_positions(transform_a, transform_b)
-        # Returns a new locator named 'transformA_transformB_blend_loc'
-        # representing the blended position of transform_a and transform_b.
-    """
-    # get world_pos_a
-    ws_pos_a_attr = get_world_position_attr(transform_a,
-                                            naming_convention=naming_convention)
-
-    # get world pos b
-    ws_pos_b_attr = get_world_position_attr(transform_b,
-                                            naming_convention=naming_convention)
-    core_name = f'{transform_a}'
-    full_name = f'{transform_a}_{transform_b}'
-
-    if output_transform is None:
-        output_transform = pm.spaceLocator(n=f'{full_name}_blend_loc')
-    vector_blend_attr = add_attr(output_transform,
-                                 attr_type=MayaAttributeType.DOUBLE,
-                                 ln='blend_position')
-
-    delta_vector_attr = get_delta_vector(ws_pos_a_attr, ws_pos_b_attr,
-                                         core_name, extra_part=str(transform_b),
-                                         naming_convention=naming_convention)
-    mid_blended_vector_attr = blend_vector(delta_vector_attr,
-                                           core_name='mid',
-                                           scalar_factor=0.5,
-                                           vector_blend_attr=vector_blend_attr,
-                                           naming_convention=naming_convention)
-    output_position_attr = get_offset_vector(ws_pos_a_attr,
-                                             mid_blended_vector_attr,
-                                             core_name=transform_a.nodeName(
-                                                 stripNamespace=True))
-    pm.connectAttr(output_position_attr, output_transform.t)
-    return output_transform
 
 
 def transform_point(obj_name, point, axis, translation_amount):

@@ -1,38 +1,9 @@
 from pymel import core as pm
 
+from smks_core.src.smks_utils.python import as_list
+
 from smks_core.src.maya.nodes.constraints.constants import CONSTRAINT_TYPES
-from smks_core.src.maya.nodes.constraints.get.pymel import (
-    check_constraint_leaders, get_maya_constraint)
 from smks_core.src.maya.nodes.dg.dg_create import create_matrix_nodes
-from smks_core.src.smks_utils.python.lists import as_list
-
-
-def create_constraint(
-        leaders, follower, constraint_type, maintain_offset=False):
-    """
-    Create a constraint of the given constraint_type.
-
-    from given leader item onto given follower item.
-    """
-    check_constraint_leaders(leaders)
-    maya_constraint_func = get_maya_constraint(f'{constraint_type}Constraint')
-
-    locked_attrs = []
-    # Un-Lock attrs
-    for channel in 'trs':
-        for axis in 'xyz':
-            attr = pm.PyNode(f'{follower}.{channel}{axis}')
-            if attr.get(lock=True):
-                locked_attrs.append(attr)
-                attr.set(lock=False)
-
-    new_constraint_nodes = maya_constraint_func(leaders, follower,
-                                                mo=maintain_offset)
-
-    # Re-Lock attrs
-    for attr in locked_attrs:
-        attr.set(lock=True)
-    return new_constraint_nodes
 
 
 def check_constraint_types(constraint_types):

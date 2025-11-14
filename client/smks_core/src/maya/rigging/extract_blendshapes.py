@@ -2,10 +2,11 @@
 import maya.cmds as mc
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.blendshapes import (get_blendshapes_nodes_from_item,
-                                            get_blendshapes_name_from_node)
-from smks_core.src.maya.nodes.dag.shapes.get.pymel import (
-    get_items_ghost_shapes)
+from smks_core.src.maya.blendshapes import (get_blendshapes_nodes_from_item)
+from smks_core.src.pymel.core.blendshape_utils import \
+    get_blendshapes_name_from_node
+from smks_core.src.pymel.core.nodes.dag.shapes.utils import \
+    get_items_ghost_shapes
 from smks_core.src.maya.nodes.deformers.tools import disable_deformers
 
 

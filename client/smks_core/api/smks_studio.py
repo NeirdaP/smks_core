@@ -24,22 +24,22 @@ from smks_core.api._services import _exported_names
 from smks_core.src.smks_utils.maths import ALL_AXES
 
 # Core - Maya
-from smks_core.src.maya.animation import remove_all_anim_curves
+from smks_core.src.maya.animation.utils import remove_all_anim_curves
 from smks_core.src.maya.bounding_boxes import get_node_dimensions
 
 # Core - Maya - Nodes
 from smks_core.src.maya.nodes.attributes.connections import (
     get_available_attr_from_multi, dependencies_of)
 from smks_core.src.maya.nodes.cameras import create_default_camera
-from smks_core.src.maya.nodes.create import create_preset_curve
-from smks_core.src.maya.nodes.dag.shapes.get.pymel import get_children_shapes
+from smks_core.src.pymel.core.utils import (create_preset_curve,
+                                            get_children_shapes,
+                                            get_assigned_shaders)
 
 # Core - Maya - Rigging
-from smks_core.src.maya.rigging.actor import actorize
-from smks_core.src.maya.rigging.cam import rig_cams
+from smks_core.src.pymel.core.actor_utils import actorize
+from smks_core.src.pymel.core.cam_rig_builder import rig_cams
 
 # Core - Maya - Shaders
-from smks_core.src.maya.shaders import get_assigned_shaders
 from smks_core.src.maya.surfacing.shading import (
     get_shaders_from_objects, get_shaders_assignations,
     get_shading_engines_assignations, assign_from_baked_assignations,

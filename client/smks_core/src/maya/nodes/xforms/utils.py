@@ -1,35 +1,22 @@
 # Maya
 from maya import cmds
 
-# Pymel
-from pymel.core.nodetypes import Transform
-
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER, SPACE
 from smks_core.src.smks_utils.maths import (Vector3, compare_list_values,
                                             similar_float_lists, MIRROR_VECTOR)
 
-# Core - Maya - Bounding Boxes
-from smks_core.src.maya.bounding_boxes import (get_items_bounding_box,
-                                               get_dimensions_from_b_box,
-                                               get_max_bounding_size)
-
-# Core - Maya - Decorators
+# Core - Maya
 from smks_core.src.maya.decorators import undoable
-
-# Core - Maya - Nodes
 from smks_core.src.maya.nodes.attributes import (XFORM_ATTRIBUTES,
                                                  is_connectable_attribute)
-from smks_core.src.maya.nodes.xforms.rotate_orders import (
-    RO_ATTR)
-from smks_core.src.maya.nodes.xforms.rotate_orders import (
-    set_rotate_orders_display)
 
-from smks_core.src.maya.nodes.dag.hierarchy import get_transforms_recursive
-from smks_core.src.maya.nodes.xforms.api.matrices import get_left_handed_matrix
-from smks_core.src.maya.nodes.xforms.api.vectors import get_facing_ratios
-from smks_core.src.maya.nodes.xforms.cmds import (get_world_matrix,
-                                                  set_world_matrix)
+# Local Relative Imports
+from .api.vectors import get_facing_ratios
+from .cmds import get_world_matrix, set_world_matrix
+from .constants import MAYA_IDENTITY
+from .rotate_orders import RO_ATTR
+from .rotate_orders import set_rotate_orders_display
 
 
 def copy_anim_xforms(original_anim: str, mirror_anim: str = None):
@@ -107,25 +94,6 @@ def mirror_anim(anim, mirror_anim, mirror_t_vector: Vector3=MIRROR_VECTOR,
         return 1
 
 
-def get_height_and_size_from_items(transforms) -> tuple[float, float]:
-    """
-    Get the bounding box of given transform's center and return it's height,
-    and bigget size
-    Args:
-        transforms:
-
-    Returns:
-
-    """
-    items_recursive = get_transforms_recursive(tuple(transforms))
-    bbox = get_items_bounding_box(tuple(items_recursive))
-    dimensions = get_dimensions_from_b_box(tuple(bbox))
-    height = bbox[4]  ## max Y
-    ground_dimensions = dimensions[0], dimensions[2]
-    size = get_max_bounding_size(ground_dimensions)
-    return height, size
-
-
 def compare_matrices(matrix1, matrix2):
     """
     Args:
@@ -164,11 +132,6 @@ def check_item_matrix(item: str, ref_matrix: list[float]) -> True:
                          f'bend_anim {item}, got:\n'
                          f'{bend_anim_matrix}')
     return True
-
-
-def get_left_handed_matrix_from_transform(transform: Transform):
-    matrix = get_world_matrix(f'{transform}')
-    return get_left_handed_matrix(matrix)
 
 
 def get_closest_axis(item: str,
@@ -287,3 +250,15 @@ def set_rotate_orders(rotate_order_table: dict[str, int], namespace: str =''):
             f'items were missing:')
         for item, message in missing_items:
             LOGGER.info(f'{SPACE}- {item} ({message})')
+
+
+def get_matrix_from_position(position, base_matrix=tuple(MAYA_IDENTITY)):
+    if not len(position) == 3:
+        raise ValueError(f'Expected a 3 dimensional vector position, got: '
+                         f'{position} of type: {type(position)}.')
+    matrix = list(base_matrix)
+    matrix[12:15] = position
+    length = len(matrix)
+    if length != 16:
+        raise RuntimeError(f'matrix had invalid size {length}')
+    return matrix

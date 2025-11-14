@@ -2,24 +2,6 @@ from pymel import core as pm
 
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.dag.shapes.get.pymel import (
-    get_items_ghost_shapes)
-from smks_core.src.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES
-
-
-def delete_items_ghost_shapes(items: list=None, force_unlock=True):
-    """Delete Item Ghost Shapes."""
-    ghost_shapes = get_items_ghost_shapes(items)
-    amount = 0
-    if ghost_shapes:
-        amount = len(ghost_shapes)
-        plural = 's' * (amount > 1)
-        for shape in ghost_shapes:
-            locked = pm.lockNode(shape, query=True)
-            if locked and force_unlock:
-                pm.lockNode(shape, lock=False)
-            pm.delete(shape)
-    return amount
 
 
 def add_locator_shape(item):
@@ -76,20 +58,6 @@ def optimize_smooth(items):
                 for shape in shapes:
                     if pm.objectType(shape) == "mesh":
                         set_smooth_level(shape, 1)
-
-
-def is_mesh(item):
-    if not item:
-        raise ValueError(f'Expected item, got {item}')
-    if isinstance(item, pm.nt.Mesh):
-        return True
-    elif isinstance(item, PM_TRANSFORM_TYPES):
-        shapes = item.getShapes(noIntermediate=True)
-        for shape in shapes:
-            if isinstance(shape, pm.nt.Mesh):
-                return True
-    else:
-        return False
 
 
 def mirror_nurbs_curve(source_shape, dest_shape):

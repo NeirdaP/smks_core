@@ -6,8 +6,8 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.logging.indent import Indent
 from smks_core.src.maya.nodes.attributes.connections import connect_attributes
 from smks_core.src.maya.nodes.attributes.duplicate import duplicate_attribute
-from smks_core.src.maya.nodes.attributes.get.pymel import (
-    get_pymel_attribute_instance)
+from smks_core.src.pymel.core.nodes.attributes.utils import \
+    get_pymel_attribute_instance
 from smks_core.src.smks_utils.python import check_type
 
 

@@ -6,26 +6,19 @@ from maya import cmds
 
 # Pymel
 from pymel import core as pm
-from pymel.core import Attribute
 
 # Core - Logging
-from smks_core.src.smks_utils.logging.constants import SPACE
-from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER, SPACE
+from smks_core.src.smks_utils.python import check_type
+
 
 # Core - Maya - Attributes
-from smks_core.src.maya.nodes.attributes.add import add_attr
-from smks_core.src.maya.nodes.attributes.attribute_types import DoubleAttr
 from smks_core.src.maya.nodes.attributes.checks import check_attribute
 from smks_core.src.maya.nodes.attributes.custom_attribute import (
     CustomAttribute)
 from smks_core.src.maya.nodes.attributes.lock import unlock_attr, lock_attr
 
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
-from smks_core.src.maya.nodes.utils import (ensure_node_is_unlocked,
-                                            restore_node_lock_state)
-
-# Core - Python
-from smks_core.src.smks_utils.python import check_type
 
 
 def delete_attr(attribute: str) -> bool:
@@ -98,42 +91,6 @@ def validate_model_attribute(model_attribute: CustomAttribute):
         TypeError: if model_attribute is not of type CustomAttribute
     """
     check_type(model_attribute, CustomAttribute, 'model_attribute')
-
-
-def add_model_attribute(item_name: str,
-                        attribute: CustomAttribute) -> Attribute:
-    """
-    Add a new attribute to item and set its default value.
-    Args:
-        item_name:
-        attribute:
-
-    Returns:
-        newly created Pymel attribute.
-    """
-    check_type(item_name, str)
-    validate_model_attribute(attribute)
-    lock_state = ensure_node_is_unlocked(item_name)
-    attr_type = attribute.attribute_type
-    assert attr_type, f'Expected an attr_type, got: {attr_type}.'
-    attr_name = str(attribute)
-    kwargs = attribute.get_kwargs()
-    channel_box = attribute.channel_box
-    keyable = kwargs.get('keyable')
-    pymel_item = pm.PyNode(item_name)
-    new_attr = add_attr(pymel_item, attr_type, attr_name, **kwargs)
-
-    # apply lock state (default is False)
-    new_attr.set(lock=attribute.lock)
-
-    if channel_box and not keyable:
-        new_attr.set(e=True, channelBox=attribute.channel_box)
-    elif channel_box and keyable:
-        pm.setAttr(new_attr, k=True)
-
-    restore_node_lock_state(item_name, lock_state)
-
-    return new_attr
 
 
 def reorder_enum_attr(node, attr, new_enum_order):
@@ -255,8 +212,3 @@ def connect_mult(input1, input2, name, operation=1):
     return mult.output
 
 
-def get_auto_orient_weight_attr(attr_holder, ln, dv=0):
-    attr_model = DoubleAttr(f'{ln}_auto_orient', min_value=0, max_value=1,
-                            dv=dv, keyable=True)
-    blend_attr = add_model_attribute(f'{attr_holder}', attr_model)
-    return blend_attr

@@ -3,7 +3,6 @@ from pymel.core.nodetypes import Transform, Constraint
 
 from smks_core.src.maya.nodes.constraints.constants import CONSTRAINT_TYPES
 from smks_core.src.maya.nodes.constraints.enums import ConstraintType
-from smks_core.src.maya.nodes.xforms.constants import PM_TRANSFORM_TYPES
 
 
 def get_incoming_constraints(constrained_node,
@@ -32,28 +31,6 @@ def get_maya_constraint(constraint_type):
         - 'parent': mc.parentConstraint
     """
     return pm.__dict__.get(constraint_type, None)
-
-
-def check_constraint_leaders(leaders):
-    """
-    Check if the provided leaders are of the expected type.
-
-    Parameters:
-    - leaders (iterable): Iterable containing leader objects to be checked.
-
-    Raises:
-    - TypeError: If any leader is not of the expected type.
-
-    Example:
-    ```
-    # Assuming leaders_list is a list of leader objects
-    check_constraint_leaders(leaders_list)
-    ```
-    """
-    for leader in leaders:
-        if not isinstance(leader, PM_TRANSFORM_TYPES):
-            raise TypeError(f'Expected leader of type {PM_TRANSFORM_TYPES}, '
-                            f'got {type(leader)}')
 
 
 def get_weight_alias_list(constraint):

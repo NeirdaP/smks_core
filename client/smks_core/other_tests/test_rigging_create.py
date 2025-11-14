@@ -3,7 +3,7 @@ import traceback
 
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.nodes.create import dag_node
+from smks_core.src.pymel.core.nodes.dag.dag_node_utils import dag_node
 from smks_core.src.maya.nodes.dag.shapes.constants import SHAPE_TYPES
 from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
 from smks_core.src.maya.nodes.xforms.constants import (MAYA_IDENTITY,

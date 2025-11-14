@@ -13,15 +13,14 @@ from smks_core.src.maya.naming_conventions.constants import (
 from smks_core.src.maya.naming_conventions.maya_naming_convention import (
     MayaNamingConvention)
 
-from smks_core.src.maya.nodes.attributes.add import add_attr
+from smks_core.src.pymel.core.nodes.attributes.utils import add_attr
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.nodes.attributes.get.pymel import get_node_attrs
 from smks_core.src.maya.nodes.attributes.lock import (
     ensure_attribute_is_unlocked, restore_attribute_lock_state)
 from smks_core.src.maya.nodes.attributes.reset import \
     get_stored_reset_attr_data
-from smks_core.src.maya.rigging.constants import (
-    PM_NON_RESETABLE_ATTRIBUTE_TYPES)
+from smks_core.src.pymel.core.constants import PM_NON_RESETABLE_ATTRIBUTE_TYPES
 from smks_core.src.maya.rigging.naming import get_reset_attr_name
 from smks_core.src.smks_utils.python.serialization import serialize_dict
 

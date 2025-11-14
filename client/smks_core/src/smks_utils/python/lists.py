@@ -2,12 +2,9 @@
 # Standard Libraries
 from typing import Any
 
-# Core - Linguistics
-from smks_core.src.smks_utils.logging import print_list
-
-# Core - Python
-from smks_core.src.smks_utils.python.exceptions import ListSizeError
-from smks_core.src.smks_utils.python import check_type, check_types
+# Local Relative Imports
+from .exceptions import ListSizeError
+from .object_types import check_type, check_types
 
 
 def compare_attribute_lists(attr_list1, attr_list2):
@@ -222,8 +219,6 @@ def check_list_items_order(list1: list[Any],
             report.append(message)
             errors.append(message)
 
-    if errors:
-        print_list(report, 'report')
     return errors, report
 
 
@@ -231,7 +226,5 @@ def check_lists_are_the_same_length(list1: list, list2: list):
     length1 = len(list1)
     length2 = len(list2)
     if not length1 == length2:
-        print_list(list1, 'list1')
-        print_list(list2, 'list2')
         raise ListSizeError(f"list1 ({length1}) and list2 ({length2}) have "
                             f"different lengths.")

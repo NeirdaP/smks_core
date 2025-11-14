@@ -5,7 +5,9 @@ from qtpy.QtCore import Signal
 from qtpy.QtWidgets import (QWidget, QLabel, QVBoxLayout, QGridLayout,
                             QPushButton, QScrollArea, QLineEdit)
 
-from smks_core.src.maya.pymel_scene import select_items
+from smks_core.src.pymel.core.nodes.selection import select_items
+
+import smks_core.src.pymel.core.utils
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
@@ -69,7 +71,7 @@ class SkinProxyCopyWidget(QWidget):
         button.setToolTip(f'Copy skin weights from {proxy_name} onto '
                           f'selected items.')
         # callback = lambda p=proxy: controller.copy_skin_from_proxy(p)
-        callback = partial(controller.copy_skin_from_proxy, proxy)
+        callback = partial(smks_core.src.pymel.core.utils.copy_skin_from_proxy, proxy)
         button.clicked.connect(callback)
 
         return button

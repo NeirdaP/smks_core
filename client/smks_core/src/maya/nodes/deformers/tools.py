@@ -1,21 +1,19 @@
+# Standard Libraries
 import pprint
-from typing import List, Dict
 
+# Maya
+from maya import cmds
+
+# Pymel
 import pymel.core as pm
-from maya import cmds as mc, cmds
 from pymel.core.nodetypes import Transform
 
-from smks_core.src.smks_utils.logging import print_list
-from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.nodes.attributes.add import add_attr
-from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.attributes.enums import ExtendedAttributeType
-from smks_core.src.maya.nodes.attributes.report import report_attributes
-from smks_core.src.maya.nodes.deformers.get import get_history_deformers
-from smks_core.src.maya.nodes.deformers.non_linears.get import (
-    get_non_linear_deformer_attributes)
+# Core - Utils
+from smks_core.src.smks_utils.logging import LOGGER, print_list
+from smks_core.src.smks_utils.python import extract_digits
 
-from smks_core.src.smks_utils.python.lists import extract_digits
+# Core - Maya
+from smks_core.src.maya.nodes.deformers.get import get_history_deformers
 
 
 def fix_skinnable_geometries(transforms):
@@ -50,21 +48,21 @@ def force_eval():
 
     by settings all the scene skinCluster's envelope to 0 and then back to 1.
     """
-    skinClusters = mc.ls(type='skinCluster')
+    skinClusters = cmds.ls(type='skinCluster')
     if not skinClusters:
 
         return 0
     total_amount = len(skinClusters)
-    mc.headsUpMessage(f'Reevaluating {total_amount} skinClusters...')
+    cmds.headsUpMessage(f'Reevaluating {total_amount} skinClusters...')
     count = 0
     for node in skinClusters:
         envelope_attr = f'{node}.envelope'
-        current_value = mc.getAttr(envelope_attr)
+        current_value = cmds.getAttr(envelope_attr)
         if current_value:
             for value in (0, current_value):
-                mc.setAttr(envelope_attr, value)
+                cmds.setAttr(envelope_attr, value)
             count += 1
-    mc.headsUpMessage(f'Reevaluated {count}/{total_amount} skinClusters.')
+    cmds.headsUpMessage(f'Reevaluated {count}/{total_amount} skinClusters.')
     return count
 
 
@@ -73,7 +71,7 @@ class MirrorFfd(object):
 
     @staticmethod
     def _get_max_list(lattice):
-        return [_ - 1 for _ in mc.lattice(lattice, q=True, dv=True)]
+        return [_ - 1 for _ in cmds.lattice(lattice, q=True, dv=True)]
 
     def __init__(self, lattice, lattice2, mirror_axis=(1, 0, 0)):
         """Mirrors Ffd."""
@@ -89,7 +87,7 @@ class MirrorFfd(object):
         self._run()
 
     def _get_lattice_points(self):
-        return mc.ls(f'{self.lattice}{self.sep}[*][*][*]', flatten=True)
+        return cmds.ls(f'{self.lattice}{self.sep}[*][*][*]', flatten=True)
 
     def _get_opposite_position(self, position):
         opposite_position = []
@@ -117,20 +115,20 @@ class MirrorFfd(object):
         return mirror_point
 
     def _run(self):
-        mc.undoInfo(openChunk=True)
+        cmds.undoInfo(openChunk=True)
         try:
             for point in self.points:
 
-                position = mc.xform(point, q=True, os=True, t=True)
+                position = cmds.xform(point, q=True, os=True, t=True)
                 opposite_pt = self._get_opposite_point(point)
                 opposite_pos = self._get_opposite_position(position)
-                mc.xform(opposite_pt, os=True, t=opposite_pos)
+                cmds.xform(opposite_pt, os=True, t=opposite_pos)
         finally:
-            mc.undoInfo(closeChunk=True)
+            cmds.undoInfo(closeChunk=True)
 
 
 def disable_deformers(item: Transform,
-                      exclude_types: list=None) -> Dict[str, float]:
+                      exclude_types: list=None) -> dict[str, float]:
     """Disable Deformers."""
     if exclude_types is None:
         exclude_types = []
@@ -153,35 +151,3 @@ def disable_deformers(item: Transform,
     return disabled_envelopes
 
 
-@undoable
-def report_deformer_attributes(deformer, leader_transform: pm.nt.Transform,
-                               custom_name: str=None) -> List[pm.Attribute]:
-    """
-    Report Deformer Attributes onto dest item.
-    Args:
-        deformer: deformerHandleShape
-        leader_transform: transform node that will hold the new leader
-        custom_name:
-
-    Returns:
-        True if success.
-    """
-    if custom_name is None:
-        custom_name = ''
-
-    if not pm.objExists(leader_transform):
-        raise RuntimeError(f'Given dest_transform {leader_transform} does not '
-                           f'exist.')
-
-    # get attr list
-    deformer_attributes = get_non_linear_deformer_attributes(deformer)
-
-    # Adding Separator attribute
-    add_attr(leader_transform, ExtendedAttributeType.SEPARATOR,
-             deformer.upper())
-
-    reported_attributes = report_attributes(source_node=leader_transform,
-                                            destination_node=deformer,
-                                            attrs=deformer_attributes,
-                                            prefix=custom_name)
-    return reported_attributes

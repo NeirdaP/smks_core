@@ -4,7 +4,7 @@ from qtpy.QtGui import QColor, QPalette
 
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.get_type_objects import get_items_of_type
-from smks_core.src.maya.pymel_scene import select_items
+from smks_core.src.pymel.core.nodes.selection import select_items
 from smks_core.src.qt.dialogs.maya_widget import MayaWidget
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 

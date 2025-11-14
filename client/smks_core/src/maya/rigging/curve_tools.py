@@ -1,21 +1,10 @@
 """Curve Tools."""
-from typing import List
-
 from maya import cmds
+
 import pymel.core as pm
-from pymel.core import Attribute
-from pymel.core.nodetypes import Transform, NurbsCurve
+from pymel.core.nodetypes import NurbsCurve
 
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
-from smks_core.src.maya.nodes.dg.dg_create import dg_node
-from smks_core.src.maya.nodes.dg.enums import MayaDgType
-from smks_core.src.maya.nodes.utils import build_curve
-
-from smks_core.src.maya.rigging.script_curve import (
-    get_curve_script_from_items)
-from smks_core.src.maya.nodes.attributes.add import add_attr
-from smks_core.src.smks_utils.maths import AXES
 
 
 @undoable
@@ -79,14 +68,6 @@ def curve_from_vertices(transform_ref=None, components_selection=None,
         cmds.parent(shape, transform_ref, r=True, s=True)
 
 
-def create_curve_from_transforms(
-        transforms: List[pm.nt.Transform],
-        name: str='curve_from_transforms#') -> Transform:
-    """Create and return a curve generated from given transforms."""
-    curve_script = get_curve_script_from_items(transforms)
-    return build_curve(curve_script, name=name)
-
-
 @undoable
 def copy_cv_position(curves):
     """
@@ -119,31 +100,6 @@ def copy_cv_position(curves):
                 base_offset.append(d_pos - s_pos)
         cmds.xform(dest_cv, os=True,
                    t=[src + o for src, o in zip(source_position, base_offset)])
-
-
-def add_shape_scale_factor_attribute(shape: NurbsCurve) -> Attribute:
-    """
-    Add a scale_factor attribute on given shape that will multiply the
-    coordinates of every shape points
-    Args:
-        shape: nurbsCurve shape to be multiplied
-
-    Returns:
-        new shape_factor attribute
-    """
-    attr = 'scale'
-    children_attrs = [f'{attr}{axis.upper()}' for axis in AXES]
-    scale_factor_attr = add_attr(shape, MayaAttributeType.DOUBLE3, attr,
-                                 children=children_attrs, dv=1)
-    all_points = [point.get() for point in shape.controlPoints]
-    for i, point in enumerate(shape.controlPoints):
-        point_coordinates = all_points[i]
-        all_points.append(point_coordinates)
-        md = dg_node(MayaDgType.MULTIPLY_DIVIDE,f'{shape}_pt{i}_scale_md')
-        md.input1.set(point_coordinates)
-        pm.connectAttr(scale_factor_attr, md.input2)
-        pm.connectAttr(md.output, point)
-    return scale_factor_attr
 
 
 def copy_curve_shape(source_shape: NurbsCurve,

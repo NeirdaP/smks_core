@@ -58,7 +58,7 @@ def resolve_name(name):
     return resolved_name
 
 
-def get_namespaces_from_items(items):
+def get_namespaces_from_items(items: list[str]):
     """Return Given Items' namespaces."""
     items_namespaces = []
     if items:
@@ -96,7 +96,7 @@ def get_item_short_name(item: str):
     return short_name
 
 
-def get_name_parts_from_item(item=None, part=None):
+def get_name_parts_from_item(item: str=None, part: str=None):
     """
     Return a list of name parts or the core name of the object
     (without namespace).
@@ -120,7 +120,7 @@ def get_name_parts_from_item(item=None, part=None):
         return namespaces
 
 
-def get_namespaces_from_item(item=None):
+def get_namespaces_from_item(item: str):
     """
     Args:
         item:
@@ -320,3 +320,18 @@ def get_index_dict(list1: list, list2: list) -> dict[int, int]:
         reorder_dict[index1] = index2
     return reorder_dict
 # endregion
+def resolve_shape_name(name: str) -> str:
+    """
+    Args:
+        name:
+
+    Returns:
+        A shape name string ending with 'Shape'
+    """
+    if name.endswith("Shape"):
+        return name
+    elif "Shape" in name:
+        raise ValueError("Expected a name which either ends with, or does not "
+                         f"contain 'Shape', got: {name}.")
+    else:
+        return f"{name}Shape"

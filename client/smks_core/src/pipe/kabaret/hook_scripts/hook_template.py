@@ -2,7 +2,7 @@ from getpass import getuser
 import maya.cmds
 
 # Core
-from smks_core.src.maya.animation import remove_anim_curves
+from smks_core.src.maya.animation.utils import remove_anim_curves
 from smks_core.src.maya.nodes.dag.shapes.tools import optimize_smooth
 from smks_core.src.maya.pattern_actions import (delete_object_from_pattern,
                                                 lock_object_from_pattern)

@@ -1,7 +1,7 @@
 from PySide2.QtWidgets import QListWidgetItem
 
-from smks_core.src.maya.nodes.dag.shapes.get.pymel import (
-    get_intermediate_state)
+from smks_core.src.pymel.core.nodes.dag.shapes.utils import \
+    get_intermediate_state
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 

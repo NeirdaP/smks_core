@@ -37,7 +37,7 @@ def add_test_attr(test_item, attr_type, attr_name):
     :return:
     :rtype:
     """
-    from smks_core.src.maya.nodes.attributes.add import add_attr
+    from smks_core.src.pymel.core.nodes.attributes.utils import add_attr
 
     new_attr_name = '{}.{}'.format(test_item, attr_type)
     if cmds.objExists(new_attr_name):
@@ -112,7 +112,7 @@ def create_connection_test_node(
 def test_proxy_attribute():
     from smks_core.src.maya.nodes.attributes.connections import (
         get_input_connections, get_output_connections)
-    from smks_core.src.maya.rigging.attributes.proxy import add_proxy_attribute
+    from smks_core.src.pymel.core.nodes.utils import add_proxy_attribute
 
     LOGGER.info('attr_types: ')
     for _ in ATTR_TYPES:

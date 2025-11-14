@@ -1,11 +1,4 @@
-from typing import List
-
-from pymel.core.nodetypes import Transform
-
 from smks_core.src.maya.nodes.exceptions import NoSkinClusterError
-
-from smks_core.src.maya.nodes.deformers.skin_clusters.get.pymel import (
-    sort_skinned_and_non_skinned_items)
 
 from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
 
@@ -53,24 +46,6 @@ def warn_user_for_non_skinned_items(non_skinned, items):
     confirm_dialog = RoundedConfirmDialog(message)
     if not confirm_dialog.exec_():
         raise RuntimeError('Operation cancelled. :)')
-
-
-def get_only_skinned_items_and_warn_if_not_all(
-        items: List[Transform]) -> List[Transform]:
-    """
-    Filter given items list to return only those whose shapes are directly
-    deformed by a skinCluster node.
-    Call a confirm dialog to warn user if not all given items are skinned.
-    Args:
-        items: input items list.
-
-    Returns:
-        list of items deformed by a skinCluster.
-    """
-    skinned, non_skinned = sort_skinned_and_non_skinned_items(items)
-    if non_skinned:
-        warn_user_for_non_skinned_items(non_skinned, items)
-    return skinned
 
 
 def confirm_skin_cluster_weights_copy(source_skin_cluster, dest_skin_cluster):

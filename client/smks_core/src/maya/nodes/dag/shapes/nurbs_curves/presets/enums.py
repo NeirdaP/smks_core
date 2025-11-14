@@ -31,5 +31,6 @@ class ShapePreset(Enum):
     SPHERE = "sphere"
     SPHERE_PIN = "sphere_pin"
     SQUARE = "square"
+    STAR = "star"
     TILT = "tilt"
     TRIANGLE = "triangle"

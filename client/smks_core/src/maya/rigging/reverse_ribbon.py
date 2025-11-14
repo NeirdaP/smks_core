@@ -9,7 +9,8 @@ from smks_core.src.smks_utils.maths import get_coordinates_average
 from maya import cmds, mel
 
 # Core - Maya
-from smks_core.src.maya.nodes.xforms.pymel import get_distance_between_items
+from smks_core.src.pymel.core.nodes.dag.xforms.utils import \
+    get_distance_between_items
 from smks_core.src.maya.rigging.constants import UP_DICT
 from smks_core.src.maya.rigging.ribbon_tools import get_uv_coordinates
 

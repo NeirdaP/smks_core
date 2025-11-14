@@ -1,9 +1,9 @@
 # Standard Libraries
 from collections import OrderedDict
-from typing import Any, Union
+from typing import Any
 
 # Core - Python
-from smks_core.src.smks_utils.python import check_type
+from .object_types import check_type
 
 
 def print_dict(input_dict: dict, label: str, separator: str=':'):
@@ -80,7 +80,7 @@ def dict_depth(input_dict: dict, key: str):
     return 0
 
 
-def count_key_occurrences(data: Union[dict, list], target_key):
+def count_key_occurrences(data: dict | list, target_key):
     """
     Args:
         data:

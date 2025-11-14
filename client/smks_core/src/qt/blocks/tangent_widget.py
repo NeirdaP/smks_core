@@ -3,8 +3,8 @@ from PySide2.QtWidgets import (QComboBox, QLabel, QVBoxLayout, QGridLayout,
                                QGroupBox)
 
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.animation import (IN_TAN_TYPES, OUT_TAN_TYPES,
-                                          set_default_tangent)
+from smks_core.src.maya.animation import (IN_TAN_TYPES, OUT_TAN_TYPES)
+from smks_core.src.maya.animation.utils import set_default_tangent
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 

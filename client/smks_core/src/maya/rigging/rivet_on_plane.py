@@ -7,7 +7,7 @@ from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.xforms.cmds import (get_world_matrix,
                                                   set_world_matrix)
 from smks_core.src.maya.rigging.enums import RigModeName
-from smks_core.src.maya.rigging.rivet import create_rivet
+from smks_core.src.pymel.core.rivet_utils import create_rivet
 from smks_core.src.smks_utils.maths import Vector3
 from smks_core.src.smks_utils.python import check_types
 

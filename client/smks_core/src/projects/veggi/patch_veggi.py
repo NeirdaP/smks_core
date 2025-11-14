@@ -4,12 +4,12 @@ from maya import mel
 from maya import cmds
 
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.nodes.attributes.add import add_attr
+from smks_core.src.pymel.core.nodes.attributes.utils import add_attr
 from smks_core.src.maya.nodes.attributes.connections import connect_attributes
 from smks_core.src.maya.nodes.attributes.set.pymel import set_default_value
-from smks_core.src.maya.nodes.deformers.add import add_wave_deformer
-from smks_core.src.maya.rigging.rivet import create_rivet
-from smks_core.src.maya.rigging.squash import create_squash
+from smks_core.src.pymel.core.deformer_utils import add_wave_deformer
+from smks_core.src.pymel.core.rivet_utils import create_rivet
+from smks_core.src.pymel.core.squash_rig_builder import create_squash
 from smks_core.src.projects.veggi import veggiHairControl
 
 SIDES = ('l', 'r')
