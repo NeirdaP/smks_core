@@ -4,7 +4,7 @@ from .create import create_new_unique_virtual_instance
 from .custom import (register_virtual_class, CustomPymelTransform,
                      CustomPymelJoint)
 from .get import (list_virtual_instances, get_virtual_instance,
-                  get_virtual_instance_from_name)
+                  get_virtual_instance_from_name, check_pymel_types)
 
 __all__ = [
     "register_virtual_class",
@@ -14,4 +14,5 @@ __all__ = [
     "create_new_unique_virtual_instance",
     "get_virtual_instance",
     "get_virtual_instance_from_name",
+    "check_pymel_types",
 ]
