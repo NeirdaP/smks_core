@@ -1,8 +1,4 @@
-from pymel import core as pm
-
-from smks_core.src.maya.pymel.virtual_instances.get import get_pm_types
-from smks_core.src.maya.nodes.dag.shapes.enums import (MayaShapeType,
-                                                       MayaFilterExpand)
+from .enums import MayaShapeType, MayaFilterExpand
 
 DEFAULT_MAYA_SHAPE_SUFFIX = 'Shape'
 
@@ -19,12 +15,6 @@ DEFORMABLE_TYPES = (MayaShapeType.NURBS_CURVE.value,
                     MayaShapeType.MESH.value,
                     MayaShapeType.LATTICE.value)
 
-
-PM_COMPONENT_TYPES = tuple([pm.MeshFace, pm.MeshVertex, pm.MeshEdge,
-                            pm.NurbsCurveCV, pm.NurbsSurfaceCV,
-                            pm.LatticePoint])
-
-
 COMPONENT_FILTERS = tuple([MayaFilterExpand.CONTROL_VERTICES,
                            MayaFilterExpand.EDIT_POINTS,
                            MayaFilterExpand.POLYGON_VERTICES,
@@ -33,13 +23,8 @@ COMPONENT_FILTERS = tuple([MayaFilterExpand.CONTROL_VERTICES,
                            MayaFilterExpand.LATTICE_POINTS])
 COMPONENT_FILTERS_AS_INTS = tuple(_.value for _ in COMPONENT_FILTERS)
 
-
-PM_DEFORMABLE_TYPES = get_pm_types(DEFORMABLE_TYPES)
-
 TYPED_SHAPE_TYPES = tuple(_ for _ in MayaShapeType)
 TYPED_OPTIONAL_SHAPE_TYPES = (None, ) + TYPED_SHAPE_TYPES
 
 SHAPE_TYPES = tuple(_.value for _ in TYPED_SHAPE_TYPES)
 OPTIONAL_SHAPE_TYPES = ('none', ) + SHAPE_TYPES
-
-PM_SHAPE_TYPES = get_pm_types(SHAPE_TYPES)
