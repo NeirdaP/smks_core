@@ -1,6 +1,6 @@
 import pymel.core as pm
 
-from smks_core.src.maya.nodes.attributes.add import add_attr
+from smks_core.src.pymel.core.nodes.attributes.utils import add_attr
 
 
 def create_node(name, inputs, outputs):
