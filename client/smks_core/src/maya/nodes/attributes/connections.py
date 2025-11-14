@@ -374,3 +374,12 @@ def connect_transform_attributes(leader, follower, channels: str):
             destination = f'{follower}.{attr}'
             LOGGER.info(f'Connecting {source} -> {destination}')
             cmds.connectAttr(source, destination)
+
+
+def connect_scales(pattern):
+    """Connect Scales on a pattern-based joints list."""
+    joints = cmds.ls(pattern, sn=True)
+
+    LOGGER.info(f'joints ({len(joints)}):')
+    for jnt in joints:
+        cmds.connectAttr('stretch_ratio_divide_md.outputX', f'{jnt}.scaleX')
