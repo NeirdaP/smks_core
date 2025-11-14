@@ -7,7 +7,6 @@ from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
     ShapePreset)
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
-from smks_core.src.maya.pymel.constants import STR_TO_PYMEL_TYPE_DICT
 from smks_core.src.maya.rigging.enums import RigMode, RigModeName
 
 
@@ -51,8 +50,6 @@ NON_RESETABLE_ATTRIBUTE_TYPES = list(MULTI_ATTRIBUTE_TYPES)
 NON_RESETABLE_ATTRIBUTE_TYPES.append('string')
 
 DEFAULT_SHAPE_TYPE_INDEX = 0
-PM_NON_RESETABLE_ATTRIBUTE_TYPES = [STR_TO_PYMEL_TYPE_DICT.get(_)
-                                    for _ in NON_RESETABLE_ATTRIBUTE_TYPES]
 
 #  __     __   __
 # |  \ | /__` |__) |     /\  \ /
