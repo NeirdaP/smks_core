@@ -1,6 +1,3 @@
-# Standard Libraries
-from typing import List
-
 # Pymel
 import pymel.core as pm
 
@@ -9,10 +6,12 @@ from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya - Nodes
 from smks_core.src.maya.nodes.naming.utils import get_item_short_name
-from smks_core.src.maya.nodes.utils import build_curve, add_nurbs_shape_to_item
+
+# Local Relative Imports
+from .utils import build_curve, add_nurbs_shape_to_item
 
 
-def set_transform_shape_data(transform, name: str, shape_dicts: List):
+def set_transform_shape_data(transform, name: str, shape_dicts: list[dict]):
     ref_shape_item = build_curve(curve_script={name: shape_dicts},
                                  direction=(0, 0, 0), name=name,
                                  suffix='import#')
