@@ -1,24 +1,28 @@
-from typing import List, Union
-
+# Maya
 from maya import cmds
 
+# Core - Exceptions
 from smks_core.src.exceptions import NoShapeError
+
+# Core - Utils
 from smks_core.src.smks_utils.logging import print_list
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.exceptions import MayaNodeTypeError
+
+# Core - Maya - Maths
+from smks_core.src.maya.maths import filter_fake_list_value
+
+# Core - Maya - Nodes
+from smks_core.src.maya.nodes.exceptions import MayaNodeTypeError
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.naming_conventions.maya_naming_convention import (
     MayaNamingConvention)
-
-from smks_core.src.maya.maths import filter_fake_list_value
 from smks_core.src.maya.nodes.builder import create_node
-from smks_core.src.maya.nodes.dag.checks import check_maya_transform
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.node_types import get_maya_type
+from smks_core.src.maya.nodes.node_types import (get_maya_type,
+                                                 check_maya_transform)
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
-from smks_core.src.smks_utils.python import check_type
 
 
 def get_shapes(transform: str):
@@ -30,7 +34,7 @@ def get_shape_color(shape) -> int:
     return cmds.getAttr(f'{shape}.overrideColor')
 
 
-def get_deformables_from_items(items: List[str]) -> List[str]:
+def get_deformables_from_items(items: list[str]) -> list[str]:
     print_list(items, 'items')
     items_flat = cmds.ls(items, fl=False)
     deformables = set()
@@ -172,7 +176,7 @@ def _normalize_uvs(
     return u_value - min_u, v_value - min_v
 
 
-def get_shapes_from_node_type(node: str) -> List[str]:
+def get_shapes_from_node_type(node: str) -> list[str]:
     """
     Args:
         node: maya node to get shapes from.
@@ -184,11 +188,6 @@ def get_shapes_from_node_type(node: str) -> List[str]:
         MayaNodeTypeError: if node is neither a transform nor a shape.
         NoShapeError: if not shape target could be identified from node.
     """
-    check_type(node, str, 'item')
-
-    if not cmds.objExists(node):
-        raise ValueError(f'Expected an existing item, got: {node}')
-
     node_type = get_maya_type(node)
 
     if node_type in (MayaXform.TRANSFORM, MayaXform.JOINT):
@@ -205,11 +204,11 @@ def get_shapes_from_node_type(node: str) -> List[str]:
 
 
 def get_line_width(item):
-    output_value: Union[float, List[float]] = cmds.getAttr(f'{item}.lineWidth')
+    output_value: float | list[float] = cmds.getAttr(f'{item}.lineWidth')
     if isinstance(output_value, (tuple, list)):
         if len(set(output_value)) > 1:
-            raise ValueError('Different line_width values have been found from: '
-                             f'{item}')
+            raise ValueError('Different line_width values have been found '
+                             'from: {item}')
         return output_value[0]
     else:
         return output_value
