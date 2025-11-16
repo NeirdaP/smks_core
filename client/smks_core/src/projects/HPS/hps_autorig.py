@@ -10,7 +10,7 @@ from smks_core.src.maya.nodes.xforms.joints.constants import JointDisplayModes
 from smks_core.src.maya.nodes.xforms.local_rotation_axes import (
     hide_items_local_axes)
 from smks_core.src.maya.nodes.xforms.joints.joints import set_draw_style
-from smks_core.src.maya.rigging.autorig import AutoRig
+from smks_core.src.pymel.core.autorig import AutoRig
 
 from smks_core.src.pymel.core.utils import (add_nurbs_shape_to_item,
                                             create_preset_curve,

@@ -14,7 +14,6 @@ from smks_core.src.exceptions import (MissingInfluencesError, NoShapeError,
 
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER, print_list
-
 from smks_core.src.smks_utils.python import (measure_elapsed_time, check_type,
                                              print_dict,
                                              check_list_items_order,
@@ -509,3 +508,5 @@ def set_unique_skin_cluster_weights(basename, skin_cluster, ext, method, remap,
     return pm.deformerWeights(basename, im=True, deformer=skin_cluster,
                               format=ext.upper(), method=method,
                               remap=remap, path=directory_path)
+
+

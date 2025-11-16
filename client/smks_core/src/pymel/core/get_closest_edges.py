@@ -1,5 +1,6 @@
 import maya.cmds as mc
-from smks_core.src.pymel.core.rivet_utils import create_rivet
+
+from .rivet_utils import create_rivet
 
 
 def get_closest_face(ref_item, geometry):

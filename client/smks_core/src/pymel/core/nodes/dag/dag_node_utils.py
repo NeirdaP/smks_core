@@ -22,6 +22,7 @@ from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.nodes.rigging.tools import (get_transform_type,
                                                     get_shape_type)
 from smks_core.src.maya.nodes.utils import ensure_name_is_dry
+from smks_core.src.maya.nodes.xforms import RotateOrder
 from smks_core.src.maya.nodes.xforms.cmds import (TRANSFORM_TYPES, reset_xform,
                                                   check_joint_rotations_are_null)
 from smks_core.src.maya.nodes.xforms.constants import (
@@ -310,3 +311,108 @@ def create_joint(core_name: str=DefaultNames.JOINT,
     set_joint_radius(f'{new_joint}', radius)
     set_joint_side(new_joint, side)
     return new_joint
+
+
+def create_skin_joint(core_name: str=DefaultNames.JOINT,
+                      matrix: list[float]=None,
+                      naming_convention: MayaNamingConvention=None,
+                      parent: Transform=None,
+                      shape_type: MayaShapeType=None,
+                      side=None,
+                      radius: float=None,
+                      rotate_order: RotateOrder=RotateOrder.XYZ,
+                      extra_part: str=None,
+                      scale=None,
+                      shape_direction=None,
+                      shape_preset=None,
+                      inverse_scale=True):
+    return create_joint(core_name=core_name, matrix=matrix,
+                        naming_convention=naming_convention,
+                        rig_dag_type=RigDagType.SKIN_JOINT, parent=parent,
+                        shape_type=shape_type, side=side, radius=radius,
+                        rotate_order=rotate_order,
+                        extra_part=extra_part, scale=scale,
+                        shape_direction=shape_direction,
+                        shape_preset=shape_preset,
+                        inverse_scale=inverse_scale)
+
+
+def create_base_joint(core_name: str=DefaultNames.JOINT,
+                      matrix: list[float]=None,
+                      naming_convention: MayaNamingConvention=None,
+                      parent: Transform=None,
+                      shape_type: MayaShapeType=None,
+                      side=None,
+                      radius: float=1.0,
+                      rotate_order: RotateOrder=RotateOrder.XYZ,
+                      extra_part: str=None,
+                      scale=None,
+                      shape_direction=None,
+                      shape_preset=None,
+                      inverse_scale: bool=True,
+                      dry: bool=False):
+    return create_joint(core_name=core_name, matrix=matrix,
+                        naming_convention=naming_convention,
+                        rig_dag_type=RigDagType.BASE_JOINT,  # specific
+                        parent=parent,
+                        shape_type=shape_type, side=side,
+                        radius=radius,
+                        rotate_order=rotate_order,
+                        extra_part=extra_part, scale=scale,
+                        shape_direction=shape_direction,
+                        shape_preset=shape_preset,
+                        inverse_scale=inverse_scale,
+                        dry=dry)
+
+
+def create_fk_joint(core_name: str=DefaultNames.JOINT,
+                    matrix: list[float]=None,
+                    naming_convention: MayaNamingConvention=None,
+                    parent: Transform=None,
+                    shape_type: MayaShapeType=None,
+                    side=None,
+                    radius: float=None, extra_part: str=None,
+                    rotate_order: RotateOrder=RotateOrder.XYZ,
+                    scale=None,
+                    shape_direction=None,
+                    shape_preset=None,
+                    inverse_scale=True):
+    return create_joint(core_name=core_name, matrix=matrix,
+                        naming_convention=naming_convention,
+                        rig_dag_type=RigDagType.FK_JOINT,  # specific
+                        parent=parent,
+                        shape_type=shape_type, side=side,
+                        radius=radius,
+                        rotate_order=rotate_order,
+                        extra_part=extra_part, scale=scale,
+                        shape_direction=shape_direction,
+                        shape_preset=shape_preset,
+                        inverse_scale=inverse_scale)
+
+
+def create_ik_joint(core_name: str=DefaultNames.JOINT,
+                    matrix: list[float]=None,
+                    naming_convention: MayaNamingConvention=None,
+                    parent: Transform=None,
+                    shape_type: MayaShapeType=None,
+                    side=None,
+                    radius: float=None, extra_part: str=None,
+                    rotate_order: RotateOrder=RotateOrder.XYZ,
+                    scale=None,
+                    shape_direction=None,
+                    shape_preset=None,
+                    inverse_scale: bool=True):
+    return create_joint(core_name=core_name,
+                        matrix=matrix,
+                        naming_convention=naming_convention,
+                        rig_dag_type=RigDagType.IK_JOINT,  # specific
+                        parent=parent,
+                        shape_type=shape_type,
+                        side=side,
+                        radius=radius,
+                        rotate_order=rotate_order,
+                        extra_part=extra_part,
+                        scale=scale,
+                        shape_direction=shape_direction,
+                        shape_preset=shape_preset,
+                        inverse_scale=inverse_scale)

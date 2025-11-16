@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pymel.core as pm
 
-from smks_core.src.maya.animation.helpers import mirror_items_attrs
+from ..core.animation_utils import mirror_items_attrs
 from smks_core.src.maya.decorators import undoable
 
 from smks_core.src.maya.core.maya_selection_order_facade import (

@@ -12,7 +12,7 @@ from maya import cmds
 from pymel import core as pm
 from pymel.core import PyNode
 from pymel.core.nodetypes import (Transform, SkinCluster, DagNode, ObjectSet,
-                                  Shape, Joint)
+                                  Joint)
 
 # Core - Exceptions
 from smks_core.src.exceptions import (MissingInfluencesError, HistoryError,
@@ -32,6 +32,8 @@ from smks_core.src.smks_utils.python import (check_type, measure_elapsed_time,
                                              print_dict, check_types)
 from smks_core.src.smks_utils.colors import PrefColor
 from smks_core.src.smks_utils.linguistics import plural
+from smks_core.src.smks_utils.linguistics.naming_conventions import SideName
+
 
 # Core - Pipe
 from smks_core.src.pipe import (get_best_item_file_path, CLEAN_BACKUP_GRP,
@@ -75,8 +77,6 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.data.get import (
     get_skin_influences_from_xml)
 from smks_core.src.maya.nodes.deformers.skin_clusters.enums import (
     SurfaceAssociation, InfluenceAssociation)
-from smks_core.src.maya.nodes.deformers.skin_clusters.exceptions import (
-    MultipleSkinClustersError)
 from smks_core.src.maya.nodes.deformers.skin_clusters.get.api import (
     get_skin_cluster_weights)
 from smks_core.src.maya.nodes.deformers.skin_clusters.set.api import (
@@ -96,24 +96,21 @@ from smks_core.src.maya.nodes.utils import (export_curve_scripts,
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.nodes.xforms.local_rotation_axes import (
     show_items_local_axes, hide_items_local_axes)
-from smks_core.src.maya.nodes.attributes.set.pymel import (
-    show_items_joint_orient, set_items_rotate_order_for_anim)
-from smks_core.src.maya.blendshapes import (get_blendshapes_nodes_from_item,
-                                            get_scene_bs_nodes)
+
+from ...maya.nodes.blendshape_utils import (get_scene_bs_nodes,
+                                            get_blendshapes_nodes_from_item)
 from smks_core.src.maya.bounding_boxes import (get_shape_world_bounding_box,
                                                get_dimensions_from_b_box,
                                                get_bounding_box_center,
                                                get_max_bounding_size)
+from smks_core.src.maya.create_items import create_snapped_locators
 from smks_core.src.maya.nodes.attributes import is_connectable_attribute
 from smks_core.src.maya.nodes.attributes.connections import (
     get_connected_make_nurb_sphere_nodes, connect_items)
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
-from smks_core.src.maya.nodes.attributes.get.pymel import get_in_mesh_attr
 from smks_core.src.maya.nodes.naming.utils import get_namespaces_from_items
 from smks_core.src.maya.nodes.xforms.joints.constants import MIN_RADIUS
-from smks_core.src.maya.create_items import create_snapped_locators
-from smks_core.src.maya.nodes.constraints.get.pymel import get_weight_alias_list
-from smks_core.src.maya.nodes.constraints.tools.pymel import check_constraint_types
+
 from smks_core.src.maya.nodes.dag.hierarchy import (get_transforms_recursive,
                                          get_controller_parent, add_null)
 from smks_core.src.maya.nodes.dag.shapes.constants import DEFAULT_LINE_WIDTH
@@ -122,16 +119,13 @@ from smks_core.src.maya.nodes.dag.shapes.uvs import (get_sorted_shapes_dict,
                                           get_intermediate_states,
                                           set_intermediate_state,
                                           transfer_shape_uvs)
-from smks_core.src.maya.rigging.constraint_switches import (get_nice_names,
-                                                 get_control_attr_name,
-                                                 _check_leader_items,
-                                                 _get_valid_leader_items,
-                                                 _check_constrained_items_scales)
-from smks_core.src.maya.rigging.display import set_auto_color
+from smks_core.src.maya.rigging.constraint_switches import (
+    get_nice_names, get_control_attr_name, _check_leader_items,
+    _get_valid_leader_items, _check_constrained_items_scales)
 from smks_core.src.maya.rigging.enums import RigModeName
 from smks_core.src.maya.rigging.script_curve import get_curve_script_from_items
-from smks_core.src.maya.rigging.utils import (get_item_scale_vector_from_scalar,
-                                   joints_from_cvs, add_cancel_nulls)
+from smks_core.src.maya.rigging.utils import (
+    get_item_scale_vector_from_scalar, joints_from_cvs, add_cancel_nulls)
 from smks_core.src.maya.td.clean import export_item
 
 # Core - Maya - Rigging
@@ -139,28 +133,43 @@ from smks_core.src.maya.rigging.constants import (DEFAULT_CONTROLLER,
                                                   DEFAULT_AIM_AXIS,
                                                   DEFAULT_TRANSFORM_TYPE,
                                                   DEFAULT_GUIDE_RADIUS,
-                                                  DEFAULT_FRAME)
+                                                  DEFAULT_FRAME, DEFAULT_COLOR,
+                                                  COLORS, COLOR_SPECIALS)
 
 from smks_core.src.maya.selection.cmds import (
     get_controllers_from_namespaces_seq)
 from smks_core.src.maya.shaders import (get_shader_connections,
                                         get_shading_group, assign_shader)
+from smks_core.src.maya.naming_conventions.supamonks import SIDES
+
+
+# Core - Maya - Pymel
+from smks_core.src.maya.nodes.attributes.set.pymel import (
+    show_items_joint_orient, set_items_rotate_order_for_anim)
+from smks_core.src.maya.nodes.constraints.get.pymel import (
+    get_weight_alias_list)
+from smks_core.src.maya.nodes.constraints.tools.pymel import (
+    check_constraint_types)
+from smks_core.src.maya.nodes.attributes.get.pymel import get_in_mesh_attr
+
 
 # Local Relative Imports
 from .blendshape_utils import (get_blendshapes_name_from_node,
                                get_static_blendshapes,
                                delete_static_blendshapes)
-from .constants import (PM_DEFORMABLE_TYPES, PM_SHADER_TYPES,
+from .constants import (PM_SHADER_TYPES,
                         PM_COMPONENT_TYPES)
+from .nodes.dag.shapes.constants import PM_DEFORMABLE_TYPES
 from .constraint_utils import create_constraint
+from .naming_utils import get_item_side
 from .nodes.attributes.utils import add_attr, add_separator
-from .nodes.dag.shapes.utils import (set_shape_nice_name,
-                                     get_ring_centers,
+from .nodes.dag.shapes.utils import (set_shape_nice_name, get_ring_centers,
                                      get_shape_atomic_components,
                                      get_atomic_components, scale_shapes,
                                      check_shape_has_components,
                                      set_shape_scale, set_lib_curve_direction,
-                                     set_shape_color_from_list)
+                                     set_shape_color_from_list, get_shapes,
+                                     get_shape)
 from .nodes.dag.dag_node_utils import dag_node
 from .nodes.dag.hierarchy import parent_items, parent_shape
 from .nodes.dag.utils import get_related_transform
@@ -182,79 +191,9 @@ from .nodes.dg.skin_clusters import (is_skin_cluster,
                                      get_skin_cluster_name, can_be_deformed,
                                      get_valid_influences,
                                      check_influences_order)
+from .nodes.skin_cluster_utils import get_skin_clusters, get_skin_cluster
+
 from .virtual_instances.get import get_pymel_item
-
-
-def get_skin_clusters(geometry_transform: Transform) -> list[SkinCluster]:
-    """
-    Return the skinCluster deforming given item's shape in build order:
-    - item at index 0 in the list is the first skinCluster in the
-    deformation pile and the lowest in the shape's history.
-    - item at last index in the list is the last skinCluster in the
-    deformation pile and the highest in the shape's history.
-    Args:
-        geometry_transform: transform to get skinCluster node from.
-
-    Returns: list of skinClusters deforming given item.
-
-    """
-    LOGGER.info(f'geometry_transform: {geometry_transform}')
-    shapes = cmds.listRelatives(str(geometry_transform), c=True, s=True,
-                                noIntermediate=True)
-    LOGGER.info(f'shapes: {shapes}')
-
-    pre_shapes = cmds.listRelatives(str(geometry_transform), s=True)
-    print_list(pre_shapes, 'pre_shapes')
-    pymel_item = get_pymel_item(geometry_transform)
-
-    LOGGER.info(f'pymel_item: {pymel_item} (type: {type(pymel_item)})')
-    LOGGER.info(f'PM_DEFORMABLE_TYPES: {PM_DEFORMABLE_TYPES}')
-    LOGGER.info(f'isinstance(pymel_item, PM_DEFORMABLE_TYPES): {isinstance(pymel_item, PM_DEFORMABLE_TYPES)}')
-
-    if not isinstance(pymel_item, PM_DEFORMABLE_TYPES):
-        shapes = pymel_item.getShapes()
-        print_list(shapes, 'shapes')
-        rel_shapes = cmds.listRelatives(str(geometry_transform), s=True)
-        print_list(rel_shapes, 'rel_shapes')
-    else:
-        shapes = [pymel_item, ]
-    skin_clusters = []
-
-    print_list(shapes, 'shapes')
-    for shape in shapes:
-        LOGGER.info(f'shape: {shape}')
-
-        shape_skin_clusters = pm.listHistory(shape, type='skinCluster')
-        LOGGER.info(f'shape_skin_clusters: {shape_skin_clusters}')
-        for history_skin_cluster in shape_skin_clusters:
-            LOGGER.info(f'history_skin_cluster: {history_skin_cluster}')
-
-            if history_skin_cluster not in skin_clusters:
-                LOGGER.info(f'{history_skin_cluster} is not in skin_clusters')
-                if shape in pm.skinCluster(history_skin_cluster, query=True,
-                                           geometry=True):
-                    LOGGER.info(f'Appending {history_skin_cluster} to '
-                                f'skin_clusters...')
-                    skin_clusters.append(history_skin_cluster)
-
-        connection_skin_clusters = pm.listConnections(shape, s=True,
-                                                          d=False,
-                                                          type='skinCluster')
-        LOGGER.info(f'connection_skin_clusters: {connection_skin_clusters}')
-        for connection_skin_cluster in connection_skin_clusters:
-            LOGGER.info(f'connection_skin_cluster: {connection_skin_cluster}')
-            if connection_skin_cluster not in skin_clusters:
-                if shape in pm.skinCluster(connection_skin_cluster, query=True,
-                                           geometry=True):
-                    LOGGER.info(f'Appending {connection_skin_cluster} to '
-                                f'skin_clusters...')
-                    skin_clusters.append(connection_skin_cluster)
-    LOGGER.info(f'skin_clusters: {skin_clusters}')
-
-    skin_clusters_build_order = list(reversed(skin_clusters))
-    LOGGER.info(f'skin_clusters_build_order: {skin_clusters_build_order}')
-
-    return skin_clusters_build_order
 
 
 def select_cvs():
@@ -649,30 +588,6 @@ def is_skinned(item: Transform) -> bool:
         return False
     else:
         return True
-
-
-def get_skin_cluster(item: Transform) -> SkinCluster | None:
-    """
-    Return the skinCluster deforming given item's shape.
-    Args:
-        item: item transform to get skinCluster node from.
-
-    Returns:
-        skinCluster node deforming given item.
-    Raises:
-        MultipleSkinClustersError: if item is deformed by more than one
-        skinCluster node.
-    """
-    skin_clusters = get_skin_clusters(item)
-
-    amount = len(skin_clusters)
-    if skin_clusters:
-        if amount > 1:
-            raise MultipleSkinClustersError(item, skin_clusters)
-        return skin_clusters[0]
-    else:
-        LOGGER.info(f'Found {amount} skinCluster deforming {item} shapes.')
-        return None
 
 
 def make_skin_cluster_unique(geometry: Transform, skin_cluster: SkinCluster):
@@ -1668,60 +1583,6 @@ def get_pymel_deformable(input_arg) -> Transform | Joint:
     raise TypeError(f'Expected a deformable item of type '
                     f'{PM_DEFORMABLE_TYPES}, got: {item} of type: '
                     f'{type(item)}.')
-
-
-def get_shapes(item: PyNode, no_intermediate: bool=True) -> list[Shape]:
-    """
-    Return a list with given item's noIntermediate shapes
-    If noIntermediate optional argument is set to False, intermediate shapes
-    are returned in the list as well.
-    """
-    # shapes = pm.listRelatives(item, c=True, s=True, fullPath=True)
-    # shapes = pm.listRelatives(item, c=True, s=True, fullPath=False)
-    item = get_pymel_item(item)
-    return item.getShapes(noIntermediate=no_intermediate)
-
-
-def get_shape(item):
-    """
-
-    Args:
-        item:
-
-    Returns:
-
-    Raises:
-        NoShapeError: if given item has no shape.
-
-    """
-    item = get_pymel_item(item)
-    try:
-        shape = item.getShape()
-        if not shape:
-            raise AttributeError(f'item \'{item}\' does not have any shape')
-        return shape
-    except AttributeError:
-        raise NoShapeError(f'item \'{item}\' does not have any shape')
-
-
-def get_children_shapes(items=None) -> list[Shape]:
-    """
-    :return: given items' shapes and transforms
-    :rtype: list
-    """
-    if items is None:
-        items = pm.ls(selection=True)
-    else:
-        items = [get_pymel_item(item) for item in items]
-    items += pm.listRelatives(items, allDescendents=True, path=True,
-                              fullPath=True)
-    items = pm.ls(items, shapes=True, transforms=True)
-    return items
-
-
-def scale_items_shapes(items, scale: Vector3):
-    for item in items:
-        scale_shapes(item, scale=scale)
 
 
 def is_mesh__connectable(source_msh) -> bool:
@@ -2750,3 +2611,31 @@ def add_cancel_null_parents_to_selected_transforms(self):
                 f"{plural(nulls)} from "
                 f"{len(selected_transforms)} selected_transforms")
     select_items(selected_transforms)
+
+
+@undoable
+def set_auto_color(items):
+    """Set auto color."""
+    if not items:
+        raise ValueError(f'Expected a list of items to set color on, '
+                         f'got {items}.')
+
+    LOGGER.debug(f'Setting au color on {len(items)} items:')
+    for item in items:
+        LOGGER.debug(f'{SPACE}- {item}')
+
+        LOGGER.debug(f"{SPACE * 2}Getting item's side...")
+        side = get_item_side(item)
+        if side not in SIDES:
+            LOGGER.debug(f'{SPACE * 3}Unrecognized side {side}')
+            LOGGER.warning(f'Unrecognized side {side}')
+        for part in COLOR_SPECIALS:
+            if part in str(item):
+                LOGGER.debug(f'{SPACE}- {item}')
+                side = SideName.SPECIAL_CENTER
+        LOGGER.debug(f'{SPACE * 3}side: {side}')
+
+        LOGGER.debug(f"{SPACE * 2}Getting corresponding color...")
+        color = COLORS.get(side, DEFAULT_COLOR)
+        LOGGER.debug(f"{SPACE * 3}Setting color: '{color}'")
+        set_color(str(item), color)

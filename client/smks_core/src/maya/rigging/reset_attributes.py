@@ -1,29 +1,28 @@
 """Reset Attributes."""
+# Standard Libraries
 import ast
 import traceback
-from typing import List, Dict, Any, Optional
+from typing import Any
 
-import pymel.core as pm
+# Maya
 from maya import cmds
-from pymel.core.nodetypes import Transform
 
-from smks_core.src.smks_utils.logging import LOGGER
+# Pymel
+import pymel.core as pm
+
+# Core - Utils
+from smks_core.src.smks_utils.python.serialization import serialize_dict
+
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.naming_conventions.maya_naming_convention import (
     MayaNamingConvention)
 
-from smks_core.src.pymel.core.nodes.attributes.utils import add_attr
-from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
-from smks_core.src.maya.nodes.attributes.get.pymel import get_node_attrs
 from smks_core.src.maya.nodes.attributes.lock import (
     ensure_attribute_is_unlocked, restore_attribute_lock_state)
-from smks_core.src.maya.nodes.attributes.reset import \
-    get_stored_reset_attr_data
-from smks_core.src.pymel.core.constants import PM_NON_RESETABLE_ATTRIBUTE_TYPES
+from smks_core.src.maya.nodes.attributes.reset import (
+    get_stored_reset_attr_data)
 from smks_core.src.maya.rigging.naming import get_reset_attr_name
-from smks_core.src.smks_utils.python.serialization import serialize_dict
-
 
 RESET_ATTR_NAME = get_reset_attr_name()
 
@@ -123,7 +122,7 @@ def store_default_values(anim_controllers=[]):
 
 def _get_stored_reset_attr_data(
         item: str,
-        naming_convention: MayaNamingConvention=None) -> Optional[Dict[str, Any]]:
+        naming_convention: MayaNamingConvention=None) -> dict[str, Any] | None:
     """
     Retrieves the stored reset attribute data for a given item, formatted
     according to the naming convention.
@@ -160,91 +159,6 @@ def _get_stored_reset_attr_data(
         return result
     else:
         return
-
-
-def get_single_attr_data(item, attr, type_exceptions=('string',)):
-    full_attr_name = f'{item}.{attr}'
-    full_attr = pm.PyNode(full_attr_name)
-    attr_type = full_attr.get(type=True)
-
-    tolerance = 0.00001
-
-    if attr_type not in PM_NON_RESETABLE_ATTRIBUTE_TYPES:
-        current_value = full_attr.get()
-
-        user_defined = pm.listAttr(full_attr, m=False, v=True, k=True,
-                                   shortNames=True, ud=True)
-        if user_defined:
-            if full_attr.type() in type_exceptions:
-                raise TypeError(f'User Defined attribute {full_attr} is of '
-                                f'type {full_attr.type()} and will be ignored.')
-            default_value = pm.addAttr(full_attr, q=True, dv=True)
-            if default_value is None:
-                raise ValueError('User Defined attribute\'s Default value is '
-                                 'None.')
-
-            low_default = default_value - tolerance
-            high_default = default_value + tolerance
-            if not low_default < current_value < high_default:
-                pm.addAttr(full_attr, e=True, dv=current_value)
-                default_value = pm.addAttr(full_attr, q=True, dv=True)
-        else:
-            default_value = DV_TABLE.get(attr, None)
-            if default_value is None:
-                raise ValueError(f'Unable to get a proper default_Value for '
-                                 f'attr {attr}')
-
-            low_default = default_value - tolerance
-            high_default = default_value + tolerance
-            if not low_default < current_value < high_default:
-                value = full_attr.get()
-                return value
-    raise RuntimeError(f'Unable to define reset_attr_data for {full_attr}')
-
-
-def get_reset_data_dict(item, type_exceptions=('string',),
-                        naming_convention=DEFAULT_NAMING_CONVENTION) -> dict:
-    """
-    Get Reset Attribute Data.
-    Args:
-        item: item to get reset_attr_data from
-        type_exceptions: item rigging to ignore
-        naming_convention: naming convention (default Supamonks)
-
-    Returns:
-        Every default value that is not default (0, or 1 for scale)
-
-    """
-    reset_attr_data = {}
-
-    # get keyable attrs
-    attrs = get_node_attrs(item, short_names=True)
-    if not attrs:
-        return reset_attr_data
-
-    # get string store attribute
-    reset_attr_name = get_reset_attr_name(naming_convention)
-
-    # remove reset_attr_name from attrs
-    if reset_attr_name in attrs:
-        attrs.remove(reset_attr_name)
-
-    # Fill reset_attr dict
-    for attr in attrs:
-        try:
-            value = get_single_attr_data(item, attr,
-                                         type_exceptions=type_exceptions)
-            reset_attr_data[attr] = value
-        except Exception:
-            pass
-    return reset_attr_data
-
-
-def add_reset_data_attr(item, reset_attr_name):
-    reset_data_attr = add_attr(item, MayaAttributeType.STRING,
-                               ln=reset_attr_name)
-    reset_data_attr.set(lock=False)
-    return reset_data_attr
 
 
 def store_reset_data(item: str, data: dict,
@@ -296,59 +210,6 @@ def store_reset_data(item: str, data: dict,
         # cmds.setAttr(attr, filtered_data, type="string")  # set data attr
 
         restore_attribute_lock_state(reset_attr_name, lock_state)  # relock data attr
-
-
-def get_reset_data_dict_from_item(
-        item: str,
-        naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION) -> Dict[str, Any]:
-    try:
-        # Get reset data dictionary
-        data = get_reset_data_dict(item, naming_convention=naming_convention)
-    except Exception as e:
-        LOGGER.warning(str(e))
-        data = {}
-    return data
-
-
-def store_reset_data_for_all_attributes(
-        item: str,
-        naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION):
-    """Store Reset Attribute Data."""
-    if not pm.objExists(item):
-        raise RuntimeError(f'item: {item} doesn\'t exist.')
-    data = get_reset_data_dict_from_item(item,
-                                         naming_convention=naming_convention)
-    return store_reset_data(f'{item}', data)
-
-
-def store_items_reset_attr_data(
-        items: List[Transform],
-        naming_convention=DEFAULT_NAMING_CONVENTION) -> List[str]:
-    """
-
-    Args:
-        items: list of maya items
-        naming_convention:
-
-    Returns:
-        List of potential warnings.
-    """
-    warnings = []
-    for item in items:
-        try:
-            store_reset_data_for_all_attributes(f'{item}', naming_convention)
-        except Exception as e:
-            traceback.print_exc()
-            warning = str(e)
-            warnings.append(warning)
-
-    if warnings:
-        for warning in warnings:
-            LOGGER.warning(warning)
-        raise RuntimeError(
-            f'store_items_reset_attr_data on {len(items)} items, ended with '
-            f'{len(warnings)} warnings (see script editor for more details).')
-    return warnings
 
 
 def check_anim_controllers_list(anim_controllers=[]):

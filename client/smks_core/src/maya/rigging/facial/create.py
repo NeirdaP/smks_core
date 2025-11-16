@@ -1,14 +1,17 @@
+# Standard Libraries
 import pprint
+
+# Pymel
 import pymel.core as pm
 
+# Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.logging.indent import Indent
+
+# Core - Maya
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
-from smks_core.src.pymel.core.model_loc.create import create_new_model_loc
-
-
 
 
 """
@@ -133,22 +136,6 @@ SIDED = {
     'lipLow': None,
     'jaw': None,
 }
-
-
-def model_locs(
-        hierarchy_list, parent=None,
-        naming_convention=DEFAULT_NAMING_CONVENTION):
-    for part, children in hierarchy_list:
-        side = SIDED.get(part)
-        LOGGER.info('side: {}'.format(side))
-        part_name = naming_convention.get_name(
-            core_name=part, side=side, item_type='model_loc')
-        LOGGER.info('part_name: {}'.format(part_name))
-        new_part = create_new_model_loc(part_name)
-        if children:
-            base_joints(children, parent=new_part)
-    if parent is None:
-        return new_part
 
 
 # @decorators.undoable

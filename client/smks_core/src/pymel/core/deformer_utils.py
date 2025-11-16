@@ -2,9 +2,8 @@ from pymel import core as pm
 
 # Core - Maya
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.attributes import (ExtendedAttributeType,
-                                                 report_attributes)
-from .nodes.attributes.utils import add_attr
+from smks_core.src.maya.nodes.attributes import (ExtendedAttributeType)
+from .nodes.attributes.utils import add_attr, report_attributes
 
 # Local Relative Imports
 from .constants import PM_DEFORMER_TYPES

@@ -9,18 +9,17 @@ from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.deformers.tools import MirrorFfd
 from smks_core.src.pymel.core.create_placed_item import (create_placed_items,
                                                          smart_create_items)
-from smks_core.src.maya.rigging.display import set_auto_color
 from smks_core.src.maya.rigging.orient import reorient_items
 from .ffd_rig_builder import rig_ffd
 from smks_core.src.pymel.core.rig_ik_chain import create_ik_chain_from_curve
 from smks_core.src.maya.rigging.smart_create import Mode
-from smks_core.src.maya.rigging.update_item_shape import update_items_shape
+from smks_core.src.pymel.core.update_item_shape import update_items_shape
 
 # Core - Maya - Models
 from smks_core.src.maya.models.rigging_dialog_model import RiggingDialogModel
 
 # Local Relative Imports
-from .utils import update_with_nurbs, rig_items, rig_curve
+from .utils import update_with_nurbs, rig_items, rig_curve, set_auto_color
 
 
 class MayaBuildFacade:

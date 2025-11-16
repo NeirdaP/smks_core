@@ -1,9 +1,17 @@
-from smks_core.src.smks_utils.logging import LOGGER
+# Pymel
 import pymel.core as pm
 
+# Core - Utils
+from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.python import check_type
+
+
+# Core - Maya
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.nodes.attributes.connections import connect_attributes
+
+# Core - Pymel
 from smks_core.src.pymel.core.virtual_instances.get import get_pymel_item
 
 
@@ -67,18 +75,17 @@ def create_switchable_duplicate(
 
 def make_switchable(switchable, source_a, source_b, attr, switch_attr):
     """
-    make dest rotateOrder attribute switch from source_a and source_b
-    :param switchable: item that will recieve the switchable state on given
-    attribute
-    :param source_a: first source that switchable attr will recieve
-    :param source_b: second source that switchable attr will recieve
-    :param attr: attribute that will become switchable
-    :param switch_attr: leader attribute that switched between source_a and
-    source_b
+    Make dest rotateOrder attribute switch from source_a and source_b
+    Args:
+        switchable: item that will receive the switchable state on given
+        attribute.
+        source_a: first source that switchable attr will receive.
+        source_b: second source that switchable attr will receive.
+        attr: attribute that will become switchable.
+        switch_attr: leader attribute that switched between source_a and
+        source_b.
     """
-    if not isinstance(attr, str):
-        raise TypeError('Expected an attr of type basestring, got {}'.format(
-            type(attr)))
+    check_type(attr, str, 'attr')
     switchable = get_pymel_item(switchable)
 
     blend = pm.createNode('blendColors',

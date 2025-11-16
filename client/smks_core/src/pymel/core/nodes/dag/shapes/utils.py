@@ -30,6 +30,7 @@ from smks_core.src.maya.nodes.xforms.constants import (
     DEFAULT_SCALE, DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.constants import DEFAULT_AIM_AXIS
+from smks_core.src.pymel.core.virtual_instances.get import get_pymel_item
 from smks_core.src.smks_utils.colors import Color
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.maths import Vector3
@@ -422,3 +423,57 @@ def set_lib_curve_direction(transform: str, direction):
     rotation = AXIS_TO_ROTATION_DICT.get(tuple(direction), DEFAULT_ORIENTATION)
     LOGGER.debug(f'Rotating shapes of rotation value: {rotation} ...')
     rotate_shapes(item=transform, rotation=rotation)
+
+
+def get_shapes(item: PyNode, no_intermediate: bool=True) -> list[Shape]:
+    """
+    Return a list with given item's noIntermediate shapes
+    If noIntermediate optional argument is set to False, intermediate shapes
+    are returned in the list as well.
+    """
+    # shapes = pm.listRelatives(item, c=True, s=True, fullPath=True)
+    # shapes = pm.listRelatives(item, c=True, s=True, fullPath=False)
+    item = get_pymel_item(item)
+    return item.getShapes(noIntermediate=no_intermediate)
+
+
+def get_shape(item):
+    """
+
+    Args:
+        item:
+
+    Returns:
+
+    Raises:
+        NoShapeError: if given item has no shape.
+
+    """
+    item = get_pymel_item(item)
+    try:
+        shape = item.getShape()
+        if not shape:
+            raise AttributeError(f'item \'{item}\' does not have any shape')
+        return shape
+    except AttributeError:
+        raise NoShapeError(f'item \'{item}\' does not have any shape')
+
+
+def get_children_shapes(items=None) -> list[Shape]:
+    """
+    :return: given items' shapes and transforms
+    :rtype: list
+    """
+    if items is None:
+        items = pm.ls(selection=True)
+    else:
+        items = [get_pymel_item(item) for item in items]
+    items += pm.listRelatives(items, allDescendents=True, path=True,
+                              fullPath=True)
+    items = pm.ls(items, shapes=True, transforms=True)
+    return items
+
+
+def scale_items_shapes(items, scale: Vector3):
+    for item in items:
+        scale_shapes(item, scale=scale)

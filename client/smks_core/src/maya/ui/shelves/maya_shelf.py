@@ -14,7 +14,7 @@ class MayaShelf:
     elements.
     By default, it creates an empty shelf called `CustomShelf`.
     """
-    _name = 'CustomShelf'
+    _name = 'MayaShelf'
     _icon_path = ('C:\\Work\\scripts\\smks_core\\client\\smks_core\\src'
                   '\\resources\\icons\\generic\\')
 

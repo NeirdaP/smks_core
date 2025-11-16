@@ -13,8 +13,7 @@ from smks_core.src.maya.rigging.actor_config import (CONTROLLERS_DICT,
                                                      DEFAULT_SHAPE)
 from smks_core.src.pymel.core.nodes.attributes.utils import \
     add_scale_attributes
-from smks_core.src.maya.rigging.constants import ACTOR_DIRECTION
-from smks_core.src.maya.rigging.display import DEFAULT_COLOR
+from smks_core.src.maya.rigging.constants import ACTOR_DIRECTION, DEFAULT_COLOR
 from smks_core.src.pipe.kabaret.burrow.assets import get_asset, get_asset_name
 from smks_core.src.pymel.core.utils import create_group, create_controller
 from smks_core.src.pymel.core.virtual_instances.get import get_pymel_item

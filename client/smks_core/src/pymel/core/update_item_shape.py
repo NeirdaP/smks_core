@@ -1,10 +1,15 @@
 """Update Item Shape."""
+# Pymel
 import pymel.core as pm
 
+# Core - Maya
 from smks_core.src.maya.decorators import undoable
+
+# Core - Pymel
 from smks_core.src.pymel.core.nodes.dag.shapes.utils import scale_shapes
 from smks_core.src.pymel.core.utils import add_nurbs_shape_to_item
-from smks_core.src.pymel.core.nodes.selection import select_items, get_selected_items
+from smks_core.src.pymel.core.nodes.selection import (select_items,
+                                                      get_selected_items)
 
 
 @undoable

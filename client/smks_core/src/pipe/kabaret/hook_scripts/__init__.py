@@ -88,8 +88,8 @@ def update_automonk_pickers():
 
 def reset_attributes(logger):
     from smks_core.src.smks_utils.logging.constants import SPACE
-    from smks_core.src.maya.rigging.reset_attributes import (
-        store_reset_data_for_all_attributes)
+    from smks_core.src.pymel.core.nodes.attributes.utils import \
+        store_reset_data_for_all_attributes
     for side in 'lr':
         for limb, value in (['arm', 0], ['leg', 1]):
             switch_controller = '{}_{}_switch_anim'.format(side, limb)
@@ -119,6 +119,6 @@ def lock_eyelids(logger,
 
 
 def patch_eyes(default_value=0.01):
-    from smks_core.src.maya.rigging.automonk.patch import eyeball_fade_limit
+    from smks_core.src.pymel.automonk.utils import eyeball_fade_limit
     for side in 'lr':
         eyeball_fade_limit(side, default_value)

@@ -1,8 +1,10 @@
-import pymel.core as pm
 from maya import cmds
+from pymel import core as pm
+
+from smks_core.tests.maya.conftest import maya_scene
 
 
-def test_get_selected_components():
+def test_get_selected_components(maya_scene):
     from smks_core.src.pymel.core.nodes.selection import get_selected_components
 
     test_types = (
@@ -15,6 +17,3 @@ def test_get_selected_components():
         print((type(pm.PyNode(cmds.ls(sl=True)[0]))))
 
     get_selected_components()
-
-
-test_get_selected_components()

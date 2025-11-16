@@ -1,12 +1,12 @@
+# Maya
 import maya.cmds
 
+# Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
 
+# Core - Maya
 from smks_core.src.maya.nodes.attributes.copy import copy_attributes
-
 from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
-from smks_core.src.maya.rigging.attribute_switches import (
-    create_switch_attribute)
 
 
 AXES = ('X', 'Y', 'Z')
@@ -87,30 +87,6 @@ def create_item_from_ref_item(system, ref_item, name_suffix,
 
     logger.debug('new_item: {}'.format(new_item))
     return new_item
-
-
-def create_rotate_master_axis_switch(master_item, input_item):
-    logger = LOGGER.getLogger("smks_core.rigging")
-    logger.setLevel(LOGGER.INFO)
-
-    inputs = ['{}.rotate{}'.format(input_item, i) for i in AXES]
-    logger.debug('inputs: {}'.format(inputs))
-    attr_name = 'master_rotation_axis'
-    axis_switch_attrs = create_switch_attribute(master_item, attr_name, inputs,
-                                                labels=AXES)
-    return axis_switch_attrs
-
-
-def create_translate_master_axis_switch(master_item, input_item):
-    logger = LOGGER.getLogger("smks_core.rigging")
-    logger.setLevel(LOGGER.INFO)
-
-    inputs = ['{}.translate{}'.format(input_item, i) for i in AXES]
-    logger.debug('inputs: {}'.format(inputs))
-    attr_name = 'master_translate_axis'
-    axis_switch_attrs = create_switch_attribute(master_item, attr_name, inputs,
-                                                labels=AXES)
-    return axis_switch_attrs
 
 
 def create_avg_null(system, setup_grp):

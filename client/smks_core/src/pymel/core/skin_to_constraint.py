@@ -5,7 +5,7 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (
     get_single_influence_items)
 
 # Local Relative Imports
-from .utils import get_skin_cluster
+from smks_core.src.pymel.core.nodes.skin_cluster_utils import get_skin_cluster
 
 
 def skin_to_constraint(items):

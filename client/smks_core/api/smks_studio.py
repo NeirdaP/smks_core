@@ -32,8 +32,8 @@ from smks_core.src.maya.nodes.attributes.connections import (
     get_available_attr_from_multi, dependencies_of)
 from smks_core.src.maya.nodes.cameras import create_default_camera
 from smks_core.src.pymel.core.utils import (create_preset_curve,
-                                            get_children_shapes,
                                             get_assigned_shaders)
+from smks_core.src.pymel.core.nodes.dag.shapes.utils import get_children_shapes
 
 # Core - Maya - Rigging
 from smks_core.src.pymel.core.actor_utils import actorize

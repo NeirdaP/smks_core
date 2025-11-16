@@ -7,11 +7,8 @@ from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
 from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
-from smks_core.src.maya.blendshapes import (get_blendshapes_nodes_from_item)
-from smks_core.src.maya.rigging.blendshape_tools import (
-    add_smart_input_blendshapes, copy_blendshape_node)
-from smks_core.src.maya.rigging.extract_blendshapes import (
-    extract_blendshapes_from_item)
+from smks_core.src.maya.nodes.blendshape_utils import (copy_blendshape_node,
+                                                       get_blendshapes_nodes_from_item)
 
 # Core - Qt
 from smks_core.src.qt import decorators
@@ -20,7 +17,9 @@ from smks_core.src.qt.dialogs.maya_widget import MayaWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 
 # Core - Pymel
-from smks_core.src.pymel.core.blendshape_utils import remote_blendshapes
+from smks_core.src.pymel.core.blendshape_utils import (remote_blendshapes,
+                                                       extract_blendshapes_from_item,
+                                                       add_smart_input_blendshapes)
 from smks_core.src.pymel.core.utils import (get_item_blendshapes,
                                             get_all_static_blendshapes)
 from smks_core.src.pymel.core.nodes.selection import (get_selected_items,

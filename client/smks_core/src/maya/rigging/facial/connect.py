@@ -3,7 +3,7 @@ import pymel.core as pm
 
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.rigging.blendshape_tools import add_input_blendshape
+from smks_core.src.maya.nodes.blendshape_utils import add_input_blendshape
 from smks_core.src.pipe.constants import (FACIAL_NS, RESULT_PART,
                                           RESULTS_SET_NAME,
                                           HEAD_CHILDREN_SET_NAME, HIDE_SET_NAME)

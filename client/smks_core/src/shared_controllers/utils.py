@@ -9,8 +9,8 @@ from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
 from smks_core.src.maya.core.data_formats.skin_data_type import SkinClusterTuple
-from smks_core.src.pymel.core.utils import (get_skin_clusters,
-                                            make_skin_cluster_unique)
+from smks_core.src.pymel.core.utils import (make_skin_cluster_unique)
+from smks_core.src.pymel.core.nodes.skin_cluster_utils import get_skin_clusters
 from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (
     restore_skin_clusters)
 

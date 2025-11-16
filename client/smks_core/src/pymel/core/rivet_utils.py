@@ -1,9 +1,11 @@
+from typing import List, Dict
+
 from maya import cmds
 
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER, get_
 from smks_core.src.smks_utils.maths import Vector3
-from smks_core.src.smks_utils.python import check_type
+from smks_core.src.smks_utils.python import check_type, check_types
 
 # Core - Maya
 from smks_core.src.maya.decorators import undoable
@@ -32,6 +34,8 @@ from smks_core.src.maya.rigging.rivet import (create_loft,
 from .nodes.attributes.utils import add_attr
 from .nodes.dag.xforms.utils import get_distance_between_items
 from smks_core.src.pymel.core.nodes.dag.dag_node_utils import dag_node
+from ...maya.rigging.enums import RigModeName
+from ...maya.nodes.dag.utils import create_plane
 
 
 @undoable
@@ -178,3 +182,43 @@ def _is_twisted(cvs, l_cvs) -> bool:
                            f"direction")
             twist = True
     return twist
+
+
+@undoable
+def link_to_rivet_on_plane(
+        aim_axis: Vector3, xforms: List[str],
+        rig_mode: RigModeName=RigModeName.HIERARCHY) \
+        -> Dict[str, Dict[str, str]]:
+    """
+    for each transform node:
+    - create a plane with the ame world matrix
+    - stick a rivet at its center
+    - link (using rig_mode Hierarchy or ParentConstraint) the xforms to
+    their corresponding rivet.
+
+    Returns:
+        Dict
+
+    Raises:
+        NotImplementedError: if RigMode is different from HIERARCHY or
+        PARENT_CONSTRAINT.
+    """
+    check_types(xforms, str, 'xforms')
+    LOGGER.info(f'plane_normal: {aim_axis}')
+    rivet_and_plane_dict = {}
+    for xform in xforms:
+        plane_xform = create_plane(aim_axis, xform)
+        edges = cmds.ls(f'{plane_xform}.e[0]', f'{plane_xform}.e[3]')
+        rivet = create_rivet(edges, shape_direction=aim_axis,
+                             item_ref_position=xform, name=plane_xform)
+
+        if rig_mode is RigModeName.HIERARCHY:
+            cmds.parent(xform, rivet)
+        elif rig_mode is RigModeName.PARENT_CONSTRAINT:
+            cmds.parentConstraint(rivet, xform, mo=True)
+        else:
+            raise NotImplementedError(f'rig_mode: {rig_mode} is not yet '
+                                      f'supported.')
+
+        rivet_and_plane_dict[xform] = {'rivet': rivet, 'plane': plane_xform}
+    return rivet_and_plane_dict

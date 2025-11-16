@@ -5,13 +5,12 @@ from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
 from smks_core.src.maya.rigging.average_lib import (
-    AXES,
-    create_rotate_master_axis_switch,
-    create_translate_master_axis_switch,
-    average_base_jnt)
+    AXES, average_base_jnt)
 
 # Local Relative Imports
-from .nodes.attributes.utils import add_attr, add_separator
+from .nodes.attributes.utils import (add_attr, add_separator,
+                                     create_rotate_master_axis_switch,
+                                     create_translate_master_axis_switch)
 
 
 def create_system_grp(system):

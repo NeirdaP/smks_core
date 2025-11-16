@@ -1,32 +1,37 @@
-
+# Standard Libraries
 import os
 import datetime
 
+# Pymel
 import pymel.core as pm
 
-from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
-    ShapePreset
-from smks_core.src.smks_utils.logging.constants import SPACE
-from smks_core.src.smks_utils.logging import LOGGER
+# Core - Utils
+from smks_core.src.smks_utils.logging import LOGGER, SPACE
+from smks_core.src.smks_utils.maths import Vector3
+
+# Core - Maya
+from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
+    ShapePreset)
 from smks_core.src.maya.nodes.constraints.tools.pymel import matrix_constraint
 from smks_core.src.maya.nodes.xforms.joints.constants import JointDisplayModes
 from smks_core.src.maya.nodes.xforms.joints.joints import set_draw_style
 from smks_core.src.maya.nodes.xforms.local_rotation_axes import (
     hide_items_local_axes)
-from smks_core.src.pymel.core.utils import (add_constraint_switch,
-                                            create_controller)
-from smks_core.src.maya.rigging.utils import (
-    # create_controller,
-    get_suffix_items, lock_items)
 
+from smks_core.src.maya.rigging.utils import get_suffix_items, lock_items
+
+# Core - Projects
 from smks_core.src.projects.HPS import (hps_display, hps_lib, hps_rigging,
                                         hps_tools)
-from smks_core.src.smks_utils.maths import Vector3
+
+# Core - Pymel
+from .utils import add_constraint_switch, create_controller
+
 
 LINE = '-' * 80
 
 
-class AbstractAutorig(object):
+class AbstractAutorig:
     #  __  ___      ___    __            ___ ___       __   __   __
     # /__`  |   /\   |  | /  `     |\/| |__   |  |__| /  \ |  \ /__`
     # .__/  |  /~~\  |  | \__,     |  | |___  |  |  | \__/ |__/ .__/
@@ -84,7 +89,6 @@ class AbstractAutorig(object):
     # | |\ | |  |
     # | | \| |  |
     def __init__(self):
-        super().__init__()
         self.version = self._get_version()
         if __name__ == '__main__':
             LOGGER.info('{} version: {}'.format(self.file_name, self.version))
@@ -133,7 +137,7 @@ class AutoRig(AbstractAutorig):
     # | |\ | |  |
     # | | \| |  |
     def __init__(self, root):
-        super(AutoRig, self).__init__()
+        super().__init__()
         self._root = root
         #
         # self.root = hps_tools.get_short_name(self._root)

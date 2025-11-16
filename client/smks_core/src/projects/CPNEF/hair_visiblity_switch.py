@@ -4,8 +4,9 @@ from smks_core.src.smks_utils.logging import LOGGER
 
 try:
     import maya.cmds
-    from smks_core.src.maya.rigging.attribute_switches import (
-        create_switch_attribute)
+    from smks_core.src.pymel.core.nodes.attributes.utils import \
+        create_switch_attribute
+
     inputs = []
     prefix = 'mod:Hair'
     suffixes = ('msh', 'geo')

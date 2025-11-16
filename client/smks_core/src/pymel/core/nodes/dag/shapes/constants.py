@@ -1,0 +1,8 @@
+from smks_core.src.maya.nodes.dag.shapes.constants import (DEFORMABLE_TYPES,
+                                                           SHAPE_TYPES)
+
+# Low Level Pymel Package (Safe to import)
+from smks_core.src.pymel.core.virtual_instances.get import get_pm_types
+
+PM_DEFORMABLE_TYPES = get_pm_types(DEFORMABLE_TYPES)
+PM_SHAPE_TYPES = get_pm_types(SHAPE_TYPES)

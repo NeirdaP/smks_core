@@ -9,8 +9,8 @@ from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
 from smks_core.src.maya.nodes.naming.utils import get_base_name
 from smks_core.src.maya.nodes.xforms.joints.joints import (get_smart_main_axis,
                                                            get_radius)
-from smks_core.src.maya.rigging.attribute_switches import (
-    create_switch_attribute, create_unswitch_attribute)
+from .nodes.attributes.utils import (create_switch_attribute,
+                                     create_unswitch_attribute)
 from smks_core.src.maya.rigging.average_lib import (COLORS,
                                                     create_item_from_ref_item,
                                                     init_group, create_avg_null,

@@ -8,27 +8,18 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.maths import (get_coordinates_average,
                                             get_max_distance,
                                             similar_float_lists, AXES)
-from smks_core.src.smks_utils.python import check_type
-from smks_core.src.smks_utils.python.lists import is_empty_list_of_lists
+from smks_core.src.smks_utils.python import check_type, is_empty_list_of_lists
 
 # Maya
-from smks_core.src.maya.naming_conventions import (DefaultNames,
-                                                   MayaNamingConvention)
-from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.rigging.enums import RigDagType
 from smks_core.src.maya.nodes.xforms.api.matrices import get_left_handed_matrix
 from smks_core.src.maya.nodes.xforms.cmds import (get_world_position,
                                                   update_matrix_position,
                                                   get_world_matrix)
 from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
 from smks_core.src.maya.nodes.xforms.enums import MirrorPlane
-from smks_core.src.maya.nodes.xforms.rotate_orders import RotateOrder
 from smks_core.src.maya.nodes.xforms.utils import get_matrix_from_position
 
 from smks_core.src.maya.maths.pymel import get_end_position
-
-# Local Relative Imports
-from smks_core.src.pymel.core.nodes.dag.dag_node_utils import create_joint
 
 
 def get_create_at_center_matrices(selected_items):
@@ -282,111 +273,6 @@ def set_limits(item: str | Transform,
         raise ValueError(f'Unable to define limit kwargs from settings:'
                          f' {settings}')
     pm.transformLimits(item, **kwargs)
-
-
-def create_skin_joint(core_name: str=DefaultNames.JOINT,
-                      matrix: list[float]=None,
-                      naming_convention: MayaNamingConvention=None,
-                      parent: Transform=None,
-                      shape_type: MayaShapeType=None,
-                      side=None,
-                      radius: float=None,
-                      rotate_order: RotateOrder=RotateOrder.XYZ,
-                      extra_part: str=None,
-                      scale=None,
-                      shape_direction=None,
-                      shape_preset=None,
-                      inverse_scale=True):
-    return create_joint(core_name=core_name, matrix=matrix,
-                        naming_convention=naming_convention,
-                        rig_dag_type=RigDagType.SKIN_JOINT, parent=parent,
-                        shape_type=shape_type, side=side, radius=radius,
-                        rotate_order=rotate_order,
-                        extra_part=extra_part, scale=scale,
-                        shape_direction=shape_direction,
-                        shape_preset=shape_preset,
-                        inverse_scale=inverse_scale)
-
-
-def create_base_joint(core_name: str=DefaultNames.JOINT,
-                      matrix: list[float]=None,
-                      naming_convention: MayaNamingConvention=None,
-                      parent: Transform=None,
-                      shape_type: MayaShapeType=None,
-                      side=None,
-                      radius: float=1.0,
-                      rotate_order: RotateOrder=RotateOrder.XYZ,
-                      extra_part: str=None,
-                      scale=None,
-                      shape_direction=None,
-                      shape_preset=None,
-                      inverse_scale: bool=True,
-                      dry: bool=False):
-    return create_joint(core_name=core_name, matrix=matrix,
-                        naming_convention=naming_convention,
-                        rig_dag_type=RigDagType.BASE_JOINT,  # specific
-                        parent=parent,
-                        shape_type=shape_type, side=side,
-                        radius=radius,
-                        rotate_order=rotate_order,
-                        extra_part=extra_part, scale=scale,
-                        shape_direction=shape_direction,
-                        shape_preset=shape_preset,
-                        inverse_scale=inverse_scale,
-                        dry=dry)
-
-
-def create_fk_joint(core_name: str=DefaultNames.JOINT,
-                    matrix: list[float]=None,
-                    naming_convention: MayaNamingConvention=None,
-                    parent: Transform=None,
-                    shape_type: MayaShapeType=None,
-                    side=None,
-                    radius: float=None, extra_part: str=None,
-                    rotate_order: RotateOrder=RotateOrder.XYZ,
-                    scale=None,
-                    shape_direction=None,
-                    shape_preset=None,
-                    inverse_scale=True):
-    return create_joint(core_name=core_name, matrix=matrix,
-                        naming_convention=naming_convention,
-                        rig_dag_type=RigDagType.FK_JOINT,  # specific
-                        parent=parent,
-                        shape_type=shape_type, side=side,
-                        radius=radius,
-                        rotate_order=rotate_order,
-                        extra_part=extra_part, scale=scale,
-                        shape_direction=shape_direction,
-                        shape_preset=shape_preset,
-                        inverse_scale=inverse_scale)
-
-
-def create_ik_joint(core_name: str=DefaultNames.JOINT,
-                    matrix: list[float]=None,
-                    naming_convention: MayaNamingConvention=None,
-                    parent: Transform=None,
-                    shape_type: MayaShapeType=None,
-                    side=None,
-                    radius: float=None, extra_part: str=None,
-                    rotate_order: RotateOrder=RotateOrder.XYZ,
-                    scale=None,
-                    shape_direction=None,
-                    shape_preset=None,
-                    inverse_scale: bool=True):
-    return create_joint(core_name=core_name,
-                        matrix=matrix,
-                        naming_convention=naming_convention,
-                        rig_dag_type=RigDagType.IK_JOINT,  # specific
-                        parent=parent,
-                        shape_type=shape_type,
-                        side=side,
-                        radius=radius,
-                        rotate_order=rotate_order,
-                        extra_part=extra_part,
-                        scale=scale,
-                        shape_direction=shape_direction,
-                        shape_preset=shape_preset,
-                        inverse_scale=inverse_scale)
 
 
 def get_evenly_spaced_matrices_along_curve(

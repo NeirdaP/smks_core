@@ -1,13 +1,16 @@
 # Pymel
-from typing import Union, List
-
+from maya import cmds as mc
 from pymel import core as pm
 from pymel.core import PyNode, Attribute
 from pymel.core.nodetypes import Joint, Transform
 
+from smks_core.src.maya.decorators import undoable_break
+from smks_core.src.maya.nodes.dg.dg_create import create_matrix_nodes
+from smks_core.src.maya.rigging.matrix_switch import connect_control_attr
+
 # Core - Utils
 from smks_core.src.smks_utils.linguistics import plural
-from smks_core.src.smks_utils.logging import LOGGER, get_
+from smks_core.src.smks_utils.logging import LOGGER, get_, SPACE
 from smks_core.src.smks_utils.python import check_type
 
 # Core - Maya - Nodes
@@ -21,11 +24,10 @@ from smks_core.src.maya.nodes.dg.operation_nodes import (
 
 # Local Relative Imports
 from .attributes import get_pymel_attribute_instance
+from .attributes.constants import REPORT_ATTRIBUTE_IGNORE_TYPES
+from .attributes.utils import add_control_attr
 from .dag.xforms import PM_TRANSFORM_TYPES
 from .selection import get_selected_transforms, select_items
-
-
-REPORT_ATTRIBUTE_IGNORE_TYPES = ('TdataCompound',)
 
 
 def get_maya_nodes(node_type: MayaDgType=None) -> list[PyNode]:
@@ -159,9 +161,9 @@ def add_proxy_attribute(
     return proxy_attribute
 
 
-def add_proxy_attributes(source_item: Union[pm.nt.Transform, pm.nt.Joint],
-                         destination_item: Union[pm.nt.Transform, pm.nt.Joint],
-                         attrs: List[str],
+def add_proxy_attributes(source_item: Transform | Joint,
+                         destination_item: Transform | Joint,
+                         attrs: list[str],
                          prefix: str=None,
                          lock: bool=False,
                          force: bool=1,
@@ -220,3 +222,38 @@ def add_proxy_attributes(source_item: Union[pm.nt.Transform, pm.nt.Joint],
     LOGGER.info(f'Successfully added {len(proxy_attributes)} '
                 f'proxy_attribute{plural}.')
     return proxy_attributes
+
+
+@undoable_break
+def matrix_switch(leaders, follower, controller=None, default_leader_index=0,
+                  t=True, r=True, s=True, sh=True, use_prefix=True):
+    if not leaders:
+        raise RuntimeError('No leader provided')
+    if not follower:
+        raise RuntimeError('No follower provided')
+    for leader in leaders:
+        if not mc.objExists(leader):
+            raise RuntimeError(f'leader {leader} does not exist')
+    if not mc.objExists(follower):
+        raise RuntimeError(f'follower {follower} does not exist')
+
+    LOGGER.debug(f'{SPACE}leaders: {leaders}')
+    LOGGER.debug(f'{SPACE}follower: {follower}')
+
+    if not controller:
+        controller = follower
+
+    prefix = ''
+    if use_prefix:
+        prefix = follower
+        LOGGER.debug(f'Using prefix: {prefix}')
+    control_attr = add_control_attr(controller, leaders, default_leader_index,
+                                    prefix=prefix)
+
+    decompose_matrix_nodes = {}
+    for leader in leaders:
+        mult_matrix, decompose_matrix = create_matrix_nodes(leader, follower)
+        decompose_matrix_nodes[leader] = decompose_matrix
+
+    connect_control_attr(leaders, follower, control_attr,
+                         decompose_matrix_nodes, t=t, r=r, s=s, sh=sh)

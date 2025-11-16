@@ -1,4 +1,9 @@
 # Core - Maths
+from collections import OrderedDict
+
+from smks_core.src.maya.enums import MayaColor
+from smks_core.src.smks_utils.colors import PrefColor
+from smks_core.src.smks_utils.linguistics.naming_conventions import SideName
 from smks_core.src.smks_utils.maths import ALL_AXES_VEC
 
 # Core - Maya
@@ -7,8 +12,8 @@ from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
     ShapePreset)
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
-from smks_core.src.maya.rigging.enums import RigMode, RigModeName
-
+from smks_core.src.maya.rigging.enums import (RigMode, RigModeName, AnimTypes,
+                                              Side)
 
 RIG_MODES = [RigMode.DEFAULT, RigMode.PARENT_CONSTRAINT, RigMode.CONNECTION,
              RigMode.HIERARCHY]
@@ -46,8 +51,7 @@ UP_DICT = {ALL_AXES_VEC[0]: ALL_AXES_VEC[1],
 #  |   |  |    |___ .__/
 DEFAULT_TRANSFORM_TYPE = MayaXform.TRANSFORM
 
-NON_RESETABLE_ATTRIBUTE_TYPES = list(MULTI_ATTRIBUTE_TYPES)
-NON_RESETABLE_ATTRIBUTE_TYPES.append('string')
+NON_RESETABLE_ATTRIBUTE_TYPES = list(MULTI_ATTRIBUTE_TYPES) + ['string']
 
 DEFAULT_SHAPE_TYPE_INDEX = 0
 
@@ -63,4 +67,53 @@ DEFAULT_FRAME = ShapePreset.SHIFTED_SQUARE
 DEFAULT_FFD_CONTROLLER = ShapePreset.SPHERE
 DEFAULT_AUTO_COLOR_STATE = True
 
-
+ANIM_TYPES = (AnimTypes.FK, AnimTypes.IK, AnimTypes.BLEND, AnimTypes.MICRO,
+              AnimTypes.SWITCH, AnimTypes.SPECIAL)
+SIDE_NAMES = (Side.LEFT, Side.CENTER, Side.RIGHT)
+MAYA_RGB_COLORS = OrderedDict(
+    [(AnimTypes.FK, OrderedDict([
+        (Side.LEFT, PrefColor.BLUE.value),  # (-0.89, -0.41, 4.14)
+        (Side.CENTER, PrefColor.YELLOW.value),  #(1.0, 1.0, 0.0))
+        (Side.RIGHT, PrefColor.RED.value)  # (1.3, 0.04, 0.01)
+    ])),
+     (AnimTypes.IK, OrderedDict([
+         (Side.LEFT, PrefColor.LIGHT_BLUE.value),  # (0.0, 1.0, 1.0)
+         (Side.CENTER, PrefColor.LIGHT_YELLOW.value),  # (7.04, 7.59, 0.03)
+         (Side.RIGHT, PrefColor.PINK.value)])),  # (1.76, 0.36, 0.33)
+     (AnimTypes.BLEND, OrderedDict([
+         (Side.LEFT, PrefColor.LIGHT_BLUE.value),  # (0.0, 1.0, 1.0)
+         (Side.CENTER, PrefColor.LIGHT_YELLOW.value),  # (7.04, 7.59, 0.03)
+         (Side.RIGHT, PrefColor.PINK.value)  # (1.76, 0.36, 0.33)
+     ])),
+     (AnimTypes.BEND, OrderedDict([
+         (Side.LEFT, PrefColor.LIGHT_BLUE.value),  # (0.0, 1.0, 1.0)
+         (Side.CENTER, PrefColor.LIGHT_YELLOW.value),  # (7.04, 7.59, 0.03)
+         (Side.RIGHT, PrefColor.PINK.value)  # (1.76, 0.36, 0.33)
+     ])),
+     (AnimTypes.MICRO, OrderedDict([
+         (Side.LEFT, PrefColor.LIGHT_BLUE.value),  # (0.19, 0.31, 0.49)
+         (Side.CENTER, PrefColor.LIGHT_YELLOW.value),  # (0.37, 0.32, 0.05)
+         (Side.RIGHT, PrefColor.PINK.value)])  # (0.74, 0.17, 0.13))
+      ),
+     (AnimTypes.SWITCH, OrderedDict([
+         (Side.LEFT, PrefColor.LIGHT_BLUE.value),  # (0.49, 7.7, 4.43)
+         (Side.CENTER, PrefColor.LIGHT_YELLOW.value),  # (6.56, 8.31, 0.01)
+         (Side.RIGHT, PrefColor.PINK.value)  # (2.77, 0.6, 0.57)
+     ])),
+     (AnimTypes.SPECIAL, OrderedDict([
+         (Side.LEFT, PrefColor.COOL_BLUE.value),  # (0.31, 0.21, 6.05)
+         (Side.CENTER, PrefColor.GREEN.value),  # (0.0, 1.0, 0.0)
+         (Side.RIGHT, PrefColor.REDDISH_ORANGE.value)  # (1.66, 0.27, 0.15)
+     ]))])
+DEFAULT_COLOR = MayaColor.YELLOW.value
+COLORS = {'l'                     : MayaColor.BLUE.value,
+          'r'                     : MayaColor.RED.value,
+          'c'                     : DEFAULT_COLOR,
+          'f'                     : DEFAULT_COLOR,
+          'b'                     : DEFAULT_COLOR,
+          SideName.LEFT           : MayaColor.BLUE.value,
+          SideName.RIGHT          : MayaColor.RED.value,
+          SideName.CENTER         : DEFAULT_COLOR,
+          SideName.EXPLICIT_CENTER: DEFAULT_COLOR,
+          SideName.SPECIAL_CENTER : MayaColor.GREEN.value}
+COLOR_SPECIALS = ('_root_', '_head_', '_prop_')

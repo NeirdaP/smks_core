@@ -5,9 +5,10 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.enums import (
     InfluenceAssociation, SurfaceAssociation)
 from smks_core.src.pymel.core.nodes import (
     get_skin_cluster_config_dict)
-from smks_core.src.pymel.core.utils import (get_skin_cluster, copy_skin,
+from smks_core.src.pymel.core.utils import (copy_skin,
                                             import_skin_weights_from_file,
                                             export_skin_weights_to_file)
+from smks_core.src.pymel.core.nodes.skin_cluster_utils import get_skin_cluster
 from smks_core.src.pymel.core.nodes.dg.skin_clusters import \
     update_dest_skin_cluster
 from smks_core.tests.maya.nodes.deformers.skin_clusters._fixtures import (

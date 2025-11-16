@@ -1,19 +1,22 @@
+# Standard Libraries
 import copy
 
+# Core - Exceptions
 from smks_core.src.exceptions import NormalError
-from smks_core.src.smks_utils.logging.constants import SPACE
-from smks_core.src.smks_utils.logging import LOGGER
+
+# Core - Utils
+from smks_core.src.smks_utils.logging import LOGGER, SPACE
 from smks_core.src.smks_utils.maths import get_coordinates_average
 
 # Maya
 from maya import cmds, mel
 
 # Core - Maya
-from smks_core.src.pymel.core.nodes.dag.xforms.utils import \
-    get_distance_between_items
 from smks_core.src.maya.rigging.constants import UP_DICT
 from smks_core.src.maya.rigging.ribbon_tools import get_uv_coordinates
 
+# Local Relative Imports
+from .nodes.dag.xforms.utils import get_distance_between_items
 
 class ReverseRibbon:
     """docstring for ClassName"""

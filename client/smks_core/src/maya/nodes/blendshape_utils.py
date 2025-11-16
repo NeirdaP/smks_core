@@ -1,14 +1,211 @@
+"""BlendShape Tools Module."""
+# Maya
 from maya import cmds
 
 # Pymel
 import pymel.core as pm
-
+from pymel import core as pm
 
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER, SPACE, Indent
 
 # Core - Maya
 from smks_core.src.maya.decorators import undoable
+
+# Core - Maya - Naming
+from smks_core.src.maya.naming_conventions.constants import (
+    DEFAULT_NAMING_CONVENTION)
+from smks_core.src.maya.naming_conventions.utils import check_convention
+
+# Local Relative Imports
+from .deformers.get import get_connected_deformers
+from .deformers.tools import disable_deformers
+from .dg.enums import MayaDgType
+from .naming.utils import get_base_name
+
+
+def get_input_blendshapes_from_item(item=''):
+    """Return a list of input blendshapes of a given item."""
+    related_blendshape_nodes = get_connected_deformers(
+        item=item, deformer_type='blendshape')
+    if not related_blendshape_nodes:
+        LOGGER.debug(
+            "{}Error: item '{}' is not connected to a blendshape node"
+            .format(SPACE * 2, item))
+
+    input_targets = []
+    for related_blendshape_node in related_blendshape_nodes:
+        blendshape_node_inputTarget_attribute = (
+            '{}.inputTarget'.format(related_blendshape_node))
+        input_targets.extend(pm.listConnections(
+            blendshape_node_inputTarget_attribute))
+
+    return input_targets
+
+
+@undoable
+def copy_blendshape_node(blendshape_nodes=(), destination_item=''):
+    """
+    Copy Blendshape Node.
+    Args:
+        blendshape_nodes:
+        destination_item:
+
+    Returns:
+
+    """
+
+    if not pm.objExists(destination_item):
+        raise RuntimeError(
+            "Given destination_item '{}' doesn't exist.".format(
+                destination_item))
+
+    new_blendshape_nodes = []
+    for blendshape_node in blendshape_nodes:
+        # get source input blendshapes (check if they are all in the scene)
+        input_blendshapes = get_input_blendshapes_from_node(blendshape_node)
+
+        destination_item_short = destination_item.split('|')[-1]
+        new_bsNode_name = f'{destination_item_short}_bsNode'
+        if pm.objExists(new_bsNode_name):
+            LOGGER.debug(f'{SPACE * 3}A blendshape node named '
+                         f'"{new_bsNode_name}" already exists in the scene. '
+                         f'Renaming it...')
+            pm.rename(new_bsNode_name, '_'.join([new_bsNode_name, 'old']))
+            if pm.objExists(new_bsNode_name):
+                raise RuntimeError(f'A blendshape node named '
+                                   f'"{new_bsNode_name}" still exists in the '
+                                   f'scene even after renaming it!')
+
+        # create a new blendshape node on destination_item with
+        # all the source input blendshapes
+        LOGGER.debug(f'Creating a new blendShape node nammed: '
+                     f'{new_bsNode_name}...')
+        new_blendshape_node = pm.blendShape(input_blendshapes,
+                                            destination_item, tc=False,
+                                            n=new_bsNode_name)
+        new_blendshape_nodes.append(new_blendshape_node)
+
+    return new_blendshape_nodes
+
+
+def create_correctiv_blendshape(base_geo, skin_geo, result_bs=None, name=''):
+    """
+    Create correctiv blendshape.
+
+    Return a blendshaped item from a base_geo deformed by two target shapes:
+    - a skin_geo that is applyied as an inverse blendshape (-1.0)
+    - a result_bs that is applyied as an active blendshape (1.0)
+    Note: if no result_bs item has been provided, a duplicate of base_geo item
+    will be used as a result_bs to later be modified by user.
+    """
+    # Disable all deformations before duplicate
+    disabled_envelopes = disable_deformers(skin_geo)
+
+    base_name = get_base_name(base_geo)
+    if result_bs:
+        base_name = get_base_name(result_bs)
+    name_parts = [base_name, ]
+    if name:
+        name_parts.append(name)
+
+    result_name = '_'.join(name_parts + ['bs'])
+    corrective_name = '_'.join(name_parts + ['correctiv', 'bs'])
+    bs_node_name = '_'.join(name_parts + ['correctiv', 'bsNode'])
+
+    if not result_bs:
+        result_bs = pm.duplicate(base_geo, name=result_name)[0]
+    base_name = get_base_name(skin_geo)
+
+    # Duplicate skin_geo
+    corrective_bs = pm.duplicate(base_geo, name=corrective_name)[0]
+
+    # Re-enable envelopes
+    if disabled_envelopes:
+        for envelope_attr, value in disabled_envelopes.items():
+            LOGGER.info(f"Setting '{envelope_attr}' to value: {value}")
+            cmds.setAttr(envelope_attr, value)
+
+    # Create a blendShape that starts with skin_geo as the base, and blends
+    # in result_bs and correctiv_bs as targets.
+    bs_node = pm.blendShape(skin_geo, result_bs, corrective_bs,
+                           name=bs_node_name)[0]
+
+    blendshapes = pm.blendShape(bs_node, q=True, target=True)
+
+    # Set blendshapes Weight to 1.0
+    weights = (-1.0, 1.0)
+    for i, (bs, weight) in enumerate(zip(blendshapes, weights)):
+        pm.blendShape(bs_node, e=True, weight=(i, weight))
+
+    return corrective_bs
+
+
+def set_blendshape_weight(bs_node, blendshape_weight):
+    assert bs_node, (f'Expected a blend shape node, got: {bs_node} of type: '
+                     f'{type(bs_node)}.')
+    # for target in pm.blendShape(bs_node, q=True, target=True):
+    for weight in pm.listAttr(bs_node.w, m=True):
+        # target = target.split(':')[-1]
+        bs = pm.PyNode(f'{str(bs_node)}.{weight}')
+        # pm.setAttr(bs, 1)
+        bs.set(blendshape_weight)
+
+
+def add_input_blendshape(target_geo, base_geo, front_of_chain=True, prefix='',
+                         topology_check=False, naming_convention=None,
+                         blendshape_weight=1):
+    """
+    Add last selected item as blendshape target of every other selected item.
+    """
+
+    if naming_convention is None:
+        naming_convention = DEFAULT_NAMING_CONVENTION
+    check_convention(naming_convention)
+
+    # target_geo = pm.PyNode(target_geo)
+    if not pm.objExists(target_geo):
+        raise RuntimeError(f'Expected a target_geo, got: {target_geo}.')
+
+    # base_geo = pm.PyNode(base_geo)
+    if not pm.objExists(base_geo):
+        raise RuntimeError(f'Expected a base_geo, got: {base_geo}.')
+
+    if type(target_geo) != type(base_geo):
+        raise TypeError(
+            f'Unable to connect items of different types:\n'
+            f'{SPACE}target_shape: \'{target_geo}\' ({target_geo.type()})\n'
+            f'{SPACE}initial_base_shape: \'{base_geo}\' ({base_geo.type()})')
+
+    LOGGER.debug(f'prefix: {prefix}')
+    LOGGER.debug(f'base_geo.nodeName: {base_geo.nodeName(stripNamespace=True)}')
+
+    bs_node_name = naming_convention.get_name(
+        f'{prefix}{base_geo.nodeName(stripNamespace=True)}',
+            MayaDgType.BLENDSHAPE)
+    LOGGER.debug(f'bs_node_name: {bs_node_name}')
+    if pm.objExists(bs_node_name):
+        LOGGER.warning(f'Name {bs_node_name} already exists')
+        bs_node = pm.PyNode(bs_node_name)
+        pm.blendShape(bs_node, e=True, t=(base_geo, 1, target_geo, 1.0))
+        LOGGER.info(f'bs_node: {bs_node}')
+    else:
+        pm.select(clear=True)
+        LOGGER.debug(f'target_geo: {target_geo}')
+        LOGGER.debug(f'base_geo: {base_geo}')
+        LOGGER.debug(f'pm.blendShape({target_geo}, {base_geo}, '
+                     f'frontOfChain={front_of_chain}, '
+                     f'topologyCheck={topology_check}, name={bs_node_name})')
+        bs_node = pm.blendShape(target_geo, base_geo,
+                                frontOfChain=front_of_chain,
+                                topologyCheck=topology_check,
+                                name=bs_node_name)[0]
+        LOGGER.info(f'bs_node: {bs_node}')
+
+    if blendshape_weight:
+        set_blendshape_weight(bs_node, blendshape_weight)
+
+    return bs_node
 
 
 BLENDSHAPE_TYPES = ('blendShape', 'DPK_bcs')

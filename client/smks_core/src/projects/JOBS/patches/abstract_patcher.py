@@ -8,8 +8,8 @@ from maya_tools.src.lib.py_tools.hook_scripts.hook_rig_patcher import (
 from smks_core.src.smks_utils.files import get_constant_from_file_ast
 from smks_core.src.smks_utils.logging.utils import get_
 from smks_core.src.smks_utils.logging import LOGGER, print_list
-from smks_core.src.maya.rigging.reset_attributes import (get_reset_data_dict,
-                                                         store_reset_data)
+from smks_core.src.maya.rigging.reset_attributes import (store_reset_data)
+from smks_core.src.pymel.core.nodes.attributes.utils import get_reset_data_dict
 from smks_core.src.pipe.kabaret.burrow.exceptions import BakeOutputError
 from smks_core.src.projects.JOBS.kitsu_controller.jobs_kitsu_controller import(
     JobsKitsuController)

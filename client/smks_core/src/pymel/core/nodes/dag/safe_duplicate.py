@@ -1,26 +1,41 @@
-from typing import Union
-
+# Maya
 from maya import cmds
+
+# Pymel
+import pymel.core as pm
 from pymel.core.nodetypes import Transform, Joint
 
+# Core - Utils
+from smks_core.src.smks_utils.python import check_type
 from smks_core.src.smks_utils.logging import LOGGER
-import pymel.core as pm
+
+# Core - Maya
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.nodes.attributes.constants import XFORM_ATTS_EXTENDED
-from smks_core.src.pymel.core.nodes.dag.shapes.utils import get_ghost_shapes
 from smks_core.src.maya.nodes.deformers.tools import (disable_deformers as
                                                       _disable_deformers)
+
+# Core - Pymel
 from smks_core.src.pymel.core.virtual_instances.get import get_pymel_item
-from smks_core.src.smks_utils.python import check_type
+
+# Local Relative Imports
+from .shapes.utils import get_ghost_shapes
 
 
 @undoable
-def safe_duplicate(item: Union[Transform, Joint],
+def safe_duplicate(item: Transform | Joint,
                    suffix: str=None,
                    disable_deformers=True,
                    unlock=True) -> Transform:
     """
-    :rtype: pm.Transform
+    Args:
+        item:
+        suffix:
+        disable_deformers:
+        unlock:
+
+    Returns:
+        Pymel Transform
     """
     if item is None:
         raise RuntimeError(f'Expected a maya item to safe_duplicate, got '

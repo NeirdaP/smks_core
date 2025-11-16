@@ -2,8 +2,8 @@
 from qtpy import QtWidgets
 
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.rigging.attribute_switches import (
-    create_switch_attribute)
+from smks_core.src.pymel.core.nodes.attributes.utils import \
+    create_switch_attribute
 
 from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
