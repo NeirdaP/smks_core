@@ -78,6 +78,9 @@ def create_curve_shape(shape_dict: dict,
     shape_name = resolve_shape_name(name)
 
     if dry:
+        maya_shapes = cmds.ls(shape_name)
+        assert not maya_shapes, (f'Expected no shape in dry mode, '
+                                 f'found an existing shape: {shape_name=}.')
         return shape_name
 
     _line_width = shape_dict.pop('lineWidth', None)  # remove lindWidth data
