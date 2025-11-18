@@ -211,13 +211,15 @@ def create_shape(shape_type: MayaShapeType,
                                         name=f'{name}_{i + 1}',
                                         dry=dry)
             if dry:
-                new_shapes.extend(shapes)
-                assert not cmds.ls(new_shapes)
-                continue
-
-            pymel_shapes = pm.ls(shapes, type=shape_type.value)
-            assert pymel_shapes, f'Expected pymel_shapes, got: {pymel_shapes}.'
-            new_shapes.extend(pymel_shapes)
+                new_shapes.append(shapes)
+                maya_shapes = cmds.ls(new_shapes)
+                assert not maya_shapes, (f'Expected no shape in dry mode, '
+                                         f'got: {maya_shapes=}.')
+            else:
+                pymel_shapes = pm.ls(shapes, type=shape_type.value)
+                assert pymel_shapes, (f'Expected pymel_shapes, '
+                                      f'got: {pymel_shapes=}.')
+                new_shapes.extend(pymel_shapes)
 
     else:
         shape_name = f'{name}Shape'
