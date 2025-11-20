@@ -1,10 +1,10 @@
-from typing import Union, Callable
+from typing import Callable
 
 from qtpy.QtCore import Signal
 from qtpy.QtGui import QIcon
 from qtpy.QtWidgets import QPushButton, QWidget
 
-from smks_core.src.smks_utils.colors import PrefColor
+from smks_core.src.smks_utils.colors import PrefColor, Color
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.python import check_type
 from smks_core.src.qt.styles.enums import CssColorStyle
@@ -16,8 +16,8 @@ class SmartButton(StyleMixin, QPushButton):
     """Smart Button."""
 
     def __init__(self,
-                 icon: Union[QIcon, str]=None,
-                 icon_color=None,
+                 icon: QIcon | str=None,
+                 icon_color: str | Color=None,
                  text: str=None,
                  signal: Signal=None,
                  callback: Callable=None,
