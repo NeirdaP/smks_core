@@ -162,7 +162,8 @@ def get_creation_mode_from_user(items, parent=None) -> Optional[Mode]:
     return selected_option
 
 
-def get_base_name_from_user(prefilled_name: str=None, parent=None) -> str:
+def get_base_name_from_user(prefilled_name: str=None,
+                            parent: QWidget=None) -> str:
     """
     Create a NameInputDialog instance to ask user a name input and
     returns it.
