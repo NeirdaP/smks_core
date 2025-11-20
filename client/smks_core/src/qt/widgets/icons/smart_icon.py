@@ -1,5 +1,4 @@
-from typing import Union
-
+from qtpy.QtWidgets import QWidget
 from qtpy.QtCore import Qt
 from qtpy.QtGui import QIcon, QColor, QPixmap
 
@@ -12,8 +11,10 @@ from smks_core.src.resources import (MissingResourceError,
 
 class SmartIcon(QIcon):
     """Smart Icon."""
-    def __init__(self, icon_name: str, color: Union[Color, str]=None,
-                 parent=None):
+    def __init__(self,
+                 icon_name: str,
+                 color: Color | str=None,
+                 parent: QWidget=None):
         """Constructor."""
         try:
             check_type(icon_name, str, 'icon_name')
