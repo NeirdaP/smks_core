@@ -117,7 +117,7 @@ class AttributesController:
 
     def _query_name(self):
         """Ask User to Provide System Base Name."""
-        my_instance = NameInputDialog(text_value='', parent=self)
+        my_instance = NameInputDialog(text_value='', parent=self.view)
         if my_instance.exec_():
             name = my_instance.textValue()
             return name
