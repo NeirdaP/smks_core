@@ -88,7 +88,7 @@ def get_shape_from_transform(node: str, no_intermediate: bool=True) -> str:
 
 
 def get_geometry_nearest_uv(
-        input_geometry: str, item_ref_position: str,
+        input_geometry: str, ref_position_item: str,
         naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION):
     """Get geometry nearest UV."""
     input_type = get_maya_type(input_geometry)
@@ -121,7 +121,7 @@ def get_geometry_nearest_uv(
                                      naming_convention=naming_convention)
 
     # Connect input_position into closestPointOnSurface node inPosition attr
-    input_world_position = cmds.xform(item_ref_position, query=True, ws=True,
+    input_world_position = cmds.xform(ref_position_item, query=True, ws=True,
                                       t=True)
     cmds.setAttr(f'{closest_point_node}.inPosition', *input_world_position)
 

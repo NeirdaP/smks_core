@@ -157,8 +157,8 @@ class MayaReadOnlyModel(MayaPrivateAttributesModel):
         return self._auto_rig
 
     @property
-    def item_ref_position(self):
-        return self._item_ref_position
+    def ref_position_item(self):
+        return self._ref_position_item
 
     @property
     def rivet_suffix(self):

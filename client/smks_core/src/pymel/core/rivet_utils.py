@@ -18,9 +18,11 @@ from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
     ShapePreset)
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
+from smks_core.src.maya.nodes.dag.utils import create_plane
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE,
                                                   DEFAULT_AIM_AXIS)
+from smks_core.src.maya.rigging.enums import RigModeName
 from smks_core.src.maya.rigging.rivet import (create_loft,
                                               get_curve_from_mesh_edge,
                                               create_tmp_curve,
@@ -30,12 +32,11 @@ from smks_core.src.maya.rigging.rivet import (create_loft,
                                               get_orient_settings,
                                               create_aim_constraint)
 
+
 # Local Relative Imports
 from .nodes.attributes.utils import add_attr
 from .nodes.dag.xforms.utils import get_distance_between_items
-from smks_core.src.pymel.core.nodes.dag.dag_node_utils import dag_node
-from ...maya.rigging.enums import RigModeName
-from ...maya.nodes.dag.utils import create_plane
+from .nodes.dag.dag_node_utils import dag_node
 
 
 @undoable
@@ -45,7 +46,7 @@ def create_rivet(
         shape_type: MayaShapeType=MayaShapeType.LOCATOR,
         shape_preset: ShapePreset=ShapePreset.LOCATOR_THICK,
         shape_direction: Vector3=DEFAULT_AIM_AXIS,
-        item_ref_position: str=None,
+        ref_position_item: str=None,
         check_twist: bool=True,
         name: str='new',
         delete_tmp_curves: bool=True,
@@ -114,10 +115,13 @@ def create_rivet(
     point_on_surface_info = create_node(MayaDgType.POINT_ON_SURFACE_INFO,
                                         core_name=base_name,
                                         naming_convention=naming_convention)
-    if item_ref_position:
-        settings_dict = get_position_settings(loft, item_ref_position)
+    if ref_position_item:
+        if not cmds.objExists(ref_position_item):
+            raise ValueError('Expected an existing ref position item, got: '
+                             f'{ref_position_item=}')
+        settings_dict = get_position_settings(loft, ref_position_item)
         tan_attr, up_vector = get_orient_settings(point_on_surface_info,
-                                                  item_ref_position)
+                                                  ref_position_item)
     else:
         default_value = .5
         settings_dict = {'parameterU': default_value,
@@ -210,7 +214,7 @@ def link_to_rivet_on_plane(
         plane_xform = create_plane(aim_axis, xform)
         edges = cmds.ls(f'{plane_xform}.e[0]', f'{plane_xform}.e[3]')
         rivet = create_rivet(edges, shape_direction=aim_axis,
-                             item_ref_position=xform, name=plane_xform)
+                             ref_position_item=xform, name=plane_xform)
 
         if rig_mode is RigModeName.HIERARCHY:
             cmds.parent(xform, rivet)

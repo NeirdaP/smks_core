@@ -124,10 +124,10 @@ def reverse_curve(base_name: str, curve: str) -> str:
     return reversed_curve
 
 
-def get_position_settings(
-        loft: str, item_ref_position: str) -> dict[str, float]:
-    u_value, v_value = get_geometry_nearest_uv(input_geometry=loft,
-            item_ref_position=item_ref_position)
+def get_position_settings(input_geometry: str,
+                          ref_position_item: str) -> dict[str, float]:
+    u_value, v_value = get_geometry_nearest_uv(input_geometry,
+                                               ref_position_item)
 
     LOGGER.debug(f'nearest uv position: {u_value}, {v_value}')
     return {'parameterU': u_value, 'parameterV': v_value,

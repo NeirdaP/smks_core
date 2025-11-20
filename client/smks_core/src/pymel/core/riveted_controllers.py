@@ -1,3 +1,4 @@
+# Maya
 from maya import cmds
 
 # Core
@@ -16,22 +17,23 @@ from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.nodes.dag.hierarchy import add_null
 from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
                                                   DEFAULT_TRANSFORM_TYPE)
-from .rivet_utils import create_rivet
 from smks_core.src.maya.rigging.utils import add_cancel_null
+
+# Local Relative Imports
+from .rivet_utils import create_rivet
 
 
 # Local Relative Imports
 from .utils import create_controller
 
 
-
 def create_riveted_controllers(
-        edges,
-        cancel_null=False,
-        core_name='new_rivet#',
+        edges: list,
+        cancel_null: bool=False,
+        core_name: str='new_rivet#',
         shape_type: MayaShapeType=MayaShapeType.LOCATOR,
         shape_preset: ShapePreset=ShapePreset.LOCATOR_THICK,
-        item_ref_position='',
+        ref_position_item: str=None,
         rivet_suffix: str=DEFAULT_RIVET_SUFFIX,
         naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION,
         shape_direction: Vector3=DEFAULT_AIM_AXIS,
@@ -45,12 +47,14 @@ def create_riveted_controllers(
         auto_select_cvs = True
 
 
-        rivet_item = create_rivet(edges=edges, transform_type=transform_type,
+        rivet_item = create_rivet(edges=edges,
+                                  transform_type=transform_type,
                                   shape_type=shape_type,
                                   shape_preset=shape_preset,
                                   shape_direction=shape_direction,
-                                  item_ref_position=item_ref_position,
-                                  name=core_name, check_twist=check_twist,
+                                  ref_position_item=ref_position_item,
+                                  name=core_name,
+                                  check_twist=check_twist,
                                   delete_tmp_curves=delete_tmp_curves,
                                   rivet_suffix=rivet_suffix)
         LOGGER.debug(f'Created rivet_item: {rivet_item}')

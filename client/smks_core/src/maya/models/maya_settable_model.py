@@ -60,8 +60,8 @@ class MayaSettableModel(MayaReadOnlyModel):
 
     def set_ref_item(self, ref_item: Transform):
         LOGGER.info(f'Setting ref_item: {ref_item}')
-        self._item_ref_position = ref_item
-        LOGGER.info(f'self.item_ref_position: {self.item_ref_position}')
+        self._ref_position_item = ref_item
+        LOGGER.info(f'self.ref_position_item: {self.ref_position_item}')
 
     def set_cancel_null(self, state: bool):
         check_type(state, bool, 'state')

@@ -48,7 +48,7 @@ class MayaPrivateAttributesModel:
         # str
         self._rivet_suffix: str = 'rivet'
         self._base_name: str = ''
-        self._item_ref_position: Optional[Transform] = None
+        self._ref_position_item: Optional[Transform] = None
         self._ref_item: Optional[str] = None
         self._up_object: Optional[str] = None
 
