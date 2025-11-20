@@ -1,3 +1,5 @@
+from qtpy.QtWidgets import QWidget
+
 from smks_core.src.qt.dialogs.input_dialogs.input_dialog import InputDialog
 
 
@@ -9,7 +11,7 @@ class NameInputDialog(InputDialog):
                  label_text: str = 'Please enter a base name',
                  text_value: str= 'new_item',
                  option_label: str=None,
-                 parent=None):
+                 parent: QWidget=None):
         """
 
         Args:
@@ -19,7 +21,6 @@ class NameInputDialog(InputDialog):
             option_label:
             parent:
         """
-        """Constructor."""
         super().__init__(option_label=option_label, parent=parent)
         self.setWindowTitle(title)
         self.setLabelText(label_text)
