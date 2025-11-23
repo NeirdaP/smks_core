@@ -1,4 +1,4 @@
-from .dicts import print_dict
+from .dicts import print_dict, get_filtered_dict
 from .environments import get_current_user, add_path_to_env_var
 from .global_progress_notifier import GlobalProgressNotifier
 from .lists import (extract_digits, check_list_items_order, get_list_as_string,
@@ -24,4 +24,5 @@ __all__ = [
     "get_timestamp",
     "as_list",
     "is_empty_list_of_lists",
+    "get_filtered_dict",
 ]
