@@ -24,6 +24,7 @@ class PrefColor(Enum):
     COOL_BLUE = Color(52, 152, 219)  #3498DB
     BLUE = Color(50, 200, 255)
     LIGHT_BLUE = Color(90, 200, 200)
+    DARK_BLUE = Color(0.02871886268, 0.01588505879, 0.1857383549)  #07042F
     PINK = Color(255, 150, 209)  #ff96d1
     RED = Color(255, 140, 90)
     ORANGE_RED = Color(255, 69, 0)
