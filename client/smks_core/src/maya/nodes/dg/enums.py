@@ -14,6 +14,7 @@ class MayaDgType(MayaNode):
     MULT_DOUBLE_LINEAR = 'multDoubleLinear'
     NON_LINEAR = 'nonLinear'
     DISTANCE_BETWEEN = 'distanceBetween'
+    DISPLAY_LAYER = "displayLayer"
     BLEND_COLORS = 'blendColors'
     PLUS_MINUS_AVERAGE = 'plusMinusAverage'
     POINT_ON_CURVE_INFO = 'pointOnCurveInfo'
