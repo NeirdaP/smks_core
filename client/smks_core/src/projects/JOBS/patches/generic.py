@@ -12,8 +12,7 @@ from smks_core.src.pymel.core.nodes.dag.xforms.utils import set_limits
 from smks_core.src.maya.rigging.reset_attributes import store_reset_data
 from smks_core.src.pipe.enums import FilExtension
 from smks_core.src.projects.JOBS.patches.config import POSITION_ANIM
-from smks_core.src.projects.JOBS.patches.shared import (set_enum_dv,
-                                                        unlock_lineup_size)
+from smks_core.src.pymel.core.nodes.attributes.utils import set_enum_dv
 from smks_core.src.smks_utils.files import get_latest_file_path_from_directory
 
 
@@ -246,6 +245,9 @@ def set_paws_to_ik():
             store_reset_data(switch_anim, {attr: value})
             cmds.setAttr(f'{switch_anim}.{attr}', value)
 
+def unlock_lineup_size():
+    LOGGER.info('Unlocking lineup size...')
+    pm.setAttr(f'position_anim.lineupSize', lock=False)
 
 def patch_generic(namespace='facial:'):
     LOGGER.info('Running patch_generic...')

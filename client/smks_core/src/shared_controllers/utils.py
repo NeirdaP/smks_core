@@ -1,5 +1,5 @@
 # Standard Libraries
-from typing import List, Callable
+from typing import Callable
 
 # Pymel
 from pymel.core import PyNode
@@ -56,8 +56,8 @@ def set_skin_cluster_combo_box(widget, skin_clusters, callback):
 
 
 def set_geometry_from_transforms_or_components(
-        items: List[PyNode], widget: SkinClusterInputWidget,
-        callback: Callable) -> List[SkinCluster]:
+        items: list[PyNode], widget: SkinClusterInputWidget,
+        callback: Callable) -> list[SkinCluster]:
     """
     Specific controller method for SkinClusterInputWidget that allows to
     fill in the QLineEdit and QComboBox from current selection.
@@ -93,7 +93,7 @@ def prepare_skin_cluster_for_copy_skin(data: SkinClusterTuple) -> int:
 
 def set_geometry_from_deformable(
         deformable: Transform, widget: SkinClusterInputWidget,
-        callback: Callable, selected_components=None) -> List[SkinCluster]:
+        callback: Callable, selected_components=None) -> list[SkinCluster]:
     """
     Specific controller method for SkinClusterInputWidget that allows to
     fill in the QLineEdit and QComboBox from current selection.

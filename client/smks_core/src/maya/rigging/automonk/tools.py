@@ -11,8 +11,7 @@ from smks_core.src.maya.rigging.automonk.mel_tools import (build_rig,
 from smks_core.src.maya.sets import get_set_members
 from smks_core.src.maya.ui.messages import display_hud_message
 
-from smks_core.src.maya.rigging.orient import reorient_items
-
+from smks_core.src.pymel.core.utils import reorient_items
 
 
 def reorient_template_joints(input_items):

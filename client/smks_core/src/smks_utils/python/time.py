@@ -34,3 +34,8 @@ def measure_elapsed_time(func):
         return result
 
     return wrapper
+
+
+def get_time_suffix(start_time: time) -> str:
+    elapsed_time = time.time() - start_time  # Calculate elapsed time
+    return f' {elapsed_time:.2f} seconds.'

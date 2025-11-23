@@ -1,7 +1,7 @@
 from maya import cmds
 from pymel import core as pm
 
-from pymonk.src.api.assets import reset_all_assets_controllers_cmds
+from pymonk.src.maya.asset_utils import reset_all_assets_controllers_cmds
 from smks_core.src.smks_utils.logging.utils import get_
 from smks_core.src.smks_utils.logging import print_list
 from smks_core.src.smks_utils.logging.constants import SPACE
@@ -26,7 +26,7 @@ from smks_core.src.projects.JOBS.patches.config import (COG_NULL,
                                                         ADULT_SIZE,
                                                         DEFAULT_SIZE,
                                                         COG_HEELS_POS)
-from smks_core.src.projects.JOBS.patches.shared import set_enum_dv
+from smks_core.src.pymel.core.nodes.attributes.utils import set_enum_dv
 from smks_core.src.smks_utils.python.decorators import try_report
 
 

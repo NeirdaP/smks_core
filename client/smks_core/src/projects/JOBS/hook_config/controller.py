@@ -1,10 +1,9 @@
 # Standard Libraries
 from pathlib import Path
-from typing import Optional
 
-from pymonk.src.core.maya.limb_type_tools import get_maya_limb_from_model
-from pymonk.src.core.maya.maya_limb_models.utils import get_root_limb_models
-from pymonk.src.core.maya.maya_limbs.maya_root_limb import MayaRootLimb
+from pymonk.src.maya.limb_type_tools import get_maya_limb_from_model
+from pymonk.src.maya.limb_models.utils import get_root_limb_models
+from pymonk.src.maya.limbs.maya_root_limb import MayaRootLimb
 # Core
 from smks_core.src.smks_utils.logging import LOGGER
 
@@ -16,7 +15,7 @@ from smks_core.src.smks_utils.python.ordered_dicts import (increment_key_index,
 
 # Pymonk
 from pymonk.src.core.exceptions import PymonkException
-from pymonk.src.core.maya.assets.maya_asset import MayaAsset
+from pymonk.src.maya.assets import MayaAsset
 
 
 class HookConfigController:
@@ -40,7 +39,7 @@ class HookConfigController:
         return list(self.data.keys())
 
     @property
-    def asset(self) -> Optional[MayaAsset]:
+    def asset(self) -> MayaAsset | None:
         root_limb_models = get_root_limb_models(ignore_referenced=False)
         if len(root_limb_models) != 1:
             raise PymonkException(f'Expected exactly 1 root limb model, got: '

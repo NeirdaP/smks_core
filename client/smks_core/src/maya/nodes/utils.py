@@ -284,3 +284,28 @@ def ensure_name_is_dry(dry_node_name: str):
     if existing_nodes:
         raise NameError(f'Expected no existing node, got: '
                         f'{existing_nodes}')
+
+
+@undoable
+def create_3_points_plane(items):
+    """create a polyplane from 3 given items."""
+
+    # items = cmds.ls(sl=True, fl=True)
+    if not items:
+        raise RuntimeError('Please provide 3 items.')
+    if len(items) != 3:
+        raise RuntimeError('Please provide 3 items.')
+
+    for i, item in enumerate(items):
+        if i == 0:
+            matrix = cmds.xform(item, q=True, ws=True, matrix=True)
+            plane_tr, plane_shape = cmds.polyPlane(sx=1, sy=1)
+            cmds.polyMergeVertex('{}.vtx[2:3]'.format(plane_tr),
+                               alwaysMergeTwoVertices=True)
+            cmds.xform(plane_tr, ws=True, matrix=matrix)
+        pos = cmds.xform(item, q=True, ws=True, t=True)
+
+        vertex = '{}.vtx[{}]'.format(plane_tr, i)
+        cmds.xform(vertex, ws=True, t=pos)
+
+        LOGGER.info('{}: {}'.format(item, pos))

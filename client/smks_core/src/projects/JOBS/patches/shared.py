@@ -4,23 +4,13 @@ from maya import cmds
 from pymel import core as pm
 from pymel.core import PyNode
 
-from smks_core.src.smks_utils.logging.utils import get_
-from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.attributes.set.pymel import set_default_value
 from smks_core.src.maya.nodes.constraints.get.pymel import (
     get_incoming_constraints)
 from smks_core.src.maya.nodes.xforms.cmds import (get_world_matrix,
                                                   set_world_matrix)
 
 from smks_core.src.maya.nodes.blendshape_utils import add_input_blendshape
-
-from pymonk.src.api.constants import LINEUP_SIZE_ATTR
-
-
-def unlock_lineup_size():
-    LOGGER.info('Unlocking lineup size...')
-    pm.setAttr(f'{LINEUP_SIZE_ATTR}', lock=False)
 
 
 def connect_blendshapes():
@@ -45,40 +35,6 @@ def connect_blendshapes():
                                  blendshape_weight=1)
     except Exception:
         traceback.print_exc()
-
-
-def set_enum_dv(full_attr: str, search: str):
-    """
-    Look for search in given enum values and set it as the default value.
-    Args:
-        full_attr:
-        search:
-
-    Returns:
-        Newly set default value.
-
-    Raises:
-        AssertionError: if the search str can be found in more than one
-        of the enum values.
-
-    """
-    attr = pm.PyNode(full_attr)
-    LOGGER.info(f'attr: {attr}')
-    LOGGER.info(f'search: {search}')
-
-    enum = pm.getEnums(attr)
-    LOGGER.info(f'enum: {enum}')
-    valid_keys = [key for key in enum.keys() if search in key.lower()]
-    assert len(valid_keys) == 1, (f'Expected exactly one valid key, got: '
-                                  f'{valid_keys}')
-    valid_key = valid_keys[0]
-    LOGGER.info(f'{get_(1)}valid_key: {valid_key}')
-    attr.set(valid_key)
-    dv = enum.get(valid_key)
-    LOGGER.info(f'{get_(1)}dv: {dv}')
-    set_default_value(attr, dv)
-    LOGGER.info('')
-    return dv
 
 
 @undoable

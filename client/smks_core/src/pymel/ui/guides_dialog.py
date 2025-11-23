@@ -5,7 +5,7 @@ from qtpy.QtWidgets import (QVBoxLayout, QGroupBox, QGridLayout, QLabel,
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.pymel.core._old_guide_utils import (guide_items, unguide_items,
                                                        guide_item)
-from smks_core.src.maya.rigging.orient import reorient_items
+from smks_core.src.pymel.core.utils import reorient_items
 from smks_core.src.qt.dialogs.maya_widget import MayaWidget
 from smks_core.src.qt import decorators
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton

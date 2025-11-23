@@ -272,16 +272,15 @@ class SkinViewController(MayaRiggingFacade):
     # endregion
 
     # region Private Methods
-    def _set_selected_source_skin_cluster(self, skin_cluster: Optional[str]):
-        self.selected_source_skin_cluster = skin_cluster
+    def _set_selected_source_skin_cluster(self, skin_cluster: str | None):
+        self.model.set_selected_source_skin_cluster(skin_cluster)
         self.view.source_skin_cluster_widget.update_selected_skin_cluster(
                 skin_cluster)
 
-    def _set_selected_destination_skin_cluster(self,
-                                               skin_cluster: Optional[str]):
+    def _set_selected_destination_skin_cluster(self, skin_cluster: str | None):
         LOGGER.info(f'Setting destination skin_cluster...')
         LOGGER.info(f'skin_cluster: {skin_cluster}')
-        self.selected_destination_skin_cluster = skin_cluster
+        self.model.set_selected_destination_skin_cluster(skin_cluster)
         self.view.dest_skin_cluster_widget.update_selected_skin_cluster(
                 skin_cluster)
         LOGGER.info(f'self.selected_destination_skin_cluster: '
@@ -298,8 +297,9 @@ class SkinViewController(MayaRiggingFacade):
             deformable: geometry that can be deformed by a skinCluster.
             widget: QWidget subclass instance of type SkinClusterInputWidget.
         """
-        self.source_skin_clusters = set_geometry_from_deformable(
+        skin_clusters = set_geometry_from_deformable(
                 deformable, widget, self._set_selected_source_skin_cluster)
+        self.model.set_source_skin_clusters(skin_clusters)
         if not self.source_skin_clusters:
             self._set_selected_source_skin_cluster(None)  # reset field
         if len(self.source_skin_clusters) == 1:

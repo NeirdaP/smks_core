@@ -134,7 +134,8 @@ from smks_core.src.maya.rigging.constants import (DEFAULT_CONTROLLER,
                                                   DEFAULT_TRANSFORM_TYPE,
                                                   DEFAULT_GUIDE_RADIUS,
                                                   DEFAULT_FRAME, DEFAULT_COLOR,
-                                                  COLORS, COLOR_SPECIALS)
+                                                  COLORS, COLOR_SPECIALS,
+                                                  DEFAULT_UP_AXIS)
 
 from smks_core.src.maya.selection.cmds import (
     get_controllers_from_namespaces_seq)
@@ -2639,3 +2640,112 @@ def set_auto_color(items):
         color = COLORS.get(side, DEFAULT_COLOR)
         LOGGER.debug(f"{SPACE * 3}Setting color: '{color}'")
         set_color(str(item), color)
+
+
+def create_auto_up(item, auto_up_axis=(0, 1, 0),
+                   naming_convention=DEFAULT_NAMING_CONVENTION):
+    # up_item = pm.createNode('locator', n='tmp_auto_up_loc')
+    matrix = pm.xform(item, q=True, ws=True, matrix=True)
+    up_item = create_locator(core_name='auto_up',
+                             matrix=matrix,
+                             naming_convention=naming_convention, parent=item,
+                             extra_part='tmp', side=None)
+    up_item.translate.set([_ * 10 for _ in auto_up_axis])
+    pm.parent(up_item, world=True)
+    return up_item
+
+
+@undoable
+def reorient_items(items,
+                   aim_axis=DEFAULT_AIM_AXIS,
+                   up_axis=DEFAULT_UP_AXIS,
+                   auto_up_axis=DEFAULT_UP_AXIS):
+    """item, target, up_item"""
+    item = None
+    target = None
+    up_item = None
+    auto_up_item = None
+    if not items:
+        raise RuntimeError('Expected at least one item got {}.'.format(items))
+    if len(items) == 1:
+        item = items[0]
+    elif len(items) == 2:
+        item, target = items
+        if auto_up_axis:
+            auto_up_item = create_auto_up(item, auto_up_axis)
+    elif len(items) == 3:
+        item, target, up_item = items
+    else:
+        raise RuntimeError('Expected at most 3 items, got {}'.format(
+            len(items)))
+
+    if not item:
+        raise RuntimeError('Expected an item, got: {}.'.format(item))
+
+    item_is_joint = pm.objectType(item) == 'joint'
+    if not target:
+        LOGGER.info(
+            'Since no target has been provided, item will be self oriented.')
+        item.rotate.set([0, 0, 0])
+        if item_is_joint:
+            item.jo.set([0, 0, 0])
+        return item
+
+    item_children = pm.listRelatives(item, c=True)
+    if item_children:
+        item_children = pm.parent(item_children, w=True)
+
+    target_parent = target.getParent()
+    # target_parents = pm.listRelatives(target, p=True)
+    if target_parent:
+        # target_parent = target_parents[0]
+        pm.parent(target, w=True)
+
+    LOGGER.info('item: {}'.format(item))
+    LOGGER.info('target: {}'.format(target))
+    LOGGER.info('target_parent: {}'.format(target_parent))
+
+    # Set default aim and up settings
+    settings = {'aimVector': aim_axis, 'upVector': up_axis}
+
+    # If 3 items were provided for the reorient, the third item is considered
+    # as an up object and settings dict is updated accordingly
+    if up_item and auto_up_item:
+        raise RuntimeError('Expected either an up_item or an auto_up_item, '
+                           'got both: {}'.format([up_item, auto_up_item]))
+
+    if up_item:
+        LOGGER.info('up_item: {}'.format(up_item))
+        settings['worldUpType'] = 'object'
+        settings['worldUpObject'] = up_item
+    elif auto_up_item:
+        LOGGER.info('auto_up_item: {}'.format(auto_up_item))
+        settings['worldUpType'] = 'object'
+        settings['worldUpObject'] = auto_up_item
+
+    # Create constraint
+    LOGGER.info("pm.aimConstraint('{}', '{}', **{})".format(
+        target, item, str(settings)))
+
+    aim_constraint = pm.aimConstraint(
+        target, item, **settings)
+    LOGGER.info('aim_constraint: {}'.format(aim_constraint))
+    # raise RuntimeError('TMP')
+    pm.delete(aim_constraint)
+    if auto_up_item:
+        pm.delete(auto_up_item)
+
+    if item_is_joint:
+        LOGGER.info("Freezing joint ({})'s rotates...".format(item))
+        pm.makeIdentity(item, apply=True, t=False, r=True, s=False)
+
+    if item_children:
+        pm.parent(item_children, item)
+
+    if target_parent:
+        pm.parent(target, target_parent)
+
+    LOGGER.info(
+        f"Successfully re-oriented '{item}' toward '{item}' on {aim_axis} aim "
+        f"axis")
+    return item

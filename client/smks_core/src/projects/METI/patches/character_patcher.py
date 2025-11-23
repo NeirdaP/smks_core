@@ -30,12 +30,12 @@ from smks_core.src.projects.METI.patches.config import (NAMESPACE, COG_NULL,
                                                         ADULT_TEETH,
                                                         ASSET_NAME_TO_TEETH)
 from smks_core.src.smks_utils.python.decorators import try_report
-from smks_core.src.projects.JOBS.patches.shared import set_enum_dv
+from smks_core.src.pymel.core.nodes.attributes.utils import set_enum_dv
 
 from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
 
 # Pymonk
-from pymonk.src.api.assets import reset_all_assets_controllers_cmds
+from pymonk.src.maya.asset_utils import reset_all_assets_controllers_cmds
 
 
 class CharacterPatcher(AbstractPatcher):

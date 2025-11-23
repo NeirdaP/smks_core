@@ -1,7 +1,8 @@
-# Maya
+# Standard Libraries
 import traceback
 from typing import Any
 
+# Maya
 from maya import cmds
 
 # Pymel
@@ -15,7 +16,7 @@ from smks_core.src.maya.rigging.attributes.vray import (
     get_item_vray_user_attr, get_vray_attr_value)
 
 # Core - Utils
-from smks_core.src.smks_utils.logging import Indent, LOGGER, SPACE
+from smks_core.src.smks_utils.logging import Indent, LOGGER, SPACE, get_
 from smks_core.src.smks_utils.maths import AXES
 from smks_core.src.smks_utils.python import check_type
 
@@ -42,7 +43,8 @@ from smks_core.src.maya.nodes.attributes.custom_attribute import (
     CustomAttribute)
 from smks_core.src.maya.nodes.attributes.duplicate import duplicate_attribute
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
-from smks_core.src.maya.nodes.attributes.set.pymel import set_attr_value
+from smks_core.src.maya.nodes.attributes.set.pymel import (set_attr_value,
+                                                           set_default_value)
 from smks_core.src.maya.nodes.attributes.utils import validate_model_attribute
 from smks_core.src.maya.nodes.dg.dg_create import dg_node
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
@@ -54,7 +56,8 @@ from smks_core.src.pymel.core.virtual_instances.get import get_pymel_item
 
 # Local Relative Imports
 from .constants import (REPORT_ATTRIBUTE_IGNORE_TYPES,
-                        PM_NON_RESETABLE_ATTRIBUTE_TYPES)
+                        PM_NON_RESETABLE_ATTRIBUTE_TYPES,
+                        GLOBAL_SCALE_ATTR_NAME, LINEUP_SIZE_ATTR_NAME)
 
 
 def add_attr(item: [str, Transform],
@@ -293,8 +296,11 @@ def add_model_attribute(item_name: str,
     pymel_item = pm.PyNode(item_name)
     new_attr = add_attr(pymel_item, attr_type, attr_name, **kwargs)
 
-    # apply lock state (default is False)
-    new_attr.set(lock=attribute.lock)
+    # apply lock state (default is False) - Fails on referenced nodes
+    try:
+        new_attr.set(lock=attribute.lock)
+    except RuntimeError as e:
+        LOGGER.warning(f'Failed to set lock state on {new_attr=}: {e}')
 
     if channel_box and not keyable:
         new_attr.set(e=True, channelBox=attribute.channel_box)
@@ -406,26 +412,25 @@ def add_scale_attributes(item, use_existing_attributes=False,
     ScaleY = global_scale_attr * lineup_size_attr
     ScaleZ = global_scale_attr * lineup_size_attr
     """
-    global_scale_attr_name = 'globalScale'
-    lineup_size_attr_name = 'lineupSize'
+
     if not dry:
         try:
             global_scale_attr = add_attr(item, attr_type=MayaAttributeType.DOUBLE,
-                                         ln=global_scale_attr_name,
+                                         ln=GLOBAL_SCALE_ATTR_NAME,
                                          min_value=0.001, dv=1.0)
         except AttributeNameError:
             if use_existing_attributes:
-                global_scale_attr = pm.PyNode(f'{item}.{global_scale_attr_name}')
+                global_scale_attr = pm.PyNode(f'{item}.{GLOBAL_SCALE_ATTR_NAME}')
             else:
                 raise
         try:
             lineup_size_attr = add_attr(item,
                                         attr_type=MayaAttributeType.DOUBLE,
-                                        ln=lineup_size_attr_name,
+                                        ln=LINEUP_SIZE_ATTR_NAME,
                                         min_value=0.001, dv=1.0)
         except AttributeNameError:
             if use_existing_attributes:
-                lineup_size_attr = pm.PyNode(f'{item}.{lineup_size_attr_name}')
+                lineup_size_attr = pm.PyNode(f'{item}.{LINEUP_SIZE_ATTR_NAME}')
             else:
                 raise
 
@@ -983,3 +988,37 @@ def update_vray_attr_sub_value(item, searched_key, new_sub_value):
     LOGGER.info('Updating vray_user_attr \'{}\' with new_value: {}'.format(
         vray_user_attr, new_value))
     update_attr(vray_user_attr, new_value)
+
+
+def set_enum_dv(full_attr: str, search: str):
+    """
+    Look for search in given enum values and set it as the default value.
+    Args:
+        full_attr:
+        search:
+
+    Returns:
+        Newly set default value.
+
+    Raises:
+        AssertionError: if the search str can be found in more than one
+        of the enum values.
+
+    """
+    attr = pm.PyNode(full_attr)
+    LOGGER.info(f'attr: {attr}')
+    LOGGER.info(f'search: {search}')
+
+    enum = pm.getEnums(attr)
+    LOGGER.info(f'enum: {enum}')
+    valid_keys = [key for key in enum.keys() if search in key.lower()]
+    assert len(valid_keys) == 1, (f'Expected exactly one valid key, got: '
+                                  f'{valid_keys}')
+    valid_key = valid_keys[0]
+    LOGGER.info(f'{get_(1)}valid_key: {valid_key}')
+    attr.set(valid_key)
+    dv = enum.get(valid_key)
+    LOGGER.info(f'{get_(1)}dv: {dv}')
+    set_default_value(attr, dv)
+    LOGGER.info('')
+    return dv
