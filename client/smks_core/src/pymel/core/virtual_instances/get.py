@@ -8,6 +8,8 @@ from maya import cmds
 from pymel import core as pm
 from pymel.core.general import MayaNodeError
 
+# Core - Utils
+from smks_core.src.smks_utils.python import check_type
 
 # Local Relative Imports
 from .constants import STR_TO_PYMEL_TYPE_DICT
@@ -39,6 +41,7 @@ def get_virtual_instance_from_name(
     if not name or name.lower() == 'none':
         raise ValueError(f'Expected name, got: {name}.')
     try:
+        check_type(name, str, 'name')
         # try to get a Pymel instance of an existing node first
         return class_type(name)
     except MayaNodeError as e:
