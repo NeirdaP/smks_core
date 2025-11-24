@@ -1,4 +1,5 @@
 import pymel.core as pm
+from pymel.core import MeshVertex
 from pymel.core.nodetypes import Transform, NurbsCurve
 
 # Core
@@ -166,7 +167,7 @@ class MayaSceneFacade:
                                             f'{self.selected_items}.')
 
     @property
-    def selected_deformable_components(self):
+    def selected_deformable_components(self) -> list[MeshVertex]:
         vertices = selection_to_vertex_names()
         # print_list(vertices, 'vertices')
         return pm.ls(vertices)  # endregion
