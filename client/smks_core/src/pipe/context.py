@@ -83,6 +83,8 @@ class PipeContext:
         LOGGER.info(f'Trying to solving task_index...')
         try:
             task_type = self.task_type
+            if task_type is None:
+                return 0
             LOGGER.info(f'Solving task_index from task_type: {task_type}...')
             for i, task_name in enumerate(TASK_NAMES):
                 if task_name == task_type.value:
