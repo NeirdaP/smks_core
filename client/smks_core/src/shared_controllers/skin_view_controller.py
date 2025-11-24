@@ -3,7 +3,7 @@ from typing import List, Optional
 
 # Pymel
 import pymel.core as pm
-from pymel.core import PyNode
+from pymel.core import PyNode, MeshVertex
 from pymel.core.nodetypes import Transform, SkinCluster
 
 # Core
@@ -175,10 +175,10 @@ class SkinViewController(MayaRiggingFacade):
         self._set_destination_geometry(geometries,
                                        self.view.dest_skin_cluster_widget,
                                        selected_items=deformable_components)
-        self.destination_components = deformable_components
+        self._set_destination_components(deformable_components)
 
     def set_source_item(self, source_item):
-        self.model.source_item = source_item
+        self.model.set_source_item(source_item)
 
     def set_selected_source_skin_cluster(self, selected_source_skin_cluster):
         self.model.selected_source_skin_cluster = selected_source_skin_cluster
@@ -221,6 +221,8 @@ class SkinViewController(MayaRiggingFacade):
         assert source_item, f'Expected self.source_item, got: {source_item}'
         assert dest_items, f'Expected dest_items, got: {dest_items}'
 
+        assert isinstance(source_skin_cluster, SkinCluster)
+
         check_type(source_item, Transform)
         check_type(dest_items, list)
 
@@ -246,16 +248,19 @@ class SkinViewController(MayaRiggingFacade):
             try:
                 # copy_skin(source_skin_cluster, dest_skin_cluster, source_item,
                 #           component_selection=components)
-                self._skin_action(source_skin_cluster, dest_skin_cluster,
-                                  source_item, geo, components=components)
+                self.model.skin_action(source_skin_cluster,
+                                                 dest_skin_cluster,
+                                                 source_item, geo,
+                                                 components=components)
             except NoSkinClusterError as e:
                 LOGGER.warning(str(e))
-                confirm_dialog = RoundedConfirmDialog(f'{e}\nWould you like to '
-                                               f'create one automatically?')
+                confirm_dialog = RoundedConfirmDialog(
+                        f'{e}\nWould you like to create one automatically?')
                 if confirm_dialog.exec_():
                     skin_cluster = create_destination_skin_cluster_from_source(
                             source_skin_cluster, geo)
-                    self.selected_destination_skin_cluster = skin_cluster
+                    self.model.set_selected_destination_skin_cluster(
+                            skin_cluster)
                     copy_skin(source_item,
                               destination_geo=geo,
                               component_selection=components, mirror=None,
@@ -339,4 +344,7 @@ class SkinViewController(MayaRiggingFacade):
         if len(self.dest_skin_clusters) == 1:
             self._set_selected_destination_skin_cluster(
                     self.dest_skin_clusters[0].nodeName())
+
+    def _set_destination_components(self, components: list[MeshVertex]):
+        self.model.set_destination_components(components)
     # endregion
