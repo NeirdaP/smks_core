@@ -9,13 +9,13 @@ from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.src.maya.rigging.switch_kinematics import (get_limb_parts,
                                                           check_foot_attributes,
                                                           display_message,
-                                                          get_namespace,
                                                           get_side, get_limb,
                                                           get_basename)
 from smks_core.src.pymel.automonk.utils import snap_items, get_items_to_snap
 
 # Core - Pymel
 from smks_core.src.pymel.core.virtual_instances.utils import get_pymel_item
+from smks_core.src.pymel.core.naming_utils import get_namespace
 
 def switch_kinematics(switch_anim,
                       naming_convention=DEFAULT_NAMING_CONVENTION):
