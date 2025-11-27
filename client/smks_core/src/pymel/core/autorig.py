@@ -17,6 +17,7 @@ from smks_core.src.maya.nodes.xforms.joints.constants import JointDisplayModes
 from smks_core.src.maya.nodes.xforms.joints.joints import set_draw_style
 from smks_core.src.maya.nodes.xforms.local_rotation_axes import (
     hide_items_local_axes)
+from smks_core.src.maya.nodes.naming.namespaces import get_namespace
 
 from smks_core.src.maya.rigging.utils import get_suffix_items, lock_items
 
@@ -24,7 +25,7 @@ from smks_core.src.maya.rigging.utils import get_suffix_items, lock_items
 from smks_core.src.projects.HPS import (hps_display, hps_lib, hps_rigging,
                                         hps_tools)
 
-# Core - Pymel
+# Local Relative Imports
 from .utils import add_constraint_switch, create_controller
 
 
@@ -142,7 +143,7 @@ class AutoRig(AbstractAutorig):
         #
         # self.root = hps_tools.get_short_name(self._root)
         self.root = pm.PyNode(root)
-        self.namespace = hps_tools.get_namespace(self.root)
+        self.namespace = get_namespace(self.root)
 
         self.sides = hps_lib.get('sides')
         self.arm_limbs = hps_lib.get('arm_limbs')
