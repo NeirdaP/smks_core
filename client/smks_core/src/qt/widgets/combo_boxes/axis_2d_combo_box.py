@@ -2,9 +2,8 @@
 from qtpy.QtCore import Signal
 
 # Core - Maths
-from smks_core.src.smks_utils.maths import ALL_AXES_2D, ALL_AXES_VEC_2D
-from smks_core.src.smks_utils.maths import Vector2
-from smks_core.src.smks_utils.maths import get_axis_from_vector_2d
+from smks_core.src.smks_utils.maths import (ALL_AXES_2D, ALL_AXES_VEC_2D,
+                                            get_axis_from_vector_2d, Vector2)
 
 # Core - Qt
 from smks_core.src.qt.widgets.combo_boxes.abstract_axis_combo_box import (
