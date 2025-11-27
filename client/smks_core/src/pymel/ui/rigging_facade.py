@@ -1,16 +1,18 @@
+# Standard Libraries
 from pathlib import Path
 
+# Pymel
 import pymel.core as pm
 
-from ..core.animation_utils import mirror_items_attrs
+# Core - Maya
 from smks_core.src.maya.decorators import undoable
-
 from smks_core.src.maya.core.maya_selection_order_facade import (
     MayaSelectionOrderFacade)
 from smks_core.src.maya.nodes.attributes.reset import reset_item_attrs
 
 # Core - Pymel
 from smks_core.src.pymel.core.nodes.selection import select_items
+from smks_core.src.pymel.core.animation_utils import mirror_items_attrs
 
 # Local Relative Imports
 from .maya_scene_facade import MayaSceneFacade
