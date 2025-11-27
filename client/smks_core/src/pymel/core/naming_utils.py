@@ -1,5 +1,5 @@
 from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.src.pymel.core.virtual_instances.get import get_pymel_item
+from smks_core.src.pymel.core.virtual_instances.utils import get_pymel_item
 
 
 def get_item_side(item, naming_convention=DEFAULT_NAMING_CONVENTION):

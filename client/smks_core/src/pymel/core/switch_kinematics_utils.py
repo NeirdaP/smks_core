@@ -15,7 +15,7 @@ from smks_core.src.maya.rigging.switch_kinematics import (get_limb_parts,
 from smks_core.src.pymel.automonk.utils import snap_items, get_items_to_snap
 
 # Core - Pymel
-from smks_core.src.pymel.core.virtual_instances.get import get_pymel_item
+from smks_core.src.pymel.core.virtual_instances.utils import get_pymel_item
 
 def switch_kinematics(switch_anim,
                       naming_convention=DEFAULT_NAMING_CONVENTION):

@@ -12,7 +12,7 @@ from smks_core.src.maya.naming_conventions.constants import (
 from smks_core.src.maya.nodes.attributes.connections import connect_attributes
 
 # Core - Pymel
-from smks_core.src.pymel.core.virtual_instances.get import get_pymel_item
+from smks_core.src.pymel.core.virtual_instances.utils import get_pymel_item
 
 
 def create_switchable_duplicate(

@@ -30,7 +30,7 @@ from smks_core.src.maya.nodes.xforms.constants import (
     DEFAULT_SCALE, DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.constants import DEFAULT_AIM_AXIS
-from smks_core.src.pymel.core.virtual_instances.get import get_pymel_item
+from smks_core.src.pymel.core.virtual_instances.utils import get_pymel_item
 from smks_core.src.smks_utils.colors import Color
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.maths import Vector3

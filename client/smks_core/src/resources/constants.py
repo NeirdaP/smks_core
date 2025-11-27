@@ -1,6 +1,6 @@
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
-from smks_core.src.maya.nodes.rigging.enums import RigDagType
+from smks_core.src.maya.nodes.dag.enums import RigDagType
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.enums import RigModeName
 

@@ -6,22 +6,29 @@ from collections import OrderedDict
 from maya import cmds, mel
 
 # Pymel
-import pymel.core as pm
+from pymel import core as pm
+from pymel.core import PyNode
 
 # Core - Utils
 from smks_core.src.smks_utils.files import write_json_file
-from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER, SPACE
 from smks_core.src.smks_utils.python import check_type
+from smks_core.src.smks_utils.maths import AXES
+
 
 # Core - Maya
 from smks_core.src.maya.decorators import undoable
 
 # Local Relative Imports
-from .attributes.lock import lock_attributes
+from .attributes import (XFORM_ATTRIBUTES, is_connectable_attribute,
+                         lock_attributes, set_attr, connect_transform_attributes)
 from .builder import create_node
+from .dag.hierarchy import add_null
 from .dag.shapes.nurbs import get_curve_scripts
 from .dg.enums import MayaDgType
+from .xforms.cmds import get_world_matrix, set_world_matrix
 from .xforms.enums import MayaXform
+from .xforms.rotate_orders import RO_ATTR, set_rotate_orders_display
 
 
 def ensure_node_is_unlocked(node: str) -> bool:
@@ -309,3 +316,173 @@ def create_3_points_plane(items):
         cmds.xform(vertex, ws=True, t=pos)
 
         LOGGER.info('{}: {}'.format(item, pos))
+
+
+def _set_item_rotate_order(item_name: str, ro_value: int, namespace: str):
+    pre_wmtx = get_world_matrix(item_name)  # Store pre world matrix
+
+    ro_attribute = f'{namespace}{item_name}.{RO_ATTR}'
+
+    set_rotate_orders_display([item_name, ])
+
+    try:
+        # pre_wmtx = cmds.xform(item_name, q=True, ws=True, matrix=True)
+
+        # ro_attribute.set(ro_value)
+        cmds.setAttr(ro_attribute, ro_value)
+    except Exception as e:
+        LOGGER.error(e)
+        # raise
+
+    # post_wmtx = cmds.xform(item_name, q=True, ws=True, matrix=True)
+    post_wmtx = get_world_matrix(item_name)  # get post world matrix for check
+
+    i = 0
+
+    # Store a boolean True if post value is different from pre matrix
+    # value and False otherwise
+    matrix_mismatch = []
+
+    # Store a boolean True for each connectable xform attribute
+    connectable_xforms = []
+
+    for pre, post in zip(pre_wmtx, post_wmtx):
+
+        for attr in XFORM_ATTRIBUTES:
+            xform_attr = f'{item_name}.{attr}'
+            connectable_xforms.append(is_connectable_attribute(xform_attr))
+
+        if pre != post:
+            matrix_mismatch.append(pre != post)
+        i += 1
+
+    # If any value mismatch between pre and post matrix occurred
+    if any(matrix_mismatch):
+
+        # If all xform attributes are connectable
+        if all(connectable_xforms):
+            # cmds.xform(item_name, ws=True, matrix=pre_wmtx)
+            set_world_matrix(item_name, pre_wmtx)
+
+        else:
+            raise ValueError(f'Values are different and xforms are '
+                             f'not connectable!')
+
+
+@undoable
+def set_rotate_orders(rotate_order_table: dict[str, int], namespace: str =''):
+    """
+
+    Args:
+        rotate_order_table: dict of rotate order values to assign to each
+        given key controller
+        namespace:
+
+    Returns:
+
+    """
+    if namespace and ':' not in namespace:
+        raise NameError(f"Expected a namespace including ':', "
+                        f"got '{namespace}'.")
+
+    missing_items = []
+    for item_name, ro_value in rotate_order_table.items():
+        try:
+            _set_item_rotate_order(item_name, ro_value, namespace)
+        except Exception as e:
+            missing_items.append([item_name, str(e)])
+            # raise e
+
+    if missing_items:
+        LOGGER.info(
+            f'{len(missing_items)}/{len(list(rotate_order_table.keys()))} '
+            f'items were missing:')
+        for item, message in missing_items:
+            LOGGER.info(f'{SPACE}- {item} ({message})')
+
+
+def get_connected_nodes_of_type(node: PyNode, node_type: MayaDgType):
+    check_type(node_type, MayaDgType, 'node_type')
+    str_node_type = node_type.value
+    LOGGER.info(f'Getting connected nodes of type: {str_node_type} from node: '
+                f'{node}...')
+    return list(set(node.listConnections(node, type=str_node_type)))
+
+
+def get_connected_make_nurb_sphere_nodes(node):
+    # LOGGER.info(f'MayaDgType.MAKE_NURB_SPHERE: {MayaDgType.MAKE_NURB_SPHERE}')
+    # LOGGER.info(f'type(MayaDgType.MAKE_NURB_SPHERE):'
+    #             f' {type(MayaDgType.MAKE_NURB_SPHERE)}')
+    return get_connected_nodes_of_type(node, MayaDgType.MAKE_NURB_SPHERE)
+
+
+def connect_items(item, controller, tolerance=0.0001):
+    # Check if resetting item with a null is necessary-------------
+    if not isinstance(tolerance, float):
+        raise TypeError('Expected a tolerance of type float, got: {}'.format(
+            type(tolerance)))
+    reset_item = False
+    for channel in 'trs':
+        for axis in AXES:
+            attr = pm.PyNode(f'{item}.{channel}{axis}')
+            value = attr.get()
+            if not -tolerance <= value <= tolerance:
+                reset_item = True
+    if reset_item:
+        add_null(item)
+
+    # TODO - Remove old code when tested.
+    # for attr in 'trs':
+    #     for axis in AXES:
+    #         source = f'{controller.nodeName()}.{attr}{axis}'
+    #         destination = f'{item.nodeName()}.{attr}{axis}'
+    #         LOGGER.info(f'Connecting {source} -> {destination}')
+    #         pm.connectAttr(source, destination)
+    connect_transform_attributes(controller, item, channels='trs')
+
+
+def connect_mult(input1, input2, name, operation=1):
+    """
+    Create a multiplyDivide node,
+    If operation is set to 1 (Default), set to Multiply mode and connect given
+    arguments so that:
+        output = input1 * input 2
+
+    If operation is set to 2, set to Divide mode and connect given
+    arguments so that:
+        output = input1 / input 2
+
+    If operation is set to 3, set to Power mode and connect given
+    arguments so that:
+        output = input1 ^ input 2
+    Args:
+        input1:
+        input2:
+        name:
+        operation:
+
+    Returns:
+
+    """
+    mult = pm.createNode(MayaDgType.MULTIPLY_DIVIDE.value, n=name)
+    mult.operation.set(operation)
+    set_attr(attribute=mult.input1, input=input1)
+    set_attr(attribute=mult.input2, input=input2)
+    return mult.output
+
+
+def parent_locked_transforms(transforms: list[str]):
+    print(f'transforms: {transforms}')
+    check_type(transforms, list, 'transforms')
+    amount = len(transforms)
+    if not amount > 1:
+        raise ValueError('Expected at least two transform nodes to parent, '
+                         f'got {amount}: {transforms}')
+    node_lock_states = ensure_nodes_are_unlocked(transforms)
+    print(node_lock_states)
+    print(transforms)
+    for transform in transforms:
+        print(f'transform: {transform} - Exists: {cmds.objExists(transform)}')
+        print(f'cmds.ls({transform}): {cmds.ls(transform)}')
+    cmds.parent(transforms)
+    restore_node_lock_states(node_lock_states)

@@ -20,7 +20,7 @@ from .nodes.dag.safe_duplicate import safe_duplicate
 from .nodes.dag.shapes.utils import get_items_ghost_shapes
 from ...maya.decorators import undoable
 from ...maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-from ...maya.nodes.rigging.enums import RigDagType
+from ...maya.nodes.dag.enums import RigDagType
 from smks_core.src.maya.nodes.blendshape_utils import (add_input_blendshape,
                                                        BLENDSHAPE_TYPES,
                                                        get_blendshapes_nodes_from_item,

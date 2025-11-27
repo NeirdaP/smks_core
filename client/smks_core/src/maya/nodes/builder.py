@@ -4,7 +4,7 @@ from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.naming_conventions.maya_naming_convention import (
     MayaNamingConvention)
-from smks_core.src.maya.nodes.rigging.enums import RigDagType
+from smks_core.src.maya.nodes.dag.enums import RigDagType
 from smks_core.src.maya.nodes.rigging.tools import get_transform_type
 from smks_core.src.smks_utils.linguistics.naming_conventions import SideName
 from smks_core.src.maya.nodes.enums import MayaNode

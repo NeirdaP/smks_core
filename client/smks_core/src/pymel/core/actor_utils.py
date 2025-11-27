@@ -16,7 +16,7 @@ from smks_core.src.pymel.core.nodes.attributes.utils import \
 from smks_core.src.maya.rigging.constants import ACTOR_DIRECTION, DEFAULT_COLOR
 from smks_core.src.pipe.kabaret.burrow.assets import get_asset, get_asset_name
 from smks_core.src.pymel.core.utils import create_group, create_controller
-from smks_core.src.pymel.core.virtual_instances.get import get_pymel_item
+from smks_core.src.pymel.core.virtual_instances.utils import get_pymel_item
 from smks_core.src.smks_utils.logging import LOGGER
 
 

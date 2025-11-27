@@ -49,7 +49,7 @@ from smks_core.src.maya.display import set_items_display_type
 # Core - Maya - Nodes
 from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
     ShapePreset)
-from smks_core.src.maya.nodes.rigging.enums import RigDagType
+from ...maya.nodes.dag.enums import RigDagType
 from smks_core.src.maya.nodes.xforms.constants import (
     MAYA_IDENTITY, DEFAULT_SCALE, DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
 from smks_core.src.maya.nodes.xforms.rotate_orders import RotateOrder
@@ -92,7 +92,9 @@ from smks_core.src.maya.nodes.dag.shapes.utils import (get_shape_scale,
                                                        delete_item_shapes)
 from smks_core.src.maya.nodes.naming.homonyms import check_homonyms
 from smks_core.src.maya.nodes.utils import (export_curve_scripts,
-                                            ensure_name_is_dry)
+                                            ensure_name_is_dry,
+                                            get_connected_make_nurb_sphere_nodes,
+                                            connect_items)
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.nodes.xforms.local_rotation_axes import (
     show_items_local_axes, hide_items_local_axes)
@@ -105,8 +107,6 @@ from smks_core.src.maya.bounding_boxes import (get_shape_world_bounding_box,
                                                get_max_bounding_size)
 from smks_core.src.maya.create_items import create_snapped_locators
 from smks_core.src.maya.nodes.attributes import is_connectable_attribute
-from smks_core.src.maya.nodes.attributes.connections import (
-    get_connected_make_nurb_sphere_nodes, connect_items)
 from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.nodes.naming.utils import get_namespaces_from_items
 from smks_core.src.maya.nodes.xforms.joints.constants import MIN_RADIUS
@@ -194,7 +194,7 @@ from .nodes.dg.skin_clusters import (is_skin_cluster,
                                      check_influences_order)
 from .nodes.skin_cluster_utils import get_skin_clusters, get_skin_cluster
 
-from .virtual_instances.get import get_pymel_item
+from .virtual_instances.utils import get_pymel_item
 
 
 def select_cvs():

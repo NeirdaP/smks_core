@@ -8,7 +8,7 @@ from smks_core.src.pymel.core.nodes.attributes.utils import add_model_attribute
 from smks_core.src.maya.nodes.builder import create_node
 from smks_core.src.maya.nodes.dag.hierarchy import parent_dag_nodes
 from smks_core.src.pymel.core.nodes.dag.shapes.utils import scale_shapes
-from smks_core.src.maya.nodes.rigging.enums import RigDagType
+from smks_core.src.maya.nodes.dag.enums import RigDagType
 from smks_core.src.maya.nodes.utils import multiply_double_attributes
 from smks_core.src.maya.nodes.xforms.rotate_orders import RotateOrder
 from smks_core.src.smks_utils.maths import AXES, Vector3

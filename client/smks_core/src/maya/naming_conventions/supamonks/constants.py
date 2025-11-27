@@ -4,8 +4,8 @@ from smks_core.src.smks_utils.linguistics.naming_conventions import SideName
 from smks_core.src.maya.naming_conventions.maya_naming_convention import (
     CoreElement)
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.dg.enums import MayaDgType
-from smks_core.src.maya.nodes.rigging.enums import RigDagType, RigDgType
+from smks_core.src.maya.nodes.dg.enums import MayaDgType, RigDgType
+from smks_core.src.maya.nodes.dag.enums import RigDagType
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 
 

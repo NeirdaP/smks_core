@@ -1,4 +1,4 @@
-from typing import Optional, Any, List, Union, Dict
+from typing import Optional, Any, List, Union
 
 from maya import cmds as mc
 
@@ -7,10 +7,7 @@ from pymel.core import PyNode, Attribute
 from pymel.core.nodetypes import Shape
 
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.smks_utils.python import check_type
 
-
-from smks_core.src.maya.nodes.attributes.checks import _check_kwargs
 from smks_core.src.maya.nodes.attributes.constants import (
     MULTI_ATTRIBUTE_TYPES, FORBIDDEN_DATA_TYPES, FORBIDDEN_ATTRIBUTE_TYPES)
 from smks_core.src.maya.nodes.attributes.enums import MayaAttrArg
@@ -182,32 +179,3 @@ def get_add_attr_arg_setting(
     return value
 
 
-def get_attr_kwargs(attr: pm.Attribute, prefix: str=None) -> Dict[str, Any]:
-    """
-    Return the keyword arguments (kwargs) that allow to replicate given Maya
-    attribute.
-    Args:
-        attr: original pymel attribute instance.
-        prefix: optional prefix string.
-
-    Returns:
-        dict of keyword arguments dict to be used as **kwargs with Maya addAttr
-
-    Raises:
-        TypeError: if attr is not of type Attribute.
-        ValueError: if both attributeType and dataType have been identified.
-
-    """
-    check_type(attr, pm.Attribute, 'attr')
-    kwargs = {}
-    arg_settings = [MayaAttrArg.LN, MayaAttrArg.NN, MayaAttrArg.AT,
-                    MayaAttrArg.DT, MayaAttrArg.EN, MayaAttrArg.KEYABLE,
-                    MayaAttrArg.HAS_MIN_VALUE, MayaAttrArg.MIN_VALUE,
-                    MayaAttrArg.HAS_MAX_VALUE, MayaAttrArg.MAX_VALUE,
-                    MayaAttrArg.DV, MayaAttrArg.PARENT]
-    for attr_arg in arg_settings:
-        value = get_add_attr_arg_setting(attr, attr_arg, prefix=prefix)
-        if value is not None:
-            kwargs[str(attr_arg.value)] = value
-    _check_kwargs(kwargs)
-    return kwargs

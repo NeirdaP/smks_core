@@ -24,7 +24,7 @@ from smks_core.src.maya.nodes.builder import create_node
 from smks_core.src.maya.nodes.dag.hierarchy import add_null
 from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
     ShapePreset)
-from smks_core.src.maya.nodes.rigging.enums import RigDagType
+from ...maya.nodes.dag.enums import RigDagType
 
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.joints.joints import get_main_axis

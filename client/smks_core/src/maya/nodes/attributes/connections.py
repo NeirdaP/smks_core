@@ -1,23 +1,26 @@
-from typing import List, Any, Optional, Union
+# Standard Libraries
+from typing import Any
 
+# Maya
 from maya import cmds
+
+# Pymel
 from pymel import core as pm
-from pymel.core import Attribute, PyNode
+from pymel.core import Attribute
 
+# Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.attributes.checks import (check_input_attrs,
-                                                        check_attribute)
-from smks_core.src.maya.nodes.attributes.get.pymel import split_attr
-from smks_core.src.maya.nodes.attributes.lock import (
-    ensure_attribute_is_unlocked, restore_attribute_lock_state)
-
-from smks_core.src.maya.nodes.dg.enums import MayaDgType
-from smks_core.src.maya.nodes.dag.hierarchy import add_null
-from smks_core.src.smks_utils.python.lists import (list_to_tuples,
-                                                   check_lists_are_the_same_length)
 from smks_core.src.smks_utils.maths import AXES
-from smks_core.src.smks_utils.python import check_type
+from smks_core.src.smks_utils.python import (check_type, list_to_tuples,
+                                             check_lists_are_the_same_length)
+
+# Core - Maya
+from smks_core.src.maya.decorators import undoable
+
+# Local
+from .checks import check_input_attrs, check_attribute
+from .get.pymel import split_attr
+from .lock import ensure_attribute_is_unlocked, restore_attribute_lock_state
 
 
 def disconnect_attr(source_attr, dest_attr):
@@ -53,11 +56,11 @@ def get_available_attr_from_multi(attr: str) -> str:
     return f'{node}.{multi_attr}[{index}]'
 
 
-def get_connections(attribute: str) -> List[str]:
+def get_connections(attribute: str) -> list[str]:
     return cmds.listConnections(attribute) or []
 
 
-def get_input_connections(attribute: Union[str, Attribute]):
+def get_input_connections(attribute: str | Attribute):
     """
     Args:
         attribute: attribute to get inputs from
@@ -68,7 +71,7 @@ def get_input_connections(attribute: Union[str, Attribute]):
     return pm.listConnections(attribute, p=True, s=True, d=False)
 
 
-def get_output_connections(attribute: Union[str, Attribute]):
+def get_output_connections(attribute: str | Attribute):
     """
     Args:
         attribute: attribute to get outputs from
@@ -186,7 +189,7 @@ def filter_connection(connection, attr_filter) -> bool:
     return False
 
 
-def get_connected_elements(attribute: str) -> List[str]:
+def get_connected_elements(attribute: str) -> list[str]:
     """
     Args:
         attribute: attribute name to search connections from
@@ -203,7 +206,7 @@ def get_connected_elements(attribute: str) -> List[str]:
     return cmds.listConnections(attribute, s=False, d=True) or []
 
 
-def get_element_name(attribute: Any) -> Optional[str]:
+def get_element_name(attribute: Any) -> str | None:
     """
     Retrieves the name of the connected element for a given attribute.
 
@@ -237,7 +240,7 @@ def get_element_name(attribute: Any) -> Optional[str]:
                                        f'{amount}.')
 
 
-def get_output_connections_from_attribute(attribute: str) -> List[str]:
+def get_output_connections_from_attribute(attribute: str) -> list[str]:
     """
     Args:
         attribute: attribute name to search connections from
@@ -256,23 +259,8 @@ def get_output_connections_from_attribute(attribute: str) -> List[str]:
     return list_to_tuples(raw_connections)
 
 
-def get_connected_nodes_of_type(node: PyNode, node_type: MayaDgType):
-    check_type(node_type, MayaDgType, 'node_type')
-    str_node_type = node_type.value
-    LOGGER.info(f'Getting connected nodes of type: {str_node_type} from node: '
-                f'{node}...')
-    return list(set(node.listConnections(node, type=str_node_type)))
-
-
-def get_connected_make_nurb_sphere_nodes(node):
-    # LOGGER.info(f'MayaDgType.MAKE_NURB_SPHERE: {MayaDgType.MAKE_NURB_SPHERE}')
-    # LOGGER.info(f'type(MayaDgType.MAKE_NURB_SPHERE):'
-    #             f' {type(MayaDgType.MAKE_NURB_SPHERE)}')
-    return get_connected_nodes_of_type(node, MayaDgType.MAKE_NURB_SPHERE)
-
-
-def connect_attribute_lists(source_attrs: List[Attribute],
-                            dest_attrs: List[Attribute], force=False):
+def connect_attribute_lists(source_attrs: list[Attribute],
+                            dest_attrs: list[Attribute], force=False):
     """Connect attributes."""
     # check_input_attrs(source_attrs, dest_attrs)
     check_lists_are_the_same_length(source_attrs, dest_attrs)
@@ -280,15 +268,15 @@ def connect_attribute_lists(source_attrs: List[Attribute],
                                                           dest_attrs)]
 
 
-def disconnect_attribute_lists(source_attrs: List[Attribute],
-                               dest_attrs: List[Attribute]):
+def disconnect_attribute_lists(source_attrs: list[Attribute],
+                               dest_attrs: list[Attribute]):
     """Connect attributes."""
     check_input_attrs(source_attrs, dest_attrs)
     [disconnect_attr(s, d) for s, d in zip(source_attrs, dest_attrs)]
 
 
-def connect_attributes(source_attribute: Union[str, Attribute],
-                       destination_attribute: Union[str, Attribute],
+def connect_attributes(source_attribute: str | Attribute,
+                       destination_attribute: str | Attribute,
                        force: bool=True, lock: bool=False):
     """
     Connect source_attribute to destination_attribute
@@ -336,31 +324,6 @@ def connect_attributes(source_attribute: Union[str, Attribute],
     for src_at, dest_at in zip(source_split_attr, dest_split_attr):
         pm.connectAttr(src_at, dest_at, force=force)
     restore_attribute_lock_state(dest_attr_str, dest_lock_state)
-
-
-def connect_items(item, controller, tolerance=0.0001):
-    # Check if resetting item with a null is necessary-------------
-    if not isinstance(tolerance, float):
-        raise TypeError('Expected a tolerance of type float, got: {}'.format(
-            type(tolerance)))
-    reset_item = False
-    for channel in 'trs':
-        for axis in AXES:
-            attr = pm.PyNode(f'{item}.{channel}{axis}')
-            value = attr.get()
-            if not -tolerance <= value <= tolerance:
-                reset_item = True
-    if reset_item:
-        add_null(item)
-
-    # TODO - Remove old code when tested.
-    # for attr in 'trs':
-    #     for axis in AXES:
-    #         source = f'{controller.nodeName()}.{attr}{axis}'
-    #         destination = f'{item.nodeName()}.{attr}{axis}'
-    #         LOGGER.info(f'Connecting {source} -> {destination}')
-    #         pm.connectAttr(source, destination)
-    connect_transform_attributes(controller, item, channels='trs')
 
 
 def connect_transform_attributes(leader, follower, channels: str):

@@ -27,7 +27,7 @@ from smks_core.src.pymel.core.nodes.attributes import add_attr
 from smks_core.src.pymel.core.nodes.utils import add_proxy_attributes
 from smks_core.src.pymel.core.utils import (create_controller,
                                             set_auto_color as _set_auto_color)
-from smks_core.src.pymel.core.virtual_instances.get import get_pymel_item
+from smks_core.src.pymel.core.virtual_instances.utils import get_pymel_item
 from smks_core.src.smks_utils.logging import print_list, LOGGER, Indent, get_
 from smks_core.src.smks_utils.python import check_type
 

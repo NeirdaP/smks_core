@@ -1,7 +1,7 @@
 from enum import Enum
 
-from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 
 
@@ -52,8 +52,4 @@ class RigDagType(Enum):
     # unused?
     LOC_UP = 'loc_up'
 
-
-class RigDgType(Enum):
-    BLEND_SHAPE_NODE = 'blendShape_node'
-    # external plugins
-    BCS_NODE = 'bcs_node'
+    MODEL_LOC = 'model_loc'

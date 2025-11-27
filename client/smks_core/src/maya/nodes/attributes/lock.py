@@ -1,11 +1,17 @@
+# Standard Libraries
 from collections import OrderedDict
-from typing import List, Dict
 
+# Maya
 from maya import cmds
+
+# Pymel
 from pymel import core as pm
 
+# Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
+
+# Local Relative Imports
+from .constants import XFORM_ATTRIBUTES
 
 
 def ensure_attribute_is_unlocked(attr: str) -> bool:
@@ -29,14 +35,14 @@ def restore_attribute_lock_state(attr: str, lock_state: bool):
         cmds.lockNode(attr, lock=lock_state)
 
 
-def ensure_attrs_are_unlocked(attrs: List[str]) -> Dict[str, bool]:
+def ensure_attrs_are_unlocked(attrs: list[str]) -> dict[str, bool]:
     attr_lock_states = OrderedDict()
     for attr in attrs:
         attr_lock_states[attr] = ensure_attribute_is_unlocked(attr)
     return attr_lock_states
 
 
-def restore_attrs_lock_state(attr_lock_states: Dict[str, bool]):
+def restore_attrs_lock_state(attr_lock_states: dict[str, bool]):
     for attr, lock_state in attr_lock_states.items():
         restore_attribute_lock_state(attr, lock_state)
 

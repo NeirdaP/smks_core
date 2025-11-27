@@ -10,7 +10,7 @@ from ...maya.nodes.blendshape_utils import BLENDSHAPE_TYPES
 from smks_core.src.maya.shaders import SHADER_TYPES
 
 # Local Relative Imports
-from .virtual_instances.get import get_pm_types
+from .virtual_instances.utils import get_pm_types
 from .nodes.dag.xforms import PM_TRANSFORM_TYPES
 
 PM_COMPONENT_TYPES = tuple([pm.MeshFace, pm.MeshVertex, pm.MeshEdge,

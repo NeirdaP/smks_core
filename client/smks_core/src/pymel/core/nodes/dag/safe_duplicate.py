@@ -16,7 +16,7 @@ from smks_core.src.maya.nodes.deformers.tools import (disable_deformers as
                                                       _disable_deformers)
 
 # Core - Pymel
-from smks_core.src.pymel.core.virtual_instances.get import get_pymel_item
+from smks_core.src.pymel.core.virtual_instances.utils import get_pymel_item
 
 # Local Relative Imports
 from .shapes.utils import get_ghost_shapes

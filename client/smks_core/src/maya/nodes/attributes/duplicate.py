@@ -4,7 +4,7 @@ from pymel.core.nodetypes import Transform
 from smks_core.src.maya.nodes.attributes.add import add_kwarg_attribute
 from smks_core.src.maya.nodes.attributes.checks import (
     check_duplicate_attribute)
-from smks_core.src.maya.nodes.attributes.get.pymel import get_attr_kwargs
+from smks_core.src.maya.nodes.attributes.utils import get_attr_kwargs
 
 from smks_core.src.smks_utils.python import check_type
 

@@ -6,9 +6,10 @@ from maya import cmds
 
 # Pymel
 from pymel import core as pm
-from pymel.core.general import MayaNodeError
+from pymel.core.general import MayaNodeError, PyNode
 
 # Core - Utils
+from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.python import check_type
 
 # Local Relative Imports
@@ -65,7 +66,8 @@ def list_virtual_instances(class_type: Type, id_attr: str,
     Returns:
         list of matching pymel instances.
     """
-    attributes = cmds.ls(f'*.{id_attr}', type=id_attr_type, recursive=True)
+    attributes = cmds.ls(f'*.{id_attr}', type=id_attr_type,
+                         recursive=True)
     result = [attr.node() for attr in pm.ls(attributes)
               if isinstance(attr.node(), class_type)]
     return result
@@ -89,8 +91,10 @@ def get_virtual_instance(
     return class_type(instance_name)
 
 
-def get_existing_virtual_instance(name: str, class_type: Type, id_attr: str,
-                                  id_attr_type: str) -> pm.PyNode:
+def get_existing_virtual_instance(name: str,
+                                  class_type: Type,
+                                  id_attr: str,
+                                  id_attr_type: str) -> PyNode:
     """
     Args:
         name:
@@ -115,7 +119,7 @@ def get_existing_virtual_instance(name: str, class_type: Type, id_attr: str,
     return listed_instances[0]
 
 
-def get_namespace(py_node: pm.PyNode) -> str:
+def get_namespace(py_node: PyNode) -> str:
     """
     Args:
         py_node: PyNode instance.
@@ -126,7 +130,7 @@ def get_namespace(py_node: pm.PyNode) -> str:
     return py_node.namespace()
 
 
-def get_pymel_item(item) -> pm.PyNode:
+def get_pymel_item(item) -> PyNode:
     """
     Convert given item into a pymel instance or return item if it already is.
     Args:
@@ -137,7 +141,7 @@ def get_pymel_item(item) -> pm.PyNode:
     """
     if item is None:
         raise NameError('Expected a string or a Pymel item, got \'None\'')
-    return pm.PyNode(item)
+    return PyNode(item)
 
 
 def check_pymel_types():
@@ -159,10 +163,10 @@ def check_pymel_types():
 
             # Try to instantiate one as a PyNode, and see if it causes a
             # warning.
-            pm.PyNode(pm.ls(type=eachType)[0])
+            PyNode(pm.ls(type=eachType)[0])
 
 
-def cast_node(name: str) -> pm.PyNode:
+def cast_node(name: str) -> PyNode:
     """
     Get a PyNode instance from given item name. return type depends on the
     original maya type of item
@@ -172,4 +176,42 @@ def cast_node(name: str) -> pm.PyNode:
     Returns:
         A PyNode instance of given item
     """
-    return pm.PyNode(name)
+    return PyNode(name)
+
+
+def create_new_virtual_instance(instance_name: str, class_type: Type):
+    """
+    Create a new Pymel virtual instance using Pymel's virtualClasses
+    registration methods.
+    """
+
+    pymel_transform = class_type(name=instance_name)
+    LOGGER.debug('pymel_transform: {}'.format(pymel_transform))
+
+    LOGGER.debug('Adding Locator shape to model_loc transform...')
+    locator_shape = pm.createNode(
+        'locator', p=pymel_transform, n='{}Shape'.format(
+            pymel_transform.nodeName()))
+    LOGGER.debug('locator_shape: {}'.format(locator_shape))
+    return pymel_transform
+
+
+def create_new_unique_virtual_instance(instance_name: str, class_type: Type,
+                                       id_attr: str,
+                                       id_attr_type: str):
+
+    # List already existing virtual_instances of the same class_type
+    virtual_instances = list_virtual_instances(class_type, id_attr,
+                                               id_attr_type)
+
+    # Compare existing virtual_instances nodeName attribute with instance name
+    for virtual_instance in virtual_instances:
+        LOGGER.debug(f'nodeName: {virtual_instance.nodeName()}')
+        LOGGER.debug(f'instance_name: {instance_name}')
+        if virtual_instance.nodeName() == instance_name:
+            # Raise a NameError if True
+            raise NameError(f'A virtual instance named {instance_name} '
+                            f'already exists. Creation Cancelled.')
+
+    # If no Exception has been risen, create a new virtual instance
+    return create_new_virtual_instance(instance_name, class_type)

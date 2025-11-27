@@ -18,7 +18,7 @@ from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
     ShapePreset)
 from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.utils import (
     get_shape_dicts)
-from smks_core.src.maya.nodes.rigging.enums import RigDagType
+from smks_core.src.maya.nodes.dag.enums import RigDagType
 from smks_core.src.maya.nodes.rigging.tools import (get_transform_type,
                                                     get_shape_type)
 from smks_core.src.maya.nodes.utils import ensure_name_is_dry
@@ -41,7 +41,7 @@ from smks_core.src.smks_utils.maths import Vector3
 from smks_core.src.smks_utils.python import check_type
 
 # Core - Pymel (safe to import low-level package)
-from smks_core.src.pymel.core.virtual_instances.get import get_pymel_item
+from smks_core.src.pymel.core.virtual_instances.utils import get_pymel_item
 
 # Local Relative Imports
 from .xforms import PM_TRANSFORM_TYPES

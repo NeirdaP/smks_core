@@ -25,7 +25,7 @@ from smks_core.src.maya.nodes.deformers.non_linears.get import (
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.nodes.xforms.joints.joints import set_draw_style
-from smks_core.src.maya.nodes.rigging.enums import RigDagType
+from smks_core.src.maya.nodes.dag.enums import RigDagType
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 # Core - Maya - Rigging
 from smks_core.src.pymel.core.rivet_utils import create_rivet

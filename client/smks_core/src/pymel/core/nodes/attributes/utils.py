@@ -52,7 +52,7 @@ from smks_core.src.maya.nodes.utils import (ensure_node_is_unlocked,
                                             restore_node_lock_state)
 
 # Core - Pymel (safe to import from low_level package)
-from smks_core.src.pymel.core.virtual_instances.get import get_pymel_item
+from smks_core.src.pymel.core.virtual_instances.utils import get_pymel_item
 
 # Local Relative Imports
 from .constants import (REPORT_ATTRIBUTE_IGNORE_TYPES,

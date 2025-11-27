@@ -13,7 +13,7 @@ from smks_core.src.maya.nodes.deformers.skin_clusters.exceptions import (
     MultipleSkinClustersError)
 
 # Core - Pymel (Safe to Import from Low Level Package)
-from smks_core.src.pymel.core.virtual_instances.get import get_pymel_item
+from smks_core.src.pymel.core.virtual_instances.utils import get_pymel_item
 
 # Local Relative Imports
 from .dag.shapes.constants import PM_DEFORMABLE_TYPES

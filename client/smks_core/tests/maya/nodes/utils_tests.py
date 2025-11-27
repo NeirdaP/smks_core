@@ -1,6 +1,6 @@
 from maya import cmds
 
-from smks_core.src.maya.nodes.attributes import attr_exists
+from smks_core.src.maya.nodes.attributes.get.cmds import attr_exists
 from smks_core.src.maya.nodes.dg.enums import MayaDgType
 from smks_core.src.maya.nodes.utils import multiply_double_attributes
 

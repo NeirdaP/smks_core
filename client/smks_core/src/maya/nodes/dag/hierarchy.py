@@ -18,15 +18,14 @@ from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.naming_conventions.maya_naming_convention import (
     MayaNamingConvention)
-from smks_core.src.maya.nodes.dag.exceptions import MoreThanOneParentError
 from smks_core.src.maya.nodes.naming.utils import resolve_name
-from smks_core.src.maya.nodes.rigging.enums import RigDagType
-from smks_core.src.maya.nodes.utils import (ensure_nodes_are_unlocked,
-                                            restore_node_lock_states)
+from .enums import RigDagType
 from smks_core.src.maya.nodes.xforms.cmds import (set_world_matrix,
                                                   get_world_matrix)
 from smks_core.src.maya.nodes.xforms.enums import MayaXform
 
+# Local
+from .exceptions import MoreThanOneParentError
 
 
 def get_parent(item: str):
@@ -87,23 +86,6 @@ def parent_dag_nodes(child: str, parent: str):
             except Exception as e:
                 traceback.print_exc()
                 raise
-
-
-def parent_locked_transforms(transforms: list[str]):
-    print(f'transforms: {transforms}')
-    check_type(transforms, list, 'transforms')
-    amount = len(transforms)
-    if not amount > 1:
-        raise ValueError('Expected at least two transform nodes to parent, '
-                         f'got {amount}: {transforms}')
-    node_lock_states = ensure_nodes_are_unlocked(transforms)
-    print(node_lock_states)
-    print(transforms)
-    for transform in transforms:
-        print(f'transform: {transform} - Exists: {cmds.objExists(transform)}')
-        print(f'cmds.ls({transform}): {cmds.ls(transform)}')
-    cmds.parent(transforms)
-    restore_node_lock_states(node_lock_states)
 
 
 def get_hierarchy_depth(transform: str) -> int:

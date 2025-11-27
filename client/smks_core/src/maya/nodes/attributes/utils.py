@@ -7,18 +7,16 @@ from maya import cmds
 # Pymel
 from pymel import core as pm
 
-# Core - Logging
+# Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER, SPACE
 from smks_core.src.smks_utils.python import check_type
 
-
-# Core - Maya - Attributes
-from smks_core.src.maya.nodes.attributes.checks import check_attribute
-from smks_core.src.maya.nodes.attributes.custom_attribute import (
-    CustomAttribute)
-from smks_core.src.maya.nodes.attributes.lock import unlock_attr, lock_attr
-
-from smks_core.src.maya.nodes.dg.enums import MayaDgType
+# Local
+from .checks import check_attribute, _check_kwargs
+from .custom_attribute import CustomAttribute
+from .lock import unlock_attr, lock_attr
+from .enums import MayaAttrArg
+from .get.pymel import get_add_attr_arg_setting
 
 
 def delete_attr(attribute: str) -> bool:
@@ -182,33 +180,32 @@ def set_attr(attribute, input):
             pm.connectAttr(input, attribute)
 
 
-def connect_mult(input1, input2, name, operation=1):
+def get_attr_kwargs(attr: pm.Attribute, prefix: str=None) -> dict[str, Any]:
     """
-    Create a multiplyDivide node,
-    If operation is set to 1 (Default), set to Multiply mode and connect given
-    arguments so that:
-        output = input1 * input 2
-
-    If operation is set to 2, set to Divide mode and connect given
-    arguments so that:
-        output = input1 / input 2
-
-    If operation is set to 3, set to Power mode and connect given
-    arguments so that:
-        output = input1 ^ input 2
+    Return the keyword arguments (kwargs) that allow to replicate given Maya
+    attribute.
     Args:
-        input1:
-        input2:
-        name:
-        operation:
+        attr: original pymel attribute instance.
+        prefix: optional prefix string.
 
     Returns:
+        dict of keyword arguments dict to be used as **kwargs with Maya addAttr
+
+    Raises:
+        TypeError: if attr is not of type Attribute.
+        ValueError: if both attributeType and dataType have been identified.
 
     """
-    mult = pm.createNode(MayaDgType.MULTIPLY_DIVIDE.value, n=name)
-    mult.operation.set(operation)
-    set_attr(attribute=mult.input1, input=input1)
-    set_attr(attribute=mult.input2, input=input2)
-    return mult.output
-
-
+    check_type(attr, pm.Attribute, 'attr')
+    kwargs = {}
+    arg_settings = [MayaAttrArg.LN, MayaAttrArg.NN, MayaAttrArg.AT,
+                    MayaAttrArg.DT, MayaAttrArg.EN, MayaAttrArg.KEYABLE,
+                    MayaAttrArg.HAS_MIN_VALUE, MayaAttrArg.MIN_VALUE,
+                    MayaAttrArg.HAS_MAX_VALUE, MayaAttrArg.MAX_VALUE,
+                    MayaAttrArg.DV, MayaAttrArg.PARENT]
+    for attr_arg in arg_settings:
+        value = get_add_attr_arg_setting(attr, attr_arg, prefix=prefix)
+        if value is not None:
+            kwargs[str(attr_arg.value)] = value
+    _check_kwargs(kwargs)
+    return kwargs

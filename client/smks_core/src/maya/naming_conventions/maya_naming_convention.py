@@ -10,7 +10,8 @@ from smks_core.src.smks_utils.linguistics.naming_conventions import SideName
 
 # Core - Maya
 from smks_core.src.maya.nodes.enums import MayaNode
-from smks_core.src.maya.nodes.rigging.enums import RigDagType, RigDgType
+from smks_core.src.maya.nodes.dg.enums import RigDgType
+from smks_core.src.maya.nodes.dag.enums import RigDagType
 from smks_core.src.smks_utils.python import check_type
 
 

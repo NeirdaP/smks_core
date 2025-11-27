@@ -1,3 +1,5 @@
+from enum import Enum
+
 from smks_core.src.maya.nodes.enums import MayaNode
 
 
@@ -50,3 +52,9 @@ class MayaDgType(MayaNode):
     OBJECT_SET = 'objectSet'
     NURBS_TESSELATE = 'nurbsTessellate'
     REFERENCE = 'reference'
+
+
+class RigDgType(Enum):
+    BLEND_SHAPE_NODE = 'blendShape_node'
+    # external plugins
+    BCS_NODE = 'bcs_node'
