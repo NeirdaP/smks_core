@@ -1,5 +1,5 @@
 # Standard Libraries
-from typing import Type
+from typing import Type, TypeVar
 
 # Maya
 from maya import cmds
@@ -17,14 +17,14 @@ from .constants import STR_TO_PYMEL_TYPE_DICT
 from .custom import CustomPymelTransform, CustomPymelJoint
 
 
+T = TypeVar("T", bound=CustomPymelTransform | CustomPymelJoint)
+
+
 def get_pm_types(types_constant):
     return tuple([STR_TO_PYMEL_TYPE_DICT.get(_) for _ in types_constant])
 
 
-def get_virtual_instance_from_name(
-        name: str,
-        class_type: Type[CustomPymelTransform] | Type[CustomPymelJoint]) \
-        -> CustomPymelTransform:
+def get_virtual_instance_from_name(name: str, class_type: Type[T]) -> T:
     """
     Return a Pymel instance of given class_type
     Important: Only registered virtualClasses can be managed,
@@ -54,33 +54,9 @@ def get_virtual_instance_from_name(
         raise
 
 
-def list_virtual_instances(class_type: Type, id_attr: str,
-                           id_attr_type: str) -> list:
-    """
-    Args:
-        class_type: Class type to filter instances
-        id_attr: private attribute that is used to identity the VirtualClass
-        instances.
-        id_attr_type: attribute type (usually bool)
-
-    Returns:
-        list of matching pymel instances.
-    """
-    attributes = cmds.ls(f'*.{id_attr}', type=id_attr_type,
-                         recursive=True)
-    result = [attr.node() for attr in pm.ls(attributes)
-              if isinstance(attr.node(), class_type)]
-    return result
-
-
-def get_virtual_instance(
-        instance_name: str,
-        class_type: CustomPymelTransform) -> CustomPymelTransform:
+def get_virtual_instance(instance_name: str, class_type: Type[T] ) -> T:
     """
     Return a Pymel instance of given class_type
-    Note: This function requires to be decorated with the
-    pymel.register_virtual_class(class_type) decorator given the exact
-    same class_type.
     Args:
         instance_name: Name of either an existing item or desired new one.
         class_type: A type of pymel.CustomPymelTransform subClass
@@ -91,57 +67,43 @@ def get_virtual_instance(
     return class_type(instance_name)
 
 
-def get_existing_virtual_instance(name: str,
-                                  class_type: Type,
-                                  id_attr: str,
-                                  id_attr_type: str) -> PyNode:
+def list_virtual_instances(class_type: Type[T],
+                           id_attr: str,
+                           id_attr_type: str) -> list[T]:
     """
     Args:
-        name:
-        class_type: registered pymel virtual instance class type
-        id_attr:
-        id_attr_type:
+        class_type: Class type to filter instances
+        id_attr: private attribute that is used to identity the VirtualClass
+        instances.
+        id_attr_type: attribute type (usually bool)
 
     Returns:
-        existing pymel virtual instance of given class_type
-
+        list of matching pymel instances.
     """
-    if not name:
-        raise NameError(f'Expected a name, got: \'{name}\'')
-    if not list_virtual_instances(class_type, id_attr, id_attr_type):
-        raise TypeError('No Instance in the scene.')
-    if not pm.objExists(name):
-        raise NameError(f'No Item named {name} could be found in the scene')
-    listed_instances = pm.ls(name, type=class_type)
-    if len(listed_instances) > 1:
-        raise RuntimeError(f'More than one instance named {name} could be '
-                           f'found.')
-    return listed_instances[0]
+    # Get all attributes of the correct type matching "*.id_attr"
+    attributes = cmds.ls(f'*.{id_attr}', type=id_attr_type, recursive=True)
+    if not attributes:
+        return []
+
+    # Convert to PyMEL nodes ONCE and filter
+    nodes = pm.ls(attributes, objectsOnly=True)
+
+    # Return only nodes of the requested class_type
+    return [node for node in nodes if isinstance(node, class_type)]
 
 
-def get_namespace(py_node: PyNode) -> str:
-    """
-    Args:
-        py_node: PyNode instance.
-
-    Returns:
-        item's namespace using builtin pymel method namespace() or '' if none
-    """
-    return py_node.namespace()
-
-
-def get_pymel_item(item) -> PyNode:
+def get_pymel_item(name: str) -> PyNode:
     """
     Convert given item into a pymel instance or return item if it already is.
     Args:
-        item:
+        name:
 
     Returns:
         PyNode instance of given item, or item if it already is
     """
-    if item is None:
+    if name is None:
         raise NameError('Expected a string or a Pymel item, got \'None\'')
-    return PyNode(item)
+    return PyNode(name)
 
 
 def check_pymel_types():
@@ -184,7 +146,6 @@ def create_new_virtual_instance(instance_name: str, class_type: Type):
     Create a new Pymel virtual instance using Pymel's virtualClasses
     registration methods.
     """
-
     pymel_transform = class_type(name=instance_name)
     LOGGER.debug('pymel_transform: {}'.format(pymel_transform))
 
