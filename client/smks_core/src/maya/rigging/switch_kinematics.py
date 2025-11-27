@@ -1,6 +1,5 @@
 import pymel.core as pm
 
-
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER, Indent
 from smks_core.src.smks_utils.maths import compare_list_values, is_close
@@ -13,6 +12,9 @@ from smks_core.src.maya.naming_conventions.maya_naming_convention import (
     MayaNamingConvention)
 from smks_core.src.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
 from smks_core.src.maya.nodes.xforms.rotate_orders import check_rotate_order
+
+# Core - Pymel
+from smks_core.src.pymel.core.naming_utils import get_namespace
 
 
 def get_switch_attr(switch_anim, naming_convention=DEFAULT_NAMING_CONVENTION,
@@ -42,19 +44,6 @@ def get_switch_attr(switch_anim, naming_convention=DEFAULT_NAMING_CONVENTION,
     LOGGER.debug('{}switch_attr: {} ({})'.format(
         ind.nt(1), switch_attr, type(switch_attr)))
     return switch_attr
-
-
-def get_namespace(switch_anim, indent=0):
-    """
-    Get given item's Namespace
-    :param switch_anim: PyMel Transform of an Anim Switch Controller
-    :return: namespace
-    :rtype: str
-    """
-    ind = Indent(indent)
-    namespace = switch_anim.namespace()
-    LOGGER.debug('{}namespace: {}'.format(ind.nt(), namespace))
-    return namespace
 
 
 def get_side(switch_anim, naming_convention=DEFAULT_NAMING_CONVENTION,
@@ -293,7 +282,7 @@ def get_ik_items_to_snap(namespace, side, limb, limb_increment, indent=0):
 def get_limb_parts(switch_anim, indent=0):
     ind = Indent(indent)
     switch_attr = get_switch_attr(switch_anim, indent=indent)
-    namespace = get_namespace(switch_anim, indent=indent)
+    namespace = get_namespace(switch_anim)
     side = get_side(switch_anim, indent=indent)
     limb = get_limb(switch_anim, indent=indent)
 
