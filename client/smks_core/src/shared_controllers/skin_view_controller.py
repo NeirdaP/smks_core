@@ -92,6 +92,10 @@ class SkinViewController(MayaRiggingFacade):
         return self.model.source_item
 
     @property
+    def selected_joints(self):
+        return self._maya_scene.selected_joints
+
+    @property
     def dest_geometry(self):
         return self.model.dest_geometry
 
