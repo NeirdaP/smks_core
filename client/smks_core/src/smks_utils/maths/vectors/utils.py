@@ -1,12 +1,13 @@
+# Standard Libraries
 import math
-from typing import Iterable, Union, Type
+from typing import Iterable, Type
 
+# Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
-
 from smks_core.src.smks_utils.python import check_type
 
-from .. import (ALL_AXES_VEC, ALL_AXES, ALL_AXES_VEC_2D, ALL_AXES_2D,
-                MIRROR_VECTOR)
+# Local Relative Imports
+from .constants import MIRROR_VECTOR
 from .data_formats import (Vector2, Vector3, BoundingBox2, BoundingBox3,
                            Dimensions2, Dimensions3)
 
@@ -195,84 +196,6 @@ def get_end_position(start: Vector3,
     return Vector3(*[a + b * length for a, b in zip(start, norm_direction)])
 
 
-def get_axis_from_vector(vector_axis: Vector3) -> str:
-    """
-    Args:
-        vector_axis: 3d vector
-
-    Returns:
-        Axis name from 3D axis vector
-    """
-    # try:
-    #     return lib.ALL_AXES[lib.ALL_AXES_VEC.index(vector_axis)]
-    # except Exception:
-    #     raise ValueError(
-    #         '{} is not a valid vector axis value'.format(vector_axis))
-    if len(vector_axis) != 3:
-        raise ValueError(f'Expected 3D vector, got: {vector_axis}')
-    matching_indexes = []
-    for i, ref_axis in enumerate(ALL_AXES_VEC):
-        matching = True
-        for test_value, ref_value in zip(vector_axis, ref_axis):
-            if not test_value == ref_value:
-                matching = False
-        if matching:
-            LOGGER.debug('Found matching axis: {}'.format(ref_axis))
-            matching_indexes.append(i)
-
-    if len(matching_indexes) > 1:
-        raise ValueError(
-            'More than one ({}) reference axis matches input axis {}'.format(
-                len(matching_indexes), vector_axis))
-    return ALL_AXES[matching_indexes[0]]
-
-
-def get_axis_from_vector_2d(vector_axis: Vector2) -> str:
-    """
-    Args:
-        vector_axis: 2D vector
-
-    Returns:
-        An axis name from 2D axis vector
-    """
-    # try:
-    #     return lib.ALL_AXES[lib.ALL_AXES_VEC.index(vector_axis)]
-    # except Exception:
-    #     raise ValueError(
-    #         '{} is not a valid vector axis value'.format(vector_axis))
-    if len(vector_axis) != 2:
-        raise ValueError(f'Expected 2D vector, got: {vector_axis}')
-    matching_indexes = []
-    for i, ref_axis in enumerate(ALL_AXES_VEC_2D):
-        matching = True
-        for test_value, ref_value in zip(vector_axis, ref_axis):
-            if not test_value == ref_value:
-                matching = False
-        if matching:
-            LOGGER.info(f'Found matching axis: {ref_axis}')
-            matching_indexes.append(i)
-        else:
-            LOGGER.debug(f'ref_axis: {ref_axis} does not match vector_axis: '
-                        f'{vector_axis}')
-    if not matching_indexes:
-        LOGGER.error(f'Unable to get axis from vector: {vector_axis}. '
-                     f'Returning None.')
-        return None
-    if len(matching_indexes) > 1:
-        raise ValueError(f'More than one ({len(matching_indexes)}) reference '
-                         f'axis matches input axis {vector_axis}')
-    matching_index = matching_indexes[0]
-    LOGGER.info(f'matching_index: {matching_index}')
-    return ALL_AXES_2D[matching_index]
-
-
-def get_axis_from_name(axis_name: str) -> Vector3:
-    try:
-        return ALL_AXES_VEC[ALL_AXES.index(axis_name)]
-    except Exception:
-        raise ValueError(f'{axis_name} is not a valid axis name')
-
-
 def get_symmetric_value(source_value: Vector3,
                         mirror_vector: Vector3=MIRROR_VECTOR) -> Vector3:
     """
@@ -307,10 +230,9 @@ def get_mirror_local_position(source_world_position: Vector3,
     return world_mir_pos.subtract_vector(parent_world_position)
 
 
-def get_data_type_from_inputs(
-        bbox: Union[BoundingBox2, BoundingBox3],
-        dimensions: Union[Dimensions2, Dimensions3])\
-        -> Union[Type[Vector2], Type[Vector3]]:
+def get_data_type_from_inputs(bbox: BoundingBox2 | BoundingBox3,
+                              dimensions: Dimensions2 | Dimensions3)\
+        -> Type[Vector2] | Type[Vector3]:
     """
     Convenient function to get the appropriate 2D or 3D Vector data format
     from given inputs.
@@ -333,9 +255,8 @@ def get_data_type_from_inputs(
 
 
 def get_center_from_dimensions(
-        bbox: Union[BoundingBox2, BoundingBox3],
-        dimensions: Union[Dimensions2, Dimensions3]) \
-        -> Union[Vector2, Vector3]:
+        bbox: BoundingBox2 | BoundingBox3,
+        dimensions: Dimensions2 | Dimensions3) -> Vector2 | Vector3:
     """
     Args:
         bbox: (x_min, y_min) or (x_min, y_min, z_min)
@@ -376,7 +297,7 @@ def get_coordinates_average(coordinates3d_list) -> Vector3:
     return Vector3(*average_position)
 
 
-def get_sign(axis: Union[Vector2, Vector3]) -> float:
+def get_sign(axis: Vector2 | Vector3) -> float:
     """Get sign."""
     sign = None
     tol = 0.0001
