@@ -70,7 +70,9 @@ class CreateSkinProxyWidget(QWidget):
         #
         # self.create_skin_proxy_button = sw.ExpandingButton(
         #     sw.SmartIcon('skin_proxy'))
-        self.create_skin_proxy_button = SmartButton()
+        self.create_skin_proxy_button = SmartButton(icon='skin_proxy')
+        self.create_skin_proxy_button.clicked.connect(
+                self.create_skin_proxy_clicked)
         # ----------------------------------------------------------------------
 
         self.layout().addLayout(options_layout)
