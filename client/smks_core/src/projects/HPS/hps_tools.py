@@ -120,19 +120,6 @@ def get_system_grp(grp_name):
     return grp_name
 
 
-def get_namespace(item):
-    namespace_parts = item.split(':')
-    LOGGER.debug('namespace_parts: {}'.format(namespace_parts))
-    namespace = ''
-    if len(namespace_parts) > 1:
-        namespace = ':'.join(namespace_parts[:-1])
-        LOGGER.debug('{}tmp_namespace: {}'.format(SPACE, namespace))
-        namespace = '{}:'.format(namespace)
-        LOGGER.debug('{}tmp_namespace: {}'.format(SPACE, namespace))
-    LOGGER.debug('namespace: {}'.format(namespace))
-    return namespace
-
-
 #         ___  __        __   __
 # |__| | |__  |__)  /\  |__) /  ` |__| \ /
 # |  | | |___ |  \ /~~\ |  \ \__, |  |  |
