@@ -1,11 +1,12 @@
+
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.logging.indent import Indent
-from smks_core.src.maya.naming_conventions.constants import (
-    DEFAULT_NAMING_CONVENTION, SUPAMONKS_NAMING_CONVENTION)
+from smks_core.src.maya.naming_conventions.enums import (
+    NamingConventionInstance)
 
 
-def test_default_naming_convention(naming_convention=DEFAULT_NAMING_CONVENTION,
-                                   indent=0):
+def test_default_naming_convention(
+        naming_convention=NamingConventionInstance.SUPAMONKS.value, indent=0):
 
     ind = Indent(indent)
     LOGGER.info('Testing {} Naming Convention'.format(naming_convention.name))
@@ -63,5 +64,5 @@ def test_default_naming_convention(naming_convention=DEFAULT_NAMING_CONVENTION,
 
 
 def run():
-    test_default_naming_convention(DEFAULT_NAMING_CONVENTION)
-    test_default_naming_convention(SUPAMONKS_NAMING_CONVENTION)
+    test_default_naming_convention(NamingConventionInstance.SUPAMONKS.value)
+    test_default_naming_convention(NamingConventionInstance.SUPAMONKS.value)
