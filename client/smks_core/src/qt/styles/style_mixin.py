@@ -1,30 +1,18 @@
-from typing import Optional
-
+# Qtpy
 from qtpy.QtWidgets import QWidget
 
+# Core - Utils
 from smks_core.src.smks_utils.colors import Color
+
+# Core - Qt
 from smks_core.src.qt.styles.enums import CssBorderStyle, CssWidth, CssCorner
-from smks_core.src.qt.styles.utils import (get_hover_selector, get_selector,
-                                           get_pressed_selector,
-                                           get_checked_selector,
-                                           get_disabled_selector,
-                                           get_focus_selector,
-                                           get_background_color_declaration_block,
-                                           get_outline_declaration_block,
-                                           get_text_color_declaration_block,
-                                           get_corner_declaration_block,
-                                           get_padding_declaration_block,
-                                           get_rule_set,
-                                           get_style_sheet_from_rule_sets)
-
-
-# from smks_core.src.qt.styles import CssBorderStyle, CssWidth, CssCorner
-# from smks_core.src.qt.styles import (
-#     get_background_color_declaration_block, get_outline_declaration_block,
-#     get_text_color_declaration_block, get_corner_declaration_block,
-#     get_padding_declaration_block, get_hover_selector, get_pressed_selector,
-#     get_focus_selector, get_disabled_selector, get_checked_selector,
-#     get_selector, get_style_sheet_from_rule_sets, get_rule_set)
+from smks_core.src.qt.styles.utils import (
+    get_hover_selector, get_selector, get_pressed_selector,
+    get_checked_selector, get_disabled_selector, get_focus_selector,
+    get_background_color_declaration_block, get_outline_declaration_block,
+    get_text_color_declaration_block, get_corner_declaration_block,
+    get_padding_declaration_block, get_rule_set,
+    get_style_sheet_from_rule_sets)
 
 
 class StyleMixin:
@@ -40,100 +28,100 @@ class StyleMixin:
 
     # region Properties
     @property
-    def _background_color(self) -> Optional[Color]:
+    def _background_color(self) -> Color | None:
         return None
 
     @property
-    def _checked_background_color(self) -> Optional[Color]:
+    def _checked_background_color(self) -> Color | None:
         return None
 
     @property
-    def _checked_outline_color(self) -> Optional[Color]:
+    def _checked_outline_color(self) -> Color | None:
         return None
 
     @property
-    def _checked_outline_style(self) -> Optional[CssBorderStyle]:
+    def _checked_outline_style(self) -> CssBorderStyle | None:
         return None
 
     @property
-    def _checked_outline_width(self) -> Optional[CssWidth]:
+    def _checked_outline_width(self) -> CssWidth | None:
         return None
 
     @property
-    def _disabled_background_color(self) -> Optional[Color]:
+    def _disabled_background_color(self) -> Color | None:
         return None
 
     @property
-    def _disabled_outline_color(self) -> Optional[CssBorderStyle]:
+    def _disabled_outline_color(self) -> CssBorderStyle | None:
         return None
 
     @property
-    def _disabled_outline_style(self) -> Optional[CssBorderStyle]:
+    def _disabled_outline_style(self) -> CssBorderStyle | None:
         return None
 
     @property
-    def _disabled_outline_width(self) -> Optional[CssWidth]:
+    def _disabled_outline_width(self) -> CssWidth | None:
         return None
 
     @property
-    def _disabled_text_color(self) -> Optional[Color]:
+    def _disabled_text_color(self) -> Color | None:
         return None
 
     @property
-    def _hover_background_color(self) -> Optional[Color]:
+    def _hover_background_color(self) -> Color | None:
         return None
 
     @property
-    def _hover_text_color(self) -> Optional[Color]:
+    def _hover_text_color(self) -> Color | None:
         return None
 
     @property
-    def _marked_background_color(self) -> Optional[Color]:
+    def _marked_background_color(self) -> Color | None:
         return None
 
     @property
-    def _marked_outline_color(self) -> Optional[Color]:
+    def _marked_outline_color(self) -> Color | None:
         return None
 
     @property
-    def _marked_outline_style(self) -> Optional[CssBorderStyle]:
+    def _marked_outline_style(self) -> CssBorderStyle | None:
         return None
 
     @property
-    def _marked_outline_width(self) -> Optional[int]:
+    def _marked_outline_width(self) -> int | None:
         return None
 
     @property
-    def _marked_text_color(self) -> Optional[Color]:
+    def _marked_text_color(self) -> Color | None:
         return None
 
     @property
-    def _outline_color(self) -> Optional[Color]:
+    def _outline_color(self) -> Color | None:
         return None
 
     @property
-    def _outline_style(self) -> Optional[CssBorderStyle]:
+    def _outline_style(self) -> CssBorderStyle | None:
         return None
 
     @property
-    def _outline_width(self) -> Optional[CssWidth]:
+    def _outline_width(self) -> CssWidth | None:
         return None
 
     @property
-    def _padding(self) -> Optional[int]:
+    def _padding(self) -> int | None:
         return None
 
 
     @property
-    def _radius(self) -> Optional[CssCorner]:
+    def _radius(self) -> CssCorner | None:
         return None
 
     @property
-    def _text_color(self) -> Optional[Color]:
+    def _text_color(self) -> Color | None:
         return None
 
     @property
-    def _widget_type(self) -> Optional[str]:
+    def _widget_type(self) -> str | None:
         raise NotImplementedError(f'Please define a _widget_type for: {self}')
     # endregion
 
