@@ -1,6 +1,3 @@
-# Standard Libraries
-from typing import List, Optional
-
 # Pymel
 import pymel.core as pm
 from pymel.core import PyNode, MeshVertex
@@ -14,8 +11,6 @@ from smks_core.src.smks_utils.python import check_type
 # Core - Maya
 from smks_core.src.maya.core.data_formats.skin_data_type import SkinClusterTuple
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.pymel.ui.maya_scene_facade import MayaSceneFacade
-from smks_core.src.pymel.ui.rigging_facade import MayaRiggingFacade
 from smks_core.src.maya.nodes.exceptions import NoSkinClusterError
 from smks_core.src.maya.nodes.node_types import check_maya_geometry_transform
 from smks_core.src.maya.nodes.dag.shapes.get.cmds import (
@@ -35,15 +30,16 @@ from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
 
 
 # Pymel
-# from smks_core.src.pymel.core.nodes import (
-#     check_skin_clusters_order, create_destination_skin_cluster_from_source,
-#     get_shape_orig)
 from smks_core.src.pymel.core.utils import (get_geometries_from_items,
                                             copy_skin,
                                             create_destination_skin_cluster_from_source)
 from smks_core.src.pymel.core.nodes.dag.utils import get_related_transforms
 from smks_core.src.pymel.core.nodes.dg.skin_clusters import (get_shape_orig,
                                                              check_skin_clusters_order)
+
+# Pymel - Ui
+from smks_core.src.pymel.ui.maya_pymel_scene_context import MayaPymelSceneContext
+from smks_core.src.pymel.ui.rigging_facade import MayaRiggingFacade
 
 # Pymonk
 from pymonk.src.pymel.ui.skin_view_model import SkinViewModel
@@ -52,15 +48,15 @@ from pymonk.src.pymel.ui.skin_view_model import SkinViewModel
 from maya_tools.src.lib.py_tools.features.skinning_panel.dialogs.\
     skin_cluster_selection_dialog import SkinClusterSelectionDialog
 from maya_tools.src.lib.py_tools.features.skinning_panel.dialogs.\
-    skinning_dialog import SkinningWidget
+    skinning_maya_widget import SkinningMayaWidget
 
 
 class SkinViewController(MayaRiggingFacade):
-    def __init__(self, model: SkinViewModel, view: SkinningWidget):
+    def __init__(self, model: SkinViewModel, view: SkinningMayaWidget):
         super().__init__()
         self._model: SkinViewModel = model
         self._view = view
-        self._maya_scene = MayaSceneFacade()
+        self._maya_scene = MayaPymelSceneContext()
 
     # region Properties
     @property
@@ -96,6 +92,10 @@ class SkinViewController(MayaRiggingFacade):
         return self._maya_scene.selected_joints
 
     @property
+    def selected_joint_names(self):
+        return self._maya_scene.selected_joint_names
+
+    @property
     def dest_geometry(self):
         return self.model.dest_geometry
 
@@ -120,7 +120,7 @@ class SkinViewController(MayaRiggingFacade):
         return self.model.selected_destination_skin_cluster
 
     @property
-    def view(self) -> SkinningWidget:
+    def view(self) -> SkinningMayaWidget:
         return self._view
 
     @property
@@ -224,7 +224,6 @@ class SkinViewController(MayaRiggingFacade):
                                      f'{source_skin_cluster}')
         assert source_item, f'Expected self.source_item, got: {source_item}'
         assert dest_items, f'Expected dest_items, got: {dest_items}'
-
         assert isinstance(source_skin_cluster, SkinCluster)
 
         check_type(source_item, Transform)
@@ -250,12 +249,11 @@ class SkinViewController(MayaRiggingFacade):
             dest.shape_orig = dest_shape_orig
 
             try:
-                # copy_skin(source_skin_cluster, dest_skin_cluster, source_item,
-                #           component_selection=components)
                 self.model.skin_action(source_skin_cluster,
-                                                 dest_skin_cluster,
-                                                 source_item, geo,
-                                                 components=components)
+                                       dest_skin_cluster,
+                                       source_item,
+                                       geo,
+                                       components=components)
             except NoSkinClusterError as e:
                 LOGGER.warning(str(e))
                 confirm_dialog = RoundedConfirmDialog(
@@ -315,9 +313,9 @@ class SkinViewController(MayaRiggingFacade):
             self._set_selected_source_skin_cluster(
                     self.source_skin_clusters[0].nodeName())
 
-    def _set_destination_geometry(self, transforms: List[Transform],
+    def _set_destination_geometry(self, transforms: list[Transform],
                                   widget: SkinClusterInputWidget,
-                                  selected_items: List[PyNode]=None):
+                                  selected_items: list[PyNode]=None):
         """
         Use the factorized method set_geometry_from_selection to update the
         view widgets responsible for destination_geometry and
