@@ -31,6 +31,8 @@ class CopySkinWeightsButtonsWidget(QWidget):
         self.copy_skin_vertices_btn = SmartButton(icon='copy_vertices')
         self.copy_skin_vertices_btn.clicked.connect(
                 self.copy_skin_vertices_clicked.emit)
+        self.copy_skin_vertices_btn.setToolTip('Copy skin weights to '
+                                               'selected vertices.')
 
         # Source Item layout --------------------------------------------------
         self._source_skin_cluster_widget = SkinClusterInputWidget()
