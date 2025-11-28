@@ -3,14 +3,12 @@ from typing import Type
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.logging.utils import get_
 from smks_core.src.maya.naming_conventions.constants import (
-    SUPAMONKS_NAMING_CONVENTION, RABBIDS_NAMING_CONVENTION,
-    KARLAB_NAMING_CONVENTION)
+    CONVENTION_NAME_TO_INSTANCE)
 
 from smks_core.src.maya.naming_conventions.enums import (
     NamingConventionInstance, NamingConventionName)
-from smks_core.src.maya.naming_conventions.maya_naming_convention import \
-    MayaNamingConvention
-from smks_core.src.smks_utils.python import check_type
+from smks_core.src.maya.naming_conventions.maya_naming_convention import (
+    MayaNamingConvention)
 
 
 def check_convention(item: MayaNamingConvention) -> bool:
@@ -43,23 +41,9 @@ def get_conventions() -> list[MayaNamingConvention]:
 
 
 def get_convention(convention_name: str) -> MayaNamingConvention:
-    """
-    Args:
-        convention_name (str): Name of a declared naming convention class
-
-    Returns:
-        NamingConvention instance
-    """
-    check_type(convention_name, str, 'convention_name')
-    naming_conventions = {'Default': SUPAMONKS_NAMING_CONVENTION,
-                          'Supamonks': SUPAMONKS_NAMING_CONVENTION,
-                          'Rabbids': RABBIDS_NAMING_CONVENTION,
-                          'Karlab': KARLAB_NAMING_CONVENTION}
-    convention = naming_conventions.get(convention_name)
-    if convention is None:
-        raise NameError(f'Unable to get a proper naming convention from name '
-                        f'{convention_name}')
-    return convention
+    key = convention_name.strip().lower()
+    return CONVENTION_NAME_TO_INSTANCE.get(
+            key, NamingConventionInstance.SUPAMONKS.value)
 
 
 def get_convention_names() -> list[str]:
