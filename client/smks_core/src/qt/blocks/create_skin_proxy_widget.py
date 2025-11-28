@@ -1,11 +1,11 @@
-from qtpy.QtCore import Qt, Signal
-from qtpy.QtGui import QDoubleValidator
-from qtpy.QtWidgets import (QVBoxLayout, QWidget, QInputDialog, QLabel,
-                            QGridLayout, QDoubleSpinBox)
+from qtpy.QtCore import Signal
+from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QWidget, QInputDialog,
+                            QLabel, QDoubleSpinBox)
 
-from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
-from smks_core.src.qt.widgets.combo_boxes.optional_axis_combo_box import (
-    OptionalAxisComboBox)
+from smks_core.src.qt.blocks.layouts.aim_axis_combo_menu_layout import (
+    AimAxisComboMenuLayout)
+from smks_core.src.qt.widgets.buttons.round_buttons import GreenButton
+from smks_core.src.smks_utils.maths import Vector3
 
 
 class SkinProxyNameInputDialog(QInputDialog):
@@ -27,16 +27,21 @@ class CreateSkinProxyWidget(QWidget):
     create_skin_proxy_clicked = Signal()
     pre_inter_changed = Signal(float)
     post_inter_changed = Signal(float)
+    aim_vector_changed = Signal(Vector3)
 
     def __init__(self, parent=None):
         """Constructor."""
         super().__init__(parent=parent)
 
-        # Skin Proxy ----------------------------------------------------------
-        self.setLayout(QVBoxLayout())
+        main_layout = QVBoxLayout()
 
-        options_layout = QGridLayout()
-        validator = QDoubleValidator()
+        options_layout = QHBoxLayout()
+
+        self._aim_axis_layout = AimAxisComboMenuLayout()
+        self._aim_axis_layout.value_changed.connect(
+                self.aim_vector_changed.emit)
+
+        options_layout.addLayout(self._aim_axis_layout)
 
         self.pre_inter_label = QLabel('Pre Inter')
         self.post_inter_label = QLabel('Post Inter')
@@ -53,34 +58,32 @@ class CreateSkinProxyWidget(QWidget):
                     (self.post_inter_label, self._post_inter_spin_box))
         for column, widgets in enumerate(settings):
             label, q_double_spin_box = widgets
-            label.setAlignment(Qt.AlignCenter)
-            # line_edit.setValidator(validator)
-            for row, widget in enumerate(widgets):
-                options_layout.addWidget(widget, row, column)
+            inter_layout = QVBoxLayout()
+            inter_layout.addWidget(label)
+            inter_layout.addWidget(q_double_spin_box)
+            options_layout.addLayout(inter_layout)
 
-        # Axis Combo Box ------------------------------------------------------
-        # ----------------------------------------------------------------------
-        chain_axis_label = QLabel('Chain Axis')
-        chain_axis_label.setAlignment(Qt.AlignCenter)
-        self.axis_combo_box = OptionalAxisComboBox()
-        options_layout.addWidget(chain_axis_label, 0, 2)
-        options_layout.addWidget(self.axis_combo_box, 1, 2)
-
-        # Create Skin Proxy Button --------------------------------------------
-        #
-        # self.create_skin_proxy_button = sw.ExpandingButton(
-        #     sw.SmartIcon('skin_proxy'))
-        self.create_skin_proxy_button = SmartButton(icon='skin_proxy')
+        self.create_skin_proxy_button = GreenButton(icon='skin_proxy')
         self.create_skin_proxy_button.clicked.connect(
                 self.create_skin_proxy_clicked)
-        # ----------------------------------------------------------------------
+        self.create_skin_proxy_button.setToolTip('Create a skin proxy '
+                                                 'geometry from selected '
+                                                 'joints and bind them with '
+                                                 'a skinCluster deformer.')
+        main_layout.addLayout(options_layout)
+        main_layout.addWidget(self.create_skin_proxy_button)
+        main_layout.addStretch()
 
-        self.layout().addLayout(options_layout)
-        self.layout().addWidget(self.create_skin_proxy_button)
-        self.layout().addStretch()
+        self.setLayout(main_layout)
 
     def set_pre_inter(self, pre_inter_value: float):
         self._pre_inter_spin_box.setValue(pre_inter_value)
 
     def set_post_inter(self, post_inter_value: float):
         self._post_inter_spin_box.setValue(post_inter_value)
+
+    def initialize_aim_vector_index(self, index: int):
+        """Disable signals"""
+        self._aim_axis_layout.blockSignals(True)
+        self._aim_axis_layout.set_index(index)
+        self._aim_axis_layout.blockSignals(False)
