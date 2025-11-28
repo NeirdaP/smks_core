@@ -29,7 +29,7 @@ def get_short_name(item: str, ensure_unique=True):
     return item_short
 
 
-def get_base_name(item):
+def get_base_name(item: str):
     """
     Return a basename composed of item's 2 first name parts Can also be parsed
     and split by: print '12_'.isdigit() -> True.
