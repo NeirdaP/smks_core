@@ -279,14 +279,6 @@ def get_valid_influences(influences,
 def reset_skin_cluster_from_selection():
     sel = pm.ls(sl=True)
 
-    # transforms = pm.ls(sl=True, type='transform')
-    # for transform in transforms:
-    #     skin_clusters_list = get_skin_clusters(transform)
-    #     LOGGER.info(f'skin_clusters_list (pymel): {skin_clusters_list}')
-    #
-    #     skin_clusters_list = [_.name() for _ in skin_clusters_list]  # get str
-    #     LOGGER.info(f'skin_clusters_list (str): {skin_clusters_list}')
-
     skin_clusters_list = get_skin_clusters_from_selection()
     reset_skin_cluster(skin_clusters_list)
 
