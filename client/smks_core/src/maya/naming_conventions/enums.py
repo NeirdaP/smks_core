@@ -5,7 +5,6 @@ from smks_core.src.maya.naming_conventions.rabbids import Rabbids
 from smks_core.src.maya.naming_conventions.supamonks import Supamonks
 
 
-
 class NamingConventionName(Enum):
     SUPAMONKS = Supamonks.class_name()
     RABBIDS = Rabbids.class_name()
