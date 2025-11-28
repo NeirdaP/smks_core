@@ -3,7 +3,7 @@ from typing import List
 
 from smks_core.api.reset_attributes._model import ResetAttributesModel
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.pymel.ui.maya_scene_facade import MayaSceneFacade
+from smks_core.src.pymel.ui.maya_pymel_scene_context import MayaPymelSceneContext
 from smks_core.src.pymel.ui.rigging_facade import MayaRiggingFacade
 
 # Qt
@@ -17,7 +17,7 @@ class ResetAttributesController:
     def __init__(self, model: ResetAttributesModel,
                  view: ResetAttributesMayaWidget):
 
-        self._maya_scene = MayaSceneFacade()
+        self._maya_scene = MayaPymelSceneContext()
         self._rigging_facade = MayaRiggingFacade()
         self._model = model
         self._view = view
@@ -42,7 +42,7 @@ class ResetAttributesController:
         return self._view
 
     @property
-    def maya_scene(self) -> MayaSceneFacade:
+    def maya_scene(self) -> MayaPymelSceneContext:
         return self._maya_scene
 
     @property
