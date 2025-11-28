@@ -15,7 +15,7 @@ from smks_core.src.pymel.core.nodes.selection import select_items
 from smks_core.src.pymel.core.animation_utils import mirror_items_attrs
 
 # Local Relative Imports
-from .maya_scene_facade import MayaSceneFacade
+from .maya_pymel_scene_context import MayaPymelSceneContext
 from .skinning_view_facade import SkinningViewFacade
 
 
@@ -30,7 +30,7 @@ class MayaRiggingFacade(MayaSelectionOrderFacade):
     def __init__(self):
         super().__init__()
         self._skinning_facade = SkinningViewFacade()
-        self._maya_scene = MayaSceneFacade()
+        self._maya_scene = MayaPymelSceneContext()
 
     @property
     def skinning_facade(self):

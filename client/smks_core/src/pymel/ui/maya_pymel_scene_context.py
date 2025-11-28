@@ -1,3 +1,4 @@
+# Pymel
 import pymel.core as pm
 from pymel.core import MeshVertex
 from pymel.core.nodetypes import Transform, NurbsCurve
@@ -12,6 +13,7 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.animation.utils import get_selected_time_range
 from smks_core.src.maya.get_type_objects import get_selected_curves
 from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.nodes.maya_scene_context import MayaSceneContext
 from smks_core.src.maya.selection.api import selection_to_vertex_names
 
 # Core - Maya - Ui
@@ -36,19 +38,12 @@ from smks_core.src.pymel.core.nodes.selection import (get_selected_items,
                                             select_items)
 
 
-class MayaSceneFacade:
+class MayaPymelSceneContext(MayaSceneContext):
     """
     Class that facilitates access to Maya scene data such as:
     - selected items
     - (add more)
     """
-    _instance = None  # Singleton instance
-
-    def __new__(cls):
-        if cls._instance is None:
-            cls._instance = super().__new__(cls)
-        return cls._instance
-
     def __init__(self):
         if not hasattr(self, "_initialized"):  # Prevent re-initialization
             self._initialized = True  # Flag to prevent re-init
