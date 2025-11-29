@@ -3,6 +3,7 @@ from maya import cmds
 
 # Pymel
 from pymel import core as pm
+from pymel.core import PyNode
 from pymel.core.nodetypes import Transform, SkinCluster, Mesh, Shape, Joint
 
 # Core
@@ -290,8 +291,12 @@ def get_copy_weights_kwargs(surface_association: SurfaceAssociation,
     return kwargs
 
 
-def get_destination_items(destination_geo, component_selection):
+def get_destination_items(
+        destination_geo: Transform,
+        component_selection)\
+        -> tuple[list[PyNode] | Transform, list[str] | None]:
     """
+
     Return the appropriate elements whether a components_selection has been
     provided or a destination_geo.
     Args:
