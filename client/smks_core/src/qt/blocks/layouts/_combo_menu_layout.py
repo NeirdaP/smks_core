@@ -52,10 +52,8 @@ class ComboMenuLayout(QVBoxLayout):
 
         self.addLayout(menu_layout)
         self.addLayout(label_layout)
-        self.addStretch()
 
         self._disable_widgets = (self.menu, self.label, self.icon_widget)
-        # self._index = 0  # Deprecated
 
     # region Properties
     @property
@@ -86,6 +84,7 @@ class ComboMenuLayout(QVBoxLayout):
 
     # region Public Methods
     def initialize(self, index=None):
+        """Deprecated?"""
         if not self._items:
             return None
         index = 0 if index is None else index
