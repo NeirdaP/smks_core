@@ -1,9 +1,16 @@
 """Css StyleSheets related functions"""
+# Standard Libraries
+import html
+
+# Qtpy
 from qtpy.QtGui import QColor
 
+# Core - Utils
 from smks_core.src.smks_utils.colors import Color
 from smks_core.src.smks_utils.colors import PrefColor
 from smks_core.src.smks_utils.python import check_type
+
+# Core - Qt
 from smks_core.src.qt.colors.constants import LIGHT_SHIFT
 from smks_core.src.qt.styles.enums import (AlignType, CssPseudoClass,
                                            CssProperty, CssCorner)
@@ -118,6 +125,22 @@ def get_rule_set(selector, declaration_blocks: list):
 
 def get_style_sheet_from_rule_sets(rule_sets: list):
     return ''.join(rule_sets)
+
+
+def get_styled_rich_text(text: str, *, color=None, italic=True, bold=False):
+    safe = html.escape(text)
+    styles = []
+    if color: styles.append(f"color: {color}")
+    if italic: styles.append("font-style: italic")
+    if bold: styles.append("font-weight: bold")
+    style_str = "; ".join(styles)
+    return f"<span style='{style_str}'>{safe}</span>"
+
+
+def get_italic_rich_text(text: str) -> str:
+    """Returns given str as a grayed-out html rich-text."""
+    # return f"<span style='font-style: italic;'>{text}</span>"
+    return get_styled_rich_text(text, italic=True)
 # endregion
 
 
@@ -142,7 +165,6 @@ def _get_declaration_block(css_property: CssProperty, values: list):
 
 def _get_lighter_color(color: Color, shift=LIGHT_SHIFT) -> Color:
     return color.lighter(shift)
-
 
 def _get_css_value(value) -> str:
     if value is None:
