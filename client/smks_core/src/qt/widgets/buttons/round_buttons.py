@@ -1,11 +1,16 @@
-from typing import Union, Callable
+# Standard Libraries
+from typing import Callable
 
+# Qtpy
 from qtpy.QtWidgets import QWidget
 from qtpy.QtCore import Signal
 from qtpy.QtGui import QIcon
 
+# Core - Utils
 from smks_core.src.smks_utils.colors import Color
 from smks_core.src.smks_utils.colors import PrefColor
+
+# Qt
 from smks_core.src.qt.styles.enums import (CssColorStyle, CssBorderStyle,
                                            CssWidth, CssCorner)
 from smks_core.src.qt.styles.utils import (get_disabled_bg_color,
@@ -17,14 +22,16 @@ from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 
 class RoundButton(SmartButton):
     def __init__(self,
-                 icon: Union[QIcon, str] = None,
+                 icon: QIcon | str = None,
                  icon_color=None,
                  text: str = None,
                  signal: Signal=None,
                  callback: Callable=None,
+                 tooltip: str=None,
                  parent: QWidget=None):
         super().__init__(icon=icon, text=text, icon_color=icon_color,
-                         signal=signal, callback=callback, parent=parent)
+                         signal=signal, callback=callback,
+                         tooltip=tooltip, parent=parent)
         self.update_style()
 
     @property
@@ -108,7 +115,7 @@ class RoundButton(SmartButton):
 
 class GreenButton(RoundButton):
     def __init__(self,
-                 icon: Union[QIcon, str] = None,
+                 icon: QIcon | str = None,
                  icon_color=None,
                  text: str = None,
                  signal: Signal=None,
@@ -133,7 +140,7 @@ class GreenButton(RoundButton):
 
 class YellowButton(RoundButton):
     def __init__(self,
-                 icon: Union[QIcon, str] = None,
+                 icon: QIcon | str = None,
                  icon_color=None,
                  text: str = None,
                  signal: Signal=None,
@@ -158,7 +165,7 @@ class YellowButton(RoundButton):
 
 class RedButton(RoundButton):
     def __init__(self,
-                 icon: Union[QIcon, str] = None,
+                 icon: QIcon | str = None,
                  icon_color=None,
                  text: str = None,
                  signal: Signal=None,
@@ -183,7 +190,7 @@ class RedButton(RoundButton):
 
 class BlueButton(RoundButton):
     def __init__(self,
-                 icon: Union[QIcon, str] = None,
+                 icon: QIcon | str = None,
                  icon_color=None,
                  text: str = None,
                  signal: Signal=None,
