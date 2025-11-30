@@ -1,14 +1,17 @@
 from typing import Callable
 
+# Qtpy
 from qtpy.QtCore import Signal
 from qtpy.QtGui import QIcon
 from qtpy.QtWidgets import QPushButton, QWidget
 
+# Core - Utils
 from smks_core.src.smks_utils.colors import PrefColor, Color
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.python import check_type
-from smks_core.src.qt.styles.enums import CssColorStyle
-from smks_core.src.qt.styles.style_mixin import StyleMixin
+
+# Core - Qt
+from smks_core.src.qt.styles import CssColorStyle, StyleMixin, get_italic_rich_text
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 
@@ -21,6 +24,7 @@ class SmartButton(StyleMixin, QPushButton):
                  text: str=None,
                  signal: Signal=None,
                  callback: Callable=None,
+                 tooltip: str=None,
                  parent: QWidget=None):
         """
         Constructor
@@ -45,7 +49,13 @@ class SmartButton(StyleMixin, QPushButton):
 
         if callback:
             self.clicked.connect(callback)
+
+        if tooltip is None:
+            tooltip = get_italic_rich_text(self.__class__.__name__)
+        self.setToolTip(tooltip)
+
         self.update_style()
+
 
     @property
     def _background_color(self):
