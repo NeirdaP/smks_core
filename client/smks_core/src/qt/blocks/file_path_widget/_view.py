@@ -1,10 +1,15 @@
+# Standard Libraries
 from pathlib import Path
 
+# Qtpy
 from qtpy.QtCore import Signal
 from qtpy.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QLabel
 
+# Core - Utils
 from smks_core.src.smks_utils.python import check_type
-from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
+
+# Qt
+from smks_core.src.qt.widgets.buttons.round_buttons import RoundButton
 
 
 class _PathWidget(QWidget):
@@ -34,10 +39,10 @@ class _PathWidget(QWidget):
 
         buttons_layout = QHBoxLayout()
 
-        reset_button = SmartButton(icon='reset_attributes')
+        reset_button = RoundButton(icon='reset_attributes')
         reset_button.clicked.connect(self.reset_clicked.emit)
 
-        browse_button = SmartButton(icon='browse')
+        browse_button = RoundButton(icon='browse')
         browse_button.clicked.connect(self.browse_clicked.emit)
 
         buttons_layout.addWidget(reset_button)
