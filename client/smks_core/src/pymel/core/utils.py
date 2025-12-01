@@ -1811,7 +1811,8 @@ def create_eye_guide(
         side=None,
         extra_part: str = None,
         scale: tuple[float, float, float] = DEFAULT_SCALE,
-        shape_direction: Vector3 = DEFAULT_AIM_AXIS):
+        shape_direction: Vector3 = DEFAULT_AIM_AXIS,
+        dry: bool=False):
     """
     Args:
         core_name:
@@ -1823,6 +1824,7 @@ def create_eye_guide(
         extra_part: Defaults to ''.
         scale: Defaults to DEFAULT_SCALE.
         shape_direction: Defaults to DEFAULT_AIM_AXIS.
+        dry:
 
     Returns:
         New guide transform
@@ -1835,7 +1837,8 @@ def create_eye_guide(
                                    extra_part=extra_part,
                                    scale=scale,
                                    shape_preset=ShapePreset.CUBE,
-                                   shape_direction=shape_direction)
+                                   shape_direction=shape_direction,
+                                   dry=dry)
 
 
 def get_items_bounding_box(items: list[str] | list[Transform],
