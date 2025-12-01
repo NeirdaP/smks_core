@@ -5,7 +5,7 @@ from qtpy.QtWidgets import (QGridLayout, QGroupBox, QLabel, QLineEdit,
                             QPushButton, QVBoxLayout)
 from qtpy.QtGui import QMessageBox
 
-from smks_core.src.maya.nodes.attributes.copy import copy_attributes
+from smks_core.src.maya.core.nodes.attributes.copy import copy_attributes
 from smks_core.src.projects import (
     constrain_locators,
     create_locators_from_attributes, apply_cgfx_shader, create_shader_anim,

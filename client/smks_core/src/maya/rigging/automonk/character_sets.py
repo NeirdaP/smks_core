@@ -7,7 +7,7 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.logging.indent import Indent
 
 # Core - Maya
-from smks_core.src.maya.nodes.naming.utils import get_items_from_name_pattern
+from smks_core.src.maya.core.nodes.naming.utils import get_items_from_name_pattern
 
 # Core - Automonk
 from smks_core.src.maya.rigging.automonk.lib import (EXCEPTIONS,

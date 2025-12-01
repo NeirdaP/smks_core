@@ -1,25 +1,29 @@
+# Maya
+from maya import cmds
+
 # Pymel
-from maya import cmds as mc
 from pymel import core as pm
 from pymel.core import PyNode, Attribute
 from pymel.core.nodetypes import Joint, Transform
-
-from smks_core.src.maya.decorators import undoable_break
-from smks_core.src.maya.nodes.dg.dg_create import create_matrix_nodes
-from smks_core.src.maya.rigging.matrix_switch import connect_control_attr
 
 # Core - Utils
 from smks_core.src.smks_utils.linguistics import plural
 from smks_core.src.smks_utils.logging import LOGGER, get_, SPACE
 from smks_core.src.smks_utils.python import check_type
 
+# Core - Maya
+from smks_core.src.maya.decorators import undoable_break
+from smks_core.src.maya.core.nodes.dg.dg_create import create_matrix_nodes
+from smks_core.src.maya.rigging.matrix_switch import connect_control_attr
+
 # Core - Maya - Nodes
-from smks_core.src.maya.nodes.attributes.connections import (
+from smks_core.src.maya.core.nodes.attributes.connections import (
     get_input_connections, connect_attributes, get_output_connections)
-from smks_core.src.maya.nodes.attributes.duplicate import duplicate_attribute
-from smks_core.src.maya.nodes.dag.hierarchy import add_nulls
-from smks_core.src.maya.nodes.dg.enums import MayaDgType
-from smks_core.src.maya.nodes.dg.operation_nodes import (
+from smks_core.src.maya.core.nodes.attributes.duplicate import (
+    duplicate_attribute)
+from smks_core.src.maya.core.nodes.dag.hierarchy import add_nulls
+from smks_core.src.maya.core.nodes.dg import MayaDgType
+from smks_core.src.maya.core.nodes.dg.operation_nodes import (
     create_add_double_linear)
 
 # Local Relative Imports
@@ -232,9 +236,9 @@ def matrix_switch(leaders, follower, controller=None, default_leader_index=0,
     if not follower:
         raise RuntimeError('No follower provided')
     for leader in leaders:
-        if not mc.objExists(leader):
+        if not cmds.objExists(leader):
             raise RuntimeError(f'leader {leader} does not exist')
-    if not mc.objExists(follower):
+    if not cmds.objExists(follower):
         raise RuntimeError(f'follower {follower} does not exist')
 
     LOGGER.debug(f'{SPACE}leaders: {leaders}')

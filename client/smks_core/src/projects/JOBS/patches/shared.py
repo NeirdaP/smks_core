@@ -5,12 +5,12 @@ from pymel import core as pm
 from pymel.core import PyNode
 
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.constraints.get.pymel import (
+from smks_core.src.maya.core.nodes.constraints.get.pymel import (
     get_incoming_constraints)
-from smks_core.src.maya.nodes.xforms.cmds import (get_world_matrix,
-                                                  set_world_matrix)
+from smks_core.src.maya.core.nodes.xforms.cmds import (get_world_matrix,
+                                                       set_world_matrix)
 
-from smks_core.src.maya.nodes.blendshape_utils import add_input_blendshape
+from smks_core.src.maya.core.nodes.blendshape_utils import add_input_blendshape
 
 
 def connect_blendshapes():

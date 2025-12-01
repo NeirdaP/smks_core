@@ -1,8 +1,8 @@
 from qtpy.QtCore import Signal
 
-from smks_core.src.maya.nodes.dag.shapes.constants import (
+from smks_core.src.maya.core.nodes.dag.shapes.constants import (
     TYPED_OPTIONAL_SHAPE_TYPES, OPTIONAL_SHAPE_TYPES)
-from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.qt.blocks.layouts._combo_menu_layout import ComboMenuLayout
 
 

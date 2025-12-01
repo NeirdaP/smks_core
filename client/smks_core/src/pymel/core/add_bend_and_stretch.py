@@ -19,15 +19,15 @@ from smks_core.src.maya.decorators import undoable
 
 # Core - Maya - Nodes
 from .nodes.attributes.utils import add_attr
-from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
-from smks_core.src.maya.nodes.builder import create_node
-from smks_core.src.maya.nodes.dag.hierarchy import add_null
-from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
+from smks_core.src.maya.core.nodes.attributes.enums import MayaAttributeType
+from smks_core.src.maya.core.nodes.builder import create_node
+from smks_core.src.maya.core.nodes.dag.hierarchy import add_null
+from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.enums import (
     ShapePreset)
-from ...maya.nodes.dag.enums import RigDagType
+from smks_core.src.maya.core.nodes.dag.enums import RigDagType
 
-from smks_core.src.maya.nodes.dg.enums import MayaDgType
-from smks_core.src.maya.nodes.xforms.joints.joints import get_main_axis
+from smks_core.src.maya.core.nodes.dg import MayaDgType
+from smks_core.src.maya.core.nodes.xforms.joints.joints import get_main_axis
 
 # Core - Maya - Rigging
 from smks_core.src.maya.rigging.volume_preservation import (

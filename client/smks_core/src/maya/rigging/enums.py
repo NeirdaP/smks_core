@@ -1,6 +1,6 @@
 from enum import Enum
 
-from smks_core.src.maya.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.core.nodes.xforms.enums import MayaXform
 
 
 class RigMode:

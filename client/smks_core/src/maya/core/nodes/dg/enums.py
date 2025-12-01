@@ -1,0 +1,60 @@
+from enum import Enum
+
+from smks_core.src.maya.core.nodes.enums import MayaNode
+
+
+class MayaDgType(MayaNode):
+    """
+    Enum for all Maya Dependency Graph Node Types available
+    """
+    # Tags
+    CONTROLLER = 'controller'
+    # Graph Nodes
+    SET_RANGE = 'setRange'
+    MULTIPLY_DIVIDE = 'multiplyDivide'
+    ADD_DOUBLE_LINEAR = 'addDoubleLinear'
+    MULT_DOUBLE_LINEAR = 'multDoubleLinear'
+    NON_LINEAR = 'nonLinear'
+    DISTANCE_BETWEEN = 'distanceBetween'
+    DISPLAY_LAYER = "displayLayer"
+    BLEND_COLORS = 'blendColors'
+    PLUS_MINUS_AVERAGE = 'plusMinusAverage'
+    POINT_ON_CURVE_INFO = 'pointOnCurveInfo'
+    POINT_ON_SURFACE_INFO = 'pointOnSurfaceInfo'
+    CLOSEST_POINT_ON_MESH = 'closestPointOnMesh'
+    CLOSEST_POINT_ON_SURFACE = 'closestPointOnSurface'
+    CURVE_INFO = 'curveInfo'
+    RAMP = 'ramp'
+    PLACED_2D_TEXTURE = 'place2dTexture'
+    MAKE_NURB_CIRCLE = 'makeNurbCircle'
+    MAKE_NURB_SPHERE = 'makeNurbSphere'
+    BLENDSHAPE = 'blendShape'
+    BEND = 'bend'
+    WAVE = 'wave'
+    SQUASH = 'squash'
+    LOFT = 'loft'
+    LATTICE = 'lattice'
+    REVERSE = 'reverse'
+    SET = 'set'
+    ARC_LENGTH_DIMENSION = 'arcLengthDimension'
+    CONDITION = 'condition'
+    CURVE_FROM_MESH = 'curveFromMeshEdge'
+    CURVE_FROM_SURFACE_ISO = 'curveFromSurfaceIso'
+    REVERSE_CURVE = 'reverseCurve'
+    REBUILD_CURVE = 'rebuildCurve'
+    REVERSE_SURFACE = 'reverseSurface'
+    REMAP_VALUE = 'remapValue'
+    SHADING_ENGINE = 'shadingEngine'
+    SKIN_CLUSTER = 'skinCluster'
+    COMPOSE_MATRIX = 'composeMatrix'
+    DECOMPOSE_MATRIX = 'decomposeMatrix'
+    BLEND_MATRIX = 'blendMatrix'
+    OBJECT_SET = 'objectSet'
+    NURBS_TESSELATE = 'nurbsTessellate'
+    REFERENCE = 'reference'
+
+
+class RigDgType(Enum):
+    BLEND_SHAPE_NODE = 'blendShape_node'
+    # external plugins
+    BCS_NODE = 'bcs_node'

@@ -5,7 +5,7 @@ from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
+from smks_core.src.maya.core.nodes.dag.shapes.colors.utils import set_color
 from smks_core.src.maya.rigging.constants import DEFAULT_COLOR, COLORS
 from smks_core.src.projects.HPS.hps_tools import get_item_side
 

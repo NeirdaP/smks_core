@@ -8,27 +8,27 @@ from smks_core.src.maya.maths import check_matrix_is_valid
 from smks_core.src.maya.naming_conventions import (DefaultNames,
                                                    MayaNamingConvention,
                                                    DEFAULT_NAMING_CONVENTION)
-from smks_core.src.maya.nodes.attributes.set.cmds import set_joint_radius
-from smks_core.src.maya.nodes.create import check_names_are_dry
-from smks_core.src.maya.nodes.dag.shapes.constants import DEFAULT_LINE_WIDTH
-from smks_core.src.maya.nodes.dag.shapes.create.pymel import (
+from smks_core.src.maya.core.nodes.attributes.set.cmds import set_joint_radius
+from smks_core.src.maya.core.nodes.create import check_names_are_dry
+from smks_core.src.maya.core.nodes.dag.shapes.constants import (
+    DEFAULT_LINE_WIDTH)
+from smks_core.src.maya.core.nodes.dag.shapes.create.pymel import (
     create_surface_shape)
-from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
-    ShapePreset)
-from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.utils import (
-    get_shape_dicts)
-from smks_core.src.maya.nodes.dag.enums import RigDagType
-from smks_core.src.maya.nodes.rigging.tools import (get_transform_type,
-                                                    get_shape_type)
-from smks_core.src.maya.nodes.utils import ensure_name_is_dry
-from smks_core.src.maya.nodes.xforms import RotateOrder
-from smks_core.src.maya.nodes.xforms.cmds import (TRANSFORM_TYPES, reset_xform,
-                                                  check_joint_rotations_are_null)
-from smks_core.src.maya.nodes.xforms.constants import (
+from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.enums\
+    import ShapePreset
+from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.utils\
+    import get_shape_dicts
+from smks_core.src.maya.core.nodes.dag.enums import RigDagType
+from smks_core.src.maya.core.nodes.rigging.tools import (get_transform_type,
+                                                         get_shape_type)
+from smks_core.src.maya.core.nodes.utils import ensure_name_is_dry
+from smks_core.src.maya.core.nodes.xforms.cmds import (
+    TRANSFORM_TYPES, reset_xform, check_joint_rotations_are_null)
+from smks_core.src.maya.core.nodes.xforms.constants import (
     MAYA_IDENTITY, DEFAULT_SCALE, DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
-from smks_core.src.maya.nodes.xforms.enums import MayaXform
-from smks_core.src.maya.nodes.xforms.rotate_orders import (
+from smks_core.src.maya.core.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.core.nodes.xforms.rotate_orders.utils import (
     RotateOrder, set_transform_rotate_order)
 from smks_core.src.maya.rigging.constants import (DEFAULT_CONTROLLER,
                                                   DEFAULT_AIM_AXIS,

@@ -1,5 +1,5 @@
 # Core - Maya
-from smks_core.src.maya.nodes.constraints.tools.pymel import matrix_constraint
+from smks_core.src.maya.core.nodes.constraints.tools.pymel import matrix_constraint
 
 # Core - Pymel
 from smks_core.src.pymel.core.nodes import get_selected_transforms

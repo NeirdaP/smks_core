@@ -11,9 +11,9 @@ from smks_core.src.smks_utils.python import check_type
 # Core - Maya
 from smks_core.src.maya.core.data_formats.skin_data_type import SkinClusterTuple
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.exceptions import NoSkinClusterError
-from smks_core.src.maya.nodes.node_types import check_maya_geometry_transform
-from smks_core.src.maya.nodes.dag.shapes.get.cmds import (
+from smks_core.src.maya.core.nodes.exceptions import NoSkinClusterError
+from smks_core.src.maya.core.nodes.node_types import check_maya_geometry_transform
+from smks_core.src.maya.core.nodes.dag.shapes.get.cmds import (
     get_deformables_from_items)
 
 

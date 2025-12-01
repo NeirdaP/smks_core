@@ -4,7 +4,7 @@ from smks_core.src.smks_utils.colors import PrefColor
 from smks_core.src.smks_utils.logging import LOGGER
 
 from smks_core.src.pymel.core.nodes.selection import get_selected_items
-from smks_core.src.maya.nodes.deformers.skin_clusters.utils import \
+from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.utils import \
     get_single_influence_items
 from smks_core.src.pymel.core.skin_to_constraint import skin_to_constraint
 from smks_core.src.qt.dialogs.maya_widget import MayaWidget

@@ -4,8 +4,8 @@ from smks_core.src.smks_utils.logging import LOGGER, SPACE, Indent
 
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.src.maya.nodes.xforms.local_rotation_axes import show_local_axes
-from smks_core.src.maya.nodes.dag.hierarchy import add_null
+from smks_core.src.maya.core.nodes.xforms.local_rotation_axes import show_local_axes
+from smks_core.src.maya.core.nodes.dag.hierarchy import add_null
 from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
                                                   DEFAULT_FFD_CONTROLLER,
                                                   DEFAULT_FFD_RIG_MODE)

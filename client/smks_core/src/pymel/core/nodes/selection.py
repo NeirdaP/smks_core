@@ -9,14 +9,14 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.python import check_type, check_types
 
 # Core - Maya
-from smks_core.src.maya.nodes.dag.shapes.constants import (
+from smks_core.src.maya.core.nodes.dag.shapes.constants import (
     TYPED_SHAPE_TYPES, COMPONENT_FILTERS_AS_INTS)
-from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.dg.enums import MayaDgType
-from smks_core.src.maya.nodes.enums import MayaNode
-from smks_core.src.maya.nodes.node_types import validate_shape_type
-from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
-from smks_core.src.maya.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.core.nodes.dg import MayaDgType
+from smks_core.src.maya.core.nodes.enums import MayaNode
+from smks_core.src.maya.core.nodes.node_types import validate_shape_type
+from smks_core.src.maya.core.nodes.xforms.cmds import TRANSFORM_TYPES
+from smks_core.src.maya.core.nodes.xforms.enums import MayaXform
 
 
 # region Public Functions

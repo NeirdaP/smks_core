@@ -2,13 +2,13 @@ from pymel import core as pm
 
 from smks_core.src.exceptions import SnapTargetError
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.attributes.connections import (
+from smks_core.src.maya.core.nodes.attributes.connections import (
     get_output_connections, connect_attributes)
-from smks_core.src.maya.nodes.dag.hierarchy import add_null
-from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
-from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
+from smks_core.src.maya.core.nodes.dag.hierarchy import add_null
+from smks_core.src.maya.core.nodes.dag.shapes.colors.utils import set_color
+from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.enums import \
     ShapePreset
-from smks_core.src.maya.nodes.dg.operation_nodes import \
+from smks_core.src.maya.core.nodes.dg.operation_nodes import \
     create_add_double_linear
 from smks_core.src.maya.rigging.automonk.lib import (SNAP_TARGET_ATTR,
                                                      PROP_OFFSET_CORE_NAME,

@@ -5,7 +5,7 @@ import pymel.core as pm
 from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya - Nodes
-from smks_core.src.maya.nodes.naming.utils import get_item_short_name
+from smks_core.src.maya.core.nodes.naming.utils import get_item_short_name
 
 # Local Relative Imports
 from .utils import build_curve, add_nurbs_shape_to_item

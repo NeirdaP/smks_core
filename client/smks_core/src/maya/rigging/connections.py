@@ -9,10 +9,10 @@ from smks_core.src.smks_utils.logging import LOGGER, SPACE, slog
 from smks_core.src.maya.decorators import undoable
 
 # Core - Maya - Nodes
-from smks_core.src.maya.nodes.attributes.get.pymel import (get_in_mesh_attr,
-                                                           get_out_mesh_attr,
-                                                           get_alias_attr,
-                                                           split_attr)
+from smks_core.src.maya.core.nodes.attributes.get.pymel import (get_in_mesh_attr,
+                                                                get_out_mesh_attr,
+                                                                get_alias_attr,
+                                                                split_attr)
 
 
 def connect_attribute(source_attr, dest_attr, force=False):

@@ -9,8 +9,8 @@ from smks_core.src.smks_utils.logging.utils import get_
 from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
-from smks_core.src.maya.nodes.attributes.attribute_types import DoubleAttr
-from smks_core.src.maya.nodes.attributes.connections import connect_attributes
+from smks_core.src.maya.core.nodes.attributes.attribute_types import DoubleAttr
+from smks_core.src.maya.core.nodes.attributes.connections import connect_attributes
 from smks_core.src.maya.rigging.utils import add_cancel_null
 
 # Core - Pymel

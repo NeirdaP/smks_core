@@ -2,10 +2,10 @@
 from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 
 # Core - Maya - Nodes
-from smks_core.src.maya.nodes.dg.enums import MayaDgType
-from smks_core.src.maya.nodes.xforms.constants import (MAYA_IDENTITY,
-                                                       DEFAULT_SCALE)
-from smks_core.src.maya.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.core.nodes.dg import MayaDgType
+from smks_core.src.maya.core.nodes.xforms.constants import (MAYA_IDENTITY,
+                                                            DEFAULT_SCALE)
+from smks_core.src.maya.core.nodes.xforms.enums import MayaXform
 
 # Core - Maya -Rigging
 from smks_core.src.maya.rigging.constants import DEFAULT_TRANSFORM_TYPE

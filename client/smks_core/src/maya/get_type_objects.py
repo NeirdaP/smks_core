@@ -3,7 +3,7 @@ from typing import List, Union
 
 import pymel.core as pm
 
-from smks_core.src.maya.nodes.dag.shapes.constants import SHAPE_TYPES
+from smks_core.src.maya.core.nodes.dag.shapes.constants import SHAPE_TYPES
 
 
 def get_items_of_type(shape_type, items: list=None) \

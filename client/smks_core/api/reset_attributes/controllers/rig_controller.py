@@ -1,7 +1,7 @@
 from smks_core.api.reset_attributes._model import ResetAttributesModel
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.logging.utils import get_
-from smks_core.src.maya.nodes.attributes.reset import (
+from smks_core.src.maya.core.nodes.attributes.reset import (
     get_stored_reset_attr_data)
 from smks_core.src.pymel.core.nodes.selection import get_selected_transforms
 from smks_core.src.pymel.core.nodes.attributes.utils import \

@@ -11,9 +11,10 @@ from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.attributes.constants import XFORM_ATTS_EXTENDED
-from smks_core.src.maya.nodes.deformers.tools import (disable_deformers as
-                                                      _disable_deformers)
+from smks_core.src.maya.core.nodes.attributes.constants import (
+    XFORM_ATTS_EXTENDED)
+from smks_core.src.maya.core.nodes.dg.deformers.tools import (
+    disable_deformers as _disable_deformers)
 
 # Core - Pymel
 from smks_core.src.pymel.core.virtual_instances.utils import get_pymel_item

@@ -9,7 +9,7 @@ from smks_core.src.smks_utils.python import check_type
 # Core - Maya
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
-from smks_core.src.maya.nodes.attributes.connections import connect_attributes
+from smks_core.src.maya.core.nodes.attributes.connections import connect_attributes
 
 # Core - Pymel
 from smks_core.src.pymel.core.virtual_instances.utils import get_pymel_item

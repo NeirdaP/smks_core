@@ -5,8 +5,8 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.core.file_paths import get_scene_full_path
 from smks_core.src.pymel.core.nodes.attributes.utils import add_attr
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.attributes.connections import break_connections
-from smks_core.src.maya.nodes.attributes.constants import (
+from smks_core.src.maya.core.nodes.attributes.connections import break_connections
+from smks_core.src.maya.core.nodes.attributes.constants import (
     JOINTS_XFORM_ATTS_EXTENDED)
 
 from smks_core.src.maya.references.cmds import (get_references,

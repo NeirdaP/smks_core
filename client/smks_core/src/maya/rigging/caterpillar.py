@@ -2,7 +2,7 @@ import maya.cmds
 
 from smks_core.src.smks_utils.logging.constants import SPACE
 
-from smks_core.src.maya.nodes.blendshape_utils import add_input_blendshape
+from smks_core.src.maya.core.nodes.blendshape_utils import add_input_blendshape
 
 
 def create_aligned_duplicates(number, model, length_ref_attr, instance=True):

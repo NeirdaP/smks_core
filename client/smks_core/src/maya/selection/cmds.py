@@ -6,9 +6,9 @@ from smks_core.src.smks_utils.python import check_types
 
 
 # Core - Maya
-from smks_core.src.maya.nodes.dg.enums import MayaDgType
-from smks_core.src.maya.nodes.naming.utils import (get_replaced_items,
-                                                   get_pattern_from_name_parts)
+from smks_core.src.maya.core.nodes.dg import MayaDgType
+from smks_core.src.maya.core.nodes.naming.utils import (get_replaced_items,
+                                                        get_pattern_from_name_parts)
 
 
 def get_node_types_list(

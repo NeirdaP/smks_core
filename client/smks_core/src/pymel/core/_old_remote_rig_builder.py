@@ -6,7 +6,7 @@ import pymel.core as pm
 from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
-from smks_core.src.maya.nodes.dag.hierarchy import add_null
+from smks_core.src.maya.core.nodes.dag.hierarchy import add_null
 
 
 def add_remote_skin_connect_nulls(joints):

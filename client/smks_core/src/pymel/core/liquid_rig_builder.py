@@ -3,7 +3,7 @@ import pymel.core as pm
 from pymel.core.nodetypes import Joint, Transform, Mesh
 
 # Core - Maya
-from smks_core.src.maya.nodes.dg.enums import MayaDgType
+from smks_core.src.maya.core.nodes.dg import MayaDgType
 
 # Local Relative Imports
 from .utils import create_locator

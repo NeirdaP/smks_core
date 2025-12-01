@@ -1,5 +1,5 @@
 # Core - Maya
-from smks_core.src.maya.nodes.attributes.constants import DISPLAY_TYPES
+from smks_core.src.maya.core.nodes.attributes.constants import DISPLAY_TYPES
 
 # Core - Qt
 from smks_core.src.qt.widgets.combo_boxes.type_combo_box import TypeComboBox

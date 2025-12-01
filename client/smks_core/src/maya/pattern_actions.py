@@ -2,7 +2,7 @@ from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 import maya.cmds
 
-from smks_core.src.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
+from smks_core.src.maya.core.nodes.attributes.constants import XFORM_ATTRIBUTES
 
 
 def delete_object_from_pattern(prefix='', suffix=''):

@@ -25,7 +25,7 @@ logger.addHandler(handler)
 logger.setLevel(LOGGER.INFO)
 
 try:
-    from smks_core.src.maya.nodes.xforms.constants import ROTATE_ORDERS
+    from smks_core.src.maya.core.nodes.xforms.constants import ROTATE_ORDERS
     from smks_core.src.pipe.kabaret.common import (get_scene_info,
                                                    update_vray_attr_from_asset)
     from smks_core.src.pipe.kabaret.organ.bksn import add_to_BKSN

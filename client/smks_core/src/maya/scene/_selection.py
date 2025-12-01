@@ -5,10 +5,10 @@ from maya import cmds
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.maya_exceptions import (
     SelectionOrderTrackingNotActiveError)
-from smks_core.src.maya.nodes.dag.shapes.constants import TYPED_SHAPE_TYPES
-from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.node_types import validate_shape_type
-from smks_core.src.maya.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.core.nodes.dag.shapes.constants import TYPED_SHAPE_TYPES
+from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.core.nodes.node_types import validate_shape_type
+from smks_core.src.maya.core.nodes.xforms.enums import MayaXform
 
 
 # regin Public Functions

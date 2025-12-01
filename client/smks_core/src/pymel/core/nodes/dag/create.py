@@ -9,11 +9,11 @@ from smks_core.src.smks_utils.maths import Vector3
 
 
 # Core - Maya
-from smks_core.src.maya.nodes.dag.shapes.colors.utils import (set_color,
-                                                              set_color_index)
-from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.core.nodes.dag.shapes.colors.utils import (set_color,
+                                                                   set_color_index)
+from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 
-from smks_core.src.maya.nodes.xforms.constants import (
+from smks_core.src.maya.core.nodes.xforms.constants import (
     DEFAULT_SCALE)
 
 # Local Relative Imports

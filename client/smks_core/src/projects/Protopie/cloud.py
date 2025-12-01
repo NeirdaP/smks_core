@@ -6,7 +6,7 @@ from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
-from smks_core.src.maya.nodes.dag.hierarchy import add_null
+from smks_core.src.maya.core.nodes.dag.hierarchy import add_null
 
 # Core - Pymel
 from smks_core.src.pymel.core.utils import create_preset_curve, get_dimensions
@@ -185,7 +185,6 @@ def get_volume_lights(raise_error=False):
 
 
 def add_lights(ns='AnimBake', val=.55):
-    import maya.cmds as mc
     light_type = 'VRayLightSphereShape'
     loc_name = 'blob*_loc'
     cloudlets_name = 'cloudlet*_loc'

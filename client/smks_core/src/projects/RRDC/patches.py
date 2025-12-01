@@ -1,16 +1,16 @@
 from maya import cmds
 
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.attributes.attribute_types import DoubleAttr
-from smks_core.src.maya.nodes.xforms.rotate_orders.utils import (
+from smks_core.src.maya.core.nodes.attributes.attribute_types import DoubleAttr
+from smks_core.src.maya.core.nodes.xforms.rotate_orders.utils import (
     set_transform_rotate_order, set_rotate_orders_display)
 from smks_core.src.pymel.core.nodes.attributes.utils import add_model_attribute
-from smks_core.src.maya.nodes.builder import create_node
-from smks_core.src.maya.nodes.dag.hierarchy import parent_dag_nodes
+from smks_core.src.maya.core.nodes.builder import create_node
+from smks_core.src.maya.core.nodes.dag.hierarchy import parent_dag_nodes
 from smks_core.src.pymel.core.nodes.dag.shapes.utils import scale_shapes
-from smks_core.src.maya.nodes.dag.enums import RigDagType
-from smks_core.src.maya.nodes.utils import multiply_double_attributes
-from smks_core.src.maya.nodes.xforms.rotate_orders import RotateOrder
+from smks_core.src.maya.core.nodes.dag.enums import RigDagType
+from smks_core.src.maya.core.nodes.utils import multiply_double_attributes
+from smks_core.src.maya.core.nodes.xforms import RotateOrder
 from smks_core.src.smks_utils.maths import AXES, Vector3
 
 

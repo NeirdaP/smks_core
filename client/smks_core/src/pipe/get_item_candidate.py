@@ -1,6 +1,6 @@
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.nodes.naming.utils import (get_item_short_name,
-                                                   get_namespaces_from_item)
+from smks_core.src.maya.core.nodes.naming.utils import (get_item_short_name,
+                                                        get_namespaces_from_item)
 from smks_core.src.pipe.constants import FACIAL_NS, MINUS_NS
 
 

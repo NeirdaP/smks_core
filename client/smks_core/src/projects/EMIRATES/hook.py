@@ -6,7 +6,7 @@ from maya import cmds
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 
-from smks_core.src.maya.nodes.naming.utils import remove_all_namespaces
+from smks_core.src.maya.core.nodes.naming.utils import remove_all_namespaces
 from smks_core.src.pymel.core.nodes.selection import get_selected_meshes
 from smks_core.src.maya.references.cmds import import_references
 from smks_core.src.pymel.core.actor_utils import actorize

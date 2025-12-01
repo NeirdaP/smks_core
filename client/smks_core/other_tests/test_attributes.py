@@ -3,7 +3,7 @@ from smks_core.src.smks_utils.logging import LOGGER
 import pymel.core as pm
 from maya import cmds
 
-from smks_core.src.maya.nodes.attributes.constants import ATTR_TYPES
+from smks_core.src.maya.core.nodes.attributes.constants import ATTR_TYPES
 
 
 def run():
@@ -110,7 +110,7 @@ def create_connection_test_node(
 
 
 def test_proxy_attribute():
-    from smks_core.src.maya.nodes.attributes.connections import (
+    from smks_core.src.maya.core.nodes.attributes.connections import (
         get_input_connections, get_output_connections)
     from smks_core.src.pymel.core.nodes.utils import add_proxy_attribute
 

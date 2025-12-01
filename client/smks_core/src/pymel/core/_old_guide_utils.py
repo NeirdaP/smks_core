@@ -3,12 +3,12 @@ import pymel.core as pm
 from smks_core.src.smks_utils.logging import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 
-from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
+from smks_core.src.maya.core.nodes.xforms.cmds import TRANSFORM_TYPES
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
-from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.dg.enums import MayaDgType
-from smks_core.src.maya.nodes.constraints.tools.cmds import remove_constraints
+from smks_core.src.maya.core.nodes.dag.shapes.colors.utils import set_color
+from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.core.nodes.dg import MayaDgType
+from smks_core.src.maya.core.nodes.constraints.tools.cmds import remove_constraints
 from smks_core.src.maya.shaders import assign_lambert
 
 # Local Relative Imports

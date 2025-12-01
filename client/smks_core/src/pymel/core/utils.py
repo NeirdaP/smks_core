@@ -47,78 +47,81 @@ from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.display import set_items_display_type
 
 # Core - Maya - Nodes
-from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
+from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.enums import (
     ShapePreset)
-from ...maya.nodes.dag.enums import RigDagType
-from smks_core.src.maya.nodes.xforms.constants import (
+from smks_core.src.maya.core.nodes.dag.enums import RigDagType
+from smks_core.src.maya.core.nodes.xforms.constants import (
     MAYA_IDENTITY, DEFAULT_SCALE, DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
-from smks_core.src.maya.nodes.xforms.rotate_orders import RotateOrder
+from smks_core.src.maya.core.nodes.xforms import RotateOrder
 from smks_core.src.maya.naming_conventions import (MayaNamingConvention,
                                                    DEFAULT_NAMING_CONVENTION,
                                                    DefaultNames,
                                                    get_core_name_for_i_in_list)
-from smks_core.src.maya.nodes.dag.shapes.colors.utils import (get_color,
-                                                              set_color)
-from smks_core.src.maya.nodes.dag.shapes.nurbs import set_shape_line_width
-from smks_core.src.maya.nodes.deformers.skin_clusters.create import (
+from smks_core.src.maya.core.nodes.dag.shapes.colors.utils import (get_color,
+                                                                   set_color)
+from smks_core.src.maya.core.nodes.dag.shapes.nurbs import set_shape_line_width
+from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.create import (
     disconnect_previous_skin_cluster, get_orig_shape_from_skin_cluster,
     connect_stored_connection_to_new_skin_cluster, delete_ghost_shape)
 
-from smks_core.src.maya.nodes.create import (get_shapes_from_transform,
-                                             parent_shapes_to_transform,
-                                             check_transform_has_no_shape,
-                                             delete_tmp_transform)
-from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.dag.shapes.get.cmds import (get_shape_color,
-                                                          get_line_width)
-from smks_core.src.maya.nodes.deformers.get import (get_deformer_weights)
-from smks_core.src.maya.nodes.deformers.skin_clusters.config import MirrorTuple
-from smks_core.src.maya.nodes.deformers.skin_clusters.data.get import (
+from smks_core.src.maya.core.nodes.create import (get_shapes_from_transform,
+                                                  parent_shapes_to_transform,
+                                                  check_transform_has_no_shape,
+                                                  delete_tmp_transform)
+from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.core.nodes.dag.shapes.get.cmds import (get_shape_color,
+                                                               get_line_width)
+from smks_core.src.maya.core.nodes.dg.deformers.get import (
+    get_deformer_weights)
+from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.config import (
+    MirrorTuple)
+from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.data.get import (
     get_skin_influences_from_xml)
-from smks_core.src.maya.nodes.deformers.skin_clusters.enums import (
+from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.enums import (
     SurfaceAssociation, InfluenceAssociation)
-from smks_core.src.maya.nodes.deformers.skin_clusters.get.api import (
+from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.get.api import (
     get_skin_cluster_weights)
-from smks_core.src.maya.nodes.deformers.skin_clusters.set.api import (
+from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.set.api import (
     set_skin_cluster_weights)
-from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (
+from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.utils import (
     connect_shape_orig_to_skin_cluster, connect_skin_cluster_to_geometry,
     restore_skin_clusters, check_if_all_influences_exist,
     get_destination_items, get_copy_weights_kwargs, get_data_from_file)
-from smks_core.src.maya.nodes.deformers.weights_data import (DeformerData,
-                                                             DeformerWeightsData)
-from smks_core.src.maya.nodes import NoSkinClusterError
-from smks_core.src.maya.nodes.dag.shapes.utils import (get_shape_scale,
-                                                       delete_item_shapes)
-from smks_core.src.maya.nodes.naming.homonyms import check_homonyms
-from smks_core.src.maya.nodes.utils import (export_curve_scripts,
-                                            ensure_name_is_dry,
-                                            get_connected_make_nurb_sphere_nodes,
-                                            connect_items)
-from smks_core.src.maya.nodes.xforms.enums import MayaXform
-from smks_core.src.maya.nodes.xforms.local_rotation_axes import (
+from smks_core.src.maya.core.nodes.dg.deformers.weights_data import (
+    DeformerData, DeformerWeightsData)
+from smks_core.src.maya.core.nodes import NoSkinClusterError
+from smks_core.src.maya.core.nodes.dag.shapes.utils import (get_shape_scale,
+                                                            delete_item_shapes)
+from smks_core.src.maya.core.nodes.naming.homonyms import check_homonyms
+from smks_core.src.maya.core.nodes.utils import (
+    export_curve_scripts, ensure_name_is_dry,
+    get_connected_make_nurb_sphere_nodes, connect_items)
+from smks_core.src.maya.core.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.core.nodes.xforms.local_rotation_axes import (
     show_items_local_axes, hide_items_local_axes)
 
-from ...maya.nodes.blendshape_utils import (get_scene_bs_nodes,
-                                            get_blendshapes_nodes_from_item)
+from smks_core.src.maya.core.nodes.blendshape_utils import (
+    get_scene_bs_nodes, get_blendshapes_nodes_from_item)
 from smks_core.src.maya.bounding_boxes import (get_shape_world_bounding_box,
                                                get_dimensions_from_b_box,
                                                get_bounding_box_center,
                                                get_max_bounding_size)
 from smks_core.src.maya.create_items import create_snapped_locators
-from smks_core.src.maya.nodes.attributes import is_connectable_attribute
-from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
-from smks_core.src.maya.nodes.naming.utils import get_namespaces_from_items
-from smks_core.src.maya.nodes.xforms.joints.constants import MIN_RADIUS
+from smks_core.src.maya.core.nodes.attributes import is_connectable_attribute
+from smks_core.src.maya.core.nodes.attributes.enums import MayaAttributeType
+from smks_core.src.maya.core.nodes.naming.utils import (
+    get_namespaces_from_items)
+from smks_core.src.maya.core.nodes.xforms.joints.constants import MIN_RADIUS
 
-from smks_core.src.maya.nodes.dag.hierarchy import (get_transforms_recursive,
-                                         get_controller_parent, add_null)
-from smks_core.src.maya.nodes.dag.shapes.constants import DEFAULT_LINE_WIDTH
-from smks_core.src.maya.nodes.dag.shapes.uvs import (get_sorted_shapes_dict,
-                                          SampleSpaceEnum,
-                                          get_intermediate_states,
-                                          set_intermediate_state,
-                                          transfer_shape_uvs)
+from smks_core.src.maya.core.nodes.dag.hierarchy import (
+    get_transforms_recursive, get_controller_parent, add_null)
+from smks_core.src.maya.core.nodes.dag.shapes.constants import (
+    DEFAULT_LINE_WIDTH)
+from smks_core.src.maya.core.nodes.dag.shapes.uvs import (get_sorted_shapes_dict,
+                                                          SampleSpaceEnum,
+                                                          get_intermediate_states,
+                                                          set_intermediate_state,
+                                                          transfer_shape_uvs)
 from smks_core.src.maya.rigging.constraint_switches import (
     get_nice_names, get_control_attr_name, _check_leader_items,
     _get_valid_leader_items, _check_constrained_items_scales)
@@ -145,13 +148,13 @@ from smks_core.src.maya.naming_conventions.supamonks import SIDES
 
 
 # Core - Maya - Pymel
-from smks_core.src.maya.nodes.attributes.set.pymel import (
+from smks_core.src.maya.core.nodes.attributes.set.pymel import (
     show_items_joint_orient, set_items_rotate_order_for_anim)
-from smks_core.src.maya.nodes.constraints.get.pymel import (
+from smks_core.src.maya.core.nodes.constraints.get.pymel import (
     get_weight_alias_list)
-from smks_core.src.maya.nodes.constraints.tools.pymel import (
+from smks_core.src.maya.core.nodes.constraints.tools.pymel import (
     check_constraint_types)
-from smks_core.src.maya.nodes.attributes.get.pymel import get_in_mesh_attr
+from smks_core.src.maya.core.nodes.attributes.get.pymel import get_in_mesh_attr
 
 
 # Local Relative Imports

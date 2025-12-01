@@ -7,7 +7,7 @@ from smks_core.src.smks_utils.maths import get_axis_from_vector
 
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.pymel.core.utils import create_controller, create_group
-from smks_core.src.maya.nodes.dg.enums import MayaDgType
+from smks_core.src.maya.core.nodes.dg import MayaDgType
 from smks_core.src.maya.rigging.volume_preservation import (
     add_volume_preservation)
 

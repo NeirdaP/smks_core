@@ -10,15 +10,15 @@ from smks_core.src.smks_utils.logging.constants import SPACE
 
 # Core - Maya
 from smks_core.src.maya.constants import DEFAULT_SIZE
-from smks_core.src.maya.nodes.constraints.enums import ConstraintType
-from smks_core.src.maya.nodes.constraints.get.cmds import (
+from smks_core.src.maya.core.nodes.constraints.enums import ConstraintType
+from smks_core.src.maya.core.nodes.constraints.get.cmds import (
     get_constraint_leaders)
 
-from smks_core.src.maya.nodes.constraints.get.pymel import (
+from smks_core.src.maya.core.nodes.constraints.get.pymel import (
     get_incoming_constraint)
-from smks_core.src.maya.nodes.deformers.skin_clusters.get.cmds import (
+from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.get.cmds import (
     get_skin_clusters_from_selection)
-from smks_core.src.maya.nodes.deformers.skin_clusters.set.cmds import (
+from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.set.cmds import (
     reset_skin_cluster)
 from smks_core.src.projects.JOBS.patches.abstract_patcher import (
     AbstractPatcher)
@@ -32,7 +32,7 @@ from smks_core.src.projects.METI.patches.config import (NAMESPACE, COG_NULL,
 from smks_core.src.smks_utils.python.decorators import try_report
 from smks_core.src.pymel.core.nodes.attributes.utils import set_enum_dv
 
-from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
+from smks_core.src.maya.core.nodes.xforms.constants import MAYA_IDENTITY
 
 # Pymonk
 from pymonk.src.maya.asset_utils import reset_all_assets_controllers_cmds

@@ -4,7 +4,7 @@ from qtpy.QtWidgets import (QWidget, QVBoxLayout, QGridLayout, QLabel,
                             QLineEdit, QHBoxLayout)
 
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.core.nodes.xforms.enums import MayaXform
 
 from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton

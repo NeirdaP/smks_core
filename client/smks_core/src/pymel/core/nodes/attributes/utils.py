@@ -22,7 +22,7 @@ from smks_core.src.smks_utils.python import check_type
 
 # Core - Maya
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.attributes.get.pymel import get_node_attrs
+from smks_core.src.maya.core.nodes.attributes.get.pymel import get_node_attrs
 from smks_core.src.maya.rigging.average_lib import AXES
 from smks_core.src.maya.rigging.matrix_switch import get_enum
 from smks_core.src.maya.rigging.naming import get_reset_attr_name
@@ -30,26 +30,29 @@ from smks_core.src.maya.rigging.reset_attributes import (DV_TABLE,
                                                          store_reset_data)
 from smks_core.src.maya.naming_conventions import (DEFAULT_NAMING_CONVENTION,
                                                    MayaNamingConvention)
-from smks_core.src.maya.nodes.attributes import ExtendedAttributeType
-from smks_core.src.maya.nodes.attributes.add import (get_multi_smart_dv,
-                                                     format_dv, get_fixed_dv,
-                                                     get_attr_nice_name,
-                                                     get_attr_names)
-from smks_core.src.maya.nodes.attributes.attribute_types import DoubleAttr
-from smks_core.src.maya.nodes.attributes.connections import connect_attributes
-from smks_core.src.maya.nodes.attributes.constants import (
+from smks_core.src.maya.core.nodes.attributes import ExtendedAttributeType
+from smks_core.src.maya.core.nodes.attributes.add import (get_multi_smart_dv,
+                                                          format_dv, get_fixed_dv,
+                                                          get_attr_nice_name,
+                                                          get_attr_names)
+from smks_core.src.maya.core.nodes.attributes.attribute_types import DoubleAttr
+from smks_core.src.maya.core.nodes.attributes.connections import (
+    connect_attributes)
+from smks_core.src.maya.core.nodes.attributes.constants import (
     MULTI_ATTRIBUTE_TYPES, MULTI_TO_SIMPLE_TYPES)
-from smks_core.src.maya.nodes.attributes.custom_attribute import (
+from smks_core.src.maya.core.nodes.attributes.custom_attribute import (
     CustomAttribute)
-from smks_core.src.maya.nodes.attributes.duplicate import duplicate_attribute
-from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
-from smks_core.src.maya.nodes.attributes.set.pymel import (set_attr_value,
-                                                           set_default_value)
-from smks_core.src.maya.nodes.attributes.utils import validate_model_attribute
-from smks_core.src.maya.nodes.dg.dg_create import dg_node
-from smks_core.src.maya.nodes.dg.enums import MayaDgType
-from smks_core.src.maya.nodes.utils import (ensure_node_is_unlocked,
-                                            restore_node_lock_state)
+from smks_core.src.maya.core.nodes.attributes.duplicate import (
+    duplicate_attribute)
+from smks_core.src.maya.core.nodes.attributes.enums import MayaAttributeType
+from smks_core.src.maya.core.nodes.attributes.set.pymel import (
+    set_attr_value, set_default_value)
+from smks_core.src.maya.core.nodes.attributes.utils import (
+    validate_model_attribute)
+from smks_core.src.maya.core.nodes.dg.dg_create import dg_node
+from smks_core.src.maya.core.nodes.dg import MayaDgType
+from smks_core.src.maya.core.nodes.utils import (ensure_node_is_unlocked,
+                                                 restore_node_lock_state)
 
 # Core - Pymel (safe to import from low_level package)
 from smks_core.src.pymel.core.virtual_instances.utils import get_pymel_item

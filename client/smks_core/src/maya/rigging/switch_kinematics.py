@@ -10,8 +10,9 @@ from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.naming_conventions.maya_naming_convention import (
     MayaNamingConvention)
-from smks_core.src.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
-from smks_core.src.maya.nodes.xforms.rotate_orders import check_rotate_order
+from smks_core.src.maya.core.nodes.attributes.constants import XFORM_ATTRIBUTES
+from smks_core.src.maya.core.nodes.xforms.rotate_orders.utils import (
+    check_rotate_order)
 
 # Core - Pymel
 from smks_core.src.pymel.core.naming_utils import get_namespace

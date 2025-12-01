@@ -14,7 +14,7 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
 
 # Core - Maya - Nodes
-from smks_core.src.maya.nodes.naming.utils import get_base_name
+from smks_core.src.maya.core.nodes.naming.utils import get_base_name
 
 # Core - Maya - Rigging
 from smks_core.src.maya.rigging.attributes.reverse import reverse_attributes

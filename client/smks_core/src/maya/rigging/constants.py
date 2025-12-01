@@ -7,11 +7,11 @@ from smks_core.src.smks_utils.linguistics.naming_conventions import SideName
 from smks_core.src.smks_utils.maths import ALL_AXES_VEC
 
 # Core - Maya
-from smks_core.src.maya.nodes.attributes.constants import MULTI_ATTRIBUTE_TYPES
-from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
+from smks_core.src.maya.core.nodes.attributes.constants import MULTI_ATTRIBUTE_TYPES
+from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.enums import (
     ShapePreset)
-from smks_core.src.maya.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.core.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.enums import (RigMode, RigModeName, AnimTypes,
                                               Side)
 

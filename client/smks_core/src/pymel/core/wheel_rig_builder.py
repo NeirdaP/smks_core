@@ -9,8 +9,8 @@ from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_WHEEL_BLEND_ATTR_NAME)
 
-from smks_core.src.maya.nodes.dg.dg_create import dg_node
-from smks_core.src.maya.nodes.dg.enums import MayaDgType
+from smks_core.src.maya.core.nodes.dg.dg_create import dg_node
+from smks_core.src.maya.core.nodes.dg import MayaDgType
 from smks_core.src.smks_utils.maths import SIGNS
 from smks_core.src.smks_utils.python import check_type
 

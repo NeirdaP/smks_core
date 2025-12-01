@@ -5,11 +5,11 @@ from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.pymel.core.nodes.dag.shapes.utils import \
     delete_items_ghost_shapes
-from smks_core.src.maya.nodes.naming.homonyms import get_scene_homonyms
+from smks_core.src.maya.core.nodes.naming.homonyms import get_scene_homonyms
 from smks_core.src.maya.references.cmds import delete_ref_nodes
 from smks_core.src.maya.ui.messages import display_hud_message
 
-from smks_core.src.maya.nodes.utils import delete_unused_nodes
+from smks_core.src.maya.core.nodes.utils import delete_unused_nodes
 from smks_core.src.maya.plugins import wipe_plugins
 
 from smks_core.src.qt.dialogs.maya_widget import MayaWidget

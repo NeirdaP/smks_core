@@ -12,11 +12,11 @@ from smks_core.src.maya.naming_conventions.constants import (
     NAMING_CONVENTION_NAMES)
 from smks_core.src.maya.naming_conventions.enums import NamingConventionName
 from smks_core.src.maya.naming_conventions.utils import get_convention
-from smks_core.src.maya.nodes.dag.shapes.constants import (
+from smks_core.src.maya.core.nodes.dag.shapes.constants import (
     TYPED_OPTIONAL_SHAPE_TYPES)
-from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.utils import (
+from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.utils import (
     SHAPE_PRESETS)
-from smks_core.src.maya.nodes.xforms.cmds import (
+from smks_core.src.maya.core.nodes.xforms.cmds import (
     TYPED_OPTIONAL_TRANSFORMS_TYPES)
 from smks_core.src.maya.rigging.constants import RIG_MODE_NAMES
 

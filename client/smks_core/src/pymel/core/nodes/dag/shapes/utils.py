@@ -7,28 +7,28 @@ from pymel.core.nodetypes import Shape, Transform, Joint
 
 from smks_core.src.exceptions import (NoComponentsShapeError, NoShapeError,
                                       TooManyShapesError)
-from smks_core.src.maya.nodes.create import (get_shapes_from_transform,
-                                             parent_shapes_to_transform,
-                                             delete_tmp_transform)
+from smks_core.src.maya.core.nodes.create import (get_shapes_from_transform,
+                                                  parent_shapes_to_transform,
+                                                  delete_tmp_transform)
 
-from smks_core.src.maya.nodes.dag.shapes.colors.utils import (set_color_index,
-                                                              set_color)
-from smks_core.src.maya.nodes.dag.shapes.constants import (DEFAULT_LINE_WIDTH,
-                                                           DEFORMABLE_TYPES,
-                                                           COMPONENT_NAMES,
-                                                           SHAPE_TYPES)
-from smks_core.src.maya.nodes.dag.shapes.convert_geometries import (
+from smks_core.src.maya.core.nodes.dag.shapes.colors.utils import (set_color_index,
+                                                                   set_color)
+from smks_core.src.maya.core.nodes.dag.shapes.constants import (DEFAULT_LINE_WIDTH,
+                                                                DEFORMABLE_TYPES,
+                                                                COMPONENT_NAMES,
+                                                                SHAPE_TYPES)
+from smks_core.src.maya.core.nodes.dag.shapes.convert_geometries import (
     convert_poly_to_nurbs)
-from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.constants import(
+from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.constants import(
     AXIS_TO_ROTATION_DICT, DEFAULT_ORIENTATION)
-from smks_core.src.maya.nodes.dag.shapes.uvs import get_destination_shapes_dict
-from smks_core.src.maya.nodes.exceptions import MayaNodeTypeError
-from smks_core.src.maya.nodes.naming.homonyms import check_homonyms
-from smks_core.src.maya.nodes.naming.utils import resolve_shape_name
-from smks_core.src.maya.nodes.rigging.tools import object_type
-from smks_core.src.maya.nodes.xforms.constants import (
+from smks_core.src.maya.core.nodes.dag.shapes.uvs import get_destination_shapes_dict
+from smks_core.src.maya.core.nodes.exceptions import MayaNodeTypeError
+from smks_core.src.maya.core.nodes.naming.homonyms import check_homonyms
+from smks_core.src.maya.core.nodes.naming.utils import resolve_shape_name
+from smks_core.src.maya.core.nodes.rigging.tools import object_type
+from smks_core.src.maya.core.nodes.xforms.constants import (
     DEFAULT_SCALE, DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
-from smks_core.src.maya.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.core.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.constants import DEFAULT_AIM_AXIS
 from smks_core.src.pymel.core.virtual_instances.utils import get_pymel_item
 from smks_core.src.smks_utils.colors import Color

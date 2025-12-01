@@ -11,13 +11,13 @@ from smks_core.src.smks_utils.maths import (get_coordinates_average,
 from smks_core.src.smks_utils.python import check_type, is_empty_list_of_lists
 
 # Maya
-from smks_core.src.maya.nodes.xforms.api.matrices import get_left_handed_matrix
-from smks_core.src.maya.nodes.xforms.cmds import (get_world_position,
-                                                  update_matrix_position,
-                                                  get_world_matrix)
-from smks_core.src.maya.nodes.xforms.constants import MAYA_IDENTITY
-from smks_core.src.maya.nodes.xforms.enums import MirrorPlane
-from smks_core.src.maya.nodes.xforms.utils import get_matrix_from_position
+from smks_core.src.maya.core.nodes.xforms.api.matrices import get_left_handed_matrix
+from smks_core.src.maya.core.nodes.xforms.cmds import (get_world_position,
+                                                       update_matrix_position,
+                                                       get_world_matrix)
+from smks_core.src.maya.core.nodes.xforms.constants import MAYA_IDENTITY
+from smks_core.src.maya.core.nodes.xforms.enums import MirrorPlane
+from smks_core.src.maya.core.nodes.xforms.utils import get_matrix_from_position
 
 from smks_core.src.maya.maths.pymel import get_end_position
 

@@ -1,4 +1,4 @@
-from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import \
+from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.enums import \
     ShapePreset
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
@@ -6,10 +6,10 @@ from smks_core.src.smks_utils.logging import LOGGER
 import pymel.core as pm
 
 from smks_core.src.maya.decorators import undoable_break
-from smks_core.src.maya.nodes.xforms.joints.constants import JointDisplayModes
-from smks_core.src.maya.nodes.xforms.local_rotation_axes import (
+from smks_core.src.maya.core.nodes.xforms.joints.constants import JointDisplayModes
+from smks_core.src.maya.core.nodes.xforms import (
     hide_items_local_axes)
-from smks_core.src.maya.nodes.xforms.joints.joints import set_draw_style
+from smks_core.src.maya.core.nodes.xforms.joints.joints import set_draw_style
 from smks_core.src.pymel.core.autorig import AutoRig
 
 from smks_core.src.pymel.core.utils import (add_nurbs_shape_to_item,
@@ -18,7 +18,7 @@ from smks_core.src.pymel.core.utils import (add_nurbs_shape_to_item,
                                             create_controller)
 from smks_core.src.pymel.core.nodes.dag.xforms.utils import \
     get_distance_between_items
-from smks_core.src.maya.nodes.xforms.utils import get_closest_axis
+from smks_core.src.maya.core.nodes.xforms.utils import get_closest_axis
 from smks_core.src.maya.rigging.utils import get_suffix_items, lock_items
 
 from smks_core.src.projects.HPS.hps_display import (set_auto_color,

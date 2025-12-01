@@ -9,22 +9,22 @@ from smks_core.src.exceptions import InvalidBlendshapeNodeError
 
 from smks_core.src.smks_utils.logging import LOGGER, SPACE
 
-from smks_core.src.maya.nodes.deformers.tools import disable_deformers
+from smks_core.src.maya.core.nodes.dg.deformers.tools import disable_deformers
 from smks_core.src.maya.rigging.add_grouped_blendshapes import (
     get_shaped_children, get_hierarchy_dict)
+from smks_core.src.maya.decorators import undoable
+from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 
 # Local Relative Imports
 from .constants import PM_BLENDSHAPE_TYPES
 from .nodes.attributes.utils import add_grouped_attrs
 from .nodes.dag.safe_duplicate import safe_duplicate
 from .nodes.dag.shapes.utils import get_items_ghost_shapes
-from ...maya.decorators import undoable
-from ...maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-from ...maya.nodes.dag.enums import RigDagType
-from smks_core.src.maya.nodes.blendshape_utils import (add_input_blendshape,
-                                                       BLENDSHAPE_TYPES,
-                                                       get_blendshapes_nodes_from_item,
-                                                       get_history)
+
+from smks_core.src.maya.core.nodes.dag.enums import RigDagType
+from smks_core.src.maya.core.nodes.blendshape_utils import (
+    add_input_blendshape, BLENDSHAPE_TYPES, get_blendshapes_nodes_from_item,
+    get_history)
 
 
 def remote_blendshapes(bs_node='', bs_grp='', base_item='', remote_item=None,
@@ -144,10 +144,10 @@ def delete_static_blendshapes(bs_node, indent=0):
     cmds.delete(get_static_blendshapes(bs_node))
 
 
+@undoable
 def extract_blendshapes_from_item(item, values=[1],
                                   keep_current_weights=False):
     """Extract BlendShapes from Item."""
-    cmds.undoInfo(openChunk=True)
     # Get bs_node -------------------------------------------------------------
     bs_nodes = get_blendshapes_nodes_from_item(item)
     if not bs_nodes:
@@ -157,7 +157,7 @@ def extract_blendshapes_from_item(item, values=[1],
     extracted_blendshapes = []
     for bs_node in bs_nodes:
         extracted_bs_grp = cmds.createNode('transform',
-                                         name=f'{bs_node}_extracted_bs_grp')
+                                           name=f'{bs_node}_extracted_bs_grp')
         LOGGER.info('{}- {}'.format(SPACE, bs_node))
 
         if not cmds.objectType(bs_node) in ('blendShape', 'DPK_bcs'):
@@ -214,7 +214,6 @@ def extract_blendshapes_from_item(item, values=[1],
             f'{len(ghost_shapes)} ghost_shapes found. Deleting them...')
         cmds.delete(ghost_shapes)
 
-    cmds.undoInfo(closeChunk=True)
     return bs_names
 
 

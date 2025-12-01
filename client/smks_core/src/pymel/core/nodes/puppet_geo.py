@@ -10,8 +10,8 @@ from smks_core.src.smks_utils.logging import LOGGER
 
 # Maya
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
-from smks_core.src.maya.nodes.attributes.lock import lock_attributes
+from smks_core.src.maya.core.nodes.attributes.constants import XFORM_ATTRIBUTES
+from smks_core.src.maya.core.nodes.attributes.lock import lock_attributes
 
 # Local Relative Imports
 from .skin_cluster_utils import get_influence_dict

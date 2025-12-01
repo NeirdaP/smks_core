@@ -7,7 +7,7 @@ from smks_core.src.smks_utils.logging import LOGGER, SPACE, get_
 
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
-from smks_core.src.maya.nodes.naming.utils import split_name_to_digits
+from smks_core.src.maya.core.nodes.naming.utils import split_name_to_digits
 
 
 def rename_particle(old, new, relative_to='|'):

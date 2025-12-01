@@ -10,14 +10,14 @@ from smks_core.src.smks_utils.logging import LOGGER, SPACE
 from smks_core.src.smks_utils.maths import Vector3
 
 # Core - Maya
-from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
+from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.enums import (
     ShapePreset)
-from smks_core.src.maya.nodes.constraints.tools.pymel import matrix_constraint
-from smks_core.src.maya.nodes.xforms.joints.constants import JointDisplayModes
-from smks_core.src.maya.nodes.xforms.joints.joints import set_draw_style
-from smks_core.src.maya.nodes.xforms.local_rotation_axes import (
+from smks_core.src.maya.core.nodes.constraints.tools.pymel import matrix_constraint
+from smks_core.src.maya.core.nodes.xforms.joints.constants import JointDisplayModes
+from smks_core.src.maya.core.nodes.xforms.joints.joints import set_draw_style
+from smks_core.src.maya.core.nodes.xforms import (
     hide_items_local_axes)
-from smks_core.src.maya.nodes.naming.namespaces import get_namespace
+from smks_core.src.maya.core.nodes.naming import get_namespace
 
 from smks_core.src.maya.rigging.utils import get_suffix_items, lock_items
 

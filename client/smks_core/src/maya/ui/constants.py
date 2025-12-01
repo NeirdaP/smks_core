@@ -4,7 +4,7 @@ QWidget to display and interact with common Maya attribute types.
 """
 
 # Maya - Attributes
-from smks_core.src.maya.nodes.attributes.enums import MayaAttributeType
+from smks_core.src.maya.core.nodes.attributes.enums import MayaAttributeType
 
 # Core - Qt - Widgets
 from smks_core.src.qt.widgets.combo_boxes.axis_2d_combo_box import (

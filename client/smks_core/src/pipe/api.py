@@ -14,7 +14,7 @@ from smks_core.src.smks_utils.files import (
 from smks_core.src.smks_utils.python import check_type
 
 # Core - Maya
-from smks_core.src.maya.nodes.naming.utils import (
+from smks_core.src.maya.core.nodes.naming.utils import (
     get_short_name, remove_namespaces_from_maya_name)
 
 # Local Relative Imports

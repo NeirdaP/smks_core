@@ -20,20 +20,21 @@ from smks_core.src.maya.naming_conventions.maya_naming_convention import (
     MayaNamingConvention)
 
 # Core - Maya - Nodes
-from smks_core.src.maya.nodes.attributes.connections import (
+from smks_core.src.maya.core.nodes.attributes.connections import (
     connect_attribute_lists)
-from smks_core.src.maya.nodes.dag.hierarchy import add_null
+from smks_core.src.maya.core.nodes.dag.hierarchy import add_null
 
-from smks_core.src.maya.nodes.dg.enums import MayaDgType
+from smks_core.src.maya.core.nodes.dg import MayaDgType
 
-from smks_core.src.maya.nodes.xforms.cmds import (get_world_position,
-                                                  TRANSFORM_TYPES)
-from smks_core.src.maya.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.core.nodes.xforms.cmds import (get_world_position,
+                                                       TRANSFORM_TYPES)
+from smks_core.src.maya.core.nodes.xforms.enums import MayaXform
 
-from smks_core.src.maya.nodes.xforms.joints.constants import JointDisplayModes
-from smks_core.src.maya.nodes.xforms.joints.joints import set_draw_style
+from smks_core.src.maya.core.nodes.xforms.joints.constants import (
+    JointDisplayModes)
+from smks_core.src.maya.core.nodes.xforms.joints.joints import set_draw_style
 
-from smks_core.src.maya.nodes.xforms.local_rotation_axes import (
+from smks_core.src.maya.core.nodes.xforms.local_rotation_axes import (
     hide_items_local_axes)
 
 # Projects

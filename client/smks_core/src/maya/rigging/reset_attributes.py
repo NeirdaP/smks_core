@@ -18,9 +18,9 @@ from smks_core.src.maya.naming_conventions.constants import (
 from smks_core.src.maya.naming_conventions.maya_naming_convention import (
     MayaNamingConvention)
 
-from smks_core.src.maya.nodes.attributes.lock import (
+from smks_core.src.maya.core.nodes.attributes.lock import (
     ensure_attribute_is_unlocked, restore_attribute_lock_state)
-from smks_core.src.maya.nodes.attributes.reset import (
+from smks_core.src.maya.core.nodes.attributes.reset import (
     get_stored_reset_attr_data)
 from smks_core.src.maya.rigging.naming import get_reset_attr_name
 

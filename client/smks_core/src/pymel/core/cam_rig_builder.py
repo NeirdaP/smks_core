@@ -16,20 +16,20 @@ from smks_core.src.maya.naming_conventions.constants import (
 from smks_core.src.maya.naming_conventions.utils import check_convention
 
 # Core - Maya - Nodes
-from smks_core.src.maya.nodes.attributes.attribute_types import (SeparatorAttr,
-                                                                 DoubleAttr,
-                                                                 BoolAttr)
-from smks_core.src.maya.nodes.attributes.connections import break_connections
-from smks_core.src.maya.nodes.attributes.constants import XFORM_ATTRIBUTES
-from smks_core.src.maya.nodes.attributes.lock import lock_attributes
+from smks_core.src.maya.core.nodes.attributes.attribute_types import (SeparatorAttr,
+                                                                      DoubleAttr,
+                                                                      BoolAttr)
+from smks_core.src.maya.core.nodes.attributes.connections import break_connections
+from smks_core.src.maya.core.nodes.attributes.constants import XFORM_ATTRIBUTES
+from smks_core.src.maya.core.nodes.attributes.lock import lock_attributes
 
-from smks_core.src.maya.nodes.dag.hierarchy import add_null
-from smks_core.src.maya.nodes.dag.object_sets import add_items_to_object_set
-from smks_core.src.maya.nodes.dag.shapes.colors.utils import set_color
-from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.dag.shapes.nurbs_curves.presets.enums import (
+from smks_core.src.maya.core.nodes.dag.hierarchy import add_null
+from smks_core.src.maya.core.nodes.dag.object_sets import add_items_to_object_set
+from smks_core.src.maya.core.nodes.dag.shapes.colors.utils import set_color
+from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.enums import (
     ShapePreset)
-from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
+from smks_core.src.maya.core.nodes.xforms.cmds import TRANSFORM_TYPES
 
 # Core - Maya - Rigging
 from smks_core.src.maya.rigging.constants import DEFAULT_TRANSFORM_TYPE

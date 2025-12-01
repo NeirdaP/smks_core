@@ -7,8 +7,8 @@ from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
 from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
-from smks_core.src.maya.nodes.blendshape_utils import (copy_blendshape_node,
-                                                       get_blendshapes_nodes_from_item)
+from smks_core.src.maya.core.nodes.blendshape_utils import (copy_blendshape_node,
+                                                            get_blendshapes_nodes_from_item)
 
 # Core - Qt
 from smks_core.src.qt import decorators

@@ -1,7 +1,7 @@
 from pymel import core as pm
 
 from smks_core.src.smks_utils.logging import LOGGER, SPACE
-from smks_core.src.maya.nodes.deformers.skin_clusters.utils import (
+from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.utils import (
     get_single_influence_items)
 
 # Local Relative Imports

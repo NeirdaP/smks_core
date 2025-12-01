@@ -6,7 +6,7 @@ from qtpy.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel,
 from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
-from smks_core.src.maya.nodes.constraints.tools.cmds import mass_constraint
+from smks_core.src.maya.core.nodes.constraints.tools.cmds import mass_constraint
 
 # Core - Qt
 from smks_core.src.qt.widgets.buttons.expanding_button import ExpandingButton

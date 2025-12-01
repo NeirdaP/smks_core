@@ -3,8 +3,8 @@ from maya import cmds as mc
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.nodes.attributes.connections import break_connections
-from smks_core.src.maya.nodes.dg.enums import MayaDgType
+from smks_core.src.maya.core.nodes.attributes.connections import break_connections
+from smks_core.src.maya.core.nodes.dg import MayaDgType
 
 
 @undoable

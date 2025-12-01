@@ -12,8 +12,8 @@ from smks_core.src.smks_utils.logging import LOGGER
 # Core - Maya
 from smks_core.src.maya.animation.utils import get_selected_time_range
 from smks_core.src.maya.get_type_objects import get_selected_curves
-from smks_core.src.maya.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.nodes.maya_scene_context import MayaSceneContext
+from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.core.nodes.maya_scene_context import MayaSceneContext
 from smks_core.src.maya.selection.api import selection_to_vertex_names
 
 # Core - Maya - Ui

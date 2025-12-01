@@ -18,8 +18,8 @@ from smks_core.src.smks_utils.python import GlobalProgressNotifier
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_SKIN_PROXY_SUFFIX)
 
-from smks_core.src.maya.nodes.dg.dg_create import dg_node
-from smks_core.src.maya.nodes.dg.enums import MayaDgType
+from smks_core.src.maya.core.nodes.dg.dg_create import dg_node
+from smks_core.src.maya.core.nodes.dg import MayaDgType
 
 from smks_core.src.pipe.constants import ALL_SKIN_SET
 from smks_core.src.pipe.enums import DataTypesExtension, SkinAction

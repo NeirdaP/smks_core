@@ -18,8 +18,8 @@ from smks_core.src.smks_utils.logging import LOGGER, SPACE, get_
 from smks_core.src.smks_utils.python import check_type, extract_digits
 
 # Core - Maya
-from smks_core.src.maya.nodes.attributes.connections import get_connections
-from smks_core.src.maya.nodes.dg.enums import MayaDgType
+from smks_core.src.maya.core.nodes.attributes.connections import get_connections
+from smks_core.src.maya.core.nodes.dg import MayaDgType
 from smks_core.src.maya.ui.messages import mPrint
 
 

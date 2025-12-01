@@ -1,4 +1,4 @@
-from smks_core.src.maya.nodes.exceptions import NoSkinClusterError
+from smks_core.src.maya.core.nodes.exceptions import NoSkinClusterError
 
 from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
 

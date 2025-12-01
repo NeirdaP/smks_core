@@ -9,7 +9,7 @@ from pymel.core.nodetypes import Transform, SkinCluster
 from smks_core.src.smks_utils.logging import LOGGER, print_list, SPACE
 
 # Core - Maya
-from smks_core.src.maya.nodes.deformers.skin_clusters.exceptions import (
+from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.exceptions import (
     MultipleSkinClustersError)
 
 # Core - Pymel (Safe to Import from Low Level Package)

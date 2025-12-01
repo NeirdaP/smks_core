@@ -2,11 +2,11 @@
 from pymel import core as pm
 
 # Core - Maya
-from smks_core.src.maya.nodes.deformers.config import DEFORMER_TYPES
-from smks_core.src.maya.nodes.deformers.skin_clusters.constants import (
+from smks_core.src.maya.core.nodes.dg.deformers.config import DEFORMER_TYPES
+from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.constants import(
     SKIN_SOURCE_TYPES)
-from smks_core.src.maya.nodes.xforms.cmds import TRANSFORM_TYPES
-from ...maya.nodes.blendshape_utils import BLENDSHAPE_TYPES
+from smks_core.src.maya.core.nodes.xforms.cmds import TRANSFORM_TYPES
+from smks_core.src.maya.core.nodes.blendshape_utils import BLENDSHAPE_TYPES
 from smks_core.src.maya.shaders import SHADER_TYPES
 
 # Local Relative Imports
