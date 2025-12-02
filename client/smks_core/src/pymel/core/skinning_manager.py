@@ -96,7 +96,6 @@ class SkinningManager:
 
     def import_skin_weight_on_items(self, items: list[Transform],
                                     skin_data_directory: Path):
-
         if not items:
             raise ValueError(f'Expected items, got: {items}.')
 
