@@ -62,3 +62,15 @@ def normalize(value, old_range=(0, 10), new_range=(0, 1)) -> float:
     old_range_width = old_max - old_min
     new_range_width = new_max - new_min
     return (float(value - old_min) / old_range_width) * new_range_width
+
+
+def validate_or_initialize_weight_values(
+        values: list[float | int] | None) -> list[float]:
+    """Make sure to return a list of floats"""
+    if values:
+        for value in values:
+            if not isinstance(value, (float, int)):
+                raise ValueError('Expected only values of type float or int, '
+                                 f'got: {value} from values: {values}.')
+        return [float(v) for v in values]
+    return [1.0]
