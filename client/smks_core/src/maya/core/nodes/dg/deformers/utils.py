@@ -6,7 +6,6 @@ from maya import cmds
 
 # Pymel
 import pymel.core as pm
-from pymel.core.nodetypes import Transform
 
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER, print_list
@@ -127,14 +126,25 @@ class MirrorFfd(object):
             cmds.undoInfo(closeChunk=True)
 
 
-def disable_deformers(item: Transform,
+def disable_deformers(geometry: str,
                       exclude_types: list=None) -> dict[str, float]:
-    """Disable Deformers."""
+    """
+    Disable all Deformers affecting by setting their envelope attribute to 
+    0.0 and
+    return a dict of their previous value for later recovery.
+    Args:
+        geometry:
+        exclude_types:
+
+    Returns:
+        dict of stored envelope attr value for each deformer.
+    """
+
     if exclude_types is None:
         exclude_types = []
 
     disabled_envelopes = {}
-    deformers = get_history_deformers(str(item))
+    deformers = get_history_deformers(geometry)
     print_list(deformers, 'deformers')
 
     envelope_attrs = [f'{_}.envelope' for _ in deformers]
@@ -151,3 +161,6 @@ def disable_deformers(item: Transform,
     return disabled_envelopes
 
 
+def restore_deformers_state(envelope_weights: dict[str, float]):
+    for envelope_attribute, value in envelope_weights.items():
+        cmds.setAttr(envelope_attribute, value)
