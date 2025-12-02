@@ -1,5 +1,7 @@
 from enum import Enum
 
+from smks_core.src.maya.core.nodes.dg.deformers.enums import (MayaDeformerType,
+                                                              MayaPlugInDeformerType)
 from smks_core.src.maya.core.nodes.enums import MayaNode
 
 
@@ -28,10 +30,11 @@ class MayaDgType(MayaNode):
     PLACED_2D_TEXTURE = 'place2dTexture'
     MAKE_NURB_CIRCLE = 'makeNurbCircle'
     MAKE_NURB_SPHERE = 'makeNurbSphere'
-    BLENDSHAPE = 'blendShape'
-    BEND = 'bend'
-    WAVE = 'wave'
-    SQUASH = 'squash'
+    BLENDSHAPE = MayaDeformerType.BLENDSHAPE.value
+    BEND = MayaDeformerType.BEND.value
+    WAVE = MayaDeformerType.WAVE.value
+    SQUASH = MayaDeformerType.SQUASH.value
+    SKIN_CLUSTER = MayaDeformerType.SKIN_CLUSTER.value
     LOFT = 'loft'
     LATTICE = 'lattice'
     REVERSE = 'reverse'
@@ -45,7 +48,7 @@ class MayaDgType(MayaNode):
     REVERSE_SURFACE = 'reverseSurface'
     REMAP_VALUE = 'remapValue'
     SHADING_ENGINE = 'shadingEngine'
-    SKIN_CLUSTER = 'skinCluster'
+
     COMPOSE_MATRIX = 'composeMatrix'
     DECOMPOSE_MATRIX = 'decomposeMatrix'
     BLEND_MATRIX = 'blendMatrix'
@@ -55,6 +58,7 @@ class MayaDgType(MayaNode):
 
 
 class RigDgType(Enum):
-    BLEND_SHAPE_NODE = 'blendShape_node'
+    BLEND_SHAPE_NODE = MayaDeformerType.BLENDSHAPE.value
+    TARGET = "target"
     # external plugins
-    BCS_NODE = 'bcs_node'
+    BCS_NODE = MayaPlugInDeformerType.BCS.value
