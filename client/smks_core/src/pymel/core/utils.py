@@ -101,7 +101,7 @@ from smks_core.src.maya.core.nodes.xforms.local_rotation_axes import (
     show_items_local_axes, hide_items_local_axes)
 
 from smks_core.src.maya.core.nodes.blendshape_utils import (
-    get_scene_bs_nodes, get_blendshapes_nodes_from_item)
+    get_scene_bs_nodes)
 from smks_core.src.maya.bounding_boxes import (get_shape_world_bounding_box,
                                                get_dimensions_from_b_box,
                                                get_bounding_box_center,
@@ -158,9 +158,11 @@ from smks_core.src.maya.core.nodes.attributes.get.pymel import get_in_mesh_attr
 
 
 # Local Relative Imports
-from .blendshape_utils import (get_blendshapes_name_from_node,
-                               get_static_blendshapes,
+from .blendshape_utils import (get_static_blendshapes,
                                delete_static_blendshapes)
+from ...maya.core.nodes.dg.deformers.blendshape_utils import (
+    get_weight_names_from_blendshape_node,
+    get_blendshapes_nodes_from_item)
 from .constants import (PM_SHADER_TYPES,
                         PM_COMPONENT_TYPES)
 from .nodes.dag.shapes.constants import PM_DEFORMABLE_TYPES
@@ -1613,7 +1615,7 @@ def get_item_blendshapes(item):
     bs_nodes = get_blendshapes_nodes_from_item(item)
     blendshapes = []
     for bs_node in bs_nodes:
-        blendshapes += get_blendshapes_name_from_node(bs_node)
+        blendshapes += get_weight_names_from_blendshape_node(bs_node)
     return blendshapes
 
 
@@ -1633,7 +1635,7 @@ def get_all_static_blendshapes(create_set=True, indent=0):
 def delete_all_static_blendshapes(indent=0):
     bs_nodes = get_scene_bs_nodes(indent=indent)
     for bs_node in bs_nodes:
-        delete_static_blendshapes(bs_node, indent=(indent + 1))
+        delete_static_blendshapes(bs_node)
 
 
 def get_assigned_shaders(shape):
