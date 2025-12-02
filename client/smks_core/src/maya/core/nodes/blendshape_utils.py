@@ -4,9 +4,15 @@ from maya import cmds
 
 # Pymel
 from pymel import core as pm
+from pymel.core.nodetypes import BlendShape
+
+# Core
+from smks_core.src.exceptions import HistoryError
 
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER, SPACE, Indent
+from smks_core.src.smks_utils.maths.scalars.utils import (
+    validate_or_initialize_weight_values)
 
 # Core - Maya
 from smks_core.src.maya.decorators import undoable
@@ -17,8 +23,13 @@ from smks_core.src.maya.naming_conventions.constants import (
 from smks_core.src.maya.naming_conventions.utils import check_convention
 
 # Local Relative Imports
-from smks_core.src.maya.core.nodes.dg.deformers.get import get_connected_deformers
-from smks_core.src.maya.core.nodes.dg.deformers.tools import disable_deformers
+from .dag.shapes.utils import get_items_ghost_shapes
+from .dg.deformers.get import get_connected_deformers
+from .dg.deformers.utils import (disable_deformers, restore_deformers_state)
+from .dg.deformers.blendshape_utils import (
+    get_weight_names_from_blendshape_node, _initialize_bs_node,
+    get_value_duplicate, get_blendshapes_nodes_from_item)
+from .dg.deformers.constants import BLENDSHAPE_TYPES
 from .dg.enums import MayaDgType
 from .naming.utils import get_base_name
 
@@ -207,9 +218,6 @@ def add_input_blendshape(target_geo, base_geo, front_of_chain=True, prefix='',
     return bs_node
 
 
-BLENDSHAPE_TYPES = ('blendShape', 'DPK_bcs')
-
-
 def get_scene_bs_nodes(indent=0):
     bs_nodes = []
     for _type in BLENDSHAPE_TYPES:
@@ -220,63 +228,6 @@ def get_scene_bs_nodes(indent=0):
     LOGGER.debug('{}{} bs_nodes were found in the scene.'.format(
         SPACE * (indent), len(bs_nodes)))
     return bs_nodes
-
-
-def get_blendshapes_nodes_from_item(item):
-    """Return a list of blendshape nodes affecting given item."""
-    LOGGER.info("Getting blendshape nodes from item '{}'...".format(item))
-
-    # Get Shapes
-    shapes = pm.listRelatives(item, shapes=True, fullPath=True)
-    if not shapes:
-        LOGGER.error("Given item has no shape")
-        return []
-    LOGGER.info('shapes {}'.format(len(shapes)))
-
-    # Get Connections
-    connections = []
-    for shape in shapes:
-        shape_connections = pm.listConnections(shape)
-        if shape_connections:
-            connections.extend(shape_connections)
-
-    if not connections:
-        LOGGER.error("Given item has no connections")
-        return []
-    else:
-        LOGGER.info('connections {}'.format(len(connections)))
-        for connection in connections:
-            LOGGER.info('{}- {}'.format(SPACE, connection))
-
-        object_sets = set(cmds.ls(connections, type='objectSet'))
-        if not object_sets:
-            LOGGER.error("Given item belongs to no object_set")
-            return []
-        LOGGER.info('object_sets {}'.format(len(object_sets)))
-        set_connections = []
-        for object_set in object_sets:
-            LOGGER.info('{}- {}'.format(SPACE, object_set))
-            set_connections.extend(pm.listConnections(object_set))
-
-        bs_nodes = []
-        bcs_nodes = []
-        if set_connections:
-            bs_nodes = pm.ls(set_connections, type='blendShape')
-            try:
-                bcs_nodes = pm.ls(set_connections, type='DPK_bcs')
-            except Exception as e:
-                print(e)
-
-        if bs_nodes:
-            LOGGER.info('Found {} bs_nodes'.format(len(bs_nodes)))
-            for bs_node in bs_nodes:
-                LOGGER.info('{}- {}'.format(SPACE, bs_node))
-
-        if bcs_nodes:
-            LOGGER.info('Found {} bcs_nodes'.format(len(bcs_nodes)))
-            for bcs_node in bcs_nodes:
-                LOGGER.info('{}- {}'.format(SPACE, bcs_node))
-        return bs_nodes + bcs_nodes
 
 
 @undoable
@@ -294,12 +245,11 @@ def create_corrective_blendshape(geometry, driver_attribute):
     # cmds.undoInfo(openChunk=True)
 
     # Compute new names
-    skinned_bs_name = '{}_{}_skin_bs'.format(geometry, driver_attribute)
+    skinned_bs_name = f'{geometry}_{driver_attribute}_skin_bs'
 
-    corrective_bs_geo_name = (
-        '{}_{}_corrective_bs'.format(geometry, driver_attribute))
+    corrective_bs_geo_name = f'{geometry}_{driver_attribute}_corrective_bs'
 
-    tmp_pose_geo_name = '{}_{}_tmp_pose_geo'.format(geometry, driver_attribute)
+    tmp_pose_geo_name = f'{geometry}_{driver_attribute}_tmp_pose_geo'
 
     # Duplicate geometry
     duplicates = []
@@ -446,3 +396,101 @@ def get_history(item, indent=0):
     for node in real_history_nodes:
         LOGGER.debug("{}- {}".format(SPACE * (indent + 1), node))
     return real_history_nodes
+
+
+def duplicate_geometry_for_each_target(
+        geometry: str, bs_node: str, values: list=None,
+        preserve_current_weights: bool=False) -> str:
+    """
+    Duplicate geometry for n targets found un the given bs_node. bs_node
+    does not have to deform the geometry, allowing to extract targets from a
+    wrapped geometry.
+    Args:
+        geometry:
+        bs_node: blendShape node to extract target from
+        values: list of target input weight values. Defaults to [1.0].
+        preserve_current_weights: Set to True to restore current weights (if
+        not exactly 0.0)
+
+    Returns:
+        A list of as many duplicated geometries as bs_node has target inputs.
+    """
+
+    # Validation
+    weight_names = get_weight_names_from_blendshape_node(bs_node)
+    if not weight_names:
+        raise ValueError(f'No target names could be found from {bs_node=}.')
+
+    values = validate_or_initialize_weight_values(values)
+
+    # Building
+    extracted_bs_grp = cmds.createNode('transform',
+                                       name=f'{bs_node}_extracted_bs_grp')
+
+    stored_values = _initialize_bs_node(bs_node, weight_names,
+                                        preserve_current_weights=preserve_current_weights)
+
+    duplicates = []
+    for input_target_name in weight_names:
+        # duplicate item one for each shape active -----------------------
+        for value in values:
+            duplicate = get_value_duplicate(geometry,
+                                            bs_node,
+                                            input_target_name,
+                                            value,
+                                            parent=extracted_bs_grp)
+            duplicates.append(duplicate)
+
+        cmds.setAttr(f'{bs_node}.{input_target_name}',
+                     stored_values.get(input_target_name, 0.0))
+
+    # Check if ghost shape have been duplicated along with the blendShapes
+    ghost_shapes = get_items_ghost_shapes(duplicates)
+    if ghost_shapes:
+        LOGGER.info(
+            f'{len(ghost_shapes)} ghost_shapes found. Deleting them...')
+        cmds.delete(ghost_shapes)
+
+    return duplicates
+
+
+@undoable
+def extract_blendshapes_from_item(
+        geometry: str,
+        bs_nodes: list[BlendShape]=None,
+        values: list[float]=None,
+        preserve_current_weights: bool=False) -> list[str]:
+    """
+    Extract target from geometry_to_duplicate.
+    Args:
+        geometry: geometry to duplicate and get targets from.
+        bs_nodes: provide a bs node if the blendShape node does not deform
+        the geometry to duplicate.
+        values: List of target weights to extract from. Defaults to [1] only.
+        preserve_current_weights: Defaults to False.
+
+    Returns:
+
+    """
+    disabled_envelopes = None
+    if not bs_nodes:
+        bs_nodes = get_blendshapes_nodes_from_item(geometry)
+        if not bs_nodes:
+            raise HistoryError(f'Expected at least 1 blendShape node to '
+                               f'extract from, got: {bs_nodes}.')
+        # disable all other deformers to prevent altered targets only if
+        # bs_nodes affect geometry (to prevent disabling a wrap when
+        # extracting targets from different geometries).
+        disabled_envelopes = disable_deformers(geometry, exclude_types=[])
+
+    LOGGER.info(f'{bs_nodes=}')
+    extracted_targets = []
+    for bs_node in bs_nodes:
+        target = duplicate_geometry_for_each_target(
+                        geometry, bs_node, values=values,
+                        preserve_current_weights=preserve_current_weights)
+        extracted_targets.append(target)
+
+    if disabled_envelopes:
+        restore_deformers_state(disabled_envelopes)
+    return extracted_targets
