@@ -51,6 +51,7 @@ class _SkinExportController:
 
         self._model.export_skin()
 
+    @show_error_dialog
     def _handle_deformable_item_changed(self, item_change: ItemChange):
         deformable_item = item_change.value
         LOGGER.info('Handling deformable item changed...')
