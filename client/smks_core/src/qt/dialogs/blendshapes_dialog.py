@@ -7,8 +7,8 @@ from qtpy.QtWidgets import (QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
 from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
-from smks_core.src.maya.core.nodes.blendshape_utils import (copy_blendshape_node,
-                                                            get_blendshapes_nodes_from_item)
+from smks_core.src.maya.core.nodes.blendshape_utils import (
+    copy_blendshape_node, extract_blendshapes_from_item)
 
 # Core - Qt
 from smks_core.src.qt import decorators
@@ -18,15 +18,16 @@ from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 
 # Core - Pymel
 from smks_core.src.pymel.core.blendshape_utils import (remote_blendshapes,
-                                                       extract_blendshapes_from_item,
                                                        add_smart_input_blendshapes)
+from smks_core.src.maya.core.nodes.dg.deformers.blendshape_utils import (
+    get_blendshapes_nodes_from_item)
 from smks_core.src.pymel.core.utils import (get_item_blendshapes,
                                             get_all_static_blendshapes)
 from smks_core.src.pymel.core.nodes.selection import (get_selected_items,
                                             get_selected_meshes, select_items)
 
 
-class BlendShapesDialogModel():
+class BlendShapesDialogModel:
     def __init__(self):
         print('BlendShapesDialogModel')
         self.selected_items = []
@@ -39,7 +40,7 @@ class BlendShapesDialogModel():
         self.remote_item = ''
         self.remote_factor = 0.1
         self.extract_weight_values = [1]
-        self.keep_current_weights = 0
+        self.preserve_current_weights = 0
 
 
 class BlendShapesWidget(MayaWidget):
@@ -100,7 +101,7 @@ class BlendShapesWidget(MayaWidget):
             self._update_keep_current_weights)
         self.keep_current_weights_check_box.setToolTip(current_weights_tooltip)
         self.keep_current_weights_check_box.setChecked(
-            self.model.keep_current_weights)
+            self.model.preserve_current_weights)
 
         extract_weight_values_label = QLabel('Extract Weight Values')
         extract_weight_values_label.setToolTip(
@@ -313,14 +314,14 @@ class BlendShapesWidget(MayaWidget):
     @decorators.show_error_dialog
     def _extract_blendshapes(self):
         if not self.model.bs_nodes:
-            LOGGER.error(
-                'Please Load an item deformed by a blendShape node first!')
+            LOGGER.error('Please Load an item deformed by a blendShape node '
+                         'first!')
         for bs_node in self.model.bs_nodes:
             bs_names = extract_blendshapes_from_item(
-                self.model.selected_item,
+                str(self.model.selected_item),
                 values=self.model.extract_weight_values,
-                keep_current_weights=self.model.keep_current_weights)
-            LOGGER.debug('Extracted {} blendshapes'.format(len(bs_names)))
+                preserve_current_weights=self.model.preserve_current_weights)
+            LOGGER.debug(f'Extracted {len(bs_names)} blendShapes')
 
     @decorators.show_error_dialog
     def _remote_blendshapes_from_bs_node(self):
@@ -332,7 +333,7 @@ class BlendShapesWidget(MayaWidget):
 
     @decorators.show_error_dialog
     def _update_keep_current_weights(self, state):
-        self.model.keep_current_weights = state
+        self.model.preserve_current_weights = state
 
     @decorators.show_error_dialog
     def _update_extract_weight_values(self, text):
