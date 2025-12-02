@@ -5,26 +5,25 @@ from maya import cmds
 from pymel import core as pm
 
 # Core
-from smks_core.src.exceptions import InvalidBlendshapeNodeError
 
 from smks_core.src.smks_utils.logging import LOGGER, SPACE
 
-from smks_core.src.maya.core.nodes.dg.deformers.tools import disable_deformers
+from smks_core.src.maya.core.nodes.dg.deformers.blendshape_utils import (
+    get_weight_names_from_blendshape_node, ensure_is_valid_bs_node)
 from smks_core.src.maya.rigging.add_grouped_blendshapes import (
     get_shaped_children, get_hierarchy_dict)
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-
-# Local Relative Imports
-from .constants import PM_BLENDSHAPE_TYPES
-from .nodes.attributes.utils import add_grouped_attrs
-from .nodes.dag.safe_duplicate import safe_duplicate
-from .nodes.dag.shapes.utils import get_items_ghost_shapes
-
 from smks_core.src.maya.core.nodes.dag.enums import RigDagType
 from smks_core.src.maya.core.nodes.blendshape_utils import (
-    add_input_blendshape, BLENDSHAPE_TYPES, get_blendshapes_nodes_from_item,
-    get_history)
+    add_input_blendshape, get_history)
+
+# Local Relative Imports
+from .nodes.attributes.utils import add_grouped_attrs
+from smks_core.src.pymel.core.nodes.safe_duplicate import safe_duplicate
+
+
+# from .nodes.dag.shapes.utils import get_items_ghost_shapes
 
 
 def remote_blendshapes(bs_node='', bs_grp='', base_item='', remote_item=None,
@@ -55,7 +54,7 @@ def remote_blendshapes(bs_node='', bs_grp='', base_item='', remote_item=None,
 
     # Get bs_names --------------------------------------------------------
     LOGGER.debug('Getting bs_names from bs_node {}...'.format(bs_node))
-    bs_names = get_blendshapes_name_from_node(bs_node)
+    bs_names = get_weight_names_from_blendshape_node(bs_node)
     if not bs_names:
         LOGGER.error('No blendShapes could be found from given node.')
         return False
@@ -81,21 +80,9 @@ def remote_blendshapes(bs_node='', bs_grp='', base_item='', remote_item=None,
     pm.select(remote_item, replace=True)
 
 
-def get_blendshapes_name_from_node(bs_node):
-    try:
-        is_valid_bs_node(bs_node)
-    except InvalidBlendshapeNodeError:
-        raise InvalidBlendshapeNodeError(
-            'given bs_node is not of type blendShape ({})'
-            .format(cmds.objectType(bs_node)))
-    return pm.listConnections(bs_node.inputTarget)
-    # listAttr is non reliable with blendshapes that have a namespace
-    # return cmds.listAttr("{}.weight".format(bs_node), m=True)
-
-
 def get_static_blendshapes(bs_node, indent=0):
-    is_valid_bs_node(bs_node)
-    blendshape_names = get_blendshapes_name_from_node(bs_node)
+    ensure_is_valid_bs_node(bs_node)
+    blendshape_names = get_weight_names_from_blendshape_node(bs_node)
     amount = 0
     if blendshape_names:
         amount = len(blendshape_names)
@@ -127,94 +114,9 @@ def get_static_blendshapes(bs_node, indent=0):
     return static_blendshapes
 
 
-def is_valid_bs_node(bs_node):
-    LOGGER.info('bs_node: {}'.format(bs_node))
-    LOGGER.info('pm.objectType(bs_node): {}'.format(pm.objectType(bs_node)))
-    LOGGER.info('type(bs_node): {}'.format(type(bs_node)))
-
-    if type(bs_node) not in PM_BLENDSHAPE_TYPES:
-        raise InvalidBlendshapeNodeError(
-            "bs_node '{}' is not of a valid type {}".format(
-                bs_node, BLENDSHAPE_TYPES))
-    return True
-
-
-def delete_static_blendshapes(bs_node, indent=0):
-    is_valid_bs_node(bs_node)
+def delete_static_blendshapes(bs_node):
+    ensure_is_valid_bs_node(bs_node)
     cmds.delete(get_static_blendshapes(bs_node))
-
-
-@undoable
-def extract_blendshapes_from_item(item, values=[1],
-                                  keep_current_weights=False):
-    """Extract BlendShapes from Item."""
-    # Get bs_node -------------------------------------------------------------
-    bs_nodes = get_blendshapes_nodes_from_item(item)
-    if not bs_nodes:
-        LOGGER.error(f'given item ({item}) has no blendShape input')
-        return []
-    LOGGER.info('bs_nodes ({}):'.format(len(bs_nodes)))
-    extracted_blendshapes = []
-    for bs_node in bs_nodes:
-        extracted_bs_grp = cmds.createNode('transform',
-                                           name=f'{bs_node}_extracted_bs_grp')
-        LOGGER.info('{}- {}'.format(SPACE, bs_node))
-
-        if not cmds.objectType(bs_node) in ('blendShape', 'DPK_bcs'):
-            LOGGER.error(
-                'given bs_node is not of type blendShape ({})'
-                .format(cmds.objectType(bs_node)))
-            return []
-        # ---------------------------------------------------------------------
-
-        # Disable any other input ---------------------------------------------
-        disable_deformers(item, exclude_types=[])
-        # ---------------------------------------------------------------------
-
-        # Get bs_names --------------------------------------------------------
-        LOGGER.info('Getting bs_names from bs_node {}...'.format(bs_node))
-        bs_names = get_blendshapes_name_from_node(bs_node)
-        if not bs_names:
-            LOGGER.error('No blendShapes could be found from given node.')
-            return []
-
-        cmds.setAttr('{}.envelope'.format(bs_node), 1)
-        LOGGER.info('bs_names ({}):'.format(len(bs_names)))
-        for bs_name in bs_names:
-            LOGGER.info('{}- {}'.format(SPACE, bs_name))
-
-        stored_values = {}
-        for bs_name in bs_names:
-            attr_name = '{}.{}'.format(bs_node, bs_name)
-            if not keep_current_weights:
-                # Set all blendshapes to 0
-                cmds.setAttr(attr_name, 0)
-            stored_values[bs_name] = cmds.getAttr(attr_name)
-
-        for bs_name in bs_names:
-            # duplicate item one for each shape active -----------------------
-            for value in values:
-                cmds.setAttr(f'{bs_node}.{bs_name}', value)
-                nice_name = str(bs_name)
-                if value != 1:
-                    nice_name = f'{bs_name}{value}'
-                duplicates = cmds.duplicate(item, name=nice_name)
-                LOGGER.info('duplicates: {}'.format(duplicates))
-                extracted_bs = cmds.parent(duplicates, extracted_bs_grp)
-                extracted_blendshapes.append(extracted_bs)
-            cmds.setAttr(f'{bs_node}.{bs_name}', stored_values.get(bs_name))
-            # -----------------------------------------------------------------
-
-        # ---------------------------------------------------------------------
-
-    # Check if ghost shape have been duplicated along with the blendShapes
-    ghost_shapes = get_items_ghost_shapes(bs_names)
-    if ghost_shapes:
-        LOGGER.info(
-            f'{len(ghost_shapes)} ghost_shapes found. Deleting them...')
-        cmds.delete(ghost_shapes)
-
-    return bs_names
 
 
 @undoable
