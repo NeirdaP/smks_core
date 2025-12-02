@@ -281,19 +281,20 @@ def get_initialized_pipe_directory(root_data_directory: Path,
     check_type(root_data_directory, Path, 'root_data_directory')
     check_type(task_type, TaskType, 'task_type')
     check_type(data_type, DataType, 'data_type')
-    try:
+    try:  # Ayon
+        root_data_directory = get_ayon_root_data_directory()
+        return init_directory(root_data_directory)
+    except Exception as e:
+        LOGGER.warning('Unable to retrieve Ayon asset task data '
+                       f'directory: {e}')
+
+
+    try:  # Kabaret
         root_data_directory = get_kabaret_root_data_directory()
         return init_directory(retrieve_kabaret_asset_task_data_directory(
                 root_data_directory, task_type, data_type))
     except Exception as e:
         LOGGER.warning('Unable to retrieve Kabaret asset task data '
-                       f'directory: {e}')
-
-    try:
-        root_data_directory = get_ayon_root_data_directory()
-        return init_directory(root_data_directory)
-    except Exception as e:
-        LOGGER.warning('Unable to retrieve Ayon asset task data '
                        f'directory: {e}')
 
     raise NoInitializedPipeDirectory('Unable to initialize a pipe directory '
@@ -305,7 +306,13 @@ def get_asset_task_skinning_data_directory_from_pipe(
     Root directory where all the task data can be exported or imported from:
     M:/KABARET_PROJECTS/JOBS/ASSETS/CHARS/generic02/sources
     """
-    try:
+    try:  # Ayon
+        print(f'Trying to get the best asset data directory from Ayon...')
+        return get_ayon_asset_task_skinning_data_directory()
+    except Exception as e:
+        print(str(e))
+
+    try:  # Kabaret
         print(f'Trying to get the best asset data directory from Kabaret...')
         asset_data_directory = get_kabaret_asset_sources_directory()
         return Path(asset_data_directory, task_type.value,
@@ -313,13 +320,9 @@ def get_asset_task_skinning_data_directory_from_pipe(
     except NoKabaretTaskError as e:
         print(str(e))
 
-    try:
-        print(f'Trying to get the best asset data directory from Ayon...')
-        return get_ayon_asset_task_skinning_data_directory()
-    except Exception as e:
-        print(str(e))
     raise NoPipeAssetTaskSkinningDataDirectoryError('Expected an asset data '
                                                     'directory from pipe.')
+
 
 def get_asset_task_pymonk_data_directory_from_pipe(task_type=TaskType.RIG) -> (
         Path):
@@ -327,21 +330,22 @@ def get_asset_task_pymonk_data_directory_from_pipe(task_type=TaskType.RIG) -> (
     Root directory where all the task data can be exported or imported from
     M:/KABARET_PROJECTS/JOBS/ASSETS/CHARS/generic02/sources
     """
-    print(f'Trying to get the best asset data directory from burrow...')
-    try:
+    try:  # Ayon
+        return get_ayon_root_data_directory()
+    except Exception as e:
+        print(str(e))
+
+    try:  # Kabaret
+        print(f'Trying to get the best asset data directory from Kabaret...')
         asset_data_directory = get_kabaret_asset_sources_directory()
         return Path(asset_data_directory, task_type.value,
                     DataType.SKIN.value)
     except NoKabaretTaskError as e:
         print(str(e))
 
-    try:
-        return get_ayon_root_data_directory()
-    except Exception as e:
-        print(str(e))
-
     raise NoPipeAssetTaskDataDirectoryError('Expected an asset data directory '
-                                        'from pipe, got None.')
+                                            'from pipe, got None.')
+
 
 def get_asset_task_item_skinning_data_directory_from_pipe(
         deformable_item: str) -> Path:
