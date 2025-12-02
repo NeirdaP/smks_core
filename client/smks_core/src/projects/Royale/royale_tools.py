@@ -42,7 +42,7 @@ from smks_core.src.maya.rigging.attributes.vray import (
     get_item_vray_user_attr_name)
 from smks_core.src.pymel.core.poly_mesh_utils import get_out_msh
 from smks_core.src.maya.rigging.naming import get_parent_name_from_digits
-from smks_core.src.pymel.core.nodes.dag.safe_duplicate import safe_duplicate
+from smks_core.src.pymel.core.nodes.safe_duplicate import safe_duplicate
 
 # Core - Python
 from smks_core.src.smks_utils.maths import is_close
