@@ -6,7 +6,7 @@ from smks_core.src.smks_utils.python import check_type
 
 # Core - Maya
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.core.nodes.dg.deformers.tools import MirrorFfd
+from smks_core.src.maya.core.nodes.dg.deformers.utils import MirrorFfd
 from smks_core.src.pymel.core.create_placed_item import (create_placed_items,
                                                          smart_create_items)
 from .ffd_rig_builder import rig_ffd
