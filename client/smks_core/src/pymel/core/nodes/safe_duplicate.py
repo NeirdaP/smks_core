@@ -13,26 +13,25 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.core.nodes.attributes.constants import (
     XFORM_ATTS_EXTENDED)
-from smks_core.src.maya.core.nodes.dg.deformers.tools import (
-    disable_deformers as _disable_deformers)
+from smks_core.src.maya.core.nodes.dg.deformers.utils import disable_deformers
 
 # Core - Pymel
 from smks_core.src.pymel.core.virtual_instances.utils import get_pymel_item
 
 # Local Relative Imports
-from .shapes.utils import get_ghost_shapes
+from .dag.shapes.utils import get_ghost_shapes
 
 
 @undoable
 def safe_duplicate(item: Transform | Joint,
                    suffix: str=None,
-                   disable_deformers=True,
+                   disable_node_deformers: bool=True,
                    unlock=True) -> Transform:
     """
     Args:
         item:
         suffix:
-        disable_deformers:
+        disable_node_deformers:
         unlock:
 
     Returns:
@@ -49,8 +48,8 @@ def safe_duplicate(item: Transform | Joint,
     item = get_pymel_item(item)
 
     disabled_envelopes = None
-    if disable_deformers:
-        disabled_envelopes = _disable_deformers(item)
+    if disable_node_deformers:
+        disabled_envelopes = disable_deformers(str(item))
 
     # Get item node name to avoid weird names including parents on duplicate
     duplicate_name = f'{item.nodeName(stripNamespace=True)}_{suffix}'
