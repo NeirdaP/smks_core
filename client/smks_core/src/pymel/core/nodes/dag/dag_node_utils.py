@@ -9,7 +9,6 @@ from smks_core.src.maya.naming_conventions import (DefaultNames,
                                                    MayaNamingConvention,
                                                    DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.core.nodes.attributes.set.cmds import set_joint_radius
-from smks_core.src.maya.core.nodes.create import check_names_are_dry
 from smks_core.src.maya.core.nodes.dag.shapes.constants import (
     DEFAULT_LINE_WIDTH)
 from smks_core.src.maya.core.nodes.dag.shapes.create.pymel import (
@@ -22,7 +21,8 @@ from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.utils\
 from smks_core.src.maya.core.nodes.dag.enums import RigDagType
 from smks_core.src.maya.core.nodes.rigging.tools import (get_transform_type,
                                                          get_shape_type)
-from smks_core.src.maya.core.nodes.utils import ensure_name_is_dry
+from smks_core.src.maya.core.nodes.utils import (ensure_name_is_dry,
+                                                 ensure_names_are_dry)
 from smks_core.src.maya.core.nodes.xforms.cmds import (
     TRANSFORM_TYPES, reset_xform, check_joint_rotations_are_null)
 from smks_core.src.maya.core.nodes.xforms.constants import (
@@ -85,11 +85,11 @@ def dag_node(name: str='new_item#',
     # Create transform ####################################################
     transform = None
     if transform_type:
+
         if dry:
             transform = name
-            ensure_name_is_dry(transform)
             shape_name = f'{name}Shape'
-            ensure_name_is_dry(shape_name)
+            ensure_names_are_dry([transform, shape_name], dry)
         else:
             transform = create_transform(transform_type,
                                          name=name,
@@ -117,9 +117,7 @@ def dag_node(name: str='new_item#',
     # Create Shapes #######################################################
     shapes = []
     if shape_type and transform:
-        if dry:
-            shape_name = f'{name}Shape'
-            ensure_name_is_dry(shape_name)
+        ensure_name_is_dry(f'{name}Shape', dry)
         shapes.extend(create_shape(shape_type,
                                    transform=transform,
                                    shape_preset=shape_preset,
@@ -185,7 +183,7 @@ def create_shape(shape_type: MayaShapeType,
                  dry: bool=False) -> list[Shape] | list[str]:
 
     if dry:
-        ensure_name_is_dry(f'{name}Shape')
+        ensure_name_is_dry(f'{name}Shape', dry)
     else:
         check_type(transform, Transform, 'transform')
         check_type(shape_type, MayaShapeType, 'shape_type')
@@ -224,8 +222,8 @@ def create_shape(shape_type: MayaShapeType,
     else:
         shape_name = f'{name}Shape'
         if dry:
+            ensure_name_is_dry(shape_name, dry)
             new_shapes.append(shape_name)
-            check_names_are_dry(new_shapes)
         else:
             new_shape = pm.createNode(shape_type.value, p=transform,
                                       name=shape_name)
@@ -235,8 +233,7 @@ def create_shape(shape_type: MayaShapeType,
         create_surface_shape(shape=new_shape, shape_preset=shape_preset,
                              scale=scale)
 
-    if dry:
-        check_names_are_dry(new_shapes)
+    ensure_names_are_dry(new_shapes, dry)
 
     return new_shapes
 
