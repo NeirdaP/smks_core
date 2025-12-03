@@ -1,11 +1,11 @@
-from typing import List
-
+# Maya
 from maya import cmds
 
 from smks_core.src.exceptions import MissingResetAttributeError
 
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.smks_utils.python import check_type, deserialize_dict, measure_elapsed_time
+from smks_core.src.smks_utils.python import (check_type, deserialize_dict,
+                                             measure_elapsed_time)
 
 from smks_core.src.maya.animation import ANIM_CURVE_TYPES
 from smks_core.src.maya.decorators import undoable
@@ -40,7 +40,7 @@ def get_stored_reset_attr_data(
     return deserialize_dict(reset_data_attr_value)
 
 
-def get_attr_exceptions(user_attr_exceptions) -> List[str]:
+def get_attr_exceptions(user_attr_exceptions) -> list[str]:
     # Adding exceptions for visibility
     attr_exceptions = set(user_attr_exceptions)
     attr_exceptions.update({'v', 'visibility'})
@@ -100,7 +100,7 @@ def reset_attribute(item: str, attr: str,
                 cmds.setAttr(full_attr, reset_value)
 
 
-def reset_item_attrs(item: str, user_attr_exceptions: List[str]=None,
+def reset_item_attrs(item: str, user_attr_exceptions: list[str]=None,
                      type_exceptions=(MayaAttributeType.STRING, )):
     """
 
