@@ -277,20 +277,29 @@ def ensure_unique_node_name(node_name: str):
                          f'{amount}: {homonyms}')
 
 
-def ensure_name_is_dry(dry_node_name: str):
+def ensure_name_is_dry(dry_node_name: str, dry_state: bool):
     """
     Use this function to ensure that a given name does not exist in Maya.
     Args:
         dry_node_name: Name string to ensure is dry
+        dry_state: boolean state for dry mode. True for dry, False for regular.
 
     Raises:
         NameError: If a node exist with this name.
     """
+    if not dry_state:
+        return
     check_type(dry_node_name, str, 'dry_node_name')
     existing_nodes = cmds.ls(dry_node_name)
     if existing_nodes:
         raise NameError(f'Expected no existing node, got: '
                         f'{existing_nodes}')
+
+
+def ensure_names_are_dry(dry_node_names: list[str], dry_state: bool):
+    if dry_state:
+        for name in dry_node_names:
+            ensure_name_is_dry(name, dry_state)
 
 
 @undoable

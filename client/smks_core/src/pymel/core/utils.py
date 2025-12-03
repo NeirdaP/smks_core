@@ -1707,7 +1707,7 @@ def _create_guide_transform(
     name = naming_convention.get_name(core_name=core_name,
                                       item_type=RigDagType.GUIDE, side=side,
                                       extra_part=extra_part)
-    ensure_name_is_dry(name)
+    ensure_name_is_dry(name, dry)
     dag_node_result = dag_node(name=name,
                                rig_dag_type=rig_dag_type,
                                parent=parent,

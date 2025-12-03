@@ -8,13 +8,7 @@ from smks_core.src.smks_utils.python import check_type
 # Local Relative Imports
 from .dag.shapes.enums import MayaShapeType
 from .node_types import check_maya_type
-from .utils import ensure_name_is_dry
 from .xforms.enums import MayaXform
-
-
-def check_names_are_dry(dry_node_names: list[str]):
-    for dry_node_name in dry_node_names:
-        ensure_name_is_dry(dry_node_name)
 
 
 def check_transform_has_no_shape(transform: str):
