@@ -9,12 +9,16 @@ from .constants import SPACE
 
 
 # region Public Functions
-def _get_smks_core_logger(logger_name='smks_core'):
+def _get_smks_core_logger(logger_name='smks_core', file_handler=False):
     logger = logging.getLogger(logger_name)
     _remove_handlers(logger)
 
-    log_file = _get_smks_core_logs_directory(logger_name)
-    _rotate_log_file(log_file)
+    if file_handler:
+        log_file = _get_smks_core_logs_directory(logger_name)
+        _rotate_log_file(log_file)
+    else:
+        log_file = None
+
     _add_handlers(logger, log_file)
     logger.setLevel(logging.INFO)
     return logger
@@ -51,31 +55,31 @@ def _rotate_log_file(log_file: Path):
             print(str(e))
 
 
-def _add_handlers(logger, log_file):
+def _add_file_handler(logger: logging.Logger, console_format, log_file):
+    print(f'Setting file_handler: {log_file}')
+    file_handler = logging.FileHandler(log_file)
+    file_formatter = logging.Formatter(console_format)
+    file_handler.setFormatter(file_formatter)
+    logger.addHandler(file_handler)
+
+
+def _add_handlers(logger, log_file: Path | None=None):
     amount = len(logger.handlers)
     if not amount:
         # Console handler
-        file_prefix = ('%(asctime)s - %(filename)s line %(lineno)s %('
-                       'funcName)s()')
-        message_suffix = ' - %(levelname)s:  %(message)s'
-
+        console_format = ('%(asctime)s - '
+                       '%(filename)s line %(lineno)s %(funcName)s() - '
+                       '%(levelname)s:  %(message)s')
         console_handler = logging.StreamHandler()
-        console_format = f'{file_prefix}{message_suffix}'
         console_formatter = logging.Formatter(console_format)
         console_handler.setFormatter(console_formatter)
         logger.addHandler(console_handler)
 
-        # File handler
-        print(f'Setting file_handler: {log_file}')
-        file_handler = logging.FileHandler(log_file)
-        file_format = f'%(asctime)s - {console_format}'
-        file_formatter = logging.Formatter(file_format)
-        file_handler.setFormatter(file_formatter)
-        logger.addHandler(file_handler)
+        if log_file:
+            _add_file_handler(logger, console_format, log_file)
 
         logger.propagate = 0
     else:
         plural = len(logger.handlers)
-        print(
-            f'Logger already has a {amount} handler{plural}.')
+        print(f'Logger already has a {amount} handler{plural}.')
 # endregion
