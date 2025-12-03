@@ -1,32 +1,41 @@
 """Names Module."""
 
-from maya import mel
-from maya import cmds
+# Maya
+from maya import cmds, mel
 
-from .exceptions import HomonymsError
-
+# Core - Utils
 from smks_core.src.smks_utils.python import check_type
 
+# Local Relative Imports
+from .exceptions import HomonymsError
 
-def get_short_name(item: str, ensure_unique=True):
+
+def get_short_name(item: str,
+                   ensure_unique: bool=True,
+                   types: str | list | tuple=None) -> str:
     """
     Args:
         item: item name
         ensure_unique: Set to True to raise en error if short name appears
         more than once in the scene.
+        types: add some types to ignore shapes and only list transforms.
 
     Returns:
-        Unique short name from any type of name (long or short)
+        A short name from any type of name (long or short)
 
     Raises:
         HomonymsError: if more than one item matches then same short name.
-
     """
     item_short = item.split('|')[-1]
-    if ensure_unique and len(cmds.ls(item_short)) > 1:
+    kwargs = {}
+    if types:
+        kwargs['type'] = types
+
+    homonyms = cmds.ls(item_short, **kwargs)
+    if ensure_unique and len(homonyms) > 1:
         raise HomonymsError(f'More than one item matches item short name: '
                             f'{item_short}')
-    return item_short
+    return homonyms[0].split('|')[-1]
 
 
 def get_base_name(item: str):

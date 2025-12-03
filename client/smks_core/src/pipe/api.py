@@ -16,6 +16,7 @@ from smks_core.src.smks_utils.python import check_type
 # Core - Maya
 from smks_core.src.maya.core.nodes.naming.utils import (
     get_short_name, remove_namespaces_from_maya_name)
+from smks_core.src.maya.core.nodes.xforms.cmds import TRANSFORM_TYPES
 
 # Local Relative Imports
 #   Ayon
@@ -259,7 +260,9 @@ def resolve_item_data_directory(item_data_root_directory: Path, item: str):
     # print(f'item_data_root_directory: {item_data_root_directory}')
     # item = get_pymel_item(item)
     # node_name = item.nodeName(stripNamespace=True)
-    short_name = get_short_name(item)
+    short_name = get_short_name(item, types=TRANSFORM_TYPES)
+    if not short_name:
+        raise ValueError(f'Unable to get a single short name from: {item}')
     node_name = remove_namespaces_from_maya_name(short_name)
     return item_data_root_directory.joinpath(node_name)
 
