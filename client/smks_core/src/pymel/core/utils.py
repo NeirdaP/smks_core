@@ -2459,8 +2459,9 @@ def rig_items(items: list,
     check_type(items, list, 'items')
     check_type(shape_preset, ShapePreset, 'shape_preset')
     check_type(add_nulls, bool, 'add_nulls')
-    check_type(scale, (int, float), 'scale')
     check_type(rig_mode, RigModeName, 'rig_mode')
+    if scale:
+        check_type(scale, (int, float), 'scale')
 
     controllers = []
     followers = []
