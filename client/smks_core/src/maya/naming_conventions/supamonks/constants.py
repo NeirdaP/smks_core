@@ -1,5 +1,6 @@
 from collections import OrderedDict
 
+from smks_core.src.maya.core.nodes.dg.deformers.enums import MayaDeformerType
 from smks_core.src.smks_utils.linguistics.naming_conventions import SideName
 from smks_core.src.maya.naming_conventions.maya_naming_convention import (
     CoreElement)
@@ -51,6 +52,14 @@ TYPES = {
     MayaDgType.COMPOSE_MATRIX.value: 'cm',
     MayaDgType.DECOMPOSE_MATRIX.value: 'dm',
     MayaDgType.BLEND_MATRIX.value: 'bm',
+
+    MayaDeformerType.BLENDSHAPE.value: 'bsNode',
+    MayaDeformerType.BEND.value: 'bend',
+    MayaDeformerType.WAVE.value: 'wave',
+    MayaDeformerType.SQUASH.value: 'squash',
+    MayaDeformerType.LATTICE.value: 'ffd',
+    MayaDeformerType.SKIN_CLUSTER.value: 'skinCluster',
+    MayaDeformerType.FLARE.value: 'flare',
 
     # Maya Xform
     MayaXform.IK_HANDLE.value: 'ik',

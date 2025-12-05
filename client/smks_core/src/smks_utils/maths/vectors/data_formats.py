@@ -1,8 +1,6 @@
 from math import sqrt, hypot
 from typing import Union, NamedTuple
 
-from smks_core.src.smks_utils.python import check_type
-
 
 class Vector2(NamedTuple):
     x: float
@@ -26,11 +24,9 @@ class Vector2(NamedTuple):
         return Vector2(self.x / divisor, self.y / divisor)
 
     def subtract_scalar(self, scalar: Union[float, int]) -> 'Vector2':
-        check_type(scalar, (int, float), 'scalar')
         return Vector2(self.x - scalar, self.y - scalar)
 
     def subtract_vector(self, vector_2: 'Vector2') -> 'Vector2':
-        check_type(vector_2, Vector2, 'vector_2')
         return Vector2(self.x - vector_2.x, self.y - vector_2.y)
 
     def subtract(self, value: Union[float, 'Vector2']):
@@ -42,11 +38,9 @@ class Vector2(NamedTuple):
             raise TypeError(f'Unsupported type {type(value)} for subtraction')
 
     def add_scalar(self, scalar: Union[float, int]) -> 'Vector2':
-        check_type(scalar, (int, float), 'scalar')
         return Vector2(self.x + scalar, self.y + scalar)
 
     def add_vector(self, vector_2: 'Vector2') -> 'Vector2':
-        check_type(vector_2, Vector2, 'vector_2')
         return Vector2(self.x + vector_2.x, self.y + vector_2.y)
 
     def add(self, value: Union[float, int, 'Vector2']):
@@ -65,7 +59,8 @@ class Vector3(NamedTuple):
 
     def magnitude(self) -> float:
         """Returns the Euclidean norm (magnitude) of the vector."""
-        return hypot(self.x, self.y, self.z)
+        # return hypot(self.x, self.y, self.z)  # for numerical robustness
+        return sqrt(self.x * self.x + self.y * self.y + self.z * self.z)  #fast
 
     def absolute(self) -> 'Vector3':
         return Vector3(abs(self.x), abs(self.y), abs(self.z))
@@ -77,11 +72,14 @@ class Vector3(NamedTuple):
     def __add__(self, vector: 'Vector3') -> 'Vector3':
         return Vector3(self.x + vector.x, self.y + vector.y, self.z + vector.z)
 
+    def __sub__(self, vector: 'Vector3') -> 'Vector3':
+        return Vector3(self.x - vector.x, self.y - vector.y, self.z - vector.z)
+
     def hadamard_product(self, vector: 'Vector3') -> 'Vector3':
         return Vector3(self.x * vector.x, self.y * vector.y, self.z * vector.z)
 
     def subtract_vector(self, vector: 'Vector3') -> 'Vector3':
-        check_type(vector, Vector3, 'vector')
+        """Same as __sub__"""
         return Vector3(self.x - vector.x, self.y - vector.y, self.z - vector.z)
 
     def dot_product(self, vector: 'Vector3') -> float:
@@ -91,6 +89,9 @@ class Vector3(NamedTuple):
         return Vector3(self.y * vector.z - self.z * vector.y,
                        self.z * vector.x - self.x * vector.z,
                        self.x * vector.y - self.y * vector.x)
+
+    def distance_to(self, vector: 'Vector3') -> float:
+        return (vector - self).magnitude()
 
 
 class Dimensions2(NamedTuple):

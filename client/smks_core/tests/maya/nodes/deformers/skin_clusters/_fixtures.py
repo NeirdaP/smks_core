@@ -27,9 +27,3 @@ def test_joints():
         cmds.select(clear=True)
         jnts.append(cmds.joint(p=point, n=name))
     return jnts
-
-
-def set_skin_weights(geometry, skin_cluster, settings):
-    for index, transform_value in settings:
-        vertex = f'{geometry}.vtx[{index}]'
-        cmds.skinPercent(skin_cluster, vertex, transformValue=transform_value)

@@ -209,3 +209,10 @@ def get_attr_kwargs(attr: pm.Attribute, prefix: str=None) -> dict[str, Any]:
             kwargs[str(attr_arg.value)] = value
     _check_kwargs(kwargs)
     return kwargs
+
+
+def set_attribute(node: str, attribute: str, value: Any):
+    try:
+        cmds.setAttr(f"{node}.{attribute}", value)
+    except RuntimeError:
+        cmds.setAttr(f"{node}.{attribute}", *value)

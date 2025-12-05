@@ -7,12 +7,15 @@ from maya import cmds
 # Pymel
 import pymel.core as pm
 
+from smks_core.src.maya.naming_conventions import (MayaNamingConvention,
+                                                   DEFAULT_NAMING_CONVENTION)
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER, print_list
 from smks_core.src.smks_utils.python import extract_digits
 
-# Core - Maya
-from smks_core.src.maya.core.nodes.dg.deformers.get import get_history_deformers
+# Local Relative Imports
+from .enums import MayaDeformerType
+from .get import get_history_deformers
 
 
 def fix_skinnable_geometries(transforms):
@@ -164,3 +167,34 @@ def disable_deformers(geometry: str,
 def restore_deformers_state(envelope_weights: dict[str, float]):
     for envelope_attribute, value in envelope_weights.items():
         cmds.setAttr(envelope_attribute, value)
+
+
+def create_non_linear_deformer(
+        geometries: str | list[str],
+        deformer_type: MayaDeformerType,
+        core_name: str,
+        naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION):
+    name = naming_convention.get_name(core_name, deformer_type)
+    deformer, handle = cmds.nonLinear(geometries, type=deformer_type.value,
+                                      name=name)
+    return deformer, handle
+
+
+def create_flare_deformer(geometries: str | list[str], name: str):
+    return create_non_linear_deformer(geometries, MayaDeformerType.FLARE,
+                                      name)
+
+
+def create_lattice(
+        geometries: str | list[str],
+        core_name: str,
+        minimum_size=0.1,
+        naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION)\
+        -> list[str]:
+    name = naming_convention.get_name(core_name, MayaDeformerType.LATTICE)
+
+    # ffd, lattice, base
+    return cmds.lattice(geometries, oc=True, name=name,
+                        divisions=(3, 2, 2),
+                        minimumSize=minimum_size,
+                        ignoreSelected=False)

@@ -22,11 +22,14 @@ from smks_core.src.maya.decorators import undoable
 # Local Relative Imports
 from .attributes import (XFORM_ATTRIBUTES, is_connectable_attribute,
                          lock_attributes, set_attr, connect_transform_attributes)
+from .attributes.connections import connect_attributes
+from .attributes.utils import set_attribute
 from .builder import create_node
 from .dag.hierarchy import add_null
 from .dag.shapes.nurbs import get_curve_scripts
+from .dg import MayaDgType
 from .dg.enums import MayaDgType
-from .xforms.cmds import get_world_matrix, set_world_matrix
+from .xforms.cmds import get_world_matrix, set_world_matrix, get_world_position
 from .xforms.enums import MayaXform
 from .xforms.rotate_orders import RO_ATTR, set_rotate_orders_display
 
@@ -495,3 +498,62 @@ def parent_locked_transforms(transforms: list[str]):
         print(f'cmds.ls({transform}): {cmds.ls(transform)}')
     cmds.parent(transforms)
     restore_node_lock_states(node_lock_states)
+
+
+def get_distance_between_items(item_a: str, item_b: str):
+    """
+    Args:
+        item_a: transform or shape component
+        item_b: transform or shape component
+
+    Returns:
+        The float distance between item_a and item_b
+    """
+    pos_a = get_world_position(item_a)
+    pos_b = get_world_position(item_b)
+    return pos_a.distance_to(pos_b)
+
+
+def get_blend_matrix_attr(transform_a: str, transform_b: str,
+                          core_name: str) -> str:
+    """
+    Args:
+        transform_a:
+        transform_b:
+        core_name:
+
+    Returns:
+
+    """
+    bm = create_node(MayaDgType.BLEND_MATRIX, core_name)
+    set_attribute(bm, "envelope", 0.5)  # set to average
+    connect_attributes(f"{transform_a}.worldMatrix[0]", f"{bm}.inputMatrix")
+    connect_attributes(f"{transform_b}.worldMatrix[0]",
+                       f"{bm}.target[0].targetMatrix")
+    return f"{bm}.outputMatrix"
+
+
+def get_mult_double_attr(input_1: float | int | str,
+                         input_2: float | int | str,
+                         core_name: str) -> str:
+    """
+    Create a multDoubleLinear node to get the result of a multiplication
+    between given attributes attr_1 and attr_2 and return the output attr.
+    Args:
+        input_1: can either be a value or an attribute.
+        input_2: can either be a value or an attribute.
+        core_name: core name of the multDoubleLinear node to be created.
+
+    Returns:
+        (pm.nt.Attribute): multiplication result attribute
+    """
+    mdl = create_node(MayaDgType.MULT_DOUBLE_LINEAR, core_name)
+    for input_obj, mdl_input in ((input_1, f"{mdl}.input1"),
+                                 (input_2, f"{mdl}.input2")):
+        if isinstance(input_obj, str):
+            # Assume it's an attribute and connect it.
+            cmds.connectAttr(input_obj, mdl_input)
+        else:
+            # Assume it's a value and set it.
+            cmds.setAttr(mdl_input, input_obj)
+    return f"{mdl}.output"

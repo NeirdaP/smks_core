@@ -374,3 +374,9 @@ def get_single_influence_items(items):
     LOGGER.debug("Found '{}' single_influenced_items".format(len(
         single_influenced_items)))
     return single_influenced_items
+
+
+def set_skin_weights(geometry, skin_cluster, settings):
+    for index, transform_value in settings:
+        vertex = f'{geometry}.vtx[{index}]'
+        cmds.skinPercent(skin_cluster, vertex, transformValue=transform_value)

@@ -10,7 +10,9 @@ from smks_core.src.pymel.core.nodes.skin_cluster_utils import get_skin_cluster
 from smks_core.src.pymel.core.nodes.dg.skin_clusters import (
     update_dest_skin_cluster, get_skin_cluster_config_dict)
 from smks_core.tests.maya.nodes.deformers.skin_clusters._fixtures import (
-    set_skin_weights, test_cube, test_joints, destination_test_cube)
+    test_cube, test_joints, destination_test_cube)
+from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.utils import \
+    set_skin_weights
 
 
 def test_export_import_skin_weights(maya_scene, test_cube, test_joints):
