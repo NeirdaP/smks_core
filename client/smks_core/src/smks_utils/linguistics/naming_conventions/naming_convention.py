@@ -1,16 +1,14 @@
 # Standard Libraries
 from collections import OrderedDict
-from typing import Any, List, Dict, Optional, Union
+from typing import Any
 
-from smks_core.src.smks_utils.linguistics.naming_conventions.sides import (
-    SideName, MIRROR_SIDES, get_mirror_side_name)
-
-# Core - Python
-from smks_core.src.smks_utils.python import check_type
+from smks_core.src.smks_utils.linguistics import SideName
 
 # Core - Naming Conventions
-from smks_core.src.smks_utils.linguistics.naming_conventions.exceptions import (
-    SpecialCoreNameError, EmptyNameError, MultipleSidesError)
+from .exceptions import (SpecialCoreNameError, EmptyNameError,
+                         MultipleSidesError)
+from .sides import get_mirror_side_name
+from .constants import MIRROR_SIDES
 
 
 class NamingConvention:
@@ -25,7 +23,7 @@ class NamingConvention:
         return self.class_name()
 
     @property
-    def valid_sides(self) -> List:
+    def valid_sides(self) -> list:
         """
         Property that holds an ordered list of valid sides
         Returns:
@@ -42,7 +40,7 @@ class NamingConvention:
         raise NotImplementedError('Please Implement.')
 
     @property
-    def types(self) -> Dict:
+    def types(self) -> dict:
         """
         Returns:
             mapping dict of item type based name particle
@@ -50,7 +48,7 @@ class NamingConvention:
         raise NotImplementedError('Please Implement.')
 
     @property
-    def attributes(self) -> Dict:
+    def attributes(self) -> dict:
         """
         Returns:
             mapping dict of specific rigging attribute based name
@@ -67,7 +65,7 @@ class NamingConvention:
         raise NotImplementedError('Please Implement.')
 
     @property
-    def sets(self) -> Dict:
+    def sets(self) -> dict:
         """
         Returns:
             dict of set names for each specific rigging set.
@@ -201,7 +199,7 @@ class NamingConvention:
         """
         return self._get_set_type_particle(set_type)
 
-    def get_side_from_name(self, name: str) -> Optional[SideName]:
+    def get_side_from_name(self, name: str) -> SideName | None:
         """
 
         Args:
@@ -210,7 +208,6 @@ class NamingConvention:
         Returns:
             A guessed side name from given name.
         """
-        check_type(name, str, 'name')
         if not name:
             raise EmptyNameError(f'Expected a name argument, got: {name}')
         names = name.split('_')
@@ -299,7 +296,7 @@ class NamingConvention:
     # endregion
 
     # region Private Methods
-    def _get_side_particle(self, side: Optional[SideName]) -> str:
+    def _get_side_particle(self, side: SideName | None) -> str:
         """
 
         Args:
@@ -316,7 +313,7 @@ class NamingConvention:
             side = None
         return self.sides[side]
 
-    def _get_special_core_name(self, core_name: Union[str, Any]) -> str:
+    def _get_special_core_name(self, core_name: str | Any) -> str:
         """
 
         Args:
