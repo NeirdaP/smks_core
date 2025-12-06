@@ -8,7 +8,8 @@ from pymel.core.nodetypes import Transform, Joint
 from smks_core.src.smks_utils.maths import Vector3
 from smks_core.src.smks_utils.python import check_type
 from smks_core.src.smks_utils.linguistics.naming_conventions import (
-    get_side_from_position, SideName)
+    get_side_from_position)
+from smks_core.src.smks_utils.linguistics import SideName
 from smks_core.src.smks_utils.logging import LOGGER, SPACE
 
 # Core - Maya
