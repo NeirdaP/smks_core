@@ -27,10 +27,7 @@ def get_maya_main_window_name() -> str:
     Returns:
         Name of the global variable for the Maya window
     """
-    LOGGER.info('Detecting Main Maya window...')
-    # main_maya_window = pm.language.melGlobals['gMainWindow']
     main_maya_window = mel.eval('$tmpVar = $gMainWindow')
-    LOGGER.info(f'{main_maya_window=}')
     return main_maya_window
 
 
@@ -43,7 +40,6 @@ def get_node_editor_widgets() -> list:
     node_editor_widgets = []
     for widget in child_widgets:
         if widget.windowTitle() == NODE_EDITOR_NAME:
-            print(f'Found: {widget.windowTitle()} ({widget})')
             node_editor_widgets.append(widget)
     return node_editor_widgets
 
