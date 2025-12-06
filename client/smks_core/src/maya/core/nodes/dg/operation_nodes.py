@@ -4,7 +4,7 @@ from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.naming_conventions.maya_naming_convention import (
     MayaNamingConvention)
-from smks_core.src.smks_utils.linguistics.naming_conventions import SideName
+from smks_core.src.smks_utils.linguistics import SideName
 from smks_core.src.maya.core.nodes.dg.dg_create import dg_node
 from smks_core.src.maya.core.nodes.dg.enums import MayaDgType
 from smks_core.src.smks_utils.maths import Operation

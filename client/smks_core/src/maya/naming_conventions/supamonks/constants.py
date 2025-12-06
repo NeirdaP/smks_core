@@ -1,7 +1,7 @@
 from collections import OrderedDict
 
 from smks_core.src.maya.core.nodes.dg.deformers.enums import MayaDeformerType
-from smks_core.src.smks_utils.linguistics.naming_conventions import SideName
+from smks_core.src.smks_utils.linguistics import SideName
 from smks_core.src.maya.naming_conventions.maya_naming_convention import (
     CoreElement)
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType

@@ -1,12 +1,15 @@
 from maya import cmds
 
-from smks_core.src.maya.core.nodes.attributes.connections import \
-    connect_attributes
+# Core - Utils
+from smks_core.src.smks_utils.linguistics import SideName
+
+# Core - Maya
+from smks_core.src.maya.core.nodes.attributes.connections import (
+    connect_attributes)
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.core.nodes.dg import MayaDgType
 from smks_core.src.maya.core.nodes.xforms.enums import MayaXform
-from smks_core.src.maya.naming_conventions import (MayaNamingConvention,
-                                                   DEFAULT_NAMING_CONVENTION)
+
 
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
@@ -14,7 +17,6 @@ from smks_core.src.maya.naming_conventions.maya_naming_convention import (
     MayaNamingConvention)
 from smks_core.src.maya.core.nodes.dag.enums import RigDagType
 from smks_core.src.maya.core.nodes.rigging.tools import get_transform_type
-from smks_core.src.smks_utils.linguistics.naming_conventions import SideName
 from smks_core.src.maya.core.nodes.enums import MayaNode
 
 

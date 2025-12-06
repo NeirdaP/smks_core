@@ -3,7 +3,8 @@ from collections import OrderedDict
 
 # Core - Naming Conventions
 from smks_core.src.smks_utils.linguistics.naming_conventions import (
-    EmptyNameError, NamingConvention, SideName)
+    EmptyNameError, NamingConvention)
+from smks_core.src.smks_utils.linguistics import SideName
 from smks_core.src.smks_utils.python import check_type
 
 # Core - Maya

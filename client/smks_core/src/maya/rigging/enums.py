@@ -28,9 +28,3 @@ class AnimTypes:
     MICRO = 'micro'
     SWITCH = 'switch'
     SPECIAL = 'special'
-
-
-class Side:
-    LEFT = 'left'
-    RIGHT = 'right'
-    CENTER = 'center'

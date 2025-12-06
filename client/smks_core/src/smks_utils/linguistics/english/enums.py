@@ -9,3 +9,19 @@ class PluralSuffix(Enum):
 
 class SingularSuffix(Enum):
     Y = 'y'
+
+
+class Side:
+    LEFT = 'left'
+    RIGHT = 'right'
+    CENTER = 'center'
+
+
+class SideName:
+    """Side full name ('left', 'right', 'center')"""
+    CENTER = Side.CENTER
+    LEFT = Side.LEFT
+    RIGHT = Side.RIGHT
+    NONE = 'none'
+    EXPLICIT_CENTER = 'explicit_center'
+    SPECIAL_CENTER = 'special_center'

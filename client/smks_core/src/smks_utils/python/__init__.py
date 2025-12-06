@@ -27,5 +27,5 @@ __all__ = [
     "is_empty_list_of_lists",
     "get_filtered_dict",
     "list_to_tuples",
-    "check_lists_are_the_same_length"
-]
+    "check_lists_are_the_same_length", ]
+

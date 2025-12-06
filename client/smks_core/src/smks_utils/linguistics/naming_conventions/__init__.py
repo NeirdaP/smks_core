@@ -3,15 +3,11 @@ from smks_core.src.smks_utils.linguistics.naming_conventions.exceptions import (
 from smks_core.src.smks_utils.linguistics.naming_conventions.naming_convention\
     import NamingConvention
 from smks_core.src.smks_utils.linguistics.naming_conventions.sides import (
-    SideName, get_ordered_sides, get_mirror_side_name, MIRROR_SIDES,
-    get_side_from_position)
-
+    get_ordered_sides, get_mirror_side_name, get_side_from_position)
+from smks_core.src.smks_utils.linguistics.naming_conventions.constants import \
+    MIRROR_SIDES
 
 __all__ = ['EmptyNameError',
-           'NamingConvention',
-           'SideName',
-           'get_ordered_sides',
-           'get_mirror_side_name',
-           'MIRROR_SIDES',
-           'get_side_from_position'
+           'NamingConvention', 'get_ordered_sides',
+           'get_mirror_side_name', 'get_side_from_position'
            ]

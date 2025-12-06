@@ -1,7 +1,7 @@
 import maya.cmds as mc
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.smks_utils.linguistics.naming_conventions import SideName
+from smks_core.src.smks_utils.linguistics import SideName
 
 
 def mimic_skeleton(old, new):

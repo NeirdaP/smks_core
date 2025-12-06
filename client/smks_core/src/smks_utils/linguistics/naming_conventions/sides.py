@@ -1,22 +1,15 @@
-from typing import Optional, List
 
+# Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.enums import MayaSide
 from smks_core.src.smks_utils.maths import Vector3
 from smks_core.src.smks_utils.python import check_type
+from smks_core.src.smks_utils.linguistics import SideName
+
+# Local Relative Imports
+from .constants import MIRROR_SIDES, EXTENDED_SIDES
 
 
-class SideName:
-    """Side full name ('left', 'right', 'center')"""
-    CENTER = str(MayaSide.CENTER).lower()
-    LEFT = str(MayaSide.LEFT).lower()
-    RIGHT = str(MayaSide.RIGHT).lower()
-    NONE = str(MayaSide.NONE).lower()
-    EXPLICIT_CENTER = 'explicit_center'
-    SPECIAL_CENTER = 'special_center'
-
-
-def get_mirror_side_name(side: SideName) -> Optional[SideName]:
+def get_mirror_side_name(side: SideName) -> SideName | None:
     """
     Args:
         side: side name
@@ -37,7 +30,7 @@ def get_mirror_side_name(side: SideName) -> Optional[SideName]:
     return None
 
 
-def get_ordered_sides(side) -> List[SideName]:
+def get_ordered_sides(side) -> list[SideName]:
     """
     Args:
         side: side name to put first in the list.
@@ -59,7 +52,3 @@ def get_side_from_position(position: Vector3) -> SideName:
         return SideName.RIGHT
     else:
         return SideName.EXPLICIT_CENTER
-
-
-MIRROR_SIDES = SideName.LEFT, SideName.RIGHT
-EXTENDED_SIDES = list(MIRROR_SIDES) + [SideName.CENTER, ]
