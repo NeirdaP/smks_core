@@ -32,6 +32,7 @@ def get_short_name(item: str,
         kwargs['type'] = types
 
     homonyms = cmds.ls(item_short, **kwargs)
+    print(f"{homonyms=}")
     if ensure_unique and len(homonyms) > 1:
         raise HomonymsError(f'More than one item matches item short name: '
                             f'{item_short}')
