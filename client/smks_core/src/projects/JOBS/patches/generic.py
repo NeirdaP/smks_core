@@ -1,19 +1,32 @@
+# Standard Libraries
 import os
 from pathlib import Path
 
+# Maya
 from maya import cmds
 from maya.internal.common.ae.matrix_fields import IDENTITY
+
+# Pymel
 from pymel import core as pm
 
+# Core
 from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.files import get_latest_file_path_from_directory
+
+# Core - Pipe
+from smks_core.src.pipe.enums import FilExtension
+
+# Core - Maya
 from smks_core.src.maya.core.nodes.attributes.constants import XFORM_ATTRIBUTES
 from smks_core.src.maya.core.nodes.attributes.lock import lock_attributes
-from smks_core.src.pymel.core.nodes.dag.xforms.utils import set_limits
 from smks_core.src.maya.rigging.reset_attributes import store_reset_data
-from smks_core.src.pipe.enums import FilExtension
+
+# Core - Projects
 from smks_core.src.projects.JOBS.patches.config import POSITION_ANIM
+
+# Core - Pymel
+from smks_core.src.pymel.core.nodes.dag.xforms.utils import set_limits
 from smks_core.src.pymel.core.nodes.attributes.utils import set_enum_dv
-from smks_core.src.smks_utils.files import get_latest_file_path_from_directory
 
 
 try:
