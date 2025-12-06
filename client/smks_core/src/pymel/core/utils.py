@@ -32,8 +32,7 @@ from smks_core.src.smks_utils.python import (check_type, measure_elapsed_time,
                                              print_dict, check_types)
 from smks_core.src.smks_utils.colors import PrefColor
 from smks_core.src.smks_utils.linguistics import plural
-from smks_core.src.smks_utils.linguistics.naming_conventions import SideName
-
+from smks_core.src.smks_utils.linguistics.english.enums import SideName
 
 # Core - Pipe
 from smks_core.src.pipe import (get_best_item_file_path, CLEAN_BACKUP_GRP,
