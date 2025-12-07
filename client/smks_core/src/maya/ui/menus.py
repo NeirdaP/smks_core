@@ -1,4 +1,6 @@
 # Maya
+from pathlib import Path
+
 from maya import cmds
 
 # Core - Utils
@@ -9,7 +11,8 @@ from smks_core.src.smks_utils.python.functions import (
 from .panels import get_maya_main_window_name
 
 
-def create_custom_menu(menu_name: str, commands: list[callable]):
+def create_custom_menu(menu_name: str, commands: list[callable],
+                       icons: dict | None=None):
     """
     Create a custom Maya menu with (label, function) pairs.
     # Example usage:
@@ -40,7 +43,14 @@ def create_custom_menu(menu_name: str, commands: list[callable]):
                             tearOff=True)
 
     # Add each command as a menu item
-    for func in commands:
-        label = get_nice_name_from_function(func)
-        cmds.menuItem(label=label, parent=custom_menu,
-                      command=lambda *_ , f=func: f())
+    for i, func in enumerate(commands):
+        kwargs = {"parent" : custom_menu,
+                  "label"  : get_nice_name_from_function(func),
+                  "command": lambda *_, f=func: f()}
+        if icons:
+            kwargs["image"] = icons.get(func, "")
+
+        print(f"cmds.menuItem(**{kwargs})")
+
+        # kwargs.pop("image")
+        cmds.menuItem(**kwargs)
