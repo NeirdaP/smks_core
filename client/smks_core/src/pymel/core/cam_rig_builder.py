@@ -27,7 +27,7 @@ from smks_core.src.maya.core.nodes.dag.hierarchy import add_null
 from smks_core.src.maya.core.nodes.dag.object_sets import add_items_to_object_set
 from smks_core.src.maya.core.nodes.dag.shapes.colors.utils import set_color
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.enums import (
+from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
 from smks_core.src.maya.core.nodes.xforms.cmds import TRANSFORM_TYPES
 

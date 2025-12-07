@@ -1,6 +1,6 @@
 from qtpy.QtCore import Signal
 
-from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.enums import (
+from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.utils import (
     SHAPE_PRESETS)

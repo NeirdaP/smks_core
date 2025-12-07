@@ -44,7 +44,6 @@ class CustomAttribute(str):
                 max_value: float=None,
                 keyable: bool=False,
                 dv: Any=None,
-                tooltip: str=None,
                 lock: bool=False,
                 channel_box: bool=False):
         """
@@ -60,7 +59,6 @@ class CustomAttribute(str):
             lock:
         """
         instance = super().__new__(cls, value)
-        instance._tooltip = tooltip
         instance._attribute_type = attribute_type
         instance._min_value = min_value
         instance._max_value = max_value
@@ -69,10 +67,6 @@ class CustomAttribute(str):
         instance.lock = lock
         instance.channel_box = channel_box
         return instance
-
-    @property
-    def tooltip(self):
-        return self._tooltip
 
     @property
     def attribute_type(self):

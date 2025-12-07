@@ -1,5 +1,7 @@
+# Maya
 from maya import cmds
 
+# Pymel
 from pymel import core as pm
 from pymel.core import Attribute, PyNode
 
@@ -7,10 +9,10 @@ from pymel.core import Attribute, PyNode
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 
-from smks_core.src.maya.core.nodes.attributes.enums import (MayaAttributeType,
-                                                            MayaAttrArg)
-
 from smks_core.src.exceptions import AttributeNameError
+
+# Local Relative Imports
+from .enums import MayaAttributeType, MayaAttrArg
 
 
 def get_attr_nice_name(ln):

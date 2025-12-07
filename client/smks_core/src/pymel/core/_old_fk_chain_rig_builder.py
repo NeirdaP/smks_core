@@ -1,7 +1,7 @@
 from pymel import core as pm
 
 from smks_core.src.maya.core.nodes.dag.hierarchy import add_nulls
-from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.enums import (
+from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
 from smks_core.src.maya.rigging.constants import DEFAULT_AIM_AXIS
 

@@ -14,7 +14,7 @@ from smks_core.src.maya.models.maya_read_only_model import MayaReadOnlyModel
 from smks_core.src.maya.naming_conventions.enums import NamingConventionName
 
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.enums import (
+from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
 from smks_core.src.maya.core.nodes.xforms.enums import MayaXform
 from smks_core.src.maya.rigging.enums import RigModeName

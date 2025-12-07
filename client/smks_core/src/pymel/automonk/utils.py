@@ -6,7 +6,7 @@ from smks_core.src.maya.core.nodes.attributes.connections import (
     get_output_connections, connect_attributes)
 from smks_core.src.maya.core.nodes.dag.hierarchy import add_null
 from smks_core.src.maya.core.nodes.dag.shapes.colors.utils import set_color
-from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.enums import \
+from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import \
     ShapePreset
 from smks_core.src.maya.core.nodes.dg.operation_nodes import \
     create_add_double_linear

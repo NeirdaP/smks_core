@@ -21,3 +21,21 @@ class FileMode(Enum):
 class MayaUIType:
     SHELF_LAYOUT = 'shelfLayout'
     TAB_LAYOUT = 'tabLayout'
+
+
+class SelectType(Enum):
+    ALL = -1
+    NONE = 0
+    HANDLE = 1
+    JOINT = 2
+    CURVE = "Curve"
+
+    SURFACE = "Surface"
+    NURBS_SURFACES = "nurbsSurface"
+    POLY_SURFACES = "polymesh"
+    PLANES = "plane"
+
+    DEFORMERS = 5
+    DYNAMIC = 6
+    RENDERING = 7
+    MISCELLANEOUS = 8

@@ -6,7 +6,7 @@ from smks_core.src.maya.animation.helpers import TARGET_ATTR, get_mirror_value
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.core.nodes.attributes.attribute_types import StringAttr
 from smks_core.src.maya.core.nodes.attributes.get.pymel import get_node_attrs
-from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.enums import \
+from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import \
     ShapePreset
 from smks_core.src.maya.rigging.connections import get_incoming_connections
 from smks_core.src.pymel.core.nodes.attributes import add_model_attribute

@@ -15,7 +15,7 @@ from smks_core.src.smks_utils.python.strings import snake_to_upper_name
 # Core - Maya - Nodes
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.constants import(
     SHAPE_PRESETS_DIRECTORY, ENUM_OUTPUT)
-from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.enums import (
+from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.exceptions import NoShapeDefinitionError, ShapeNameAlreadyExistsError
 

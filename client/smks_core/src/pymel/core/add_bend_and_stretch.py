@@ -22,7 +22,7 @@ from .nodes.attributes.utils import add_attr
 from smks_core.src.maya.core.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.core.nodes.builder import create_node
 from smks_core.src.maya.core.nodes.dag.hierarchy import add_null
-from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.enums import (
+from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
 from smks_core.src.maya.core.nodes.dag.enums import RigDagType
 

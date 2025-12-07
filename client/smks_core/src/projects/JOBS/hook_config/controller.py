@@ -1,8 +1,8 @@
 # Standard Libraries
 from pathlib import Path
 
-from pymonk.src.maya.limb_type_tools import get_maya_limb_from_model
-from pymonk.src.maya.limb_models.utils import get_root_limb_models
+from pymonk.src.maya.limbs.limb_type_tools import get_maya_limb_from_model
+from pymonk.src.maya.limbs.models.utils import get_root_limb_models
 from pymonk.src.maya.limbs.maya_root_limb import MayaRootLimb
 # Core
 from smks_core.src.smks_utils.logging import LOGGER

@@ -7,7 +7,7 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.maths import DEFAULT_MIRROR_PLANE
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.enums import (
+from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
 from smks_core.src.maya.core.nodes.xforms.cmds import TYPED_TRANSFORMS_TYPES
 from smks_core.src.maya.core.nodes.xforms.enums import MayaXform

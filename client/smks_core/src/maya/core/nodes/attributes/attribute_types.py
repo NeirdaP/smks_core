@@ -1,7 +1,6 @@
-from smks_core.src.maya.core.nodes.attributes.custom_attribute import (
-    CustomAttribute)
-from smks_core.src.maya.core.nodes.attributes.enums import (MayaAttributeType,
-                                                            ExtendedAttributeType)
+# Local Relative Imports
+from .custom_attribute import CustomAttribute
+from .enums import MayaAttributeType, ExtendedAttributeType
 
 
 class BoolAttr(CustomAttribute):

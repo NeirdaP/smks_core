@@ -46,7 +46,7 @@ from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.display import set_items_display_type
 
 # Core - Maya - Nodes
-from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.enums import (
+from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
 from smks_core.src.maya.core.nodes.dag.enums import RigDagType
 from smks_core.src.maya.core.nodes.xforms.constants import (
