@@ -14,8 +14,8 @@ from smks_core.src.maya.core.nodes.dag.shapes.constants import (
 from smks_core.src.maya.core.nodes.dag.shapes.create.pymel import (
     create_surface_shape)
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets\
-    import ShapePreset
+from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
+    ShapePreset)
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.utils\
     import get_shape_dicts
 from smks_core.src.maya.core.nodes.dag.enums import RigDagType
