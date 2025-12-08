@@ -3,6 +3,7 @@ from pathlib import Path
 import pymel.core as pm
 from maya import cmds
 
+import pymonk.src.maya.limbs.utils
 from maya_tools.src.lib.py_tools.hook_scripts.hook_rig_patcher import (
     HookRigPatcher)
 from smks_core.src.smks_utils.files import get_constant_from_file_ast
@@ -193,7 +194,7 @@ class AbstractPatcher(HookRigPatcher):
                                                build_type=limb_type, side=None,
                                                increment=None)
         self.logger.info(f'{get_(1)}limbs: {limbs}')
-        self.pymonk_asset.delete_limbs(limbs)
+        pymonk.src.maya.limbs.utils.delete_limbs(limbs)
 
     @try_report
     def check_bake_output(self):
@@ -261,7 +262,7 @@ class AbstractPatcher(HookRigPatcher):
             # self.delete_removable_limb_type(limb_type)
         limbs = list(limbs_set)
         self.logger.info(f'{get_(1)}limbs: {limbs}')
-        self.pymonk_asset.delete_limbs(limbs)
+        pymonk.src.maya.limbs.utils.delete_limbs(limbs)
 
     def _get_hook_script(self, name: str):
         return Path(self.hook_scripts_path, f'{name}.VALID.py')
