@@ -1,6 +1,5 @@
 # Standard libraries
 import re
-from typing import List, Union
 
 
 def get_float_iterable(input_string) -> list:
@@ -76,7 +75,7 @@ def get_nice_name_from_lower_snake_case(input_str: str):
     return ' '.join([n.capitalize() for n in input_str.split('_')])
 
 
-def split_digit_sequences(input_string: str) -> List[Union[str, int]]:
+def split_digit_sequences(input_string: str) -> list[str | int]:
     """
     Splits the input string into a list containing non-digit parts and digit
     sequences.
