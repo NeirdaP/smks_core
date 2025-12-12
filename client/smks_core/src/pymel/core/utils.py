@@ -41,7 +41,7 @@ from smks_core.src.pipe import (get_best_item_file_path, CLEAN_BACKUP_GRP,
 
 # Core - Maya
 from smks_core.src.maya.constants import DEFAULT_SIZE
-from smks_core.src.maya.core.file_paths import get_maya_path
+from smks_core.src.maya.core.file_utils import get_maya_path
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.display import set_items_display_type
 

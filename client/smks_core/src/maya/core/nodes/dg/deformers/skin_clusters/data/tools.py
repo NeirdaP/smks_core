@@ -2,8 +2,8 @@ import os
 
 from maya import cmds as mc
 
-from smks_core.src.maya.core.file_paths import get_maya_path
-from smks_core import SKIN_DATA_EXT
+from smks_core.src.maya.core.file_utils import get_maya_path
+from smks_core.src.pipe import SKIN_DATA_EXT
 from smks_core.src.smks_utils.files import write_json_file
 
 

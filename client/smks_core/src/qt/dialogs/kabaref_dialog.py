@@ -7,7 +7,7 @@ from qtpy.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QGridLayout,
 
 from smks_core.src.smks_utils.colors import CssColor
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.core.nodes.naming import check_namespace
+from smks_core.src.maya.core.nodes.naming.namespaces import check_namespace
 from smks_core.src.pymel.core.nodes.selection import (get_selected_transforms,
                                             get_selected_reference,
                                             select_items)
@@ -17,7 +17,7 @@ from smks_core.src.maya.references.cmds import (rename_ref_node, get_ref_nodes,
                                                 get_ref_namespace, edit_ref)
 from smks_core.src.maya.tidy_items import tidy_asset
 from smks_core.src.pipe.constants import ASSET_TYPES
-from smks_core.src.pipe.path_tools import get_asset_file_path
+from smks_core.src.pipe.path_utils import get_asset_file_path
 
 from smks_core.src.smks_utils.files import check_file
 from smks_core.src.smks_utils.linguistics import plural

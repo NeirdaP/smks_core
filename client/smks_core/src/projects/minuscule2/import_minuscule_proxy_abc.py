@@ -1,7 +1,12 @@
-from smks_core.src.maya.core.file_paths import get_scene_full_path
-from . import get_asset_name
-import toolPrint
+# Standard Libraries
 import os
+
+# Core - Maya
+import toolPrint
+from smks_core.src.maya.core.file_utils import get_scene_full_path
+
+# Local Relative Imports
+from . import get_asset_name
 
 
 def get_proxy_files():
