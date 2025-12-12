@@ -1,8 +1,8 @@
 # Standard Libraries
 from collections import namedtuple
 
-# Core - Pipe
-from smks_core.src.pipe.enums import DataType, DataTypesExtension
+# Local Relative Imports
+from .enums import DataType, DataTypesExtension
 
 RigDataType = namedtuple('RigDataType', ['name', 'ext'])
 SKIN_DATA_TYPE = RigDataType(name=DataType.SKIN,
