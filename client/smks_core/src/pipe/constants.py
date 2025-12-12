@@ -1,4 +1,13 @@
-from smks_core.src.pipe.enums import SkinAction, TaskType
+# Local Relative Imports
+import os
+
+# Core - Maya
+from smks_core.src.maya.naming_conventions.constants import (
+    LENGTH_PUPPET_NAMESPACE)
+
+# Local Relative Imports
+from .enums import SkinAction, TaskType, FilExtension, DataTypesExtension
+
 
 # Geometry suffix
 RESULT_PART = 'RESULT'
@@ -28,3 +37,11 @@ VALID_ACTIONS = (SkinAction.IMPORT, SkinAction.EXPORT, SkinAction.RESTORE)
 TASK_NAMES = [_.value for _ in TaskType]
 OPTIONAL_TASK_NAMES = list(TASK_NAMES)
 OPTIONAL_TASK_NAMES.insert(0, 'None')
+LENGTH_PUPPET_FILE_NAME = f'{LENGTH_PUPPET_NAMESPACE}.{FilExtension.MA}'
+LENGTH_PUPPET_FILE_PATH = os.path.join('L:', os.path.sep, 'RIGBANK',
+                                       LENGTH_PUPPET_NAMESPACE,
+                                       LENGTH_PUPPET_FILE_NAME)
+SKIN_DATA_EXT = DataTypesExtension.SKIN
+SHAPES_DATA_EXT = DataTypesExtension.SHAPES
+GUIDES_DATA_EXT = DataTypesExtension.GUIDES
+ASSET_STRUCTURE_DATA_EXT = DataTypesExtension.ASSET_STRUCTURE
