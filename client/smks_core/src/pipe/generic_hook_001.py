@@ -1,12 +1,19 @@
+# Standard Libraries
 import os
 import traceback
 
+# Maya
 import maya.cmds
 
+# Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
+
+# Core - Maya
 from smks_core.src.maya.animation.utils import remove_anim_curves
 from smks_core.src.maya.rigging.selection_sets import create_pattern_set
-from smks_core.src.pipe.kabaret.organ.bksn import add_to_BKSN
+
+# Local Relative Imports
+from .kabaret.organ.bksn import add_to_BKSN
 
 
 file_path = os.path.join(
