@@ -4,20 +4,18 @@ from .api import (retrieve_root_data_directory_from_pipe,
                   resolve_pipe_directory, resolve_item_data_directory,
                   get_asset_task_skinning_data_directory_from_pipe,
                   get_best_item_file_path)
-from .constants import CLEAN_BACKUP_GRP
+from .constants import CLEAN_BACKUP_GRP, SKIN_DATA_EXT
 from .context import PipeContext
 from .data_types import get_data_type_from_name
 from .enums import DataType, TaskType
 from .exceptions import (NoPipeRootDataDirectoryError,
                          NoRootDataDirectoryError, NoPipeDataDirectoryError)
-from .file_paths import get_default_file_path, SKIN_DATA_EXT
+from .path_utils import get_task_skin_file_path, get_task_model_file_path
 
 __all__ = [
     'retrieve_root_data_directory_from_pipe',
     'TaskType',
-    'DataType',
-    'get_default_file_path',
-    'retrieve_task_type_from_pipe',
+    'DataType', 'retrieve_task_type_from_pipe',
     'get_initialized_pipe_directory',
     'resolve_pipe_directory',
     'resolve_item_data_directory',
@@ -29,5 +27,7 @@ __all__ = [
     'NoPipeDataDirectoryError',
     "CLEAN_BACKUP_GRP",
     "get_best_item_file_path",
+    "get_task_skin_file_path",
+    "get_task_model_file_path",
     "SKIN_DATA_EXT",
-    ]
+]

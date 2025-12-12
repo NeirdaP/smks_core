@@ -1,11 +1,11 @@
 from pathlib import Path
 
-from smks_core.src.pipe.kabaret.api import \
-    retrieve_kabaret_asset_task_data_directory
-from smks_core.src.pipe.file_paths import get_item_skin_file_path_from_root
-from smks_core.tests.pipe._config import (EXT, TASK_NAME,
-                                          DATA_TYPE, ITEM)
-from smks_core.tests.pipe._fixtures import asset_data_directory
+from smks_core.src.pipe.kabaret.api import (
+    retrieve_kabaret_asset_task_data_directory)
+from smks_core.src.pipe.path_utils import get_item_skin_file_path_from_root
+
+from ._config import EXT, TASK_NAME, DATA_TYPE, ITEM
+from ._fixtures import asset_data_directory
 
 
 def test_get_item_skin_file_path_from_root(asset_data_directory):
