@@ -1,7 +1,11 @@
+# Maya
 from maya import cmds
 
+# Core - Utils
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
+
+# Core - Maya
 from smks_core.src.maya.references.cmds import import_references
 
 
