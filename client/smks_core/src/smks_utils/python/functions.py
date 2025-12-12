@@ -3,8 +3,8 @@ from collections import namedtuple
 from typing import Callable
 
 # Core - Python
-from smks_core.src.smks_utils.python.strings import (get_nice_name_from_lower_snake_case,
-                                                     remove_leading_underscore)
+from .strings import (get_nice_name_from_lower_snake_case,
+                      remove_leading_underscore)
 
 
 # Define the Message namedtuple
