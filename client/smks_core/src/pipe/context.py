@@ -2,18 +2,18 @@
 from functools import cached_property
 from pathlib import Path
 
-# Core - Logging
+# Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Pipe
-from smks_core.src.pipe.api import (retrieve_project_name_from_pipe,
-                                    retrieve_asset_name_from_pipe,
-                                    retrieve_task_type_from_pipe,
-                                    resolve_pipe_directory,
-                                    retrieve_root_data_directory_from_pipe)
-from smks_core.src.pipe.constants import (TASK_NAMES)
-from smks_core.src.pipe.enums import TaskType, DataType
-from smks_core.src.pipe.exceptions import NoPipeTaskError, NoPipeTaskIndexError
+from .api import (retrieve_project_name_from_pipe,
+                  retrieve_asset_name_from_pipe,
+                  retrieve_task_type_from_pipe,
+                  resolve_pipe_directory,
+                  retrieve_root_data_directory_from_pipe)
+from .constants import TASK_NAMES
+from .enums import TaskType, DataType
+from .exceptions import NoPipeTaskError, NoPipeTaskIndexError
 
 
 class PipeContext:
