@@ -5,7 +5,9 @@ import os
 from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya - Ui
-from smks_core.src.maya.ui import MayaViewFacade, FileMode, file_dialog
+from .maya_view_facade import MayaViewFacade
+from .enums import FileMode
+from .dialogs import file_dialog
 
 
 class PathController:
