@@ -1,34 +1,33 @@
 # Standard Libraries
 from pathlib import Path
-from typing import NamedTuple, Callable
+from typing import NamedTuple
 
-# Pymel
-
-# Core - Exceptions
-from smks_core.src.smks_utils.linguistics import get_verb_past_tense
-
-# Core - Maya
-from smks_core.src.maya.core.file_paths import get_scene_full_path
-from smks_core.src.pymel.core.utils import (import_skin_weights_from_file,
-                                            export_skin_weights_to_file)
-from smks_core.src.maya.ui.dialogs import file_dialog
-from smks_core.src.maya.ui.enums import FileMode
 
 # Pipe
-from smks_core.src.pipe import (retrieve_task_type_from_pipe,
-                                get_initialized_pipe_directory,
-                                resolve_pipe_directory,
-                                retrieve_root_data_directory_from_pipe)
-from smks_core.src.pipe.enums import TaskType, DataType
-from smks_core.src.pipe.exceptions import InvalidDirectoryError
-from smks_core.src.pipe.file_paths import get_task_skin_file_path
+from .pipe import (retrieve_task_type_from_pipe,
+                   get_initialized_pipe_directory, resolve_pipe_directory,
+                   retrieve_root_data_directory_from_pipe)
+from .pipe.enums import TaskType, DataType
+from .pipe.exceptions import InvalidDirectoryError
+from .pipe.path_utils import (_validate_root_data_directory,
+                              get_task_skin_file_path)
 
-# Core - Files
-from smks_core.src.smks_utils.files import get_latest_file_path_from_directory
+# Core - Utils
+from .smks_utils.files import get_latest_file_path_from_directory
+from .smks_utils.python import check_type
 
-# Core - Python
-from smks_core.src.smks_utils.python.functions import Message
-from smks_core.src.smks_utils.python import check_type
+# Core - Maya - Core
+from .maya.core.file_utils import get_scene_full_path
+
+# Core - Pymel - Core
+from .pymel.core.utils import (import_skin_weights_from_file,
+                                            export_skin_weights_to_file)
+
+# Core - Maya - Ui
+from .maya.ui.dialogs import file_dialog
+from .maya.ui.enums import FileMode
+
+
 
 
 def transfer_skin(source_geometry, dest_geometry, remap='.*;$1_glm'):
@@ -62,74 +61,6 @@ def get_latest_data_file_path(data_type: NamedTuple,
     directory = get_initialized_pipe_directory(asset_data_directory, task_type,
                                                data_type.name)
     return get_latest_file_path_from_directory(directory, data_type.ext)
-
-
-def get_message_from_function(func: Callable) -> Message:
-    """
-    Split given function's name with underscores _ and output start and end
-    message.
-    Args:
-        func:
-
-    Returns:
-
-    """
-    full_name = func.__name__
-
-    name_parts = full_name.split('_')
-
-    action_verb = None  # verb
-    start_parts = []
-    end_parts = []
-    for name_part in name_parts:
-        if name_part and action_verb is None:
-            if name_part.endswith('e'):
-                action_verb = name_part[:-1]  # Final e clashes with suffixes.
-            else:
-                action_verb = name_part
-        elif name_part:
-            start_parts.append(name_part)
-            end_parts.append(name_part)
-
-    start_action = action_verb + 'ing'
-    end_action = get_verb_past_tense(action_verb)
-
-    start_parts.insert(0, start_action.capitalize())
-
-    end_parts.insert(0, end_action)
-    end_parts.insert(0, 'Successfully')
-
-    start = ' '.join(start_parts)
-    success = ' '.join(end_parts)
-    fail = f'{start} failed'
-    stopped = f'{start} stopped'
-
-    return Message(start=start, success=success, fail=fail, stopped=stopped)
-
-
-def _validate_root_data_directory(root_data_directory: Path) -> Path:
-    """
-    Ensure asset_data_directory is valid:
-    - exists
-    - is a directory and not a file path
-    - ends with PYMONK_DATA_DIR
-    Args:
-        root_data_directory:
-
-    Raises:
-        InvalidAssetDataDirectoryError: if asset_data_directory is None.
-    """
-    if root_data_directory is None:
-        raise InvalidDirectoryError('Expected an asset data '
-                                             'directory, got: '
-                                             f'{root_data_directory}.')
-
-    root_data_directory = Path(root_data_directory)
-    check_type(root_data_directory, Path, 'directory_path')
-    if not root_data_directory.is_dir():
-        raise ValueError(f'Expected an existing directory path, got: '
-                         f'{root_data_directory}')
-    return root_data_directory
 
 
 def _validate_asset_data_directory(asset_data_directory: Path) -> Path:
