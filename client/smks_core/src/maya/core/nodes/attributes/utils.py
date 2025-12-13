@@ -216,3 +216,11 @@ def set_attribute(node: str, attribute: str, value: Any):
         cmds.setAttr(f"{node}.{attribute}", value)
     except RuntimeError:
         cmds.setAttr(f"{node}.{attribute}", *value)
+
+
+def get_node_notes(node: str, attr: str="notes") -> str:
+    try:
+        return cmds.getAttr(f"{node}.{attr}")
+    except ValueError as e:
+        LOGGER.warning(f"{e}")
+    return ""
