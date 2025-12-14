@@ -198,3 +198,10 @@ def create_lattice(
                         divisions=(3, 2, 2),
                         minimumSize=minimum_size,
                         ignoreSelected=False)
+
+
+def add_geometries_to_deformer(geometries: list[str], deformer: str):
+    for geometry in geometries:
+        LOGGER.info(f'Adding geometry: {geometry} to deformer: {deformer} of '
+                    f'type: {cmds.objectType(deformer)}...')
+        cmds.deformer(deformer, edit=True, frontOfChain=True, g=geometry)
