@@ -1,16 +1,26 @@
 from pathlib import Path
-from typing import Union, List, Optional
 
 from maya import cmds
 
-from smks_core.src.maya.ui.enums import FileMode
-from smks_core.src.maya.ui.exceptions import FileModeError
+# Local Relative Imports
+from .enums import FileMode
+from .exceptions import FileModeError
 
 
-def file_dialog(file_mode: FileMode = FileMode.ANY_FILE,
-                file_filter='Json Files (*.json);;All Files (*.*)',
-                starting_directory: str=None) \
-        -> Optional[Union[Path, List[Path]]]:
+def conform_starting_directory(starting_directory: str | Path=None):
+    if starting_directory is None:
+        starting_directory = ''
+    elif isinstance(starting_directory, Path):
+        starting_directory = starting_directory.name
+    assert isinstance(starting_directory, str)
+    return starting_directory
+
+
+def file_dialog(
+        file_mode: FileMode = FileMode.ANY_FILE,
+        file_filter='Json Files (*.json);;All Files (*.*)',
+        starting_directory: Path | str | None=None) \
+        -> Path | list[Path] | None:
     """
     Open a Maya fileDialog2 to get a file path from user.
     Args:
@@ -21,8 +31,8 @@ def file_dialog(file_mode: FileMode = FileMode.ANY_FILE,
     Returns:
         file path
     """
-    if starting_directory is None:
-        starting_directory = ''
+
+    starting_directory = conform_starting_directory(starting_directory)
     paths = cmds.fileDialog2(fileFilter=file_filter,
                              dialogStyle=2,
                              fileMode=file_mode.value,
