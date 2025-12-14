@@ -8,10 +8,12 @@ from smks_core.src.exceptions import NoRemapDictError
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.files import get_json_content, write_json_file
 
-# Core - Maya
-from smks_core.src.maya.maya_user_utils import (
-    get_existing_file_path_from_user, get_any_file_path_from_user)
+# Core - Pipe
 from smks_core.src.pipe import retrieve_root_data_directory_from_pipe
+
+# Core - Maya - Ui
+from smks_core.src.maya.ui.utils import (get_existing_file_path_from_user,
+                                         get_any_file_path_from_user)
 
 # Core - Qt
 from smks_core.src.qt.observer_pattern import connect_signals_to_slots
