@@ -398,9 +398,18 @@ def get_history(item, indent=0):
     return real_history_nodes
 
 
+def delete_ghost_shapes(transforms: list[str]):
+    ghost_shapes = get_items_ghost_shapes(transforms)
+    if ghost_shapes:
+        LOGGER.info(f'{len(ghost_shapes)} ghost_shapes found. '
+                    f'Deleting them...')
+        cmds.delete(ghost_shapes)
+
+
 def duplicate_geometry_for_each_target(
         geometry: str, bs_node: str, values: list=None,
-        preserve_current_weights: bool=False) -> str:
+        preserve_current_weights: bool=False,
+        weight_names: list[str] | None=None) -> list[str]:
     """
     Duplicate geometry for n targets found un the given bs_node. bs_node
     does not have to deform the geometry, allowing to extract targets from a
@@ -411,13 +420,16 @@ def duplicate_geometry_for_each_target(
         values: list of target input weight values. Defaults to [1.0].
         preserve_current_weights: Set to True to restore current weights (if
         not exactly 0.0)
+        weight_names:
 
     Returns:
         A list of as many duplicated geometries as bs_node has target inputs.
     """
 
     # Validation
-    weight_names = get_weight_names_from_blendshape_node(bs_node)
+    if not weight_names:
+        weight_names = get_weight_names_from_blendshape_node(bs_node)
+
     if not weight_names:
         raise ValueError(f'No target names could be found from {bs_node=}.')
 
@@ -428,7 +440,7 @@ def duplicate_geometry_for_each_target(
                                        name=f'{bs_node}_extracted_bs_grp')
 
     stored_values = _initialize_bs_node(bs_node, weight_names,
-                                        preserve_current_weights=preserve_current_weights)
+                                        preserve_current_weights)
 
     duplicates = []
     for input_target_name in weight_names:
@@ -445,11 +457,7 @@ def duplicate_geometry_for_each_target(
                      stored_values.get(input_target_name, 0.0))
 
     # Check if ghost shape have been duplicated along with the blendShapes
-    ghost_shapes = get_items_ghost_shapes(duplicates)
-    if ghost_shapes:
-        LOGGER.info(
-            f'{len(ghost_shapes)} ghost_shapes found. Deleting them...')
-        cmds.delete(ghost_shapes)
+    delete_ghost_shapes(duplicates)
 
     return duplicates
 
@@ -459,7 +467,8 @@ def extract_blendshapes_from_item(
         geometry: str,
         bs_nodes: list[BlendShape]=None,
         values: list[float]=None,
-        preserve_current_weights: bool=False) -> list[str]:
+        preserve_current_weights: bool=False,
+        weight_names: list[str] | None=None) -> list[str]:
     """
     Extract target from geometry_to_duplicate.
     Args:
@@ -468,6 +477,7 @@ def extract_blendshapes_from_item(
         the geometry to duplicate.
         values: List of target weights to extract from. Defaults to [1] only.
         preserve_current_weights: Defaults to False.
+        weight_names :
 
     Returns:
 
@@ -487,8 +497,9 @@ def extract_blendshapes_from_item(
     extracted_targets = []
     for bs_node in bs_nodes:
         target = duplicate_geometry_for_each_target(
-                        geometry, bs_node, values=values,
-                        preserve_current_weights=preserve_current_weights)
+                geometry, bs_node, values=values,
+                preserve_current_weights=preserve_current_weights,
+                weight_names=weight_names)
         extracted_targets.append(target)
 
     if disabled_envelopes:
