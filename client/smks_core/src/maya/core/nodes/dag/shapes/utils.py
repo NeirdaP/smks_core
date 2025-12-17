@@ -102,15 +102,46 @@ def get_ghost_shapes(item: str) -> list[str]:
     return ghost_shapes
 
 
-def get_items_ghost_shapes(items: list=None):
+def get_items_ghost_shapes(items: list[str] | None=None):
     """Get Items Ghost Shapes."""
-    items_ghost_shapes = []
     if not items:
         items = get_deformable_items()
         if not items:
             raise RuntimeError('No deformable item found from the scene')
+
+    items_ghost_shapes = []
     for item in items:
         ghost_shapes = get_ghost_shapes(item)
         if ghost_shapes:
             items_ghost_shapes.extend(ghost_shapes)
     return items_ghost_shapes
+
+
+def get_transform_shapes(transform: str):
+    return cmds.listRelatives(transform, c=True, s=True)
+
+
+def match_shape(source_transform: str, destination_transform: str):
+    """
+    Make dest_transform's shape match source_transform's using
+    outMesh -> inMesh temporary connection.
+    Args:
+        source_transform:
+        destination_transform:
+
+    Returns:
+
+    """
+    print(f"Matching {source_transform=} -> {destination_transform=}")
+    source_shapes = get_transform_shapes(source_transform)
+    dest_shapes = get_transform_shapes(destination_transform)
+    if not len(source_shapes) == len(dest_shapes):
+        raise ValueError(f"Expected same amount of shapes, got: "
+                         f"{source_shapes=}, {dest_shapes=}")
+    for source_shape, dest_shape in zip(source_shapes, dest_shapes):
+        src_mesh = f"{source_shape}.outMesh"
+        dest_mesh = f"{dest_shape}.inMesh"
+        print(f"Connecting {src_mesh=} -> {dest_mesh=}")
+        cmds.connectAttr(src_mesh, dest_mesh)
+        cmds.refresh()
+        cmds.disconnectAttr(src_mesh, dest_mesh)
