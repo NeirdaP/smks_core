@@ -2,7 +2,7 @@ from typing import Any
 
 from maya import cmds
 
-from smks_core.src.maya.maths import filter_fake_list_value
+from smks_core.src.maya.core.maths_utils import filter_fake_list_value
 from smks_core.src.maya.core.nodes.attributes.custom_attribute import (
     CustomAttribute)
 from smks_core.src.maya.core.nodes.attributes.enums import MayaAttributeType

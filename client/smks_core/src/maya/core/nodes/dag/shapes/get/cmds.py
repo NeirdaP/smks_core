@@ -9,7 +9,7 @@ from smks_core.src.smks_utils.logging import print_list
 from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya - Maths
-from smks_core.src.maya.maths import filter_fake_list_value
+from smks_core.src.maya.core.maths_utils import filter_fake_list_value
 
 # Core - Maya - Nodes
 from smks_core.src.maya.core.nodes.exceptions import MayaNodeTypeError

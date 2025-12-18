@@ -56,6 +56,8 @@ class MayaDgType(MayaNode):
     NURBS_TESSELATE = 'nurbsTessellate'
     REFERENCE = 'reference'
 
+    MOTION_PATH = "motionPath"
+
 
 class RigDgType(Enum):
     BLEND_SHAPE_NODE = MayaDeformerType.BLENDSHAPE.value

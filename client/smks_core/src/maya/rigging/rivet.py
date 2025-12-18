@@ -9,8 +9,7 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.maths import AXES, Vector3, get_dot_product
 
 # Core - Maya
-from smks_core.src.maya.maths import filter_fake_list_value
-
+from smks_core.src.maya.core.maths_utils import filter_fake_list_value
 
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)

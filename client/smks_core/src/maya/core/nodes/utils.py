@@ -27,7 +27,6 @@ from .attributes.utils import set_attribute
 from .builder import create_node
 from .dag.hierarchy import add_null
 from .dag.shapes.nurbs import get_curve_scripts
-from .dg import MayaDgType
 from .dg.enums import MayaDgType
 from .xforms.cmds import get_world_matrix, set_world_matrix, get_world_position
 from .xforms.enums import MayaXform
@@ -557,3 +556,5 @@ def get_mult_double_attr(input_1: float | int | str,
             # Assume it's a value and set it.
             cmds.setAttr(mdl_input, input_obj)
     return f"{mdl}.output"
+
+

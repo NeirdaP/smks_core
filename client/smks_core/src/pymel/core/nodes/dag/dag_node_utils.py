@@ -1,10 +1,14 @@
 from maya import cmds
 from pymel import core as pm
-from pymel.core.nodetypes import Transform, DagNode, Shape
+from pymel.core.nodetypes import Transform, DagNode, Shape, Joint
 
 from smks_core.src.exceptions import TransformError
+from smks_core.src.maya.core.nodes.dag.utils import (validate_inputs,
+                                                     get_valid_transform_type,
+                                                     get_valid_shape_type,
+                                                     validate_transform)
 from smks_core.src.maya.enums import MayaSide
-from smks_core.src.maya.maths import check_matrix_is_valid
+from smks_core.src.maya.core.maths_utils import check_matrix_is_valid
 from smks_core.src.maya.naming_conventions import (DefaultNames,
                                                    MayaNamingConvention,
                                                    DEFAULT_NAMING_CONVENTION)
@@ -64,23 +68,9 @@ def dag_node(name: str='new_item#',
              inverse_scale: bool=True,
              dry: bool=False) -> DagNode | list[str]:
     # Check inputs ############################################################
-    if not rig_dag_type and not transform_type and not parent:
-        raise TransformError(f'Expected either a rig_dag_type, a '
-                             f'transform_type or a parent, got: '
-                             f'{transform_type}, {parent}.')
-    if not transform_type:
-        if rig_dag_type:
-            transform_type = get_transform_type(rig_dag_type)
-        else:
-            transform_type = DEFAULT_TRANSFORM_TYPE
-
-    if not shape_type and rig_dag_type:
-        shape_type = get_shape_type(rig_dag_type)
-
-    check_type(transform_type, MayaXform, 'transform_type')
-
-    if shape_type:
-        check_type(shape_type, MayaShapeType, 'shape_type')
+    validate_inputs(rig_dag_type, transform_type, parent)
+    transform_type = get_valid_transform_type(transform_type, rig_dag_type)
+    shape_type = get_valid_shape_type(shape_type, rig_dag_type)
 
     # Create transform ####################################################
     transform = None
@@ -96,10 +86,7 @@ def dag_node(name: str='new_item#',
                                          parent=parent,
                                          rotate_order=rotate_order,
                                          inverse_scale=inverse_scale)
-
-            # Make sure that the created transform is one of the expected types
-            assert pm.objectType(transform) in (MayaXform.TRANSFORM.value,
-                                                MayaXform.JOINT.value)
+            validate_transform(str(transform))  # to remove later
         if matrix and not dry:
             check_matrix_is_valid(matrix)
             pm.xform(transform, ws=True, matrix=matrix)
@@ -134,6 +121,32 @@ def dag_node(name: str='new_item#',
         return transform
 
 
+def set_inverse_scale(transform: Transform | Joint, parent: Transform | Joint,
+                      inverse_scale: bool):
+    LOGGER.info(f'inverse_scale: {inverse_scale}')
+
+    nodes_are_joints = _nodes_are_joints([transform, parent])
+    if inverse_scale and nodes_are_joints:
+        try:
+            pm.connectAttr(parent.scale, transform.inverseScale)
+        except Exception as e:
+            LOGGER.warning(str(e))
+
+    if not inverse_scale and nodes_are_joints:
+        connections = pm.listConnections(transform.inverseScale, s=True,
+                                         d=False, p=True)
+        LOGGER.info(f'{transform} inverseScale connections: {connections}')
+        if connections:
+            LOGGER.warning(f'{transform} has incoming inverseScale '
+                           f'connections: {connections}')
+            LOGGER.warning('Disconnecting them.')
+            transform.inverseScale.disconnect()
+
+        connections = pm.listConnections(transform.inverseScale, s=True,
+                                         d=False, p=True)
+        LOGGER.info(f'{transform} inverseScale connections: {connections}')
+
+
 def create_transform(transform_type: MayaXform,
                      name: str=DefaultNames.TRANSFORM,
                      parent: Transform=None,
@@ -142,34 +155,10 @@ def create_transform(transform_type: MayaXform,
     """Create a transform node with the given transform type and name. If
     both new_transform and parent are joints, automatically connect parent's
     scale into new_transform's inverseScale attribute."""
-
-    new_transform = pm.createNode(transform_type.value, name=name,
-                                  parent=parent)
-    LOGGER.info(f'inverse_scale: {inverse_scale}')
-
-    nodes_are_joints = _nodes_are_joints([new_transform, parent])
-    if inverse_scale and nodes_are_joints:
-        try:
-            pm.connectAttr(parent.scale, new_transform.inverseScale)
-        except Exception as e:
-            LOGGER.warning(str(e))
-
-    if not inverse_scale and nodes_are_joints:
-        connections = pm.listConnections(new_transform.inverseScale, s=True,
-                                         d=False, p=True)
-        LOGGER.info(f'{new_transform} inverseScale connections: {connections}')
-        if connections:
-            LOGGER.warning(f'{new_transform} has incoming inverseScale '
-                           f'connections: {connections}')
-            LOGGER.warning('Disconnecting them.')
-            new_transform.inverseScale.disconnect()
-
-        connections = pm.listConnections(new_transform.inverseScale, s=True,
-                                         d=False, p=True)
-        LOGGER.info(f'{new_transform} inverseScale connections: {connections}')
-
-    set_transform_rotate_order(f'{new_transform}', rotate_order)
-    return new_transform
+    transform = pm.createNode(transform_type.value, name=name, parent=parent)
+    set_inverse_scale(transform, parent, inverse_scale)
+    set_transform_rotate_order(f'{transform}', rotate_order)
+    return transform
 
 
 def create_shape(shape_type: MayaShapeType,
