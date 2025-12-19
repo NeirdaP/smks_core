@@ -5,10 +5,11 @@ from maya import cmds
 from pymel import core as pm
 
 # Core - Utils
-from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER, print_list
 
 # Local Relative Imports
 from .constants import DEFORMABLE_TYPES
+from .enums import MayaShapeType
 
 
 def display_shape(item: str, state=False) -> bool:
@@ -118,6 +119,8 @@ def get_items_ghost_shapes(items: list[str] | None=None):
 
 
 def get_transform_shapes(transform: str):
+    # check_maya_transform(transform)
+    # return cmds.listRelatives(transform, shapes=True, fullPath=True) or []
     return cmds.listRelatives(transform, c=True, s=True)
 
 
@@ -145,3 +148,71 @@ def match_shape(source_transform: str, destination_transform: str):
         cmds.connectAttr(src_mesh, dest_mesh)
         cmds.refresh()
         cmds.disconnectAttr(src_mesh, dest_mesh)
+
+
+def get_shape_color(shape) -> int:
+    return cmds.getAttr(f'{shape}.overrideColor')
+
+
+def get_deformables_from_items(items: list[str]) -> list[str]:
+    print_list(items, 'items')
+    items_flat = cmds.ls(items, fl=False)
+    deformables = set()
+    for item in items_flat:
+        print(f'item: {item}')
+        parts = item.split('.')
+        if len(parts) >= 1:
+            deformables.add(parts[0])
+        else:
+            raise NameError(f'Expected one or two parts from {item}, got: '
+                            f'{parts}.')
+    return list(deformables)
+
+
+def has_nurbs_shape(transform: str) -> bool:
+    """
+    Args:
+        transform: transform to check the shapes of.
+
+    Returns:
+        True if given transform has a NURBs typed shape, False otherwise.
+    """
+    shapes = cmds.listRelatives(transform, s=True) or []
+    return any([cmds.objectType(shape) == MayaShapeType.NURBS_CURVE.value
+                for shape in shapes])
+
+
+def get_shape_from_transform(node: str, no_intermediate: bool=True) -> str:
+    """
+    If given node is a transform, return its shape
+    Args:
+        node: transform name
+        no_intermediate: Set to True (default), to ignore intermediate shapes.
+
+    Returns:
+        shape name
+
+    Raises:
+        ValueError: if node is a transform and has more than one shape.
+    """
+    geometry_type = cmds.nodeType(node)
+    if geometry_type in ('transform', 'joint'):
+        shapes = cmds.listRelatives(node, c=True, s=True,
+                                    noIntermediate=no_intermediate)
+        if not len(shapes) == 1:
+            raise ValueError(f'Expected exactly 1 shape for transform: '
+                             f'{node}, got: {shapes}.')
+        return shapes[0]
+    else:
+        return node
+
+
+def get_line_width(item):
+    output_value: float | list[float] = cmds.getAttr(f'{item}.lineWidth')
+    if isinstance(output_value, (tuple, list)):
+        if len(set(output_value)) > 1:
+            raise ValueError('Different line_width values have been found '
+                             'from: {item}')
+        return output_value[0]
+    else:
+        return output_value

@@ -28,7 +28,7 @@ from smks_core.src.maya.animation.utils import remove_all_anim_curves
 from smks_core.src.maya.bounding_boxes import get_node_dimensions
 
 # Core - Maya - Nodes
-from smks_core.src.maya.core.nodes.attributes.connections import (
+from smks_core.src.maya.core.nodes.attributes.connection_utils import (
     get_available_attr_from_multi, dependencies_of)
 from smks_core.src.maya.core.nodes.cameras import create_default_camera
 from smks_core.src.pymel.core.utils import (create_preset_curve,

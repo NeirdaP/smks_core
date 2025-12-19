@@ -16,8 +16,8 @@ from smks_core.src.maya.core.nodes.dag.shapes.constants import (
     TYPED_OPTIONAL_SHAPE_TYPES)
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.utils import (
     SHAPE_PRESETS)
-from smks_core.src.maya.core.nodes.xforms.cmds import (
-    TYPED_OPTIONAL_TRANSFORMS_TYPES)
+from smks_core.src.maya.core.nodes.dag.constants import \
+    TYPED_OPTIONAL_TRANSFORMS_TYPES
 from smks_core.src.maya.rigging.constants import RIG_MODE_NAMES
 
 

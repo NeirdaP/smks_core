@@ -1,5 +1,5 @@
 """Maya Library."""
-from smks_core.src.maya.enums import MayaColor
+from smks_core.src.maya.core.enums import MayaColor
 
 
 ROOT_NS = ':'

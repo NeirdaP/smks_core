@@ -2,8 +2,8 @@ from typing import List
 
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.src.maya.core.nodes.xforms.constants import (DEFAULT_SCALE,
-                                                            MAYA_IDENTITY)
+from smks_core.src.maya.core.nodes.dag.constants import (DEFAULT_SCALE,
+                                                         MAYA_IDENTITY)
 from smks_core.src.pymel.core.nodes.dag.dag_node_utils import create_transform
 from smks_core.src.smks_utils.maths import Vector3
 

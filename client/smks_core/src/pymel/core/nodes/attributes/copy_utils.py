@@ -1,9 +1,13 @@
 from pymel import core as pm
 
+# Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.core.nodes.attributes.constants import MULTI_ATTRIBUTE_TYPES
-from smks_core.src.maya.core.nodes.attributes.get.pymel import get_node_attrs
 from smks_core.src.smks_utils.python.lists import compare_attribute_lists
+
+# Core - Maya
+from smks_core.src.maya.core.nodes.attributes.constants import (
+    MULTI_ATTRIBUTE_TYPES)
+from smks_core.src.maya.core.nodes.attributes.get.pymel import get_node_attrs
 
 
 def copy_attributes(source_item, destination_item, copy_value=False):

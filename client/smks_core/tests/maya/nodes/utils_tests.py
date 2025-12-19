@@ -2,7 +2,8 @@ from maya import cmds
 
 from smks_core.src.maya.core.nodes.attributes.get.cmds import attr_exists
 from smks_core.src.maya.core.nodes.dg import MayaDgType
-from smks_core.src.maya.core.nodes.utils import multiply_double_attributes
+from smks_core.src.maya.core.nodes.builder_utils import \
+    multiply_double_attributes
 
 
 def test_multiply_double_attributes_returns_an_attribute(maya_scene):

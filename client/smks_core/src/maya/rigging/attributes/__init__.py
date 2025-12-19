@@ -3,8 +3,8 @@ from typing import List
 
 from pymel.core import PyNode
 
-from smks_core.src.maya.core.nodes.attributes.checks import check_input_attrs
-from smks_core.src.maya.core.nodes.attributes.connections import (
+from smks_core.src.maya.core.nodes.attributes.validator_utils import check_input_attrs
+from smks_core.src.maya.core.nodes.attributes.connection_utils import (
     connect_attribute_lists)
 from smks_core.src.maya.core.nodes.attributes.get.pymel import get_node_attrs
 from smks_core.src.maya.core.nodes.attributes.set.pymel import (

@@ -8,7 +8,7 @@ from maya.api.OpenMaya import (MMatrix, MVector, MSpace, MTransformationMatrix,
 
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.core.maths_utils import check_matrix_is_valid
-from smks_core.src.maya.core.nodes.xforms.constants import (
+from smks_core.src.maya.core.nodes.dag.constants import (
     LEFT_HANDED_TRANSFORMATION_MATRIX)
 from smks_core.src.maya.core.nodes.xforms.enums import MirrorMethod
 

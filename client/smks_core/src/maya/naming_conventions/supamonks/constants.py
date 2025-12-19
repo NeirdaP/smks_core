@@ -6,9 +6,8 @@ from smks_core.src.maya.naming_conventions.maya_naming_convention import (
     CoreElement)
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.core.nodes.dg import MayaDgType, RigDgType
-from smks_core.src.maya.core.nodes.dag.enums import RigDagType
-from smks_core.src.maya.core.nodes.xforms.enums import MayaXform
-
+from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
+from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 
 SIDES = OrderedDict([(None, ''),
                      (SideName.CENTER, ''),

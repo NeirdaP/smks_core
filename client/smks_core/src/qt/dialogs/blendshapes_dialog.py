@@ -17,8 +17,8 @@ from smks_core.src.qt.dialogs.maya_widget import MayaWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 
 # Core - Pymel
-from smks_core.src.pymel.core.blendshape_utils import (remote_blendshapes,
-                                                       add_smart_input_blendshapes)
+from smks_core.src.pymel.core.nodes.blendshape_utils import (remote_blendshapes,
+                                                             add_smart_input_blendshapes)
 from smks_core.src.maya.core.nodes.dg.deformers.blendshape_utils import (
     get_blendshapes_nodes_from_item)
 from smks_core.src.pymel.core.utils import (get_item_blendshapes,

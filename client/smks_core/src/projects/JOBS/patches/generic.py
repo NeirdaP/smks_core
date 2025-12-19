@@ -18,7 +18,7 @@ from smks_core.src.pipe.enums import FilExtension
 
 # Core - Maya
 from smks_core.src.maya.core.nodes.attributes.constants import XFORM_ATTRIBUTES
-from smks_core.src.maya.core.nodes.attributes.lock import lock_attributes
+from smks_core.src.maya.core.nodes.attributes.lock_utils import lock_attributes
 from smks_core.src.maya.rigging.reset_attributes import store_reset_data
 
 # Core - Projects

@@ -5,7 +5,7 @@ from qtpy.QtWidgets import QWidget, QGridLayout
 
 # Core
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.constants import MAYA_COLORS
+from smks_core.src.maya.core.constants import MAYA_COLORS
 from smks_core.src.qt.widgets.buttons.color_button import ColorButton
 
 

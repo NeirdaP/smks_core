@@ -2,10 +2,10 @@ from pymel import core as pm
 
 from smks_core.src.exceptions import SnapTargetError
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.core.nodes.attributes.connections import (
+from smks_core.src.maya.core.nodes.attributes.connection_utils import (
     get_output_connections, connect_attributes)
 from smks_core.src.maya.core.nodes.dag.hierarchy import add_null
-from smks_core.src.maya.core.nodes.dag.shapes.colors.utils import set_color
+from smks_core.src.maya.core.nodes.utils import set_color
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import \
     ShapePreset
 from smks_core.src.maya.core.nodes.dg.operation_nodes import \
@@ -24,7 +24,7 @@ from smks_core.src.maya.rigging.switch_kinematics import (snap_item, set_value,
 from smks_core.src.pymel.core.constraint_utils import create_constraint
 
 from smks_core.src.pymel.core.nodes.attributes import add_attr
-from smks_core.src.pymel.core.nodes.utils import add_proxy_attributes
+from smks_core.src.pymel.core.attributes_utils import add_proxy_attributes
 from smks_core.src.pymel.core.utils import (create_controller,
                                             set_auto_color as _set_auto_color)
 from smks_core.src.pymel.core.virtual_instances.utils import get_pymel_item

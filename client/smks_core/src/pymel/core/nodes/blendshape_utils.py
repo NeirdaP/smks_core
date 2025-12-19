@@ -4,26 +4,23 @@ from maya import cmds
 # Pymel
 from pymel import core as pm
 
-# Core
-
+# Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER, SPACE
 
+# Core - Maya
 from smks_core.src.maya.core.nodes.dg.deformers.blendshape_utils import (
     get_weight_names_from_blendshape_node, ensure_is_valid_bs_node)
 from smks_core.src.maya.rigging.add_grouped_blendshapes import (
     get_shaped_children, get_hierarchy_dict)
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.src.maya.core.nodes.dag.enums import RigDagType
+from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
 from smks_core.src.maya.core.nodes.blendshape_utils import (
     add_input_blendshape, get_history)
 
 # Local Relative Imports
-from .nodes.attributes.utils import add_grouped_attrs
-from smks_core.src.pymel.core.nodes.safe_duplicate import safe_duplicate
-
-
-# from .nodes.dag.shapes.utils import get_items_ghost_shapes
+from .attributes.utils import add_grouped_attrs
+from .safe_duplicate import safe_duplicate
 
 
 def remote_blendshapes(bs_node='', bs_grp='', base_item='', remote_item=None,

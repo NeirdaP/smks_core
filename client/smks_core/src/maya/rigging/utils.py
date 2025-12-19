@@ -21,19 +21,18 @@ from smks_core.src.maya.naming_conventions.maya_naming_convention import (
     MayaNamingConvention)
 
 # Core - Maya - Nodes
-from smks_core.src.maya.core.nodes.attributes.connections import (
+from smks_core.src.maya.core.nodes.attributes.connection_utils import (
     connect_attribute_lists)
 from smks_core.src.maya.core.nodes.dag.hierarchy import add_null
 
 from smks_core.src.maya.core.nodes.dg import MayaDgType
 
-from smks_core.src.maya.core.nodes.xforms.cmds import (get_world_position,
-                                                       TRANSFORM_TYPES)
-from smks_core.src.maya.core.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.core.nodes.dag.constants import TRANSFORM_TYPES
+from smks_core.src.maya.core.nodes.xforms.utils import get_world_position
 
-from smks_core.src.maya.core.nodes.xforms.joints.constants import (
-    JointDisplayModes)
-from smks_core.src.maya.core.nodes.xforms.joints.joints import set_draw_style
+from smks_core.src.maya.core.nodes.dag.transforms.enums import (
+    JointDisplayModes, MayaXform)
+from smks_core.src.pymel.core.nodes.dag.xforms.joints import set_draw_style
 
 from smks_core.src.maya.core.nodes.xforms.local_rotation_axes import (
     hide_items_local_axes)

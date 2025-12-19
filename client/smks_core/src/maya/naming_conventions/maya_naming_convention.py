@@ -9,8 +9,8 @@ from smks_core.src.smks_utils.python import check_type
 
 # Core - Maya
 from smks_core.src.maya.core.nodes.enums import MayaNode
+from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
 from smks_core.src.maya.core.nodes.dg.enums import RigDgType
-from smks_core.src.maya.core.nodes.dag.enums import RigDagType
 
 
 class CoreElement:

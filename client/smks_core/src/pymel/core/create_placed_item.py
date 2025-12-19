@@ -9,12 +9,11 @@ from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
-from smks_core.src.maya.core.nodes.xforms.cmds import TYPED_TRANSFORMS_TYPES
-from smks_core.src.maya.core.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.core.nodes.dag.constants import TYPED_TRANSFORMS_TYPES
+from ...maya.core.nodes.dag.transforms.enums import MayaXform
 
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
-from smks_core.src.maya.core.nodes.xforms.joints.joints import mirror_joint
 
 from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
                                                   DEFAULT_UP_AXIS,
@@ -29,7 +28,8 @@ from smks_core.src.smks_utils.python import check_type
 # Core - Pymel
 from smks_core.src.pymel.core.nodes.dag.dag_node_utils import dag_node
 from .nodes.dag.shapes.utils import get_atomic_components
-from .nodes.dag.xforms.utils import get_pivots_center, get_pivots_size
+from .nodes.dag.xforms.utils import (get_pivots_center, get_pivots_size,
+                                     mirror_joint)
 from ...maya.rigging.smart_create import Mode
 from .nodes.dag.utils import get_matrices_and_ref_transforms
 

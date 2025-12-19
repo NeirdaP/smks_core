@@ -3,8 +3,8 @@ from maya import cmds
 from smks_core.src.pymel.core.nodes.dag.dag_node_utils import (dag_node,
                                                                create_shape)
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.core.nodes.dag.enums import RigDagType
-from smks_core.src.maya.core.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
+from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 
 
 def test_create_shape_dry_does_not_create_nodes(maya_scene):

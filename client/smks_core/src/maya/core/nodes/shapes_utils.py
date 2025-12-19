@@ -3,69 +3,16 @@ from maya import cmds
 
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER, SPACE
-from smks_core.src.smks_utils.maths import Vector3
 
 # Core - Maya
 from smks_core.src.maya.decorators import undoable
 
-from smks_core.src.maya.naming_conventions import (DefaultNames,
-                                                   DEFAULT_NAMING_CONVENTION)
-from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
-                                                  DEFAULT_CONTROLLER,
-                                                  DEFAULT_TRANSFORM_TYPE)
-
 # Local Relative Imports
-from .attributes.connections import break_connections
-from .dag.enums import RigDagType
-from .dag.utils import dag_node
+from .attributes.connection_utils import break_connections
+from .builder_utils import create_controller
 from .dg import MayaDgType
-from .xforms import MAYA_IDENTITY, RotateOrder
-from .xforms.cmds import get_world_matrix, update_matrix_position
-from .xforms.constants import DEFAULT_SCALE, DEFAULT_ALWAYS_DRAW_ON_TOP_STATE
-from .xforms.enums import MayaXform
-
-
-def create_controller(core_name=DefaultNames.CONTROLLER,
-        rig_dag_type: RigDagType=RigDagType.CONTROLLER,
-        matrix=MAYA_IDENTITY,
-        naming_convention=DEFAULT_NAMING_CONVENTION,
-        parent=None,
-        side=None,
-        extra_part: str=None,
-        scale: Vector3=DEFAULT_SCALE,
-        shape_direction=DEFAULT_AIM_AXIS,
-        shape_preset=DEFAULT_CONTROLLER,
-        line_width: float=-1,
-        rotate_order: RotateOrder=RotateOrder.XYZ,
-        transform_type: MayaXform=DEFAULT_TRANSFORM_TYPE,
-        always_on_top: bool=DEFAULT_ALWAYS_DRAW_ON_TOP_STATE,
-        dry: bool=False) -> str | list[str]:
-    """
-    Return a new controller item
-    """
-    name = naming_convention.get_name(core_name=core_name,
-                                      item_type=rig_dag_type, side=side,
-                                      extra_part=extra_part)
-    dag_node_result = dag_node(name=name,
-                               rig_dag_type=rig_dag_type,
-                               parent=parent,
-                               matrix=matrix,
-                               scale=scale,
-                               shape_direction=shape_direction,
-                               shape_preset=shape_preset,
-                               transform_type=transform_type,
-                               line_width=line_width,
-                               rotate_order=rotate_order,
-                               always_on_top=always_on_top,
-                               dry=dry)
-    if dry:
-        assert isinstance(dag_node_result, list)
-        for node in dag_node_result:
-            assert isinstance(node, str)
-        return dag_node_result
-    else:
-        assert  isinstance(dag_node_result, str)
-        return dag_node_result
+from .xforms import MAYA_IDENTITY
+from .xforms.utils import update_matrix_position, get_world_matrix
 
 
 def get_evenly_spaced_matrices_along_curve(

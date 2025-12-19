@@ -1,8 +1,8 @@
 from enum import Enum
 
-from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.core.nodes.dg.enums import MayaDgType
-from smks_core.src.maya.core.nodes.xforms.enums import MayaXform
+from .dag.shapes.enums import MayaShapeType
+from .dag.transforms.enums import MayaXform
+from .dg import MayaDgType
 
 
 class RigDagType(Enum):

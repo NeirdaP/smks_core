@@ -10,6 +10,7 @@ from smks_core.src.smks_utils.python import check_type
 from .constants import MIRROR_VECTOR
 from .data_formats import (Vector2, Vector3, BoundingBox2, BoundingBox3,
                            Dimensions2, Dimensions3)
+from .. import Vector3
 
 
 def get_scaled_position(position: Vector3,
@@ -338,3 +339,16 @@ def get_facing_ratios(matrix: Iterable, ref_vector: Vector3):
     """
     orient_vectors = get_orient_vectors_from_matrix(matrix)
     return Vector3(*[_.dot_product(ref_vector)  for _ in orient_vectors])
+
+
+def valid_axis(axis: Vector3 | list[float | int] | tuple[float | int]):
+    """Return True if given axis is valid or False otherwise."""
+    x, y, z = axis
+    if x and not y and not z:
+        return True
+    elif not x and y and not z:
+        return True
+    elif not x and not y and z:
+        return True
+    else:
+        return False

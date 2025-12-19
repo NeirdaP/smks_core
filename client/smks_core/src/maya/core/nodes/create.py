@@ -8,7 +8,7 @@ from smks_core.src.smks_utils.python import check_type
 # Local Relative Imports
 from .dag.shapes.enums import MayaShapeType
 from .node_types import check_maya_type
-from .xforms.enums import MayaXform
+from .dag.transforms.enums import MayaXform
 
 
 def check_transform_has_no_shape(transform: str):

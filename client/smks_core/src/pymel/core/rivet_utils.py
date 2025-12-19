@@ -11,15 +11,15 @@ from smks_core.src.smks_utils.python import check_type, check_types
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.naming_conventions import (MayaNamingConvention,
                                                    DEFAULT_NAMING_CONVENTION)
-from smks_core.src.maya.core.nodes.attributes.connections import connect_attributes
+from smks_core.src.maya.core.nodes.attributes.connection_utils import connect_attributes
 from smks_core.src.maya.core.nodes.attributes.enums import MayaAttributeType
-from smks_core.src.maya.core.nodes.builder import create_node
+from smks_core.src.maya.core.nodes.builder_utils import (create_node,
+                                                         create_plane)
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
 from smks_core.src.maya.core.nodes.dg import MayaDgType
-from smks_core.src.maya.core.nodes.dag.utils import create_plane
-from smks_core.src.maya.core.nodes.xforms.enums import MayaXform
+from ...maya.core.nodes.dag.transforms.enums import MayaXform
 from smks_core.src.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE,
                                                   DEFAULT_AIM_AXIS)
 from smks_core.src.maya.rigging.enums import RigModeName

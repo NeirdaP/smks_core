@@ -1,6 +1,6 @@
 import pymel.core as pm
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.core.nodes.attributes.connections import (
+from smks_core.src.maya.core.nodes.attributes.connection_utils import (
     get_input_connections, break_connections)
 
 

@@ -53,3 +53,12 @@ class DisplayType(Enum):
     @classmethod
     def names(cls):
         return [name.capitalize() for name in cls.__members__]
+
+
+class RotateOrder(Enum):
+    XYZ = 0
+    YZX = 1
+    ZXY = 2
+    XZY = 3
+    YXZ = 4
+    ZYX = 5

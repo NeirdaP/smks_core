@@ -1,22 +1,36 @@
-from typing import List
-
+# Maya
 from maya import cmds
 
+# Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
+
+# Core - Maya
 from smks_core.src.maya.maya_exceptions import (
     SelectionOrderTrackingNotActiveError)
-from smks_core.src.maya.core.nodes.dag.shapes.constants import TYPED_SHAPE_TYPES
-from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.core.nodes.node_types import validate_shape_type
-from smks_core.src.maya.core.nodes.xforms.enums import MayaXform
+
+# Local Relative Imports
+from .dag.transforms.enums import MayaXform
+from .dag.shapes.constants import TYPED_SHAPE_TYPES
+from .dag.shapes.enums import MayaShapeType
+from .node_types import validate_shape_type
 
 
-# regin Public Functions
-def clear_selection():
-    cmds.select(clear=True)
+def _check_selection_order_is_tracked():
+    selection_tracking = cmds.selectPref(q=True, trackSelectionOrder=True)
+    LOGGER.info(f'selection_tracking: {selection_tracking}')
+    if not selection_tracking:
+        raise SelectionOrderTrackingNotActiveError('Selection order tracking '
+                                                   'is not active which might '
+                                                   'cause issue with certain '
+                                                   'selection order related '
+                                                   'functionalities.')
 
 
-def get_selected_transforms(ordered_selection: bool=False) -> List[str]:
+def activate_selection_order_tracking():
+    cmds.selectPref(trackSelectionOrder=True)
+
+
+def get_selected_transforms(ordered_selection: bool=False) -> list[str]:
     """
     Get Selected Transforms.
 
@@ -40,9 +54,13 @@ def get_selected_transforms(ordered_selection: bool=False) -> List[str]:
     return cmds.ls(type=MayaXform.TRANSFORM.value, **kwargs)
 
 
+def clear_selection():
+    cmds.select(clear=True)
+
+
 def get_selected_items_of_shape_type(
         shape_type: MayaShapeType,
-        ordered_selection: bool=False) -> List[str]:
+        ordered_selection: bool=False) -> list[str]:
     """Return Selected Items of Shape Type."""
 
     shape_type = validate_shape_type(shape_type)
@@ -71,26 +89,3 @@ def get_selected_deformables(ordered_selection=False) -> list:
     # return deformables
     return get_selected_items_of_shape_type(
             TYPED_SHAPE_TYPES, ordered_selection=ordered_selection)
-
-
-def get_selected_joints() -> List[str]:
-    """Return selected items of type joint."""
-    return cmds.ls(sl=True, type=MayaXform.JOINT.value)
-
-
-def activate_selection_order_tracking():
-    cmds.selectPref(trackSelectionOrder=True)
-# endregion
-
-
-# region Private Functions
-def _check_selection_order_is_tracked():
-    selection_tracking = cmds.selectPref(q=True, trackSelectionOrder=True)
-    LOGGER.info(f'selection_tracking: {selection_tracking}')
-    if not selection_tracking:
-        raise SelectionOrderTrackingNotActiveError('Selection order tracking '
-                                                   'is not active which might '
-                                                   'cause issue with certain '
-                                                   'selection order related '
-                                                   'functionalities.')
-# endregion

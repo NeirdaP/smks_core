@@ -1,5 +1,5 @@
 from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.src.maya.core.nodes.dag.enums import RigDagType
+from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
 from smks_core.src.maya.rigging.facial.create import SIDED
 from smks_core.src.pymel.core.virtual_instances import (
     register_virtual_class, create_new_unique_virtual_instance)

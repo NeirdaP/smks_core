@@ -6,11 +6,10 @@ import pymel.core as pm
 from pymel.core import PyNode
 from pymel.core.nodetypes import Transform
 
-# Core
-from smks_core.src.smks_utils.logging.utils import get_
-from smks_core.src.smks_utils.logging.constants import SPACE
-from smks_core.src.smks_utils.logging import LOGGER
-from ...smks_utils.linguistics.english.enums import SideName
+# Core - Utils
+from smks_core.src.smks_utils.logging import LOGGER, SPACE, get_
+from smks_core.src.smks_utils.linguistics.english.enums import SideName
+from smks_core.src.smks_utils.maths import AXES, get_axis_from_vector
 
 # Core - Maya
 from smks_core.src.maya.naming_conventions.constants import (
@@ -18,27 +17,22 @@ from smks_core.src.maya.naming_conventions.constants import (
 from smks_core.src.maya.decorators import undoable
 
 # Core - Maya - Nodes
-from .nodes.attributes.utils import add_attr
 from smks_core.src.maya.core.nodes.attributes.enums import MayaAttributeType
-from smks_core.src.maya.core.nodes.builder import create_node
+from smks_core.src.maya.core.nodes.builder_utils import create_node
 from smks_core.src.maya.core.nodes.dag.hierarchy import add_null
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
-from smks_core.src.maya.core.nodes.dag.enums import RigDagType
-
 from smks_core.src.maya.core.nodes.dg import MayaDgType
-from smks_core.src.maya.core.nodes.xforms.joints.joints import get_main_axis
+from ...maya.core.nodes.rigging_enums import RigDagType
 
 # Core - Maya - Rigging
 from smks_core.src.maya.rigging.volume_preservation import (
     add_volume_preservation)
 
-# Core - Maths
-from smks_core.src.smks_utils.maths import AXES, get_axis_from_vector
-
 # Local Relative Imports
 from .utils import create_controller
-from .nodes.dag.xforms.utils import get_distance_between_items
+from .nodes.attributes.utils import add_attr
+from .nodes.dag.xforms.utils import get_distance_between_items, get_main_axis
 
 
 def _get_chain_length(chain_items, indent=0):

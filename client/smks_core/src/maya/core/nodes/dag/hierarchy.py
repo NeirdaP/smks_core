@@ -19,10 +19,9 @@ from smks_core.src.maya.naming_conventions.constants import (
 from smks_core.src.maya.naming_conventions.maya_naming_convention import (
     MayaNamingConvention)
 from smks_core.src.maya.core.nodes.naming.utils import resolve_name
-from .enums import RigDagType
-from smks_core.src.maya.core.nodes.xforms.cmds import (set_world_matrix,
-                                                       get_world_matrix)
-from smks_core.src.maya.core.nodes.xforms.enums import MayaXform
+from ..rigging_enums import RigDagType
+from .transforms.enums import MayaXform
+from ..xforms.utils import set_world_matrix, get_world_matrix
 
 # Local
 from .exceptions import MoreThanOneParentError

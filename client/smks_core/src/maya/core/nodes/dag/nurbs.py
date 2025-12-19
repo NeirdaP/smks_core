@@ -3,8 +3,8 @@ import pymel.core as pm
 from pymel import core as pm
 from pymel.core.nodetypes import Transform
 
-from smks_core.src.maya.core.nodes.xforms.cmds import update_matrix_position
-from smks_core.src.maya.core.nodes.xforms.constants import MAYA_IDENTITY
+from smks_core.src.maya.core.nodes.xforms.utils import update_matrix_position
+from smks_core.src.maya.core.nodes.dag.constants import MAYA_IDENTITY
 
 
 def create_width_curves(split_amount: int, length: float, width: float,

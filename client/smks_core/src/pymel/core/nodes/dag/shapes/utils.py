@@ -11,8 +11,8 @@ from smks_core.src.maya.core.nodes.create import (get_shapes_from_transform,
                                                   parent_shapes_to_transform,
                                                   delete_tmp_transform)
 
-from smks_core.src.maya.core.nodes.dag.shapes.colors.utils import (set_color_index,
-                                                                   set_color)
+from smks_core.src.maya.core.nodes.dag.shapes.color_utils import (set_color_index)
+from smks_core.src.maya.core.nodes.utils import set_color
 from smks_core.src.maya.core.nodes.dag.shapes.constants import (DEFAULT_LINE_WIDTH,
                                                                 DEFORMABLE_TYPES,
                                                                 COMPONENT_NAMES,
@@ -25,10 +25,10 @@ from smks_core.src.maya.core.nodes.dag.shapes.uvs import get_destination_shapes_
 from smks_core.src.maya.core.nodes.exceptions import MayaNodeTypeError
 from smks_core.src.maya.core.nodes.naming.homonyms import check_homonyms
 from smks_core.src.maya.core.nodes.naming.utils import resolve_shape_name
-from smks_core.src.maya.core.nodes.rigging.tools import object_type
-from smks_core.src.maya.core.nodes.xforms.constants import (
+from smks_core.src.maya.core.nodes.type_utils import get_node_type
+from smks_core.src.maya.core.nodes.dag.constants import (
     DEFAULT_SCALE, DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
-from smks_core.src.maya.core.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 from smks_core.src.maya.rigging.constants import DEFAULT_AIM_AXIS
 from smks_core.src.pymel.core.virtual_instances.utils import get_pymel_item
 from smks_core.src.smks_utils.colors import Color
@@ -286,7 +286,7 @@ def get_atomic_components(items: list) -> list:
             pm.select(clear=True)
         else:
             # item_type = pm.objectType(item)
-            if object_type(item) in MayaXform:
+            if get_node_type(item) in MayaXform:
                 shapes = pm.listRelatives(
                     item, shapes=True, fullPath=True, noIntermediate=True)
                 for shape in shapes:

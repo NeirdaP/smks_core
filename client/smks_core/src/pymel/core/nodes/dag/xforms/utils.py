@@ -8,17 +8,19 @@ from smks_core.src.pymel.core.maths_utils import get_end_position
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.maths import (get_coordinates_average,
                                             get_max_distance,
-                                            similar_float_lists, AXES)
+                                            similar_float_lists, AXES, Vector3,
+                                            DEFAULT_MIRROR_PLANE)
+from smks_core.src.smks_utils.maths.vectors.utils import valid_axis
 from smks_core.src.smks_utils.python import check_type, is_empty_list_of_lists
 
 # Maya
 from smks_core.src.maya.core.nodes.xforms.api.matrices import get_left_handed_matrix
-from smks_core.src.maya.core.nodes.xforms.cmds import (get_world_position,
-                                                       update_matrix_position,
-                                                       get_world_matrix)
-from smks_core.src.maya.core.nodes.xforms.constants import MAYA_IDENTITY
+from smks_core.src.maya.core.nodes.dag.constants import MAYA_IDENTITY
 from smks_core.src.maya.core.nodes.xforms.enums import MirrorPlane
-from smks_core.src.maya.core.nodes.xforms.utils import get_matrix_from_position
+from smks_core.src.maya.core.nodes.xforms.utils import (
+    get_matrix_from_position, update_matrix_position, get_world_position,
+    get_world_matrix)
+
 
 # from smks_core.src.pymel.core.maths import get_end_position
 
@@ -379,3 +381,108 @@ def mirror_transform(transforms=None, across=MirrorPlane.X, behaviour=True):
 def get_left_handed_matrix_from_transform(transform: Transform):
     matrix = get_world_matrix(f'{transform}')
     return get_left_handed_matrix(matrix)
+
+
+def get_main_axis(item, child):
+    """Get Main Axis."""
+    relatives = pm.listRelatives(child, parent=True, fullPath=True)
+    child_parent = None
+    if relatives:
+        child_parent = relatives[0]
+
+    listed_homonyms = pm.ls(item, long=True)
+
+    chain_main_axis = [0, 0, 0]
+    if listed_homonyms:
+        if len(listed_homonyms) > 1:
+            raise RuntimeError(f"More than one item is named like child: "
+                               f"'{child}'.")
+        else:
+            item = listed_homonyms[0]
+
+    if child_parent != item:
+        raise RuntimeError(f"child_item '{child}' is not an actual child of "
+                           f"item '{item}'.")
+        # raise RuntimeError(message)
+
+    # translates = pm.getAttr('.'.join((str(child), 't')))[0]
+    translates = child.translate.get()
+    abs_translates = [abs(t) for t in translates]
+    max_value = max(abs_translates)
+    for i, abs_translate in enumerate(abs_translates):
+        if abs_translate == max_value:
+            if not abs_translate:
+                raise RuntimeError(f'Max translate for item {item} is: '
+                                   f'{abs_translate}')
+            chain_main_axis[i] = translates[i] / abs_translate
+    return tuple(chain_main_axis)
+
+
+def get_smart_main_axis(main_item, ref_item):
+    """Get Smart Main Axis."""
+    main_axis = get_main_axis(main_item, ref_item)
+    valid_main_axis = valid_axis(main_axis)
+    if not valid_main_axis:
+        main_duplicate = pm.duplicate(main_item, po=True)[0]
+        ref_duplicate = pm.duplicate(ref_item, po=True)[0]
+        pm.parent(ref_duplicate, main_duplicate)
+        main_axis = get_main_axis(main_duplicate, ref_duplicate)
+        valid_main_axis = valid_axis(main_axis)
+        pm.delete(main_duplicate, ref_duplicate)
+    if valid_main_axis:
+        return main_axis
+    else:
+        msg = f"Unable to get any valid main axis from ref_item '{ref_item}'."
+        LOGGER.error(msg)
+        raise RuntimeError(msg)
+
+
+def mirror_joint(joint, mirror_plane: Vector3=DEFAULT_MIRROR_PLANE):
+    """Mirror given joints and rename them appropriately."""
+    joints_to_mirror = [joint]
+    relatives = pm.listRelatives(joint, ad=True)
+    joints_to_mirror.extend(list(reversed(relatives)))
+
+    mirrored_joints = pm.mirrorJoint(joint,
+                                     mirrorYZ=mirror_plane.x,
+                                     mirrorXZ=mirror_plane.y,
+                                     mirrorXY=mirror_plane.z,
+                                     mirrorBehavior=True)
+
+    joints_to_mirror_length = len(joints_to_mirror)
+    mirrored_joints_length = len(mirrored_joints)
+    if joints_to_mirror_length != mirrored_joints_length:
+        raise IndexError(f'joints_to_mirror ({joints_to_mirror_length}) and '
+                         f'mirrored joints ({mirrored_joints_length}) have '
+                         f'different lengths.')
+
+    # Rename mirrored_joints
+    renamed_mirrored_joints = []
+    replace_table = {'l': 'r', 'r': 'l'}
+    for j, joint_name in enumerate(mirrored_joints):
+        name_parts = str(joint_name).split('_')
+        for i, name_part in enumerate(name_parts):
+            if name_part in replace_table:
+                name_parts[i] = replace_table.get(name_part)
+
+        joint_name_last_character = name_part[-1][-1]
+        joints_to_mirror_last_character = str(joints_to_mirror[j])[-1]
+        if joint_name_last_character.isdigit():
+            if not joints_to_mirror_last_character.isdigit():
+                name_parts[i] = name_parts[i][:-1]
+            else:
+                if joint_name_last_character != \
+                        joints_to_mirror_last_character:
+                    name_parts[i] = name_parts[i][:-1]
+
+        new_name = '_'.join(name_parts)
+
+        # Insert a 'mirrored' name part
+        if new_name != joint_name and pm.objExists(new_name):
+            name_parts.insert(-1, 'mirrored')
+            new_name = '_'.join(name_parts)
+
+        renamed_joint = pm.rename(joint_name, new_name)
+        renamed_mirrored_joints.append(renamed_joint)
+
+    return renamed_mirrored_joints

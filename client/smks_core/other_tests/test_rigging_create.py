@@ -5,9 +5,9 @@ from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.pymel.core.nodes.dag.dag_node_utils import dag_node
 from smks_core.src.maya.core.nodes.dag.shapes.constants import SHAPE_TYPES
-from smks_core.src.maya.core.nodes.xforms.cmds import TRANSFORM_TYPES
-from smks_core.src.maya.core.nodes.xforms.constants import (MAYA_IDENTITY,
-                                                            DEFAULT_SCALE)
+from smks_core.src.maya.core.nodes.dag.constants import (MAYA_IDENTITY,
+                                                         DEFAULT_SCALE,
+                                                         TRANSFORM_TYPES)
 from smks_core.other_tests.abstract_test import AbstractTest
 from smks_core.src.exceptions import HierarchyError
 from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,

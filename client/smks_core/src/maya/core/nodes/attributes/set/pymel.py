@@ -10,8 +10,8 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.python import check_type
 
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.core.nodes.attributes.checks import check_input_attrs
-from smks_core.src.maya.core.nodes.xforms.rotate_orders import RotateOrder
+from smks_core.src.maya.core.nodes.attributes.validator_utils import check_input_attrs
+from smks_core.src.maya.core.nodes.attributes.enums import RotateOrder
 
 
 def set_attr_value(attr, value):

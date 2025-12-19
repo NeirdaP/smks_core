@@ -14,7 +14,7 @@ from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 # Core - Maya - Nodes
 from smks_core.src.maya.core.nodes.constraints.tools.cmds import remove_constraints
-from smks_core.src.maya.core.nodes.dag.shapes.colors.utils import set_color
+from smks_core.src.maya.core.nodes.utils import set_color
 from smks_core.src.pymel.core.utils import (create_controller,
                                             get_dimensions)
 from smks_core.src.pymel.core.nodes.dag.dag_node_utils import dag_node
@@ -23,9 +23,9 @@ from smks_core.src.pymel.core.deformer_utils import add_non_linear
 from smks_core.src.maya.core.nodes.dg.deformers.non_linears.get import (
     get_deformer_from_handle)
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.core.nodes.xforms.enums import MayaXform
-from smks_core.src.maya.core.nodes.xforms.joints.joints import set_draw_style
-from smks_core.src.maya.core.nodes.dag.enums import RigDagType
+from smks_core.src.pymel.core.nodes.dag.xforms.joints import set_draw_style
+from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
+from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 from smks_core.src.maya.core.nodes.dg import MayaDgType
 # Core - Maya - Rigging
 from smks_core.src.pymel.core.rivet_utils import create_rivet

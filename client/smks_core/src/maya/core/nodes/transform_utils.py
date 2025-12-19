@@ -1,19 +1,20 @@
 # Maya
 from maya import cmds
 
+# Core - Utils
 from smks_core.src.smks_utils.files import clean_dict
 from smks_core.src.smks_utils.logging import LOGGER, SPACE
 from smks_core.src.smks_utils.python import check_type
 
+# Core - Maya
 from smks_core.src.maya.exceptions import RotateOrderMismatchError
-from smks_core.src.maya.core.nodes.xforms.enums import MayaXform
 
-# Local Relative Imports
-from .enums import RotateOrder
-from .constants import RO_ATTR
+# Local Imports
+from .attributes.constants import RO_ATTR
+from .attributes.enums import RotateOrder
+from .dag.transforms.enums import MayaXform
 
 
-# region Public Functions
 def get_transform_rotate_order(transform: str) -> RotateOrder:
     rotate_order_index = cmds.getAttr(f'{transform}.{RO_ATTR}')
     return RotateOrder(rotate_order_index)
@@ -26,6 +27,17 @@ def set_transform_rotate_order(transform: str, rotate_order: RotateOrder):
                                           MayaXform.JOINT.value)
     check_type(rotate_order, RotateOrder, 'rotate_order')
     cmds.setAttr(f'{transform}.ro', rotate_order.value)
+
+
+def check_rotate_order(transform_a: str, transform_b: str):
+    ro_a = get_transform_rotate_order(transform_a)
+    ro_b = get_transform_rotate_order(transform_b)
+    if ro_a != ro_b:
+        LOGGER.warning(f'{transform_a}: {ro_a}')
+        LOGGER.warning(f'{transform_b}: {ro_b}')
+        raise RotateOrderMismatchError(f'{transform_a} and {transform_b} '
+                                       f'have mismatching rotate orders.')
+
 
 def get_rotate_orders_table():
     ro_attributes = cmds.ls(f'*.{RO_ATTR}')
@@ -54,16 +66,6 @@ def get_rotate_orders_table():
     return rotate_orders
 
 
-def check_rotate_order(transform_a: str, transform_b: str):
-    ro_a = get_transform_rotate_order(transform_a)
-    ro_b = get_transform_rotate_order(transform_b)
-    if ro_a != ro_b:
-        LOGGER.warning(f'{transform_a}: {ro_a}')
-        LOGGER.warning(f'{transform_b}: {ro_b}')
-        raise RotateOrderMismatchError(f'{transform_a} and {transform_b} '
-                                       f'have mismatching rotate orders.')
-
-
 def set_rotate_orders_display(items: list[str] | tuple[str]):
     """
     Set items rotate order settable and visible in the channel box but
@@ -73,4 +75,3 @@ def set_rotate_orders_display(items: list[str] | tuple[str]):
         # pymel_item = get_pymel_item(item)
         # pymel_item.rotateOrder.set(k=False, cb=True, lock=False)
         cmds.setAttr(f'{item}.{RO_ATTR}', k=False, cb=True, lock=False)
-# endregion

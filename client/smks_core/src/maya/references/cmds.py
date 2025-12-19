@@ -2,7 +2,7 @@ from maya import cmds as mc
 
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.constants import SHARED_REF_NODE, ROOT_NS
+from smks_core.src.maya.core.constants import SHARED_REF_NODE, ROOT_NS
 
 
 def get_ref_nodes(ignore_shared_ref_node=True, top_only=True, indent=0):

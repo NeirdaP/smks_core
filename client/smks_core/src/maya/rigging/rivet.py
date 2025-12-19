@@ -16,13 +16,12 @@ from smks_core.src.maya.naming_conventions.constants import (
 from smks_core.src.maya.naming_conventions.maya_naming_convention import (
     MayaNamingConvention)
 
-from smks_core.src.maya.core.nodes.builder import create_node
+from smks_core.src.maya.core.nodes.builder_utils import (create_node,
+                                                         get_geometry_nearest_uv)
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.core.nodes.dag.shapes.get.cmds import (
-    get_geometry_nearest_uv)
 from smks_core.src.maya.core.nodes.dg import MayaDgType
-from smks_core.src.maya.core.nodes.xforms.cmds import get_world_matrix
-from smks_core.src.maya.core.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.core.nodes.xforms.utils import get_world_matrix
+from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 
 
 def create_aim_constraint(

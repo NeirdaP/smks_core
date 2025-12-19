@@ -15,8 +15,8 @@ from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.core.nodes.dg import MayaDgType
 from smks_core.src.maya.core.nodes.enums import MayaNode
 from smks_core.src.maya.core.nodes.node_types import validate_shape_type
-from smks_core.src.maya.core.nodes.xforms.cmds import TRANSFORM_TYPES
-from smks_core.src.maya.core.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.core.nodes.dag.constants import TRANSFORM_TYPES
+from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 
 
 # region Public Functions

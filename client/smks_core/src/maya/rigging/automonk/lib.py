@@ -2,7 +2,7 @@ from smks_core.src.smks_utils.linguistics import SideName
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.core.nodes.dg import MayaDgType
-from smks_core.src.maya.core.nodes.dag.enums import RigDagType
+from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
 
 # Attributes
 # String Attribute that hold snap target used during Switch Kinematics process

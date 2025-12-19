@@ -3,7 +3,7 @@ from qtpy.QtWidgets import QWidget, QVBoxLayout
 from qtpy.QtCore import Signal
 
 from smks_core.src.maya.core.nodes.enums import MayaNode
-from smks_core.src.maya.core.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 from smks_core.src.smks_utils.python import check_type
 from smks_core.src.qt.blocks.item_input_widget._controller import (
     _ItemInputWidgetController)

@@ -1,12 +1,13 @@
+# Standard Libraries
 import sys
 
+# Pymel
 import pymel.core as pm
 
-from smks_core.src.smks_utils.maths import mult_mtx_pos
-from smks_core.src.smks_utils.maths import (BoundingBox3,
-                                                    Dimensions3,
-                                                    Vector3)
-from smks_core.src.smks_utils.maths import get_center_from_dimensions
+# Core - Utils - Maths
+from smks_core.src.smks_utils.maths import (BoundingBox3, Dimensions3,
+                                            Vector3, mult_mtx_pos,
+                                            get_center_from_dimensions)
 
 
 def get_b_box(item):
@@ -96,6 +97,7 @@ def get_dimensions_from_transforms(items):
     """
     b_box = get_transforms_bounding_box(items)
     return get_dimensions_from_b_box(b_box)
+
 
 def get_max_bounding_size(dimensions):
     size = max(dimensions)

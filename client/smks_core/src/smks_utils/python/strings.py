@@ -105,3 +105,14 @@ def split_digit_sequences(input_string: str) -> list[str | int]:
 def snake_to_upper_name(name: str) -> str:
     """Convert 'circle' or 'my_shape' -> 'CIRCLE' or 'MY_SHAPE'"""
     return name.upper()
+
+
+def get_attr_nice_name(lower_snake_case_name: str):
+    """
+    Args:
+        lower_snake_case_name:
+
+    Returns:
+        Capitalized nice name in which underscores are replaced with spaces.
+    """
+    return ' '.join([_.capitalize() for _ in lower_snake_case_name.split('_')])

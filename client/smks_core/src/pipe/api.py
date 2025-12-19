@@ -16,7 +16,7 @@ from smks_core.src.smks_utils.python import check_type
 # Core - Maya
 from smks_core.src.maya.core.nodes.naming.utils import (
     get_short_name, remove_namespaces_from_maya_name)
-from smks_core.src.maya.core.nodes.xforms.cmds import TRANSFORM_TYPES
+from smks_core.src.maya.core.nodes.dag.constants import TRANSFORM_TYPES
 
 # Local Relative Imports
 #   Ayon

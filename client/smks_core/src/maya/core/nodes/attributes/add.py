@@ -1,22 +1,11 @@
 # Maya
 from maya import cmds
 
-# Pymel
-from pymel import core as pm
-from pymel.core import Attribute, PyNode
-
 # Core - Utils
-from smks_core.src.smks_utils.logging.constants import SPACE
-from smks_core.src.smks_utils.logging import LOGGER
-
-from smks_core.src.exceptions import AttributeNameError
+from smks_core.src.smks_utils.logging import LOGGER, SPACE
 
 # Local Relative Imports
-from .enums import MayaAttributeType, MayaAttrArg
-
-
-def get_attr_nice_name(ln):
-    return ' '.join([_.capitalize() for _ in ln.split('_')])
+from .enums import MayaAttributeType
 
 
 def get_fixed_dv(default_value, min_value, max_value):
@@ -107,23 +96,3 @@ def get_multi_smart_dv(dv: list | tuple | float | int) -> list:
     elif isinstance(dv, (float, int)):
         smart_dvs = [dv] * 3
     return smart_dvs
-
-
-def add_kwarg_attribute(dest_item, **kwargs) -> Attribute:
-    """
-    Function that allows creating a new dynamic attribute with same keyword
-    arguments as usually maya uses but returns the newly created attribute.
-    Args:
-        dest_item:
-        **kwargs:
-
-    Returns:
-        new pymel attribute instance.
-    """
-    long_name = kwargs.get(MayaAttrArg.LN.value)
-    new_full_attr_name = f'{dest_item}.{long_name}'
-    if pm.objExists(new_full_attr_name):
-        raise AttributeNameError(f'An attribute named: '
-                                 f'\'{new_full_attr_name}\' already exists.')
-    pm.addAttr(dest_item, **kwargs)
-    return PyNode(new_full_attr_name)

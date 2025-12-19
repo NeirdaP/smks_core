@@ -3,15 +3,16 @@ from maya import cmds
 from smks_core.src.smks_utils.logging import LOGGER
 
 # Local Relative Imports
-from .nodes.attributes.connections import connect_attributes
+from .nodes.attributes.connection_utils import connect_attributes
 from .nodes.attributes.utils import set_attribute
-from .nodes.builder import (create_point_on_curve_info, create_joint,
-                            create_transform)
+from .nodes.builder_utils import (create_point_on_curve_info, create_joint,
+                                  create_transform)
 from .nodes.constraints.utils import aim_constrain_with_object_rotation
 from .nodes.dag.shapes.enums import MayaShapeType
 from .nodes.dg.deformers.utils import create_flare_deformer, create_lattice
 from .nodes.dg.deformers.skin_clusters.utils import set_skin_weights
-from .nodes.utils import get_distance_between_items, get_mult_double_attr
+from .nodes.xforms.utils import get_distance_between_items
+from .nodes.attributes_utils import get_mult_double_attr
 
 
 # region Public Functions

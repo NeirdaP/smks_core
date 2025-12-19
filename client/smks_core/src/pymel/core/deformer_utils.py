@@ -3,12 +3,13 @@ from pymel import core as pm
 # Core - Maya
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.core.nodes.attributes import (ExtendedAttributeType)
-from .nodes.attributes.utils import add_attr, report_attributes
+from .nodes.attributes.utils import add_attr
+from .attributes_utils import report_attributes
 
 # Local Relative Imports
 from .constants import PM_DEFORMER_TYPES
 from smks_core.src.maya.core.nodes.dg.enums import MayaDgType
-from ...smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.logging import LOGGER
 
 
 def get_non_linear_deformer_attributes(deformer):

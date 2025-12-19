@@ -1,7 +1,7 @@
 # Core - Maths
 from collections import OrderedDict
 
-from smks_core.src.maya.enums import MayaColor
+from smks_core.src.maya.core.enums import MayaColor
 from smks_core.src.smks_utils.colors import PrefColor
 from smks_core.src.smks_utils.maths import ALL_AXES_VEC
 
@@ -10,7 +10,7 @@ from smks_core.src.maya.core.nodes.attributes.constants import MULTI_ATTRIBUTE_T
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
-from smks_core.src.maya.core.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 from smks_core.src.maya.rigging.enums import (RigMode, RigModeName, AnimTypes)
 from smks_core.src.smks_utils.linguistics.english.enums import Side, SideName
 

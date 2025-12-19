@@ -1,48 +1,48 @@
 from maya import cmds
 from pymel import core as pm
-from pymel.core.nodetypes import Transform, DagNode, Shape, Joint
+from pymel.core.nodetypes import (Transform, DagNode, Shape, Joint,
+                                  MakeNurbSphere)
 
-from smks_core.src.exceptions import TransformError
+# Core - Utils
+from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.maths import Vector3
+from smks_core.src.smks_utils.python import check_type
+
+# Maya - Core
 from smks_core.src.maya.core.nodes.dag.utils import (validate_inputs,
-                                                     get_valid_transform_type,
-                                                     get_valid_shape_type,
                                                      validate_transform)
-from smks_core.src.maya.enums import MayaSide
+from smks_core.src.maya.core.enums import MayaSide
 from smks_core.src.maya.core.maths_utils import check_matrix_is_valid
-from smks_core.src.maya.naming_conventions import (DefaultNames,
-                                                   MayaNamingConvention,
-                                                   DEFAULT_NAMING_CONVENTION)
+from smks_core.src.maya.core.nodes.dg import MayaDgType
 from smks_core.src.maya.core.nodes.attributes.set.cmds import set_joint_radius
 from smks_core.src.maya.core.nodes.dag.shapes.constants import (
     DEFAULT_LINE_WIDTH)
-from smks_core.src.maya.core.nodes.dag.shapes.create.pymel import (
-    create_surface_shape)
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.utils\
     import get_shape_dicts
-from smks_core.src.maya.core.nodes.dag.enums import RigDagType
-from smks_core.src.maya.core.nodes.rigging.tools import (get_transform_type,
-                                                         get_shape_type)
-from smks_core.src.maya.core.nodes.utils import (ensure_name_is_dry,
-                                                 ensure_names_are_dry)
-from smks_core.src.maya.core.nodes.xforms.cmds import (
-    TRANSFORM_TYPES, reset_xform, check_joint_rotations_are_null)
-from smks_core.src.maya.core.nodes.xforms.constants import (
-    MAYA_IDENTITY, DEFAULT_SCALE, DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
-from smks_core.src.maya.core.nodes.xforms.enums import MayaXform
-from smks_core.src.maya.core.nodes.xforms.rotate_orders.utils import (
-    RotateOrder, set_transform_rotate_order)
+from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
+from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
+from smks_core.src.maya.core.nodes.validator_utils import (ensure_name_is_dry,
+                                                           ensure_names_are_dry,
+                                                           get_valid_transform_type,
+                                                           get_valid_shape_type)
+from smks_core.src.maya.core.nodes.xforms.utils import (
+    check_joint_rotations_are_null, reset_xform)
+from smks_core.src.maya.core.nodes.dag.constants import (MAYA_IDENTITY,
+                                                         DEFAULT_SCALE,
+                                                         DEFAULT_ALWAYS_DRAW_ON_TOP_STATE,
+                                                         TRANSFORM_TYPES)
+from smks_core.src.maya.core.nodes.attributes.enums import RotateOrder
+from smks_core.src.maya.core.nodes.transform_utils import \
+    set_transform_rotate_order
+from smks_core.src.maya.naming_conventions import (DefaultNames,
+                                                   MayaNamingConvention,
+                                                   DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.rigging.constants import (DEFAULT_CONTROLLER,
-                                                  DEFAULT_AIM_AXIS,
-                                                  DEFAULT_TRANSFORM_TYPE)
+                                                  DEFAULT_AIM_AXIS)
 from smks_core.src.maya.rigging.joints import set_joint_side
-
-from smks_core.src.smks_utils.logging import LOGGER
-
-from smks_core.src.smks_utils.maths import Vector3
-from smks_core.src.smks_utils.python import check_type
 
 # Core - Pymel (safe to import low-level package)
 from smks_core.src.pymel.core.virtual_instances.utils import get_pymel_item
@@ -404,3 +404,15 @@ def create_ik_joint(core_name: str=DefaultNames.JOINT,
                         shape_direction=shape_direction,
                         shape_preset=shape_preset,
                         inverse_scale=inverse_scale)
+
+
+def create_surface_shape(shape, shape_preset: ShapePreset,
+                         scale=DEFAULT_SCALE) -> MakeNurbSphere:
+    nodes_dict = {ShapePreset.SPHERE: MayaDgType.MAKE_NURB_SPHERE, }
+    node_type = nodes_dict[shape_preset].value
+    make_node = pm.createNode(node_type,
+                              name=f'{shape.nodeName()}_{node_type}')
+    if hasattr(make_node, 'radius'):
+        make_node.radius = max(scale)
+    pm.connectAttr(make_node.outputSurface, shape.create)
+    return make_node

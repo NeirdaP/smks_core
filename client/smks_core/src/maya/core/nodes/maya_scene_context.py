@@ -1,7 +1,7 @@
 from maya import cmds
 
 # Local Relative Imports
-from .xforms.enums import MayaXform
+from .dag.transforms.enums import MayaXform
 
 
 class MayaSceneContext:

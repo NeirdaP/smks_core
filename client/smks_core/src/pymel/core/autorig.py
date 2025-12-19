@@ -13,8 +13,8 @@ from smks_core.src.smks_utils.maths import Vector3
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
 from smks_core.src.maya.core.nodes.constraints.tools.pymel import matrix_constraint
-from smks_core.src.maya.core.nodes.xforms.joints.constants import JointDisplayModes
-from smks_core.src.maya.core.nodes.xforms.joints.joints import set_draw_style
+from ...maya.core.nodes.dag.transforms.enums import JointDisplayModes
+from .nodes.dag.xforms.joints import set_draw_style
 from smks_core.src.maya.core.nodes.xforms import (
     hide_items_local_axes)
 from smks_core.src.maya.core.nodes.naming import get_namespace

@@ -5,20 +5,10 @@ from maya import cmds
 from pymel import core as pm
 from pymel.core.nodetypes import Transform
 
-# Core - Exceptions
-from smks_core.src.exceptions import NoShapeError
-
 # Core - Utils
 from smks_core.src.smks_utils.python import check_type
 from smks_core.src.smks_utils.colors import Color
 from smks_core.src.smks_utils.logging import LOGGER
-
-# Core - Maya
-from smks_core.src.maya.scene import get_selected_transforms
-from smks_core.src.maya.colors.utils import check_color_format
-from smks_core.src.maya.core.nodes.dag.shapes.get.cmds import (
-    get_shapes_from_node_type)
-from smks_core.src.maya.core.nodes.naming.homonyms import check_homonyms
 
 
 def get_index_color(item: str):
@@ -67,28 +57,6 @@ def copy_color_settings(source_item, destination_item):
         # cmds.setAttr(f'{destination_item}.override{attr}', value)
 
 
-def set_color(item: str, color: int | Color):
-    color_targets = get_shapes_from_node_type(item)
-    for target in color_targets:
-        target_name = target
-        LOGGER.info(f'target_name: {target_name}')
-        if isinstance(color, int):
-            set_color_index(target_name, color)
-        elif isinstance(color, Color):
-            set_color_rgb(target_name, color)
-        else:
-            raise ValueError('Expected either an int or a Color instance, '
-                             f'got: {color} of type: {type(color)}')
-
-def set_color_on_transforms(transforms: list[Transform], color: Color):
-    LOGGER.info(f'color: {color}')
-    for item in transforms:
-        try:
-            set_color(item.name(long=True), color)
-        except NoShapeError as e:
-            LOGGER.warning(str(e))
-
-
 def set_outliner_color(transforms: list[Transform], color: Color):
     for transform in transforms:
         cmds.setAttr(f'{transform}.useOutlinerColor', True)
@@ -96,26 +64,17 @@ def set_outliner_color(transforms: list[Transform], color: Color):
         cmds.setAttr(f'{transform}.outlinerColor', *color)
 
 
-def set_anim_color(item: str, color: Color):
-    check_color_format(color)
-    for shape in get_shapes_from_node_type(item):
-        cmds.setAttr(f'{shape}.overrideEnabled', 1)
-        cmds.setAttr(f'{shape}.overrideRGBColors', True)
-        cmds.setAttr(f'{shape}.overrideColorRGB', *color.as_float)
+def check_color_format(color: Color):
+    """
+    Args:
+        color:
 
+    Raises:
+        TypeError: if color is not of type tuple or list.
+        ValueError: if color is not of length 3.
 
-def set_color_rgb(item: str, color: Color):
-    if not item:
-        raise ValueError(f'Expected item, got: {item}')
-    check_homonyms(item)
+    """
     check_type(color, Color, 'color')
-    LOGGER.info(f'Setting color: {color} to item: {item}')
-    cmds.setAttr(f'{item}.overrideEnabled', 1)
-    cmds.setAttr(f'{item}.overrideRGBColors', True)
-    cmds.setAttr(f'{item}.overrideColorRGB', *color.as_float)
-
-
-def set_shapes_color_on_selected_transforms(color):
-    transforms = get_selected_transforms()
-    for transform in transforms:
-        set_color(transform, color)
+    if not len(color.as_float) == 3:
+        raise ValueError(f'Expected an rgb color with 3 components, '
+                         f'got: {color}.')

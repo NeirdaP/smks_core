@@ -3,7 +3,7 @@ from qtpy.QtCore import Signal
 
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.pymel.core.deformer_utils import report_deformer_attributes
-from smks_core.src.maya.core.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 from smks_core.src.models.extendable_model import ExtendableModel
 from smks_core.src.smks_utils.python import check_type
 from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget

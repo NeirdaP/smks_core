@@ -6,8 +6,8 @@ from maya.api.OpenMaya import (MIntArray, MDoubleArray, MSelectionList,
 from maya.api.OpenMayaAnim import MFnSkinCluster
 
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.core.nodes.dag.shapes.get.cmds import (
-    get_shape_from_transform)
+from smks_core.src.maya.core.nodes.dag.shapes.utils import \
+    get_shape_from_transform
 from smks_core.src.smks_utils.python.lists import check_list_items_order
 from smks_core.src.maya.core.nodes.naming.utils import get_index_dict
 from smks_core.src.smks_utils.python import check_type

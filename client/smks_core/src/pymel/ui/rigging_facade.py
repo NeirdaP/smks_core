@@ -8,7 +8,7 @@ import pymel.core as pm
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.core.maya_selection_order_facade import (
     MayaSelectionOrderFacade)
-from smks_core.src.maya.core.nodes.attributes.reset import reset_item_attrs
+from smks_core.src.maya.core.nodes.attributes.reset_utils import reset_item_attrs
 
 # Core - Pymel
 from smks_core.src.pymel.core.nodes.selection import select_items

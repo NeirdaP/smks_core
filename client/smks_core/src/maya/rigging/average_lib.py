@@ -5,9 +5,8 @@ import maya.cmds
 from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
-from smks_core.src.maya.core.nodes.attributes.copy import copy_attributes
-from smks_core.src.maya.core.nodes.dag.shapes.colors.utils import set_color
-
+from smks_core.src.pymel.core.nodes.attributes.copy_utils import copy_attributes
+from smks_core.src.maya.core.nodes.utils import set_color
 
 AXES = ('X', 'Y', 'Z')
 COLORS = ('R', 'G', 'B')

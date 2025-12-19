@@ -20,7 +20,7 @@ from smks_core.src.maya.core.nodes.exceptions import NoSkinClusterError
 from smks_core.src.maya.naming_conventions.constants import GLM_SUFFIX
 
 from smks_core.src.pymel.core.nodes.attributes.utils import add_attr
-from smks_core.src.maya.core.nodes.attributes.lock import lock_attributes
+from smks_core.src.maya.core.nodes.attributes.lock_utils import lock_attributes
 
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.core.nodes.dag import get_all_ancestors
@@ -32,9 +32,10 @@ from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.utils import (
     remove_unused_influences)
 from smks_core.src.api import transfer_skin
 
-from smks_core.src.maya.core.nodes.xforms.joints.constants import JointDisplayModes
+from smks_core.src.maya.core.nodes.dag.transforms.enums import \
+    JointDisplayModes
 
-from smks_core.src.maya.core.nodes.xforms.joints.joints import set_draw_style
+from smks_core.src.pymel.core.nodes.dag.xforms.joints import set_draw_style
 
 from smks_core.src.pymel.core.utils import is_mesh
 

@@ -5,8 +5,8 @@ from maya.api.OpenMaya import (MSelectionList, MDagPath, MFn,
                                MFnSingleIndexedComponent, MFnTripleIndexedComponent)
 from maya.api.OpenMayaAnim import MFnSkinCluster
 
-from smks_core.src.maya.core.nodes.dag.shapes.get.cmds import (
-    get_shape_from_transform)
+from smks_core.src.maya.core.nodes.dag.shapes.utils import \
+    get_shape_from_transform
 from smks_core.src.smks_utils.python import check_type
 
 

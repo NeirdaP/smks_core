@@ -1,5 +1,5 @@
 # Core - Maya
-from smks_core.src.maya.core.nodes.dag.enums import RigDagType
+from ..core.nodes.rigging_enums import RigDagType
 
 # Local Relative Imports
 from .maya_naming_convention import MayaNamingConvention

@@ -6,10 +6,11 @@ from smks_core.src.smks_utils.logging import LOGGER
 import pymel.core as pm
 
 from smks_core.src.maya.decorators import undoable_break
-from smks_core.src.maya.core.nodes.xforms.joints.constants import JointDisplayModes
+from smks_core.src.maya.core.nodes.dag.transforms.enums import \
+    JointDisplayModes
 from smks_core.src.maya.core.nodes.xforms import (
     hide_items_local_axes)
-from smks_core.src.maya.core.nodes.xforms.joints.joints import set_draw_style
+from smks_core.src.pymel.core.nodes.dag.xforms.joints import set_draw_style
 from smks_core.src.pymel.core.autorig import AutoRig
 
 from smks_core.src.pymel.core.utils import (add_nurbs_shape_to_item,

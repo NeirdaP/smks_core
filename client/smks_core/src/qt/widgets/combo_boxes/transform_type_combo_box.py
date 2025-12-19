@@ -1,4 +1,4 @@
-from smks_core.src.maya.core.nodes.xforms.cmds import TRANSFORM_TYPES
+from smks_core.src.maya.core.nodes.dag.constants import TRANSFORM_TYPES
 from smks_core.src.qt.widgets.combo_boxes.type_combo_box import TypeComboBox
 
 

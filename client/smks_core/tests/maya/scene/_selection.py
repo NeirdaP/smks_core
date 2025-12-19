@@ -1,8 +1,8 @@
 from maya import cmds
 
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.scene._selection import (
-    get_selected_items_of_shape_type)
+from smks_core.src.maya.core.nodes.selection_utils import \
+    get_selected_items_of_shape_type
 
 
 def test_get_selected_items_of_shape_type(maya_scene):

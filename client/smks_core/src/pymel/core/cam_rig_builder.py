@@ -9,7 +9,7 @@ from pymel.core.nodetypes import Transform
 from smks_core.src.smks_utils.logging import LOGGER, SPACE
 
 # Core - Maya
-from smks_core.src.maya.colors.utils import get_rgb_code_from_name
+from smks_core.src.maya.core.color_utils import get_rgb_code_from_name
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
@@ -19,17 +19,17 @@ from smks_core.src.maya.naming_conventions.utils import check_convention
 from smks_core.src.maya.core.nodes.attributes.attribute_types import (SeparatorAttr,
                                                                       DoubleAttr,
                                                                       BoolAttr)
-from smks_core.src.maya.core.nodes.attributes.connections import break_connections
+from smks_core.src.maya.core.nodes.attributes.connection_utils import break_connections
 from smks_core.src.maya.core.nodes.attributes.constants import XFORM_ATTRIBUTES
-from smks_core.src.maya.core.nodes.attributes.lock import lock_attributes
+from smks_core.src.maya.core.nodes.attributes.lock_utils import lock_attributes
 
 from smks_core.src.maya.core.nodes.dag.hierarchy import add_null
 from smks_core.src.maya.core.nodes.dag.object_sets import add_items_to_object_set
-from smks_core.src.maya.core.nodes.dag.shapes.colors.utils import set_color
+from ...maya.core.nodes.utils import set_color
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
-from smks_core.src.maya.core.nodes.xforms.cmds import TRANSFORM_TYPES
+from smks_core.src.maya.core.nodes.dag.constants import TRANSFORM_TYPES
 
 # Core - Maya - Rigging
 from smks_core.src.maya.rigging.constants import DEFAULT_TRANSFORM_TYPE

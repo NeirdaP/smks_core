@@ -17,7 +17,7 @@ from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.get.cmds import (
 from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.set.cmds import (
     reset_skin_cluster)
 
-from smks_core.src.maya.core.nodes.xforms.constants import MAYA_IDENTITY
+from smks_core.src.maya.core.nodes.dag.constants import MAYA_IDENTITY
 from smks_core.src.projects.JOBS.patches.abstract_patcher import (
     AbstractPatcher)
 from smks_core.src.projects.JOBS.patches.config import (COG_NULL,

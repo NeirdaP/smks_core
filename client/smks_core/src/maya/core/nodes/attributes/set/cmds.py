@@ -2,7 +2,7 @@ from typing import Any
 
 from maya import cmds
 
-from smks_core.src.maya.core.nodes.attributes.checks import is_attribute
+from smks_core.src.maya.core.nodes.attributes.validator_utils import is_attribute
 from smks_core.src.smks_utils.python import check_type
 
 

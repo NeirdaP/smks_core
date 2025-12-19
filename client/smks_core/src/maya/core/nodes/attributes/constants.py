@@ -27,3 +27,10 @@ JOINTS_XFORM_ATTS_EXTENDED = tuple(list(XFORM_ATTS_EXTENDED)
 CHANNELS = tuple('rgb')
 FORBIDDEN_ATTRIBUTE_TYPES = ('Tdata', 'typed', )
 FORBIDDEN_DATA_TYPES = ('TdataNumeric', 'double2')
+RO_ATTR = 'rotateOrder'
+ROTATE_ORDERS = ['xyz',
+                 'yzx',
+                 'zxy',
+                 'xzy',
+                 'yxz',
+                 'zyx']

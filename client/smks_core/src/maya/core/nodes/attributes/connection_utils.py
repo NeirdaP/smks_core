@@ -18,9 +18,9 @@ from smks_core.src.smks_utils.python import (check_type, list_to_tuples,
 from smks_core.src.maya.decorators import undoable
 
 # Local
-from .checks import check_input_attrs, check_attribute
+from .validator_utils import check_input_attrs, check_attribute
 from .get.pymel import split_attr
-from .lock import ensure_attribute_is_unlocked, restore_attribute_lock_state
+from .lock_utils import ensure_attribute_is_unlocked, restore_attribute_lock_state
 
 
 def disconnect_attr(source_attr, dest_attr):
@@ -326,7 +326,7 @@ def connect_attributes(source_attribute: str | Attribute,
     restore_attribute_lock_state(dest_attr_str, dest_lock_state)
 
 
-def connect_transform_attributes(leader, follower, channels: str):
+def connect_transform_attributes(leader: str, follower: str, channels: str):
     check_type(channels, str, channels)
     for channel in channels:
         if not channel in 'trs':

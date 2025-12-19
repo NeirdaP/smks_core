@@ -1,11 +1,11 @@
 from pymel import core as pm
 
-from smks_core.src.maya.constants import DEFAULT_SIZE
+from smks_core.src.maya.core.constants import DEFAULT_SIZE
 from smks_core.src.maya.decorators import undoable
 
 from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
 from smks_core.src.maya.core.nodes.dag.hierarchy import add_null
-from smks_core.src.maya.core.nodes.dag.shapes.colors.utils import set_color
+from smks_core.src.maya.core.nodes.utils import set_color
 from smks_core.src.maya.rigging.actor import (get_size_from_items,
                                               get_settings,
                                               add_to_bake_output_set)

@@ -7,12 +7,12 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.python import check_type
 
 # Local Relative Imports
-from .utils import ensure_node_exists, ensure_unique_node_name
+from .scene_utils import ensure_node_exists, ensure_unique_node_name
 from .dag.shapes.enums import MayaShapeType
 from .dg.enums import MayaDgType
 from .enums import MayaNode
 from .exceptions import MayaNodeTypeError
-from .xforms.enums import MayaXform
+from .dag.transforms.enums import MayaXform
 
 
 def get_maya_type(maya_node: str) -> MayaXform | MayaShapeType | MayaDgType:

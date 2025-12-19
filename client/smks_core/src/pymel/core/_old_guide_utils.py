@@ -3,9 +3,9 @@ import pymel.core as pm
 from smks_core.src.smks_utils.logging import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 
-from smks_core.src.maya.core.nodes.xforms.cmds import TRANSFORM_TYPES
+from smks_core.src.maya.core.nodes.dag.constants import TRANSFORM_TYPES
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.core.nodes.dag.shapes.colors.utils import set_color
+from ...maya.core.nodes.utils import set_color
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.core.nodes.dg import MayaDgType
 from smks_core.src.maya.core.nodes.constraints.tools.cmds import remove_constraints

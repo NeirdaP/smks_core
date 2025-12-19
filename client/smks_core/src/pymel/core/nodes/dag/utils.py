@@ -9,8 +9,8 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.core.nodes.attributes import XFORM_ATTRIBUTES
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
-from smks_core.src.maya.core.nodes.xforms.cmds import TRANSFORM_TYPES
-from smks_core.src.maya.core.nodes.xforms.enums import MayaXform
+from smks_core.src.maya.core.nodes.dag.constants import TRANSFORM_TYPES
+from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 from smks_core.src.maya.rigging.constants import DEFAULT_TRANSFORM_TYPE
 
 from smks_core.src.maya.rigging.smart_create import Mode, DEFAULT_MATRICES
@@ -176,3 +176,15 @@ def get_matrices_and_ref_transforms(
         raise RuntimeError("Please specify a transform type or select "
                            "transforms to create new shapes on")
     return {'matrices': matrices, 'ref_transforms': ref_transforms}
+
+
+def get_main_axis_old(item, tolerance=0.001):
+    """Get Main Axis (Deprecated)."""
+    main_axis = None
+    translates = pm.xform(item, query=True, t=True)
+
+    main_axis = [0, 0, 0]
+    for i in range(len(main_axis)):
+        if abs(translates[i]) > tolerance:
+            main_axis[i] = translates[i] / abs(translates[i])
+    return main_axis

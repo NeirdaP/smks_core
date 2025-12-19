@@ -13,9 +13,8 @@ from smks_core.src.maya.core.data_formats.skin_data_type import SkinClusterTuple
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.core.nodes.exceptions import NoSkinClusterError
 from smks_core.src.maya.core.nodes.node_types import check_maya_geometry_transform
-from smks_core.src.maya.core.nodes.dag.shapes.get.cmds import (
-    get_deformables_from_items)
-
+from smks_core.src.maya.core.nodes.dag.shapes.utils import \
+    get_deformables_from_items
 
 # Core - Shared
 from smks_core.src.shared_controllers.utils import (

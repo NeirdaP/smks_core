@@ -12,8 +12,6 @@ from pymel.core.nodetypes import Transform, NurbsCurve
 
 # Core
 from smks_core.src.exceptions import AttributeNameError
-from smks_core.src.maya.rigging.attributes.vray import (
-    get_item_vray_user_attr, get_vray_attr_value)
 
 # Core - Utils
 from smks_core.src.smks_utils.logging import Indent, LOGGER, SPACE, get_
@@ -32,34 +30,33 @@ from smks_core.src.maya.naming_conventions import (DEFAULT_NAMING_CONVENTION,
                                                    MayaNamingConvention)
 from smks_core.src.maya.core.nodes.attributes import ExtendedAttributeType
 from smks_core.src.maya.core.nodes.attributes.add import (get_multi_smart_dv,
-                                                          format_dv, get_fixed_dv,
-                                                          get_attr_nice_name,
+                                                          format_dv,
+                                                          get_fixed_dv,
                                                           get_attr_names)
+from smks_core.src.smks_utils.python.strings import get_attr_nice_name
 from smks_core.src.maya.core.nodes.attributes.attribute_types import DoubleAttr
-from smks_core.src.maya.core.nodes.attributes.connections import (
-    connect_attributes)
 from smks_core.src.maya.core.nodes.attributes.constants import (
     MULTI_ATTRIBUTE_TYPES, MULTI_TO_SIMPLE_TYPES)
 from smks_core.src.maya.core.nodes.attributes.custom_attribute import (
     CustomAttribute)
-from smks_core.src.maya.core.nodes.attributes.duplicate import (
-    duplicate_attribute)
-from smks_core.src.maya.core.nodes.attributes.enums import MayaAttributeType
+from smks_core.src.maya.core.nodes.attributes.enums import (MayaAttributeType,
+                                                            MayaAttrArg)
 from smks_core.src.maya.core.nodes.attributes.set.pymel import (
     set_attr_value, set_default_value)
 from smks_core.src.maya.core.nodes.attributes.utils import (
     validate_model_attribute)
 from smks_core.src.maya.core.nodes.dg.dg_create import dg_node
 from smks_core.src.maya.core.nodes.dg import MayaDgType
-from smks_core.src.maya.core.nodes.utils import (ensure_node_is_unlocked,
-                                                 restore_node_lock_state)
+from smks_core.src.maya.core.nodes.lock_utils import (ensure_node_is_unlocked,
+                                                      restore_node_lock_state)
+from smks_core.src.maya.rigging.attributes.vray import (
+    get_item_vray_user_attr, get_vray_attr_value)
 
 # Core - Pymel (safe to import from low_level package)
 from smks_core.src.pymel.core.virtual_instances.utils import get_pymel_item
 
 # Local Relative Imports
-from .constants import (REPORT_ATTRIBUTE_IGNORE_TYPES,
-                        PM_NON_RESETABLE_ATTRIBUTE_TYPES,
+from .constants import (PM_NON_RESETABLE_ATTRIBUTE_TYPES,
                         GLOBAL_SCALE_ATTR_NAME, LINEUP_SIZE_ATTR_NAME)
 
 
@@ -469,81 +466,6 @@ def get_pymel_attribute_instance(node, attribute_name: str) -> pm.Attribute:
 
     """
     return pm.PyNode(f'{node}.{attribute_name}')
-
-
-def report_attribute(new_leader_node: PyNode,
-                     original_attribute_holder_node: PyNode,
-                     attribute_name: str, prefix: str=None,
-                     force_locked: int=-1, indent: int=0) -> Attribute:
-    """
-    Report attribute named attribute_name from source_item onto
-    destination_item
-    Args:
-        new_leader_node: on which new attribute should be added.
-        original_attribute_holder_node: item that already holds the original
-        attribute.
-        attribute_name:
-        prefix:
-        force_locked:
-        indent: logging indentation depth
-
-    Returns:
-
-    """
-    check_type(attribute_name, str)
-
-    if prefix is None:
-        prefix = ''
-
-    ind = Indent(indent)
-    LOGGER.debug(f'{ind.nt(1)}- {attribute_name}')
-
-    original_attribute = get_pymel_attribute_instance(
-            original_attribute_holder_node, attribute_name)
-
-    if original_attribute.type() in REPORT_ATTRIBUTE_IGNORE_TYPES:
-        LOGGER.warning(f'source_attr {original_attribute} will be ignored '
-                       f'because it\'s type is in '
-                       f'{REPORT_ATTRIBUTE_IGNORE_TYPES}.')
-        pass
-
-    duplicated_attribute = duplicate_attribute(original_attribute,
-                                               new_leader_node,
-                                               prefix=prefix)
-
-    connect_attributes(duplicated_attribute, original_attribute, force=True,
-                       lock=False)
-
-    # Make new duplicated attribute appear on the channel box as keyable
-    # and unlocked
-    duplicated_attribute.set(lock=False, channelBox=True)
-    duplicated_attribute.set(keyable=True)
-    return duplicated_attribute
-
-
-def report_attributes(source_node: PyNode, destination_node: PyNode,
-                      attrs: list[str], prefix=None, force_locked: int=-1):
-    """
-    Report Attribute.
-    - duplicate attribute onto dest item
-    - Copy its value
-    - re-connecting it from the new dest attribute
-    Args:
-        source_node: source item
-        destination_node: destination item
-        attrs: list of attribute name
-        prefix: prefix name to add before the duplicated attribute name
-        force_locked: specify the locked attribute behavior (-1 for ignore,
-        0 for raising errors when attributes are locked and 1 to force
-        unlock and connection).
-
-    Returns:
-        List of new attributes
-    """
-    check_type(attrs, (list, tuple))
-    return [report_attribute(source_node, destination_node, attr_name,
-                             prefix=prefix, force_locked=force_locked,
-                             indent=1) for attr_name in attrs]
 
 
 AXES = ('X', 'Y', 'Z')
@@ -1025,3 +947,23 @@ def set_enum_dv(full_attr: str, search: str):
     set_default_value(attr, dv)
     LOGGER.info('')
     return dv
+
+
+def add_kwarg_attribute(dest_item, **kwargs) -> Attribute:
+    """
+    Function that allows creating a new dynamic attribute with same keyword
+    arguments as usually maya uses but returns the newly created attribute.
+    Args:
+        dest_item:
+        **kwargs:
+
+    Returns:
+        new pymel attribute instance.
+    """
+    long_name = kwargs.get(MayaAttrArg.LN.value)
+    new_full_attr_name = f'{dest_item}.{long_name}'
+    if pm.objExists(new_full_attr_name):
+        raise AttributeNameError(f'An attribute named: '
+                                 f'\'{new_full_attr_name}\' already exists.')
+    pm.addAttr(dest_item, **kwargs)
+    return PyNode(new_full_attr_name)

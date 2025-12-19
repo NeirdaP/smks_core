@@ -3,7 +3,7 @@ from qtpy.QtWidgets import QWidget, QGridLayout
 
 from smks_core.src.smks_utils.colors import Color
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.enums import MayaColor
+from smks_core.src.maya.core.enums import MayaColor
 from smks_core.src.qt.blocks.color_picker_widget._color_button import (
     ColorButton)
 
