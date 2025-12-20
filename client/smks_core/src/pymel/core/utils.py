@@ -1700,7 +1700,7 @@ def _create_guide_transform(
         shape_preset=ShapePreset.SPHERE,
         shape_direction=DEFAULT_AIM_AXIS,
         dry: bool = False) -> Transform | list[str]:
-    names = []
+    dry_names = []
     name = naming_convention.get_name(core_name=core_name,
                                       item_type=RigDagType.GUIDE, side=side,
                                       extra_part=extra_part)
@@ -1716,14 +1716,17 @@ def _create_guide_transform(
     if dry:
         assert isinstance(dag_node_result, list)
         guide = dag_node_result[0]
+        dry_names.append(guide)
     else:
         assert isinstance(dag_node_result, (Transform, Joint))
         guide = dag_node_result
         assert isinstance(guide, Transform)
 
-    names.extend(create_axes_locator_shape(guide, dry=dry))
+    locator_shapes = create_axes_locator_shape(guide, dry=dry)
+    if dry:
+        dry_names.extend(locator_shapes)  # store shape names in dry mode.
 
-    LOGGER.info(f'{names=}')
+    LOGGER.info(f'{dry_names=}')
 
     if not dry:
         # Create leader radius attribute
@@ -1753,10 +1756,10 @@ def _create_guide_transform(
                             cmds.connectAttr(radius_attr_str,
                                              scale_attribute)
     if dry:
-        guide_nodes = cmds.ls(names)
+        guide_nodes = cmds.ls(dry_names)
         assert not guide_nodes, (f'Expected no created nodes, got: '
                                  f'{guide_nodes}')
-        return names
+        return dry_names
     else:
         return guide
 
