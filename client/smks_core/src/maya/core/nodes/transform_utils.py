@@ -21,11 +21,6 @@ def get_transform_rotate_order(transform: str) -> RotateOrder:
 
 
 def set_transform_rotate_order(transform: str, rotate_order: RotateOrder):
-    check_type(transform, str, 'transform')
-    assert cmds.objExists(transform)
-    assert cmds.objectType(transform) in (MayaXform.TRANSFORM.value,
-                                          MayaXform.JOINT.value)
-    check_type(rotate_order, RotateOrder, 'rotate_order')
     cmds.setAttr(f'{transform}.ro', rotate_order.value)
 
 
