@@ -27,7 +27,7 @@ from smks_core.src.smks_utils.files import (get_json_content,
 from smks_core.src.smks_utils.logging import (LOGGER, print_list, get_, SPACE,
                                               Indent)
 from smks_core.src.smks_utils.maths import (get_scaled_positions, Vector3,
-                                            BoundingBox3, Dimensions3)
+                                            BoundingBox3, Dimensions3, AXES)
 from smks_core.src.smks_utils.python import (check_type, measure_elapsed_time,
                                              print_dict, check_types)
 from smks_core.src.smks_utils.colors import PrefColor
@@ -48,7 +48,7 @@ from smks_core.src.maya.display import set_items_display_type
 # Core - Maya - Nodes
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
-from ...maya.core.nodes.rigging_enums import RigDagType
+from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
 from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 from smks_core.src.maya.core.nodes.dag.constants import (
     MAYA_IDENTITY, DEFAULT_SCALE, DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
@@ -1725,43 +1725,40 @@ def _create_guide_transform(
     locator_shapes = create_axes_locator_shape(guide, dry=dry)
     if dry:
         dry_names.extend(locator_shapes)  # store shape names in dry mode.
-
-    LOGGER.info(f'{dry_names=}')
-
-    if not dry:
-        # Create leader radius attribute
-        radius_attr = add_attr(guide,
-                               MayaAttributeType.DOUBLE,
-                               'radius',
-                               min_value=MIN_RADIUS,
-                               dv=DEFAULT_GUIDE_RADIUS)
-
-        radius_attr_str = str(radius_attr)
-        # Connect new leader radius attribute in the shapes size attributes
-        for _shape in guide.getShapes():
-            LOGGER.info(f'_shape: {_shape}')
-            mns = get_connected_make_nurb_sphere_nodes(_shape)
-            LOGGER.info(f'mns: {mns}')
-            if mns:
-                for make_nurbs_sphere_node in mns:
-                    cmds.connectAttr(radius_attr_str,
-                                     f'{make_nurbs_sphere_node}.radius')
-            else:
-                LOGGER.info(f'_shape: {_shape} is not a NurbsSphere')
-
-                for axis in [_.upper() for _ in 'xyz']:
-                    scale_attribute = f'{_shape}.localScale{axis}'
-                    if cmds.objExists(scale_attribute):
-                        if cmds.getAttr(scale_attribute) > 0:
-                            cmds.connectAttr(radius_attr_str,
-                                             scale_attribute)
-    if dry:
+        LOGGER.info(f'{dry_names=}')
         guide_nodes = cmds.ls(dry_names)
         assert not guide_nodes, (f'Expected no created nodes, got: '
                                  f'{guide_nodes}')
         return dry_names
-    else:
-        return guide
+
+    # Create leader radius attribute
+    radius_attr = add_attr(guide,
+                           MayaAttributeType.DOUBLE,
+                           'radius',
+                           min_value=MIN_RADIUS,
+                           dv=DEFAULT_GUIDE_RADIUS)
+
+    radius_attr_str = str(radius_attr)
+
+    # Connect new leader radius attribute in the shapes size attributes
+    for _shape in locator_shapes:
+        LOGGER.info(f'_shape: {_shape}')
+
+        mns = get_connected_make_nurb_sphere_nodes(_shape)
+        LOGGER.info(f'mns: {mns}')
+        if mns:
+            for make_nurbs_sphere_node in mns:
+                cmds.connectAttr(radius_attr_str,
+                                 f'{make_nurbs_sphere_node}.radius')
+        else:
+            LOGGER.info(f'_shape: {_shape} is not a NurbsSphere')
+
+            for axis in AXES:
+                scale_attribute = f'{_shape}.localScale{axis.upper()}'
+                if cmds.objExists(scale_attribute):
+                    if cmds.getAttr(scale_attribute) > 0:
+                        cmds.connectAttr(radius_attr_str, scale_attribute)
+    return guide
 
 
 def create_guide(core_name='new_guide_node#',
