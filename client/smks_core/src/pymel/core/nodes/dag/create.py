@@ -26,7 +26,7 @@ from .dag_node_utils import create_shape
 
 def create_axes_locator_shape(transform: Transform | str,
                               scale: Vector3=DEFAULT_SCALE,
-                              dry: bool=False) -> list[Shape, str]:
+                              dry: bool=False) -> list[Shape] | list[str]:
     """
     Create and parent a triple coloured locator shape to given transform
     Args:
