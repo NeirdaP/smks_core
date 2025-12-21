@@ -35,8 +35,8 @@ from smks_core.src.maya.core.nodes.dag.constants import (MAYA_IDENTITY,
                                                          DEFAULT_ALWAYS_DRAW_ON_TOP_STATE,
                                                          TRANSFORM_TYPES)
 from smks_core.src.maya.core.nodes.attributes.enums import RotateOrder
-from smks_core.src.maya.core.nodes.transform_utils import \
-    set_transform_rotate_order
+from smks_core.src.maya.core.nodes.transform_utils import (
+    set_transform_rotate_order)
 from smks_core.src.maya.naming_conventions import (DefaultNames,
                                                    MayaNamingConvention,
                                                    DEFAULT_NAMING_CONVENTION)
@@ -50,7 +50,7 @@ from smks_core.src.pymel.core.virtual_instances.utils import get_pymel_item
 # Local Relative Imports
 from .xforms import PM_TRANSFORM_TYPES
 from .shapes import create_curve_shape
-from .xforms.joints import _nodes_are_joints
+from .xforms.joints import nodes_are_joints
 
 
 def dag_node(name: str='new_item#',
@@ -86,7 +86,6 @@ def dag_node(name: str='new_item#',
                                          parent=parent,
                                          rotate_order=rotate_order,
                                          inverse_scale=inverse_scale)
-            validate_transform(str(transform))  # to remove later
         if matrix and not dry:
             check_matrix_is_valid(matrix)
             pm.xform(transform, ws=True, matrix=matrix)
@@ -125,14 +124,14 @@ def set_inverse_scale(transform: Transform | Joint, parent: Transform | Joint,
                       inverse_scale: bool):
     LOGGER.info(f'inverse_scale: {inverse_scale}')
 
-    nodes_are_joints = _nodes_are_joints([transform, parent])
-    if inverse_scale and nodes_are_joints:
+    are_joints = nodes_are_joints([transform, parent])
+    if inverse_scale and are_joints:
         try:
             pm.connectAttr(parent.scale, transform.inverseScale)
         except Exception as e:
             LOGGER.warning(str(e))
 
-    if not inverse_scale and nodes_are_joints:
+    if not inverse_scale and are_joints:
         connections = pm.listConnections(transform.inverseScale, s=True,
                                          d=False, p=True)
         LOGGER.info(f'{transform} inverseScale connections: {connections}')
@@ -219,8 +218,11 @@ def create_shape(shape_type: MayaShapeType,
             new_shapes.append(new_shape)
 
     if new_shape and shape_type is MayaShapeType.NURBS_SURFACE:
-        create_surface_shape(shape=new_shape, shape_preset=shape_preset,
-                             scale=scale)
+
+        make_nurbs_sphere_node = create_surface_shape(
+                shape=new_shape, shape_preset=shape_preset, scale=scale,
+                dry=dry)
+        new_shapes.append(make_nurbs_sphere_node)
 
     ensure_names_are_dry(new_shapes, dry)
 
@@ -406,12 +408,17 @@ def create_ik_joint(core_name: str=DefaultNames.JOINT,
                         inverse_scale=inverse_scale)
 
 
-def create_surface_shape(shape, shape_preset: ShapePreset,
-                         scale=DEFAULT_SCALE) -> MakeNurbSphere:
+def create_surface_shape(shape,
+                         shape_preset: ShapePreset,
+                         scale=DEFAULT_SCALE,
+                         dry: bool=False) -> MakeNurbSphere | str:
     nodes_dict = {ShapePreset.SPHERE: MayaDgType.MAKE_NURB_SPHERE, }
     node_type = nodes_dict[shape_preset].value
-    make_node = pm.createNode(node_type,
-                              name=f'{shape.nodeName()}_{node_type}')
+    name = f'{shape.nodeName()}_{node_type}'
+    if dry:
+        return name
+
+    make_node = pm.createNode(node_type, name=name)
     if hasattr(make_node, 'radius'):
         make_node.radius = max(scale)
     pm.connectAttr(make_node.outputSurface, shape.create)

@@ -5,7 +5,7 @@ from pymel.core.nodetypes import Joint
 from smks_core.src.smks_utils.logging import LOGGER
 
 
-def _nodes_are_joints(nodes: list[PyNode]):
+def nodes_are_joints(nodes: list[PyNode]):
     return all([isinstance(_, Joint) for _ in nodes])
 
 
@@ -13,10 +13,10 @@ def get_radius(item) -> float:
     """Return item radius."""
     radius = 1.0  # default radius
     if pm.nodeType(item) == 'joint':
-        return pm.getAttr('{}.radius'.format(item))
+        return pm.getAttr(f'{item}.radius')
     else:
-        LOGGER.warning(f"item '{item}' is not a joint thus a default radius of "
-                       f"1.0 will be used.")
+        LOGGER.warning(f"item '{item}' is not a joint thus a default radius "
+                       f"of 1.0 will be used.")
     return radius
 
 
