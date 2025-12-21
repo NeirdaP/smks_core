@@ -1,24 +1,25 @@
-# Core - Linguistics
+# Core - Utils
 from smks_core.src.smks_utils.logging import print_list
+from smks_core.src.smks_utils.maths import Vector3, ALL_AXES_VEC
 
-# Core - Maths
-from smks_core.src.smks_utils.maths import ALL_AXES_VEC
-from smks_core.src.smks_utils.maths import Vector3
+# Core - Maya - Nodes
+from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.utils\
+    import SHAPE_PRESETS
+from smks_core.src.maya.core.nodes.dag.constants import (
+    TYPED_OPTIONAL_TRANSFORMS_TYPES)
 
-# Core - Maya
-from smks_core.src.maya.models._maya_private_attributes_model import (
-    MayaPrivateAttributesModel)
+# Maya - Naming Conventions
 from smks_core.src.maya.naming_conventions.constants import (
     NAMING_CONVENTION_NAMES)
 from smks_core.src.maya.naming_conventions.enums import NamingConventionName
 from smks_core.src.maya.naming_conventions.utils import get_convention
 from smks_core.src.maya.core.nodes.dag.shapes.constants import (
     TYPED_OPTIONAL_SHAPE_TYPES)
-from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.utils import (
-    SHAPE_PRESETS)
-from smks_core.src.maya.core.nodes.dag.constants import \
-    TYPED_OPTIONAL_TRANSFORMS_TYPES
-from smks_core.src.maya.rigging.constants import RIG_MODE_NAMES
+
+from smks_core.src.maya.rigging.constants import RIG_MODE_INDEX
+
+# Local
+from ._maya_private_attributes_model import MayaPrivateAttributesModel
 
 
 class MayaReadOnlyModel(MayaPrivateAttributesModel):
@@ -98,7 +99,7 @@ class MayaReadOnlyModel(MayaPrivateAttributesModel):
 
     @property
     def rig_mode_index(self):
-        return RIG_MODE_NAMES.index(self._rig_mode)
+        return RIG_MODE_INDEX[self._rig_mode]
 
     @property
     def ui_naming_convention_name_index(self):

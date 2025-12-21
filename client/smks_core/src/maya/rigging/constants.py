@@ -6,7 +6,8 @@ from smks_core.src.smks_utils.colors import PrefColor
 from smks_core.src.smks_utils.maths import ALL_AXES_VEC
 
 # Core - Maya
-from smks_core.src.maya.core.nodes.attributes.constants import MULTI_ATTRIBUTE_TYPES
+from smks_core.src.maya.core.nodes.attributes.constants import (
+    MULTI_ATTRIBUTE_TYPES)
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
@@ -16,7 +17,8 @@ from smks_core.src.smks_utils.linguistics.english.enums import Side, SideName
 
 RIG_MODES = [RigMode.DEFAULT, RigMode.PARENT_CONSTRAINT, RigMode.CONNECTION,
              RigMode.HIERARCHY]
-RIG_MODE_NAMES = [_ for _ in RigModeName]
+RIG_MODE_NAMES = list(RigModeName)
+RIG_MODE_INDEX = {mode: i for i, mode in enumerate(RigModeName)}
 
 
 #  __   ___  ___                ___                         ___  __
