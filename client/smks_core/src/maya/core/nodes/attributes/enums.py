@@ -1,7 +1,7 @@
 from enum import Enum
 
 
-class MayaAttributeType:
+class MayaAttributeType(Enum):
     BOOL = 'bool'
     SHORT = 'short'
     SHORT2 = 'short2'
@@ -22,7 +22,7 @@ class MayaAttributeType:
     ENUM = 'enum'
 
 
-class ExtendedAttributeType(MayaAttributeType):
+class CustomMayaAttributeType(Enum):
     SEPARATOR = 'separator'
 
 
@@ -62,3 +62,6 @@ class RotateOrder(Enum):
     XZY = 3
     YXZ = 4
     ZYX = 5
+
+
+AttributeType = MayaAttributeType | CustomMayaAttributeType

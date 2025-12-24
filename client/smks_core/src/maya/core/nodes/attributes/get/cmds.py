@@ -3,8 +3,8 @@ from typing import Any
 from maya import cmds
 
 from smks_core.src.maya.core.maths_utils import filter_fake_list_value
-from smks_core.src.maya.core.nodes.attributes.custom_attribute import (
-    CustomAttribute)
+from smks_core.src.maya.core.nodes.attributes.new_attribute_settings import (
+    NewAttributeSettings)
 from smks_core.src.maya.core.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.smks_utils.maths import Vector2, Vector3
 
@@ -22,7 +22,7 @@ def get_attribute_value(attribute: str):
 
 
 def get_node_attribute_value(node,
-                             attribute_name: str | CustomAttribute) -> Any:
+                             attribute_name: str | NewAttributeSettings) -> Any:
     """
 
     Args:

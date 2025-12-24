@@ -17,7 +17,7 @@ class Side:
     CENTER = 'center'
 
 
-class SideName:
+class SideName(Enum):
     """Side full name ('left', 'right', 'center')"""
     CENTER = Side.CENTER
     LEFT = Side.LEFT

@@ -1,5 +1,9 @@
+# ─────────────────────────────────────────────────────────────
+# Standard library
 import pytest
 
+# ─────────────────────────────────────────────────────────────
+# Project (Core)
 from smks_core.src.smks_utils.files import get_user_directory
 
 

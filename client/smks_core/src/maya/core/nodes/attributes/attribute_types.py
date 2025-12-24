@@ -1,112 +1,123 @@
 # Local Relative Imports
-from .custom_attribute import CustomAttribute
-from .enums import MayaAttributeType, ExtendedAttributeType
+from .new_attribute_settings import NewAttributeSettings
+from .enums import MayaAttributeType, CustomMayaAttributeType
 
 
-class BoolAttr(CustomAttribute):
+class BoolAttr(NewAttributeSettings):
     _TYPE = MayaAttributeType.BOOL
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
-class ShortAttr(CustomAttribute):
+class ShortAttr(NewAttributeSettings):
     _TYPE = MayaAttributeType.SHORT
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
-class Short2Attr(CustomAttribute):
+class Short2Attr(NewAttributeSettings):
     _TYPE = MayaAttributeType.SHORT2
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
-class Short3Attr(CustomAttribute):
+class Short3Attr(NewAttributeSettings):
     _TYPE = MayaAttributeType.SHORT3
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
-class LongAttr(CustomAttribute):
+class LongAttr(NewAttributeSettings):
     _TYPE = MayaAttributeType.LONG
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
-class Long2Attr(CustomAttribute):
+class Long2Attr(NewAttributeSettings):
     _TYPE = MayaAttributeType.LONG2
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
-class Long3Attr(CustomAttribute):
+class Long3Attr(NewAttributeSettings):
     _TYPE = MayaAttributeType.LONG3
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
-class FloatAttr(CustomAttribute):
+class FloatAttr(NewAttributeSettings):
     _TYPE = MayaAttributeType.FLOAT
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
-class Float2Attr(CustomAttribute):
+class Float2Attr(NewAttributeSettings):
     _TYPE = MayaAttributeType.FLOAT2
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
-class Float3Attr(CustomAttribute):
+class Float3Attr(NewAttributeSettings):
     _TYPE = MayaAttributeType.FLOAT3
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
 
-class DoubleAttr(CustomAttribute):
+class DoubleAttr(NewAttributeSettings):
     _TYPE = MayaAttributeType.DOUBLE
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
-class Double2Attr(CustomAttribute):
+class Double2Attr(NewAttributeSettings):
     _TYPE = MayaAttributeType.DOUBLE2
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
-class Double3Attr(CustomAttribute):
+class Double3Attr(NewAttributeSettings):
     _TYPE = MayaAttributeType.DOUBLE3
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
-class CompoundAttr(CustomAttribute):
+class CompoundAttr(NewAttributeSettings):
     _TYPE = MayaAttributeType.COMPOUND
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
-class MultiAttr(CustomAttribute):
+class MultiAttr(NewAttributeSettings):
     _TYPE = MayaAttributeType.MULTI
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
-class StringAttr(CustomAttribute):
+class StringAttr(NewAttributeSettings):
     _TYPE = MayaAttributeType.STRING
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
-class SeparatorAttr(CustomAttribute):
-    _TYPE = ExtendedAttributeType.SEPARATOR
+class SeparatorAttr(NewAttributeSettings):
+    _TYPE = CustomMayaAttributeType.SEPARATOR
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 
-class EnumAttr(CustomAttribute):
+class EnumAttr(NewAttributeSettings):
     _TYPE = MayaAttributeType.ENUM
-    def __new__(cls, *args, **kwargs):
-        return super().__new__(cls, cls._TYPE, *args, **kwargs)
+    def __new__(cls, *args, en: str, **kwargs):
+        instance = super().__new__(cls, cls._TYPE, *args, **kwargs)
+        instance._en = en
+        return instance
+
+    @property
+    def en(self):
+        return self._en
+
+    def get_kwargs(self):
+        kwargs = super().get_kwargs()
+        kwargs["en"] = self.en
+        return kwargs

@@ -1,8 +1,11 @@
-from typing import Union
 
 
-def is_close(a: Union[int, float], b: Union[int, float],
-             rel_tol: float = 1e-9, abs_tol: float = 0.0) -> bool:
+Number = int | float
+
+
+def is_close(a: Number, b: Number,
+             rel_tol: float = 1e-9,
+             abs_tol: float = 0.0) -> bool:
     """
     Determine whether two numbers are close in value based on relative and
     absolute tolerances.
@@ -74,3 +77,28 @@ def validate_or_initialize_weight_values(
                                  f'got: {value} from values: {values}.')
         return [float(v) for v in values]
     return [1.0]
+
+
+def clamp(value: Number,
+          min_value: Number | None = None,
+          max_value: Number | None = None) -> Number:
+    """
+    Clamp a numeric value to an optional minimum and/or maximum bound.
+
+    If `min_value` is provided, the returned value will be no less than it.
+    If `max_value` is provided, the returned value will be no greater than it.
+    If either bound is None, that bound is ignored.
+
+    Args:
+        value: The value to clamp.
+        min_value: Optional lower bound.
+        max_value: Optional upper bound.
+
+    Returns:
+        The clamped value.
+    """
+    if min_value is not None:
+        value = max(value, min_value)
+    if max_value is not None:
+        value = min(value, max_value)
+    return value

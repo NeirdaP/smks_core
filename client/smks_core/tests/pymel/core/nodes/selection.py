@@ -1,6 +1,10 @@
+# ─────────────────────────────────────────────────────────────
+# Maya / DCC
 from maya import cmds
 from pymel import core as pm
 
+# ─────────────────────────────────────────────────────────────
+# Test fixtures
 from smks_core.tests.maya.conftest import maya_scene
 
 

@@ -1,10 +1,18 @@
+# ─────────────────────────────────────────────────────────────
+# Standard library
 from pathlib import Path
 
+
+# ─────────────────────────────────────────────────────────────
+# Project (Core)
 from smks_core.src.pipe.enums import TaskType, DataType, DataTypesExtension
 from smks_core.src.pipe.api import (retrieve_task_data_directory,
                                     retrieve_asset_structure_directory)
-from smks_core.src.pipe.kabaret.api import \
-    retrieve_kabaret_asset_task_data_directory
+from smks_core.src.pipe.kabaret.api import (
+    retrieve_kabaret_asset_task_data_directory)
+
+# ─────────────────────────────────────────────────────────────
+# Test fixtures
 from smks_core.tests.pipe._config import TASK_NAME, DATA_TYPE
 from smks_core.tests.pipe._fixtures import asset_data_directory
 

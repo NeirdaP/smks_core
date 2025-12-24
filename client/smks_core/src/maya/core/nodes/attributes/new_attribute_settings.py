@@ -1,9 +1,9 @@
 from typing import Any
 
-from smks_core.src.maya.core.nodes.attributes.enums import ExtendedAttributeType
+from smks_core.src.maya.core.nodes.attributes.enums import AttributeType
 
 
-class CustomAttribute(str):
+class NewAttributeSettings(str):
     """
     A custom subclass of str that that represents a Maya attribute, including
     its name, type, and tooltip.
@@ -38,7 +38,7 @@ class CustomAttribute(str):
     """
 
     def __new__(cls,
-                attribute_type: ExtendedAttributeType,
+                attribute_type: AttributeType,
                 value: Any,
                 min_value: float=None,
                 max_value: float=None,
@@ -55,7 +55,6 @@ class CustomAttribute(str):
             max_value:
             keyable:
             dv:
-            tooltip:
             lock:
         """
         instance = super().__new__(cls, value)

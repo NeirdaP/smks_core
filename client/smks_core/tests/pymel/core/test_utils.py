@@ -1,8 +1,14 @@
+# ─────────────────────────────────────────────────────────────
+# Maya / DCC
 from maya import cmds
 
-from smks_core.tests.maya.conftest import maya_scene
-
+# ─────────────────────────────────────────────────────────────
+# Project (Core)
 from smks_core.src.pymel.core.utils import create_guide
+
+# ─────────────────────────────────────────────────────────────
+# Test fixtures
+from smks_core.tests.maya.conftest import maya_scene
 
 
 def test_create_guide(maya_scene):

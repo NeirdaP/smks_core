@@ -1,7 +1,7 @@
 import maya.cmds as mc
+
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.smks_utils.linguistics import SideName
 
 
 def mimic_skeleton(old, new):
@@ -33,11 +33,3 @@ def mimic_skeleton(old, new):
             len(missing_old_joints)))
         for jnt in missing_old_joints:
             LOGGER.info('{}- {}'.format(SPACE, jnt))
-
-
-def set_joint_side(item, side_override):
-    if side_override == SideName.EXPLICIT_CENTER:
-        side = str(SideName.CENTER)
-    else:
-        side = str(side_override)
-    item.side.set(side.capitalize())

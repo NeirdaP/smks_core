@@ -1,3 +1,5 @@
+# ─────────────────────────────────────────────────────────────
+# Standard library
 from pathlib import Path
 
 

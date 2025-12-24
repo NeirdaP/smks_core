@@ -14,7 +14,7 @@ from pymel.core.nodetypes import Transform, NurbsCurve
 from smks_core.src.exceptions import AttributeNameError
 
 # Core - Utils
-from smks_core.src.smks_utils.logging import Indent, LOGGER, SPACE, get_
+from smks_core.src.smks_utils.logging import LOGGER, SPACE, get_
 from smks_core.src.smks_utils.maths import AXES
 from smks_core.src.smks_utils.python import check_type
 
@@ -28,27 +28,25 @@ from smks_core.src.maya.rigging.reset_attributes import (DV_TABLE,
                                                          store_reset_data)
 from smks_core.src.maya.naming_conventions import (DEFAULT_NAMING_CONVENTION,
                                                    MayaNamingConvention)
-from smks_core.src.maya.core.nodes.attributes import ExtendedAttributeType
-from smks_core.src.maya.core.nodes.attributes.add import (get_multi_smart_dv,
-                                                          format_dv,
-                                                          get_fixed_dv,
-                                                          get_attr_names)
-from smks_core.src.smks_utils.python.strings import get_attr_nice_name
+from smks_core.src.maya.core.nodes.attributes import CustomMayaAttributeType
+
+from smks_core.src.maya.core.nodes.attributes.utils import (
+    add_model_attribute as add_model_attribute_cmds)
+
 from smks_core.src.maya.core.nodes.attributes.attribute_types import DoubleAttr
-from smks_core.src.maya.core.nodes.attributes.constants import (
-    MULTI_ATTRIBUTE_TYPES, MULTI_TO_SIMPLE_TYPES)
-from smks_core.src.maya.core.nodes.attributes.custom_attribute import (
-    CustomAttribute)
+from smks_core.src.maya.core.nodes.attributes.new_attribute_settings import (
+    NewAttributeSettings)
 from smks_core.src.maya.core.nodes.attributes.enums import (MayaAttributeType,
-                                                            MayaAttrArg)
+                                                            MayaAttrArg,
+                                                            AttributeType)
 from smks_core.src.maya.core.nodes.attributes.set.pymel import (
     set_attr_value, set_default_value)
-from smks_core.src.maya.core.nodes.attributes.utils import (
-    validate_model_attribute)
+
 from smks_core.src.maya.core.nodes.dg.dg_create import dg_node
 from smks_core.src.maya.core.nodes.dg import MayaDgType
-from smks_core.src.maya.core.nodes.lock_utils import (ensure_node_is_unlocked,
-                                                      restore_node_lock_state)
+
+from smks_core.src.maya.core.nodes.attributes.add import (add_attr as
+                                                          add_attr_cmds)
 from smks_core.src.maya.rigging.attributes.vray import (
     get_item_vray_user_attr, get_vray_attr_value)
 
@@ -60,8 +58,9 @@ from .constants import (PM_NON_RESETABLE_ATTRIBUTE_TYPES,
                         GLOBAL_SCALE_ATTR_NAME, LINEUP_SIZE_ATTR_NAME)
 
 
-def add_attr(item: [str, Transform],
-             attr_type: MayaAttributeType,
+
+def add_attr(maya_node: [str, Transform],
+             attr_type: AttributeType,
              ln: str,
              nn: str=None,
              en: str=None,
@@ -70,12 +69,13 @@ def add_attr(item: [str, Transform],
              dv: float=None,
              parent: Attribute=None,
              children: list=None,
+             channel_box: bool=True,
              keyable: bool=True,
-             indent: int=0) -> Attribute:
+             lock: bool=False) -> Attribute:
     """
     Add a new Maya custom attr to given item.
     Args:
-        item: maya item
+        maya_node: maya item
         attr_type: maya attribute type
         ln: long name of the new attribute
         nn: nice name of the new attribute (optional)
@@ -85,8 +85,9 @@ def add_attr(item: [str, Transform],
         dv: default value (optional)
         parent: parent attribute
         children: list of children attributes
+        channel_box:
         keyable: make attribute keyable
-        indent: amount of 4 spaces block to add to logging
+        lock:
 
     Returns:
         New custom attribute
@@ -96,220 +97,38 @@ def add_attr(item: [str, Transform],
         NameError: if given ln argument is empty
         TypeError: if given ln argument is not of string_types
     """
-    ind = Indent(indent)
-
-    if not attr_type:
-        raise TypeError(f'Expected an attribute type, got: {attr_type}.')
-    if not item:
-        raise ValueError(f'Expected an item, got: {item}')
-
-    attr_name = f'{item}.{ln}'
-    if pm.objExists(attr_name):
-        raise AttributeNameError(f'An attribute named {attr_name} already '
-                                 f'exists.')
-    if not ln:
-        raise NameError(f'Expected an attribute long name, got {ln}.')
-    if not isinstance(ln, str):
-        raise TypeError(f'Expected a string long name, got {type(ln)}.')
-
-    for forbidden_character in '.|':
-        if forbidden_character in ln:
-            raise NameError(f"Attribute long name '{ln}' contains forbidden "
-                            f"character '{forbidden_character}'")
-
-    item = get_pymel_item(item)
-
-    smart_types = [attr_type]
-    smart_lns = [ln]
-    smart_nns = [nn] if nn else []
-    smart_dvs = []
-
-    # Multi Attributes --------------------------------------------------------
-    attr_length = 1
-    if attr_type in MULTI_ATTRIBUTE_TYPES:
-        assert isinstance(attr_type, str)
-        # attr_type needs to change for children
-        # simple_type = 'double'
-        simple_type = MULTI_TO_SIMPLE_TYPES.get(attr_type)
-        if attr_type[-1].isdigit():
-            attr_length = int(attr_type[-1])
-        if simple_type in attr_type:
-            for i in range(attr_length):
-                smart_types.append(simple_type)
-        else:
-            default_type = 'bool'
-            for child in children:
-                smart_types.append(default_type)
-
-        # ln needs to change for children -------------------------------------
-        if not children:
-            for i in range(attr_length):
-                axis = AXES[i]
-                smart_lns.append(f'{ln}{axis}')
-                if nn:
-                    smart_nns.append(f'{nn}{axis}')
-        else:
-            for child in children:
-                # smart_lns.append('{}{}'.format(ln, child))
-                smart_lns.append(f'{child}')
-                if nn:
-                    # smart_nns.append('{}{}'.format(nn, child))
-                    smart_nns.append(f'{child}')
-
-        if len(smart_lns) != len(smart_types):
-            LOGGER.warning('smart_lns:')
-            for smart_ln in smart_lns:
-                LOGGER.warning(f'{ind.nt(1)}- {smart_ln}')
-            LOGGER.warning('smart_types:')
-            for smart_type in smart_types:
-                LOGGER.warning(f'{ind.nt(1)}- {smart_type}')
-            raise RuntimeError(f'Amounts of longs names ({len(smart_lns)}) and '
-                               f'rigging ({len(smart_types)}) do not match!')
-        smart_dvs = get_multi_smart_dv(dv) if dv else []
-    else:
-        # string attributes
-        if dv is not None:
-            formatted_dv = format_dv(attr_type, dv)
-            fixed_dv = get_fixed_dv(formatted_dv, min_value, max_value)
-            smart_dvs.append(fixed_dv)
-
-    # Define new attributes arguments list ------------------------------------
-    attrs_args = []
-    smart_parent = parent
-    lock = False
-    for n, (smart_type, smart_ln) in enumerate(zip(smart_types, smart_lns)):
-        args = {'ln': smart_ln, 'keyable': keyable}
-
-        if smart_nns:
-            args['nn'] = smart_nns[n]
-
-        if smart_type in (MayaAttributeType.BOOL,
-                          MayaAttributeType.SHORT,
-                          MayaAttributeType.SHORT2,
-                          MayaAttributeType.SHORT3,
-                          MayaAttributeType.LONG,
-                          MayaAttributeType.LONG2,
-                          MayaAttributeType.LONG3,
-                          MayaAttributeType.FLOAT,
-                          MayaAttributeType.FLOAT2,
-                          MayaAttributeType.FLOAT3,
-                          MayaAttributeType.DOUBLE,
-                          MayaAttributeType.DOUBLE2,
-                          MayaAttributeType.DOUBLE3,
-                          MayaAttributeType.ENUM):
-            args['at'] = smart_type
-            if smart_parent:
-                args['p'] = smart_parent
-
-            if min_value is not None:
-                args['min'] = min_value
-            if max_value is not None:
-                args['max'] = max_value
-            if dv is not None:
-                args['dv'] = get_fixed_dv(dv, min_value, max_value)
-
-            if smart_type in MULTI_ATTRIBUTE_TYPES:
-                smart_parent = smart_ln
-            else:
-                if len(smart_dvs):
-                    # Need to ignore first smart_type which is multi
-                    args['dv'] = smart_dvs[n - 1]
-                if smart_type == MayaAttributeType.ENUM:
-                    args['en'] = en
-                    args['minValue'] = 0
-                    args['maxValue'] = len(en.split(':'))
-                    args['hasMinValue'] = False
-                    args['hasMaxValue'] = False
-        elif smart_type in (MayaAttributeType.STRING,):
-            args['dt'] = smart_type
-        elif smart_type in (MayaAttributeType.MULTI,):
-            args['multi'] = True
-            # args['dt'] = dt
-        elif smart_type == 'separator':
-            args['at'] = MayaAttributeType.ENUM
-            args['en'] = ' '
-            nice_name = get_attr_nice_name(ln)
-            space = ' ' * 10
-            args['nn'] = f'[{nice_name}]{space}'
-            lock = True
-        elif smart_type in (MayaAttributeType.COMPOUND,):
-            args['at'] = MayaAttributeType.BOOL
-        else:
-            raise TypeError(f"Unrecognized smart_type '{smart_type}'.")
-        attrs_args.append(args)
-
-    # Create all Attributes in a row (because of maya API) and list them all --
-    attr_names = get_attr_names(item, attrs_args)
-
-    # Check attributes and set default value and lock state -------------------
-    new_attrs = []
-    for attr_name in attr_names:
-        new_attr = pm.PyNode(attr_name)
-        new_attrs.append(new_attr)
-
-    for new_attr in new_attrs:
-        assert pm.objExists(new_attr), (f'Expected an existing new_attr named '
-                                        f'{attr_name}, got: {new_attr}.')
-
-    # Default Value -------------------------------------------------
-    if smart_dvs:
-        new_attrs[0].set(*smart_dvs)
-
-    # Lock state ----------------------------------------------
-    kwargs = {'lock': lock}
-    for new_attr in new_attrs:
-        if not pm.objExists(new_attr):
-            raise RuntimeError(f'Could not create attribute {new_attr}')
-        if lock:
-            new_attr.set(**kwargs)
-    if not new_attrs:
-        raise RuntimeError('No attribute was created.')
-    new_attr = new_attrs[0]
-    return new_attr
+    main_attr = add_attr_cmds(str(maya_node), attr_type, ln,
+                              nn=nn,
+                              en=en,
+                              min_value=min_value,
+                              max_value=max_value,
+                              dv=dv,
+                              parent=parent,
+                              children=children,
+                              channel_box=channel_box,
+                              keyable=keyable,
+                              lock=lock)
+    return pm.Attribute(main_attr)  # return Pymel Attribute instances
 
 
 def add_separator(item, name) -> Attribute:
     """Add a Separator Attribute to given item."""
-    return add_attr(item, attr_type=ExtendedAttributeType.SEPARATOR, ln=name)
+    return add_attr(item, attr_type=CustomMayaAttributeType.SEPARATOR, ln=name)
 
 
-def add_model_attribute(item_name: str,
-                        attribute: CustomAttribute) -> Attribute:
+def add_model_attribute(maya_node: str,
+                        attribute: NewAttributeSettings) -> Attribute:
     """
-    Add a new attribute to item and set its default value.
+    Pymel wrapper for maya.core.nodes.attributes.utils.add_model_attribute cmds
     Args:
-        item_name:
+        maya_node:
         attribute:
 
     Returns:
         newly created Pymel attribute.
     """
-    check_type(item_name, str)
-    validate_model_attribute(attribute)
-    lock_state = ensure_node_is_unlocked(item_name)
-    attr_type = attribute.attribute_type
-    assert attr_type, f'Expected an attr_type, got: {attr_type}.'
-    attr_name = str(attribute)
-    kwargs = attribute.get_kwargs()
-    channel_box = attribute.channel_box
-    keyable = kwargs.get('keyable')
-    pymel_item = pm.PyNode(item_name)
-    new_attr = add_attr(pymel_item, attr_type, attr_name, **kwargs)
-
-    # apply lock state (default is False) - Fails on referenced nodes
-    try:
-        new_attr.set(lock=attribute.lock)
-    except RuntimeError as e:
-        LOGGER.warning(f'Failed to set lock state on {new_attr=}: {e}')
-
-    if channel_box and not keyable:
-        new_attr.set(e=True, channelBox=attribute.channel_box)
-    elif channel_box and keyable:
-        pm.setAttr(new_attr, k=True)
-
-    restore_node_lock_state(item_name, lock_state)
-
-    return new_attr
+    new_attr = add_model_attribute_cmds(maya_node, attribute)
+    return pm.Attribute(new_attr)
 
 
 def update_attr(full_attr, value, replace=True):
@@ -474,7 +293,7 @@ COLORS = ('R', 'G', 'B')
 
 @undoable
 def create_visibility_attribute(leader_item: str,
-                                visibility_attr_model: CustomAttribute,
+                                visibility_attr_model: NewAttributeSettings,
                                 inputs: list[str]) -> str:
     """
     Args:

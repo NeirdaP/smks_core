@@ -2,6 +2,7 @@ from pymel import core as pm
 from pymel.core import PyNode
 from pymel.core.nodetypes import Joint
 
+from smks_core.src.smks_utils.linguistics import SideName
 from smks_core.src.smks_utils.logging import LOGGER
 
 
@@ -73,3 +74,11 @@ def disconnect_inverse_scale(joint: pm.nt.Joint):
 def disconnect_inverse_scales(joints):
     for joint in joints:
         disconnect_inverse_scale(joint)
+
+
+def set_joint_side(item: Joint, side_override: SideName):
+    if side_override is SideName.EXPLICIT_CENTER:
+        side = SideName.CENTER.value
+    else:
+        side = side_override.value
+    item.side.set(side.capitalize())

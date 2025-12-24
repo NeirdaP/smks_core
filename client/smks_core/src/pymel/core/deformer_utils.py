@@ -2,7 +2,7 @@ from pymel import core as pm
 
 # Core - Maya
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.core.nodes.attributes import (ExtendedAttributeType)
+from smks_core.src.maya.core.nodes.attributes import (CustomMayaAttributeType)
 from .nodes.attributes.utils import add_attr
 from .attributes_utils import report_attributes
 
@@ -54,7 +54,7 @@ def report_deformer_attributes(deformer, leader_transform: pm.nt.Transform,
     deformer_attributes = get_non_linear_deformer_attributes(deformer)
 
     # Adding Separator attribute
-    add_attr(leader_transform, ExtendedAttributeType.SEPARATOR,
+    add_attr(leader_transform, CustomMayaAttributeType.SEPARATOR,
              deformer.upper())
 
     reported_attributes = report_attributes(source_node=leader_transform,

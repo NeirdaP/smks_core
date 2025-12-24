@@ -7,11 +7,14 @@ from maya import cmds
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.python import check_type
+from .add import add_attr
 
 # Local
+from .attribute_types import StringAttr
 from .validator_utils import check_attribute
-from .custom_attribute import CustomAttribute
+from .new_attribute_settings import NewAttributeSettings
 from .lock_utils import unlock_attr, lock_attr
+from ..lock_utils import restore_node_lock_state, ensure_node_is_unlocked
 
 
 def delete_attr(attribute: str) -> bool:
@@ -75,7 +78,7 @@ def set_potentially_locked_attribute(attribute: str, value: Any):
     lock_attr(attribute, lock)
 
 
-def validate_model_attribute(model_attribute: CustomAttribute):
+def validate_model_attribute(model_attribute: NewAttributeSettings):
     """
     Args:
         model_attribute: model_attribute to validate.
@@ -83,7 +86,7 @@ def validate_model_attribute(model_attribute: CustomAttribute):
     Raises:
         TypeError: if model_attribute is not of type CustomAttribute
     """
-    check_type(model_attribute, CustomAttribute, 'model_attribute')
+    check_type(model_attribute, NewAttributeSettings, 'model_attribute')
 
 
 def reorder_enum_attr(node, attr, new_enum_order):
@@ -129,3 +132,42 @@ def get_node_notes(node: str, attr: str="notes") -> str:
     except ValueError as e:
         LOGGER.warning(f"{e}")
     return ""
+
+
+def add_model_attribute(maya_node: str,
+                        attribute: NewAttributeSettings) -> str:
+    """
+    Add a new attribute to item and set its default value.
+    Args:
+        maya_node:
+        attribute:
+
+    Returns:
+        newly created Pymel attribute.
+    """
+    if not isinstance(attribute, NewAttributeSettings):
+        raise TypeError(f"Expected a CustomAttribute, got: {attribute} of "
+                        f"type: {type(attribute)}.")
+
+    lock_state = ensure_node_is_unlocked(maya_node)
+    new_attr = add_attr(maya_node,
+                        attr_type=attribute.attribute_type,
+                        ln=attribute,
+                        **attribute.get_kwargs())
+    restore_node_lock_state(maya_node, lock_state)
+    return new_attr
+
+
+def store_data_as_string_attr(maya_node: str, data: str,
+                              custom_attribute: StringAttr):
+    """
+    Add a custom attribute and sets its value, assuming it's a string Attr
+    Args:
+        maya_node:
+        data: string data to store as an attribute value
+        custom_attribute: StringAttr instance
+    """
+    data_attr = f'{maya_node}.{custom_attribute}'
+    if not cmds.objExists(data_attr):
+        data_attr = add_model_attribute(maya_node, custom_attribute)
+    cmds.setAttr(data_attr, str(data), type='string')

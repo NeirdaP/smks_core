@@ -1,9 +1,15 @@
+# ─────────────────────────────────────────────────────────────
+# Standard library
 from pathlib import Path
 
+# ─────────────────────────────────────────────────────────────
+# Project (Core)
 from smks_core.src.pipe.kabaret.api import (
     retrieve_kabaret_asset_task_data_directory)
 from smks_core.src.pipe.path_utils import get_item_skin_file_path_from_root
 
+# ─────────────────────────────────────────────────────────────
+# Test fixtures
 from ._config import EXT, TASK_NAME, DATA_TYPE, ITEM
 from ._fixtures import asset_data_directory
 

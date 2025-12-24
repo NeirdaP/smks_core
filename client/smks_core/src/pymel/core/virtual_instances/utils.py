@@ -8,6 +8,7 @@ from maya import cmds
 from pymel import core as pm
 from pymel.core.general import MayaNodeError, PyNode
 
+from smks_core.src.maya.core.nodes.attributes.enums import MayaAttributeType
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.python import check_type
@@ -69,7 +70,7 @@ def get_virtual_instance(instance_name: str, class_type: Type[T] ) -> T:
 
 def list_virtual_instances(class_type: Type[T],
                            id_attr: str,
-                           id_attr_type: str) -> list[T]:
+                           id_attr_type: MayaAttributeType) -> list[T]:
     """
     Args:
         class_type: Class type to filter instances
@@ -81,7 +82,8 @@ def list_virtual_instances(class_type: Type[T],
         list of matching pymel instances.
     """
     # Get all attributes of the correct type matching "*.id_attr"
-    attributes = cmds.ls(f'*.{id_attr}', type=id_attr_type, recursive=True)
+    attributes = cmds.ls(f'*.{id_attr}', type=id_attr_type.value,
+                         recursive=True)
     if not attributes:
         return []
 

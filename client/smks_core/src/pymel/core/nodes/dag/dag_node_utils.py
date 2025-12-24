@@ -3,6 +3,7 @@ from pymel import core as pm
 from pymel.core.nodetypes import (Transform, DagNode, Shape, Joint,
                                   MakeNurbSphere)
 
+from smks_core.src.smks_utils.linguistics import SideName
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.maths import Vector3
@@ -42,7 +43,6 @@ from smks_core.src.maya.naming_conventions import (DefaultNames,
                                                    DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.rigging.constants import (DEFAULT_CONTROLLER,
                                                   DEFAULT_AIM_AXIS)
-from smks_core.src.maya.rigging.joints import set_joint_side
 
 # Core - Pymel (safe to import low-level package)
 from smks_core.src.pymel.core.virtual_instances.utils import get_pymel_item
@@ -50,7 +50,7 @@ from smks_core.src.pymel.core.virtual_instances.utils import get_pymel_item
 # Local Relative Imports
 from .xforms import PM_TRANSFORM_TYPES
 from .shapes import create_curve_shape
-from .xforms.joints import nodes_are_joints
+from .xforms.joints import nodes_are_joints, set_joint_side
 
 
 def dag_node(name: str='new_item#',
@@ -235,7 +235,7 @@ def create_joint(core_name: str=DefaultNames.JOINT,
                  rig_dag_type: RigDagType=RigDagType.JOINT,
                  parent: Transform=None,
                  shape_type: MayaShapeType=None,
-                 side=None,
+                 side: SideName=None,
                  radius: float=1.0,
                  rotate_order: RotateOrder=RotateOrder.XYZ,
                  extra_part: str=None,
@@ -272,10 +272,7 @@ def create_joint(core_name: str=DefaultNames.JOINT,
         ValueError: If newly created joint's rotation is not 0, 0, 0.
     """
     if side is None:
-        side = MayaSide.CENTER
-
-    check_type(side, str)
-    check_type(naming_convention, MayaNamingConvention,'naming_convention')
+        side = SideName.CENTER
 
     joint_name = naming_convention.get_name(core_name=core_name,
                                             item_type=rig_dag_type,

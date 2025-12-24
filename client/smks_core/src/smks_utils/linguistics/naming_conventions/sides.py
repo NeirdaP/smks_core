@@ -2,7 +2,6 @@
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.maths import Vector3
-from smks_core.src.smks_utils.python import check_type
 from smks_core.src.smks_utils.linguistics import SideName
 
 # Local Relative Imports
@@ -18,7 +17,6 @@ def get_mirror_side_name(side: SideName) -> SideName | None:
         The opposite side name from given side name, if Any.
     """
     try:
-        check_type(side, str, 'side')
         index = MIRROR_SIDES.index(side)
         mirror_index = 1 - index
         result = MIRROR_SIDES[mirror_index]
@@ -30,7 +28,7 @@ def get_mirror_side_name(side: SideName) -> SideName | None:
     return None
 
 
-def get_ordered_sides(side) -> list[SideName]:
+def get_ordered_sides(side: SideName) -> list[SideName]:
     """
     Args:
         side: side name to put first in the list.
@@ -38,10 +36,10 @@ def get_ordered_sides(side) -> list[SideName]:
     Returns:
         A list of all sides, with given side as the first index.
     """
-    _side = side.lower()
+    # _side = side.value.lower()
     ordered_sides = EXTENDED_SIDES
-    ordered_sides.pop(ordered_sides.index(_side))
-    ordered_sides.insert(0, _side)
+    ordered_sides.pop(ordered_sides.index(side))
+    ordered_sides.insert(0, side)
     return ordered_sides
 
 

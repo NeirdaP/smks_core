@@ -7,7 +7,7 @@ from smks_core.src.smks_utils.maths import similar_float_lists
 
 # Core - Maya
 from smks_core.src.maya.display import get_viewport_visiblity
-from smks_core.src.maya.core.nodes.attributes.constants import CHANNELS
+from smks_core.src.maya.core.nodes.attributes.constants import COLOR_CHANNELS
 from smks_core.src.maya.core.nodes.naming.homonyms import get_scene_homonyms
 from smks_core.src.pipe.kabaret.common import get_scene_info
 
@@ -133,7 +133,7 @@ class ColoredShaderTest(Test):
                     f'{shading_engine}.surfaceShader')
             if shaders:
                 for shader in shaders:
-                    for channel in CHANNELS:
+                    for channel in COLOR_CHANNELS:
                         value = maya.cmds.getAttr(f'{shader}.c{channel}')
                         delta = 0.001
                         if (value > 0 + delta) and \

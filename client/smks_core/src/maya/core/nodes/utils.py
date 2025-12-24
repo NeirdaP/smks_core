@@ -30,6 +30,7 @@ from .selection_utils import get_selected_transforms
 from .xforms.utils import set_world_matrix, get_world_matrix
 from .attributes.constants import RO_ATTR
 from .transform_utils import set_rotate_orders_display
+from ..decorators import ignore_selection
 
 
 def lock_rig(self):
@@ -153,18 +154,20 @@ def connect_items(item: str, controller: str, tolerance: float=0.0001):
 
 
 def parent_locked_transforms(transforms: list[str]):
-    print(f'transforms: {transforms}')
-    check_type(transforms, list, 'transforms')
+    cmds.select(clear=True)
     amount = len(transforms)
-    if not amount > 1:
+    if amount < 2:
         raise ValueError('Expected at least two transform nodes to parent, '
                          f'got {amount}: {transforms}')
     node_lock_states = ensure_nodes_are_unlocked(transforms)
-    print(node_lock_states)
-    print(transforms)
-    for transform in transforms:
-        print(f'transform: {transform} - Exists: {cmds.objExists(transform)}')
-        print(f'cmds.ls({transform}): {cmds.ls(transform)}')
+    LOGGER.info(f"parenting {transforms=}...")
+
+    input_amount = len(transforms)
+    scene_nodes = cmds.ls(transforms)
+    scene_amount = len(scene_nodes)
+    if scene_amount > input_amount:
+        raise ValueError(f"Expected {input_amount} nodes ({transforms}), got: "
+                         f"{scene_amount} ({scene_nodes}).")
     cmds.parent(transforms)
     restore_node_lock_states(node_lock_states)
 
