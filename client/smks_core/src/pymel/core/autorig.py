@@ -12,12 +12,14 @@ from smks_core.src.smks_utils.maths import Vector3
 # Core - Maya
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
-from smks_core.src.maya.core.nodes.constraints.tools.pymel import matrix_constraint
-from ...maya.core.nodes.dag.transforms.enums import JointDisplayModes
+from smks_core.src.maya.core.nodes.constraints.tools.pymel import (
+    matrix_constraint)
+from smks_core.src.maya.core.nodes.dag.transforms.enums import (
+    JointDisplayModes)
 from .nodes.dag.xforms.joints import set_draw_style
-from smks_core.src.maya.core.nodes.xforms import (
+from smks_core.src.maya.core.nodes.xforms.local_rotation_axes import (
     hide_items_local_axes)
-from smks_core.src.maya.core.nodes.naming import get_namespace
+from smks_core.src.maya.core.nodes.naming.namespaces import get_namespace
 
 from smks_core.src.maya.rigging.utils import get_suffix_items, lock_items
 

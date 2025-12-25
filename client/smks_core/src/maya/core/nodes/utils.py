@@ -30,7 +30,6 @@ from .selection_utils import get_selected_transforms
 from .xforms.utils import set_world_matrix, get_world_matrix
 from .attributes.constants import RO_ATTR
 from .transform_utils import set_rotate_orders_display
-from ..decorators import ignore_selection
 
 
 def lock_rig(self):

@@ -1,13 +1,9 @@
 # Core - Maya
 from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-
-# Core - Maya - Nodes
 from smks_core.src.maya.core.nodes.dg import MayaDgType
 from smks_core.src.maya.core.nodes.dag.constants import (MAYA_IDENTITY,
                                                          DEFAULT_SCALE)
-from ...maya.core.nodes.dag.transforms.enums import MayaXform
-
-# Core - Maya -Rigging
+from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 from smks_core.src.maya.rigging.constants import DEFAULT_TRANSFORM_TYPE
 
 # Local Relative Imports

@@ -23,7 +23,7 @@ from smks_core.src.maya.core.nodes.dag.hierarchy import add_null
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
 from smks_core.src.maya.core.nodes.dg import MayaDgType
-from ...maya.core.nodes.rigging_enums import RigDagType
+from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
 
 # Core - Maya - Rigging
 from smks_core.src.maya.rigging.volume_preservation import (

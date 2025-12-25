@@ -64,4 +64,5 @@ __all__ = ['ALL_AXES',
            'get_end_position',
            "get_axis_from_vector_2d",
            "get_axis_from_vector",
+           "DEFAULT_MIRROR_PLANE",
            ]

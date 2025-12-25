@@ -10,8 +10,9 @@ from smks_core.src.exceptions import UserPathError
 # Core - Utils
 from smks_core.src.smks_utils.linguistics import plural
 
-# Maya
-from ..core.nodes.selection_utils import activate_selection_order_tracking
+# Core - Maya
+from smks_core.src.maya.core.nodes.selection_utils import (
+    activate_selection_order_tracking)
 from smks_core.src.maya.core.nodes.dg.deformers.utils import (
     add_geometries_to_deformer)
 

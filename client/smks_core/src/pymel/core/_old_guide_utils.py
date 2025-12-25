@@ -1,14 +1,17 @@
 import pymel.core as pm
 
+# Core - Utils
 from smks_core.src.smks_utils.logging import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 
-from smks_core.src.maya.core.nodes.dag.constants import TRANSFORM_TYPES
+# Core - Maya
 from smks_core.src.maya.decorators import undoable
-from ...maya.core.nodes.utils import set_color
+from smks_core.src.maya.core.nodes.dag.constants import TRANSFORM_TYPES
+from smks_core.src.maya.core.nodes.utils import set_color
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.core.nodes.dg import MayaDgType
-from smks_core.src.maya.core.nodes.constraints.tools.cmds import remove_constraints
+from smks_core.src.maya.core.nodes.constraints.tools.cmds import (
+    remove_constraints)
 from smks_core.src.maya.shaders import assign_lambert
 
 # Local Relative Imports

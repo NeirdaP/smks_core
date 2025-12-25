@@ -1,5 +1,3 @@
-from typing import List, Dict
-
 from maya import cmds
 
 # Core - Utils
@@ -11,7 +9,8 @@ from smks_core.src.smks_utils.python import check_type, check_types
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.naming_conventions import (MayaNamingConvention,
                                                    DEFAULT_NAMING_CONVENTION)
-from smks_core.src.maya.core.nodes.attributes.connection_utils import connect_attributes
+from smks_core.src.maya.core.nodes.attributes.connection_utils import (
+    connect_attributes)
 from smks_core.src.maya.core.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.core.nodes.builder_utils import (create_node,
                                                          create_plane)
@@ -19,7 +18,7 @@ from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
 from smks_core.src.maya.core.nodes.dg import MayaDgType
-from ...maya.core.nodes.dag.transforms.enums import MayaXform
+from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 from smks_core.src.maya.rigging.constants import (DEFAULT_TRANSFORM_TYPE,
                                                   DEFAULT_AIM_AXIS)
 from smks_core.src.maya.rigging.enums import RigModeName
@@ -31,7 +30,6 @@ from smks_core.src.maya.rigging.rivet import (create_loft,
                                               get_position_settings,
                                               get_orient_settings,
                                               create_aim_constraint)
-
 
 # Local Relative Imports
 from .nodes.attributes.utils import add_attr
@@ -190,9 +188,9 @@ def _is_twisted(cvs, l_cvs) -> bool:
 
 @undoable
 def link_to_rivet_on_plane(
-        aim_axis: Vector3, xforms: List[str],
+        aim_axis: Vector3, xforms: list[str],
         rig_mode: RigModeName=RigModeName.HIERARCHY) \
-        -> Dict[str, Dict[str, str]]:
+        -> dict[str, dict[str, str]]:
     """
     for each transform node:
     - create a plane with the ame world matrix

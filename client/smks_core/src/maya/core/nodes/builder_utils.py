@@ -5,12 +5,9 @@ from smks_core.src.smks_utils.colors import Color
 from smks_core.src.smks_utils.linguistics import SideName
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.maths import Vector3
+from smks_core.src.smks_utils.python import check_type
 
 # Core - Maya - Naming Conventions
-from smks_core.src.maya.naming_conventions.maya_naming_convention import (
-    MayaNamingConvention)
-from smks_core.src.maya.naming_conventions.constants import (
-    DEFAULT_NAMING_CONVENTION)
 from smks_core.src.maya.naming_conventions import (DefaultNames,
                                                    MayaNamingConvention,
                                                    DEFAULT_NAMING_CONVENTION)
@@ -20,7 +17,8 @@ from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
                                                   DEFAULT_CONTROLLER,
                                                   DEFAULT_TRANSFORM_TYPE)
-from smks_core.src.smks_utils.python import check_type
+from smks_core.src.maya.core.maths_utils import (check_matrix_is_valid,
+                                                 filter_fake_list_value)
 
 # Local Relative Imports
 from .attributes.connection_utils import connect_attributes
@@ -44,13 +42,10 @@ from .type_utils import get_transform_type
 from .utils import set_color
 from .validator_utils import (get_valid_transform_type, get_valid_shape_type,
                               ensure_names_are_dry, ensure_name_is_dry)
-from .xforms import MAYA_IDENTITY
 from .attributes.enums import RotateOrder
-from smks_core.src.maya.core.nodes.dag.constants import (DEFAULT_SCALE,
-                                                         DEFAULT_ALWAYS_DRAW_ON_TOP_STATE,
-                                                         MAYA_IDENTITY)
+from smks_core.src.maya.core.nodes.dag.constants import (
+    DEFAULT_SCALE, DEFAULT_ALWAYS_DRAW_ON_TOP_STATE, MAYA_IDENTITY)
 from .xforms.utils import set_world_matrix, get_world_matrix
-from ..maths_utils import check_matrix_is_valid, filter_fake_list_value
 
 
 def get_maya_item_type(item_type: MayaNode | RigDagType):

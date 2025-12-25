@@ -1,20 +1,22 @@
-from typing import List
-
+# Pymel
 import pymel.core as pm
 from pymel.core.nodetypes import Transform
 
+# Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.smks_utils.maths import DEFAULT_MIRROR_PLANE
+from smks_core.src.smks_utils.maths import Vector3, DEFAULT_MIRROR_PLANE
+from smks_core.src.smks_utils.python import check_type
+
+# Core - Maya
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
 from smks_core.src.maya.core.nodes.dag.constants import TYPED_TRANSFORMS_TYPES
-from ...maya.core.nodes.dag.transforms.enums import MayaXform
-
+from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_NAMING_CONVENTION)
-
+from smks_core.src.maya.rigging.smart_create import Mode
 from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
                                                   DEFAULT_UP_AXIS,
                                                   DEFAULT_CONTROLLER,
@@ -22,15 +24,15 @@ from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
                                                   DEFAULT_SHAPE_TYPE,
                                                   DEFAULT_SHAPE_PRESET)
 from smks_core.src.maya.rigging.xforms import get_lookat_matrix
-from smks_core.src.smks_utils.maths import Vector3
-from smks_core.src.smks_utils.python import check_type
 
 # Core - Pymel
 from smks_core.src.pymel.core.nodes.dag.dag_node_utils import dag_node
+
+# Local Imports
 from .nodes.dag.shapes.utils import get_atomic_components
 from .nodes.dag.xforms.utils import (get_pivots_center, get_pivots_size,
                                      mirror_joint)
-from ...maya.rigging.smart_create import Mode
+
 from .nodes.dag.utils import get_matrices_and_ref_transforms
 
 
@@ -183,11 +185,11 @@ def create_placed_item(items, transform_type=DEFAULT_TRANSFORM_TYPE,
 
 
 @undoable
-def create_placed_items(items: List,
+def create_placed_items(items: list,
                         transform_type: MayaXform=DEFAULT_TRANSFORM_TYPE,
                         shape_type: MayaShapeType=DEFAULT_SHAPE_TYPE,
                         shape_preset: ShapePreset=DEFAULT_SHAPE_PRESET,
-                        ups: List=None,
+                        ups: list=None,
                         orient: bool=True,
                         auto_parent: bool=True,
                         local_axis=True,

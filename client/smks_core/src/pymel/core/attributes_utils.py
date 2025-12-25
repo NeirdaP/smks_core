@@ -15,6 +15,7 @@ from smks_core.src.maya.core.nodes.attributes.connection_utils import (
     get_input_connections, connect_attributes, get_output_connections)
 from smks_core.src.maya.core.nodes.dg.operation_nodes import (
     create_add_double_linear)
+from smks_core.src.maya.core.nodes.dg import MayaDgType
 from smks_core.src.maya.core.nodes.attributes.validator_utils import (
     check_duplicate_attribute, _check_kwargs)
 from smks_core.src.maya.core.nodes.attributes.enums import MayaAttrArg
@@ -26,7 +27,6 @@ from .nodes.attributes.utils import add_kwarg_attribute
 from .nodes.attributes import get_pymel_attribute_instance
 from .nodes.attributes.constants import REPORT_ATTRIBUTE_IGNORE_TYPES
 from .nodes.dag.xforms import PM_TRANSFORM_TYPES
-from ...maya.core.nodes.dg import MayaDgType
 
 
 def set_attr(attribute, input: Attribute | float | int):

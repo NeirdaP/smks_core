@@ -12,7 +12,7 @@ from smks_core.src.smks_utils.python import check_type
 # Core - Maya - Nodes
 from smks_core.src.maya.core.nodes.exceptions import MayaNodeTypeError
 from smks_core.src.maya.core.nodes.naming.homonyms import check_homonyms
-from ..type_utils import get_node_type
+from smks_core.src.maya.core.nodes.type_utils import get_node_type
 
 # Local
 from .transforms.enums import MayaXform

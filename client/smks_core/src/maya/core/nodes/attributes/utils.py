@@ -7,14 +7,17 @@ from maya import cmds
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.python import check_type
-from .add import add_attr
+
+# Core - Maya
+from smks_core.src.maya.core.nodes.lock_utils import (restore_node_lock_state,
+                                                      ensure_node_is_unlocked)
 
 # Local
+from .add import add_attr
 from .attribute_types import StringAttr
 from .validator_utils import check_attribute
 from .new_attribute_settings import NewAttributeSettings
 from .lock_utils import unlock_attr, lock_attr
-from ..lock_utils import restore_node_lock_state, ensure_node_is_unlocked
 
 
 def delete_attr(attribute: str) -> bool:

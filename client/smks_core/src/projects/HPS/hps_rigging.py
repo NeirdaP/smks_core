@@ -1,11 +1,22 @@
 import pymel.core as pm
 
+# Utils
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 
-from ...pymel.core.nodes.attributes.utils import add_attr, add_separator
-from ...pymel.core.utils import create_locator
-from smks_core.src.pymel.core.nodes.dag import create_controller
+# Core - Maya
+from smks_core.src.maya.core.nodes.builder_utils import create_controller
+from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
+    ShapePreset)
+
+# Core - Pymel
+from smks_core.src.pymel.core.nodes.attributes.utils import (add_attr,
+                                                             add_separator)
+from smks_core.src.pymel.core.utils import create_locator, create_pole_vector
+
+from smks_core.src.smks_utils.maths import Vector3
+
+# Local
 from . import hps_tools
 
 
@@ -36,9 +47,9 @@ def create_fk_pv(jnts, base_name):
     # scale_factor = mc.getAttr('{}.radius'.format(jnts[1]))
     scale_factor = jnts[1].radius.get()
 
-    system_grp = hps_tools.get_system_grp('{}_system_grp'.format(base_name))
     side = None
     if side is None:
+        system_grp = hps_tools.get_system_grp('{}_system_grp'.format(base_name))
         raise ValueError('side is {}'.format(side))
     middle_loc = create_locator(core_name='{}_fk_middle'.format(base_name),
                                 side=side)
@@ -75,9 +86,11 @@ def create_ik_pv(fk_pv, anim_grp):
     # fk_pv_shape = mc.listRelatives(fk_pv, s=True)[0]
     # scale_factor = mc.getAttr('{}.lsx'.format(fk_pv_shape))
     scale_factor = fk_pv.getShapes()[0].lsx.get()
-    ik_pv = create_controller('Sphere', name=ik_pv_name, suffix='anim',
-                              direction=(1, 0, 0), scale=(scale_factor,) * 3)
-    null = pm.createNode('transform', n='{}_null'.format(ik_pv))
+    ik_pv = create_controller(ik_pv_name,
+                              shape_preset=ShapePreset.SPHERE,
+                              shape_direction=Vector3(1, 0, 0),
+                              scale=Vector3(*(scale_factor,) * 3))
+    null = pm.createNode('transform', n=f'{ik_pv}_null')
     pm.parent(null, anim_grp)
     pm.parent(ik_pv, null)
     pm.xform(null, ws=True, matrix=matrix)
@@ -85,12 +98,12 @@ def create_ik_pv(fk_pv, anim_grp):
 
 
 def create_ik_switch(side, parent_anim, jnt_switches):
-    attr_name = 'fk_ik_{}'.format(side)
+    attr_name = f"fk_ik_{side}"
     if side in parent_anim:
-        attr_name = 'fk_ik'
+        attr_name = "fk_ik"
     switch_attr = add_attr(
         parent_anim,
-        attr_type='double',
+        attr_type="double",
         ln=attr_name,
         min_value=0,
         max_value=10)

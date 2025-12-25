@@ -5,11 +5,8 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.maths import AXES, get_sign
 
 # Core - Maya
-from ...maya.core.nodes.utils import set_color
+from smks_core.src.maya.core.nodes.utils import set_color
 from smks_core.src.maya.core.nodes.naming.utils import get_base_name
-from .nodes.dag.xforms.joints import get_radius
-from .nodes.attributes.utils import (create_switch_attribute,
-                                     create_unswitch_attribute)
 from smks_core.src.maya.rigging.average_lib import (COLORS,
                                                     create_item_from_ref_item,
                                                     init_group, create_avg_null,
@@ -18,6 +15,9 @@ from smks_core.src.maya.rigging.average_lib import (COLORS,
 
 # Local Relative Imports
 from .average_utils import create_system_grp
+from .nodes.dag.xforms.joints import get_radius
+from .nodes.attributes.utils import (create_switch_attribute,
+                                     create_unswitch_attribute)
 from .nodes.dag.xforms.utils import (get_distance_between_items,
                                      get_smart_main_axis)
 

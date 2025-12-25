@@ -1,49 +1,44 @@
-from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import \
-    ShapePreset
-from smks_core.src.smks_utils.logging.constants import SPACE
-from smks_core.src.smks_utils.logging import LOGGER
-
+# Pymel
 import pymel.core as pm
 
-from smks_core.src.maya.decorators import undoable_break
-from smks_core.src.maya.core.nodes.dag.transforms.enums import \
-    JointDisplayModes
-from smks_core.src.maya.core.nodes.xforms import (
+# Core - Utils
+from smks_core.src.smks_utils.logging import LOGGER, SPACE
+from smks_core.src.smks_utils.maths import Vector3
+
+
+# Core - Maya
+from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
+    ShapePreset)
+from smks_core.src.maya.core.nodes.xforms.local_rotation_axes import (
     hide_items_local_axes)
+
+from smks_core.src.maya.core.nodes.dag.transforms.enums import (
+    JointDisplayModes)
+from smks_core.src.maya.decorators import undoable_break
+from smks_core.src.maya.core.nodes.xforms.utils import get_closest_axis
+from smks_core.src.maya.rigging.utils import get_suffix_items, lock_items
+
+
+# Core - Pymel
 from smks_core.src.pymel.core.nodes.dag.xforms.joints import set_draw_style
 from smks_core.src.pymel.core.autorig import AutoRig
-
 from smks_core.src.pymel.core.utils import (add_nurbs_shape_to_item,
                                             create_preset_curve,
                                             add_constraint_switch,
                                             create_controller)
-from smks_core.src.pymel.core.nodes.dag.xforms.utils import \
-    get_distance_between_items
-from smks_core.src.maya.core.nodes.xforms.utils import get_closest_axis
-from smks_core.src.maya.rigging.utils import get_suffix_items, lock_items
+from smks_core.src.pymel.core.nodes.dag.xforms.utils import (
+    get_distance_between_items)
 
-from smks_core.src.projects.HPS.hps_display import (set_auto_color,
-                                                    add_to_display_layer)
-from smks_core.src.projects.HPS.hps_lib import get
-from smks_core.src.projects.HPS.hps_rigging import ik_fk_blend
-from smks_core.src.projects.HPS.hps_tools import (get_scale_factor,
-                                                  create_joint, get_input_name,
-                                                  get_anim_input_null_name,
-                                                  get_anim_null_name,
-                                                  get_anim_output_name,
-                                                  get_ik_name, parent_like_jnt,
-                                                  get_anim_name,
-                                                  place_like_jnt, mimic_radius,
-                                                  get_system_grp,
-                                                  connect_items,
-                                                  get_all_ancestors)
-from smks_core.src.smks_utils.maths import Vector3
 
-# from . import hps_tools, hps_rigging, hps_display, hps_lib
-# from ...maya.decorators import undoable_break
-# from ...maya.rigging.autorig import AutoRig
-# from ...maya.rigging.utils import (create_controller, get_suffix_items,
-#                                    lock_items)
+# Local
+from .hps_display import set_auto_color, add_to_display_layer
+from .hps_lib import get
+from .hps_rigging import ik_fk_blend
+from .hps_tools import (get_scale_factor, create_joint, get_input_name,
+                        get_anim_input_null_name, get_anim_null_name,
+                        get_anim_output_name, get_ik_name, parent_like_jnt,
+                        get_anim_name, place_like_jnt, mimic_radius,
+                        get_system_grp, connect_items, get_all_ancestors)
 
 LINE = '-' * 80
 

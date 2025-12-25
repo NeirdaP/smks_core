@@ -10,7 +10,6 @@ from smks_core.src.smks_utils.python import check_type
 from .constants import MIRROR_VECTOR
 from .data_formats import (Vector2, Vector3, BoundingBox2, BoundingBox3,
                            Dimensions2, Dimensions3)
-from .. import Vector3
 
 
 def get_scaled_position(position: Vector3,
