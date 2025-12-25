@@ -23,7 +23,7 @@ class NamingConvention:
         return self.class_name()
 
     @property
-    def valid_sides(self) -> list:
+    def valid_sides(self) -> list[SideName]:
         """
         Property that holds an ordered list of valid sides
         Returns:

@@ -44,7 +44,8 @@ class SidesComboBox(StyleMixin, AbstractComboBox):
             if side is None:
                 self.addItem(self.get_icon('None'), 'None')
             else:
-                self.addItem(self.get_icon(side), side.capitalize())
+                side_name = side.value
+                self.addItem(self.get_icon(side_name), side_name.capitalize())
 
     def get(self):
         if self.currentText() == 'None':
