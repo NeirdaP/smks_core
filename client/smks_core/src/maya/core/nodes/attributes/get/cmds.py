@@ -2,10 +2,12 @@ from typing import Any
 
 from maya import cmds
 
+from pymonk.src.maya.limbs.models.attributes import MayaLimbAttribute
 from smks_core.src.maya.core.maths_utils import filter_fake_list_value
 from smks_core.src.maya.core.nodes.attributes.new_attribute_settings import (
     NewAttributeSettings)
 from smks_core.src.maya.core.nodes.attributes.enums import MayaAttributeType
+from smks_core.src.smks_utils.linguistics import SideName
 from smks_core.src.smks_utils.maths import Vector2, Vector3
 
 
@@ -50,6 +52,8 @@ def get_typed_value(attribute: str):
     """
     attribute_type = cmds.getAttr(attribute, typ=True)
     value = get_attribute_value(attribute)
+    if attribute == MayaLimbAttribute.SIDE:
+        return SideName(value)
     if attribute_type in (MayaAttributeType.SHORT2,
                           MayaAttributeType.LONG2,
                           MayaAttributeType.FLOAT2,

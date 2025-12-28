@@ -305,12 +305,11 @@ class NamingConvention:
         Returns:
             side text particle
         """
-        if side == 'None':
-            side = None
         if isinstance(side, str):
-            side = side.lower()
-        else:
-            side = None
+            if side == 'None':
+                side = None
+            else:
+                side = side.lower()
         return self.sides[side]
 
     def _get_special_core_name(self, core_name: str | Any) -> str:

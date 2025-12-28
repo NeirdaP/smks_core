@@ -40,7 +40,7 @@ def get_conventions() -> list[MayaNamingConvention]:
     return [_.value for _ in NamingConventionInstance]
 
 
-def get_convention(convention_name: str) -> MayaNamingConvention:
+def get_convention(convention_name: str | NamingConventionName) -> MayaNamingConvention:
     key = convention_name.strip().lower()
     return CONVENTION_NAME_TO_INSTANCE.get(
             key, NamingConventionInstance.SUPAMONKS.value)
