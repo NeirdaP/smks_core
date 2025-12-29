@@ -1713,6 +1713,7 @@ def _create_guide_transform(
                                shape_preset=shape_preset,
                                shape_direction=shape_direction,
                                dry=dry)
+    shapes = []
     if dry:
         assert isinstance(dag_node_result, list)
         guide = dag_node_result[0]
@@ -1721,6 +1722,7 @@ def _create_guide_transform(
         assert isinstance(dag_node_result, (Transform, Joint))
         guide = dag_node_result
         assert isinstance(guide, Transform)
+        shapes = cmds.listRelatives(str(guide), c=True, s=True)
 
     locator_shapes = create_axes_locator_shape(guide, dry=dry)
     if dry:
@@ -1730,6 +1732,8 @@ def _create_guide_transform(
         assert not guide_nodes, (f'Expected no created nodes, got: '
                                  f'{guide_nodes}')
         return dry_names
+    else:
+        shapes.extend([str(_) for _ in locator_shapes])
 
     # Create leader radius attribute
     radius_attr = add_attr(guide,
@@ -1741,18 +1745,15 @@ def _create_guide_transform(
     radius_attr_str = str(radius_attr)
 
     # Connect new leader radius attribute in the shapes size attributes
-    for _shape in locator_shapes:
+    for _shape in shapes:
         LOGGER.info(f'_shape: {_shape}')
 
         mns = get_connected_make_nurb_sphere_nodes(_shape)
-        LOGGER.info(f'mns: {mns}')
         if mns:
             for make_nurbs_sphere_node in mns:
                 cmds.connectAttr(radius_attr_str,
                                  f'{make_nurbs_sphere_node}.radius')
         else:
-            LOGGER.info(f'_shape: {_shape} is not a NurbsSphere')
-
             for axis in AXES:
                 scale_attribute = f'{_shape}.localScale{axis.upper()}'
                 if cmds.objExists(scale_attribute):

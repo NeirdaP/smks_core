@@ -122,7 +122,6 @@ def dag_node(name: str='new_item#',
 
 def set_inverse_scale(transform: Transform | Joint, parent: Transform | Joint,
                       inverse_scale: bool):
-    LOGGER.info(f'inverse_scale: {inverse_scale}')
 
     are_joints = nodes_are_joints([transform, parent])
     if inverse_scale and are_joints:
@@ -134,16 +133,11 @@ def set_inverse_scale(transform: Transform | Joint, parent: Transform | Joint,
     if not inverse_scale and are_joints:
         connections = pm.listConnections(transform.inverseScale, s=True,
                                          d=False, p=True)
-        LOGGER.info(f'{transform} inverseScale connections: {connections}')
         if connections:
             LOGGER.warning(f'{transform} has incoming inverseScale '
                            f'connections: {connections}')
             LOGGER.warning('Disconnecting them.')
             transform.inverseScale.disconnect()
-
-        connections = pm.listConnections(transform.inverseScale, s=True,
-                                         d=False, p=True)
-        LOGGER.info(f'{transform} inverseScale connections: {connections}')
 
 
 def create_transform(transform_type: MayaXform,

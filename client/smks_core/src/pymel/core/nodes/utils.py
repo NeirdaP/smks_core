@@ -79,15 +79,16 @@ def matrix_switch(leaders, follower, controller=None, default_leader_index=0,
                          decompose_matrix_nodes, t=t, r=r, s=s, sh=sh)
 
 
-def get_connected_nodes_of_type(node: PyNode, node_type: MayaDgType):
+def get_connected_nodes_of_type(node: str, node_type: MayaDgType):
     check_type(node_type, MayaDgType, 'node_type')
     str_node_type = node_type.value
     LOGGER.info(f'Getting connected nodes of type: {str_node_type} from node: '
                 f'{node}...')
-    return list(set(node.listConnections(node, type=str_node_type)))
+    # return list(set(node.listConnections(node, type=str_node_type)))
+    return list(set(cmds.listConnections(node, type=str_node_type) or []))
 
 
-def get_connected_make_nurb_sphere_nodes(node):
+def get_connected_make_nurb_sphere_nodes(node: str):
     return get_connected_nodes_of_type(node, MayaDgType.MAKE_NURB_SPHERE)
 
 
