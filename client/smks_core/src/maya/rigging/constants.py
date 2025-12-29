@@ -70,41 +70,41 @@ DEFAULT_AUTO_COLOR_STATE = True
 
 ANIM_TYPES = (AnimTypes.FK, AnimTypes.IK, AnimTypes.BLEND, AnimTypes.MICRO,
               AnimTypes.SWITCH, AnimTypes.SPECIAL)
-SIDE_NAMES = (Side.LEFT, Side.CENTER, Side.RIGHT)
+SIDE_NAMES = (SideName.LEFT, SideName.CENTER, SideName.RIGHT)
 MAYA_RGB_COLORS = OrderedDict(
     [(AnimTypes.FK, OrderedDict([
-        (Side.LEFT, PrefColor.BLUE.value),  # (-0.89, -0.41, 4.14)
-        (Side.CENTER, PrefColor.YELLOW.value),  #(1.0, 1.0, 0.0))
-        (Side.RIGHT, PrefColor.RED.value)  # (1.3, 0.04, 0.01)
+        (SideName.LEFT, PrefColor.BLUE.value),  # (-0.89, -0.41, 4.14)
+        (SideName.CENTER, PrefColor.YELLOW.value),  #(1.0, 1.0, 0.0))
+        (SideName.RIGHT, PrefColor.RED.value)  # (1.3, 0.04, 0.01)
     ])),
      (AnimTypes.IK, OrderedDict([
-         (Side.LEFT, PrefColor.LIGHT_BLUE.value),  # (0.0, 1.0, 1.0)
-         (Side.CENTER, PrefColor.LIGHT_YELLOW.value),  # (7.04, 7.59, 0.03)
-         (Side.RIGHT, PrefColor.PINK.value)])),  # (1.76, 0.36, 0.33)
+         (SideName.LEFT, PrefColor.LIGHT_BLUE.value),  # (0.0, 1.0, 1.0)
+         (SideName.CENTER, PrefColor.LIGHT_YELLOW.value),  # (7.04, 7.59, 0.03)
+         (SideName.RIGHT, PrefColor.PINK.value)])),  # (1.76, 0.36, 0.33)
      (AnimTypes.BLEND, OrderedDict([
-         (Side.LEFT, PrefColor.LIGHT_BLUE.value),  # (0.0, 1.0, 1.0)
-         (Side.CENTER, PrefColor.LIGHT_YELLOW.value),  # (7.04, 7.59, 0.03)
-         (Side.RIGHT, PrefColor.PINK.value)  # (1.76, 0.36, 0.33)
+         (SideName.LEFT, PrefColor.LIGHT_BLUE.value),  # (0.0, 1.0, 1.0)
+         (SideName.CENTER, PrefColor.LIGHT_YELLOW.value),  # (7.04, 7.59, 0.03)
+         (SideName.RIGHT, PrefColor.PINK.value)  # (1.76, 0.36, 0.33)
      ])),
      (AnimTypes.BEND, OrderedDict([
-         (Side.LEFT, PrefColor.LIGHT_BLUE.value),  # (0.0, 1.0, 1.0)
-         (Side.CENTER, PrefColor.LIGHT_YELLOW.value),  # (7.04, 7.59, 0.03)
-         (Side.RIGHT, PrefColor.PINK.value)  # (1.76, 0.36, 0.33)
+         (SideName.LEFT, PrefColor.LIGHT_BLUE.value),  # (0.0, 1.0, 1.0)
+         (SideName.CENTER, PrefColor.LIGHT_YELLOW.value),  # (7.04, 7.59, 0.03)
+         (SideName.RIGHT, PrefColor.PINK.value)  # (1.76, 0.36, 0.33)
      ])),
      (AnimTypes.MICRO, OrderedDict([
-         (Side.LEFT, PrefColor.LIGHT_BLUE.value),  # (0.19, 0.31, 0.49)
-         (Side.CENTER, PrefColor.LIGHT_YELLOW.value),  # (0.37, 0.32, 0.05)
-         (Side.RIGHT, PrefColor.PINK.value)])  # (0.74, 0.17, 0.13))
+         (SideName.LEFT, PrefColor.LIGHT_BLUE.value),  # (0.19, 0.31, 0.49)
+         (SideName.CENTER, PrefColor.LIGHT_YELLOW.value),  # (0.37, 0.32, 0.05)
+         (SideName.RIGHT, PrefColor.PINK.value)])  # (0.74, 0.17, 0.13))
       ),
      (AnimTypes.SWITCH, OrderedDict([
-         (Side.LEFT, PrefColor.LIGHT_BLUE.value),  # (0.49, 7.7, 4.43)
-         (Side.CENTER, PrefColor.LIGHT_YELLOW.value),  # (6.56, 8.31, 0.01)
-         (Side.RIGHT, PrefColor.PINK.value)  # (2.77, 0.6, 0.57)
+         (SideName.LEFT, PrefColor.LIGHT_BLUE.value),  # (0.49, 7.7, 4.43)
+         (SideName.CENTER, PrefColor.LIGHT_YELLOW.value),  # (6.56, 8.31, 0.01)
+         (SideName.RIGHT, PrefColor.PINK.value)  # (2.77, 0.6, 0.57)
      ])),
      (AnimTypes.SPECIAL, OrderedDict([
-         (Side.LEFT, PrefColor.COOL_BLUE.value),  # (0.31, 0.21, 6.05)
-         (Side.CENTER, PrefColor.GREEN.value),  # (0.0, 1.0, 0.0)
-         (Side.RIGHT, PrefColor.REDDISH_ORANGE.value)  # (1.66, 0.27, 0.15)
+         (SideName.LEFT, PrefColor.COOL_BLUE.value),  # (0.31, 0.21, 6.05)
+         (SideName.CENTER, PrefColor.GREEN.value),  # (0.0, 1.0, 0.0)
+         (SideName.RIGHT, PrefColor.REDDISH_ORANGE.value)  # (1.66, 0.27, 0.15)
      ]))])
 DEFAULT_COLOR = MayaColor.YELLOW.value
 COLORS = {'l'                     : MayaColor.BLUE.value,
