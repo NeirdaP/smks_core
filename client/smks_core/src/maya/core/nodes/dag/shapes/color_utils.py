@@ -57,7 +57,7 @@ def copy_color_settings(source_item, destination_item):
         # cmds.setAttr(f'{destination_item}.override{attr}', value)
 
 
-def set_outliner_color(transforms: list[Transform], color: Color):
+def set_node_outliner_color(transforms: list[str], color: Color):
     for transform in transforms:
         cmds.setAttr(f'{transform}.useOutlinerColor', True)
         LOGGER.info(f'Settings {transform}\'s color to: {color}')

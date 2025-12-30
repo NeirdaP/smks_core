@@ -2,15 +2,13 @@
 from maya import cmds
 from pymel.core.nodetypes import Transform
 
-# Pymel
-
-from smks_core.src.exceptions import NoShapeError
-from smks_core.src.smks_utils.colors import Color
 # Core - Utils
+from smks_core.src.smks_utils.colors import Color
 from smks_core.src.smks_utils.logging import LOGGER, SPACE
 from smks_core.src.smks_utils.python import check_type
 from smks_core.src.smks_utils.maths import AXES
 
+from smks_core.src.exceptions import NoShapeError
 # Core - Maya
 from smks_core.src.maya.decorators import undoable
 
@@ -23,8 +21,6 @@ from .dag.shapes.color_utils import (set_color_index, check_color_format)
 from .dag.shapes.enums import MayaShapeType
 from .dag.shapes.utils import get_transform_shapes
 from .exceptions import MayaNodeTypeError
-from .lock_utils import ensure_nodes_are_unlocked, restore_node_lock_states
-from .naming.homonyms import check_homonyms
 from .node_types import get_maya_type
 from .selection_utils import get_selected_transforms
 from .xforms.utils import set_world_matrix, get_world_matrix
@@ -152,25 +148,6 @@ def connect_items(item: str, controller: str, tolerance: float=0.0001):
     connect_transform_attributes(controller, item, channels='trs')
 
 
-def parent_locked_transforms(transforms: list[str]):
-    cmds.select(clear=True)
-    amount = len(transforms)
-    if amount < 2:
-        raise ValueError('Expected at least two transform nodes to parent, '
-                         f'got {amount}: {transforms}')
-    node_lock_states = ensure_nodes_are_unlocked(transforms)
-    LOGGER.info(f"parenting {transforms=}...")
-
-    input_amount = len(transforms)
-    scene_nodes = cmds.ls(transforms)
-    scene_amount = len(scene_nodes)
-    if scene_amount > input_amount:
-        raise ValueError(f"Expected {input_amount} nodes ({transforms}), got: "
-                         f"{scene_amount} ({scene_nodes}).")
-    cmds.parent(transforms)
-    restore_node_lock_states(node_lock_states)
-
-
 def get_shapes_from_node_type(node: str) -> list[str]:
     """
     Args:
@@ -222,18 +199,15 @@ def set_color(item: str, color: int | Color):
 def set_anim_color(item: str, color: Color):
     check_color_format(color)
     for shape in get_shapes_from_node_type(item):
-        cmds.setAttr(f'{shape}.overrideEnabled', 1)
-        cmds.setAttr(f'{shape}.overrideRGBColors', True)
-        cmds.setAttr(f'{shape}.overrideColorRGB', *color.as_float)
+        set_color_rgb(shape, color)
 
 
-def set_color_on_transforms(transforms: list[Transform], color: Color):
-    LOGGER.info(f'color: {color}')
-    for item in transforms:
+def set_transforms_shapes_color(transforms: list[str], color: Color):
+    for transform in transforms:
         try:
-            set_color(item.name(long=True), color)
+            set_color(transform, color)
         except NoShapeError as e:
-            LOGGER.warning(str(e))
+            LOGGER.warning(f"Could not set {transform=}'s color: {e}")
 
 
 def set_shapes_color_on_selected_transforms(color):
@@ -242,12 +216,7 @@ def set_shapes_color_on_selected_transforms(color):
         set_color(transform, color)
 
 
-def set_color_rgb(item: str, color: Color):
-    if not item:
-        raise ValueError(f'Expected item, got: {item}')
-    check_homonyms(item)
-    check_type(color, Color, 'color')
-    LOGGER.info(f'Setting color: {color} to item: {item}')
-    cmds.setAttr(f'{item}.overrideEnabled', 1)
-    cmds.setAttr(f'{item}.overrideRGBColors', True)
-    cmds.setAttr(f'{item}.overrideColorRGB', *color.as_float)
+def set_color_rgb(node: str, color: Color):
+    cmds.setAttr(f'{node}.overrideEnabled', 1)
+    cmds.setAttr(f'{node}.overrideRGBColors', True)
+    cmds.setAttr(f'{node}.overrideColorRGB', *color.as_float)
