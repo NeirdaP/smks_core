@@ -6,10 +6,11 @@ from smks_core.src.qt.styles.style_mixin import StyleMixin
 from smks_core.src.qt.widgets.combo_boxes.abstract_combo_box import (
     AbstractComboBox)
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
+from smks_core.src.smks_utils.linguistics import SideName
 
 
 class SidesComboBox(StyleMixin, AbstractComboBox):
-    side_changed = Signal(str)
+    side_changed = Signal(SideName)
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
@@ -55,5 +56,5 @@ class SidesComboBox(StyleMixin, AbstractComboBox):
 
     # region Private Methods
     def _emit_side_changed(self, index):
-        self.side_changed.emit(self.sides[index])
+        self.side_changed.emit(SideName(self.sides[index]))
     # endregion
