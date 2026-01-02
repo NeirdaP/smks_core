@@ -154,12 +154,12 @@ def create_surface_shape(shape, shape_preset, scale):
     NotImplemented()
 
 
-def list_input_connections(attribute: str) -> list[str]:
+def list_incomming_connections(attribute: str) -> list[str]:
     return cmds.listConnections(attribute, s=True, d=False, p=True)
 
 
 def break_connections(attribute: str):
-    connections = list_input_connections(attribute)
+    connections = list_incomming_connections(attribute)
     LOGGER.info(f'{attribute} {connections=}')
 
     if connections:
@@ -168,7 +168,7 @@ def break_connections(attribute: str):
         for connection in connections:
             cmds.disconnectAttr(connection, attribute)
 
-    connections = list_input_connections(attribute)
+    connections = list_incomming_connections(attribute)
     LOGGER.info(f'{attribute} {connections=}')
 
 

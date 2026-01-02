@@ -3,19 +3,18 @@ from pymel import core as pm
 from pymel.core.nodetypes import (Transform, DagNode, Shape, Joint,
                                   MakeNurbSphere)
 
-from smks_core.src.smks_utils.linguistics import SideName
 # Core - Utils
+from smks_core.src.smks_utils.linguistics import SideName
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.maths import Vector3
 from smks_core.src.smks_utils.python import check_type
 
 # Maya - Core
-from smks_core.src.maya.core.nodes.dag.utils import (validate_inputs,
-                                                     validate_transform)
-from smks_core.src.maya.core.enums import MayaSide
 from smks_core.src.maya.core.maths_utils import check_matrix_is_valid
-from smks_core.src.maya.core.nodes.dg import MayaDgType
+from smks_core.src.maya.core.nodes.attributes.enums import RotateOrder
 from smks_core.src.maya.core.nodes.attributes.set.cmds import set_joint_radius
+from smks_core.src.maya.core.nodes.dag.utils import validate_inputs
+from smks_core.src.maya.core.nodes.dg import MayaDgType
 from smks_core.src.maya.core.nodes.dag.shapes.constants import (
     DEFAULT_LINE_WIDTH)
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
@@ -23,8 +22,8 @@ from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.utils\
     import get_shape_dicts
-from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
 from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
+from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
 from smks_core.src.maya.core.nodes.validator_utils import (ensure_name_is_dry,
                                                            ensure_names_are_dry,
                                                            get_valid_transform_type,
@@ -35,7 +34,6 @@ from smks_core.src.maya.core.nodes.dag.constants import (MAYA_IDENTITY,
                                                          DEFAULT_SCALE,
                                                          DEFAULT_ALWAYS_DRAW_ON_TOP_STATE,
                                                          TRANSFORM_TYPES)
-from smks_core.src.maya.core.nodes.attributes.enums import RotateOrder
 from smks_core.src.maya.core.nodes.transform_utils import (
     set_transform_rotate_order)
 from smks_core.src.maya.naming_conventions import (DefaultNames,
@@ -68,8 +66,12 @@ def dag_node(name: str='new_item#',
              inverse_scale: bool=True,
              dry: bool=False) -> DagNode | list[str]:
     # Check inputs ############################################################
+    LOGGER.info(f"{rig_dag_type=}")
+    LOGGER.info(f"{transform_type=}")
+
     validate_inputs(rig_dag_type, transform_type, parent)
     transform_type = get_valid_transform_type(transform_type, rig_dag_type)
+    LOGGER.info(f"Valid {transform_type=}")
     shape_type = get_valid_shape_type(shape_type, rig_dag_type)
 
     # Create transform ####################################################
@@ -212,7 +214,6 @@ def create_shape(shape_type: MayaShapeType,
             new_shapes.append(new_shape)
 
     if new_shape and shape_type is MayaShapeType.NURBS_SURFACE:
-
         make_nurbs_sphere_node = create_surface_shape(
                 shape=new_shape, shape_preset=shape_preset, scale=scale,
                 dry=dry)

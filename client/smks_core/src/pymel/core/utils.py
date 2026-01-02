@@ -49,7 +49,8 @@ from smks_core.src.maya.display import set_items_display_type
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
 from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
-from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
+from smks_core.src.maya.core.nodes.dag.transforms.enums import (MayaXform,
+                                                                JointDisplayModes)
 from smks_core.src.maya.core.nodes.dag.constants import (
     MAYA_IDENTITY, DEFAULT_SCALE, DEFAULT_ALWAYS_DRAW_ON_TOP_STATE)
 from smks_core.src.maya.naming_conventions import (MayaNamingConvention,
@@ -197,6 +198,7 @@ from .nodes.skin_cluster_utils import get_skin_clusters, get_skin_cluster
 from .nodes.utils import get_connected_make_nurb_sphere_nodes
 
 from .virtual_instances.utils import get_pymel_item
+from ...maya.core.nodes.type_utils import get_transform_type
 
 
 def select_cvs():
@@ -1688,31 +1690,28 @@ def get_selected_components_of_shape_type(typ: str,
     return list(components)
 
 
-def _create_guide_transform(
-        core_name='new_guide_node#',
-        rig_dag_type: RigDagType=RigDagType.EYE_GUIDE,
+def create_guide(
+        core_name: str='new_guide_node#',
+        rig_dag_type: RigDagType=RigDagType.GUIDE,
         matrix: list[float]=MAYA_IDENTITY,
         naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION,
-        parent=None,
-        side=None,
+        parent: Transform | str | None=None,
+        side: SideName=None,
         extra_part: str=None,
-        scale=DEFAULT_SCALE,
+        scale: Vector3=DEFAULT_SCALE,
+        radius: float=DEFAULT_GUIDE_RADIUS,
         shape_preset=ShapePreset.SPHERE,
-        shape_direction=DEFAULT_AIM_AXIS,
-        dry: bool = False) -> Transform | list[str]:
+        shape_direction: Vector3=DEFAULT_AIM_AXIS,
+        dry: bool=False) -> Transform | list[str]:
     dry_names = []
     name = naming_convention.get_name(core_name=core_name,
                                       item_type=RigDagType.GUIDE, side=side,
                                       extra_part=extra_part)
     ensure_name_is_dry(name, dry)
-    dag_node_result = dag_node(name=name,
-                               rig_dag_type=rig_dag_type,
-                               parent=parent,
-                               matrix=matrix,
-                               scale=scale,
+    dag_node_result = dag_node(name=name, rig_dag_type=rig_dag_type,
+                               parent=parent, matrix=matrix, scale=scale,
                                shape_preset=shape_preset,
-                               shape_direction=shape_direction,
-                               dry=dry)
+                               shape_direction=shape_direction, dry=dry)
     shapes = []
     if dry:
         assert isinstance(dag_node_result, list)
@@ -1735,14 +1734,19 @@ def _create_guide_transform(
     else:
         shapes.extend([str(_) for _ in locator_shapes])
 
-    # Create leader radius attribute
-    radius_attr = add_attr(guide,
-                           MayaAttributeType.DOUBLE,
-                           'radius',
-                           min_value=MIN_RADIUS,
-                           dv=DEFAULT_GUIDE_RADIUS)
 
-    radius_attr_str = str(radius_attr)
+    transform_type = get_transform_type(rig_dag_type)
+    if transform_type is MayaXform.TRANSFORM:
+        # Create leader radius attribute
+        radius_attr = add_attr(guide, MayaAttributeType.DOUBLE, 'radius',
+                               min_value=MIN_RADIUS, dv=DEFAULT_GUIDE_RADIUS)
+        radius_attr_str = str(radius_attr)
+    else:  # Assume guide is a joint
+        radius_attr_str = f"{guide}.radius"
+        assert cmds.objExists(radius_attr_str)
+        cmds.setAttr(f"{guide}.drawStyle",
+                     JointDisplayModes.NONE.value)
+    cmds.setAttr(radius_attr_str, radius)
 
     # Connect new leader radius attribute in the shapes size attributes
     for _shape in shapes:
@@ -1760,28 +1764,6 @@ def _create_guide_transform(
                     if cmds.getAttr(scale_attribute) > 0:
                         cmds.connectAttr(radius_attr_str, scale_attribute)
     return guide
-
-
-def create_guide(core_name='new_guide_node#',
-                 rig_dag_type: RigDagType=RigDagType.GUIDE,
-                 matrix=MAYA_IDENTITY,
-                 naming_convention=DEFAULT_NAMING_CONVENTION,
-                 parent=None,
-                 side=None,
-                 extra_part=None,
-                 scale=DEFAULT_SCALE,
-                 shape_direction=DEFAULT_AIM_AXIS,
-                 dry: bool=False) -> Transform | list[str]:
-    return _create_guide_transform(core_name=core_name,
-                                   rig_dag_type=rig_dag_type,
-                                   matrix=matrix,
-                                   naming_convention=naming_convention,
-                                   parent=parent,
-                                   side=side,
-                                   extra_part=extra_part,
-                                   scale=scale,
-                                   shape_direction=shape_direction,
-                                   dry=dry)
 
 
 def create_pole_vector(core_name='new_pole_vector#',
@@ -1803,45 +1785,6 @@ def create_pole_vector(core_name='new_pole_vector#',
                     parent=parent,
                     matrix=matrix, scale=scale,
                     transform_type=transform_type)
-
-
-def create_eye_guide(
-        core_name='new_guide_node#',
-        rig_dag_type: RigDagType = RigDagType.EYE_GUIDE,
-        matrix: list[float] = MAYA_IDENTITY,
-        naming_convention: MayaNamingConvention = DEFAULT_NAMING_CONVENTION,
-        parent=None,
-        side=None,
-        extra_part: str = None,
-        scale: tuple[float, float, float] = DEFAULT_SCALE,
-        shape_direction: Vector3 = DEFAULT_AIM_AXIS,
-        dry: bool=False):
-    """
-    Args:
-        core_name:
-        rig_dag_type:
-        matrix: Defaults to MAYA_IDENTITY.
-        naming_convention:  Defaults to DEFAULT_NAMING_CONVENTION.
-        parent:
-        side:
-        extra_part: Defaults to ''.
-        scale: Defaults to DEFAULT_SCALE.
-        shape_direction: Defaults to DEFAULT_AIM_AXIS.
-        dry:
-
-    Returns:
-        New guide transform
-    """
-    return _create_guide_transform(core_name=core_name,
-                                   rig_dag_type=rig_dag_type,
-                                   matrix=matrix,
-                                   naming_convention=naming_convention,
-                                   parent=parent, side=side,
-                                   extra_part=extra_part,
-                                   scale=scale,
-                                   shape_preset=ShapePreset.CUBE,
-                                   shape_direction=shape_direction,
-                                   dry=dry)
 
 
 def get_items_bounding_box(items: list[str] | list[Transform],

@@ -17,6 +17,6 @@ def test_get_selected_items_of_shape_type(maya_scene):
     cmds.select(f'{cube}.f[1]', f'{cube}.f[3:5]', add=True)
 
     result = get_selected_items_of_shape_type(MayaShapeType.MESH)
-    expected = [f'{cube}.f[1]', '{cube}.f[3:5]']
+    expected = [f'{cube}.f[1]', f'{cube}.f[3:5]']
 
     assert result == expected, f'Expected expected: {expected}, got: {result}.'

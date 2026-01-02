@@ -3,6 +3,7 @@ from typing import Any
 
 # Maya
 from maya import cmds
+import maya.api.OpenMaya as om
 
 # Pymel
 from pymel import core as pm
@@ -20,7 +21,8 @@ from smks_core.src.maya.decorators import undoable
 # Local
 from .validator_utils import check_input_attrs, check_attribute
 from .get.pymel import split_attr
-from .lock_utils import ensure_attribute_is_unlocked, restore_attribute_lock_state
+from .lock_utils import (ensure_attribute_is_unlocked,
+                         restore_attribute_lock_state)
 
 
 def disconnect_attr(source_attr, dest_attr):
@@ -326,6 +328,21 @@ def connect_attributes(source_attribute: str | Attribute,
     restore_attribute_lock_state(dest_attr_str, dest_lock_state)
 
 
+def connect_attr(src: str, dst: str):
+    sel = om.MSelectionList()
+
+    sel.add(src)
+    src_plug = sel.getPlug(0)
+
+    sel.clear()
+    sel.add(dst)
+    dst_plug = sel.getPlug(0)
+
+    dg_mod = om.MDGModifier()
+    dg_mod.connect(src_plug, dst_plug)
+    dg_mod.doIt()
+
+
 def connect_transform_attributes(leader: str, follower: str, channels: str):
     check_type(channels, str, channels)
     for channel in channels:
@@ -346,3 +363,13 @@ def connect_scales(pattern):
     LOGGER.info(f'joints ({len(joints)}):')
     for jnt in joints:
         cmds.connectAttr('stretch_ratio_divide_md.outputX', f'{jnt}.scaleX')
+
+
+def get_plug_index(attribute: str):
+    sel = om.MSelectionList()
+    sel.add(attribute)
+    plug = sel.getPlug(0)
+
+    if plug.isElement:
+        index = plug.logicalIndex()
+        return index
