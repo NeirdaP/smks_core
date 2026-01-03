@@ -2,7 +2,6 @@
 # Maya / DCC
 from maya import cmds
 
-
 # ─────────────────────────────────────────────────────────────
 # Project (Core)
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType

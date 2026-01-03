@@ -146,7 +146,9 @@ from smks_core.src.maya.selection.cmds import (
 from smks_core.src.maya.shaders import (get_shader_connections,
                                         get_shading_group, assign_shader)
 from smks_core.src.maya.naming_conventions.supamonks import SIDES
-
+from smks_core.src.maya.core.nodes.type_utils import get_transform_type
+from smks_core.src.maya.core.nodes.dag.transforms.joint_utils import (
+    set_joint_draw_style)
 
 # Core - Maya - Pymel
 from smks_core.src.maya.core.nodes.attributes.set.pymel import (
@@ -179,6 +181,7 @@ from .nodes.dag.utils import get_related_transform
 from .nodes.dag.xforms import PM_TRANSFORM_TYPES
 from .nodes.dag.create import (set_shape_color, set_shape_name,
                                create_axes_locator_shape)
+from .nodes.dag.xforms.joints import set_joint_side
 from .nodes.selection import (get_selected_items, select_items,
                               get_selected_curves, get_selected_joints,
                               get_selected_transforms,
@@ -198,7 +201,6 @@ from .nodes.skin_cluster_utils import get_skin_clusters, get_skin_cluster
 from .nodes.utils import get_connected_make_nurb_sphere_nodes
 
 from .virtual_instances.utils import get_pymel_item
-from ...maya.core.nodes.type_utils import get_transform_type
 
 
 def select_cvs():
@@ -1744,8 +1746,8 @@ def create_guide(
     else:  # Assume guide is a joint
         radius_attr_str = f"{guide}.radius"
         assert cmds.objExists(radius_attr_str)
-        cmds.setAttr(f"{guide}.drawStyle",
-                     JointDisplayModes.NONE.value)
+        set_joint_side(guide, side)
+        set_joint_draw_style(guide, JointDisplayModes.NONE)
     cmds.setAttr(radius_attr_str, radius)
 
     # Connect new leader radius attribute in the shapes size attributes

@@ -1,7 +1,11 @@
 from maya import cmds
 
+# Core - Utils
 from smks_core.src.smks_utils.linguistics import SideName
+
+# Local Imports
 from .constants import LIMB_TYPE_LABELS
+from .enums import JointDisplayModes
 
 
 def get_joint_radius(joint_name: str) -> float:
@@ -23,3 +27,7 @@ def get_joint_type_index(type_name: str) -> int:
         index within range(30)
     """
     return LIMB_TYPE_LABELS.index('Other')
+
+
+def set_joint_draw_style(joint: str, draw_style: JointDisplayModes):
+    cmds.setAttr(f"{joint}.drawStyle", draw_style.value)
