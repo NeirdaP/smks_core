@@ -19,8 +19,7 @@ def get_mirror_side_name(side: SideName) -> SideName | None:
     try:
         index = MIRROR_SIDES.index(side)
         mirror_index = 1 - index
-        result = MIRROR_SIDES[mirror_index]
-        return result
+        return MIRROR_SIDES[mirror_index]
     except ValueError as e:
         LOGGER.error(str(e))
         LOGGER.warning(f'{side} is not sided and will be returned has a '
