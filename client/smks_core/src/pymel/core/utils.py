@@ -835,7 +835,7 @@ def copy_skin(
         if isinstance(destination_items, (list, tuple)):
             destination_item_names = [str(_) for _ in destination_items]
         else:
-            destination_item_names = destination_items
+            destination_item_names = str(destination_items)
         LOGGER.info(f'{destination_item_names=}')
         args = cmds.ls(source_geo_name, destination_item_names)
     else:
