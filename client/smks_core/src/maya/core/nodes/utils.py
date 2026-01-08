@@ -1,17 +1,23 @@
-# Maya
+# ─────────────────────────────────────────────────────────────
+# Maya / DCC
 from maya import cmds
-from pymel.core.nodetypes import Transform
 
+# ─────────────────────────────────────────────────────────────
 # Core - Utils
 from smks_core.src.smks_utils.colors import Color
 from smks_core.src.smks_utils.logging import LOGGER, SPACE
 from smks_core.src.smks_utils.python import check_type
 from smks_core.src.smks_utils.maths import AXES
 
+# ─────────────────────────────────────────────────────────────
+# Core - Exceptions
 from smks_core.src.exceptions import NoShapeError
+
+# ─────────────────────────────────────────────────────────────
 # Core - Maya
 from smks_core.src.maya.decorators import undoable
 
+# ─────────────────────────────────────────────────────────────
 # Local Relative Imports
 from .attributes import (XFORM_ATTRIBUTES, is_connectable_attribute,
                          lock_attributes, connect_transform_attributes)

@@ -1,15 +1,19 @@
+# ─────────────────────────────────────────────────────────────
 # Shiboken
 try:
     from shiboken import wrapInstance
 except ImportError:
     from shiboken2 import wrapInstance
 
-# Maya
+# ─────────────────────────────────────────────────────────────
+# Maya / DCC
 from maya.app.general.mayaMixin import MayaQWidgetDockableMixin
 
+# ─────────────────────────────────────────────────────────────
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
 
+# ─────────────────────────────────────────────────────────────
 # Core - Qt
 from smks_core.src.qt.styles import get_italic_rich_text
 from smks_core.src.qt.widgets.smart_widget import SmartWidget
