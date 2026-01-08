@@ -1,27 +1,39 @@
 """Rig Wheel Module."""
-import pymel.core as pm
 
+# Maya / DCC
+import pymel.core as pm
 from pymel.core import Attribute
 from pymel.core.nodetypes import Transform, Joint
 
+
+# Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
+from smks_core.src.smks_utils.maths import SIGNS
+from smks_core.src.smks_utils.maths.enums import Sign
+from smks_core.src.smks_utils.python import check_type
+
+# Core - Maya
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.naming_conventions.constants import (
     DEFAULT_WHEEL_BLEND_ATTR_NAME)
-
+from smks_core.src.maya.core.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.core.nodes.dg.dg_create import dg_node
 from smks_core.src.maya.core.nodes.dg import MayaDgType
-from smks_core.src.smks_utils.maths import SIGNS
-from smks_core.src.smks_utils.python import check_type
+
 
 # Local Relative Imports
-from smks_core.src.pymel.core.nodes.attributes.utils import add_attr
+from .nodes.attributes.utils import add_attr
 
 
-def _rig_wheel(radius_value, translate_input, rotation_attr, blend_controller,
-               rotation_sign=1, blend_attr_name=DEFAULT_WHEEL_BLEND_ATTR_NAME):
+@undoable
+def rig_wheel(radius_value: float,
+              translate_input: Attribute,
+              rotation_attr: Attribute,
+              blend_controller: Transform | Joint,
+              rotation_sign: Sign=1,
+              blend_attr_name=DEFAULT_WHEEL_BLEND_ATTR_NAME):
     """
-
+    Rig Wheel.
     Args:
         radius_value (float): radius value to calculate an accurate perimeter.
         translate_input (pm.Attribute):
@@ -42,15 +54,14 @@ def _rig_wheel(radius_value, translate_input, rotation_attr, blend_controller,
     check_type(rotation_attr, Attribute, 'rotation_attr')
     check_type(blend_controller, (Transform, Joint), 'blend_controller')
     check_type(blend_attr_name, str, 'blend_attr_name')
-    if not rotation_sign in SIGNS:
-        raise ValueError(f'Expected sign -1 or 1, got: {rotation_sign}.')
+    check_type(rotation_sign, Sign, 'rotation_sign')
 
     nice_name = str(rotation_attr).replace('.', '_')
     perimeter_mult = dg_node(MayaDgType.MULT_DOUBLE_LINEAR,
                              f'{nice_name}_perimeter_mult')
 
     # Calculate the amount of turns to apply with a multiplyDivide node
-    turns_md = dg_node(MayaDgType.MULTIPLY_DIVIDE,f'{nice_name}_turns_md')
+    turns_md = dg_node(MayaDgType.MULTIPLY_DIVIDE, f'{nice_name}_turns_md')
 
     # Add a blending mult node
     rotation_mult = dg_node(MayaDgType.MULT_DOUBLE_LINEAR,
@@ -66,8 +77,10 @@ def _rig_wheel(radius_value, translate_input, rotation_attr, blend_controller,
 
     if not pm.objExists(blend_attr):
         LOGGER.debug(f'Adding blend_attr {blend_attr} to blend_controller...')
-        blend_attr = add_attr(blend_controller, 'double',
-                              blend_attr_name, min_value=0, max_value=1, dv=1)
+        blend_attr = add_attr(blend_controller,
+                              MayaAttributeType.DOUBLE,
+                              blend_attr_name,
+                              min_value=0, max_value=1, dv=1)
     else:
         raise RuntimeError(f'blend_attr {blend_attr} already exists.')
     LOGGER.debug(f'blend_attr: {blend_attr}')
@@ -79,7 +92,7 @@ def _rig_wheel(radius_value, translate_input, rotation_attr, blend_controller,
     perimeter_mult.input1.set(radius_value)
 
     LOGGER.debug(f'rotation_sign: {rotation_sign}')
-    rotation_ratio = 360 * rotation_sign
+    rotation_ratio = 360 * rotation_sign.value
     LOGGER.debug(f'rotation_ratio: {rotation_ratio}')
 
     rotation_mult.input2.set(rotation_ratio)
@@ -98,12 +111,6 @@ def _rig_wheel(radius_value, translate_input, rotation_attr, blend_controller,
                    (blend_mult.output, rotation_attr)]
     for source, destination in connections:
         pm.connectAttr(source, destination)
-
-
-@undoable
-def rig_wheel(*args, **kwargs):
-    """Rig Wheel."""
-    _rig_wheel(*args, **kwargs)
 
 
 # def rig_wheel(input_circle, name='wheel#'):

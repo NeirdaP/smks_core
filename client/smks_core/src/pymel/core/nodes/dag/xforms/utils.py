@@ -1,9 +1,10 @@
+# ─────────────────────────────────────────────────────────────
 # Pymel
 from pymel import core as pm
 from pymel.core.datatypes import Vector
 from pymel.core.nodetypes import Transform
 
-from smks_core.src.pymel.core.maths_utils import get_end_position
+# ─────────────────────────────────────────────────────────────
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.maths import (get_coordinates_average,
@@ -11,18 +12,22 @@ from smks_core.src.smks_utils.maths import (get_coordinates_average,
                                             similar_float_lists, AXES, Vector3,
                                             DEFAULT_MIRROR_PLANE)
 from smks_core.src.smks_utils.maths.vectors.utils import valid_axis
+
 from smks_core.src.smks_utils.python import check_type, is_empty_list_of_lists
 
+# ─────────────────────────────────────────────────────────────
 # Maya
-from smks_core.src.maya.core.nodes.xforms.api.matrices import get_left_handed_matrix
+from smks_core.src.maya.core.nodes.xforms.api.matrices import (
+    get_left_handed_matrix)
 from smks_core.src.maya.core.nodes.dag.constants import MAYA_IDENTITY
 from smks_core.src.maya.core.nodes.xforms.enums import MirrorPlane
 from smks_core.src.maya.core.nodes.xforms.utils import (
     get_matrix_from_position, update_matrix_position, get_world_position,
     get_world_matrix)
 
-
-# from smks_core.src.pymel.core.maths import get_end_position
+# ─────────────────────────────────────────────────────────────
+# Core - Pymel
+from smks_core.src.pymel.core.maths_utils import get_end_position
 
 
 def get_create_at_center_matrices(selected_items):

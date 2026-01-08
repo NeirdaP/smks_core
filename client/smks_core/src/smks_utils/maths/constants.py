@@ -1,11 +1,13 @@
 import math
 
+from smks_core.src.smks_utils.maths.enums import Sign
+
 # region Pi
 PI = math.pi
 # endregion
 
 # region signs
-SIGNS = (1, -1)
+SIGNS = (Sign.POSITIVE.value, Sign.NEGATIVE.value)
 # endregion
 
 # region 2D Axes
