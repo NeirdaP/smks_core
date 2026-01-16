@@ -1,6 +1,7 @@
 from pymel.core import PyNode
 
 from smks_core.src.exceptions import SelectionError
+from smks_core.src.maya.core.nodes.type_utils import validate_maya_node_type
 
 # Core - Utils
 from smks_core.src.smks_utils.python import check_type, get_list_as_string
@@ -27,7 +28,7 @@ class _ItemInputWidgetModel:
 
     # region Properties
     @property
-    def instances(self) -> list:
+    def instances(self) -> list[PyNode]:
         return self._instances
 
     @property
@@ -44,8 +45,11 @@ class _ItemInputWidgetModel:
         return self._icon_name
 
     @property
-    def transform_type(self):
-        return self._transform_type
+    def transform_type(self)\
+            -> MayaXform | list[MayaXform] | tuple[MayaXform, ...]:
+        transform_type = self._transform_type
+        LOGGER.info(f"{transform_type}")
+        return transform_type
 
     @property
     def shape_type(self):
@@ -84,7 +88,8 @@ class _ItemInputWidgetModel:
             self,
             transform_type: MayaXform | tuple[MayaXform, ...] |
             list[MayaXform]):
-        check_type(transform_type, (MayaXform, tuple, list), 'transform_type')
+        LOGGER.info(f"Setting transform_type: {transform_type=}...")
+        validate_maya_node_type(transform_type)
         self._transform_type = transform_type
 
     def set_shape_type(self, shape_type: str):
@@ -110,9 +115,9 @@ class _ItemInputWidgetModel:
         shape_type = self.shape_type
         attribute_type = self.attribute_type
         LOGGER.info(f'Getting selected items of:')
-        LOGGER.info(f'{get_(1)}transform_type: {transform_type}...')
-        LOGGER.info(f'{get_(1)}shape_type: {shape_type}...')
-        LOGGER.info(f'{get_(1)}attribute_type: {attribute_type}...')
+        LOGGER.info(f'{get_(1)}{transform_type=}...')
+        LOGGER.info(f'{get_(1)}{shape_type=}...')
+        LOGGER.info(f'{get_(1)}{attribute_type=}...')
 
         if attribute_type:
             instances = get_selected_attributes()
@@ -163,9 +168,9 @@ class _ItemInputWidgetModel:
                     return str(instances)
             raise TypeError('Unable to determine type properly')
 
-    def _get_text_from_instances(self, instances):
+    def _get_text_from_instances(self, instances: list[PyNode]):
         if self.multi:
-            item_type = self.transform_type
+            item_type = validate_maya_node_type(self.transform_type)
             _plural = plural(instances, singular_noun=item_type)
             return f'{len(instances)} {item_type}{_plural}'
         else:

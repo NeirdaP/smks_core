@@ -807,24 +807,24 @@ def copy_skin(
 
     if not destination_geo:
         raise ValueError(f'Expected a destination_geo, got: {destination_geo}')
-    LOGGER.info('Copying skin weights')
-    LOGGER.info(f'{get_(1)}From: {source_geo=}')
-    LOGGER.info(f'{get_(1)}To: {destination_geo=}')
-    LOGGER.info(f'{get_(1)}Optional: {component_selection=}')
+    LOGGER.debug('Copying skin weights')
+    LOGGER.debug(f'{get_(1)}From: {source_geo=}')
+    LOGGER.debug(f'{get_(1)}To: {destination_geo=}')
+    LOGGER.debug(f'{get_(1)}Optional: {component_selection=}')
 
     destination_items, stored_selection = get_destination_items(
             destination_geo, component_selection)
 
     kwargs = get_copy_weights_kwargs(surface_association,
                                      influence_association, mirror)
-    LOGGER.info(f'{source_geo=}')
-    LOGGER.info(f'{destination_items=}')
-    LOGGER.info(f'{kwargs=}')
+    LOGGER.debug(f'{source_geo=}')
+    LOGGER.debug(f'{destination_items=}')
+    LOGGER.debug(f'{kwargs=}')
 
     source_skin_cluster = get_skin_cluster(source_geo)
     destination_skin_cluster = get_skin_cluster(destination_geo)
-    LOGGER.info(f'source_skin_cluster: {source_skin_cluster}')
-    LOGGER.info(f'destination_skin_cluster: {destination_skin_cluster}')
+    LOGGER.debug(f'source_skin_cluster: {source_skin_cluster}')
+    LOGGER.debug(f'destination_skin_cluster: {destination_skin_cluster}')
 
     if destination_skin_cluster is None:
         destination_skin_cluster = create_destination_skin_cluster_from_source(
@@ -836,7 +836,7 @@ def copy_skin(
             destination_item_names = [str(_) for _ in destination_items]
         else:
             destination_item_names = str(destination_items)
-        LOGGER.info(f'{destination_item_names=}')
+        LOGGER.debug(f'{destination_item_names=}')
         args = cmds.ls(source_geo_name, destination_item_names)
     else:
         destination_geo_name = str(destination_geo)
@@ -844,10 +844,10 @@ def copy_skin(
         kwargs['ss'] = str(source_skin_cluster)
         kwargs['ds'] = str(destination_skin_cluster)
 
-    LOGGER.info(f"""cmds.copySkinWeights(*{args},  **{kwargs})""")
+    LOGGER.debug(f"""cmds.copySkinWeights(*{args},  **{kwargs})""")
     cmds.copySkinWeights(*args, **kwargs)
     if stored_selection:
-        LOGGER.info(f'{get_(2)}Re-selecting stored selection...')
+        LOGGER.debug(f'{get_(2)}Re-selecting stored selection...')
         cmds.select(stored_selection, replace=True)
 
 

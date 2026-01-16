@@ -17,7 +17,6 @@ LEFT_HANDED_TRANSFORMATION_MATRIX = [-1.0, 0.0, 0.0, 0.0,
                                      0.0, 0.0, 1.0, 0.0,
                                      0.0, 0.0, 0.0, 1.0]
 
-
 DEFAULT_SCALE = Vector3(1, 1, 1)
 
 DEFAULT_ALWAYS_DRAW_ON_TOP_STATE = False

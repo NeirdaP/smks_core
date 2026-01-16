@@ -30,11 +30,15 @@ def plural(input_value: Iterable, singular_noun: str=None) -> str:
         return ''
 
 
-def _get_plural_suffix(singular_noun):
+def _get_plural_suffix(singular_noun: str | list[str] | tuple[str, ...]):
     """Get appropriate plural suffix from noun."""
     for suffix in ES_PLURALS:
-        if singular_noun.endswith(suffix):
+        if isinstance(singular_noun, str) and singular_noun.endswith(suffix):
             return PluralSuffix.ES
+        elif isinstance(singular_noun, (tuple, list)):
+            matches = [_.endswith(suffix) for _ in singular_noun]
+            if all(matches):
+                return PluralSuffix.ES
     return PluralSuffix.S
 
 

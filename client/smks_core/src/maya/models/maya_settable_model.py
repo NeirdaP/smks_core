@@ -129,8 +129,9 @@ class MayaSettableModel(MayaReadOnlyModel):
     def set_replace_shape(self, state):
         self._replace_shape = state
 
-    def set_snap_targets(self, snap_targets: list):
-        self._snap_targets = snap_targets
+    def set_items_to_snap(self, items_to_snap: list):
+        self._items_to_snap = items_to_snap
+        LOGGER.info(f"{self._items_to_snap=}")
 
     def set_auto_show_local_axes(self, state):
         self._auto_show_local_axes = state

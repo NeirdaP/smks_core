@@ -1,26 +1,30 @@
 from pymel import core as pm
 
-from smks_core.src.smks_utils.logging import LOGGER, SPACE, Indent
+from smks_core.src.smks_utils.logging import LOGGER, SPACE, Indent, get_
 
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.src.maya.core.nodes.xforms.local_rotation_axes import show_local_axes
 from smks_core.src.maya.core.nodes.dag.hierarchy import add_null
+from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
+from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
+from smks_core.src.maya.core.nodes.xforms.local_rotation_axes import (
+    show_local_axes)
 from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
                                                   DEFAULT_FFD_CONTROLLER,
                                                   DEFAULT_FFD_RIG_MODE)
-from .utils import rig_items, set_auto_color
 
 # Local Relative Imports
 from .create_placed_item import create_placed_item
 from .nodes.dag.shapes.utils import get_atomic_components
+from .utils import rig_items, set_auto_color
 
 
 @undoable
 def create_sided_joints_from_ffd(lattice_transform, axis=DEFAULT_AIM_AXIS,
                                  base_name='',
                                  naming_convention=DEFAULT_NAMING_CONVENTION):
-    """Create joints with side prefixe from given lattice and axis."""
+    """Create joints with side prefix from given lattice and axis."""
     lattice_points = get_sided_points_from_ffd(lattice_transform, axis=axis)
 
     # Create sided joints
@@ -39,14 +43,15 @@ def create_sided_joints_from_ffd(lattice_transform, axis=DEFAULT_AIM_AXIS,
         core_name = base_name
 
     orientation = pm.xform(lattice_transform, q=True, ws=True, ro=True)
-    root_joint = create_placed_item(center_points, transform_type='joint',
-                                    shape_type='locator',
+    root_joint = create_placed_item(center_points,
+                                    transform_type=MayaXform.JOINT,
+                                    shape_type=MayaShapeType.LOCATOR,
                                     # shape_preset=DEFAULT_TRANSFORM_TYPE,
                                     aim_target_position=(),
                                     up_target_position=(), local_axis=True,
                                     name='c_{}_root_jnt'.format(core_name),
                                     naming_convention=naming_convention,
-                                    item_type='skin_joint', )
+                                    item_type=RigDagType.SKIN_JOINT)
     pm.xform(root_joint, ws=True, ro=orientation)
     sided_joints['root'] = root_joint
     # ---------------------------------------------------------------------
@@ -202,32 +207,31 @@ def rig_ffd(lattice_transform, axis=DEFAULT_AIM_AXIS,
 
     if auto_rig:
         # ---------------------------------------------------------------------
-        LOGGER.debug('{}Auto_rigging {} joints...'.format(
-            ind.nt(), len(joints)))
+        LOGGER.debug(f'{get_(0)}Auto_rigging {len(joints)} joints...')
 
-        scale = (1, ) * 3
+        scale = 1
 
-        LOGGER.debug('{}joints: {}'.format(ind.nt(1), joints))
-        LOGGER.debug('{}shape_aspect: {}'.format(ind.nt(1), shape_aspect))
-        LOGGER.debug('{}add_nulls: {}'.format(ind.nt(1), add_nulls))
-        LOGGER.debug('{}base_name: {}'.format(ind.nt(1), base_name))
-        LOGGER.debug('{}shape_direction: {}'.format(
-            ind.nt(1), shape_direction))
-        LOGGER.debug('{}scale: {}'.format(ind.nt(1), scale))
-        LOGGER.debug('{}rig_mode: {}'.format(ind.nt(1), rig_mode))
+        LOGGER.debug(f'{get_(1)}{joints=}')
+        LOGGER.debug(f'{get_(1)}{shape_aspect=}')
+        LOGGER.debug(f'{get_(1)}{add_nulls=}')
+        LOGGER.debug(f'{get_(1)}{base_name=}')
+        LOGGER.debug(f'{get_(1)}{shape_direction=}')
+        LOGGER.debug(f'{get_(1)}{scale=}')
+        LOGGER.debug(f'{get_(1)}{rig_mode=}')
 
         controllers = rig_items(joints, shape_preset=shape_aspect,
                                 add_nulls=add_nulls,
-                                direction=shape_direction, scale=scale,
+                                direction=shape_direction,
+                                scale=scale,
                                 rig_mode=rig_mode)
 
         LOGGER.debug('controllers:')
         for controller in controllers:
-            LOGGER.debug('{}- {}'.format(SPACE, controller))
+            LOGGER.debug(f'{get_(1)}- {controller}')
 
         if controllers and auto_color:
-            LOGGER.debug('Applying auto_color on {} controllers...'.format(
-                len(controllers)))
+            LOGGER.debug(f'Applying auto_color on {len(controllers)} '
+                         f'controllers...')
             set_auto_color(controllers)
         return controllers
     else:

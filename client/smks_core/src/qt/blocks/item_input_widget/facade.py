@@ -13,6 +13,8 @@ from smks_core.src.qt.blocks.item_input_widget._widget import _ItemInputWidget
 from smks_core.src.qt.signals import ItemChange
 
 
+
+
 class ItemInputWidget(QWidget):
     item_changed = Signal(ItemChange)
     items_changed = Signal(list)
@@ -47,11 +49,7 @@ class ItemInputWidget(QWidget):
             self.set_icon(self._model.icon_name)
 
         if transform_type:
-            if isinstance(transform_type, MayaNode):
-                self._get_str_type(transform_type)
-            elif isinstance(transform_type, (tuple, list)):
-                transform_type = [self._get_str_type(_)
-                                  for _ in transform_type]
+            # transform_type = self._convert_to_str(transform_type)
             self.set_transform_type(transform_type)
 
         if shape_type:
@@ -101,6 +99,15 @@ class ItemInputWidget(QWidget):
         else:
             raise TypeError(f'Expected str or MayaNode, got: {item_type} of '
                             f'type: {type(item_type)}')
+
+    @classmethod
+    def _convert_to_str(
+            cls,
+            transform_type: MayaNode | list[MayaNode] | tuple[MayaNode, ...]):
+        if isinstance(transform_type, MayaNode):
+            return cls._get_str_type(transform_type)
+        elif isinstance(transform_type, (tuple, list)):
+            return [cls._get_str_type(_) for _ in transform_type]
 
     # def _handle_item_changed(self, value):
     #     print(f'value: {value}')

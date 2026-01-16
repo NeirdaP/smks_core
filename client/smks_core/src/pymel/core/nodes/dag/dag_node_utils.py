@@ -66,12 +66,8 @@ def dag_node(name: str='new_item#',
              inverse_scale: bool=True,
              dry: bool=False) -> DagNode | list[str]:
     # Check inputs ############################################################
-    LOGGER.info(f"{rig_dag_type=}")
-    LOGGER.info(f"{transform_type=}")
-
     validate_inputs(rig_dag_type, transform_type, parent)
     transform_type = get_valid_transform_type(transform_type, rig_dag_type)
-    LOGGER.info(f"Valid {transform_type=}")
     shape_type = get_valid_shape_type(shape_type, rig_dag_type)
 
     # Create transform ####################################################

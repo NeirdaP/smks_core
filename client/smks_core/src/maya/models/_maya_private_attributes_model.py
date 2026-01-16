@@ -58,7 +58,7 @@ class MayaPrivateAttributesModel:
         # list
         self._center_selection_seq: List = []
         self._ups_selection_seq: List = []
-        self._snap_targets: List = []
+        self._items_to_snap: List = []
         self._edges: List = []
         self._loops: List = []
         self._ups: List = []

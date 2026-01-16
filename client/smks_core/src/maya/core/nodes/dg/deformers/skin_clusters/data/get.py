@@ -12,15 +12,15 @@ def get_skin_clusters(item):
 
     skin_clusters = set()
     for relative in relatives:
-        print(f'    {relative}')
+        # print(f'    {relative}')
         connections = relative.listConnections(type='skinCluster')
         for connection in connections:
-            print(f'        {connection}')
+            # print(f'        {connection}')
             skin_clusters.add(connection)
 
-    print('\n\nskin_clusters:')
-    for skin_cluster in skin_clusters:
-        print(f'    {skin_cluster}')
+    # print('\n\nskin_clusters:')
+    # for skin_cluster in skin_clusters:
+    #     print(f'    {skin_cluster}')
 
 
 def get_missing_influences(skin_data):

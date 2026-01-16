@@ -41,7 +41,6 @@ def delete_tmp_transform(tmp_transform_name: str):
 
 
 def get_shapes_from_transform(transform: str) -> list[str]:
-    LOGGER.info(f'Getting shapes from: {transform=}...')
     return cmds.listRelatives(transform, c=True, shapes=True)
 
 
@@ -54,9 +53,8 @@ def parent_shapes_to_transform(shapes: list[str], transform: str) -> list[str]:
     previous_shapes = cmds.listRelatives(transform, s=True, c=True)
     if previous_shapes:
         amount = len(previous_shapes)
-        LOGGER.info(f'{transform=} currently has: {amount} shapes: '
+        LOGGER.debug(f'{transform=} currently has: {amount} shapes: '
                     f'{previous_shapes=}')
 
     cmds.select(clear=True)
-    LOGGER.info(f'Parenting {shapes=} to {transform=}...')
     return cmds.parent(shapes, transform, relative=True, s=True)

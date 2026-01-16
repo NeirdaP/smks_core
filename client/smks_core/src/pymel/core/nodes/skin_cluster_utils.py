@@ -9,8 +9,8 @@ from pymel.core.nodetypes import Transform, SkinCluster
 from smks_core.src.smks_utils.logging import LOGGER, print_list, SPACE
 
 # Core - Maya
-from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.exceptions import (
-    MultipleSkinClustersError)
+from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.exceptions\
+    import MultipleSkinClustersError
 
 # Core - Pymel (Safe to Import from Low Level Package)
 from smks_core.src.pymel.core.virtual_instances.utils import get_pymel_item
@@ -32,61 +32,61 @@ def get_skin_clusters(geometry_transform: Transform) -> list[SkinCluster]:
     Returns: list of skinClusters deforming given item.
 
     """
-    LOGGER.info(f'geometry_transform: {geometry_transform}')
+    LOGGER.debug(f'geometry_transform: {geometry_transform}')
     shapes = cmds.listRelatives(str(geometry_transform), c=True, s=True,
                                 noIntermediate=True)
-    LOGGER.info(f'shapes: {shapes}')
+    LOGGER.debug(f'shapes: {shapes}')
 
-    pre_shapes = cmds.listRelatives(str(geometry_transform), s=True)
-    print_list(pre_shapes, 'pre_shapes')
+    # pre_shapes = cmds.listRelatives(str(geometry_transform), s=True)
+    # print_list(pre_shapes, 'pre_shapes')
     pymel_item = get_pymel_item(geometry_transform)
 
-    LOGGER.info(f'pymel_item: {pymel_item} (type: {type(pymel_item)})')
-    LOGGER.info(f'PM_DEFORMABLE_TYPES: {PM_DEFORMABLE_TYPES}')
-    LOGGER.info(f'isinstance(pymel_item, PM_DEFORMABLE_TYPES): {isinstance(pymel_item, PM_DEFORMABLE_TYPES)}')
+    LOGGER.debug(f'pymel_item: {pymel_item} (type: {type(pymel_item)})')
+    LOGGER.debug(f'PM_DEFORMABLE_TYPES: {PM_DEFORMABLE_TYPES}')
+    LOGGER.debug(f'isinstance(pymel_item, PM_DEFORMABLE_TYPES): {isinstance(pymel_item, PM_DEFORMABLE_TYPES)}')
 
     if not isinstance(pymel_item, PM_DEFORMABLE_TYPES):
         shapes = pymel_item.getShapes()
-        print_list(shapes, 'shapes')
+        # print_list(shapes, 'shapes')
         rel_shapes = cmds.listRelatives(str(geometry_transform), s=True)
-        print_list(rel_shapes, 'rel_shapes')
+        # print_list(rel_shapes, 'rel_shapes')
     else:
         shapes = [pymel_item, ]
     skin_clusters = []
 
-    print_list(shapes, 'shapes')
+    # print_list(shapes, 'shapes')
     for shape in shapes:
-        LOGGER.info(f'shape: {shape}')
+        LOGGER.debug(f'shape: {shape}')
 
         shape_skin_clusters = pm.listHistory(shape, type='skinCluster')
-        LOGGER.info(f'shape_skin_clusters: {shape_skin_clusters}')
+        LOGGER.debug(f'shape_skin_clusters: {shape_skin_clusters}')
         for history_skin_cluster in shape_skin_clusters:
-            LOGGER.info(f'history_skin_cluster: {history_skin_cluster}')
+            LOGGER.debug(f'history_skin_cluster: {history_skin_cluster}')
 
             if history_skin_cluster not in skin_clusters:
-                LOGGER.info(f'{history_skin_cluster} is not in skin_clusters')
+                LOGGER.debug(f'{history_skin_cluster} is not in skin_clusters')
                 if shape in pm.skinCluster(history_skin_cluster, query=True,
                                            geometry=True):
-                    LOGGER.info(f'Appending {history_skin_cluster} to '
+                    LOGGER.debug(f'Appending {history_skin_cluster} to '
                                 f'skin_clusters...')
                     skin_clusters.append(history_skin_cluster)
 
         connection_skin_clusters = pm.listConnections(shape, s=True,
                                                           d=False,
                                                           type='skinCluster')
-        LOGGER.info(f'connection_skin_clusters: {connection_skin_clusters}')
+        LOGGER.debug(f'connection_skin_clusters: {connection_skin_clusters}')
         for connection_skin_cluster in connection_skin_clusters:
-            LOGGER.info(f'connection_skin_cluster: {connection_skin_cluster}')
+            LOGGER.debug(f'connection_skin_cluster: {connection_skin_cluster}')
             if connection_skin_cluster not in skin_clusters:
                 if shape in pm.skinCluster(connection_skin_cluster, query=True,
                                            geometry=True):
-                    LOGGER.info(f'Appending {connection_skin_cluster} to '
+                    LOGGER.debug(f'Appending {connection_skin_cluster} to '
                                 f'skin_clusters...')
                     skin_clusters.append(connection_skin_cluster)
-    LOGGER.info(f'skin_clusters: {skin_clusters}')
+    LOGGER.debug(f'skin_clusters: {skin_clusters}')
 
     skin_clusters_build_order = list(reversed(skin_clusters))
-    LOGGER.info(f'skin_clusters_build_order: {skin_clusters_build_order}')
+    LOGGER.debug(f'skin_clusters_build_order: {skin_clusters_build_order}')
 
     return skin_clusters_build_order
 

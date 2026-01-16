@@ -4,9 +4,9 @@ import pymel.core as pm
 from pymel.core import MeshVertex, MeshEdge, MeshFace, NurbsCurveCV, PyNode
 from pymel.core.nodetypes import Transform, Joint, Lattice
 
+from smks_core.src.maya.core.nodes.type_utils import validate_maya_node_type
 # Core - Logging
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.smks_utils.python import check_type, check_types
 
 # Core - Maya
 from smks_core.src.maya.core.nodes.dag.shapes.constants import (
@@ -93,15 +93,12 @@ def get_selected_attributes(main=True, shape=True, history=True, output=True):
 def get_selected_items_of_type(item_type: MayaNode,
                                ordered_selection=False) -> list:
     """Return a list."""
-    if isinstance(item_type, (list, tuple)):
-        check_types(item_type, MayaNode, 'item_type')
-    else:
-        check_type(item_type, MayaNode, 'item_type')
+    item_type = validate_maya_node_type(item_type)
 
     if ordered_selection:
-        return pm.ls(type=item_type.value, orderedSelection=ordered_selection)
+        return pm.ls(type=item_type, orderedSelection=ordered_selection)
     else:
-        return pm.ls(type=item_type.value, selection=True)
+        return pm.ls(type=item_type, selection=True)
 
 
 def get_selected_cameras():

@@ -218,3 +218,7 @@ class MayaReadOnlyModel(MayaPrivateAttributesModel):
     @property
     def non_linear_attribute_holder_proxy(self):
         return self._non_linear_attribute_holder_proxy
+
+    @property
+    def items_to_snap(self):
+        return self._items_to_snap

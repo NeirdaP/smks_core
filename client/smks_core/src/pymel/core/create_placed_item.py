@@ -68,7 +68,7 @@ def create_item_at_center(center=(0, 0, 0),
                           aim_axis=DEFAULT_AIM_AXIS,
                           up_axis=DEFAULT_UP_AXIS,
                           transform_type=DEFAULT_TRANSFORM_TYPE,
-                          shape_type='locator',
+                          shape_type=MayaShapeType.LOCATOR,
                           shape_preset=DEFAULT_CONTROLLER,
                           name='centered_item#'):
     """
@@ -115,8 +115,8 @@ def create_item_at_center(center=(0, 0, 0),
 
 @undoable
 def create_placed_item(items, transform_type=DEFAULT_TRANSFORM_TYPE,
-                       shape_type='locator',
-                       shape_preset=DEFAULT_TRANSFORM_TYPE,
+                       shape_type=MayaShapeType.LOCATOR,
+                       shape_preset=DEFAULT_SHAPE_PRESET,
                        aim_target_position=(),
                        up_target_position=(), local_axis:bool=True,
                        name='placed_item#',
