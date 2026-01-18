@@ -69,12 +69,6 @@ class Vector3(NamedTuple):
         """Scales the vector by a given factor."""
         return Vector3(self.x * factor, self.y * factor, self.z * factor)
 
-    def __add__(self, vector: 'Vector3') -> 'Vector3':
-        return Vector3(self.x + vector.x, self.y + vector.y, self.z + vector.z)
-
-    def __sub__(self, vector: 'Vector3') -> 'Vector3':
-        return Vector3(self.x - vector.x, self.y - vector.y, self.z - vector.z)
-
     def hadamard_product(self, vector: 'Vector3') -> 'Vector3':
         return Vector3(self.x * vector.x, self.y * vector.y, self.z * vector.z)
 
@@ -92,6 +86,23 @@ class Vector3(NamedTuple):
 
     def distance_to(self, vector: 'Vector3') -> float:
         return (vector - self).magnitude()
+
+    def __add__(self, vector: 'Vector3') -> 'Vector3':
+        return Vector3(self.x + vector.x, self.y + vector.y, self.z + vector.z)
+
+    def __sub__(self, vector: 'Vector3') -> 'Vector3':
+        return Vector3(self.x - vector.x, self.y - vector.y, self.z - vector.z)
+
+    def __mul__(self, scalar: int | float) -> 'Vector3':
+        if isinstance(scalar, (int, float)):
+            return Vector3(self.x * scalar, self.y * scalar, self.z * scalar)
+        return NotImplemented
+
+    def __rmul__(self, scalar: int | float) -> 'Vector3':
+        return self.__mul__(scalar)
+
+    def __matmul__(self, vector: 'Vector3') -> float:
+        return self.dot_product(vector)
 
 
 class Dimensions2(NamedTuple):
