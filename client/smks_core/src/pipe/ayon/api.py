@@ -1,12 +1,11 @@
 from pathlib import Path
-from typing import Optional, Dict
 
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.pipe.ayon.exceptions import NoAyonAssetError
 from smks_core.src.pipe.enums import DataType
 
 
-def get_ayon_asset() -> Dict:
+def get_ayon_asset() -> dict:
     print('Getting Ayon asset...')
     raise NotImplementedError()
     if asset is None or asset.name == 'FakeAyonAsset':
@@ -14,13 +13,7 @@ def get_ayon_asset() -> Dict:
     return asset
 
 
-def retrieve_ayon_asset_name() -> Optional[str]:
-    # try:
-    #     return get_ayon_asset().name
-    # except NoAyonAssetError as e:
-    #     LOGGER.info(str(e))
-    #     return None
-
+def retrieve_ayon_asset_name() -> str | None:
     from ayon_core.pipeline.context_tools import get_current_context
     from ayon_api import get_folder_by_path
 
