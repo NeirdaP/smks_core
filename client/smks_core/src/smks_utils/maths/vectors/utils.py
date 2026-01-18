@@ -351,3 +351,36 @@ def valid_axis(axis: Vector3 | list[float | int] | tuple[float | int]):
         return True
     else:
         return False
+
+
+def get_2d_coordinates(u: float,
+                       v: float,
+                       u_vector: Vector3,
+                       v_vector: Vector3) -> Vector3:
+    """
+    Compute a point in a 2D plane defined by two vectors.
+
+    Parameters:
+        u (float): scalar along the first axis
+        v (float): scalar along the second axis
+        u_vector (Vector3): vector defining the first axis
+        v_vector (Vector3): vector defining the second axis
+
+    Returns:
+        Vector3: point in the plane
+    """
+    return u_vector * u + v_vector * v
+
+
+def get_1d_coordinates(u: float, u_vector: Vector3) -> Vector3:
+    """
+    Compute a point in a 1D line defined by one vector.
+
+    Parameters:
+        u (float): scalar along the first axis
+        u_vector (Vector3): vector defining the first axis
+
+    Returns:
+        Vector3: point along the line
+    """
+    return u_vector * u
