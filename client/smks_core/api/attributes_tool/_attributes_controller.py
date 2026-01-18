@@ -2,8 +2,10 @@ import pprint
 
 from smks_core.api.attributes_tool._attributes_model import AttributesModel
 from smks_core.src.pymel.core.nodes.attributes.utils import add_attr
-from smks_core.src.maya.core.nodes.attributes.get.pymel import get_default_value
-from smks_core.src.maya.core.nodes.attributes.set.pymel import set_default_value
+from smks_core.src.maya.core.nodes.attributes.get.pymel import (
+    get_default_value)
+from smks_core.src.maya.core.nodes.attributes.set.pymel import (
+    set_default_value)
 from smks_core.src.pymel.core.deformer_utils import report_deformer_attributes
 
 from smks_core.src.pymel.core.nodes.selection import (get_selected_transforms,
@@ -30,7 +32,7 @@ class AttributesController:
 
         signals_to_slots = {
             view.add_separator_attribute_clicked: self.add_separator_attribute,
-            view.reset_attr_clicked: self.reset_attributes,
+            # view.reset_attr_clicked: self.reset_attributes,
             view.non_linear_deform_handle_changed:
                 model.set_non_linear_deform_handle,
             view.non_linear_attribute_holder_proxy_changed:

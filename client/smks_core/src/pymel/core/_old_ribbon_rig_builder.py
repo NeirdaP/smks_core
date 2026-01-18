@@ -1,5 +1,6 @@
 """Ribbon Module."""
 import pymel.core as pm
+from pymel.core.nodetypes import Transform
 
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
@@ -10,7 +11,6 @@ from smks_core.src.pymel.core.utils import create_controller, create_group
 from smks_core.src.maya.core.nodes.dg import MayaDgType
 from smks_core.src.maya.rigging.volume_preservation import (
     add_volume_preservation)
-
 
 # Local Relative Imports
 from .nodes.attributes.utils import add_attr
@@ -44,14 +44,11 @@ class Ribbon:
         self.geometry = None
         self.system_grp = None
         self.anim_grp = None
-        self.curves = []
         self.leader_skin_joints = []
         self.follower_joints = []
 
         self.u_joints = 1
         self.v_joints = int(self.length)
-
-        self.use_history = True
 
     @property
     def controls(self):
@@ -62,6 +59,10 @@ class Ribbon:
         if controls < 2:
             raise ValueError('controls should be at minimum 2.')
         self._controls = controls
+
+    @property
+    def use_history(self):
+        return True
 
     def _create_system_grp(self):
         self.system_grp = pm.createNode(
@@ -77,23 +78,32 @@ class Ribbon:
             'transform', name='.'.join([self.base_name, 'anim', 'grp']))
         return self.anim_grp
 
-    def _create_width_curves(self):
+    @property
+    def curves(self):
+        if not self._curves:
+            # self._curves = self._create_width_curves()
+            self._curves = self._create_length_curves()
+        return self._curves
+
+    def _create_width_curves(self) -> list[Transform]:
         """
+        DEPRECATED
         Create width curves (at each desired control point)
         :return:
         """
-        self.curves = []
+        curves = []
         for i in range(self.splits):
-            offset = -self.length * .5 + ((self.length / (self.splits - 1)) * i)
-            curve = pm.curve(
-                d=1,
-                p=[(0, 0, self.width * .5), (0, 0, -self.width * .5)],
-                k=[0, 1],
-                name='_'.join([self.base_name, str(i), 'build', 'crv']))
+            offset = -self.length * .5 + (
+                        (self.length / (self.splits - 1)) * i)
+            curve = pm.curve(d=1,
+                    p=[(0, 0, self.width * .5), (0, 0, -self.width * .5)],
+                    k=[0, 1],
+                    name='_'.join([self.base_name, str(i), 'build', 'crv']))
             position = [a * offset for a in self.aim_vector]
             pm.xform(curve, ws=True, t=position)
-            self.curves.append(curve)
-        pm.parent(self.curves, self.system_grp)
+            curves.append(curve)
+        pm.parent(curves, self.system_grp)
+        return curves
 
     def _create_length_curves(self):
 
@@ -105,7 +115,7 @@ class Ribbon:
         points_amount = (controls * 3) - 2
         length_step = float(length) / (points_amount - 1)
 
-        self.curves = []
+        curves = []
         # create in and out curves
         for i, _width in enumerate([-1, 1]):
             # Create a list to hold the coordinates of all curve points
@@ -126,7 +136,8 @@ class Ribbon:
 
             # position = [a * offset for a in self.axis]
             # pm.xform(curve, ws=True, t=position)
-            self.curves.append(curve)
+            curves.append(curve)
+        return curves
 
     def _create_loft_surface(self):
         # Create Loft
@@ -390,6 +401,7 @@ class Ribbon:
 
 
     def _create_follower_joints(self):
+        """Deprecated"""
         for i, follicle in enumerate(self.follicles):
             pm.select(follicle, replace=True)
             joint = pm.joint(

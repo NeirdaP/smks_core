@@ -125,10 +125,10 @@ def _place_and_constrain_split_guides(self):
         slide_attribute = add_attr(split, MayaAttributeType.DOUBLE, 'slide')
         bend_attribute = add_attr(split, MayaAttributeType.DOUBLE, 'bend')
         break_attribute = add_attr(split, MayaAttributeType.DOUBLE, 'break')
-        constrained_null = self._create_node(
+        constrained_null = self.node(
             RigElements.NULL, extra_part=f'{split_number}_constrained')
-        offset_null = self._create_node(RigElements.NULL,
-                                        extra_part=f'{split_number}_offset')
+        offset_null = self.node(RigElements.NULL,
+                                extra_part=f'{split_number}_offset')
         pm.parent(offset_null, constrained_null)
 
         const = pm.pointConstraint(base_guide, tip_guide, constrained_null)
@@ -137,16 +137,16 @@ def _place_and_constrain_split_guides(self):
         pm.parentConstraint(offset_null, split)
 
         extra_part = f'{split_number}_slide_offset'
-        slide_offset_adl = self._create_node(MayaDgType.ADD_DOUBLE_LINEAR,
-                                             extra_part=extra_part)
+        slide_offset_adl = self.node(MayaDgType.ADD_DOUBLE_LINEAR,
+                                     extra_part=extra_part)
 
         extra_part = f'{split_number}_slide_normalize'
-        slide_normalize_mdl = self._create_node(MayaDgType.MULT_DOUBLE_LINEAR,
-                                                extra_part=extra_part)
+        slide_normalize_mdl = self.node(MayaDgType.MULT_DOUBLE_LINEAR,
+                                        extra_part=extra_part)
 
         extra_part = f'{split_number}split_number'
-        slide_reverse = self._create_node(MayaDgType.REVERSE,
-                                          extra_part=extra_part)
+        slide_reverse = self.node(MayaDgType.REVERSE,
+                                  extra_part=extra_part)
         constraint_weights = get_weight_alias_list(const)
         weights_amount = len(constraint_weights)
         assert weights_amount == 2, f'Expected a 2 weights constraint, got ' \

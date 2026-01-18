@@ -1,5 +1,3 @@
-from typing import List, Union
-
 from pymel.core import PyNode
 
 from qtpy.QtCore import Signal, QObject
@@ -29,11 +27,11 @@ class _ItemInputWidgetController(QObject):
         view.button_clicked.connect(self._handle_button_clicked)
 
     @property
-    def instances(self) -> List[PyNode]:
+    def instances(self) -> list[PyNode]:
         return self._model.instances
 
     @property
-    def instance(self) -> List[PyNode]:
+    def instance(self) -> list[PyNode]:
         return self._model.instance
 
     @property
@@ -42,8 +40,7 @@ class _ItemInputWidgetController(QObject):
 
     def set_transform_type(
             self,
-            transform_type: Union[MayaXform, tuple[MayaXform, ...],
-            List[MayaXform]]):
+            transform_type: MayaXform | tuple[MayaXform, ...] | list[MayaXform]):
         self._model.set_transform_type(transform_type)
 
     def set_shape_type(self, shape_type):
@@ -52,7 +49,7 @@ class _ItemInputWidgetController(QObject):
     def set_attribute_type(self, attribute_type: bool):
         self._model.set_attribute_type(attribute_type)
 
-    def set_icon(self, icon: Union[str, QIcon]):
+    def set_icon(self, icon: str | QIcon):
         if isinstance(icon, str):
             self._model.set_icon_name(icon)
             icon = SmartIcon(icon, parent=self)
