@@ -216,12 +216,15 @@ def get_kwargs_settings(ln, children, smart_ln, keyable, smart_nns, smart_type,
                         MayaAttributeType.STRING_ARRAY):
         kwargs["dt"] = smart_type.value
     elif smart_type is MayaAttributeType.MULTI:
+        kwargs["at"] = MayaAttributeType.MESSAGE.value
         kwargs["multi"] = True
     elif smart_type is CustomMayaAttributeType.SEPARATOR:
         kwargs.update(get_separator_args(ln))
     elif smart_type is MayaAttributeType.COMPOUND:
         kwargs["at"] = MayaAttributeType.COMPOUND.value
         kwargs["numberOfChildren"] = len(children)
+    elif smart_type is MayaAttributeType.MESSAGE:
+        kwargs["at"] = smart_type.value
     else:
         raise TypeError(f"Unrecognized smart_type '{smart_type}'.")
     return kwargs
