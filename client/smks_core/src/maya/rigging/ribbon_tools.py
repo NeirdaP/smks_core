@@ -1,3 +1,4 @@
+from smks_core.src.maya.core.nodes.dg import MayaDgType
 from smks_core.src.smks_utils.logging import LOGGER
 import maya.cmds as mc
 import pymel.core as pm
@@ -15,13 +16,12 @@ def get_uv_coordinates(surf_shape, position):
     #         'More than 1 shape found for surface item {}.'.format(surf))
     # surf_shape = surf_shapes[0]
     closest_point_on_surface = mc.createNode(
-        'closestPointOnSurface',
-        n='_'.join([surf_shape, 'closest', 'point', 'on', 'surface']))
-    mc.connectAttr(
-        '.'.join([surf_shape, 'worldSpace[0]']),
-        '.'.join([closest_point_on_surface, 'inputSurface']), force=True)
-    mc.setAttr(
-        '.'.join([closest_point_on_surface, 'inPosition']), *position)
+            MayaDgType.CLOSEST_POINT_ON_SURFACE.value,
+            n=f"{surf_shape}_closest_point_on_surface")
+    mc.connectAttr(f"{surf_shape}.worldSpace[0]",
+                   f"{closest_point_on_surface}.inputSurface",
+                   force=True)
+    mc.setAttr(f"{closest_point_on_surface}.inPosition", *position)
     uv_val = []
     for channel in 'UV':
         uv_val.append(mc.getAttr(
@@ -29,13 +29,12 @@ def get_uv_coordinates(surf_shape, position):
     return uv_val
 
 
-def attach_ribbon(radii, leader_anim_nulls):
+def attach_ribbon(radii: list | tuple, leader_anim_nulls: list | tuple):
     """
-    Attach to ribbon to leader_anims
-    :param radii:
-    :type radii: list, tuple
-    :param leader_anim_nulls:
-    :type leader_anim_nulls:
+    Attach a ribbon to leader_anims
+    Args:
+        radii:
+        leader_anim_nulls:
     """
     for i, (jnt, anim_null) in enumerate(zip(radii, leader_anim_nulls)):
         LOGGER.info(f'[{i}] Constraining jnt: {jnt} > anim_null: '
