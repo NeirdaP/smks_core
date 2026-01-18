@@ -204,6 +204,15 @@ def set_world_matrix(transform_name: str, matrix: list[float]):
     cmds.xform(transform_name, ws=True, matrix=matrix)
 
 
+def set_world_position(transform_name: str, position: Vector3):
+    """
+    Args:
+        transform_name: name of the transform node to apply the matrix to.
+        position: vector 3.
+    """
+    cmds.xform(transform_name, ws=True, translation=position)
+
+
 def update_matrix_position(origin_matrix, new_position):
     assert len(new_position) == 3, f'Expected a 3 dimensional vector position,'\
                                    f' got: {new_position} of type: ' \
