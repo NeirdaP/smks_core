@@ -2,7 +2,7 @@ from typing import Any
 
 from pymel import core as pm
 from pymel.core import MeshVertex, MeshEdge, MeshFace
-from pymel.core.nodetypes import Transform
+from pymel.core.nodetypes import Transform, Joint
 
 from smks_core.src.smks_utils.logging import LOGGER
 
@@ -50,17 +50,20 @@ def get_matrices_from_mode(mode: Mode, selected_items):
 
 
 @undoable
-def snap_items(items_to_snap=(), target_items=()):
+def snap_items(
+        items_to_snap: list[Transform | Joint] | tuple[Transform | Joint],
+        target_items: list[Transform | Joint] | tuple[Transform | Joint]):
     """snap given items"""
 
-    if not target_items or not items_to_snap:
-        LOGGER.error('Check inputs')
-        return False
+    if not target_items:
+        raise ValueError(f"Expected target_items, got: {target_items=}")
+    if not items_to_snap:
+        raise ValueError(f"Expected items_to_snap, got: {items_to_snap=}")
 
     # Get target settings
     settings = {'ws': True}
     targets = []
-    transform_item_types = list(TRANSFORM_TYPES)
+    transform_item_types: list[str] = list(TRANSFORM_TYPES)
     transform_item_types.append('locator')
     object_type = pm.objectType(target_items[0])
     if len(target_items) == 1 and object_type in transform_item_types:
