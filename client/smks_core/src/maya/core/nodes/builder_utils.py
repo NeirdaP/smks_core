@@ -374,7 +374,6 @@ def create_curve_shape(shape_dict: dict,
     tmp_shapes = get_shapes_from_transform(tmp_transform_name)
 
     shapes = parent_shapes_to_transform(tmp_shapes, transform)
-    LOGGER.info(f'{shapes=}')
 
     delete_tmp_transform(tmp_transform_name)
 
@@ -389,8 +388,6 @@ def create_curve_shape(shape_dict: dict,
         cmds.setAttr(f'{shape}.alwaysDrawOnTop', always_on_top)
     if line_width is not None:
         cmds.setAttr(f'{shape}.lineWidth', line_width)
-
-    LOGGER.info(f'Renaming {shape=} into {shape_name=}...')
     return cmds.rename(shape, shape_name)  # return renamed shape.
 
 
