@@ -53,7 +53,7 @@ def close_node_editor_windows() -> int | None:
     """
     node_editor_widgets = get_node_editor_widgets()
     if not node_editor_widgets:
-        LOGGER.info('No Node Editor could be found.')
+        LOGGER.debug('No Node Editor could be found.')
         return None
 
     # Print the names of the NodeEditor panels
