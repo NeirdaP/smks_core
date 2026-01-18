@@ -90,6 +90,7 @@ class CompoundAttr(NewAttributeSettings):
 
 class MultiAttr(NewAttributeSettings):
     _TYPE = MayaAttributeType.MULTI
+    # TODO - use real type (MESSAGE) instead of MayaAttrArg "multi"
     def __new__(cls, *args, **kwargs):
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
@@ -121,3 +122,9 @@ class EnumAttr(NewAttributeSettings):
         kwargs = super().get_kwargs()
         kwargs["en"] = self.en
         return kwargs
+
+class MessageAttr(NewAttributeSettings):
+    _TYPE = MayaAttributeType.MESSAGE
+
+    def __new__(cls, *args, **kwargs):
+        return super().__new__(cls, cls._TYPE, *args, **kwargs)
