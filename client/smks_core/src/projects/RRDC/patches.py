@@ -90,3 +90,33 @@ def _connect_scales(scale_factor_attr: str,
 def _scale_controllers_shapes(controllers: list[str], factor: float):
     for controller in controllers:
         scale_shapes(controller, Vector3(factor, factor, factor))
+
+
+def _flag_post_rig():
+    anim = "flag_1_anim"
+    system_grp = "flag_deform_system_grp"
+    rollup_attr = DoubleAttr("rollup", min_value=0, max_value=10, dv=0,
+                             keyable=True)
+    spiral_start_attr = DoubleAttr("spiral_start", dv=0, keyable=True)
+    spiral_end_attr = DoubleAttr("spiral_end", dv=0, keyable=True)
+    wind_amplitude_attr = DoubleAttr("wind_amplitude", min_value=0,
+                                      max_value=10, dv=0, keyable=True)
+    wind_offset_attr = DoubleAttr("wind_offset", dv=0, keyable=True)
+    wind_wavelength_attr = DoubleAttr("wind_wavelength", min_value=-10,
+                                      max_value=10, dv=5, keyable=True)
+
+    shorten_start_attr = DoubleAttr("shorten_start", min_value=0, dv=0,
+                                    keyable=True)
+    shorten_end_attr =DoubleAttr("shorten_end", min_value=0, dv=0,
+                                    keyable=True)
+
+    for attr in [rollup_attr, spiral_start_attr, spiral_end_attr,
+                 shorten_start_attr, shorten_end_attr, wind_amplitude_attr,
+                 wind_offset_attr, wind_wavelength_attr]:
+        add_model_attribute(anim, attr)
+        source_attr = f"{anim}.{attr}"
+        dest_attr = f"{system_grp}.{attr}"
+        cmds.connectAttr(source_attr, dest_attr)
+
+    cmds.connectAttr("float_reverse.outputX",
+                     "flag_bend_1_null.visibility")
