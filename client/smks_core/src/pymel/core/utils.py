@@ -1769,17 +1769,17 @@ def create_guide(
 
 
 def create_pole_vector(core_name='new_pole_vector#',
-                       rig_dag_type: RigDagType=RigDagType.POLE_VECTOR,
                        matrix=MAYA_IDENTITY,
                        naming_convention=DEFAULT_NAMING_CONVENTION,
                        parent=None,
                        extra_part=None,
                        scale=DEFAULT_SCALE,
                        side=None,
-                       transform_type=None):
+                       transform_type=None) -> Transform:
     """
     Return a new locator item
     """
+    rig_dag_type = RigDagType.POLE_VECTOR
     name = naming_convention.get_name(core_name=core_name,
                                       item_type=rig_dag_type, side=side,
                                       extra_part=extra_part)
