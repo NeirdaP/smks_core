@@ -401,6 +401,9 @@ def create_surface_shape(shape,
                          scale=DEFAULT_SCALE,
                          dry: bool=False) -> MakeNurbSphere | str:
     nodes_dict = {ShapePreset.SPHERE: MayaDgType.MAKE_NURB_SPHERE, }
+    if shape_preset not in nodes_dict.keys():
+        raise NotImplementedError(f"Cannot create_surface_shape for "
+                                  f"{shape_preset=}")
     node_type = nodes_dict[shape_preset].value
     name = f'{shape.nodeName()}_{node_type}'
     if dry:
