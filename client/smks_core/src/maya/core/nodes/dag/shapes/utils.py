@@ -121,7 +121,7 @@ def get_items_ghost_shapes(items: list[str] | None=None):
 def get_transform_shapes(transform: str):
     # check_maya_transform(transform)
     # return cmds.listRelatives(transform, shapes=True, fullPath=True) or []
-    return cmds.listRelatives(transform, c=True, s=True)
+    return cmds.listRelatives(transform, c=True, s=True, fullPath=True)
 
 
 def match_shape(source_transform: str, destination_transform: str):

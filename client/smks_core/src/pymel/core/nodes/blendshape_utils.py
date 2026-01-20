@@ -188,3 +188,31 @@ def add_smart_input_blendshapes(items):
 
     pm.select(selection, replace=True)
     return input_bses, list(set(bs_nodes))
+
+
+def add_name_based_blendshape_targets(
+        base_prefix: str="face",
+        target_prefixes: tuple=("details", "blendshapes"),
+        suffix: str="GEO"):
+    """
+    Given a base prefix and a suffix, list all matching base_geometries and,
+    for each of them, add an active (weights automatically set to 1) list of
+    blendShape targets to the base_geometries.
+    Returns:
+
+    """
+    base_geometries = pm.ls(f"{base_prefix}_*_{suffix}", type="transform")
+    for geo in base_geometries:
+        core_name_index = len(base_prefix) + 1
+        core_name = geo[core_name_index:]
+        print(core_name)
+        targets = []
+        for prefix in target_prefixes:
+            targets.append(f"{prefix}_{core_name}")
+
+        bs_node_name = f"{geo}_bsNode"
+        bs_node = pm.blendShape(targets, geo, n=bs_node_name)[0]
+
+        weights = get_weight_names_from_blendshape_node(str(bs_node))
+        for weight in weights:
+            pm.setAttr(f"{bs_node}.{weight}", 1)
