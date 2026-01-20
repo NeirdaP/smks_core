@@ -92,6 +92,7 @@ class MultiAttr(NewAttributeSettings):
     _TYPE = MayaAttributeType.MULTI
     # TODO - use real type (MESSAGE) instead of MayaAttrArg "multi"
     def __new__(cls, *args, **kwargs):
+        kwargs["multi"] = True
         return super().__new__(cls, cls._TYPE, *args, **kwargs)
 
 

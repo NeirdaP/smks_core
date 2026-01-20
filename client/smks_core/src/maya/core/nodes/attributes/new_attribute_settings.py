@@ -45,7 +45,8 @@ class NewAttributeSettings(str):
                 keyable: bool=False,
                 dv: Any=None,
                 lock: bool=False,
-                channel_box: bool=False):
+                channel_box: bool=False,
+                multi: bool=False):
         """
 
         Args:
@@ -65,6 +66,7 @@ class NewAttributeSettings(str):
         instance.dv = dv
         instance.lock = lock
         instance.channel_box = channel_box
+        instance.multi = multi
         return instance
 
     @property
