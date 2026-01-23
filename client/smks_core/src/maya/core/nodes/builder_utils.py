@@ -385,10 +385,20 @@ def create_curve_shape(shape_dict: dict,
     if override_color_rgb:
         set_color(shape, Color(*override_color_rgb))
     if always_on_top:
-        cmds.setAttr(f'{shape}.alwaysDrawOnTop', always_on_top)
+        # cmds.setAttr(f'{shape}.alwaysDrawOnTop', always_on_top)
+        set_draw_on_top(shape, always_on_top)
     if line_width is not None:
-        cmds.setAttr(f'{shape}.lineWidth', line_width)
+        # cmds.setAttr(f'{shape}.lineWidth', line_width)
+        set_line_width(shape, line_width)
     return cmds.rename(shape, shape_name)  # return renamed shape.
+
+
+def set_draw_on_top(shape: str, state: bool):
+    cmds.setAttr(f'{shape}.alwaysDrawOnTop', state)
+
+
+def set_line_width(shape: str, value: float):
+    cmds.setAttr(f'{shape}.lineWidth', value)
 
 
 def create_shape(shape_type: MayaShapeType,
