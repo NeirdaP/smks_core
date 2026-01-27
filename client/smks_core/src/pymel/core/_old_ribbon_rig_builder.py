@@ -2,9 +2,10 @@
 import pymel.core as pm
 from pymel.core.nodetypes import Transform
 
+from pymonk.src.maya.build.builder_utils import create_skin_proxy
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.smks_utils.maths import get_axis_from_vector
+from smks_core.src.smks_utils.maths import get_axis_from_vector, Sign
 
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.pymel.core.utils import create_controller, create_group
@@ -64,6 +65,10 @@ class Ribbon:
     def use_history(self):
         return True
 
+    @property
+    def particles(self):
+        return ["out", "in"]
+
     def _create_system_grp(self):
         self.system_grp = pm.createNode(
             'transform', name='.'.join([self.base_name, 'system', 'grp']))
@@ -117,10 +122,12 @@ class Ribbon:
 
         curves = []
         # create in and out curves
-        for i, _width in enumerate([-1, 1]):
+        particles = self.particles
+        for sign, particle in zip(Sign, particles):
             # Create a list to hold the coordinates of all curve points
             points = []
             for j in range(points_amount):
+                _width: float = width * sign.value
                 point = [
                     (-length * .5 + j * length_step) * aim + _width * up
                     for aim, up in zip(aim_vector, up_vector)
@@ -131,8 +138,9 @@ class Ribbon:
             LOGGER.info(f'points {len(points)}: ')
             for point in points:
                 LOGGER.info(f'{SPACE}- {point}')
-            curve_suffix = 'out' if i else 'in'
-            curve = pm.curve(p=points, n=f'{self.base_name}_{curve_suffix}')
+            # curve_suffix = 'out' if i else 'in'
+
+            curve = pm.curve(p=points, n=f'{self.base_name}_{particle}')
 
             # position = [a * offset for a in self.axis]
             # pm.xform(curve, ws=True, t=position)
