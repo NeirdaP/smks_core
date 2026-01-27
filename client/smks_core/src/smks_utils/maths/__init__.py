@@ -1,5 +1,6 @@
 from .constants import (ALL_AXES, AXES, PI, SIGNS, OPTIONAL_MIRROR_PLANES,
                         ALL_AXES_2D)
+from .enums import Sign
 from .vectors.constants import (AXES_VEC, ALL_AXES_VEC, AXES_VEC_2D,
                                 ALL_AXES_VEC_2D, MIRROR_VECTOR, NEGATE_VECTOR,
                                 OPTIONAL_AXES_VEC, DEFAULT_MIRROR_PLANE)
@@ -65,4 +66,5 @@ __all__ = ['ALL_AXES',
            "get_axis_from_vector_2d",
            "get_axis_from_vector",
            "DEFAULT_MIRROR_PLANE",
+           "Sign",
            ]
