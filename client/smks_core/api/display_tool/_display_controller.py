@@ -1,6 +1,6 @@
 from smks_core.api.display_tool._display_model import DisplayModel
 from smks_core.src.qt.observer_pattern import connect_signals_to_slots
-from smks_core.src.qt.dialogs.display_dialog import DisplayMayaWidget
+from smks_core.src.qt.widgets.display_widget import DisplayMayaWidget
 
 
 class DisplayController:
