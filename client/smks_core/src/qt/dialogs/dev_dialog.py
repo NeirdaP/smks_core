@@ -4,7 +4,7 @@ from qtpy.QtWidgets import QVBoxLayout, QLabel
 # Core
 import smks_core
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.qt.dialogs.maya_widget import MayaWidget
+from smks_core.src.qt.widgets.maya_widget import MayaWidget
 
 # Pymonk
 import pymonk

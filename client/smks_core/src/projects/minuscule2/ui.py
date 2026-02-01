@@ -12,7 +12,7 @@ from smks_core.src.projects import (
     connect_shader_anim_to_shader,
     connect_shader_attributes_to_item_attributes,
     update_shader_anim_from_eye_geo_attributes, )
-from smks_core.src.qt.dialogs.maya_widget import MayaWidget
+from smks_core.src.qt.widgets.maya_widget import MayaWidget
 from smks_core.src.projects.minuscule2 import eye_shader
 
 

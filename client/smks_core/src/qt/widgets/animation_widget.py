@@ -1,39 +1,21 @@
-"""Animation Ui Module."""
 from qtpy import QtWidgets
 
-# Core - Models
-from smks_core.src.models.extendable_model import ExtendableModel
-
-# Core # Qt
-from smks_core.src.qt.blocks.mass_constrain_widget import (
-    MassConstrainWidget, MassConstrainUiModel)
+from smks_core.src.maya.animation import select_anim_curves
+from smks_core.src.maya.create_items import create_snapped_locators
+from smks_core.src.pymel.core.utils import (create_snapped_controller,
+                                            select_controllers)
+from smks_core.src.qt.blocks.mass_constrain_widget import (MassConstrainWidget,
+                                                           MassConstrainUiModel)
 from smks_core.src.qt.blocks.tangent_widget import TangentWidget
 from smks_core.src.qt.blocks.time_offset_widget import (TimeOffsetWidget,
                                                         TimeOffsetUiModel)
-from smks_core.src.qt.dialogs.maya_widget import MayaWidget
-from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
-# Core - Maya
-from smks_core.src.maya.animation.utils import select_anim_curves
-from smks_core.src.maya.create_items import create_snapped_locators
-from smks_core.src.pymel.core.utils import (select_controllers,
-                                            create_snapped_controller)
+# Local Imports
+from .icons.smart_icon import SmartIcon
+from .maya_widget import MayaWidget
 
 
-class AnimationUiModel(ExtendableModel):
-    """Animation UI Model."""
-
-    def __init__(self):
-        """Constructor."""
-        super().__init__()
-
-        self.select_mode = 0
-        self.allow_inter_frames = False
-        self.old_frame = 1
-        self.new_frame = 1
-
-
-class AnimationUi(MayaWidget):
+class AnimationMayaWidget(MayaWidget):
     """Animation UI."""
 
     # Make this unique enough if using it to clear previous instance!

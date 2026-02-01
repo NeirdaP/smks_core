@@ -3,7 +3,7 @@ from qtpy.QtWidgets import QVBoxLayout, QTabWidget
 from smks_core.src.models.extendable_model import ExtendableModel
 from smks_core.src.qt.blocks.rig_fingers_mel_widget import (
     RigFingersMelWidget, RigFingersMelUiModel)
-from smks_core.src.qt.dialogs.maya_widget import MayaWidget
+from smks_core.src.qt.widgets.maya_widget import MayaWidget
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 
 

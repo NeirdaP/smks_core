@@ -3,7 +3,7 @@ from qtpy.QtWidgets import QVBoxLayout, QCheckBox
 
 from smks_core.src.projects import (squash_scale_patch,
                                     squash_patch, )
-from smks_core.src.qt.dialogs.maya_widget import MayaWidget
+from smks_core.src.qt.widgets.maya_widget import MayaWidget
 from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon

@@ -8,7 +8,7 @@ from maya_tools.src.lib.py_tools.features.facial_panel.facial_panel_widgets.\
     clean_tab import CleanTab
 from maya_tools.src.lib.py_tools.features.facial_panel.facial_panel_widgets.\
     facial_create_ui import FacialCreateWidget
-from smks_core.src.qt.dialogs.maya_widget import MayaWidget
+from smks_core.src.qt.widgets.maya_widget import MayaWidget
 
 
 class FacialWidget(MayaWidget):

@@ -9,7 +9,7 @@ from smks_core.src.smks_utils.python.lists import get_mismatching_items
 from smks_core.src.pymel.core.nodes.selection import select_items
 
 # Core - Qt
-from smks_core.src.qt.dialogs.maya_widget import MayaWidget
+from smks_core.src.qt.widgets.maya_widget import MayaWidget
 from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 

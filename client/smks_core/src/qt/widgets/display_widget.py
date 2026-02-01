@@ -7,7 +7,7 @@ from smks_core.src.qt.blocks.resize_controller_layout import (
     ResizeControllerLayout)
 from smks_core.src.qt.blocks.set_members_display_widget import (
     SetMembersDisplayWidget)
-from smks_core.src.qt.dialogs.maya_widget import MayaWidget
+from smks_core.src.qt.widgets.maya_widget import MayaWidget
 
 
 class DisplayMayaWidget(MayaWidget):

@@ -2,7 +2,7 @@ from qtpy.QtWidgets import QVBoxLayout, QListWidget, QGridLayout, QLabel
 
 from smks_core.src.projects import (
     HookConfigController)
-from smks_core.src.qt.dialogs.maya_widget import MayaWidget
+from smks_core.src.qt.widgets.maya_widget import MayaWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 

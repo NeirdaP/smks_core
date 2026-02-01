@@ -1,24 +1,20 @@
-from qtpy.QtWidgets import (QPushButton, QVBoxLayout, QGroupBox,
-                            QHBoxLayout, QCheckBox, QLabel, QComboBox)
-from qtpy.QtGui import QColor, QPalette
+from qtpy.QtGui import QPalette, QColor
+from qtpy.QtWidgets import (QVBoxLayout, QGroupBox, QHBoxLayout, QCheckBox,
+                            QLabel, QComboBox, QPushButton)
 
+# Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
+
+# Core - Maya
 from smks_core.src.maya.get_type_objects import get_items_of_type
-from smks_core.src.pymel.core.nodes.selection import select_items
-from smks_core.src.qt.dialogs.maya_widget import MayaWidget
+
+# Core - Pymel
+from smks_core.src.pymel.core.nodes import select_items
+from smks_core.src.models.selection_widget_model import ITEM_TYPES
+
+# Core - Qt
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
-
-ITEM_TYPES = (('objectSet', 'out_objectSet.png'),
-              ('nurbsCurve', 'out_nurbsCurve.png'),
-              ('mesh', 'pickGeometryObj.png'), ('lattice', 'out_lattice.png'),
-              ('locator', 'out_locator.png'), ('joint', 'out_joint.png'),)
-
-
-class SelectionDialogModel():
-    def __init__(self):
-        self.selected_object_type = []
-        self.found_items = []
-        self.full_scene = False
+from smks_core.src.qt.widgets.maya_widget import MayaWidget
 
 
 class SelectionWidget(MayaWidget):

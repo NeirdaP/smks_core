@@ -10,7 +10,7 @@ from smks_core.src.qt.blocks.attributes_variations_widget import (
     AttributesVariationsWidget)
 from smks_core.src.qt.blocks.report_attributes_widget import (
     ReportAttributesWidget)
-from smks_core.src.qt.dialogs.maya_widget import MayaWidget
+from smks_core.src.qt.widgets.maya_widget import MayaWidget
 from smks_core.src.qt.dialogs.reset_attributes_widget import (
     ResetAttributesWidget)
 from smks_core.src.qt.signals import ItemChange

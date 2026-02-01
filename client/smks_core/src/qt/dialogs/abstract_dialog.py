@@ -5,8 +5,7 @@ from smks_core.src.qt.styles.utils import get_style
 from smks_core.src.qt.widgets.buttons.default_buttons import (OkButton,
                                                               CancelButton)
 
-
-class  AbstractDialog(QDialog):
+class AbstractDialog(QDialog):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 

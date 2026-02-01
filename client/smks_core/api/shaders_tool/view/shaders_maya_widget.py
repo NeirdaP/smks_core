@@ -5,7 +5,7 @@ from PySide2.QtWidgets import (QVBoxLayout, QGridLayout, QListWidget, QLabel,
 from smks_core.api.shaders_tool.view.shader_list_widget_item import ShaderItem
 from smks_core.api.shaders_tool.view.shape_list_widget_item import ShapeItem
 from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
-from smks_core.src.qt.dialogs.maya_widget import MayaWidget
+from smks_core.src.qt.widgets.maya_widget import MayaWidget
 from smks_core.src.qt.widgets.buttons.icon_button import IconWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon

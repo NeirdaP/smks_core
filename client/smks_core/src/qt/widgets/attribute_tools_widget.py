@@ -5,10 +5,10 @@ from qtpy import QtWidgets
 
 from smks_core.src.maya.animation.pymel import get_attr_variations
 from smks_core.src.maya.selection.cmds import get_selection
-from smks_core.src.qt.dialogs.maya_widget import MayaWidget
+from smks_core.src.qt.widgets.maya_widget import MayaWidget
 
 
-class AttributeToolsUi(MayaWidget):
+class AttributeToolsMayaWidget(MayaWidget):
     """
     Attributes Ui Class.
     Possibly Deprecated (not used)

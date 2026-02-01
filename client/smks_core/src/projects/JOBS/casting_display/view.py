@@ -3,7 +3,7 @@ from qtpy.QtWidgets import (QWidget, QVBoxLayout, QLineEdit, QListWidget,
 from qtpy.QtCore import Qt
 from qtpy.QtGui import QPixmap
 
-from smks_core.src.qt.dialogs.maya_widget import MayaWidget
+from smks_core.src.qt.widgets.maya_widget import MayaWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 from smks_core.src.qt.widgets.icons.smart_icon import SmartIcon
 from smks_core.src.resources import get_icon_path_from_name

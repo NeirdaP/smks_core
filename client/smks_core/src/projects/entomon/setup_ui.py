@@ -5,7 +5,7 @@ from qtpy import QtGui, QtWidgets, QtCore
 
 from smks_core.src.maya.hierarchy import MayaItem
 from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
-from smks_core.src.qt.dialogs.maya_widget import MayaWidget
+from smks_core.src.qt.widgets.maya_widget import MayaWidget
 from smks_core.src.projects.entomon import tests
 
 ICON_PATH = os.path.join(

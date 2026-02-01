@@ -13,7 +13,7 @@ from smks_core.src.maya.core.nodes.blendshape_utils import (
 # Core - Qt
 from smks_core.src.qt import decorators
 from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
-from smks_core.src.qt.dialogs.maya_widget import MayaWidget
+from smks_core.src.qt.widgets.maya_widget import MayaWidget
 from smks_core.src.qt.widgets.buttons.smart_button import SmartButton
 
 # Core - Pymel
@@ -25,22 +25,6 @@ from smks_core.src.pymel.core.utils import (get_item_blendshapes,
                                             get_all_static_blendshapes)
 from smks_core.src.pymel.core.nodes.selection import (get_selected_items,
                                             get_selected_meshes, select_items)
-
-
-class BlendShapesDialogModel:
-    def __init__(self):
-        print('BlendShapesDialogModel')
-        self.selected_items = []
-        self.selected_item = ''
-        self.bs_nodes = []
-
-        self.remote_bs_node = ''
-        self.remote_bs_grp = ''
-        self.base_item = ''
-        self.remote_item = ''
-        self.remote_factor = 0.1
-        self.extract_weight_values = [1]
-        self.preserve_current_weights = 0
 
 
 class BlendShapesWidget(MayaWidget):

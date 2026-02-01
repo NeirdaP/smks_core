@@ -1,7 +1,9 @@
 from maya import cmds
 
 # Local Relative Imports
+from .dag.shapes.enums import MayaShapeType
 from .dag.transforms.enums import MayaXform
+from .selection_utils import get_selected_items_of_shape_type
 
 
 class MayaSceneContext:
@@ -15,3 +17,11 @@ class MayaSceneContext:
     @property
     def selected_joint_names(self) -> list[str]:
         return cmds.ls(sl=True, type=MayaXform.JOINT.value)
+
+    @property
+    def selected_transform_names(self) -> list[str]:
+        return cmds.ls(sl=True, type=MayaXform.TRANSFORM.value)
+
+    @property
+    def selected_msh_names(self) -> list[str]:
+        return get_selected_items_of_shape_type(shape_type=MayaShapeType.MESH)

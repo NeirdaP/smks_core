@@ -7,7 +7,7 @@ from smks_core.src.pymel.core.nodes.selection import get_selected_items
 from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.utils import \
     get_single_influence_items
 from smks_core.src.pymel.core.skin_to_constraint import skin_to_constraint
-from smks_core.src.qt.dialogs.maya_widget import MayaWidget
+from smks_core.src.qt.widgets.maya_widget import MayaWidget
 from smks_core.src.qt.utils import CustomPalette
 from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
 

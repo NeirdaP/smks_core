@@ -5,7 +5,7 @@ from smks_core.src.qt.dialogs.matrix_constraint_dialog._model import (
     MatrixConstraintModel)
 from smks_core.src.qt.dialogs.matrix_constraint_dialog._view import (
     MatrixConstraintView)
-from smks_core.src.qt.dialogs.maya_widget import MayaWidget
+from smks_core.src.qt.widgets.maya_widget import MayaWidget
 
 
 class MatrixConstraintMayaWidget(MayaWidget):
