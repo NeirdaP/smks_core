@@ -25,15 +25,15 @@ def get_stretch_ratio_attr(
 
     # Mass Compensation Ratio Multiply Divide
     item_type = MayaDgType.MULTIPLY_DIVIDE
-    name = naming_convention.get_name(f'{base_name}_volume_preservation',
-                                      item_type)
+    name = naming_convention.compute_name(f'{base_name}_volume_preservation',
+                                          item_type)
     mass_comp_ratio_md = pm.createNode(item_type, name=name)
     mass_comp_ratio_md.operation.set(2)
     pm.connectAttr(input_attr, mass_comp_ratio_md.input1X)
     if global_scale_attr:
         item_type = MayaDgType.MULT_DOUBLE_LINEAR
         core_name = f'{base_name}_global_scale'
-        name = naming_convention.get_name(core_name, item_type)
+        name = naming_convention.compute_name(core_name, item_type)
         glob_scale_mdl = pm.createNode(item_type, n=name)
         glob_scale_mdl.input1.set(input_attr.get())
         pm.connectAttr(global_scale_attr, glob_scale_mdl.input2)

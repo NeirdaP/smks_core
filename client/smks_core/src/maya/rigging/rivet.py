@@ -29,7 +29,7 @@ def create_aim_constraint(
         aim_vector: Vector3, up_vector: Vector3,
         naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION):
     node_type = MayaXform.AIM_CONSTRAINT
-    name = naming_convention.get_name(base_name, item_type=node_type)
+    name = naming_convention.compute_name(base_name, item_type=node_type)
     aim_constraint = cmds.createNode(node_type.value, p=rivet_item, name=name)
     cmds.setAttr(f'{aim_constraint}.tg[0].tw', 1)
     for attr, value in (('a', aim_vector), ('u', up_vector)):
@@ -69,9 +69,9 @@ def get_curve_from_mesh_edge(
     LOGGER.debug(f'{get_(2)}edge_index: {edge_index}')
 
     node_type = MayaDgType.CURVE_FROM_MESH
-    node_name = naming_convention.get_name(core_name=base_name,
-                                           item_type=node_type,
-                                           extra_part=str(1))
+    node_name = naming_convention.compute_name(core_name=base_name,
+                                               item_type=node_type,
+                                               extra_part=str(1))
 
     curve_from_mesh_edge = cmds.createNode(node_type.value, name=node_name)
 
@@ -88,9 +88,9 @@ def create_tmp_curve(base_name, naming_convention=DEFAULT_NAMING_CONVENTION):
         A Temporary two points linear nurbsCurve transform.
     """
     node_type = MayaShapeType.NURBS_CURVE
-    node_name = naming_convention.get_name(core_name=base_name,
-                                           item_type=node_type,
-                                           extra_part=str(1))
+    node_name = naming_convention.compute_name(core_name=base_name,
+                                               item_type=node_type,
+                                               extra_part=str(1))
     return cmds.curve(d=1, p=[(0, 0, 0), (0, 1, 0)], name=node_name)
 
 def get_cvs_from_curve_from_mesh_edge_node(curve_from_mesh_edge,

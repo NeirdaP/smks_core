@@ -985,6 +985,7 @@ def set_skin_cluster_weights_pymel(item: object, influences: list,
 
 def create_controller(
         core_name=DefaultNames.CONTROLLER,
+        name: str=None,
         rig_dag_type: RigDagType=RigDagType.CONTROLLER,
         matrix=MAYA_IDENTITY,
         naming_convention=DEFAULT_NAMING_CONVENTION,
@@ -1002,9 +1003,11 @@ def create_controller(
     """
     Return a new controller item
     """
-    name = naming_convention.get_name(core_name=core_name,
-                                      item_type=rig_dag_type, side=side,
-                                      extra_part=extra_part)
+    if not name:
+        name = naming_convention.compute_name(core_name=core_name,
+                                              item_type=rig_dag_type,
+                                              side=side,
+                                              extra_part=extra_part)
     dag_node_result = dag_node(name=name,
                                rig_dag_type=rig_dag_type,
                                parent=parent,
@@ -1052,34 +1055,8 @@ def create_destination_skin_cluster_from_source(source: SkinCluster,
     return skin_cluster
 
 
-def create_sys_controller(
-        core_name='new_sys_controller#',
-        rig_dag_type: RigDagType=RigDagType.SYS_CONTROLLER,
-        matrix=MAYA_IDENTITY,
-        naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION,
-        parent=None,
-        side=None,
-        extra_part: str=None,
-        scale=DEFAULT_SCALE,
-        shape_direction=DEFAULT_AIM_AXIS,
-        shape_preset: ShapePreset=DEFAULT_CONTROLLER,
-        line_width:float=-1,
-        rotate_order: RotateOrder=RotateOrder.XYZ,
-        transform_type=DEFAULT_TRANSFORM_TYPE):
-    """
-    Return a new controller item
-    """
-    name = naming_convention.get_name(core_name=core_name,
-                                      item_type=rig_dag_type, side=side,
-                                      extra_part=extra_part)
-    return dag_node(name=name, rig_dag_type=rig_dag_type, parent=parent,
-                    matrix=matrix, scale=scale,
-                    shape_direction=shape_direction, shape_preset=shape_preset,
-                    transform_type=transform_type, line_width=line_width,
-                    rotate_order=rotate_order)
-
-
 def create_preset_curve(core_name='new_preset_curve#',
+                        name: str=None,
                         rig_dag_type: RigDagType=RigDagType.NURBS_CURVE,
                         matrix=MAYA_IDENTITY,
                         naming_convention=DEFAULT_NAMING_CONVENTION,
@@ -1091,9 +1068,11 @@ def create_preset_curve(core_name='new_preset_curve#',
     """
     Return a new nurbsCurve item
     """
-    name = naming_convention.get_name(core_name=core_name,
-                                      item_type=rig_dag_type, side=side,
-                                      extra_part=extra_part)
+    if not name:
+        name = naming_convention.compute_name(core_name=core_name,
+                                              item_type=rig_dag_type,
+                                              side=side,
+                                              extra_part=extra_part)
     return dag_node(name=name, rig_dag_type=rig_dag_type, parent=parent,
                     matrix=matrix, scale=scale,
                     shape_direction=shape_direction, shape_preset=shape_preset,
@@ -1109,7 +1088,7 @@ def create_transform_deprecated(core_name=DefaultNames.TRANSFORM,
     UNUSED? TODO - DELETE?
     Return a new joint item with a suffix _skin
     """
-    name = naming_convention.get_name(core_name, rig_dag_type, side=side)
+    name = naming_convention.compute_name(core_name, rig_dag_type, side=side)
     return dag_node(name=name, rig_dag_type=rig_dag_type, matrix=matrix,
                     parent=parent, scale=scale)
 
@@ -1127,9 +1106,9 @@ def create_group(core_name: str,
     """
     if core_name is None:
         core_name = DefaultNames.GROUP
-    name = naming_convention.get_name(core_name=core_name,
-                                      item_type=rig_dag_type, side=side,
-                                      extra_part=extra_part)
+    name = naming_convention.compute_name(core_name=core_name,
+                                          item_type=rig_dag_type, side=side,
+                                          extra_part=extra_part)
     return dag_node(name=name, rig_dag_type=rig_dag_type, matrix=matrix,
                     parent=parent, scale=scale)
 
@@ -1706,9 +1685,9 @@ def create_guide(
         shape_direction: Vector3=DEFAULT_AIM_AXIS,
         dry: bool=False) -> Transform | list[str]:
     dry_names = []
-    name = naming_convention.get_name(core_name=core_name,
-                                      item_type=RigDagType.GUIDE, side=side,
-                                      extra_part=extra_part)
+    name = naming_convention.compute_name(core_name=core_name,
+                                          item_type=RigDagType.GUIDE, side=side,
+                                          extra_part=extra_part)
     ensure_name_is_dry(name, dry)
     dag_node_result = dag_node(name=name, rig_dag_type=rig_dag_type,
                                parent=parent, matrix=matrix, scale=scale,
@@ -1769,6 +1748,7 @@ def create_guide(
 
 
 def create_pole_vector(core_name='new_pole_vector#',
+                       name: str=None,
                        matrix=MAYA_IDENTITY,
                        naming_convention=DEFAULT_NAMING_CONVENTION,
                        parent=None,
@@ -1780,10 +1760,12 @@ def create_pole_vector(core_name='new_pole_vector#',
     Return a new locator item
     """
     rig_dag_type = RigDagType.POLE_VECTOR
-    name = naming_convention.get_name(core_name=core_name,
-                                      item_type=rig_dag_type, side=side,
-                                      extra_part=extra_part)
-    return dag_node(name=name, rig_dag_type=rig_dag_type,
+    if not name:
+        name = naming_convention.compute_name(core_name=core_name,
+                                              item_type=rig_dag_type, side=side,
+                                              extra_part=extra_part)
+    return dag_node(name=name,
+                    rig_dag_type=rig_dag_type,
                     parent=parent,
                     matrix=matrix, scale=scale,
                     transform_type=transform_type)
@@ -1898,9 +1880,9 @@ def create_guide_lock(core_name='new_guide_lock#',
     """
     Return a new controller item
     """
-    name = naming_convention.get_name(core_name=core_name,
-                                      item_type=rig_dag_type, side=side,
-                                      extra_part=extra_part)
+    name = naming_convention.compute_name(core_name=core_name,
+                                          item_type=rig_dag_type, side=side,
+                                          extra_part=extra_part)
     new_controller = dag_node(name=name,
                               parent=parent,
                               matrix=matrix,
@@ -2181,9 +2163,9 @@ def create_locator(core_name='new_locator#',
     LOGGER.info(f'matrix: {matrix}')
     LOGGER.info(f'extra_part: {extra_part}')
 
-    name = naming_convention.get_name(core_name=core_name,
-                                      item_type=rig_dag_type, side=side,
-                                      extra_part=extra_part)
+    name = naming_convention.compute_name(core_name=core_name,
+                                          item_type=rig_dag_type, side=side,
+                                          extra_part=extra_part)
     LOGGER.info(f'name: {name}')
     transform = dag_node(name=name, rig_dag_type=rig_dag_type, parent=parent,
                          matrix=matrix, scale=scale,
@@ -2202,9 +2184,9 @@ def create_frame(
     """
     Return a new controller item
     """
-    name = naming_convention.get_name(core_name=core_name,
-                                      item_type=rig_dag_type, side=side,
-                                      extra_part=extra_part)
+    name = naming_convention.compute_name(core_name=core_name,
+                                          item_type=rig_dag_type, side=side,
+                                          extra_part=extra_part)
     return dag_node(name=name, rig_dag_type=rig_dag_type, parent=parent,
                     matrix=matrix, scale=scale,
                     shape_direction=shape_direction, shape_preset=shape_preset,
@@ -2503,8 +2485,8 @@ def create_rig_node(rig_dag_type: RigDagType, core_name='new_rig_node#',
     """
     Return a new controller item
     """
-    name = naming_convention.get_name(core_name=core_name,
-                                      item_type=rig_dag_type, side=side)
+    name = naming_convention.compute_name(core_name=core_name,
+                                          item_type=rig_dag_type, side=side)
     new_controller = dag_node(name=name,
                               rig_dag_type=rig_dag_type,
                               parent=parent,

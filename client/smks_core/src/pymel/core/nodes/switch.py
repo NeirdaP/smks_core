@@ -63,7 +63,7 @@ def create_switchable_duplicate(
 
     core_name = core_name_a
     item_type = source_a.type()
-    name = naming_convention.get_name(core_name, item_type)
+    name = naming_convention.compute_name(core_name, item_type)
     switchable_duplicate = pm.duplicate(source_a, po=True, n=name)[0]
 
     for attr in attrs:

@@ -34,7 +34,7 @@ def create_squash(item, scale=(1, ) * 3,
     LOGGER.debug('base_name: {}'.format(base_name))
 
     # Create squash_null
-    squash_null = pm.group(em=True, n=naming_convention.get_name(base_name,
+    squash_null = pm.group(em=True, n=naming_convention.compute_name(base_name,
                                                                  'transform'))
     pm.parent(squash_null, item, relative=True)
 
@@ -67,13 +67,13 @@ def create_squash(item, scale=(1, ) * 3,
     LOGGER.debug('squash_anim: {}'.format(squash_anim))
 
     # Create pivot_null
-    pivot_null = pm.group(em=True, n=naming_convention.get_name(
+    pivot_null = pm.group(em=True, n=naming_convention.compute_name(
         '{}_pivot'.format(base_name), 'transform'))
     pm.parent(pivot_null, squash_null, relative=True)
     LOGGER.debug('pivot_null: {}'.format(pivot_null))
 
     # Create item_null
-    item_null = pm.group(em=True, n=naming_convention.get_name(
+    item_null = pm.group(em=True, n=naming_convention.compute_name(
         '{}_item'.format(base_name), 'transform'))
     pm.parent(item_null, pivot_null, relative=True)
     pm.parent(item, item_null)
@@ -82,7 +82,7 @@ def create_squash(item, scale=(1, ) * 3,
     # Create multiplyDivide nodes (rot_md, scale_md, sqn_md and sqscl_md)
     mds = []
     for function in ('rot', 'scl', 'sqn', 'sqscl'):
-        md = pm.createNode('multiplyDivide', n=naming_convention.get_name(
+        md = pm.createNode('multiplyDivide', n=naming_convention.compute_name(
             '_'.join((base_name, function)), 'multiplyDivide'))
         # pm.setAttr('.'.join((md, 'operation')), 1)
         md.operation.set(1)
@@ -90,7 +90,7 @@ def create_squash(item, scale=(1, ) * 3,
     rot_md, scale_md, sqn_md, sqscl_md = mds
 
     # Create plus minus average
-    pma = pm.createNode('plusMinusAverage', n=naming_convention.get_name(
+    pma = pm.createNode('plusMinusAverage', n=naming_convention.compute_name(
         '{}_pivotMove'.format(base_name), 'plusMinusAverage'))
 
     # Set values

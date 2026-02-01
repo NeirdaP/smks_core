@@ -174,7 +174,7 @@ def create_non_linear_deformer(
         deformer_type: MayaDeformerType,
         core_name: str,
         naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION):
-    name = naming_convention.get_name(core_name, deformer_type)
+    name = naming_convention.compute_name(core_name, deformer_type)
     deformer, handle = cmds.nonLinear(geometries, type=deformer_type.value,
                                       name=name)
     return deformer, handle
@@ -191,7 +191,7 @@ def create_lattice(
         minimum_size=0.1,
         naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION)\
         -> list[str]:
-    name = naming_convention.get_name(core_name, MayaDeformerType.LATTICE)
+    name = naming_convention.compute_name(core_name, MayaDeformerType.LATTICE)
 
     # ffd, lattice, base
     return cmds.lattice(geometries, oc=True, name=name,

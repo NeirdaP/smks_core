@@ -167,12 +167,12 @@ def create_facial_squash(edges, squash_null, squash_system_grp,
     for i, edge in enumerate(edges):
         curve, curve_node = pm.polyToCurve(
             edge, form=2, degree=1, conformToSmoothMeshPreview=1,
-            n=naming_convention.get_name(f'{base_name}_{i + 1}',
-                                         MayaShapeType.NURBS_CURVE))
+            n=naming_convention.compute_name(f'{base_name}_{i + 1}',
+                                             MayaShapeType.NURBS_CURVE))
         curves.append(curve)
     LOGGER.info(f'{SPACE}curves: {curves}')
 
-    loft, loft_node = pm.loft(curves, n=naming_convention.get_name(
+    loft, loft_node = pm.loft(curves, n=naming_convention.compute_name(
         base_name, MayaDgType.LOFT))
     LOGGER.info(f'{SPACE}loft: {loft}')
     LOGGER.info(f'{SPACE}loft_node: {loft_node}')
@@ -200,8 +200,8 @@ def create_facial_squash(edges, squash_null, squash_system_grp,
     pm.parent(curves, loft, squash_system_grp)
     if test_sphere:
         sphere, sphere_node = pm.sphere(
-                n=naming_convention.get_name(f'{base_name}_test_sphere',
-                                             MayaShapeType.NURBS_SURFACE))
+                n=naming_convention.compute_name(f'{base_name}_test_sphere',
+                                                 MayaShapeType.NURBS_SURFACE))
         pm.connectAttr(stretch_ratio_attr, sphere.scaleX)
         pm.connectAttr(mass_comp_attr, sphere.scaleY)
         pm.connectAttr(stretch_ratio_attr, sphere.scaleZ)
@@ -225,7 +225,7 @@ def squash_patch(geometries, edges, face_root='face_anim_root',
                  naming_convention=DEFAULT_NAMING_CONVENTION):
     LOGGER.info('Applying Squash patch...')
     squash_system_grp = dag_node(
-            naming_convention.get_name('squash_system', RigDagType.GROUP),
+            naming_convention.compute_name('squash_system', RigDagType.GROUP),
             transform_type=MayaXform.TRANSFORM)
 
     head_rivet = create_rivet(edges, name='head')

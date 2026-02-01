@@ -253,9 +253,9 @@ def add_scale_attributes(item, use_existing_attributes=False,
             else:
                 raise
 
-    name = naming_convention.get_name(core_name='global_lineup',
-                                      item_type=MayaDgType.MULT_DOUBLE_LINEAR,
-                                      side=None)
+    name = naming_convention.compute_name(core_name='global_lineup',
+                                          item_type=MayaDgType.MULT_DOUBLE_LINEAR,
+                                          side=None)
     if dry:
         return name
 

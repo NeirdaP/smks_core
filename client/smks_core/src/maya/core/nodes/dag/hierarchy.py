@@ -164,7 +164,7 @@ def add_null(
 
     smart_extra_part = '_'.join([_f for _f in [extra_part, type_part] if _f])
 
-    null_name = naming_convention.get_name(
+    null_name = naming_convention.compute_name(
         core_name, RigDagType.NULL,
         side=naming_convention.get_side_from_name(item.nodeName()),
         # side=None,

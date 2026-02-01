@@ -39,7 +39,7 @@ def create_add_double_linear(
         new addDoubleLinear node pymel instance
     """
     item_type = MayaDgType.ADD_DOUBLE_LINEAR
-    name = naming_convention.get_name(core_name=core_name, item_type=item_type,
-                                      side=side)
+    name = naming_convention.compute_name(core_name=core_name, item_type=item_type,
+                                          side=side)
     new_node = dg_node(item_type, name=name)
     return new_node

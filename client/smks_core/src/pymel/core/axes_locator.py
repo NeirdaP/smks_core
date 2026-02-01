@@ -15,9 +15,9 @@ def create_axes_locator(core_name='new_tri_locator#', matrix=MAYA_IDENTITY,
                         naming_convention=DEFAULT_NAMING_CONVENTION,
                         parent=None, scale=DEFAULT_SCALE, side=None,
                         transform_type: MayaXform=DEFAULT_TRANSFORM_TYPE):
-    name = naming_convention.get_name(core_name=core_name,
-                                      item_type=MayaDgType.LOCATOR,
-                                      side=side)
+    name = naming_convention.compute_name(core_name=core_name,
+                                          item_type=MayaDgType.LOCATOR,
+                                          side=side)
     _transform = dag_node(name=name, matrix=matrix, parent=parent, scale=scale,
                           transform_type=transform_type)
     create_axes_locator_shape(_transform)

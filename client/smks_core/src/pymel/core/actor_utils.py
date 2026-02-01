@@ -22,7 +22,7 @@ from smks_core.src.smks_utils.logging import LOGGER
 
 def get_grp(core_name, parent=None,
             naming_convention=DEFAULT_NAMING_CONVENTION):
-    grp_name = naming_convention.get_name(core_name, 'group')
+    grp_name = naming_convention.compute_name(core_name, 'group')
     if pm.objExists(grp_name):
         homonyms = pm.ls(grp_name)
         if len(homonyms) > 1:

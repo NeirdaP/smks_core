@@ -190,7 +190,7 @@ def add_input_blendshape(target_geo, base_geo, front_of_chain=True, prefix='',
     LOGGER.debug(f'prefix: {prefix}')
     LOGGER.debug(f'base_geo.nodeName: {base_geo.nodeName(stripNamespace=True)}')
 
-    bs_node_name = naming_convention.get_name(
+    bs_node_name = naming_convention.compute_name(
         f'{prefix}{base_geo.nodeName(stripNamespace=True)}',
             MayaDgType.BLENDSHAPE)
     LOGGER.debug(f'bs_node_name: {bs_node_name}')

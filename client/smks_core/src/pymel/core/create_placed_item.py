@@ -152,7 +152,7 @@ def create_placed_item(items, transform_type=DEFAULT_TRANSFORM_TYPE,
     # Get Center from atomic_components
     center = get_pivots_center(atomic_components)
 
-    item_name = naming_convention.get_name(name, item_type)
+    item_name = naming_convention.compute_name(name, item_type)
 
     # Create Placed Item
     placed_item = create_item_at_center(center=center,

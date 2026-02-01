@@ -161,7 +161,7 @@ def create_facial_set(
         controllers, naming_convention=DEFAULT_NAMING_CONVENTION):
     """
     """
-    facial_anim_set_name = naming_convention.get_name('anim', 'set')
+    facial_anim_set_name = naming_convention.compute_name('anim', 'set')
     facial_anim_set = pm.sets(controllers, n=facial_anim_set_name)
     return facial_anim_set
 
@@ -225,7 +225,7 @@ def base_rig(naming_convention=DEFAULT_NAMING_CONVENTION, indent=0):
 def bs_duplicate(
         geometry, core_name, side=None,
         naming_convention=DEFAULT_NAMING_CONVENTION, parent=None):
-    bs_name = naming_convention.get_name(core_name, 'blendShape', side=side)
+    bs_name = naming_convention.compute_name(core_name, 'blendShape', side=side)
     bs = pm.duplicate(geometry, rr=True, n=bs_name)[0]
     if parent:
         pm.parent(bs, parent)

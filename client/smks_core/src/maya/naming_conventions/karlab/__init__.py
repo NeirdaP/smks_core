@@ -69,7 +69,7 @@ class Karlab(MayaNamingConvention):
             controllers[key] = value
         return controllers
 
-    def get_name(self, core_name, item_type, side=None, extra_part=''):
+    def compute_name(self, core_name, item_type, side=None, extra_part=''):
         LOGGER.info('core_name: {}'.format(core_name))
         side_particle = self._get_side_particle(side)
         type_particle = self.get_item_type_particle(item_type)

@@ -66,8 +66,8 @@ def create_node(
         parent=None,
         naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION) \
         -> str:
-    node_name = naming_convention.get_name(core_name, item_type, side=side,
-                                           extra_part=extra_part)
+    node_name = naming_convention.compute_name(core_name, item_type, side=side,
+                                               extra_part=extra_part)
     
     
     maya_item_type = get_maya_item_type(item_type)
@@ -177,9 +177,9 @@ def create_controller(core_name=DefaultNames.CONTROLLER,
     """
     Return a new controller item
     """
-    name = naming_convention.get_name(core_name=core_name,
-                                      item_type=rig_dag_type, side=side,
-                                      extra_part=extra_part)
+    name = naming_convention.compute_name(core_name=core_name,
+                                          item_type=rig_dag_type, side=side,
+                                          extra_part=extra_part)
     dag_node_result = dag_node(name=name,
                                rig_dag_type=rig_dag_type,
                                parent=parent,

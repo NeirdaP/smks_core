@@ -42,8 +42,8 @@ def draw_bounding_box(bounding_box, name='bounding_box#', degree=1,
     for i in range(6):
         LOGGER.info(f'{SPACE}- {i}')
 
-    full_name = naming_convention.get_name(name, MayaShapeType.NURBS_CURVE,
-                                           side=None, extra_part='')
+    full_name = naming_convention.compute_name(name, MayaShapeType.NURBS_CURVE,
+                                               side=None, extra_part='')
     bbox_crv = pm.curve(d=degree, p=points,
                         k=[i for i in range(len(points) + degree - 1)],
                         n=full_name)

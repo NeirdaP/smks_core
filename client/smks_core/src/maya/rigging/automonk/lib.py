@@ -13,16 +13,16 @@ SNAP_TARGET_ATTR = 'snap_target'
 PROP_CORE_NAME = 'prop'
 PROP_OFFSET_CORE_NAME = f'{PROP_CORE_NAME}Offset'
 
-PROP_ANIM = DEFAULT_NAMING_CONVENTION.get_name(PROP_CORE_NAME,
-                                               RigDagType.CONTROLLER,
-                                               side=SideName.CENTER)
-PROP_OFFSET_ANIM = DEFAULT_NAMING_CONVENTION.get_name('propOffset',
-                                                      RigDagType.CONTROLLER,
-                                                      side=SideName.CENTER)
+PROP_ANIM = DEFAULT_NAMING_CONVENTION.compute_name(PROP_CORE_NAME,
+                                                   RigDagType.CONTROLLER,
+                                                   side=SideName.CENTER)
+PROP_OFFSET_ANIM = DEFAULT_NAMING_CONVENTION.compute_name('propOffset',
+                                                          RigDagType.CONTROLLER,
+                                                          side=SideName.CENTER)
 
 EXCEPTIONS = ('l_arm_3_fk_anim', 'r_arm_3_fk_anim',
               'l_leg_3_fk_anim', 'r_leg_3_fk_anim')
-ALL_ANIM_SET_NAME = DEFAULT_NAMING_CONVENTION.get_name('all_anim',
-                                                       MayaDgType.OBJECT_SET)
-ADDITIONNAL_SET_NAME = DEFAULT_NAMING_CONVENTION.get_name('additional_anim',
-                                                          MayaDgType.OBJECT_SET)
+ALL_ANIM_SET_NAME = DEFAULT_NAMING_CONVENTION.compute_name('all_anim',
+                                                           MayaDgType.OBJECT_SET)
+ADDITIONNAL_SET_NAME = DEFAULT_NAMING_CONVENTION.compute_name('additional_anim',
+                                                              MayaDgType.OBJECT_SET)

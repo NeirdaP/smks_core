@@ -67,7 +67,7 @@ def get_global_anim_selection_set_name(
 def get_default_cam_name(naming_convention=None):
     if naming_convention is None:
         naming_convention = DEFAULT_NAMING_CONVENTION
-    return naming_convention.get_name('', 'camera')
+    return naming_convention.compute_name('', 'camera')
 
 
 def rename_hik(char, name):

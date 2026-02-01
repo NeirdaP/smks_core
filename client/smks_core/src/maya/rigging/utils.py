@@ -192,8 +192,8 @@ def joints_from_cvs(
         else:
             side = None
 
-        name = naming_convention.get_name(base_name, MayaXform.JOINT,
-                                          side=side, extra_part=str(i))
+        name = naming_convention.compute_name(base_name, MayaXform.JOINT,
+                                              side=side, extra_part=str(i))
         joints.append(pm.joint(p=position, name=name))
     return joints
 
@@ -324,7 +324,7 @@ def create_named_node(
         A pymel node instance.
 
     """
-    name = naming_convention.get_name(core_name, node_type, side=side)
+    name = naming_convention.compute_name(core_name, node_type, side=side)
     return pm.createNode(node_type, name)
 
 

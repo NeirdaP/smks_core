@@ -45,10 +45,10 @@ class MayaNamingConvention(NamingConvention):
         """
         controllers = OrderedDict()
         for key, value in list(self.special_core_names.items()):
-            controllers[key] = self.get_name(core_name=value,
-                                             item_type=RigDagType.CONTROLLER,
-                                             side=SideName.CENTER,
-                                             extra_part=None)
+            controllers[key] = self.compute_name(core_name=value,
+                                                 item_type=RigDagType.CONTROLLER,
+                                                 side=SideName.CENTER,
+                                                 extra_part=None)
         return controllers
 
     def get_item_type_particle(self,
@@ -62,9 +62,9 @@ class MayaNamingConvention(NamingConvention):
     def _get_set_type_particle(self, set_type: str):
         return self.sets[set_type]
 
-    def get_name(self, core_name: str,
-                 item_type: MayaNode | RigDagType | RigDgType,
-                 side: SideName=None, extra_part: str=None) -> str:
+    def compute_name(self, core_name: str,
+                     item_type: MayaNode | RigDagType | RigDgType,
+                     side: SideName=None, extra_part: str=None) -> str:
         """
         Args:
             core_name:

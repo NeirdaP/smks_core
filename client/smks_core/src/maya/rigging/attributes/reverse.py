@@ -25,7 +25,7 @@ def reverse_attributes(
 
     side = naming_convention.get_side_from_name(node_name)
 
-    reverse = pm.createNode('reverse', name=naming_convention.get_name(
+    reverse = pm.createNode('reverse', name=naming_convention.compute_name(
         attr_name, item_type='reverse', side=side))
 
     pm.connectAttr(leader_attr, reverse.inputX)

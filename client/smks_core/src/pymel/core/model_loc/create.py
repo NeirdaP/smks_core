@@ -30,7 +30,7 @@ def model_locs(
     for part, children in hierarchy_list:
         side = SIDED.get(part)
         LOGGER.info('side: {}'.format(side))
-        part_name = naming_convention.get_name(
+        part_name = naming_convention.compute_name(
             core_name=part, side=side, item_type=RigDagType.MODEL_LOC)
         LOGGER.info('part_name: {}'.format(part_name))
         new_part = create_new_model_loc(part_name)

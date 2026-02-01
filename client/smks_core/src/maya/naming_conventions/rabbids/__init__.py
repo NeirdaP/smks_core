@@ -73,7 +73,7 @@ class Rabbids(MayaNamingConvention):
             controllers[key] = value
         return controllers
 
-    def get_name(self, core_name, item_type, side=None, extra_part=''):
+    def compute_name(self, core_name, item_type, side=None, extra_part=''):
         # LOGGER.info('core_name: {}'.format(core_name))
         # core_name = self.get_core_name(core_name)
         core_name = self._get_special_core_name(str(core_name))

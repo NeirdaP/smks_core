@@ -34,7 +34,7 @@ def test_default_naming_convention(
             LOGGER.info('{} extra_part: {}'.format(ind.nt(2), extra_part))
             LOGGER.info('{} expected: {}'.format(ind.nt(2), expected))
 
-            result = naming_convention.get_name(
+            result = naming_convention.compute_name(
                 core_name, item_type, side=side, extra_part=extra_part)
 
             LOGGER.info('{}returned: {}'.format(ind.nt(1), result))

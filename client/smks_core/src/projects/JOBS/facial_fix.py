@@ -26,10 +26,10 @@ def get_parent_null(core_name: str, side: str):
         Preferably the anim_connected_null, if any, or the classic anim_null.
 
     """
-    name_pattern1 = NC.get_name(core_name=f'{core_name}_anim_connected',
-                                side=side, item_type='null')
-    name_pattern2 = NC.get_name(core_name=f'{core_name}_anim', side=side,
-                                item_type='null')
+    name_pattern1 = NC.compute_name(core_name=f'{core_name}_anim_connected',
+                                    side=side, item_type='null')
+    name_pattern2 = NC.compute_name(core_name=f'{core_name}_anim', side=side,
+                                    item_type='null')
 
     parent_null_candidates = pm.ls(name_pattern1, name_pattern2)
 

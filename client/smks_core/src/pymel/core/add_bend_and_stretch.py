@@ -64,7 +64,7 @@ def _add_splits(chain_items: list, splits: int, chain_length: float,
         raise RuntimeError(f'Expected a chain_end, got {chain_end}')
     split_joints = [chain_root, ]
     for split in range(splits):
-        split_name = naming_convention.get_name(
+        split_name = naming_convention.compute_name(
                 core_name=core_name, item_type=RigDagType.SKIN_JOINT,
                 side=side, extra_part=str(split + 1))
         split_joint = pm.duplicate(chain_root, po=True, n=split_name)[0]
@@ -104,10 +104,10 @@ def _get_mult_name(channel, core_name, side,
     particle = f'bend_{channel}'
     if channel == 'x':
         particle = 'twist'
-    return naming_convention.get_name(core_name,
-                                      MayaDgType.MULT_DOUBLE_LINEAR,
-                                      side=side,
-                                      extra_part=f'{particle}_ratio')
+    return naming_convention.compute_name(core_name,
+                                          MayaDgType.MULT_DOUBLE_LINEAR,
+                                          side=side,
+                                          extra_part=f'{particle}_ratio')
 
 
 def _create_ratio_nodes(controller: Transform, null: Transform, core_name,

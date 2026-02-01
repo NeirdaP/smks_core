@@ -164,8 +164,8 @@ class NamingConvention:
         """
         raise NotImplementedError('Please implement.')
 
-    def get_name(self, core_name: str, item_type,
-                 side: SideName=None, extra_part: str=None) -> str:
+    def compute_name(self, core_name: str, item_type,
+                     side: SideName=None, extra_part: str=None) -> str:
         """
         Args:
             core_name:

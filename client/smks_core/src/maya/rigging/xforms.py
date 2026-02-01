@@ -129,8 +129,8 @@ def position_to_matrix(position_vector):
 def get_world_position_attr(transform,
                             naming_convention=DEFAULT_NAMING_CONVENTION):
     node_type = MayaDgType.DECOMPOSE_MATRIX
-    node_name = naming_convention.get_name(f'{transform}_ws_pos',
-                                           item_type=node_type)
+    node_name = naming_convention.compute_name(f'{transform}_ws_pos',
+                                               item_type=node_type)
     world_position_dm = pm.createNode(node_type, n=node_name)
     pm.connectAttr(transform.worldMatrix[0], world_position_dm.inputMatrix)
     return world_position_dm.outputTranslate
@@ -140,9 +140,9 @@ def get_delta_vector(ws_pos_a_attr, ws_pos_b_attr, core_name, extra_part='',
                      naming_convention=DEFAULT_NAMING_CONVENTION):
 
     node_type = MayaDgType.PLUS_MINUS_AVERAGE
-    node_name = naming_convention.get_name(f'{core_name}_delta',
-                                           item_type=node_type,
-                                           extra_part=extra_part)
+    node_name = naming_convention.compute_name(f'{core_name}_delta',
+                                               item_type=node_type,
+                                               extra_part=extra_part)
     delta_pma = pm.createNode(node_type, n=node_name)
     delta_pma.operation.set(2)
 
@@ -173,8 +173,8 @@ def blend_vector(delta_vector, core_name,
         node.
     """
     node_type = MayaDgType.MULTIPLY_DIVIDE
-    node_name = naming_convention.get_name(f'{core_name}_blend_vector',
-                                           item_type=node_type)
+    node_name = naming_convention.compute_name(f'{core_name}_blend_vector',
+                                               item_type=node_type)
     blend_md = pm.createNode(node_type, n=node_name)
     pm.connectAttr(delta_vector, blend_md.input1)
     if vector_blend_attr:
@@ -215,8 +215,8 @@ def get_offset_vector(vector_a, vector_b, core_name,
     """
 
     node_type = MayaDgType.PLUS_MINUS_AVERAGE
-    node_name = naming_convention.get_name(f'{core_name}_origin_offset',
-    item_type = node_type)
+    node_name = naming_convention.compute_name(f'{core_name}_origin_offset',
+                                               item_type = node_type)
     sum_pma = pm.createNode(node_type, n=node_name)
     sum_pma.operation.set(1)  # set to sum
 

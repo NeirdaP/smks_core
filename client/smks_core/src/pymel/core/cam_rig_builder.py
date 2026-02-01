@@ -54,7 +54,7 @@ class CamRigBuilder:
         self.naming_convention = DEFAULT_NAMING_CONVENTION
 
         self.transform_type = DEFAULT_TRANSFORM_TYPE
-        self.default_cam_name = self.naming_convention.get_name(
+        self.default_cam_name = self.naming_convention.compute_name(
             core_name='', item_type=MayaShapeType.CAMERA, side=None)
         self.scale_ratio = scale
         self.scale = (self.scale_ratio,) * 3

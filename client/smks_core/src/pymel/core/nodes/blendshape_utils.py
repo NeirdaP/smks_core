@@ -165,7 +165,7 @@ def add_output_blendshape(item, naming_convention=DEFAULT_NAMING_CONVENTION):
     """
     pm.select(clear=True)
     output_bs = safe_duplicate(item)
-    new_name = naming_convention.get_name(f'{item}', RigDagType.OUTPUT_BS)
+    new_name = naming_convention.compute_name(f'{item}', RigDagType.OUTPUT_BS)
     pm.rename(output_bs, new_name)
     LOGGER.debug('output_bs: {}'.format(output_bs))
     LOGGER.debug('item: {}'.format(item))
