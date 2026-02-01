@@ -148,8 +148,3 @@ def set_dest_attrs_from_source_attrs(source_attrs: list[Attribute],
     check_input_attrs(source_attrs, dest_attrs)
     [set_dest_attr_from_source(s, d, force=force) for s, d in zip(source_attrs,
                                                                   dest_attrs)]
-
-
-def set_transform_rotate_order(transform, rotate_order: RotateOrder):
-    check_type(rotate_order, RotateOrder, 'rotate_order')
-    transform.ro.set(rotate_order.value)
