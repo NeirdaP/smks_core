@@ -24,16 +24,14 @@ from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets.utils\
     import get_shape_dicts
 from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
-from smks_core.src.maya.core.nodes.validator_utils import (ensure_name_is_dry,
-                                                           ensure_names_are_dry,
-                                                           get_valid_transform_type,
-                                                           get_valid_shape_type)
+from smks_core.src.maya.core.nodes.validator_utils import (
+    ensure_name_is_dry, ensure_names_are_dry, get_valid_transform_type,
+    get_valid_shape_type)
 from smks_core.src.maya.core.nodes.xforms.utils import (
     check_joint_rotations_are_null, reset_xform)
-from smks_core.src.maya.core.nodes.dag.constants import (MAYA_IDENTITY,
-                                                         DEFAULT_SCALE,
-                                                         DEFAULT_ALWAYS_DRAW_ON_TOP_STATE,
-                                                         TRANSFORM_TYPES)
+from smks_core.src.maya.core.nodes.dag.constants import (
+    MAYA_IDENTITY, DEFAULT_SCALE, DEFAULT_ALWAYS_DRAW_ON_TOP_STATE,
+    TRANSFORM_TYPES)
 from smks_core.src.maya.core.nodes.transform_utils import (
     set_transform_rotate_order)
 from smks_core.src.maya.naming_conventions import (DefaultNames,
@@ -118,17 +116,13 @@ def dag_node(name: str='new_item#',
         return transform
 
 
-def set_inverse_scale(transform: Transform | Joint, parent: Transform | Joint,
-                      inverse_scale: bool):
-
-    are_joints = nodes_are_joints([transform, parent])
-    if inverse_scale and are_joints:
+def set_inverse_scale(transform: Joint, parent: Joint, inverse_scale: bool):
+    if inverse_scale:
         try:
             pm.connectAttr(parent.scale, transform.inverseScale)
         except Exception as e:
             LOGGER.warning(str(e))
-
-    if not inverse_scale and are_joints:
+    else:
         connections = pm.listConnections(transform.inverseScale, s=True,
                                          d=False, p=True)
         if connections:
@@ -140,14 +134,17 @@ def set_inverse_scale(transform: Transform | Joint, parent: Transform | Joint,
 
 def create_transform(transform_type: MayaXform,
                      name: str=DefaultNames.TRANSFORM,
-                     parent: Transform=None,
+                     parent: Transform | Joint=None,
                      rotate_order: RotateOrder=RotateOrder.XYZ,
                      inverse_scale: bool=True):
     """Create a transform node with the given transform type and name. If
     both new_transform and parent are joints, automatically connect parent's
     scale into new_transform's inverseScale attribute."""
     transform = pm.createNode(transform_type.value, name=name, parent=parent)
-    set_inverse_scale(transform, parent, inverse_scale)
+
+    if nodes_are_joints([transform, parent]):
+        set_inverse_scale(transform, parent, inverse_scale)
+
     set_transform_rotate_order(f'{transform}', rotate_order)
     return transform
 
@@ -221,6 +218,7 @@ def create_shape(shape_type: MayaShapeType,
 
 
 def create_joint(core_name: str=DefaultNames.JOINT,
+                 name: str=None,
                  matrix: list[float]=None,
                  naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION,
                  rig_dag_type: RigDagType=RigDagType.JOINT,
@@ -233,12 +231,12 @@ def create_joint(core_name: str=DefaultNames.JOINT,
                  scale=None,
                  shape_direction=None,
                  shape_preset=None,
-                 inverse_scale: bool=True,
-                 dry: bool=False):
+                 inverse_scale: bool=True) -> Joint | str:
     """
     Return a new joint item with a suffix _skin
     Args:
         core_name:
+        name:
         matrix:
         naming_convention:
         rig_dag_type:
@@ -254,7 +252,6 @@ def create_joint(core_name: str=DefaultNames.JOINT,
         inverse_scale: Set to False if you don't want the parent's
         scale attribute to be connected into the new joint's scale attribute
         (which is Maya default behavior if parent is a joint).
-        dry:
 
     Returns:
         Newly created joint
@@ -262,16 +259,15 @@ def create_joint(core_name: str=DefaultNames.JOINT,
     Raises:
         ValueError: If newly created joint's rotation is not 0, 0, 0.
     """
-    if side is None:
-        side = SideName.CENTER
-
-    joint_name = naming_convention.get_name(core_name=core_name,
-                                            item_type=rig_dag_type,
-                                            extra_part=extra_part, side=side)
-    if dry:
-        return joint_name
-
-    new_joint = dag_node(name=joint_name,
+    if not name:
+        # TODO - Remove naming logic from this factory function.
+        if side is None:
+            side = SideName.CENTER
+        name = naming_convention.compute_name(core_name=core_name,
+                                              item_type=rig_dag_type,
+                                              extra_part=extra_part,
+                                              side=side)
+    new_joint = dag_node(name=name,
                          rig_dag_type=rig_dag_type,
                          parent=parent,
                          shape_type=shape_type,
@@ -289,111 +285,6 @@ def create_joint(core_name: str=DefaultNames.JOINT,
     set_joint_radius(f'{new_joint}', radius)
     set_joint_side(new_joint, side)
     return new_joint
-
-
-def create_skin_joint(core_name: str=DefaultNames.JOINT,
-                      matrix: list[float]=None,
-                      naming_convention: MayaNamingConvention=None,
-                      parent: Transform=None,
-                      shape_type: MayaShapeType=None,
-                      side=None,
-                      radius: float=None,
-                      rotate_order: RotateOrder=RotateOrder.XYZ,
-                      extra_part: str=None,
-                      scale=None,
-                      shape_direction=None,
-                      shape_preset=None,
-                      inverse_scale=True):
-    return create_joint(core_name=core_name, matrix=matrix,
-                        naming_convention=naming_convention,
-                        rig_dag_type=RigDagType.SKIN_JOINT, parent=parent,
-                        shape_type=shape_type, side=side, radius=radius,
-                        rotate_order=rotate_order,
-                        extra_part=extra_part, scale=scale,
-                        shape_direction=shape_direction,
-                        shape_preset=shape_preset,
-                        inverse_scale=inverse_scale)
-
-
-def create_base_joint(core_name: str=DefaultNames.JOINT,
-                      matrix: list[float]=None,
-                      naming_convention: MayaNamingConvention=None,
-                      parent: Transform=None,
-                      shape_type: MayaShapeType=None,
-                      side=None,
-                      radius: float=1.0,
-                      rotate_order: RotateOrder=RotateOrder.XYZ,
-                      extra_part: str=None,
-                      scale=None,
-                      shape_direction=None,
-                      shape_preset=None,
-                      inverse_scale: bool=True,
-                      dry: bool=False):
-    return create_joint(core_name=core_name, matrix=matrix,
-                        naming_convention=naming_convention,
-                        rig_dag_type=RigDagType.BASE_JOINT,  # specific
-                        parent=parent,
-                        shape_type=shape_type, side=side,
-                        radius=radius,
-                        rotate_order=rotate_order,
-                        extra_part=extra_part, scale=scale,
-                        shape_direction=shape_direction,
-                        shape_preset=shape_preset,
-                        inverse_scale=inverse_scale,
-                        dry=dry)
-
-
-def create_fk_joint(core_name: str=DefaultNames.JOINT,
-                    matrix: list[float]=None,
-                    naming_convention: MayaNamingConvention=None,
-                    parent: Transform=None,
-                    shape_type: MayaShapeType=None,
-                    side=None,
-                    radius: float=None, extra_part: str=None,
-                    rotate_order: RotateOrder=RotateOrder.XYZ,
-                    scale=None,
-                    shape_direction=None,
-                    shape_preset=None,
-                    inverse_scale=True):
-    return create_joint(core_name=core_name, matrix=matrix,
-                        naming_convention=naming_convention,
-                        rig_dag_type=RigDagType.FK_JOINT,  # specific
-                        parent=parent,
-                        shape_type=shape_type, side=side,
-                        radius=radius,
-                        rotate_order=rotate_order,
-                        extra_part=extra_part, scale=scale,
-                        shape_direction=shape_direction,
-                        shape_preset=shape_preset,
-                        inverse_scale=inverse_scale)
-
-
-def create_ik_joint(core_name: str=DefaultNames.JOINT,
-                    matrix: list[float]=None,
-                    naming_convention: MayaNamingConvention=None,
-                    parent: Transform=None,
-                    shape_type: MayaShapeType=None,
-                    side=None,
-                    radius: float=None, extra_part: str=None,
-                    rotate_order: RotateOrder=RotateOrder.XYZ,
-                    scale=None,
-                    shape_direction=None,
-                    shape_preset=None,
-                    inverse_scale: bool=True):
-    return create_joint(core_name=core_name,
-                        matrix=matrix,
-                        naming_convention=naming_convention,
-                        rig_dag_type=RigDagType.IK_JOINT,  # specific
-                        parent=parent,
-                        shape_type=shape_type,
-                        side=side,
-                        radius=radius,
-                        rotate_order=rotate_order,
-                        extra_part=extra_part,
-                        scale=scale,
-                        shape_direction=shape_direction,
-                        shape_preset=shape_preset,
-                        inverse_scale=inverse_scale)
 
 
 def create_surface_shape(shape,
