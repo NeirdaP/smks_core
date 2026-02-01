@@ -19,7 +19,8 @@ from .vectors.utils import (get_center_from_dimensions, get_scaled_positions,
                             get_dot_product, get_facing_ratios,
                             get_distance_between_positions,
                             get_symmetric_value, vectors_are_perpendicular,
-                            get_orient_vectors_from_matrix, get_end_position)
+                            get_orient_vectors_from_matrix, get_end_position,
+                            get_2d_coordinates, get_1d_coordinates)
 
 __all__ = ['ALL_AXES',
            'ALL_AXES_2D',
@@ -67,4 +68,6 @@ __all__ = ['ALL_AXES',
            "get_axis_from_vector",
            "DEFAULT_MIRROR_PLANE",
            "Sign",
+           "get_1d_coordinates",
+           "get_2d_coordinates",
            ]
