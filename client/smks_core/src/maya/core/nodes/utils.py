@@ -192,7 +192,6 @@ def set_color(item: str, color: int | Color):
     color_targets = get_shapes_from_node_type(item)
     for target in color_targets:
         target_name = target
-        LOGGER.info(f'target_name: {target_name}')
         if isinstance(color, int):
             set_color_index(target_name, color)
         elif isinstance(color, Color):
@@ -223,7 +222,6 @@ def set_shapes_color_on_selected_transforms(color):
 
 
 def set_color_rgb(node: str, color: Color):
-    LOGGER.info(f"Setting {node=}'s color to: {color=}")
     cmds.setAttr(f'{node}.overrideEnabled', 1)
     cmds.setAttr(f'{node}.overrideRGBColors', True)
     cmds.setAttr(f'{node}.overrideColorRGB', *color.as_float)

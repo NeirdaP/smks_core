@@ -21,14 +21,9 @@ class ColorButton(QPushButton):
 
     def _set_item_color(self):
         """Set Item Color."""
-        LOGGER.info('self.color_name: {}'.format(self.color_name))
-
         selected_items = get_selected_items()
-
         if selected_items:
             for item in selected_items:
                 set_color(item, self.color_name)
-            LOGGER.debug(f"Succesfully set '{self.color_name}' color on "
-                         f"{len(selected_items)} selected items.")
         select_items([])
         self.dialog.accept()
