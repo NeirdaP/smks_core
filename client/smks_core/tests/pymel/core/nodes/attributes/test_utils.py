@@ -11,9 +11,8 @@ import pymel.core as pm
 
 from smks_core.src.maya.core.nodes.attributes import (NewAttributeSettings,
                                                       EnumAttr,
-                                                      SeparatorAttr,
-                                                      MultiAttr)
-from smks_core.src.maya.core.nodes.attributes.add import get_smart_arguments
+                                                      SeparatorAttr)
+
 from smks_core.src.maya.core.nodes.attributes.constants import (
     NEW_ATTRIBUTE_SETTING_TYPES)
 from smks_core.src.maya.core.nodes.attributes.enums import MayaAttributeType
@@ -27,14 +26,6 @@ from smks_core.src.pymel.core.nodes.attributes import (add_attr,
 from smks_core.tests.maya.conftest import maya_scene
 
 
-@pytest.mark.parametrize("attribute_type", [MayaAttributeType.BOOL])
-def test_get_smart_arguments(maya_scene, attribute_type: MayaAttributeType):
-    smart_types, smart_lns, smart_nns, smart_dvs = get_smart_arguments(
-            attribute_type, "test_attribute", nn=None, children=None, dv=None,
-            min_value=None, max_value=None)
-    assert smart_types == [MayaAttributeType.BOOL]
-
-
 @pytest.mark.parametrize("attribute_type", list(MayaAttributeType))
 def test_add_attr(maya_scene, attribute_type: MayaAttributeType):
     transform_name = "test_transform"
@@ -42,8 +33,9 @@ def test_add_attr(maya_scene, attribute_type: MayaAttributeType):
     test_transform = cmds.createNode("transform", n=transform_name)
 
     expected_type = attribute_type.value
-    if attribute_type is MayaAttributeType.MULTI:
-        expected_type = "TdataCompound"
+
+    # if attribute_type.multi:  # Deprecated since MULTI has been removed.
+    #     expected_type = "TdataCompound"
 
 
     if attribute_type is MayaAttributeType.ENUM:
@@ -75,13 +67,14 @@ def test_add_model_attribute(
     kwargs = {}
     if new_attribute_settings_type is EnumAttr:
         kwargs = {"en": "one:two:three:four"}
-    new_attribute_settings = new_attribute_settings_type(attribute, **kwargs)
+    new_attribute_settings = new_attribute_settings_type(ln=attribute,
+                                                         **kwargs)
 
     expected_type = new_attribute_settings.attribute_type.value
     if new_attribute_settings_type is SeparatorAttr:
         expected_type = MayaAttributeType.ENUM.value
-    elif new_attribute_settings_type is MultiAttr:
-        expected_type = "TdataCompound"
+    # elif new_attribute_settings_type is MultiAttr:
+    #     expected_type = "TdataCompound"
 
     new_attribute = add_model_attribute(maya_node, new_attribute_settings)
     assert pm.objExists(new_attribute)

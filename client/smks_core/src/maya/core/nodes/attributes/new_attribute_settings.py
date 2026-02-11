@@ -1,96 +1,39 @@
-from typing import Any
+from dataclasses import dataclass, asdict
 
 from smks_core.src.maya.core.nodes.attributes.enums import AttributeType
 
 
-class NewAttributeSettings(str):
+@dataclass(frozen=True, repr=False)
+class NewAttributeSettings:
     """
-    A custom subclass of str that that represents a Maya attribute, including
-    its name, type, and tooltip.
-
-    This class extends the functionality of the built-in str class
-    and adds extra properties such as tooltip, attribute_type,
-    min_value, and max_value.
-
+    A clean, immutable container for attribute configuration.
     Methods:
-        - get_args: provides necessary arguments tu use with add_attr function.
-        - get_kwargs: provides optional arguments dict to use with add_attr
-        function.
-
-    Example usage:
-        my_string = CustomString("Hello, world!")
-        print(my_string)                      # Output: Hello, world!
-        print(my_string.tooltip)              # Output: None
-        print(my_string.attribute_type)       # Output: None
-        print(my_string.min_value)            # Output: None
-        print(my_string.max_value)            # Output: None
-
-        my_string_with_props = CustomString("Example",
-                                            tooltip="This is an example",
-                                            attribute_type="text",
-                                            min_value=None,
-                                            max_value=None)
-        print(my_string_with_props)           # Output: Example
-        print(my_string_with_props.tooltip)   # Output: This is an example
-        print(my_string_with_props.attribute_type)  # Output: text
-        print(my_string_with_props.min_value)  # Output: None
-        print(my_string_with_props.max_value)  # Output: None
+        - get_add_attr_kwargs: provides optional arguments dict to use with
+        add_attr function.
     """
+    ln: str
+    min_value: float | None = None
+    max_value: float | None = None
+    dv: int | float | None = None
+    keyable: bool = False
+    lock: bool = False
+    channel_box: bool = False
+    multi: bool = False
+    attribute_type: AttributeType=None
 
-    def __new__(cls,
-                attribute_type: AttributeType,
-                value: Any,
-                min_value: float=None,
-                max_value: float=None,
-                keyable: bool=False,
-                dv: Any=None,
-                lock: bool=False,
-                channel_box: bool=False,
-                multi: bool=False):
-        """
+    def get_add_attr_kwargs(self) -> dict:
+        """Returns only the non-None values for cmds.addAttr."""
+        # Standard dataclass to dict conversion
+        full_dict = asdict(self)
 
-        Args:
-            attribute_type:
-            value:
-            min_value:
-            max_value:
-            keyable:
-            dv:
-            lock:
-        """
-        instance = super().__new__(cls, value)
-        instance._attribute_type = attribute_type
-        instance._min_value = min_value
-        instance._max_value = max_value
-        instance._keyable = keyable
-        instance.dv = dv
-        instance.lock = lock
-        instance.channel_box = channel_box
-        instance.multi = multi
-        return instance
+        exclude = [
+            'ln', 'attribute_type',
+            # 'lock', 'channel_box'
+        ]
 
-    @property
-    def attribute_type(self):
-        return self._attribute_type
+        # Filter out None and internal names if necessary
+        return {k: v for k, v in full_dict.items()
+                if v is not None and k not in exclude}
 
-    @property
-    def min_value(self):
-        return self._min_value
-
-    @property
-    def max_value(self):
-        return self._max_value
-
-    @property
-    def keyable(self):
-        return self._keyable
-
-    def get_args(self):
-        return (self.attribute_type, )
-
-    def get_kwargs(self):
-        settings = (('min_value', self.min_value),
-                    ('max_value', self.max_value),
-                    ('dv', self.dv),
-                    ('keyable', self.keyable))
-        return {key: value for (key, value) in settings if value is not None}
+    def __repr__(self) -> str:
+        return self.ln

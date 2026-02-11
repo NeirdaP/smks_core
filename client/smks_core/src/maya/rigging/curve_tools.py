@@ -4,6 +4,7 @@ from maya import cmds
 import pymel.core as pm
 from pymel.core.nodetypes import NurbsCurve
 
+from smks_core.src.maya.core.nodes.xforms.utils import get_local_position
 from smks_core.src.maya.decorators import undoable
 
 
@@ -69,37 +70,30 @@ def curve_from_vertices(transform_ref=None, components_selection=None,
 
 
 @undoable
-def copy_cv_position(curves):
+def copy_cv_position(curves: list[str]):
     """
     Copy cv position.
 
     From source curve to cvs of dest curve, applying a
     base_offset calculated from the distance between each curve's cv[0].
     """
-    message = (
-        'Please select two curves with the same amount of CV points.')
+    message = 'Please select two curves with the same amount of CV points.'
     if len(curves) != 2:
         raise RuntimeError(message)
 
     src_crv, dest_crv = curves
 
-    src_cvs = cmds.ls('{}.cv[*]'.format(src_crv), flatten=True)
-    dest_cvs = cmds.ls('{}.cv[*]'.format(dest_crv), flatten=True)
+    src_cvs = cmds.ls(f'{src_crv}.cv[*]', flatten=True)
+    dest_cvs = cmds.ls(f'{dest_crv}.cv[*]', flatten=True)
 
-    if len(src_cvs) != len(dest_cvs):
+    if len(src_cvs) != len(dest_cvs):  # Safeguard for non-matching curves.
         raise RuntimeError(message)
 
-    base_offset = None
     for src_cv, dest_cv in zip(src_cvs, dest_cvs):
-        source_position = cmds.xform(src_cv, q=True, os=True, t=True)
-        if base_offset is None:
-            dest_position = cmds.xform(
-                dest_cv, q=True, os=True, t=True)
-            base_offset = []
-            for s_pos, d_pos in zip(source_position, dest_position):
-                base_offset.append(d_pos - s_pos)
-        cmds.xform(dest_cv, os=True,
-                   t=[src + o for src, o in zip(source_position, base_offset)])
+        source_position = get_local_position(src_cv)
+        dest_position = get_local_position(dest_cv)
+        base_offset = dest_position - source_position
+        cmds.xform(dest_cv, os=True, t=source_position + base_offset)
 
 
 def copy_curve_shape(source_shape: NurbsCurve,

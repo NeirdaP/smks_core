@@ -43,7 +43,7 @@ def similar_float_lists(list_a, list_b, tolerance=0.0001):
     return similar_lists
 
 
-def get_signed_value(source_value) -> list:
+def get_signed_value(source_value: Vector2 | Vector3) -> Vector2 | Vector3:
     """
     Args:
         source_value:
@@ -51,7 +51,8 @@ def get_signed_value(source_value) -> list:
     Returns:
         given value multiplied by -1
     """
-    return [-1 * a for a in source_value]
+    # return [-1 * a for a in source_value]
+    return -source_value
 
 
 def get_axis_from_vector_2d(vector_axis: Vector2) -> str | None:

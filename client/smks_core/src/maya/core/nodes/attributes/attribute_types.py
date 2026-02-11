@@ -1,131 +1,94 @@
 # Local Relative Imports
+from dataclasses import dataclass
+
 from .new_attribute_settings import NewAttributeSettings
-from .enums import MayaAttributeType, CustomMayaAttributeType
+from .enums import MayaAttributeType, CustomMayaAttributeType, AttributeType
 
-
+@dataclass(frozen=True, repr=False)
 class BoolAttr(NewAttributeSettings):
-    _TYPE = MayaAttributeType.BOOL
-    def __new__(cls, *args, **kwargs):
-        return super().__new__(cls, cls._TYPE, *args, **kwargs)
+    attribute_type: AttributeType = MayaAttributeType.BOOL
 
 
+@dataclass(frozen=True, repr=False)
 class ShortAttr(NewAttributeSettings):
-    _TYPE = MayaAttributeType.SHORT
-    def __new__(cls, *args, **kwargs):
-        return super().__new__(cls, cls._TYPE, *args, **kwargs)
+    attribute_type: AttributeType = MayaAttributeType.SHORT
 
 
+@dataclass(frozen=True, repr=False)
 class Short2Attr(NewAttributeSettings):
-    _TYPE = MayaAttributeType.SHORT2
-    def __new__(cls, *args, **kwargs):
-        return super().__new__(cls, cls._TYPE, *args, **kwargs)
+    attribute_type: AttributeType = MayaAttributeType.SHORT2
 
-
+@dataclass(frozen=True, repr=False)
 class Short3Attr(NewAttributeSettings):
-    _TYPE = MayaAttributeType.SHORT3
-    def __new__(cls, *args, **kwargs):
-        return super().__new__(cls, cls._TYPE, *args, **kwargs)
+    attribute_type: AttributeType = MayaAttributeType.SHORT3
 
 
+@dataclass(frozen=True, repr=False)
 class LongAttr(NewAttributeSettings):
-    _TYPE = MayaAttributeType.LONG
-    def __new__(cls, *args, **kwargs):
-        return super().__new__(cls, cls._TYPE, *args, **kwargs)
+    attribute_type: AttributeType = MayaAttributeType.LONG
 
 
+@dataclass(frozen=True, repr=False)
 class Long2Attr(NewAttributeSettings):
-    _TYPE = MayaAttributeType.LONG2
-    def __new__(cls, *args, **kwargs):
-        return super().__new__(cls, cls._TYPE, *args, **kwargs)
+    attribute_type: AttributeType = MayaAttributeType.LONG2
 
 
+@dataclass(frozen=True, repr=False)
 class Long3Attr(NewAttributeSettings):
-    _TYPE = MayaAttributeType.LONG3
-    def __new__(cls, *args, **kwargs):
-        return super().__new__(cls, cls._TYPE, *args, **kwargs)
+    attribute_type: AttributeType = MayaAttributeType.LONG3
 
 
+@dataclass(frozen=True, repr=False)
 class FloatAttr(NewAttributeSettings):
-    _TYPE = MayaAttributeType.FLOAT
-    def __new__(cls, *args, **kwargs):
-        return super().__new__(cls, cls._TYPE, *args, **kwargs)
+    attribute_type: AttributeType = MayaAttributeType.FLOAT
 
 
+@dataclass(frozen=True, repr=False)
 class Float2Attr(NewAttributeSettings):
-    _TYPE = MayaAttributeType.FLOAT2
-    def __new__(cls, *args, **kwargs):
-        return super().__new__(cls, cls._TYPE, *args, **kwargs)
+    attribute_type: AttributeType = MayaAttributeType.FLOAT2
 
 
+@dataclass(frozen=True, repr=False)
 class Float3Attr(NewAttributeSettings):
-    _TYPE = MayaAttributeType.FLOAT3
-    def __new__(cls, *args, **kwargs):
-        return super().__new__(cls, cls._TYPE, *args, **kwargs)
+    attribute_type: AttributeType = MayaAttributeType.FLOAT3
 
 
-
+@dataclass(frozen=True, repr=False)
 class DoubleAttr(NewAttributeSettings):
-    _TYPE = MayaAttributeType.DOUBLE
-    def __new__(cls, *args, **kwargs):
-        return super().__new__(cls, cls._TYPE, *args, **kwargs)
+    attribute_type: AttributeType = MayaAttributeType.DOUBLE
 
 
+@dataclass(frozen=True, repr=False)
 class Double2Attr(NewAttributeSettings):
-    _TYPE = MayaAttributeType.DOUBLE2
-    def __new__(cls, *args, **kwargs):
-        return super().__new__(cls, cls._TYPE, *args, **kwargs)
+    attribute_type: AttributeType = MayaAttributeType.DOUBLE2
 
 
+@dataclass(frozen=True, repr=False)
 class Double3Attr(NewAttributeSettings):
-    _TYPE = MayaAttributeType.DOUBLE3
-    def __new__(cls, *args, **kwargs):
-        return super().__new__(cls, cls._TYPE, *args, **kwargs)
+    attribute_type: AttributeType = MayaAttributeType.DOUBLE3
 
 
+@dataclass(frozen=True, repr=False)
 class CompoundAttr(NewAttributeSettings):
-    _TYPE = MayaAttributeType.COMPOUND
-    def __new__(cls, *args, **kwargs):
-        return super().__new__(cls, cls._TYPE, *args, **kwargs)
+    attribute_type: AttributeType = MayaAttributeType.COMPOUND
 
 
-class MultiAttr(NewAttributeSettings):
-    _TYPE = MayaAttributeType.MULTI
-    # TODO - use real type (MESSAGE) instead of MayaAttrArg "multi"
-    def __new__(cls, *args, **kwargs):
-        kwargs["multi"] = True
-        return super().__new__(cls, cls._TYPE, *args, **kwargs)
-
-
+@dataclass(frozen=True, repr=False)
 class StringAttr(NewAttributeSettings):
-    _TYPE = MayaAttributeType.STRING
-    def __new__(cls, *args, **kwargs):
-        return super().__new__(cls, cls._TYPE, *args, **kwargs)
+    attribute_type: AttributeType = MayaAttributeType.STRING
 
 
+@dataclass(frozen=True, repr=False)
 class SeparatorAttr(NewAttributeSettings):
-    _TYPE = CustomMayaAttributeType.SEPARATOR
-    def __new__(cls, *args, **kwargs):
-        return super().__new__(cls, cls._TYPE, *args, **kwargs)
+    attribute_type: AttributeType = CustomMayaAttributeType.SEPARATOR
 
 
+@dataclass(frozen=True, repr=False)
 class EnumAttr(NewAttributeSettings):
-    _TYPE = MayaAttributeType.ENUM
-    def __new__(cls, *args, en: str, **kwargs):
-        instance = super().__new__(cls, cls._TYPE, *args, **kwargs)
-        instance._en = en
-        return instance
+    en: str = None
+    attribute_type: AttributeType = MayaAttributeType.ENUM
 
-    @property
-    def en(self):
-        return self._en
 
-    def get_kwargs(self):
-        kwargs = super().get_kwargs()
-        kwargs["en"] = self.en
-        return kwargs
-
+@dataclass(frozen=True, repr=False)
 class MessageAttr(NewAttributeSettings):
-    _TYPE = MayaAttributeType.MESSAGE
-
-    def __new__(cls, *args, **kwargs):
-        return super().__new__(cls, cls._TYPE, *args, **kwargs)
+    attribute_type: AttributeType = MayaAttributeType.MESSAGE

@@ -20,7 +20,6 @@ class MayaAttributeType(Enum):
     STRING_ARRAY = "stringArray"
     ENUM = "enum"
     MESSAGE = "message"
-    MULTI = "multi"  # Remove later and only use it as a MayaAttrArg
 
 
 class CustomMayaAttributeType(Enum):

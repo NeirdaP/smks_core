@@ -208,8 +208,7 @@ def get_symmetric_value(source_value: Vector3,
     Returns:
         Mirror position Vector3
     """
-    return source_value.hadamard_product(mirror_vector)
-    # return Vector3(*[sv * mv for sv, mv in zip(source_value, mirror_vector)])
+    return source_value * mirror_vector
 
 
 def get_mirror_local_position(source_world_position: Vector3,
@@ -226,8 +225,8 @@ def get_mirror_local_position(source_world_position: Vector3,
     Returns:
         local mirror position Vector3
     """
-    world_mir_pos = get_symmetric_value(source_world_position, mirror_vector)
-    return world_mir_pos.subtract_vector(parent_world_position)
+    world_mir_pos = source_world_position * mirror_vector
+    return world_mir_pos - parent_world_position
 
 
 def get_data_type_from_inputs(bbox: BoundingBox2 | BoundingBox3,
@@ -337,7 +336,7 @@ def get_facing_ratios(matrix: Iterable, ref_vector: Vector3):
         List of facing ratios for x, y and z axes based on given matrix
     """
     orient_vectors = get_orient_vectors_from_matrix(matrix)
-    return Vector3(*[_.dot_product(ref_vector)  for _ in orient_vectors])
+    return Vector3(*[_ @ ref_vector  for _ in orient_vectors])
 
 
 def valid_axis(axis: Vector3 | list[float | int] | tuple[float | int]):

@@ -1,7 +1,7 @@
 from .attribute_types import (DoubleAttr, BoolAttr, ShortAttr, Short2Attr,
                               Short3Attr, Long2Attr, Long3Attr, LongAttr,
                               FloatAttr, Float2Attr, Float3Attr, Double2Attr,
-                              Double3Attr, CompoundAttr, MultiAttr, StringAttr,
+                              Double3Attr, CompoundAttr, StringAttr,
                               SeparatorAttr, EnumAttr)
 from .validator_utils import is_connectable_attribute
 from .connection_utils import filter_connection, connect_transform_attributes
@@ -34,7 +34,6 @@ __all__ = [
     "Double2Attr",
     "Double3Attr",
     "CompoundAttr",
-    "MultiAttr",
     "StringAttr",
     "SeparatorAttr",
     "EnumAttr",

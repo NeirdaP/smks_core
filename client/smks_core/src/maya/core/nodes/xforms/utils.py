@@ -186,7 +186,8 @@ def get_distance_between_items(item_a: str, item_b: str):
     """
     pos_a = get_world_position(item_a)
     pos_b = get_world_position(item_b)
-    return pos_a.distance_to(pos_b)
+    # return pos_a.distance_to(pos_b)
+    return (pos_a - pos_b).magnitude()
 
 
 def get_item_position(item):
@@ -241,6 +242,9 @@ def get_all_transforms():
 def get_world_position(transform: str) -> Vector3:
     return Vector3(*cmds.xform(transform, q=True, ws=True, t=True))
 
+
+def get_local_position(transform: str) -> Vector3:
+    return Vector3(*cmds.xform(transform, q=True, os=True, t=True))
 
 def get_local_orientation(transform: str) -> Vector3:
     return Vector3(*cmds.xform(transform, q=True, ws=False, ro=True))

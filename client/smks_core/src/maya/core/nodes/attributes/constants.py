@@ -1,8 +1,9 @@
 from smks_core.src.smks_utils.maths import AXES
-from . import (BoolAttr, ShortAttr, Short2Attr, Short3Attr, LongAttr,
-               Long2Attr, Long3Attr, FloatAttr, Float2Attr, Float3Attr,
-               DoubleAttr, Double2Attr, Double3Attr, CompoundAttr, MultiAttr,
-               StringAttr, SeparatorAttr, EnumAttr)
+from .attribute_types import (BoolAttr, ShortAttr, Short2Attr, Short3Attr,
+                              LongAttr, Long2Attr, Long3Attr, FloatAttr,
+                              Float2Attr, Float3Attr, DoubleAttr, Double2Attr,
+                              Double3Attr, CompoundAttr, StringAttr,
+                              MessageAttr, SeparatorAttr, EnumAttr)
 
 # Local
 from .enums import MayaAttributeType
@@ -41,7 +42,7 @@ MULTI_TO_SIMPLE_TYPES = {attr_type: MayaAttributeType(attr_type.value[:-1])
                          for attr_type in MULTI_ATTRIBUTE_TYPES
                          if attr_type.value[-1] in '23'}
 
-MULTI_TO_SIMPLE_TYPES[MayaAttributeType.COMPOUND] = MayaAttributeType.DOUBLE
+# MULTI_TO_SIMPLE_TYPES[MayaAttributeType.COMPOUND] = MayaAttributeType.DOUBLE
 
 MAYA_ATTRIBUTE_TO_PYTHON_TYPE = {MayaAttributeType.BOOL: bool,
                                  MayaAttributeType.SHORT: int,
@@ -83,7 +84,7 @@ NEW_ATTRIBUTE_SETTING_TYPES = {
     Double2Attr,
     Double3Attr,
     CompoundAttr,
-    MultiAttr,
+    MessageAttr,
     StringAttr,
     SeparatorAttr,
     EnumAttr,
