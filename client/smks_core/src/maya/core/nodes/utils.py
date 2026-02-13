@@ -19,8 +19,9 @@ from smks_core.src.maya.decorators import undoable
 
 # ─────────────────────────────────────────────────────────────
 # Local Relative Imports
-from .attributes import (XFORM_ATTRIBUTES, is_connectable_attribute,
-                         lock_attributes, connect_transform_attributes)
+from .attributes import (XFORM_ATTRIBUTES, lock_attributes,
+                         connect_transform_attributes)
+from .attributes.validator_utils import is_connectable_attribute
 from .dag.transforms.enums import MayaXform
 from .dag.hierarchy import add_null
 from .dag.shapes.color_utils import (set_color_index, check_color_format)
