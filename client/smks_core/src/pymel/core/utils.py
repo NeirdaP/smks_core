@@ -107,7 +107,7 @@ from smks_core.src.maya.bounding_boxes import (get_shape_world_bounding_box,
                                                get_bounding_box_center,
                                                get_max_bounding_size)
 from smks_core.src.maya.create_items import create_snapped_locators
-from smks_core.src.maya.core.nodes.attributes import is_connectable_attribute
+
 from smks_core.src.maya.core.nodes.attributes.enums import (MayaAttributeType,
                                                             RotateOrder)
 from smks_core.src.maya.core.nodes.naming.utils import (
@@ -118,11 +118,9 @@ from smks_core.src.maya.core.nodes.dag.hierarchy import (
     get_transforms_recursive, get_controller_parent, add_null)
 from smks_core.src.maya.core.nodes.dag.shapes.constants import (
     DEFAULT_LINE_WIDTH)
-from smks_core.src.maya.core.nodes.dag.shapes.uvs import (get_sorted_shapes_dict,
-                                                          SampleSpaceEnum,
-                                                          get_intermediate_states,
-                                                          set_intermediate_state,
-                                                          transfer_shape_uvs)
+from smks_core.src.maya.core.nodes.dag.shapes.uvs import (
+    get_sorted_shapes_dict, SampleSpaceEnum, get_intermediate_states,
+    set_intermediate_state, transfer_shape_uvs)
 from smks_core.src.maya.rigging.constraint_switches import (
     get_nice_names, get_control_attr_name, _check_leader_items,
     _get_valid_leader_items, _check_constrained_items_scales)
@@ -161,6 +159,7 @@ from smks_core.src.maya.core.nodes.attributes.get.pymel import get_in_mesh_attr
 
 
 # Local Relative Imports
+from .attributes_utils import is_connectable_attribute
 from .nodes.blendshape_utils import (get_static_blendshapes,
                                      delete_static_blendshapes)
 from .constants import PM_SHADER_TYPES
