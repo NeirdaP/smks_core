@@ -17,7 +17,7 @@ from smks_core.src.maya.core.nodes.dg.operation_nodes import (
     create_add_double_linear)
 from smks_core.src.maya.core.nodes.dg import MayaDgType
 from smks_core.src.maya.core.nodes.attributes.validator_utils import (
-    check_duplicate_attribute, _check_kwargs)
+    check_kwargs, is_connectable_attribute as _is_connectable_attribute)
 from smks_core.src.maya.core.nodes.attributes.enums import MayaAttrArg
 from smks_core.src.maya.core.nodes.attributes.get.pymel import (
     get_add_attr_arg_setting)
@@ -169,7 +169,7 @@ def get_attr_kwargs(attr: Attribute, prefix: str=None) -> dict[str, Any]:
         value = get_add_attr_arg_setting(attr, attr_arg, prefix=prefix)
         if value is not None:
             kwargs[str(attr_arg.value)] = value
-    _check_kwargs(kwargs)
+    check_kwargs(kwargs)
     return kwargs
 
 
@@ -450,3 +450,47 @@ def connect_mult(input1, input2, name, operation=1):
     set_attr(attribute=mult.input1, input=input1)
     set_attr(attribute=mult.input2, input=input2)
     return mult.output
+
+
+def check_duplicate_attribute(source_attribute, duplicated_attribute):
+    # Check src and new leader minValue
+    src_min_value = pm.addAttr(source_attribute, q=True, minValue=True)
+    min_value = pm.addAttr(duplicated_attribute, q=True, minValue=True)
+    LOGGER.debug(f'source_attr.get(minValue=True): {src_min_value}')
+    LOGGER.debug(f'new_leader_attr.get(minValue=True): {min_value}')
+    if src_min_value != min_value:
+        raise ValueError(f'source_attr and new_leader_attr have different '
+                         f'min_values ({src_min_value}, {min_value})')
+
+    source_attribute_type = source_attribute.type()
+    duplicated_attribute_type = duplicated_attribute.type()
+
+    if duplicated_attribute_type != source_attribute_type:
+        raise TypeError(f'Expected type {source_attribute_type} for '
+                        f'duplicated_attribute {duplicated_attribute}, got '
+                        f'{duplicated_attribute_type}.')
+
+
+def check_dvs_are_identical(attr_a: Attribute, attr_b: Attribute):
+    """
+    Check that both user defined attributes have the same default value.
+    Args:
+        attr_a:
+        attr_b:
+
+    Raises:
+        ValueError: if attr_a and attr_b do not have the same default value.
+    """
+    dv_a = pm.addAttr(attr_a, q=True, dv=True)
+    dv_b = pm.addAttr(attr_b, q=True, dv=True)
+    if dv_a and dv_b and not dv_a == dv_b:
+        raise ValueError(f'Expected same dv for attr_a {attr_a} and attr_b '
+                         f'{attr_b}, got: {dv_a}, {dv_b}.')
+
+
+def is_connectable_attribute(attribute: str | Attribute) -> bool:
+    """
+    Return True if given attribute has no incoming_connection and False
+    otherwise.
+    """
+    return _is_connectable_attribute(str(attribute))
