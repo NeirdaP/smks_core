@@ -3,7 +3,7 @@ from maya import cmds
 # Local Relative Imports
 from .dag.shapes.enums import MayaShapeType
 from .dag.transforms.enums import MayaXform
-from .selection_utils import get_selected_items_of_shape_type
+from .selection_utils import get_selected_transforms_of_shape_type
 
 
 class MayaSceneContext:
@@ -24,4 +24,4 @@ class MayaSceneContext:
 
     @property
     def selected_msh_names(self) -> list[str]:
-        return get_selected_items_of_shape_type(shape_type=MayaShapeType.MESH)
+        return get_selected_transforms_of_shape_type(shape_type=MayaShapeType.MESH)

@@ -4,19 +4,19 @@ import pymel.core as pm
 from pymel.core import MeshVertex, MeshEdge, MeshFace, NurbsCurveCV, PyNode
 from pymel.core.nodetypes import Transform, Joint, Lattice
 
-from smks_core.src.maya.core.nodes.type_utils import validate_maya_node_type
 # Core - Logging
 from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
+from smks_core.src.maya.core.nodes.dag.constants import TRANSFORM_TYPES
 from smks_core.src.maya.core.nodes.dag.shapes.constants import (
     TYPED_SHAPE_TYPES, COMPONENT_FILTERS_AS_INTS)
 from smks_core.src.maya.core.nodes.dag.shapes.enums import MayaShapeType
+from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 from smks_core.src.maya.core.nodes.dg import MayaDgType
 from smks_core.src.maya.core.nodes.enums import MayaNode
-from smks_core.src.maya.core.nodes.node_types import validate_shape_type
-from smks_core.src.maya.core.nodes.dag.constants import TRANSFORM_TYPES
-from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
+from smks_core.src.maya.core.nodes.node_types import normalize_types
+from smks_core.src.maya.core.nodes.type_utils import validate_maya_node_type
 
 
 # region Public Functions
@@ -246,7 +246,8 @@ def get_selected_items_of_shape_type(shape_type: MayaShapeType,
                                      ordered_selection: bool=False):
     """Return Selected Items of Shape Type."""
 
-    shape_type = validate_shape_type(shape_type)
+    # shape_type = validate_shape_type(shape_type)
+    shape_type = normalize_types(shape_type)
     LOGGER.info(f'shape_type: {shape_type}')
     selected_items = get_selected_items(ordered_selection=ordered_selection)
     transforms = []

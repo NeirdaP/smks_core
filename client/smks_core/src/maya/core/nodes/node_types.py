@@ -1,9 +1,10 @@
 # Maya
+from typing import Iterable
+
 from maya import cmds
 
 # Core - Utils
 from smks_core.src.smks_utils.linguistics import plural
-from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.python import check_type
 
 # Local Relative Imports
@@ -27,28 +28,6 @@ def get_maya_type(maya_node: str) -> MayaXform | MayaShapeType | MayaDgType:
             pass
     raise TypeError(f'Unable to identify type from node: {maya_node}.')
 
-
-def validate_single_shape_type(
-        single_element: str | MayaShapeType) -> str:
-    if isinstance(single_element, str):
-        return single_element
-    elif isinstance(single_element, MayaShapeType):
-        return single_element.value
-
-
-def validate_shape_type(
-        input_value: MayaShapeType | list[MayaShapeType]) -> list[str]:
-    LOGGER.info(f'input_value: {input_value}')
-    valid_shape_type = []
-    if isinstance(input_value, (list, tuple)):
-        for sub_element in input_value:
-            valid_shape_type.append(validate_single_shape_type(sub_element))
-    elif isinstance(input_value, (str, MayaShapeType)):
-        valid_shape_type.append(validate_single_shape_type(input_value))
-    else:
-        raise ValueError(f'shape type input_value: {input_value}')
-
-    return valid_shape_type
 
 
 def check_maya_type(node: str,
@@ -121,3 +100,13 @@ def is_null(node: str):
         raise MayaNodeTypeError(
                 f'Expected a shapeless null, got: {node}, with {len(shapes)} '
                 f'shape{plural(shapes)}: {shapes}.')
+
+
+def normalize_types(item_type: str | MayaNode | Iterable[str | MayaNode]) -> list[str]:
+    if isinstance(item_type, (str, MayaNode)):
+        item_type = [item_type]
+
+    return [
+        t.value if isinstance(t, MayaNode) else t
+        for t in item_type
+    ]
