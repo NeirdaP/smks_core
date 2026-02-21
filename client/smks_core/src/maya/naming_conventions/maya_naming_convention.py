@@ -75,6 +75,11 @@ class MayaNamingConvention(NamingConvention):
         Returns:
             result name
         """
+        assert isinstance(core_name, str)
+
+        if extra_part:
+            assert isinstance(extra_part, str)
+
         core_name = self._get_special_core_name(core_name)
         side_particle = self._get_side_particle(side)
         type_particle = self.get_item_type_particle(item_type)

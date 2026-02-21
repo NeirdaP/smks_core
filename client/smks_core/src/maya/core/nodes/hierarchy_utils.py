@@ -1,9 +1,6 @@
 # Maya
 from maya import cmds
 
-# Core - Utils
-from smks_core.src.smks_utils.logging import LOGGER
-
 # Local
 from .lock_utils import ensure_nodes_are_unlocked, restore_node_lock_states
 
@@ -15,7 +12,6 @@ def parent_locked_transforms(transforms: list[str]):
         raise ValueError('Expected at least two transform nodes to parent, '
                          f'got {amount}: {transforms}')
     node_lock_states = ensure_nodes_are_unlocked(transforms)
-    LOGGER.info(f"parenting {transforms=}...")
 
     input_amount = len(transforms)
     scene_nodes = cmds.ls(transforms)
