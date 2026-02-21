@@ -169,7 +169,7 @@ def update_attr(full_attr, value, replace=True):
     LOGGER.debug(f"{SPACE}new_value: {new_value}")
 
 
-def get_auto_orient_weight_attr(attr_holder, ln, dv=0):
+def get_auto_orient_weight_attr(attr_holder, ln: str, dv=0):
     attr_model = DoubleAttr(f'{ln}_auto_orient', min_value=0, max_value=1,
                             dv=dv, keyable=True)
     blend_attr = add_model_attribute(f'{attr_holder}', attr_model)
