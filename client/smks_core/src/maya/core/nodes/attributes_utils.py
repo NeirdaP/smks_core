@@ -6,6 +6,7 @@ from smks_core.src.maya.core.nodes.attributes.utils import set_attribute
 
 from smks_core.src.maya.core.nodes.builder_utils import create_node
 from smks_core.src.maya.core.nodes.dg import MayaDgType
+from smks_core.src.smks_utils.maths import Vector3
 
 
 def get_mult_double_attr(input_1: float | int | str,
@@ -51,3 +52,8 @@ def get_blend_matrix_attr(transform_a: str, transform_b: str,
     connect_attributes(f"{transform_b}.worldMatrix[0]",
                        f"{bm}.target[0].targetMatrix")
     return f"{bm}.outputMatrix"
+
+
+def get_vector3_scale_from_joint_radius(joint) -> Vector3:
+    radius = cmds.getAttr(f"{joint}.radius")
+    return Vector3(*(radius,) * 3)
