@@ -166,6 +166,12 @@ def _create_leader_duplicate(constrained_item, leader_item) -> pm.nt.Transform:
     leader_null = pm.duplicate(constrained_item, po=True,
                                n=leader_null_name)[0]
     constrained_item_parent = constrained_item.getParent()
+
+    assert leader_null, f"Expected a leader_null, got: {leader_null=}"
+
+    assert constrained_item_parent, (f"Expected a constrained_item_parent "
+                                     f"from {constrained_item}, "
+                                     f"got: {constrained_item_parent=}")
     pm.parent(leader_null, constrained_item_parent)
     pm.xform(leader_null, ws=True, matrix=constrained_item_matrix)
     pm.parentConstraint(leader_item, leader_null, mo=True)
