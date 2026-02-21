@@ -303,6 +303,9 @@ def get_evenly_spaced_matrices_along_curve(
     if curve_length == 0:
         raise ValueError(f'Expected a curve length, got: {curve_length}')
 
+    if amount is None or amount < 2:
+        raise ValueError(f"Expected minimum amount of 2, got: {amount}.")
+
     # Calculate the parameter interval between the points
     param_interval = curve_length / (amount - 1)
 
