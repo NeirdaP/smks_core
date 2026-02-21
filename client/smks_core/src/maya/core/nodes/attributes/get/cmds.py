@@ -69,11 +69,3 @@ def get_typed_value(attribute: str):
 
 def get_attribute_name(node_attribute):
     return '.'.join(node_attribute.split('.')[1:])
-
-
-def attr_exists(attr_name):
-    if '.' not in attr_name:
-        return False  # must include object and attribute, like "pCube1.translateX"
-
-    obj, attr = attr_name.split('.', 1)
-    return cmds.attributeQuery(attr, node=obj, exists=True)
