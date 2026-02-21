@@ -197,6 +197,16 @@ def add_attr(maya_node: str,
     _ensure_smart_args_cardinality(resolved_lns, resolved_types)
     resolved_dvs = _normalize_default_values(dv, min_value, max_value,
                                              attr_type, resolved_attr_length)
+
+    for resolved_dv in resolved_dvs:
+        LOGGER.info(f"Checking {resolved_dv=} for: {ln=} of type: "
+                    f"{attr_type=}")
+        if resolved_dv is not None:
+            if min_value:
+                assert min_value <= resolved_dv
+            if max_value:
+                assert resolved_dv <= max_value
+
     resolved_parents = _resolve_parents(resolved_types, resolved_lns, parent)
 
     attrs_kwargs = []
@@ -301,10 +311,11 @@ def _normalize_default_values(dv: int | float | list | tuple,
         if not 1 <= len(dv) <= 3:
             raise ValueError(f'Default value list length must be 1-3, got: '
                              f'{len(dv)}.')
-        return list(dv)
+        return [clamp(_dv, min_value, max_value) for _dv in dv]
 
     if isinstance(dv, (float, int)):
-        return [dv] * resolved_attr_length
+        fixed_dv = clamp(dv, min_value, max_value)
+        return [fixed_dv] * resolved_attr_length
 
     if not attr_type in MULTI_ATTRIBUTE_TYPES:
         formatted_dv = _format_dv(attr_type, dv)
