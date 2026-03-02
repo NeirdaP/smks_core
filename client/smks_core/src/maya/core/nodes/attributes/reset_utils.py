@@ -231,3 +231,39 @@ def get_reset_value_bis(full_attr: pm.Attribute,
                                    f'({full_attr.type()}).')
     LOGGER.info(f'Got reset_value: {reset_value} for attribute: {full_attr}')
     return reset_value
+
+
+def remove_empty_message_attributes(node: str) -> list[str]:
+    """
+    Delete any user defined message attribute that has no connection
+    whatsoever (either in-coming or out-coming).
+    Args:
+        node:
+
+    Returns:
+
+    """
+    # LOGGER.info("")
+    # LOGGER.info(f"Deleting all message attributes from: {node=}")
+    attrs = cmds.listAttr(node, at="message", ud=True) or []
+    # LOGGER.info(f"\tFound {len(attrs)}:")
+    deleted_attributes = []
+    for attr in attrs:
+        full_attr = f"{node}.{attr}"
+        # LOGGER.info(f"\t{full_attr=}")
+        connections = cmds.listConnections(full_attr) or []
+
+        if connections:
+            # LOGGER.info(f"\t\t{full_attr} has {len(connections)}: "
+            #             f"{connections=}")
+            # LOGGER.info(f"\t\t\tSkipping: {full_attr=}...")
+            continue
+
+        # LOGGER.info(f"\t\t\t{full_attr} has no connection")
+        # LOGGER.info(f"\t\t\tDeleting: {full_attr=}...")
+        try:
+            cmds.deleteAttr(full_attr)
+            deleted_attributes.append(full_attr)
+        except RuntimeError as e:
+            LOGGER.error(str(e))
+    return deleted_attributes
