@@ -6,7 +6,7 @@ from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
-from smks_core.src.maya.references.cmds import import_references
+from smks_core.src.maya.core.references_utils import import_references
 
 
 def rename_destination_items(items, source_asset, destination_asset):

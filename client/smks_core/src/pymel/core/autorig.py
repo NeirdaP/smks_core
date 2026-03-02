@@ -21,7 +21,7 @@ from smks_core.src.maya.core.nodes.xforms.local_rotation_axes import (
     hide_items_local_axes)
 from smks_core.src.maya.core.nodes.naming.namespaces import get_namespace
 
-from smks_core.src.maya.rigging.utils import get_suffix_items, lock_items
+from .nodes.utils import get_suffix_items, lock_items
 
 # Core - Projects
 from smks_core.src.projects.HPS import (hps_display, hps_lib, hps_rigging,

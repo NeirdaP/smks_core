@@ -11,19 +11,18 @@ from smks_core.src.smks_utils.logging import LOGGER, SPACE, get_, Indent
 from smks_core.src.smks_utils.python import check_type
 
 # Core - Maya
-from smks_core.src.maya.core.nodes.attributes.connection_utils import (
-    get_input_connections, connect_attributes, get_output_connections)
 from smks_core.src.maya.core.nodes.dg.operation_nodes import (
     create_add_double_linear)
 from smks_core.src.maya.core.nodes.dg import MayaDgType
 from smks_core.src.maya.core.nodes.attributes.validator_utils import (
     check_kwargs, is_connectable_attribute as _is_connectable_attribute)
 from smks_core.src.maya.core.nodes.attributes.enums import MayaAttrArg
-from smks_core.src.maya.core.nodes.attributes.get.pymel import (
-    get_add_attr_arg_setting)
 
 # Local
-from .nodes.attributes.utils import add_kwarg_attribute
+from .nodes.attributes.utils import (add_kwarg_attribute, connect_attributes,
+                                     get_add_attr_arg_setting,
+                                     get_input_connections,
+                                     get_output_connections)
 from .nodes.attributes import get_pymel_attribute_instance
 from .nodes.attributes.constants import REPORT_ATTRIBUTE_IGNORE_TYPES
 from .nodes.dag.xforms import PM_TRANSFORM_TYPES

@@ -16,8 +16,7 @@ from smks_core.src.maya.core.nodes.dag.transforms.enums import (
     JointDisplayModes)
 from smks_core.src.maya.decorators import undoable_break
 from smks_core.src.maya.core.nodes.xforms.utils import get_closest_axis
-from smks_core.src.maya.rigging.utils import get_suffix_items, lock_items
-
+from ...pymel.core.nodes.utils import get_suffix_items, lock_items
 
 # Core - Pymel
 from smks_core.src.pymel.core.nodes.dag.xforms.joints import set_draw_style

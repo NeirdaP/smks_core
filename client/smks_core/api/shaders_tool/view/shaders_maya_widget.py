@@ -1,6 +1,6 @@
-from PySide2.QtCore import Signal, Qt
-from PySide2.QtWidgets import (QVBoxLayout, QGridLayout, QListWidget, QLabel,
-                               QHBoxLayout)
+from qtpy.QtCore import Signal, Qt
+from qtpy.QtWidgets import (QVBoxLayout, QGridLayout, QListWidget, QLabel,
+                            QHBoxLayout)
 
 from smks_core.api.shaders_tool.view.shader_list_widget_item import ShaderItem
 from smks_core.api.shaders_tool.view.shape_list_widget_item import ShapeItem

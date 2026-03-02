@@ -2,28 +2,12 @@
 import os
 import pprint
 
-import maya.cmds as mc
-import pymel.core as pm
+from maya import cmds
 
-from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.python import get_current_user
 
 
-def get_indent(input_int: int):
-    """
-    Args:
-        input_int: positive Integer
-
-    Returns:
-
-    """
-    if input_int < 0:
-        raise ValueError(f'input_int should be stricly positive (got '
-                         f'{input_int}).')
-    return SPACE * input_int
-
-
-class MayaItem(object):
+class MayaItem:
     """
     Create an object that gets the short name of a maya object and instantly
     gets his children hierarchy recursively.
@@ -48,7 +32,7 @@ class MayaItem(object):
         self.get_children()
 
     def get_children(self):
-        self.children_short_names = mc.listRelatives(self.short_name, c=True,
+        self.children_short_names = cmds.listRelatives(self.short_name, c=True,
                                                      type='transform')
         if self.children_short_names:
             for child_short_name in self.children_short_names:
@@ -61,7 +45,7 @@ class MayaItem(object):
                 child.print_children()
 
     def get_matrix(self):
-        self.matrix = mc.xform(
+        self.matrix = cmds.xform(
             self.short_name, q=True, matrix=True, ws=True)
         return self.matrix
 
@@ -104,18 +88,18 @@ class MayaItem(object):
         write_json_file(self.xform_dict, file_path)
 
     def apply_xform(self, xform_dict=None):
-        mc.undoInfo(openChunk=True)
+        cmds.undoInfo(openChunk=True)
         if not xform_dict:
             xform_dict = self.xform_dict
         matrix = xform_dict.get(self.short_name)
 
         assert matrix, f'Expected a matrix, got: {matrix}.'
 
-        mc.xform(self.short_name, matrix=matrix, ws=True)
+        cmds.xform(self.short_name, matrix=matrix, ws=True)
         if self.children:
             for child in self.children:
                 child.apply_xform(xform_dict)
-        mc.undoInfo(closeChunk=True)
+        cmds.undoInfo(closeChunk=True)
 
     def import_xform(self, path=None):
         if not path:
@@ -149,28 +133,3 @@ class MayaItem(object):
         return self.parent
 
 
-def parent(child, parent):
-    """parent given child to given parent en return new child name."""
-    return mc.parent(child, parent)[0]
-
-
-def unparent(item):
-    """Unparent item and returns his previous parent's name."""
-    stored_item_parent = pm.listRelatives(item, p=True)
-    pm.parent(item, world=True)
-    return stored_item_parent
-
-
-def check_root_joint(joint):
-    object_type = mc.objectType(joint)
-    message = None
-    if not object_type == 'joint':
-        message = (
-            "Given item '{}' ('{}') is not a joint".format(joint, object_type))
-        return message
-    parents = mc.listRelatives(joint, p=True, type='joint')
-    if parents:
-        message = (
-            "Givent joint has a joint parent ('{}') and is probably not a root"
-            ".".format(parents[0]))
-    return message

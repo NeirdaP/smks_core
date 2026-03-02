@@ -1,6 +1,7 @@
 # ─────────────────────────────────────────────────────────────
 # Maya / DCC
 from maya import cmds
+from maya.api import OpenMaya
 
 # ─────────────────────────────────────────────────────────────
 # Core - Utils
@@ -21,6 +22,8 @@ from smks_core.src.maya.decorators import undoable
 # Local Relative Imports
 from .attributes import (XFORM_ATTRIBUTES, lock_attributes,
                          connect_transform_attributes)
+from .attributes.lock_utils import (ensure_attrs_are_unlocked,
+                                    restore_attrs_lock_state)
 from .attributes.validator_utils import is_connectable_attribute
 from .dag.transforms.enums import MayaXform
 from .dag.hierarchy import add_null
@@ -226,3 +229,105 @@ def set_color_rgb(node: str, color: Color):
     cmds.setAttr(f'{node}.overrideEnabled', 1)
     cmds.setAttr(f'{node}.overrideRGBColors', True)
     cmds.setAttr(f'{node}.overrideColorRGB', *color.as_float)
+
+
+def is_referenced(maya_node: str) -> bool:
+    """
+
+    Args:
+        maya_node: name of an existing maya node.
+
+    Returns:
+        True if maya_node is referenced or False if not.
+
+    """
+    maya_nodes = cmds.ls(maya_node)
+    assert len(maya_nodes) == 1, (f'More than one maya node matches name:'
+                                  f' {maya_node}.')
+
+    msl = OpenMaya.MSelectionList()
+    msl.add(maya_node)
+    obj = msl.getDependNode(0)
+    mfn = OpenMaya.MFnDependencyNode(obj)
+    return mfn.isFromReferencedFile
+
+
+def unparent_referenced_relatives(item) -> list:
+    """
+    Un-parent any referenced relative of item. Referenced nodes prevent their
+    parent to be deleted which compromises the autorig rebuild function.
+    Args:
+        item:
+
+    Returns:
+        amount of referenced relatives un-parented.
+
+    """
+    relatives = cmds.listRelatives(item, children=True, fullPath=True)
+    referenced_relatives = []
+    if relatives:
+        for relative in relatives:
+            if is_referenced(relative):
+                LOGGER.warning(f'Un-parenting referenced item {relative}, '
+                               f'from {item}.')
+                referenced_relatives += cmds.parent(relative, world=True)
+    return referenced_relatives
+
+
+def set_item_display_type(
+        item, value, ignore_disabled=True, force=False,
+        ignore_connected=False):
+    if '.' in item:
+        raise RuntimeError('Given item cannot be an attribute.')
+    enabled_attr = f'{item}.overrideEnabled'
+    display_type_attr = f'{item}.overrideDisplayType'
+
+    # Unlock if required
+    attr_lock_states = {}
+    if force:
+        attr_lock_states = ensure_attrs_are_unlocked([enabled_attr,
+                                                      display_type_attr])
+
+    cmds.setAttr(enabled_attr, True)
+    # if not cmds.getAttr(enabled_attr) and force:  # not sure it is relevant
+    #     cmds.setAttr(enabled_attr, True)
+
+    if ignore_disabled:
+        LOGGER.warning(f'{display_type_attr} has .overrideEnabled attribute '
+                       f'off and is ignored. Use ignore_disabled=False to set '
+                       f'override display type anyway.')
+        return
+
+    try:
+        cmds.setAttr(display_type_attr, value)
+    except Exception:
+        if ignore_connected:
+            pass
+        else:
+            raise
+
+    # Relock if necessary
+    restore_attrs_lock_state(attr_lock_states)
+
+
+def get_items_with_display_type():
+    display_type_attrs = cmds.ls('*.overrideDisplayType')
+    items = []
+    for full_attr in display_type_attrs:
+        item, attr = full_attr.split('.')
+        if attr != 'overrideDisplayType':
+            raise RuntimeError(f'Unexpected attribute name: {attr}')
+        items.append(item)
+    return items
+
+
+def reset_items_display_type(search=2, replace=0, ignore_disabled=True):
+    items = get_items_with_display_type()
+    reset_items = []
+    for item in items:
+        attr = f'{item}.overrideDisplayType'
+        if cmds.getAttr(attr) == search:
+            set_item_display_type(item, replace,
+                                  ignore_disabled=ignore_disabled)
+            reset_items.append(item)
+    return reset_items

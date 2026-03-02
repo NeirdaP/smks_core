@@ -5,7 +5,7 @@ import pymel.core as pm
 from smks_core.src.smks_utils.logging import LOGGER, SPACE
 
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.core.nodes.attributes.connection_utils import (
+from smks_core.src.pymel.core.nodes.attributes.utils import (
     connect_attributes, break_connections)
 from smks_core.src.maya.core.nodes.utils import set_color
 from smks_core.src.maya.naming_conventions.constants import (

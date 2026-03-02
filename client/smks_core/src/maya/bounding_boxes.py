@@ -85,8 +85,8 @@ def get_transforms_bounding_box(transforms):
         x_values.append(pm.xform(item, q=True, ws=True, t=True)[0])
         y_values.append(pm.xform(item, q=True, ws=True, t=True)[1])
         z_values.append(pm.xform(item, q=True, ws=True, t=True)[2])
-    return (min(x_values), min(y_values), min(z_values),
-            max(x_values), max(y_values), max(z_values))
+    return BoundingBox3(min(x_values), min(y_values), min(z_values),
+                        max(x_values), max(y_values), max(z_values))
 
 
 def get_dimensions_from_transforms(items):

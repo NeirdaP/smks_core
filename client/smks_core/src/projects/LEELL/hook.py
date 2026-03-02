@@ -4,9 +4,9 @@ import maya.cmds
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.animation.utils import remove_anim_curves
 from smks_core.src.maya.core.nodes.naming.utils import remove_all_namespaces
-from smks_core.src.maya.references.cmds import import_references
+from smks_core.src.maya.core.references_utils import import_references
 from smks_core.src.pymel.core.actor_utils import actorize
-from smks_core.src.maya.rigging.utils import lock_rig
+from smks_core.src.pymel.core.nodes.utils import lock_rig
 from smks_core.src.pipe.kabaret.organ.bksn import add_to_BKSN
 
 

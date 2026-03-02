@@ -1,12 +1,12 @@
+# Maya
 from maya import cmds
 
-from smks_core.src.maya.core.nodes.attributes.connection_utils import \
-    connect_attributes
-from smks_core.src.maya.core.nodes.attributes.utils import set_attribute
+# Core - Utils
+from smks_core.src.smks_utils.maths import Vector3
 
+# Core - Maya
 from smks_core.src.maya.core.nodes.builder_utils import create_node
 from smks_core.src.maya.core.nodes.dg import MayaDgType
-from smks_core.src.smks_utils.maths import Vector3
 
 
 def get_mult_double_attr(input_1: float | int | str,
@@ -35,25 +35,6 @@ def get_mult_double_attr(input_1: float | int | str,
     return f"{mdl}.output"
 
 
-def get_blend_matrix_attr(transform_a: str, transform_b: str,
-                          core_name: str) -> str:
-    """
-    Args:
-        transform_a:
-        transform_b:
-        core_name:
-
-    Returns:
-
-    """
-    bm = create_node(MayaDgType.BLEND_MATRIX, core_name)
-    set_attribute(bm, "envelope", 0.5)  # set to average
-    connect_attributes(f"{transform_a}.worldMatrix[0]", f"{bm}.inputMatrix")
-    connect_attributes(f"{transform_b}.worldMatrix[0]",
-                       f"{bm}.target[0].targetMatrix")
-    return f"{bm}.outputMatrix"
-
-
-def get_vector3_scale_from_joint_radius(joint) -> Vector3:
+def get_vector3_scale_from_joint_radius(joint: str) -> Vector3:
     radius = cmds.getAttr(f"{joint}.radius")
     return Vector3(*(radius,) * 3)

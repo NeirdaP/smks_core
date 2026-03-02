@@ -4,8 +4,6 @@ from pymel import core as pm
 from smks_core.src.maya.core.maya_build_manager import MayaBuildManager
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.src.maya.core.nodes.attributes.connection_utils import break_connections
-from smks_core.src.maya.core.nodes.attributes.get.pymel import split_attr
 from smks_core.src.maya.core.nodes.naming.utils import get_item_short_name
 from smks_core.src.maya.rigging.constants import DEFAULT_AIM_AXIS
 from smks_core.src.maya.rigging.naming import get_mult_attr_name
@@ -14,7 +12,8 @@ from smks_core.src.smks_utils.logging import LOGGER, SPACE
 from smks_core.src.smks_utils.maths import AXES
 
 # Local Relative Imports
-from .nodes.attributes.utils import add_attr, add_separator
+from .nodes.attributes.utils import (add_attr, add_separator, split_attr,
+                                     break_connections)
 from .utils import rig_items, set_auto_color
 
 

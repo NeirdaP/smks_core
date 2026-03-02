@@ -1,6 +1,5 @@
 import functools
 import traceback
-import pymel.core as pm
 from maya import cmds
 
 from smks_core.src.smks_utils.logging import LOGGER
@@ -38,9 +37,9 @@ def multi(func):
                 multi_result.append(result)
             except Exception as e:
                 LOGGER.warning(str(e))
-                pm.undoInfo(closeChunk=True)
-                if pm.undoInfo():
-                    pm.undo()
+                cmds.undoInfo(closeChunk=True)
+                if cmds.undoInfo():
+                    cmds.undo()
                 traceback.print_exc()
                 raise
 
@@ -50,21 +49,6 @@ def multi(func):
         return inner
     except Exception:
         raise
-
-
-# def undoable_break_old(func):
-#     """Decorator that allows undoing all given function in a single undo."""
-#
-#     def inner(*args, **kwargs):
-#         cmds.undoInfo(openChunk=True)
-#         try:
-#             func(*args, **kwargs)
-#         finally:
-#             cmds.undoInfo(closeChunk=True)
-#
-#     inner.__name__ = func.__name__
-#     inner.__doc__ = func.__doc__
-#     return inner
 
 
 def undoable_break(func):
@@ -80,24 +64,6 @@ def undoable_break(func):
             cmds.undoInfo(closeChunk=True)
 
     return wrapper
-
-
-# def warn_symmetry_old(func):
-#     """
-#     Display a warning if symmetric modelling is active when running the
-#     decorated function.
-#     """
-#     def inner(*args, **kwargs):
-#         sym_on = mc.symmetricModelling(q=True)
-#         try:
-#             func(*args, **kwargs)
-#         finally:
-#             if sym_on:
-#                 LOGGER.warning('Symmetry is active and selection may be '
-#                                'symmetrized.')
-#     inner.__name__ = func.__name__
-#     inner.__doc__ = func.__doc__
-#     return inner
 
 
 def warn_symmetry(func):

@@ -1,3 +1,4 @@
+import smks_core.src.maya.core.nodes.dag.hierarchy
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.selection.cmds import get_selection
 
@@ -28,7 +29,7 @@ def get_asset_type_name(asset):
 
 
 def get_project_from_asset(asset):
-    return asset._mng.parent._mng.parent._mng.parent._mng.parent
+    return smks_core.src.maya.core.nodes.dag.hierarchy.parent
 
 
 def get_project_name_from_asset(asset):

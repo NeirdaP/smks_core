@@ -1,3 +1,6 @@
+import smks_core.src.maya.core.nodes.dag.hierarchy
+
+
 def find_attr_in_parents(start_object, attribute_name):
     """
     Check all parents to find an attribute corresponding to attribute_name
@@ -9,12 +12,12 @@ def find_attr_in_parents(start_object, attribute_name):
     Returns:
         the corresponding attribute if it exists, None otherwise
     """
-    parent = start_object._mng.parent
+    parent = smks_core.src.maya.core.nodes.dag.hierarchy.parent
     while parent:
         try:
             return getattr(parent, attribute_name)
         except AttributeError:
-            parent = parent._mng.parent
+            parent = smks_core.src.maya.core.nodes.dag.hierarchy.parent
     return None
 
 

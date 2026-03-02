@@ -110,8 +110,10 @@ def create_connection_test_node(
 
 
 def test_proxy_attribute():
-    from smks_core.src.maya.core.nodes.attributes.connection_utils import (
-        get_input_connections, get_output_connections)
+    from smks_core.src.pymel.core.nodes.attributes.utils import \
+        get_output_connections
+    from smks_core.src.pymel.core.nodes.attributes.utils import \
+        get_input_connections
     from smks_core.src.pymel.core.attributes_utils import add_proxy_attribute
 
     LOGGER.info('attr_types: ')

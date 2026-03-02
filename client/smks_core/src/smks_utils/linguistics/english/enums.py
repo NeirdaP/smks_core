@@ -19,9 +19,9 @@ class Side:
 
 class SideName(Enum):
     """Side full name ('left', 'right', 'center')"""
-    CENTER = Side.CENTER
-    LEFT = Side.LEFT
-    RIGHT = Side.RIGHT
-    NONE = 'none'
-    EXPLICIT_CENTER = 'explicit_center'
-    SPECIAL_CENTER = 'special_center'
+    CENTER = 0
+    LEFT = 1
+    RIGHT = 2
+    NONE = 3
+    EXPLICIT_CENTER = 4
+    SPECIAL_CENTER = 5

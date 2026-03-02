@@ -1,7 +1,7 @@
 from qtpy.QtWidgets import QWidget, QVBoxLayout, QGridLayout
 from qtpy.QtCore import Signal
 
-from smks_core.src.maya.core.nodes.attributes.set.pymel import set_default_value
+from smks_core.src.pymel.core.nodes.attributes.utils import set_default_value
 from smks_core.src.models.extendable_model import ExtendableModel
 from smks_core.src.qt.blocks.item_input_widget import ItemInputWidget
 from smks_core.src.qt.signals import ItemChange

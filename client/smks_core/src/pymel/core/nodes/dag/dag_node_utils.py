@@ -3,6 +3,7 @@ from pymel import core as pm
 from pymel.core.nodetypes import (Transform, DagNode, Shape, Joint,
                                   MakeNurbSphere)
 
+from smks_core.src.maya.decorators import undoable
 # Core - Utils
 from smks_core.src.smks_utils.linguistics import SideName
 from smks_core.src.smks_utils.logging import LOGGER
@@ -12,7 +13,7 @@ from smks_core.src.smks_utils.python import check_type
 # Maya - Core
 from smks_core.src.maya.core.maths_utils import check_matrix_is_valid
 from smks_core.src.maya.core.nodes.attributes.enums import RotateOrder
-from smks_core.src.maya.core.nodes.attributes.set.cmds import set_joint_radius
+from smks_core.src.maya.core.nodes.attributes.utils import set_joint_radius
 from smks_core.src.maya.core.nodes.dag.utils import validate_inputs
 from smks_core.src.maya.core.nodes.dg import MayaDgType
 from smks_core.src.maya.core.nodes.dag.shapes.constants import (
@@ -34,14 +35,13 @@ from smks_core.src.maya.core.nodes.dag.constants import (
     TRANSFORM_TYPES)
 from smks_core.src.maya.core.nodes.transform_utils import (
     set_transform_rotate_order)
-from smks_core.src.maya.naming_conventions import (DefaultNames,
-                                                   MayaNamingConvention,
-                                                   DEFAULT_NAMING_CONVENTION)
+from smks_core.src.maya.naming_conventions import DefaultNames
 from smks_core.src.maya.rigging.constants import (DEFAULT_CONTROLLER,
                                                   DEFAULT_AIM_AXIS)
 
 # Core - Pymel (safe to import low-level package)
 from smks_core.src.pymel.core.virtual_instances.utils import get_pymel_item
+from smks_core.src.pymel.core.xform_utils import add_cancel_null
 
 # Local Relative Imports
 from .xforms import PM_TRANSFORM_TYPES
@@ -49,20 +49,20 @@ from .shapes import create_curve_shape
 from .xforms.joints import nodes_are_joints, set_joint_side
 
 
-def dag_node(name: str='new_item#',
-             rig_dag_type: RigDagType=None,
-             transform_type: MayaXform=None,
-             shape_type: MayaShapeType=None,
-             parent: Transform | str=None,
-             matrix: list[float]=MAYA_IDENTITY,
-             scale: Vector3=DEFAULT_SCALE,
-             shape_preset: ShapePreset=DEFAULT_CONTROLLER,
-             shape_direction: Vector3=DEFAULT_AIM_AXIS,
-             always_on_top: bool=DEFAULT_ALWAYS_DRAW_ON_TOP_STATE,
-             line_width: float=-1,
-             rotate_order: RotateOrder=RotateOrder.XYZ,
-             inverse_scale: bool=True,
-             dry: bool=False) -> DagNode | list[str]:
+def dag_node(name: str = 'new_item#',
+             rig_dag_type: RigDagType = None,
+             transform_type: MayaXform = None,
+             shape_type: MayaShapeType = None,
+             parent: Transform | str = None,
+             matrix: list[float] = MAYA_IDENTITY,
+             scale: Vector3 = DEFAULT_SCALE,
+             shape_preset: ShapePreset = DEFAULT_CONTROLLER,
+             shape_direction: Vector3 = DEFAULT_AIM_AXIS,
+             always_on_top: bool = DEFAULT_ALWAYS_DRAW_ON_TOP_STATE,
+             line_width: float = -1,
+             rotate_order: RotateOrder = RotateOrder.XYZ,
+             inverse_scale: bool = True,
+             dry: bool = False) -> DagNode | list[str]:
     # Check inputs ############################################################
     validate_inputs(rig_dag_type, transform_type, parent)
     transform_type = get_valid_transform_type(transform_type, rig_dag_type)
@@ -133,10 +133,10 @@ def set_inverse_scale(transform: Joint, parent: Joint, inverse_scale: bool):
 
 
 def create_transform(transform_type: MayaXform,
-                     name: str=DefaultNames.TRANSFORM,
-                     parent: Transform | Joint=None,
-                     rotate_order: RotateOrder=RotateOrder.XYZ,
-                     inverse_scale: bool=True):
+                     name: str = DefaultNames.TRANSFORM,
+                     parent: Transform | Joint = None,
+                     rotate_order: RotateOrder = RotateOrder.XYZ,
+                     inverse_scale: bool = True):
     """Create a transform node with the given transform type and name. If
     both new_transform and parent are joints, automatically connect parent's
     scale into new_transform's inverseScale attribute."""
@@ -151,13 +151,13 @@ def create_transform(transform_type: MayaXform,
 
 def create_shape(shape_type: MayaShapeType,
                  transform: Transform | str,
-                 shape_preset: ShapePreset=DEFAULT_CONTROLLER,
-                 shape_direction: Vector3=DEFAULT_AIM_AXIS,
-                 scale: Vector3=DEFAULT_SCALE,
+                 shape_preset: ShapePreset = DEFAULT_CONTROLLER,
+                 shape_direction: Vector3 = DEFAULT_AIM_AXIS,
+                 scale: Vector3 = DEFAULT_SCALE,
                  name='new_shape#',
-                 always_on_top: bool=DEFAULT_ALWAYS_DRAW_ON_TOP_STATE,
-                 line_width: float=DEFAULT_LINE_WIDTH,
-                 dry: bool=False) -> list[Shape] | list[str]:
+                 always_on_top: bool = DEFAULT_ALWAYS_DRAW_ON_TOP_STATE,
+                 line_width: float = DEFAULT_LINE_WIDTH,
+                 dry: bool = False) -> list[Shape] | list[str]:
 
     if dry:
         ensure_name_is_dry(f'{name}Shape', dry)
@@ -217,35 +217,27 @@ def create_shape(shape_type: MayaShapeType,
     return new_shapes
 
 
-def create_joint(core_name: str=DefaultNames.JOINT,
-                 name: str=None,
-                 matrix: list[float]=None,
-                 naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION,
-                 rig_dag_type: RigDagType=RigDagType.JOINT,
-                 parent: Transform=None,
-                 shape_type: MayaShapeType=None,
-                 side: SideName=None,
-                 radius: float=1.0,
-                 rotate_order: RotateOrder=RotateOrder.XYZ,
-                 extra_part: str=None,
-                 scale=None,
-                 shape_direction=None,
-                 shape_preset=None,
-                 inverse_scale: bool=True) -> Joint | str:
+def create_joint(name: str = None,
+                 matrix: list[float] = None,
+                 parent: Transform = None,
+                 shape_type: MayaShapeType = None,
+                 side: SideName = None,
+                 radius: float = 1.0,
+                 rotate_order: RotateOrder = RotateOrder.XYZ,
+                 scale = None,
+                 shape_direction: Vector3 = None,
+                 shape_preset: ShapePreset = None,
+                 inverse_scale: bool = True) -> Joint | str:
     """
     Return a new joint item with a suffix _skin
     Args:
-        core_name:
         name:
         matrix:
-        naming_convention:
-        rig_dag_type:
         parent:
         shape_type:
         side:
         radius:
         rotate_order: Optional rotate order (defaults to xyz)
-        extra_part:
         scale:
         shape_direction:
         shape_preset:
@@ -260,15 +252,11 @@ def create_joint(core_name: str=DefaultNames.JOINT,
         ValueError: If newly created joint's rotation is not 0, 0, 0.
     """
     if not name:
-        # TODO - Remove naming logic from this factory function.
         if side is None:
             side = SideName.CENTER
-        name = naming_convention.compute_name(core_name=core_name,
-                                              item_type=rig_dag_type,
-                                              extra_part=extra_part,
-                                              side=side)
+
     new_joint = dag_node(name=name,
-                         rig_dag_type=rig_dag_type,
+                         rig_dag_type=RigDagType.JOINT,
                          parent=parent,
                          shape_type=shape_type,
                          matrix=matrix,
@@ -278,7 +266,7 @@ def create_joint(core_name: str=DefaultNames.JOINT,
                          rotate_order=rotate_order,
                          inverse_scale=inverse_scale)
 
-    joint_name =f'{new_joint}'
+    joint_name = f'{new_joint}'
     reset_xform(joint_name, t=False, r=True, s=False)
 
     check_joint_rotations_are_null(joint_name)
@@ -290,7 +278,7 @@ def create_joint(core_name: str=DefaultNames.JOINT,
 def create_surface_shape(shape,
                          shape_preset: ShapePreset,
                          scale=DEFAULT_SCALE,
-                         dry: bool=False) -> MakeNurbSphere | str:
+                         dry: bool = False) -> MakeNurbSphere | str:
     nodes_dict = {ShapePreset.SPHERE: MayaDgType.MAKE_NURB_SPHERE, }
     if shape_preset not in nodes_dict.keys():
         raise NotImplementedError(f"Cannot create_surface_shape for "
@@ -305,3 +293,15 @@ def create_surface_shape(shape,
         make_node.radius = max(scale)
     pm.connectAttr(make_node.outputSurface, shape.create)
     return make_node
+
+
+@undoable
+def add_cancel_nulls(items, cancel_attrs=('t',)):
+    """Add cancel nulls as parent of each given items."""
+    root_nulls = []
+    renamed_items = []
+    for item in items:
+        root_null = add_cancel_null(item, cancel_attrs=cancel_attrs)
+        root_nulls.append(root_null)
+        renamed_items.append(item)
+    return root_nulls, renamed_items

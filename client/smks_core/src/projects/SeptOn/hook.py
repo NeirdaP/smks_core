@@ -22,7 +22,8 @@ logger.addHandler(handler)
 logger.setLevel(LOGGER.INFO)
 
 try:
-    from smks_core.src.maya.rigging.utils import lock_rig, set_rotate_orders
+    from smks_core.src.maya.rigging.utils import set_rotate_orders
+    from smks_core.src.pymel.core.nodes.utils import lock_rig
 
     # Animation Curves --------------------------------------------------------
     remove_items_anim_curves(mc.ls('*_anim', 'facial:*_anim'))

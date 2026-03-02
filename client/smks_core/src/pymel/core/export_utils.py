@@ -1,30 +1,15 @@
-# Standard Libraries
 import os
 
-# Pymel
-import pymel.core as pm
+from pymel import core as pm
 
-# Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.python import get_timestamp
 
-# Core - Pipe
-from smks_core.src.pipe.constants import CLEAN_BACKUP_GRP
-from smks_core.src.pipe.api import retrieve_obj_export_temp_directory
-
-# Core - Maya
+from smks_core.src.maya.core.file_utils import export_obj, import_file
 from smks_core.src.maya.create_items import create_system_grp
-from smks_core.src.maya.core.file_utils import import_file, export_obj
-from smks_core.src.maya.core.nodes.dag.shapes.constants import (
-    DEFAULT_MAYA_SHAPE_SUFFIX)
-from smks_core.src.pymel.core.nodes.utils import get_multiple_shaped_items
 
-
-def _check_imported_nodes(imported_nodes):
-    if not imported_nodes:
-        raise RuntimeError('Nothing was imported')
-    if len(imported_nodes) > 2:
-        raise RuntimeError('More than 2 nodes have been imported')
+from smks_core.src.pipe import CLEAN_BACKUP_GRP
+from smks_core.src.pipe.api import retrieve_obj_export_temp_directory
 
 
 def export_item(item, backup_grp_name=CLEAN_BACKUP_GRP):
@@ -68,17 +53,8 @@ def export_item(item, backup_grp_name=CLEAN_BACKUP_GRP):
     return clean_item
 
 
-def clean_shape_names(shape_suffix=DEFAULT_MAYA_SHAPE_SUFFIX):
-    items = pm.ls(type='transform')
-    multiple_shaped_items = get_multiple_shaped_items(items)
-    if multiple_shaped_items:
-        raise RuntimeError(f'{len(multiple_shaped_items)} items have multiple '
-                           f'shapes.')
-
-    for item in items:
-        for shape in item.getShapes():
-            new_shape_name = f'{str(item)}{shape_suffix}'
-            try:
-                pm.rename(shape, new_shape_name)
-            except Exception as e:
-                print(e)
+def _check_imported_nodes(imported_nodes):
+    if not imported_nodes:
+        raise RuntimeError('Nothing was imported')
+    if len(imported_nodes) > 2:
+        raise RuntimeError('More than 2 nodes have been imported')

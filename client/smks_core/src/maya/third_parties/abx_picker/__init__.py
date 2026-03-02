@@ -9,7 +9,6 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.pipe.constants import FACIAL_NS
 
 # Core - Maya
-from smks_core.src.maya.animation.pymel import reset_items_attrs
 
 ABX_SUFFIX = '_PIKR'
 ABX_NODE_TYPE = 'geometryVarGroup'
@@ -76,34 +75,6 @@ def select_patterns(
     controllers = cmds.ls(name_patterns, r=True, type='transform')
     LOGGER.info('controllers: {}'.format(controllers))
     cmds.select(controllers, *args, **kwargs)
-
-
-# -----------------------------------------------------------------------------
-#   ____      _ _ _                _
-#  / ___|__ _| | | |__   __ _  ___| | _____
-# | |   / _` | | | '_ \ / _` |/ __| |/ / __|
-# | |__| (_| | | | |_) | (_| | (__|   <\__ \
-#  \____\__,_|_|_|_.__/ \__,_|\___|_|\_\___/
-# ------------------------------------------------------------------------------
-
-#  _  ___                            _   _
-# | |/ (_)_ __   ___ _ __ ___   __ _| |_(_) ___ ___
-# | ' /| | '_ \ / _ \ '_ ` _ \ / _` | __| |/ __/ __|
-# | . \| | | | |  __/ | | | | | (_| | |_| | (__\__ \
-# |_|\_\_|_| |_|\___|_| |_| |_|\__,_|\__|_|\___|___/
-
-
-def switch_kinematics_on_selected():
-    switch_kinematics_on_selected()
-
-
-#  ____                _        _   _   _
-# |  _ \ ___  ___  ___| |_     / \ | |_| |_ _ __
-# | |_) / _ \/ __|/ _ \ __|   / _ \| __| __| '__|
-# |  _ <  __/\__ \  __/ |_   / ___ \ |_| |_| |
-# |_| \_\___||___/\___|\__| /_/   \_\__|\__|_|
-def reset_selected():
-    reset_items_attrs(cmds.ls(sl=True, type='transform'))
 
 
 #  ____       _           _   _

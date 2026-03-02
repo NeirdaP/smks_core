@@ -7,7 +7,7 @@ import maya.cmds
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.animation.utils import remove_anim_curves
-from smks_core.src.maya.references.cmds import import_references
+from smks_core.src.maya.core.references_utils import import_references
 
 from smks_core.src.maya.rigging.selection_sets import create_pattern_set
 
@@ -34,7 +34,8 @@ try:
     # START ###################################################################
     logger.info('Start...')
     from smks_core.src.projects.CPNEF import lib
-    from smks_core.src.maya.rigging.utils import lock_rig, clean_rig
+    from smks_core.src.maya.rigging.utils import clean_rig
+    from smks_core.src.pymel.core.nodes.utils import lock_rig
 
     # Set Env Variables from Project.Lib --------------------------------------
     ANIM_SET_NAME = str(lib.ANIM_SET_NAME)

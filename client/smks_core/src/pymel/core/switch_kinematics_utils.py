@@ -6,11 +6,9 @@ from smks_core.src.smks_utils.logging import LOGGER, get_, Indent
 
 # Core - Maya
 from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
-from smks_core.src.maya.rigging.switch_kinematics import (get_limb_parts,
-                                                          check_foot_attributes,
-                                                          display_message,
-                                                          get_side, get_limb,
-                                                          get_basename)
+from smks_core.src.maya.rigging.switch_kinematics import (
+    check_foot_attributes, display_message, get_side, get_limb, get_basename,
+    get_switch_attr)
 from smks_core.src.pymel.automonk.utils import snap_items, get_items_to_snap
 
 # Core - Pymel
@@ -125,3 +123,15 @@ def switch_kinematics_on_selected(indent=0):
         LOGGER.debug('{}- {}'.format(ind.nt(1), item))
         switch_anim = get_switch_anim(item, indent=2)
         switch_kinematics(switch_anim, indent=2)
+
+
+def get_limb_parts(switch_anim, indent=0):
+    ind = Indent(indent)
+    switch_attr = get_switch_attr(switch_anim, indent=indent)
+    namespace = get_namespace(switch_anim)
+    side = get_side(switch_anim, indent=indent)
+    limb = get_limb(switch_anim, indent=indent)
+
+    limb_increment = ''.join(_ for _ in limb if _.isdigit())
+    LOGGER.debug('limb_increment: {}\n'.format(ind.nt(), limb_increment))
+    return switch_attr, namespace, side, limb, limb_increment

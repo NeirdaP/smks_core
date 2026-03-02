@@ -1,11 +1,9 @@
 import pprint
 
 from smks_core.api.attributes_tool._attributes_model import AttributesModel
-from smks_core.src.pymel.core.nodes.attributes.utils import add_attr
-from smks_core.src.maya.core.nodes.attributes.get.pymel import (
-    get_default_value)
-from smks_core.src.maya.core.nodes.attributes.set.pymel import (
-    set_default_value)
+from smks_core.src.pymel.core.nodes.attributes.utils import (add_attr,
+                                                             get_default_value,
+                                                             set_default_value)
 from smks_core.src.pymel.core.deformer_utils import report_deformer_attributes
 
 from smks_core.src.pymel.core.nodes.selection import (get_selected_transforms,

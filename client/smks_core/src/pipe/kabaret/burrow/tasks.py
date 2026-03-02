@@ -1,5 +1,6 @@
 from typing import Iterable, T, Type, Union
 
+import smks_core.src.maya.core.nodes.dag.hierarchy
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.pipe.kabaret.burrow.common import BurrowTask
 from smks_core.src.pipe.kabaret.burrow.exceptions import NoBurrowTaskError
@@ -89,7 +90,7 @@ def _find_closest_parent_of_type(
     """
     if child is None:
         return None
-    parent = child._mng.parent
+    parent = smks_core.src.maya.core.nodes.dag.hierarchy.parent
 
     if parent:
         if isinstance(parent, object_types):
@@ -114,7 +115,7 @@ def _find_attr_in_flow(kabaret_object, attribute_name):
         try:
             return getattr(kabaret_object, attribute_name)
         except AttributeError:
-            parent = kabaret_object._mng.parent
+            parent = smks_core.src.maya.core.nodes.dag.hierarchy.parent
             return _find_attr_in_flow(parent, attribute_name)
     return None
 

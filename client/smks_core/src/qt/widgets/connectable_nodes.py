@@ -1,8 +1,9 @@
 import weakref
 import math
+import random
 
 from qtpy.QtWidgets import QGraphicsItem, QStyle, QGraphicsView, QGraphicsScene
-from qtpy.QtCore import QPointF, Qt, QLineF, QRectF, QSizeF, qrand
+from qtpy.QtCore import QPointF, Qt, QLineF, QRectF, QSizeF
 from qtpy.QtGui import QPen, QPolygonF, QColor, QBrush, QTextOption, QPainter
 
 
@@ -148,7 +149,10 @@ class Node(QGraphicsItem):
         self.setFlag(QGraphicsItem.ItemIsMovable)
         self.setFlag(QGraphicsItem.ItemIsSelectable)
         self.setFlag(QGraphicsItem.ItemSendsGeometryChanges)
-        self.setCacheMode(self.DeviceCoordinateCache)
+
+        # self.setCacheMode(self.DeviceCoordinateCache)
+        self.setCacheMode(QGraphicsItem.DeviceCoordinateCache)
+
         self.setZValue(1)
 
     def update_center(self):
@@ -319,7 +323,11 @@ class GraphWidget(QGraphicsView):
         elif key == Qt.Key_Space or key == Qt.Key_Enter:
             for item in list(self.scene().items()):
                 if isinstance(item, Node):
-                    item.setPos(-150 + qrand() % 300, -150 + qrand() % 300)
+
+                    # qrand() deprecated in PySide6
+                    # item.setPos(-150 + qrand() % 300, -150 + qrand() % 300)
+                    item.setPos(-150 + random.randint(0, 299),
+                                -150 + random.randint(0, 299))
         else:
             QGraphicsView.keyPressEvent(self, event)
 

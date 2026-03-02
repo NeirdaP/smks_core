@@ -11,10 +11,12 @@ from smks_core.src.maya.core.nodes.naming.namespaces import check_namespace
 from smks_core.src.pymel.core.nodes.selection import (get_selected_transforms,
                                             get_selected_reference,
                                             select_items)
-from smks_core.src.maya.references.cmds import (rename_ref_node, get_ref_nodes,
-                                                get_ref_root_nodes,
-                                                get_ref_file_path,
-                                                get_ref_namespace, edit_ref)
+from smks_core.src.maya.core.references_utils import (get_ref_nodes,
+                                                      get_ref_namespace,
+                                                      get_ref_file_path,
+                                                      get_ref_root_nodes,
+                                                      edit_ref,
+                                                      rename_ref_node)
 from smks_core.src.maya.tidy_items import tidy_asset
 from smks_core.src.pipe.constants import ASSET_TYPES
 from smks_core.src.pipe.path_utils import get_asset_file_path

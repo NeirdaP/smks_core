@@ -1,7 +1,11 @@
 # Maya
+from typing import Any
+
 from maya import cmds
+from pymel import core as pm
 
 from smks_core.src.exceptions import MissingResetAttributeError
+from smks_core.src.maya.core.nodes.attributes import XFORM_ATTRIBUTES
 
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.python import (check_type, deserialize_dict,
@@ -185,3 +189,45 @@ def reset_items_attrs(items, attr_exceptions: set=None):
     LOGGER.info(message)
     cmds.headsUpMessage(message, time=3)
     return amount
+
+
+def get_reset_value_bis(full_attr: pm.Attribute,
+                        reset_attr_data: dict[str, Any],
+                        is_user_defined: bool,
+                        type_exceptions: list[str] = None):
+    """
+    Get reset value either from reset_attr_data, or from attribute type default
+     values.
+    Args:
+        full_attr:
+        reset_attr_data:
+        is_user_defined:
+        type_exceptions:
+
+    Returns:
+
+    """
+    check_type(is_user_defined, bool, 'is_user_defined')
+
+    if type_exceptions is None:
+        type_exceptions = ['string', ]
+
+    node = full_attr.node()
+    attr_type = full_attr.type()
+    attr_name = full_attr.attrName()
+
+    if attr_type in type_exceptions:
+        raise TypeError(f'Attribute {full_attr} is of exception type: '
+                        f'{attr_type}.')
+    else:
+        if is_user_defined:
+            reset_value = pm.addAttr(full_attr, q=True, dv=True)
+        else:
+            if attr_name in XFORM_ATTRIBUTES:
+                reset_value = get_xform_reset_value(node, attr_name)
+            else:
+                raise RuntimeError(f'Unable to define reset_value for '
+                                   f'attribute \'{attr_name}\' type '
+                                   f'({full_attr.type()}).')
+    LOGGER.info(f'Got reset_value: {reset_value} for attribute: {full_attr}')
+    return reset_value

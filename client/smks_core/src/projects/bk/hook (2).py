@@ -6,7 +6,7 @@ import traceback
 import maya.cmds
 
 from smks_core.src.maya.animation.utils import remove_anim_curves
-from smks_core.src.maya.references.cmds import import_references
+from smks_core.src.maya.core.references_utils import import_references
 from smks_core.src.pipe.constants import MSH_GRP
 
 # GLOBAL VARIABLES ############################################################
@@ -33,7 +33,7 @@ try:
     LOGGER.info('Start...')
     from smks_core.src.maya.rigging.selection_sets import create_pattern_set
 
-    from smks_core.src.maya.rigging.utils import lock_rig
+    from smks_core.src.pymel.core.nodes.utils import lock_rig
 
     from smks_core.src.projects.CPNEF import lib
 

@@ -78,10 +78,10 @@ def disconnect_inverse_scales(joints):
 
 def set_joint_side(item: Joint, side_override: SideName):
     if side_override is None:
-        side = SideName.NONE.value
+        side_index = SideName.NONE.value
     elif side_override is SideName.EXPLICIT_CENTER:
-        side = SideName.CENTER.value
+        side_index = SideName.CENTER.value
     else:
-        side = side_override.value
+        side_index = side_override.value
 
-    item.side.set(side.capitalize())
+    item.side.set(side_index)

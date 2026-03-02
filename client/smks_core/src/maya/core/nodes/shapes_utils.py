@@ -8,7 +8,6 @@ from smks_core.src.smks_utils.logging import LOGGER, SPACE
 from smks_core.src.maya.decorators import undoable
 
 # Local Relative Imports
-from .attributes.connection_utils import break_connections
 from .builder_utils import create_controller
 from .dg import MayaDgType
 from .xforms import MAYA_IDENTITY

@@ -1,7 +1,7 @@
 from maya import cmds
 
-from smks_core.src.smks_utils.colors import Color
 # Core - Utils
+from smks_core.src.smks_utils.colors import Color
 from smks_core.src.smks_utils.linguistics import SideName
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.maths import Vector3
@@ -19,9 +19,9 @@ from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
                                                   DEFAULT_TRANSFORM_TYPE)
 from smks_core.src.maya.core.maths_utils import (check_matrix_is_valid,
                                                  filter_fake_list_value)
+from .attributes.connection_utils import connect_attributes
 
 # Local Relative Imports
-from .attributes.connection_utils import connect_attributes
 from .create import (get_shapes_from_transform, parent_shapes_to_transform,
                      delete_tmp_transform)
 from .dag.shapes.constants import DEFAULT_LINE_WIDTH

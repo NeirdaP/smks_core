@@ -1,27 +1,39 @@
 # Standard Libraries
+import random
 import traceback
-from typing import Any
+from typing import Any, Optional, Union, List
 
 # Maya
-from maya import cmds
+from maya import cmds, cmds as mc
 
 # Pymel
 from pymel import core as pm
 from pymel.core import Attribute, PyNode
-from pymel.core.nodetypes import Transform, NurbsCurve
+from pymel.core.nodetypes import Transform, NurbsCurve, Shape
 
 # Core
-from smks_core.src.exceptions import AttributeNameError
+from smks_core.src.exceptions import (AttributeNameError,
+                                      MissingResetAttributeError)
+from smks_core.src.maya.animation import ANIM_CURVE_TYPES
+from smks_core.src.maya.core.nodes.attributes.connection_utils import \
+    connect_attributes
+from smks_core.src.maya.core.nodes.attributes.reset_utils import (
+    get_stored_reset_attr_data, get_reset_value_bis)
+from smks_core.src.maya.core.nodes.attributes.validator_utils import (
+    check_input_attrs, validate_attribute)
+from smks_core.src.maya.core.nodes.builder_utils import create_node
 
 # Core - Utils
-from smks_core.src.smks_utils.logging import LOGGER, SPACE, get_
+from smks_core.src.smks_utils.logging import LOGGER, SPACE, get_, slog
 from smks_core.src.smks_utils.maths import AXES
-from smks_core.src.smks_utils.python import check_type
 
 # Core - Maya
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.core.nodes.attributes.get.pymel import get_node_attrs
-from smks_core.src.maya.rigging.average_lib import AXES
+from smks_core.src.maya.core.nodes.attributes.constants import (
+    MULTI_ATTRIBUTE_TYPES, FORBIDDEN_ATTRIBUTE_TYPES, FORBIDDEN_DATA_TYPES)
+from smks_core.src.maya.core.nodes.attributes.lock_utils import (
+    ensure_attribute_is_unlocked, restore_attribute_lock_state)
+from smks_core.src.maya.core.nodes.average_utils import AXES
 from smks_core.src.maya.rigging.matrix_switch import get_enum
 from smks_core.src.maya.rigging.naming import get_reset_attr_name
 from smks_core.src.maya.rigging.reset_attributes import (DV_TABLE,
@@ -31,7 +43,7 @@ from smks_core.src.maya.naming_conventions import (DEFAULT_NAMING_CONVENTION,
 from smks_core.src.maya.core.nodes.attributes import CustomMayaAttributeType
 
 from smks_core.src.maya.core.nodes.attributes.utils import (
-    add_model_attribute as add_model_attribute_cmds)
+    add_model_attribute as add_model_attribute_cmds, set_attribute)
 
 from smks_core.src.maya.core.nodes.attributes.attribute_types import DoubleAttr
 from smks_core.src.maya.core.nodes.attributes.new_attribute_settings import (
@@ -39,8 +51,6 @@ from smks_core.src.maya.core.nodes.attributes.new_attribute_settings import (
 from smks_core.src.maya.core.nodes.attributes.enums import (MayaAttributeType,
                                                             MayaAttrArg,
                                                             AttributeType)
-from smks_core.src.maya.core.nodes.attributes.set.pymel import (
-    set_attr_value, set_default_value)
 
 from smks_core.src.maya.core.nodes.dg.dg_create import dg_node
 from smks_core.src.maya.core.nodes.dg import MayaDgType
@@ -52,11 +62,12 @@ from smks_core.src.maya.rigging.attributes.vray import (
 
 # Core - Pymel (safe to import from low_level package)
 from smks_core.src.pymel.core.virtual_instances.utils import get_pymel_item
+from smks_core.src.smks_utils.python import ensure_lists_cardinality
+from smks_core.src.smks_utils.python.lists import compare_attribute_lists
 
 # Local Relative Imports
 from .constants import (PM_NON_RESETABLE_ATTRIBUTE_TYPES,
                         GLOBAL_SCALE_ATTR_NAME, LINEUP_SIZE_ATTR_NAME)
-
 
 
 def add_attr(maya_node: [str, Transform],
@@ -786,3 +797,753 @@ def add_kwarg_attribute(dest_item, **kwargs) -> Attribute:
                                  f'\'{new_full_attr_name}\' already exists.')
     pm.addAttr(dest_item, **kwargs)
     return PyNode(new_full_attr_name)
+
+
+def connect_attributes(source_attribute: str | Attribute,
+                       destination_attribute: str | Attribute,
+                       force: bool=True, lock: bool=False):
+    """
+    Connect source_attribute to destination_attribute
+    Args:
+        source_attribute:
+        destination_attribute:
+        force: Forces the connection. If the destination is already connected,
+        the old connection is broken and the new one made.
+        lock: If the argument is true, the destination attribute is locked
+        after making the connection. If the argument is false, the connection
+        is unlocked before making the connection.
+
+    Returns:
+
+    """
+    if not isinstance(source_attribute, Attribute):
+        source_attribute = pm.PyNode(source_attribute)
+        if not isinstance(source_attribute, Attribute):
+            raise TypeError(f'Expected a Maya attribute, got: '
+                            f'{source_attribute}')
+
+    if not isinstance(destination_attribute, Attribute):
+        destination_attribute = pm.PyNode(destination_attribute)
+        if not isinstance(destination_attribute, Attribute):
+            raise TypeError(f'Expected a Maya attribute, got: '
+                            f'{destination_attribute}')
+
+    dest_attr_str = str(destination_attribute)
+    dest_lock_state = ensure_attribute_is_unlocked(dest_attr_str)
+    if dest_lock_state:
+        LOGGER.info(f'Unlocking destination_attribute: {dest_attr_str} for '
+                    'connection...')
+        destination_attribute.set(lock=False)
+
+    # source_attribute.set(lock=False)  # TODO - is it necessary?
+
+    LOGGER.info(f'Connecting {source_attribute} -> {destination_attribute} ('
+                f'force={force}, lock={lock})')
+    source_split_attr = split_attr(source_attribute)
+    dest_split_attr = split_attr(destination_attribute)
+    if len(source_split_attr) != len(dest_split_attr):
+        raise IndexError('Different amounts of elementary attrs have been '
+                         f'found for source ({source_attribute}) and '
+                         f'destination ({destination_attribute}) attrs!')
+    for src_at, dest_at in zip(source_split_attr, dest_split_attr):
+        pm.connectAttr(src_at, dest_at, force=force)
+    restore_attribute_lock_state(dest_attr_str, dest_lock_state)
+
+
+def split_attr(attr):
+    """
+    Split Attr.
+
+    Return a list containing single children attributes from any given
+    attr example: xxx.rotate --> [xxx.rotateX, xxx.rotateY, xxx.rotateZ].
+    """
+    LOGGER.debug(f'attr: {attr}')
+
+    elementary_attrs = []
+    object_name = attr.split('.')[0]
+    attr_type = pm.getAttr(attr, type=True)
+    if attr_type in MULTI_ATTRIBUTE_TYPES:
+        children_attrs = pm.listAttr(attr, c=True)[1:]
+        # LOGGER.debug('children_attrs:')
+        for c_attr in children_attrs:
+            # LOGGER.debug('    - {}'.format(c_attr))
+            e_attr = f'{object_name}.{c_attr}'
+            # LOGGER.debug('e_attr: {}'.format(e_attr))
+            elementary_attrs.append(e_attr)
+    else:
+        elementary_attrs.append(attr)
+    LOGGER.debug('elementary_attrs:')
+    for e_attr in elementary_attrs:
+        LOGGER.debug('    - {}'.format(e_attr))
+    return elementary_attrs
+
+
+def connect_attribute(source_attr, dest_attr, force=False):
+    """Connect Attribute."""
+    LOGGER.debug(f"Connecting '{source_attr}' -> '{dest_attr}'")
+    source_split_attr = split_attr(source_attr)
+    dest_split_attr = split_attr(dest_attr)
+    if len(source_split_attr) != len(dest_split_attr):
+        raise IndexError('Different amounts of elementary attrs have been '
+                         f'found for source ({source_attr}) and destination '
+                         f'({dest_attr}) attrs!')
+    for src_at, dest_at in zip(source_split_attr, dest_split_attr):
+        pm.connectAttr(src_at, dest_at, force=force)
+
+
+def get_in_mesh_attr(source_shape: Shape) -> Attribute:
+    """
+    Return item's inMesh attribute
+    Raise an error if given item has more than one shape
+    Args:
+        source_shape:
+
+    Returns:
+        source_shape's inMesh attribute
+    """
+    return source_shape.inMesh
+
+
+def get_out_mesh_attr(source_shape: Shape):
+    """
+
+    Args:
+        source_shape:
+
+    Returns:
+        source_shape's outMesh attribute
+    Raises:
+        Exception: if given item has more than one shape
+    """
+    # item_transform = pymel.get_pymel_item(item_transform)
+    # source_shape = shapes.get_shape(item_transform)
+    return source_shape.outMesh
+
+
+def get_add_attr_arg_setting(
+        attr, attr_arg: MayaAttrArg, prefix: str=None,
+        forbidden_attribute_types=FORBIDDEN_ATTRIBUTE_TYPES,
+        forbidden_data_types=FORBIDDEN_DATA_TYPES) -> Optional[Any]:
+    str_arg = attr_arg.value
+    q_kwargs = {str_arg: True}
+    try:
+        value = pm.attributeQuery(attr.attrName(), n=attr.node(), **q_kwargs)
+    except TypeError as e:
+        q_kwargs['query'] = True
+        try:
+            value = pm.addAttr(str(attr), **q_kwargs)
+        except TypeError as e2:
+            value = mc.addAttr(str(attr), **q_kwargs)
+
+    # value overrides
+    if attr_arg is MayaAttrArg.PARENT:
+        try:
+            value_name = value.attrName(includeNode=True)
+            attr_name = attr.attrName(includeNode=True)
+            value = None
+        except Exception as e:
+            LOGGER.error(str(e))
+    elif attr_arg in (MayaAttrArg.LN, MayaAttrArg.LONG_NAME) and prefix:
+        value = f'{prefix}_{value}'
+    elif attr_arg in (MayaAttrArg.AT, MayaAttrArg.ATTRIBUTE_TYPE):
+        if value in forbidden_attribute_types:
+            value = None
+    elif attr_arg in (MayaAttrArg.DT, MayaAttrArg.DATA_TYPE):
+        if value in forbidden_data_types:
+            value = None
+    return value
+
+
+@undoable
+def transfer_node_out_connections(old_node, new_node, suffix='_bs'):
+    outcoming_connections = get_outcoming_connections(old_node)
+
+    LOGGER.info('outcoming_connections:')
+    for start, end in outcoming_connections:
+        LOGGER.info(f'{SPACE}- {start} ({type(start)}) -> {end} ({type(end)})')
+        node = start.node()
+        LOGGER.info('node: {} (type: {})'.format(node, type(node)))
+        if node.name() != old_node.name():
+            raise NameError(
+                'node.name() {} != old_node.name() {}'.format(node, old_node))
+        attr_name = start.attrName()
+        new_start = pm.PyNode(f'{new_node}.{attr_name}{suffix}')
+        LOGGER.info(f'{SPACE * 2}Connecting ({start}) - {new_start} -> {end}')
+        try:
+            pm.connectAttr(new_start, end, f=True)
+
+        except Exception as e:
+            print(e)
+
+
+def get_incoming_connections(node):
+    """
+    :return: list of tuples of each connected couple (source, dest)
+    :rtype: list
+    """
+    incoming_connections = pm.listConnections(node, p=True, s=True, d=False)
+    connection_table = []
+    for start_plug in incoming_connections:
+        # Reading where connectio ends
+        end_plug = pm.listConnections(start_plug, p=True, s=False, d=True)[0]
+        end_plug = get_alias_attr(end_plug)
+        start_plug = get_alias_attr(start_plug)
+        connection_table.append((start_plug, end_plug))
+    return connection_table
+
+
+@undoable
+def connect_meshes(source_msh, dest_msh):
+    source_attr = get_out_mesh_attr(source_msh)
+    dest_attr = get_in_mesh_attr(dest_msh)
+    LOGGER.debug(f'Connecting {source_attr} -> {dest_attr}')
+    pm.connectAttr(source_attr, dest_attr)
+
+
+def get_in_msh(item, i=0):
+    in_msh_attr = get_in_mesh_attr(item)
+    slog(f'Listing {in_msh_attr} connections...')
+    connections = pm.listConnections(
+        in_msh_attr, p=False, s=True, d=False, skipConversionNodes=True)
+    for connection in connections:
+        slog(connection, o=1, i=i)
+    return connections
+
+
+def unlocked_connect_attr(source_attr: Attribute, destination_attr: Attribute):
+    """
+    Unlock given source and destination attributes, if locked, connect them,
+    and then lock them again (if locked in the first place).
+    Args:
+        source_attr: attribute that should be the source of the new
+        connection.
+        destination_attr: attribute that should receive the new connection
+
+    Returns:
+
+    """
+    attrs = []
+    for attr in (source_attr, destination_attr):
+        if isinstance(attr, str):
+            attrs.append(pm.PyNode(attr))
+        elif isinstance(attr, pm.Attribute):
+            attrs.append(attr)
+        else:
+            raise TypeError(f'Expected either a str or a pm.Attribute, '
+                            f'got {attr} (type: {type(attr)}).')
+    locks = []
+    for attr in attrs:
+        locks.append(attr.get(lock=True))
+        attr.set(lock=False)
+    pm.connectAttr(*attrs)
+    for attr, lock in zip(attrs, locks):
+        attr.set(lock=lock)
+
+
+def get_outcoming_connections(node):
+    """
+    :return: list of tuples of each connected couple (source, dest)
+    :rtype: list
+    """
+    outcoming_connections = pm.listConnections(node, p=True, s=False, d=True)
+    connection_table = []
+    for start_plug in outcoming_connections:
+        # Reading where connectio ends
+        end_plug = pm.listConnections(start_plug, p=True, s=True, d=False)[0]
+        start_plug = get_alias_attr(start_plug)
+        end_plug = get_alias_attr(end_plug)
+        connection_table.append((start_plug, end_plug))
+    LOGGER.info('outcoming_connections:')
+    for start, end in connection_table:
+        LOGGER.info('{}- {} ({}) -> {} ({})'.format(
+            SPACE, start, type(start), end, type(end)))
+    return connection_table
+
+
+def get_blend_matrix_attr(transform_a: str, transform_b: str,
+                          core_name: str) -> str:
+    """
+    Args:
+        transform_a:
+        transform_b:
+        core_name:
+
+    Returns:
+
+    """
+    bm = create_node(MayaDgType.BLEND_MATRIX, core_name)
+    set_attribute(bm, "envelope", 0.5)  # set to average
+    connect_attributes(f"{transform_a}.worldMatrix[0]", f"{bm}.inputMatrix")
+    connect_attributes(f"{transform_b}.worldMatrix[0]",
+                       f"{bm}.target[0].targetMatrix")
+    return f"{bm}.outputMatrix"
+
+
+def get_input_connections(attribute: str | Attribute):
+    """
+    Args:
+        attribute: attribute to get inputs from
+
+    Returns:
+         List of input connections
+    """
+    return pm.listConnections(attribute, p=True, s=True, d=False)
+
+
+def get_output_connections(attribute: str | Attribute):
+    """
+    Args:
+        attribute: attribute to get outputs from
+
+    Returns:
+        List of output connections
+    """
+    return pm.listConnections(attribute, p=True, s=False, d=True)
+
+
+@undoable
+def break_connections(attr, source=True, destination=False, silent=False):
+    """Break connections for specified attribute."""
+    connections = pm.listConnections(attr, p=True, source=source,
+                                     destination=destination)
+    # stored_value = pm.getAttr(attr)
+    if not connections:
+        if not silent:
+            LOGGER.warning('No connection found.')
+        return
+    for connection in connections:
+        pm.disconnectAttr(connection, attr)
+        connection_type = pm.objectType(connection)
+        if connection_type == 'animCurveTL':
+            pm.delete(connection.split('.')[0])
+
+
+def disconnect_attribute_lists(source_attrs: list[Attribute],
+                               dest_attrs: list[Attribute]):
+    """Connect attributes."""
+    check_input_attrs(source_attrs, dest_attrs)
+    [disconnect_attr(s, d) for s, d in zip(source_attrs, dest_attrs)]
+
+
+def disconnect_attr(source_attr, dest_attr):
+    """
+    Disconnect given source_attr from dest_attr.
+    """
+    pm.disconnectAttr(source_attr, dest_attr)
+
+
+def connect_attribute_lists(source_attrs: list[Attribute],
+                            dest_attrs: list[Attribute], force=False):
+    """Connect attributes."""
+    # check_input_attrs(source_attrs, dest_attrs)
+    ensure_lists_cardinality(source_attrs, dest_attrs)
+    [connect_attributes(s, d, force=force) for s, d in zip(source_attrs,
+                                                           dest_attrs)]
+
+
+def duplicate_am_attrs(source_item, destination_item):
+    copy_attributes(source_item, destination_item, copy_value=True)
+    return True
+
+
+def transfer_connection(previous_attr, new_attr):
+    previous_attr.set(lock=False)
+    input_connections = get_input_connections(previous_attr)
+    for input_connection in input_connections:
+        pm.connectAttr(input_connection, new_attr)
+    break_connections(previous_attr)
+
+
+def rig_aim_micro(connected_joint, center_item, up_item, base_name):
+    LOGGER.info('Rigging connected_joint: {}.'.format(connected_joint))
+    channels = 'tr'
+    axes = 'xyz'
+    connected_null = connected_joint.getParent()
+
+    center_loc = pm.spaceLocator(n='{}_center_loc'.format(connected_joint))
+    center_pos = pm.xform(center_item, q=True, ws=True, t=True)
+    pm.xform(center_loc, ws=True, t=center_pos)
+
+    matrix = pm.xform(connected_joint, q=True, ws=True, matrix=True)
+    aim_loc = pm.spaceLocator(n='{}_aim_loc'.format(base_name))
+    aim_null = pm.createNode('transform', n='{}_aim_null'.format(base_name))
+    pm.parent(aim_loc, aim_null)
+    pm.xform(aim_null, ws=True, matrix=matrix)
+
+    for channel in channels:
+        parent_attr = pm.Attribute('{}.{}'.format(connected_joint, channel))
+        aim_loc_p_attr = pm.Attribute('{}.{}'.format(aim_loc, channel))
+        transfer_connection(parent_attr, aim_loc_p_attr)
+
+        for axis in axes:
+            attr = pm.Attribute(
+                '{}.{}{}'.format(connected_joint, channel, axis))
+            aim_loc_attr = pm.Attribute(
+                '{}.{}{}'.format(aim_loc, channel, axis))
+            transfer_connection(attr, aim_loc_attr)
+
+    pm.aimConstraint(aim_loc, center_loc, aimVector=(1, 0, 0),
+                     upVector=(0, 1, 0), worldUpObject=up_item)
+    pm.parent(connected_null, center_loc)
+
+
+@undoable
+def reset_item_attrs(item, attr_exceptions=(), type_exceptions=('string',)):
+    """Reset given item's attributes."""
+
+    # type_exceptions = ('string',)
+    attr_exceptions = list(attr_exceptions)
+    kwargs = {'short_names': True, 'unlocked': True}
+
+    all_attrs = get_node_attrs(item, **kwargs)
+    amount = len(all_attrs)
+
+    kwargs['user_defined'] = True
+    user_attrs = get_node_attrs(item, **kwargs)
+
+    try:
+        reset_attr_data = get_stored_reset_attr_data(item)
+        if reset_attr_data is None:
+            reset_attr_data = {}
+    except MissingResetAttributeError as e:
+        LOGGER.warning(f'Unable to get stored_reset_attr_data: {e}')
+        reset_attr_data = {}
+
+    # Adding exceptions for visibility
+    for _ in ('v', 'visibility'):
+        if _ not in attr_exceptions:
+            attr_exceptions.append(_)
+
+    # List user attributes
+    user_attributes = pm.listAttr(item, k=True, ud=True)
+
+    reset = []
+    skipped = []
+    for i, attr in enumerate(all_attrs):
+        try:
+            full_attr_name = f'{item}.{attr}'
+            full_attr = pm.PyNode(full_attr_name)
+            # Check if type is in type exceptions
+            if full_attr.type() in type_exceptions:
+                raise TypeError(f'{attr} is of a type_exception '
+                                f'({full_attr.type()}).')
+
+            # check if attr is in attr_exceptions
+            elif attr in attr_exceptions:
+                raise AttributeError(f'{attr} is an attr_exception.')
+            else:
+                # get reset value
+                reset_value = get_reset_value_bis(
+                    full_attr,
+                    reset_attr_data,
+                    is_user_defined=attr in user_attributes,
+                    type_exceptions=type_exceptions)
+
+                validate_attribute(full_attr_name)
+
+                # connections = pm.listConnections(full_attr)
+                connections = get_incoming_connections(full_attr)
+                if connections:
+                    for source_plug, dest_plug in connections:
+                        source_type = source_plug.node().type()
+                        if source_type not in ANIM_CURVE_TYPES:
+                            raise RuntimeError(
+                                f'{attr} is connected to a node of type '
+                                f'{source_type}. Only Animation Curve '
+                                f'connections are allowed.')
+
+            full_attr.set(reset_value)
+            pm.setKeyframe(item, attribute=attr, t=[pm.currentTime(),
+                                                    pm.currentTime()])
+            reset.append(attr)
+        except Exception as e:
+            LOGGER.warning(f'Skipping attr {attr} because: {e}')
+            skipped.append(attr)
+
+    if reset:
+        LOGGER.info(f'Successfully reset {len(reset)}/{amount} attributes.')
+
+    if skipped:
+        LOGGER.info(f'Skipped {len(skipped)}/{amount} attributes:')
+        for skipped_attr in skipped:
+            LOGGER.info(f'{get_(1)}- {skipped_attr}')
+    return True
+
+
+def get_node_attrs(node: Union[str, PyNode], ignore_parents_for_multi=False,
+                   short_names=False, unlocked=False,
+                   user_defined=False) -> List[str]:
+    """
+    Get Item Attrs.
+
+    Returns a list of given item's attributes
+    Note: if optional 'ignore_parents_for_multi' argument is set to True,
+    the returned list will never contain the multi attributes parent name
+    (only it's children).
+    """
+    if not pm.objExists(node):
+        raise NameError(f"given item '{node}' doesn't exist")
+    raw_item_attrs = pm.listAttr(node,
+                                 keyable=True,
+                                 multi=False,
+                                 shortNames=short_names,
+                                 unlocked=unlocked,
+                                 userDefined=user_defined,
+                                 visible=True)
+    if not raw_item_attrs:
+        return []
+    item_attrs = []
+    if ignore_parents_for_multi:
+        for raw_item_attr in raw_item_attrs:
+            full_name = f'{node}.{raw_item_attr}'
+            parent_attr = pm.addAttr(full_name, q=True, parent=True)
+            if raw_item_attr != parent_attr:
+                item_attrs.append(raw_item_attr)
+    else:
+        item_attrs = list(raw_item_attrs)
+    return item_attrs
+
+
+def get_default_value(attribute, new_value) -> Any:
+    """Set Default Value."""
+    if not pm.objExists(attribute):
+        raise NameError(f"attribute '{attribute}' does not exist.")
+    return pm.addAttr(attribute, q=True, dv=new_value)
+
+
+def get_alias_attr(attribute):
+    """
+    Args:
+        attribute:
+
+    Returns:
+        the alias attribute if exists or return attribute itself
+    """
+    node = attribute.node()
+    alias = pm.aliasAttr(attribute, q=True)
+    alias_attr = attribute
+    if alias:
+        alias_attr = Attribute(f'{node}.{alias}')
+    return alias_attr
+
+
+def set_attr_value(attr, value):
+    settings = {}
+    LOGGER.debug(f'Getting attr \'{attr}\' type...')
+    attr_type = pm.getAttr(attr, type=True)
+    LOGGER.debug(f'{SPACE}attr_type: \'{attr_type}\'')
+    if attr_type == 'string':
+        LOGGER.debug(f'{SPACE * 2}Type string detected!')
+        settings['type'] = 'string'
+    LOGGER.debug(f'Setting value: {value}...')
+    pm.setAttr(attr, value, **settings)
+    return pm.getAttr(attr)
+
+
+def set_default_value(attribute, new_value):
+    """Set Default Value."""
+    if not pm.objExists(attribute):
+        raise NameError(f"attribute '{attribute}' doesn't exist.")
+    pm.addAttr(attribute, e=True, dv=new_value)
+    return True
+
+
+def randomize_selection(tx=None, ty=None, tz=None, rx=None, ry=None, rz=None,
+                        sx=None, sy=None, sz=None):
+    """
+    Randomize Selection.
+
+    Function that applies random values on queried transform attributes
+    All are off by default.
+    """
+    items = pm.ls(sl=True, type='transform')
+    pm.select(clear=True)
+
+    for item in items:
+        translates = pm.xform(item, ws=True, q=True, t=True)
+        rotates = pm.xform(item, ws=True, q=True, ro=True)
+        scales = pm.xform(item, ws=True, q=True, s=True)
+
+        if tx:
+            translates[0] = random.randrange(tx)
+        if ty:
+            translates[1] = random.randrange(ty)
+        if tz:
+            translates[2] = random.randrange(tz)
+        if rx:
+            rotates[0] = random.randrange(rx)
+        if ry:
+            rotates[1] = random.randrange(ry)
+        if rz:
+            rotates[2] = random.randrange(rz)
+        if sx:
+            scales[0] = random.randrange(sx)
+        if sy:
+            scales[0] = random.randrange(sy)
+        if sz:
+            scales[0] = random.randrange(sz)
+
+        print(f"Applying translates {translates} to item {item}")
+        print(f"Applying rotates {rotates} to item {item}")
+        print(f"Applying scales {scales} to item {item}")
+
+        pm.xform(item, ws=True, t=translates)
+        pm.xform(item, ws=True, ro=rotates)
+        pm.xform(item, ws=True, s=scales)
+
+
+def show_item_joint_orient(item, keyable=True):
+    """Show item joint orient."""
+    for axis in 'xyz':
+        pm.setAttr('{}.jo{}'.format(item, axis), k=keyable)
+
+
+@undoable
+def show_items_joint_orient(items, keyable=True):
+    """Show items joint orient."""
+    for item in items:
+        show_item_joint_orient(item, keyable=keyable)
+
+
+def set_items_rotate_order_for_anim(items):
+    """
+    Function that prepares rotate order to be displayed in channel box but
+    specifically non-keyable to ease animation process.
+    """
+    for item in items:
+        pm.cutKey(item, at='ro')
+        pm.setAttr(f'{item}.rotateOrder', lock=False, cb=True, k=False)
+
+
+def set_dest_attr_from_source(source_attr, dest_attr, force=False):
+    """
+    Set dest_attr's value with source_attr's value without connecting them.
+    """
+    value = pm.getAttr(source_attr)
+    locked = pm.getAttr(dest_attr, lock=True)
+    if locked and force:
+        if force:
+            pm.setAttr(dest_attr, lock=False)
+            pm.setAttr(dest_attr, value)
+            pm.setAttr(dest_attr, lock=True)
+    if not locked:
+        pm.setAttr(dest_attr, value)
+
+
+def set_dest_attrs_from_source_attrs(source_attrs: list[Attribute],
+                                     dest_attrs: list[Attribute],
+                                     force: bool=False):
+    """Update attributes."""
+    check_input_attrs(source_attrs, dest_attrs)
+    [set_dest_attr_from_source(s, d, force=force) for s, d in zip(source_attrs,
+                                                                  dest_attrs)]
+
+
+def hide_item(item: Transform):
+    if not item:
+        LOGGER.warning(f'{item} does not exist.')
+        return
+    item.v.set(False)
+
+
+def hide_items(*items):
+    for item in items:
+        hide_item(item)
+
+
+def show_item(item: Transform):
+    if not item:
+        LOGGER.warning(f'{item} does not exist.')
+        return
+    item.v.set(True)
+
+
+def show_items(*items):
+    for item in items:
+        show_item(item)
+
+
+def copy_attributes(source_item, destination_item, copy_value=False):
+    """
+    Copy attributes.
+
+    From source_item to destination_item
+    (and copies the value as well if argument is provided as 'True')
+    """
+    if pm.objExists(source_item) == 0:
+        raise NameError(f"source_item '{source_item}' doesn't exist.")
+
+    if pm.objExists(destination_item) == 0:
+        return
+        raise NameError(f"destination_item '{destination_item}' doesn't exist.")
+
+    # source_attrs = pm.listAttr(source_item, ud=True, m=False)
+    source_attrs = get_node_attrs(source_item)
+    if not source_attrs:
+        msg = f'No source_attrs found from source_item {source_item}.'
+        LOGGER.error(msg)
+        raise RuntimeError(msg)
+
+    # output = None
+    for source_attr in source_attrs:
+        source_attr_full = '.'.join([source_item, source_attr])
+        # Attr Type
+        attr_type = pm.getAttr(source_attr_full, typ=True)
+
+        # Attr Value
+        tmp_value = pm.getAttr(source_attr_full)
+        value = tmp_value
+        if attr_type in MULTI_ATTRIBUTE_TYPES:
+            if isinstance(tmp_value, list):
+                value = tuple(tmp_value[0])
+
+        # Attr Default Value
+        default_value = pm.addAttr(source_attr_full, q=True, dv=True)
+
+        # Attr Parent
+        parent = pm.addAttr(source_attr_full, q=True, p=True)
+
+        new_attr = None
+        if parent == source_attr:
+            if attr_type != 'string':
+                pm.addAttr(destination_item, ln=source_attr, at=attr_type)
+                new_attr = pm.PyNode(f'{destination_item}.{source_attr}')
+
+                if attr_type in MULTI_ATTRIBUTE_TYPES:
+                    source_sub_attrs = pm.listAttr(source_attr_full, m=True)
+                    if source_sub_attrs[0] == source_attr:
+                        source_sub_attrs.pop(0)
+
+                    for source_sub_attr in source_sub_attrs:
+                        source_sub_attr_full = f'{source_item}.' \
+                                               f'{source_sub_attr}'
+
+                        # Sub Attr Type
+                        sub_attr_type = pm.getAttr(source_sub_attr_full,
+                                                   typ=True)
+                        pm.addAttr(destination_item, ln=source_sub_attr,
+                                   at=sub_attr_type, p=source_attr)
+                        new_sub_attr = pm.PyNode(
+                            f'{destination_item}.{source_sub_attr}')
+
+            elif attr_type == 'string':
+                pm.addAttr(destination_item, ln=source_attr, dt=attr_type)
+                new_attr = pm.PyNode(f'{destination_item}.{source_attr}')
+            else:
+                RuntimeError('No attribute could be created.')
+
+        if pm.objExists(new_attr):
+            new_attr.set(cb=True, k=True)
+
+            if copy_value:
+                if attr_type == 'string':
+                    new_attr.set(value, type='string')
+                elif attr_type in MULTI_ATTRIBUTE_TYPES:
+                    new_attr.set(*value)
+                    # pm.setAttr(
+                    #     destination_attr_full, *value)
+                else:
+                    new_attr.set(value)
+
+    destination_attrs = get_node_attrs(destination_item)
+    compare_attribute_lists(source_attrs, destination_attrs)

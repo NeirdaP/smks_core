@@ -10,11 +10,11 @@ from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
 from smks_core.src.maya.core.nodes.attributes.attribute_types import DoubleAttr
-from smks_core.src.maya.core.nodes.attributes.connection_utils import connect_attributes
-from smks_core.src.maya.rigging.utils import add_cancel_null
+from smks_core.src.pymel.core.xform_utils import add_cancel_null
 
 # Core - Pymel
-from smks_core.src.pymel.core.nodes.attributes.utils import add_model_attribute
+from smks_core.src.pymel.core.nodes.attributes.utils import (
+    add_model_attribute, connect_attributes)
 
 
 def _parent_and_scale_constrain_items(*items: str):

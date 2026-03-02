@@ -6,7 +6,7 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.maths import similar_float_lists
 
 # Core - Maya
-from smks_core.src.maya.display import get_viewport_visiblity
+from smks_core.src.maya.ui.viewports import get_viewport_visiblity
 from smks_core.src.maya.core.nodes.attributes.constants import COLOR_CHANNELS
 from smks_core.src.maya.core.nodes.naming.homonyms import get_scene_homonyms
 from smks_core.src.pipe.kabaret.common import get_scene_info

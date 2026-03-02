@@ -1,6 +1,6 @@
 from pymel import core as pm
 
-from smks_core.src.maya.core.nodes.attributes.get.pymel import get_out_mesh_attr
+from .nodes.attributes.utils import get_out_mesh_attr
 from smks_core.src.smks_utils.logging import LOGGER, SPACE
 from smks_core.src.smks_utils.logging.utils import slog
 

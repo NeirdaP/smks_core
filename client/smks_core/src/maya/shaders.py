@@ -238,7 +238,7 @@ def connect_file_to_shader(asset_name: str, shader: str,
                 f"{texture_file_path}'. Aborting file connection.")
 
     file = cmds.shadingNode('file', asTexture=True, name=f"{asset_name}_file")
-    place_2d_texture = cmds.shadingNode(MayaDgType.PLACED_2D_TEXTURE,
+    place_2d_texture = cmds.shadingNode(MayaDgType.PLACE_2D_TEXTURE,
                                         asUtility=True,
                                         name=f"{asset_name}_place2dTexture")
     attributes = ['coverage', 'translateFrame', 'rotateFrame', 'mirrorU',

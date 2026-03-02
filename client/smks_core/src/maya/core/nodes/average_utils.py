@@ -5,7 +5,6 @@ import maya.cmds
 from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
-from smks_core.src.pymel.core.nodes.attributes.copy_utils import copy_attributes
 from smks_core.src.maya.core.nodes.utils import set_color
 
 AXES = ('X', 'Y', 'Z')
@@ -128,11 +127,6 @@ def average_base_jnt(system, rotation_factor_attr):
                        (f'{avg_md}.output', f'{system.base_jnt}.rotate')]
     for master_attr, slave_attr in new_connections:
         maya.cmds.connectAttr(master_attr, slave_attr)
-
-
-def duplicate_am_attrs(source_item, destination_item):
-    copy_attributes(source_item, destination_item, copy_value=True)
-    return True
 
 
 def create_rotation_limit_lines(system, avg_null, as_joints=False):

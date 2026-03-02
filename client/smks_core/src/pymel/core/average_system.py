@@ -7,17 +7,17 @@ from smks_core.src.smks_utils.maths import AXES, get_sign
 # Core - Maya
 from smks_core.src.maya.core.nodes.utils import set_color
 from smks_core.src.maya.core.nodes.naming.utils import get_base_name
-from smks_core.src.maya.rigging.average_lib import (COLORS,
-                                                    create_item_from_ref_item,
-                                                    init_group, create_avg_null,
-                                                    create_rotation_limit_lines,
-                                                    duplicate_am_attrs)
+from smks_core.src.maya.core.nodes.average_utils import (COLORS,
+                                                         create_item_from_ref_item,
+                                                         init_group, create_avg_null,
+                                                         create_rotation_limit_lines)
 
 # Local Relative Imports
 from .average_utils import create_system_grp
 from .nodes.dag.xforms.joints import get_radius
 from .nodes.attributes.utils import (create_switch_attribute,
-                                     create_unswitch_attribute)
+                                     create_unswitch_attribute,
+                                     duplicate_am_attrs)
 from .nodes.dag.xforms.utils import (get_distance_between_items,
                                      get_smart_main_axis)
 

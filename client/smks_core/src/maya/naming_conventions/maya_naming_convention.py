@@ -26,15 +26,15 @@ class CoreElement:
 
 class MayaNamingConvention(NamingConvention):
 
-    def get_first_controller_name(self):
+    def get_first_controller_name(self) -> str:
         core_name = self.special_core_names.get(CoreElement.FIRST_CTRL)
         return core_name
 
-    def get_second_controller_name(self):
+    def get_second_controller_name(self) -> str:
         core_name = self.special_core_names.get(CoreElement.SECOND_CTRL)
         return core_name
 
-    def get_third_controller_name(self):
+    def get_third_controller_name(self) -> str:
         core_name = self.special_core_names.get(CoreElement.THIRD_CTRL)
         return core_name
 
@@ -64,7 +64,7 @@ class MayaNamingConvention(NamingConvention):
 
     def compute_name(self, core_name: str,
                      item_type: MayaNode | RigDagType | RigDgType,
-                     side: SideName=None, extra_part: str=None) -> str:
+                     side: SideName = None, extra_part: str = None) -> str:
         """
         Args:
             core_name:
@@ -75,7 +75,7 @@ class MayaNamingConvention(NamingConvention):
         Returns:
             result name
         """
-        assert isinstance(core_name, str)
+        assert isinstance(core_name, str), f"Expected str, got: {core_name=}."
 
         if extra_part:
             assert isinstance(extra_part, str)

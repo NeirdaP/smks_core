@@ -6,7 +6,7 @@ import maya.cmds
 
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.animation.utils import remove_anim_curves
-from smks_core.src.maya.references.cmds import import_references
+from smks_core.src.maya.core.references_utils import import_references
 from smks_core.src.maya.rigging.selection_sets import create_pattern_set
 
 from smks_core.src.pipe.kabaret.organ.bksn import add_to_BKSN
@@ -27,8 +27,7 @@ try:
     handler.setLevel(LOGGER.INFO)
     logger.addHandler(handler)
 
-    from smks_core.src.maya.rigging.utils import lock_rig
-
+    from smks_core.src.pymel.core.nodes.utils import lock_rig
 
     # Import from Ref ---------------------------------------------------------
     import_references()

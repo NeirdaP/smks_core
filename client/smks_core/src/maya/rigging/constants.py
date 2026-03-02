@@ -13,7 +13,7 @@ from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
     ShapePreset)
 from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 from smks_core.src.maya.rigging.enums import (RigMode, RigModeName, AnimTypes)
-from smks_core.src.smks_utils.linguistics.english.enums import Side, SideName
+from smks_core.src.smks_utils.linguistics.english.enums import SideName
 
 RIG_MODES = [RigMode.DEFAULT, RigMode.PARENT_CONSTRAINT, RigMode.CONNECTION,
              RigMode.HIERARCHY]
@@ -74,7 +74,7 @@ SIDE_NAMES = (SideName.LEFT, SideName.CENTER, SideName.RIGHT)
 MAYA_RGB_COLORS = OrderedDict(
     [(AnimTypes.FK, OrderedDict([
         (SideName.LEFT, PrefColor.BLUE.value),  # (-0.89, -0.41, 4.14)
-        (SideName.CENTER, PrefColor.YELLOW.value),  #(1.0, 1.0, 0.0))
+        (SideName.CENTER, PrefColor.YELLOW.value),  # (1.0, 1.0, 0.0))
         (SideName.RIGHT, PrefColor.RED.value)  # (1.3, 0.04, 0.01)
     ])),
      (AnimTypes.IK, OrderedDict([
@@ -107,14 +107,14 @@ MAYA_RGB_COLORS = OrderedDict(
          (SideName.RIGHT, PrefColor.REDDISH_ORANGE.value)  # (1.66, 0.27, 0.15)
      ]))])
 DEFAULT_COLOR = MayaColor.YELLOW.value
-COLORS = {'l'                     : MayaColor.BLUE.value,
-          'r'                     : MayaColor.RED.value,
-          'c'                     : DEFAULT_COLOR,
-          'f'                     : DEFAULT_COLOR,
-          'b'                     : DEFAULT_COLOR,
-          SideName.LEFT           : MayaColor.BLUE.value,
-          SideName.RIGHT          : MayaColor.RED.value,
-          SideName.CENTER         : DEFAULT_COLOR,
+COLORS = {'l': MayaColor.BLUE.value,
+          'r': MayaColor.RED.value,
+          'c': DEFAULT_COLOR,
+          'f': DEFAULT_COLOR,
+          'b': DEFAULT_COLOR,
+          SideName.LEFT: MayaColor.BLUE.value,
+          SideName.RIGHT: MayaColor.RED.value,
+          SideName.CENTER: DEFAULT_COLOR,
           SideName.EXPLICIT_CENTER: DEFAULT_COLOR,
-          SideName.SPECIAL_CENTER : MayaColor.GREEN.value}
+          SideName.SPECIAL_CENTER: MayaColor.GREEN.value}
 COLOR_SPECIALS = ('_root_', '_head_', '_prop_')

@@ -116,3 +116,8 @@ def get_attr_nice_name(lower_snake_case_name: str):
         Capitalized nice name in which underscores are replaced with spaces.
     """
     return ' '.join([_.capitalize() for _ in lower_snake_case_name.split('_')])
+
+
+def remove_suffix(input_str: str, suffix: str) -> str:
+    assert input_str.endswith(suffix)
+    return input_str[:-len(suffix)]

@@ -5,7 +5,7 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.core.file_utils import reference_file
 from smks_core.src.maya.naming_conventions.constants import (
     LENGTH_PUPPET_NAMESPACE, LENGTH_PUPPET_REF_NODE)
-from smks_core.src.maya.references.cmds import remove_reference
+from ..maya.core.references_utils import remove_reference
 
 # Local Relative Imports
 from .constants import LENGTH_PUPPET_FILE_PATH

@@ -2,8 +2,8 @@ from pymel import core as pm
 
 from smks_core.src.exceptions import SnapTargetError
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.core.nodes.attributes.connection_utils import (
-    get_output_connections, connect_attributes)
+from smks_core.src.pymel.core.nodes.attributes.utils import (
+    connect_attributes, get_output_connections)
 from smks_core.src.maya.core.nodes.dag.hierarchy import add_null
 from smks_core.src.maya.core.nodes.utils import set_color
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import \

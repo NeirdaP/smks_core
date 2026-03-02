@@ -1,7 +1,7 @@
 from smks_core.api.geometries_tool._geometries_model import GeometriesModel
 from smks_core.src.pymel.ui.rigging_facade import MayaRiggingFacade
-from smks_core.src.maya.rigging.connections import (select_in_msh,
-                                                    connect_meshes)
+from smks_core.src.pymel.core.nodes.utils import select_in_msh
+from smks_core.src.pymel.core.nodes.attributes.utils import connect_meshes
 from smks_core.src.pymel.core.poly_mesh_utils import select_out_msh
 from smks_core.src.qt.observer_pattern import connect_signals_to_slots
 from smks_core.src.qt.dialogs.geometries_dialog import GeometriesMayaWidget

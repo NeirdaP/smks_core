@@ -5,7 +5,7 @@ import math
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.python.lists import (
-    check_lists_are_the_same_length)
+    ensure_lists_cardinality)
 from .vectors.data_formats import Vector2, Vector3
 from .vectors.constants import ALL_AXES_VEC_2D, ALL_AXES_VEC
 from .constants import ALL_AXES_2D, ALL_AXES
@@ -16,7 +16,7 @@ from .scalars.utils import is_close
 
 def compare_list_values(list_a, list_b, tolerance=0.0001):
     LOGGER.debug('Comparing 2 lists...')
-    check_lists_are_the_same_length(list_a, list_b)
+    ensure_lists_cardinality(list_a, list_b)
     values_are_close = []
     for a, b in zip(list_a, list_b):
         LOGGER.debug(f'{a}, {b}')
@@ -25,7 +25,7 @@ def compare_list_values(list_a, list_b, tolerance=0.0001):
 
 
 def compare_list_signs(list_a, list_b, tolerance=0.0001):
-    check_lists_are_the_same_length(list_a, list_b)
+    ensure_lists_cardinality(list_a, list_b)
     signs_are_identical = []
     sign_list_a = [math.copysign(1, a) for a in list_a]
     sign_list_b = [math.copysign(1, b) for b in list_b]

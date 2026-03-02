@@ -8,7 +8,7 @@ from smks_core.src.smks_utils.logging import LOGGER
 
 from smks_core.src.maya.core.nodes.naming.utils import remove_all_namespaces
 from smks_core.src.pymel.core.nodes.selection import get_selected_meshes
-from smks_core.src.maya.references.cmds import import_references
+from smks_core.src.maya.core.references_utils import import_references
 from smks_core.src.pymel.core.actor_utils import actorize
 from smks_core.src.maya.rigging.clean import delete_hidden_items
 

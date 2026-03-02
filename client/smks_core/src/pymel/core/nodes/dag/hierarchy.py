@@ -18,3 +18,10 @@ def parent_items(item, controller):
 def parent_shape(ref_shape, item):
     ref_shape = pm.parent(ref_shape, item, r=True, s=True)[0]
     return ref_shape
+
+
+def unparent(item):
+    """Unparent item and returns his previous parent's name."""
+    stored_item_parent = pm.listRelatives(item, p=True)
+    pm.parent(item, world=True)
+    return stored_item_parent

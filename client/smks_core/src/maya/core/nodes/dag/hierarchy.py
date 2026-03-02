@@ -217,3 +217,23 @@ def get_transforms_recursive(items, maya_type='transform'):
     items_recursive += pm.listRelatives(items_recursive, ad=True,
                                         type=maya_type)
     return items_recursive
+
+
+def parent(child, parent):
+    """parent given child to given parent en return new child name."""
+    return cmds.parent(child, parent)[0]
+
+
+def check_root_joint(joint):
+    object_type = cmds.objectType(joint)
+    message = None
+    if not object_type == 'joint':
+        message = (
+            "Given item '{}' ('{}') is not a joint".format(joint, object_type))
+        return message
+    parents = cmds.listRelatives(joint, p=True, type='joint')
+    if parents:
+        message = (
+            "Givent joint has a joint parent ('{}') and is probably not a root"
+            ".".format(parents[0]))
+    return message

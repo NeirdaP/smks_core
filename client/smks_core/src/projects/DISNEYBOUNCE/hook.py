@@ -29,8 +29,8 @@ try:
     # START ###################################################################
     LOGGER.info('Start...')
     from smks_core.src.maya.animation.utils import remove_anim_curves
-    from smks_core.src.maya.references.cmds import import_references
-    from smks_core.src.maya.rigging.utils import lock_rig
+    from smks_core.src.maya.core.references_utils import import_references
+    from smks_core.src.pymel.core.nodes.utils import lock_rig
     from smks_core.src.pymel.core.squash_rig_builder import patch_squash
 
     from smks_core.src.projects.DISNEYBOUNCE import lib

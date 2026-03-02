@@ -41,9 +41,9 @@ from smks_core.src.pipe import (get_best_item_file_path, CLEAN_BACKUP_GRP,
 
 # Core - Maya
 from smks_core.src.maya.core.constants import DEFAULT_SIZE
-from smks_core.src.maya.core.file_utils import get_maya_path
+from smks_core.src.maya.core.file_utils import (get_maya_path)
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.display import set_items_display_type
+from ...maya.core.utils import set_items_display_type
 
 # Core - Maya - Nodes
 from smks_core.src.maya.core.nodes.dag.shapes.nurbs_curves.presets import (
@@ -106,7 +106,7 @@ from smks_core.src.maya.bounding_boxes import (get_shape_world_bounding_box,
                                                get_dimensions_from_b_box,
                                                get_bounding_box_center,
                                                get_max_bounding_size)
-from smks_core.src.maya.create_items import create_snapped_locators
+from smks_core.src.maya.create_items import (create_snapped_locators)
 
 from smks_core.src.maya.core.nodes.attributes.enums import (MayaAttributeType,
                                                             RotateOrder)
@@ -117,7 +117,7 @@ from smks_core.src.maya.core.nodes.dag.transforms.constants import MIN_RADIUS
 from smks_core.src.maya.core.nodes.dag.hierarchy import (
     get_transforms_recursive, get_controller_parent, add_null)
 from smks_core.src.maya.core.nodes.dag.shapes.constants import (
-    DEFAULT_LINE_WIDTH)
+    DEFAULT_LINE_WIDTH, DEFAULT_MAYA_SHAPE_SUFFIX)
 from smks_core.src.maya.core.nodes.dag.shapes.uvs import (
     get_sorted_shapes_dict, SampleSpaceEnum, get_intermediate_states,
     set_intermediate_state, transfer_shape_uvs)
@@ -127,8 +127,7 @@ from smks_core.src.maya.rigging.constraint_switches import (
 from smks_core.src.maya.rigging.enums import RigModeName
 from smks_core.src.maya.rigging.script_curve import get_curve_script_from_items
 from smks_core.src.maya.rigging.utils import (
-    get_item_scale_vector_from_scalar, joints_from_cvs, add_cancel_nulls)
-from smks_core.src.maya.td.clean import export_item
+    get_item_scale_vector_from_scalar, joints_from_cvs)
 
 # Core - Maya - Rigging
 from smks_core.src.maya.rigging.constants import (DEFAULT_CONTROLLER,
@@ -149,24 +148,23 @@ from smks_core.src.maya.core.nodes.dag.transforms.joint_utils import (
     set_joint_draw_style)
 
 # Core - Maya - Pymel
-from smks_core.src.maya.core.nodes.attributes.set.pymel import (
-    show_items_joint_orient, set_items_rotate_order_for_anim)
 from smks_core.src.maya.core.nodes.constraints.get.pymel import (
     get_weight_alias_list)
 from smks_core.src.maya.core.nodes.constraints.tools.pymel import (
     check_constraint_types)
-from smks_core.src.maya.core.nodes.attributes.get.pymel import get_in_mesh_attr
-
 
 # Local Relative Imports
 from .attributes_utils import is_connectable_attribute
+from .export_utils import export_item
 from .nodes.blendshape_utils import (get_static_blendshapes,
                                      delete_static_blendshapes)
 from .constants import PM_SHADER_TYPES
 from .nodes.dag.shapes.constants import PM_DEFORMABLE_TYPES, PM_COMPONENT_TYPES
 from .constraint_utils import create_constraint
 from .naming_utils import get_item_side
-from .nodes.attributes.utils import add_attr, add_separator
+from .nodes.attributes.utils import (add_attr, add_separator, get_in_mesh_attr,
+                                     show_items_joint_orient,
+                                     set_items_rotate_order_for_anim)
 from .nodes.dag.shapes.utils import (set_shape_nice_name, get_ring_centers,
                                      get_shape_atomic_components,
                                      get_atomic_components, scale_shapes,
@@ -174,7 +172,7 @@ from .nodes.dag.shapes.utils import (set_shape_nice_name, get_ring_centers,
                                      set_shape_scale, set_lib_curve_direction,
                                      set_shape_color_from_list, get_shapes,
                                      get_shape)
-from .nodes.dag.dag_node_utils import dag_node
+from .nodes.dag.dag_node_utils import dag_node, add_cancel_nulls
 from .nodes.dag.hierarchy import parent_items, parent_shape
 from .nodes.dag.utils import get_related_transform
 from .nodes.dag.xforms import PM_TRANSFORM_TYPES
@@ -197,9 +195,11 @@ from .nodes.dg.skin_clusters import (is_skin_cluster,
                                      get_valid_influences,
                                      check_influences_order)
 from .nodes.skin_cluster_utils import get_skin_clusters, get_skin_cluster
-from .nodes.utils import get_connected_make_nurb_sphere_nodes
+from .nodes.utils import (get_connected_make_nurb_sphere_nodes,
+                          get_multiple_shaped_items)
 
 from .virtual_instances.utils import get_pymel_item
+from ...maya.ui.messages import display_hud_message
 
 
 def select_cvs():
@@ -1671,22 +1671,22 @@ def get_selected_components_of_shape_type(typ: str,
 
 
 def create_guide(
-        core_name: str='new_guide_node#',
+        name: str,
         rig_dag_type: RigDagType=RigDagType.GUIDE,
         matrix: list[float]=MAYA_IDENTITY,
-        naming_convention: MayaNamingConvention=DEFAULT_NAMING_CONVENTION,
         parent: Transform | str | None=None,
         side: SideName=None,
-        extra_part: str=None,
         scale: Vector3=DEFAULT_SCALE,
         radius: float=DEFAULT_GUIDE_RADIUS,
         shape_preset=ShapePreset.SPHERE,
         shape_direction: Vector3=DEFAULT_AIM_AXIS,
         dry: bool=False) -> Transform | list[str]:
     dry_names = []
-    name = naming_convention.compute_name(core_name=core_name,
-                                          item_type=RigDagType.GUIDE, side=side,
-                                          extra_part=extra_part)
+
+    # name = naming_convention.compute_name(core_name=core_name,
+    #                                       item_type=RigDagType.GUIDE, side=side,
+    #                                       extra_part=extra_part)
+
     ensure_name_is_dry(name, dry)
     dag_node_result = dag_node(name=name, rig_dag_type=rig_dag_type,
                                parent=parent, matrix=matrix, scale=scale,
@@ -1713,7 +1713,6 @@ def create_guide(
         return dry_names
     else:
         shapes.extend([str(_) for _ in locator_shapes])
-
 
     transform_type = get_transform_type(rig_dag_type)
     if transform_type is MayaXform.TRANSFORM:
@@ -1818,9 +1817,8 @@ def get_dimensions(items: list[str] | list[Transform]) -> Dimensions3:
     Returns:
         x, y and z dimensions (width, height, depth) of the given items list.
     """
-    check_types(items, (str, Transform), 'items')
     for item in items:
-        if pm.objExists(item) == 0:
+        if not pm.objExists(item):
             raise NameError(f"Item '{item}' doesn't exist.")
     b_box = get_items_bounding_box(items)
     return get_dimensions_from_b_box(b_box)
@@ -2692,3 +2690,68 @@ def reorient_items(items,
         f"Successfully re-oriented '{item}' toward '{item}' on {aim_axis} aim "
         f"axis")
     return item
+
+
+def clean_shape_names(shape_suffix=DEFAULT_MAYA_SHAPE_SUFFIX):
+    items = pm.ls(type='transform')
+    multiple_shaped_items = get_multiple_shaped_items(items)
+    if multiple_shaped_items:
+        raise RuntimeError(f'{len(multiple_shaped_items)} items have multiple '
+                           f'shapes.')
+
+    for item in items:
+        for shape in item.getShapes():
+            new_shape_name = f'{str(item)}{shape_suffix}'
+            try:
+                pm.rename(shape, new_shape_name)
+            except Exception as e:
+                print(e)
+
+
+def reorient_template_joints(input_items):
+    """item, target, up_item"""
+    if len(input_items) > 3:
+        raise RuntimeError(
+            'Please select at most 3 template_joints (target, aiming and up')
+    if len(input_items) < 2:
+        raise RuntimeError(
+            'Please select at least 2 template_joints (target, and aiming')
+
+    template_joints = []
+    for _ in input_items:
+        template_joints.append(pm.PyNode(_))
+
+    # Duplicate template_joints
+    duplicates = []
+    for joint in template_joints:
+        duplicate = pm.duplicate(joint, po=True)[0]
+        duplicates.append(duplicate)
+
+    reorient_items(duplicates)
+
+    joint = template_joints[0]
+    duplicate = duplicates[0]
+
+    old_value = joint.jointOrient.get()
+    LOGGER.debug('old_value {}'.format(old_value))
+    value = duplicate.jointOrient.get()
+    LOGGER.debug('value {}'.format(value))
+    LOGGER.debug('Applying value {} to joint {}'.format(value, joint))
+    joint.jointOrient.set(value)
+    LOGGER.debug('joint.jointOrient.get() {}'.format(joint.jointOrient.get()))
+
+    # for axis in ('X', 'Y', 'Z'):
+    #     old_value = pm.getAttr('{}.jointOrient{}'.format(joint, axis))
+    #     LOGGER.info('old_value {}'.format(old_value))
+    #     value = pm.getAttr('{}.jointOrient{}'.format(duplicate, axis))
+    #     LOGGER.info('value {}'.format(value))
+    #     LOGGER.info('Applying value {} to joint {}'.format(value, joint))
+    #     pm.setAttr('{}.jointOrient{}'.format(joint, axis), value)
+
+    LOGGER.debug('Deleting duplicates {}...'.format(duplicates))
+    pm.delete(duplicates)
+
+    message = 'Reoriented {}'.format(joint)
+    LOGGER.debug(message)
+    display_hud_message(message)
+    return True

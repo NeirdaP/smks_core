@@ -5,22 +5,40 @@ from maya import cmds
 from pymel import core as pm
 from pymel.core import PyNode
 
+from smks_core.src.maya.core.nodes.attributes.connection_utils import (
+    connect_multiple_attrs)
+from smks_core.src.maya.core.nodes.attributes.validator_utils import (
+    check_input_attrs)
+from smks_core.src.maya.core.nodes.dag.constants import TRANSFORM_TYPES
+
+from smks_core.src.maya.core.nodes.dag.transforms.enums import (
+    JointDisplayModes)
+from smks_core.src.maya.core.nodes.xforms.local_rotation_axes import (
+    hide_items_local_axes)
+from smks_core.src.maya.rigging.attributes import (
+    get_alt_attributes_from_mismatching_attributes)
+
 # Core - Utils
 from smks_core.src.smks_utils.linguistics import plural
 from smks_core.src.smks_utils.logging import LOGGER, SPACE
 from smks_core.src.smks_utils.python import check_type
 
 # Core - Maya
-from smks_core.src.maya.decorators import undoable_break
+from smks_core.src.maya.decorators import undoable_break, undoable
 from smks_core.src.maya.rigging.matrix_switch import connect_control_attr
 
 # Core - Maya - Nodes
 from smks_core.src.maya.core.nodes.dag.hierarchy import add_nulls
 from smks_core.src.maya.core.nodes.dg import MayaDgType
 from smks_core.src.maya.core.nodes.dg.dg_create import create_matrix_nodes
+from smks_core.src.smks_utils.python.lists import (get_matching_items,
+                                                   get_mismatching_items)
 
 # Local Relative Imports
-from .attributes.utils import add_control_attr
+from .attributes.utils import (add_control_attr, get_incoming_connections,
+                               get_in_msh, set_dest_attrs_from_source_attrs,
+                               get_node_attrs)
+from .dag.xforms.joints import set_draw_style
 from .selection import get_selected_transforms, select_items
 
 
@@ -129,3 +147,234 @@ def add_circle_shape_to_joint(joint):
 def add_circle_shape_to_joints(joints):
     for joint in joints:
         add_circle_shape_to_joint(joint)
+
+
+def convert_constraint_to_direct_connections(items):
+    """
+    Delete given item's constraints and replace them with attribute to
+    attribute connections (translate > translate, etc...)
+    :return:
+    :rtype:
+    """
+    for item in items:
+        connections = pm.listConnections(item, type='constraint')
+        connections = set(connections)
+        for constraint in connections:
+            if not pm.ls(constraint, type='constraint'):
+                continue
+            print(f'constraint: {constraint}')
+            targets = pm.listConnections(f'{constraint}.target',
+                                         type='transform')
+            # for target in targets:
+            # print(f'target: {target} ({type(target)})')
+            controllers = [target for target in targets if
+                           not pm.ls(target, type='constraint')]
+            controllers = set(controllers)
+            print(f'found {len(controllers)} controllers')
+            for ctrl in controllers:
+                print(f'ctrl: {ctrl} ({type(ctrl)})')
+
+
+@undoable
+def transfer_node_in_connections(old_node, new_node, suffix='_bs'):
+    incoming_connections = get_incoming_connections(old_node)
+
+    LOGGER.info('incoming_connections:')
+    for start, end in incoming_connections:
+        LOGGER.info(f'{SPACE}- {start} ({type(start)}) -> {end} ({type(end)})')
+
+        node = end.node()
+        LOGGER.info('node: {} (type: {})'.format(node, type(node)))
+        if node.name() != old_node.name():
+            raise NameError(f'node.name() {node} != old_node.name() '
+                            f'{old_node}')
+
+        attr_name = end.attrName()
+        new_end = pm.PyNode(f'{new_node}.{attr_name}{suffix}')
+
+        LOGGER.info(f'{SPACE * 2}Connecting {start} -> {new_end} - ({end})')
+        try:
+            pm.disconnectAttr(start, end)
+            pm.connectAttr(start, new_end, f=True)
+
+        except Exception as e:
+            print(e)
+
+
+def select_in_msh(items):
+    connected_mshs = []
+    for item in items:
+        in_msh = get_in_msh(item)
+        LOGGER.debug(f'{SPACE}- {item}: {in_msh}')
+        connected_mshs.append(in_msh)
+    if len(items) != len(connected_mshs):
+        raise RuntimeError('Not all given items have connected input meshes')
+    pm.select(connected_mshs, r=True)
+
+
+def get_connected_mshs(item, valid_types=(pm.nt.Mesh, )):
+    # get connections
+    connections = []
+
+    connected_mshs = []
+    for connection in connections:
+        LOGGER.info(f'{SPACE * 1}- {connection}')
+        if type(connection) not in valid_types:
+            connected_mshs += get_connected_mshs(connection)
+
+
+def check_attrs_dv(attr_a: pm.Attribute, attr_b: pm.Attribute):
+    """
+    Check if both custom attributes have identical default values.
+    Args:
+        attr_a:
+        attr_b:
+
+    Raises:
+        ValueError: if attr_a and attr_b do not have the same default value.
+
+    """
+    dv_a = pm.addAttr(attr_a, q=True, dv=True)
+    dv_b = pm.addAttr(attr_b, q=True, dv=True)
+    if not dv_a == dv_b:
+        raise ValueError(f'Expected same dv for attr_a {attr_a} and attr_b '
+                         f'{attr_b}, got: {dv_a}, {dv_b}.')
+
+
+def lock_rig(lock_by_suffix=True):
+    """Lock Rig."""
+
+    # Clean useless duplicates
+    delete_useless_duplicates()
+
+    # Hide items
+    # items_to_hide = mc.ls('*_skin', sn=True)
+    # exceptions = mc.ls('*_hand?_skin', sn=True)
+    # for item in items_to_hide:
+    #     if item not in exceptions:
+    #         mc.setAttr('{}.v'.format(item), 0, keyable=False)
+
+    # Lock items
+    if lock_by_suffix:
+        items_to_lock = get_suffix_items(('skin', 'grp', 'null', 'ribbonJnt'))
+    else:
+        items_to_lock = get_shapeless_transforms()
+
+    # Hide Rotation Axes
+    hide_items_local_axes(items_to_lock)
+    lock_items(items_to_lock)
+
+    # Set Joint Draw Style to None
+    try:
+        set_draw_style(pm.ls(type='joint'), JointDisplayModes.NONE)
+    except Exception as e:
+        print(e)
+
+    # Hide Setup grp
+    setup_grp = pm.PyNode('setup_grp')
+    try:
+        # mc.setAttr('.'.join([setup_grp, 'v']), 0)
+        setup_grp.v.set(False)
+    except Exception as e:
+        print(e)
+
+    # Delete items to delete
+    to_delete_set = 'to_delete_set'
+    try:
+        items_to_delete = pm.sets(to_delete_set, q=True)
+        pm.delete(items_to_delete)
+    except Exception as e:
+        print(e)
+
+
+def treat_similar_attributes(source_item, destination_item, action,
+                             search=None, replace=None):
+    """Treat similar attributes."""
+    matching_attrs, mismatching_attrs = get_nodes_matching_attributes(
+            source_item, destination_item)
+    source_attributes, destination_attributes = (
+        get_alt_attributes_from_mismatching_attributes(tuple(matching_attrs),
+                                                       mismatching_attrs,
+                                                       search, replace))
+    check_input_attrs(source_attributes, destination_attributes)
+
+    source_attrs = [f'{source_item}.{attr}' for attr in source_attributes]
+    dest_attrs = [f'{destination_item}.{attr}'
+                  for attr in destination_attributes]
+    if action == 'connect':
+        # connect_attributes
+        # connect_attribute_lists(source_attrs, dest_attrs)
+        connect_multiple_attrs(source_attrs, dest_attrs)
+    elif action == 'update':
+        set_dest_attrs_from_source_attrs(source_attrs, dest_attrs)
+
+
+def get_nodes_matching_attributes(
+        item1: PyNode,
+        item2: PyNode) -> tuple[list[str], tuple[list[str], list[str]]]:
+    """
+
+    Args:
+        item1:
+        item2:
+
+    Returns:
+        A list of matching attributes, and, if any, a zipped list of
+        mismatching attributes
+    """
+    # source_attributes
+    attributes1 = get_node_attrs(item1, ignore_parents_for_multi=True)
+    attributes2 = get_node_attrs(item2)
+
+    matching_attributes = get_matching_items(attributes1, attributes2)
+    mismatching_attributes = get_mismatching_items(attributes1, attributes2)
+    return matching_attributes, mismatching_attributes
+
+
+def update_similar_attributes(source_item, destination_item, search=None,
+                              replace=None):
+    """Update similar attributes."""
+    treat_similar_attributes(source_item, destination_item, 'update',
+                             search=search, replace=replace)
+
+
+def connect_similar_attributes(source_item, destination_item, search=None,
+                               replace=None):
+    """Connect similar attributes."""
+    treat_similar_attributes(source_item, destination_item, 'connect',
+                             search=search, replace=replace)
+
+
+def delete_useless_duplicates():
+    useless_duplicates = pm.ls('*skin1')
+    if useless_duplicates:
+        pm.delete(useless_duplicates)
+
+
+def get_suffix_items(suffixes=('skin', 'grp', 'null', 'ribbonJnt')):
+    return pm.ls([f'*_{_}' for _ in suffixes], type=['transform', 'joint'])
+
+
+def get_shapeless_transforms(types=(TRANSFORM_TYPES[0])):
+    transforms = pm.ls(typ=types, sn=True, long=True)
+    shapeless_transforms = []
+    for transform in transforms:
+        if all([not transform.getShapes(),
+                transform.type() in types,
+                transform not in shapeless_transforms]):
+            shapeless_transforms.append(transform)
+    return shapeless_transforms
+
+
+def lock_items(items_to_lock):
+    for item in items_to_lock:
+        for channel in ('t', 'r', 's'):
+            for axis in ('x', 'y', 'z'):
+                full_attr = pm.PyNode(f'{item}.{channel}{axis}')
+
+                # if pm.lockNode(full_attr, q=True):
+                if full_attr.get(lock=True):
+                    continue
+                else:
+                    # pm.setAttr(full_attr, lock=True)
+                    full_attr.set(lock=True)

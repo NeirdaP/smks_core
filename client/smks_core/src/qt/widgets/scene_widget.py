@@ -6,7 +6,7 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.pymel.core.nodes.dag.shapes.utils import (
     delete_items_ghost_shapes)
 from smks_core.src.maya.core.nodes.naming.homonyms import get_scene_homonyms
-from smks_core.src.maya.references.cmds import delete_ref_nodes
+from smks_core.src.maya.core.references_utils import delete_ref_nodes
 from smks_core.src.maya.ui.messages import display_hud_message
 
 from smks_core.src.maya.core.nodes.scene_utils import delete_unused_nodes

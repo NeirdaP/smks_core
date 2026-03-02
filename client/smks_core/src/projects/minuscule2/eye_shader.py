@@ -5,12 +5,12 @@ import maya.mel
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER, print_list
 from smks_core.src.pymel.core.utils import get_dimensions
-from smks_core.src.maya.core.nodes.attributes.connection_utils import connect_attributes
-from smks_core.src.pymel.core.nodes.attributes.copy_utils import copy_attributes
+from smks_core.src.pymel.core.nodes.attributes.utils import (
+    connect_attributes, copy_attributes)
 from smks_core.src.maya.core.nodes.attributes.lock_utils import lock_attributes
 
-from smks_core.src.maya.rigging.attributes import (connect_similar_attributes,
-                                                   update_similar_attributes)
+from smks_core.src.pymel.core.nodes.utils import (update_similar_attributes,
+                                                  connect_similar_attributes)
 
 
 def create_locators_from_attributes(source_item):

@@ -27,7 +27,7 @@ class MayaDgType(MayaNode):
     CLOSEST_POINT_ON_SURFACE = 'closestPointOnSurface'
     CURVE_INFO = 'curveInfo'
     RAMP = 'ramp'
-    PLACED_2D_TEXTURE = 'place2dTexture'
+    PLACE_2D_TEXTURE = 'place2dTexture'
     MAKE_NURB_CIRCLE = 'makeNurbCircle'
     MAKE_NURB_SPHERE = 'makeNurbSphere'
     BLENDSHAPE = MayaDeformerType.BLENDSHAPE.value
@@ -57,6 +57,8 @@ class MayaDgType(MayaNode):
     REFERENCE = 'reference'
 
     MOTION_PATH = "motionPath"
+
+    LAMBERT = "lambert"
 
 
 class RigDgType(Enum):

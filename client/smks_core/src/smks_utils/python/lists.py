@@ -222,7 +222,7 @@ def check_list_items_order(list1: list[Any],
     return errors, report
 
 
-def check_lists_are_the_same_length(list1: list, list2: list):
+def ensure_lists_cardinality(list1: list, list2: list):
     length1 = len(list1)
     length2 = len(list2)
     if not length1 == length2:

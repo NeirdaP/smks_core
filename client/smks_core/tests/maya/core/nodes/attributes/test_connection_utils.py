@@ -1,7 +1,8 @@
 from maya import cmds
 
 from smks_core.src.maya.core.nodes.attributes.connection_utils import (
-    connect_attributes, connect_attr)
+    connect_attr)
+from smks_core.src.pymel.core.nodes.attributes.utils import connect_attributes
 
 
 def test_connect_attributes(maya_scene):

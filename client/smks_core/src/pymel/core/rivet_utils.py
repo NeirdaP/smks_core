@@ -9,8 +9,6 @@ from smks_core.src.smks_utils.python import check_type, check_types
 from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.naming_conventions import (MayaNamingConvention,
                                                    DEFAULT_NAMING_CONVENTION)
-from smks_core.src.maya.core.nodes.attributes.connection_utils import (
-    connect_attributes)
 from smks_core.src.maya.core.nodes.attributes.enums import MayaAttributeType
 from smks_core.src.maya.core.nodes.builder_utils import (create_node,
                                                          create_plane)
@@ -32,7 +30,7 @@ from smks_core.src.maya.rigging.rivet import (create_loft,
                                               create_aim_constraint)
 
 # Local Relative Imports
-from .nodes.attributes.utils import add_attr
+from .nodes.attributes.utils import add_attr, connect_attributes
 from .nodes.dag.xforms.utils import get_distance_between_items
 from .nodes.dag.dag_node_utils import dag_node
 

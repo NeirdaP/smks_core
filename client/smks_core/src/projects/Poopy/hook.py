@@ -5,7 +5,7 @@ from smks_core.src.smks_utils.logging import LOGGER
 import traceback
 
 from smks_core.src.maya.animation.utils import remove_all_anim_curves
-from smks_core.src.maya.references.cmds import import_references
+from smks_core.src.maya.core.references_utils import import_references
 
 # import maya.cmds
 
@@ -32,7 +32,7 @@ for path in sys.path:
 try:
     # START ###################################################################
     LOGGER.info('Start...')
-    from smks_core.src.maya.rigging.utils import lock_rig
+    from smks_core.src.pymel.core.nodes.utils import lock_rig
 
     import_references()
     remove_all_anim_curves()

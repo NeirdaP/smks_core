@@ -4,15 +4,15 @@ from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.core.file_utils import (get_scene_full_path,
                                                 split_maya_path)
-from smks_core.src.pymel.core.nodes.attributes.utils import add_attr
+from smks_core.src.pymel.core.nodes.attributes.utils import (add_attr,
+                                                             break_connections)
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.core.nodes.attributes.connection_utils import break_connections
 from smks_core.src.maya.core.nodes.attributes.constants import (
     JOINTS_XFORM_ATTS_EXTENDED)
 
-from smks_core.src.maya.references.cmds import (get_references,
-                                                import_reference,
-                                                remove_reference)
+from smks_core.src.maya.core.references_utils import (get_references,
+                                                      remove_reference,
+                                                      import_reference)
 
 LINE = '-' * 80
 

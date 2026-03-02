@@ -40,12 +40,11 @@ from smks_core.src.pymel.core.actor_utils import actorize
 from smks_core.src.pymel.core.cam_rig_builder import rig_cams
 
 # Core - Maya - Shaders
-from smks_core.src.maya.surfacing.shading import (
+from smks_core.src.maya.core.nodes.dg.shader_utils import (
     get_shaders_from_objects, get_shaders_assignations,
-    get_shading_engines_assignations, assign_from_baked_assignations,
-    get_shaders_from_shading_node, get_shading_group_from_shader,
-    assign_shader)
-
+    get_shading_engines_assignations, assign_shader,
+    assign_from_baked_assignations, get_shaders_from_shading_node,
+    get_shading_group_from_shader)
 
 # __all__ is built dynamically so IDE refactors keep it in sync with imports
 __all__ = _exported_names(

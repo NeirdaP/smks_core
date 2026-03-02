@@ -19,7 +19,6 @@ from smks_core.src.maya.naming_conventions.utils import check_convention
 from smks_core.src.maya.core.nodes.attributes.attribute_types import (SeparatorAttr,
                                                                       DoubleAttr,
                                                                       BoolAttr)
-from smks_core.src.maya.core.nodes.attributes.connection_utils import break_connections
 from smks_core.src.maya.core.nodes.attributes.constants import XFORM_ATTRIBUTES
 from smks_core.src.maya.core.nodes.attributes.lock_utils import lock_attributes
 
@@ -35,7 +34,7 @@ from smks_core.src.maya.core.nodes.dag.constants import TRANSFORM_TYPES
 from smks_core.src.maya.rigging.constants import DEFAULT_TRANSFORM_TYPE
 
 # Local Relative Imports
-from .nodes.attributes.utils import add_model_attribute
+from .nodes.attributes.utils import add_model_attribute, break_connections
 from .nodes.dag.dag_node_utils import dag_node
 from .utils import create_controller, create_locator, add_constraint_switch
 

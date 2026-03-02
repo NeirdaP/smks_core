@@ -1,7 +1,6 @@
 from pymel import core as pm
 
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.maya.references import get_missing_targets
 
 
 def node_is_referenced(node):
@@ -50,3 +49,37 @@ def change_missing_targets(reference_node, old_namespace, new_namespace, check_t
     LOGGER.info(f'{len(failed)} failed during change.')
     for fail in failed:
         LOGGER.info(f'    - {fail}')
+
+
+def get_missing_targets(reference_node):
+    # List all edit targets for the specified reference node
+    edit_targets = get_reference_targets(reference_node)
+
+    existing_targets = set()
+    missing_targets = set()
+    for target in edit_targets:
+        try:
+            node = pm.PyNode(target)
+            existing_targets.add(node)
+        except pm.MayaNodeError as e:
+            missing_targets.add(target)
+
+    # print('Existing Targets:')
+    # for edit_target in existing_targets:
+    #    print(edit_target)
+
+    # print(f'Missing Targets ({len(missing_targets)}):')
+    missing_nodes = list()
+    for edit_target in missing_targets:
+        # print(edit_target)
+        name_parts = edit_target.split('|')[-1].split(':')
+        # print(f'    ns: {ns}')
+        # print(f'    node_name: {node_name}')
+        missing_nodes.append(name_parts)
+
+    return missing_nodes
+
+
+def get_reference_targets(reference_node):
+    return pm.referenceQuery(reference_node, editNodes=True, failedEdits=True,
+                             successfulEdits=False)

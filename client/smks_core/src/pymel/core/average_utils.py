@@ -4,7 +4,7 @@ from maya import cmds
 from smks_core.src.smks_utils.logging import LOGGER
 
 # Core - Maya
-from smks_core.src.maya.rigging.average_lib import (
+from smks_core.src.maya.core.nodes.average_utils import (
     AXES, average_base_jnt)
 
 # Local Relative Imports

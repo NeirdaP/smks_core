@@ -1,9 +1,15 @@
 """Clean Module."""
+
+# Maya
 from maya import cmds
+
+# Core - Utils
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
+
+# Maya
 from smks_core.src.maya.decorators import undoable
-from smks_core.src.maya.display import get_viewport_visiblity
+from smks_core.src.maya.ui.viewports import get_viewport_visiblity
 from smks_core.src.maya.get_type_objects import get_items_of_type
 from smks_core.src.maya.core.nodes.scene_utils import delete_unused_nodes
 from smks_core.src.maya.plugins import wipe_plugins

@@ -17,7 +17,7 @@ from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 from smks_core.src.maya.core.nodes.dag.hierarchy import add_null
 from smks_core.src.maya.rigging.constants import (DEFAULT_AIM_AXIS,
                                                   DEFAULT_TRANSFORM_TYPE)
-from smks_core.src.maya.rigging.utils import add_cancel_null
+from .xform_utils import add_cancel_null
 
 # Local Relative Imports
 from .rivet_utils import create_rivet

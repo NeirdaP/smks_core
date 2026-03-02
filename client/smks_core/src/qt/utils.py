@@ -1,6 +1,3 @@
-# Standard Libraries
-from typing import Union, Optional
-
 # Qtpy
 from qtpy.QtWidgets import (QFrame, QWidget, QLayout, QGraphicsItem)
 from qtpy.QtGui import QColor, QPalette, QCursor
@@ -88,8 +85,8 @@ def get_widgets_from_layout(layout: QLayout, indent: int=0) -> list:
     return widgets
 
 
-def mark_widget(widget: Union[
-    CheckButton, Axis2DComboBox, AxisComboBox, SmartSpinBox]):
+def mark_widget(
+        widget: CheckButton | Axis2DComboBox | AxisComboBox | SmartSpinBox):
     """
     Mark widget as disturbed. Used when trying to display contradictory values.
     """
@@ -155,7 +152,7 @@ def get_relative_position(absolute_position: Vector2,
     return relative_position
 
 
-def place_and_open_context_menu(menu: ContextMenu) -> Optional[str]:
+def place_and_open_context_menu(menu: ContextMenu) -> str | None:
     """
     Places and opens the context menu.
 
@@ -175,3 +172,33 @@ def place_and_open_context_menu(menu: ContextMenu) -> Optional[str]:
         return selected_q_action.text()
     else:
         return None
+
+
+def get_wrap_instance():
+    """
+    Dynamically finds and returns the correct 'wrapInstance' function
+    based on the current Maya version and environment.
+    """
+    # 1. Try Maya 2025+ (PySide6 / Shiboken6)
+    try:
+        from shiboken6 import wrapInstance
+        return wrapInstance
+    except ImportError:
+        pass
+
+    # 2. Try Supamonks specific PySide2 environment (Shiboken2)
+    try:
+        from shiboken2 import wrapInstance
+        return wrapInstance
+    except ImportError:
+        pass
+
+    # 3. Try Standard Maya PySide2 (Shiboken)
+    try:
+        from shiboken import wrapInstance
+        return wrapInstance
+    except ImportError:
+        pass
+
+    print("Warning: wrapInstance could not be found in any known module.")
+    return None

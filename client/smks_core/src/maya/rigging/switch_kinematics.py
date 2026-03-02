@@ -14,7 +14,6 @@ from smks_core.src.maya.core.nodes.attributes.constants import XFORM_ATTRIBUTES
 from smks_core.src.maya.core.nodes.transform_utils import check_rotate_order
 
 # Core - Pymel
-from smks_core.src.pymel.core.naming_utils import get_namespace
 
 
 def get_switch_attr(switch_anim, naming_convention=DEFAULT_NAMING_CONVENTION,
@@ -277,18 +276,6 @@ def get_ik_items_to_snap(namespace, side, limb, limb_increment, indent=0):
     items_to_snap.extend(pv_items_to_snap)
 
     return items_to_snap
-
-
-def get_limb_parts(switch_anim, indent=0):
-    ind = Indent(indent)
-    switch_attr = get_switch_attr(switch_anim, indent=indent)
-    namespace = get_namespace(switch_anim)
-    side = get_side(switch_anim, indent=indent)
-    limb = get_limb(switch_anim, indent=indent)
-
-    limb_increment = ''.join(_ for _ in limb if _.isdigit())
-    LOGGER.debug('limb_increment: {}\n'.format(ind.nt(), limb_increment))
-    return switch_attr, namespace, side, limb, limb_increment
 
 
 def check_foot_attributes(
