@@ -388,7 +388,6 @@ def set_attribute_value(node_attribute_name: str, value: Any):
                          f'got: {node_attribute_name}.')
     kwargs = get_set_attribute_kwargs_from_value_type(value)
     value = normalize_value(value)
-    LOGGER.info(f"Setting {node_attribute_name=}'s value to: {value}")
     try:
         cmds.setAttr(node_attribute_name, value, **kwargs)
     except RuntimeError:
