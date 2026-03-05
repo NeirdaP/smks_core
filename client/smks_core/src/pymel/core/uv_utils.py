@@ -4,7 +4,7 @@ from maya import cmds
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.maths import Vector3
 
-from smks_core.src.maya.plugins import load_plugin
+from smks_core.src.maya.core.plugins import load_plugin
 
 
 def unfold_uvs(system_msh, aim_vector: Vector3, abs_aim_axis_name: str):

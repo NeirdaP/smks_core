@@ -49,8 +49,7 @@ def get_icon_path_from_name(icon_name: str) -> Path:
     cached_icon = _ICONS_CACHE.get(icon_name)
     if cached_icon:
         return cached_icon
-    raise MissingResourceError(f'Unable to find icon_path from icon_name: '
-                               f'{icon_name} (type: {type(icon_name)})')
+    raise MissingResourceError(f'Unable to find icon_path from: {icon_name=}')
 
 def get_paired_icon(file_path: Path, icon_extensions=None) -> Path:
     """

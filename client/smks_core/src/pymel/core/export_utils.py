@@ -6,7 +6,7 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.smks_utils.python import get_timestamp
 
 from smks_core.src.maya.core.file_utils import export_obj, import_file
-from smks_core.src.maya.create_items import create_system_grp
+from smks_core.src.maya.core.nodes.dag.create_items import create_system_grp
 
 from smks_core.src.pipe import CLEAN_BACKUP_GRP
 from smks_core.src.pipe.api import retrieve_obj_export_temp_directory

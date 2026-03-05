@@ -10,7 +10,7 @@ from smks_core.src.maya.core.references_utils import delete_ref_nodes
 from smks_core.src.maya.ui.messages import display_hud_message
 
 from smks_core.src.maya.core.nodes.scene_utils import delete_unused_nodes
-from smks_core.src.maya.plugins import wipe_plugins
+from smks_core.src.maya.core.plugins import wipe_plugins
 
 from smks_core.src.qt.widgets.maya_widget import MayaWidget
 from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog

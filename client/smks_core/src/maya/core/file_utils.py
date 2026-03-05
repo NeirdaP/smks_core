@@ -12,7 +12,7 @@ from smks_core.src.pipe import (DataType, retrieve_task_type_from_pipe,
                                 get_task_model_file_path)
 
 # Maya
-from smks_core.src.maya.plugins import load_plugin
+from smks_core.src.maya.core.plugins import load_plugin
 
 
 def import_file(file_path, namespace='default_import_namespace'):

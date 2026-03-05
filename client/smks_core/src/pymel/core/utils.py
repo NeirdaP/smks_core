@@ -29,7 +29,7 @@ from smks_core.src.smks_utils.logging import (LOGGER, print_list, get_, SPACE,
 from smks_core.src.smks_utils.maths import (get_scaled_positions, Vector3,
                                             BoundingBox3, Dimensions3, AXES)
 from smks_core.src.smks_utils.python import (check_type, measure_elapsed_time,
-                                             print_dict, check_types)
+                                             print_dict)
 from smks_core.src.smks_utils.colors import PrefColor
 from smks_core.src.smks_utils.linguistics import plural
 from smks_core.src.smks_utils.linguistics.english.enums import SideName
@@ -102,11 +102,11 @@ from smks_core.src.maya.core.nodes.xforms.local_rotation_axes import (
     show_items_local_axes, hide_items_local_axes)
 
 from smks_core.src.maya.core.nodes.blendshape_utils import get_scene_bs_nodes
-from smks_core.src.maya.bounding_boxes import (get_shape_world_bounding_box,
-                                               get_dimensions_from_b_box,
-                                               get_bounding_box_center,
-                                               get_max_bounding_size)
-from smks_core.src.maya.create_items import (create_snapped_locators)
+from smks_core.src.maya.core.nodes.dag.bounding_boxes import (get_shape_world_bounding_box,
+                                                              get_dimensions_from_b_box,
+                                                              get_bounding_box_center,
+                                                              get_max_bounding_size)
+from smks_core.src.maya.core.nodes.dag.create_items import (create_snapped_locators)
 
 from smks_core.src.maya.core.nodes.attributes.enums import (MayaAttributeType,
                                                             RotateOrder)

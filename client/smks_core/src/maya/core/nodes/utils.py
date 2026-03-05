@@ -1,12 +1,13 @@
 # ─────────────────────────────────────────────────────────────
 # Maya / DCC
+import maya.cmds
 from maya import cmds
 from maya.api import OpenMaya
 
 # ─────────────────────────────────────────────────────────────
 # Core - Utils
 from smks_core.src.smks_utils.colors import Color
-from smks_core.src.smks_utils.logging import LOGGER, SPACE
+from smks_core.src.smks_utils.logging import LOGGER, SPACE, get_
 from smks_core.src.smks_utils.python import check_type
 from smks_core.src.smks_utils.maths import AXES
 
@@ -331,3 +332,58 @@ def reset_items_display_type(search=2, replace=0, ignore_disabled=True):
                                   ignore_disabled=ignore_disabled)
             reset_items.append(item)
     return reset_items
+
+
+def delete_object_from_pattern(prefix: str, suffix: str):
+    """
+    Delete every item that matches the given pattern
+    Args:
+        prefix:
+        suffix:
+
+    Returns:
+
+    """
+    logger = LOGGER.getLogger("smks_core.maya")
+
+    pattern = f'{prefix}*{suffix}'
+
+    logger.info(f"Searching for items from pattern: \"{pattern}\"...")
+    items_from_pattern = maya.cmds.ls(pattern)
+
+    if not items_from_pattern:
+        logger.warning(f"{SPACE}No item could be found from pattern "
+                       f"'{pattern}'")
+        return 0
+
+    amount = len(items_from_pattern)
+    logger.info(f"{SPACE}Found {amount} objects to delete:")
+    for item in items_from_pattern:
+        logger.info(f'{get_(2)}- {item}')
+    logger.info(f'{SPACE}Deleting objects...')
+    maya.cmds.delete(items_from_pattern)
+    logger.info(f"{SPACE}Deleted {amount} objects from pattern '{pattern}'.")
+    return
+
+
+def lock_object_from_pattern(name_pattern: str):
+    """
+    lock every transform named '*_null' in the current scene
+    Args:
+        name_pattern:
+    """
+    logger = LOGGER.getLogger("smks_core.maya")
+
+    objects_to_lock = maya.cmds.ls(name_pattern, sn=True)
+
+    if not objects_to_lock:
+        logger.info(f"No item called '{name_pattern}' could be found, to be "
+                    "locked, in the scene.")
+        return
+
+    for null in objects_to_lock:
+        for attribute in XFORM_ATTRIBUTES:
+            null_attribute = '.'.join(null, attribute)
+            maya.cmds.setAttr(null_attribute, lock=True)
+    logger.info(f"Successfully locked every item from pattern "
+                f"'{name_pattern}' in the scene.")

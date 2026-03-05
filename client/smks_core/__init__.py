@@ -5,4 +5,4 @@ try:
 
     __all__ = ("__version__", "SmksCoreAddon", "SMKS_CORE_ROOT_DIR")
 except ModuleNotFoundError as e:
-    print(str(e))
+    print(f"⚠️ smks_core initialisation encountered an error: {e}")

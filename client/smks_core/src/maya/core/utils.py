@@ -38,3 +38,7 @@ def set_items_display_type(items, value=0, ignore_disabled=True, force=False,
                 item, value,
                 ignore_disabled=ignore_disabled,
                 force=force, ignore_connected=ignore_connected)
+
+
+def get_maya_version() -> int:
+    return int(cmds.about(version=True).split(' ', 1)[0])

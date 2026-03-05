@@ -1,10 +1,12 @@
-from typing import Iterable, T, Type, Union
+from typing import Iterable, Type, TypeVar
 
 import smks_core.src.maya.core.nodes.dag.hierarchy
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.pipe.kabaret.burrow.common import BurrowTask
 from smks_core.src.pipe.kabaret.burrow.exceptions import NoBurrowTaskError
 from smks_core.src.pipe.kabaret.exceptions import NoKabaretAssetError
+
+T = TypeVar("T")
 
 
 def retrieve_current_burrow_task() -> BurrowTask:
@@ -28,9 +30,7 @@ def retrieve_current_burrow_task() -> BurrowTask:
         task = _find_closest_parent_of_type(_SESSION.kabaret_context, Task)
         return task
     except Exception as e:
-        LOGGER.warning(f'Failed to retrieve current Kabaret task: {e}')
-        raise NoBurrowTaskError('Unable to identify any burrow task from the '
-                                'scene.')
+        raise NoBurrowTaskError(f'Unable to retrieve any burrow task: {e}')
 
 
 def get_burrow_task_name(task: BurrowTask) -> str:
@@ -72,9 +72,8 @@ def identify_asset_from_task(task):
     return asset
 
 
-def _find_closest_parent_of_type(
-        child: "flow.Object",
-        object_types: Union[Iterable[T], Type[T]]) -> T:
+def _find_closest_parent_of_type(child: "flow.Object",
+                                 object_types: Iterable[T] | Type[T]) -> T:
     """
     Recursively finds the closest parent of the specified type in the flow
     hierarchy. Useful to reuse components in different depth so that you can

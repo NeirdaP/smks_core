@@ -12,7 +12,7 @@ from smks_core.src.maya.decorators import undoable
 from smks_core.src.maya.ui.viewports import get_viewport_visiblity
 from smks_core.src.maya.get_type_objects import get_items_of_type
 from smks_core.src.maya.core.nodes.scene_utils import delete_unused_nodes
-from smks_core.src.maya.plugins import wipe_plugins
+from smks_core.src.maya.core.plugins import wipe_plugins
 
 
 def clean_scene():

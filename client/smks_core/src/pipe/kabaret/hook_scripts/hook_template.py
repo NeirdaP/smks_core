@@ -4,8 +4,8 @@ import maya.cmds
 # Core
 from smks_core.src.maya.animation.utils import remove_anim_curves
 from smks_core.src.maya.core.nodes.dag.shapes.tools import optimize_smooth
-from smks_core.src.maya.pattern_actions import (delete_object_from_pattern,
-                                                lock_object_from_pattern)
+from smks_core.src.maya.core.nodes.utils import (delete_object_from_pattern,
+                                                 lock_object_from_pattern)
 from smks_core.src.maya.rigging.reset_attributes import store_default_values
 from smks_core.src.projects.minuscule2.compute_global_scale import (
     compute_global_scale)

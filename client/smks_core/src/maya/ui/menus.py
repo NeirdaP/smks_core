@@ -1,6 +1,4 @@
 # Maya
-from pathlib import Path
-
 from maya import cmds
 
 # Core - Utils
@@ -50,7 +48,4 @@ def create_custom_menu(menu_name: str, commands: list[callable],
         if icons:
             kwargs["image"] = icons.get(func, "")
 
-        print(f"cmds.menuItem(**{kwargs})")
-
-        # kwargs.pop("image")
         cmds.menuItem(**kwargs)

@@ -21,7 +21,8 @@ class SmartIcon(QIcon):
             path = self.get_icon_path(icon_name)
             self.base_pixmap = QPixmap(path)
         except MissingResourceError:
-            LOGGER.warning(f'Missing resource: {icon_name}')
+            # LOGGER.warning(f'Missing resource: {icon_name}')
+            print(f"⚠️ Missing resource: {icon_name}")
             self.base_pixmap = None
             path = None
 
