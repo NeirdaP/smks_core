@@ -20,6 +20,7 @@ from smks_core.src.maya.core.nodes.dg.deformers.utils import (
 from smks_core.src.qt.dialogs.confirm_dialog import RoundedConfirmDialog
 
 # Local Relative Imports
+from .constants import CHANNEL_BOX_LAYER_EDITOR
 from .dialogs import file_dialog
 from .enums import FileMode, SelectType
 from .messages import display_hud_message
@@ -125,3 +126,34 @@ def get_user_text_input(label: str='text'):
         return user_input
     else:
         return None
+
+
+def get_channel_box_workspace_control():
+    if cmds.workspaceControl(CHANNEL_BOX_LAYER_EDITOR, exists=True):
+        return CHANNEL_BOX_LAYER_EDITOR
+    return None
+
+
+def tab_workspace(workspace_control: str):
+    print("\nTabbing workspace control...")
+    from maya import cmds
+    try:
+        if cmds.workspaceControl(workspace_control, exists=True):
+            # Find the Channel Box workspace control
+            channel_box_layer_editor = get_channel_box_workspace_control()
+            if channel_box_layer_editor:
+                # Tab SupaTools into the Channel Box tabs
+                cmds.workspaceControl(
+                        workspace_control, e=True,
+                        tabToControl=(channel_box_layer_editor, -1))
+                print(f"✅ Successfully tabbed '{workspace_control}' into "
+                      f"'{channel_box_layer_editor}'.")
+            else:
+                # Fallback: dock to main window if channel box doesn't exist
+                default_dock_space = "left"
+                cmds.workspaceControl(workspace_control, e=True,
+                                      dockToMainWindow=(default_dock_space, 1))
+                print(f"✅ Docked '{workspace_control}' to main window "
+                      f"'{default_dock_space}'.")
+    except Exception as e:
+        print(f"⚠️ Deferred tabbing failed: {e}.")
