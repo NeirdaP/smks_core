@@ -1,6 +1,5 @@
 from collections import OrderedDict
 
-from smks_core.src.maya.core.nodes.dg.deformers.enums import MayaDeformerType
 from smks_core.src.smks_utils.linguistics import SideName
 from smks_core.src.maya.naming_conventions.maya_naming_convention import (
     CoreElement)
@@ -9,63 +8,68 @@ from smks_core.src.maya.core.nodes.dg import MayaDgType, RigDgType
 from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
 from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 
+
 SIDES = OrderedDict([(None, ''),
                      (SideName.CENTER, ''),
                      (SideName.EXPLICIT_CENTER, 'c'),
                      (SideName.LEFT, 'l'),
                      (SideName.RIGHT, 'r')])
-
-
 TYPES = {
     MayaDgType.ADD_DOUBLE_LINEAR.value: 'adl',
     MayaDgType.ARC_LENGTH_DIMENSION.value: 'ald',
     MayaDgType.BLEND_COLORS.value: 'bc',
-    MayaDgType.BEND.value: 'bend',
     MayaDgType.CONDITION.value: 'cnd',
-    MayaDgType.CONTROLLER.value              : 'anim',
-    MayaDgType.CURVE_FROM_MESH.value         : 'cfm',
-    MayaDgType.CURVE_FROM_SURFACE_ISO.value  : 'cfsi',
-    MayaDgType.CURVE_INFO.value              : 'ci',
-    MayaDgType.DISTANCE_BETWEEN.value        : 'dist',
-    MayaDgType.LATTICE.value                 : 'ffd',
-    MayaDgType.LOFT.value                    : 'loft',
-    MayaDgType.MAKE_NURB_CIRCLE.value        : 'mnc',
-    MayaDgType.MULT_DOUBLE_LINEAR.value      : 'mdl',
-    MayaDgType.MULTIPLY_DIVIDE.value         : 'md',
-    MayaDgType.PLACE_2D_TEXTURE.value        : 'p2t',
-    MayaDgType.PLUS_MINUS_AVERAGE.value      : 'pma',
-    MayaDgType.POINT_ON_SURFACE_INFO.value   : 'posi',
-    MayaDgType.POINT_ON_CURVE_INFO.value     : 'poci',
-    MayaDgType.CLOSEST_POINT_ON_MESH.value   : 'cpom',
+    MayaDgType.CONTROLLER.value: 'anim',
+    MayaDgType.CURVE_FROM_MESH.value: 'cfm',
+    MayaDgType.CURVE_FROM_SURFACE_ISO.value: 'cfsi',
+    MayaDgType.CURVE_INFO.value: 'ci',
+    MayaDgType.DISTANCE_BETWEEN.value: 'dist',
+    MayaDgType.LOFT.value: 'loft',
+    MayaDgType.MAKE_NURB_CIRCLE.value: 'mnc',
+    MayaDgType.MULT_DOUBLE_LINEAR.value: 'mdl',
+    MayaDgType.MULTIPLY_DIVIDE.value: 'md',
+    MayaDgType.PLACE_2D_TEXTURE.value: 'p2t',
+    MayaDgType.PLUS_MINUS_AVERAGE.value: 'pma',
+    MayaDgType.POINT_ON_SURFACE_INFO.value: 'posi',
+    MayaDgType.POINT_ON_CURVE_INFO.value: 'poci',
+    MayaDgType.CLOSEST_POINT_ON_MESH.value: 'cpom',
     MayaDgType.CLOSEST_POINT_ON_SURFACE.value: 'cpos',
-    MayaDgType.RAMP.value                    : 'ramp',
-    MayaDgType.REVERSE_CURVE.value           : 'rcrv',
-    MayaDgType.REBUILD_CURVE.value           : 'rc',
-    MayaDgType.REMAP_VALUE.value             : 'rv',
-    MayaDgType.REVERSE.value                 : 'rvs',
+    MayaDgType.RAMP.value: 'ramp',
+    MayaDgType.REVERSE_CURVE.value: 'rcrv',
+    MayaDgType.REBUILD_CURVE.value: 'rc',
+    MayaDgType.REMAP_VALUE.value: 'rv',
+    MayaDgType.REVERSE.value: 'rvs',
     MayaDgType.REVERSE_SURFACE.value: 'rs',
     MayaDgType.SET.value: 'set',
     MayaDgType.OBJECT_SET.value: 'set',
     MayaDgType.SET_RANGE.value: 'sr',
-    MayaDgType.SKIN_CLUSTER.value: 'sc',
+
     MayaDgType.COMPOSE_MATRIX.value: 'cm',
     MayaDgType.DECOMPOSE_MATRIX.value: 'dm',
     MayaDgType.BLEND_MATRIX.value: 'bm',
+    MayaDgType.LAMBERT.value: "lambert",
 
-    MayaDeformerType.BLENDSHAPE.value: 'bsNode',
-    MayaDeformerType.BEND.value: 'bend',
-    MayaDeformerType.WAVE.value: 'wave',
-    MayaDeformerType.SQUASH.value: 'squash',
-    MayaDeformerType.LATTICE.value: 'ffd',
-    MayaDeformerType.SKIN_CLUSTER.value: 'skinCluster',
-    MayaDeformerType.FLARE.value: 'flare',
+    MayaDgType.BLENDSHAPE.value: 'bsNode',
+    MayaDgType.BEND.value: 'bend',
+    MayaDgType.WAVE.value: 'wave',
+    MayaDgType.SQUASH.value: 'squash',
+    MayaDgType.LATTICE.value: 'ffd',
+    MayaDgType.FLARE.value: 'flare',
+    MayaDgType.SKIN_CLUSTER.value: 'sc',
+
+    # MayaDeformerType.BLENDSHAPE.value: 'bsNode',
+    # MayaDeformerType.BEND.value: 'bend',
+    # MayaDeformerType.WAVE.value: 'wave',
+    # MayaDeformerType.SQUASH.value: 'squash',
+    # MayaDeformerType.LATTICE.value: 'ffd',
+    # MayaDeformerType.SKIN_CLUSTER.value: 'skinCluster',
+    # MayaDeformerType.FLARE.value: 'flare',
 
     # Maya Xform
     MayaXform.IK_HANDLE.value: 'ik',
     MayaXform.JOINT.value: 'skin',
     MayaXform.TRANSFORM.value: '',
     MayaXform.AIM_CONSTRAINT.value: 'aimConstraint',
-
 
     # Maya Shape Type
     MayaShapeType.CAMERA.value: 'camera',
@@ -100,6 +104,8 @@ TYPES = {
     RigDagType.SYSTEM_MSH.value: 'geo',
     RigDagType.SKIN_PROXY.value: 'skin_proxy_geo',
 }
+
+
 
 
 ATTRIBUTES = {'reset': 'resetAttr',
