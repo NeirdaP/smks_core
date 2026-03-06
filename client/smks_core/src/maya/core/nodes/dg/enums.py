@@ -1,7 +1,7 @@
 from enum import Enum
 
-from smks_core.src.maya.core.nodes.dg.deformers.enums import (MayaDeformerType,
-                                                              MayaPlugInDeformerType)
+from smks_core.src.maya.core.nodes.dg.deformers.enums import (
+    MayaDeformerType, MayaPlugInDeformerType)
 from smks_core.src.maya.core.nodes.enums import MayaNode
 
 
@@ -30,13 +30,16 @@ class MayaDgType(MayaNode):
     PLACE_2D_TEXTURE = 'place2dTexture'
     MAKE_NURB_CIRCLE = 'makeNurbCircle'
     MAKE_NURB_SPHERE = 'makeNurbSphere'
+
     BLENDSHAPE = MayaDeformerType.BLENDSHAPE.value
     BEND = MayaDeformerType.BEND.value
     WAVE = MayaDeformerType.WAVE.value
     SQUASH = MayaDeformerType.SQUASH.value
     SKIN_CLUSTER = MayaDeformerType.SKIN_CLUSTER.value
+    LATTICE = MayaDeformerType.LATTICE.value
+    FLARE = MayaDeformerType.FLARE.value
+
     LOFT = 'loft'
-    LATTICE = 'lattice'
     REVERSE = 'reverse'
     SET = 'set'
     ARC_LENGTH_DIMENSION = 'arcLengthDimension'
