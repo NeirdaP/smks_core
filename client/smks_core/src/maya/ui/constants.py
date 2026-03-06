@@ -25,3 +25,4 @@ MAYA_ATTR_TYPE_TO_WIDGET = {
 
 
 NODE_EDITOR_NAME = 'Node Editor'
+CHANNEL_BOX_LAYER_EDITOR = "ChannelBoxLayerEditor"
