@@ -5,7 +5,8 @@ from pymonk.src.maya.asset_utils import reset_all_assets_controllers_cmds
 from smks_core.src.smks_utils.logging.utils import get_
 from smks_core.src.smks_utils.logging import print_list
 from smks_core.src.smks_utils.logging.constants import SPACE
-from smks_core.src.maya.core.nodes.attributes.utils import reorder_enum_attr
+from smks_core.src.maya.core.nodes.attributes.enum_utils import (
+    reorder_enum_attr)
 from smks_core.src.maya.core.nodes.constraints.enums import ConstraintType
 from smks_core.src.maya.core.nodes.constraints.get.cmds import (
     get_constraint_leaders)
