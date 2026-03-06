@@ -14,7 +14,7 @@ from smks_core.src.smks_utils.python import (check_type, list_to_tuples,
 # Local
 from .constants import MULTI_ATTRIBUTE_TYPES
 from .lock_utils import (ensure_attribute_is_unlocked,
-                         restore_attribute_lock_state)
+                         restore_attribute_lock_state, unlock_attr, lock_attr)
 from .validator_utils import check_attribute
 
 
@@ -340,3 +340,23 @@ def get_plug_index(attribute: str):
     if plug.isElement:
         index = plug.logicalIndex()
         return index
+
+
+def disconnect_potentially_locked_attrs(source, destination):
+    """
+    Allows to disconnect attributes, whether they are locked, or not,
+    by unlocking them then sets their lock state back the way they were.
+    Args:
+        source:
+        destination:
+
+    Returns:
+
+    """
+    source_lock = unlock_attr(source)
+    destination_lock = unlock_attr(destination)
+
+    cmds.disconnectAttr(source, destination)
+
+    lock_attr(source, source_lock)
+    lock_attr(destination, destination_lock)
