@@ -81,8 +81,9 @@ def get_existing_file_path_from_user(
     Raises:
         UserPathError: if returned path is None.
     """
-    user_file_path = file_dialog(FileMode.SINGLE_EXISTING_FILE,
-                                 starting_directory)
+    user_file_path = file_dialog(file_mode=FileMode.SINGLE_EXISTING_FILE,
+                                 file_filter=None,
+                                 starting_directory=starting_directory)
     if user_file_path is None:
         raise UserPathError('No path selected by user.')
     return user_file_path
