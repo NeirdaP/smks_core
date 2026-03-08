@@ -1,11 +1,12 @@
 from pathlib import Path
 
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.smks_utils.files import (get_file_names_from_file_paths,
-                                            get_files_from_directory,
-                                            get_sorted_file_names)
 from smks_core.src.smks_utils.python.strings import (
     get_digit_sequences_from_string, split_digit_sequences)
+
+# Local
+from .utils import (get_file_names_from_file_paths,
+                    get_files_from_directory, get_sorted_file_names)
 
 
 # region Public Functions
