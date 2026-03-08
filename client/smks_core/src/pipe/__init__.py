@@ -7,7 +7,7 @@ from .api import (retrieve_root_data_directory_from_pipe,
 from .constants import CLEAN_BACKUP_GRP, SKIN_DATA_EXT
 from .context import PipeContext
 from .data_types import get_data_type_from_name
-from .enums import DataType, TaskType
+from .enums import DataType, TaskType, DataTypesExtension
 from .exceptions import (NoPipeRootDataDirectoryError,
                          NoRootDataDirectoryError, NoPipeDataDirectoryError)
 from .path_utils import get_task_skin_file_path, get_task_model_file_path
@@ -30,4 +30,5 @@ __all__ = [
     "get_task_skin_file_path",
     "get_task_model_file_path",
     "SKIN_DATA_EXT",
+    "DataTypesExtension",
 ]
