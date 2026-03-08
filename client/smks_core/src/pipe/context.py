@@ -80,7 +80,7 @@ class PipeContext:
 
     @property
     def task_index(self) -> int:
-        LOGGER.info(f'Trying to solving task_index...')
+        LOGGER.info(f'Trying to solve task_index...')
         try:
             task_type = self.task_type
             if task_type is None:
