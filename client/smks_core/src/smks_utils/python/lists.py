@@ -3,7 +3,7 @@
 from typing import Any
 
 # Local Relative Imports
-from .exceptions import ListSizeError
+from .exceptions import CardinalityError
 from .object_types import check_type, check_types
 
 
@@ -226,5 +226,5 @@ def ensure_lists_cardinality(list1: list, list2: list):
     length1 = len(list1)
     length2 = len(list2)
     if not length1 == length2:
-        raise ListSizeError(f"list1 ({length1}) and list2 ({length2}) have "
-                            f"different lengths.")
+        raise CardinalityError(f"list1 ({length1}) and list2 ({length2}) have "
+                               f"different lengths.")
