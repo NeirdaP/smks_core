@@ -48,7 +48,7 @@ def get_key_value_fom_file(json_file_path: Path, key: str):
 
 
 def write_json_file(data_dict: Any, json_file_path: Path,
-                    progress_callback: Callable=None):
+                    progress_callback: Callable=None) -> Path:
     """
 
     Args:
@@ -88,7 +88,7 @@ def write_json_file(data_dict: Any, json_file_path: Path,
         progress += progress_step
         progress_callback(progress=progress)
 
-    return True
+    return json_file_path
 
 
 def clean_dict(input_dict):
