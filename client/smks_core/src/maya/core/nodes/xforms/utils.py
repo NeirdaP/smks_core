@@ -140,27 +140,50 @@ def get_closest_axis(item: str,
     LOGGER.info(f'ignore_axis: {ignore_axis}')
     LOGGER.info(f'target_world_axis: {target_world_axis}')
 
-    matrix = cmds.xform(item, q=True, m=True, ws=True)
+    matrix = get_world_matrix(item)
     facing_ratios = get_facing_ratios(matrix, target_world_axis)
 
-    up_axis_ratios = []
-    for axis, ratio in zip(ignore_axis, facing_ratios):
-        if axis:
-            up_axis_ratios.append(0)
-        else:
-            up_axis_ratios.append(ratio)
+    # Map the indices of facing_ratios to their respective local canonical axes
+    local_axes = [Vector3(1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, 1)]
+    best_axis = Vector3(0, 0, 0)
+    max_dot = -1
 
-    abs_ratios = [abs(_) for _ in up_axis_ratios]
+    for i, local_axis in enumerate(local_axes):
+        # 1. Safe local-to-local check. Skip the axis we want to ignore.
+        if abs(local_axis @ ignore_axis) > 0.9:
+            continue
 
-    most_facing_value = max(abs_ratios)
+        # 2. Grab the scalar dot product for this specific axis
+        ratio = facing_ratios[i]
+        abs_ratio = abs(ratio)
 
-    up_axis = []
-    for ratio in up_axis_ratios:
-        if abs(ratio) == most_facing_value:
-            up_axis.append(ratio / abs(ratio))
-        else:
-            up_axis.append(0)
-    return Vector3(*up_axis)
+        # 3. Find the most aligned axis
+        if abs_ratio > max_dot:
+            max_dot = abs_ratio
+
+            # This comparison now works perfectly because ratio is a float
+            direction = 1.0 if ratio >= 0 else -1.0
+            best_axis = local_axis * direction
+
+    # up_axis_ratios = []
+    # for axis, ratio in zip(ignore_axis, facing_ratios):
+    #     if axis:
+    #         up_axis_ratios.append(0)
+    #     else:
+    #         up_axis_ratios.append(ratio)
+
+    # abs_ratios = [abs(_) for _ in up_axis_ratios]
+    #
+    # most_facing_value = max(abs_ratios)
+    #
+    # up_axis = []
+    # for ratio in up_axis_ratios:
+    #     if abs(ratio) == most_facing_value:
+    #         up_axis.append(ratio / abs(ratio))
+    #     else:
+    #         up_axis.append(0)
+    # return Vector3(*up_axis)
+    return best_axis
 
 
 def get_matrix_from_position(position, base_matrix=tuple(MAYA_IDENTITY)):
