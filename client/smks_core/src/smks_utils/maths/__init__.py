@@ -7,7 +7,7 @@ from .vectors.constants import (AXES_VEC, ALL_AXES_VEC, AXES_VEC_2D,
 from .matrices.utils import mult_mtx_pos
 from .scalars.operations.enums import Operation
 from .scalars.operations.utils import get_dv, get_has_min_value
-from .scalars.utils import normalize, is_close, float_range
+from .scalars.utils import normalize, float_range
 from .utils import (compare_list_values, similar_float_lists,
                     compare_list_signs, get_signed_value,
                     get_axis_from_vector_2d, get_axis_from_vector)
@@ -53,7 +53,6 @@ __all__ = ['ALL_AXES',
            'get_coordinates_average',
            'get_max_distance',
            'get_dot_product',
-           'is_close',
            'get_facing_ratios',
            'get_dv',
            'get_has_min_value',

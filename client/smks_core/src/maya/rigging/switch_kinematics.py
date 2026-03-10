@@ -1,8 +1,10 @@
+import math
+
 import pymel.core as pm
 
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER, Indent
-from smks_core.src.smks_utils.maths import compare_list_values, is_close
+from smks_core.src.smks_utils.maths import compare_list_values
 
 # Core - Maya
 from smks_core.src.maya.exceptions import RotateOrderMismatchError
@@ -12,8 +14,6 @@ from smks_core.src.maya.naming_conventions.maya_naming_convention import (
     MayaNamingConvention)
 from smks_core.src.maya.core.nodes.attributes.constants import XFORM_ATTRIBUTES
 from smks_core.src.maya.core.nodes.transform_utils import check_rotate_order
-
-# Core - Pymel
 
 
 def get_switch_attr(switch_anim, naming_convention=DEFAULT_NAMING_CONVENTION,
@@ -312,7 +312,7 @@ def check_foot_attributes(
             value = pm.getAttr(full_name_attribute)
             LOGGER.debug("{}value: '{}'".format(ind.nt(4), value))
 
-            if is_close(value, 0, abs_tol=0.0001):
+            if math.isclose(value, 0, abs_tol=0.0001):
                 LOGGER.debug("{}Value '{}' is considered null.".format(
                     ind.nt(5), value))
             else:

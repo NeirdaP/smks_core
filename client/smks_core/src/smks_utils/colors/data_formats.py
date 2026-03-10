@@ -1,9 +1,8 @@
 # Standard Libraries
+import math
 from dataclasses import dataclass
 import colorsys
-
-# Core - Maths
-from smks_core.src.smks_utils.maths import is_close
+from typing import Self
 
 # Core - Colors - constants
 from .constants import (LUMA_R, LUMA_G, LUMA_B, SRGB_THRESHOLD, SRGB_LOW_SCALE,
@@ -114,7 +113,7 @@ class Color:
             return cls._rounded_float(value / 255)
         elif isinstance(value, float):
             if not 0.0 <= value <= 1.0:
-                if not is_close(value, 1.0) or is_close(value, 0.0):
+                if not math.isclose(value, 1.0) or math.isclose(value, 0.0):
                     raise ValueError(f"Float color values must be in "
                                      f"[0.0, 1.0], got {value}")
             return cls._rounded_float(value)
@@ -149,7 +148,7 @@ class Color:
     # endregion
 
     # region Public Methods
-    def lighter(self, factor: int) -> 'Color':
+    def lighter(self, factor: int) -> Self:
         """
         Simulates QColor.lighter(factor) behavior using HLS lightness.
 
@@ -167,7 +166,7 @@ class Color:
         r, g, b = colorsys.hls_to_rgb(h, new_l, s)
         return Color(r, g, b, self.a)
 
-    def darker(self, factor: int) -> 'Color':
+    def darker(self, factor: int) -> Self:
         """
         Simulates QColor.darker(factor) behavior using HLS lightness.
 
@@ -187,7 +186,7 @@ class Color:
     # endregion
 
     # region Private Methods
-    def _lighten_or_darken(self, amount: float) -> 'Color':
+    def _lighten_or_darken(self, amount: float) -> Self:
         l = self.l
         new_l = max(0, min(1, l + amount))
         r, g, b = colorsys.hls_to_rgb(self.h, new_l, self.s)

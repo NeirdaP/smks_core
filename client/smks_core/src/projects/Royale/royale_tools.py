@@ -1,4 +1,5 @@
 # Standard Libraries
+import math
 import os
 
 # Maya
@@ -32,8 +33,8 @@ from smks_core.src.maya.core.nodes.dg.deformers.skin_clusters.utils import (
     remove_unused_influences)
 from smks_core.src.api import transfer_skin
 
-from smks_core.src.maya.core.nodes.dag.transforms.enums import \
-    JointDisplayModes
+from smks_core.src.maya.core.nodes.dag.transforms.enums import (
+    JointDisplayModes)
 
 from smks_core.src.pymel.core.nodes.dag.xforms.joints import set_draw_style
 
@@ -44,9 +45,6 @@ from smks_core.src.maya.rigging.attributes.vray import (
 from smks_core.src.pymel.core.poly_mesh_utils import get_out_msh
 from smks_core.src.maya.rigging.naming import get_parent_name_from_digits
 from smks_core.src.pymel.core.nodes.safe_duplicate import safe_duplicate
-
-# Core - Python
-from smks_core.src.smks_utils.maths import is_close
 
 
 GRP_SUFFIX = 'grp'
@@ -282,7 +280,7 @@ def get_single_identical_value_from_list(input_list, tolerance=0.0):
     if tolerance:
         for i, item in enumerate(input_list):
             if i:
-                if is_close(input_list[i - 1], input_list[i]):
+                if math.isclose(input_list[i - 1], input_list[i]):
                     continue
             work_list.append(item)
     else:
@@ -314,7 +312,7 @@ def get_global_scale(items, tolerance=0.001):
 
 def set_global_scale(skin_grp, global_scale):
     for value in pm.xform(skin_grp, q=True, ws=True, s=True):
-        if not is_close(value, global_scale):
+        if not math.isclose(value, global_scale):
             pm.xform(skin_grp, ws=True, s=(global_scale,) * 3)
 
 

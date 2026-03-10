@@ -4,14 +4,12 @@ import math
 
 # Core - Utils
 from smks_core.src.smks_utils.logging import LOGGER
-from smks_core.src.smks_utils.python.lists import (
-    ensure_lists_cardinality)
+from smks_core.src.smks_utils.python.lists import ensure_lists_cardinality
+
+# Local Imports
 from .vectors.data_formats import Vector2, Vector3
 from .vectors.constants import ALL_AXES_VEC_2D, ALL_AXES_VEC
 from .constants import ALL_AXES_2D, ALL_AXES
-
-# Core - Utils - Maths
-from .scalars.utils import is_close
 
 
 def compare_list_values(list_a, list_b, tolerance=0.0001):
@@ -20,7 +18,7 @@ def compare_list_values(list_a, list_b, tolerance=0.0001):
     values_are_close = []
     for a, b in zip(list_a, list_b):
         LOGGER.debug(f'{a}, {b}')
-        values_are_close.append(is_close(a, b, abs_tol=tolerance))
+        values_are_close.append(math.isclose(a, b, abs_tol=tolerance))
     return values_are_close
 
 
@@ -37,7 +35,7 @@ def compare_list_signs(list_a, list_b, tolerance=0.0001):
 def similar_float_lists(list_a, list_b, tolerance=0.0001):
     similar_lists = True
     for a, b in zip(list_a, list_b):
-        result = is_close(a, b, abs_tol=tolerance)
+        result = math.isclose(a, b, abs_tol=tolerance)
         if not result:
             similar_lists = False
     return similar_lists

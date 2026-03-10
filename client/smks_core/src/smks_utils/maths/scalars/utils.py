@@ -1,37 +1,5 @@
-import math
 
 Number = int | float
-
-
-def is_close(a: Number, b: Number,
-             rel_tol: float = 1e-9,
-             abs_tol: float = 0.0) -> bool:
-    """
-    TODO - Replace with builtin math.isclose
-    Determine whether two numbers are close in value based on relative and
-    absolute tolerances.
-
-    Args:
-        a (int | float): The first number to compare.
-        b (int | float): The second number to compare.
-        rel_tol (float, optional): The relative tolerance factor.
-        Defaults to 1e-9.
-        abs_tol (float, optional): The absolute tolerance threshold.
-        Defaults to 0.0.
-
-    Returns:
-        bool: True if `a` and `b` are considered close, False otherwise.
-
-    The comparison follows:
-        abs(a - b) <= max(rel_tol * max(abs(a), abs(b)), abs_tol)
-
-    - `rel_tol` ensures comparison is proportional to the magnitude of `a` and
-    `b`.
-    - `abs_tol` acts as a fallback to handle cases where both numbers are near
-    zero.
-    """
-    # return abs(a - b) <= max(rel_tol * max(abs(a), abs(b)), abs_tol)
-    return math.isclose(a, b, rel_tol=rel_tol, abs_tol=abs_tol)
 
 
 def float_range(start: float, end: float, num_values: int) -> list:
