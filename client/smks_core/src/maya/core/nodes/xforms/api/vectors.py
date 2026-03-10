@@ -3,6 +3,7 @@ from typing import Iterable
 from maya.api.OpenMaya import MVector
 
 from smks_core.src.exceptions import ParallelError
+from smks_core.src.smks_utils.maths import Vector3
 
 
 def get_lines_intersection_point(
@@ -51,7 +52,7 @@ def get_lines_intersection_point(
     return intersection_point.x, intersection_point.y, intersection_point.z
 
 
-def get_orient_vectors_from_matrix(matrix) -> tuple[MVector, MVector, MVector]:
+def get_orient_vectors_from_matrix(matrix) -> tuple[Vector3, Vector3, Vector3]:
     """
     Args:
         matrix: 16 float values list or tuple
@@ -60,12 +61,13 @@ def get_orient_vectors_from_matrix(matrix) -> tuple[MVector, MVector, MVector]:
         x, y and z orientation vectors from given matrix
 
     """
-    return (MVector(matrix[0:3]),      # X axis
-            MVector(matrix[4:7]),      # Y axis
-            MVector(matrix[8:11]))     # Z axis
+    return (Vector3(*matrix[0:3]),      # X axis
+            Vector3(*matrix[4:7]),      # Y axis
+            Vector3(*matrix[8:11]))     # Z axis
 
 
-def get_facing_ratios(matrix: Iterable, ref_axis: Iterable) -> list:
+def get_facing_ratios(matrix: Iterable,
+                      ref_axis: Vector3) -> tuple[float, float, float]:
     """
     1 = straight up, 0 = 90 degrees from up, -1 = straight down
     Args:
@@ -76,6 +78,7 @@ def get_facing_ratios(matrix: Iterable, ref_axis: Iterable) -> list:
         List of facing ratios for x, y and z axes based on given matrix
 
     """
-    orient_vectors = get_orient_vectors_from_matrix(matrix)
-    ref_vector = MVector(*ref_axis)
-    return [_ * ref_vector for _ in orient_vectors]
+    x_vector, y_vector, z_vector = get_orient_vectors_from_matrix(matrix)
+
+    # Use the Vector3 dot product operator (@) to return scalar floats
+    return x_vector @ ref_axis, y_vector @ ref_axis, z_vector @ ref_axis
