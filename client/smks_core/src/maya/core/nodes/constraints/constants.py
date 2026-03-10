@@ -5,3 +5,7 @@ CONSTRAINT_TYPES = (ConstraintType.PARENT,
                     ConstraintType.POINT,
                     ConstraintType.AIM,
                     ConstraintType.SCALE)
+
+
+class WorldUpType:
+    OBJECT = "object"
