@@ -3,7 +3,12 @@
 from maya import cmds
 
 # ─────────────────────────────────────────────────────────────
-# Project (Core)
+# Core - Maya
+from smks_core.src.maya.core.nodes.rigging_enums import RigDagType
+from smks_core.src.maya.naming_conventions import DEFAULT_NAMING_CONVENTION
+
+# ─────────────────────────────────────────────────────────────
+# Core - Pymel
 from smks_core.src.pymel.core.utils import create_guide
 
 # ─────────────────────────────────────────────────────────────
@@ -18,7 +23,10 @@ def test_create_guide(maya_scene):
 
 
 def test_create_guide_dry_creates_expected_names(maya_scene):
-    guide_dry_names = create_guide('position', dry=True)
+    name = DEFAULT_NAMING_CONVENTION.compute_name(
+            "position", item_type=RigDagType.GUIDE)
+    guide_dry_names = create_guide(name, rig_dag_type=RigDagType.GUIDE,
+                                   dry=True)
     assert 'position_guide' in guide_dry_names
     assert 'position_guide_x' in guide_dry_names
     assert 'position_guide_y' in guide_dry_names
