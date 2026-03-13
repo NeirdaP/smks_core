@@ -53,8 +53,11 @@ class MayaSettableModel(MayaReadOnlyModel):
         self._rig_mode = rig_mode
         LOGGER.info(f'self.rig_mode: {self.rig_mode}')
 
-    def set_joints_amount(self, joints_amount: str):
-        check_type(joints_amount, str, 'joints_amount')
+    def set_joints_amount(self, joints_amount: int):
+        if not isinstance(joints_amount, int):
+            raise ValueError(f"Expected an integer joint amount, "
+                             f"got: {joints_amount=} of type: "
+                             f"{type(joints_amount).__name__}")
         self._joints_amount = int(joints_amount)
         LOGGER.info(f'self.joints_amount: {self.joints_amount}')
 
