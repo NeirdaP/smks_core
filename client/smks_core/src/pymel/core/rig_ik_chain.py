@@ -6,7 +6,7 @@ from maya import cmds
 # Pymel
 import pymel.core as pm
 
-# Core - Logging
+# Core - Utils
 from smks_core.src.smks_utils.logging.constants import SPACE
 from smks_core.src.smks_utils.logging import LOGGER
 
@@ -14,6 +14,7 @@ from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.maya.decorators import undoable
 
 # Core - Maya - Nodes
+from smks_core.src.maya.core.nodes.dag.transforms.enums import MayaXform
 from smks_core.src.maya.core.nodes.naming.utils import get_base_name
 
 # Core - Maya - Rigging
@@ -84,69 +85,71 @@ def create_smart_ik_system(joints=[], pattern=None, up_object=None,
     if not joints:
         raise RuntimeError('Unable to find joints.')
 
-    smart_ik_system_grp = pm.group(empty=True,
-                                   name=f'{base_name}_smart_ik_system_grp')
-    smart_ik_grp = pm.group(empty=True,
-                            name='{base_name}_smart_ik_jnt_grp')
-    pm.parent(smart_ik_grp, smart_ik_system_grp)
+    joints = [str(_) for _ in joints]
+
+    smart_ik_system_grp = cmds.createNode(
+            MayaXform.TRANSFORM, name=f'{base_name}_smart_ik_system_grp')
+    smart_ik_grp = cmds.createNode(MayaXform.TRANSFORM,
+                                   name=f'{base_name}_smart_ik_jnt_grp')
+    cmds.parent(smart_ik_grp, smart_ik_system_grp)
     straight_jnt_grp = ''
     skin_grp = ''
     if add_straight_chain:
         straight_duplicates = []
         skin_duplicates = []
-        straight_jnt_grp = pm.group(empty=True,
+        straight_jnt_grp = cmds.group(empty=True,
                                     name=f'{base_name}_straight_jnt_grp')
-        skin_grp = pm.group(empty=True, name=f'{base_name}_skin_grp')
-        pm.parent(straight_jnt_grp, skin_grp, smart_ik_system_grp)
+        skin_grp = cmds.group(empty=True, name=f'{base_name}_skin_grp')
+        cmds.parent(straight_jnt_grp, skin_grp, smart_ik_system_grp)
 
     LOGGER.debug(f'joints ({len(joints)}):')
 
     for i, jnt in enumerate(joints):
         LOGGER.debug(f'{SPACE}- {jnt}')
         n = i + 1
-        jnt_duplicate = pm.duplicate(jnt, po=True,
+        jnt_duplicate = cmds.duplicate(jnt, po=True,
                                      n=f'{base_name}_{n}_smart_jnt')[0]
 
-        pm.parent(jnt_duplicate, smart_ik_grp)
+        cmds.parent(jnt_duplicate, smart_ik_grp)
         LOGGER.debug(f'{SPACE * 2}duplicate: {jnt_duplicate}')
 
-        pm.pointConstraint(jnt, jnt_duplicate)
+        cmds.pointConstraint(jnt, jnt_duplicate)
         if i:
-            pm.aimConstraint(jnt_duplicate, smart_ik_joints[-1],
-                             worldUpType='object', worldUpObject=up_object)
+            cmds.aimConstraint(jnt_duplicate, smart_ik_joints[-1],
+                               worldUpType='object', worldUpObject=up_object)
         smart_ik_joints.append(jnt_duplicate)
 
         if straight_jnt_grp:
             # Straight jnt
-            straight_duplicate = pm.duplicate(
+            straight_duplicate = cmds.duplicate(
                 jnt, po=True, n=f'{base_name}_{n}_straight_jnt')[0]
             if i < 1:
-                pm.parent(straight_duplicate, straight_jnt_grp)
+                cmds.parent(straight_duplicate, straight_jnt_grp)
             else:
-                pm.parent(
+                cmds.parent(
                     straight_duplicate, straight_duplicates[-1])
 
             LOGGER.debug(f'{SPACE * 2}straight_duplicate: {straight_duplicate}')
             straight_duplicates.append(straight_duplicate)
 
             # Skin jnt
-            skin_duplicate = pm.duplicate(jnt, po=True,
+            skin_duplicate = cmds.duplicate(jnt, po=True,
                                           n=f'{base_name}_{n}_skin')[0]
             if i < 1:
-                pm.parent(skin_duplicate, skin_grp)
+                cmds.parent(skin_duplicate, skin_grp)
             else:
-                pm.parent(skin_duplicate, skin_duplicates[-1])
+                cmds.parent(skin_duplicate, skin_duplicates[-1])
 
             LOGGER.debug(f'{SPACE * 2}skin_duplicate: {skin_duplicate}')
             skin_duplicates.append(skin_duplicate)
-    pm.orientConstraint(smart_ik_joints[-2], smart_ik_joints[-1])
+    cmds.orientConstraint(smart_ik_joints[-2], smart_ik_joints[-1])
 
     if straight_duplicates:
         for i, jnt in enumerate(straight_duplicates):
             if i:
                 LOGGER.debug(f'Setting joint orient to 0, 0, 0 on {jnt}...')
-                # cmds.setAttr('{}.jo'.format(jnt), 0, 0, 0)
-                jnt.jo.set([0, 0, 0])
+                # jnt.jo.set([0, 0, 0])
+                cmds.setAttr(f"{jnt}.jo", 0, 0, 0)
 
         if switch_duplicate:
             LOGGER.debug(f'switch_duplicate is {switch_duplicate}...')
@@ -155,25 +158,28 @@ def create_smart_ik_system(joints=[], pattern=None, up_object=None,
             for smart, straight, skin in zip(smart_ik_joints,
                                              straight_duplicates,
                                              skin_duplicates):
-                pm.select(cl=True)
-                parent_constraint = pm.parentConstraint(straight, smart, skin)
+                cmds.select(cl=True)
+                parent_constraint = cmds.parentConstraint(straight, smart, skin)
                 LOGGER.info(f'parent_constraint: {parent_constraint}')
-                weights = pm.parentConstraint(parent_constraint, query=True,
-                                              wal=True)
+                weights = cmds.parentConstraint(parent_constraint, query=True,
+                                                wal=True)
                 LOGGER.info(f'weights: {weights}')
                 # weight0_attr = '.'.join((parent_constraint, weights[0]))
                 # weight1_attr = '.'.join((parent_constraint, weights[1]))
                 # attributes.reverse_attributes(weight0_attr, weight1_attr)
                 reverse_attributes(*weights)
                 LOGGER.debug(f'Connecting {switch_attr} -> {weights[0]}...')
-                pm.connectAttr(switch_attr, weights[0])
+                cmds.connectAttr(switch_attr, weights[0])
 
     return smart_ik_system_grp
 
 
 @undoable
-def create_ik_chain_from_curve(n, curve, up_object='', transform_type='joint',
-                               smart=True, radius=1.0):
+def create_ik_chain_from_curve(n,
+                               curve,
+                               up_object='',
+                               transform_type=MayaXform.JOINT,
+                               smart: bool=False, radius: float=1.0):
     """
     Create an n joints Ik Chain from given curve.
 
