@@ -57,11 +57,11 @@ class GenerateFromCurveWidget(QWidget):
         h_layout = QHBoxLayout()
 
         # Button
-        create_chain_button = SmartButton(icon=SmartIcon(
-                'chain_from_curve'), text='Chain From Curve')
-        create_chain_button.setToolTip('Create joint chain from curve')
-        create_chain_button.clicked.connect(
-                self.create_chain_from_curve_clicked.emit)
+        create_chain_button = SmartButton(
+                icon='chain_from_curve', text='Chain From Curve',
+                tooltip='Create joint chain from curve',
+                signal=self.create_chain_from_curve_clicked)
+
 
         create_curve_from_chain_button = SmartButton(
                 icon=SmartIcon('curve_from_chain'), text='Curve From Chain')
