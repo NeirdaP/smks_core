@@ -2,7 +2,12 @@
 import math
 from dataclasses import dataclass
 import colorsys
-from typing import Self
+
+try:
+    from typing import Self  # Requires Python 3.11
+except ImportError as e:
+    print(str(e))
+    Self = "Color"
 
 # Core - Colors - constants
 from .constants import (LUMA_R, LUMA_G, LUMA_B, SRGB_THRESHOLD, SRGB_LOW_SCALE,
