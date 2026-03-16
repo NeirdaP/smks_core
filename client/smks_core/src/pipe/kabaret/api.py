@@ -85,60 +85,6 @@ def get_kabaret_root_data_directory():
     return get_burrow_root_data_directory(kabaret_task)
 
 
-def get_kabaret_pymonk_asset_structure_directory(task_type: TaskType):
-    LOGGER.debug('Getting pymonk asset structure directory from Kabaret...')
-    kabaret_task = retrieve_kabaret_task()
-    directory = get_burrow_asset_data_directory(kabaret_task)
-    return Path(directory, task_type.value,
-                DataType.ASSET_STRUCTURE.value)
-
-
-def get_kabaret_pymonk_asset_guides_matrix_directory(task_type: TaskType):
-    LOGGER.debug('Getting pymonk asset structure directory from Kabaret...')
-    kabaret_task = retrieve_kabaret_task()
-    directory = identify_asset_sources_directory_from_task(kabaret_task)
-    return Path(directory, task_type.value,
-                DataType.GUIDES.value)
-
-
-def get_kabaret_pymonk_asset_guide_joints_shape_directory(task_type: TaskType):
-    LOGGER.debug('Getting pymonk asset structure directory from Kabaret...')
-    kabaret_task = retrieve_kabaret_task()
-    directory = identify_asset_sources_directory_from_task(kabaret_task)
-    return Path(directory, task_type.value, DataType.GUIDE_JOINTS_SHAPE.value)
-
-
-def get_kabaret_pymonk_asset_anim_shape_directory(task_type: TaskType):
-    LOGGER.debug('Getting pymonk asset structure directory from Kabaret...')
-    kabaret_task = retrieve_kabaret_task()
-    directory = identify_asset_sources_directory_from_task(kabaret_task)
-    return Path(directory, task_type.value, DataType.ANIMS_SHAPE.value)
-
-
-def get_best_kabaret_asset_task_data_directory(asset_data_directory: Path,
-                                               task_type: TaskType,
-                                               data_type: DataType):
-    """
-    Root directory where all the task data can be exported or imported from
-    M:/KABARET_PROJECTS/JOBS/ASSETS/CHARS/generic02/sources/Rig
-    """
-    task_data_directory = retrieve_kabaret_asset_task_data_directory(
-            asset_data_directory, task_type, data_type)
-    return task_data_directory.joinpath(data_type.value)
-
-
-def get_best_kabaret_asset_task_skin_data_directory(asset_data_directory: Path,
-                                                    task_type: TaskType,
-                                                    data_type: DataType):
-    """
-    Root directory where all the task data can be exported or imported from
-    M:/KABARET_PROJECTS/JOBS/ASSETS/CHARS/generic02/sources/Rig/Skin
-    """
-    asset_task_data_directory = retrieve_kabaret_asset_task_data_directory(
-            asset_data_directory, task_type)
-    return asset_task_data_directory.joinpath(data_type.value)
-
-
 def get_kabaret_task_data_directory(asset_data_directory: Path,
                                     task_type: TaskType):
     """
