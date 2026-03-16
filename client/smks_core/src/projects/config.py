@@ -1,7 +1,7 @@
 from smks_core.src.smks_utils.logging import LOGGER
 from smks_core.src.projects.CCXI.patches.beau import patch_beau
-from smks_core.src.projects.JOBS.patches.generic import (patch_generic,
-                                                         patch_dog001)
+from maya_tools.src.lib.py_tools.projects.JOBS.generic import (patch_generic,
+                                                               patch_dog001)
 
 PROJECT_PATCHES = {
     'JOBS': {'generic02': patch_generic,
